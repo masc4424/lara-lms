@@ -61,6 +61,8 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::any('/discussion/replyComment', 'DiscussionController@replyComment')->name('teacher.discussion_forum.replyComment');
 		Route::any('/discussion/editComment', 'DiscussionController@editCommentPage')->name('teacher.discussion_forum.editCommentPage');
 		Route::any('/discussion/forum/like', 'DiscussionController@likePost')->name('teacher.discussion_forum.like');
+		Route::any('/discussion/forum/follow', 'DiscussionController@followPost')->name('teacher.discussion_forum.follow');
+    Route::any('/discussion/pin-comment', 'DiscussionController@pinComment')->name('teacher.discussion_forum.pin_comment');
 		Route::any('/discussion/forum/delete', 'DiscussionController@deletePost')->name('teacher.discussion_forum.delete');
 		Route::post('/discussion/forum/comment/like', 'DiscussionController@likeComment')->name('teacher.discussion_forum.likeComment');
 		Route::post('/discussion/comment/delete', 'DiscussionController@deleteComment')->name('teacher.discussion_forum.deleteComment');

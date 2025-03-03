@@ -2002,6 +2002,8 @@ Route::prefix('forum')->group(function (){
     Route::any('/discussion/replyComment', 'DiscussionController@replyComment')->name('discussion_forum.replyComment');
     Route::any('/discussion/editComment', 'DiscussionController@editCommentPage')->name('discussion_forum.editCommentPage');
     Route::any('/discussion/forum/like', 'DiscussionController@likePost')->name('discussion_forum.like');
+    Route::any('/discussion/forum/follow', 'DiscussionController@followPost')->name('discussion_forum.follow');
+    Route::any('/discussion/pin-comment', 'DiscussionController@pinComment')->name('discussion_forum.pin_comment');
     Route::any('/discussion/forum/delete', 'DiscussionController@deletePost')->name('discussion_forum.delete');
     Route::post('/discussion/forum/comment/like', 'DiscussionController@likeComment')->name('discussion_forum.likeComment');
     Route::post('/discussion/comment/delete', 'DiscussionController@deleteComment')->name('discussion_forum.deleteComment');

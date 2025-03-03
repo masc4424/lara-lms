@@ -28,7 +28,10 @@ use App\Models\UniversityProgramCourseModel;
 use App\Models\ForumPost;
 use App\Models\ForumPostComment;
 use App\Models\ForumPostCommentLikeDetails;
+use App\Models\ForumPostFollowDetails;
+use App\Models\ForumCommentPin;
 use App\CommonModel;
+use App\Models\User;
 use App\Models\UniversityProgramCourseSemesterModel;
 use App\Models\ActivityLog;
 use App\Helpers\ImageHelper;
@@ -43,6 +46,10 @@ class DiscussionController extends Controller
         $clientId = Auth::user()->client_id;
  
         $filter = $request->input('filter', 'All');
+        $selectedCreator = $request->input('creator', '');
+        $startDate = $request->input('start_on', '');
+        $endDate = $request->input('end_at', '');
+        $topics = $request->input('topics', ''); 
 
     
         $query = ForumPost::select('adm_forum_post.*', 'users.full_name as created_by_name')
@@ -53,6 +60,37 @@ class DiscussionController extends Controller
     
         if ($filter === 'By You') {
             $query->where('adm_forum_post.created_by', $userId);
+        } elseif ($filter === 'Following') {
+            // Get IDs of posts the user is following
+            $followedPostIds = ForumPostFollowDetails::where('created_by', $userId)
+                ->where('is_active', 'y')
+                ->pluck('forum_post_id');
+            
+            // Filter query to only include followed posts
+            $query->whereIn('adm_forum_post.forum_post_id', $followedPostIds);
+        }
+        if (!empty($selectedCreator)) {
+            $query->where('adm_forum_post.created_by', $selectedCreator);
+        }
+        if (!empty($startDate)) {
+            $formattedStartDate = \Carbon\Carbon::createFromFormat('d-m-Y', $startDate)->startOfDay()->format('Y-m-d H:i:s');
+            $query->where('adm_forum_post.created_at', '>=', $formattedStartDate);
+        }
+        
+        if (!empty($endDate)) {
+            $formattedEndDate = \Carbon\Carbon::createFromFormat('d-m-Y', $endDate)->endOfDay()->format('Y-m-d H:i:s');
+            $query->where('adm_forum_post.created_at', '<=', $formattedEndDate);
+        }
+        if (!empty($topics)) {
+            $topicsArray = json_decode($topics, true);
+            if ($topicsArray && is_array($topicsArray)) {
+                $query->where(function($q) use ($topicsArray) {
+                    foreach ($topicsArray as $topic) {
+                        // Use LIKE to match partial topic names in the comma-separated slug field
+                        $q->orWhere('adm_forum_post.slug', 'LIKE', '%' . $topic['value'] . '%');
+                    }
+                });
+            }
         }
 
         $discussions = $query->get()->map(function ($discussion) use ($userId) {
@@ -101,20 +139,48 @@ class DiscussionController extends Controller
             } else {
                 $likedUsersText = 'Be the first to like this post';
             }
-
+            $userHasFollowed = ForumPostFollowDetails::where('forum_post_id', $discussion->forum_post_id)
+                ->where('created_by', $userId)
+                ->where('is_active', 'y')
+                ->exists();
             $discussion->likedUsersText = $likedUsersText;
             $discussion->likerImage = $likerImage;
             $discussion->likerName = $likerName;
             $discussion->totalLikes = $totalLikes;
             $discussion->hasLiked = !is_null($userLike);
             $discussion->user_has_liked = !is_null($userLike);
+            $discussion->user_has_followed = $userHasFollowed;
 
             return $discussion;
         });
-
+        $creators = \DB::table('adm_forum_post as fp')
+            ->join('users as u', 'fp.created_by', '=', 'u.id')
+            ->select('u.id', 'u.full_name')
+            ->where('fp.is_active', 1)
+            ->where('fp.client_id', $clientId)
+            ->groupBy('u.id', 'u.full_name')
+            ->get();
+        if ($request->ajax() || $request->has('ajax')) {
+            return view(theme_admin . '.discussion_forum.index', [
+                'discussions' => $discussions,
+                'selectedFilter' => $filter,
+                'creators' => $creators,
+                'selectedCreator' => $selectedCreator,
+                'startDate' => $startDate,
+                'endDate' => $endDate,
+                'topics' => $topics
+            ])->render();
+        }
         return view(theme_admin . '.discussion_forum.index', [
             'discussions' => $discussions,
             'selectedFilter' => $filter,
+            'creators' => $creators,
+            'selectedCreator' => $selectedCreator,
+            'startDate' => $startDate,
+            'endDate' => $endDate,
+            'topics' => $topics
+    
+    
         ]);
     }
 
@@ -191,24 +257,102 @@ class DiscussionController extends Controller
         $discussion->hasLiked = !is_null($userLike);
         $discussion->user_has_liked = !is_null($userLike);
 
+        $pinnedCommentIds = ForumCommentPin::where('forum_post_id', $id)
+            ->where('is_active', 'y')
+            ->join('users', 'users.id', '=', 'adm_forum_pin_details.created_by')
+            ->select('adm_forum_pin_details.forum_post_comment_id', 'users.full_name as pinned_by_name')
+            ->get();
+
+        $pinnedCommentData = $pinnedCommentIds->keyBy('forum_post_comment_id')->toArray();
+
+
         $comments = ForumPostComment::getHierarchyOfForumComments(Auth::user()->client_id, $id);
-
-        $comments = collect($comments)->map(function ($comment) use ($id) {
+        $processedComments = collect($comments)->map(function ($comment) use ($id, $pinnedCommentIds) {
             $comment = (array) $comment; 
-
+    
             $comment['forum_post_id'] = $id;
             $comment['number_like'] = ForumPostComment::where('forum_post_comment_id', $comment['forum_post_comment_id'])->value('number_like') ?? 0;
             $comment['number_dis_like'] = ForumPostComment::where('forum_post_comment_id', $comment['forum_post_comment_id'])->value('number_dis_like') ?? 0;
             $comment['audio_blob'] = ForumPostComment::where('forum_post_comment_id', $comment['forum_post_comment_id'])->value('audio_blob') ?? null;
+            $comment['is_pinned'] = in_array($comment['forum_post_comment_id'], $pinnedCommentIds->pluck('forum_post_comment_id')->toArray());
+            $comment['pinned_by_name'] = $pinnedCommentData[$comment['forum_post_comment_id']]['pinned_by_name'] ?? 'Unknown';
 
+    
             return (object) $comment; 
         });
+    
+
+        $sortedComments = $processedComments->sortBy(function($comment) {
+           
+            if ($comment->depth == 0) {
+               
+                return [$comment->is_pinned ? 0 : 1, $comment->created_at];
+            }
+          
+            return [2, $comment->created_at];
+        });
+    
+
+        // $comments = collect($comments)->map(function ($comment) use ($id) {
+        //     $comment = (array) $comment; 
+
+        //     $comment['forum_post_id'] = $id;
+        //     $comment['number_like'] = ForumPostComment::where('forum_post_comment_id', $comment['forum_post_comment_id'])->value('number_like') ?? 0;
+        //     $comment['number_dis_like'] = ForumPostComment::where('forum_post_comment_id', $comment['forum_post_comment_id'])->value('number_dis_like') ?? 0;
+        //     $comment['audio_blob'] = ForumPostComment::where('forum_post_comment_id', $comment['forum_post_comment_id'])->value('audio_blob') ?? null;
+
+        //     return (object) $comment; 
+        // });
 
         $this->data['discussion'] = $discussion;
-        $this->data['comments'] = $comments; // Pass comments to view
+        $this->data['comments'] = $sortedComments; // Pass comments to view
 
         return view(theme_admin . '.discussion_forum.comment_reply', $this->data);
     }
+    public function pinComment(Request $request)
+    {
+        $commentId = $request->input('forum_post_comment_id');
+        $comment = ForumPostComment::find($commentId);
+
+        if (!$comment) {
+            return response()->json(['status' => false, 'message' => 'Comment not found']);
+        }
+
+       
+        $existingPin = ForumCommentPin::where('forum_post_comment_id', $commentId)
+            ->where('forum_post_id', $comment->forum_post_id)
+            ->first();
+
+        if ($existingPin) {
+          
+            $existingPin->delete();
+            return response()->json([
+                'status' => true,
+                'isPinned' => false,
+                'message' => 'Comment unpinned successfully'
+            ]);
+        } else {
+           
+            ForumCommentPin::where('forum_post_id', $comment->forum_post_id)->delete();
+
+           
+            ForumCommentPin::create([
+                'forum_post_comment_id' => $commentId,
+                'forum_post_id' => $comment->forum_post_id,
+                'created_by' => Auth::id(),
+                'client_id' => Auth::user()->client_id,
+                'is_active' => 'y',
+                'updated_by' => Auth::id()
+            ]);
+
+            return response()->json([
+                'status' => true,
+                'isPinned' => true,
+                'message' => 'Comment pinned successfully'
+            ]);
+        }
+    }
+
 
     // public function create(Request $request)
     // {
@@ -282,12 +426,17 @@ class DiscussionController extends Controller
                     $filename = ImageHelper::file_upload($file, 'forum_posts');
                 }
 
+                $slug = $request->topic;
 
+                if (is_string($slug)) {
+                    $slugArray = json_decode($slug, true); 
+                    $slug = implode(',', array_column($slugArray, 'value')); 
+                }
                 $insertId = ForumPost::insertGetId([
                     'name' => $request->name,
                     'description' => $request->description,
                     'img' => $filename,
-                    'slug' => $request->topic,
+                    'slug' => $slug,
                     'created_by' => Auth::id(),
                     'client_id' => Auth::user()->client_id
                 ]);
@@ -765,6 +914,83 @@ class DiscussionController extends Controller
             return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
         }
     }
+
+    public function followPost(Request $request)
+    {
+        $request->validate([
+            'forum_post_id' => 'required',
+        ]);
+    
+        try {
+            DB::beginTransaction();
+    
+            $forumPostId = $request->forum_post_id;
+            $userId = Auth::id();
+            $clientId = Auth::user()->client_id;
+            $currentUser = Auth::user();
+    
+            $existingFollow = ForumPostFollowDetails::where('forum_post_id', $forumPostId)
+                ->where('created_by', $userId)
+                ->first();
+    
+            if ($existingFollow) {
+                $existingFollow->delete();
+                $userHasFollowed = false;
+            } else {
+                ForumPostFollowDetails::create([
+                    'forum_post_id' => $forumPostId,
+                    'created_by' => $userId,
+                    'client_id' => $clientId,
+                    'is_follow' => 'y',
+                    'is_unfollow' => 'n',
+                    'is_active' => 'y'
+                ]);
+    
+                ActivityLog::create_activity_log('follow', 'post');
+                $userHasFollowed = true;
+            }
+    
+            $responseData = [
+                'success' => true,
+                'followed' => !$existingFollow,
+                'user_has_followed' => $userHasFollowed,
+                'redirect_url' => route('discussion_forum.index')
+            ];
+    
+            if ($userHasFollowed) {
+                $responseData['followed_users_text'] = $currentUser->full_name;
+                $responseData['follower_image'] = $currentUser->user_img;
+                $responseData['follower_name'] = $currentUser->full_name;
+            } else {
+                $latestFollower = ForumPostFollowDetails::where('forum_post_id', $forumPostId)
+                    ->join('users', 'adm_forum_post_follow_details.created_by', '=', 'users.id')
+                    ->select('users.*')
+                    ->orderBy('adm_forum_post_follow_details.created_at', 'desc')
+                    ->first();
+    
+                if ($latestFollower) {
+                    $responseData['followed_users_text'] = $latestFollower->full_name;
+                    $responseData['follower_image'] = $latestFollower->user_img;
+                    $responseData['follower_name'] = $latestFollower->full_name;
+                } else {
+                    $responseData['followed_users_text'] = 'Be the first to follow this post';
+                    $responseData['follower_image'] = null;
+                    $responseData['follower_name'] = '';
+                }
+            }
+    
+            DB::commit();
+            return response()->json($responseData);
+    
+        } catch (\Exception $e) {
+            DB::rollBack();
+            \Log::error('Error in followPost: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+        }
+    }
+    
+
+
     public function deletePost(Request $request)
     {
         $request->validate([

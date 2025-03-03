@@ -221,19 +221,26 @@
                 <h2 class="accordion-header d-flex justify-content-between" id="heading{{ $comment->forum_post_comment_id }}">
                     <button
                         type="button"
-                        class="accordion-button collapsed"
+                        class="accordion-button collapsed d-block"
                         data-bs-toggle="collapse"
                         data-bs-target="#collapse{{ $comment->forum_post_comment_id }}"
                         aria-controls="collapse{{ $comment->forum_post_comment_id }}">
-                        @if(!empty($comment->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$comment->user_img))
-                            <img src="{{AWS_PATH_SHOW}}/profile_img/{{$comment->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar" style="height:23px; width:25px;">
-                        @else
-                            {!! default_user_profile_image($comment->full_name[0],'avatar me-2 rounded-circle avatar_size_comment','uploadedAvatar') !!}
-                        @endif
-                        <small class="fs-tiny text-black"> {{ $comment->full_name ?? 'Unknown' }}</small>&nbsp;•&nbsp;
-                        <span class="fs-tiny text-muted">
-                           {{ \Carbon\Carbon::parse($comment->created_at)->diffForHumans() }}
+                        @if($comment->is_pinned)
+                            <small class="fs-tiny text-muted" style="letter-spacing:3px; font-size:11px;">
+                                <img src="{{ asset('images/default/pinned.svg') }}" class="me-2" alt="pinned">PINNED
+                            </small>
+                        @endif                        <span class="d-flex mt-2">
+                            @if(!empty($comment->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$comment->user_img))
+                                <img src="{{AWS_PATH_SHOW}}/profile_img/{{$comment->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar" style="height:23px; width:25px;">
+                            @else
+                                {!! default_user_profile_image($comment->full_name[0],'avatar me-2 rounded-circle avatar_size_comment','uploadedAvatar') !!}
+                            @endif
+                            <small class="fs-tiny text-black"> {{ $comment->full_name ?? 'Unknown' }}</small>&nbsp;•&nbsp;
+                            <span class="fs-tiny text-muted">
+                            {{ \Carbon\Carbon::parse($comment->created_at)->diffForHumans() }}
+                            </span>
                         </span>
+                        
                     </button>
                 </h2>
 
@@ -346,11 +353,11 @@
                                                         data-comment-id="{{ $reply->forum_post_comment_id }}">
                                                         <i class="fa fa-thumbs-up"></i> Like <span class="like-count">{{ $reply->number_like }}</span>
                                                     </a>
-                                                    <a href="javascript:void(0);" 
+                                                    <!-- <a href="javascript:void(0);" 
                                                         class="text-black me-3 pin-btn" 
                                                         data-comment-id="">
                                                         <img src="{{ asset('images/default/pin.svg') }}" alt="pin">
-                                                    </a>
+                                                    </a> -->
                                                     <a href="javascript:void(0);" 
                                                         class="text-black me-3 speak-btn" 
                                                         data-comment="{{ $reply->comment }}">
@@ -427,11 +434,11 @@
                                                                                 data-comment-id="{{ $subReply->forum_post_comment_id }}">
                                                                                 <i class="fa fa-thumbs-up"></i> Like <span class="like-count">{{ $subReply->number_like }}</span>
                                                                             </a>
-                                                                            <a href="javascript:void(0);" 
+                                                                            <!-- <a href="javascript:void(0);" 
                                                                                 class="text-black me-3 pin-btn" 
                                                                                 data-comment-id="">
                                                                                 <img src="{{ asset('images/default/pin.svg') }}" alt="pin">
-                                                                            </a>
+                                                                            </a> -->
                                                                             <a href="javascript:void(0);" 
                                                                                 class="text-black me-3 speak-btn" 
                                                                                 data-comment="{{ $subReply->comment }}">
@@ -506,11 +513,11 @@
                                                                                                         data-comment-id="{{ $fourthReply->forum_post_comment_id }}">
                                                                                                         <i class="fa fa-thumbs-up"></i> Like <span class="like-count">{{ $fourthReply->number_like }}</span>
                                                                                                     </a>
-                                                                                                    <a href="javascript:void(0);" 
+                                                                                                    <!-- <a href="javascript:void(0);" 
                                                                                                         class="text-black me-3 pin-btn" 
                                                                                                         data-comment-id="">
                                                                                                         <img src="{{ asset('images/default/pin.svg') }}" alt="pin">
-                                                                                                    </a>
+                                                                                                    </a> -->
                                                                                                     <a href="javascript:void(0);" 
                                                                                                         class="text-black me-3 speak-btn" 
                                                                                                         data-comment="{{ $fourthReply->comment }}">
@@ -585,11 +592,11 @@
                                                                                                                                 data-comment-id="{{ $fifthReply->forum_post_comment_id }}">
                                                                                                                                 <i class="fa fa-thumbs-up"></i> Like <span class="like-count">{{ $fifthReply->number_like }}</span>
                                                                                                                             </a>
-                                                                                                                            <a href="javascript:void(0);" 
+                                                                                                                            <!-- <a href="javascript:void(0);" 
                                                                                                                                 class="text-black me-3 pin-btn" 
                                                                                                                                 data-comment-id="">
                                                                                                                                 <img src="{{ asset('images/default/pin.svg') }}" alt="pin">
-                                                                                                                            </a>
+                                                                                                                            </a> -->
                                                                                                                             <a href="javascript:void(0);" 
                                                                                                                                 class="text-black me-3 speak-btn" 
                                                                                                                                 data-comment="{{ $fifthReply->comment }}">

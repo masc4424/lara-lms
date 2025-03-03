@@ -10,6 +10,10 @@
 @section('stylesheets')
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/tagify/tagify.css")}}' />
+
+
 
 @endsection
 
@@ -44,11 +48,75 @@
         width:22px;
     }
 </style>
-<!-- <div class="row">
-  <div class="col-12 d-flex justify-content-between align-items-center">
-    <h5 class="card-header">Discussion Forum</h5>
-  </div>
-</div> -->
+<div class="row">
+<div class="accordion mt-2" id="accordionExample">
+            <div class="card accordion-item">
+            <h2 class="accordion-header" id="headingTwo">
+                <button
+                type="button"
+                class="accordion-button collapsed"
+                data-bs-toggle="collapse"
+                data-bs-target="#accordionTwo"
+                aria-expanded="true"
+                aria-controls="accordionTwo">
+                Advance Search
+                </button>
+            </h2>
+            <div
+                id="accordionTwo"
+                class="accordion-collapse collapse"
+                aria-labelledby="headingTwo"
+                data-bs-parent="#accordionExample">
+                <div class="accordion-body">
+                <div class="row justify-content-center1">
+
+                    <div class="col-md-3">
+                        <label for="creator" class="form-label">Select Creator</label>
+                        <select id="creator" name="creator" class="form-select select2" data-allow-clear="true" data-placeholder="Select Creator" style="width:100%">
+                            <option value="">Select Creator</option>
+                            @foreach($creators as $creator)
+                                <option value="{{ $creator->id }}" {{ request('creator') == $creator->id ? 'selected' : '' }}>
+                                    {{ $creator->full_name }}
+                                </option>
+                            @endforeach
+                        </select>   
+                    </div>
+
+                    <!-- Created From Date -->
+                    <div class="col-md-3 mb-4 form-group">
+                        <label for="start_on" class="form-label">Created From</label>
+                        <div class="input-group datepicker" id="datepickerStart">
+                            <input type="text" id="start_on" name="start_on" class="form-control" placeholder="DD-MM-YYYY" value="{{isset($row) ? date('d-m-Y H:i:s', strtotime($row->start_on)) : ''}}" autocomplete="off" data-input>
+                            <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
+                        </div>
+                    </div>
+
+                    <!-- Created To Date -->
+                    <div class="col-md-3 mb-4 form-group">
+                        <label for="end_at" class="form-label">Created To</label>
+                        <div class="input-group datepicker" id="datepickerEnd">
+                            <input type="text" id="end_at" name="end_at" class="form-control" placeholder="DD-MM-YYYY" value="{{isset($row) ? date('d-m-Y H:i:s', strtotime($row->end_at)) : ''}}" autocomplete="off" data-input>
+                            <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label for="topics" class="form-label">Add Topics</label>
+                        <input type="text" id="topics" name="topics" class="form-control" placeholder="Add Topic" autocomplete="off">
+                    </div>
+
+                </div>
+                <div class="justify-content-center mt-3 text-center">
+                    <a href="" class="btn btn-label-primary waves-effect reset">
+                    Reset
+                    </a>
+                    <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1" data-url="{{ route('discussion_forum.index') }}">Search</button>
+                </div>
+                </div>
+            </div>
+            </div>
+        </div>
+</div>
 
 @if($discussions->isEmpty())
     <div class="card text-center">
@@ -106,11 +174,12 @@
             class="btn rounded-pill {{ request('filter') == 'By You' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2 filter-btn">
             <small>By You</small>
         </a>
+        <a href="{{ route('discussion_forum.index', ['filter' => 'Following']) }}" 
+            class="btn rounded-pill {{ request('filter') == 'Following' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2 filter-btn">
+            <small>Following</small>
+        </a>
 
-        <!-- <button type="button" class="btn rounded-pill btn-primary waves-effect waves-light btn-duration me-2 filter-btn active" data-value="All"><small>All</small></button>
-        <button type="button" class="btn rounded-pill btn-label-primary waves-effect waves-light btn-duration me-2 filter-btn" data-value="By You"><small>By You</small></button> -->
-        <button type="button" class="btn rounded-pill btn-label-primary waves-effect waves-light btn-duration" data-value="Following"><small>Following</small></button>
-      </div>
+        </div>
      
     <div id="discussion-container">  
         @foreach($discussions as $discussion)
@@ -209,8 +278,10 @@
                 <hr />
 
                 <div class="d-flex gap-4 align-items-center">
-                    <a href="javascript:void(0);" class="text-secondary me-3 like-btn" data-forum-id="{{ $discussion->forum_post_id }}">
-                        Follow
+                    <a href="javascript:void(0);" 
+                        class="text-secondary me-3 follow-btn {{ $discussion->user_has_followed ? 'badge bg-label-warning p-2 rounded-pill text-warning' : '' }}" 
+                        data-forum-id="{{ $discussion->forum_post_id }}">
+                        {{ $discussion->user_has_followed ? 'Followed' : 'Follow' }}
                     </a>
                     @if($discussion->user_has_liked)
                         <a href="javascript:void(0);" class="badge bg-label-warning like-btn me-3 p-2 rounded-pill" data-forum-id="{{ $discussion->forum_post_id }}">
@@ -246,12 +317,15 @@
 @section('scriptsLib')
   <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/tagify/tagify.js")}}'></script>
 
 @endsection
 @section('scripts')
   <script src='{{asset(theme."assets/page/student/discussion_index.js?v=".time())}}'></script>
   <script>
         var likeRoute = "{{ route('student.discussion_forum.like') }}";
+        var followRoute = "{{ route('student.discussion_forum.follow') }}";
         var indexRoute = "{{ route('student.discussion_forum.index') }}";
         var deleteRoute = "{{ route('student.discussion_forum.delete') }}";
         var replyRoute = "{{ route('student.discussion_forum.replyComment') }}";
@@ -259,6 +333,10 @@
         var emojiCSS = "{{ asset('vendor/emojionearea/emojionearea.css') }}";
         var emojiJS = "{{ asset('theme/assets/page/emojionearea/emojionearea.js') }}";
    </script>
+      <script>
+        const topicsInput = document.querySelector('#topics');
+        new Tagify(topicsInput);
+    </script>
   
 @endsection
 

@@ -1,3 +1,14 @@
+
+'use strict';
+
+//Datatable
+$(function () {
+ 
+  loadDatePicker();
+  loadSelect2();
+
+
+});
 $('.like-btn').click(function () {
   var forumPostId = $(this).data('forum-id');
 
@@ -318,3 +329,74 @@ function showShortDescription(id) {
   document.getElementById('full-desc-' + id).style.display = 'none';
   document.getElementById('short-desc-' + id).style.display = 'block';
 }
+$('#search').on('click', function(e) {
+    e.preventDefault(); // Stop the page from refreshing
+    let url = $(this).data('url');
+    let creator = $('#creator').val();
+    let start_on = $('#start_on').val();
+    let end_at = $('#end_at').val();
+    let topics = $('#topics').val();
+
+    $.ajax({
+        url: url,
+        type: 'GET',
+        data: {
+            creator: creator,
+            start_on: start_on,
+            end_at: end_at,
+            topics: topics,
+            ajax: true // Add this to ensure the ajax parameter is sent
+        },
+        success: function(response) {
+            $('#discussion-container').html($(response).find('#discussion-container').html());
+        },
+        error: function() {
+            alert('Something went wrong!');
+        }
+    });
+});
+
+
+$('.follow-btn').click(function () {
+    let forumPostId = $(this).data('forum-id');
+    let button = $(this);
+
+    $.ajax({
+        url: followRoute,
+        type: 'POST',
+        data: {
+            forum_post_id: forumPostId,
+            _token: $('meta[name="csrf-token"]').attr('content')
+        },
+        success: function(response) {
+            if (response.user_has_followed) {
+                button.text('Followed');
+                button.addClass('badge bg-label-warning  p-2 rounded-pill text-warning');
+            } else {
+                button.text('Follow');
+                button.removeClass('badge bg-label-warning p-2 rounded-pill text-warning');
+            }
+        },
+        error: function() {
+            alert('Something went wrong! Please try again.');
+        }
+    });
+});
+
+$('.reset').on('click', function(e) {
+    e.preventDefault();
+    $('#creator').val('').trigger('change');
+    $('#start_on').val('');
+    $('#end_at').val('');
+  
+    document.querySelector('#topics').value = '';
+    const tagify = document.querySelector('#topics')._tagify;
+    if (tagify) {
+        tagify.removeAllTags();
+    }
+    
+  
+    window.location.href = $(this).attr('href') || window.location.pathname;
+});
+
+
