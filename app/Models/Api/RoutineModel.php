@@ -55,15 +55,21 @@ class RoutineModel extends Model
                   $temp_sql .= " AND routine_head.term_id = $termId";
                 }
                 if($semesterId) {
-                  $temp_sql .= " AND routine_head.program_id = $semesterId";
-                }
-                if($isComplete == 'yes') {
-                  $temp_sql .= " AND TIMESTAMP(routine.date,routine.end_time) < Now()";
-                } else if($isComplete == 'no') {
-                  $temp_sql .= " AND TIMESTAMP(routine.date,routine.end_time) >= Now()";
+                  //$temp_sql .= " AND routine_head.program_id = $semesterId";
                 }
                 if($isForToday == 'yes') {
-                  $temp_sql .= " AND routine.date = $currentDate";
+                  $temp_sql .= " AND DATE(routine.date) = '$currentDate'";
+                  if($isComplete == 'yes') {
+                    $temp_sql .= " AND TIME(routine.end_time) < '$currentTime'";
+                  } else if($isComplete == 'no') {
+                    $temp_sql .= " AND TIME(routine.start_time) >= '$currentTime'";
+                  }
+                } else {
+                  if($isComplete == 'yes') {
+                    $temp_sql .= " AND (DATE(routine.date) < '$currentDate' OR TIME(routine.end_time) < '$currentTime')";
+                  } else if($isComplete == 'no') {
+                    $temp_sql .= " AND (DATE(routine.date) >= '$currentDate' AND TIME(routine.start_time) > '$currentTime')";
+                  }
                 }
         $temp_sql .= " GROUP BY
                     `routine`.`routine_id`
@@ -84,9 +90,9 @@ class RoutineModel extends Model
                   })
                   ->leftJoin('adm_mst_program AS program', 'r.program_id', '=', 'program.program_id')
                   ->leftJoin('adm_tran_venue AS venue', 'r.location', '=', 'venue.venue_id')
-                  ->leftJoin('adm_trn_student_attendence AS sa', function ($join) {
+                  ->leftJoin('adm_trn_student_attendence AS sa', function ($join) use ($user_id) {
                       $join->on('sa.routine_id', '=', 'r.routine_id')
-                          ->where('sa.student_id', '=', 2771);
+                          ->where('sa.student_id', '=', $user_id);
                   })
                   ->select([
                       'r.routine_id',
@@ -118,18 +124,24 @@ class RoutineModel extends Model
           $classes = $classes->where('t.term_id',$termId);
         }
         if($semesterId) {
-          $classes = $classes->where('r.program_id',$semesterId);
+          //$classes = $classes->where('r.program_id',$semesterId);
         }
         if($programId) {
           $classes = $classes->where('up.university_program_id',$programId);
         }
-        if($isComplete == 'yes') {
-          $classes = $classes->whereRaw("TIMESTAMP(r.date,r.end_time) < Now()");
-        } else if($isComplete == 'no') {
-          $classes = $classes->whereRaw("TIMESTAMP(r.date,r.end_time) >= Now()");
-        }
         if($isForToday == 'yes') {
-          $classes = $classes->where('r.date',$currentDate);
+          $classes = $classes->whereRaw("DATE(r.date) = '$currentDate'");
+          if($isComplete == 'yes') {
+            $classes = $classes->whereRaw("TIME(r.end_time) < '$currentTime'");
+          } else if($isComplete == 'no') {
+            $classes = $classes->whereRaw("TIME(r.start_time) >= '$currentTime'");
+          }
+        } else {
+          if($isComplete == 'yes') {
+            $classes = $classes->whereRaw("(DATE(r.date) < '$currentDate' OR TIME(r.end_time) < '$currentTime')");
+          } else if($isComplete == 'no') {
+            $classes = $classes->whereRaw("(DATE(r.date) >= '$currentDate' AND TIME(r.start_time) > '$currentTime')");
+          }
         }
         if($keyword)
         {
@@ -178,18 +190,25 @@ class RoutineModel extends Model
           $classes = $classes->where('routine_head.term_id',$termId);
         }
         if($semesterId) {
-          $classes = $classes->where('ps.program_id',$semesterId);
+          //$classes = $classes->where('ps.program_id',$semesterId);
         }
         if($programId) {
           $classes = $classes->where('up.university_program_id',$programId);
         }
-        if($isComplete == 'yes') {
-          $classes = $classes->whereRaw("TIMESTAMP(routine.date,routine.end_time) < Now()");
-        } else if($isComplete == 'no') {
-          $classes = $classes->whereRaw("TIMESTAMP(routine.date,routine.end_time) >= Now()");
-        }
+
         if($isForToday == 'yes') {
-          $classes = $classes->where('routine.date',$currentDate);
+          $classes = $classes->whereRaw("DATE(routine.date) = '$currentDate'");
+          if($isComplete == 'yes') {
+            $classes = $classes->whereRaw("TIME(routine.end_time) < '$currentTime'");
+          } else if($isComplete == 'no') {
+            $classes = $classes->whereRaw("TIME(routine.start_time) >= '$currentTime'");
+          }
+        } else {
+          if($isComplete == 'yes') {
+            $classes = $classes->whereRaw("(DATE(routine.date) < '$currentDate' OR TIME(routine.end_time) < '$currentTime')");
+          } else if($isComplete == 'no') {
+            $classes = $classes->whereRaw("(DATE(routine.date) >= '$currentDate' AND TIME(routine.start_time) > '$currentTime')");
+          }
         }
         if($keyword)
         {
