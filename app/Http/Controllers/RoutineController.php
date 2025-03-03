@@ -665,6 +665,7 @@ class RoutineController extends Controller
                                 });
                               }  
                           })
+                          ->join('adm_mst_routine_categories as rc', 'rc.category_id', 'adm_tran_routine_header.category_id')
                           ->join('users','users.id','adm_tran_routine_header.user_id')
                           ->where('adm_tran_routine_header.is_deleted','n')
                           ->where('t.is_active', 'y');
@@ -684,7 +685,9 @@ class RoutineController extends Controller
           if ($request->teacher_id) {
             $shedule_list = $shedule_list->where('users.id', $request->teacher_id);
           }
-        
+          if ($request->category_id) {
+            $shedule_list =$shedule_list->where('adm_tran_routine_header.category_id',$request->category_id);
+          }
         
 
           $shedule_list =$shedule_list->where('adm_tran_routine_header.client_id',Auth::User()->client_id);
@@ -696,6 +699,7 @@ class RoutineController extends Controller
             adm_tran_routine_header.end_time as end_time,
             users.full_name as teacher,
             s.name as teacher_section,
+            rc.name as category_name,
             CASE
               WHEN CONCAT(adm_tran_routine_header.end_date, " ", adm_tran_routine_header.end_time) < NOW() 
               THEN "EXP"
@@ -806,7 +810,7 @@ class RoutineController extends Controller
 
         $this->data['programs'] = ProgramModel::getClientProgram();
         $this->data['term_list'] = Terms::getClientTerms();
-
+        $this->data['categories'] = RoutineCategory::where('client_id', Auth::user()->client_id)->get();
         $this->data['courses'] = Course::getClientCourse();
         $this->data['sections'] = SectionModel::getClientSection();
         $this->data['AWS_PATH_SHOW'] = $AWS_PATH_SHOW;
