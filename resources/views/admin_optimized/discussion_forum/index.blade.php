@@ -333,7 +333,6 @@
   <script>
         var likeRoute = "{{ route('discussion_forum.like') }}";
         var followRoute = "{{ route('discussion_forum.follow') }}";
-        var followingRoute = "{{ route('discussion_forum.following') }}";
         var indexRoute = "{{ route('discussion_forum.index') }}";
         var deleteRoute = "{{ route('discussion_forum.delete') }}";
         var replyRoute = "{{ route('discussion_forum.replyComment') }}";

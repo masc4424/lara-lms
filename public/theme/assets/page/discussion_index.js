@@ -399,21 +399,21 @@ $('.reset').on('click', function(e) {
     window.location.href = $(this).attr('href') || window.location.pathname;
 });
 
-// Updated AJAX for filtering without full page reload
-$(document).on('click', '#following-button', function(e) {
-    e.preventDefault();
 
-    $.ajax({
-        url: followingRoute,
-        type: 'GET',
-        success: function(response) {
-            $('#discussion-container').html(response);
-        },
-        error: function(xhr) {
-            console.log('Error:', xhr);
-        }
-    });
-});
+// $(document).on('click', '#following-button', function(e) {
+//     e.preventDefault();
+
+//     $.ajax({
+//         url: followingRoute,
+//         type: 'GET',
+//         success: function(response) {
+//             $('#discussion-container').html(response);
+//         },
+//         error: function(xhr) {
+//             console.log('Error:', xhr);
+//         }
+//     });
+// });
 
 
 

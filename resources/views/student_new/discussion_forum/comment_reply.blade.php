@@ -258,8 +258,10 @@
                         @endif
 
                         
-                        <!-- Level 1 actions -->
-                        <span class="d-flex align-items-center justify-content-end" style="font-size:13px;">
+                       
+                      </div>
+                       <!-- Level 1 actions -->
+                       <span class="d-flex align-items-center mt-3" style="font-size:13px;">
                             <a href="javascript:void(0);" 
                                 class="text-black me-3 replyPersonal" 
                                 data-forum-id="{{ $comment->forum_post_id }}" 
@@ -302,7 +304,6 @@
                                 </ul>
                             </div>
                         </span>
-                      </div>
 
                         <div class="personal-reply-box"></div>
                         <div class="edit-comment"></div>
@@ -341,8 +342,10 @@
                                                         Your browser does not support the audio tag.
                                                     </audio>
                                                 @endif
-                                                <!-- Level 2 actions -->
-                                                <span class="d-flex align-items-center justify-content-end" style="font-size:13px;">
+                                                
+                                           </div>
+                                           <!-- Level 2 actions -->
+                                           <span class="d-flex align-items-center mt-3" style="font-size:13px;">
                                                     <a href="javascript:void(0);" 
                                                         class="text-black me-3 replyPersonal" 
                                                         data-forum-id="{{ $reply->forum_post_id }}" 
@@ -383,7 +386,6 @@
                                                             </li>                                                                </ul>
                                                     </div>
                                                 </span>
-                                           </div>
                                                 <div class="personal-reply-box"></div>
                                                 <div class="edit-comment"></div>
 
@@ -422,8 +424,10 @@
                                                                                 Your browser does not support the audio tag.
                                                                             </audio>
                                                                         @endif
-                                                                        <!-- Level 3 actions -->
-                                                                        <span class="d-flex align-items-center justify-content-end" style="font-size:13px;">
+                                                                        
+                                                                         </div>
+                                                                         <!-- Level 3 actions -->
+                                                                        <span class="d-flex align-items-center mt-3" style="font-size:13px;">
                                                                             <a href="javascript:void(0);" 
                                                                                 class="text-black me-3 replyPersonal" 
                                                                                 data-forum-id="{{ $comment->forum_post_id }}" 
@@ -464,7 +468,6 @@
                                                                                     </li>                                                                                            </ul>
                                                                             </div>
                                                                           </span>
-                                                                         </div>
                                                                         <div class="personal-reply-box"></div>
                                                                         <div class="edit-comment"></div>
                                                                         <!-- Level 4 Comments (New) -->
@@ -501,8 +504,10 @@
                                                                                                         Your browser does not support the audio tag.
                                                                                                     </audio>
                                                                                                 @endif
+                                                                                                
+                                                                                                </div>
                                                                                                 <!-- Level 4 actions -->
-                                                                                                <span class="d-flex align-items-center justify-content-end" style="font-size:13px;">
+                                                                                                <span class="d-flex align-items-center mt-3" style="font-size:13px;">
                                                                                                     <a href="javascript:void(0);" 
                                                                                                         class="text-black me-3 replyPersonal" 
                                                                                                         data-forum-id="{{ $comment->forum_post_id }}" 
@@ -542,7 +547,6 @@
                                                                                                             </li>                                                                                                                </ul>
                                                                                                     </div>
                                                                                                   </span>
-                                                                                                </div>
                                                                                                 <div class="personal-reply-box"></div>
                                                                                                 <div class="edit-comment"></div>
 
@@ -580,8 +584,10 @@
                                                                                                                                 Your browser does not support the audio tag.
                                                                                                                             </audio>
                                                                                                                         @endif
+                                                                                                                        
+                                                                                                                        </div>
                                                                                                                         <!-- Level 5 actions -->
-                                                                                                                        <span class="d-flex align-items-center justify-content-end" style="font-size:13px;">
+                                                                                                                        <span class="d-flex align-items-center mt-3" style="font-size:13px;">
                                                                                                                             <a href="javascript:void(0);" 
                                                                                                                                 class="text-black me-3 replyPersonal" 
                                                                                                                                 data-forum-id="{{ $fifthReply->forum_post_id }}" 
@@ -622,7 +628,6 @@
                                                                                                                                     </li>                                                                                                                                        </ul>
                                                                                                                             </div>
                                                                                                                           </span>
-                                                                                                                        </div>
                                                                                                                         <div class="personal-reply-box"></div>
                                                                                                                         <div class="edit-comment"></div>
 
