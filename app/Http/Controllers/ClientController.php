@@ -37,7 +37,8 @@ use App\ClientSettingsValueModel;
 use App\Models\ActivityLog;
 use DataTables;
 
-
+use GuzzleHttp;
+use Laravel\Passport\Client;
 use App\Helpers\ImageHelper;
 
 
@@ -510,7 +511,41 @@ class ClientController extends Controller
         if($request->file('full_logo')){
           $file = $request->file('full_logo');
           $filename3 = ImageHelper::file_upload_with_prefix($file,'client_logo','l3',$clientdata->full_logo);
-
+          try {
+            $auth_client = Client::find(2);
+            $client = new GuzzleHttp\Client();
+            $response = $client->post(CENTRAL_DOMAIN.'/api/arivoo/uploadClientLogo', [
+              'headers' => [
+                  'Accept' => 'application/json',
+              ],
+              'multipart' => [
+                [
+                  'name'     => 'client_id',
+                  'contents' => $auth_client->id
+                ],
+                [
+                  'name'     => 'client_secret',
+                  'contents' => $auth_client->secret
+                ],
+                [
+                  'name'     => 'lmsClientId',
+                  'contents' => Auth::User()->client_id
+                ],
+                [
+                  'name'     => 'filename',
+                  'contents' => $filename3
+                ],
+                [
+                  'name'     => 'clientLogo',
+                  'contents' => fopen($file->getPathname(), 'r'),
+                  'filename' => $filename3
+                ],
+              ]
+            ]);
+            dd($response->getBody()->getContents());
+          } catch (\GuzzleHttp\Exception\RequestException $e) {
+            dd($e->getMessage(), $e->getResponse() ? $e->getResponse()->getBody()->getContents() : 'No response');
+          }
         }
 
         if($request->file('fav_icon')){
