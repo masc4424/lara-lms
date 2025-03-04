@@ -22,7 +22,7 @@ use App\RoutineModel;
 use App\OMPRoutineModel;
 use App\HolyDayCalendar;
 use App\CommonModel;
-
+use App\Models\ActivityLog;
 
 
 class RoutineController extends Controller
@@ -299,7 +299,7 @@ class RoutineController extends Controller
 
           if($insert_id)
           {
-            ActivityLog::create_activity_log('create', 'OMP Routine Model', $insertId);
+            ActivityLog::create_activity_log('create', 'OMP Routine Model', $insert_id);
             DB::commit();
 
            
