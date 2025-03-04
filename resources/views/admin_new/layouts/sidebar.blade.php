@@ -649,7 +649,7 @@
     @if(permissionCheck(['certificate_list','marking_scheme_list','gradebook_list','marksheet_list','All Permission']))
     <li class="menu-item {{ Nav::hasSegment(['grading-certificate'], 1, 'active open') }}">
       <a href="javascript:void(0);" class="menu-link menu-toggle">
-        <i class="menu-icon tf-icons ti ti-calendar-stats"></i>
+        <i class="menu-icon tf-icons ti ti-award"></i>
         <div data-i18n="{{ __('adminstaticword.Results') }}">{{ __('adminstaticword.Results') }} </div>
       </a>
       <ul class="menu-sub">
