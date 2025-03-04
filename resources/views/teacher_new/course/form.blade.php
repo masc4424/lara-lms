@@ -75,7 +75,7 @@
         </li>
       @endif
 
-      @if(permissionCheck(['under_development','All Permission']))
+      @if(permissionCheck(['teacher_course_projects','All Permission']))
        <li class="nav-item">
           <a href="{{route('teacher.course.projects',$row->id)}}" class="nav-link {{ Nav::isResource('teacher/course-mgt/projects') }}" role="tab">
             Projects

@@ -19,6 +19,8 @@ use App\Setting;
 use Validator;
 use Hash;
 
+use App\Helpers\ImageHelper;
+
 class LoginController extends BaseController
 {
 	use IssueTokenTrait;
@@ -351,6 +353,46 @@ class LoginController extends BaseController
 			}
 		}
 	}
+
+  public function uploadClientLogo(Request $request)
+  {
+    $validator = Validator::make($request->all(), [
+			'lmsClientId' => 'required',
+      'filename' => 'required'
+		]);
+		if($validator->fails()) 
+		{
+			return $this->sendError('Invalid Input', 403);
+		}
+		else 
+		{
+      try {
+        if($this->client->id == $request->client_id && $this->client->secret == $request->client_secret)
+        {
+          $lmsClientId = $request->lmsClientId;
+          $req_filename = $request->filename;
+          $clientdata = ClientModel::find($lmsClientId);
+          if($request->file('clientLogo')) {
+            $file = $request->file('clientLogo');
+            $filename = ImageHelper::file_reupload_without_s3($file,'client_logo2',$req_filename, NULL);
+            if($filename)
+            {
+              $saveData['full_logo']=$filename;
+              //ClientModel::where('client_id',$lmsClientId)->update($saveData);
+              return $this->sendResponse('','', 'array');
+            }
+          }
+        }
+        else
+        {
+          return $this->sendError('Invalid Client ID or Secret', 401);
+        }
+      }
+      catch(Exception $e) {
+        return $this->sendError('Forbidden', 403);
+      }
+		}
+  }
 
 	public function logoutApi()
 	{

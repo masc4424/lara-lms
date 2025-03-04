@@ -114,7 +114,7 @@ class RoutineController extends Controller
                           if($request->section)
                           {
                            
-                            $class_event =  $class_event->where('routine.section_id',$request->section);
+                            $class_event =  $class_event->where('rhs.section_id',$request->section);
 
                           }
                           // if(Auth::User()->user_type == 'c')
