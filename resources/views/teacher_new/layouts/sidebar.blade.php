@@ -24,10 +24,10 @@
     </a>
   </li>
   @endif
-  <li class="menu-item {{ Nav::isRoute('teacher.lession_plan.index') }}">
-    <a href="{{route('teacher.lession_plan.index')}}" class="menu-link">
-        <i class="menu-icon tf-icons ti ti-messages" aria-hidden="true"></i>
-        <div data-i18n="Lession Plan">Lession Plan</div>
+  <li class="menu-item {{ Nav::isRoute('teacher.lesson_plan.index') }}">
+    <a href="{{route('teacher.lesson_plan.index')}}" class="menu-link">
+        <i class="menu-icon tf-icons ti ti-subtask" aria-hidden="true"></i>
+        <div data-i18n="Lession Plan">Lesson Plan</div>
     </a>
   </li>
 

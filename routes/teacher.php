@@ -98,6 +98,12 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 	        Route::any('/{id}/remove-student/{sid}','CourseController@remove_students_by_section')->name('teacher.course.remove_students_by_section');
 	        Route::any('/{id}/section/{sid}','CourseController@section_student')->name('teacher.course.section_student');
 	    });
+			Route::prefix('lesson-plan')->group(function (){
+				Route::any('/{id}','LessonPlanController@lessonPlan')->name('teacher.course.lesson_plan')->where('id', '[0-9]+');
+				Route::any('/view-details-info', 'LessonPlanController@showSideModal')->name('teacher.course.showModal');
+
+				
+			});
 
 			Route::any('student-progress/{cid}/{student_id}','CourseProgressController@index')->name('teacher.course.student_progress');
 			Route::any('fetch-student-progress','CourseProgressController@fetch_student_progress')->name('teacher.course.fetch_student_progress');
@@ -538,12 +544,12 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::any('/individual-marks-update', 'CustomMarksController@individualMarksUpdate')->name('teacher.custom-marks.individualMarksUpdate');
 	});
 
-	Route::prefix('lession-plan')->group(function () {
-		Route::any('/', 'LessionPlanController@index')->name('teacher.lession_plan.index');
-		Route::any('/course', 'LessionPlanController@course_select')->name('teacher.lession_plan.course_selection');
-		Route::any('/lession_plan', 'LessionPlanController@lession_plan_index')->name('teacher.lession_plan.lession_plan_index');
-		Route::any('/lession_plan/create', 'LessionPlanController@create_lession_plan')->name('teacher.lession_plan.create_lession_plan');
-
+	Route::prefix('lesson-plan')->group(function () {
+		Route::any('/', 'LessonPlanController@index')->name('teacher.lesson_plan.index');
+		Route::any('/course', 'LessonPlanController@course_select')->name('teacher.lesson_plan.course_selection');
+		Route::any('/lesson_plan', 'LessonPlanController@lesson_plan_index')->name('teacher.lesson_plan.lesson_plan_index');
+		Route::any('/lesson_plan-create', 'LessonPlanController@create_lesson_plan')->name('teacher.lesson_plan.create_lesson_plan');
+		Route::any('/pop-quiz', 'LessonPlanController@pop_quiz')->name('teacher.lesson_plan.pop_quiz');
 	});
 	
 	

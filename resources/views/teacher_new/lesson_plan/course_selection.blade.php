@@ -23,7 +23,7 @@
 @endif
 <div class="d-flex mb-3">
   <span>
-    <a href="{{ route('teacher.lession_plan.index') }}" class="text-dark d-flex align-items-center">
+    <a href="{{ route('teacher.lesson_plan.index') }}" class="text-dark d-flex align-items-center">
       <i class="ti ti-arrow-left me-2"></i>
     </a>
   </span>
@@ -38,7 +38,7 @@
 <div class="card p-4">
   <div class="mb-3">
     <label for="course" class="form-label">Course<span class="text-danger">*</span></label>
-    <select id="course" class="form-select">
+    <select id="course" class="form-select select2">
       <option selected>Select</option>
       <option value="1">Course 1</option>
       <option value="2">Course 2</option>
@@ -46,10 +46,10 @@
   </div>
   <div class="d-flex justify-content-end">
    
-    <a href="{{ route('teacher.lession_plan.index') }}" class="btn bg-label-danger me-2">
+    <a href="{{ route('teacher.lesson_plan.index') }}" class="btn bg-label-danger me-2">
       Cancel
     </a>
-    <a href="{{route('teacher.lession_plan.lession_plan_index')}}" class="btn btn-primary">
+    <a href="{{route('teacher.lesson_plan.lesson_plan_index')}}" class="btn btn-primary">
      Next
     </a>
   </div>
@@ -59,6 +59,5 @@
 @endsection
 
 @section('scripts')
-<script>
-</script>
+<script src='{{asset(theme."assets/page/teacher/course_selection.js")}}'></script>
 @endsection

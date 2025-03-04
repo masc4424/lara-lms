@@ -55,7 +55,12 @@
           Students
         </a>
       </li>
-      
+      <li class="nav-item">
+          <a href="{{route('teacher.course.lesson_plan', $row->id)}}" class="nav-link {{ Nav::isResource('teacher/course-mgt/lesson-plan') }}" role="tab">
+              Lesson Plan
+          </a>
+      </li>
+
       
       <!-- <li class="nav-item">
         <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#navs-justified-examination" aria-controls="navs-justified-home" aria-selected="true">
