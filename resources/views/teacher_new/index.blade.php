@@ -136,7 +136,11 @@ use Carbon\Carbon;
                                   <a class="btn btn-primary btn-sm waves-effect waves-light" href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Mark Attendance</a>
                                 @endif
                             @else
-                                <a class="btn btn-primary btn-sm waves-effect waves-light" href="{{route('teacher.routine.join_online_class',$value->routine_id)}}" style="float: right">Join here</a>
+                                <span class="d-flex">
+                                    <a class="btn btn-primary btn-sm waves-effect waves-light me-2 align-content-center" href="{{route('teacher.routine.join_online_class',$value->routine_id)}}" style="float: right">Join here</a>
+                                    <a class="btn btn-sm waves-effect rounded-circle bg-label-primary" href="{{route('teacher.routine.join_online_class',$value->routine_id)}}" style="float: right"><i class="ti ti-subtask"></i></a>
+                                </span>
+                                
                             @endif
                         </td>
                         @elseif(($current_time > $end_time))

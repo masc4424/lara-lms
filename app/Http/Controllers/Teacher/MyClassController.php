@@ -647,6 +647,20 @@ class MyClassController extends Controller
     }
     return view(view_teacher.'.myclass.play_recording', $this->data);
   }
-
+  public function myclass_lessonPlan(Request $request)
+  {
+    return view(view_teacher.'.myclass.myclass_lesson_plan'); 
+        
+  }
+  public function myclass_addlessonPlan(Request $request)
+  {
+    return view(view_teacher.'.myclass.add_lesson'); 
+        
+  }
+  public function myclass_showModalLessonPlan(Request $request)
+  {
+    $returnHTML = view(view_teacher.'.myclass.add_lesson_view')->render();
+    return response()->json(array('success' => true, 'html'=>$returnHTML) );        
+  }
   
 }
