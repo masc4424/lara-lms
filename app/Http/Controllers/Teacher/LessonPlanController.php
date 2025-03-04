@@ -8,6 +8,7 @@ use Auth;
 use DB;
 use Carbon\Carbon;
 use App\User;
+use App\Course;
 use App\common\Utils;
 use DateTime;
 use DataTables;
@@ -40,5 +41,39 @@ class LessonPlanController extends Controller
       return view(view_teacher.'.lesson_plan.pop_quiz_create'); 
           
     }
+    public function lessonPlan(Request $request, $id)
+    {
+        $userId = Auth::User()->id;
+        $course = Course::find($id);
+
+     
+        $this->data['custom_js'] = 'view_details.js';
+        $this->data['row'] = $course;
+        $this->data['title'] = __('adminstaticword.LessonPlan');
+    
+        if ($request->ajax()) {
+         
+            return \Response::json(['html' => 'Your HTML content here']);
+        } else {
+        
+            $this->data['tab_content'] = view(view_teacher.'.course.tabs.lesson_plan', $this->data)->render();
+            return view(view_teacher.'.course.form', $this->data);
+        }
+    }
+    public function showSideModal(Request $request)
+    {
+        try {
+            $returnHTML = view(view_teacher . '.course.tabs.view_details_side_modal')->render();
+    
+            return response()->json([ 'success' => true, 'html' => $returnHTML ]);
+    
+        } catch (Exception $e) {
+            \Log::error('showSideModal Error: ' . $e->getMessage());
+            return response()->json(['success' => false, 'errors' => 'Failed to load modal.'], 500);
+        }
+    }
+    
+
+
 
 }

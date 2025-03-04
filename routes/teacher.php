@@ -98,6 +98,12 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 	        Route::any('/{id}/remove-student/{sid}','CourseController@remove_students_by_section')->name('teacher.course.remove_students_by_section');
 	        Route::any('/{id}/section/{sid}','CourseController@section_student')->name('teacher.course.section_student');
 	    });
+			Route::prefix('lesson-plan')->group(function (){
+				Route::any('/{id}','LessonPlanController@lessonPlan')->name('teacher.course.lesson_plan')->where('id', '[0-9]+');
+				Route::any('/view-details-info', 'LessonPlanController@showSideModal')->name('teacher.course.showModal');
+
+				
+			});
 
 			Route::any('student-progress/{cid}/{student_id}','CourseProgressController@index')->name('teacher.course.student_progress');
 			Route::any('fetch-student-progress','CourseProgressController@fetch_student_progress')->name('teacher.course.fetch_student_progress');
