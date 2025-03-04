@@ -122,28 +122,29 @@ class MyClassController extends Controller
                     if(Carbon::parse($row->date)->isToday())
                     {
                       if(($current_time > $start_time)&&($current_time < $end_time) ){
-                          return '<a href="' . route('student.routine.join_online_class', $row->routine_id) . '" class="btn btn-danger">
+                          return '<div class="d-flex">
+                                  <a href="' . route('student.routine.join_online_class', $row->routine_id) . '" class="btn btn-danger me-2">
                                       Join Here
                                   </a>
-                                  <a class="btn btn-sm waves-effect rounded-circle bg-label-primary" href="" style="float: right"><i class="ti ti-subtask"></i></a>
-                                  ';
+                                  <a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-50" href="" style="float: right"><i class="ti ti-subtask"></i></a>
+                                  </div>';
                           
                       } 
                       else {
-                        return '<div class="d-inline-block">
-                        <span class="btn btn-secondary disabled">Join</span>
+                        return '<div class="d-flex">
+                        <span class="btn btn-secondary me-2 disabled">Join</span>
                                 <a class="btn btn-sm waves-effect rounded-circle bg-label-primary" href="" style="float: right"><i class="ti ti-subtask"></i></a>
                         </div> ';
                       }
                     } else {
-                     return '<div class="d-inline-block">
-                     <span class="btn btn-secondary disabled">Join</span>
-                            <a class="btn btn-sm waves-effect rounded-circle bg-label-primary" href="" style="float: right"><i class="ti ti-subtask"></i></a>
+                     return '<div class="d-flex">
+                     <span class="btn btn-secondary me-2 disabled">Join</span>
+                            <a class= "align-items-center bg-label-primary btn btn-sm d-flex h-auto rounded-circle w-75 waves-effect" href="" style="float: right"><i class="ti ti-subtask"></i></a>
                      </div>';
                     }
 
                   } else {
-                      return $btn = '<div class="d-inline-block">
+                      return $btn = '<div class="d-flex">
                           <a href="javascript:void(0);" class="btn btn-primary form-open" data-action="'.route("student.myclass.completed.view_location", array($row->routine_header_id, $row->routine_id)).'?type=upcoming">Location</a>
                         </div>';
                   }
@@ -455,4 +456,6 @@ class MyClassController extends Controller
     //dd($this->data['recordings']);
     return view(view_student.'.myclass.play_recording', $this->data);
   }
+
+  
 }
