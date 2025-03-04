@@ -4,7 +4,7 @@
   <a href="javascript:void(0);" class="text-black">Routine Management</a>
 </li>
 @endsection
-@section('title', __('adminstaticword.Routine'))
+@section('title', __('adminstaticword.Calendar'))
 @section('stylesheets')
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/fullcalendar/fullcalendar.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
