@@ -662,5 +662,26 @@ class MyClassController extends Controller
     $returnHTML = view(view_teacher.'.myclass.add_lesson_view')->render();
     return response()->json(array('success' => true, 'html'=>$returnHTML) );        
   }
+  public function myclass_lessonPlan_live(Request $request)
+  {
+    return view(view_teacher.'.myclass.myclass_lesson_plan_live'); 
+        
+  }
+
+  public function endQuiz(Request $request)
+  {
+    $formHtml = view(view_teacher . '.myclass.end_quiz')->render();
+    return response()->json(['html' => $formHtml, 'action' => route('teacher.course.end_quiz')]);
+  }
+  public function view_quiz_review(Request $request)
+  {
+    return view(view_teacher.'.myclass.view_quiz_review'); 
+        
+  }
+  public function quiz_response(Request $request)
+  {
+    return view(view_teacher.'.myclass.quiz_response'); 
+        
+  }
   
 }

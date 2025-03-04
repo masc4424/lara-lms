@@ -95,8 +95,10 @@
     </div>
 </div>
 
+
 @endsection
 
 @section('scripts')
 <script src='{{asset(theme."assets/page/teacher/myclass_add_lesson.js")}}'></script>
+
 @endsection
