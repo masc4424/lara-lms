@@ -52,7 +52,7 @@
           {{__('adminstaticword.Registration')}}
         </button>
         @endif
-        @if(permissionCheck(['under_development']))
+        @if(permissionCheck(['bulkimport_student_reg']))
         <button type="button" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','student_register')}}" data-title="Bulk Import - Student Registration">Bulk Register</button>
         @endif
       </div>
