@@ -124,13 +124,22 @@ class MyClassController extends Controller
                       if(($current_time > $start_time)&&($current_time < $end_time) ){
                           return '<a href="' . route('student.routine.join_online_class', $row->routine_id) . '" class="btn btn-danger">
                                       Join Here
-                                  </a>';
+                                  </a>
+                                  <a class="btn btn-sm waves-effect rounded-circle bg-label-primary" href="" style="float: right"><i class="ti ti-subtask"></i></a>
+                                  ';
+                          
                       } 
                       else {
-                        return '<span class="btn btn-secondary disabled">Join</span>';
+                        return '<div class="d-inline-block">
+                        <span class="btn btn-secondary disabled">Join</span>
+                                <a class="btn btn-sm waves-effect rounded-circle bg-label-primary" href="" style="float: right"><i class="ti ti-subtask"></i></a>
+                        </div> ';
                       }
                     } else {
-                     return '<span class="btn btn-secondary disabled">Join</span>';
+                     return '<div class="d-inline-block">
+                     <span class="btn btn-secondary disabled">Join</span>
+                            <a class="btn btn-sm waves-effect rounded-circle bg-label-primary" href="" style="float: right"><i class="ti ti-subtask"></i></a>
+                     </div>';
                     }
 
                   } else {
