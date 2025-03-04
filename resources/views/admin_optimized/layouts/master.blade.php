@@ -34,6 +34,7 @@
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.min.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/typeahead-js/typeahead.min.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/spinkit/spinkit.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.css")}}' />
 
     @yield('stylesheets')
     <!-- Custom CSS -->
@@ -512,6 +513,8 @@
     <script src='{{asset(theme."assets/vendor/libs/i18n/i18n.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/typeahead-js/typeahead.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/js/menu.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.js")}}'></script>
+
     <!-- endbuild -->
 
     <!-- Vendors JS -->
