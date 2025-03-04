@@ -67,7 +67,7 @@
   </li>
   @endif
 
-  @if(permissionCheck(['under_development','All Permission']))
+  @if(permissionCheck(['marksheet_list','All Permission']))
     <li class="menu-item {{ Nav::isRoute(['teacher.grading-certificate.marksheet.index','teacher.custom-marks.assessment', 'teacher.custom-marks.assesment_student']) }}">
       <a href="{{route('teacher.grading-certificate.marksheet.index')}}" class="menu-link">
         <i class="menu-icon tf-icons ti ti-notes"></i>
