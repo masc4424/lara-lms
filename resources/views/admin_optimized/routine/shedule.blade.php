@@ -97,6 +97,16 @@
                   </select>
               </div>
             </div>
+            <div class="col-md-3 mb-3">
+              <div class="form-group">
+                  <select id="category_id" name="category_id" class="form-select select2" data-allow-clear="true" data-placeholder="All Categories">
+                      <option value="">Category</option>
+                      @foreach($categories as $category)
+                      <option value="{{ $category->category_id }}">{{ $category->name }}</option>
+                      @endforeach
+                  </select>
+              </div>
+            </div>
           </div>
           <div class="justify-content-center mt-3 text-center">
             <a href="" class="btn btn-label-primary waves-effect">
@@ -119,6 +129,7 @@
       <thead>
         <tr>
           <th>{{ __('adminstaticword.SlNo') }}</th>
+          <th>Category</th>
           <th>{{ __('adminstaticword.Term') }} {{ __('adminstaticword.Title') }}</th>
           <th>{{ __('adminstaticword.Semester') }}</th>
           <th>{{ __('adminstaticword.Title') }}</th>

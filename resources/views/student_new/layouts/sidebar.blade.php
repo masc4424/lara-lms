@@ -40,7 +40,7 @@
   </li>
 
   
-  @if(permissionCheck(['under_development','All Permission']))
+  @if(permissionCheck(['marksheet_list','All Permission']))
     <li class="menu-item {{ Nav::hasSegment('marksheet', 2, 'active open') }}">
       <a href="{{route('student.marksheet')}}" class="menu-link">
         <i class="menu-icon tf-icons ti ti-notes" aria-hidden="true"></i>

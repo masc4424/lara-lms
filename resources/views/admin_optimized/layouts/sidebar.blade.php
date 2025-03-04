@@ -34,7 +34,7 @@
   </li>
   @endif
   <!-- Setup -->
-  @if(permissionCheck(['step_of_lms_list','master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_degree_type','master_setup_result_formate_header','client_settings','venue_list','All Permission']))
+  @if(permissionCheck(['step_of_lms_list','master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_routine_categories','master_setup_degree_type','master_setup_result_formate_header','client_settings','venue_list','All Permission']))
   <li class="menu-item {{ Nav::hasSegment(['setup','faq'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-settings"></i>
@@ -53,7 +53,7 @@
       @endif
 
       <!-- Master Setup -->
-      @if(permissionCheck(['master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_degree_type','master_setup_result_formate_header','All Permission']))
+      @if(permissionCheck(['master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_degree_type','master_setup_result_formate_header','master_setup_routine_categories','All Permission']))
       <li class="menu-item {{ Nav::hasSegment(['master-setup','faq_create','faq_edit','master_setupfaq_details'], 2, 'active open') }}">
         <a href="{{route('master_setup.index')}}" class="menu-link">
           <i class="menu-icon tf-icons ti ti-settings"></i>
@@ -639,7 +639,7 @@
   @endif
 
   <!-- Certificate and grading  -->
-  @if(permissionCheck(['under_development','marking_scheme_list','gradebook_list','All Permission']))
+  @if(permissionCheck(['certificate_list','marking_scheme_list','gradebook_list','marksheet_list','All Permission']))
     <li class="menu-item {{ Nav::hasSegment(['grading-certificate'], 1, 'active open') }}">
       <a href="javascript:void(0);" class="menu-link menu-toggle">
         <i class="menu-icon tf-icons ti ti-calendar-stats"></i>
@@ -664,7 +664,7 @@
           </li>
         @endif
 
-        @if(permissionCheck(['under_development','All Permission']))
+        @if(permissionCheck(['marksheet_list','All Permission']))
           <li class="menu-item {{ Nav::hasSegment(['marksheet'], 2) }}">
             <a href="{{route('grading-certificate.marksheet.index')}}" class="menu-link">
               <i class="menu-icon tf-icons ti ti-stack-2"></i>
@@ -673,7 +673,7 @@
           </li>
         @endif
 
-        @if(permissionCheck(['under_development','All Permission']))
+        @if(permissionCheck(['certificate_list','All Permission']))
           <li class="menu-item {{ Nav::hasSegment(['certificates'], 2) }}">
             <a href="{{route('grading-certificate.certificates.index')}}" class="menu-link">
               <i class="menu-icon tf-icons ti ti-stack-2"></i>
