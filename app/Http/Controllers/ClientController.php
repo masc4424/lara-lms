@@ -538,7 +538,8 @@ class ClientController extends Controller
                 [
                   'name'     => 'clientLogo',
                   'contents' => fopen($file->getPathname(), 'r'),
-                  'filename' => $filename3
+                  'filename' => $filename3,
+                  'headers'  => ['Content-Type' => $file->getMimeType()]
                 ],
               ]
             ]);
