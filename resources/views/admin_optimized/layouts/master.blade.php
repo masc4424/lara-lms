@@ -34,6 +34,7 @@
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.min.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/typeahead-js/typeahead.min.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/spinkit/spinkit.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.css")}}' />
 
     @yield('stylesheets')
     <!-- Custom CSS -->
@@ -329,7 +330,7 @@
                       </li>
                       <li>
                         <a class="dropdown-item" href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                          <i class="ti ti-logout me-2 ti-sm"></i>
+                          <i class="ti ti-logout-2 me-2 ti-sm"></i>
                           <span class="align-middle">Log Out</span>
                         </a>
                         <form id="logout-form" action="{{ route('logout') }}" method="POST">
@@ -512,6 +513,8 @@
     <script src='{{asset(theme."assets/vendor/libs/i18n/i18n.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/typeahead-js/typeahead.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/js/menu.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.js")}}'></script>
+
     <!-- endbuild -->
 
     <!-- Vendors JS -->

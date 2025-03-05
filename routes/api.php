@@ -23,6 +23,7 @@ Route::prefix('arivoo')->group(function (){
 	Route::post('forgotPassword', 'Api\Auth\LoginController@forgotApi');
 	Route::post('validateOtp', 'Api\Auth\LoginController@verifyApi');
 	Route::post('resetPassword', 'Api\Auth\LoginController@resetApi');
+  Route::post('uploadClientLogo', 'Api\Auth\LoginController@uploadClientLogo');
 
 	/* App Version */
 	Route::post('getAppVersion','Api\Auth\LoginController@getAppVersion');

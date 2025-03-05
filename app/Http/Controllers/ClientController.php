@@ -37,7 +37,8 @@ use App\ClientSettingsValueModel;
 use App\Models\ActivityLog;
 use DataTables;
 
-
+use GuzzleHttp;
+use Laravel\Passport\Client;
 use App\Helpers\ImageHelper;
 
 
@@ -510,7 +511,6 @@ class ClientController extends Controller
         if($request->file('full_logo')){
           $file = $request->file('full_logo');
           $filename3 = ImageHelper::file_upload_with_prefix($file,'client_logo','l3',$clientdata->full_logo);
-
         }
 
         if($request->file('fav_icon')){
