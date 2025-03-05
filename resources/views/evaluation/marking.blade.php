@@ -246,6 +246,10 @@ use App\Helpers\ImageHelper;
                     <div id="autosize-demo" rows="3" class="form-control">
                       {!! $value->desc_ans1 !!}
                     </div>
+                    @else
+                    <div id="autosize-demo" rows="3" class="form-control">
+                      No answer given
+                    </div>
                     @endif
                   </div>
                 </div>
