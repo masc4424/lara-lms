@@ -61,7 +61,7 @@ class GradeBookController extends Controller
                 
             if ($course_id) {
                 $this->data['header_data'] = DB::select('call active_course_grade_book_info(?)', [$course_id]);
-
+                //dd($this->data['header_data']);
                 $hdata = collect($this->data['header_data']);
                 $this->data['header_indexes'] = $hdata->keys()->toArray();
 
@@ -76,6 +76,7 @@ class GradeBookController extends Controller
                 }
                 $this->data['gd_student_list'] = $groupedData;
             }
+            //dd($this->data['gd_student_list']);
 
             if(isset($request->percent)){
                 $this->data['percent'] = $request->percent;
