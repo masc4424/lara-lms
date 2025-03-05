@@ -96,7 +96,7 @@
   </div>
 </div>
 <div class="card">
-  <div class="card-datatable table-responsive" data-ajax-url="{{route('announcement.index')}}" data-page="{{__('adminstaticword.Announcement')}}">
+  <div class="card-datatable table-responsive overflow-visible" data-ajax-url="{{route('announcement.index')}}" data-page="{{__('adminstaticword.Announcement')}}">
     <table class="datatables-ajax table">
       <thead>
         <tr>
