@@ -126,7 +126,9 @@ class MyClassController extends Controller
                                   <a href="' . route('student.routine.join_online_class', $row->routine_id) . '" class="btn btn-danger me-2">
                                       Join Here
                                   </a>
-                                  <a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-50" href="" style="float: right"><i class="ti ti-subtask"></i></a>
+                                  <a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-50" 
+                                  href="'.route('student.routine.live_lesson_plan',$row->routine_id).'" 
+                                  style="float: right"><i class="ti ti-subtask"></i></a>
                                   </div>';
                           
                       } 
@@ -283,9 +285,14 @@ class MyClassController extends Controller
           ->addColumn('action', function ($row) {
 
               if ($row['routine_type'] === 'off') {
-                $btn = '<div class="d-inline-block">
+                $btn = '<div class="d-flex">
                           <a href="javascript:void(0);" class="btn btn-primary form-open" data-action="'.route("student.myclass.completed.view_location", array($row->routine_header_id, $row->routine_id)).'?type=completed">Location</a>
+                          <a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" 
+                            href="'.route('student.routine.completed_lesson_plan',$row->routine_id).'" 
+                            style="float: right"><i class="ti ti-subtask"></i>
+                          </a>
                         </div>';
+
               } else {
 
                 if ($row->is_conducted == 'y' && $row->recording != null) {
@@ -295,12 +302,20 @@ class MyClassController extends Controller
                               <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/>
                             </svg>
                           </a>
+                          <a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" 
+                            href="'.route('student.routine.completed_lesson_plan',$row->routine_id).'" 
+                            style="float: right"><i class="ti ti-subtask"></i>
+                          </a>
                         </div>';
                 } else {
                   $btn = '<div class="d-inline-block">                          
                           <button type="button" class="btn rounded-pill btn-icon btn-secondary waves-effect waves-light" title="No Recording available for this class">
                             <span class="ti ti-player-play-filled"></span>
                           </button>
+                          <a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" 
+                            href="'.route('student.routine.completed_lesson_plan',$row->routine_id).'" 
+                            style="float: right"><i class="ti ti-subtask"></i>
+                          </a>
                         </div>';
                 }
                 
@@ -457,5 +472,5 @@ class MyClassController extends Controller
     return view(view_student.'.myclass.play_recording', $this->data);
   }
 
-  
+
 }

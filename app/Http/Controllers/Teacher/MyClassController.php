@@ -516,6 +516,10 @@ class MyClassController extends Controller
                 $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
                           <i class="text-primary ti ti-dots-vertical"></i>
                        </a>
+                        <a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" 
+                          href="'.route('teacher.routine.completed_lesson_plan',$row->routine_id).'" 
+                          style="float: right"><i class="ti ti-subtask"></i>
+                        </a>
                        <div class="dropdown-menu dropdown-menu-end m-0">';
                   if ($row->recording != null) {
                       $btn .= '<a href="javascript:void(0)" class="dropdown-item form-open" data-action="' . route('teacher.myclass.completed.upload_recording', $row->routine_id) . '" data-title="' . $row->title . '">Re-Upload Recording</a>';
@@ -529,6 +533,10 @@ class MyClassController extends Controller
 
                 
                  $btn .= '<a href="javascript:void(0)" class="btn btn-sm btn-icon text-secondary" data-title="'.$row->title.'"><i class="fa-solid fa-circle-arrow-up fa-2x"></i></a>
+                 <a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" 
+                    href="'.route('student.routine.completed_lesson_plan',$row->routine_id).'" 
+                    style="float: right"><i class="ti ti-subtask"></i>
+                  </a>
 
                  <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
                     <i class="text-primary ti ti-dots-vertical"></i>
@@ -545,7 +553,11 @@ class MyClassController extends Controller
               $btn .= '<a href="javascript:void(0)" class="btn btn-sm btn-icon text-primary form-open" title="View Location"
               data-action="'.route("teacher.myclass.scheduled.view_location", array($row->routine_header_id, $row->routine_id)).'?type=completed">
                 <i class="fa-solid fa-location-dot fa-2x"></i>
-              </a>';
+              </a>
+              <a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" 
+                            href="'.route('student.routine.completed_lesson_plan',$row->routine_id).'" 
+                            style="float: right"><i class="ti ti-subtask"></i>
+                          </a>';
       
               $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
                           <i class="text-primary ti ti-dots-vertical"></i>
@@ -648,5 +660,9 @@ class MyClassController extends Controller
     return view(view_teacher.'.myclass.play_recording', $this->data);
   }
 
-  
+  public function completed_lesson_plan(Request $request, $routine_id)
+  {
+          $this->data['routine_details'] = RoutineModel::find($routine_id);
+          return view(view_teacher.'.myclass.completed_lesson_plan', $this->data);
+  }
 }
