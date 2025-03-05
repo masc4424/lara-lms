@@ -3,7 +3,7 @@
 @section('breadcrumbs')
 @endsection
 
-@section('title', __('IP Logs'))
+@section('title', __('User Logs'))
 
 @section('stylesheets')
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
@@ -52,7 +52,7 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">IP Logs</h5>
+      <h5 class="card-header">User Logs</h5>
     </div>
   </div>
 </div>
