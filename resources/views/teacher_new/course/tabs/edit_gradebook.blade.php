@@ -90,7 +90,7 @@
             </div>
             <div>
                 <label class="switch switch-primary switch-sm me-0 mt-2">
-                  <input type="checkbox" class="switch-input" name="apply_grades_automatically" {{ $msh_details->grading_process == "i" ? 'disabled ' . ' checked' : '' }}>
+                  <input type="checkbox" class="switch-input" id="apply_grades_automatically" name="apply_grades_automatically" {{ $msh_details->grading_process == "i" ? 'disabled ' . ' checked' : '' }}>
                   <span class="switch-toggle-slider">
                       <span class="switch-on"></span>
                       <span class="switch-off"></span>
@@ -176,7 +176,7 @@
                             @elseif($value->nevigate_type == 'gre')
 
                             <td>
-                              <select id="select2Basic" name="grade[{{$value->user_id}}][{{$value->gc_marking_scheme_header_id}}][]" class="select2 form-select" style="width: 118px;" {{ $msh_details->grading_process == "i" ? 'disabled' : '' }}> 
+                              <select id="select2Basic" name="grade[{{$value->user_id}}][{{$value->gc_marking_scheme_header_id}}][]" class="select2 form-select gradeclass" style="width: 118px;" {{ $msh_details->grading_process == "i" ? 'disabled' : '' }}> 
                                 @if(isset($get_course_grade) && !empty($get_course_grade)) 
                                   <option value="">Apply</option>          
                                   @foreach($get_course_grade as $cg)
