@@ -1,0 +1,241 @@
+@extends(view_teacher.'/layouts.master')
+
+@section('body')
+
+@if(Session::has('success'))
+<div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
+  <span class="alert-icon alert-icon-lg text-primary me-2">
+    <i class="ti ti-check ti-sm"></i>
+  </span>
+  <div class="d-flex flex-column ps-1">
+    <h5 class="alert-heading mb-2">{{Session::get('success')}}</h5>
+    @if(Session::has('success_details'))
+    <p class="mb-0 text-black-50">
+      {{Session::get('success_details')}}
+    </p>
+    @php Session::forget('success_details'); @endphp
+    @endif
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+</div>
+@php Session::forget('success'); @endphp
+@endif
+<div class="container py-4">
+  <!-- Quiz Title Tabs -->
+  <ul class="nav nav-tabs" id="quizTabs">
+    <li class="nav-item">
+      <a class="nav-link active" id="quiz-a-tab" data-bs-toggle="tab" href="#quiz-a">Quiz Title A</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" id="quiz-b-tab" data-bs-toggle="tab" href="#quiz-b">Quiz Title B</a>
+    </li>
+  </ul>
+
+  <div class="tab-content px-0 bg-transparent">
+    <!-- Quiz A Content -->
+    <div class="tab-pane fade show active" id="quiz-a">
+      <ul class="nav nav-pills mb-4" id="responseTabs">
+        <li class="nav-item me-2">
+          <a class="nav-link active rounded-pill bg-primary" id="attempted-tab" data-bs-toggle="tab" href="#attempted">Attempted (23)</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link bg-label-primary rounded-pill" id="not-attempted-tab" data-bs-toggle="tab" href="#not-attempted">Not Attempted (8)</a>
+        </li>
+      </ul>
+
+      <div class="tab-content px-0 bg-transparent">
+        <div class="tab-pane fade show active" id="attempted">
+          <div class="row g-3">
+            <div class="col-6 col-md-4 col-lg-2 mb-3">
+              <div class="card text-center p-3 py-0">
+                <div class="d-flex justify-content-center">
+                  <img src="{{ asset('images/default/user.png') }}" class="avatar rounded-circle img-fluid">
+                </div>
+                <p class="fw-semibold mb-1">Shubhangi Krishna</p>
+                <p class="text-muted mb-1">SCORE</p>
+                <p class="fw-bold mb-2 text-primary">
+                  <span class="display-6">5</span><span class="fs-5">/5</span>
+                </p>
+              </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2 mb-3">
+              <div class="card text-center p-3 py-0">
+                <div class="d-flex justify-content-center">
+                  <img src="{{ asset('images/default/user.png') }}" class="avatar rounded-circle img-fluid">
+                </div>
+                <p class="fw-semibold mb-1">Shubhangi Krishna</p>
+                <p class="text-muted mb-1">SCORE</p>
+                <p class="fw-bold mb-2 text-primary">
+                  <span class="display-6">5</span><span class="fs-5">/5</span>
+                </p>
+              </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2 mb-3">
+              <div class="card text-center p-3 py-0">
+                <div class="d-flex justify-content-center">
+                  <img src="{{ asset('images/default/user.png') }}" class="avatar rounded-circle img-fluid">
+                </div>
+                <p class="fw-semibold mb-1">Shubhangi Krishna</p>
+                <p class="text-muted mb-1">SCORE</p>
+                <p class="fw-bold mb-2 text-primary">
+                  <span class="display-6">5</span><span class="fs-5">/5</span>
+                </p>
+              </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2 mb-3">
+              <div class="card text-center p-3 py-0">
+                <div class="d-flex justify-content-center">
+                  <img src="{{ asset('images/default/user.png') }}" class="avatar rounded-circle img-fluid">
+                </div>
+                <p class="fw-semibold mb-1">Shubhangi Krishna</p>
+                <p class="text-muted mb-1">SCORE</p>
+                <p class="fw-bold mb-2 text-primary">
+                  <span class="display-6">5</span><span class="fs-5">/5</span>
+                </p>
+              </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2 mb-3">
+              <div class="card text-center p-3 py-0">
+                <div class="d-flex justify-content-center">
+                  <img src="{{ asset('images/default/user.png') }}" class="avatar rounded-circle img-fluid">
+                </div>
+                <p class="fw-semibold mb-1">Shubhangi Krishna</p>
+                <p class="text-muted mb-1">SCORE</p>
+                <p class="fw-bold mb-2 text-primary">
+                  <span class="display-6">5</span><span class="fs-5">/5</span>
+                </p>
+              </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2 mb-3">
+              <div class="card text-center p-3 py-0">
+                <div class="d-flex justify-content-center">
+                  <img src="{{ asset('images/default/user.png') }}" class="avatar rounded-circle img-fluid">
+                </div>
+                <p class="fw-semibold mb-1">Shubhangi Krishna</p>
+                <p class="text-muted mb-1">SCORE</p>
+                <p class="fw-bold mb-2 text-primary">
+                  <span class="display-6">5</span><span class="fs-5">/5</span>
+                </p>
+              </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2 mb-3">
+              <div class="card text-center p-3 py-0">
+                <div class="d-flex justify-content-center">
+                  <img src="{{ asset('images/default/user.png') }}" class="avatar rounded-circle img-fluid">
+                </div>
+                <p class="fw-semibold mb-1">Shubhangi Krishna</p>
+                <p class="text-muted mb-1">SCORE</p>
+                <p class="fw-bold mb-2 text-primary">
+                  <span class="display-6">5</span><span class="fs-5">/5</span>
+                </p>
+              </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2 mb-3">
+              <div class="card text-center p-3 py-0">
+                <div class="d-flex justify-content-center">
+                  <img src="{{ asset('images/default/user.png') }}" class="avatar rounded-circle img-fluid">
+                </div>
+                <p class="fw-semibold mb-1">Shubhangi Krishna</p>
+                <p class="text-muted mb-1">SCORE</p>
+                <p class="fw-bold mb-2 text-primary">
+                  <span class="display-6">5</span><span class="fs-5">/5</span>
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane fade" id="not-attempted">
+          <div class="row g-3">
+              <div class="col-6 col-md-4 col-lg-2 mb-3">
+                <div class="card text-center p-3 py-0">
+                  <div class="d-flex justify-content-center">
+                    <img src="{{ asset('images/default/user.png') }}" class="avatar rounded-circle img-fluid">
+                  </div>
+                  <p class="fw-semibold mb-1">Shubhangi Krishna</p>
+                  <p class="text-muted mb-1 fs-tiny">STATUS</p>
+                  <p class="fw-bold mb-2 text-warning">
+                    <span class="fs-3">NA</span>
+                  </p>
+                </div>
+              </div>
+              <div class="col-6 col-md-4 col-lg-2 mb-3">
+                <div class="card text-center p-3 py-0">
+                  <div class="d-flex justify-content-center">
+                    <img src="{{ asset('images/default/user.png') }}" class="avatar rounded-circle img-fluid">
+                  </div>
+                  <p class="fw-semibold mb-1">Shubhangi Krishna</p>
+                  <p class="text-muted mb-1 fs-tiny">STATUS</p>
+                  <p class="fw-bold mb-2 text-warning">
+                    <span class="fs-3">NA</span>
+                  </p>
+                </div>
+              </div>
+              <div class="col-6 col-md-4 col-lg-2 mb-3">
+                <div class="card text-center p-3 py-0">
+                  <div class="d-flex justify-content-center">
+                    <img src="{{ asset('images/default/user.png') }}" class="avatar rounded-circle img-fluid">
+                  </div>
+                  <p class="fw-semibold mb-1">Shubhangi Krishna</p>
+                  <p class="text-muted mb-1 fs-tiny">STATUS</p>
+                  <p class="fw-bold mb-2 text-warning">
+                    <span class="fs-3">NA</span>
+                  </p>
+                </div>
+              </div>
+              <div class="col-6 col-md-4 col-lg-2 mb-3">
+                <div class="card text-center p-3 py-0">
+                  <div class="d-flex justify-content-center">
+                    <img src="{{ asset('images/default/user.png') }}" class="avatar rounded-circle img-fluid">
+                  </div>
+                  <p class="fw-semibold mb-1">Shubhangi Krishna</p>
+                  <p class="text-muted mb-1 fs-tiny">STATUS</p>
+                  <p class="fw-bold mb-2 text-warning">
+                    <span class="fs-3">NA</span>
+                  </p>
+                </div>
+              </div>
+              <div class="col-6 col-md-4 col-lg-2 mb-3">
+                <div class="card text-center p-3 py-0">
+                  <div class="d-flex justify-content-center">
+                    <img src="{{ asset('images/default/user.png') }}" class="avatar rounded-circle img-fluid">
+                  </div>
+                  <p class="fw-semibold mb-1">Shubhangi Krishna</p>
+                  <p class="text-muted mb-1 fs-tiny">STATUS</p>
+                  <p class="fw-bold mb-2 text-warning">
+                    <span class="fs-3">NA</span>
+                  </p>
+                </div>
+              </div>
+              <div class="col-6 col-md-4 col-lg-2 mb-3">
+                <div class="card text-center p-3 py-0">
+                  <div class="d-flex justify-content-center">
+                    <img src="{{ asset('images/default/user.png') }}" class="avatar rounded-circle img-fluid">
+                  </div>
+                  <p class="fw-semibold mb-1">Shubhangi Krishna</p>
+                  <p class="text-muted mb-1 fs-tiny">STATUS</p>
+                  <p class="fw-bold mb-2 text-warning">
+                    <span class="fs-3">NA</span>
+                  </p>
+                </div>
+              </div>
+            
+           
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quiz B Content -->
+    <div class="tab-pane fade" id="quiz-b">
+      <p class="text-center text-muted">No responses yet for this quiz.</p>
+    </div>
+  </div>
+</div>
+
+
+
+@endsection
+
+@section('scripts')
+@endsection

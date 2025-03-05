@@ -1,0 +1,159 @@
+@extends(view_teacher.'/layouts.master')
+
+@section('body')
+
+@if(Session::has('success'))
+<div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
+  <span class="alert-icon alert-icon-lg text-success me-2">
+    <i class="ti ti-check ti-sm"></i>
+  </span>
+  <div class="d-flex flex-column ps-1">
+    <h5 class="alert-heading mb-2">{{Session::get('success')}}</h5>
+    @if(Session::has('success_details'))
+    <p class="mb-0 text-black-50">
+      {{Session::get('success_details')}}
+    </p>
+    @php Session::forget('success_details'); @endphp
+    @endif
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+</div>
+@php Session::forget('success'); @endphp
+@endif
+
+<div class="d-block align-items-center mb-2">
+  <span class="d-flex">
+    <a href="{{ route('teacher.lesson_plan.lesson_plan_index') }}" class="text-dark me-2">
+        <i class="fas fa-arrow-left"></i>
+    </a>
+    <small class="mb-0">12th Feb, 2025 at 2:30PM</small>
+  </span>
+  <span class="ms-3">
+    <small>Concrete & Raw Materials</small> &bull; <small class="ms-2">Offline</small> &bull; 
+    <small class="waves-light mt-2" data-bs-toggle="tooltip" data-bs-placement="right" title="2 section Section A Section B">2 sections</small>
+  </div>
+<div class="card text-center">
+    <div class="card-body d-flex flex-column align-items-center justify-content-center mb-4">
+        <h5>No lesson plans found.</h5>
+        <img src="{{ asset('images/default/8961448_3973477 1.svg') }}" alt="No {{ __('adminstaticword.Discussions') }} found" class="img-fluid mb-4" style="width: 100px;">
+        <p class="mt-2 mb-4">You can create lesson plans for</p>
+      
+        <a href="{{route('teacher.lesson_plan.add_lesson')}}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Lesson Plan
+        </a>
+    </div>
+</div>
+
+<div class="card mt-3">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h5>Understanding basics of physics and its potential</h5>
+    <a href="" class="btn bg-label-danger btn-sm"><i class="ti ti-trash mt-xl-n1"></i>Remove</a>
+  </div>
+  <div class="card-body">
+    <p>3 Topics & 2 Quizzes</p>
+    <div class="mb-3">
+      <span class="badge bg-label-warning text-dark rounded-pill">Rotational Kinetic Energy</span>
+      <span class="badge bg-label-warning text-dark rounded-pill">Mass & Velocity</span>
+      <span class="badge bg-label-warning text-dark rounded-pill">Vibrational Kinetic Energy</span>
+    </div>
+
+    <h6>GOAL</h6>
+    <p>Cover Zeroth Law: If two systems are each in thermal equilibrium with a third system, they are in thermal equilibrium with each other. This forms the basis for the definition of temperature.</p>
+    <p>First Law (Law of Energy Conservation): Energy cannot be created or destroyed, only transferred or converted from one form to another. Mathematically, it is expressed as:</p>
+    <p><code>ΔU = Q - W, Delta U = Q - W, Q-U-W</code></p>
+
+    <h6>ASSIGNMENTS</h6>
+    <div class="row mt-3">
+      <div class="col-md-4 col-sm-12 mb-4">
+        <div class="card">
+          <div class="card-body">
+            <div class="d-flex justify-content-between">
+              <span class="badge btn bg-label-info mb-2">3 COs & 4 BLs</span>
+            </div>
+            <h6 class="card-title">Assignment Title</h6>
+            <a href="#" class="text-muted mb-1"><i class="ti ti-clock mb-1"></i> 2 Pop Quizzes</a>
+            <div class="mt-3">
+              <a href="javascript:void(0)" class="btn bg-label-primary btn-sm w-100">View <i class="ti ti-eye"></i></a>
+            </div>
+          </div>
+        </div>
+      </div>
+     
+    </div>
+    <h6>POP QUIZZES</h6>
+    <div class="row mt-3">
+      <div class="col-md-4 col-sm-12 mb-4">
+        <div class="card">
+          <div class="card-body">
+            <div class="d-flex justify-content-between">
+              <span class="badge btn bg-label-info mb-2">3 COs & 4 BLs</span>
+            </div>
+            <h6 class="card-title">Quiz Title A</h6>
+            <a href="#" class="text-muted mb-1"><i class="ti ti-clock mb-1"></i> 2 Pop Quizzes</a>
+            <div class="mt-3">
+              <a href="javascript:void(0)" class="btn bg-label-primary btn-sm w-100">View <i class="ti ti-eye"></i></a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-4">
+        <div class="card">
+          <div class="card-body">
+            <div class="d-flex justify-content-between">
+              <span class="badge btn bg-label-info mb-2">0 COs & 0 BLs</span>
+            </div>
+            <h6 class="card-title">Quiz Title B</h6>
+            <a href="#" class="text-muted mb-1"><i class="ti ti-clock mb-1"></i> 2 Pop Quizzes</a>
+            <div class="mt-3">
+              <a href="javascript:void(0)" class="btn bg-label-primary btn-sm w-100">View <i class="ti ti-eye"></i></a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-4">
+        <div class="card">
+          <div class="card-body">
+            <div class="d-flex justify-content-between">
+              <span class="badge btn bg-label-info mb-2">0 COs & 0 BLs</span>
+            </div>
+            <h6 class="card-title">Quiz Title B</h6>
+            <a href="#" class="text-muted mb-1"><i class="ti ti-clock mb-1"></i> 2 Pop Quizzes</a>
+            <div class="mt-3">
+              <a href="javascript:void(0)" class="btn bg-label-primary btn-sm w-100">View <i class="ti ti-eye"></i></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h6>CLASS OUTCOMES</h6>
+    <div class="row">
+      <div class="col-md-12">
+        <div class="card">
+          <div class="card-body">
+            <h6>CO2</h6>
+            <p class="mb-0">Lemon drops chocolate cake gummies carrot cake chupa chups muffin topping. Sesame snaps icing marzipan gummi bears macaroon dragée danish caramels powder.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-12 mt-3">
+        <div class="card">
+          <div class="card-body">
+            <h6>CO4</h6>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h6 class="mt-2">BLOOMS TAXONOMY LEVELS</h6>
+    <span class="badge bg-secondary rounded-pill">Analyzing: RL1</span>
+    <span class="badge bg-secondary rounded-pill">Learning: RL3</span>
+  </div>
+</div>
+
+@endsection
+
+@section('scripts')
+<script>
+</script>
+@endsection

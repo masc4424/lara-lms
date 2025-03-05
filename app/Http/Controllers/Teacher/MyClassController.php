@@ -534,7 +534,7 @@ class MyClassController extends Controller
                 
                  $btn .= '<a href="javascript:void(0)" class="btn btn-sm btn-icon text-secondary" data-title="'.$row->title.'"><i class="fa-solid fa-circle-arrow-up fa-2x"></i></a>
                  <a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" 
-                    href="'.route('student.routine.completed_lesson_plan',$row->routine_id).'" 
+                    href="'.route('teacher.routine.completed_lesson_plan',$row->routine_id).'" 
                     style="float: right"><i class="ti ti-subtask"></i>
                   </a>
 
@@ -555,7 +555,7 @@ class MyClassController extends Controller
                 <i class="fa-solid fa-location-dot fa-2x"></i>
               </a>
               <a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" 
-                            href="'.route('student.routine.completed_lesson_plan',$row->routine_id).'" 
+                            href="'.route('teacher.routine.completed_lesson_plan',$row->routine_id).'" 
                             style="float: right"><i class="ti ti-subtask"></i>
                           </a>';
       
@@ -659,10 +659,46 @@ class MyClassController extends Controller
     }
     return view(view_teacher.'.myclass.play_recording', $this->data);
   }
+  public function myclass_lessonPlan(Request $request)
+  {
+    return view(view_teacher.'.myclass.myclass_lesson_plan'); 
+        
+  }
+  public function myclass_addlessonPlan(Request $request)
+  {
+    return view(view_teacher.'.myclass.add_lesson'); 
+        
+  }
+  public function myclass_showModalLessonPlan(Request $request)
+  {
+    $returnHTML = view(view_teacher.'.myclass.add_lesson_view')->render();
+    return response()->json(array('success' => true, 'html'=>$returnHTML) );        
+  }
+  public function myclass_lessonPlan_live(Request $request)
+  {
+    return view(view_teacher.'.myclass.myclass_lesson_plan_live'); 
+        
+  }
 
   public function completed_lesson_plan(Request $request, $routine_id)
   {
           $this->data['routine_details'] = RoutineModel::find($routine_id);
           return view(view_teacher.'.myclass.completed_lesson_plan', $this->data);
   }
+  public function endQuiz(Request $request)
+  {
+    $formHtml = view(view_teacher . '.myclass.end_quiz')->render();
+    return response()->json(['html' => $formHtml, 'action' => route('teacher.course.end_quiz')]);
+  }
+  public function view_quiz_review(Request $request)
+  {
+    return view(view_teacher.'.myclass.view_quiz_review'); 
+        
+  }
+  public function quiz_response(Request $request)
+  {
+    return view(view_teacher.'.myclass.quiz_response'); 
+        
+  }
+  
 }
