@@ -533,7 +533,9 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::any('/completed/upload_recording/{routine_id}', 'MyClassController@upload_recording')->name('teacher.myclass.completed.upload_recording');
 		Route::any('/completed/attendance_log/{routine_id}', 'MyClassController@attendanceLog')->name('teacher.myclass.completed.attendance_log');
 		Route::any('/completed/lesson-plan/{routine_id}', 'MyClassController@completed_lesson_plan')->name('teacher.routine.completed_lesson_plan');
-
+		Route::any('/completed/view_submissions', 'MyClassController@view_submissions')->name('teacher.routine.view_submissions');
+		Route::any('/completed/view_results', 'MyClassController@view_results')->name('teacher.routine.view_results');
+		Route::any('/completed/post_quiz_review', 'MyClassController@post_quiz_review')->name('teacher.routine.post_quiz_review');
 
 		//Lesson Plan
 		Route::any('/lesson-plan', 'MyClassController@myclass_lessonPlan')->name('teacher.myclass.lessonplan');

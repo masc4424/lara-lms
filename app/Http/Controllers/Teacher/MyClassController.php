@@ -682,8 +682,11 @@ class MyClassController extends Controller
 
   public function completed_lesson_plan(Request $request, $routine_id)
   {
-          $this->data['routine_details'] = RoutineModel::find($routine_id);
-          return view(view_teacher.'.myclass.completed_lesson_plan', $this->data);
+    $this->data['title'] = 'My Classes';
+    $this->data['parent_title'] = __('adminstaticword.Routine');
+    $this->data['route_list'] = route('routine.index');
+    $this->data['routine_details'] = RoutineModel::find($routine_id);
+    return view(view_teacher.'.myclass.completed_lesson_plan', $this->data);
   }
   public function endQuiz(Request $request)
   {
@@ -699,6 +702,39 @@ class MyClassController extends Controller
   {
     return view(view_teacher.'.myclass.quiz_response'); 
         
+  }
+
+  public function view_submissions(Request $request)
+  {
+    $userId = Auth::user()->id;
+    
+    $this->data['title'] = 'My Classes';
+    $this->data['parent_title'] = __('adminstaticword.Routine');
+    $this->data['route_list'] = route('routine.index');
+    return view(view_teacher.'.myclass.view_submissions',$this->data);
+    
+  }
+
+  public function view_results(Request $request)
+  {
+    $userId = Auth::user()->id;
+    
+    $this->data['title'] = 'My Classes';
+    $this->data['parent_title'] = __('adminstaticword.Routine');
+    $this->data['route_list'] = route('routine.index');
+    return view(view_teacher.'.myclass.view_results',$this->data);
+    
+  }
+
+  public function post_quiz_review(Request $request)
+  {
+    $userId = Auth::user()->id;
+    
+    $this->data['title'] = 'My Classes';
+    $this->data['parent_title'] = __('adminstaticword.Routine');
+    $this->data['route_list'] = route('routine.index');
+    return view(view_teacher.'.myclass.post_quiz_review',$this->data);
+    
   }
   
 }
