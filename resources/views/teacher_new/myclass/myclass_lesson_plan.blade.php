@@ -1,5 +1,7 @@
 @extends(view_teacher.'/layouts.master')
-
+@section('parent_url', $route_list)
+@section('parent_title', $parent_title)
+@section('title', $title)
 @section('body')
 
 @if(Session::has('success'))
@@ -23,10 +25,10 @@
 
 <div class="d-block align-items-center mb-2">
   <span class="d-flex">
-    <a href="{{ route('teacher.lesson_plan.lesson_plan_index') }}" class="text-dark me-2">
+    <a href="{{ route('teacher.myclass.scheduled.index') }}" class="text-dark me-2">
         <i class="fas fa-arrow-left"></i>
     </a>
-    <small class="mb-0">12th Feb, 2025 at 2:30PM</small>
+    <h5 class="mb-0">12th Feb, 2025 at 2:30PM</h5>
   </span>
   <span class="ms-3">
     <small>Concrete & Raw Materials</small> &bull; <small class="ms-2">Offline</small> &bull; 
@@ -60,7 +62,7 @@
     <h6>GOAL</h6>
     <p>Cover Zeroth Law: If two systems are each in thermal equilibrium with a third system, they are in thermal equilibrium with each other. This forms the basis for the definition of temperature.</p>
     <p>First Law (Law of Energy Conservation): Energy cannot be created or destroyed, only transferred or converted from one form to another. Mathematically, it is expressed as:</p>
-    <p><code>ΔU = Q - W, Delta U = Q - W, Q-U-W</code></p>
+    <small></small>
 
     <h6>ASSIGNMENTS</h6>
     <div class="row mt-3">
@@ -127,19 +129,39 @@
     </div>
 
     <h6>CLASS OUTCOMES</h6>
-    <div class="row">
-      <div class="col-md-12">
-        <div class="card">
-          <div class="card-body">
-            <h6>CO2</h6>
-            <p class="mb-0">Lemon drops chocolate cake gummies carrot cake chupa chups muffin topping. Sesame snaps icing marzipan gummi bears macaroon dragée danish caramels powder.</p>
+    <div class="card">
+      <div class="card-body p-1">
+        <div class="accordion" id="accordionCO2">
+          <div class="accordion-item">
+            <h2 class="accordion-header" id="headingCO2">
+              <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseCO2" aria-expanded="true" aria-controls="collapseCO2">
+                CO2
+              </button>
+            </h2>
+            <div id="collapseCO2" class="accordion-collapse collapse show" aria-labelledby="headingCO2">
+              <div class="accordion-body">
+                Lemon drops chocolate cake gummies carrot cake chupa chups muffin topping. Sesame snaps icing marzipan gummi bears macaroon dragée danish caramels powder.
+              </div>
+            </div>
           </div>
         </div>
       </div>
-      <div class="col-md-12 mt-3">
-        <div class="card">
-          <div class="card-body">
-            <h6>CO4</h6>
+    </div>
+
+    <div class="card mt-3">
+      <div class="card-bodyteacer.p p-0">
+        <div class="accordion" id="accordionCO4">
+          <div class="accordion-item">
+            <h2 class="accordion-header" id="headingCO4">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseCO4" aria-expanded="false" aria-controls="collapseCO4">
+                CO4
+              </button>
+            </h2>
+            <div id="collapseCO4" class="accordion-collapse collapse" aria-labelledby="headingCO4">
+              <div class="accordion-body">
+                Description for CO4 goes here.
+              </div>
+            </div>
           </div>
         </div>
       </div>

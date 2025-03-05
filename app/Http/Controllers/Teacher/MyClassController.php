@@ -92,8 +92,14 @@ class MyClassController extends Controller
             if ($row->routine_type == 'on') {
                 if (($current_time > $start_time) && ($current_time < $end_time) && $row->date == date('Y-m-d')) {
                     $btn .= '<a href="' . route('teacher.routine.join_online_class', $row->routine_id) . '" class="btn btn-danger p-2 me-2" data-id="">Join</a>';
+                    $btn .= '<a class="dropdown-item" href="'.route('teacher.myclass.lessonplan', $row->routine_id).'">
+                                <i class="ti ti-subtask me-1"></i>
+                            </a>';
                 } else {
                     $btn .= '<a href="javascript:void(0);" class="btn btn-secondary me-2" data-id="">Join</a>';
+                    $btn .= '<a class="dropdown-item" href="'.route('teacher.myclass.lessonplan_live', $row->routine_id).'">
+                                <i class="ti ti-subtask me-1"></i>
+                            </a>';
                 }
 
                 $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
@@ -506,8 +512,14 @@ class MyClassController extends Controller
                   $btn .= '<a href="' . route("teacher.myclass.completed.play_recording", $row->routine_id) . '" class="btn btn-sm btn-icon text-primary" title="Play Recording">
                               <i class="fas fa-play-circle fa-2x"></i>
                            </a>';
+                  $btn .= '<a class="dropdown-item" href="'.route('teacher.myclass.lessonplan', $row->routine_id).'">
+                           <i class="ti ti-subtask me-1"></i>
+                       </a>';
               } elseif ($row->is_conducted == 'y' && $row->recording == null) {
                 $btn .= '<a href="javascript:void(0)" class="btn btn-sm btn-icon text-primary form-open" data-action="'.route('teacher.myclass.completed.upload_recording', $row->routine_id).'" data-title="'.$row->title.'"><i class="fa-solid fa-circle-arrow-up fa-2x"></i></a>';
+                $btn .= '<a class="dropdown-item" href="'.route('teacher.myclass.lessonplan_live', $row->routine_id).'">
+                                <i class="ti ti-subtask me-1"></i>
+                            </a>';
               }
       
               
@@ -661,12 +673,18 @@ class MyClassController extends Controller
   }
   public function myclass_lessonPlan(Request $request)
   {
-    return view(view_teacher.'.myclass.myclass_lesson_plan'); 
+    $this->data['title'] = 'My Classes';
+    $this->data['parent_title'] = __('adminstaticword.Routine');
+    $this->data['route_list'] = route('routine.index');
+    return view(view_teacher.'.myclass.myclass_lesson_plan',$this->data); 
         
   }
   public function myclass_addlessonPlan(Request $request)
   {
-    return view(view_teacher.'.myclass.add_lesson'); 
+    $this->data['title'] = 'My Classes';
+    $this->data['parent_title'] = __('adminstaticword.Routine');
+    $this->data['route_list'] = route('routine.index');
+    return view(view_teacher.'.myclass.add_lesson',$this->data); 
         
   }
   public function myclass_showModalLessonPlan(Request $request)
@@ -676,7 +694,11 @@ class MyClassController extends Controller
   }
   public function myclass_lessonPlan_live(Request $request)
   {
-    return view(view_teacher.'.myclass.myclass_lesson_plan_live'); 
+
+    $this->data['title'] = 'My Classes';
+    $this->data['parent_title'] = __('adminstaticword.Routine');
+    $this->data['route_list'] = route('routine.index');
+    return view(view_teacher.'.myclass.myclass_lesson_plan_live',$this->data); 
         
   }
 

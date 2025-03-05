@@ -1,5 +1,7 @@
 @extends(view_teacher.'/layouts.master')
-
+@section('parent_url', $route_list)
+@section('parent_title', $parent_title)
+@section('title', $title)
 @section('body')
 
 @if(Session::has('success'))
@@ -23,10 +25,10 @@
 
 <div class="d-block align-items-center mb-2">
   <span class="d-flex">
-    <a href="{{ route('teacher.lesson_plan.lesson_plan_index') }}" class="text-dark me-2">
+    <a href="{{ route('teacher.myclass.lessonplan') }}" class="text-dark me-2">
         <i class="fas fa-arrow-left"></i>
     </a>
-    <small class="mb-0">12th Feb, 2025 at 2:30PM</small>
+    <h5 class="mb-0">12th Feb, 2025 at 2:30PM</h5>
   </span>
   <span class="ms-3">
     <small>Concrete & Raw Materials</small> &bull; <small class="ms-2">Offline</small> &bull; 
