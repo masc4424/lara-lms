@@ -1127,9 +1127,7 @@ WHERE po.is_active = 'y' AND ((po.is_pso = 'n' AND  pop.po_program_id IS null) O
                 $data->update($input);
                 ActivityLog::create_activity_log('delete', 'PO Program', '-100');          
               }
-              
 
-//dd($data);
               $data_po = PoModel::where('po_program_id',$value)->first();
 
               if(isset($data_po))
