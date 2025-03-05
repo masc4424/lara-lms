@@ -373,16 +373,18 @@ class LoginController extends BaseController
           $lmsClientId = $request->input('lmsClientId');
           $req_filename = $request->input('filename');
           $base64File = $request->input('clientLogo');
-          $clientdata = ClientModel::find($lmsClientId);
-          // Decode base64
-          $fileData = base64_decode($base64File);
-          // Define file path
-          $filePath = 'lms_media/client_logo/' . $req_filename;
-          // Save file
-          file_put_contents(public_path($filePath), $fileData);
-          $saveData['full_logo']=$req_filename;
-          ClientModel::where('client_id',$lmsClientId)->update($saveData);
-          return $this->sendResponse('','', 'array');
+          if(ClientModel::where('code', $lmsClientId)->exists())
+          {
+            // Decode base64
+            $fileData = base64_decode($base64File);
+            // Define file path
+            $filePath = 'lms_media/client_logo2/' . $req_filename;
+            // Save file
+            file_put_contents(public_path($filePath), $fileData);
+            $saveData['full_logo']=$req_filename;
+            ClientModel::where('code',$lmsClientId)->update($saveData);
+            return $this->sendResponse('','', 'array');
+          }
         }
         else
         {
