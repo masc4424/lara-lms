@@ -11,7 +11,7 @@ $(function () {
 });
 $('.like-btn').click(function () {
   var forumPostId = $(this).data('forum-id');
-
+  var path = AWS_PATH_SHOW
   $.ajax({
       url: likeRoute,
       type: 'POST',
@@ -46,6 +46,7 @@ $('.like-btn').click(function () {
       }
   });
 });
+
 
 $(document).on('submit', '.form-delete', function(event) {
   event.preventDefault();
