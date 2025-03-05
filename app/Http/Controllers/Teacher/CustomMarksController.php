@@ -109,7 +109,7 @@ class CustomMarksController extends Controller
         ->addColumn('action', function ($row) use ($cid, $mshid) {
             $btn = '';
             if(permissionCheck(['teacher_custom_marks_course_view','All Permission'])){ 
-              $btn = '<a href="'.route('teacher.custom-marks.assesment_student', ['cid' => $cid, 'mshid' => $mshid, 'msid' => $row->tran_gc_marking_scheme_id]).'" class="btn btn-primary">View</a>';
+              $btn = '<a href="'.route('teacher.custom-marks.assesment_student', ['cid' => $cid, 'mshid' => $mshid, 'msid' => $row->tran_gc_marking_scheme_id]).'" class="btn btn-primary btn-sm">View</a>';
             }
             return $btn;
         })

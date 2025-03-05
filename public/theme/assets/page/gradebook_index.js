@@ -49,11 +49,11 @@ $(function () {
     }
   });
 
-  // if($('#program_id').val()) {
-  //   $('#program_id').change()
-  // } else if($('#term_id').val()) {
-  //   $('#term_id').change()
-  // }
+  if($('#program_id').val()) {
+    $('#program_id').change()
+  } else if($('#term_id').val()) {
+    $('#term_id').change()
+  }
 
   $('#gd_is_percentage').on('click', function(e) {
     var is_percentage = $(this).is(':checked') ? 1 : 0;
