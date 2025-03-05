@@ -62,12 +62,10 @@ class DiscussionController extends Controller
         if ($filter === 'By You') {
             $query->where('adm_forum_post.created_by', $userId);
         } elseif ($filter === 'Following') {
-            // Get IDs of posts the user is following
             $followedPostIds = ForumPostFollowDetails::where('created_by', $userId)
                 ->where('is_active', 'y')
                 ->pluck('forum_post_id');
             
-            // Filter query to only include followed posts
             $query->whereIn('adm_forum_post.forum_post_id', $followedPostIds);
         }
         if (!empty($selectedCreator)) {
@@ -87,7 +85,6 @@ class DiscussionController extends Controller
             if ($topicsArray && is_array($topicsArray)) {
                 $query->where(function($q) use ($topicsArray) {
                     foreach ($topicsArray as $topic) {
-                        // Use LIKE to match partial topic names in the comma-separated slug field
                         $q->orWhere('adm_forum_post.slug', 'LIKE', '%' . $topic['value'] . '%');
                     }
                 });
@@ -192,7 +189,7 @@ class DiscussionController extends Controller
 
     public function commentpage(Request $request, $id)
     {
-        $userId = Auth::id(); // Get current user ID
+        $userId = Auth::id(); 
         
         $discussion = ForumPost::select('adm_forum_post.*', 'users.full_name as created_by_name')
             ->join('users', 'users.id', '=', 'adm_forum_post.created_by')
@@ -219,7 +216,6 @@ class DiscussionController extends Controller
             ->where('adm_forum_post.client_id','=',Auth::user()->client_id)
             ->get();
         
-        // Check if user has liked this post
         $userLike = ForumPostCommentLikeDetails::where('forum_post_id', $discussion->forum_post_id)
             ->where('created_by', $userId)
             ->where('is_like', 'y')
@@ -235,7 +231,6 @@ class DiscussionController extends Controller
 
         if ($totalLikes > 0) {
             if ($userLike) {
-                // Current user has liked the post
                 $currentUser = Auth::user();
                 $otherLikesCount = $totalLikes - 1;
                 $likedUsersText = $currentUser->full_name;
@@ -246,7 +241,6 @@ class DiscussionController extends Controller
                     $likedUsersText .= " & {$otherLikesCount} others";
                 }
             } else {
-                // Current user has not liked the post
                 $latestLiker = ForumPostCommentLikeDetails::where('forum_post_id', $discussion->forum_post_id)
                     ->where('is_like', 'y')
                     ->join('users', 'adm_forum_post_comment_like_details.created_by', '=', 'users.id')
@@ -292,11 +286,9 @@ class DiscussionController extends Controller
             $comment['number_dis_like'] = ForumPostComment::where('forum_post_comment_id', $comment['forum_post_comment_id'])->value('number_dis_like') ?? 0;
             $comment['audio_blob'] = ForumPostComment::where('forum_post_comment_id', $comment['forum_post_comment_id'])->value('audio_blob') ?? null;
             
-            // Check if this comment is pinned
             $isPinned = $pinnedCommentIds->where('forum_post_comment_id', $comment['forum_post_comment_id'])->first();
             $comment['is_pinned'] = !is_null($isPinned);
             
-            // If pinned, get the name directly from the pinned comment data
             if ($comment['is_pinned']) {
                 $comment['pinned_by_name'] = strtoupper($isPinned['pinned_by_name']);
             } else {
@@ -313,21 +305,19 @@ class DiscussionController extends Controller
 
 
         $sortedComments = $processedComments->sortBy(function($comment) {
-            // First, prioritize top-level pinned comments
             if ($comment->depth == 0) {
                 return $comment->is_pinned ? 0 : 1;
             }
             
-            // For nested comments, sort by pinned status within their parent comment
             return [
-                $comment->is_pinned ? 0 : 1,  // Pinned comments come first
-                $comment->parent_forum_post_comment,  // Group by parent comment
-                $comment->created_at  // Then by creation time
+                $comment->is_pinned ? 0 : 1,
+                $comment->parent_forum_post_comment,  
+                $comment->created_at 
             ];
         });
 
         $this->data['discussion'] = $discussion;
-        $this->data['comments'] = $comments; // Pass comments to view
+        $this->data['comments'] = $comments;
 
         return view(view_student . '.discussion_forum.comment_reply', $this->data);
     }
