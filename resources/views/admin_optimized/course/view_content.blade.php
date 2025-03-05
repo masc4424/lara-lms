@@ -33,7 +33,7 @@
           @elseif($course_structure_content_session->code=='quiz' || $course_structure_content_session->code=='assignment')
           <div class="d-flex">
             @if(!$isExpired)
-                <span class="btn btn-label-primary btn-sm">{{ $expirationMessage }}</p>
+                <span class="btn btn-label-primary btn-sm">{{ $expirationMessage }}</span>
               @else
                <span class="btn btn-label-secondary btn-sm">Expired for students</span>
               @endif
