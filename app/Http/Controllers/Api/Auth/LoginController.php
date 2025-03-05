@@ -358,7 +358,8 @@ class LoginController extends BaseController
   {
     $validator = Validator::make($request->all(), [
 			'lmsClientId' => 'required',
-      'filename' => 'required'
+      'filename' => 'required',
+      'clientLogo' => 'required'
 		]);
 		if($validator->fails()) 
 		{
@@ -369,19 +370,19 @@ class LoginController extends BaseController
       try {
         if($this->client->id == $request->client_id && $this->client->secret == $request->client_secret)
         {
-          $lmsClientId = $request->lmsClientId;
-          $req_filename = $request->filename;
+          $lmsClientId = $request->input('lmsClientId');
+          $req_filename = $request->input('filename');
+          $base64File = $request->input('clientLogo');
           $clientdata = ClientModel::find($lmsClientId);
-          if($request->file('clientLogo')) {
-            $file = $request->file('clientLogo');
-            $filename = ImageHelper::file_reupload_without_s3($file,'client_logo2',$req_filename, NULL);
-            if($filename)
-            {
-              $saveData['full_logo']=$filename;
-              //ClientModel::where('client_id',$lmsClientId)->update($saveData);
-              return $this->sendResponse('','', 'array');
-            }
-          }
+          // Decode base64
+          $fileData = base64_decode($base64File);
+          // Define file path
+          $filePath = 'lms_media/client_logo2/' . $req_filename;
+          // Save file
+          file_put_contents(public_path($filePath), $fileData);
+          $saveData['full_logo']=$req_filename;
+          ClientModel::where('client_id',$lmsClientId)->update($saveData);
+          return $this->sendResponse('','', 'array');
         }
         else
         {

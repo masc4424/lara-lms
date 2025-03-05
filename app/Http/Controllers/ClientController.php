@@ -510,7 +510,31 @@ class ClientController extends Controller
 
         if($request->file('full_logo')){
           $file = $request->file('full_logo');
+          // Convert file to base64
+          $base64File = base64_encode(file_get_contents($file->getPathname()));
           $filename3 = ImageHelper::file_upload_with_prefix($file,'client_logo','l3',$clientdata->full_logo);
+          try {
+            $client = new GuzzleHttp\Client();
+            $auth_client = Client::find(2);
+            $response = $client->post(CENTRAL_DOMAIN . '/api/arivoo/uploadClientLogo', [
+              'headers' => [
+                  'Accept' => 'application/json',
+                  'Content-Type' => 'application/json',
+              ],
+              'json' => [
+                  'client_id' => $auth_client->id,
+                  'client_secret' => $auth_client->secret,
+                  'lmsClientId' => Auth::user()->client_id,
+                  'filename' => $filename3,
+                  'clientLogo' => $base64File, // Send base64 string
+              ],
+            ]);  
+          } catch (\GuzzleHttp\Exception\RequestException $e) {
+              dd(
+                  'Error Message: ' . $e->getMessage(),
+                  'Response: ' . ($e->getResponse() ? $e->getResponse()->getBody()->getContents() : 'No response')
+              );
+          }
         }
 
         if($request->file('fav_icon')){
