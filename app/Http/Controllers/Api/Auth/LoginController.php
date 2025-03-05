@@ -378,7 +378,7 @@ class LoginController extends BaseController
             // Decode base64
             $fileData = base64_decode($base64File);
             // Define file path
-            $filePath = 'lms_media/client_logo2/' . $req_filename;
+            $filePath = 'lms_media/client_logo/' . $req_filename;
             // Save file
             file_put_contents(public_path($filePath), $fileData);
             $saveData['full_logo']=$req_filename;
