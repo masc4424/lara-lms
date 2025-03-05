@@ -14,6 +14,7 @@ $(function () {
       },
       columns: [
         { data: 'routine_header_id', name: 'routine_header_id', width: '5%', visible: false },
+        { data: 'category_name', name: 'category_name', width: '20%' },
         { data: 'term_name', name: 'term_name', width: '10%', visible: false},
         { data: 'p_name', name: 'p_name', width: '10%', visible: false },
         { data: 'c_title', name: 'c_title', width: '20%' },
@@ -27,7 +28,7 @@ $(function () {
       ],
       columnDefs: [
         {
-          targets: 9,
+          targets: 10,
           orderable: false,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active_time'];
@@ -46,7 +47,7 @@ $(function () {
           }
         },
         {
-          targets: 7,
+          targets: 8,
           orderable: false,
           render: function (data, type, full, meta) {
             if (full.start_time && full.end_time) {
@@ -109,6 +110,7 @@ $(function () {
       program_id: $('#program_id').val(),
       course_id: $('#course_id').val(),
       teacher_id: $('#teacher').val(),
+      category_id : $('#category_id').val(),
       datatable:true
     };
     loadDT(dt_ajax_table, config);

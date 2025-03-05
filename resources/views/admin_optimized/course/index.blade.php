@@ -160,7 +160,7 @@
   </div>
 </div>
 <div class="card">
-  <div class="card-datatable table-responsive">
+  <div class="card-datatable">
     <table class="datatables-ajax table">
       <thead>
         <tr>

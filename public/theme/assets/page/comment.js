@@ -990,3 +990,30 @@ function showShortDescription(id) {
     document.getElementById('full-desc-' + id).style.display = 'none';
     document.getElementById('short-desc-' + id).style.display = 'block';
 }
+
+$(document).ready(function() {
+    $('.pin-btn').on('click', function() {
+        var commentId = $(this).data('comment-id');
+        var pinButton = $(this);
+
+        $.ajax({
+            url: pinComment,
+            type: 'POST',
+            data: {
+                forum_post_comment_id: commentId,
+                _token: $('meta[name="csrf-token"]').attr('content')
+            },
+            success: function(response) {
+                if (response.status) {
+                    location.reload();
+                } else {
+                    toastr.error(response.message);
+                }
+            },
+            error: function(xhr) {
+                toastr.error('Error processing your request. Please try again.');
+                console.error(xhr);
+            }
+        });
+    });
+});

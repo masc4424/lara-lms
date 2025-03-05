@@ -59,7 +59,7 @@
           Quizzes & Assignments
         </button>
       </li> -->
-      @if(permissionCheck(['under_development','All Permission']))
+      @if(permissionCheck(['student_view_projects','All Permission']))
       <li class="nav-item">
         <a href="{{route('student.course.projects',$row->id)}}" class="nav-link {{ Nav::isResource('student/course/projects') }}" role="tab">
           Projects
