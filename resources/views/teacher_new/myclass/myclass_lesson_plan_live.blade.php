@@ -89,8 +89,8 @@
             <a href="#" class="text-muted mb-1"><i class="ti ti-book mb-1"></i> 2 Questions</a>
             <div class="mt-3">
               <!-- <a href="javascript:void(0)" class="btn btn-primary btn-sm w-100">Start</a> -->
-              <a href="javascript:void(0)" data-title="Revision Quiz for Thermodynamics & Kinetic Energy" data-action="{{route('teacher.course.end_quiz')}}" class="btn btn-primary btn-sm w-100 my_class_first_modal">
-               Start
+              <a href="javascript:void(0)" data-title="Revision Quiz for Thermodynamics & Kinetic Energy" data-action="{{route('teacher.course.end_quiz')}}" class="btn bg-label-primary btn-sm w-100 my_class_first_modal">
+               1:59
               </a>
             </div>
           </div>
@@ -106,6 +106,22 @@
             <a href="#" class="text-muted mb-1"><i class="ti ti-book mb-1"></i> 5 Questions</a>
             <div class="mt-3">
               <a href="javascript:void(0)" class="btn btn-primary btn-sm w-100">Start</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-4">
+        <div class="card">
+          <div class="card-body">
+            <div class="d-flex justify-content-between">
+              <span class="badge btn bg-label-info mb-2">0 COs & 0 BLs</span>
+            </div>
+            <h6 class="card-title">Quiz Title B</h6>
+            <a href="#" class="text-muted mb-1"><i class="ti ti-book mb-1"></i> 5 Questions</a>
+            <div class="mt-3">
+              <a href="javascript:void(0)" data-title="Revision Quiz for Thermodynamics & Kinetic Energy" data-action="{{route('teacher.course.view_response')}}" class="btn bg-label-primary btn-sm w-100 response_first_modal">
+                View Response
+              </a>
             </div>
           </div>
         </div>

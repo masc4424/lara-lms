@@ -715,6 +715,11 @@ class MyClassController extends Controller
     $formHtml = view(view_teacher . '.myclass.end_quiz')->render();
     return response()->json(['html' => $formHtml, 'action' => route('teacher.course.end_quiz')]);
   }
+  public function viewResponse(Request $request)
+  {
+    $formHtml = view(view_teacher . '.myclass.view_response')->render();
+    return response()->json(['html' => $formHtml, 'action' => route('teacher.course.view_response')]);
+  }
   public function view_quiz_review(Request $request)
   {
     return view(view_teacher.'.myclass.view_quiz_review'); 

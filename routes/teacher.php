@@ -543,6 +543,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::any('/view-lesson-plan', 'MyClassController@myclass_showModalLessonPlan')->name('teacher.course.add_lesson_modal');
 		Route::any('/lesson-plan-live', 'MyClassController@myclass_lessonPlan_live')->name('teacher.myclass.lessonplan_live');
 		Route::any('/end-quiz', 'MyClassController@endQuiz')->name('teacher.course.end_quiz');
+		Route::any('/view-response', 'MyClassController@viewResponse')->name('teacher.course.view_response');
 		Route::any('/view-quiz-review', 'MyClassController@view_quiz_review')->name('teacher.view_quiz_review');
 		Route::any('/quiz-response', 'MyClassController@quiz_response')->name('teacher.quiz_response');
 
