@@ -32,24 +32,9 @@ use Carbon\Carbon;
                 Enhanced Student Understanding
             </span>   
           </div>
-
-          {{-- <div class="mt-2 mb-4">
-            <small>GOALS</small>
-          </div>
-          
-          <div class="row mb-4">
-            <small class="text-muted">
-              Cover Zeroth Law: If two systems are each in thermal equilibrium with a third system, they are in thermal equilibrium with each other. This forms the basis for the definition of temperature.
-              First Law (Law of Energy Conservation): Energy cannot be created or destroyed, only transferred or converted from one form to another. Mathematically, it is expressed as:
-
-              ΔU=Q−W\Delta U = Q - WΔU=Q−W
-            </small>
-          </div> --}}
-
           <div class="mt-2 mb-4">
             <small> ASSIGNMENTS</small>
           </div>
-
           <div class="row">
             <div class="col-md-4 col-sm-12 mb-4">
               <div class="border-1 card">

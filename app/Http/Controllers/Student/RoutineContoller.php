@@ -198,6 +198,19 @@ class RoutineContoller extends Controller
       
     }
 
+    public function pre_lesson_plan(Request $request, $id)
+    {
+      $userId = Auth::user()->id;
+      $routine_details = RoutineModel::find($id);
+      $this->data['routine_details_info'] = OMPRoutineModel::where('routine_id',$id)->first();
+      
+      $this->data['title'] = 'My Classes';
+      $this->data['parent_title'] = __('adminstaticword.Routine');
+      $this->data['route_list'] = route('routine.index');
+      return view(view_student.'.routine.pre_lesson_plan',$this->data);
+      
+    }
+
     public function completed_lesson_plan(Request $request, $id)
     {
       $userId = Auth::user()->id;
