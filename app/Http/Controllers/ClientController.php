@@ -524,7 +524,7 @@ class ClientController extends Controller
               'json' => [
                   'client_id' => $auth_client->id,
                   'client_secret' => $auth_client->secret,
-                  'lmsClientId' => Auth::user()->client_id,
+                  'lmsClientId' => $client_id,
                   'filename' => $filename3,
                   'clientLogo' => $base64File, // Send base64 string
               ],
