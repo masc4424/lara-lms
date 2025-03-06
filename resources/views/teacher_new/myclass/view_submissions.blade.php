@@ -9,7 +9,7 @@ use Carbon\Carbon;
 
 <div class="row invoice-preview mt-3 mb-0">
     <div class="d-flex justify-content-between">
-      <h5><a href="{{ route('teacher.myclass.completed.index') }}"><i class="fas fa-arrow-left"></i></a>  Assignment II </h5>
+      <h4><a href="{{ route('teacher.myclass.completed.index') }}"><i class="fas fa-arrow-left"></i></a>  Assignment II </h4>
       <a href="" class="btn btn-primary">Send reminders</a>
     </div>
     <div class="d-flex justify-content-between mt-0">

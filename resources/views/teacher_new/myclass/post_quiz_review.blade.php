@@ -29,7 +29,7 @@ use Carbon\Carbon;
   <div class="d-flex align-items-center justify-content-between mb-3">
     <div class="d-flex align-items-center">
       <a href="#" class="me-2 text-dark"><i class="fas fa-arrow-left"></i></a>
-      <h5 class="mb-0">Quiz Title A</h5>
+      <h4 class="mb-0">Quiz Title A</h4>
     </div>
     <a href="{{route('teacher.routine.view_results')}}" class="btn bg-label-primary btn-sm">
       <img src="{{ asset('images/default/Group_1.svg') }}" class="img-fluid">
@@ -39,7 +39,7 @@ use Carbon\Carbon;
   <div class="d-flex align-items-center mb-2">
     <span class="badge bg-label-success me-2">Finished</span>
     <small class="me-2">&bull; 39 Students</small>
-    <small class="text-primary">&bull; 2 Sections</small>
+    <small class="text-primary">&bull;<b> 2 Sections </b></small>
   </div>
 
   <div class="card mb-4">
