@@ -49,8 +49,13 @@
 
 <div class="card">
   <div class="card-body">
-    <b><h5 class="mb-0">Understanding basics of physics and its potential</h5></b>
+    <div class="d-flex justify-content-between">
+      <b><h5 class="mb-0">Understanding basics of physics and its potential</h5></b>
+      <a href="{{route('teacher.lesson_plan.add_lesson')}}" class="btn btn-label-danger"><i class="ti ti-trash"></i> Remove </a>
+    </div>
     <small class="mt-0 text-muted">3 Topics & 2 quizzes</small>
+
+
     <div class="d-flex flex-wrap gap-2 mb-4 mt-2">
       <span class="badge rounded-pill bg-label-danger text-black">
           Rotational Kinetic Energy

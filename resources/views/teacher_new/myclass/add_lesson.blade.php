@@ -58,7 +58,7 @@
                     <a href="javascript:void(0)" aria-controls="offcanvasEnd" data-action="{{route('teacher.course.add_lesson_modal_view')}}" class="btn bg-label-primary me-2 side_modal_open">
                        <small>View Details</small>
                     </a>
-                    <a href="javascript:void(0)" class="btn btn-primary">
+                    <a href="{{route('teacher.myclass.lessonplan')}}" class="btn btn-primary">
                       <small>Add this lesson</small>
                     </a>
 
@@ -87,7 +87,7 @@
                       <small>View Details</small>
                     </a>
 
-                    <a href="javascript:void(0)" class="btn btn-primary">
+                    <a href="{{route('teacher.myclass.lessonplan')}}" class="btn btn-primary">
                       <small>Add this lesson</small>
                     </a>
 
