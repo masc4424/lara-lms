@@ -735,12 +735,18 @@ class MyClassController extends Controller
   }
   public function view_quiz_review(Request $request)
   {
-    return view(view_teacher.'.myclass.view_quiz_review'); 
+    $this->data['title'] = 'My Classes';
+    $this->data['parent_title'] = __('adminstaticword.Routine');
+    $this->data['route_list'] = route('routine.index');
+    return view(view_teacher.'.myclass.view_quiz_review',$this->data); 
         
   }
   public function quiz_response(Request $request)
   {
-    return view(view_teacher.'.myclass.quiz_response'); 
+    $this->data['title'] = 'My Classes';
+    $this->data['parent_title'] = __('adminstaticword.Routine');
+    $this->data['route_list'] = route('routine.index');
+    return view(view_teacher.'.myclass.quiz_response',$this->data); 
         
   }
 
