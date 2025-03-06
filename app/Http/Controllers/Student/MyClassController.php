@@ -124,32 +124,43 @@ class MyClassController extends Controller
                       if(($current_time > $start_time)&&($current_time < $end_time) ){
                           return '<div class="d-flex">
                                   <a href="' . route('student.routine.join_online_class', $row->routine_id) . '" class="btn btn-danger me-2">
-                                      Join Here
-                                  </a>
-                                  <a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-50" 
-                                  href="'.route('student.routine.live_lesson_plan',$row->routine_id).'" 
-                                  style="float: right"><i class="ti ti-subtask"></i></a>
-                                  </div>';
+                                      Join
+                                  </a>';
+                                  if(permissionCheck(['under_development','All Permission'])) {
+
+                                      return '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-50" 
+                                      href="'.route('student.routine.live_lesson_plan',$row->routine_id).'" 
+                                      style="float: right"><i class="ti ti-subtask"></i></a>';
+                                  }
+                        return '</div>';
                           
                       } 
                       else {
-                        return '<div class="d-flex">
-                          <span class="btn btn-secondary me-2 disabled">Join</span>
-                          <a class= "align-items-center bg-label-primary btn btn-sm d-flex h-auto rounded-circle w-75 waves-effect" href="'.route('student.routine.pre_lesson_plan',$row->routine_id).'" style="float: right"><i class="ti ti-subtask"></i></a>
-                        </div> ';
+                        if(permissionCheck(['under_development','All Permission'])) {
+                          return '<div class="d-flex">
+                            <span class="btn btn-secondary me-2 disabled">Join</span>
+                            <a class= "align-items-center bg-label-primary btn btn-sm d-flex h-auto rounded-circle w-75 waves-effect" href="'.route('student.routine.pre_lesson_plan',$row->routine_id).'" style="float: right"><i class="ti ti-subtask"></i></a>
+                          </div> ';
+                        }
                       }
                     } else {
+                      if(permissionCheck(['under_development','All Permission'])) {
+
                      return '<div class="d-flex">
                       <span class="btn btn-secondary me-2 disabled">Join</span>
                       <a class= "align-items-center bg-label-primary btn btn-sm d-flex h-auto rounded-circle w-75 waves-effect" href="'.route('student.routine.pre_lesson_plan',$row->routine_id).'" style="float: right"><i class="ti ti-subtask"></i></a>
                      </div>';
+                      }
                     }
 
                   } else {
                       return $btn = '<div class="d-flex">
-                          <a href="javascript:void(0);" class="btn btn-primary form-open" data-action="'.route("student.myclass.completed.view_location", array($row->routine_header_id, $row->routine_id)).'?type=upcoming">Location</a>
-                          <a class= "align-items-center bg-label-primary btn btn-sm d-flex h-auto rounded-circle w-75 waves-effect" href="'.route('student.routine.pre_lesson_plan',$row->routine_id).'" style="float: right"><i class="ti ti-subtask"></i></a>
-                        </div>';
+                          <a href="javascript:void(0);" class="btn btn-primary form-open" data-action="'.route("student.myclass.completed.view_location", array($row->routine_header_id, $row->routine_id)).'?type=upcoming">Location</a>';
+                          if(permissionCheck(['under_development','All Permission'])) {
+
+                          $btn .= '<a class= "align-items-center bg-label-primary btn btn-sm d-flex h-auto rounded-circle w-75 waves-effect" href="'.route('student.routine.pre_lesson_plan',$row->routine_id).'" style="float: right"><i class="ti ti-subtask"></i></a>';
+                          }
+                        $btn .= '</div>';
                   }
               })
             ->rawColumns(['class_name', 'status', 'action', 'time', 'schedule', 'class_type', 'program'])
@@ -287,12 +298,15 @@ class MyClassController extends Controller
 
               if ($row['routine_type'] === 'off') {
                 $btn = '<div class="d-flex">
-                          <a href="javascript:void(0);" class="btn btn-primary form-open" data-action="'.route("student.myclass.completed.view_location", array($row->routine_header_id, $row->routine_id)).'?type=completed">Location</a>
-                          <a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" 
-                            href="'.route('student.routine.completed_lesson_plan',$row->routine_id).'" 
-                            style="float: right"><i class="ti ti-subtask"></i>
-                          </a>
-                        </div>';
+                          <a href="javascript:void(0);" class="btn btn-primary form-open" data-action="'.route("student.myclass.completed.view_location", array($row->routine_header_id, $row->routine_id)).'?type=completed">Location</a>';
+                          if(permissionCheck(['under_development','All Permission'])) {
+
+                            $btn .='<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" 
+                              href="'.route('student.routine.completed_lesson_plan',$row->routine_id).'" 
+                              style="float: right"><i class="ti ti-subtask"></i>
+                            </a>';
+                          }
+                       $btn .= '</div>';
 
               } else {
 
@@ -302,22 +316,27 @@ class MyClassController extends Controller
                             <svg xmlns="http://www.w3.org/2000/svg" height="48" width="48" viewBox="0 0 24 24" fill="currentColor">
                               <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/>
                             </svg>
-                          </a>
-                          <a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" 
-                            href="'.route('student.routine.completed_lesson_plan',$row->routine_id).'" 
-                            style="float: right"><i class="ti ti-subtask"></i>
-                          </a>
-                        </div>';
+                          </a>';
+                          if(permissionCheck(['under_development','All Permission'])) {
+                            $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" 
+                              href="'.route('student.routine.completed_lesson_plan',$row->routine_id).'" 
+                              style="float: right"><i class="ti ti-subtask"></i>
+                            </a>';
+                          }
+                      $btn .=  '</div>';
                 } else {
                   $btn = '<div class="d-inline-block">                          
                           <button type="button" class="btn rounded-pill btn-icon btn-secondary waves-effect waves-light" title="No Recording available for this class">
                             <span class="ti ti-player-play-filled"></span>
-                          </button>
-                          <a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" 
+                          </button>';
+                          if(permissionCheck(['under_development','All Permission'])) {
+
+                         $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" 
                             href="'.route('student.routine.completed_lesson_plan',$row->routine_id).'" 
                             style="float: right"><i class="ti ti-subtask"></i>
-                          </a>
-                        </div>';
+                          </a>';
+                        }
+                        $btn .='</div>';
                 }
                 
               }
