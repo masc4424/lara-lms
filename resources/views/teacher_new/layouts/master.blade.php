@@ -474,6 +474,24 @@ use Carbon\Carbon;
                 </div>
               </div>
 
+              <div class="modal fade" data-id="incompletemodal" data-bs-backdrop="static" tabindex="-1" style="display: none;" aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-centered">
+                  <div class="modal-content">
+                    <div class="modal-header justify-content-center">
+                      <h5 class="modal-title text-center" id="incompletemodalTitle"></h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                      
+                    </div>
+                    <div class="modal-footer justify-content-center">
+                     <button type="button" class="btn bg-label-primary waves-effect" data-bs-dismiss="modal">{{ __('adminstaticword.cancel') }}</button>
+                      <a href="{{route('user.switchRoleAccount')}}" class="btn btn-primary waves-effect waves-light">Save</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
 
               <div class="offcanvas offcanvas-end side_modal w-50" data-id="common_sideModal" tabindex="-1" id="offcanvasEnd" aria-labelledby="offcanvasEndLabel" aria-modal="true" role="dialog">
                 <div class="side_modal_body" style="max-height: 100vh; overflow-y: auto;">

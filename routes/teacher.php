@@ -546,6 +546,8 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::any('/view-response', 'MyClassController@viewResponse')->name('teacher.course.view_response');
 		Route::any('/view-quiz-review', 'MyClassController@view_quiz_review')->name('teacher.view_quiz_review');
 		Route::any('/quiz-response', 'MyClassController@quiz_response')->name('teacher.quiz_response');
+		Route::any('/routine-incomplete', 'MyClassController@routine_incomplete')->name('teacher.course.routine_incomplete');
+
 
 
 		
