@@ -206,6 +206,12 @@ document.getElementById("continue_next_password").addEventListener("click", func
       document.querySelector('#new_ui_c1_passwod h5 b').innerText = 'Welcome ' + data.name;
       document.getElementById('hidden_domain').innerText = data.client_domain;
 
+      if (data.client_image) {
+        let baseUrl = window.location.origin;
+        let fullImageUrl = `${baseUrl}/lms_media/client_logo/${data.client_image}`;
+        document.getElementById("client_logo").src = fullImageUrl;
+      }
+
       emailSection.style.display = 'none';
       continueNextPasswordButton.style.display = 'none';
       logoCard.style.display = 'none';
