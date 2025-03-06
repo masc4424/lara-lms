@@ -541,12 +541,15 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::any('/lesson-plan', 'MyClassController@myclass_lessonPlan')->name('teacher.myclass.lessonplan');
 		Route::any('/add-lesson-plan', 'MyClassController@myclass_addlessonPlan')->name('teacher.lesson_plan.add_lesson');
 		Route::any('/view-lesson-plan', 'MyClassController@myclass_showModalLessonPlan')->name('teacher.course.add_lesson_modal');
+		Route::any('/view-lesson-plan-view', 'MyClassController@myclass_showModalLessonPlan_view')->name('teacher.course.add_lesson_modal_view');
 		Route::any('/lesson-plan-live', 'MyClassController@myclass_lessonPlan_live')->name('teacher.myclass.lessonplan_live');
 		Route::any('/end-quiz', 'MyClassController@endQuiz')->name('teacher.course.end_quiz');
 		Route::any('/view-response', 'MyClassController@viewResponse')->name('teacher.course.view_response');
 		Route::any('/view-quiz-review', 'MyClassController@view_quiz_review')->name('teacher.view_quiz_review');
 		Route::any('/quiz-response', 'MyClassController@quiz_response')->name('teacher.quiz_response');
+		Route::any('/routine-incomplete', 'MyClassController@routine_incomplete')->name('teacher.course.routine_incomplete');
 
+		
 
 		
 		//Route::any('/attendance', 'MyClassController@attendance')->name('teacher.myclass.scheduled.attendance');

@@ -35,7 +35,10 @@
     </span>
   </div>
   <div>
-    <button class="btn bg-label-primary">Incomplete</button>
+    <!-- <button class="btn bg-label-primary">Incomplete</button> -->
+    <a href="javascript:void(0)" data-title="Routine Incomplete" data-action="{{route('teacher.course.routine_incomplete')}}" class="btn bg-label-primary incompletemodal">
+     Incomplete
+    </a>
     <button class="btn btn-success ms-2">Mark as Complete</button>
   </div>
 </div>

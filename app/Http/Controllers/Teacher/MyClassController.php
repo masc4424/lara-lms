@@ -695,6 +695,11 @@ class MyClassController extends Controller
     $returnHTML = view(view_teacher.'.myclass.add_lesson_view')->render();
     return response()->json(array('success' => true, 'html'=>$returnHTML) );        
   }
+  public function myclass_showModalLessonPlan_view(Request $request)
+  {
+    $returnHTML = view(view_teacher.'.myclass.add_lesson_view_details')->render();
+    return response()->json(array('success' => true, 'html'=>$returnHTML) );        
+  }
   public function myclass_lessonPlan_live(Request $request)
   {
 
@@ -717,6 +722,11 @@ class MyClassController extends Controller
   {
     $formHtml = view(view_teacher . '.myclass.end_quiz')->render();
     return response()->json(['html' => $formHtml, 'action' => route('teacher.course.end_quiz')]);
+  }
+  public function routine_incomplete(Request $request)
+  {
+    $formHtml = view(view_teacher . '.myclass.routine_incomplete')->render();
+    return response()->json(['html' => $formHtml, 'action' => route('teacher.course.routine_incomplete')]);
   }
   public function viewResponse(Request $request)
   {
