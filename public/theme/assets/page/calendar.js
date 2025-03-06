@@ -179,7 +179,7 @@ $( document ).ready(function() {
       let endDiff = moment().diff(eventToUpdate.end, 'minutes');
       if(eventToUpdate.extendedProps.routine_type=='on') {
         if(startDiff>=0 && endDiff<=0) {
-          btnJoin.innerHTML = '<a href="'+eventToUpdate.extendedProps.joinLink+'" class="btn btn-primary btn-sm btn-toggle-sidebar waves-effect waves-light me-2" target="_blank">Join</a>';
+          btnJoin.innerHTML = '<button href="" class="btn btn-primary btn-sm btn-toggle-sidebar waves-effect waves-light me-2" id="adminZoomMeet" data-routine_id="'+eventToUpdate.id+'">Join</button>';
         } else if(endDiff>0 && routineCategory=='Class') {
           if(eventToUpdate.extendedProps.is_conducted=='n') {
             btnJoin.innerHTML = '<button class="btn btn-primary btn-sm waves-effect waves-light me-2">Not Conducted</button>';

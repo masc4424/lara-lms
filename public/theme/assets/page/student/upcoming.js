@@ -267,5 +267,29 @@ $(function () {
     loadDT(dt_ajax_table, config);
   });
 
+  $(document).on('click', '#joinZoom', function() {
+    let routineId = $(this).data('routine_id');
 
+    $.ajax({
+        url: getMeetingDetails,
+        type: "GET",
+        data: { routine_id: routineId },
+        success: function(response) {
+            console.log("Meeting details stored in session");
+            window.open(zoomPage, "_blank");
+            setTimeout(function() {
+              $.ajax({
+                  url: clearZoomSession,
+                  type: "GET",
+                  success: function() {
+                      console.log("Zoom session cleared");
+                  }
+              });
+          }, 2 * 60 * 1000);
+        },
+        error: function(error) {
+            console.log("Error:", error.responseJSON);
+        }
+    });
+  });
 });

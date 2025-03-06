@@ -162,6 +162,9 @@ Route::middleware(['is_active', 'auth'])->group(function () {
 		Route::get('/completed', 'MyClassController@completed_index')->name('student.myclass.completed.index');
 		Route::get('/completed/view_location/{routine_header_id}/{routine_id}', 'MyClassController@completed_form')->name('student.myclass.completed.view_location');
     Route::get('/completed/play_recording/{routine_id}', 'MyClassController@play_recording')->name('student.myclass.completed.play_recording');
+    Route::get('/zoom_meeting','MyClassController@showMeeting')->name('student.myclass.showMeeting');
+    Route::get('/get-meeting-details','MyClassController@getMeetingDetails')->name('student.myclass.getMeetingDetails');
+    Route::get('/clear-zoom-session', 'MyClassController@clearZoomSession')->name('student.myclass.zoom.session');
 
 	});
 
