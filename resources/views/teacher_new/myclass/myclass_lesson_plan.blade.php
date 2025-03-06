@@ -23,18 +23,19 @@
 @php Session::forget('success'); @endphp
 @endif
 
-<div class="d-block align-items-center mb-2">
+<div class="d-block align-items-center mb-3">
   <span class="d-flex">
-    <a href="{{ route('teacher.myclass.scheduled.index') }}" class="text-dark me-2">
+    <a href="{{ route('teacher.myclass.scheduled.index') }}" class="text-dark me-2 mt-2">
         <i class="fas fa-arrow-left"></i>
     </a>
-    <h5 class="mb-0">12th Feb, 2025 at 2:30PM</h5>
+    <h4 class="mb-0">12th Feb, 2025 at 2:30PM</h4>
   </span>
-  <span class="ms-3">
-    <small>Concrete & Raw Materials</small> &bull; <small class="ms-2">Offline</small> &bull; 
-    <small class="waves-light mt-2" data-bs-toggle="tooltip" data-bs-placement="right" title="2 section Section A Section B">2 sections</small>
-  </div>
-<div class="card text-center">
+    <small class="mx-3">Concrete & Raw Materials &bull; Offline &bull; 
+    <b><span class="text-primary mt-2" data-bs-toggle="tooltip" data-bs-placement="right" title="2 section Section A Section B">2 sections</span></b>
+    </small>
+</div>
+
+{{-- <div class="card text-center">
     <div class="card-body d-flex flex-column align-items-center justify-content-center mb-4">
         <h5>No lesson plans found.</h5>
         <img src="{{ asset('images/default/8961448_3973477 1.svg') }}" alt="No {{ __('adminstaticword.Discussions') }} found" class="img-fluid mb-4" style="width: 100px;">
@@ -44,132 +45,181 @@
             <i class="fas fa-plus"></i> Lesson Plan
         </a>
     </div>
-</div>
+</div> --}}
 
-<div class="card mt-3">
-  <div class="card-header d-flex justify-content-between align-items-center">
-    <h5>Understanding basics of physics and its potential</h5>
-    <a href="" class="btn bg-label-danger btn-sm"><i class="ti ti-trash mt-xl-n1"></i>Remove</a>
-  </div>
+<div class="card">
   <div class="card-body">
-    <p>3 Topics & 2 Quizzes</p>
-    <div class="mb-3">
-      <span class="badge bg-label-warning text-dark rounded-pill">Rotational Kinetic Energy</span>
-      <span class="badge bg-label-warning text-dark rounded-pill">Mass & Velocity</span>
-      <span class="badge bg-label-warning text-dark rounded-pill">Vibrational Kinetic Energy</span>
+    <b><h5 class="mb-0">Understanding basics of physics and its potential</h5></b>
+    <small class="mt-0 text-muted">3 Topics & 2 quizzes</small>
+    <div class="d-flex flex-wrap gap-2 mb-4 mt-2">
+      <span class="badge rounded-pill bg-label-danger text-black">
+          Rotational Kinetic Energy
+      </span>
+      <span class="badge rounded-pill bg-label-danger text-black">
+          Meeting Learning Objectives
+      </span>
+      <span class="badge rounded-pill bg-label-danger text-black">
+          Enhanced Student Understanding
+      </span>   
     </div>
 
-    <h6>GOAL</h6>
-    <p>Cover Zeroth Law: If two systems are each in thermal equilibrium with a third system, they are in thermal equilibrium with each other. This forms the basis for the definition of temperature.</p>
-    <p>First Law (Law of Energy Conservation): Energy cannot be created or destroyed, only transferred or converted from one form to another. Mathematically, it is expressed as:</p>
-    <small></small>
-
-    <h6>ASSIGNMENTS</h6>
-    <div class="row mt-3">
-      <div class="col-md-4 col-sm-12 mb-4">
-        <div class="card">
-          <div class="card-body">
-            <div class="d-flex justify-content-between">
-              <span class="badge btn bg-label-info mb-2">3 COs & 4 BLs</span>
-            </div>
-            <h6 class="card-title">Assignment Title</h6>
-            <a href="#" class="text-muted mb-1"><i class="ti ti-clock mb-1"></i> 2 Pop Quizzes</a>
-            <div class="mt-3">
-              <a href="javascript:void(0)" class="btn bg-label-primary btn-sm w-100">View <i class="ti ti-eye"></i></a>
-            </div>
-          </div>
-        </div>
-      </div>
-     
+    <div class="mt-2 mb-4">
+      <small>GOAL</small>
     </div>
-    <h6>POP QUIZZES</h6>
-    <div class="row mt-3">
+    
+    <div class="row mb-4">
+      <small class="text-muted">
+        Cover Zeroth Law: If two systems are each in thermal equilibrium with a third system, they are in thermal equilibrium with each other. This forms the basis for the definition of temperature.
+        First Law (Law of Energy Conservation): Energy cannot be created or destroyed, only transferred or converted from one form to another. Mathematically, it is expressed as:
+        <br>
+        <br>
+        ΔU=Q−W\Delta U = Q - WΔU=Q−W
+      </small>
+    </div>
+
+    <div class="mt-2 mb-4">
+      <small> ASSIGNMENTS</small>
+    </div>
+
+    <div class="row">
       <div class="col-md-4 col-sm-12 mb-4">
-        <div class="card">
-          <div class="card-body">
-            <div class="d-flex justify-content-between">
-              <span class="badge btn bg-label-info mb-2">3 COs & 4 BLs</span>
+        <div class="border-1 card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                  <span class="badge btn bg-label-info mb-2">2 days</span>
+                </div>
+                <h6 class="card-title">Assignment Title</h6>
+                <span class="text-black mb-1"><i class="ti ti-book mb-1 text-primary"></i> 30 marks</span>
+                <div class="mt-3 d-flex">
+                    <a href="javascript:void(0)" class="btn btn-label-primary btn-sm w-100 waves-effect waves-light me-1"><i class="ti ti-eye mb-1"></i> Details</a>
+                </div>
             </div>
-            <h6 class="card-title">Quiz Title A</h6>
-            <a href="#" class="text-muted mb-1"><i class="ti ti-clock mb-1"></i> 2 Pop Quizzes</a>
-            <div class="mt-3">
-              <a href="javascript:void(0)" class="btn bg-label-primary btn-sm w-100">View <i class="ti ti-eye"></i></a>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-4 col-sm-12 mb-4">
-        <div class="card">
-          <div class="card-body">
-            <div class="d-flex justify-content-between">
-              <span class="badge btn bg-label-info mb-2">0 COs & 0 BLs</span>
-            </div>
-            <h6 class="card-title">Quiz Title B</h6>
-            <a href="#" class="text-muted mb-1"><i class="ti ti-clock mb-1"></i> 2 Pop Quizzes</a>
-            <div class="mt-3">
-              <a href="javascript:void(0)" class="btn bg-label-primary btn-sm w-100">View <i class="ti ti-eye"></i></a>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-4 col-sm-12 mb-4">
-        <div class="card">
-          <div class="card-body">
-            <div class="d-flex justify-content-between">
-              <span class="badge btn bg-label-info mb-2">0 COs & 0 BLs</span>
-            </div>
-            <h6 class="card-title">Quiz Title B</h6>
-            <a href="#" class="text-muted mb-1"><i class="ti ti-clock mb-1"></i> 2 Pop Quizzes</a>
-            <div class="mt-3">
-              <a href="javascript:void(0)" class="btn bg-label-primary btn-sm w-100">View <i class="ti ti-eye"></i></a>
-            </div>
-          </div>
         </div>
       </div>
     </div>
 
-    <h6>CLASS OUTCOMES</h6>
-    <div class="card">
-      <div class="card-body p-1">
-        <div class="accordion" id="accordionCO2">
-          <div class="accordion-item">
-            <h2 class="accordion-header" id="headingCO2">
-              <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseCO2" aria-expanded="true" aria-controls="collapseCO2">
-                CO2
-              </button>
-            </h2>
-            <div id="collapseCO2" class="accordion-collapse collapse show" aria-labelledby="headingCO2">
-              <div class="accordion-body">
-                Lemon drops chocolate cake gummies carrot cake chupa chups muffin topping. Sesame snaps icing marzipan gummi bears macaroon dragée danish caramels powder.
+    <div class="mt-2 mb-4">
+      <small> POP QUIZZES</small>
+    </div>
+
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-4">
+        <div class="border-1 card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <span class="badge btn bg-label-info mb-2">2 mins</span>
+                </div>
+                <h6 class="card-title">Quiz Title A</h6>
+                <span class="text-black mb-1"><i class="ti ti-book mb-1 text-primary"></i> 5 questions</span>
+                <div class="mt-3 d-flex">
+                  <a href="" class="btn btn-label-primary btn-sm w-100 waves-effect waves-light">View <i class="ti ti-eye mb-1"></i></a>
+                </div>
+            </div>
+        </div>
+      </div>
+
+      <div class="col-md-4 col-sm-12 mb-4">
+        <div class="border-1 card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <span class="badge btn bg-label-info mb-2">2 mins</span>
+                </div>
+                <h6 class="card-title">Quiz Title A</h6>
+                <span class="text-black mb-1"><i class="ti ti-book mb-1 text-primary"></i> 5 questions</span>
+                <div class="mt-3 d-flex">
+                  <a href="" class="btn btn-label-primary btn-sm w-100 waves-effect waves-light">View <i class="ti ti-eye mb-1"></i></a>
+                </div>
+            </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-2 mb-4">
+      <small> CLASS OUTCOMES</small>
+    </div>
+    
+    <div class="col-md mb-4 mb-md-2">
+      <div class="accordion mt-3" id="accordionExample">
+        <div class="card accordion-item ">
+          <h2 class="accordion-header" id="headingOne">
+            <button
+              type="button"
+              class="accordion-button collapsed"
+              data-bs-toggle="collapse"
+              data-bs-target="#accordionOne"
+              aria-expanded="true"
+              aria-controls="accordionOne">
+              <span>CO2</span>
+            </button>
+          </h2>
+  
+          <div
+            id="accordionOne"
+            class="accordion-collapse collapse "
+            data-bs-parent="#accordionExample">
+            <div class="accordion-body">
+              <div class="row justify-content-center1">
+              <div class="col-md-12 mb-3">
+                <small class="text-muted">DESCRIPTION</small>
+              </div>
+              <div class="col-md-12 mb-3">
+                <small class="text-muted">Lemon drops chocolate cake gummies carrot cake chupa chups muffin topping. Sesame snaps icing marzipan gummi bears macaroon dragée danish caramels powder.</small>
               </div>
             </div>
+            
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </div> 
 
-    <div class="card mt-3">
-      <div class="card-bodyteacer.p p-0">
-        <div class="accordion" id="accordionCO4">
-          <div class="accordion-item">
-            <h2 class="accordion-header" id="headingCO4">
-              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseCO4" aria-expanded="false" aria-controls="collapseCO4">
-                CO4
-              </button>
-            </h2>
-            <div id="collapseCO4" class="accordion-collapse collapse" aria-labelledby="headingCO4">
-              <div class="accordion-body">
-                Description for CO4 goes here.
+    <div class="col-md mb-4 mb-md-2">
+      <div class="accordion mt-3" id="accordionExample">
+        <div class="card accordion-item ">
+          <h2 class="accordion-header" id="headingOne">
+            <button
+              type="button"
+              class="accordion-button collapsed"
+              data-bs-toggle="collapse"
+              data-bs-target="#accordionOne"
+              aria-expanded="true"
+              aria-controls="accordionOne">
+              <span>CO4</span>
+            </button>
+          </h2>
+  
+          <div
+            id="accordionOne"
+            class="accordion-collapse collapse "
+            data-bs-parent="#accordionExample">
+            <div class="accordion-body">
+              <div class="row justify-content-center1">
+              <div class="col-md-12 mb-3">
+                <small class="text-muted">DESCRIPTION</small>
               </div>
+              <div class="col-md-12 mb-3">
+                <small class="text-muted">Lemon drops chocolate cake gummies carrot cake chupa chups muffin topping. Sesame snaps icing marzipan gummi bears macaroon dragée danish caramels powder.</small>
+              </div>
+            </div>
+            
             </div>
           </div>
         </div>
       </div>
     </div>
+    
+    <div class="mt-4 mb-4">
+      <small> BLOOMS TAXONOMY LEVELS</small>
+    </div>
 
-    <h6 class="mt-2">BLOOMS TAXONOMY LEVELS</h6>
-    <span class="badge bg-secondary rounded-pill">Analyzing: RL1</span>
-    <span class="badge bg-secondary rounded-pill">Learning: RL3</span>
+    <div class="d-flex flex-wrap gap-2 mb-4 mt-2">
+      <span class="badge rounded-pill bg-label-secondary text-black">
+        Analysing - BL1
+      </span>
+      <span class="badge rounded-pill bg-label-secondary text-black">
+        Learning - BL3
+      </span>
+    </div>
   </div>
 </div>
 

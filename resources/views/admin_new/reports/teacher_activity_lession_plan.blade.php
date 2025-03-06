@@ -21,7 +21,7 @@
 @php Session::forget('success'); @endphp
 @endif
 
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex justify-content-between align-items-center mb-2">
   <div class="d-flex">
     <span>
       <a href='javascript:history.back();' class='me-2'>
@@ -29,8 +29,8 @@
       </a>
     </span>
    <span>
-    <h6 class="mb-0">Media and Communication</h6>
-    <small class="fs-tiny">23492 • Course Progress</small>
+    <h4 class="mb-0">Media and Communication</h4>
+    <small>23492 &bull; Course Progress</small>
    </span>
     
   </div>

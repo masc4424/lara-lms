@@ -20,7 +20,7 @@
 </div>
 @php Session::forget('success'); @endphp
 @endif
-<div class="">
+{{-- <div class="">
   <div class="d-flex mb-3">
     <span>
       <a href="{{route('teacher.lesson_plan.course_selection')}}" class="text-dark d-flex align-items-center">
@@ -66,31 +66,67 @@
           </div>
       
           <a href="{{route('teacher.lesson_plan.create_lesson_plan')}}" class="btn btn-primary">
-              <i class="fas fa-plus"></i> Lession Plan
+              <i class="fas fa-plus"></i> Lesson Plan
           </a>
       </div>
   </div>
-</div>
+</div> --}}
 
 
-<div class="row">
-  <div class="d-flex mb-3">
-    <span>
-      <a href="{{route('teacher.lesson_plan.course_selection')}}" class="text-dark d-flex align-items-center">
-        <i class="ti ti-arrow-left me-2"></i>
-      </a>
-    </span>
-    <span>
-      <small class="mb-3">Course A</small>
-    </span>
-    <span class="justify-content-end">
-      <!-- <a href="" class="btn btn-primary">
-            <i class="fas fa-plus"></i> Lession Plan
-        </a> -->
-    </span>
+{{-- <div class="row">
+  <div class="d-flex justify-content-center mb-3">
+    <a href="{{route('teacher.lesson_plan.course_selection')}}" class="text-dark d-flex align-items-center">
+      <i class="ti ti-arrow-left me-2"></i>
+    </a>
+    <h4 class="mb-3">Course A</h4>
+    
+    <div class="d-flex justify-content-between">
+     
+      <a href="" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Lesson Plan
+        </a>
+    </div>
+   
+  </div> --}}
+
+  <div class="row mb-2">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center">
+          <a href="{{route('teacher.lesson_plan.course_selection')}}" class="me-2">
+            <i class="ti ti-arrow-left text-black"></i>
+          </a>
+          <h4 class="card-header mb-0">Course A</h4>
+        </div>
+        <div>
+          <a href="{{route('teacher.lesson_plan.create_lesson_plan')}}" class="btn btn-primary" data-action="{{route('terms.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Term') }}">
+            <i class="ti ti-plus me-1"></i>Lesson Plan
+          </a>
+        </div>
+      </div>
+    </div>
   </div>
- 
+  
+  <div class="row">
     <div class="col-md-4 col-sm-12 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <span class="badge btn bg-label-info mb-2">3 COs & 4 BLs</span>
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="javascript:void(0)" class="text-black"><i class="ti ti-pencil"></i></a>
+                        <a href="javascript:void(0);" class="text-black"><i class="ti ti-trash"></i></a>
+                    </div>
+                </div>
+                <h6 class="card-title">Understanding basics of physics and its potential</h6>
+                <span class="mb-1"><i class="ti ti-clock mb-1"></i> 2 Pop Quizzes</span>
+                <div class="mt-3">
+                    <a href="javascript:void(0)" class="btn bg-label-primary btn-sm w-100">View Details</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {{-- <div class="col-md-4 col-sm-12 mb-4">
         <div class="card">
             <div class="card-body">
                 <div class="d-flex justify-content-between">
@@ -107,25 +143,7 @@
                 </div>
             </div>
         </div>
-    </div>
-    <div class="col-md-4 col-sm-12 mb-4">
-        <div class="card">
-            <div class="card-body">
-                <div class="d-flex justify-content-between">
-                    <span class="badge btn bg-label-info mb-2">3 COs & 4 BLs</span>
-                    <div class="d-flex justify-content-end gap-2">
-                        <a href="javascript:void(0)" class="text-muted"><i class="ti ti-pencil"></i></a>
-                        <a href="javascript:void(0);" class="text-muted"><i class="ti ti-trash"></i></a>
-                    </div>
-                </div>
-                <h6 class="card-title">Understanding basics of physics and its potential</h6>
-                <a href="#" class="text-muted mb-1"><i class="ti ti-clock mb-1"></i> 2 Pop Quizzes</a>
-                <div class="mt-3">
-                    <a href="javascript:void(0)" class="btn bg-label-primary btn-sm w-100">View Details</a>
-                </div>
-            </div>
-        </div>
-    </div>
+    </div> --}}
    
 </div>
 

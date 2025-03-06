@@ -23,21 +23,21 @@
 @php Session::forget('success'); @endphp
 @endif
 
-<div class="d-block align-items-center mb-2">
+<div class="d-block align-items-center mb-3">
   <span class="d-flex">
-    <a href="{{ route('teacher.myclass.lessonplan') }}" class="text-dark me-2">
+    <a href="{{ route('teacher.myclass.lessonplan') }}" class="text-dark me-2 mt-2">
         <i class="fas fa-arrow-left"></i>
     </a>
-    <h5 class="mb-0">12th Feb, 2025 at 2:30PM</h5>
+    <h4 class="mb-0">12th Feb, 2025 at 2:30PM</h4>
   </span>
-  <span class="ms-3">
-    <small>Concrete & Raw Materials</small> &bull; <small class="ms-2">Offline</small> &bull; 
-    <small class="waves-light mt-2" data-bs-toggle="tooltip" data-bs-placement="right" title="2 section Section A Section B">2 sections</small>
+    <small class="mx-3">Concrete & Raw Materials &bull; Offline &bull; 
+    <b><span class="text-primary mt-2" data-bs-toggle="tooltip" data-bs-placement="right" title="2 section Section A Section B">2 sections</span></b>
+    </small>
 </div>
 
 <div class="row">
   <div class="col-md-6">
-      <h6 class="mb-2">Choose a lesson plan</h6>
+      <h6 class="mb-3">Choose a lesson plan</h6>
   </div>
   <div class="col-md-6 text-end mb-2">
       
@@ -49,17 +49,17 @@
                     <span class="badge btn bg-label-info mb-2">3 COs & 4 BLs</span>
                     <div class="d-flex justify-content-end gap-2">
                         
-                        <a href="javascript:void(0);" class="text-muted"><i class="ti ti-trash"></i></a>
+                        
                     </div>
                 </div>
                 <h6 class="card-title">Understanding basics of physics and its potential</h6>
-                <a href="#" class="text-muted mb-1"> 2 Topics still left to be covered ...</a>
-                <div class="mt-3 d-flex justify-content-between">
-                    <a href="javascript:void(0)" aria-controls="offcanvasEnd" class="btn bg-label-primary me-2 side_modal_open">
-                      <small class="fs-tiny">View Details</small>
+                <span class="text-black mb-1"> 2 Topics still left to be covered ...</span>
+                <div class="mt-4 d-flex justify-content-between">
+                    <a href="javascript:void(0)" aria-controls="offcanvasEnd" data-action="{{route('teacher.course.add_lesson_modal_view')}}" class="btn bg-label-primary me-2 side_modal_open">
+                       <small>View Details</small>
                     </a>
                     <a href="javascript:void(0)" class="btn btn-primary">
-                      <small  class="fs-tiny">Add this lesson</small>
+                      <small>Add this lesson</small>
                     </a>
 
                 </div>
@@ -73,22 +73,22 @@
                     <span class="badge btn bg-label-info mb-2">3 COs & 4 BLs</span>
                     <div class="d-flex justify-content-end gap-2">
                         
-                        <a href="javascript:void(0);" class="text-muted"><i class="ti ti-trash"></i></a>
+                        
                     </div>
                 </div>
                 <h6 class="card-title">Understanding basics of physics and its potential</h6>
-                <span href="#" class="text-muted mb-1">
-                  <img src="{{ asset('images/default/user.png') }}" class="avatar rounded-circle img-fluid">
+                <span class="text-black mb-1">
+                  <img src="{{ asset('images/default/user.png') }}" class="avatar rounded-circle img-fluid avatar-sm">
 
                    2 Topics still left to be ...
                 </span>
                 <div class="mt-3 d-flex justify-content-between">
                     <a href="javascript:void(0)" aria-controls="offcanvasEnd"  data-action="{{route('teacher.course.add_lesson_modal')}}" class="btn bg-label-warning me-2 side_modal_open">
-                      <small class="fs-tiny">View Details</small>
+                      <small>View Details</small>
                     </a>
 
                     <a href="javascript:void(0)" class="btn btn-primary">
-                      <small  class="fs-tiny">Add this lesson</small>
+                      <small>Add this lesson</small>
                     </a>
 
                 </div>

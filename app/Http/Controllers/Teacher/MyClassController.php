@@ -92,12 +92,12 @@ class MyClassController extends Controller
             if ($row->routine_type == 'on') {
                 if (($current_time > $start_time) && ($current_time < $end_time) && $row->date == date('Y-m-d')) {
                     $btn .= '<a href="' . route('teacher.routine.join_online_class', $row->routine_id) . '" class="btn btn-danger p-2 me-2" data-id="">Join</a>';
-                    $btn .= '<a class="dropdown-item" href="'.route('teacher.myclass.lessonplan', $row->routine_id).'">
+                    $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" href="'.route('teacher.myclass.lessonplan', $row->routine_id).'">
                                 <i class="ti ti-subtask me-1"></i>
                             </a>';
                 } else {
                     $btn .= '<a href="javascript:void(0);" class="btn btn-secondary me-2" data-id="">Join</a>';
-                    $btn .= '<a class="dropdown-item" href="'.route('teacher.myclass.lessonplan_live', $row->routine_id).'">
+                    $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" href="'.route('teacher.myclass.lessonplan_live', $row->routine_id).'">
                                 <i class="ti ti-subtask me-1"></i>
                             </a>';
                 }
@@ -172,6 +172,9 @@ class MyClassController extends Controller
 
                             $btn .= '</div>
                           </div>';
+                          $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" href="'.route('teacher.lesson_plan.add_lesson', $row->routine_id).'">
+                                <i class="ti ti-subtask me-1"></i>
+                            </a>';
             }
         
             $btn .= '</div>';

@@ -21,22 +21,22 @@
 </div>
 @php Session::forget('success'); @endphp
 @endif
-<div class="d-flex mb-3">
+<div class="d-flex mb-2">
   <span>
     <a href="{{ route('teacher.lesson_plan.index') }}" class="text-dark d-flex align-items-center">
       <i class="ti ti-arrow-left me-2"></i>
     </a>
   </span>
-  <span>
-    <small class="mb-3">CHOOSE A COURSE FOR CREATING LESSON PLANS</small>
-  </span>
+  
 </div>
+<span>
+  <small>CHOOSE A COURSE FOR CREATING LESSON PLANS</small>
+</span>
 
 
 
-
-<div class="card p-4">
-  <div class="mb-3">
+<div class="card row p-4 mt-2">
+  <div class="col-6 mb-3">
     <label for="course" class="form-label">Course<span class="text-danger">*</span></label>
     <select id="course" class="form-select select2">
       <option selected>Select</option>
@@ -44,15 +44,16 @@
       <option value="2">Course 2</option>
     </select>
   </div>
-  <div class="d-flex justify-content-end">
+  
+</div>
+<div class="d-flex justify-content-end mt-2">
    
-    <a href="{{ route('teacher.lesson_plan.index') }}" class="btn bg-label-danger me-2">
-      Cancel
-    </a>
-    <a href="{{route('teacher.lesson_plan.lesson_plan_index')}}" class="btn btn-primary">
-     Next
-    </a>
-  </div>
+  <a href="{{ route('teacher.lesson_plan.index') }}" class="btn bg-label-danger me-2">
+    Cancel
+  </a>
+  <a href="{{route('teacher.lesson_plan.lesson_plan_index')}}" class="btn btn-primary">
+   Next
+  </a>
 </div>
 
 

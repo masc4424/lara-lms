@@ -21,7 +21,7 @@
 @php Session::forget('success'); @endphp
 @endif
 
-<div class="card text-center">
+{{-- <div class="card text-center">
     <div class="card-body d-flex flex-column align-items-center justify-content-center mb-4">
         <h5>No courses found where lesson plans will be created.</h5>
         <img src="{{ asset('images/default/Group.svg') }}" alt="No {{ __('adminstaticword.Discussions') }} found" class="img-fluid mb-4" style="width: 100px;">
@@ -58,11 +58,11 @@
             <i class="fas fa-plus"></i> Create
         </a>
     </div>
-</div>
+</div> --}}
 
 <div class="row">
   <div class="col-md-6">
-      <h6 class="mb-2">Lession</h6>
+      <h4 class="mb-2">Lesson Plan</h4>
   </div>
   <div class="col-md-6 text-end mb-2">
       <a href="{{route('teacher.lesson_plan.course_selection')}}" class="btn btn-primary">
@@ -76,13 +76,13 @@
                     <span class="badge btn bg-label-info mb-2">16 Plans</span>
                     <div class="d-flex justify-content-end gap-2">
                         
-                        <a href="javascript:void(0);" class="text-muted"><i class="ti ti-trash"></i></a>
+                        <a href="javascript:void(0);" class="text-black"><i class="ti ti-trash"></i></a>
                     </div>
                 </div>
                 <h6 class="card-title">Course Name A</h6>
-                <a href="#" class="text-muted mb-1"><i class="ti ti-book mb-1"></i> ATC001</a>
+                <span class="mb-1"><i class="ti ti-book mb-1 text-primary"></i> ATC001</span>
                 <div class="mt-3">
-                    <a href="javascript:void(0)" class="btn bg-label-primary btn-sm w-100">View <i class="ti ti-eye me-1"></i></a>
+                    <a href="javascript:void(0)" class="btn bg-label-primary btn-sm w-100">View Plans <i class="ti ti-eye me-1"></i></a>
                 </div>
             </div>
         </div>
@@ -94,13 +94,13 @@
                     <span class="badge btn bg-label-info mb-2">0 Plans</span>
                     <div class="d-flex justify-content-end gap-2">
                         
-                        <a href="javascript:void(0);" class="text-muted"><i class="ti ti-trash"></i></a>
+                        <a href="javascript:void(0);" class="text-black"><i class="ti ti-trash"></i></a>
                     </div>
                 </div>
                 <h6 class="card-title">Course Name A</h6>
-                <a href="#" class="text-muted mb-1"><i class="ti ti-book mb-1"></i> ATC001</a>
+                <span class="mb-1"><i class="ti ti-book mb-1 text-primary"></i> ATC001</span>
                 <div class="mt-3">
-                    <a href="javascript:void(0)" class="btn bg-label-primary btn-sm w-100">View <i class="ti ti-eye me-1"></i></a>
+                    <a href="javascript:void(0)" class="btn bg-label-primary btn-sm w-100">View Plans <i class="ti ti-eye me-1"></i></a>
                 </div>
             </div>
         </div>
@@ -112,13 +112,13 @@
                     <span class="badge btn bg-label-info mb-2">16 Plans</span>
                     <div class="d-flex justify-content-end gap-2">
                         
-                        <a href="javascript:void(0);" class="text-muted"><i class="ti ti-trash"></i></a>
+                        <a href="javascript:void(0);" class="text-black"><i class="ti ti-trash"></i></a>
                     </div>
                 </div>
                 <h6 class="card-title">Course Name A</h6>
-                <a href="#" class="text-muted mb-1"><i class="ti ti-book mb-1"></i> ATC001</a>
+                <span class="mb-1"><i class="ti ti-book mb-1 text-primary"></i> ATC001</span>
                 <div class="mt-3">
-                    <a href="javascript:void(0)" class="btn btn-primary btn-sm w-100"><i class="ti ti-plus me-1"></i>Plan </a>
+                    <a href="javascript:void(0)" class="btn btn-primary btn-sm w-100"><i class="ti ti-plus me-1 mb-1"></i>Plan </a>
                 </div>
             </div>
         </div>
