@@ -468,7 +468,7 @@ use Carbon\Carbon;
                     </div>
                     <div class="modal-footer justify-content-center">
                      <button type="button" class="btn bg-label-primary waves-effect" data-bs-dismiss="modal">{{ __('adminstaticword.close') }}</button>
-                      <a href="{{route('user.switchRoleAccount')}}" class="btn btn-primary waves-effect waves-light">View their responses</a>
+                      <a href="{{route('teacher.view_quiz_review')}}" class="btn btn-primary waves-effect waves-light">View their responses</a>
                     </div>
                   </div>
                 </div>
