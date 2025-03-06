@@ -399,8 +399,6 @@ class RoutineController extends Controller
     return view(theme_admin.'.routine.form',$this->data);
   }
 
-
-
   public function CreateRoutineByInsertId($routineInsertId)
   {
 

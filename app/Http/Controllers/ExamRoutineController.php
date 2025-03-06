@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ExamScheduleModel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 Use Auth;
@@ -17,6 +18,9 @@ use App\ProgramModel;
 use App\AcademicGroupModel;
 use App\Course;
 use App\SectionModel;
+use App\CommonModel;
+use App\HolyDayCalendar;
+
 use Carbon\Carbon;
 use App\RoutineHeaderModel;
 use App\OMPDetailsModel;
@@ -24,7 +28,8 @@ use App\Terms;
 use App\RoutineModel;
 use App\OMPRoutineModel;
 use App\ExaminationModel;
-
+use App\Models\ExamScheduleDetailsModel;
+use App\Models\ExamScheduleSlotModel;
 
 class ExamRoutineController extends Controller
 {
@@ -38,14 +43,10 @@ class ExamRoutineController extends Controller
     if(!permissionCheck(['examination_routine','All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
-    $this->data['holidays'] = array();
+    $this->data['holidays'] = json_encode(HolyDayCalendar::getHolidaysForRoutine(Auth::User()->client_id));
     $this->data['create_btn'] = '<div class="create-btn mt-8">Weekend - Sat, Sun <a href="javascript:void(0);">'. __('adminstaticword.Change').'</a></div>';
-    $this->data['programs'] = ProgramModel::where('client_id',Auth::User()->client_id)->where('is_active','y')->get(['program_id','name']);
-    $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
-
+   
     $this->data['courses'] = Course::getClientCourse();
-    $this->data['sections'] = SectionModel::getClientSection();
-
 
     return view(view_admin.'.exam_routine.index',$this->data);
 
@@ -54,254 +55,60 @@ class ExamRoutineController extends Controller
   public function fetch_events(Request $request)
   {
 
+    $ChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
+    $exam_event = array();   
+    $exam_event = DB::table('adm_tran_examination_schedule_slot as slot')
+                          ->join('adm_tran_examination_schedule_details as details', 'slot.examination_schedule_details_id', '=', 'details.examination_schedule_details_id')
+                          ->join('adm_tran_examination_schedule as schedule', 'details.examination_schedule_id', '=', 'schedule.examination_schedule_id')
+                          ->leftjoin('courses',function($join) use($parentChildAccount)
+                          {
+                            $join->on('details.courses_id','courses.id');
 
-    $class_event = DB::table('adm_tran_routine as routine')
-                          ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
-                          ->leftJoin('adm_mst_program as program','routine.program_id','program.program_id')
-                          ->leftJoin('courses','routine.course_id','courses.id')
-                          ->leftJoin('adm_mst_section as section','routine.section_id','section.section_id')
-                          ->join('users as u', 'u.id', 'routine_head.user_id');
+                            if(!empty($parentChildAccount))
+                            {
+                              $join->where(function($con) use($parentChildAccount){
+                              $con->whereIn('courses.academic_struct_id',$parentChildAccount)
+                                ->orWhereNull('courses.academic_struct_id');
+                              });
+                            }
 
+                          });
+        
+                          if($request->course)
+                          {
 
-                          $class_event =  $class_event->where('routine.client_id',Auth::User()->client_id);
+                            $exam_event =  $exam_event->where('details.course_id',$request->course);
 
-                          $class_event =  $class_event->selectRaw("
-                          routine.routine_id as id,
-                          routine_head.description as title,
-                          CONCAT(routine.date, 'T', routine_head.start_time)  as start,
-                          CONCAT(routine.date, 'T', routine_head.end_time)  as end,
-                          concat(SUBSTRING(u.fname,1,1),'.',u.lname) as instructor_name,
-                          concat(u.fname,' ',u.lname) as instructor_full_name,
-                          routine_head.routine_type,
-                          routine_head.routine_categories,
-                          routine.location,
-                          program.name as program_name,
+                          }
+                          $exam_event =  $exam_event->where('slot.client_id',Auth::User()->client_id);
+
+                          $exam_event =  $exam_event->selectRaw("
+                          slot.examination_schedule_slot_id as id,
+                          schedule.schedule_title as title,
+                          CONCAT(slot.date, 'T', slot.start_time)  as start,
                           courses.title as course_name,
-                          section.name as section_name
-                      ")
+                          'on_exam' as calendar
+                        ")
                     
                       ->get();
 
-
-
-     $exam_event = DB::table('adm_tran_examination')->join('adm_mst_examination_configuration_details', 'adm_mst_examination_configuration_details.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
-    ->leftJoin('courses', 'courses.id', '=', 'adm_mst_examination_configuration_details.course_id')
-    ->leftJoin('adm_mst_program', 'adm_mst_program.program_id', '=', 'courses.program_id')
-    ->leftJoin('adm_tran_assign_exam_teacher', 'adm_tran_assign_exam_teacher.examination_id', '=', 'adm_tran_examination.examination_id')
-    ->leftJoin('users', 'users.id', '=', 'adm_tran_assign_exam_teacher.teacher_id')
-    ->selectRaw("
-  
-
-
-      adm_tran_examination.examination_id AS id,
-      adm_tran_examination.name AS title,
-      adm_tran_examination.start_time AS start,
-      adm_tran_examination.end_at AS end,
-      GROUP_CONCAT(DISTINCT users.fname) AS instructor_name,
-
-      GROUP_CONCAT(DISTINCT users.full_name) AS instructor_full_name,
-
-      adm_tran_examination.exam_method AS routine_type,
-      'exam' AS routine_categories,
-      'define Venu' AS location,
-      GROUP_CONCAT(DISTINCT adm_mst_program.name) AS program_name,
-      GROUP_CONCAT(DISTINCT courses.title) AS course_name,
-      NULL AS section_name
-
-
-    ");
-    
-
-    $exam_event =  $exam_event->where('adm_tran_examination.client_id',Auth::User()->client_id);
-
-    $exam_event = $exam_event->where('adm_tran_examination.exam_type', 'e')
-    ->groupBy('adm_tran_examination.examination_id')
-    //->limit(5)
-    ->get();                      
-    $calendar_events = $class_event->merge($exam_event);                       
-    //dd($calendar_events);                       
-    $calendar_events = $calendar_events->map(function($calendar_event){
-      if(!isset($calendar_event->extendedProps)) {   // checking if a key exist
-        $array = array('calendar' => $calendar_event->routine_type.'_'.strtolower($calendar_event->routine_categories));
-        $calendar_event->extendedProps = $array;
-      }
-      return $calendar_event;
+    $calendar_events = $exam_event;                       
+   // dd($calendar_events);                       
+    $calendar_events = $exam_event->map(function($event) {
+      return [
+          'id' => $event->id,
+          'title' => $event->title,
+          'start' => $event->start,
+          'extendedProps' => [
+              'calendar' => 'on_exam',
+              'course_name' => $event->course_name
+          ]
+      ];
     });
 
-    $calendar_events_1 = [
-      [
-          "id" => "1760",
-          "title" => "Bengali",
-          "start" => "2024-05-20T12:00:00",
-          "end" => "2024-05-20T13:00:00",
-          "instructor_name" => "R.Saha",
-          "instructor_full_name" => "Rajit Saha",
-          "routine_type" => "off",
-          "routine_categories" => "Classes",
-          "location" => "Conference Room",
-          "program_name" => "First Semester",
-          "course_name" => "Language (Communicative English)",
-          "section_name" => "Section-A",
-          "extendedProps" => [
-              "calendar" => "on_exam",
-          ],
-      ],
-      [
-          "id" => "1761",
-          "title" => "English",
-          "start" => "2024-05-21T12:00:00",
-          "end" => "2024-05-21T13:00:00",
-          "instructor_name" => "R.Saha",
-          "instructor_full_name" => "Rajit Saha",
-          "routine_type" => "off",
-          "routine_categories" => "Classes",
-          "location" => "Conference Room",
-          "program_name" => "First Semester",
-          "course_name" => "Language (Communicative English)",
-          "section_name" => "Section-A",
-          "extendedProps" => [
-              "calendar" => "on_exam",
-          ],
-      ],
-      [
-          "id" => "1762",
-          "title" => "History",
-          "start" => "2024-05-22T12:00:00",
-          "end" => "2024-05-22T13:00:00",
-          "instructor_name" => "R.Saha",
-          "instructor_full_name" => "Rajit Saha",
-          "routine_type" => "off",
-          "routine_categories" => "Classes",
-          "location" => "Conference Room",
-          "program_name" => "First Semester",
-          "course_name" => "Language (Communicative English)",
-          "section_name" => "Section-A",
-          "extendedProps" => [
-              "calendar" => "on_exam",
-          ],
-      ],
-      [
-          "id" => "1763",
-          "title" => "Geography",
-          "start" => "2024-05-23T12:00:00",
-          "end" => "2024-05-23T13:00:00",
-          "instructor_name" => "R.Saha",
-          "instructor_full_name" => "Rajit Saha",
-          "routine_type" => "off",
-          "routine_categories" => "Classes",
-          "location" => "Conference Room",
-          "program_name" => "First Semester",
-          "course_name" => "Language (Communicative English)",
-          "section_name" => "Section-A",
-          "extendedProps" => [
-              "calendar" => "on_exam",
-          ],
-      ],
-      [
-          "id" => "1764",
-          "title" => "Mathematics",
-          "start" => "2024-05-24T12:00:00",
-          "end" => "2024-05-24T13:00:00",
-          "instructor_name" => "R.Saha",
-          "instructor_full_name" => "Rajit Saha",
-          "routine_type" => "off",
-          "routine_categories" => "Classes",
-          "location" => "Conference Room",
-          "program_name" => "First Semester",
-          "course_name" => "Language (Communicative English)",
-          "section_name" => "Section-A",
-          "extendedProps" => [
-              "calendar" => "on_exam",
-          ],
-      ],
-      [
-          "id" => "1765",
-          "title" => "Physical Science",
-          "start" => "2024-05-27T12:00:00",
-          "end" => "2024-05-27T13:00:00",
-          "instructor_name" => "R.Saha",
-          "instructor_full_name" => "Rajit Saha",
-          "routine_type" => "off",
-          "routine_categories" => "Classes",
-          "location" => "Conference Room",
-          "program_name" => "First Semester",
-          "course_name" => "Language (Communicative English)",
-          "section_name" => "Section-A",
-          "extendedProps" => [
-              "calendar" => "on_exam",
-          ],
-      ],
-      [
-          "id" => "1766",
-          "title" => "Life Science",
-          "start" => "2024-05-28T12:00:00",
-          "end" => "2024-05-28T13:00:00",
-          "instructor_name" => "R.Saha",
-          "instructor_full_name" => "Rajit Saha",
-          "routine_type" => "off",
-          "routine_categories" => "Classes",
-          "location" => "Conference Room",
-          "program_name" => "First Semester",
-          "course_name" => "Language (Communicative English)",
-          "section_name" => "Section-A",
-          "extendedProps" => [
-              "calendar" => "on_exam",
-          ],
-      ],
-      [
-          "id" => "1767",
-          "title" => "General Knowledge",
-          "start" => "2024-05-29T12:00:00",
-          "end" => "2024-05-29T13:00:00",
-          "instructor_name" => "R.Saha",
-          "instructor_full_name" => "Rajit Saha",
-          "routine_type" => "off",
-          "routine_categories" => "Classes",
-          "location" => "Conference Room",
-          "program_name" => "First Semester",
-          "course_name" => "Language (Communicative English)",
-          "section_name" => "Section-A",
-          "extendedProps" => [
-              "calendar" => "on_exam",
-          ],
-      ],
-      [
-          "id" => "1768",
-          "title" => "Science Practical",
-          "start" => "2024-05-30T12:00:00",
-          "end" => "2024-05-30T13:00:00",
-          "instructor_name" => "R.Saha",
-          "instructor_full_name" => "Rajit Saha",
-          "routine_type" => "off",
-          "routine_categories" => "Classes",
-          "location" => "Conference Room",
-          "program_name" => "First Semester",
-          "course_name" => "Language (Communicative English)",
-          "section_name" => "Section-A",
-          "extendedProps" => [
-              "calendar" => "on_exam",
-          ],
-      ],
-      [
-          "id" => "1769",
-          "title" => "Viva",
-          "start" => "2024-05-31T12:00:00",
-          "end" => "2024-05-31T13:00:00",
-          "instructor_name" => "R.Saha",
-          "instructor_full_name" => "Rajit Saha",
-          "routine_type" => "off",
-          "routine_categories" => "Classes",
-          "location" => "Conference Room",
-          "program_name" => "First Semester",
-          "course_name" => "Language (Communicative English)",
-          "section_name" => "Section-A",
-          "extendedProps" => [
-              "calendar" => "on_exam",
-          ],
-      ]
-    ];
-    return \Response::json(['events' => $calendar_events_1]);
+    return \Response::json(['events' => $calendar_events]);
   }
 
 
@@ -488,9 +295,70 @@ class ExamRoutineController extends Controller
     //return view('admin.routine.create',$this->data);
     return view(view_admin.'.exam_routine.form',$this->data);
   }
+  
+  public function manual_create(Request $request)
+  {
+    $this->data['schedules'] = ExamScheduleModel::
+    where('adm_tran_examination_schedule.client_id', Auth::user()->client_id)
+    ->select(
+        'adm_tran_examination_schedule.examination_schedule_id',
+        'adm_tran_examination_schedule.schedule_title as schedule_title' 
+    )
+    ->get();
 
+    if ($request->isMethod('post')) {
 
+        $validator = Validator::make($request->all(), [
+            'examination_schedule_details_id' => 'required', 
+        ]);
 
+        if ($validator->fails()) {
+            return back()->withErrors($validator)->withInput();
+        }
+
+        DB::beginTransaction();
+        try {
+            $examScheduleSlot = ExamScheduleSlotModel::where('examination_schedule_details_id', $request->examination_schedule_details_id)->first();
+
+            if ($examScheduleSlot) {
+                $examScheduleSlot->update([
+                    // 'date' => $request->date,
+                    'date'=>Carbon::createFromFormat('d-m-Y',$request->date)->format('Y-m-d'),
+
+                    'start_time' => $request->start_time,
+                    'duration' => $request->duration,
+                    'updated_by' => Auth::id(),
+
+                    // dd($examScheduleSlot)
+                ]);
+            } else {
+                $examScheduleSlot = ExamScheduleSlotModel::create([
+                    'examination_schedule_details_id' => $request->examination_schedule_details_id,
+                    'date'=>Carbon::createFromFormat('d-m-Y',$request->date)->format('Y-m-d'),
+                    'start_time' => $request->start_time,
+                    'duration' => $request->duration,
+                    'client_id' => Auth::user()->client_id,
+                    'created_by' => Auth::id(),
+                ]);
+            }
+
+            DB::commit();
+            Session::flash('success', 'Examination Schedule Slot updated successfully.');
+            return redirect()->route('exam_routine.index');
+        } catch (Exception $e) {
+            DB::rollback();
+            return back()->with('error', 'Something went wrong. Please try again.');
+        }
+    } else {
+      $this->data['title'] = __('adminstaticword.New').' '.__('adminstaticword.Routine');
+      $this->data['parent_title'] = __('adminstaticword.Routine');
+      $this->data['route_list'] = route('exam_routine.index');
+
+        return view(view_admin . '.exam_routine.manual_form', $this->data);
+    }
+}
+
+  
   public function CreateRoutineByInsertId($routineInsertId)
   {
 

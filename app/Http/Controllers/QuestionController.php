@@ -934,7 +934,7 @@ class QuestionController extends Controller
                           })
                           ->where('co.mst_courses_id',$course->mst_courses_id)
                           ->orderBy('co.co_id')
-                          ->select(['qct.question_co_tagging_id','co.co_id','co.name'])->get();
+                          ->select(['qct.question_co_tagging_id','co.co_id','co.co_order'])->get();
       }
 
       $this->data['course_program'] = $course_array;

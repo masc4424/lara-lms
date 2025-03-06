@@ -173,7 +173,7 @@ class ExamPaperAllotmentController extends Controller
   public function scheduleDetailsWisePaper(Request $request,$examination_schedule_details_id)
   {
 
-   
+  
     if(!permissionCheck(['exam_setup','All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
@@ -261,7 +261,7 @@ class ExamPaperAllotmentController extends Controller
                 if(permissionCheck(['admin_assign_evaluator_schedule_exam_button', 'All Permission'])){
                   $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Schedule').' '.__('adminstaticword.Now').'</a>';
                   if($row->total_student) {
-                    $btn = (($row->start_time && $row->end_at) ? '<div>'.date("d-M-Y",strtotime($row->start_time)).' at '.date("h:i A",strtotime($row->start_time)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_time)) == date("Y-m-d",strtotime($row->end_at))) ? 'same day' : date("d-M-Y",strtotime($row->end_at))).' at '.date("h:i A",strtotime($row->end_at)).'</small>' : '<a href="javascript:void(0);" class="btn btn-primary btn-sm form-open" data-id="'.$row->examination_id.'" data-action="'.route('exam_setup.schedule_exam').'" data-title="'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'">'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'</a>');
+                    $btn = (($row->start_time && $row->end_at) ? '<div>'.date("d-M-Y",strtotime($row->start_time)).' at '.date("h:i A",strtotime($row->start_time)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_time)) == date("Y-m-d",strtotime($row->end_at))) ? 'same day' : date("d-M-Y",strtotime($row->end_at))).' at '.date("h:i A",strtotime($row->end_at)).'</small>' : '<a href="javascript:void(0);" class="btn btn-primary btn-sm form-open" data-id="'.$row->examination_id.'" data-action="" data-title="'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'">'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'</a>');
                   }
                 }
                 return $btn;
@@ -272,6 +272,30 @@ class ExamPaperAllotmentController extends Controller
                 if(permissionCheck(['admin_assign_evaluator_assign_teacher_button', 'All Permission'])){
                   $btn = ($row->total_teacher ? '<a href="'.route('schedule_exam_setup.paper_allotment.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('schedule_exam_setup.paper_allotment.assignTeacherExam',$row->examination_id).'"  title="'.$row->teachers_name.'">'. __('adminstaticword.Assign') .' '.__('adminstaticword.Now') .'</a>');
                 }
+                return $btn;
+              })
+              ->addColumn('no_total_student', function($row){
+                $btn = '';
+                if($row->exam_method == 'off')
+                {
+                  $btn .= '123';
+                }               
+                return $btn;
+              })
+              ->addColumn('no_of_allocate_student', function($row){
+                $btn = '';
+                if($row->exam_method == 'off')
+                {
+                  $btn .= '456';
+                }               
+                return $btn;
+              })
+              ->addColumn('not_allocate_student_student', function($row){
+                $btn = '';
+                if($row->exam_method == 'off')
+                {
+                  $btn .= '789';
+                }               
                 return $btn;
               })
               ->addColumn('action', function($row){
@@ -508,7 +532,7 @@ class ExamPaperAllotmentController extends Controller
 
 
               })
-              ->rawColumns(['assign_student','schedule_exam','assign_teacher'])
+              ->rawColumns(['assign_student','schedule_exam','assign_teacher','no_total_student','no_of_allocate_student','not_allocate_student_student'])
               ->make(true);
     } else {
       $this->data['examination_schedule_details_id'] = $examination_schedule_details_id;

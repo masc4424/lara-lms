@@ -1,0 +1,244 @@
+@extends(view_admin.'/layouts.master')
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="{{route('exam_schedule')}}">{{__('adminstaticword.Exam')}} {{__('adminstaticword.Schedule')}}</a>
+</li>
+@endsection
+@section('title', $title)
+@section('stylesheets')
+<style>
+.btn-check:checked + .btn-outline-primary, .btn-check:active + .btn-outline-primary, .btn-outline-primary:active, .btn-outline-primary.active, .btn-outline-primary.dropdown-toggle.show {
+  color: #ffffff !important;
+  background-color: #7367f0 !important;
+  border-color: #7367f0 !important;
+}
+</style>
+@endsection
+@section('body')
+
+@if(Session::has('success'))
+<div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
+  <span class="alert-icon alert-icon-lg text-success me-2">
+    <i class="ti ti-check ti-sm"></i>
+  </span>
+  <div class="d-flex flex-column ps-1">
+    <h5 class="alert-heading mb-2">{{Session::get('success')}}</h5>
+    @if(Session::has('success_details'))
+    <p class="mb-0 text-black-50">
+      {{Session::get('success_details')}}
+    </p>
+    @php Session::forget('success_details'); @endphp
+    @endif
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+</div>
+@php Session::forget('success'); @endphp
+@endif
+
+<div class="row">
+  <div class="col-md-4">
+    <div class="card mb-4">
+      <div class="card-body">
+        <div class="col-12">
+          <div class="d-flex justify-content-between">
+            <div><h6>{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Information') }}</h6></div>
+            <!-- <div><a href="javascript:;" class="btn btn-primary btn-xs waves-effect waves-light" data-bs-target="#editUser" data-bs-toggle="modal">Edit</a></div> -->
+          </div>
+          <hr class="mt-0" />
+        </div>
+        <div class="info-container">
+          <ul class="list-unstyled">
+            <li class="mb-2">
+              <span class="fw-medium me-1">{{ __('adminstaticword.Examination') }} {{ __('adminstaticword.Name') }}:</span>
+              <span>{{$exam_schedule->examination_name}}</span>
+            </li>
+            <li class="mb-2">
+              <span class="fw-medium me-1">{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Title') }}:</span>
+              <span>{{$exam_schedule->schedule_title}}</span>
+            </li>
+            <li class="mb-2 pt-1">
+              <span class="fw-medium me-1">{{ __('adminstaticword.StartsOn') }}:</span>
+              <span>{{date('d-M-Y',strtotime($exam_schedule->start_date))}}</span>
+            </li>
+            <li class="mb-2 pt-1">
+              <span class="fw-medium me-1">{{ __('adminstaticword.EndsOn') }}:</span>
+              <span>{{date('d-M-Y',strtotime($exam_schedule->end_date))}}</span>
+            </li>
+            <li class="mb-2 pt-1">
+              <span class="fw-medium me-1">Term:</span>
+              <span>{{$exam_schedule->term_name}}</span>
+            </li>
+            <li class="mb-2 pt-1">
+              <span class="fw-medium me-1">Published On:</span>
+              @if($exam_schedule->publish_date)
+              <span>{{date('d-M-Y',strtotime($exam_schedule->publish_date))}}</span>
+              @else
+              <span class="badge bg-label-danger">Not Published</span>
+              @endif
+            </li>
+            <li class="mb-2 pt-1">
+              <span class="fw-medium me-1">Status:</span>
+              <span class="badge bg-label-success">Active</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <form id="validation-form-3" method="post" enctype="multipart/form-data">
+      {{ csrf_field() }}
+      <div class="card">
+        <!-- <h5 class="card-header">FormValidation</h5> -->
+        <div class="card-body">
+          <div class="col-12">
+            <div class="d-flex justify-content-between">
+              <h6>{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Detail') }}</h6>
+            </div>
+            <hr class="mt-2" />
+          </div>
+
+          {{-- 
+          <div class="accordion">
+            @foreach($exam_schedule_details as $exam_schedule_detail)
+            <div class="card accordion-item border">
+              <h2 class="accordion-header d-flex align-items-center">
+                <i class="ti ti-circle ti-sm ms-2"></i>
+                <button type="button" class="accordion-button px-2 radio-course-structure collapsed" data-bs-toggle="collapse" data-bs-target="#collapse{{$exam_schedule_detail['academic_struct_id']}}" aria-expanded="false">{{$exam_schedule_detail['structure_name']}}</button>
+                <button type="button" class="btn btn-label-danger waves-effect btn-sm me-2">
+                  <i class="ti ti-trash"></i>
+                </button>
+              </h2>
+              <div id="collapse{{$exam_schedule_detail['academic_struct_id']}}" class="accordion-collapse collapse" style="">
+                <div class="accordion-body px-2">
+                  @foreach($exam_schedule_detail['courses'] as $course)
+                  <div class="accordion mt-2 accordion-without-arrow">
+                    <div class="card accordion-item border">
+                      <h2 class="accordion-header d-flex align-items-center">
+                        <i class="ti ti-stack-2 ti-sm ms-3"></i>
+                        <button type="button" class="accordion-button px-2 collapsed" data-bs-toggle="collapse" data-bs-target="#collapse49" aria-expanded="true">{{$course['course_name']}}</button>
+                        <button type="button" class="btn btn-label-danger waves-effect btn-sm me-2 change-status">
+                          <i class="ti ti-trash"></i>
+                        </button>
+                      </h2>
+                    </div>
+                  </div>
+                  @endforeach
+                </div>
+              </div>
+            </div>
+            @endforeach
+          </div>
+          !--}}
+
+
+
+          <div class="accordion">
+            @foreach($final_result as $key=>$dept_name)
+            <div class="card accordion-item border">
+              <h2 class="accordion-header d-flex align-items-center">
+                <i class="ti ti-circle ti-sm ms-2"></i>
+                <button type="button" class="accordion-button px-2 radio-course-structure collapsed" data-bs-toggle="collapse" data-bs-target="#collapse_{{str_replace(' ','',$key)}}" aria-expanded="false">{{$key}}</button>
+                <button type="button" class="btn btn-label-danger waves-effect btn-sm me-2">
+                  <i class="ti ti-trash"></i>
+                </button>
+              </h2>
+              <div id="collapse_{{str_replace(' ','',$key)}}" class="accordion-collapse collapse" style="">
+
+                <div class="accordion-body px-2">
+
+                  @foreach($dept_name as $key1=>$progam_name)
+                  <div class="card accordion-item border">
+                    <h2 class="accordion-header d-flex align-items-center">
+                      <i class="ti ti-circle ti-sm ms-2"></i>
+                      <button type="button" class="accordion-button px-2 radio-course-structure collapsed" data-bs-toggle="collapse" data-bs-target="#collapse_{{str_replace([' ','.','/','%','-','(',')','$','&','^','@','!'],['','','','','','','','','','','',''],$key1)}}" aria-expanded="true">{{$key1}}</button>
+                      <button type="button" class="btn btn-label-danger waves-effect btn-sm me-2">
+                        <i class="ti ti-trash"></i>
+                      </button>
+                    </h2>
+                    <div id="collapse_{{str_replace([' ','.','/','%','-','(',')','$','&','^','@','!'],['','','','','','','','','','','',''],$key1)}}" class="accordion-collapse collapse" style="">
+
+                      <div class="accordion-body px-2">
+
+                        <div class="col-12">
+
+                          @foreach($progam_name as $key2=>$semester)
+
+                          <div class="col-md-6">
+
+
+
+                             <div class="card accordion-item border">
+                    <h2 class="accordion-header d-flex align-items-center">
+                      <i class="ti ti-circle ti-sm ms-2"></i>
+                      <button type="button" class="accordion-button px-2 radio-course-structure collapsed" data-bs-toggle="collapse" data-bs-target="#collapse_{{str_replace([' ','.','/','%'],['','','/','%'],$key2)}}" aria-expanded="true">{{$key2}}</button>
+                      <button type="button" class="btn btn-label-danger waves-effect btn-sm me-2">
+                        <i class="ti ti-trash"></i>
+                      </button>
+                    </h2>
+                    <div id="collapse_{{str_replace([' ','.','/','%'],['','','','%'],$key2)}}" class="accordion-collapse collapse" style="">
+
+                      <div class="accordion-body px-2">
+
+
+                            @foreach($semester as $key4=> $course)
+                  <div class="accordion mt-2 accordion-without-arrow">
+                    <div class="card accordion-item border">
+                      <h2 class="accordion-header d-flex align-items-center">
+                        <i class="ti ti-stack-2 ti-sm ms-3"></i>
+                        <button type="button" class="accordion-button px-2 collapsed" data-bs-toggle="collapse" data-bs-target="#collapse49" aria-expanded="true">{{$course->title}}</button>
+                        <button type="button" class="btn btn-label-danger waves-effect btn-sm me-2 change-status">
+                          <i class="ti ti-trash"></i>
+                        </button>
+                      </h2>
+                    </div>
+                  </div>
+                  @endforeach
+
+
+
+                      </div>
+
+                    </div>
+                  </div>
+                            
+
+
+                          </div>
+
+                          
+
+                          @endforeach
+
+                        </div>
+                       
+                      </div>
+
+                    </div>
+                  </div>
+
+                  @endforeach
+
+                </div>
+
+
+
+              </div>
+            </div>
+            @endforeach
+          </div>
+
+
+
+        </div>
+      </div>
+      
+    </form>
+  </div>
+</div>
+
+
+@endsection
+@section('scripts')
+<script src='{{asset(theme."assets/page/exam_schedule.js?v=".time())}}'></script>
+@endsection

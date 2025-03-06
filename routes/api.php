@@ -17,6 +17,7 @@ use Illuminate\Http\Request;
 
 Route::prefix('arivoo')->group(function (){
 	/* Authendication */
+  Route::post('preLoginInfo', 'Api\Auth\LoginController@preLoginInfo');
 	Route::post('login', 'Api\Auth\LoginController@login');
 	Route::post('refresh', 'Api\Auth\LoginController@refresh');
 	Route::post('forgotPassword', 'Api\Auth\LoginController@forgotApi');

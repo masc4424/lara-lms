@@ -14,8 +14,10 @@ $(function () {
       },
       columns: [
         {data: 'po_id', name: 'po_id', width: '5%'},
-        {data: 'name', name: 'name', width: '30%'},
-        {data: 'description', name: 'description', width: '40%'},
+        {data: 'sl_no', name: 'sl_no', width: '15%'},
+        {data: 'description', name: 'description', width: '80%'},
+        {data: 'pos_is_active', name: 'pos_is_active', width: '80%'},
+        {data: 'action', name: 'action', width: '80%'},
       ],
       columnDefs  : [
         {
@@ -29,6 +31,23 @@ $(function () {
           checkboxes: {
             selectRow: false,
             selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#nav-assigned-student">'
+          }
+        },
+
+        {
+          targets: 3,
+          render: function (data, type, full, meta) {
+            var $status_number = full['pos_is_active'];
+            var $status = {
+              'y': { title: 'Active', class: ' bg-label-success' },
+              'n': { title: 'Inactive', class: ' bg-label-danger' },
+            };
+            if (typeof $status[$status_number] === 'undefined') {
+              return data;
+            }
+            return (
+              '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
+            );
           }
         },
         { 
@@ -50,8 +69,8 @@ $(function () {
       },
       columns: [
         {data: 'po_id', name: 'po_id', width: '5%'},
-        {data: 'name', name: 'name', width: '30%'},
-        {data: 'description', name: 'description', width: '40%'},
+        {data: 'DT_RowIndex', name: 'DT_RowIndex', width: '15%'},
+        {data: 'description', name: 'description', width: '80%'},
       ],
       columnDefs  : [
         {
@@ -92,6 +111,36 @@ $(function () {
     
   }
 
+  // Change Status
+  $(document).on('click', '.change_status_po', function() {
+    var id = $(this).data('id'),
+        status = $(this).data('inverse-status'),
+        ajaxUpdateStatusUrl = $(this).data('action');
+    if(id && status)
+    {
+      $.ajax({
+        headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type:"post",
+        url: ajaxUpdateStatusUrl,
+        dataType : "json",
+        data: {id:id,status:status},
+        success:function(response){
+          if(response.error) {
+            toastr.error(response.error);
+          } else { 
+            toastr.success(response.success);
+            loadDT(dt_ajax_table1, config1);
+            //loadDT(dt_ajax_table2, config2);
+          }
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    }   
+  });
 
   $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
     var table = $(e.target).data("table")
@@ -258,6 +307,59 @@ $(function () {
       }
     });    
   });
+
+  $(document).on('click', '.form_delete_po_program', function(event) {
+    event.preventDefault();
+    var termText = $(this).data('title'),
+        id = $(this).data('id'),
+        university_program_id = $(this).data('university_program_id'),
+        action = $(this).data('action');
+    Swal.fire({
+      title: 'Remove PO',
+      html: '<p>Are you sure you want to remove '+ termText +' ?   </p> <p>Removing them will also remove COs mapped in the courses assigned to B.tech in Civil Engineering.  </p> <p>You again have to do CO-PO mapping.</p>',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Remove it',
+      cancelButtonText: 'No, Don’t Remove',
+      customClass: {
+        confirmButton: 'btn bg-label-primary',
+        cancelButton: 'btn btn-primary me-3',
+        title: 'text-danger'
+      },
+      buttonsStyling: false
+    }).then(function (result) {
+      if (result.value) {
+        $.ajax({
+           headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+          url: action,
+          type: 'POST',
+          dataType : "json",
+          data: {id:id,university_program_id:university_program_id},
+          success: function(response) {
+            if(response.error) {
+              toastr.error(response.error);
+            } else {
+              loadDT(dt_ajax_table1, config1);
+              Swal.fire({
+                title: response.success,
+                text:  response.success_details,
+                icon: 'success',
+                customClass: {
+                  confirmButton: 'btn btn-primary'
+                },
+                buttonsStyling: false
+              }); 
+            }
+          },
+          error: function(XMLHttpRequest, textStatus, errorThrown) {
+            toastr.error("Something went wrong! Please try again");
+          }
+        });
+      }
+    });    
+  });
 });
 loadSelect2();
 
@@ -376,3 +478,4 @@ function btnEnableDisable(currentTab)
       $(element).removeClass('is-invalid');
     }
   });
+

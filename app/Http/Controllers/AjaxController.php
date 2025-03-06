@@ -980,9 +980,8 @@ class AjaxController extends Controller
        }
        
        $this->data['blooms_taxonomy_levels'] = DB::table('adm_mst_blooms_taxonomy_level')->where('client_id',Auth::User()->client_id)->get(['blooms_taxonomy_level_id','name']);
-       $this->data['co_list'] = DB::table('adm_mst_co')->where('mst_courses_id',$course->mst_courses_id)->where('client_id',Auth::User()->client_id)->get(['co_id','name']);
+       $this->data['co_list'] = DB::table('adm_mst_co')->where('mst_courses_id',$course->mst_courses_id)->where('client_id',Auth::User()->client_id)->selectRaw('co_id, CONCAT("CO", co_order) as name')->get();
 
-        
        $new_qua = view('admin.course.course_stucture_opt', $this->data)->render();
        
        echo $new_qua;
@@ -1083,7 +1082,7 @@ class AjaxController extends Controller
        }
        
        $this->data['blooms_taxonomy_levels'] = DB::table('adm_mst_blooms_taxonomy_level')->where('client_id',Auth::User()->client_id)->get(['blooms_taxonomy_level_id','name']);
-       $this->data['co_list'] = DB::table('adm_mst_co')->where('mst_courses_id',$course->mst_courses_id)->where('client_id',Auth::User()->client_id)->get(['co_id','name','description']);
+       $this->data['co_list'] = DB::table('adm_mst_co')->where('mst_courses_id',$course->mst_courses_id)->where('client_id',Auth::User()->client_id)->get(['co_id','co_order','description']);
        //dd($this->data['co_list']);
         
        // $new_qua = view('admin.course.co_structure', $this->data)->render();
@@ -2011,6 +2010,32 @@ class AjaxController extends Controller
         return response()->json($programs);
     }
 
+    public function getUniversityProgramByTermOrDepartment(Request $request)
+    {
+        $term_id = $request->input('term_id');
+        $department_id = $request->input('department_id');
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+        $programs = UniversityProgramModel::Join('adm_tran_academic_struct as as','as.academic_struct_id','adm_mst_university_program.academic_struct_id')
+        ->join('adm_mst_university_program_course as upc', 'upc.university_program_id', 'adm_mst_university_program.university_program_id')
+        ->join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id')        
+        ->where('adm_mst_university_program.client_id', '=' , Auth::User()->client_id);
+        if(!empty($parentChildAccount))
+        {
+          $programs = $programs->whereIn('adm_mst_university_program.academic_struct_id',$parentChildAccount);
+        }
+        if(!empty($term_id))
+        {
+          $programs = $programs->where('c.term_id', '=' , $term_id);
+        }
+        if(!empty($department_id))
+        {
+          $programs = $programs->where('as.academic_struct_id', '=' , $department_id);
+        }
+        $programs = $programs->groupBy('adm_mst_university_program.university_program_id')
+        ->pluck('adm_mst_university_program.name','adm_mst_university_program.university_program_id')->all();
+        return response()->json($programs);
+    }
+
     public function getCoursesByProgram(Request $request)
     {
         $program_id = $request->input('Program_id');
@@ -2227,6 +2252,30 @@ class AjaxController extends Controller
     }
 
     
+    public function getCoursesBySchedule(Request $request)
+    {
+        $scheduleId = $request->examination_schedule_details_id;
+
+        $courses = ExamScheduleDetailsModel::where('examination_schedule_details_id', $scheduleId)
+            ->join('courses', 'courses.id', '=', 'adm_tran_examination_schedule_details.courses_id')
+            ->select('courses.id', 'courses.title')
+            ->get();
+
+        return response()->json($courses);
+    }
+
+
+    public function getsc_detailsBySchedule(Request $request)
+    {
+        $scheduleId = $request->examination_schedule_id;
+
+        $courses = ExamScheduleDetailsModel::where('examination_schedule_id', $scheduleId)
+            ->join('courses', 'courses.id', '=', 'adm_tran_examination_schedule_details.courses_id')
+            ->pluck('courses.title', 'adm_tran_examination_schedule_details.examination_schedule_details_id');
+
+        return response()->json($courses);
+    }
+
     
 } 
 

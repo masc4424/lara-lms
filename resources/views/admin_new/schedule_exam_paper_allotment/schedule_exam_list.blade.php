@@ -5,7 +5,7 @@
 @section('parent_url', __('#'))
 
 
-@section('title', __('adminstaticword.Examination').' '.__('adminstaticword.Centre'))
+@section('title', __('adminstaticword.Assigned').' '.__('adminstaticword.Evaluator'))
 @section('body')
 
 @if(Session::has('success') || Session::has('error'))
@@ -65,13 +65,23 @@
 								<th></th>
 								<th>{{ __('adminstaticword.Exam') }}</th>
 								<th>Set</th>
-								<th>{{ __('adminstaticword.Duration') }} </th>
+								<th>No. of total student</th>
+								<th>No. of allocated student</th>
+								<th>Not allocate student</th>
+								<th>Assign Evaluator</th>
+
+
+
+
+
+
+							{{--	<th>{{ __('adminstaticword.Duration') }} </th>
 								<th>{{ __('adminstaticword.Students') }}</th>
 								<th>{{ __('adminstaticword.Schedule') }}</th>
 								
 								<th>{{ __('adminstaticword.Selective_exam_paper') }}</th>
 								<th>{{ __('adminstaticword.Approver_status') }}</th>
-								<th>{{ __('adminstaticword.offLinePaperTruck') }}</th>
+								<th>{{ __('adminstaticword.offLinePaperTruck') }}</th> !--}}
 								{{-- <th >{{ __('adminstaticword.Action') }}</th> --}}
 							</tr>
 						</thead>
