@@ -32,7 +32,7 @@ if(!defined('lable')) define('lable', [
   'com'=>'Completed',
   'p'=>'Present'
 ]);
-if(!defined('CENTRAL_DOMAIN')) define('CENTRAL_DOMAIN','https://arivoo-dev.adamastech.in');
+if(!defined('CENTRAL_DOMAIN')) define('CENTRAL_DOMAIN','https://lms.arivoo.in');
 if(!defined('RELEASE_VERSION')) define('RELEASE_VERSION','1.0.11');
 if(!defined('AWS_PATH')) define('AWS_PATH',public_path().'/lms_media');
 if(!defined('AWS_PATH_FOLDER')) define('AWS_PATH_FOLDER','student_ans_files');

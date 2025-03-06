@@ -207,4 +207,9 @@
 
 @section('scripts')
 <script src='{{asset(theme."assets/page/student/upcoming.js")}}'></script>
+<script>
+    var getMeetingDetails = "{{ route('student.myclass.getMeetingDetails') }}";
+    var zoomPage = "{{ route('student.myclass.showMeeting') }}";
+    var clearZoomSession = "{{ route('teacher.myclass.zoom.session') }}";
+</script>
 @endsection
