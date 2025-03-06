@@ -30,8 +30,15 @@
     </a>
     <h4 class="mb-0">12th Feb, 2025 at 2:30PM</h4>
   </span>
-    <small class="mx-3">Concrete & Raw Materials &bull; Offline &bull; 
+    <!-- <small class="mx-3">Concrete & Raw Materials &bull; Offline &bull; 
     <b><span class="text-primary mt-2" data-bs-toggle="tooltip" data-bs-placement="right" title="2 section Section A Section B">2 sections</span></b>
+    </small> -->
+    <small class="mx-3">Concrete & Raw Materials &bull; Offline &bull; 
+        <b>
+            <span class="text-primary mt-2" data-bs-toggle="tooltip"data-bs-placement="right"  data-bs-html="true" title="<div><strong>2 Sections</strong><ul><li>Section A</li><li>Section B</li></ul></div>">
+                2 sections
+            </span>
+        </b>
     </small>
 </div>
 
