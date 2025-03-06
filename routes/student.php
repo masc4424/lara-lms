@@ -44,6 +44,7 @@ Route::middleware(['is_active', 'auth'])->group(function () {
       Route::any('/discussion/replyComment', 'DiscussionController@replyComment')->name('student.discussion_forum.replyComment');
       Route::any('/discussion/editComment', 'DiscussionController@editCommentPage')->name('student.discussion_forum.editCommentPage');
       Route::any('/discussion/forum/like', 'DiscussionController@likePost')->name('student.discussion_forum.like');
+      Route::any('/discussion/forum/like-post', 'DiscussionController@likePostCommentPage')->name('discussion_forum.like_commentpage');
       Route::any('/discussion/forum/follow', 'DiscussionController@followPost')->name('student.discussion_forum.follow');
       Route::any('/discussion/pin-comment', 'DiscussionController@pinComment')->name('student.discussion_forum.pin_comment');
       Route::any('/discussion/forum/delete', 'DiscussionController@deletePost')->name('student.discussion_forum.delete');

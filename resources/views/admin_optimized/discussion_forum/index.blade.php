@@ -196,7 +196,7 @@
                     <h5 class="card-title mb-1">
                         {{ $discussion->name }}
                     </h5>
-                    <!-- Dropdown Menu -->
+                    
                     <span id="dropdownMenuButton{{ $discussion->forum_post_id }}" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;">
                         <i class="fa fa-ellipsis-h"></i>
                     </span>
@@ -232,7 +232,7 @@
                     @endif
                     <div class = "d-block">
                         <p4 class = "d-block" style="letter-spacing:3px;"><small class="text-muted" style="font-size:11px;">STARTED BY</small></p4>
-                        <small class="fs-tiny text-black"> {{ $discussion->created_by_name ?? 'Unknown' }}</small>&nbsp;•&nbsp;
+                        <small class="fs-tiny text-black"> {{ $discussion->created_by_name ?? 'Unknown' }}</small> &bull;
                         <span class="fs-tiny text-muted">
                             @if($discussion->updated_at && $discussion->updated_at != $discussion->created_at)
                              edited {{ $discussion->updated_at->diffForHumans() }}
@@ -245,7 +245,7 @@
                 </div>
                 @if(!empty($discussion->img) && App\Helpers\ImageHelper::file_exists_check('forum_posts/'.$discussion->img))
                     <div class="mt-3">
-                        <img src="{{ AWS_PATH_SHOW }}/forum_posts/{{ $discussion->img }}" alt="Post Image" class="img-fluid rounded w-100" style="max-height: 250px;">
+                        <img src="{{ AWS_PATH_SHOW }}/forum_posts/{{ $discussion->img }}" alt="Post Image" class="img-fluid rounded d-inline-block">
                     </div>
                 @endif
 
@@ -350,6 +350,8 @@
         var likeComment = "{{ route('discussion_forum.likeComment') }}";
         var emojiCSS = "{{ asset('vendor/emojionearea/emojionearea.css') }}";
         var emojiJS = "{{ asset('theme/assets/page/emojionearea/emojionearea.js') }}";
+        var AWS_PATH_SHOW = "{{AWS_PATH_SHOW}}/profile_img/}}";
+        console.log('AWS_PATH_SHOW', AWS_PATH_SHOW);
    </script>
    <script>
         const topicsInput = document.querySelector('#topics');

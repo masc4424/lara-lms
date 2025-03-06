@@ -703,7 +703,29 @@ $(document).on('click', '.like-btn', function() {
     });
 });
 
+$('.like-btn_post').click(function () {
+    var forumPostId = $(this).data('forum-id');
+  
+    $.ajax({
+        url: likeRoute,
+        type: 'POST',
+        data: {
+            forum_post_id: forumPostId,
+            _token: $('meta[name="csrf-token"]').attr('content')
+        },
+        success: function (response) {
+            if (response.success) {
+                location.reload();
+            } else {
+                alert(response.message);
+            }
 
+        },
+        error: function () {
+            alert("Something went wrong!");
+        }
+    });
+  });
 $('.editComment').click(function () {
     let button = $(this);
     const forumPostId = button.data('forum-id');
@@ -1015,5 +1037,30 @@ $(document).ready(function() {
                 console.error(xhr);
             }
         });
+    });
+});
+$('.follow-btn').click(function () {
+    let forumPostId = $(this).data('forum-id');
+    let button = $(this);
+
+    $.ajax({
+        url: followRoute,
+        type: 'POST',
+        data: {
+            forum_post_id: forumPostId,
+            _token: $('meta[name="csrf-token"]').attr('content')
+        },
+        success: function(response) {
+            if (response.user_has_followed) {
+                button.text('Followed');
+                button.addClass('badge bg-label-warning  p-2 rounded-pill text-warning');
+            } else {
+                button.text('Follow');
+                button.removeClass('badge bg-label-warning p-2 rounded-pill text-warning');
+            }
+        },
+        error: function() {
+            alert('Something went wrong! Please try again.');
+        }
     });
 });

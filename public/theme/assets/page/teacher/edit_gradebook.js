@@ -156,6 +156,18 @@ $(function () {
 
   });
 
+  $('#apply_grades_automatically').on('click', function(e){
+    
+    var is_automatic = $(this).is(':checked') ? 1 : 0;
+
+    if (is_automatic) {
+        $('.gradeclass').prop('disabled', true);
+    } else {
+      $('.gradeclass').prop('disabled', false);
+    }
+
+  });
+
   var config = {};
   var tableId = '#studentTable';
   loadStaticDT(tableId,config);

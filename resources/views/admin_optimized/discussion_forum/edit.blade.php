@@ -1,12 +1,11 @@
 @extends(theme_admin.'/layouts.master')
 
-@section('title', 'Discussion Forum')
-
 @section('breadcrumbs')
-
-
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);" class="text-black">Discussion Forum</a>
+</li>
 @endsection
-
+@section('title', 'Edit')
 @section('stylesheets')
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
@@ -40,6 +39,15 @@
     @endif
     @php Session::forget('success'); Session::forget('error'); @endphp
 @endif
+
+<div class="mb-3">
+    <span class="text-body d-flex">
+        <a href="{{ route('discussion_forum.index') }}">
+            <img src="{{ asset('images/default/arrow-left.svg') }}" alt="arrow" class="me-2">
+        </a>
+        <h5 class="mb-2">Edit Discussion Post</h5>
+    </span>  
+</div>
 
 
 <form action="{{ route('discussion_forum.edit', ['id' => $discussion->forum_post_id]) }}" id="validation-form" method="POST" enctype="multipart/form-data">
