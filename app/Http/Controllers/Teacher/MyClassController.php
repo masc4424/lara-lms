@@ -692,6 +692,11 @@ class MyClassController extends Controller
     $returnHTML = view(view_teacher.'.myclass.add_lesson_view')->render();
     return response()->json(array('success' => true, 'html'=>$returnHTML) );        
   }
+  public function myclass_showModalLessonPlan_view(Request $request)
+  {
+    $returnHTML = view(view_teacher.'.myclass.add_lesson_view_details')->render();
+    return response()->json(array('success' => true, 'html'=>$returnHTML) );        
+  }
   public function myclass_lessonPlan_live(Request $request)
   {
 
