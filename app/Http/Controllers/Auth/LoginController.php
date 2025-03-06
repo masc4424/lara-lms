@@ -179,6 +179,7 @@ class LoginController extends Controller
                 'email' => $user->email,
                 'name' => $user->full_name,
                 'client_domain' => $user->domain,
+                'client_image' => $user->logo_2,
             ], 200);
         } else {
             return response()->json([

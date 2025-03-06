@@ -140,17 +140,17 @@ $met = App\Setting::first();
                         name="email"
                         placeholder="Enter your email"
                         value="{{old('email')}}"
-                       
+                        require
                         autofocus />
                     </div>
 
                     <div class="mb-4 mt-4" id="continue_next_password">
-                      <button class="btn btn-primary d-grid w-100 font-sans" id="continue_next_password_btn">{{__('adminstaticword.Continue')}}</button>
+                      <button class="btn btn-primary d-grid w-100 font-sans" id="continue_next_password_btn" type="submit" >{{__('adminstaticword.Continue')}}</button>
                     </div>
 
                     <div class="justify-content-center mb-4 text-center" id="new_ui_c1_passwod">
                       <div>
-                        <img src="{{asset('lms_media/client_logo/1740550067l243.jpeg')}}" 
+                        <img id="client_logo" src="" 
                             alt="client name" 
                             class="img-fluid rounded selectable-image w-25">
                       </div>
