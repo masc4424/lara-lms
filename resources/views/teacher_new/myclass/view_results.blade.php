@@ -27,16 +27,16 @@ use Carbon\Carbon;
 @endif
 <div class="row invoice-preview mb-0">
   <div class="d-flex justify-content-between">
-    <h5><a href="{{ route('teacher.myclass.completed.index') }}"><i class="fas fa-arrow-left"></i></a>  Understanding basics of physics and its potential </h5>
+    <h4><a href="{{ route('teacher.myclass.completed.index') }}"><i class="fas fa-arrow-left"></i></a>  Understanding basics of physics and its potential </h4>
   </div>
   <div class="d-flex justify-content-between mt-0">
-    <h6>12th Feb, 2025 &bull; Student Responses &bull; <span class="text-primary">2 Sections</span></h6>
+    <h6>12th Feb, 2025 &bull; Student Responses &bull; <span class="text-primary"><b>2 Sections</b></span></h6>
   </div>
   <div class="container">
     <!-- Quiz Title Tabs -->
     <ul class="nav nav-tabs" id="quizTabs">
       <li class="nav-item">
-        <a class="nav-link active" id="quiz-a-tab" data-bs-toggle="tab" href="#quiz-a">Attempted (23)</a>
+        <a class="nav-link active" id="quiz-a-tab" data-bs-toggle="tab" href="#quiz-a">Attempted (8)</a>
       </li>
       <li class="nav-item">
         <a class="nav-link" id="quiz-b-tab" data-bs-toggle="tab" href="#quiz-b">Not attempted (8)</a>
