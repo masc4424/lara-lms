@@ -2276,6 +2276,46 @@ class AjaxController extends Controller
         return response()->json($courses);
     }
 
+    // Web API for user specific secret key generate
+    public function createUserSecretKey(Request $request){
+        
+        $email = $request->email;
+        try {
+             // Force Laravel to use database_2
+            /*config(['database.connections.mysql.database' => 'lms_arivoo_72']);
+            DB::purge('mysql');
+            DB::reconnect();*/
+    
+            $secretKey = Str::uuid()->toString();
+            $update_key = User::where('email', $email)->update(['secret_key' => $secretKey]);
+
+            if($update_key){
+
+            return response()->json([
+                'status' => true,
+                'message' => 'Key generated successfully!',
+                'data' => $secretKey,
+                ], 200);
+
+            } else {
+                return response()->json([
+            'status' => false,
+            'message' => 'Forbidden',
+            'data' => null,
+            ], 403);
+            }
+        } 
+      catch(Exception $e) 
+      {
+        return response()->json([
+            'status' => false,
+            'message' => 'Forbidden',
+            'data' => null,
+        ], 403);
+        }
+    }  
+    
+
     
 } 
 

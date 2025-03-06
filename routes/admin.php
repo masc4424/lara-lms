@@ -17,6 +17,7 @@ Route::get('microsoft-login','Auth\AuthController@microsoftSignin')->name('micro
 Route::get('mscallback','Auth\AuthController@callback')->name('callback');
 Route::any('custom_login','Auth\LoginController@custom_login')->name('custom_login');
 Route::any('get-csrf-token','Auth\LoginController@getCsrfToken')->name('get-csrf-token');
+Route::get('arivoo-callback','Auth\AuthController@arivooCallback')->name('arivooCallback');
 
 Route::prefix('dashboard')->group(function (){
     Route::get('/', 'AdminController@index')->name('admin.index');
