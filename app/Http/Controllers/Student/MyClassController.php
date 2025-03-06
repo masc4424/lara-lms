@@ -39,6 +39,7 @@ class MyClassController extends Controller
           $search_param['type'] = $request->input('type');
 
           $schedule_class = RoutineModel::getStudentClass($is_scheduled = true, $search_param);
+          // dd($schedule_class);
 
           return DataTables::of(collect($schedule_class))
               ->addIndexColumn()
@@ -122,9 +123,10 @@ class MyClassController extends Controller
                     if(Carbon::parse($row->date)->isToday())
                     {
                       if(($current_time > $start_time)&&($current_time < $end_time) ){
-                          return '<a href="' . route('student.routine.join_online_class', $row->routine_id) . '" class="btn btn-danger">
+                        $disable_class=$row->is_conducted == 'y' ? "btn-danger" : "disabled btn-secondary";
+                          return '<button href="" class="btn '.$disable_class.'" id="joinZoom" data-routine_id="' . $row->routine_id . '">
                                       Join Here
-                                  </a>';
+                                  </button>';
                       } 
                       else {
                         return '<span class="btn btn-secondary disabled">Join</span>';
@@ -445,5 +447,44 @@ class MyClassController extends Controller
 
     //dd($this->data['recordings']);
     return view(view_student.'.myclass.play_recording', $this->data);
+  }
+
+  public function getMeetingDetails(Request $request)
+  {
+      $routineId = $request->query('routine_id');
+      $routine = DB::table('adm_tran_omp_routine')->where('routine_id', $routineId)->first();
+  
+      if (!$routine) {
+          return response()->json(['error' => 'Routine not found'], 404);
+      }
+  
+      $zoomId = $routine->zoom_id; 
+      $zoomPass = $routine->zoom_password;
+      $user = Auth::user();
+  
+      // Store meeting details in session
+      session([
+          'meetingId' => $zoomId,
+          'sdkKey' => 'oJQ4SagyQhSzS38QFPXfw',
+          'sdkSecret' => 'UfoKj5HnFKNqtM41l1kMde3vhkjGOitB',
+          'userId' => $user->id,
+          'userName' => $user->fullname.'|'.$user->id,
+          'passWord' => $zoomPass,
+          'role' => 0,
+      ]);
+  
+      return response()->json(['success' => true]);
+  }
+
+  public function showMeeting(Request $request)
+  {
+      return view(view_student.'.zoom', [
+      ]);
+  }
+
+  public function clearZoomSession()
+  {
+      session()->forget(['success', 'sdkKey', 'sdkSecret', 'meetingId', 'passWord', 'userId', 'userName', 'role']);
+      return response()->json(['success' => true]);
   }
 }

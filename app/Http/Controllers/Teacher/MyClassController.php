@@ -92,9 +92,9 @@ class MyClassController extends Controller
         
             if ($row->routine_type == 'on') {
                 if (($current_time > $start_time) && ($current_time < $end_time) && $row->date == date('Y-m-d')) {
-                    $btn .= '<a href="' . route('teacher.routine.join_online_class', $row->routine_id) . '" class="btn btn-danger p-2 me-2" data-id="">Join</a>';
+                    $btn .= '<button href="" class="btn btn-danger p-2 me-2" id="joinMeetingzoom" data-routine_id="' . $row->routine_id . '">Join</button>';
                 } else {
-                    $btn .= '<a href="javascript:void(0);" class="btn btn-secondary me-2" data-id="">Join</a>';
+                    $btn .= '<a href="javascript:void(0);" class="btn btn-secondary me-2">Join</a>';
                 }
 
                 $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
@@ -650,5 +650,15 @@ class MyClassController extends Controller
     return view(view_teacher.'.myclass.play_recording', $this->data);
   }
 
-  
+  public function showMeeting(Request $request)
+  {
+      return view(view_teacher.'.myclass.zoom', [
+      ]);
+  }
+
+  public function clearZoomSession()
+  {
+      session()->forget(['success', 'sdkKey', 'sdkSecret', 'meetingId', 'passWord', 'userId', 'userName', 'role']);
+      return response()->json(['success' => true]);
+  }
 }

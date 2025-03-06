@@ -536,7 +536,8 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::any('/completed/attendance_log/{routine_id}', 'MyClassController@attendanceLog')->name('teacher.myclass.completed.attendance_log');
 
 		//Route::any('/attendance', 'MyClassController@attendance')->name('teacher.myclass.scheduled.attendance');
-		
+		Route::get('/zoom-meeting', 'MyClassController@showMeeting')->name('teacher.myclass.showMeeting');
+		Route::get('/clear-zoom-session', 'MyClassController@clearZoomSession')->name('teacher.myclass.zoom.session');
 	});
 
 	Route::prefix('custom-marks')->group(function () {

@@ -185,4 +185,35 @@ let holidays = JSON.parse('<?php echo $holidays ?>');
 
 </script>
 <script src='{{asset(theme."assets/page/student/calendar.js?v=".time())}}'></script>
+<script>
+    var getMeetingDetails = "{{ route('student.myclass.getMeetingDetails') }}";
+  var zoomPage = "{{ route('student.myclass.showMeeting') }}";
+  var clearZoomSession = "{{ route('teacher.myclass.zoom.session') }}";
+
+  $(document).on('click', '#zoomCalMeetingjn', function() {
+    let routineId = $(this).data('routine_id');
+
+    $.ajax({
+        url: getMeetingDetails,
+        type: "GET",
+        data: { routine_id: routineId },
+        success: function(response) {
+          console.log("Meeting details stored in session");
+          window.open(zoomPage, "_blank");
+          setTimeout(function() {
+                $.ajax({
+                    url: clearZoomSession,
+                    type: "GET",
+                    success: function() {
+                        console.log("Zoom session cleared");
+                    }
+                });
+          }, 2 * 60 * 1000);
+        },
+        error: function(error) {
+            console.log("Error:", error.responseJSON);
+        }
+    });
+  });
+</script>
 @endsection
