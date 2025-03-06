@@ -1382,6 +1382,8 @@ return [
 
     'Projects' => 'Projects',
     'Done' => 'Done',
+    'continue'=>'continue',
+    'Continue'=>'Continue',
 
 
 ];
