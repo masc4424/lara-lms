@@ -9,8 +9,8 @@ use Carbon\Carbon;
 
 <div class="row invoice-preview mt-3 mb-0">
     <div class="d-flex justify-content-between">
-      <h5><a href="{{ route('student.myclass.scheduled.index') }}"><i class="fas fa-arrow-left"></i></a>  Leaderboard </h5>
-
+      <h4>
+        <a href="{{ route('student.routine.completed_lesson_plan','1') }}"><i class="fas fa-arrow-left text-black"></i></a>  Leaderboard </h4>
     </div>
     <div class="d-flex justify-content-between mt-0">
       <h6>Concrete & Raw Materials</h6>
@@ -94,5 +94,6 @@ use Carbon\Carbon;
     </div>
 </div>
 @endsection
-@section('scripts')   
+@section('scripts')
+<script src='{{asset(theme."assets/page/view_leaderboard.js")}}'></script>
 @endsection

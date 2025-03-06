@@ -9,12 +9,14 @@ use Carbon\Carbon;
 
 <div class="row invoice-preview mt-3 mb-0">
     <div class="d-flex justify-content-between">
-      <h5><a href="{{ route('student.myclass.completed.index') }}"><i class="fas fa-arrow-left"></i></a>  12th Feb, 2025 at 2:30PM </h5>
-      <a href="{{route('student.routine.view_leaderboard')}}" class="btn bg-label-primary">View Leaderboard</a>
+      <h4><a href="{{ route('student.myclass.completed.index') }}"><i class="fas fa-arrow-left text-black"></i></a>  12th Feb, 2025 at 2:30PM </h4>
+      <a href="{{route('student.routine.view_leaderboard')}}" class="btn bg-label-primary">
+        <img src="{{ asset('images/default/G2.svg') }}" class="img-fluid">
+        View Leaderboard</a>
 
     </div>
-    <div class="d-flex justify-content-between mt-0">
-      <h6>Concrete & Raw Materials &bull; Offline &bull; <span class="text-primary">2 Sections</span></h6>
+    <div class="d-flex justify-content-between mt-0 mx-4">
+      <h6>Concrete & Raw Materials &bull; Offline &bull; <b><span class="text-primary">2 Sections</span></b></h6>
     </div>
   
     <div class="card">
@@ -43,7 +45,7 @@ use Carbon\Carbon;
                         <span class="badge btn bg-label-danger mb-2">Expiring in 15 hrs</span>
                       </div>
                       <h6 class="card-title">Assignment Title</h6>
-                      <a href="#" class="text-muted mb-1"><i class="ti ti-book mb-1"></i> 30 marks</a>
+                      <span class="mb-1"><i class="text-primary ti ti-book mb-1"></i> 30 marks</span>
                       <div class="mt-3 d-flex">
                           <a href="javascript:void(0)" class="btn btn-secondary btn-sm w-100 waves-effect waves-light">View Result</a>
                       </div>
@@ -64,7 +66,7 @@ use Carbon\Carbon;
                           <span class="badge btn bg-label-info mb-2">2 mins</span>
                       </div>
                       <h6 class="card-title">Quiz Title A</h6>
-                      <a href="#" class="text-muted mb-1"><i class="ti ti-book mb-1"></i> 5 questions</a>
+                      <span class="mb-1"><i class="text-primary ti ti-book mb-1"></i> 5 questions</span>
                       <div class="mt-3 d-flex">
                           <a href="javascript:void(0)" class="btn btn-label-primary btn-sm w-100 waves-effect waves-light">View Results</a>
                       </div>
@@ -79,7 +81,7 @@ use Carbon\Carbon;
                           <span class="badge btn bg-label-info mb-2">2 mins</span>
                       </div>
                       <h6 class="card-title">Quiz Title A</h6>
-                      <a href="#" class="text-muted mb-1"><i class="ti ti-book mb-1"></i> 5 questions</a>
+                      <span class="mb-1"><i class="text-primary ti ti-book mb-1"></i> 5 questions</span>
                       <div class="mt-3 d-flex">
                           <a href="javascript:void(0)" class="btn btn-label-primary btn-sm w-100 waves-effect waves-light">View Results</a>
                       </div>
@@ -89,7 +91,7 @@ use Carbon\Carbon;
           </div>
 
           <div class="mt-2 mb-4">
-            <small> COURSE OUTCOMES</small>
+            <small> CLASS OUTCOMES</small>
           </div>
           
           <div class="col-md mb-4 mb-md-2">

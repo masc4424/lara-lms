@@ -9,10 +9,10 @@ use Carbon\Carbon;
 
 <div class="row invoice-preview mt-3 mb-0">
   <div class="d-flex justify-content-between">
-      <h5><a href="{{ route('student.myclass.scheduled.index') }}"><i class="fas fa-arrow-left"></i></a>  Started 5 mins ago </h5>
+      <h4><a href="{{ route('student.myclass.scheduled.index') }}"><i class="fas fa-arrow-left text-black"></i></a>  Started 5 mins ago </h4>
       <a href="" class="btn btn-primary">Join</a>
     </div>
-    <div class="d-flex justify-content-between mt-0">
+    <div class="d-flex justify-content-between mt-0 mx-4">
       <h6>Concrete & Raw Materials &bull; Offline</h6>
     </div>
     <div class="card">
@@ -40,9 +40,9 @@ use Carbon\Carbon;
               <div class="border-1 card">
                   <div class="card-body">
                       <div class="d-flex">
-                        <img src="{{ asset('images/default/fi_191.jpg') }}" alt="" class="img-fluid mb-4">
+                        <img src="{{ asset('images/default/fi_191.jpg') }}" alt="" class="img-fluid mb-2">
                       </div>
-                      <small class="text-muted">You can attempt pop quizzes only from your mobile.</small>
+                      <small class="">You can attempt pop quizzes only from your mobile.</small>
                   </div>
               </div>
             </div>
@@ -60,9 +60,24 @@ use Carbon\Carbon;
                           <span class="badge btn bg-label-danger mb-2">Expiring in 2 days</span>
                       </div>
                       <h6 class="card-title">Assignment Title</h6>
-                      <a href="#" class="text-muted mb-1"><i class="ti ti-book mb-1"></i> 30 marks</a>
+                      <span class="mb-1"><i class="ti ti-book mb-1 text-primary"></i> 30 marks</span>
                       <div class="mt-3">
                           <a href="javascript:void(0)" class="btn btn-primary btn-sm w-100 waves-effect waves-light">Upload</a>
+                      </div>
+                  </div>
+              </div>
+            </div>
+
+            <div class="col-md-4 col-sm-12 mb-4">
+              <div class="border-1 card">
+                  <div class="card-body">
+                      <div class="d-flex justify-content-between">
+                          <span class="badge btn bg-label-danger mb-2">Expiring in 2 days</span>
+                      </div>
+                      <h6 class="card-title">Assignment Title</h6>
+                      <span class="mb-1"><i class="ti ti-book mb-1 text-primary"></i> 30 marks</span>
+                      <div class="mt-3">
+                          <a href="javascript:void(0)" class="btn btn-secondary btn-sm w-100 waves-effect waves-light">View Result</a>
                       </div>
                   </div>
               </div>

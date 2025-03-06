@@ -23,12 +23,6 @@
 @php Session::forget('success'); @endphp
 @endif
 <div>
-  <div class="d-flex justify-content-between">
-    <h5><a href="{{ route('teacher.myclass.completed.index') }}"><i class="fas fa-arrow-left"></i></a>  Understanding basics of physics and its potential </h5>
-  </div>
-  <div class="d-flex justify-content-between mt-0">
-    <h6>12th Feb, 2025 &bull; Student Responses &bull; <span class="text-primary">2 Sections</span></h6>
-  </div>
   <div class="container mt-1">
     <div class="d-flex align-items-center justify-content-between mb-3">
       <div class="d-flex align-items-center">
