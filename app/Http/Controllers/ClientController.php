@@ -340,10 +340,15 @@ class ClientController extends Controller
           // 'logo_2'=>$filename2,
           // 'full_logo'=>$filename3,
           // 'fav_icon'=>$filename4,
+          
           'copyright'=>$request->input('copyright'),
           'completed_step' =>1,
           'created_by'=>Auth::User()->id
         ];
+        if(permissionCheck(['sub_domain','All Permission']))
+        {
+          $saveData['domain'] = $request->input('domain');
+        }
         //Insert exam configuration data and return insert id
         $insertId = ClientModel::insertGetId($saveData);
  
@@ -569,6 +574,11 @@ class ClientController extends Controller
           // 'secondary_color'=>$request->input('secondary_color'),
           
         ];
+
+        if(permissionCheck(['sub_domain','All Permission']))
+        {
+          $saveData['domain'] = $request->input('domain');
+        }
 
         if($filename1!=''){
           $saveData['logomark']=$filename1;
