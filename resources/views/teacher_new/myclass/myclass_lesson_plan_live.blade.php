@@ -45,8 +45,21 @@
     <div>
       <h4 class="mb-0">12th Feb, 2025 at 2:30PM</h4>
       <small class="text-muted">Concrete & Raw Materials &bull; Offline &bull; 
-        <b><span class="text-primary" data-bs-toggle="tooltip" data-bs-placement="right" title="2 section Section A Section B">2 sections</span></b>
+        <b>
+          <span class="text-primary" 
+                data-bs-toggle="popover" 
+                data-bs-placement="right" 
+                data-bs-html="true"
+                data-bs-content="<div style='display: flex; gap: 10px;'>
+                                  <div>Section A</div>
+                                  <div>Section B</div>
+                                </div>"
+                data-bs-trigger="hover focus">
+            2 sections
+          </span>
+        </b>
       </small>
+
     </div>
   </div>
   <div>
@@ -61,20 +74,20 @@
 <div class="card">
   <div class="card-body">
     <div class="d-flex justify-content-between">
-      <b><h5 class="mb-0">Understanding basics of physics and its potential</h5></b>
+      <b><h5 class="mb-0 my-xl-2">Understanding basics of physics and its potential</h5></b>
       <a href="{{route('teacher.lesson_plan.add_lesson')}}" class="btn btn-label-danger"><i class="ti ti-trash"></i> Remove </a>
     </div>
     <small class="mt-0 text-muted">3 Topics & 2 quizzes</small>
 
 
-    <div class="d-flex flex-wrap gap-2 mb-4 mt-2">
-      <span class="badge rounded-pill bg-label-danger text-black">
+    <div class="d-flex flex-wrap gap-3 mb-4 mt-4">
+      <span class="badge rounded-pill bg-label-danger text-black p-2 px-3">
           Rotational Kinetic Energy
       </span>
-      <span class="badge rounded-pill bg-label-danger text-black">
+      <span class="badge rounded-pill bg-label-danger text-black p-2 px-3">
           Meeting Learning Objectives
       </span>
-      <span class="badge rounded-pill bg-label-danger text-black">
+      <span class="badge rounded-pill bg-label-danger text-black p-2 px-3">
           Enhanced Student Understanding
       </span>   
     </div>
@@ -128,7 +141,7 @@
                 <h6 class="card-title">Quiz Title A</h6>
                 <span class="text-black mb-1"><i class="ti ti-book mb-1 text-primary"></i> 5 questions</span>
                 <div class="mt-3 d-flex">
-                  <a href="javascript:void(0)" class="btn btn-label-primary btn-sm w-100 waves-effect waves-light my_class_first_modal" data-action="{{route('teacher.course.end_quiz')}}" data-table="Revision Quiz for Thermodynamics & Kinetic Energy">1:59</a>
+                  <a href="javascript:void(0)" class="btn btn-label-primary btn-sm w-100 waves-effect waves-light my_class_first_modal" data-action="{{route('teacher.course.end_quiz')}}" data-title="Revision Quiz for Thermodynamics & Kinetic Energy">1:59</a>
                 </div>
             </div>
         </div>
@@ -158,7 +171,9 @@
                 <h6 class="card-title"> Quiz Title A</h6>
                 <span class="text-black mb-1"><i class="ti ti-book mb-1 text-primary"></i> 5 questions</span>
                 <div class="mt-3 d-flex">
-                  <a href="javascript:void(0)" class="btn btn-label-primary btn-sm w-100 waves-effect waves-light me-1 response_first_modal" data-action="{{route('teacher.course.view_response')}}" data-title="Revision Quiz for Thermodynamics & Kinetic Energy"><i class="ti ti-eye mb-1"></i> View Response</a>
+                  <a href="{{ route('teacher.view_quiz_review') }}" class="btn btn-label-primary btn-sm w-100 waves-effect waves-light me-1"> <i class="ti ti-eye mb-1"></i> View Response</a>
+
+                  <!-- <a href="javascript:void(0)" class="btn btn-label-primary btn-sm w-100 waves-effect waves-light me-1 response_first_modal" data-action="{{route('teacher.course.view_response')}}" data-title="Revision Quiz for Thermodynamics & Kinetic Energy"><i class="ti ti-eye mb-1"></i> View Response</a> -->
                 </div>
             </div>
         </div>

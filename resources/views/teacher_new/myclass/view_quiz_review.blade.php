@@ -26,7 +26,7 @@
   <div class="container mt-1">
     <div class="d-flex align-items-center justify-content-between mb-3">
       <div class="d-flex align-items-center">
-        <a href="#" class="me-2 text-dark"><i class="fas fa-arrow-left"></i></a>
+        <a href="{{route('teacher.myclass.lessonplan_live')}}" class="me-2 text-dark"><i class="fas fa-arrow-left"></i></a>
         <h4 class="mb-0">Quiz Title A</h4>
       </div>
       <a href="{{route('teacher.quiz_response')}}" class="btn btn-label-primary btn-sm">
@@ -44,7 +44,7 @@
         <div class="">
           <span class="d-flex justify-content-between">
             <span>Yes</span>
-            <span class="bg-label-primary p-1">0%</span>
+            <span class="badge bg-label-primary p-2">0%</span>
           </span>
         
           <div class="progress mt-2">
@@ -54,7 +54,7 @@
         <div class="mt-2">
           <span class="d-flex justify-content-between">
             <span>No</span>
-            <span class="bg-label-success p-1">75%</span>
+            <span class="badge bg-label-success p-2">75%</span>
           </span>
         
           <div class="progress mt-2">
@@ -64,7 +64,7 @@
         <div class="mt-2">
           <span class="d-flex justify-content-between">
             <span>Yes</span>
-            <span class="bg-label-primary p-1">25%</span>
+            <span class="badge bg-label-primary p-2">25%</span>
           </span>
         
           <div class="progress mt-1">
@@ -80,7 +80,7 @@
         <div class="">
           <span class="d-flex justify-content-between">
             <span>Yes</span>
-            <span class="bg-label-primary p-1">0%</span>
+            <span class="badge bg-label-primary p-2">0%</span>
           </span>
         
           <div class="progress mt-2">
@@ -90,7 +90,7 @@
         <div class="mt-2">
           <span class="d-flex justify-content-between">
             <span>No</span>
-            <span class="bg-label-success p-1">75%</span>
+            <span class="badge bg-label-success p-2">75%</span>
           </span>
         
           <div class="progress mt-2">
@@ -100,7 +100,7 @@
         <div class="mt-2">
           <span class="d-flex justify-content-between">
             <span>Yes</span>
-            <span class="bg-label-primary p-1">25%</span>
+            <span class="badge bg-label-primary p-2">25%</span>
           </span>
         
           <div class="progress mt-1">

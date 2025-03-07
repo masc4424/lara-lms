@@ -32,7 +32,9 @@ use Carbon\Carbon;
 
     </div>
     <div class="d-flex justify-content-between mt-0">
-      <h6>Concrete & Raw Materials &bull; Offline &bull; <span class="text-primary"><b>2 Sections<b></span></h6>
+      <h6>Concrete & Raw Materials &bull; Offline &bull; <span class="text-primary">\
+        <b>2 Sections<b></span>
+      </h6>
     </div>
   </div>
   <div>

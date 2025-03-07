@@ -33,13 +33,21 @@
     <!-- <small class="mx-3">Concrete & Raw Materials &bull; Offline &bull; 
     <b><span class="text-primary mt-2" data-bs-toggle="tooltip" data-bs-placement="right" title="2 section Section A Section B">2 sections</span></b>
     </small> -->
-    <small class="mx-3">Concrete & Raw Materials &bull; Offline &bull; 
+    <small class="text-muted">Concrete & Raw Materials &bull; Offline &bull; 
         <b>
-            <span class="text-primary mt-2" data-bs-toggle="tooltip"data-bs-placement="right"  data-bs-html="true" title="<div><strong>2 Sections</strong><ul><li>Section A</li><li>Section B</li></ul></div>">
-                2 sections
-            </span>
+          <span class="text-primary" 
+                data-bs-toggle="popover" 
+                data-bs-placement="right" 
+                data-bs-html="true"
+                data-bs-content="<div style='display: flex; gap: 10px;'>
+                                  <div>Section A</div>
+                                  <div>Section B</div>
+                                </div>"
+                data-bs-trigger="hover focus">
+            2 sections
+          </span>
         </b>
-    </small>
+      </small>
 </div>
 
 <div class="row">
@@ -62,10 +70,10 @@
                 <h6 class="card-title">Understanding basics of physics and its potential</h6>
                 <span class="text-black mb-1"> 2 Topics still left to be covered ...</span>
                 <div class="mt-4 d-flex justify-content-between">
-                    <a href="javascript:void(0)" aria-controls="offcanvasEnd" data-action="{{route('teacher.course.add_lesson_modal_view')}}" class="btn bg-label-primary me-2 side_modal_open">
+                    <a href="javascript:void(0)" aria-controls="offcanvasEnd" data-action="{{route('teacher.course.add_lesson_modal_view')}}" class="btn bg-label-primary me-2 side_modal_open w-50">
                        <small>View Details</small>
                     </a>
-                    <a href="{{route('teacher.myclass.lessonplan')}}" class="btn btn-primary">
+                    <a href="{{route('teacher.myclass.lessonplan')}}" class="btn btn-primary w-50">
                       <small>Add this lesson</small>
                     </a>
 
@@ -90,11 +98,11 @@
                    2 Topics still left to be ...
                 </span>
                 <div class="mt-3 d-flex justify-content-between">
-                    <a href="javascript:void(0)" aria-controls="offcanvasEnd"  data-action="{{route('teacher.course.add_lesson_modal')}}" class="btn bg-label-warning me-2 side_modal_open">
+                    <a href="javascript:void(0)" aria-controls="offcanvasEnd"  data-action="{{route('teacher.course.add_lesson_modal')}}" class="btn bg-label-warning me-2 side_modal_open w-50">
                       <small>View Details</small>
                     </a>
 
-                    <a href="{{route('teacher.myclass.lessonplan')}}" class="btn btn-primary">
+                    <a href="{{route('teacher.myclass.lessonplan')}}" class="btn btn-primary w-50">
                       <small>Add this lesson</small>
                     </a>
 

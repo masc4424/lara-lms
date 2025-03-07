@@ -449,7 +449,7 @@ use Carbon\Carbon;
                       
                     </div>
                     <div class="modal-footer justify-content-center">
-                      <a href="{{route('user.switchRoleAccount')}}" class="btn bg-label-primary waves-effect waves-light">End Quiz</a>
+                      <a href="{{ route('teacher.view_quiz_review') }}" class="btn bg-label-primary waves-effect waves-light">End Quiz</a>
                       <button type="button" class="btn btn-primary waves-effect" data-bs-dismiss="modal">{{ __('adminstaticword.close') }}</button>
                     </div>
                   </div>
