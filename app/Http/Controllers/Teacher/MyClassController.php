@@ -93,8 +93,18 @@ class MyClassController extends Controller
             if ($row->routine_type == 'on') {
                 if (($current_time > $start_time) && ($current_time < $end_time) && $row->date == date('Y-m-d')) {
                     $btn .= '<button href="" class="btn btn-danger p-2 me-2" id="joinMeetingzoom" data-routine_id="' . $row->routine_id . '">Join</button>';
+                    if(permissionCheck(['under_development','All Permission'])) {
+                      $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" href="'.route('teacher.myclass.lessonplan_live', $row->routine_id).'">
+                                  <i class="ti ti-subtask me-1"></i>
+                              </a>';
+                    }
                 } else {
                     $btn .= '<a href="javascript:void(0);" class="btn btn-secondary me-2">Join</a>';
+                    if(permissionCheck(['under_development','All Permission'])) {
+                      $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" href="'.route('teacher.lesson_plan.add_lesson', $row->routine_id).'">
+                                  <i class="ti ti-subtask me-1"></i>
+                              </a>';
+                    }
                 }
 
                 $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
@@ -167,6 +177,11 @@ class MyClassController extends Controller
 
                             $btn .= '</div>
                           </div>';
+                          if(permissionCheck(['under_development','All Permission'])) {
+                            $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" href="'.route('teacher.myclass.lessonplan_live', $row->routine_id).'">
+                                  <i class="ti ti-subtask me-1"></i>
+                              </a>';
+                            }
             }
         
             $btn .= '</div>';
@@ -508,8 +523,18 @@ class MyClassController extends Controller
                   $btn .= '<a href="' . route("teacher.myclass.completed.play_recording", $row->routine_id) . '" class="btn btn-sm btn-icon text-primary" title="Play Recording">
                               <i class="fas fa-play-circle fa-2x"></i>
                            </a>';
+                if(permissionCheck(['under_development','All Permission'])) {
+                  $btn .= '<a class="dropdown-item" href="'.route('teacher.myclass.lessonplan', $row->routine_id).'">
+                           <i class="ti ti-subtask me-1"></i>
+                       </a>';
+                }
               } elseif ($row->is_conducted == 'y' && $row->recording == null) {
                 $btn .= '<a href="javascript:void(0)" class="btn btn-sm btn-icon text-primary form-open" data-action="'.route('teacher.myclass.completed.upload_recording', $row->routine_id).'" data-title="'.$row->title.'"><i class="fa-solid fa-circle-arrow-up fa-2x"></i></a>';
+                if(permissionCheck(['under_development','All Permission'])) {
+                  $btn .= '<a class="dropdown-item" href="'.route('teacher.myclass.lessonplan_live', $row->routine_id).'">
+                                  <i class="ti ti-subtask me-1"></i>
+                              </a>';
+                }
               }
       
               
@@ -517,8 +542,16 @@ class MyClassController extends Controller
               if ($row->is_conducted == 'y') {
                 $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
                           <i class="text-primary ti ti-dots-vertical"></i>
-                       </a>
-                       <div class="dropdown-menu dropdown-menu-end m-0">';
+                       </a>';
+                if(permissionCheck(['under_development','All Permission'])) {
+     
+                  $btn .='<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" 
+                    href="'.route('teacher.routine.completed_lesson_plan',$row->routine_id).'" 
+                    style="float: right"><i class="ti ti-subtask"></i>
+                  </a>';
+                }
+                  $btn .= '<div class="dropdown-menu dropdown-menu-end m-0">';
+                
                   if ($row->recording != null) {
                       $btn .= '<a href="javascript:void(0)" class="dropdown-item form-open" data-action="' . route('teacher.myclass.completed.upload_recording', $row->routine_id) . '" data-title="' . $row->title . '">Re-Upload Recording</a>';
                   }
@@ -530,9 +563,16 @@ class MyClassController extends Controller
               } else {
 
                 
-                 $btn .= '<a href="javascript:void(0)" class="btn btn-sm btn-icon text-secondary" data-title="'.$row->title.'"><i class="fa-solid fa-circle-arrow-up fa-2x"></i></a>
+                 $btn .= '<a href="javascript:void(0)" class="btn btn-sm btn-icon text-secondary" data-title="'.$row->title.'"><i class="fa-solid fa-circle-arrow-up fa-2x"></i></a>';
+                 
+                 if(permissionCheck(['under_development','All Permission'])) {
+                  $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" 
+                      href="'.route('teacher.routine.completed_lesson_plan',$row->routine_id).'" 
+                      style="float: right"><i class="ti ti-subtask"></i>
+                    </a>';
+                 }
 
-                 <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
+                  $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
                     <i class="text-primary ti ti-dots-vertical"></i>
                   </a>
                  <div class="dropdown-menu dropdown-menu-end m-0">
@@ -548,6 +588,12 @@ class MyClassController extends Controller
               data-action="'.route("teacher.myclass.scheduled.view_location", array($row->routine_header_id, $row->routine_id)).'?type=completed">
                 <i class="fa-solid fa-location-dot fa-2x"></i>
               </a>';
+              if(permissionCheck(['under_development','All Permission'])) {
+                $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" 
+                              href="'.route('teacher.routine.completed_lesson_plan',$row->routine_id).'" 
+                              style="float: right"><i class="ti ti-subtask"></i>
+                            </a>';
+              }
       
               $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
                           <i class="text-primary ti ti-dots-vertical"></i>
@@ -649,6 +695,33 @@ class MyClassController extends Controller
     }
     return view(view_teacher.'.myclass.play_recording', $this->data);
   }
+  public function myclass_lessonPlan(Request $request)
+  {
+    $this->data['title'] = 'My Classes';
+    $this->data['parent_title'] = __('adminstaticword.Routine');
+    $this->data['route_list'] = route('routine.index');
+    return view(view_teacher.'.myclass.myclass_lesson_plan',$this->data); 
+        
+  }
+  public function myclass_addlessonPlan(Request $request)
+  {
+    $this->data['title'] = 'My Classes';
+    $this->data['parent_title'] = __('adminstaticword.Routine');
+    $this->data['route_list'] = route('routine.index');
+    return view(view_teacher.'.myclass.add_lesson',$this->data); 
+        
+  }
+  public function myclass_showModalLessonPlan(Request $request)
+  {
+    $returnHTML = view(view_teacher.'.myclass.add_lesson_view')->render();
+    return response()->json(array('success' => true, 'html'=>$returnHTML) );        
+  }
+  public function myclass_showModalLessonPlan_view(Request $request)
+  {
+    $returnHTML = view(view_teacher.'.myclass.add_lesson_view_details')->render();
+    return response()->json(array('success' => true, 'html'=>$returnHTML) );        
+  }
+
 
   public function showMeeting(Request $request)
   {
@@ -661,4 +734,86 @@ class MyClassController extends Controller
       session()->forget(['success', 'sdkKey', 'sdkSecret', 'meetingId', 'passWord', 'userId', 'userName', 'role']);
       return response()->json(['success' => true]);
   }
+  public function myclass_lessonPlan_live(Request $request)
+  {
+    $this->data['title'] = 'My Classes';
+    $this->data['parent_title'] = __('adminstaticword.Routine');
+    $this->data['route_list'] = route('routine.index');
+    return view(view_teacher.'.myclass.myclass_lesson_plan_live',$this->data); 
+        
+  }
+
+  public function completed_lesson_plan(Request $request, $routine_id)
+  {
+    $this->data['title'] = 'My Classes';
+    $this->data['parent_title'] = __('adminstaticword.Routine');
+    $this->data['route_list'] = route('routine.index');
+    $this->data['routine_details'] = RoutineModel::find($routine_id);
+    return view(view_teacher.'.myclass.completed_lesson_plan', $this->data);
+  }
+  public function endQuiz(Request $request)
+  {
+    $formHtml = view(view_teacher . '.myclass.end_quiz')->render();
+    return response()->json(['html' => $formHtml, 'action' => route('teacher.course.end_quiz')]);
+  }
+  public function routine_incomplete(Request $request)
+  {
+    $formHtml = view(view_teacher . '.myclass.routine_incomplete')->render();
+    return response()->json(['html' => $formHtml, 'action' => route('teacher.course.routine_incomplete')]);
+  }
+  public function viewResponse(Request $request)
+  {
+    $formHtml = view(view_teacher . '.myclass.view_response')->render();
+    return response()->json(['html' => $formHtml, 'action' => route('teacher.course.view_response')]);
+  }
+  public function view_quiz_review(Request $request)
+  {
+    $this->data['title'] = 'My Classes';
+    $this->data['parent_title'] = __('adminstaticword.Routine');
+    $this->data['route_list'] = route('routine.index');
+    return view(view_teacher.'.myclass.view_quiz_review',$this->data); 
+        
+  }
+  public function quiz_response(Request $request)
+  {
+    $this->data['title'] = 'My Classes';
+    $this->data['parent_title'] = __('adminstaticword.Routine');
+    $this->data['route_list'] = route('routine.index');
+    return view(view_teacher.'.myclass.quiz_response',$this->data); 
+        
+  }
+
+  public function view_submissions(Request $request)
+  {
+    $userId = Auth::user()->id;
+    
+    $this->data['title'] = 'My Classes';
+    $this->data['parent_title'] = __('adminstaticword.Routine');
+    $this->data['route_list'] = route('routine.index');
+    return view(view_teacher.'.myclass.view_submissions',$this->data);
+    
+  }
+
+  public function view_results(Request $request)
+  {
+    $userId = Auth::user()->id;
+    
+    $this->data['title'] = 'My Classes';
+    $this->data['parent_title'] = __('adminstaticword.Routine');
+    $this->data['route_list'] = route('routine.index');
+    return view(view_teacher.'.myclass.view_results',$this->data);
+    
+  }
+
+  public function post_quiz_review(Request $request)
+  {
+    $userId = Auth::user()->id;
+    
+    $this->data['title'] = 'My Classes';
+    $this->data['parent_title'] = __('adminstaticword.Routine');
+    $this->data['route_list'] = route('routine.index');
+    return view(view_teacher.'.myclass.post_quiz_review',$this->data);
+    
+  }
+  
 }

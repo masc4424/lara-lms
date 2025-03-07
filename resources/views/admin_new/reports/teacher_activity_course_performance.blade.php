@@ -60,6 +60,18 @@
 @if(!empty($reports_result))
 <div class="nav-align-top nav-tabs-shadow mb-4">
   <ul class="nav nav-tabs" role="tablist">
+ 
+    <li class="nav-item">
+      <a
+        href="{{route('reports.teacher_activity_course_progress')}}{{$qparam}}"
+        class="nav-link"
+        role="tab"
+        data-bs-target="#navs-top-course"
+        aria-controls="navs-top-course"
+        aria-selected="true">
+        Course Progress
+      </a>
+    </li>
     <li class="nav-item">
       <a
         href="{{route('reports.teacher_activity_attandance')}}{{$qparam}}"
