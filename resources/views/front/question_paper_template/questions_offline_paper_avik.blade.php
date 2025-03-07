@@ -11,6 +11,7 @@ use App\common\Utils;
   </div>
   <div class="d-flex">
     <div class="w-px-75 text-center"></div>
+    <div class="w-px-75 text-center">{{$question->co_name}}</div>
   </div>
 </div>
 
