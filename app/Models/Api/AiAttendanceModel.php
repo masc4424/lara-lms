@@ -58,13 +58,13 @@ class AiAttendanceModel extends Model
               }
               sleep(1);
               //Get Response Status from AI s3
-              $response = $client->get($ai_client->domain.$API_endpoint, [
+              $response3 = $client->get($ai_client->domain.$API_endpoint, [
                 // Optional: Set headers if required
                 'headers' => [
                   'x-api-key' => $ai_client->api_key,
                 ],
               ]);
-              $responseJson3 = json_decode($response->getBody()->getContents(),true);
+              $responseJson3 = json_decode($response3->getBody()->getContents(),true);
               if($responseJson3) {
                 if($responseJson3['statusCode']==405) {
                   continue;
