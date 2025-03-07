@@ -58,17 +58,17 @@ class RoutineModel extends Model
                   //$temp_sql .= " AND routine_head.program_id = $semesterId";
                 }
                 if($isForToday == 'yes') {
-                  $temp_sql .= " AND DATE(routine.date) = '$currentDate'";
+                  $classes = $classes->whereRaw("DATE(routine.date) = '$currentDate'");
                   if($isComplete == 'yes') {
-                    $temp_sql .= " AND TIME(routine.end_time) < '$currentTime'";
+                    $classes = $classes->whereRaw("TIME(routine.end_time) < '$currentTime'");
                   } else if($isComplete == 'no') {
-                    $temp_sql .= " AND TIME(routine.start_time) >= '$currentTime'";
+                    $classes = $classes->whereRaw("TIME(routine.end_time) >= '$currentTime'");
                   }
                 } else {
                   if($isComplete == 'yes') {
-                    $temp_sql .= " AND (DATE(routine.date) < '$currentDate' OR TIME(routine.end_time) < '$currentTime')";
+                    $classes = $classes->whereRaw("(DATE(routine.date) < '$currentDate'");
                   } else if($isComplete == 'no') {
-                    $temp_sql .= " AND (DATE(routine.date) >= '$currentDate' AND TIME(routine.start_time) > '$currentTime')";
+                    $classes = $classes->whereRaw("(DATE(routine.date) >= '$currentDate'");
                   }
                 }
         $temp_sql .= " GROUP BY
@@ -134,13 +134,13 @@ class RoutineModel extends Model
           if($isComplete == 'yes') {
             $classes = $classes->whereRaw("TIME(r.end_time) < '$currentTime'");
           } else if($isComplete == 'no') {
-            $classes = $classes->whereRaw("TIME(r.start_time) >= '$currentTime'");
+            $classes = $classes->whereRaw("TIME(r.end_time) >= '$currentTime'");
           }
         } else {
           if($isComplete == 'yes') {
-            $classes = $classes->whereRaw("(DATE(r.date) < '$currentDate' OR TIME(r.end_time) < '$currentTime')");
+            $classes = $classes->whereRaw("(DATE(r.date) < '$currentDate'");
           } else if($isComplete == 'no') {
-            $classes = $classes->whereRaw("(DATE(r.date) >= '$currentDate' AND TIME(r.start_time) > '$currentTime')");
+            $classes = $classes->whereRaw("(DATE(r.date) >= '$currentDate'");
           }
         }
         if($keyword)
