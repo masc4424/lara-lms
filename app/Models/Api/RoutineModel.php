@@ -205,9 +205,9 @@ class RoutineModel extends Model
           }
         } else {
           if($isComplete == 'yes') {
-            $classes = $classes->whereRaw("DATE(routine.date) < '$currentDate'");
+            $classes = $classes->whereRaw("(DATE(routine.date) < '$currentDate' OR TIME(routine.end_time) < '$currentTime')");
           } else if($isComplete == 'no') {
-            $classes = $classes->whereRaw("DATE(routine.date) >= '$currentDate'");
+            $classes = $classes->whereRaw("(DATE(routine.date) >= '$currentDate' OR TIME(routine.end_time) > '$currentTime')");
           }
         }
         if($keyword)
