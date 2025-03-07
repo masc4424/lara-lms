@@ -688,7 +688,7 @@ class StudentController extends Controller
           if($request->file('user_img')) {
             $file = $request->file('user_img');
             //Sync with AI
-            $response = AiAttendanceModel::syncProfileImageToAI($id,$file);
+            $response = AiAttendanceModel::syncProfileImageToAI($request->identification_number,$file);
             if($response['success'])
             {
               //Upload image

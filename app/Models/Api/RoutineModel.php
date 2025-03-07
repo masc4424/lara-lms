@@ -66,9 +66,9 @@ class RoutineModel extends Model
                   }
                 } else {
                   if($isComplete == 'yes') {
-                    $temp_sql .= " AND DATE(routine.date) < '$currentDate'";
+                    $temp_sql .= " AND (DATE(routine.date) < '$currentDate' OR TIME(routine.end_time) < '$currentTime')";
                   } else if($isComplete == 'no') {
-                    $temp_sql .= " AND DATE(routine.date) >= '$currentDate'";
+                    $temp_sql .= " AND (DATE(routine.date) > '$currentDate' OR (DATE(routine.date) = '$currentDate' AND TIME(routine.end_time) > '$currentTime'))";
                   }
                 }
         $temp_sql .= " GROUP BY
@@ -138,9 +138,9 @@ class RoutineModel extends Model
           }
         } else {
           if($isComplete == 'yes') {
-            $classes = $classes->whereRaw("DATE(r.date) < '$currentDate'");
+            $classes = $classes->whereRaw("(DATE(r.date) < '$currentDate' OR TIME(r.end_time) < '$currentTime')");
           } else if($isComplete == 'no') {
-            $classes = $classes->whereRaw("DATE(r.date) >= '$currentDate'");
+            $classes = $classes->whereRaw("(DATE(r.date) > '$currentDate' OR (DATE(r.date) = '$currentDate' AND TIME(r.end_time) > '$currentTime'))");
           }
         }
         if($keyword)
@@ -207,7 +207,7 @@ class RoutineModel extends Model
           if($isComplete == 'yes') {
             $classes = $classes->whereRaw("(DATE(routine.date) < '$currentDate' OR TIME(routine.end_time) < '$currentTime')");
           } else if($isComplete == 'no') {
-            $classes = $classes->whereRaw("(DATE(routine.date) >= '$currentDate' OR TIME(routine.end_time) > '$currentTime')");
+            $classes = $classes->whereRaw("(DATE(routine.date) > '$currentDate' OR (DATE(routine.date) = '$currentDate' AND TIME(routine.end_time) > '$currentTime'))");
           }
         }
         if($keyword)
