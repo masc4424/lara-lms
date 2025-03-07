@@ -201,13 +201,13 @@ class RoutineModel extends Model
           if($isComplete == 'yes') {
             $classes = $classes->whereRaw("TIME(routine.end_time) < '$currentTime'");
           } else if($isComplete == 'no') {
-            $classes = $classes->whereRaw("TIME(routine.start_time) >= '$currentTime'");
+            $classes = $classes->whereRaw("TIME(routine.end_time) >= '$currentTime'");
           }
         } else {
           if($isComplete == 'yes') {
-            $classes = $classes->whereRaw("(DATE(routine.date) < '$currentDate' OR TIME(routine.end_time) < '$currentTime')");
+            $classes = $classes->whereRaw("(DATE(routine.date) < '$currentDate'");
           } else if($isComplete == 'no') {
-            $classes = $classes->whereRaw("(DATE(routine.date) >= '$currentDate' AND TIME(routine.start_time) > '$currentTime')");
+            $classes = $classes->whereRaw("(DATE(routine.date) >= '$currentDate'");
           }
         }
         if($keyword)
