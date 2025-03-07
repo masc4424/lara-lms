@@ -138,9 +138,9 @@ class RoutineModel extends Model
           }
         } else {
           if($isComplete == 'yes') {
-            $classes = $classes->whereRaw("(DATE(r.date) < '$currentDate'");
+            $classes = $classes->whereRaw("DATE(r.date) < '$currentDate'");
           } else if($isComplete == 'no') {
-            $classes = $classes->whereRaw("(DATE(r.date) >= '$currentDate'");
+            $classes = $classes->whereRaw("DATE(r.date) >= '$currentDate'");
           }
         }
         if($keyword)
@@ -205,9 +205,9 @@ class RoutineModel extends Model
           }
         } else {
           if($isComplete == 'yes') {
-            $classes = $classes->whereRaw("(DATE(routine.date) < '$currentDate'");
+            $classes = $classes->whereRaw("DATE(routine.date) < '$currentDate'");
           } else if($isComplete == 'no') {
-            $classes = $classes->whereRaw("(DATE(routine.date) >= '$currentDate'");
+            $classes = $classes->whereRaw("DATE(routine.date) >= '$currentDate'");
           }
         }
         if($keyword)
