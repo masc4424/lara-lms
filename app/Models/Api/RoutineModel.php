@@ -58,17 +58,17 @@ class RoutineModel extends Model
                   //$temp_sql .= " AND routine_head.program_id = $semesterId";
                 }
                 if($isForToday == 'yes') {
-                  $classes = $classes->whereRaw("DATE(routine.date) = '$currentDate'");
+                  $temp_sql .= " AND DATE(routine.date) = '$currentDate'";
                   if($isComplete == 'yes') {
-                    $classes = $classes->whereRaw("TIME(routine.end_time) < '$currentTime'");
+                    $temp_sql .= " AND TIME(routine.end_time) < '$currentTime'";
                   } else if($isComplete == 'no') {
-                    $classes = $classes->whereRaw("TIME(routine.end_time) >= '$currentTime'");
+                    $temp_sql .= " AND TIME(routine.end_time) >= '$currentTime'";
                   }
                 } else {
                   if($isComplete == 'yes') {
-                    $classes = $classes->whereRaw("(DATE(routine.date) < '$currentDate'");
+                    $temp_sql .= " AND DATE(routine.date) < '$currentDate'";
                   } else if($isComplete == 'no') {
-                    $classes = $classes->whereRaw("(DATE(routine.date) >= '$currentDate'");
+                    $temp_sql .= " AND DATE(routine.date) >= '$currentDate'";
                   }
                 }
         $temp_sql .= " GROUP BY
