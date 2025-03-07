@@ -139,8 +139,7 @@ class AiAttendanceModel extends Model
                 $response2 = $client->put($presignedUrl, [
                   'body' => fopen($file->getPathname(), 'r'),  // Read file directly
                   'headers' => [
-                      'Content-Type' => $urlMap[$filename]['content_type'],
-                      'x-amz-acl' => 'public-read'
+                      'Content-Type' => $urlMap[$filename]['content_type']
                   ],
                 ]);
                 $responseJson2[] = json_decode($response2->getBody()->getContents(),true);
