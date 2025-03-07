@@ -2983,7 +2983,6 @@ class CourseContainExamSetupController extends Controller
 
           });
         }
-        $questions = $questions->Join('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id');
 
         $examination_configuration_id = $examination_configuration_details->examination_configuration_id;
         /*
