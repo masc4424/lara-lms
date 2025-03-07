@@ -1,11 +1,11 @@
 @extends(view_teacher.'/layouts.master')
 
-@section('title', 'Discussion Forum')
-
 @section('breadcrumbs')
-
-
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);" class="text-black">Discussion Forum</a>
+</li>
 @endsection
+@section('title', 'New')
 
 @section('stylesheets')
 <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables.bootstrap5.min.css")}}' />
@@ -49,7 +49,14 @@
     @php Session::forget('success'); Session::forget('error'); @endphp
 @endif
 
-
+<div class="mb-3">
+    <span class="text-body d-flex">
+        <a href="{{ route('teacher.discussion_forum.index') }}">
+            <img src="{{ asset('images/default/arrow-left.svg') }}" alt="arrow" class="me-2">
+        </a>
+        <h5 class="mb-2">New Discussion Post</h5>
+    </span>  
+</div>
 <form action="{{ route('teacher.discussion_forum.create') }}" id="validation-form" method="POST" entype="multipart/formdata">
   @csrf
   <div class="card mb-3" id="tab1Content">

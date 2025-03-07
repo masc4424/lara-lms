@@ -19,6 +19,8 @@ use App\CourseStudentModel;
 use App\Models\PollSettingsModel;
 use App\Models\PollContentModel;
 use Carbon\Carbon;
+use App\ExaminationModel;
+use App\ExaminationConfigurationModel;
 
 class CourseContentController extends Controller
 {
@@ -388,6 +390,41 @@ class CourseContentController extends Controller
       }
 
       return view(view_student.'.course.view_poll', $this->data);
+    }
+    else if($get_media_title->code == 'quiz' || $get_media_title->code == 'assignment')
+    {
+      $examination_id = (int) $get_media_title->media_content;
+      $exam_config_id = ExaminationModel::where('examination_id', $examination_id)
+                                  ->value('exam_configuration_id'); 
+
+      //dd($exam_config_id);
+
+      $this->data['exam_config'] = ExaminationConfigurationModel::where('examination_configuration_id',$exam_config_id)->first();
+      $expirationDate = Carbon::parse($this->data['exam_config']->end_date);
+      $isExpired = Carbon::parse($this->data['exam_config']->end_date)->lessThanOrEqualTo(Carbon::now());
+      $this->data['isExpired'] = $isExpired;
+
+      if (!$isExpired) {
+        $remainingTime = $expirationDate->diff(Carbon::now());
+    
+        if ($remainingTime->y > 0) {
+            $this->data['expirationMessage'] = "Expiring in " . $remainingTime->y . " year(s)";
+        } elseif ($remainingTime->m > 0) {
+            $this->data['expirationMessage'] = "Expiring in " . $remainingTime->m . " month(s)";
+        } elseif ($remainingTime->d > 0) {
+            $this->data['expirationMessage'] = "Expiring in " . $remainingTime->d . " day(s)";
+        } elseif ($remainingTime->h > 0) {
+            $this->data['expirationMessage'] = "Expiring in " . $remainingTime->h . " hour(s)";
+        } elseif ($remainingTime->i > 0) {
+            $this->data['expirationMessage'] = "Expiring in " . $remainingTime->i . " minute(s)";
+        } else {
+            $this->data['expirationMessage'] = "Expiring soon!";
+        }
+      } else {
+        $this->data['expirationMessage'] = "Expired";
+      }
+
+      return view(view_student.'.course.view_content', $this->data);
     }
     else
     {

@@ -340,10 +340,15 @@ class ClientController extends Controller
           // 'logo_2'=>$filename2,
           // 'full_logo'=>$filename3,
           // 'fav_icon'=>$filename4,
+          
           'copyright'=>$request->input('copyright'),
           'completed_step' =>1,
           'created_by'=>Auth::User()->id
         ];
+        if(permissionCheck(['sub_domain','All Permission']))
+        {
+          $saveData['domain'] = $request->input('domain');
+        }
         //Insert exam configuration data and return insert id
         $insertId = ClientModel::insertGetId($saveData);
  
@@ -510,7 +515,31 @@ class ClientController extends Controller
 
         if($request->file('full_logo')){
           $file = $request->file('full_logo');
+          // Convert file to base64
+          $base64File = base64_encode(file_get_contents($file->getPathname()));
           $filename3 = ImageHelper::file_upload_with_prefix($file,'client_logo','l3',$clientdata->full_logo);
+          try {
+            $client = new GuzzleHttp\Client();
+            $auth_client = Client::find(2);
+            $response = $client->post(CENTRAL_DOMAIN . '/api/arivoo/uploadClientLogo', [
+              'headers' => [
+                  'Accept' => 'application/json',
+                  'Content-Type' => 'application/json',
+              ],
+              'json' => [
+                  'client_id' => $auth_client->id,
+                  'client_secret' => $auth_client->secret,
+                  'lmsClientId' => $clientdata->code,
+                  'filename' => $filename3,
+                  'clientLogo' => $base64File, // Send base64 string
+              ],
+            ]);  
+          } catch (\GuzzleHttp\Exception\RequestException $e) {
+              dd(
+                  'Error Message: ' . $e->getMessage(),
+                  'Response: ' . ($e->getResponse() ? $e->getResponse()->getBody()->getContents() : 'No response')
+              );
+          }
         }
 
         if($request->file('fav_icon')){
@@ -545,6 +574,11 @@ class ClientController extends Controller
           // 'secondary_color'=>$request->input('secondary_color'),
           
         ];
+
+        if(permissionCheck(['sub_domain','All Permission']))
+        {
+          $saveData['domain'] = $request->input('domain');
+        }
 
         if($filename1!=''){
           $saveData['logomark']=$filename1;

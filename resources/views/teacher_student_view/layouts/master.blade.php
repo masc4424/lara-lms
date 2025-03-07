@@ -301,7 +301,7 @@ $client_info = App\ClientModel::getPerInfo();
                       </li>
                       <li>
                         <a class="dropdown-item disabled" href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                          <i class="ti ti-logout me-2 ti-sm"></i>
+                          <i class="ti ti-logout-2 me-2 ti-sm"></i>
                           <span class="align-middle">Log Out</span>
                         </a>
                         <form id="logout-form" action="{{ route('logout') }}" method="POST">

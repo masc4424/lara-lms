@@ -1127,15 +1127,13 @@ WHERE po.is_active = 'y' AND ((po.is_pso = 'n' AND  pop.po_program_id IS null) O
                 $data->update($input);
                 ActivityLog::create_activity_log('delete', 'PO Program', '-100');          
               }
-              
 
-//dd($data);
               $data_po = PoModel::where('po_program_id',$value)->first();
 
               if(isset($data_po))
               {
                 if($data_po->is_pso == 'n')
-                {dd('123');
+                {//dd('123');
                   $data_po_program_for_delete = PoProgramModel::where('university_program_id',$university_program_id)->where('po_id',$value)->first();
                   if($data_po_program_for_delete) {
                       $data_po_program_for_delete->delete(); // Soft delete

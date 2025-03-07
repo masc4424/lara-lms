@@ -207,7 +207,7 @@ use Carbon\Carbon;
                     @if(($current_time > $start_time) && ($current_time < $end_time) && ($value->routine_type == 'on'))
                       <td>
 
-                        <a class="btn btn-primary waves-effect waves-light " href="{{route('student.routine.join_online_class',$value->routine_id)}}" >{{ __('adminstaticword.Joinhere') }}</a>
+                        <button class="btn {{ $value->is_conducted == 'y' ? 'btn-primary' : 'btn-secondary disabled' }} waves-effect waves-light " href="" id="joinMeetingZoom" data-routine_id = "{{ $value->routine_id }}" >{{ __('adminstaticword.Joinhere') }}</button>
 
                       </td>
 
@@ -562,6 +562,36 @@ use Carbon\Carbon;
         toastr.error("Something went wrong! Please try again");
       }
     });   
+  });
+
+  var getMeetingDetails = "{{ route('student.myclass.getMeetingDetails') }}";
+  var zoomPage = "{{ route('student.myclass.showMeeting') }}";
+  var clearZoomSession = "{{ route('teacher.myclass.zoom.session') }}";
+
+  $(document).on('click', '#joinMeetingZoom', function() {
+    let routineId = $(this).data('routine_id');
+
+    $.ajax({
+        url: getMeetingDetails,
+        type: "GET",
+        data: { routine_id: routineId },
+        success: function(response) {
+          console.log("Meeting details stored in session");
+          window.open(zoomPage, "_blank");
+          setTimeout(function() {
+            $.ajax({
+                url: clearZoomSession,
+                type: "GET",
+                success: function() {
+                    console.log("Zoom session cleared");
+                }
+            });
+          }, 2 * 60 * 1000);
+        },
+        error: function(error) {
+            console.log("Error:", error.responseJSON);
+        }
+    });
   });
 </script>
 @endsection

@@ -136,7 +136,7 @@ use Carbon\Carbon;
                                   <a class="btn btn-primary btn-sm waves-effect waves-light" href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Mark Attendance</a>
                                 @endif
                             @else
-                                <a class="btn btn-primary btn-sm waves-effect waves-light" href="{{route('teacher.routine.join_online_class',$value->routine_id)}}" style="float: right">Join here</a>
+                                <button class="btn btn-primary btn-sm waves-effect waves-light" href="" id="joinMeetZoom" data-routine_id = "{{ $value->routine_id }}" style="float: right">Join here</button>
                             @endif
                         </td>
                         @elseif(($current_time > $end_time))
@@ -302,4 +302,40 @@ use Carbon\Carbon;
   </div>
 </div>
 @endif
+@endsection
+
+@section('scripts')
+  <script>
+    var zoomPage = "{{ route('teacher.myclass.showMeeting') }}";
+    var zoomfstJoin = "{{ route('teacher.routine.join_online_class', ':routine_id') }}";
+    var clearZoomSession = "{{ route('teacher.myclass.zoom.session') }}";
+
+    $(document).on('click', '#joinMeetZoom', function() {
+        let routineId = $(this).data('routine_id');
+        var zoomJoinUrl = zoomfstJoin.replace(':routine_id', routineId);
+        let $this = $(this);
+        $this.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Joining...');
+
+        $.ajax({
+            url: zoomJoinUrl,
+            type: "GET",
+            success: function(response) {
+              $this.prop('disabled', false).html('Join');
+              window.open(zoomPage, "_blank");
+              setTimeout(function() {
+                  $.ajax({
+                      url: clearZoomSession,
+                      type: "GET",
+                      success: function() {
+                          console.log("Zoom session cleared");
+                      }
+                  });
+              }, 2 * 60 * 1000);
+            },
+            error: function(error) {
+              console.log("Error creating Zoom meeting:", error.responseJSON);
+            }
+        });
+    });
+  </script>
 @endsection

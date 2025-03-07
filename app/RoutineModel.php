@@ -94,6 +94,7 @@ class RoutineModel extends Model
         }
         $result = $result->groupBy('adm_tran_routine.routine_id')
         ->get();
+        // dd($result);
 
         return $result;
 
