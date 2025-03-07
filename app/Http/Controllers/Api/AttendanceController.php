@@ -127,7 +127,7 @@ class AttendanceController extends BaseController
                 $insert = AIfaceAttendanceModel::insert($ins_dataset);
                 $update_query = DB::statement("UPDATE adm_tran_temp_ai_face_attendances AS aifa
                                               JOIN users AS u 
-                                                  ON u.identification_number = aifa.ext_img_unique_id
+                                                  ON u.identification_number COLLATE utf8mb4_unicode_ci = aifa.ext_img_unique_id COLLATE utf8mb4_unicode_ci
                                               SET aifa.ext_img_id = u.id
                                               WHERE aifa.transaction_id = $random_number");
               }          
