@@ -24,7 +24,7 @@
     </a>
   </li>
   @endif
-  @if(permissionCheck(['under_development','All Permission'])) {
+  @if(permissionCheck(['under_development','All Permission'])) 
 
   <li class="menu-item {{ Nav::isRoute('teacher.lesson_plan.index') }}">
     <a href="{{route('teacher.lesson_plan.index')}}" class="menu-link">
@@ -32,7 +32,7 @@
         <div data-i18n="Lession Plan">Lesson Plan</div>
     </a>
   </li>
-  @enduf
+  @endif
 
   <li class="menu-item {{ Nav::isRoute(['teacher.myclass.scheduled.index', 'teacher.myclass.completed.index', 'teacher.myclass.scheduled.attendance'], 0, 'active') }}">
     <a href="{{route('teacher.myclass.scheduled.index')}}" class="menu-link">
