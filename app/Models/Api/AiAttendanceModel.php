@@ -46,8 +46,7 @@ class AiAttendanceModel extends Model
             $response2 = $client->put($presignedUrl, [
               'body' => fopen($file->getPathname(), 'r'),  // Read file directly
               'headers' => [
-                  'Content-Type' => $urlMap[$filename]['content_type'],
-                  'x-amz-acl' => 'public-read'
+                  'Content-Type' => $urlMap[$filename]['content_type']
               ],
             ]);
             $responseJson2 = json_decode($response2->getBody()->getContents(),true);
@@ -58,13 +57,13 @@ class AiAttendanceModel extends Model
               }
               sleep(1);
               //Get Response Status from AI s3
-              $response = $client->get($ai_client->domain.$API_endpoint, [
+              $response3 = $client->get($ai_client->domain.$API_endpoint, [
                 // Optional: Set headers if required
                 'headers' => [
                   'x-api-key' => $ai_client->api_key,
                 ],
               ]);
-              $responseJson3 = json_decode($response->getBody()->getContents(),true);
+              $responseJson3 = json_decode($response3->getBody()->getContents(),true);
               if($responseJson3) {
                 if($responseJson3['statusCode']==405) {
                   continue;
@@ -140,8 +139,7 @@ class AiAttendanceModel extends Model
                 $response2 = $client->put($presignedUrl, [
                   'body' => fopen($file->getPathname(), 'r'),  // Read file directly
                   'headers' => [
-                      'Content-Type' => $urlMap[$filename]['content_type'],
-                      'x-amz-acl' => 'public-read'
+                      'Content-Type' => $urlMap[$filename]['content_type']
                   ],
                 ]);
                 $responseJson2[] = json_decode($response2->getBody()->getContents(),true);
