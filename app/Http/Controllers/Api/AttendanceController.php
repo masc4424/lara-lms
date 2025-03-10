@@ -116,7 +116,7 @@ class AttendanceController extends BaseController
                   'class_id' => $classId,
                   'ext_img_unique_id' => $val['matched_face_ExternalImageId'],
                   'transaction_id' => $random_number,
-                  'is_present' => $val['attendance_status'],
+                  'is_present' => ($val['attendance_status']==true) ? 'true' : 'false',
                   'recognized' => ($val['attendance_status']==true) ? $val['matched_registered_face_s3'] : '',
                   'unrecognized' => ($val['attendance_status']==false) ? $val['detected_face_s3'] : '',
                   'client_id' => $client_id,
