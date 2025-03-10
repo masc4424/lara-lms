@@ -32,9 +32,8 @@ if (document.getElementById('layout-menu')) {
 
   // Hide loader when page is fully loaded
   window.addEventListener("load", function() {
-    document.getElementById("arivooContent").removeAttribute("style");
     setTimeout(function () {
-      if($(document).find('.datatables-ajax').length == 0) {
+      if($(document).find('.datatables-ajax').length == 0 || $(document).find('.datatables-ajax-e').length == 0) {
         document.getElementById("arivooLoader").style.display = "none";
       }
     }, 500);
