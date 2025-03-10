@@ -32,11 +32,14 @@ if (document.getElementById('layout-menu')) {
 
   // Hide loader when page is fully loaded
   window.addEventListener("load", function() {
-    setTimeout(function () {
-      if($(document).find('.datatables-ajax').length == 0 || $(document).find('.datatables-ajax-e').length == 0) {
+    document.getElementById("arivooContent").removeAttribute("style");
+    if($(document).find('.datatables-ajax').length == 0 && $(document).find('.datatables-ajax-e').length == 0) {
+      document.getElementById("arivooLoader").style.display = "none";
+    } else {
+      setTimeout(function () {
         document.getElementById("arivooLoader").style.display = "none";
-      }
-    }, 500);
+      }, 1500);
+    }
  });
 
   if (typeof Waves !== 'undefined') {
