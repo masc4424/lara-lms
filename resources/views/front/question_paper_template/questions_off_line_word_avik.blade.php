@@ -4,7 +4,9 @@ use App\common\Utils;
 
 <div style="margin-bottom:5px">
   <span style="width:40px;color:#000;"><strong>{{$question->off_line_question_sl}}</strong></span>
-  <span class="question-text" style="font-size:16px; font-family: 'Times New Roman', serif;color:#000;font-weight:bold">{!! $question->question_txt !!}</span>
+  {!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>","<math","</math>"],["","","","","","","<div style='padding-left: 15px;display: inline-block;'><div class='html-content-holder' style='display: inline-block;'><math","</math></div></div>"],  preg_replace('/<img(.*?)style="(.*?)height:(\d+(\.\d+)?)pt;\s*width:(\d+(\.\d+)?)pt(.*?)"(.*?)>/',
+                      '<img$1height="$3" width="$5"$6>',
+                      $question->question_txt)  ))!!}
 </div>
 
 <div style="margin-bottom:5px">
@@ -13,9 +15,9 @@ use App\common\Utils;
       @for($i=1;$i<=$question->maxoption;$i++)
         @php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
         @if($question->$option_id)
-        <p style="font-size:16px; font-family: 'Times New Roman', serif;color:#000;">
-          {{NUMTOALPHACAP[$i]}}) {!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!}
-        </p>
+        <span class="answer ml-2"><div style='padding-left: 15px;display: inline-block;'>{{NUMTOALPHACAP[$i]}})  {!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>","<math","</math>"],["","","","","","","<div class='html-content-holder' style='display: inline-block;' ><math","</math></div>"],  preg_replace('/<img(.*?)style="(.*?)height:(\d+(\.\d+)?)pt;\s*width:(\d+(\.\d+)?)pt(.*?)"(.*?)>/',
+                      '<img$1height="$3" width="$5"$6>',
+                      $question->$option_value)  )) !!}</div></span>
         @endif
       @endfor
     @break
@@ -23,9 +25,9 @@ use App\common\Utils;
       @for($i=1;$i<=$question->maxoption;$i++)
         @php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
         @if($question->$option_id)
-        <p style="font-size:16px; font-family: 'Times New Roman', serif;color:#000;">
-          {{NUMTOALPHACAP[$i]}}) {!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!}
-        </p>
+        <span class="answer ml-2"><div style='padding-left: 15px;display: inline-block;'>{{NUMTOALPHACAP[$i]}})  {!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>","<math","</math>"],["","","","","","","<div class='html-content-holder' style='display: inline-block;' ><math","</math></div>"],  preg_replace('/<img(.*?)style="(.*?)height:(\d+(\.\d+)?)pt;\s*width:(\d+(\.\d+)?)pt(.*?)"(.*?)>/',
+                      '<img$1height="$3" width="$5"$6>',
+                      $question->$option_value)  )) !!}</div></span>
         @endif
       @endfor
     @break

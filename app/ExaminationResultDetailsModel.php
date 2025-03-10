@@ -589,8 +589,6 @@ FROM
 							    rd.assign_exam_student_id");
 	}
 
-
-
 	public Static function re_process_prepare_exam_result($examination_id)
 	{
 
@@ -835,3 +833,4 @@ FROM
 
 
 }
+
