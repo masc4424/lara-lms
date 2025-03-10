@@ -30,6 +30,16 @@ if (document.getElementById('layout-menu')) {
     window.Helpers.initCustomOptionCheck();
   }, 1000);
 
+  // Hide loader when page is fully loaded
+  window.addEventListener("load", function() {
+    setTimeout(function () {
+      if($(documant).find('.datatables-ajax').length == 0) {
+        document.getElementById("arivooLoader").style.display = "none";
+      }
+      document.getElementById("arivooContent").removeAttribute("style");
+    }, 500);
+ });
+
   if (typeof Waves !== 'undefined') {
     Waves.init();
     Waves.attach(".btn[class*='btn-']:not([class*='btn-outline-']):not([class*='btn-label-'])", ['waves-light']);
@@ -1128,6 +1138,7 @@ function loadDT(table_id, config)
         $(table_id).DataTable().search($sb.val()).draw();
       });
       loadSelect2();
+      document.getElementById("arivooLoader").style.display = "none";
     },
     fnDrawCallback: function (settings) {
       // $('.dataTables_filter input').attr('maxlength', 15);
