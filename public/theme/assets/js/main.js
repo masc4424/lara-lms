@@ -34,7 +34,7 @@ if (document.getElementById('layout-menu')) {
   window.addEventListener("load", function() {
     document.getElementById("arivooContent").removeAttribute("style");
     setTimeout(function () {
-      if($(documant).find('.datatables-ajax').length == 0) {
+      if($(document).find('.datatables-ajax').length == 0) {
         document.getElementById("arivooLoader").style.display = "none";
       }
     }, 500);
