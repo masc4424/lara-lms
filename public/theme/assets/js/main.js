@@ -32,11 +32,11 @@ if (document.getElementById('layout-menu')) {
 
   // Hide loader when page is fully loaded
   window.addEventListener("load", function() {
+    document.getElementById("arivooContent").removeAttribute("style");
     setTimeout(function () {
       if($(documant).find('.datatables-ajax').length == 0) {
         document.getElementById("arivooLoader").style.display = "none";
       }
-      document.getElementById("arivooContent").removeAttribute("style");
     }, 500);
  });
 
