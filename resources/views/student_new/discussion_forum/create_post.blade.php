@@ -2,7 +2,7 @@
 
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">Discussion Forum</a>
+  <a href="{{ route('student.discussion_forum.index') }}" class="text-black">Discussion Forum</a>
 </li>
 @endsection
 @section('title', 'New')

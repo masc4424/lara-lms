@@ -317,7 +317,8 @@ class DiscussionController extends Controller
         });
 
         $this->data['discussion'] = $discussion;
-        $this->data['comments'] = $comments;
+        // $this->data['comments'] = $comments;
+        $this->data['comments'] = $sortedComments;
 
         return view(view_student . '.discussion_forum.comment_reply', $this->data);
     }

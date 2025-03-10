@@ -1,22 +1,5 @@
 @extends(view_student.'/layouts.master')
-
 @section('title', 'Discussion Forum')
-
-@section('breadcrumbs')
-
-
-@endsection
-
-@section('stylesheets')
-  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
-  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
-  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.css")}}' />
-  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/tagify/tagify.css")}}' />
-
-
-
-@endsection
-
 @section('body')
 @if(Session::has('success') || Session::has('error'))
     @if(Session::has('success'))
@@ -48,8 +31,61 @@
         width:22px;
     }
 </style>
-<div class="row">
-<div class="accordion mt-2" id="accordionExample">
+
+
+
+@if($discussions->isEmpty())
+    <div class="card text-center">
+        <div class="card-body d-flex flex-column align-items-center justify-content-center mb-4">
+            <h5>No {{ __('adminstaticword.Discussions') }} found.</h5>
+            <img src="{{ asset('images/default/Group.svg') }}" alt="No {{ __('adminstaticword.Discussions') }} found" class="img-fluid mb-4" style="width: 100px;">
+            <p class="mt-2 mb-4">You can initiate a discussion for any of the following -</p>
+            <div class="d-flex flex-wrap justify-content-center gap-2 mb-2">
+                <span class="badge rounded-pill bg-label-secondary text-body">
+                    <img src="{{ asset('images/default/fi_1271773.svg') }}" alt="Q&A" class="me-1">
+                    <small>Q&A sessions</small>
+                </span>
+                <span class="badge rounded-pill bg-label-secondary text-body">
+                    <img src="{{ asset('images/default/question-2 1.svg') }}" alt="Q&A" class="me-1">
+                    Feedback & Suggestions
+                </span>
+                <span class="badge rounded-pill bg-label-secondary text-body">
+                    <img src="{{ asset('images/default/fi_8916410.svg') }}" alt="Q&A" class="me-1">
+                    Institute Updates
+                </span>
+                <span class="badge rounded-pill bg-label-secondary text-body">
+                    <img src="{{ asset('images/default/fi_18739995.svg') }}" alt="Q&A" class="me-1">
+                    Peer Collaboration
+                </span>
+            </div>
+            
+            <div class="d-flex flex-wrap justify-content-center gap-2 mb-5">
+                <span class="badge rounded-pill bg-label-secondary text-body">
+                    <img src="{{ asset('images/default/fi_10433945.svg') }}" alt="Q&A" class="me-1">
+                    Challenges & Activities
+                </span>
+                <span class="badge rounded-pill bg-label-secondary text-body">
+                    <img src="{{ asset('images/default/Layer 2.svg') }}" alt="Q&A" class="me-1">
+                    Or Anything Else
+                </span>
+            </div>
+            @if(permissionCheck(['discussion_create','All Permission']))
+                <a href="{{ route('student.discussion_forum.create') }}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> New Discussion
+                </a>
+            @endif
+        </div>
+    </div>
+@else
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h5>Explore Discussions</h5>
+        @if(permissionCheck(['discussion_create','All Permission']))
+            <a href="{{ route('student.discussion_forum.create') }}" class="btn btn-primary"><i class="fas fa-plus"></i> New Discussion</a>
+        @endif
+    </div>
+    <div class="row g-2 mb-3">
+            
+        <div class="accordion mt-2" id="accordionExample">
             <div class="card accordion-item">
             <h2 class="accordion-header" id="headingTwo">
                 <button
@@ -110,59 +146,13 @@
                     <a href="" class="btn btn-label-primary waves-effect reset">
                     Reset
                     </a>
-                    <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1" data-url="{{ route('discussion_forum.index') }}">Search</button>
+                    <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1" data-url="{{ route('student.discussion_forum.index') }}">Search</button>
                 </div>
                 </div>
             </div>
             </div>
         </div>
-</div>
 
-@if($discussions->isEmpty())
-    <div class="card text-center">
-        <div class="card-body d-flex flex-column align-items-center justify-content-center mb-4">
-            <h5>No {{ __('adminstaticword.Discussions') }} found.</h5>
-            <img src="{{ asset('images/default/Group.svg') }}" alt="No {{ __('adminstaticword.Discussions') }} found" class="img-fluid mb-4" style="width: 100px;">
-            <p class="mt-2 mb-4">You can initiate a discussion for any of the following -</p>
-            <div class="d-flex flex-wrap justify-content-center gap-2 mb-2">
-                <span class="badge rounded-pill bg-label-secondary text-body">
-                    <img src="{{ asset('images/default/fi_1271773.svg') }}" alt="Q&A" class="me-1">
-                    <small>Q&A sessions</small>
-                </span>
-                <span class="badge rounded-pill bg-label-secondary text-body">
-                    <img src="{{ asset('images/default/question-2 1.svg') }}" alt="Q&A" class="me-1">
-                    Feedback & Suggestions
-                </span>
-                <span class="badge rounded-pill bg-label-secondary text-body">
-                    <img src="{{ asset('images/default/fi_8916410.svg') }}" alt="Q&A" class="me-1">
-                    Institute Updates
-                </span>
-                <span class="badge rounded-pill bg-label-secondary text-body">
-                    <img src="{{ asset('images/default/fi_18739995.svg') }}" alt="Q&A" class="me-1">
-                    Peer Collaboration
-                </span>
-            </div>
-            
-            <div class="d-flex flex-wrap justify-content-center gap-2 mb-5">
-                <span class="badge rounded-pill bg-label-secondary text-body">
-                    <img src="{{ asset('images/default/fi_10433945.svg') }}" alt="Q&A" class="me-1">
-                    Challenges & Activities
-                </span>
-                <span class="badge rounded-pill bg-label-secondary text-body">
-                    <img src="{{ asset('images/default/Layer 2.svg') }}" alt="Q&A" class="me-1">
-                    Or Anything Else
-                </span>
-            </div>
-        
-            <a href="{{ route('student.discussion_forum.create') }}" class="btn btn-primary">
-                <i class="fas fa-plus"></i> New Discussion
-            </a>
-        </div>
-    </div>
-@else
-    <div class="d-flex justify-content-between align-items-center mb-2">
-        <h5>Explore Discussions</h5>
-        <a href="{{ route('student.discussion_forum.create') }}" class="btn btn-primary"><i class="fas fa-plus"></i> New Discussion</a>
     </div>
     <div class="d-inline ms-3">
         <a href="{{ route('student.discussion_forum.index', ['filter' => 'All']) }}" 
@@ -174,13 +164,13 @@
             class="btn rounded-pill {{ request('filter') == 'By You' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2 filter-btn">
             <small>By You</small>
         </a>
-        <a href="{{ route('discussion_forum.index', ['filter' => 'Following']) }}" 
+        <a href="{{ route('student.discussion_forum.index', ['filter' => 'Following']) }}" 
             class="btn rounded-pill {{ request('filter') == 'Following' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2 filter-btn">
             <small>Following</small>
         </a>
 
-        </div>
-     
+      </div>
+    
     <div id="discussion-container">  
         @foreach($discussions as $discussion)
             <div class="card shadow-sm w-75 mb-3 mt-3">
@@ -190,7 +180,7 @@
                     <h5 class="card-title mb-1">
                         {{ $discussion->name }}
                     </h5>
-                    <!-- Dropdown Menu -->
+                    
                     <span id="dropdownMenuButton{{ $discussion->forum_post_id }}" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;">
                         <i class="fa fa-ellipsis-h"></i>
                     </span>
@@ -245,6 +235,7 @@
                     </div>
                 @endif
 
+
                 <!-- <div class="mt-3 bg-secondary rounded" style="height: 200px;"></div> -->
 
                 <p class="card-text mt-3">
@@ -263,45 +254,55 @@
                 </p>
 
                 <!-- <small class="text-muted">Moupriya Das & 999 others</small> -->
-                <div class="d-flex align-items-center">
-                    @if($discussion->totalLikes > 0)
-                        @if(!empty($discussion->likerImage) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$discussion->likerImage))
-                            <img src="{{AWS_PATH_SHOW}}/profile_img/{{$discussion->likerImage}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar"  style="width:23px; height:20px">
-                        @else
-                            {!! default_user_profile_image($discussion->likerName[0],'avatar me-2 rounded-circle avatar_size','uploadedAvatar') !!}
+                @if(permissionCheck(['view_likers','All Permission']))
+                    <div class="d-flex align-items-center">
+                        @if($discussion->totalLikes > 0)
+                            @if(!empty($discussion->likerImage) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$discussion->likerImage))
+                                <img src="{{AWS_PATH_SHOW}}/profile_img/{{$discussion->likerImage}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar"  style="width:23px; height:20px">
+                            @else
+                                {!! default_user_profile_image($discussion->likerName[0],'avatar me-2 rounded-circle avatar_size','uploadedAvatar',) !!}
+                            @endif
                         @endif
-                    @endif
-                    <small class="text-black liked-users-{{ $discussion->forum_post_id }}">
-                        {{ $discussion->likedUsersText }}
-                    </small>
-                </div>
+                        <small class="text-black liked-users-{{ $discussion->forum_post_id }}">
+                            {{ $discussion->likedUsersText }}
+                        </small>
+                    </div>
+                @endif
 
 
                 <hr />
 
                 <div class="d-flex gap-4 align-items-center">
-                    <a href="javascript:void(0);" 
-                        class="text-secondary me-3 follow-btn {{ $discussion->user_has_followed ? 'badge bg-label-warning p-2 rounded-pill text-warning' : '' }}" 
-                        data-forum-id="{{ $discussion->forum_post_id }}">
-                        {{ $discussion->user_has_followed ? 'Followed' : 'Follow' }}
-                    </a>
-                    @if($discussion->user_has_liked)
-                        <a href="javascript:void(0);" class="badge bg-label-warning like-btn me-3 p-2 rounded-pill" data-forum-id="{{ $discussion->forum_post_id }}">
-                            <i class="fa fa-thumbs-up"></i>
-                                <span>Liked</span>
+                    @if(permissionCheck(['follow_post','All Permission']))
+                        <a href="javascript:void(0);" 
+                            class="text-secondary me-3 follow-btn {{ $discussion->user_has_followed ? 'badge bg-label-warning p-2 rounded-pill text-warning' : '' }}" 
+                            data-forum-id="{{ $discussion->forum_post_id }}">
+                            {{ $discussion->user_has_followed ? 'Followed' : 'Follow' }}
                         </a>
-                    @else
-                        <a href="javascript:void(0);" class="text-secondary me-3 like-btn" data-forum-id="{{ $discussion->forum_post_id }}">
-                            <i class="fa fa-thumbs-up"></i>
-                        </a>
+                    @endif
+                
+
+                    @if(permissionCheck(['like_post','All Permission']))
+                        @if($discussion->user_has_liked)
+                            <a href="javascript:void(0);" class="badge bg-label-warning like-btn me-3 p-2 rounded-pill" data-forum-id="{{ $discussion->forum_post_id }}">
+                                <i class="fa fa-thumbs-up"></i>
+                                    <span>Liked</span>
+                            </a>
+                        @else
+                            <a href="javascript:void(0);" class="text-secondary me-3 like-btn" data-forum-id="{{ $discussion->forum_post_id }}">
+                                <i class="fa fa-thumbs-up"></i>
+                            </a>
+                        @endif
                     @endif
                     <span>{{ $discussion->total_command }} <small>Comments</small></span>
                 </div>
                 <div class="mt-3">
-                <a href="{{ route('student.discussion_forum.commentpage', ['id' => $discussion->forum_post_id]) }}" 
-                    class="btn btn-primary" style="width:172px">
-                    Comment
-                </a>
+                @if(permissionCheck(['view_post_comments','All Permission']))
+                    <a href="{{ route('student.discussion_forum.commentpage', ['id' => $discussion->forum_post_id]) }}" 
+                        class="btn btn-primary" style="width:172px">
+                        Comment
+                    </a>
+                @endif
 
 
                     <div class="personal-reply-box"></div>
@@ -316,13 +317,7 @@
 @endif
 @endsection
 
-@section('scriptsLib')
-  <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
-  <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
-  <script src='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.js")}}'></script>
-  <script src='{{asset(theme."assets/vendor/libs/tagify/tagify.js")}}'></script>
 
-@endsection
 @section('scripts')
   <script src='{{asset(theme."assets/page/student/discussion_index.js?v=".time())}}'></script>
   <script>
@@ -335,10 +330,11 @@
         var emojiCSS = "{{ asset('vendor/emojionearea/emojionearea.css') }}";
         var emojiJS = "{{ asset('theme/assets/page/emojionearea/emojionearea.js') }}";
    </script>
-      <script>
+    <script>
         const topicsInput = document.querySelector('#topics');
         new Tagify(topicsInput);
     </script>
+    
   
 @endsection
 

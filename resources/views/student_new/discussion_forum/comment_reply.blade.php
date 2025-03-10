@@ -2,10 +2,7 @@
 
 @section('title', 'Discussion Forum')
 
-@section('breadcrumbs')
 
-
-@endsection
 
 @section('stylesheets')
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
@@ -377,7 +374,7 @@
                                                     </a>
                                                     <a href="javascript:void(0);" 
                                                         class="text-black me-3 pin-btn" 
-                                                        data-comment-id="">
+                                                        data-comment-id="{{ $reply->forum_post_comment_id }}">
                                                         <img src="{{ asset('images/default/pin.svg') }}" alt="pin">
                                                     </a>
                                                     <a href="javascript:void(0);" 
@@ -469,7 +466,7 @@
                                                                             </a>
                                                                             <a href="javascript:void(0);" 
                                                                                 class="text-black me-3 pin-btn" 
-                                                                                data-comment-id="">
+                                                                                data-comment-id="{{ $subReply->forum_post_comment_id }}">
                                                                                 <img src="{{ asset('images/default/pin.svg') }}" alt="pin">
                                                                             </a>
                                                                             <a href="javascript:void(0);" 
@@ -559,7 +556,7 @@
                                                                                                     </a>
                                                                                                     <a href="javascript:void(0);" 
                                                                                                         class="text-black me-3 pin-btn" 
-                                                                                                        data-comment-id="">
+                                                                                                        data-comment-id="{{ $fourthReply->forum_post_comment_id }}">
                                                                                                         <img src="{{ asset('images/default/pin.svg') }}" alt="pin">
                                                                                                     </a>
                                                                                                     <a href="javascript:void(0);" 
@@ -648,7 +645,7 @@
                                                                                                                             </a>
                                                                                                                             <a href="javascript:void(0);" 
                                                                                                                                 class="text-black me-3 pin-btn" 
-                                                                                                                                data-comment-id="">
+                                                                                                                                data-comment-id="{{ $fifthReply->forum_post_comment_id }}">
                                                                                                                                 <img src="{{ asset('images/default/pin.svg') }}" alt="pin">
                                                                                                                             </a>
                                                                                                                             <a href="javascript:void(0);" 
