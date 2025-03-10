@@ -341,7 +341,7 @@ class DiscussionController extends Controller
         // });
 
         $this->data['discussion'] = $discussion;
-        $this->data['comments'] = $sortedComments; // Pass comments to view
+        $this->data['comments'] = $sortedComments; 
 
         return view(theme_admin . '.discussion_forum.comment_reply', $this->data);
     }
