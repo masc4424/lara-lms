@@ -194,26 +194,28 @@
                     <span id="dropdownMenuButton{{ $discussion->forum_post_id }}" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;">
                         <i class="fa fa-ellipsis-h"></i>
                     </span>
-                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton{{ $discussion->forum_post_id }}">
-                        @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_edit','All Permission']))
-                            <li><a class="dropdown-item btn  waves-effect waves-light form-open" href="{{ route('student.discussion_forum.edit', ['id' => $discussion->forum_post_id]) }}" data-title="Edit Discussion"><i class="fa fa-pencil"></i> Edit</a></li>
-                        @endif
-                        @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_delete','All Permission']))
-                            <li>
-                                <form class="form-delete" id="form_delete_{{ $discussion->forum_post_id }}" 
-                                    data-title="{{ $discussion->name }}" 
-                                    action="{{ route('student.discussion_forum.delete', $discussion->forum_post_id) }}" 
-                                    method="POST">
-                                    @csrf
-                                    @method('DELETE') 
-                                    <input type="hidden" name="forum_post_id" value="{{ $discussion->forum_post_id }}">
-                                    <button type="submit" class="dropdown-item text-danger">
-                                        <i class="fa fa-trash"></i> Delete
-                                    </button>
-                                </form>
-                            </li>
-                        @endif
-                    </ul>
+                    @if(permissionCheck(['discussion_delete','All Permission']) || permissionCheck(['discussion_edit','All Permission']))
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton{{ $discussion->forum_post_id }}">
+                            @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_edit','All Permission']))
+                                <li><a class="dropdown-item btn  waves-effect waves-light form-open" href="{{ route('student.discussion_forum.edit', ['id' => $discussion->forum_post_id]) }}" data-title="Edit Discussion"><i class="fa fa-pencil"></i> Edit</a></li>
+                            @endif
+                            @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_delete','All Permission']))
+                                <li>
+                                    <form class="form-delete" id="form_delete_{{ $discussion->forum_post_id }}" 
+                                        data-title="{{ $discussion->name }}" 
+                                        action="{{ route('student.discussion_forum.delete', $discussion->forum_post_id) }}" 
+                                        method="POST">
+                                        @csrf
+                                        @method('DELETE') 
+                                        <input type="hidden" name="forum_post_id" value="{{ $discussion->forum_post_id }}">
+                                        <button type="submit" class="dropdown-item text-danger">
+                                            <i class="fa fa-trash"></i> Delete
+                                        </button>
+                                    </form>
+                                </li>
+                            @endif
+                        </ul>
+                    @endif
                 </div>
 
                 <div class="d-flex justify-content-between align-items-center">
