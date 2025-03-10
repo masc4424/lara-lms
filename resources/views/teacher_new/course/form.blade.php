@@ -55,11 +55,13 @@
           Students
         </a>
       </li>
+      @if(permissionCheck(['under_development','All Permission'])) 
       <li class="nav-item">
           <a href="{{route('teacher.course.lesson_plan', $row->id)}}" class="nav-link {{ Nav::isResource('teacher/course-mgt/lesson-plan') }}" role="tab">
               Lesson Plan
           </a>
       </li>
+      @endif
 
       
       <!-- <li class="nav-item">

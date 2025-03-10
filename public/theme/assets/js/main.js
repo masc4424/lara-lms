@@ -30,6 +30,18 @@ if (document.getElementById('layout-menu')) {
     window.Helpers.initCustomOptionCheck();
   }, 1000);
 
+  // Hide loader when page is fully loaded
+  window.addEventListener("load", function() {
+    document.getElementById("arivooContent").removeAttribute("style");
+    if($(document).find('.datatables-ajax').length == 0 && $(document).find('.datatables-ajax-e').length == 0) {
+      document.getElementById("arivooLoader").style.display = "none";
+    } else {
+      setTimeout(function () {
+        document.getElementById("arivooLoader").style.display = "none";
+      }, 1500);
+    }
+ });
+
   if (typeof Waves !== 'undefined') {
     Waves.init();
     Waves.attach(".btn[class*='btn-']:not([class*='btn-outline-']):not([class*='btn-label-'])", ['waves-light']);
@@ -1128,6 +1140,7 @@ function loadDT(table_id, config)
         $(table_id).DataTable().search($sb.val()).draw();
       });
       loadSelect2();
+      document.getElementById("arivooLoader").style.display = "none";
     },
     fnDrawCallback: function (settings) {
       // $('.dataTables_filter input').attr('maxlength', 15);
