@@ -69,6 +69,7 @@ use Illuminate\Support\Facades\Mail;
 
 use App\ClientModel;
 use App\Models\ActivityLog;
+use App\PartialMarkRulesModel;
 
 
 
@@ -844,8 +845,8 @@ class ExamSetupController extends Controller
 
     				'question_marks'=>!empty($request->input('question_marks')[$i])?$request->input('question_marks')[$i]:NULL,
     				'negative_marks'=>!empty($request->input('negative_marks')[$i])?$request->input('negative_marks')[$i]:NULL,
-    				'partial_marks'=>!empty($request->input('partial_marks')[$i])?$request->input('partial_marks')[$i]:NULL,
-
+    				// 'partial_marks'=>!empty($request->input('partial_marks')[$i])?$request->input('partial_marks')[$i]:NULL,
+            'partial_marks' => ($request->input('have_partial_marks')[$i] == 'on' && !empty($request->input('partial_mark_rule_id')[$i])) ? $request->input('partial_mark_rule_id')[$i] : NULL,
             'duration_in_minutes'=>$duration_in_minutes,
 
          //   'endtimealert_duration'=>!empty($request->input('endtimealert_duration')[$i])?$request->input('endtimealert_duration')[$i]:NULL,
@@ -917,7 +918,7 @@ class ExamSetupController extends Controller
   	}
   	$this->data['exam_config_ajax_url'] = route('exam_setup.examConfiguationAjax');
     $this->data['schedule_list'] = ExamScheduleModel::getScheduleList();
-    //dd($this->data['schedule_list']);
+    // dd($this->data['schedule_list']);
   	return view(view_admin.'.exam_setup.create',$this->data);
   }
 
@@ -1143,7 +1144,8 @@ class ExamSetupController extends Controller
             'pass_marks'=>!empty($request->input('pass_marks')[$i])?$request->input('pass_marks')[$i]:NULL,
             'question_marks'=>!empty($request->input('question_marks')[$i])?$request->input('question_marks')[$i]:NULL,
             'negative_marks'=>!empty($request->input('negative_marks')[$i])?$request->input('negative_marks')[$i]:NULL,
-            'partial_marks'=>!empty($request->input('partial_marks')[$i])?$request->input('partial_marks')[$i]:NULL,
+            // 'partial_marks'=>!empty($request->input('partial_marks')[$i])?$request->input('partial_marks')[$i]:NULL,
+            'partial_marks'=>!empty($request->input('have_partial_marks')[$i])?$request->input('partial_mark_rule_id')[$i] : NULL,
 
             'duration_in_minutes'=>$duration_in_minutes,
 
@@ -1243,6 +1245,7 @@ class ExamSetupController extends Controller
     $this->data['schedule_list'] = ExamScheduleModel::getScheduleList();
 
     $this->data['schedule_details'] = ExamScheduleDetailsModel::getScheduleDetailsCourseBySchedule($this->data['per_info']->examination_schedule_id);
+
     //dd($this->data['schedule_details']);
     return view(view_admin.'.exam_setup.edit',$this->data);
   }
@@ -1301,6 +1304,7 @@ class ExamSetupController extends Controller
       'schedule_type'=>$request->schedule_type,
       'number_of_section' => $request->number_of_section?$request->number_of_section:2,
       'exam_method' => $request->exam_method,
+      'partial_marks' => $request->partial_marks,
     );
   	$this->data['examination_configuration_details'] = NULL;
   	$this->data['exam_info'] = NULL;
@@ -1333,6 +1337,7 @@ class ExamSetupController extends Controller
   	} else if($request->exam_type == 'assignment') {
   		$this->data['exam_type_text'] = __('adminstaticword.Assignment');
   	}
+    $this->data['partial_mark_rules'] = PartialMarkRulesModel::getpartialmarksrulesList();
 
     $this->data['client_course'] = Course::getClientCourse();
     $this->data['terms'] = Terms::getClientTerms();
