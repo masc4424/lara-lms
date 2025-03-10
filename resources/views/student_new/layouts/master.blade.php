@@ -62,6 +62,8 @@ use Carbon\Carbon;
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/jstree/jstree.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/plyr/plyr.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/dropzone/dropzone.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/tagify/tagify.css")}}' />
+
 
 
     <!-- Page CSS -->
@@ -602,6 +604,7 @@ use Carbon\Carbon;
     <script src='{{asset(theme."assets/vendor/libs/plyr/plyr.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/jstree/jstree.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/dropzone/dropzone.min.js")}}'></script> 
+    <script src='{{asset(theme."assets/vendor/libs/tagify/tagify.js")}}'></script>
 
 
     <script src='{{asset(theme."assets/vendor/libs/ckeditor/ckeditor.js")}}'></script>
