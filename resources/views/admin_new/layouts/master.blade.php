@@ -66,7 +66,7 @@
     @yield('stylesheets')
   </head>
   <body>
-   <div id="arivooLoader">
+    <div id="arivooLoader">
       <div class="sk-swing sk-primary w-px-200 h-px-200">
         <div class="sk-swing-dot"></div>
         <div class="sk-swing-dot"></div>
