@@ -1382,6 +1382,7 @@ return [
 
     'Projects' => 'Projects',
     'Done' => 'Done',
+    'Domain' => 'Domain',
 
 
 ];

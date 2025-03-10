@@ -8,6 +8,7 @@ $(function () {
 	initCkeditor('instruction',285);
 	getConfigurationData();
 	loadDatePicker();
+	validateExamForm();
 });
 
 function getConfigurationData() {
@@ -144,4 +145,59 @@ $('#result_publish_type').on('change',function(){
 
 $('select[name="number_of_section"]').on('change', function(e) {
 	getConfigurationData();
+});
+
+$('#exam_configuration_form').validate({
+	rules: {
+		total_number_question:{
+			required: true
+		},
+		pass_marks:{
+			required: true
+		},
+		total_marks:{
+			required: true
+		},
+		name: {
+			required: true
+		},
+		publish_date: {
+			required: true
+		},
+		end_date: {
+			required: true
+		},
+
+	},
+	messages: {
+		total_number_question:{
+			messages: "Please Enter total Questions"
+		},
+		pass_marks:{
+			messages: "Please Enter Pass Marks"
+		},
+		total_marks:{
+			messages: "Please Enter Total Marks"
+		},
+		name:{
+			messages: "Please give Title"
+		},
+		publish_date: {
+			required: "Please Enter Start Date",
+		},
+		end_date: {
+			required : "Please Enter End Date"
+		}
+	},
+	errorElement: 'span',
+	errorPlacement: function (error, element) {
+		error.addClass('invalid-feedback');
+		element.closest('.form-group').append(error);
+	},
+	highlight: function (element, errorClass, validClass) {
+		$(element).addClass('is-invalid');
+	},
+	unhighlight: function (element, errorClass, validClass) {
+		$(element).removeClass('is-invalid');
+	}
 });

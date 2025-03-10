@@ -14,8 +14,10 @@ use App\common\Utils;
       {!! Utils::removeSpanTagsFromParagraphs($question->question_txt) !!}
     </div>
   </div>
+
   <div class="d-flex">
     <div class="w-px-75 text-center"></div>
+    <div class="w-px-75 text-center">{{$question->co_name}}</div>
     <div class="ms-4 me-3">
       <a href="{{route('question.edit',[$question->question_id,$question->examination_id]) }}" class=""><i class="fa fa-pen" aria-hidden="true"></i></a>
     </div>
