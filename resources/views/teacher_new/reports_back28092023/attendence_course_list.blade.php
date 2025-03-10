@@ -10,7 +10,7 @@
           <th>Course Name</th>
           <th>Section</th>
           <th>Program</th>
-          <th>Number of Attendence</th>
+          <th>Number of Attendance</th>
           <th>Details</th>
 
          

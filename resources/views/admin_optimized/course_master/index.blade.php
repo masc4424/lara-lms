@@ -34,13 +34,16 @@
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{__('adminstaticword.Course')}} Master</h5>
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
+        @if(permissionCheck(['course_master_export','All Permission']))
+        <button type="button" class="btn btn-label-primary waves-effect form-export" data-title="Export {{__('adminstaticword.Course')}} as xls file" data-action="{{route('course-mst.export_criteria')}}"><i class="ti ti-file-export me-1"></i> Export {{__('adminstaticword.Course')}}</button>
+        @endif
+        @if(permissionCheck(['bulkimport','All Permission']))
+        <a href="{{route('bulkimport.index')}}" class="btn btn-label-primary waves-effect waves-light"><i class="ti ti-upload me-1"></i> Bulk Upload</a>
+        @endif
         @if(permissionCheck(['course_master_create']))
         <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('course-mst.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Course') }}">
           <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Course") }}
         </a>
-        @endif
-        @if(permissionCheck(['bulkimport','All Permission']))
-        <a href="{{route('bulkimport.index')}}" class="btn btn-label-primary waves-effect waves-light"><i class="ti ti-upload me-1"></i> Bulk Upload</a>
         @endif
       </div>
     </div>
@@ -67,17 +70,27 @@
         data-bs-parent="#accordionExample">
         <div class="accordion-body">
           <div class="row justify-content-center1">
-            <div class="col-md-4 mb-4">
+            <div class="col-md-3 mb-4">
               <input type="text" name="name" id="name" value="" placeholder="Name" class="form-control" maxlength="30">
             </div>
-            <div class="col-md-4 mb-4">
-              <input type="text" name="code" id="code" value="" placeholder="code" class="form-control" maxlength="15">
+            <div class="col-md-3 mb-4">
+              <input type="text" name="code" id="code" value="" placeholder="Code" class="form-control" maxlength="15">
             </div>
-            <div class="col-md-4 mb-4">
+            <div class="col-md-3 mb-4">
               <select id="course_type" name="course_type" data-allow-clear="true" data-placeholder="All Course Types" class="form-select select2">
                 <option value="">All Course Types</option>
                 <option value="y">Elective Course</option>
                 <option value="n">Major Course</option>
+              </select>
+            </div>
+            <div class="col-md-3 mb-4">
+              <select id="academic_struct_id" name="academic_struct_id" data-allow-clear="true" data-placeholder="All Accounts" class="form-select select2">
+                <option value="">All Accounts</option>
+                @if(isset($academic_structure) && !empty($academic_structure))
+                  @foreach($academic_structure as $strc)
+                  <option value="{{$strc->academic_struct_id}}" {{(isset($row) && ($strc->academic_struct_id==$row->academic_struct_id)) ? 'selected="selected"' : ''}}>{{$strc->name}}</option>
+                  @endforeach
+                @endif
               </select>
             </div> 
           </div>
@@ -93,7 +106,7 @@
   </div>
 </div>
 <div class="card">
-  <div class="card-datatable table-responsive">
+  <div class="card-datatable table-responsive overflow-visible">
     <table class="datatables-ajax table">
       <thead>
         <tr>

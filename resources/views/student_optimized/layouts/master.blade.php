@@ -351,7 +351,7 @@
                     </li>
                     <li>
                       <a class="dropdown-item" href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                        <i class="ti ti-logout me-2 ti-sm"></i>
+                        <i class="ti ti-logout-2 me-2 ti-sm"></i>
                         <span class="align-middle">{{ __('adminstaticword.LogOut') }}</span>
                       </a>
                       <form id="logout-form" action="{{ route('logout') }}" method="POST">
@@ -360,12 +360,14 @@
                     </li>
                   </ul>
                 </li>
-                <li>
+                @if(permissionCheck(['chat_function','All Permission']))
+                  <li>
                     <a class="dropdown-item" href="{{route('chat')}}" target="_blank">
                    {{--    <a class="dropdown-item" href="#"> !--}}
                       <i class="menu-icon tf-icons ti ti-messages"></i>
                     </a>
                   <li>
+                @endif
                 <!--/ User -->
               </ul>
             </div>

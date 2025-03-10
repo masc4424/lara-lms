@@ -94,6 +94,7 @@ class RoutineModel extends Model
         }
         $result = $result->groupBy('adm_tran_routine.routine_id')
         ->get();
+        // dd($result);
 
         return $result;
 
@@ -101,7 +102,7 @@ class RoutineModel extends Model
     }
 
 
-    public static function getOfflineRoutineData($routine_header_id = null){
+    public static function getOfflineRoutineData($routine_header_id = null, $routine_id = null){
         $result = RoutineModel::join('courses as c', 'c.id', '=', 'adm_tran_routine.course_id')        
         ->join('adm_tran_routine_header as rh', 'rh.routine_header_id', '=', 'adm_tran_routine.routine_header_id')
         ->join('adm_mst_program as p', 'p.program_id', '=', 'c.program_id') 
@@ -112,8 +113,14 @@ class RoutineModel extends Model
             'p.name as p_name',            
             'rh.routine_type',
             'v.name as location'
-        )
-        ->first();
+        );
+
+        if($routine_id != null){
+            //dd($routine_id);
+           $result = $result->where('adm_tran_routine.routine_id', $routine_id);
+        }
+
+        $result = $result->first();
         return $result;
     }    
 
@@ -179,6 +186,7 @@ class RoutineModel extends Model
                 't.term_name as t_name',
                 'se.name as se_name',
                 'sa.student_attendence_id',
+                'sa.attendence_type',
                 'rh.location',
                 'rh.routine_type',
                 DB::raw("GROUP_CONCAT(ompt.recording_file SEPARATOR ', ') AS recording"),
@@ -248,5 +256,7 @@ class RoutineModel extends Model
 
         return $query->get();
     }
+
+
 
 }

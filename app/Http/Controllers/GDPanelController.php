@@ -66,7 +66,7 @@ use App\RapaScheduleDetailModel;
 use App\RubricModel;
 use App\RapaScheduleExamTime;
 use App\Models\RapaScheduleDetails;
-
+use App\Models\ActivityLog;
 class GDPanelController extends Controller
 {
   public function index(Request $request, $ra_scdtls_id = null)
@@ -178,26 +178,29 @@ class GDPanelController extends Controller
             ];
 
             $examId = ExaminationModel::insertGetId($examData);
+            ActivityLog::create_activity_log('create', 'Exam', $examId);
 
             // Insert data into the exam teacher
             foreach ($request->teacher_id as $teacherId) {
-              DB::table('adm_tran_assign_exam_teacher')->insert([
+              $assign_exam_teacher_id = DB::table('adm_tran_assign_exam_teacher')->insertGetId([
                   'examination_id' => $examId,
                   'teacher_id' => $teacherId,
                   'client_id' => Auth::user()->client_id,
                   'created_by' => Auth::user()->id,
               ]);
+              ActivityLog::create_activity_log('create', 'Assign Exam Teacher', $assign_exam_teacher_id);
             }
 
             // Insert data into the exam time
             foreach ($request->start_on as $key => $startTime) {
-              DB::table('adm_tran_rapa_schedule_details_exam_time')->insert([
+              $rapa_schedule_details_exam_time_id = DB::table('adm_tran_rapa_schedule_details_exam_time')->insertGetId([
                   'client_id' => Auth::user()->client_id,
                   'created_by' => Auth::user()->id,
                   'start_on' => Carbon::parse($startTime),
                   'end_at' => Carbon::parse($request->end_at[$key]),
                   'examination_id' => $examId,
             ]);
+            ActivityLog::create_activity_log('create', 'RPA Schwdule Details Exam Time', $rapa_schedule_details_exam_time_id);
           }
           
             DB::commit();
@@ -287,20 +290,25 @@ class GDPanelController extends Controller
               ];
 
               ExaminationModel::where('examination_id', $examination_id)->update($examData);
+              ActivityLog::create_activity_log('update', 'Exam', $examination_id);
 
               // Update teacher assignments
               DB::table('adm_tran_assign_exam_teacher')
                   ->where('examination_id', $examination_id)
                   ->delete();
 
+                ActivityLog::create_activity_log('delete', 'Assign Exam Teacher', '-100');
+
+
               foreach ($request->teacher_id as $teacherId) {
-                  DB::table('adm_tran_assign_exam_teacher')->insert([
+                $assign_exam_teacher_id = DB::table('adm_tran_assign_exam_teacher')->insertGetId([
                       'examination_id' => $examination_id,
                       'teacher_id' => $teacherId,
                       'client_id' => Auth::user()->client_id,
                       'updated_by' => Auth::user()->id,
                       'updated_at' => now(),
                   ]);
+                  ActivityLog::create_activity_log('create', 'Assign Exam Teacher', $assign_exam_teacher_id);
               }
 
               // Update exam times
@@ -308,8 +316,10 @@ class GDPanelController extends Controller
                   ->where('examination_id', $examination_id)
                   ->delete();
 
+            ActivityLog::create_activity_log('delete', 'RPA Schedule Details Exam Time', '-100');
+
               foreach ($request->start_on as $key => $startTime) {
-                  DB::table('adm_tran_rapa_schedule_details_exam_time')->insert([
+                $rapa_schedule_details_exam_time_id =  DB::table('adm_tran_rapa_schedule_details_exam_time')->insertGetId([
                       'client_id' => Auth::user()->client_id,
                       'updated_by' => Auth::user()->id,
                       'updated_at' => now(),
@@ -317,6 +327,7 @@ class GDPanelController extends Controller
                       'end_at' => Carbon::parse($request->end_at[$key]),
                       'examination_id' => $examination_id,
                   ]);
+                  ActivityLog::create_activity_log('create', 'RPA Schedule Details Exam Time', $rapa_schedule_details_exam_time_id);
               }
 
               DB::commit();
@@ -350,6 +361,7 @@ class GDPanelController extends Controller
 
       try {          
           ExaminationModel::where('examination_id', $examination_id)->delete();
+          ActivityLog::create_activity_log('delete', 'Exam', $examination_id);
 
           DB::commit();
 

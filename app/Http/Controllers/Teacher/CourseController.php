@@ -69,6 +69,7 @@ use App\UniversityProgramModel;
 use App\Terms;
 use App\Models\UniversityProgramCourseModel;
 use App\CommonModel;
+use App\Models\ActivityLog;
 
 use App\Helpers\ImageHelper;
 
@@ -193,6 +194,8 @@ class CourseController extends Controller
             }
             $data = Course::create($input);
             $data->save();
+            $insertId = $data->id;
+            ActivityLog::create_activity_log('create', 'Course', $insertId);
             DB::commit();
             return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Course')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->title])]);
           }
@@ -279,6 +282,7 @@ class CourseController extends Controller
             }
             $data = Course::findOrFail($id);
             $data->update($input);
+            ActivityLog::create_activity_log('update', 'Active Course', $id);
             DB::commit();
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Course').' '.__('adminstaticword.Settings')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$data->title]));
@@ -342,6 +346,7 @@ class CourseController extends Controller
       }
 
       $course->update($input);
+      ActivityLog::create_activity_log('update', 'Active Course', $id);
       Session::flash('success',trans('flash.UpdatedSuccessfully'));
       return redirect('course-mgt');
     }
@@ -370,6 +375,7 @@ class CourseController extends Controller
               $data = Course::findOrFail($request->id);
               $data->is_active = $request->status;
               $data->save();
+              ActivityLog::create_activity_log('change status', 'Active Course', $request->id);
               DB::commit();
 							$status_change = ['module'=>__('adminstaticword.Course'),'title'=>$data->title];
               return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusPublished', $status_change) : trans('flash.StatusUnpublished', $status_change)]);
@@ -409,6 +415,7 @@ class CourseController extends Controller
 
       
       $value = Course::where('id',$id)->delete();
+      ActivityLog::create_activity_log('delete', 'Active Course', $id);
 
 
       Wishlist::where('course_id', $id)->delete();
@@ -910,6 +917,8 @@ class CourseController extends Controller
             );
             $data = CourseStudentModel::create($input);
             $data->save();
+            $insertId = $data->course_student_id;
+            ActivityLog::create_activity_log('create', 'Active Course Student', $insertId);
           }
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Assigned',['module'=>__('adminstaticword.Student')]), 'success_details'=> trans('flash.AssignedSuccessfully',['nos'=>count($request->course_student_id)])]);
@@ -992,20 +1001,24 @@ class CourseController extends Controller
                       ->where('cs.course_id', $id)
                       ->where('cs.section_id', $sid)
                       ->groupBy('cs.user_id')
-                      ->select(['course_student_id','email','identification_number as roll_no'])
+                      ->select(['course_student_id','email','identification_number as roll_no','u.id as student_id','cu.course_id'])
                       ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS student_name")->get();
+                      //dd($students);
           return DataTables::of($students)
           ->addIndexColumn()
           ->addColumn('action', function($row){
-            $btn = '<div class="d-inline-block">
-                    <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false" disabled="disabled"><i class="text-primary ti ti-dots-vertical"></i></a>
+            $btn = '';
+            if(permissionCheck(['teacher_view_student_progress','All Permission'])){ 
+              $btn = '<div class="d-inline-block">
+                    <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                     <div class="dropdown-menu dropdown-menu-end m-0">
-                        <form class="form-delete" id="form_delete_'.$row->course_student_id.'" data-title="'.$row->student_name.'" action="'.route("course.destroy",$row->course_student_id).'" method="post">
-                        '.csrf_field().'
-                        <button type="submit" class="dropdown-item text-danger">Delete</button>
-                        </form>
+                      <form action="'.route('teacher.course.student_progress', ['cid' => $row->course_id, 'student_id'=>$row->student_id]).'" method="post">
+                      '.csrf_field().'
+                      <button type="submit" class="dropdown-item text-primary">View Progress</button>
+                      </form>
                     </div>
                     </div>';
+            }
             return $btn;
           })
           ->rawColumns(['action'])
@@ -1211,6 +1224,7 @@ class CourseController extends Controller
           $input['updated_by'] = Auth::User()->id;
           $input['course_id'] = $id;
           $data->update($input);
+          ActivityLog::create_activity_log('update', 'Course Page', $pid);
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Page')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$data->title])]);
         }
@@ -1712,7 +1726,7 @@ class CourseController extends Controller
       $this->data['title'] = __('adminstaticword.Settings');
       $this->data['custom_js'] = 'settings_course_import_export.js';
       $this->data['tab_content'] = view(view_teacher.'.course.tabs.course_import_export', $this->data)->render();
-      return view(view_teacher.'.course.course_import_export', $this->data);
+      return view(view_teacher.'.course.form', $this->data);
     }
 
     public function settings_get_term_by_program(Request $request)
@@ -1801,6 +1815,7 @@ class CourseController extends Controller
             //dd($input);
             //$data = Course::findOrFail($id);
             $data->update($input);
+            ActivityLog::create_activity_log('update', 'Active Course', $id);
             DB::commit();
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Course').' '.__('adminstaticword.Image')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$data->title. ' ' . __('adminstaticword.Course').' '.__('adminstaticword.Image')]));

@@ -52,6 +52,19 @@
           <div class="row">
             <div class="col-md-4">
               <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Routine Category </label>
+                <select id="category_id" name="category_id" class="form-select filter_multi select2" data-allow-clear="true" data-next-id="" data-next-url="" data-next-value="{{old('category_id')}}" data-placeholder="Select Routine Categories">
+                  <option value="" selected>{{ __('adminstaticword.Select') }} Category</option>
+                  @foreach($categories as $value)
+                  <option @if(old('category_id') == $value->category_id) {{ 'selected' }} @endif value="{{$value->category_id}}">{{$value->category_id}}</option>
+                  @endforeach
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-4">
+              <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Terms') }} <span class="text-danger">*</span></label>
                 <select id="term_id" name="term_id" class="form-select filter_multi select2" data-allow-clear="true" data-next-id="program_id" data-next-url="{{route('ajax.getProgramListByTerm')}}" data-next-value="{{old('program_id')}}" data-placeholder="Select {{ __('adminstaticword.Terms') }}">
                   <option value="" selected>{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Terms') }}</option>

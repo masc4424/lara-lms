@@ -319,7 +319,7 @@ use Carbon\Carbon;
                     </li>
                     <li>
                       <a class="dropdown-item" href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                        <i class="ti ti-logout me-2 ti-sm"></i>
+                        <i class="ti ti-logout-2 me-2 ti-sm"></i>
                         <span class="align-middle">Log Out</span>
                       </a>
                       <form id="logout-form" action="{{ route('logout') }}" method="POST">
@@ -328,12 +328,14 @@ use Carbon\Carbon;
                     </li>
                   </ul>
                 </li>
-                <li>
+                @if(permissionCheck(['chat_function','All Permission']))
+                  <li>
                     <a target="__blank" class="dropdown-item" href="{{route('chat')}}">
                       {{--<a class="dropdown-item" href="#">!--}}
                       <i class="menu-icon tf-icons ti ti-messages"></i>
                     </a>
                   <li>
+                @endif
                 <!--/ User -->
               </ul>
             </div>
@@ -396,6 +398,14 @@ use Carbon\Carbon;
                   </form>
                 </div>
               </div>
+
+
+              <div class="offcanvas offcanvas-end side_modal" data-id="common_sideModal" tabindex="-1" id="offcanvasEnd" aria-labelledby="offcanvasEndLabel" aria-modal="true" role="dialog">
+                <div class="side_modal_body" style="max-height: 100vh; overflow-y: auto;">
+                </div>
+              </div>
+
+              
             </div>
             <!-- / Content -->
             </div>

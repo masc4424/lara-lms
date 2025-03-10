@@ -90,14 +90,17 @@
                 </div>
               </div>
 
-              <div class="col mb-3">
-                <label for="course_code" class="form-label">Mentor</label>
-                <div class="form-group">
-                  <select id="mentor" name="mentor" class="form-select select2" data-allow-clear="true" data-placeholder="Select"> 
-                    <option value="" selected>Select</option>
-                  </select>
+              @if(permissionCheck(['course_section_mentor_button','All Permission'])) 
+                <div class="col mb-3">
+                  <label for="course_code" class="form-label">Mentor</label>
+                  <div class="form-group">
+                    <select id="mentor" name="mentor" class="form-select select2" data-allow-clear="true" data-placeholder="Select"> 
+                      <option value="" selected>Select</option>
+                    </select>
+                  </div>
                 </div>
-              </div>
+              @endif
+
             </div>
             <div class="col-12 d-none" id="action{{$row_key}}">
               <button class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">

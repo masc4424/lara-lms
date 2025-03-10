@@ -38,6 +38,7 @@ use App\Country;
 
 use App\VenueModel;
 
+
 class VenuePrintAttendanceSheetController extends Controller
 {
   public function index(Request $request)
@@ -175,8 +176,52 @@ class VenuePrintAttendanceSheetController extends Controller
 
   public function print(Request $request,$id)
   {
+
+
+    $sql = 'SELECT adm_tran_exam_schedule_foil.exam_schedule_foil_id,v.name as venue_name,c.title as course_name,adm_tran_exam_schedule_foil.foil_no,es.schedule_title,sac.admit_card_no,ess.registration_no,ess.full_name, slot.date as date
+      FROM
+      `adm_tran_exam_schedule_foil`
+      JOIN `adm_tran_examination_schedule_details` AS `esd`
+      ON
+      `esd`.`examination_schedule_details_id` = `adm_tran_exam_schedule_foil`.`examination_schedule_details_id`
+      JOIN `adm_tran_examination_schedule` AS `es`
+      ON
+      `es`.`examination_schedule_id` = `esd`.`examination_schedule_id`
+     
+
+      JOIN `adm_tran_foil_registration_question_papper` AS `frqp`
+      ON
+      `frqp`.`exam_schedule_foil_id` = `adm_tran_exam_schedule_foil`.`exam_schedule_foil_id`
+      JOIN adm_tran_exam_schedule_student as ess ON ess.registration_no = frqp.registration_no and es.examination_schedule_id = ess.examination_schedule_id 
+
+      JOIN `adm_tran_schedule_admit_card` as sac 
+      ON
+      sac.registration_no = ess.registration_no AND sac.examination_schedule_id = ess.examination_schedule_id
+        
+    LEFT JOIN adm_tran_assign_exam_student as aes on aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id and aes.attendence_status ="p"
+    LEFT JOIN adm_tran_examination_schedule_slot as slot 
+    ON
+    `esd`.`examination_schedule_details_id` = `slot`.`examination_schedule_details_id`
+
+    join courses as c on c.id = esd.courses_id 
+    join adm_tran_venue as v on v.venue_id = adm_tran_exam_schedule_foil.venue_id 
+
+    WHERE
+        `es`.`client_id` = '.Auth::user()->client_id.'
+        and adm_tran_exam_schedule_foil.exam_schedule_foil_id = '.$id;
+
+    $this->data['schedule_array'] =  DB::select($sql);
+
+    //dd($result);
+
+
+    /*$this->data['schedule_array'] = DB::table('adm_tran_exam_schedule_student as ess')
+      ->join('adm_tran_examination_schedule as es','es.examination_schedule_id','ess.examination_schedule_id')
+      ->join('adm_tran_schedule_admit_card as sac', 'sac.registration_no', 'ess.registration_no')
+      ->where('ess.examination_schedule_id', $id)
+      ->get();*/
     $this->data['title'] = __('adminstaticword.Attendance').' '.__('adminstaticword.Sheet').' '.__('adminstaticword.Print');
-        return view(view_admin.'.attendance_sheet_print.sheet_print', $this->data);
+    return view(view_admin.'.attendance_sheet_print.sheet_print', $this->data);
   }
 
   

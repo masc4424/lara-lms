@@ -152,10 +152,6 @@
 								<th>{{ __('adminstaticword.schedule') }} Title</th>
 								<th>{{ __('adminstaticword.Term') }} </th>
 								<th>{{ __('adminstaticword.Course') }}</th>
-								<th>{{ __('adminstaticword.Semester') }}</th>
-								<th>{{ __('adminstaticword.Degree_type') }}</th>
-								<th>{{ __('adminstaticword.schedule') }} On</th>
-								<th>{{ __('adminstaticword.Status') }}</th>
 								<th >{{ __('adminstaticword.Action') }}</th>
 							</tr>
 						</thead>

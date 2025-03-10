@@ -704,7 +704,7 @@ class ZoomController extends Controller
 
               $attendanceDetails = json_decode($attendanceResponse, true);
 
-              //dd($attendanceDetails);
+              // dd($attendanceDetails);
               if (isset($attendanceDetails['participants'])) {
                   $attendance[] = [
                       'uuid' => $uuid,
@@ -822,6 +822,7 @@ class ZoomController extends Controller
       {
         // Step 1: Extract the attendance data
         foreach($value['participants'] as $pkey => $participant){
+          $userId = explode('|', $participant['name']);
           $trn_data[] = array(
             'uuid'                => $value['uuid'],
             'zoom_attendance_id'  => $participant['id'],
@@ -838,7 +839,8 @@ class ZoomController extends Controller
             'customer_key'        => $participant['customer_key'],
             'participant_user_id' => isset($participant['participant_user_id']) ? $participant['participant_user_id'] : null,
             'omp_routine_id'      => $routine_details->omp_routine_id,
-            'client_id'           => $routine_details->client_id
+            'client_id'           => $routine_details->client_id,
+            'user_id'             => $userId[1],
           );
         }      
 

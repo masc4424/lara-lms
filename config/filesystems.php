@@ -61,17 +61,8 @@ return [
 
         's3' => [
             'driver' => 's3',
-            'key' => env('AWS_ACCESS_KEY_ID'),
-            'secret' => env('AWS_SECRET_ACCESS_KEY'),
-            'region' => env('AWS_DEFAULT_REGION'),
-            'bucket' => env('AWS_BUCKET'),
-            'url' => env('AWS_URL')
-        ],
-
-        's3_ai' => [
-            'driver' => 's3',
-            'key' => env('AWS_AI_ACCESS_KEY_ID'),
-            'secret' => env('AWS_AI_SECRET_ACCESS_KEY'),
+            'key' => config('filesystems.disks.s3.key'),
+            'secret' => config('filesystems.disks.s3.secret'),
             'region' => env('AWS_DEFAULT_REGION'),
             'bucket' => env('AWS_BUCKET'),
             'url' => env('AWS_URL')

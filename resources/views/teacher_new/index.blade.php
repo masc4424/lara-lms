@@ -136,19 +136,40 @@ use Carbon\Carbon;
                                   <a class="btn btn-primary btn-sm waves-effect waves-light" href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Mark Attendance</a>
                                 @endif
                             @else
-                                <a class="btn btn-primary btn-sm waves-effect waves-light" href="{{route('teacher.routine.join_online_class',$value->routine_id)}}" style="float: right">Join here</a>
+                                <span class="d-flex">
+                                   <button class="btn btn-primary btn-sm waves-effect waves-light" href="" id="joinMeetZoom" data-routine_id = "{{ $value->routine_id }}" style="float: right">Join here</button>
+
+                                    <!-- <a class="btn btn-primary btn-sm waves-effect waves-light me-2 align-content-center" href="{{route('teacher.routine.join_online_class',$value->routine_id)}}" style="float: right">Join here</a> -->
+                                    <a class="btn btn-sm waves-effect rounded-circle bg-label-primary" href="{{route('teacher.myclass.lessonplan')}}" style="float: right"><i class="ti ti-subtask"></i></a>
+                                    </span>
+                                
                             @endif
                         </td>
                         @elseif(($current_time > $end_time))
                         <td>
                             @if($value->routine_type == 'off')
                                 @if($value->student_attendence_id)
+                                  <div class="dflex">
                                   <a class="btn btn-primary btn-sm waves-effect waves-light" href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Edit Attendance</span>
+                                  <a class="btn btn-sm waves-effect rounded-circle bg-label-primary" href="{{route('teacher.myclass.lessonplan')}}" style="float: right"><i class="ti ti-subtask"></i></a>
+
+                                  </div>
+                                  
                                 @else
+                                <div class="dflex">
                                   <a class="btn btn-primary btn-sm waves-effect waves-light" href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Mark Attendance</a>
+                                  <a class="btn btn-sm waves-effect rounded-circle bg-label-primary" href="{{route('teacher.myclass.lessonplan')}}" style="float: right"><i class="ti ti-subtask"></i></a>
+
+                                </div>
+                                  
                                 @endif
                             @else
+                              <div class="d-flex">
                                 <a class="badge bg-label-primary me-1" href="javascript::void(0)" style="float: right">View Recording</a>
+                                <a class="btn btn-sm waves-effect rounded-circle bg-label-primary" href="{{route('teacher.myclass.lessonplan')}}" style="float: right"><i class="ti ti-subtask"></i></a>
+
+                              </div>
+        
                             @endif
                         </td>
                         @elseif(($current_time < $start_time))
@@ -156,19 +177,29 @@ use Carbon\Carbon;
                             @if($value->routine_type == 'off')
                                 @if($value->student_attendence_id)
                                   <a class="btn btn-primary btn-sm waves-effect waves-light" href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Edit Attendance</span>
+                                  <a class="btn btn-sm waves-effect rounded-circle bg-label-primary" href="{{route('teacher.myclass.lessonplan')}}" style="float: right"><i class="ti ti-subtask"></i></a>
+
                                 @else
                                   <a class="btn btn-secondary btn-sm waves-effect waves-light" href="javascript::void(0)" style="float: right">Mark Attendance</a>
+                                  <a class="btn btn-sm waves-effect rounded-circle bg-label-primary" href="{{route('teacher.myclass.lessonplan')}}" style="float: right"><i class="ti ti-subtask"></i></a>
+
                                 @endif
                             @else
                                 <a class="btn btn-primary btn-sm waves-effect waves-light disabled" href="javascript::void(0)" style="float: right">Join here</a>
+                                <a class="btn btn-sm waves-effect rounded-circle bg-label-primary" href="{{route('teacher.myclass.lessonplan')}}" style="float: right"><i class="ti ti-subtask"></i></a>
+
                             @endif
                         </td>
                         @else
                         <td>
                             @if($value->student_attendence_id)
                               <a class="btn btn-primary btn-sm waves-effect waves-light" href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Edit Attendance</span>
+                              <a class="btn btn-sm waves-effect rounded-circle bg-label-primary" href="{{route('teacher.myclass.lessonplan')}}" style="float: right"><i class="ti ti-subtask"></i></a>
+
                             @else
                               <a class="btn btn-label-danger waves-effect waves-light" href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Mark Attendance</a>
+                              <a class="btn btn-sm waves-effect rounded-circle bg-label-primary" href="{{route('teacher.myclass.lessonplan')}}" style="float: right"><i class="ti ti-subtask"></i></a>
+
                             @endif
                         </td>
                         @endif
@@ -302,4 +333,40 @@ use Carbon\Carbon;
   </div>
 </div>
 @endif
+@endsection
+
+@section('scripts')
+  <script>
+    var zoomPage = "{{ route('teacher.myclass.showMeeting') }}";
+    var zoomfstJoin = "{{ route('teacher.routine.join_online_class', ':routine_id') }}";
+    var clearZoomSession = "{{ route('teacher.myclass.zoom.session') }}";
+
+    $(document).on('click', '#joinMeetZoom', function() {
+        let routineId = $(this).data('routine_id');
+        var zoomJoinUrl = zoomfstJoin.replace(':routine_id', routineId);
+        let $this = $(this);
+        $this.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Joining...');
+
+        $.ajax({
+            url: zoomJoinUrl,
+            type: "GET",
+            success: function(response) {
+              $this.prop('disabled', false).html('Join');
+              window.open(zoomPage, "_blank");
+              setTimeout(function() {
+                  $.ajax({
+                      url: clearZoomSession,
+                      type: "GET",
+                      success: function() {
+                          console.log("Zoom session cleared");
+                      }
+                  });
+              }, 2 * 60 * 1000);
+            },
+            error: function(error) {
+              console.log("Error creating Zoom meeting:", error.responseJSON);
+            }
+        });
+    });
+  </script>
 @endsection

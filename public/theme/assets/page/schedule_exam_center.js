@@ -19,10 +19,6 @@ $(function () {
         {data: 'schedule_title', name: 'schedule_title', width: '18%'},
         {data: 'term_name', name: 'term_name', width: '10%'},
         {data: 'course_title', name: 'course_title', width: '18%'},
-        {data: 'program_name', name: 'program_name', width: '18%'},
-        {data: 'degree_type', name: 'degree_type', width: '8%'},
-        {data: 'schedule_on', name: 'schedule_on', width: '15%'},
-        {data: 'status', name: 'status', width: '10%'},
 
         {data: 'action', name: 'action', width: '15%', orderable: false, searchable: false, className: "text-center"}
       ],
@@ -41,27 +37,6 @@ $(function () {
           }
         },
 
-        {
-          targets: 7,
-          render: function (data, type, full, meta) {
-            var $status_number = full['is_active'];
-            var $status = {
-              'y': { title: 'Active', class: ' bg-label-success' },
-              'n': { title: 'Inactive', class: ' bg-label-danger' },
-            };
-            if (typeof $status[$status_number] === 'undefined') {
-              return data;
-            }
-            return (
-              '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
-            );
-          }
-        },
-        
-        { 
-          targets: 7, 
-          orderable:  false
-        }
       ],
       order: [],
       select: {

@@ -51,11 +51,16 @@
       </li>
       </li>
       <li class="nav-item">
-        <a href="{{route('teacher.course.student',$row->id)}}" class="nav-link {{ Nav::isResource('teacher/course-mgt/students') }}" role="tab">
+        <a href="{{route('teacher.course.student',$row->id)}}" class="nav-link {{ Nav::isResource('teacher/course-mgt/students') }} {{Nav::isResource('teacher/course-mgt/student-progress')}}" role="tab">
           Students
         </a>
       </li>
-      
+      <li class="nav-item">
+          <a href="{{route('teacher.course.lesson_plan', $row->id)}}" class="nav-link {{ Nav::isResource('teacher/course-mgt/lesson-plan') }}" role="tab">
+              Lesson Plan
+          </a>
+      </li>
+
       
       <!-- <li class="nav-item">
         <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#navs-justified-examination" aria-controls="navs-justified-home" aria-selected="true">
@@ -75,7 +80,7 @@
         </li>
       @endif
 
-      @if(permissionCheck(['under_development','All Permission']))
+      @if(permissionCheck(['teacher_course_projects','All Permission']))
        <li class="nav-item">
           <a href="{{route('teacher.course.projects',$row->id)}}" class="nav-link {{ Nav::isResource('teacher/course-mgt/projects') }}" role="tab">
             Projects
@@ -89,6 +94,26 @@
           {{__('adminstaticword.Announcements')}}
         </a>
       </li>
+
+      
+      @if(permissionCheck(['marking_scheme_assign_course','All Permission']))
+        <li class="nav-item">
+          <a href="{{route('teacher.course.evaluation_marking',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/evaluation_marking_scheme') }}" role="tab">
+            Marking Scheme
+          </a>
+        </li>
+      @endif
+
+      @if(permissionCheck(['gradebook_list','All Permission']))
+        <li class="nav-item">
+          <a href="{{route('teacher.gradebook.index',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/gradebook') }}" role="tab">
+          {{__('adminstaticword.Gradebook')}}
+          </a>
+        </li>
+      @endif
+
+      
+
       <li class="nav-item">
         <a href="{{route('teacher.course.page',$row->id)}}" class="nav-link {{ Nav::isResource('teacher/course-mgt/pages') }}" role="tab">
           {{__('adminstaticword.Pages')}}
@@ -136,6 +161,7 @@
 
 @section('scripts')
 <script>
+  var routegetRubricRowTemplate = "{{route('teacher.course.getRubricRowTemplate',$row->id)}}";
 var ajaxPageUrl = "{{route('teacher.course.page',$row->id)}}";
 var ajaxAnnouncementUrl = "{{route('teacher.course.announcement',$row->id)}}";
 var ajaxUpdateStatusUrl = "{{route('teacher.course.change_status')}}";
@@ -216,5 +242,33 @@ $(document).on('click', '.student_view', function() {
     window.location.href = newurl;
   }
 });
+</script>
+<script type="text/javascript">
+  $(document).ready(function() {
+    var ajaxFormUrl = "{{route('teacher.course.getCoOnLoad')}}";
+    var id = "{{$row->id}}";
+      $.ajax({
+        headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type:"get",
+        url: ajaxFormUrl,
+        dataType : "json",
+        data: {id:id},
+        beforeSend:function(){
+        },
+        success:function(data){
+          if(data.error) {
+            toastr.error(data.error);
+          } else {
+            $('.newpo_wrapper').html(data.html);
+          }
+
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });   
+  });
 </script>
 @endsection

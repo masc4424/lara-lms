@@ -69,6 +69,7 @@ $(function () {
       name: $('#name').val(),
       code: $('#code').val(),
       course_type : $('#course_type').val(),
+      academic_struct_id : $('#academic_struct_id').val(),
     
       datatable:true
     };
@@ -237,7 +238,45 @@ $(function () {
         toastr.error("Something went wrong! Please try again");
       }
     });   
-  })
+  });
+
+  $(document).on('click', '.form-export', function() {
+    var title = $(this).data('title'),
+        ajaxFormUrl = $(this).data('action');
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: ajaxFormUrl,
+      dataType : "json",
+      beforeSend:function(){ 
+        $('.modal[data-id="exportModal"] .modal-title').html(title);
+        $('.modal[data-id="exportModal"] .modal-footer button[type="submit"]').prop('disabled',true);
+        $('.modal[data-id="exportModal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="exportModal"]').modal('show');
+      },
+      success:function(data){
+        if(data.error) {
+          toastr.error(data.error);
+          $('.modal[data-id="exportModal"]').modal('hide');
+        } else {
+          //$('.modal[data-id="exportModal"] form').attr('id','stfFrm');
+          $('.modal[data-id="exportModal"] form').attr('action',data.action);
+          $('.modal[data-id="exportModal"] .modal-footer button[type="submit"]').prop('disabled',false);
+          $('.modal[data-id="exportModal"] .modal-body').html(data.html);
+          $('.modal[data-id="exportModal"]').modal('show');
+          $('#accordionTwo').find('.form-select, .form-control').each(function() {
+            $('#export_'+$(this).attr('id')).val($(this).val());
+          })
+        }
+
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });   
+  });
 
   $(document).on('submit', '.form-delete', function(event) {
     event.preventDefault();
@@ -283,26 +322,6 @@ $(function () {
         });
       }
     });    
-  });
-
-
-  $(document).on('change','input[name="have_theory_marks"]', function(e) {
-		var have_theory_marks = $("input[name='have_theory_marks']:checked").val();
-			"on" == have_theory_marks ? $("#theory_marks").attr("disabled", false).attr("required", true):$("#theory_marks").attr("disabled",true).val("").attr("required", false)
-	});
-  $(document).on('change','input[name="have_practical_marks"]', function(e) {
-		var have_practical_marks = $("input[name='have_practical_marks']:checked").val();
-			"on" == have_practical_marks ? $("#practical_marks").attr("disabled", false).attr("required", true):$("#practical_marks").attr("disabled",true).val("").attr("required", false)
-	});
-  $(document).on('change','input[name="have_viva_marks"]', function(e) {
-		var have_viva_marks = $("input[name='have_viva_marks']:checked").val();
-			"on" == have_viva_marks ? $("#viva_marks").attr("disabled", false).attr("required", true):$("#viva_marks").attr("disabled",true).val("").attr("required", false)
-	});
-  $(document).on('change','input[name="have_internal_marks"]', function(e) {
-		var have_internal_marks = $("input[name='have_internal_marks']:checked").val();
-			"on" == have_internal_marks ? $("#internal_marks").attr("disabled", false).attr("required", true):$("#internal_marks").attr("disabled",true).val("").attr("required", false)
-	});
-
-		
+  });		
 
 });

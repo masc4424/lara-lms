@@ -18,7 +18,7 @@ use App\AcademicStructModel;
 use App\ExaminationModel;
 use App\TestGuardExamCentreModel;
 use Exception;
-
+use App\Models\ActivityLog;
 
 
 class TestGuardcentreController extends Controller
@@ -102,6 +102,7 @@ class TestGuardcentreController extends Controller
 
                             if(!empty($centre_data)){
                                 TestGuardExamCentreModel::insert($centre_data);
+                                ActivityLog::create_activity_log('create', 'TestGuard Exam Centre', '-100');
                                 DB::commit();
                             }                  
                             
@@ -160,6 +161,7 @@ class TestGuardcentreController extends Controller
                             'updated_by' => $updated_by,
                             'updated_at' => now(),
                         ]);
+                        ActivityLog::create_activity_log('update', 'TestGuard Exam Centre', $val);
                 }
 
                 DB::commit();
@@ -193,6 +195,7 @@ class TestGuardcentreController extends Controller
               $data = TestGuardExamCentreModel::where('gurd_exam_center_id', $exam_config_id);
               $old_data = $data;
               $data->delete();
+              ActivityLog::create_activity_log('delete', 'TestGuard Exam Centre', $exam_config_id);
               DB::commit();
               return \Response::json(['status' => 'true', 'success' => trans('flash.Deleted', ['module' => __('adminstaticword.slot')]), 'success_details' => trans('flash.DeletedSuccessfully')]);
           } catch (Exception $e) {

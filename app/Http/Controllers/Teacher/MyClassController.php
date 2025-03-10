@@ -21,6 +21,7 @@ use App\User;
 use App\Helpers\ImageHelper;
 use App\OMPRoutineModel;
 use App\Terms;
+use App\Models\ActivityLog;
 
 
 class MyClassController extends Controller
@@ -57,61 +58,30 @@ class MyClassController extends Controller
           })
 
           ->addColumn('status', function($row){
-            $current_time = str_replace(':','',date("H:i:s"));
-            $start_time = str_replace(':','',$row->start_time);
-            $end_time = str_replace(':','',$row->end_time);
+            $current_time = str_replace(':', '', date("H:i:s"));
+            $start_time = str_replace(':', '', $row->start_time);
+            $end_time = str_replace(':', '', $row->end_time);
 
-            if(($current_time > $start_time)&&($current_time < $end_time)){
-            $btn = '<span class="badge bg-label-danger me-1">Started</span>';
-            } elseif(($current_time > $end_time)){
-              $btn = '<span class="badge bg-label-success me-1">Finished</span>';
-            } elseif(($current_time < $start_time)){
-              $btn = '<span class="badge bg-label-warning me-1">Upcoming</span>';
+            if(Carbon::parse($row->date)->isToday())
+            {
+              if ($current_time > $start_time && $current_time < $end_time) {
+                return '<span class="badge bg-label-danger me-1">Ongoing</span>';
+              } elseif ($current_time > $end_time) {
+                return '<span class="badge bg-label-success me-1">Finished</span>';
+              } elseif ($current_time < $start_time) {
+                return '<span class="badge bg-label-warning me-1">Not Started</span>';
+              } else {
+                return '<span class="badge bg-label-info me-1">--</span>';
+              }
+
             } else {
-              $btn = '<span class="badge bg-label-info me-1">--</span>';
+              return '<span class="badge bg-label-warning me-1">Upcoming</span>';
             }
-            return $btn;
+
+
           })
 
-          // ->addColumn('action', function($row) {
-            
-          //   $current_time = str_replace(':','',date("H:i:s"));
-          //   $start_time = str_replace(':','',$row->start_time);
-          //   $end_time = str_replace(':','',$row->end_time);
-
-          //   if($row->routine_type == 'on')
-          //   {
-          //     if(($current_time > $start_time)&&($current_time < $end_time) && $row->date==date('Y-m-d') )
-          //     {
-          //       $btn = '<a href="'.route('teacher.routine.join_online_class',$row->routine_id).'" class="btn btn-danger p-2" data-id="" >Join Now</a>';   
-          //     } 
-          //     else 
-          //     {
-          //       $btn = '<a href="javascript:void(0);" class="btn btn-secondary" data-id="" >Join Now</a>';
-          //     }
-          //     $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
-          //                 <i class="text-primary ti ti-dots-vertical"></i>
-          //              </a>
-          //              <div class="dropdown-menu dropdown-menu-end m-0">';
-                  
-          //     $btn .= '<a href="' . route("teacher.attandance", $row->routine_id) . '" class="dropdown-item">Edit Attendance</a>';
-          //   } 
-          //   else 
-          //   {
-          //     // $btn = '<a href="javascript:void(0)" class="btn btn-primary form-open p-2" data-action="'.route('teacher.myclass.scheduled.view_location', $row->routine_header_id).'" data-title="'.$row->title.'">View Location</a>';
-
-          //     $btn = '<div class="d-inline-block">
-          //           <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow " data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-          //           <div class="dropdown-menu dropdown-menu-end m-0">
-          //           <a href="'.route("teacher.attandance", $row->routine_id).'" class="dropdown-item">Edit Attendance</a>
-
-          //           <a href="javascript:void(0)" class="dropdown-item form-open" data-action="'.route('teacher.myclass.scheduled.view_location', $row->routine_header_id).'" data-title="'.$row->title.'">View Location</a>
-
-          //           </div>
-          //         </div>';
-          //   }
-          //   return $btn;
-          // })
+          
 
           ->addColumn('action', function($row) {
             $current_time = str_replace(':','',date("H:i:s"));
@@ -122,26 +92,96 @@ class MyClassController extends Controller
         
             if ($row->routine_type == 'on') {
                 if (($current_time > $start_time) && ($current_time < $end_time) && $row->date == date('Y-m-d')) {
-                    $btn .= '<a href="' . route('teacher.routine.join_online_class', $row->routine_id) . '" class="btn btn-danger p-2 me-2" data-id="">Join Now</a>';
+                    $btn .= '<button href="" class="btn btn-danger p-2 me-2" id="joinMeetingzoom" data-routine_id="' . $row->routine_id . '">Join</button>';
+                    if(permissionCheck(['under_development','All Permission'])) {
+                      $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" href="'.route('teacher.myclass.lessonplan_live', $row->routine_id).'">
+                                  <i class="ti ti-subtask me-1"></i>
+                              </a>';
+                    }
                 } else {
-                    $btn .= '<a href="javascript:void(0);" class="btn btn-secondary me-2" data-id="">Join Now</a>';
+                    $btn .= '<a href="javascript:void(0);" class="btn btn-secondary me-2">Join</a>';
+                    if(permissionCheck(['under_development','All Permission'])) {
+                      $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" href="'.route('teacher.lesson_plan.add_lesson', $row->routine_id).'">
+                                  <i class="ti ti-subtask me-1"></i>
+                              </a>';
+                    }
                 }
-        
+
                 $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
                             <i class="text-primary ti ti-dots-vertical"></i>
-                         </a>
-                         <div class="dropdown-menu dropdown-menu-end m-0">
-                            <a href="' . route("teacher.attandance", $row->routine_id) . '" class="dropdown-item">Mark Attendance</a>';
+                         </a>';
+
+                $current_time = str_replace(':', '', date("H:i:s"));
+                $start_time = str_replace(':', '', $row->start_time);
+                $end_time = str_replace(':', '', $row->end_time);
+
+                if(Carbon::parse($row->date)->isToday())
+                {
+                  if ($current_time > $start_time && $current_time < $end_time) {
+                    $btn .= '<div class="dropdown-menu dropdown-menu-end m-0">
+                            <a href="' . route("teacher.attandance", $row->routine_id) . '?route=myclass-schedule" class="dropdown-item">Mark Attendance</a>
+                          </div>';
+                  } elseif ($current_time > $end_time) {
+                    $btn .= '<div class="dropdown-menu dropdown-menu-end m-0">
+                            <a href="' . route("teacher.attandance", $row->routine_id) . '?route=myclass-schedule" class="dropdown-item">Mark Attendance</a>
+                          </div>';
+                  } elseif ($current_time < $start_time) {
+                    $btn .= '<div class="dropdown-menu dropdown-menu-end m-0">
+                            <a href="javascript:void(0);" class="dropdown-item btn-label-secondary">Mark Attendance</a>
+                          </div>';
+                  } else {
+                    $btn .= '<div class="dropdown-menu dropdown-menu-end m-0">
+                            <a href="javascript:void(0);" class="dropdown-item btn-label-secondary" >Mark Attendance</a>
+                          </div>';
+                  }
+
+                } else {
+                 $btn .= '<div class="dropdown-menu dropdown-menu-end m-0">
+                            <a href="javascript:void(0);" class="dropdown-item btn-label-secondary" >Mark Attendance</a>
+                          </div>';
+                }
+        
             } else {
+
+              $current_time = str_replace(':', '', date("H:i:s"));
+                $start_time = str_replace(':', '', $row->start_time);
+                $end_time = str_replace(':', '', $row->end_time);
+
+                
                 $btn .= '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="text-primary ti ti-dots-vertical"></i>
                             </a>
-                            <div class="dropdown-menu dropdown-menu-end m-0">
-                                <a href="' . route("teacher.attandance", $row->routine_id) . '" class="dropdown-item">Edit Attendance</a>
-                                <a href="javascript:void(0)" class="dropdown-item form-open" data-action="' . route('teacher.myclass.scheduled.view_location', $row->routine_header_id) . '" data-title="' . $row->title . '">View Location</a>
-                            </div>
+                            <div class="dropdown-menu dropdown-menu-end m-0">   
+                            
+                                                        
+                                <a href="javascript:void(0)" class="dropdown-item form-open"  data-action="'.route("teacher.myclass.scheduled.view_location", array($row->routine_header_id, $row->routine_id)).'?type=schedule" data-title="View Location">View Location</a>';
+                                
+                                if(Carbon::parse($row->date)->isToday())
+                                {
+                                  if ($current_time > $start_time && $current_time < $end_time) {
+                                    $btn .= '<a href="' . route("teacher.attandance", $row->routine_id) . '?route=myclass-schedule" class="dropdown-item">Mark Attendance</a>';
+                                  } elseif ($current_time > $end_time) {
+                                    $btn .= '<a href="' . route("teacher.attandance", $row->routine_id) . '?route=myclass-schedule" class="dropdown-item">Mark Attendance</a>';
+                                  }elseif ($current_time < $start_time) {
+                                     $btn .= '<a href="javascript:void(0);" class="dropdown-item btn-label-secondary">Mark Attendance</a>';
+                                  } else {
+                                     $btn .= '<a href="javascript:void(0);" class="dropdown-item btn-label-secondary">Mark Attendance</a>';
+                                  }
+                                } 
+                                else
+                                {
+                                  $btn .= '<a href="javascript:void(0);" class="dropdown-item btn-label-secondary">Mark Attendance</a>';
+                                }
+
+
+                            $btn .= '</div>
                           </div>';
+                          if(permissionCheck(['under_development','All Permission'])) {
+                            $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" href="'.route('teacher.myclass.lessonplan_live', $row->routine_id).'">
+                                  <i class="ti ti-subtask me-1"></i>
+                              </a>';
+                            }
             }
         
             $btn .= '</div>';
@@ -151,8 +191,39 @@ class MyClassController extends Controller
         
 
           ->addColumn('time', function($row) {
-            $btn = '<div>'.date("h:i A", strtotime($row->start_time)).'</div>';
-            return $btn;
+            $currentDateTime = Carbon::now();
+                  // Combining the date and start_time from the response
+                  $routineDateTime = Carbon::createFromFormat('Y-m-d H:i:s', $row->date . ' ' . $row->start_time);
+                  // Calculating the difference
+                  $diffInSeconds = $routineDateTime->diffInSeconds($currentDateTime);
+                  $diffInDays = floor($diffInSeconds / (60 * 60 * 24));
+                  $diffInHours = floor(($diffInSeconds % (60 * 60 * 24)) / (60 * 60));
+                  $diffInMinutes = floor(($diffInSeconds % (60 * 60)) / 60);
+                  $countdown = '';
+                  if ($diffInDays > 0) {
+                      $countdown .= "$diffInDays day" . ($diffInDays > 1 ? 's' : '');
+                  }
+                  if ($diffInHours > 0) {
+                      $countdown .= ($countdown ? ' ' : '') . "$diffInHours hour" . ($diffInHours > 1 ? 's' : '');
+                  }
+                  if ($diffInMinutes > 0 || (!$diffInDays && !$diffInHours)) {
+                      $countdown .= ($countdown ? ' ' : '') . "$diffInMinutes minute" . ($diffInMinutes > 1 ? 's' : '');
+                  }
+                  $current_time = str_replace(':', '', date("H:i:s"));
+                  $start_time = str_replace(':', '', $row->start_time);
+                  $end_time = str_replace(':', '', $row->end_time);
+
+                  if(Carbon::parse($row->date)->isToday())
+                  {
+                   if ($current_time > $start_time && $current_time < $end_time) {
+                    return '<div>' . $countdown . ' ago</div>';
+                   } else {
+                    return '<div>' . $countdown . ' Left </div>';
+                   } 
+                  }
+                  else{
+                    return '<div>' . $countdown . ' Left </div>';
+                  }
           })
 
           ->addColumn('class_type', function($row) {
@@ -161,10 +232,8 @@ class MyClassController extends Controller
           })
 
           ->addColumn('schedule', function($row) {
-            $btn = '<div>'.date('d-m-Y', strtotime($row->date)).'</div>
-                    <small class="text-muted">'.date("h:i A", strtotime($row->start_time)).'</small>
-                  ';
-            return $btn;
+            return '<div>' . date('d-m-Y', strtotime($row->date)) . '</div>
+                          <small class="text-muted">' . date("h:i A", strtotime($row->start_time)) . ' - ' . date("h:i A", strtotime($row->end_time)) . '</small>';
           })          
           ->rawColumns(['class_name','status','action','time','schedule','class_type','program'])
           ->make(true);
@@ -180,12 +249,71 @@ class MyClassController extends Controller
     }
   }
 
-  public function schedule_form(Request $request, $routine_header_id = null)
+  public function schedule_form(Request $request, $routine_header_id = null,$routine_id = null)
   {
-    $this->data['routin_data'] = RoutineModel::getOfflineRoutineData($routine_header_id);
+    $user_id = Auth::user()->id;
+    $client_id = Auth::user()->client_id;
+    $offline_routine_data = RoutineModel::getOfflineRoutineData($routine_header_id, $routine_id);
+
+    $current_time = str_replace(':', '', date("H:i:s"));
+    $start_time = str_replace(':', '', $offline_routine_data->start_time);
+    $end_time = str_replace(':', '', $offline_routine_data->end_time);
+
+    if(Carbon::parse($offline_routine_data->date)->isToday())
+    {
+      if ($current_time > $start_time && $current_time < $end_time) {
+        $this->data['status'] = '<h6 class="btn btn-sm btn-label-danger">Ongoing</h6>';
+      } elseif ($current_time > $end_time) {
+        $this->data['status'] = '<h6 class="btn btn-sm btn-label-success">Finished</h6>';
+      } elseif ($current_time < $start_time) {
+        $this->data['status'] = '<h6 class="btn btn-sm btn-label-warning">Not Started</h6>';
+      } else {
+        $this->data['status'] = '<h6 class="btn btn-sm btn-label-warning">-</h6>';
+      }
+
+    } else {
+      $this->data['status'] = '<h6 class="btn btn-sm btn-label-warning">Upcoming</h6>';
+    }
+
+    $currentDateTime = Carbon::now();
+    // Combining the date and start_time from the response
+    $routineDateTime = Carbon::createFromFormat('Y-m-d H:i:s', $offline_routine_data->date . ' ' . $offline_routine_data->start_time);
+    // Calculating the difference
+    $diffInSeconds = $routineDateTime->diffInSeconds($currentDateTime);
+    $diffInDays = floor($diffInSeconds / (60 * 60 * 24));
+    $diffInHours = floor(($diffInSeconds % (60 * 60 * 24)) / (60 * 60));
+    $diffInMinutes = floor(($diffInSeconds % (60 * 60)) / 60);
+    
+    $result = '';
+    if ($diffInDays > 0) {
+        $result .= "$diffInDays day" . ($diffInDays > 1 ? 's' : '');
+    }
+    if ($diffInHours > 0) {
+        $result .= ($result ? ' ' : '') . "$diffInHours hour" . ($diffInHours > 1 ? 's' : '');
+    }
+    if ($diffInMinutes > 0 || (!$diffInDays && !$diffInHours)) {
+        $result .= ($result ? ' ' : '') . "$diffInMinutes minute" . ($diffInMinutes > 1 ? 's' : '');
+    }
+
+    if(Carbon::parse($offline_routine_data->date)->isToday())
+    {
+      if ($current_time > $start_time && $current_time < $end_time) {
+        $this->data['time_duration'] = $result . ' ago';
+      } else {
+        $this->data['time_duration'] = $request->type == "completed" ? $result . ' ago' : $result . ' left';
+      }
+    } else {
+      $this->data['time_duration'] = $request->type == "completed" ? $result . ' ago' : $result . ' left';
+    }
+
+    $this->data['meeting_desc'] = $offline_routine_data->description;
+    $this->data['location'] = $offline_routine_data->location;
+    $this->data['class_status'] = $offline_routine_data->is_conducted;
+    $this->data['type'] = $request->type;    
+    
 
     $formHtml = view(view_teacher . '.myclass.view_location_form', $this->data)->render();
-    return response()->json(['html' => $formHtml, 'action' => route('teacher.myclass.scheduled.view_location',$routine_header_id)]);
+    return response()->json(['html' => $formHtml, 'action' => route('teacher.myclass.scheduled.view_location',[$routine_header_id,$routine_id])]);
   }
 
   public function upload_recording(Request $request, $routine_id = null)
@@ -216,7 +344,8 @@ class MyClassController extends Controller
             }
             $recording->created_by = auth()->id();
             $recording->save();
-
+            $inputId = $data->omp_transaction_id;
+            ActivityLog::create_activity_log('change status active', 'omp transaction id', $inputId);
             DB::commit();
 
             return response()->json([
@@ -244,131 +373,7 @@ class MyClassController extends Controller
       }
   }
 
-  // public function upload_recording(Request $request, $routine_id = null)
-  // {
-  //     // Find the OMP routine details
-  //     $ompRutinedtls = OMPRoutineModel::where('routine_id', $routine_id)->first();
   
-  //     // Handle POST request for file upload
-  //     if ($request->isMethod('post')) {
-  //         // Validate the incoming request
-  //         $validator = Validator::make($request->all(), [
-  //             'recording_file' => [
-  //                 'required',
-  //                 'file',
-  //                 'mimes:mp4,avi,mov,wmv', // Allowed video file types
-  //                 'max:500000', // Maximum file size (500MB)
-  //             ],
-  //         ], [
-  //             'recording_file.required' => 'Please select a video file to upload.',
-  //             'recording_file.file' => 'The uploaded file is not valid.',
-  //             'recording_file.mimes' => 'Only MP4, AVI, MOV, and WMV files are allowed.',
-  //             'recording_file.max' => 'The video file must be less than 500MB.',
-  //         ]);
-  
-  //         // Check if validation fails
-  //         if ($validator->fails()) {
-  //             return response()->json([
-  //                 'status' => false,
-  //                 'errors' => $validator->errors(),
-  //             ], 400);
-  //         }
-  
-  //         // Begin database transaction
-  //         DB::beginTransaction();
-  
-  //         try {
-  //             // Fetch routine data
-  //             $routineData = RoutineModel::getOnlineRoutineData($routine_id);
-  
-  //             // Check if routine exists
-  //             if (!$routineData) {
-  //                 return response()->json([
-  //                     'status' => false,
-  //                     'error' => trans('flash.RoutineNotFound'),
-  //                 ], 404);
-  //             }
-  
-  //             // Ensure a file was actually uploaded
-  //             if (!$request->hasFile('recording_file')) {
-  //                 return response()->json([
-  //                     'status' => false,
-  //                     'error' => 'No file was uploaded.',
-  //                 ], 400);
-  //             }
-  
-  //             // Get the uploaded file
-  //             $uploadedFile = $request->file('recording_file');
-  
-  //             // Debug: Check before calling ImageHelper
-  //             \Log::info('Calling ImageHelper::file_upload', [
-  //                 'file_name' => $uploadedFile->getClientOriginalName(),
-  //                 'folder' => 'zoom_recordings',
-  //                 'existing_file' => $routineData->recording_file,
-  //             ]);
-  
-  //             // Upload the file using ImageHelper
-  //             $fileName = ImageHelper::file_upload(
-  //                 $uploadedFile,
-  //                 'zoom_recordings',
-  //                 $routineData->recording_file // Pass existing filename to delete if needed
-  //             );
-  
-  //             // Debug: Confirm successful upload
-  //             \Log::info('File uploaded successfully', ['file_name' => $fileName]);
-  
-  //             // Create new recording entry
-  //             $recording = new OmpTransactionModel();
-  //             $recording->omp_routine_id = $ompRutinedtls->omp_routine_id;
-  //             $recording->recording_file = $fileName;
-  //             $recording->created_by = auth()->id();
-  //             $recording->save();
-  
-  //             // Commit the transaction
-  //             DB::commit();
-  
-  //             // Return success response
-  //             return response()->json([
-  //                 'status' => true,
-  //                 'message' => trans('flash.UploadedSuccessfully'),
-  //                 'redirect_url' => route('teacher.myclass.completed.index'),
-  //             ]);
-  //         } catch (\Exception $e) {
-  //             // Rollback the transaction
-  //             DB::rollback();
-  
-  //             // Log the error
-  //             \Log::error('Recording Upload Error: ' . $e->getMessage());
-  
-  //             // Return error response
-  //             return response()->json([
-  //                 'status' => false,
-  //                 'error' => trans('flash.UploadFailed'),
-  //                 'details' => env('APP_DEBUG') ? $e->getMessage() : null,
-  //             ], 500);
-  //         }
-  //     } else {
-  //         // Handle GET request to show upload form
-  //         $routineData = RoutineModel::getOnlineRoutineData($routine_id);
-  
-  //         if (!$routineData) {
-  //             return response()->json([
-  //                 'status' => false,
-  //                 'error' => trans('flash.RoutineNotFound'),
-  //             ], 404);
-  //         }
-  
-  //         $this->data['routin_data'] = $routineData;
-  
-  //         // Render the upload form
-  //         $formHtml = view(view_teacher . '.myclass.upload_recording_form', $this->data)->render();
-  
-  //         return response()->json([
-  //             'html' => $formHtml,
-  //             'action' => route('teacher.myclass.completed.upload_recording', $routine_id),
-  //         ]);
-  //     }
-  // }
   
 
   public function attendanceLog(Request $request, $routine_id)
@@ -483,10 +488,15 @@ class MyClassController extends Controller
           
           ->addColumn('class_name', function($row) {
             $btn = '<div>'.$row->title.'</div>';
+            if($row->is_conducted == 'y' && $row->recording == null && $row->routine_type == 'on'){
+              $btn .= '<small class="text-danger">Class recording missing!</small>';
+            }
+            
             return $btn;
           })
           ->addColumn('program', function($row) {
             $btn = '<div>'.$row->p_name.'</div>';
+            
             return $btn;
           })
 
@@ -501,89 +511,6 @@ class MyClassController extends Controller
             return $btn;
         })
 
-          // ->addColumn('action', function($row) {
-          //   $current_time = str_replace(':','',date("H:i:s"));
-          //   $start_time = str_replace(':','',$row->start_time);
-          //   $end_time = str_replace(':','',$row->end_time);
-
-          //   // if($row->routine_type == 'on')
-          //   // {
-              
-          //   //   $btn = '<div class="d-inline-block">
-          //   //       <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-          //   //         <div class="dropdown-menu dropdown-menu-end m-0">';
-                    
-          //   //         if($row->is_conducted == 'y'){
-          //   //           if($row->recording != null){
-          //   //             $btn .= '<a href="'.route("teacher.myclass.completed.play_recording", $row->routine_id).'" class="dropdown-item change-status" data-id="" >Play Recording</a>';
-
-          //   //             $btn .= '<a href="javascript:void(0)" class="dropdown-item form-open" data-action="'.route('teacher.myclass.completed.upload_recording', $row->routine_id).'" data-title="'.$row->title.'">Re-Upload Recording</a>';                        
-
-          //   //           } else {
-          //   //             $btn .= '<a href="javascript:void(0)" class="dropdown-item form-open" data-action="'.route('teacher.myclass.completed.upload_recording', $row->routine_id).'" data-title="'.$row->title.'">Upload Recording</a>';
-          //   //           }
-
-
-          //   //           $btn .= '<a href="'.route("teacher.attandance", $row->routine_id).'" class="dropdown-item " >Edit Attendance</a>';
-
-          //   //           $btn .= '<a href="'.route("teacher.myclass.completed.attendance_log", $row->routine_id).'" class="dropdown-item " >Attendance Log</a>';
-
-                      
-          //   //         } else {                      
-          //   //           $btn .= '<a href="javascript:void(0);" class="dropdown-item change-status" data-id="" >--</a>';
-          //   //         }                    
-
-          //   //       $btn .= '</div>
-          //   //     </div>';                 
-          //   // }
-          //   if($row->routine_type == 'on') {
-          //     $btn = '<div class="d-inline-block">';
-          
-          //     // Check if recording exists and display the video icon
-          //     if($row->is_conducted == 'y' && $row->recording != null) {
-          //         $btn .= '<a href="' . route("teacher.myclass.completed.play_recording", $row->routine_id) . '" class="btn btn-sm btn-icon text-primary" title="Play Recording">
-          //                   <svg xmlns="http://www.w3.org/2000/svg" height="60" width="60" viewBox="0 0 24 24" fill="currentColor">
-          //                     <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/>
-          //                   </svg>                           
-          //                 </a>';
-          //     }
-          
-          //     $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
-          //                 <i class="text-primary ti ti-dots-vertical"></i>
-          //              </a>
-          //              <div class="dropdown-menu dropdown-menu-end m-0">';
-              
-          //     if($row->is_conducted == 'y') {
-          //         if($row->recording != null) {
-          //             $btn .= '<a href="javascript:void(0)" class="dropdown-item form-open" data-action="' . route('teacher.myclass.completed.upload_recording', $row->routine_id) . '" data-title="' . $row->title . '">Re-Upload Recording</a>';
-          //         } else {
-          //             $btn .= '<a href="javascript:void(0)" class="dropdown-item form-open" data-action="' . route('teacher.myclass.completed.upload_recording', $row->routine_id) . '" data-title="' . $row->title . '">Upload Recording</a>';
-          //         }
-          
-          //         $btn .= '<a href="' . route("teacher.attandance", $row->routine_id) . '" class="dropdown-item">Edit Attendance</a>';
-          //         $btn .= '<a href="' . route("teacher.myclass.completed.attendance_log", $row->routine_id) . '" class="dropdown-item">Attendance Log</a>';
-          //     } else {
-          //         $btn .= '<a href="javascript:void(0);" class="dropdown-item change-status" data-id="">--</a>';
-          //     }
-          
-          //     $btn .= '</div>
-          //         </div>';
-          //   }
-          
-          //   else 
-          //   {
-          //     $btn = '<div class="d-inline-block">
-          //           <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow " data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-          //           <div class="dropdown-menu dropdown-menu-end m-0">
-          //           <a href="'.route("teacher.attandance", $row->routine_id).'" class="dropdown-item">Edit Attendance</a>
-
-          //           <a href="javascript:void(0)" class="dropdown-item form-open" data-action="'.route('teacher.myclass.scheduled.view_location', $row->routine_header_id).'" data-title="'.$row->title.'">View Location</a>
-
-          //           </div>
-          //         </div>';
-          //   }           
-          //   return $btn;
-          // })
 
           ->addColumn('action', function($row) {
             $current_time = str_replace(':','',date("H:i:s"));
@@ -596,39 +523,98 @@ class MyClassController extends Controller
                   $btn .= '<a href="' . route("teacher.myclass.completed.play_recording", $row->routine_id) . '" class="btn btn-sm btn-icon text-primary" title="Play Recording">
                               <i class="fas fa-play-circle fa-2x"></i>
                            </a>';
+                if(permissionCheck(['under_development','All Permission'])) {
+                  $btn .= '<a class="dropdown-item" href="'.route('teacher.myclass.lessonplan', $row->routine_id).'">
+                           <i class="ti ti-subtask me-1"></i>
+                       </a>';
+                }
               } elseif ($row->is_conducted == 'y' && $row->recording == null) {
                 $btn .= '<a href="javascript:void(0)" class="btn btn-sm btn-icon text-primary form-open" data-action="'.route('teacher.myclass.completed.upload_recording', $row->routine_id).'" data-title="'.$row->title.'"><i class="fa-solid fa-circle-arrow-up fa-2x"></i></a>';
+                if(permissionCheck(['under_development','All Permission'])) {
+                  $btn .= '<a class="dropdown-item" href="'.route('teacher.myclass.lessonplan_live', $row->routine_id).'">
+                                  <i class="ti ti-subtask me-1"></i>
+                              </a>';
+                }
               }
       
-              $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
-                          <i class="text-primary ti ti-dots-vertical"></i>
-                       </a>
-                       <div class="dropdown-menu dropdown-menu-end m-0">';
+              
               
               if ($row->is_conducted == 'y') {
+                $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
+                          <i class="text-primary ti ti-dots-vertical"></i>
+                       </a>';
+                if(permissionCheck(['under_development','All Permission'])) {
+     
+                  $btn .='<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" 
+                    href="'.route('teacher.routine.completed_lesson_plan',$row->routine_id).'" 
+                    style="float: right"><i class="ti ti-subtask"></i>
+                  </a>';
+                }
+                  $btn .= '<div class="dropdown-menu dropdown-menu-end m-0">';
+                
                   if ($row->recording != null) {
                       $btn .= '<a href="javascript:void(0)" class="dropdown-item form-open" data-action="' . route('teacher.myclass.completed.upload_recording', $row->routine_id) . '" data-title="' . $row->title . '">Re-Upload Recording</a>';
                   }
                   
-                  $btn .= '<a href="' . route("teacher.attandance", $row->routine_id) . '" class="dropdown-item">Edit Attendance</a>';
+                  $btn .= '<a href="' . route("teacher.attandance", $row->routine_id) . '?route=myclass-completed" class="dropdown-item">Edit Attendance</a>';
                   $btn .= '<a href="' . route("teacher.myclass.completed.attendance_log", $row->routine_id) . '" class="dropdown-item">Attendance Log</a>';
+
+                $btn .= '</div>';  
               } else {
-                  $btn .= '<a href="javascript:void(0);" class="dropdown-item change-status" data-id="">--</a>';
-              }
+
+                
+                 $btn .= '<a href="javascript:void(0)" class="btn btn-sm btn-icon text-secondary" data-title="'.$row->title.'"><i class="fa-solid fa-circle-arrow-up fa-2x"></i></a>';
+                 
+                 if(permissionCheck(['under_development','All Permission'])) {
+                  $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" 
+                      href="'.route('teacher.routine.completed_lesson_plan',$row->routine_id).'" 
+                      style="float: right"><i class="ti ti-subtask"></i>
+                    </a>';
+                 }
+
+                  $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="text-primary ti ti-dots-vertical"></i>
+                  </a>
+                 <div class="dropdown-menu dropdown-menu-end m-0">
+                 <a href="javascript:void(0);" class="dropdown-item btn-label-secondary">Edit Attendance</a>
+                 <a href="javascript:void(0);" class="dropdown-item btn-label-secondary">Attendance Log</a>
+                 </div>';                 
+                  
+                }
       
-              $btn .= '</div>';
-          } 
-          else {
-              $btn .= '<a href="javascript:void(0)" class="btn btn-sm btn-icon text-primary form-open" title="View Location" data-action="' . route('teacher.myclass.scheduled.view_location', $row->routine_header_id) . '" data-title="' . $row->title . '">
-                          <i class="fa-solid fa-location-dot fa-2x"></i>
-                       </a>';
+              
+          } else {
+              $btn .= '<a href="javascript:void(0)" class="btn btn-sm btn-icon text-primary form-open" title="View Location"
+              data-action="'.route("teacher.myclass.scheduled.view_location", array($row->routine_header_id, $row->routine_id)).'?type=completed">
+                <i class="fa-solid fa-location-dot fa-2x"></i>
+              </a>';
+              if(permissionCheck(['under_development','All Permission'])) {
+                $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" 
+                              href="'.route('teacher.routine.completed_lesson_plan',$row->routine_id).'" 
+                              style="float: right"><i class="ti ti-subtask"></i>
+                            </a>';
+              }
       
               $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
                           <i class="text-primary ti ti-dots-vertical"></i>
-                       </a>
-                       <div class="dropdown-menu dropdown-menu-end m-0">
-                           <a href="' . route("teacher.attandance", $row->routine_id) . '" class="dropdown-item">Edit Attendance</a>
-                       </div>';
+                       </a>';
+
+            if($row->is_conducted == 'y'){
+              $btn .= '<div class="dropdown-menu dropdown-menu-end m-0">
+                  <a href="' . route("teacher.attandance", $row->routine_id) . '?route=myclass-completed" class="dropdown-item">Edit Attendance</a>
+              </div>';
+            }
+            if($row->is_conducted == 'n'){
+              $btn .= '<div class="dropdown-menu dropdown-menu-end m-0">
+                  <a href="javascript:void(0);" class="dropdown-item btn-label-secondary">Edit Attendance</a>
+              </div>';
+            } else {
+              $btn .= '<div class="dropdown-menu dropdown-menu-end m-0">
+                  <a href="javascript:void(0);" class="dropdown-item btn-label-secondary">Edit Attendance</a>
+              </div>';
+            }
+                    
+                       
           }
         
             $btn .= '</div>';
@@ -657,10 +643,8 @@ class MyClassController extends Controller
           })
 
           ->addColumn('schedule', function($row) {
-            $btn = '<div>'.date('d-m-Y', strtotime($row->date)).'</div>
-                    <small class="text-muted">'.date("h:i A", strtotime($row->start_time)).'</small>
-                  ';
-            return $btn;
+             return '<div>' . date('d-m-Y', strtotime($row->date)) . '</div>
+                          <small class="text-muted">' . date("h:i A", strtotime($row->start_time)) . ' - ' . date("h:i A", strtotime($row->end_time)) . '</small>';
           })          
           ->rawColumns(['class_name','status','action','time','schedule','class_type','program'])
           ->make(true);
@@ -711,6 +695,125 @@ class MyClassController extends Controller
     }
     return view(view_teacher.'.myclass.play_recording', $this->data);
   }
+  public function myclass_lessonPlan(Request $request)
+  {
+    $this->data['title'] = 'My Classes';
+    $this->data['parent_title'] = __('adminstaticword.Routine');
+    $this->data['route_list'] = route('routine.index');
+    return view(view_teacher.'.myclass.myclass_lesson_plan',$this->data); 
+        
+  }
+  public function myclass_addlessonPlan(Request $request)
+  {
+    $this->data['title'] = 'My Classes';
+    $this->data['parent_title'] = __('adminstaticword.Routine');
+    $this->data['route_list'] = route('routine.index');
+    return view(view_teacher.'.myclass.add_lesson',$this->data); 
+        
+  }
+  public function myclass_showModalLessonPlan(Request $request)
+  {
+    $returnHTML = view(view_teacher.'.myclass.add_lesson_view')->render();
+    return response()->json(array('success' => true, 'html'=>$returnHTML) );        
+  }
+  public function myclass_showModalLessonPlan_view(Request $request)
+  {
+    $returnHTML = view(view_teacher.'.myclass.add_lesson_view_details')->render();
+    return response()->json(array('success' => true, 'html'=>$returnHTML) );        
+  }
 
+
+  public function showMeeting(Request $request)
+  {
+      return view(view_teacher.'.myclass.zoom', [
+      ]);
+  }
+
+  public function clearZoomSession()
+  {
+      session()->forget(['success', 'sdkKey', 'sdkSecret', 'meetingId', 'passWord', 'userId', 'userName', 'role']);
+      return response()->json(['success' => true]);
+  }
+  public function myclass_lessonPlan_live(Request $request)
+  {
+    $this->data['title'] = 'My Classes';
+    $this->data['parent_title'] = __('adminstaticword.Routine');
+    $this->data['route_list'] = route('routine.index');
+    return view(view_teacher.'.myclass.myclass_lesson_plan_live',$this->data); 
+        
+  }
+
+  public function completed_lesson_plan(Request $request, $routine_id)
+  {
+    $this->data['title'] = 'My Classes';
+    $this->data['parent_title'] = __('adminstaticword.Routine');
+    $this->data['route_list'] = route('routine.index');
+    $this->data['routine_details'] = RoutineModel::find($routine_id);
+    return view(view_teacher.'.myclass.completed_lesson_plan', $this->data);
+  }
+  public function endQuiz(Request $request)
+  {
+    $formHtml = view(view_teacher . '.myclass.end_quiz')->render();
+    return response()->json(['html' => $formHtml, 'action' => route('teacher.course.end_quiz')]);
+  }
+  public function routine_incomplete(Request $request)
+  {
+    $formHtml = view(view_teacher . '.myclass.routine_incomplete')->render();
+    return response()->json(['html' => $formHtml, 'action' => route('teacher.course.routine_incomplete')]);
+  }
+  public function viewResponse(Request $request)
+  {
+    $formHtml = view(view_teacher . '.myclass.view_response')->render();
+    return response()->json(['html' => $formHtml, 'action' => route('teacher.course.view_response')]);
+  }
+  public function view_quiz_review(Request $request)
+  {
+    $this->data['title'] = 'My Classes';
+    $this->data['parent_title'] = __('adminstaticword.Routine');
+    $this->data['route_list'] = route('routine.index');
+    return view(view_teacher.'.myclass.view_quiz_review',$this->data); 
+        
+  }
+  public function quiz_response(Request $request)
+  {
+    $this->data['title'] = 'My Classes';
+    $this->data['parent_title'] = __('adminstaticword.Routine');
+    $this->data['route_list'] = route('routine.index');
+    return view(view_teacher.'.myclass.quiz_response',$this->data); 
+        
+  }
+
+  public function view_submissions(Request $request)
+  {
+    $userId = Auth::user()->id;
+    
+    $this->data['title'] = 'My Classes';
+    $this->data['parent_title'] = __('adminstaticword.Routine');
+    $this->data['route_list'] = route('routine.index');
+    return view(view_teacher.'.myclass.view_submissions',$this->data);
+    
+  }
+
+  public function view_results(Request $request)
+  {
+    $userId = Auth::user()->id;
+    
+    $this->data['title'] = 'My Classes';
+    $this->data['parent_title'] = __('adminstaticword.Routine');
+    $this->data['route_list'] = route('routine.index');
+    return view(view_teacher.'.myclass.view_results',$this->data);
+    
+  }
+
+  public function post_quiz_review(Request $request)
+  {
+    $userId = Auth::user()->id;
+    
+    $this->data['title'] = 'My Classes';
+    $this->data['parent_title'] = __('adminstaticword.Routine');
+    $this->data['route_list'] = route('routine.index');
+    return view(view_teacher.'.myclass.post_quiz_review',$this->data);
+    
+  }
   
 }

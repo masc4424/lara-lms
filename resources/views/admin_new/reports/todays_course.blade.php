@@ -84,7 +84,7 @@
 
           <th>Location</th>
           <th>Teacher</th>
-          <th>Student Attendence</th>
+          <th>Student Attendance</th>
           
         </tr>
       </thead>
@@ -98,7 +98,7 @@
           <td>{{$value->end_time}}</td>
           <td>{{$value->routine_type}}</td>
 
-          <td>{{$value->location}}</td>
+          <td>{{$value->location_name}}</td>
           <td>{{$value->fname}} {{$value->mname}} {{$value->lname}}</td>
 
           <td>

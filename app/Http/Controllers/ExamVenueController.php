@@ -36,7 +36,7 @@ use App\Country;
 use App\Models\VenueModel;
 use App\Models\ExamScheduleDetailsModel;
 use App\Models\ExamScheduleVenueModel;
-
+use App\Models\ActivityLog;
 
 class ExamVenueController extends Controller
 {
@@ -72,7 +72,7 @@ class ExamVenueController extends Controller
                       <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
 
                       <div class="dropdown-menu dropdown-menu-end m-0">
-                        <a href="'.route("exam_venue.assign_exam_venue",$row->examination_schedule_details_id).'" class="dropdown-item change-status" data-action=>'."View Venue".'</a>
+                        <a href="'.route("exam_venue.assign_exam_venue",$row->examination_schedule_details_id).'" class="dropdown-item change-status" data-action=>'."Add Venue Name".'</a>
                                               
 
                       </div>
@@ -106,25 +106,16 @@ class ExamVenueController extends Controller
         {
           sleep(1);
           
-            $result = VenueModel::all();
+          $result = VenueModel::leftJoin('adm_tran_exam_schedule_venue as esv', function ($join) use ($id) {
+            $join->on('esv.venue_id', '=', 'adm_tran_venue.venue_id')
+                 ->where('esv.examination_schedule_details_id', '=', $id);
+          })
+        ->whereNull('esv.exam_schedule_venue_id')
+        ->select('adm_tran_venue.*')
+        ->get();
 
             return DataTables::of($result)
             ->addIndexColumn()
-            ->addColumn('action', function($row){
-              $btn = '';
-              if(permissionCheck(['exam_venue.edit','All Permission'])){
-              $btn = '<div class="d-inline-block">
-                        <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-
-                        <div class="dropdown-menu dropdown-menu-end m-0">
-                          <a href="'.route("venue.edit_venue",$row->venue_id).'" class="dropdown-item change-status"><i class="text-primary ti ti-eye"></i> view Question</a>
-                          
-                        </div>
-                      </div>';
-              }
-              return $btn;
-            })
-            ->rawColumns(['action'])
             ->make(true);
 
         }
@@ -184,6 +175,8 @@ class ExamVenueController extends Controller
               $examScheduleVenue->created_by = Auth::User()->id;
 
               $examScheduleVenue->save();
+              $insertId = $examScheduleVenue->exam_schedule_venue_id;
+              ActivityLog::create_activity_log('create', 'Exam Schedule Venue', $insertId);         
             }
 
             

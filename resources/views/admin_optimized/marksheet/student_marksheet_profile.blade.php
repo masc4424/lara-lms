@@ -1,7 +1,17 @@
-@extends(view_admin.'/layouts.master')
-@section('title', 'Marksheet')
+@extends(theme_admin.'/layouts.master')
+@section('title', __('adminstaticword.SemesterGradeCard'))
 @section('body')
-
+@section('stylesheets')
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-select-bs5/select.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.min.css")}}' />
+@endsection
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
   <span class="alert-icon alert-icon-lg text-success me-2">
@@ -21,57 +31,58 @@
 @php Session::forget('success'); @endphp
 @endif
 <div class="row">
-  <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4">
-
-      <div>
-      <h6 class="card-header"><i class="ti ti-arrow-left me-1"></i>View Marksheet</h6>
-
-      <span class="fs-tiny">Jan 2024 - July 2025 (Odd Term)</span>
-            <i class="ti ti-circle-filled fs-tiny ms-1 mt-1"></i>
-            <span class="ms-1 fs-tiny">B.Tech in Civil Engineering 2025-2029</span>
-              <i class="ti ti-circle-filled fs-tiny ms-1 mt-1"></i>
-            <span class="ms-1 fs-tiny">All Semesters</span>
-    </div>
-
-
-
-      <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
-
-        <div>
-          <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="program_id" data-next-url=""  data-allow-clear="true">
-          <option value="">Kabir Sahani</option>        
-          </select>
-        </div>
-
-
-                  <a href="#" class="btn btn-primary"><i class="ti ti-plus me-1"></i>Print</a>
-                  
-                
+  <div class="d-flex justify-content-between">
+    <h4 class="card-header">
+      <a href="{{route('grading-certificate.marksheet.new_marksheet')}}">
+        <i class="ti ti-arrow-left text-muted"></i>
+      </a>
+      {{ __('adminstaticword.View') }} {{ __('adminstaticword.SemesterGradeCard') }}
+      <div class="mx-4 text-black mt-xxl-n2">
+        <small>{{$term->term_name}}</small> 
+        <small>&bull;</small>
+        <small>{{$university_program->name}}</small> 
+        <small>&bull;</small>
+        <small>{{$program->name}}</small>
       </div>
+    </h4>
+    <div class="align-items-md-end d-flex gap-2 justify-content-end">
+      <div>
+        <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="program_id" data-allow-clear="true">
+          <option value="">{{$student->student_name}}</option>        
+        </select>
+      </div>
+      <a href="{{route('student_marksheet_print.marksheet_print', $program_student_id)}}" class="btn btn-primary"><i class="ti ti-printer me-1"></i>Print</a>        
     </div>
   </div>
 </div>
-
-
-<div class="row">                
-  <div class="col-xl-4 col-lg-5 col-md-5 order-1 order-md-0 mt-4">
+<div class="row mt-3">                
+  <div class="col-xl-4 col-lg-5 col-md-5 order-1 order-md-0">
     <div class="card mb-4">
       <div class="card-body">
         <div class="customer-avatar-section">
           <div class="d-flex align-items-center flex-column">
-            <img class="img-fluid rounded my-3" src="../../images/logo/Login_screen_background_image_1.png" height="110" width="110" alt="User avatar">
+            <!-- @if(!empty($user->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$user->user_img))
+              <img src="{{AWS_PATH_SHOW}}/profile_img/{{$user->user_img}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
+            @else
+              {!! default_user_profile_image($user['short_name'] ?? 'NA', 'w-px-100 h-px-100', 'uploadedAvatar') !!}
+            @endif -->
+            @if(!empty($student) && !empty($student->user_img))
+              <img src="{{ AWS_PATH_SHOW }}/profile_img/{{$student->user_img}}" alt="Avatar" class="d-block w-px-100 h-px-100 rounded-circle" height="110" width="110">
+            @else
+              <div class="d-flex align-items-center justify-content-center rounded bg-label-primary text-white w-px-100 h-px-100" style="font-size: 2.5rem;">
+              {{ strtoupper($student->student_short_name) }}
+              </div>
+            @endif
             <div class="customer-info text-center">
-              <h4 class="mb-1">Kabir Sahani</h4>
-              <small>AU102938</small><i class="ti ti-circle-filled fs-tiny ms-1 mt-0"></i>
-              <a href="javascript:void(0);" data-action="{{route('grading-certificate.marksheet.grade_details',1)}}" data-title="Grade Details" class="form-open">O</a>
-              <button type="button" class="btn btn-label-success waves-effect btn-sm">Pass</button>
+              <h4 class="mb-1">{{$student->student_name}}</h4>
+              <small>{{$student->identification_number}}</small> 
+              <!-- &bull;
+              <a aria-controls="offcanvasEnd" class="side_modal_open text-primary cursor-pointer" data-action="{{route('grading-certificate.marksheet.grade_details')}}">O</a>
+              <div class="badge bg-label-success my-xxl-n2">Pass</div> -->
             </div>
           </div>
         </div>
-
-
-        <div class="flex-wrap my-4">
+        <div class="flex-wrap my-2">
           <div class="d-flex align-items-center gap-2 mb-">
             <div class="">
               <div class="avatar-initial rounded">
@@ -79,7 +90,7 @@
               </div>
             </div>
             <div class="gap-0 d-flex flex-column user-profile-details">
-              <small>B.Tech in Civil Engineering 2025-2029</small>
+              <small>{{$university_program->name}}</small>
             </div>
           </div>
           <div class="d-flex align-items-center gap-2 mb-3">
@@ -89,23 +100,22 @@
               </div>
             </div>
             <div class="gap-0 d-flex flex-column user-profile-details">
-              <small>Semester I</small>
+              <small>{{$program->name}}</small>
             </div>
           </div>
         </div>
-
-        <div class="d-flex justify-content-center">
-          <span>PERFORMANCE</span>
+        <div class="d-flex gap-3 mx-4 px-5 mt-xxl-n4">
+          <img src="{{ asset('images/default/Rectangleleft.png') }}" alt="img" class="img-fluid w-20 mb-4 h-100" style="margin-top: 15px;">
+          <small class="my-2">PERFORMANCE</small>
+          <img src="{{ asset('images/default/Rectangleright.png') }}" alt="img" class="img-fluid w-20 mb-4 h-100" style="margin-top: 15px;">
         </div>
-
-
-        <div class="d-flex justify-content-around flex-wrap my-4">
+        <div class="d-flex justify-content-around flex-wrap">
           <div class="d-flex align-items-center gap-2">
             <div class="avatar1">
               SGPA
             </div>
             <div class="gap-0 d-flex flex-column">
-              <span class="badge bg-label-primary">9.8</span>
+              <span class="badge bg-label-primary">{{ $gradecardprint['sgpa'] }}</span>
             </div>
           </div>
           <div class="d-flex align-items-center gap-2">
@@ -113,7 +123,7 @@
               CGPA
             </div>
             <div class="gap-0 d-flex flex-column">
-              <span class="badge bg-label-primary">9.8</span>
+              <span class="badge bg-label-primary">N/A</span>
             </div>
           </div>
           <div class="d-flex align-items-center gap-2">
@@ -121,45 +131,39 @@
               Score
             </div>
             <div class="gap-0 d-flex flex-column">
-              <span class="badge bg-label-primary">97%</span>
+              <span class="badge bg-label-primary">N/A</span>
             </div>
           </div>
         </div>
-
       </div>
     </div>
   </div>
-  <div class="col-xl-8 col-lg-7 col-md-7 order-0 order-md-1 mt-4">
+  <div class="col-xl-8 col-lg-7 col-md-7 order-0 order-md-1">
     <div class="card">
-      <div class="card-datatable table-responsive" data-page="{{__('adminstaticword.Marksheet')}}">
-        <table class="datatables-ajax table table-bordered">
+      <div class="card-datatable table-responsive" data-ajax-url="{{ route('grading-certificate.marksheet.student_marksheet_profile', ['program_student_id' => $program_student_id]) }}" data-page="{{__('adminstaticword.Marksheet')}}">
+        <table class="datatables-ajax table">
           <thead>
             <tr>
               <th>Course</th>
-              <th>type</th>
-              <th>credit</th>
-              <th>marks</th>
-              <th>grade</th>
+              <th>Type</th>
+              <th>Credit</th>
+              <th>Marks</th>
+              <th>Grade</th>
             </tr>
           </thead>
-          
-        
         </table>
       </div>
     </div>
   </div>
 </div>
-
-
-
-
-
-
+@endsection
+@section('scriptsLib')
+  <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables-bootstrap5.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
 @endsection
 @section('scripts')
-<script>
-  var columns = [0,1];
-  var title = '';
-</script>
-<script src='{{asset(theme."assets/page/student_marksheet_profile.js?v=".time())}}'></script>
+  <script src='{{asset(theme."assets/page/student_marksheet_profile.js?v=".time())}}'></script>
 @endsection

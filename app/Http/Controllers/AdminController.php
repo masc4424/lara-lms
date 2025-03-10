@@ -25,8 +25,7 @@ use App\RoutineModel;
 use App\RoutineHeaderModel;
 use App\ExaminationModel;
 use App\AccountWiseDataFetchModel;
-
-
+use App\Models\ActivityLog;
 
 
 
@@ -473,11 +472,11 @@ $upcoming_task_count = DB::table('adm_tran_examination as e')
     ->where(function ($query) {
         // Logic for `q` and `a`
         $query->where(function ($subQuery) {
-            $subQuery->whereIn('e.exam_type', ['q', 'a'])
+            $subQuery->whereIn('e.exam_type', ['q', 'a', 'e'])
                      ->where('cscs.is_active', 'y');
-        })
+        });
         // Include `e` without additional conditions
-        ->orWhere('e.exam_type', 'e');
+        //->orWhere('e.exam_type', 'e');
     })
     ->whereNotNull('e.start_time')
     ->whereNotNull('e.end_at')
@@ -632,19 +631,30 @@ $upcoming_task = DB::table('adm_tran_examination as e')
           $this->data['active_terms'] = Terms::getClientTermsCount();
           $this->data['active_examination'] = ExaminationModel::getClientExaminationCount(Auth::User()->client_id);
           $this->data['new_active_terms'] = Terms::where('is_admission','y')->first();
-          $this->data['announcement_list'] =  DB::table('adm_tran_announcements as ca')
-                                                ->join('users as u','u.id','ca.created_by')
-                                                ->leftJoin('adm_mst_section as s','s.section_id','ca.section_id')
-                                                ->leftJoin('courses as c','c.id','ca.course_id')
-                                                ->leftJoin('adm_mst_university_program_course as upc','upc.mst_courses_id','c.mst_courses_id')
-			                                          ->leftJoin('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
-                                                ->leftJoin('adm_mst_program as p','p.program_id','ca.program_id')
-                                                ->where('ca.client_id', Auth::User()->client_id)
-                                                ->select('ca.*','s.name as section_name','c.title as c_title','up.name as p_name','ca.is_active')
-                                                ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by")
-                                                ->orderBy('ca.publish_on', 'desc')
-                                                ->limit(10)
-                                                ->get();        
+          
+          $announcement_list =  DB::table('adm_tran_announcements as ca')
+                                ->join('users as u','u.id','ca.created_by')
+                                ->leftJoin('adm_mst_section as s','s.section_id','ca.section_id')
+                                ->leftJoin('courses as c','c.id','ca.course_id')
+                                ->leftJoin('adm_mst_university_program_course as upc','upc.mst_courses_id','c.mst_courses_id')
+                                ->leftJoin('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
+                                ->leftJoin('adm_mst_program as p','p.program_id','ca.program_id')
+                                ->where('ca.client_id', Auth::User()->client_id);
+
+                                if(!empty($parentChildAccount)){
+                                $announcement_list = $announcement_list->where(function($con) use($parentChildAccount){
+                                    $con->whereIn('ca.academic_struct_id',$parentChildAccount)->orWhereNull('ca.academic_struct_id');
+                                    });
+                                }
+
+                                $announcement_list = $announcement_list->select('ca.*','s.name as section_name','c.title as c_title','up.name as p_name','ca.is_active')
+                                ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by")
+                                ->orderBy('ca.publish_on', 'desc')
+                                ->limit(10)
+                                ->get();
+
+            $this->data['announcement_list'] = $announcement_list;            
+
             $subQuery = DB::table('adm_tran_routine as r')
                           ->join('courses as c', 'c.id', '=', 'r.course_id')
                           ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'c.mst_courses_id')

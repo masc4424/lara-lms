@@ -26,7 +26,7 @@ use App\ModuleModel;
 use Spatie\Permission\Models\Role;
 use App\PermissionsModel;
 use App\User;
-
+use App\Models\ActivityLog;
 
 
 
@@ -259,6 +259,7 @@ class RoleController extends Controller
           $insertId = $data->client_role_id;
           if($insertId)
           {
+            ActivityLog::create_activity_log('create', 'Client Role', $insertId);          
             $role = RoleModel::create(
             [
               'name' => $spatie_unique_name, 
@@ -273,6 +274,8 @@ class RoleController extends Controller
               'is_teacher_spacific'=>($request->role_specific_user==3) ? 'y' : 'n',
             ]);
             $role->save();
+            $roleInsertId = $role->id;
+            ActivityLog::create_activity_log('create', 'Role', $roleInsertId);          
             DB::commit();
             Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Role')]));
             Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->role_name]));
@@ -331,6 +334,7 @@ class RoleController extends Controller
           'updated_by'=>Auth::User()->id
         ];
         $saveClientRole->update($saveData);
+        ActivityLog::create_activity_log('update', 'Client Role', $this->data['getPerInfo']->client_role_id);          
         $data = RoleModel::where('client_role_id',$this->data['getPerInfo']->client_role_id)->first();
         $is_update = RoleModel::where('id',$data->id)->update(
           [
@@ -341,6 +345,7 @@ class RoleController extends Controller
             'is_teacher_spacific'=>($request->role_specific_user==3) ? 'y' : 'n',
           ]
         );
+        ActivityLog::create_activity_log('update', 'Role', $data->id);          
         if($saveClientRole->client_role_id || $is_update)
         {
           DB::commit();
@@ -404,6 +409,7 @@ class RoleController extends Controller
         $is_delete = RoleModel::deleteRole($role_id);
         if($is_delete)
         {
+          ActivityLog::create_activity_log('delete', 'Role', $role_id);          
           DB::commit();
           return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Role')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>$data2->role_name])]);
         }
@@ -443,6 +449,7 @@ class RoleController extends Controller
             $data2 = ClientRoleModel::findOrFail($data->client_role_id);
             $data->is_active = $request->status;
             $data->save();
+            ActivityLog::create_activity_log('change status', 'Role', $request->id);          
             DB::commit();
             $status_change = ['module'=>__('adminstaticword.Role'),'title'=>$data2->role_name];
             return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
@@ -513,7 +520,10 @@ class RoleController extends Controller
         if($insertId)
         {
 
+          ActivityLog::create_activity_log('create', 'Create Role', $insertId);          
           $role = Role::create(['name' => $spatie_unique_name,'guard_name'=>'web','system_create'=>'n','client_id'=>Auth::User()->client_id,'client_role_id'=>$insertId]);
+          $roleId = $role->id;
+          ActivityLog::create_activity_log('create', 'Role', $roleId);          
 
           DB::commit();
 
@@ -1021,15 +1031,16 @@ class RoleController extends Controller
     $isExist = RoleHasPermissionsModel::where(['permission_id'=>$permission_id,'role_id'=>$role_id])->exists();
     if(!$isExist)
     {
-      RoleHasPermissionsModel::insert($input);
+      $insertId = RoleHasPermissionsModel::insertGetId($input);
       $parent_id = PermissionsModel::where('id',$permission_id)->first()->parents_id;
       /*give parent permission on this role*/
       if(!RoleHasPermissionsModel::where(['permission_id'=>$parent_id,'role_id'=>$role_id])->exists())
       {
         $input['permission_id'] = $parent_id;
         $input['role_id'] = $role_id;
-        $insertId = RoleHasPermissionsModel::insert($input);
+        $insertId = RoleHasPermissionsModel::insertGetId($input);
       }
+      ActivityLog::create_activity_log('create', 'Role Permissions', $insertId);          
     }
   }
 
@@ -1048,7 +1059,8 @@ class RoleController extends Controller
 
         
 
-        $insertId = RoleHasPermissionsModel::insert($input);
+        $insertId = RoleHasPermissionsModel::insertGetId($input);
+        ActivityLog::create_activity_log('create', 'Role Permissions', $insertId);          
 
         /*get parent id*/
 
@@ -1068,7 +1080,7 @@ class RoleController extends Controller
 
 
 
-          $insertId = RoleHasPermissionsModel::insert($input);
+          $insertId = RoleHasPermissionsModel::insertGetId($input);
 
         }
 
@@ -1081,7 +1093,7 @@ class RoleController extends Controller
         if($insertId)
         {
 
-          
+          ActivityLog::create_activity_log('create', 'Role Permissions', $insertId);          
 
           DB::commit();
 
@@ -1121,6 +1133,7 @@ class RoleController extends Controller
     if($isExist)
     {
       $isDelete = RoleHasPermissionsModel::where($input)->delete();
+      ActivityLog::create_activity_log('delete', 'Role Has Permissions', '-100');          
     }   
   }
 
@@ -1146,7 +1159,8 @@ class RoleController extends Controller
       if($isDelete)
       {
 
-       
+        ActivityLog::create_activity_log('create', 'Role Has Permissions', '-100');          
+
 
         DB::commit();
 
@@ -1254,6 +1268,7 @@ class RoleController extends Controller
         $isUpdate = $user->update($input);
 
         if ($isUpdate) {
+            ActivityLog::create_activity_log('update', 'Users', $user_id);          
             DB::commit();
             
             // Call stored procedure

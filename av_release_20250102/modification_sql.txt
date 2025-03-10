@@ -1,39 +1,24 @@
-1. ALTER TABLE `adm_tran_rubric` ADD `tran_gc_marking_scheme_id` INT NULL DEFAULT NULL AFTER `section_id`;
-2. ALTER TABLE `adm_mst_result_formate_marks_divition` ADD `description` VARCHAR(255) NOT NULL AFTER `credit`;
-
-2. ALTER TABLE `adm_mst_result_formate_marks_divition` CHANGE `result_formate_header_id` `result_formate_header_id` INT NULL DEFAULT NULL;
+ALTER TABLE `adm_mst_result_formate_marks_divition` CHANGE `result_formate_header_id` `result_formate_header_id` INT NULL DEFAULT NULL;
  
- ALTER TABLE `adm_mst_result_formate_marks_divition` ADD `course_id` INT NULL DEFAULT NULL COMMENT 'this is an active course' AFTER `result_formate_header_id`;
+ALTER TABLE `adm_tran_ind_grade_book` CHANGE `course_id` `course_id` INT NULL DEFAULT NULL COMMENT 'active course';
+ 
+ALTER TABLE `adm_tran_ind_grade_book` CHANGE `tran_gc_marking_scheme_id` `tran_gc_marking_scheme_id` INT NULL DEFAULT NULL;
+
+
+
  
 
 3. ALTER TABLE `adm_mst_examination_configuration` ADD `is_graded_exam` ENUM('y','n') NOT NULL DEFAULT 'n' AFTER `exam_method`; 
 
-4. ALTER TABLE `adm_tran_ind_grade_book` CHANGE `course_id` `course_id` INT NULL DEFAULT NULL COMMENT 'active course';
-
-5. ALTER TABLE `adm_tran_ind_grade_book` ADD `total_marks` INT NOT NULL AFTER `course_id`;
-
 6. ALTER TABLE `adm_mst_examination_configuration` ADD `attachment_allow_for_subjective_exam` ENUM('y','n') NOT NULL DEFAULT 'y' AFTER `is_graded_exam`;
-
-7. UPDATE `master_setup_header` SET `name` = 'Grading Scheme' WHERE `master_setup_header`.`id` = 11;
-ALTER TABLE `adm_mst_courses` ADD `result_formate_header_id` INT NULL DEFAULT NULL AFTER `award_id`;
-
-8. ALTER TABLE `adm_tran_ind_grade_book` CHANGE `tran_gc_marking_scheme_id` `tran_gc_marking_scheme_id` INT NULL DEFAULT NULL;
 
 9. ALTER TABLE `adm_mst_examination_configuration` ADD `integrated_course_id` INT NOT NULL COMMENT 'when grading exam create for a course in out side' AFTER `is_graded_exam`;
 
-10. ALTER TABLE `adm_mst_gc_marking_scheme_header` ADD `is_show_in_details` ENUM('y','n') NOT NULL DEFAULT 'y' AFTER `gc_marking_scheme_header_id`;
+7. UPDATE `master_setup_header` SET `name` = 'Grading Scheme' WHERE `master_setup_header`.`id` = 11;
 
-11. ALTER TABLE `adm_tran_ind_grade_book` ADD `data_origin` ENUM('s','m') NOT NULL DEFAULT 's' COMMENT '\'s\'->system genarated;\'m\'->menual' AFTER `get_score`;
-
-
+10. ALTER TABLE `adm_mst_courses` ADD `result_formate_header_id` INT NULL DEFAULT NULL AFTER `award_id`;
 
 
 
+12.ALTER TABLE `adm_mst_courses` ADD `department_id` INT NULL DEFAULT NULL AFTER `academic_struct_id`;
 
-
-
-
-
-===========================remainder migration=============
-
-1.adm_tran_rubric table modified

@@ -34,6 +34,7 @@
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.min.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/typeahead-js/typeahead.min.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/spinkit/spinkit.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.css")}}' />
 
     @yield('stylesheets')
     <!-- Custom CSS -->
@@ -329,7 +330,7 @@
                       </li>
                       <li>
                         <a class="dropdown-item" href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                          <i class="ti ti-logout me-2 ti-sm"></i>
+                          <i class="ti ti-logout-2 me-2 ti-sm"></i>
                           <span class="align-middle">Log Out</span>
                         </a>
                         <form id="logout-form" action="{{ route('logout') }}" method="POST">
@@ -338,12 +339,14 @@
                       </li>
                     </ul>
                   </li>
-                  <li>
-                   {{-- <a class="dropdown-item" href="{{route('chat')}}"> !--}}
-                    <a target="__blank" class="dropdown-item" href="{{route('chat')}}">
-                      <i class="menu-icon tf-icons ti ti-messages"></i>
-                    </a>
-                  <li>
+                  @if(permissionCheck(['chat_function','All Permission']))
+                    <li>
+                    {{-- <a class="dropdown-item" href="{{route('chat')}}"> !--}}
+                      <a target="__blank" class="dropdown-item" href="{{route('chat')}}">
+                        <i class="menu-icon tf-icons ti ti-messages"></i>
+                      </a>
+                    <li>
+                  @endif
                   <!--/ User -->
                 </ul>
               </div>
@@ -408,6 +411,40 @@
                   </form>
                 </div>
               </div>
+              <div class="modal fade" data-id="exportModal" data-bs-backdrop="static" tabindex="-1" style="display: none;" aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-centered">
+                  <form class="modal-content" id="export-form" method="post" action="" enctype="multipart/form-data">
+                    {{ csrf_field() }}
+                    <div class="modal-header justify-content-center">
+                      <h5 class="modal-title text-center" id="backDropModalTitle"></h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                      
+                    </div>
+                    <div class="modal-footer justify-content-center">
+                      <button type="submit" class="btn btn-primary waves-effect waves-light">Download Now</button>
+                      <button type="button" class="btn btn-label-primary waves-effect" data-bs-dismiss="modal">
+                        {{ __('adminstaticword.cancel') }}
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+              <div class="modal fade" data-id="previewModal" data-bs-backdrop="static" tabindex="-1" style="display: none;" aria-hidden="true">
+                <div class="modal-dialog modal-xl modal-dialog-centered">
+                  <form class="modal-content" id="export-form" method="post" action="" enctype="multipart/form-data">
+                    {{ csrf_field() }}
+                    <div class="modal-header justify-content-center">
+                      <h5 class="modal-title text-center" id="backDropModalTitle"></h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                      
+                    </div>
+                  </form>
+                </div>
+              </div>
               <div class="modal fade" data-id="firstLoginModal" data-bs-backdrop="static" tabindex="-1" style="display: none;" aria-hidden="true">
                 <div class="modal-dialog modal-lg modal-dialog-centered">
                   <div class="modal-content">
@@ -425,6 +462,14 @@
                   </div>
                 </div>
               </div>
+
+
+              <div class="offcanvas offcanvas-end side_modal w-50" data-id="common_sideModal" tabindex="-1" id="offcanvasEnd" aria-labelledby="offcanvasEndLabel" aria-modal="true" role="dialog">
+                <div class="side_modal_body" style="max-height: 100vh; overflow-y: auto;">
+                </div>
+              </div>
+
+
             </div>
             <!-- / Content -->
 
@@ -468,6 +513,8 @@
     <script src='{{asset(theme."assets/vendor/libs/i18n/i18n.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/typeahead-js/typeahead.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/js/menu.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.js")}}'></script>
+
     <!-- endbuild -->
 
     <!-- Vendors JS -->

@@ -31,15 +31,34 @@
               <iframe width="100%" height="380px" src="{{$embeddedURL}}"></iframe>
             </div>
           @elseif($course_structure_content_session->code=='quiz' || $course_structure_content_session->code=='assignment')
-            <div class="d-flex mt-4 justify-content-center">
-            @php $exam_status = getexaminationState($course_structure_content_session->media_content,Auth::User()->id); @endphp
-            @if($exam_status && $exam_status->exam_scheduled_status=='resume_exam')
-            <form class="pre-process-examination" name="pre_process_examination" method="post" action="{{route('myexams.resume_exam',['slug' => str_slug($course_structure_content_session->media_title), 'id' => $course_structure_content_session->media_content])}}">{{csrf_field()}}<button type="submit" name="processed_examination" class="btn btn-label-primary btn-sm me-1 d-inline-flex px-4 waves-effect"><i class="ti ti-arrow-right ti-sm me-1"></i> Resume {{ucfirst($course_structure_content_session->code)}}</button></form>
-            @else
-            <form class="pre-process-examination" name="pre_process_examination" method="post" action="{{route('myexams.preprocessing',['slug' => str_slug($course_structure_content_session->media_title), 'id' => $course_structure_content_session->media_content])}}">{{csrf_field()}}<button type="submit" name="processed_examination" class="btn btn-label-primary btn-sm me-1 d-inline-flex px-4 waves-effect"><i class="ti ti-arrow-right ti-sm me-1"></i> Start {{ucfirst($course_structure_content_session->code)}}</button></form>
-            @endif
-            @if($exam_status && $exam_status->exam_scheduled_status=='completed' && $exam_status->exam_type=='a')
-              <a href="{{route('teacher.examination.student_summary',$course_structure_content_session->media_content)}}" class="btn btn-label-success btn-sm me-1 d-inline-flex px-4 waves-effect"><i class="ti ti-eye ti-sm me-1"></i> Check Paper</a>
+          <div class="d-flex">
+            @if(!$isExpired)
+                <span class="btn btn-label-primary btn-sm">{{ $expirationMessage }}</span>
+              @else
+               <span class="btn btn-label-secondary btn-sm">Expired for students</span>
+              @endif
+          </div>  
+          <div class="d-flex mt-4 justify-content-center">
+            @php $exam_status = getexaminationState($course_structure_content_session->media_content); @endphp
+            @if(isset($exam_status) && $exam_status)
+              @if($exam_status->exam_scheduled_status=='completed')
+
+                @if($exam_status->result_publish_type=='i' || $exam_status->result_process_status == 'c')
+                <button type="button" class="btn btn-sm me-1 btn-label-success">Result already Published</button>
+                @else
+                <button type="button" class="btn btn-sm me-1 btn-label-warning">{{ __('Result Not Yet Published') }}</button>
+                @endif
+
+              @elseif($exam_status->exam_scheduled_status=='expired')
+                <button type="button" name="processed_examination" class="btn btn-sm me-1 btn-label-danger">{{ __('Expired') }}</button>
+
+              @elseif($exam_status->exam_scheduled_status=='upcoming')
+                <button type="button" name="processed_examination" class="btn btn-sm me-1 btn-label-info">{{ __('Upcoming') }}</button>
+
+              @elseif($exam_status->exam_scheduled_status=='yet_to_start')
+                <form class="pre-process-examination" name="pre_process_examination" method="post" action="{{route('myexams.preprocessing',['slug' => str_slug($course_structure_content_session->media_title), 'id' => $course_structure_content_session->media_content])}}">{{csrf_field()}}<button type="submit" name="processed_examination" class="btn btn-label-primary btn-sm me-1 d-inline-flex px-4 waves-effect"><i class="ti ti-arrow-right ti-sm me-1"></i> Start {{ucfirst($course_structure_content_session->code)}}</button></form>
+
+              @endif
             @endif
             </div>
           @elseif($course_structure_content_session->code=='link')

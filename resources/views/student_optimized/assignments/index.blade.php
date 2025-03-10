@@ -6,6 +6,7 @@
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-select-bs5/select.bootstrap5.min.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.min.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
 @endsection
 @section('body')
 
@@ -116,7 +117,7 @@
             </div>
             !--}}
 
-            <div class="col-md-2 mb-3">
+            <!-- <div class="col-md-2 mb-3">
               <div class="form-group">
                 <select id="exam_type" name="exam_type" class="form-select select2 filter_multi" data-placeholder="{{ __('adminstaticword.category') }}">
                   {{--<option value="">Category</option>!--}}
@@ -125,12 +126,12 @@
                   <option value="a">{{ __('adminstaticword.Assignment') }}</option>
                 </select>
               </div>
-            </div>
+            </div> -->
 
             <div class="col-md-2 mb-3">
               <div class="form-group">
                 <select id="exam_status" name="exam_status" class="form-select select2 filter_multi" data-placeholder="{{ __('adminstaticword.Status') }}">
-                  <option value="">{{ __('adminstaticword.Status') }}</option>
+                  <option value="All {{ __('adminstaticword.Status') }}">All {{ __('adminstaticword.Status') }}</option>
                   <option value="completed">{{ __('adminstaticword.Completed') }}</option>
                   <option value="upcoming">{{ __('adminstaticword.Upcoming') }}</option>
                   <option value="expired">{{ __('adminstaticword.Expired') }}</option>
@@ -144,7 +145,7 @@
               <a href="" class="btn btn-label-primary waves-effect">
                 Reset
               </a>
-              <button class="btn btn-primary waves-effect waves-light m-1" type="button" id="filter">
+              <button class="btn btn-primary waves-effect waves-light m-1" type="button" name="search" id="search" >
                 {{ __('adminstaticword.Search') }}
               </button>
             </div>
@@ -177,6 +178,7 @@
 @endsection
 
 @section('scriptsLib')
+  <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables-bootstrap5.min.js")}}'></script>
 @endsection
 

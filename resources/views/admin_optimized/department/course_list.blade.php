@@ -175,7 +175,7 @@
                 <?php $j++ ?>
                 @endforeach
                 <tr>
-                  <td class="text-center"  colspan="7"><b>TOTAL</b></td>
+                  <td class="text-center"  colspan="8"><b>TOTAL</b></td>
                   <td class="text-center"><b>{{intval($t)}}</b></td>
                   <td class="text-center"><b>{{intval($ct)}}</b></td>
                 </tr> 
@@ -194,7 +194,7 @@
           <img src="{{ asset('images/default/no_course.png') }}" alt="No Courses Assigned" class="img-fluid w-20 mb-4">
       </div>
         <h5 class="card-title">No courses assigned in programs.</h5>
-        @if(permissionCheck(['program_update','All Permission']))
+        @if(permissionCheck(['assign_course_to_program','All Permission']))
           <p class="card-text">Click on the button below to assign courses.</p>
           <a href="{{route('department.AssignNewCourse', $program_id)}}" class="btn btn-primary waves-effect waves-light"  
             data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.course') }} {{ __('adminstaticword.Assign') }}"> 

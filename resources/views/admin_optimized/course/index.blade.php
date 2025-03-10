@@ -34,6 +34,11 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">     
       <h5 class="card-header">{{__('adminstaticword.Active')}} {{ __("adminstaticword.Courses") }}</h5>
+      <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
+        @if(permissionCheck(['active_course_export','All Permission']))
+        <button type="button" class="btn btn-label-primary waves-effect form-export" data-title="Export {{__('adminstaticword.Active')}} {{__('adminstaticword.Course')}} as xls file" data-action="{{route('course.export_criteria')}}"><i class="ti ti-file-export me-1"></i> Export {{__('adminstaticword.Active')}} {{__('adminstaticword.Course')}}</button>
+        @endif
+      </div>
     </div>
   </div>
 </div>
@@ -130,7 +135,17 @@
               <input type="text" name="name" id="name" value="" placeholder="Name" class="form-control" maxlength="30">
             </div>
             <div class="col-md-3 mb-3">
-              <input type="text" name="code" id="code" value="" placeholder="code" class="form-control" maxlength="15">
+              <input type="text" name="code" id="code" value="" placeholder="Code" class="form-control" maxlength="15">
+            </div>
+            <div class="col-md-3 mb-3">
+              <select id="academic_struct_id" name="academic_struct_id" data-allow-clear="true" data-placeholder="All Accounts" class="form-select select2">
+                <option value="">All Accounts</option>
+                @if(isset($academic_structure) && !empty($academic_structure))
+                  @foreach($academic_structure as $strc)
+                  <option value="{{$strc->academic_struct_id}}" {{(isset($row) && ($strc->academic_struct_id==$row->academic_struct_id)) ? 'selected="selected"' : ''}}>{{$strc->name}}</option>
+                  @endforeach
+                @endif
+              </select>
             </div>
           </div>
           <div class="justify-content-center mt-3 text-center">
@@ -145,7 +160,7 @@
   </div>
 </div>
 <div class="card">
-  <div class="card-datatable table-responsive">
+  <div class="card-datatable">
     <table class="datatables-ajax table">
       <thead>
         <tr>

@@ -75,15 +75,47 @@ $have_same_marks = isset($examination_configuration_details) ? ($examination_con
 				<input type="hidden" name="exam_type" value="{{$exam_type_arr[$exam_type]}}">
 				<div class="card card-hover-border-gray mb-3">
 					<div class="card-body">
+						<div class="col-md-12">
+							<div class="form-group mb-3">
+								<label class="form-label" for="name">{{ __('adminstaticword.Title') }} <span class="text-danger">*</span></label>
+								<input type="text" name="name" value="" class="form-control" placeholder="{{ __('adminstaticword.exam_title_placeholder')}} {{$exam_type_text}}">
+							</div>
+						</div>
+
+						@if(permissionCheck(['grading_scheme_list','All Permission']))
+							<div class="col-md-12">
+								<div class="form-group mb-3" id="exam_graded_type_container">
+									<small>BASIC SETTINGS</small>
+									<br>
+									<div class="form-check form-check-inline">
+										<input class="form-check-input" type="radio" name="is_graded_exam" id="inlineRadio1" value="y">
+										<label class="form-check-label" for="inlineRadio1">Graded</label>
+									</div>
+									<div class="form-check form-check-inline">
+										<input class="form-check-input" type="radio" name="is_graded_exam" id="inlineRadio2" value="n" checked>
+										<label class="form-check-label" for="inlineRadio2">Non-Graded</label>
+									</div>
+								</div>
+							</div>
+						@endif
+
 						<div class="col-md-12 d-none">
 							<div class="form-group mb-3" id="exam_config_type_container">
 								<div class="form-check form-check-inline">
-									<input class="form-check-input" type="radio" name="exam_config_type" id="inlineRadio1" value="M" checked>
-									<label class="form-check-label" for="inlineRadio1">{{ __('adminstaticword.manual') }}</label>
+									<input class="form-check-input" type="radio" name="exam_config_type" id="inlineRadio3" value="M" checked>
+									<label class="form-check-label" for="inlineRadio3">{{ __('adminstaticword.manual') }}</label>
 								</div>
 								<div class="form-check form-check-inline">
-									<input class="form-check-input" type="radio" name="exam_config_type" id="inlineRadio2" value="FT">
-									<label class="form-check-label" for="inlineRadio2">{{ __('adminstaticword.from_template') }}</label>
+									<input class="form-check-input" type="radio" name="exam_config_type" id="inlineRadio4" value="FT">
+									<label class="form-check-label" for="inlineRadio4">{{ __('adminstaticword.from_template') }}</label>
+								</div>
+							</div>
+						</div>
+						<div class="col-md-12 mt-2">
+							<div class="form-group mb-3 online_off_line">
+								<div class="form-check-inline">
+									<input class="form-check-input me-1" type="checkbox" name="attachment_allow_for_subjective_exam" id="attachment_allow_for_subjective_exam" value="y" checked/>
+									<label class="form-check-label" for="attachment_allow_for_subjective_exam"> {{ __('adminstaticword.allowed_subjective_questions') }} ?</label>
 								</div>
 							</div>
 						</div>
@@ -98,12 +130,7 @@ $have_same_marks = isset($examination_configuration_details) ? ($examination_con
 								</select>
 							</div>
 						</div>
-						<div class="col-md-12">
-							<div class="form-group mb-3">
-								<label class="form-label" for="name">{{ __('adminstaticword.Title') }} <span class="text-danger">*</span></label>
-								<input type="text" name="name" value="" class="form-control" placeholder="{{ __('adminstaticword.exam_title_placeholder')}} {{$exam_type_text}}">
-							</div>
-						</div>
+						
 						<div class="row">
 							<div class="col-md col-xs-12" id="exam_schedule_type_container">
 								<div class="form-group mb-2">

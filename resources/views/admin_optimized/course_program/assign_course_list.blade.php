@@ -36,14 +36,14 @@
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">    
       <h5 class="card-header">{{__('adminstaticword.Semester')}} : {{$programs_details->name}}</h5>
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
-        @if(permissionCheck(['course.assign_active_course','All Permission']))
+        <!-- @if(permissionCheck(['course.assign_active_course','All Permission']))
         <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('courseprogram.assign_course',$programs_details->program_id)}}" data-title="{{ __('adminstaticword.Assign') }} {{ __('adminstaticword.Term') }} -> {{ __('adminstaticword.Course') }}">
           <i class="ti ti-plus me-1"></i>Assign New {{ __("adminstaticword.Course") }}
         </a>
         @endif
         @if(permissionCheck(['bulkimport','All Permission']))
           <button type="button" class="btn btn-label-primary waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','active_course')}}" data-title='Bulk Import - {{ __("adminstaticword.active_course") }}'><i class="ti ti-upload me-1"></i> Bulk Upload</button>
-        @endif
+        @endif -->
       </div>
     </div>
   </div>
@@ -56,7 +56,7 @@
           <th>{{ __('adminstaticword.SlNo') }}</th>
           <th>{{ __('adminstaticword.Term') }}</th>
           <th>{{ __('adminstaticword.Assign') }} {{ __('adminstaticword.Courses') }}</th>
-          <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+          <!-- <th class="text-center">{{ __('adminstaticword.Action') }}</th> -->
         </tr>
       </thead>
     </table>

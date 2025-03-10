@@ -17,11 +17,13 @@ use Illuminate\Http\Request;
 
 Route::prefix('arivoo')->group(function (){
 	/* Authendication */
+  Route::post('preLoginInfo', 'Api\Auth\LoginController@preLoginInfo');
 	Route::post('login', 'Api\Auth\LoginController@login');
 	Route::post('refresh', 'Api\Auth\LoginController@refresh');
 	Route::post('forgotPassword', 'Api\Auth\LoginController@forgotApi');
 	Route::post('validateOtp', 'Api\Auth\LoginController@verifyApi');
 	Route::post('resetPassword', 'Api\Auth\LoginController@resetApi');
+  Route::post('uploadClientLogo', 'Api\Auth\LoginController@uploadClientLogo');
 
 	/* App Version */
 	Route::post('getAppVersion','Api\Auth\LoginController@getAppVersion');

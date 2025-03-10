@@ -13,7 +13,7 @@
                      <div class="accordion-header align-items-center d-flex justify-content-between m-2 row">
                        <div>
 
-                       	<h6>{{$co->name}}</h6>
+                       	<h6>CO{{$co->co_order}}</h6>
                       {{$co->description}}
 
                    		</div>

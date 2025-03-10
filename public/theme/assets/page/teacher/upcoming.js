@@ -20,11 +20,11 @@ $(function () {
           },
           columns: [
               { data: 'class_name', name: 'class_name', width: '20%' },
-              { data: 'status', name: 'status', width: '20%' },
-              { data: 'class_type', name: 'class_type', width: '15%' },
+              { data: 'status', name: 'status', width: '8%' },
+              { data: 'class_type', name: 'class_type', width: '8%' },
               { data: 'program', name: 'program', width: '15%' },
               { data: 'schedule', name: 'schedule', width: '15%' },
-              { data: 'time', name: 'time', width: '15%' },
+              { data: 'time', name: 'time', width: '30%' },
               { data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center" }
           ],
           columnDefs: [
@@ -175,4 +175,31 @@ $(function () {
   });
 
 
+  $(document).on('click', '#joinMeetingzoom', function() {
+    let routineId = $(this).data('routine_id');
+    var zoomJoinUrl = zoomfstJoin.replace(':routine_id', routineId);
+    let $this = $(this);
+    $this.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Joining...');
+
+    $.ajax({
+        url: zoomJoinUrl,
+        type: "GET",
+        success: function(response) {
+          $this.prop('disabled', false).html('Join');
+          window.open(zoomPage, "_blank");
+          setTimeout(function() {
+            $.ajax({
+                url: clearZoomSession,
+                type: "GET",
+                success: function() {
+                    console.log("Zoom session cleared");
+                }
+            });
+          }, 2 * 60 * 1000);
+        },
+        error: function(error) {
+          console.log("Error creating Zoom meeting:", error.responseJSON);
+        }
+    });
+  });
 });
