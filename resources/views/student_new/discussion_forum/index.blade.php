@@ -160,10 +160,12 @@
             <small>All</small>
         </a>
 
+        @if(permissionCheck(['filter_discussion_by_you','All Permission']) )
         <a href="{{ route('student.discussion_forum.index', ['filter' => 'By You']) }}" 
             class="btn rounded-pill {{ request('filter') == 'By You' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2 filter-btn">
             <small>By You</small>
         </a>
+        @endif
         <a href="{{ route('student.discussion_forum.index', ['filter' => 'Following']) }}" 
             class="btn rounded-pill {{ request('filter') == 'Following' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2 filter-btn">
             <small>Following</small>
@@ -184,7 +186,7 @@
                     <span id="dropdownMenuButton{{ $discussion->forum_post_id }}" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;">
                         <i class="fa fa-ellipsis-h"></i>
                     </span>
-                    @if(permissionCheck(['discussion_delete','All Permission']) || permissionCheck(['discussion_edit','All Permission']))
+                    @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_delete','All Permission']) || permissionCheck(['discussion_edit','All Permission']))
                         <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton{{ $discussion->forum_post_id }}">
                             @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_edit','All Permission']))
                                 <li><a class="dropdown-item btn  waves-effect waves-light form-open" href="{{ route('student.discussion_forum.edit', ['id' => $discussion->forum_post_id]) }}" data-title="Edit Discussion"><i class="fa fa-pencil"></i> Edit</a></li>
