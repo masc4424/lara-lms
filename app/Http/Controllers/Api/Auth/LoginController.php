@@ -153,6 +153,7 @@ class LoginController extends BaseController
 								$request->request->add([
                   'clientId' => $authUser->client_id,
                   'domain' => $client_info->domain,
+                  'ums_domain' => $client_info->ums_domain,
                   'web_secret_key'  =>  $client_info->web_secret_key,
                   'user_type_mobile' => $authUser->user_type_mobile != NULL ? $authUser->user_type_mobile : 's',
                   'role'  => $role,
