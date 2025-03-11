@@ -159,6 +159,12 @@ class UserController extends BaseController
 					if($user){
 						$user->update(['password' => Hash::make($request->newPassword)]);
 						$user->save();
+						/*Activity Log Start*/
+            $logInfo['referral_id'] = Auth::user()->id;
+            $logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+            $logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+            ActivityLog::create_activity_logAPI('password_update', 'User', $logInfo);
+						/*Activity Log End*/
 						return $this->sendResponse('','', 'array');
 					}
 				}
@@ -329,7 +335,14 @@ class UserController extends BaseController
         {
           DB::commit();       
 
-          DB::select('call parent_to_child_account_structure_mobile('.Auth::User()->id.')');          
+          DB::select('call parent_to_child_account_structure_mobile('.Auth::User()->id.')');    
+					
+					/*Activity Log Start*/
+					$logInfo['referral_id'] = Auth::user()->id;
+					$logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+					$logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+					ActivityLog::create_activity_logAPI('update_role', 'User', $logInfo);
+					/*Activity Log End*/
 
           return $this->sendResponse('','', 'array');
         }

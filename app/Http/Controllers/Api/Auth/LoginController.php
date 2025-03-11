@@ -20,6 +20,7 @@ use Validator;
 use Hash;
 
 use App\Helpers\ImageHelper;
+use App\Models\ActivityLog;
 
 class LoginController extends BaseController
 {
@@ -162,6 +163,13 @@ class LoginController extends BaseController
 								RefreshToken::whereNotIn('access_token_id',function($query) {
 										$query->select('id as access_token_id')->from('oauth_access_tokens');
 								})->delete();
+								
+								/*Activity Log Start*/
+								$logInfo['referral_id'] = $authUser->id;
+								$logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+								$logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+								ActivityLog::create_activity_logAPI('User login', 'Auth', $logInfo);
+								/*Activity Log End*/
 								return $this->issueToken($request, 'password'); 
 							}
 							else

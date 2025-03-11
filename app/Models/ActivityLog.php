@@ -61,13 +61,14 @@ class ActivityLog extends Model
     }
 
 
-    public static function create_activity_logAPI($action,$category,$log_info=array())
+    public static function create_activity_logAPI($action,$category,$log_info=array(),$user_id=null)
     {       
       $request = request();
       $ip = (isset($log_info['ip']) && $log_info['ip']) ? $log_info['ip'] : $request->ip();
       $userAgent = (isset($log_info['user_agent']) && $log_info['user_agent']) ? $log_info['user_agent'] : $request->header('User-Agent');
       
       $location = 'Unknown';
+
       try {
         $response = Http::get("http://ip-api.com/json/{$ip}");
         if ($response->successful()) {
@@ -86,8 +87,8 @@ class ActivityLog extends Model
           'ip_address' => $ip,
           'location' => $location,
           'user_agent' => $userAgent,
-          'created_by' => Auth::user()->id,
-          'updated_by' => Auth::user()->id,
+          'created_by' => ($user_id) ? $user_id : Auth::user()->id,
+          'updated_by' => ($user_id) ? $user_id : Auth::user()->id,
           'referral_id'=>$log_info['referral_id']
       ]);
     }
