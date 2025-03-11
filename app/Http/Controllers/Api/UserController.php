@@ -95,6 +95,7 @@ class UserController extends BaseController
           if($user){
             $user->update($updateData);
             $user->save();
+            ActivityLog::create_activity_log('update', 'User', Auth::user()->id);
             return $this->sendResponse('','', 'array');
           }
         }
