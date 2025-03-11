@@ -695,7 +695,11 @@ class DiscussionController extends Controller
         ]);
     
         if (!$request->filled('comment') && !$request->filled('audio_blob')) {
-            return response()->json(['error' => 'Either a comment or an audio file is required.'], 400);
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json(['error' => 'Either a comment or an audio file is required.'], 400);
+            }
+            
+            return redirect()->back()->with('error', 'Either a comment or an audio file is required.');
         }
     
         try {

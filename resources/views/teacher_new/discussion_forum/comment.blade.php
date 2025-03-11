@@ -10,11 +10,18 @@
                 <input type="hidden" name="parent_forum_post_comment" value="{{ $parentCommentId ?? 0 }}"> <!-- Added Parent Comment ID -->
 
                 <div class="comment-input-group d-flex align-items-center w-100" style="gap: 8px; max-width: 1000px;">
-                    <div class="user-avatar-wrapper">
-                        <div class="user-avatar me-2">
-                            <span class="user-avatar-initial rounded-circle bg-label-success">
-                                {{ substr(Auth::user()->name ?? 'U', 0, 1) }}
-                            </span>
+                <div class="user-avatar-wrapper">
+                        <div class="badge bg-label-success me-2 rounded-circle user-avatar">
+                            @if(!empty(Auth::user()->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/' . Auth::user()->user_img))
+                                <img src="{{ AWS_PATH_SHOW }}/profile_img/{{ Auth::user()->user_img }}" 
+                                    alt="User Avatar" 
+                                    class="rounded-circle avatar_size_comment"
+                                    style="height: 35px; width: 35px;">
+                            @else
+                                <span class="user-avatar-initial rounded-circle bg-label-success">
+                                    {{ strtoupper(substr(Auth::user()->full_name ?? 'U', 0, 1)) }}
+                                </span>
+                            @endif
                         </div>
                     </div>
                     <div class="flex-grow-1" style="max-width: 70%; width: 100%;">
