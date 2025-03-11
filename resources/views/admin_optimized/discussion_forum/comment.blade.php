@@ -72,7 +72,7 @@
                 <input type="hidden" name="forum_post_id" value="{{ $discussion->forum_post_id }}">
                 <input type="hidden" name="parent_forum_post_comment" value="{{ $parentCommentId ?? 0 }}"> <!-- Added Parent Comment ID -->
 
-                <div class="comment-input-group d-flex align-items-center">
+                <div class="comment-input-group d-flex align-items-center w-100" style="gap: 8px; max-width: 1000px;">
                     <div class="user-avatar-wrapper">
                         <div class="user-avatar me-2">
                             <span class="user-avatar-initial rounded-circle bg-label-success">
@@ -80,8 +80,9 @@
                             </span>
                         </div>
                     </div>
-                    
-                    <input type="text" id="commentTextBox" name="comment" class="form-control me-2" placeholder="Write a Comment..." >
+                    <div class="flex-grow-1" style="max-width: 70%; width: 100%;">
+                        <input type="text" id="commentTextBox" name="comment" class="form-control me-2" placeholder="Write a Comment..." >
+                    </div>
                     <i class="audio-record-btn ti ti-microphone ti-sm cursor-pointer me-2" id="startRecording"></i>
                     <i class="audio-delete-btn ti ti-trash ti-sm cursor-pointer me-2 text-danger" id="deleteRecording" style="display:none"></i>
 

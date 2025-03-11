@@ -52,7 +52,7 @@ class DiscussionController extends Controller
         $topics = $request->input('topics', ''); 
 
     
-        $query = ForumPost::select('adm_forum_post.*', 'users.full_name as created_by_name')
+        $query = ForumPost::select('adm_forum_post.*', 'users.full_name as created_by_name', 'users.user_img')
             ->join('users', 'users.id', '=', 'adm_forum_post.created_by')
             ->where('adm_forum_post.client_id', $clientId)
             ->orderBy('adm_forum_post.created_at', 'desc');
@@ -156,6 +156,8 @@ class DiscussionController extends Controller
             $discussion->user_has_liked = !is_null($userLike);
             $discussion->user_has_followed = $userHasFollowed;
 
+            $discussion->user_img = $discussion->user_img;
+
             return $discussion;
         });
         $creators = \DB::table('adm_forum_post as fp')
@@ -193,7 +195,7 @@ class DiscussionController extends Controller
     {
         $userId = Auth::id(); 
         
-        $discussion = ForumPost::select('adm_forum_post.*', 'users.full_name as created_by_name')
+        $discussion = ForumPost::select('adm_forum_post.*', 'users.full_name as created_by_name', 'users.user_img')
             ->join('users', 'users.id', '=', 'adm_forum_post.created_by')
             ->where('adm_forum_post.forum_post_id', $id)
             ->first();
@@ -268,6 +270,7 @@ class DiscussionController extends Controller
         $discussion->totalLikes = $totalLikes;
         $discussion->hasLiked = !is_null($userLike);
         $discussion->user_has_liked = !is_null($userLike);
+        $discussion->user_img = $discussion->user_img;
 
         $pinnedCommentIds = ForumCommentPin::where('forum_post_id', $id)
             ->where('is_active', 'y')
@@ -286,7 +289,16 @@ class DiscussionController extends Controller
             $comment['number_like'] = ForumPostComment::where('forum_post_comment_id', $comment['forum_post_comment_id'])->value('number_like') ?? 0;
             $comment['number_dis_like'] = ForumPostComment::where('forum_post_comment_id', $comment['forum_post_comment_id'])->value('number_dis_like') ?? 0;
             $comment['audio_blob'] = ForumPostComment::where('forum_post_comment_id', $comment['forum_post_comment_id'])->value('audio_blob') ?? null;
+            $comment['user_img'] = $comment['user_img'] ?? null;
+
+            // $userHasLikedComment = ForumPostCommentLikeDetails::where([
+            //     'forum_post_comment_id' => $comment['forum_post_comment_id'],
+            //     'created_by' => $userId,
+            //     'is_like' => 'y'
+            // ])->exists();
             
+            // $comment['user_has_liked'] = $userHasLikedComment;
+
         
             $isPinned = $pinnedCommentIds->where('forum_post_comment_id', $comment['forum_post_comment_id'])->first();
             $comment['is_pinned'] = !is_null($isPinned);
@@ -298,13 +310,16 @@ class DiscussionController extends Controller
                 $comment['pinned_by_name'] = null;
             }
             $comment['original_name'] = $comment['full_name'];
+            $comment['user_img'] = $comment['user_img'];
             if ($comment['created_by'] == $userId) {
                 $comment['full_name'] = 'You';
             }
+            // dd($comment);
 
         
             return (object) $comment; 
         });
+        
     
 
         // $sortedComments = $processedComments->sortBy(function($comment) {
@@ -1247,8 +1262,9 @@ class DiscussionController extends Controller
             ActivityLog::create_activity_log('delete', 'Discussion Forum Comment', $forumCommentId);
 
             DB::commit();
+            
 
-            return response()->json(['success' => trans('flash.Deleted',['module'=>__('Comment')]), 'success_details' => trans('flash.DeletedSuccessfully')]);            
+            return response()->json(['success' => trans('flash.Deleted',['module'=>__('Comment')]), 'success_details' => trans('flash.DeletedSuccessfully', ['title'=>'comment'])]);            
 
         } catch (\Exception $e) {
             DB::rollBack();
