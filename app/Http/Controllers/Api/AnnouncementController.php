@@ -12,6 +12,7 @@ use DB;
 use Validator;
 use App\Models\Api\AnnouncementModel;
 use App\Models\Api\AnnouncementUserModel;
+use App\Models\ActivityLog;
 
 class AnnouncementController extends BaseController
 {
@@ -78,7 +79,12 @@ class AnnouncementController extends BaseController
 						}
             
             DB::commit();
-    
+					/*Activity Log Start*/
+					$logInfo['referral_id'] = Auth::user()->id;
+					$logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+					$logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+					ActivityLog::create_activity_logAPI('Announcement Status update', 'Announcement', $logInfo);
+					/*Activity Log End*/
           return $this->sendResponse('','', 'array');
         }   
         catch(Exception $e) {   
