@@ -206,7 +206,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 						</div>
 					</div>
 					<div class="col-md-6  partial-marks-container">
-						<div class="form-group mb-3">
+						<!-- <div class="form-group mb-3">
 							<label for="exampleInputDetails">Have Partial Marks?  <span class="text-danger">*</span> </label>
 								<select class="form-control js-example-basic-single have-partial-marks effect" name="have_partial_marks[{{$i}}]" required>
 								<option value="on" {{$have_partial_marks == 'on' ? 'selected' : ''}}>Yes</option>
@@ -216,6 +216,17 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 						<div class="form-group mb-3">
 							<label for="exampleInputDetails">Partial Marks(%)</label>
 							<input value="{{$partial_marks}}" name="partial_marks[{{$i}}]" type="number" min="0" maxlength="60" max="100" class="form-control partial-marks effect_on" placeholder=""  @if($have_partial_marks == 'off') disabled="disabled" @endif oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
+						</div> -->
+						<div class="form-group mb-3">
+							<label for="exampleInputDetails">Partial Mark Rules</label>
+							<select class="form-control js-example-basic-single" name="partial_marks">
+							<option value="">Select partial mark rules</option>
+								@foreach($partial_mark_rules as $rule)
+									<option value="{{ $rule->partial_mark_rules_id }}" {{ isset($partial_marks) && $partial_marks == $rule->partial_mark_rules_id ? 'selected' : '' }}>
+										{{ $rule->name }}
+									</option>
+								@endforeach
+							</select>
 						</div>
 					</div>
 
@@ -368,7 +379,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 						</div>
 
 						<div class="row partial-marks-container">
-							<div class="col-md-6">
+							<!-- <div class="col-md-6">
 								<div class="form-group mb-3">
 									<label for="exampleInputDetails">Have Partial Marks?  <span class="text-danger">*</span> </label>
 									<select class="form-control js-example-basic-single have-partial-marks effect" name="have_partial_marks[{{$i}}]" required>
@@ -381,6 +392,19 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 								<div class="form-group mb-3">
 									<label for="exampleInputDetails">Partial Marks(%)</label>
 									<input value="{{$partial_marks}}" name="partial_marks[{{$i}}]" type="number" class="form-control partial-marks effect_on" placeholder=""  @if($have_partial_marks == 'off') disabled="disabled" step="1" @endif required min="0" maxlength="60" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
+								</div>
+							</div> -->
+							<div class="col-md-6">
+								<div class="form-group mb-3">
+									<label for="exampleInputDetails">Partial Mark Rules</label>
+									<select class="form-control js-example-basic-single" name="partial_marks[{{$i}}]">
+									<option value="">Select partial mark rules</option>
+										@foreach($partial_mark_rules as $rule)
+											<option value="{{ $rule->partial_mark_rules_id }}" {{ isset($partial_marks) && $partial_marks == $rule->partial_mark_rules_id ? 'selected' : '' }}>
+												{{ $rule->name }}
+											</option>
+										@endforeach
+									</select>
 								</div>
 							</div>
 						</div>

@@ -845,8 +845,7 @@ class ExamSetupController extends Controller
 
     				'question_marks'=>!empty($request->input('question_marks')[$i])?$request->input('question_marks')[$i]:NULL,
     				'negative_marks'=>!empty($request->input('negative_marks')[$i])?$request->input('negative_marks')[$i]:NULL,
-    				// 'partial_marks'=>!empty($request->input('partial_marks')[$i])?$request->input('partial_marks')[$i]:NULL,
-            'partial_marks' => ($request->input('have_partial_marks')[$i] == 'on' && !empty($request->input('partial_mark_rule_id')[$i])) ? $request->input('partial_mark_rule_id')[$i] : NULL,
+    				'partial_marks'=>!empty($request->input('partial_marks')[$i])?$request->input('partial_marks')[$i]:NULL,
             'duration_in_minutes'=>$duration_in_minutes,
 
          //   'endtimealert_duration'=>!empty($request->input('endtimealert_duration')[$i])?$request->input('endtimealert_duration')[$i]:NULL,
@@ -1144,8 +1143,7 @@ class ExamSetupController extends Controller
             'pass_marks'=>!empty($request->input('pass_marks')[$i])?$request->input('pass_marks')[$i]:NULL,
             'question_marks'=>!empty($request->input('question_marks')[$i])?$request->input('question_marks')[$i]:NULL,
             'negative_marks'=>!empty($request->input('negative_marks')[$i])?$request->input('negative_marks')[$i]:NULL,
-            // 'partial_marks'=>!empty($request->input('partial_marks')[$i])?$request->input('partial_marks')[$i]:NULL,
-            'partial_marks'=>!empty($request->input('have_partial_marks')[$i])?$request->input('partial_mark_rule_id')[$i] : NULL,
+            'partial_marks'=>!empty($request->input('partial_marks')[$i])?$request->input('partial_marks')[$i]:NULL,
 
             'duration_in_minutes'=>$duration_in_minutes,
 
@@ -1159,7 +1157,7 @@ class ExamSetupController extends Controller
             //'created_by'=>Auth::User()->id
           ];
 
-          //dd($examConfigurationDetailsData);
+          // dd($examConfigurationDetailsData);
           //Insert exam configuration details data and return insert id
           if($examination_configuration_details_id)
           {

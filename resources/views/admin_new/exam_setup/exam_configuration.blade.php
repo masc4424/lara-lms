@@ -289,7 +289,7 @@ $exam_method = $exam_method;
 						</div>
 					</div>
 					<div class="form-group mt-2 px-1">
-						<select name="partial_mark_rule_id[{{$i}}]" id="partial_mark_rule_id{{$i}}" class="form-select form-select-sm select2 partial-marks" {{$have_partial_marks == 'off' ? 'disabled' : ''}}>
+						<select name="partial_marks[{{$i}}]" id="partial_marks{{$i}}" class="form-select form-select-sm select2 partial-marks" {{$have_partial_marks == 'off' ? 'disabled' : ''}}>
 							<option value="">Select partial mark rules</option>
 							@foreach($partial_mark_rules as $rule)
 							<option value="{{ $rule->partial_mark_rules_id }}" 
@@ -448,7 +448,7 @@ $exam_method = $exam_method;
 						<input value="{{$partial_marks}}" name="partial_marks[{{$i}}]" type="number" step="0.01" min="0" class="form-control partial-marks effect_on" placeholder="Enter a partial mark %" @if($have_partial_marks == 'off') disabled="disabled" @endif />
 					</div> -->
 					<div class="form-group mt-2 px-1">
-						<select name="partial_mark_rule_id[{{$i}}]" id="partial_mark_rule_id{{$i}}" class="form-select form-select-sm select2 partial-marks" {{$have_partial_marks == 'off' ? 'disabled' : ''}}>
+						<select name="partial_marks[{{$i}}]" id="partial_marks{{$i}}" class="form-select form-select-sm select2 partial-marks" {{$have_partial_marks == 'off' ? 'disabled' : ''}}>
 							<option value="">Select partial mark rules</option>
 							@foreach($partial_mark_rules as $rule)
 							<option value="{{ $rule->partial_mark_rules_id }}" 
