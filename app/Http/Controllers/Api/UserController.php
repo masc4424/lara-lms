@@ -58,7 +58,10 @@ class UserController extends BaseController
 				if($user){
 					$user->update($updateData);
 					$user->save();
-          ActivityLog::create_activity_log('update', 'User', Auth::user()->id);
+          $logInfo['referral_id'] = Auth::user()->id;
+          $logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+          $logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+          ActivityLog::create_activity_logAPI('update', 'User', $logInfo);
 					return $this->sendResponse('','', 'array');
 				}
 			}
@@ -95,7 +98,10 @@ class UserController extends BaseController
           if($user){
             $user->update($updateData);
             $user->save();
-            ActivityLog::create_activity_log('update', 'User', Auth::user()->id);
+            $logInfo['referral_id'] = Auth::user()->id;
+            $logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+            $logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+            ActivityLog::create_activity_logAPI('update', 'User', $logInfo);
             return $this->sendResponse('','', 'array');
           }
         }

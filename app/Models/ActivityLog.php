@@ -61,28 +61,34 @@ class ActivityLog extends Model
     }
 
 
-    public static function create_activity_logAPI($action, $category,$log_info)
+    public static function create_activity_logAPI($action,$category,$log_info=array())
     {       
+      $request = request();
+      $ip = (isset($log_info['ip']) && $log_info['ip']) ? $log_info['ip'] : $request->ip();
+      $userAgent = (isset($log_info['user_agent']) && $log_info['user_agent']) ? $log_info['user_agent'] : $request->header('User-Agent');
+      
+      $location = 'Unknown';
+      try {
+        $response = Http::get("http://ip-api.com/json/{$ip}");
+        if ($response->successful()) {
+          $data = $response->json();
+          if ($data['status'] === 'success') {
+              $location = $data['city'] . ', ' . $data['country'];
+          }
+        }
+      } catch (\Exception $e) {
+        \Log::error('Location detection failed: ' . $e->getMessage());
+      }
 
-        /*
-
-
-        ********* this is log_info sample data *********
-        $log_info=[
-
-            'action_taken' => 'create',
-            'category' => 'Contain create',
-            'ip_address' => '49.37.10.146',
-            'location' => 'Kolkata, India',
-            'user_agent' => 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36',
-            'created_by' => 5052,
-            'updated_by' => 5052,
-            'referral_id'=>2
-
-        ]
-
-        */
-        
-        ActivityLog::create($log_info);
+      ActivityLog::create([
+          'action_taken' => $action,
+          'category' => $category,
+          'ip_address' => $ip,
+          'location' => $location,
+          'user_agent' => $userAgent,
+          'created_by' => Auth::user()->id,
+          'updated_by' => Auth::user()->id,
+          'referral_id'=>$log_info['referral_id']
+      ]);
     }
 }
