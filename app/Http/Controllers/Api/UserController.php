@@ -14,7 +14,7 @@ use Hash;
 
 use App\User;
 use App\Models\Api\AiAttendanceModel;
-
+use App\Models\ActivityLog;
 use App\Helpers\ImageHelper;
 
 class UserController extends BaseController
@@ -58,6 +58,7 @@ class UserController extends BaseController
 				if($user){
 					$user->update($updateData);
 					$user->save();
+          ActivityLog::create_activity_log('update', 'User', Auth::user()->id);
 					return $this->sendResponse('','', 'array');
 				}
 			}
