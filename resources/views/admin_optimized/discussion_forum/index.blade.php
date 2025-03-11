@@ -197,11 +197,10 @@
                         {{ strlen($discussion->name) > 70 ? substr($discussion->name, 0, 70) . '...' : $discussion->name }}
                     </h5>
 
-                    
-                    <span id="dropdownMenuButton{{ $discussion->forum_post_id }}" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;">
-                        <i class="fa fa-ellipsis-h"></i>
-                    </span>
                     @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_delete','All Permission']) || permissionCheck(['discussion_edit','All Permission']))
+                        <span id="dropdownMenuButton{{ $discussion->forum_post_id }}" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;">
+                            <i class="fa fa-ellipsis-h"></i>
+                        </span>
                         <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton{{ $discussion->forum_post_id }}">
                             @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_edit','All Permission']))
                                 <li><a class="dropdown-item btn  waves-effect waves-light form-open" href="{{ route('discussion_forum.edit', ['id' => $discussion->forum_post_id]) }}" data-title="Edit Discussion"><i class="fa fa-pencil"></i> Edit</a></li>

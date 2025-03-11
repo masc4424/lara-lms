@@ -6,7 +6,6 @@
 
 @section('stylesheets')
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
-  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
 
 @endsection
 
@@ -262,16 +261,14 @@
                     <div class="accordion-body">
                       <div class="d-flex">
                          <span class=" text-truncate" title="{{ $comment->comment }}">{{ strlen($comment->comment) > 70 ? substr($comment->comment, 0, 70) . '...' : $comment->comment }} </span>
+
+                      </div>
                         @if($comment->audio_blob)
                             <audio class="w-50 mt-4" id="plyr-audio-player" controls>
                                 <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $comment->audio_blob }}" type="audio/mp3">
                                 Your browser does not support the audio tag.
                             </audio>
                         @endif
-
-                        
-                       
-                      </div>
                        <!-- Level 1 actions -->
                        <span class="d-flex align-items-center mt-3" style="font-size:13px;">
                             <a href="javascript:void(0);" 
@@ -362,14 +359,15 @@
                                             <div class="accordion-body">
                                             <div class="d-flex">
                                                 <span class=" text-truncate" title="{{ $reply->comment }}">{{ strlen($reply->comment) > 70 ? substr($reply->comment, 0, 70) . '...' : $reply->comment }} </span>
-                                                @if($reply->audio_blob)
-                                                    <audio class="w-50 mt-4" id="plyr-audio-player" controls>
-                                                        <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $reply->audio_blob }}" type="audio/mp3">
-                                                        Your browser does not support the audio tag.
-                                                    </audio>
-                                                @endif
-                                                
+                                               
+              
                                            </div>
+                                           @if($reply->audio_blob)
+                                                <audio class="w-50 mt-4" id="plyr-audio-player" controls>
+                                                    <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $reply->audio_blob }}" type="audio/mp3">
+                                                    Your browser does not support the audio tag.
+                                                </audio>
+                                            @endif
                                            <!-- Level 2 actions -->
                                            <span class="d-flex align-items-center mt-3" style="font-size:13px;">
                                                     <a href="javascript:void(0);" 
@@ -459,14 +457,15 @@
                                                                     <div class="accordion-body">
                                                                     <div class="d-flex">
                                                                         <span class=" text-truncate" title="{{ $subReply->comment }}">{{ strlen($subReply->comment) > 70 ? substr($subReply->comment, 0, 70) . '...' : $subReply->comment }} </span>
-                                                                        @if($subReply->audio_blob)
+                                                                        
+                                                                        
+                                                                         </div>
+                                                                         @if($subReply->audio_blob)
                                                                             <audio class="w-50 mt-4" id="plyr-audio-player" controls>
                                                                                 <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $subReply->audio_blob }}" type="audio/mp3">
                                                                                 Your browser does not support the audio tag.
                                                                             </audio>
                                                                         @endif
-                                                                        
-                                                                         </div>
                                                                          <!-- Level 3 actions -->
                                                                         <span class="d-flex align-items-center mt-3" style="font-size:13px;">
                                                                             <a href="javascript:void(0);" 
@@ -554,14 +553,15 @@
                                                                                             <div class="accordion-body">
                                                                                             <div class="d-flex">
                                                                                                 <span class=" text-truncate" title="{{ $fourthReply->comment }}">{{ strlen($fourthReply->comment) > 70 ? substr($fourthReply->comment, 0, 70) . '...' : $fourthReply->comment }} </span>
+                                                                                               
+                                                                                                
+                                                                                                </div>
                                                                                                 @if($fourthReply->audio_blob)
                                                                                                     <audio class="w-50 mt-4" id="plyr-audio-player" controls>
                                                                                                         <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $fourthReply->audio_blob }}" type="audio/mp3">
                                                                                                         Your browser does not support the audio tag.
                                                                                                     </audio>
                                                                                                 @endif
-                                                                                                
-                                                                                                </div>
                                                                                                 <!-- Level 4 actions -->
                                                                                                 <span class="d-flex align-items-center mt-3" style="font-size:13px;">
                                                                                                     <a href="javascript:void(0);" 
@@ -649,14 +649,15 @@
                                                                                                                     <div class="accordion-body">
                                                                                                                     <div class="d-flex justify-content-between">
                                                                                                                         <span class=" text-truncate" title="{{ $fifthReply->comment }}">{{ strlen($fifthReply->comment) > 70 ? substr($fifthReply->comment, 0, 70) . '...' : $fifthReply->comment }} </span>
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        </div>
                                                                                                                         @if($fifthReply->audio_blob)
                                                                                                                             <audio class="w-50 mt-4" id="plyr-audio-player" controls>
                                                                                                                                 <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $fifthReply->audio_blob }}" type="audio/mp3">
                                                                                                                                 Your browser does not support the audio tag.
                                                                                                                             </audio>
                                                                                                                         @endif
-                                                                                                                        
-                                                                                                                        </div>
                                                                                                                         <!-- Level 5 actions -->
                                                                                                                         <span class="d-flex align-items-center mt-3" style="font-size:13px;">
                                                                                                                             <a href="javascript:void(0);" 
@@ -747,7 +748,6 @@
 
 @section('scriptsLib')
   <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
-  <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
 
 @endsection
 @section('scripts')

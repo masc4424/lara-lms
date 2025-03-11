@@ -266,14 +266,13 @@
                       <div class="d-flex">
                         <span class=" text-truncate" title="{{ $comment->comment }}">{{ strlen($comment->comment) > 70 ? substr($comment->comment, 0, 70) . '...' : $comment->comment }} </span>
 
+                      </div>
                         @if($comment->audio_blob)
                             <audio class="w-50 mt-4" id="plyr-audio-player" controls>
                                 <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $comment->audio_blob }}" type="audio/mp3">
                                 Your browser does not support the audio tag.
                             </audio>
                         @endif
-
-                      </div>
                       <!-- Level 1 actions -->
                       <span class="d-flex align-items-center mt-3" style="font-size:13px;">
                             <a href="javascript:void(0);" 
@@ -365,15 +364,15 @@
                                             <div class="d-flex">
                                                 <span class=" text-truncate" title="{{ $reply->comment }}">{{ strlen($reply->comment) > 70 ? substr($reply->comment, 0, 70) . '...' : $reply->comment }} </span>
 
-                                                @if($reply->audio_blob)
-                                                    <audio class="w-50 mt-4" id="plyr-audio-player" controls>
-                                                        <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $reply->audio_blob }}" type="audio/mp3">
-                                                        Your browser does not support the audio tag.
-                                                    </audio>
-                                                @endif
                                                 <!-- Level 2 actions -->
                                                 
                                            </div>
+                                            @if($reply->audio_blob)
+                                                <audio class="w-50 mt-4" id="plyr-audio-player" controls>
+                                                    <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $reply->audio_blob }}" type="audio/mp3">
+                                                    Your browser does not support the audio tag.
+                                                </audio>
+                                            @endif
                                            <span class="d-flex align-items-center mt-3" style="font-size:13px;">
                                                     <a href="javascript:void(0);" 
                                                         class="text-black me-3 replyPersonal" 
@@ -389,7 +388,7 @@
                                                     </a>
                                                     <a href="javascript:void(0);" 
                                                         class="text-black me-3 pin-btn" 
-                                                        data-comment-id="">
+                                                        data-comment-id="{{ $reply->forum_post_comment_id }}"">
                                                         <img src="{{ asset('images/discussion/pin.svg') }}" alt="pin">
                                                     </a>
                                                     <a href="javascript:void(0);" 
@@ -463,14 +462,13 @@
                                                                     <div class="d-flex">
                                                                         <span class=" text-truncate" title="{{ $subReply->comment }}">{{ strlen($subReply->comment) > 70 ? substr($subReply->comment, 0, 70) . '...' : $subReply->comment }} </span>
 
+                                                                         </div>
                                                                         @if($subReply->audio_blob)
                                                                             <audio class="w-50 mt-4" id="plyr-audio-player" controls>
                                                                                 <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $subReply->audio_blob }}" type="audio/mp3">
                                                                                 Your browser does not support the audio tag.
                                                                             </audio>
                                                                         @endif
-                                                                        
-                                                                         </div>
                                                                          <!-- Level 3 actions -->
                                                                         <span class="d-flex align-items-center mt-3" style="font-size:13px;">
                                                                             <a href="javascript:void(0);" 
@@ -487,7 +485,7 @@
                                                                             </a>
                                                                             <a href="javascript:void(0);" 
                                                                                 class="text-black me-3 pin-btn" 
-                                                                                data-comment-id="">
+                                                                                data-comment-id="{{ $subReply->forum_post_comment_id }}"">
                                                                                 <img src="{{ asset('images/discussion/pin.svg') }}" alt="pin">
                                                                             </a>
                                                                             <a href="javascript:void(0);" 
@@ -558,14 +556,15 @@
                                                                                             <div class="accordion-body">
                                                                                             <div class="d-flex">
                                                                                               <span class=" text-truncate" title="{{ $fourthReply->comment }}">{{ strlen($fourthReply->comment) > 70 ? substr($fourthReply->comment, 0, 70) . '...' : $fourthReply->comment }} </span>
+                                                                                                
+                                                                                                
+                                                                                                </div>
                                                                                                 @if($fourthReply->audio_blob)
                                                                                                     <audio class="w-50 mt-4" id="plyr-audio-player" controls>
                                                                                                         <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $fourthReply->audio_blob }}" type="audio/mp3">
                                                                                                         Your browser does not support the audio tag.
                                                                                                     </audio>
                                                                                                 @endif
-                                                                                                
-                                                                                                </div>
                                                                                                 <!-- Level 4 actions -->
                                                                                                 <span class="d-flex align-items-center mt-3" style="font-size:13px;">
                                                                                                     <a href="javascript:void(0);" 
@@ -582,7 +581,7 @@
                                                                                                     </a>
                                                                                                     <a href="javascript:void(0);" 
                                                                                                         class="text-black me-3 pin-btn" 
-                                                                                                        data-comment-id="">
+                                                                                                        data-comment-id="{{ $fourthReply->forum_post_comment_id }}"">
                                                                                                         <img src="{{ asset('images/discussion/pin.svg') }}" alt="pin">
                                                                                                     </a>
                                                                                                     <a href="javascript:void(0);" 
@@ -653,15 +652,14 @@
                                                                                                                     <div class="accordion-body">
                                                                                                                     <div class="d-flex justify-content-between">
                                                                                                                         <span class=" text-truncate" title="{{ $fifthReply->comment }}">{{ strlen($fifthReply->comment) > 70 ? substr($fifthReply->comment, 0, 70) . '...' : $fifthReply->comment }} </span>
-
+                                                                                                                       
+                                                                                                                        </div>
                                                                                                                         @if($fifthReply->audio_blob)
                                                                                                                             <audio class="w-50 mt-4" id="plyr-audio-player" controls>
                                                                                                                                 <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $fifthReply->audio_blob }}" type="audio/mp3">
                                                                                                                                 Your browser does not support the audio tag.
                                                                                                                             </audio>
                                                                                                                         @endif
-                                                                                                                       
-                                                                                                                        </div>
                                                                                                                          <!-- Level 5 actions -->
                                                                                                                          <span class="d-flex align-items-center mt-3" style="font-size:13px;">
                                                                                                                             <a href="javascript:void(0);" 
@@ -672,13 +670,13 @@
                                                                                                                                     Reply
                                                                                                                             </a>
                                                                                                                             <a href="javascript:void(0);" 
-                                                                                                                                class="me-3 like-btn {{ $fifthreply->number_like > 0 ? 'badge bg-label-warning rounded-pill' : 'text-black' }}"
+                                                                                                                                class="me-3 like-btn {{ $fifthReply->number_like > 0 ? 'badge bg-label-warning rounded-pill' : 'text-black' }}"
                                                                                                                                 data-comment-id="{{ $fifthReply->forum_post_comment_id }}">
                                                                                                                                 <i class="fa fa-thumbs-up"></i> Like <span class="like-count">{{ $fifthReply->number_like }}</span>
                                                                                                                             </a>
                                                                                                                             <a href="javascript:void(0);" 
                                                                                                                                 class="text-black me-3 pin-btn" 
-                                                                                                                                data-comment-id="">
+                                                                                                                                data-comment-id="{{ $fifthReply->forum_post_comment_id }}"">
                                                                                                                                 <img src="{{ asset('images/discussion/pin.svg') }}" alt="pin">
                                                                                                                             </a>
                                                                                                                             <a href="javascript:void(0);" 
@@ -763,5 +761,7 @@
         var likeComment = "{{ route('teacher.discussion_forum.likeComment') }}";
         var emojiCSS = "{{ asset('vendor/emojionearea/emojionearea.css') }}";
         var emojiJS = "{{ asset('theme/assets/page/emojionearea/emojionearea.js') }}";
+        var pinComment = "{{ route('teacher.discussion_forum.pin_comment') }}";
+
    </script>
 @endsection

@@ -36,9 +36,10 @@ $('.like-btn').click(function () {
   
   $(document).on('submit', '.form-delete', function(event) {
     event.preventDefault();
-    var termText = $(this).data('title'),
-        action = $(this).attr('action'),
-        data = $(this).serialize();
+    var $form = $(this);
+    var termText = $form.data('title'),
+        action = $form.attr('action'),
+        data = $form.serialize();
   
     Swal.fire({
       title: 'Are you sure you want to delete ' + termText + ' ?',
@@ -61,14 +62,14 @@ $('.like-btn').click(function () {
             if (response.success) {
               Swal.fire({
                 title: response.success,
-                text:  response.success_details,
+                text: response.success_details,
                 icon: 'success',
                 customClass: {
                   confirmButton: 'btn btn-primary'
                 },
                 buttonsStyling: false
               }).then(() => {
-                location.reload(); 
+                location.reload();
               });
             } else {
               toastr.error(response.message);
@@ -78,9 +79,12 @@ $('.like-btn').click(function () {
             toastr.error("Something went wrong! Please try again.");
           }
         });
+      } else {
+        // Re-enable the button when "No" is clicked
+        $form.find('button[type="submit"]').prop('disabled', false);
       }
     });
-  });
+});
   
   $('#replyButton, .replyPersonal').click(function () {
     let button = $(this);
