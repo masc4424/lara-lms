@@ -61,7 +61,7 @@ class ActivityLog extends Model
     }
 
 
-    public static function create_activity_logAPI($action,$category,$log_info=array(),$user_id=null)
+    public static function create_activity_logAPI($action,$category,$log_info=array(),$authUserId=null)
     {       
       $request = request();
       $ip = (isset($log_info['ip']) && $log_info['ip']) ? $log_info['ip'] : $request->ip();
@@ -87,8 +87,8 @@ class ActivityLog extends Model
           'ip_address' => $ip,
           'location' => $location,
           'user_agent' => $userAgent,
-          'created_by' => ($user_id) ? $user_id : Auth::user()->id,
-          'updated_by' => ($user_id) ? $user_id : Auth::user()->id,
+          'created_by' => ($authUserId) ? $authUserId : Auth::user()->id,
+          'updated_by' => ($authUserId) ? $authUserId : Auth::user()->id,
           'referral_id'=>$log_info['referral_id']
       ]);
     }

@@ -168,7 +168,7 @@ class LoginController extends BaseController
 								$logInfo['referral_id'] = $authUser->id;
 								$logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
 								$logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
-								ActivityLog::create_activity_logAPI('User login', 'Auth', $logInfo);
+								ActivityLog::create_activity_logAPI('User login', 'Auth', $logInfo, $authUser->id);
 								/*Activity Log End*/
 								return $this->issueToken($request, 'password'); 
 							}
