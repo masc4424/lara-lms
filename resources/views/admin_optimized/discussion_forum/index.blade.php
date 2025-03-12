@@ -48,9 +48,30 @@
         width:22px;
     }
 </style>
+@if($discussions->isEmpty() && request('filter') == 'Following')
+    <div class="d-flex justify-content-between align-items-center mb-1">
+        <h5>Explore Discussions</h5>
+    </div>
+    <div class="d-inline ms-3">
+        <a href="{{ route('discussion_forum.index', ['filter' => 'All']) }}" 
+            class="btn rounded-pill {{ request('filter', 'All') == 'All' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2">
+            <small>All</small>
+        </a>
 
+        <a href="{{ route('discussion_forum.index', ['filter' => 'Following']) }}" 
+            class="btn rounded-pill {{ request('filter') == 'Following' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2 filter-btn">
+            <small>Following</small>
+        </a>
 
-@if($discussions->isEmpty())
+    </div>
+    <div class="card text-center mt-3">
+        <div class="card-body d-flex flex-column align-items-center justify-content-center mb-4">
+            <h5>You currently don’t follow any discussions.</h5>
+            <img src="{{ asset('images/discussion/no_follow.png') }}" alt="No followed discussions" class="img-fluid mb-4" style="width: 100px;">
+            
+        </div>
+    </div>
+@elseif($discussions->isEmpty())
     <div class="card text-center">
         <div class="card-body d-flex flex-column align-items-center justify-content-center mb-4">
             <h5>No {{ __('adminstaticword.Discussions') }} found.</h5>
@@ -92,6 +113,7 @@
             @endif
         </div>
     </div>
+       
 @else
     <div class="d-flex justify-content-between align-items-center mb-2">
         <h5>Explore Discussions</h5>
@@ -185,7 +207,7 @@
             <small>Following</small>
         </a>
 
-      </div>
+    </div>
     
     <div id="discussion-container">  
         @foreach($discussions as $discussion)
