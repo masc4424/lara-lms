@@ -68,7 +68,7 @@ class AttendanceController extends BaseController
           //Insert Attendance
           StudentAttendenceModel::insert($saveData);
           /*Activity Log Start*/
-          $logInfo['referral_id'] = $authUser->id;
+          $logInfo['referral_id'] = '-100';
           $logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
           $logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
           ActivityLog::create_activity_logAPI('create', 'Routine Attendance', $logInfo);
@@ -137,7 +137,7 @@ class AttendanceController extends BaseController
                                               SET aifa.ext_img_id = u.id
                                               WHERE aifa.transaction_id = $random_number");
                 /*Activity Log Start*/
-                $logInfo['referral_id'] = $authUser->id;
+                $logInfo['referral_id'] = '-100';
                 $logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
                 $logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
                 ActivityLog::create_activity_logAPI('create', 'AI Attendance', $logInfo);
