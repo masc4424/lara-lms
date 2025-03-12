@@ -696,6 +696,8 @@ $( document ).ready(function() {
 
   $(document).on('click','.btn-download-recording-event', function() {
     var thisObj = $(this);
+    //loader
+    thisObj.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Downloading...');
     $.ajax({
       headers: {
         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -703,6 +705,8 @@ $( document ).ready(function() {
       url: thisObj.data('action'),
       type: 'POST',
       success: function(response) {
+        // remove Loader
+        thisObj.prop('disabled', false).html('Download Recording');
         if(response.error) {
           toastr.error(response.error);
         } else {
@@ -718,6 +722,8 @@ $( document ).ready(function() {
         }
       },
       error: function(XMLHttpRequest, textStatus, errorThrown) {
+        // disable loader
+        thisObj.prop('disabled', false).html('Download Recording');
         toastr.error("Something went wrong! Please try again");
       }
     });

@@ -96,7 +96,7 @@
   <li class="menu-item {{ Nav::isRoute('teacher.routine.index') }}">
     <a href="{{route('teacher.routine.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-calendar-stats" aria-hidden="true"></i>
-      <div data-i18n="{{ __('adminstaticword.Routine') }}">{{ __('adminstaticword.Routine') }}</div>
+      <div data-i18n="{{ __('adminstaticword.Routine') }}">{{ __('adminstaticword.Calendar') }}</div>
     </a>
   </li>
   @endif
