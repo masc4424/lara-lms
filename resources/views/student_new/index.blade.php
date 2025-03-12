@@ -34,6 +34,7 @@ use Carbon\Carbon;
     max-width: 250px;
 }
 </style>
+
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
   <span class="alert-icon alert-icon-lg text-success me-2">
@@ -206,38 +207,49 @@ use Carbon\Carbon;
                     @if(($current_time > $start_time) && ($current_time < $end_time) && ($value->routine_type == 'on'))
                       <td>
 
-                        <a class="btn btn-primary waves-effect waves-light " href="{{route('student.routine.join_online_class',$value->routine_id)}}" >{{ __('adminstaticword.Joinhere') }}</a>
+                        <button class="btn {{ $value->is_conducted == 'y' ? 'btn-primary' : 'btn-secondary disabled' }} waves-effect waves-light " href="" id="joinMeetingZoom" data-routine_id = "{{ $value->routine_id }}" >{{ __('adminstaticword.Joinhere') }}</button>
 
                       </td>
 
                       @else
 
                      <td>
-                      @if(($current_time > $end_time))
-                        <!-- <span class="text-warning">{{ __('adminstaticword.NoMark') }}</span> -->
+                      
 
+                      <!-- -------- -->
+                      @if($value->routine_type == 'on')
+                        @php
+                          $current_time = str_replace(':', '', date("H:i:s"));
+                          $start_time = str_replace(':', '', $value->start_time);
+                          $end_time = str_replace(':', '', $value->end_time);
+                        @endphp
+
+                          @if(Carbon::parse($value->date)->isToday())
+
+                            @if(($current_time > $start_time)&&($current_time < $end_time) )
+                              <a href="{{route('student.routine.join_online_class', $value->routine_id)}}" class="btn btn-danger">
+                                  Join Here
+                              </a>
+                            @else
+                            <span class="btn btn-secondary waves-effect waves-light disabled">{{ __('adminstaticword.JoinNow') }}</span>
+                            @endif
+
+                          @else
+                          <span class="btn btn-secondary waves-effect waves-light disabled">{{ __('adminstaticword.JoinNow') }}</span>
+                          @endif
+
+                      @else
                         <a class="btn btn-primary waves-effect waves-light form-open" 
                           href="javascript:void(0);"
                           data-action="{{ route('student.myclass.completed.view_location', ['routine_header_id' => $value->routine_header_id, 'routine_id' => $value->routine_id]) }}">
                           {{ __('adminstaticword.View') }} {{ __('adminstaticword.Location') }}
                         </a>
-                      @else
-                        @if($value->routine_type == 'on')
-                          @if($current_time > $end_time)
-                            <span class="btn btn-primary waves-effect waves-light disabled">{{ __('adminstaticword.JoinNow') }}</span>
-                          @else
-                            <span class="btn btn-secondary waves-effect waves-light disabled">{{ __('adminstaticword.JoinNow') }}</span>
-                          @endif
-                        @else
-                          <!-- <span class="btn btn-secondary waves-effect waves-light disabled">{{ __('adminstaticword.JoinNow') }}</span> -->
-                          <a class="btn btn-primary waves-effect waves-light form-open" 
-                            href="javascript:void(0);"
-                            data-action="{{ route('student.myclass.completed.view_location', ['routine_header_id' => $value->routine_header_id, 'routine_id' => $value->routine_id]) }}">
-                            {{ __('adminstaticword.View') }} {{ __('adminstaticword.Location') }}
-                          </a>
-                        @endif   
-
                       @endif
+
+
+
+
+
                       </td>
                     @endif
 
@@ -550,6 +562,36 @@ use Carbon\Carbon;
         toastr.error("Something went wrong! Please try again");
       }
     });   
+  });
+
+  var getMeetingDetails = "{{ route('student.myclass.getMeetingDetails') }}";
+  var zoomPage = "{{ route('student.myclass.showMeeting') }}";
+  var clearZoomSession = "{{ route('teacher.myclass.zoom.session') }}";
+
+  $(document).on('click', '#joinMeetingZoom', function() {
+    let routineId = $(this).data('routine_id');
+
+    $.ajax({
+        url: getMeetingDetails,
+        type: "GET",
+        data: { routine_id: routineId },
+        success: function(response) {
+          console.log("Meeting details stored in session");
+          window.open(zoomPage, "_blank");
+          setTimeout(function() {
+            $.ajax({
+                url: clearZoomSession,
+                type: "GET",
+                success: function() {
+                    console.log("Zoom session cleared");
+                }
+            });
+          }, 2 * 60 * 1000);
+        },
+        error: function(error) {
+            console.log("Error:", error.responseJSON);
+        }
+    });
   });
 </script>
 @endsection

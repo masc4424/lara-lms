@@ -44,6 +44,7 @@ Route::middleware(['is_active', 'auth'])->group(function () {
       Route::any('/discussion/replyComment', 'DiscussionController@replyComment')->name('student.discussion_forum.replyComment');
       Route::any('/discussion/editComment', 'DiscussionController@editCommentPage')->name('student.discussion_forum.editCommentPage');
       Route::any('/discussion/forum/like', 'DiscussionController@likePost')->name('student.discussion_forum.like');
+      Route::any('/discussion/forum/like-post', 'DiscussionController@likePostCommentPage')->name('discussion_forum.like_commentpage');
       Route::any('/discussion/forum/follow', 'DiscussionController@followPost')->name('student.discussion_forum.follow');
       Route::any('/discussion/pin-comment', 'DiscussionController@pinComment')->name('student.discussion_forum.pin_comment');
       Route::any('/discussion/forum/delete', 'DiscussionController@deletePost')->name('student.discussion_forum.delete');
@@ -126,6 +127,10 @@ Route::middleware(['is_active', 'auth'])->group(function () {
       Route::any('/', 'RoutineContoller@index')->name('student.routine.index');
       Route::any('/fetch-events', 'RoutineContoller@fetch_events')->name('student.routine.fetch_events');
       Route::any('/join-online-class/{routine_id}', 'RoutineContoller@join_online_class')->name('student.routine.join_online_class');
+      Route::any('/live-lesson-plan/{routine_id}', 'RoutineContoller@live_lesson_plan')->name('student.routine.live_lesson_plan');
+      Route::any('/pre-lesson-plan/{routine_id}', 'RoutineContoller@pre_lesson_plan')->name('student.routine.pre_lesson_plan');
+      Route::any('/completed-lesson-plan/{routine_id}', 'RoutineContoller@completed_lesson_plan')->name('student.routine.completed_lesson_plan');
+      Route::any('/view-leaderboard', 'RoutineContoller@view_leaderboard')->name('student.routine.view_leaderboard');
     });
     /*//////////////////// Poll //////////////////////*/
     Route::prefix('poll')->group(function (){
@@ -161,6 +166,9 @@ Route::middleware(['is_active', 'auth'])->group(function () {
 		Route::get('/completed', 'MyClassController@completed_index')->name('student.myclass.completed.index');
 		Route::get('/completed/view_location/{routine_header_id}/{routine_id}', 'MyClassController@completed_form')->name('student.myclass.completed.view_location');
     Route::get('/completed/play_recording/{routine_id}', 'MyClassController@play_recording')->name('student.myclass.completed.play_recording');
+    Route::get('/zoom_meeting','MyClassController@showMeeting')->name('student.myclass.showMeeting');
+    Route::get('/get-meeting-details','MyClassController@getMeetingDetails')->name('student.myclass.getMeetingDetails');
+    Route::get('/clear-zoom-session', 'MyClassController@clearZoomSession')->name('student.myclass.zoom.session');
 
 	});
 

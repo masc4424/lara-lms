@@ -110,11 +110,14 @@ class AttendanceController extends BaseController
             if(!$detectedUsers) {
               return $this->sendError('Incorrect Pictures', 403);
             } else {
+              $random_number = rand();
               foreach($detectedUsers as $val){
                 $ins_dataset[] = array(
                   'class_id' => $classId,
-                  'ext_img_id' => $val['matched_face_ExternalImageId'],
-                  'is_present' => $val['attendance_status'],
+                  'ext_img_id' => 0,
+                  'ext_img_unique_id' => $val['matched_face_ExternalImageId'],
+                  'transaction_id' => $random_number,
+                  'is_present' => ($val['attendance_status']==true) ? 'true' : 'false',
                   'recognized' => ($val['attendance_status']==true) ? $val['matched_registered_face_s3'] : '',
                   'unrecognized' => ($val['attendance_status']==false) ? $val['detected_face_s3'] : '',
                   'client_id' => $client_id,
@@ -123,6 +126,11 @@ class AttendanceController extends BaseController
               }
               if(isset($ins_dataset) && !empty($ins_dataset)){
                 $insert = AIfaceAttendanceModel::insert($ins_dataset);
+                $update_query = DB::statement("UPDATE adm_tran_temp_ai_face_attendances AS aifa
+                                              JOIN users AS u 
+                                                  ON u.identification_number COLLATE utf8mb4_unicode_ci = aifa.ext_img_unique_id COLLATE utf8mb4_unicode_ci
+                                              SET aifa.ext_img_id = u.id
+                                              WHERE aifa.transaction_id = $random_number");
               }          
             }
             $recognizedStudents = AIfaceAttendanceModel::getClassRecognizedStudents($classId);

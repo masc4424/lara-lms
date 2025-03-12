@@ -237,13 +237,13 @@
                                   @if(isset($percent) && $percent == 'yes')
                                       {{ $value->igd_get_score != null ? number_format(($value->igd_get_score*100)/$value->weightage, 1) .'%' : "--/".number_format($value->weightage,1) }}
                                   @else
-                                      {!! $value->igd_get_score != null ? '<div style="font-size: 18px; display: inline-block;">'.number_format($value->igd_get_score,1).'</div><span>/'.number_format($value->weightage,1).'</span>' : "-" !!}
+                                      {!! $value->igd_get_score != null ? '<div style="font-size: 18px; display: inline-block;"><strong>'.number_format($value->igd_get_score,1).'</strong></div><span>/'.number_format($value->weightage,1).'</span>' : "-" !!}
                                   @endif
                               @else
                                   @if(isset($percent) && $percent == 'yes')
                                       {{ $value->igd_get_score != null ? number_format(($value->igd_get_score*100)/$value->total_marks, 1) .'%' : "--/".number_format($value->total_marks,1) }}
                                   @else
-                                      {!! $value->igd_get_score != null ? '<div style="font-size: 18px; display: inline-block;">'.number_format($value->igd_get_score,1).'</div><span>/'.number_format($value->total_marks,1).'</span>' : "-/".number_format($value->total_marks,1) !!}
+                                      {!! $value->igd_get_score != null ? '<div style="font-size: 18px; display: inline-block;"><strong>'.number_format($value->igd_get_score,1).'</strong></div><span>/'.number_format($value->total_marks,1).'</span>' : "-/".number_format($value->total_marks,1) !!}
                                   @endif
 
                               @endif

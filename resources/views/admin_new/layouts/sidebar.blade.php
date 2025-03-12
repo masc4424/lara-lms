@@ -646,10 +646,10 @@
 
 
     <!-- Certificate and grading  -->
-    @if(permissionCheck(['under_development','marking_scheme_list','gradebook_list','All Permission']))
+    @if(permissionCheck(['certificate_list','marking_scheme_list','gradebook_list','marksheet_list','All Permission']))
     <li class="menu-item {{ Nav::hasSegment(['grading-certificate'], 1, 'active open') }}">
       <a href="javascript:void(0);" class="menu-link menu-toggle">
-        <i class="menu-icon tf-icons ti ti-calendar-stats"></i>
+        <i class="menu-icon tf-icons ti ti-award"></i>
         <div data-i18n="{{ __('adminstaticword.Results') }}">{{ __('adminstaticword.Results') }} </div>
       </a>
       <ul class="menu-sub">
@@ -671,7 +671,7 @@
           </li>
         @endif
 
-        @if(permissionCheck(['under_development','All Permission']))
+        @if(permissionCheck(['marksheet_list','All Permission']))
           <li class="menu-item {{ Nav::hasSegment(['marksheet'], 2) }}">
             <a href="{{route('grading-certificate.marksheet.index')}}" class="menu-link">
               <i class="menu-icon tf-icons ti ti-stack-2"></i>
@@ -680,7 +680,7 @@
           </li>
         @endif
 
-        @if(permissionCheck(['under_development','All Permission']))
+        @if(permissionCheck(['certificate_list','All Permission']))
           <li class="menu-item {{ Nav::hasSegment(['certificates'], 2) }}">
             <a href="{{route('grading-certificate.certificates.index')}}" class="menu-link">
               <i class="menu-icon tf-icons ti ti-stack-2"></i>
@@ -1017,7 +1017,7 @@
     <li class="menu-item {{ Nav::hasSegment('iplog') }}">
       <a href="{{route('ip_logs.index')}}" class="menu-link">
         <i class="menu-icon tf-icons ti ti-list" aria-hidden="true"></i>
-        <div data-i18n="Discussion Forum">IP Logs</div>
+        <div data-i18n="User Logs">User Logs</div>
       </a>
     </li>
   @endif

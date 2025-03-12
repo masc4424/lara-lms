@@ -139,8 +139,14 @@ $client_info = App\ClientModel::getPerInfo();
     @yield('stylesheets')
   </head>
   <body>
+   <div id="arivooLoader">
+      <div class="sk-swing sk-primary w-px-200 h-px-200">
+        <div class="sk-swing-dot"></div>
+        <div class="sk-swing-dot"></div>
+      </div>
+    </div>
     <!-- Layout wrapper -->
-    <div class="layout-wrapper layout-content-navbar">
+    <div class="layout-wrapper layout-content-navbar" id="arivooContent" style="opacity:0.9">
       <div class="layout-container">
         <!-- Menu -->
 
@@ -301,7 +307,7 @@ $client_info = App\ClientModel::getPerInfo();
                       </li>
                       <li>
                         <a class="dropdown-item disabled" href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                          <i class="ti ti-logout me-2 ti-sm"></i>
+                          <i class="ti ti-logout-2 me-2 ti-sm"></i>
                           <span class="align-middle">Log Out</span>
                         </a>
                         <form id="logout-form" action="{{ route('logout') }}" method="POST">

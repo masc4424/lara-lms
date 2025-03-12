@@ -61,6 +61,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::any('/discussion/replyComment', 'DiscussionController@replyComment')->name('teacher.discussion_forum.replyComment');
 		Route::any('/discussion/editComment', 'DiscussionController@editCommentPage')->name('teacher.discussion_forum.editCommentPage');
 		Route::any('/discussion/forum/like', 'DiscussionController@likePost')->name('teacher.discussion_forum.like');
+		Route::any('/discussion/forum/like-post', 'DiscussionController@likePostCommentPage')->name('teacher.discussion_forum.like_commentpage');
 		Route::any('/discussion/forum/follow', 'DiscussionController@followPost')->name('teacher.discussion_forum.follow');
     Route::any('/discussion/pin-comment', 'DiscussionController@pinComment')->name('teacher.discussion_forum.pin_comment');
 		Route::any('/discussion/forum/delete', 'DiscussionController@deletePost')->name('teacher.discussion_forum.delete');
@@ -117,6 +118,12 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 	        Route::any('/{id}/remove-student/{sid}','CourseController@remove_students_by_section')->name('teacher.course.remove_students_by_section');
 	        Route::any('/{id}/section/{sid}','CourseController@section_student')->name('teacher.course.section_student');
 	    });
+			Route::prefix('lesson-plan')->group(function (){
+				Route::any('/{id}','LessonPlanController@lessonPlan')->name('teacher.course.lesson_plan')->where('id', '[0-9]+');
+				Route::any('/view-details-info', 'LessonPlanController@showSideModal')->name('teacher.course.showModal');
+
+				
+			});
 
 			Route::any('student-progress/{cid}/{student_id}','CourseProgressController@index')->name('teacher.course.student_progress');
 			Route::any('fetch-student-progress','CourseProgressController@fetch_student_progress')->name('teacher.course.fetch_student_progress');
@@ -536,9 +543,29 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::get('/completed/play_recording/{routine_id}/{omp_transaction_id?}', 'MyClassController@play_recording')->name('teacher.myclass.completed.play_recording');
 		Route::any('/completed/upload_recording/{routine_id}', 'MyClassController@upload_recording')->name('teacher.myclass.completed.upload_recording');
 		Route::any('/completed/attendance_log/{routine_id}', 'MyClassController@attendanceLog')->name('teacher.myclass.completed.attendance_log');
+		Route::any('/completed/lesson-plan/{routine_id}', 'MyClassController@completed_lesson_plan')->name('teacher.routine.completed_lesson_plan');
+		Route::any('/completed/view_submissions', 'MyClassController@view_submissions')->name('teacher.routine.view_submissions');
+		Route::any('/completed/view_results', 'MyClassController@view_results')->name('teacher.routine.view_results');
+		Route::any('/completed/post_quiz_review', 'MyClassController@post_quiz_review')->name('teacher.routine.post_quiz_review');
 
-		//Route::any('/attendance', 'MyClassController@attendance')->name('teacher.myclass.scheduled.attendance');
+		//Lesson Plan
+		Route::any('/lesson-plan', 'MyClassController@myclass_lessonPlan')->name('teacher.myclass.lessonplan');
+		Route::any('/add-lesson-plan', 'MyClassController@myclass_addlessonPlan')->name('teacher.lesson_plan.add_lesson');
+		Route::any('/view-lesson-plan', 'MyClassController@myclass_showModalLessonPlan')->name('teacher.course.add_lesson_modal');
+		Route::any('/view-lesson-plan-view', 'MyClassController@myclass_showModalLessonPlan_view')->name('teacher.course.add_lesson_modal_view');
+		Route::any('/lesson-plan-live', 'MyClassController@myclass_lessonPlan_live')->name('teacher.myclass.lessonplan_live');
+		Route::any('/end-quiz', 'MyClassController@endQuiz')->name('teacher.course.end_quiz');
+		Route::any('/view-response', 'MyClassController@viewResponse')->name('teacher.course.view_response');
+		Route::any('/view-quiz-review', 'MyClassController@view_quiz_review')->name('teacher.view_quiz_review');
+		Route::any('/quiz-response', 'MyClassController@quiz_response')->name('teacher.quiz_response');
+		Route::any('/routine-incomplete', 'MyClassController@routine_incomplete')->name('teacher.course.routine_incomplete');
+
 		
+
+		
+		//Route::any('/attendance', 'MyClassController@attendance')->name('teacher.myclass.scheduled.attendance');
+		Route::get('/zoom-meeting', 'MyClassController@showMeeting')->name('teacher.myclass.showMeeting');
+		Route::get('/clear-zoom-session', 'MyClassController@clearZoomSession')->name('teacher.myclass.zoom.session');
 	});
 
 	Route::prefix('custom-marks')->group(function () {
@@ -557,7 +584,15 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::any('/grade_details', 'MarksheetController@grade_details')->name('teacher.grading-certificate.marksheet.grade_details');
 });
 
+	Route::prefix('lesson-plan')->group(function () {
+		Route::any('/', 'LessonPlanController@index')->name('teacher.lesson_plan.index');
+		Route::any('/course', 'LessonPlanController@course_select')->name('teacher.lesson_plan.course_selection');
+		Route::any('/lesson_plan', 'LessonPlanController@lesson_plan_index')->name('teacher.lesson_plan.lesson_plan_index');
+		Route::any('/lesson_plan-create', 'LessonPlanController@create_lesson_plan')->name('teacher.lesson_plan.create_lesson_plan');
+		Route::any('/pop-quiz', 'LessonPlanController@pop_quiz')->name('teacher.lesson_plan.pop_quiz');
+	});
 	
+
 });
 Route::get('teacher/dashboard', 'TeacherController@index')->name('teacher.dashboard');
 Route::any('teacher/getExamAjax', 'TeacherController@getExamAjax')->name('teacher.getExamAjax');

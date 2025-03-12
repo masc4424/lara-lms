@@ -30,6 +30,7 @@ trait IssueTokenTrait{
 			$response = $data;
       $response['lmsClientId'] = $request->clientId;
       $response['domain'] = $request->domain;
+      $response['ums_domain'] = $request->ums_domain;
       $response['webSecretKey'] = $request->web_secret_key;
       $response['userType'] = USER_TYPE[$request->user_type_mobile];
       $response['passwordHash'] = $request->passwordHash;

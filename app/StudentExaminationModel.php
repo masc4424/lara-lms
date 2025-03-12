@@ -631,6 +631,7 @@ class StudentExaminationModel extends Model
 		,lql.total_marks as lql_total_marks
 		,lql.add_on_opt
 		,atq.question_txt
+		,concat("CO",t_co.co_order) as co_name 
 		,atq.question_hint_txt
 		,atq.paragraph_contain_id
 		,atq.question_type_id
@@ -674,6 +675,16 @@ class StudentExaminationModel extends Model
 		JOIN adm_tran_question AS atq
 		ON
 		ateq.question_id = atq.question_id
+
+
+
+
+
+
+
+
+
+
 		JOIN `adm_mst_question_type` AS mst
 		ON
 		atq.question_type_id = mst.question_type_id
@@ -686,6 +697,14 @@ class StudentExaminationModel extends Model
 		LEFT JOIN adm_tran_paragraph_contain AS pc
 		ON
 		pc.paragraph_contain_id = atq.paragraph_contain_id
+
+
+		left JOIN adm_tran_question_co_tagging as qct 
+		ON
+		qct.question_id = atq.question_id
+
+		left join  adm_mst_co as t_co on t_co.co_id  = qct.co_id 
+
 
 		WHERE e.examination_id = $examination_id and ecd.examination_configuration_details_id = $examination_configuration_details_id
 		GROUP BY

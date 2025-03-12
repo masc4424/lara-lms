@@ -195,7 +195,7 @@ class DiscussionController extends Controller
 
     public function commentpage(Request $request, $id)
     {
-        $userId = Auth::id(); // Get current user ID
+        $userId = Auth::id();
         
         $discussion = ForumPost::select('adm_forum_post.*', 'users.full_name as created_by_name')
             ->join('users', 'users.id', '=', 'adm_forum_post.created_by')
@@ -222,7 +222,6 @@ class DiscussionController extends Controller
             ->where('adm_forum_post.client_id','=',Auth::user()->client_id)
             ->get();
         
-        // Check if user has liked this post
         $userLike = ForumPostCommentLikeDetails::where('forum_post_id', $discussion->forum_post_id)
             ->where('created_by', $userId)
             ->where('is_like', 'y')
@@ -238,7 +237,6 @@ class DiscussionController extends Controller
 
         if ($totalLikes > 0) {
             if ($userLike) {
-                // Current user has liked the post
                 $currentUser = Auth::user();
                 $otherLikesCount = $totalLikes - 1;
                 $likedUsersText = $currentUser->full_name;
@@ -249,7 +247,6 @@ class DiscussionController extends Controller
                     $likedUsersText .= " & {$otherLikesCount} others";
                 }
             } else {
-                // Current user has not liked the post
                 $latestLiker = ForumPostCommentLikeDetails::where('forum_post_id', $discussion->forum_post_id)
                     ->where('is_like', 'y')
                     ->join('users', 'adm_forum_post_comment_like_details.created_by', '=', 'users.id')
@@ -295,11 +292,9 @@ class DiscussionController extends Controller
             $comment['number_dis_like'] = ForumPostComment::where('forum_post_comment_id', $comment['forum_post_comment_id'])->value('number_dis_like') ?? 0;
             $comment['audio_blob'] = ForumPostComment::where('forum_post_comment_id', $comment['forum_post_comment_id'])->value('audio_blob') ?? null;
             
-            // Check if this comment is pinned
             $isPinned = $pinnedCommentIds->where('forum_post_comment_id', $comment['forum_post_comment_id'])->first();
             $comment['is_pinned'] = !is_null($isPinned);
             
-            // If pinned, get the name directly from the pinned comment data
             if ($comment['is_pinned']) {
                 $comment['pinned_by_name'] = strtoupper($isPinned['pinned_by_name']);
             } else {
@@ -314,17 +309,20 @@ class DiscussionController extends Controller
             return (object) $comment; 
         });
         $sortedComments = $processedComments->sortBy(function($comment) {
-           
+     
             if ($comment->depth == 0) {
-               
-                return [$comment->is_pinned ? 0 : 1, $comment->created_at];
+                return $comment->is_pinned ? 0 : 1;
             }
-          
-            return [2, $comment->created_at];
+            
+            return [
+                $comment->is_pinned ? 0 : 1, 
+                $comment->parent_forum_post_comment, 
+                $comment->created_at
+            ];
         });
 
         $this->data['discussion'] = $discussion;
-        $this->data['comments'] = $sortedComments; // Pass comments to view
+        $this->data['comments'] = $sortedComments;
 
         return view(view_teacher . '.discussion_forum.comment_reply', $this->data);
     }
@@ -338,13 +336,12 @@ class DiscussionController extends Controller
             return response()->json(['status' => false, 'message' => 'Comment not found']);
         }
 
-        // Check if comment is already pinned
         $existingPin = ForumCommentPin::where('forum_post_comment_id', $commentId)
             ->where('forum_post_id', $comment->forum_post_id)
             ->first();
 
         if ($existingPin) {
-            // If already pinned, unpin by deleting the record
+           
             $existingPin->delete();
             return response()->json([
                 'status' => true,
@@ -393,7 +390,7 @@ class DiscussionController extends Controller
                 $file = $request->file('img');
                 $filename = null;
 
-                if ($file) { // Only upload if file exists
+                if ($file) { 
                     $filename = ImageHelper::file_upload($file, 'forum_posts');
                 }
 
@@ -788,6 +785,98 @@ class DiscussionController extends Controller
                 'liked' => !$existingLike,
                 'user_has_liked' => $userHasLiked,
                 'redirect_url' => route('teacher.discussion_forum.index')
+            ];
+
+            if (!$existingLike) {
+            
+                $otherLikesCount = $totalLikes - 1;
+                $responseData['liked_users_text'] = $currentUser->full_name;
+                $responseData['liker_image'] = $currentUser->user_img;
+                $responseData['liker_name'] = $currentUser->full_name;
+                if ($otherLikesCount > 0) {
+                    $responseData['liked_users_text'] .= " & {$otherLikesCount} others";
+                }
+            } else {
+                
+                if ($totalLikes > 0) {
+                    $latestLiker = ForumPostCommentLikeDetails::where('forum_post_id', $forumPostId)
+                        ->where('is_like', 'y')
+                        ->join('users', 'adm_forum_post_comment_like_details.created_by', '=', 'users.id')
+                        ->select('users.*')
+                        ->orderBy('adm_forum_post_comment_like_details.created_at', 'desc')
+                        ->first();
+
+                    $otherLikesCount = $totalLikes - 1;
+                    $responseData['liked_users_text'] = $latestLiker->full_name;
+                    $responseData['liker_image'] = $latestLiker->user_img;
+                    $responseData['liker_name'] = $latestLiker->full_name;
+                    if ($otherLikesCount > 0) {
+                        $responseData['liked_users_text'] .= " & {$otherLikesCount} others";
+                    }
+                } else {
+                    $responseData['liked_users_text'] = 'Be the first to like this post';
+                    $responseData['liker_image'] = null;
+                    $responseData['liker_name'] = '';
+                }
+            }
+
+            return response()->json($responseData);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            \Log::error('Error in likePost: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+        }
+    }
+    public function likePostCommentPage(Request $request)
+    {
+        $request->validate([
+            'forum_post_id' => 'required|integer',
+        ]);
+
+        try {
+            DB::beginTransaction();
+
+            $forumPostId = $request->forum_post_id;
+            $userId = Auth::id();
+            $clientId = Auth::user()->client_id;
+            $currentUser = Auth::user();
+
+            $existingLike = ForumPostCommentLikeDetails::where('forum_post_id', $forumPostId)
+                ->where('created_by', $userId)
+                ->first();
+
+            if ($existingLike) {
+                $existingLike->delete();
+                $userHasLiked = false;
+            } else {
+                ForumPostCommentLikeDetails::create([
+                    'forum_post_id' => $forumPostId,
+                    'created_by' => $userId,
+                    'client_id' => $clientId,
+                    'is_like' => 'y',
+                    'is_dislike' => 'n',
+                    'is_active' => 'y'
+                ]);
+
+                ActivityLog::create_activity_log('like', 'post');
+                $userHasLiked = true;
+            }
+
+            $totalLikes = ForumPostCommentLikeDetails::where('forum_post_id', $forumPostId)
+                ->where('is_like', 'y')
+                ->count();
+
+            ForumPost::where('forum_post_id', $forumPostId)->update(['total_like' => $totalLikes]);
+
+            DB::commit();
+
+            $responseData = [
+                'success' => true,
+                'total_likes' => $totalLikes,
+                'liked' => !$existingLike,
+                'user_has_liked' => $userHasLiked
+                // 'redirect_url' => route('discussion_forum.commentpage')
             ];
 
             if (!$existingLike) {

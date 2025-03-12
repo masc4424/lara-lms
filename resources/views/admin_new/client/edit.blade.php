@@ -153,6 +153,13 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                     <label class="form-label mb-0" for="copyright">{{ __('adminstaticword.copyright') }}:</label>
                     <input value="{{ $client_per_info->copyright }}"  name="copyright" type="text" class="form-control" placeholder="" />
                   </div>
+
+                  @if(permissionCheck(['sub_domain','All Permission']))
+                    <div class="col-12 col-md-6">
+                      <label class="form-label mb-0" for="domain">{{ __('adminstaticword.Domain') }}:</label>
+                      <input value="{{ $client_per_info->domain }}" name="domain" type="text" class="form-control" placeholder="" />
+                    </div>
+                  @endif
               </div>  
 
                

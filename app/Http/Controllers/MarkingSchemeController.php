@@ -359,7 +359,7 @@ class MarkingSchemeController extends Controller
   }
 
 
-  public function delete_courses(Request $request, $mch_id)
+public function delete_courses(Request $request, $mch_id)
 {
     // Validate the incoming request
     $validator = Validator::make($request->all(), [
@@ -381,11 +381,17 @@ class MarkingSchemeController extends Controller
             return redirect(Route('grading-certificate.marking-scheme.course_apply', [$mch_id]));
         }
         // Perform the deletion
-        $deleted = MarkingSchemeCourse::whereIn('gc_marking_scheme_course_id', $request->gc_marking_scheme_course_id)
-            ->delete();
+        //$deleted = MarkingSchemeCourse::whereIn('gc_marking_scheme_course_id', $request->gc_marking_scheme_course_id)->delete();
+        $deleted = DB::table('adm_gc_marking_scheme_course AS g')
+          ->leftJoin('adm_tran_active_course_student_grade AS a', 'a.course_id', '=', 'g.course_id')
+          ->leftJoin('adm_tran_ind_grade_book AS b', 'b.course_id', '=', 'g.course_id')
+          ->whereIn('g.gc_marking_scheme_course_id', $request->gc_marking_scheme_course_id) // Handle multiple values
+          ->whereNull('a.course_id')
+          ->whereNull('b.course_id')
+          ->delete();
 
         if ($deleted) {
-          ActivityLog::create_activity_log('delete', 'Marking Scheme Course', $request->gc_marking_scheme_course_id);
+          ActivityLog::create_activity_log('delete', 'Marking Scheme Course', '-100'); // Said by satyajit array replace with (-100)
             DB::commit();
             Session::flash('success', 'Selected courses deleted successfully.');
             return redirect(Route('grading-certificate.marking-scheme.course_apply', [$mch_id]));
@@ -395,6 +401,7 @@ class MarkingSchemeController extends Controller
             return redirect(Route('grading-certificate.marking-scheme.course_apply', [$mch_id]));
         }
     } catch (\Throwable $e) {
+     // dd($e);
         DB::rollBack();
         Session::flash('error', 'An error occurred: ' . $e->getMessage());
         return redirect(Route('grading-certificate.marking-scheme.course_apply', [$mch_id]));

@@ -19,6 +19,9 @@ use App\Setting;
 use Validator;
 use Hash;
 
+use App\Helpers\ImageHelper;
+use App\Models\ActivityLog;
+
 class LoginController extends BaseController
 {
 	use IssueTokenTrait;
@@ -150,6 +153,7 @@ class LoginController extends BaseController
 								$request->request->add([
                   'clientId' => $authUser->client_id,
                   'domain' => $client_info->domain,
+                  'ums_domain' => $client_info->ums_domain,
                   'web_secret_key'  =>  $client_info->web_secret_key,
                   'user_type_mobile' => $authUser->user_type_mobile != NULL ? $authUser->user_type_mobile : 's',
                   'role'  => $role,
@@ -160,6 +164,13 @@ class LoginController extends BaseController
 								RefreshToken::whereNotIn('access_token_id',function($query) {
 										$query->select('id as access_token_id')->from('oauth_access_tokens');
 								})->delete();
+								
+								/*Activity Log Start*/
+								$logInfo['referral_id'] = $authUser->id;
+								$logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+								$logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+								ActivityLog::create_activity_logAPI('User login', 'Auth', $logInfo, $authUser->id);
+								/*Activity Log End*/
 								return $this->issueToken($request, 'password'); 
 							}
 							else
@@ -351,6 +362,49 @@ class LoginController extends BaseController
 			}
 		}
 	}
+
+  public function uploadClientLogo(Request $request)
+  {
+    $validator = Validator::make($request->all(), [
+			'lmsClientId' => 'required',
+      'filename' => 'required',
+      'clientLogo' => 'required'
+		]);
+		if($validator->fails()) 
+		{
+			return $this->sendError('Invalid Input', 403);
+		}
+		else 
+		{
+      try {
+        if($this->client->id == $request->client_id && $this->client->secret == $request->client_secret)
+        {
+          $lmsClientId = $request->input('lmsClientId');
+          $req_filename = $request->input('filename');
+          $base64File = $request->input('clientLogo');
+          if(ClientModel::where('code', $lmsClientId)->exists())
+          {
+            // Decode base64
+            $fileData = base64_decode($base64File);
+            // Define file path
+            $filePath = 'lms_media/client_logo/' . $req_filename;
+            // Save file
+            file_put_contents(public_path($filePath), $fileData);
+            $saveData['full_logo']=$req_filename;
+            ClientModel::where('code',$lmsClientId)->update($saveData);
+            return $this->sendResponse('','', 'array');
+          }
+        }
+        else
+        {
+          return $this->sendError('Invalid Client ID or Secret', 401);
+        }
+      }
+      catch(Exception $e) {
+        return $this->sendError('Forbidden', 403);
+      }
+		}
+  }
 
 	public function logoutApi()
 	{

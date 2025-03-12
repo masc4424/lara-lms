@@ -204,7 +204,7 @@
         </div>
       </div>
 			<div class="card">
-				<div class="card-datatable table-responsive" data-ajax-url="{{route('exam_setup')}}" data-exam-type="e" data-page="{{ __('adminstaticword.Exam') }}">
+				<div class="card-datatable table-responsive overflow-visible" data-ajax-url="{{route('exam_setup')}}" data-exam-type="e" data-page="{{ __('adminstaticword.Exam') }}">
 					<table class="datatables-ajax-e table display nowrap">
 						<thead>
 							<tr>

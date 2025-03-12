@@ -83,8 +83,14 @@ use Carbon\Carbon;
     @yield('stylesheets')
   </head>
   <body>
+   <div id="arivooLoader">
+      <div class="sk-swing sk-primary w-px-200 h-px-200">
+        <div class="sk-swing-dot"></div>
+        <div class="sk-swing-dot"></div>
+      </div>
+    </div>
     <!-- Layout wrapper -->
-    <div class="layout-wrapper layout-content-navbar">
+    <div class="layout-wrapper layout-content-navbar" id="arivooContent" style="opacity:0.9">
       <div class="layout-container">
         <!-- Menu -->
         <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
@@ -358,7 +364,7 @@ use Carbon\Carbon;
                     </li>
                     <li>
                       <a class="dropdown-item" href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                        <i class="ti ti-logout me-2 ti-sm"></i>
+                        <i class="ti ti-logout-2 me-2 ti-sm"></i>
                         <span class="align-middle">Log Out</span>
                       </a>
                       <form id="logout-form" action="{{ route('logout') }}" method="POST">
@@ -438,8 +444,62 @@ use Carbon\Carbon;
                 </div>
               </div>
 
+              <div class="modal fade" data-id="myclassfirstmodal" data-bs-backdrop="static" tabindex="-1" style="display: none;" aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-centered">
+                  <div class="modal-content">
+                    <div class="modal-header justify-content-center">
+                      <h5 class="modal-title text-center" id="myclassfirstmodalTitle"></h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                      
+                    </div>
+                    <div class="modal-footer justify-content-center">
+                      <a href="{{ route('teacher.view_quiz_review') }}" class="btn bg-label-primary waves-effect waves-light">End Quiz</a>
+                      <button type="button" class="btn btn-primary waves-effect" data-bs-dismiss="modal">{{ __('adminstaticword.close') }}</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
 
-              <div class="offcanvas offcanvas-end side_modal" data-id="common_sideModal" tabindex="-1" id="offcanvasEnd" aria-labelledby="offcanvasEndLabel" aria-modal="true" role="dialog">
+              <div class="modal fade" data-id="responsefirstmodal" data-bs-backdrop="static" tabindex="-1" style="display: none;" aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-centered">
+                  <div class="modal-content">
+                    <div class="modal-header justify-content-center">
+                      <h5 class="modal-title text-center" id="responsefirstmodalTitle"></h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                      
+                    </div>
+                    <div class="modal-footer justify-content-center">
+                     <button type="button" class="btn bg-label-primary waves-effect" data-bs-dismiss="modal">{{ __('adminstaticword.close') }}</button>
+                      <a href="{{route('teacher.view_quiz_review')}}" class="btn btn-primary waves-effect waves-light">View their responses</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="modal fade" data-id="incompletemodal" data-bs-backdrop="static" tabindex="-1" style="display: none;" aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-centered">
+                  <div class="modal-content">
+                    <div class="modal-header justify-content-center">
+                      <h5 class="modal-title text-center" id="incompletemodalTitle"></h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                      
+                    </div>
+                    <div class="modal-footer justify-content-center">
+                     <button type="button" class="btn bg-label-primary waves-effect" data-bs-dismiss="modal">{{ __('adminstaticword.cancel') }}</button>
+                      <a href="{{route('user.switchRoleAccount')}}" class="btn btn-primary waves-effect waves-light">Save</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+
+              <div class="offcanvas offcanvas-end side_modal w-50" data-id="common_sideModal" tabindex="-1" id="offcanvasEnd" aria-labelledby="offcanvasEndLabel" aria-modal="true" role="dialog">
                 <div class="side_modal_body" style="max-height: 100vh; overflow-y: auto;">
                 </div>
               </div>
