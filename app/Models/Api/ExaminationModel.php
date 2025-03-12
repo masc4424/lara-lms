@@ -900,19 +900,41 @@ class ExaminationModel extends Model
     $data = [];
     if($examination_id)
     {
-      $examInfoQuery = DB::select("SELECT c.examination_id,IF(c.exam_type = 'e','Examination',IF(c.exam_type = 'q','Quiz','Assignment')) AS exam_type,
-                                  c.start_time,c.end_at,c.name,
-                                  if(ec.schedule_type='nt','No timer',if(ec.schedule_type='npt' ,'No Pause Time','Pause Time')) as schedule_type,
-                                  if(ec.exam_template_type='ns','Non-Sectional',if(ec.exam_template_type='st' ,'Sectional With Time','Sectional with out time')) as exam_template_type,
-                                  ec.duration,sum(cd.pass_marks) as pass_marks,sum(cd.max_attempt_question) as max_attempt_question,sum(cd.total_number_question) as total_number_question,sum(if(q.question_type_id=6,1,0)) as total_number_subjective_question 
-                                  FROM adm_tran_examination AS c
-                                  JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id = c.exam_configuration_id
-                                  JOIN adm_mst_examination_configuration_details as cd on cd.examination_configuration_id = ec.examination_configuration_id
-                                  JOIN adm_tran_examination_question as eq on eq.examination_configuration_details_id = cd.examination_configuration_details_id
-                                  LEFT JOIN adm_tran_question as q ON q.question_id = eq.question_id AND q.question_type_id = 6
-                                  LEFT JOIN courses as c1 on c1.id = cd.course_id
-                                  LEFT JOIN adm_mst_program as p on p.program_id = c1.program_id
-                                  WHERE c.examination_id = ".$examination_id." group by c.examination_id having c.examination_id is not null Limit 1"
+      $examInfoQuery = DB::select("SELECT t1.*, sum(if(q.question_type_id=6,1,0)) as total_number_subjective_question 
+                                   FROM
+                                    (
+                                      SELECT c.examination_id,IF(c.exam_type = 'e','Examination',IF(c.exam_type = 'q','Quiz','Assignment')) AS exam_type,
+                                            c.start_time,c.end_at,c.name,IF(ec.schedule_type = 'nt','No timer',IF(ec.schedule_type = 'npt','No Pause Time','Pause Time')) AS schedule_type,
+                                            IF(ec.exam_template_type = 'ns','Non-Sectional',IF(ec.exam_template_type = 'st','Sectional With Time','Sectional with out time')) AS exam_template_type,
+                                            ec.duration,SUM(cd.pass_marks) AS pass_marks,SUM(cd.max_attempt_question) AS max_attempt_question,SUM(cd.total_number_question) AS total_number_question
+                                      FROM
+                                          adm_tran_examination AS c
+                                      JOIN adm_mst_examination_configuration AS ec
+                                      ON
+                                          ec.examination_configuration_id = c.exam_configuration_id
+                                      JOIN adm_mst_examination_configuration_details AS cd
+                                      ON
+                                          cd.examination_configuration_id = ec.examination_configuration_id
+                                      LEFT JOIN courses AS c1
+                                      ON
+                                          c1.id = cd.course_id
+                                      LEFT JOIN adm_mst_program AS p
+                                      ON
+                                          p.program_id = c1.program_id
+                                      WHERE
+                                          c.examination_id = $examination_id
+                                      GROUP BY
+                                          c.examination_id
+                                      HAVING
+                                          c.examination_id IS NOT NULL
+                                      LIMIT 1
+                                  ) AS t1
+                                  JOIN adm_tran_examination_question AS eq
+                                  ON
+                                      eq.examination_id = t1.examination_id
+                                  LEFT JOIN adm_tran_question AS q
+                                  ON
+                                      q.question_id = eq.question_id AND q.question_type_id = 6"
                                 );
       if(count($examInfoQuery)) {           
         $examInfo = $examInfoQuery[0];
@@ -982,7 +1004,7 @@ class ExaminationModel extends Model
                                             JOIN adm_tran_examination_question AS eq
                                             ON
                                                 eq.examination_id = rd.examination_id AND eq.question_id = rd.question_id
-                                            JOIN adm_tran_student_examination_final AS se
+                                            JOIN adm_tran_student_examination AS se
                                             ON
                                                 se.examination_configuration_details_id = rd.examination_configuration_details_id AND se.assign_exam_student_id = rd.assign_exam_student_id AND se.question_id = rd.question_id
                                             JOIN users as u on u.id=rd.student_id    
