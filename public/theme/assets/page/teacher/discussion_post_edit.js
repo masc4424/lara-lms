@@ -29,6 +29,7 @@ $(function () {
       maxFilesize: 5,
       maxFiles: 1,
       addRemoveLinks: true,
+      acceptedFiles: ".jpg,.jpeg,.png",
       init: function() {
         this.on("maxfilesexceeded", function(file) {
           this.removeFile(file);

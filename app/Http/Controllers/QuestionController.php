@@ -782,6 +782,8 @@ class QuestionController extends Controller
             );
           } 
         }
+
+        //dd($saveoptData);
         if(!empty($saveoptData))
         {
           $is_difficalty_level = QuestionTaggingModel::insert($saveoptData);

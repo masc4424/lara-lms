@@ -43,7 +43,7 @@
 <div class="mb-3">
     <span class="text-body d-flex">
         <a href="{{ route('discussion_forum.index') }}">
-            <img src="{{ asset('images/default/arrow-left.svg') }}" alt="arrow" class="me-2">
+            <img src="{{ asset('images/discussion/arrow-left.svg') }}" alt="arrow" class="me-2">
         </a>
         <h5 class="mb-2">Edit Discussion Post</h5>
     </span>  
