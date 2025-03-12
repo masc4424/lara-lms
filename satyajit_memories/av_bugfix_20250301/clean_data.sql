@@ -75,3 +75,12 @@ TRUNCATE `adm_tran_temp_ai_face_attendances`;
 TRUNCATE `adm_tran_temp_routine`;
 TRUNCATE `adm_trn_bulk_import_validation_ind_status`;
 TRUNCATE `courses`;
+
+
+TRUNCATE adm_tran_active_course_student_grade;
+TRUNCATE adm_tran_course_content;
+TRUNCATE adm_tran_course_structure;
+TRUNCATE adm_tran_course_structure;
+
+TRUNCATE adm_tran_course_structure_content_session;
+TRUNCATE adm_tran_course_student;
