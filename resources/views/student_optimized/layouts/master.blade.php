@@ -33,6 +33,8 @@
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/node-waves/node-waves.min.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.min.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/typeahead-js/typeahead.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/spinkit/spinkit.min.css")}}' />
+
     @yield('stylesheets')
     <!-- Custom CSS -->
     <link rel="stylesheet" href='{{asset(theme."assets/css/demo.css?v=".RELEASE_VERSION)}}'>
@@ -44,8 +46,14 @@
     <script src='{{asset(theme."assets/js/config.js")}}'></script>
   </head>
   <body>
+    <div id="arivooLoader">
+      <div class="sk-swing sk-primary w-px-200 h-px-200">
+        <div class="sk-swing-dot"></div>
+        <div class="sk-swing-dot"></div>
+      </div>
+    </div>
     <!-- Layout wrapper -->
-    <div class="layout-wrapper layout-content-navbar">
+    <div class="layout-wrapper layout-content-navbar" id="arivooContent" style="opacity:0.9">
       <div class="layout-container">
         <!-- Menu -->
 
