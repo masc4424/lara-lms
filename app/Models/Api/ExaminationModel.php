@@ -5,6 +5,17 @@ namespace App\Models\Api;
 use Illuminate\Database\Eloquent\Model;
 use DB;
 use Illuminate\Support\Facades\URL;
+
+use App\AssignExamStudentModel;
+use App\StudentExaminationModel;
+use App\StudentExaminationFinalModel;
+use App\StudentExaminationOptionModel;
+use App\StudentExaminationOptionFinalModel;
+use App\StudentExaminationMatchingOptionModel;
+use App\StudentExaminationMatchingOptionFinalModel;
+use App\Models\IndGradeBook;
+use App\ExaminationResultDetailsModel;
+
 use App\Helpers\ImageHelper;
 
 class ExaminationModel extends Model
@@ -1097,35 +1108,58 @@ class ExaminationModel extends Model
 		return $result;
   }
 
-  public Static  function clear_exam_records($client_id,$student_id,$examination_id)
-  {
-    if(DB::table('adm_tran_assign_exam_student')->where('examination_id',$examination_id)->where('student_id',$student_id)->exists()) {
-      $assignExamData = DB::table('adm_tran_assign_exam_student')->where('examination_id',$examination_id)->where('student_id',$student_id)->first();
-      $examStudentAssignedId = $assignExamData->assign_exam_student_id;
-      $updateData = [
-        'start_time' => NULL,
-        'end_at' => NULL,
-        'duration' => NULL,
-        'all_question_one_file_upload' => NULL,
-        'all_question_one_comment' => NULL,
-        'is_result_publish' => 'n',
-        'updated_by' => $student_id,
-        'is_paused' => 'n',
-        'time_elapsed' => NULL,
-        'total_time_elapsed' => NULL
-      ];
-      DB::table('adm_tran_assign_exam_student')
-        ->where('assign_exam_student_id',$examStudentAssignedId)
-        ->update($updateData);
-      if(DB::table('adm_tran_result_details')->where('assign_exam_student_id',$examStudentAssignedId)->exists()) {
-        DB::table('adm_tran_result_details')->where('assign_exam_student_id',$examStudentAssignedId)->delete();
-      }
-      return true;
-    }
-  }
+  public Static  function clear_exam_records($client_id, $student_id, $examination_id)
+	{
+		if(AssignExamStudentModel::where('student_id',$student_id)->where('examination_id',$examination_id)->exists()) 
+		{
+			$assign_exam_student_id = AssignExamStudentModel::where('student_id',$student_id)->where('examination_id',$examination_id)
+																											->first(['assign_exam_student_id'])->assign_exam_student_id;
+			if(StudentExaminationModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->exists()) {
+				StudentExaminationModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->delete();                                          
+			}
+      // Delete from Student examination final
+      if(StudentExaminationFinalModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->exists()) {
+				StudentExaminationFinalModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->delete();                                           
+			}
+
+			if(StudentExaminationOptionModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->exists()) {
+				StudentExaminationOptionModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->delete();                                          
+			}
+
+      // Delete from Student examination Option final
+      if(StudentExaminationOptionFinalModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->exists()) {
+				StudentExaminationOptionFinalModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->delete();                                          
+			}
 
 
+			if(StudentExaminationMatchingOptionModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->exists()) {
+				StudentExaminationMatchingOptionModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->delete();                                            
+			}
 
+      // Delete from Student examination matching Option final
+      if(StudentExaminationMatchingOptionFinalModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->exists()) {
+				StudentExaminationMatchingOptionFinalModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->delete();                                           
+			}
+
+      // Delete from Student gradebook data
+      if(IndGradeBook::where('student_id',$student_id)->where('examination_id',$examination_id)->exists()) {
+				IndGradeBook::where('student_id',$student_id)->where('examination_id',$examination_id)->delete();                                            
+			}
+
+			if(ExaminationResultDetailsModel::where('student_id',$student_id)->where('examination_id',$examination_id)->exists()) {
+				ExaminationResultDetailsModel::where('student_id',$student_id)->where('examination_id',$examination_id)->delete();                                            
+			}
+			AssignExamStudentModel::where('student_id',$student_id)->where('examination_id',$examination_id)->delete();                                           
+		}
+		$assign_exam_data[]=[
+			'examination_id'=>$examination_id,
+			'student_id'=>$student_id,
+			'client_id'=>$client_id,
+			'created_by'=>$student_id
+		];
+		AssignExamStudentModel::insert($assign_exam_data);                                            
+		return true;
+	}
 
   public static function getAdminResult($examination_id)
   {
