@@ -233,6 +233,12 @@ class LoginController extends BaseController
 						Mail::to($user->email)->send(new ForgetPassword($mail_data));
 						$user->code = $code;
 						$user->save();
+						/*Activity Log Start*/
+						$logInfo['referral_id'] = $user->id;
+						$logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+						$logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+						ActivityLog::create_activity_logAPI('Forgot Password', 'Auth', $logInfo, $user->id);
+						/*Activity Log End*/
 						return $this->sendResponse('','', 'array');
 					}
 					catch(\Swift_TransportException $e){
@@ -278,6 +284,12 @@ class LoginController extends BaseController
 					$user->code = null;
 					$user->token = $token;
 					$user->save();
+					/*Activity Log Start*/
+					$logInfo['referral_id'] = $user->id;
+					$logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+					$logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+					ActivityLog::create_activity_logAPI('OTP validation', 'Auth', $logInfo, $user->id);
+					/*Activity Log End*/
 					$this->data['token'] = $token;
 					return $this->sendResponse($this->data,'', 'array');
 				}
@@ -312,6 +324,12 @@ class LoginController extends BaseController
 					$user->update(['password' => Hash::make($request->password)]);
 					$user->token = NULL;
 					$user->save();
+					/*Activity Log Start*/
+					$logInfo['referral_id'] = $user->id;
+					$logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+					$logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+					ActivityLog::create_activity_logAPI('Password Reset', 'Auth', $logInfo, $user->id);
+					/*Activity Log End*/
 					return $this->sendResponse('','', 'array');
 				}
 				else 
