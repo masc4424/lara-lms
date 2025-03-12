@@ -224,6 +224,7 @@ t2.tab2_id,t2.theory_marks
                 foreach($marks as $tab_key => $value){
                     foreach($value as $key => $val){
                         foreach($val as $st_key => $res){
+                            if($res){
 
                             if(TabTwoModel::where(['examination_schedule_details_id' => $tab_key, 'registration_no' => $key, 'marks_type' => $st_key])->count())
                             {
@@ -252,6 +253,7 @@ t2.tab2_id,t2.theory_marks
 
                             
                         }
+                    }
                         
                     }
                 }
