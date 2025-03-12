@@ -55,7 +55,7 @@
     <div class="card text-center">
         <div class="card-body d-flex flex-column align-items-center justify-content-center mb-4">
             <h5>No {{ __('adminstaticword.Discussions') }} found.</h5>
-            <img src="{{ asset('images/discussion/Group.svg') }}" alt="No {{ __('adminstaticword.Discussions') }} found" class="img-fluid mb-4" style="width: 100px;">
+            <img src="{{ asset('images/discussion/Illustration.png') }}" alt="No {{ __('adminstaticword.Discussions') }} found" class="img-fluid mb-4" style="width: 100px;">
             <p class="mt-2 mb-4">You can initiate a discussion for any of the following -</p>
             <div class="d-flex flex-wrap justify-content-center gap-2 mb-2">
                 <span class="badge rounded-pill bg-label-secondary text-body">
