@@ -688,13 +688,11 @@ $(document).on('click', '.like-btn', function() {
         },
         success: function(response) {
             if (response.status === 'liked') {
-            
                 button.find('.like-count').text(response.likes);
-                button.addClass('text-primary'); 
+                button.removeClass('text-primary').addClass('badge bg-label-warning text-warning'); 
             } else if (response.status === 'unliked') {
-            
                 button.find('.like-count').text(response.likes);
-                button.removeClass('text-primary');
+                button.removeClass('badge bg-label-warning text-warning');
             }
         },
         error: function(xhr) {

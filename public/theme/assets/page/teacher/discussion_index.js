@@ -49,51 +49,55 @@ $('.like-btn').click(function () {
 });
 
 $(document).on('submit', '.form-delete', function(event) {
-  event.preventDefault();
-  var termText = $(this).data('title'),
-      action = $(this).attr('action'),
-      data = $(this).serialize();
-
-  Swal.fire({
-    title: 'Are you sure you want to delete ' + termText + ' ?',
-    icon: 'warning',
-    showCancelButton: true,
-    confirmButtonText: 'Yes',
-    cancelButtonText: 'No',
-    customClass: {
-      confirmButton: 'btn btn-primary me-3',
-      cancelButton: 'btn btn-label-secondary'
-    },
-    buttonsStyling: false
-  }).then(function (result) {
-    if (result.value) {
-      $.ajax({
-        url: action,
-        type: 'POST',
-        data: data,
-        success: function(response) {
-          if (response.success) {
-            Swal.fire({
-              title: response.success,
-              text:  response.success_details,
-              icon: 'success',
-              customClass: {
-                confirmButton: 'btn btn-primary'
-              },
-              buttonsStyling: false
-            }).then(() => {
-              location.reload(); 
-            });
-          } else {
-            toastr.error(response.message);
+    event.preventDefault();
+    var $form = $(this);
+    var termText = $form.data('title'),
+        action = $form.attr('action'),
+        data = $form.serialize();
+  
+    Swal.fire({
+      title: 'Are you sure you want to delete ' + termText + ' ?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No',
+      customClass: {
+        confirmButton: 'btn btn-primary me-3',
+        cancelButton: 'btn btn-label-secondary'
+      },
+      buttonsStyling: false
+    }).then(function (result) {
+      if (result.value) {
+        $.ajax({
+          url: action,
+          type: 'POST',
+          data: data,
+          success: function(response) {
+            if (response.success) {
+              Swal.fire({
+                title: response.success,
+                text: response.success_details,
+                icon: 'success',
+                customClass: {
+                  confirmButton: 'btn btn-primary'
+                },
+                buttonsStyling: false
+              }).then(() => {
+                location.reload();
+              });
+            } else {
+              toastr.error(response.message);
+            }
+          },
+          error: function() {
+            toastr.error("Something went wrong! Please try again.");
           }
-        },
-        error: function() {
-          toastr.error("Something went wrong! Please try again.");
-        }
-      });
-    }
-  });
+        });
+      } else {
+        // Re-enable the button when "No" is clicked
+        $form.find('button[type="submit"]').prop('disabled', false);
+      }
+    });
 });
 
 $('#replyButton, .replyPersonal').click(function () {
