@@ -67,7 +67,7 @@ class AiAttendanceModel extends Model
               if($responseJson3) {
                 if($responseJson3['statusCode']==405) {
                   continue;
-                } else if($responseJson['statusCode'] == 200) {
+                } else if($responseJson3['statusCode'] == 200) {
                   return ['success' => 1, 'msg' => 'Profile Image Upload Successfully'];
                 } else {
                   return ['success' => 0, 'msg' => $responseJson3['reason']];

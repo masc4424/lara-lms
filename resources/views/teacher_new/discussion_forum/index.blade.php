@@ -9,7 +9,6 @@
 
 @section('stylesheets')
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
-  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/tagify/tagify.css")}}' />
 
@@ -56,34 +55,34 @@
     <div class="card text-center">
         <div class="card-body d-flex flex-column align-items-center justify-content-center mb-4">
             <h5>No {{ __('adminstaticword.Discussions') }} found.</h5>
-            <img src="{{ asset('images/default/Group.svg') }}" alt="No {{ __('adminstaticword.Discussions') }} found" class="img-fluid mb-4" style="width: 100px;">
+            <img src="{{ asset('images/discussion/Illustration.png') }}" alt="No {{ __('adminstaticword.Discussions') }} found" class="img-fluid mb-4" style="width: 100px;">
             <p class="mt-2 mb-4">You can initiate a discussion for any of the following -</p>
             <div class="d-flex flex-wrap justify-content-center gap-2 mb-2">
                 <span class="badge rounded-pill bg-label-secondary text-body">
-                    <img src="{{ asset('images/default/fi_1271773.svg') }}" alt="Q&A" class="me-1">
+                    <img src="{{ asset('images/discussion/fi_1271773.svg') }}" alt="Q&A" class="me-1">
                     <small>Q&A sessions</small>
                 </span>
                 <span class="badge rounded-pill bg-label-secondary text-body">
-                    <img src="{{ asset('images/default/question-2 1.svg') }}" alt="Q&A" class="me-1">
+                    <img src="{{ asset('images/discussion/question-2 1.svg') }}" alt="Q&A" class="me-1">
                     Feedback & Suggestions
                 </span>
                 <span class="badge rounded-pill bg-label-secondary text-body">
-                    <img src="{{ asset('images/default/fi_8916410.svg') }}" alt="Q&A" class="me-1">
+                    <img src="{{ asset('images/discussion/fi_8916410.svg') }}" alt="Q&A" class="me-1">
                     Institute Updates
                 </span>
                 <span class="badge rounded-pill bg-label-secondary text-body">
-                    <img src="{{ asset('images/default/fi_18739995.svg') }}" alt="Q&A" class="me-1">
+                    <img src="{{ asset('images/discussion/fi_18739995.svg') }}" alt="Q&A" class="me-1">
                     Peer Collaboration
                 </span>
             </div>
             
             <div class="d-flex flex-wrap justify-content-center gap-2 mb-5">
                 <span class="badge rounded-pill bg-label-secondary text-body">
-                    <img src="{{ asset('images/default/fi_10433945.svg') }}" alt="Q&A" class="me-1">
+                    <img src="{{ asset('images/discussion/fi_10433945.svg') }}" alt="Q&A" class="me-1">
                     Challenges & Activities
                 </span>
                 <span class="badge rounded-pill bg-label-secondary text-body">
-                    <img src="{{ asset('images/default/Layer 2.svg') }}" alt="Q&A" class="me-1">
+                    <img src="{{ asset('images/discussion/Layer 2.svg') }}" alt="Q&A" class="me-1">
                     Or Anything Else
                 </span>
             </div>
@@ -152,8 +151,8 @@
                         </div>
 
                         <div class="col-md-3">
-                            <label for="topics" class="form-label">Add Topics</label>
-                            <input type="text" id="topics" name="topics" class="form-control" placeholder="Add Topic" autocomplete="off">
+                            <label for="topics" class="form-label">Topic</label>
+                            <input type="text" id="topics" name="topics" class="form-control" placeholder="Topic" autocomplete="off">
                         </div>
 
                     </div>
@@ -179,7 +178,7 @@
             class="btn rounded-pill {{ request('filter') == 'By You' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2 filter-btn">
             <small>By You</small>
         </a>
-        <a href="{{ route('discussion_forum.index', ['filter' => 'Following']) }}" 
+        <a href="{{ route('teacher.discussion_forum.index', ['filter' => 'Following']) }}" 
             class="btn rounded-pill {{ request('filter') == 'Following' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2 filter-btn">
             <small>Following</small>
         </a>
@@ -192,38 +191,40 @@
                 <div class="card-body">
                     <!-- <h5 class="card-title mb-1">{{ $discussion->name }}</h5> -->
                     <div class="d-flex justify-content-between align-items-center">
-                    <h5 class="card-title mb-1">
-                        {{ $discussion->name }}
+                    <h5 class="card-title mb-1 text-truncate" title="{{ $discussion->name }}">
+                        {{ strlen($discussion->name) > 70 ? substr($discussion->name, 0, 70) . '...' : $discussion->name }}
                     </h5>
                     <!-- Dropdown Menu -->
-                    <span id="dropdownMenuButton{{ $discussion->forum_post_id }}" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;">
-                        <i class="fa fa-ellipsis-h"></i>
-                    </span>
-                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton{{ $discussion->forum_post_id }}">
-                        @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_edit','All Permission']))
-                            <li><a class="dropdown-item btn  waves-effect waves-light form-open" href="{{ route('teacher.discussion_forum.edit', ['id' => $discussion->forum_post_id]) }}" data-title="Edit Discussion"><i class="fa fa-pencil"></i> Edit</a></li>
-                        @endif
-                        @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_delete','All Permission']))
-                            <li>
-                                <form class="form-delete" id="form_delete_{{ $discussion->forum_post_id }}" 
-                                    data-title="{{ $discussion->name }}" 
-                                    action="{{ route('teacher.discussion_forum.delete', $discussion->forum_post_id) }}" 
-                                    method="POST">
-                                    @csrf
-                                    @method('DELETE') 
-                                    <input type="hidden" name="forum_post_id" value="{{ $discussion->forum_post_id }}">
-                                    <button type="submit" class="dropdown-item text-danger">
-                                        <i class="fa fa-trash"></i> Delete
-                                    </button>
-                                </form>
-                            </li>
-                        @endif
-                    </ul>
+                    @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_delete','All Permission']) || permissionCheck(['discussion_edit','All Permission']))
+                        <span id="dropdownMenuButton{{ $discussion->forum_post_id }}" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;">
+                            <i class="fa fa-ellipsis-h"></i>
+                        </span>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton{{ $discussion->forum_post_id }}">
+                            @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_edit','All Permission']))
+                                <li><a class="dropdown-item btn  waves-effect waves-light form-open" href="{{ route('teacher.discussion_forum.edit', ['id' => $discussion->forum_post_id]) }}" data-title="Edit Discussion"><i class="fa fa-pencil"></i> Edit</a></li>
+                            @endif
+                            @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_delete','All Permission']))
+                                <li>
+                                    <form class="form-delete" id="form_delete_{{ $discussion->forum_post_id }}" 
+                                        data-title="{{ $discussion->name }}" 
+                                        action="{{ route('teacher.discussion_forum.delete', $discussion->forum_post_id) }}" 
+                                        method="POST">
+                                        @csrf
+                                        @method('DELETE') 
+                                        <input type="hidden" name="forum_post_id" value="{{ $discussion->forum_post_id }}">
+                                        <button type="submit" class="dropdown-item text-danger">
+                                            <i class="fa fa-trash"></i> Delete
+                                        </button>
+                                    </form>
+                                </li>
+                            @endif
+                        </ul>
+                    @endif
                 </div>
 
                 <div class="d-flex justify-content-between align-items-center">
                     <div class="d-flex align-items-center">
-                
+
                     @if(!empty($discussion->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$discussion->user_img))
                         <img src="{{AWS_PATH_SHOW}}/profile_img/{{$discussion->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar">
                     @else
@@ -320,7 +321,6 @@
 
 @section('scriptsLib')
   <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
-  <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/tagify/tagify.js")}}'></script>
 

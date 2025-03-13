@@ -687,15 +687,13 @@ $(document).ready(function () {
               _token: $('meta[name="csrf-token"]').attr('content')
           },
           success: function(response) {
-              if (response.status === 'liked') {
-              
-                  button.find('.like-count').text(response.likes);
-                  button.addClass('text-primary'); 
-              } else if (response.status === 'unliked') {
-              
-                  button.find('.like-count').text(response.likes);
-                  button.removeClass('text-primary');
-              }
+            if (response.status === 'liked') {
+                button.find('.like-count').text(response.likes);
+                button.removeClass('text-primary').addClass('badge bg-label-warning text-warning'); 
+            } else if (response.status === 'unliked') {
+                button.find('.like-count').text(response.likes);
+                button.removeClass('badge bg-label-warning text-warning');
+            }
           },
           error: function(xhr) {
               alert(xhr.responseJSON.error);
