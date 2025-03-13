@@ -1004,7 +1004,7 @@ class ExaminationModel extends Model
                                             JOIN adm_tran_examination_question AS eq
                                             ON
                                                 eq.examination_id = rd.examination_id AND eq.question_id = rd.question_id
-                                            JOIN adm_tran_student_examination AS se
+                                            JOIN adm_tran_student_examination_final AS se
                                             ON
                                                 se.examination_configuration_details_id = rd.examination_configuration_details_id AND se.assign_exam_student_id = rd.assign_exam_student_id AND se.question_id = rd.question_id
                                             JOIN users as u on u.id=rd.student_id    
