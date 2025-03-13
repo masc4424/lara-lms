@@ -156,13 +156,15 @@ class MyClassController extends Controller
                     }
 
                   } else {
-                      return $btn = '<div class="d-flex">
-                          <a href="javascript:void(0);" class="btn btn-primary form-open" data-action="'.route("student.myclass.completed.view_location", array($row->routine_header_id, $row->routine_id)).'?type=upcoming">Location</a>';
-                          if(permissionCheck(['under_development','All Permission'])) {
+                      $btn = '<div class="d-flex justify-content-between gap-1">
+                        <a href="javascript:void(0);" class="btn btn-primary form-open" data-action="'.route("student.myclass.completed.view_location", array($row->routine_header_id, $row->routine_id)).'?type=upcoming">Location</a>';
+                        if(permissionCheck(['under_development','All Permission'])) {
 
-                          $btn .= '<a class= "align-items-center bg-label-primary btn btn-sm d-flex h-auto rounded-circle w-75 waves-effect" href="'.route('student.routine.pre_lesson_plan',$row->routine_id).'" style="float: right"><i class="ti ti-subtask"></i></a>';
-                          }
-                        $btn .= '</div>';
+                        $btn .= '<a class= "align-items-center bg-label-primary btn btn-sm d-flex rounded-circle waves-effect" href="'.route('student.routine.pre_lesson_plan',$row->routine_id).'" style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>';
+                        }
+                      $btn .= '</div>';
+
+                      return $btn;
                   }
               })
             ->rawColumns(['class_name', 'status', 'action', 'time', 'schedule', 'class_type', 'program'])

@@ -549,17 +549,18 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::any('/completed/post_quiz_review', 'MyClassController@post_quiz_review')->name('teacher.routine.post_quiz_review');
 
 		//Lesson Plan
-		Route::any('/lesson-plan', 'MyClassController@myclass_lessonPlan')->name('teacher.myclass.lessonplan');
-		Route::any('/add-lesson-plan', 'MyClassController@myclass_addlessonPlan')->name('teacher.lesson_plan.add_lesson');
-		Route::any('/view-lesson-plan', 'MyClassController@myclass_showModalLessonPlan')->name('teacher.course.add_lesson_modal');
-		Route::any('/view-lesson-plan-view', 'MyClassController@myclass_showModalLessonPlan_view')->name('teacher.course.add_lesson_modal_view');
-		Route::any('/lesson-plan-live', 'MyClassController@myclass_lessonPlan_live')->name('teacher.myclass.lessonplan_live');
-		Route::any('/end-quiz', 'MyClassController@endQuiz')->name('teacher.course.end_quiz');
-		Route::any('/view-response', 'MyClassController@viewResponse')->name('teacher.course.view_response');
-		Route::any('/view-quiz-review', 'MyClassController@view_quiz_review')->name('teacher.view_quiz_review');
-		Route::any('/quiz-response', 'MyClassController@quiz_response')->name('teacher.quiz_response');
-		Route::any('/routine-incomplete', 'MyClassController@routine_incomplete')->name('teacher.course.routine_incomplete');
-
+		Route::prefix('lesson-plan')->group(function () {
+			Route::any('/', 'MyClassController@myclass_lessonPlan')->name('teacher.myclass.lessonplan');
+			Route::any('/add', 'MyClassController@myclass_addlessonPlan')->name('teacher.lesson_plan.add_lesson');
+			Route::any('/view-lesson-plan', 'MyClassController@myclass_showModalLessonPlan')->name('teacher.course.add_lesson_modal');
+			Route::any('/view-lesson-plan-view', 'MyClassController@myclass_showModalLessonPlan_view')->name('teacher.course.add_lesson_modal_view');
+			Route::any('/lesson-plan-live', 'MyClassController@myclass_lessonPlan_live')->name('teacher.myclass.lessonplan_live');
+			Route::any('/end-quiz', 'MyClassController@endQuiz')->name('teacher.course.end_quiz');
+			Route::any('/view-response', 'MyClassController@viewResponse')->name('teacher.course.view_response');
+			Route::any('/view-quiz-review', 'MyClassController@view_quiz_review')->name('teacher.view_quiz_review');
+			Route::any('/quiz-response', 'MyClassController@quiz_response')->name('teacher.quiz_response');
+			Route::any('/routine-incomplete', 'MyClassController@routine_incomplete')->name('teacher.course.routine_incomplete');
+		});
 		
 
 		
@@ -584,12 +585,21 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::any('/grade_details', 'MarksheetController@grade_details')->name('teacher.grading-certificate.marksheet.grade_details');
 });
 
+	// Lesson Plan 
 	Route::prefix('lesson-plan')->group(function () {
 		Route::any('/', 'LessonPlanController@index')->name('teacher.lesson_plan.index');
 		Route::any('/course', 'LessonPlanController@course_select')->name('teacher.lesson_plan.course_selection');
-		Route::any('/lesson_plan', 'LessonPlanController@lesson_plan_index')->name('teacher.lesson_plan.lesson_plan_index');
-		Route::any('/lesson_plan-create', 'LessonPlanController@create_lesson_plan')->name('teacher.lesson_plan.create_lesson_plan');
-		Route::any('/pop-quiz', 'LessonPlanController@pop_quiz')->name('teacher.lesson_plan.pop_quiz');
+		Route::any('/index/{id}', 'LessonPlanController@lesson_plan_index')->name('teacher.lesson_plan.lesson_plan_index');
+		Route::any('/lesson-plan-create/{id}', 'LessonPlanController@create_lesson_plan')->name('teacher.lesson_plan.create_lesson_plan');
+		Route::any('/lesson-plan-edit/{id}', 'LessonPlanController@edit_lesson_plan')->name('teacher.lesson_plan.edit_lesson_plan');
+		Route::post('/lesson-plan-delete/{id}', 'LessonPlanController@delete_lesson_plan')->name('teacher.lesson_plan.delete_lesson_plan');
+		Route::get('/get-unit-box', 'LessonPlanController@getUnitBox')->name('teacher.lesson_plan.get_unit_box');
+		Route::get('/interactive_activity', 'LessonPlanController@interactive_activity')->name('teacher.lesson_plan.interactive_activity');
+    Route::any('/pop-quiz', 'LessonPlanController@interactive_activity')->name('teacher.lesson_plan.pop_quiz');
+    Route::any('/assignment', 'LessonPlanController@interactive_activity')->name('teacher.lesson_plan.assignment');
+		Route::any('/pop-quiz-create/{id}/{cid?}/{lid?}/{cofig_dtail_id?}/{type?}','LessonPlanController@assignQuestionSelection')->name('teacher.lesson_plan.pop_quiz_create');
+		Route::any('/assignment_create/{type}/{cid?}/{lid?}','LessonPlanController@assignment_create')->name('teacher.lesson_plan.create');
+		Route::get('/exam-configuration','LessonPlanController@examConfiguationAjax')->name('teacher.lesson_plan.examConfiguationAjax');
 	});
 	
 

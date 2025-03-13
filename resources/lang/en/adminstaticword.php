@@ -1497,5 +1497,6 @@ return [
     'Discussions' => 'Discussions',
     'Forum' => 'Forum',
     'Domain' => 'Domain',
-
+    'LessonPlan' => 'Lesson Plan',
+    'InteractiveActivity' => 'Interactive Activity',
 ];

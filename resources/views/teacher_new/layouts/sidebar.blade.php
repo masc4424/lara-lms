@@ -26,7 +26,7 @@
   @endif
   @if(permissionCheck(['under_development','All Permission'])) 
 
-  <li class="menu-item {{ Nav::isRoute('teacher.lesson_plan.index') }}">
+  <li class="menu-item {{ Nav::hasSegment(['lesson-plan'], 2, 'active open') }}">
     <a href="{{route('teacher.lesson_plan.index')}}" class="menu-link">
         <i class="menu-icon tf-icons ti ti-subtask" aria-hidden="true"></i>
         <div data-i18n="Lession Plan">Lesson Plan</div>
