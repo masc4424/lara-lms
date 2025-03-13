@@ -99,6 +99,7 @@ class ResultProcessController extends Controller
 
   public function process(Request $request,$var_examination_schedule_id)
   {
+ 
 
     try
     {

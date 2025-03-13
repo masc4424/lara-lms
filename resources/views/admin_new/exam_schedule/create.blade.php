@@ -99,10 +99,16 @@
             <div class="col-md-4">
               <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Term') }} <span class="text-danger">*</span></label>
               <div class="form-group mb-3">
-                <select id="term_id" name="term_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Term') }}" >
-                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Term') }}</option>
-                  @foreach($terms as $value)
-                  <option value="{{$value->term_id}}">{{$value->term_name}}</option>
+                <select id="term_id" name="term_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Term') }}">
+                  @if(count($terms) > 0)
+                      <option value="{{ $terms->first()->term_id }}" selected>{{ $terms->first()->term_name }}</option>
+                  @else
+                      <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Term') }}</option>
+                  @endif
+                  @foreach($terms as $key => $value)
+                      @if($key !== 0)
+                          <option value="{{ $value->term_id }}">{{ $value->term_name }}</option>
+                      @endif
                   @endforeach
                 </select>
               </div>
@@ -168,7 +174,7 @@
               <div class="form-group">
                 <label for="schedule_pdf" class="form-label">Upload {{ __('adminstaticword.Schedule') }} File</label>
                 <div class="input-group">
-                  <input type="file" class="form-control" id="schedule_pdf" name="schedule_pdf" aria-describedby="inputGroupFileAddon04" aria-label="Upload">
+                  <input type="file" class="form-control" id="schedule_pdf" name="schedule_pdf" accept="application/pdf, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/vnd.ms-excel, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, image/*" aria-describedby="inputGroupFileAddon04" aria-label="Upload">
                 </div>
               </div>
             </div>

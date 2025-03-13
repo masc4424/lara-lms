@@ -73,6 +73,13 @@ class LoginController extends BaseController
                   'clientLogo' => $client_logo,
                   'domain'     => $client_info->domain
                 ];
+								/*Activity Log Start*/
+								$logInfo['referral_id'] = $authUser->id;
+								$logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+								$logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+								ActivityLog::create_activity_logAPI('User pre login info', 'Auth', $logInfo, $authUser->id);
+								/*Activity Log End*/
+								
                 return $this->sendResponse($this->data,'', 'array');								
 							}
 							else
@@ -233,6 +240,12 @@ class LoginController extends BaseController
 						Mail::to($user->email)->send(new ForgetPassword($mail_data));
 						$user->code = $code;
 						$user->save();
+						/*Activity Log Start*/
+						$logInfo['referral_id'] = $user->id;
+						$logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+						$logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+						ActivityLog::create_activity_logAPI('Forgot Password', 'Auth', $logInfo, $user->id);
+						/*Activity Log End*/
 						return $this->sendResponse('','', 'array');
 					}
 					catch(\Swift_TransportException $e){
@@ -278,6 +291,12 @@ class LoginController extends BaseController
 					$user->code = null;
 					$user->token = $token;
 					$user->save();
+					/*Activity Log Start*/
+					$logInfo['referral_id'] = $user->id;
+					$logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+					$logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+					ActivityLog::create_activity_logAPI('OTP validation', 'Auth', $logInfo, $user->id);
+					/*Activity Log End*/
 					$this->data['token'] = $token;
 					return $this->sendResponse($this->data,'', 'array');
 				}
@@ -312,6 +331,12 @@ class LoginController extends BaseController
 					$user->update(['password' => Hash::make($request->password)]);
 					$user->token = NULL;
 					$user->save();
+					/*Activity Log Start*/
+					$logInfo['referral_id'] = $user->id;
+					$logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+					$logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+					ActivityLog::create_activity_logAPI('Password Reset', 'Auth', $logInfo, $user->id);
+					/*Activity Log End*/
 					return $this->sendResponse('','', 'array');
 				}
 				else 
@@ -384,6 +409,7 @@ class LoginController extends BaseController
           $base64File = $request->input('clientLogo');
           if(ClientModel::where('code', $lmsClientId)->exists())
           {
+						$clientdata = ClientModel::where('code', $lmsClientId)->first();
             // Decode base64
             $fileData = base64_decode($base64File);
             // Define file path
@@ -392,6 +418,12 @@ class LoginController extends BaseController
             file_put_contents(public_path($filePath), $fileData);
             $saveData['full_logo']=$req_filename;
             ClientModel::where('code',$lmsClientId)->update($saveData);
+						/*Activity Log Start*/
+						$logInfo['referral_id'] = $clientdata->client_id;
+						$logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+						$logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+						ActivityLog::create_activity_logAPI('Client Logo Upload', 'Auth', $logInfo, $clientdata->client_id);
+						/*Activity Log End*/
             return $this->sendResponse('','', 'array');
           }
         }

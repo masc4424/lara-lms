@@ -67,6 +67,11 @@ class AttendanceController extends BaseController
           StudentAttendenceModel::where('routine_id',$classId)->delete();
           //Insert Attendance
           StudentAttendenceModel::insert($saveData);
+          /*Activity Log Start*/
+          $logInfo['referral_id'] = '-100';
+          $logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+          $logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+          ActivityLog::create_activity_logAPI('create', 'Routine Attendance', $logInfo);
           DB::commit();
         }
         return $this->sendResponse($this->data,'Attendace mark successful', 'array');
@@ -131,6 +136,12 @@ class AttendanceController extends BaseController
                                                   ON u.identification_number COLLATE utf8mb4_unicode_ci = aifa.ext_img_unique_id COLLATE utf8mb4_unicode_ci
                                               SET aifa.ext_img_id = u.id
                                               WHERE aifa.transaction_id = $random_number");
+                /*Activity Log Start*/
+                $logInfo['referral_id'] = '-100';
+                $logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+                $logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+                ActivityLog::create_activity_logAPI('create', 'AI Attendance', $logInfo);
+                /*Activity Log End*/
               }          
             }
             $recognizedStudents = AIfaceAttendanceModel::getClassRecognizedStudents($classId);

@@ -50,6 +50,7 @@ use App\Course;
 use App\ProgramCourseModel;
 use App\Terms;
 use App\Models\ActivityLog;
+use App\PartialMarkRulesModel;
 
 
 class ExamTemplateController extends Controller
@@ -235,7 +236,7 @@ class ExamTemplateController extends Controller
             'created_by'=>Auth::User()->id
           ];
 
-          //dd($examConfigurationDetailsData);
+          // dd($examConfigurationDetailsData);
           //Insert exam configuration details data and return insert id
           $examConfigurationDetailsId[] = ExaminationConfigurationDetailsModel::insertGetId($examConfigurationDetailsData);
           ActivityLog::create_activity_log('create', 'Exam Configuration Details', $examConfigurationId);         
@@ -502,7 +503,8 @@ class ExamTemplateController extends Controller
       'exam_config_type' => $request->exam_config_type,
       'exam_template_type' => $request->exam_template_type,
       'number_of_section' => $request->number_of_section?$request->number_of_section:2,
-      'schedule_type'=>$request->schedule_type
+      'schedule_type'=>$request->schedule_type,
+      'partial_marks' => $request->partial_marks,
     );
     $this->data['examination_configuration_details'] = NULL;
     $this->data['exam_info'] = NULL;
@@ -536,7 +538,7 @@ class ExamTemplateController extends Controller
    
 
     $this->data['client_course'] = Course::getClientCourse();
-
+    $this->data['partial_mark_rules'] = PartialMarkRulesModel::getpartialmarksrulesList();
 
     
     $returnHTML = view('admin.exam_template.exam_configuration', $this->data)->render();

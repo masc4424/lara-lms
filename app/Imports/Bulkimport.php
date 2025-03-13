@@ -171,6 +171,32 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
 
         }
 
+        else if($per_info->module_name == 'out_side_data')
+        {
+            
+            return new Bulkimportdetail([
+            'bulk_import_header_id'=>$bulk_import_header_id,
+            'c1' => trim($row['c1']),
+            'c2' => trim($row['c2']),
+            'c3' => trim($row['c3']),
+            'c4' => trim($row['c4']),
+            'c5' => trim($row['c5']),
+            'c6' => trim($row['c6']),
+            'c7' => trim($row['c7']),
+            'c8' => trim($row['c8']),
+            'c9' => trim($row['c9']),
+            'c10' => trim($row['c10']),
+            'c11' => trim($row['c11']),
+            'c12' => trim($row['c12']),
+            'c13' => trim($row['c13']),
+            'c14' => trim($row['c14']),
+            'c15' => trim($row['c15']),
+           
+            
+            ]);
+
+        }
+
         else if($per_info->module_name == 'question')
         {
 
