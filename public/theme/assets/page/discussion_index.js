@@ -376,11 +376,11 @@ $('.follow-btn').click(function () {
         },
         success: function(response) {
             if (response.user_has_followed) {
-                button.text('Followed');
-                button.addClass('badge bg-label-warning  p-2 rounded-pill text-warning');
+                button.html('<small>Followed</small>');
+                button.addClass('badge bg-label-warning  p-2 px-3 rounded-pill text-warning');
             } else {
-                button.text('Follow');
-                button.removeClass('badge bg-label-warning p-2 rounded-pill text-warning');
+                button.html('<small>Follow</small>');
+                button.removeClass('badge bg-label-warning p-2 px-3 rounded-pill text-warning');
             }
         },
         error: function() {

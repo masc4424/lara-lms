@@ -121,7 +121,7 @@ class DiscussionController extends Controller
                     $likerImage = $currentUser->user_img ?? null;
                     $likerName = $currentUser->full_name;
                     if ($otherLikesCount > 0) {
-                        $likedUsersText .= " & {$otherLikesCount} others";
+                        $likedUsersText .= " & {$otherLikesCount} others liked";
                     }
                 } else {
                     $latestLiker = ForumPostCommentLikeDetails::where('forum_post_id', $discussion->forum_post_id)
@@ -136,7 +136,7 @@ class DiscussionController extends Controller
                     $likerImage = $latestLiker->user_img ?? null;
                     $likerName = $latestLiker->full_name ?? 'Unknown';
                     if ($otherLikesCount > 0) {
-                        $likedUsersText .= " & {$otherLikesCount} others";
+                        $likedUsersText .= " & {$otherLikesCount} others liked";
                     }
                 }
             } else {
@@ -239,7 +239,7 @@ class DiscussionController extends Controller
                 $likerName = $currentUser->full_name;
                 
                 if ($otherLikesCount > 0) {
-                    $likedUsersText .= " & {$otherLikesCount} others";
+                    $likedUsersText .= " & {$otherLikesCount} others liked";
                 }
             } else {
                 $latestLiker = ForumPostCommentLikeDetails::where('forum_post_id', $discussion->forum_post_id)
@@ -255,7 +255,7 @@ class DiscussionController extends Controller
                 $likerName = $latestLiker->full_name ?? 'Unknown';
 
                 if ($otherLikesCount > 0) {
-                    $likedUsersText .= " & {$otherLikesCount} others";
+                    $likedUsersText .= " & {$otherLikesCount} others liked";
                 }
             }
         } else {
@@ -813,7 +813,7 @@ class DiscussionController extends Controller
                 $responseData['liker_image'] = $currentUser->user_img;
                 $responseData['liker_name'] = $currentUser->full_name;
                 if ($otherLikesCount > 0) {
-                    $responseData['liked_users_text'] .= " & {$otherLikesCount} others";
+                    $responseData['liked_users_text'] .= " & {$otherLikesCount} others liked";
                 }
             } else {
                 
@@ -830,7 +830,7 @@ class DiscussionController extends Controller
                     $responseData['liker_image'] = $latestLiker->user_img;
                     $responseData['liker_name'] = $latestLiker->full_name;
                     if ($otherLikesCount > 0) {
-                        $responseData['liked_users_text'] .= " & {$otherLikesCount} others";
+                        $responseData['liked_users_text'] .= " & {$otherLikesCount} others liked";
                     }
                 } else {
                     $responseData['liked_users_text'] = 'Be the first to like this post';
@@ -905,7 +905,7 @@ class DiscussionController extends Controller
                 $responseData['liker_image'] = $currentUser->user_img;
                 $responseData['liker_name'] = $currentUser->full_name;
                 if ($otherLikesCount > 0) {
-                    $responseData['liked_users_text'] .= " & {$otherLikesCount} others";
+                    $responseData['liked_users_text'] .= " & {$otherLikesCount} others liked";
                 }
             } else {
                 
@@ -922,7 +922,7 @@ class DiscussionController extends Controller
                     $responseData['liker_image'] = $latestLiker->user_img;
                     $responseData['liker_name'] = $latestLiker->full_name;
                     if ($otherLikesCount > 0) {
-                        $responseData['liked_users_text'] .= " & {$otherLikesCount} others";
+                        $responseData['liked_users_text'] .= " & {$otherLikesCount} others liked";
                     }
                 } else {
                     $responseData['liked_users_text'] = 'Be the first to like this post';
