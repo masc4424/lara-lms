@@ -47,6 +47,73 @@ $('.like-btn').click(function () {
   });
 });
 
+// $('.like-btn').click(function () {
+//     var forumPostId = $(this).data('forum-id');
+//     var likeButton = $(this); // Store reference to the clicked button
+//     console.log('here ',AWS_PATH_SHOW);
+    
+//     $.ajax({
+//         url: likeRoute,
+//         type: 'POST',
+//         data: {
+//             forum_post_id: forumPostId,
+//             _token: $('meta[name="csrf-token"]').attr('content')
+//         },
+//         success: function (response) {
+//             if (response.success) {
+//                 // Update the like button appearance
+//                 if (response.user_has_liked) {
+//                     // User has liked the post
+//                     likeButton.removeClass('text-secondary').addClass('badge bg-label-warning p-2 px-3 rounded-pill');
+//                     likeButton.html('<i class="fa fa-thumbs-up"></i> <small>Liked</small>');
+//                 } else {
+//                     // User has unliked the post
+//                     likeButton.removeClass('badge bg-label-warning p-2 px-3 rounded-pill').addClass('text-secondary');
+//                     likeButton.html('<i class="text-black fs-5 ti ti-thumb-up"></i>');
+//                 }
+                
+//                 // Update the likers text
+//                 $('.liked-users-' + forumPostId).text(response.liked_users_text);
+                
+//                 // Get the liker image container
+//                 var imageContainer = $('.liked-users-' + forumPostId).parent().find('img');
+                
+//                 // Handle profile image update
+//                 if (response.total_likes > 0) {
+//                     if (response.liker_image) {
+//                         // If user has image
+//                         if (imageContainer.length) {
+//                             // Update existing image
+//                             imageContainer.attr('src', AWS_PATH_SHOW  + response.liker_image);
+//                         } else {
+//                             // Create new image
+//                             var newImage = $('<img>').attr({
+//                                 'src': AWS_PATH_SHOW + response.liker_image,
+//                                 'alt': 'user-avatar',
+//                                 'class': 'avatar me-2 rounded-circle',
+//                                 'id': 'uploadedAvatar',
+//                                 'style': 'width:20px; height:20px'
+//                             });
+//                             $('.liked-users-' + forumPostId).parent().prepend(newImage);
+//                         }
+//                     } else {
+//                         // Handle default avatar
+//                         // You would need to handle this according to your application's method
+//                         // of creating default avatars
+//                     }
+//                 } else {
+//                     // No likes, remove image
+//                     imageContainer.remove();
+//                 }
+//             } else {
+//                 alert(response.message);
+//             }
+//         },
+//         error: function () {
+//             alert("Something went wrong!");
+//         }
+//     });
+//  });
 
 $(document).on('submit', '.form-delete', function(event) {
     event.preventDefault();

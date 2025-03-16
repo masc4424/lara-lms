@@ -299,7 +299,7 @@
                     <div class="d-flex align-items-center">
                         @if($discussion->totalLikes > 0)
                             @if(!empty($discussion->likerImage) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$discussion->likerImage))
-                                <img src="{{AWS_PATH_SHOW}}/profile_img/{{$discussion->likerImage}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar"  style="width:23px; height:20px">
+                                <img src="{{AWS_PATH_SHOW}}/profile_img/{{$discussion->likerImage}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar"  style="width:20px; height:20px">
                             @else
                                 {!! default_user_profile_image($discussion->likerName[0],'avatar me-2 rounded-circle avatar_size','uploadedAvatar',) !!}
                             @endif
@@ -381,7 +381,7 @@
         var likeComment = "{{ route('discussion_forum.likeComment') }}";
         var emojiCSS = "{{ asset('vendor/emojionearea/emojionearea.css') }}";
         var emojiJS = "{{ asset('theme/assets/page/emojionearea/emojionearea.js') }}";
-        var AWS_PATH_SHOW = "{{AWS_PATH_SHOW}}/profile_img/}}";
+        var AWS_PATH_SHOW = "{{ AWS_PATH_SHOW }}/profile_img/";
         console.log('AWS_PATH_SHOW', AWS_PATH_SHOW);
    </script>
    <script>

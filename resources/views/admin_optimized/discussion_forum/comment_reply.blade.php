@@ -57,8 +57,8 @@
       width:22px;
     }
     .avatar_size_comment {
-      height:23px;
-      width:25px;
+      height:30px;
+      width:30px;
     }
 
 </style>
@@ -74,9 +74,37 @@
 
 <div class="card shadow-sm w-75">
     <div class="card-body">
-    <h5 class="card-title mb-1 text-truncate" title="{{ $discussion->name }}">
-        {{ strlen($discussion->name) > 70 ? substr($discussion->name, 0, 70) . '...' : $discussion->name }}
-    </h5>
+        <div class="d-flex justify-content-between">
+            <h5 class="card-title mb-1 text-truncate" title="{{ $discussion->name }}">
+                {{ strlen($discussion->name) > 70 ? substr($discussion->name, 0, 70) . '...' : $discussion->name }}
+            </h5>
+            @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_delete','All Permission']) || permissionCheck(['discussion_edit','All Permission']))
+                <span id="dropdownMenuButton{{ $discussion->forum_post_id }}" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;">
+                    <i class="fa fa-ellipsis-h"></i>
+                </span>
+                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton{{ $discussion->forum_post_id }}">
+                    @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_edit','All Permission']))
+                        <li><a class="dropdown-item btn  waves-effect waves-light form-open" href="{{ route('discussion_forum.edit', ['id' => $discussion->forum_post_id]) }}" data-title="Edit Discussion"><i class="fa fa-pencil"></i> Edit</a></li>
+                    @endif
+                    @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_delete','All Permission']))
+                        <li>
+                            <form class="form-delete" id="form_delete_{{ $discussion->forum_post_id }}" 
+                                data-title="{{ $discussion->name }}" 
+                                action="{{ route('discussion_forum.delete', $discussion->forum_post_id) }}" 
+                                method="POST">
+                                @csrf
+                                @method('DELETE') 
+                                <input type="hidden" name="forum_post_id" value="{{ $discussion->forum_post_id }}">
+                                <button type="submit" class="dropdown-item text-danger">
+                                    <i class="fa fa-trash"></i> Delete
+                                </button>
+                            </form>
+                        </li>
+                    @endif
+                </ul>
+            @endif
+        </div>
+    
     <div class="d-flex justify-content-between align-items-center">
         <div class="d-flex align-items-center">
       
@@ -126,7 +154,7 @@
     <div class="d-flex align-items-center">
         @if($discussion->totalLikes > 0)
             @if(!empty($discussion->likerImage) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$discussion->likerImage))
-                <img src="{{AWS_PATH_SHOW}}/profile_img/{{$discussion->likerImage}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar" style="width:23px; height:20px">
+                <img src="{{AWS_PATH_SHOW}}/profile_img/{{$discussion->likerImage}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar" style="width:20px; height:20px">
             @else
                 {!! default_user_profile_image($discussion->likerName[0],'avatar me-2 rounded-circle avatar_size','uploadedAvatar') !!}
             @endif
@@ -259,7 +287,7 @@
                             @endif                        
                             <span class="d-flex mb-2 mt-1">
                                 @if(!empty($comment->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$comment->user_img))
-                                    <img src="{{AWS_PATH_SHOW}}/profile_img/{{$comment->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar" style="height:23px; width:25px;">
+                                    <img src="{{AWS_PATH_SHOW}}/profile_img/{{$comment->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar" style="height:33px; width:33px;">
                                 @else
                                     {!! default_user_profile_image($comment->original_name[0],'avatar me-2 rounded-circle avatar_size_comment','uploadedAvatar') !!}
                                 @endif
@@ -309,7 +337,11 @@
                                 <a href="javascript:void(0);" 
                                     class="text-black me-3 pin-btn" 
                                     data-comment-id="{{ $comment->forum_post_comment_id }}">
-                                    <img src="{{ asset('images/discussion/pin.svg') }}" style="height:15px;"alt="pin">
+                                    @if($comment->is_pinned)
+                                        <img src="{{ asset('images/discussion/pin.svg') }}" style="height:15px;"alt="pin">
+                                    @else
+                                        <img src="{{ asset('images/discussion/pin_blank.svg') }}" style="height:13px;"alt="pin">
+                                    @endif
                                 </a>
                             @endif
                             <a href="javascript:void(0);" 
@@ -364,7 +396,7 @@
                                                     @endif                        
                                                     <span class="d-flex mb-2 mt-1">
                                                         @if(!empty($reply->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$reply->user_img))
-                                                            <img src="{{AWS_PATH_SHOW}}/profile_img/{{$comment->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar"  style="height:23px; width:25px;">
+                                                            <img src="{{AWS_PATH_SHOW}}/profile_img/{{$comment->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar"  style="height:33px; width:33px;">
                                                         @else
                                                             {!! default_user_profile_image($reply->original_name[0],'avatar me-2 rounded-circle avatar_size_comment','uploadedAvatar') !!}
                                                         @endif
@@ -414,7 +446,11 @@
                                                     <a href="javascript:void(0);" 
                                                         class="text-black me-3 pin-btn" 
                                                         data-comment-id="{{ $reply->forum_post_comment_id }}">
-                                                        <img src="{{ asset('images/discussion/pin.svg') }}" alt="pin">
+                                                        @if($reply->is_pinned)
+                                                            <img src="{{ asset('images/discussion/pin.svg') }}" style="height:15px;"alt="pin">
+                                                        @else
+                                                            <img src="{{ asset('images/discussion/pin_blank.svg') }}" style="height:13px;"alt="pin">
+                                                        @endif     
                                                     </a>
                                                     <a href="javascript:void(0);" 
                                                         class="text-black me-3 speak-btn" 
@@ -468,7 +504,7 @@
                                                                             @endif                        
                                                                             <span class="d-flex mb-2 mt-1">
                                                                                 @if(!empty($subReply->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$subReply->user_img))
-                                                                                    <img src="{{AWS_PATH_SHOW}}/profile_img/{{$subReply->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar"  style="height:23px; width:25px;">
+                                                                                    <img src="{{AWS_PATH_SHOW}}/profile_img/{{$subReply->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar"  style="height:33px; width:33px;">
                                                                                 @else
                                                                                     {!! default_user_profile_image($subReply->original_name[0],'avatar me-2 rounded-circle avatar_size_comment','uploadedAvatar') !!}
                                                                                 @endif
@@ -521,7 +557,11 @@
                                                                             <a href="javascript:void(0);" 
                                                                                 class="text-black me-3 pin-btn" 
                                                                                 data-comment-id="{{ $subReply->forum_post_comment_id }}">
-                                                                                <img src="{{ asset('images/discussion/pin.svg') }}" alt="pin">
+                                                                                @if($subReply->is_pinned)
+                                                                                    <img src="{{ asset('images/discussion/pin.svg') }}" style="height:15px;"alt="pin">
+                                                                                @else
+                                                                                    <img src="{{ asset('images/discussion/pin_blank.svg') }}" style="height:13px;"alt="pin">
+                                                                                @endif   
                                                                             </a>
                                                                             <a href="javascript:void(0);" 
                                                                                 class="text-black me-3 speak-btn" 
@@ -573,7 +613,7 @@
                                                                                                     @endif                        
                                                                                                     <span class="d-flex mb-2 mt-1">
                                                                                                         @if(!empty($fourthReply->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$fourthReply->user_img))
-                                                                                                            <img src="{{AWS_PATH_SHOW}}/profile_img/{{$fourthReply->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar"  style="height:23px; width:25px;">
+                                                                                                            <img src="{{AWS_PATH_SHOW}}/profile_img/{{$fourthReply->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar"  style="height:33px; width:33px;">
                                                                                                         @else
                                                                                                             {!! default_user_profile_image($fourthReply->original_name[0],'avatar me-2 rounded-circle avatar_size_comment','uploadedAvatar') !!}
                                                                                                         @endif
@@ -624,7 +664,11 @@
                                                                                                     <a href="javascript:void(0);" 
                                                                                                         class="text-black me-3 pin-btn" 
                                                                                                         data-comment-id="{{ $fourthReply->forum_post_comment_id }}">
-                                                                                                        <img src="{{ asset('images/discussion/pin.svg') }}" alt="pin">
+                                                                                                        @if($fourthReply->is_pinned)
+                                                                                                            <img src="{{ asset('images/discussion/pin.svg') }}" style="height:15px;"alt="pin">
+                                                                                                        @else
+                                                                                                            <img src="{{ asset('images/discussion/pin_blank.svg') }}" style="height:13px;"alt="pin">
+                                                                                                        @endif  
                                                                                                     </a>
                                                                                                     <a href="javascript:void(0);" 
                                                                                                         class="text-black me-3 speak-btn" 
@@ -677,7 +721,7 @@
                                                                                                                             @endif                        
                                                                                                                             <span class="d-flex mb-2 mt-1">
                                                                                                                                 @if(!empty($fifthReply->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$fifthReply->user_img))
-                                                                                                                                    <img src="{{AWS_PATH_SHOW}}/profile_img/{{$fifthReply->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar" style="height:23px; width:25px;">
+                                                                                                                                    <img src="{{AWS_PATH_SHOW}}/profile_img/{{$fifthReply->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar" style="height:33px; width:33px;">
                                                                                                                                 @else
                                                                                                                                     {!! default_user_profile_image($fifthReply->original_name[0],'avatar me-2 rounded-circle avatar_size_comment','uploadedAvatar') !!}
                                                                                                                                 @endif
@@ -729,7 +773,11 @@
                                                                                                                             <a href="javascript:void(0);" 
                                                                                                                                 class="text-black me-3 pin-btn" 
                                                                                                                                 data-comment-id="{{ $fifthReply->forum_post_comment_id }}">
-                                                                                                                                <img src="{{ asset('images/discussion/pin.svg') }}" alt="pin">
+                                                                                                                                @if($fifthReply->is_pinned)
+                                                                                                                                    <img src="{{ asset('images/discussion/pin.svg') }}" style="height:15px;"alt="pin">
+                                                                                                                                @else
+                                                                                                                                    <img src="{{ asset('images/discussion/pin_blank.svg') }}" style="height:13px;"alt="pin">
+                                                                                                                                @endif
                                                                                                                             </a>
                                         
                                                                                                                             <a href="javascript:void(0);" 

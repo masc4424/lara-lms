@@ -198,7 +198,8 @@ class DiscussionController extends Controller
             ->first();
 
         if (!$discussion) {
-            return redirect()->route('student.discussion_forum.index')->with('error', 'Discussion not found');
+            return redirect()->route('student.discussion_forum.index');
+            // return redirect()->route('student.discussion_forum.index')->with('error', 'Discussion not found');
         }
         $discussion->original_name = $discussion->created_by_name;
 
