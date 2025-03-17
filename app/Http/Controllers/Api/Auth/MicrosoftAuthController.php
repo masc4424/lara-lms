@@ -18,6 +18,7 @@ use App\User;
 use App\Setting;
 use Validator;
 use Hash;
+use App\Models\ActivityLog;
 
 class MicrosoftAuthController extends BaseController
 {
