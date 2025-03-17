@@ -52,7 +52,7 @@
             <div class="btn-group mb-2">
 
                 <!-- <button id="replyButton" class="btn btn-primary" style="width:172px">Comment</button> -->
-                <button id="replyButton" class="btn btn-primary" style="width:172px" data-forum-id="{{ $discussion->forum_post_id }}">
+                <button id="replyButton" class="btn btn-primary" data-forum-id="{{ $discussion->forum_post_id }}">
                     Comment
                 </button>
 

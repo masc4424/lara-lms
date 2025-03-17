@@ -68,7 +68,7 @@
 								</td>
 								<td>
 									<div class="wizerd-input">       
-										<input class="form-check-input" type="checkbox" name="is_correct[]" value="1" @if($question_array->$correct=='on') checked @endif>
+										<input class="form-check-input" type="checkbox" name="is_correct[]" value="{{$option_number}}" @if($question_array->$correct=='on') checked @endif>
 									</div>
 								</td>
 							</tr>
@@ -82,7 +82,7 @@
 							<tr>
 								<td>2</td>
 								<td><div class="wizerd-input"><textarea name="option[]" id="editor4" class="form-control text-editor clear_txt height-34" placeholder="Enter option 2"/></textarea></div></td>
-								<td><div class="wizerd-input"><input type="checkbox" name="is_correct[]" value="1" class="form-check-input clear_opt"></div></td>
+								<td><div class="wizerd-input"><input type="checkbox" name="is_correct[]" value="2" class="form-check-input clear_opt"></div></td>
 							</tr>
 							@endif
 						</tbody>
