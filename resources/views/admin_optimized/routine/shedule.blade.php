@@ -119,7 +119,7 @@
     </div>
   </div>
 </div>
-<div class="d-flex">
+<div class="d-flex mt-3">
   <i class="fa fa-info-circle"> </i>
   <p class="px-1" style="font-size: 12px;">Routine titles are automatically generated after course name</p>
 </div>

@@ -33,10 +33,11 @@ $(function () {
           render: function (data, type, full, meta) {
             var $status_number = full['is_active_time'];
             var $status = {
-              'R': { title: 'Running', class: 'bg-label-success' },
-              'EXP': { title: 'Expired', class: 'bg-label-secondary' },
+              'R': { title: 'Live', class: 'bg-label-danger'},
               'INACT': { title: 'Inactive', class: 'bg-label-secondary' },
-              'YTS': { title: 'Yet To Start', class: 'bg-label-warning' }
+              'YTS': { title: 'Upcoming', class: 'bg-label-warning'},
+              'CON':{title: 'Conducted', class: 'bg-label-success'},
+              'NOTCON':{title: 'Not Conducted', class: 'bg-label-secondary'},
             };
             if (typeof $status[$status_number] === 'undefined') {
               return data;
