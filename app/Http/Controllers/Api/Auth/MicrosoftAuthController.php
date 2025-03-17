@@ -18,6 +18,7 @@ use App\User;
 use App\Setting;
 use Validator;
 use Hash;
+use App\Models\ActivityLog;
 
 class MicrosoftAuthController extends BaseController
 {
@@ -73,6 +74,12 @@ class MicrosoftAuthController extends BaseController
 										'expires_in' => null,
 										'access_token' => $access_token
 									];
+									/*Activity Log Start*/
+									$logInfo['referral_id'] = $authUser->id;
+									$logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+									$logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+									ActivityLog::create_activity_logAPI('User microsoft login', 'Auth', $logInfo, $authUser->id);
+									/*Activity Log End*/
 									return $this->sendResponse($this->data,'', 'array'); 
 								}
 								else
