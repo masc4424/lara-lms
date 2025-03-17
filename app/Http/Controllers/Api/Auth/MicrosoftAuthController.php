@@ -68,9 +68,15 @@ class MicrosoftAuthController extends BaseController
 									$access_token = $authUser->createToken('API Token')->accessToken;
 									$this->data = [
 										'token_type' => 'Bearer',
-										'expires_in' => '864000',
+										'expires_in' => null,
 										'access_token' => $access_token
 									];
+									/*Activity Log Start*/
+									$logInfo['referral_id'] = $authUser->id;
+									$logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+									$logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+									ActivityLog::create_activity_logAPI('User microsoft login', 'Auth', $logInfo, $authUser->id);
+									/*Activity Log End*/
 									return $this->sendResponse($this->data,'', 'array'); 
 								}
 								else
