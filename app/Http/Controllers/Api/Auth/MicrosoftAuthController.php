@@ -68,7 +68,7 @@ class MicrosoftAuthController extends BaseController
 									$access_token = $authUser->createToken('API Token')->accessToken;
 									$this->data = [
 										'token_type' => 'Bearer',
-										'expires_in' => '864000',
+										'expires_in' => null,
 										'access_token' => $access_token
 									];
 									return $this->sendResponse($this->data,'', 'array'); 
