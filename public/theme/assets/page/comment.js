@@ -618,12 +618,13 @@ $(document).on('click', '.speak-btn', function () {
     window.speechSynthesis.speak(speech);
   });
 
-  $(document).on('submit', '.form-delete', function(event) {
+$(document).on('submit', '.form-delete', function(event) {
     event.preventDefault();
     var termText = $(this).data('title'),
         action = $(this).attr('action'),
         data = $(this).serialize(),
         form = $(this);
+    console.log(termText);
   
     Swal.fire({
       title: 'Are you sure you want to delete ' + termText + ' ?',
@@ -675,9 +676,36 @@ $(document).on('click', '.speak-btn', function () {
     });
 });
 
+// $(document).on('click', '.like-btn', function() {
+//     let button = $(this);
+//     let commentId = button.data('comment-id');
+
+//     $.ajax({
+//         url: likeComment,
+//         type: "POST",
+//         data: {
+//             forum_post_comment_id: commentId,
+//             _token: $('meta[name="csrf-token"]').attr('content')
+//         },
+//         success: function(response) {
+//             if (response.status === 'liked') {
+//                 button.find('.like-count').text(response.likes);
+//                 button.removeClass('text-primary').addClass('badge bg-label-warning text-warning'); 
+//             } else if (response.status === 'unliked') {
+//                 button.find('.like-count').text(response.likes);
+//                 button.removeClass('badge bg-label-warning text-warning');
+//             }
+//         },
+//         error: function(xhr) {
+//             alert(xhr.responseJSON.error);
+//         }
+//     });
+// });
+
 $(document).on('click', '.like-btn', function() {
     let button = $(this);
     let commentId = button.data('comment-id');
+    let icon = button.find('i');
 
     $.ajax({
         url: likeComment,
@@ -687,14 +715,16 @@ $(document).on('click', '.like-btn', function() {
             _token: $('meta[name="csrf-token"]').attr('content')
         },
         success: function(response) {
-            if (response.status === 'liked') {
+            // Update the like count
+            button.find('.like-count').text(response.likes);
             
-                button.find('.like-count').text(response.likes);
-                button.addClass('text-primary'); 
-            } else if (response.status === 'unliked') {
-            
-                button.find('.like-count').text(response.likes);
-                button.removeClass('text-primary');
+            // Toggle styles based on like count
+            if (response.likes > 0) {
+                button.removeClass('text-black').addClass('badge bg-label-warning rounded-pill');
+                icon.removeClass('ti ti-thumb-up').addClass('fa fa-thumbs-up');
+            } else {
+                button.removeClass('badge bg-label-warning rounded-pill').addClass('text-black');
+                icon.removeClass('fa fa-thumbs-up').addClass('ti ti-thumb-up');
             }
         },
         error: function(xhr) {
@@ -1052,11 +1082,11 @@ $('.follow-btn').click(function () {
         },
         success: function(response) {
             if (response.user_has_followed) {
-                button.text('Followed');
-                button.addClass('badge bg-label-warning  p-2 rounded-pill text-warning');
+                button.html('<small>Followed</small>');
+                button.addClass('badge bg-label-warning  p-2 px-3 rounded-pill text-warning');
             } else {
-                button.text('Follow');
-                button.removeClass('badge bg-label-warning p-2 rounded-pill text-warning');
+                button.html('<small>Follow</small>');
+                button.removeClass('badge bg-label-warning p-2 px-3 rounded-pill text-warning');
             }
         },
         error: function() {

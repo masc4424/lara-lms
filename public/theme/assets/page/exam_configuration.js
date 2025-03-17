@@ -184,9 +184,21 @@ function initConfigurationJS()
 		});
 
 		/*Partial Marks*/
-			$('.have-partial-marks').find('input[type="radio"]').on("change",function(){
-			"off"==$(this).val()?$(this).parents(".partial-marks-container").find(".partial-marks").val("").attr("disabled",!0).attr("required",!1):$(this).parents(".partial-marks-container").find(".partial-marks").attr("disabled",!1).attr("required",!0)
+		// 	$('.have-partial-marks').find('input[type="radio"]').on("change",function(){
+		// 	"off"==$(this).val()?$(this).parents(".partial-marks-container").find(".partial-marks").val("").attr("disabled",!0).attr("required",!1):$(this).parents(".partial-marks-container").find(".partial-marks").attr("disabled",!1).attr("required",!0)
+		// });
+
+		$('.have-partial-marks').find('input[type="radio"]').on("change", function () {
+			var isPartialMarks = $(this).val();
+			var selectDropdown = $(this).parents(".partial-marks-container").find(".partial-marks");
+	
+			if (isPartialMarks === "on") {
+					selectDropdown.attr("disabled", false).attr("required", true);
+			} else {
+					selectDropdown.attr("disabled", true).val("").attr("required", false);
+			}
 		});
+	
 
 		$(".total-number-question").on("keyup", function() {
 			var total_number_question = $(this).val();

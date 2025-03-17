@@ -14,7 +14,7 @@ use App\Models\Api\AiAttendanceModel;
 use App\Models\Api\RoutineModel;
 use App\StudentAttendenceModel;
 use App\Models\Api\AIfaceAttendanceModel;
-
+use App\Models\ActivityLog;
 use App\Helpers\ImageHelper;
 class AttendanceController extends BaseController
 {
