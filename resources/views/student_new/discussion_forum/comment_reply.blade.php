@@ -315,9 +315,9 @@
                             </a>
                             
                             <a href="javascript:void(0);" 
-                                class="me-3 like-btn {{ $comment->number_like > 0 ? 'badge bg-label-warning rounded-pill' : 'text-black' }}" 
+                                class="me-3 gap-1 like-btn {{ $comment->number_like > 0 ? 'badge bg-label-warning rounded-pill' : 'text-black' }}"
                                 data-comment-id="{{ $comment->forum_post_comment_id }}">
-                                <i class="fa fa-thumbs-up"></i> Like <span class="like-count">{{ $comment->number_like }}</span>
+                                <i class="{{ $comment->user_has_liked ? 'fa fa-thumbs-up' : 'ti ti-thumb-up' }}"></i> Like <span class="like-count">{{ $comment->number_like }}</span>
                             </a>
                             <a href="javascript:void(0);" 
                                 class="text-black me-3 pin-btn" 
@@ -418,9 +418,9 @@
                                                             Reply
                                                     </a>
                                                     <a href="javascript:void(0);" 
-                                                        class="me-3 like-btn {{ $reply->number_like > 0 ? 'badge bg-label-warning rounded-pill' : 'text-black' }}"
+                                                        class="me-3  gap-1 like-btn {{ $reply->number_like > 0 ? 'badge bg-label-warning rounded-pill' : 'text-black' }}"
                                                         data-comment-id="{{ $reply->forum_post_comment_id }}">
-                                                        <i class="fa fa-thumbs-up"></i> Like <span class="like-count">{{ $reply->number_like }}</span>
+                                                        <i class="{{ $reply->user_has_liked ? 'fa fa-thumbs-up' : 'ti ti-thumb-up' }}"></i> Like <span class="like-count">{{ $reply->number_like }}</span>
                                                     </a>
                                                     <a href="javascript:void(0);" 
                                                         class="text-black me-3 pin-btn" 
@@ -522,9 +522,9 @@
                                                                                     Reply
                                                                             </a>
                                                                             <a href="javascript:void(0);" 
-                                                                                class="me-3 like-btn {{ $subReply->number_like > 0 ? 'badge bg-label-warning rounded-pill' : 'text-black' }}"
+                                                                                class="me-3  gap-1 like-btn {{ $subReply->number_like > 0 ? 'badge bg-label-warning rounded-pill' : 'text-black' }}"
                                                                                 data-comment-id="{{ $subReply->forum_post_comment_id }}">
-                                                                                <i class="fa fa-thumbs-up"></i> Like <span class="like-count">{{ $subReply->number_like }}</span>
+                                                                                <i class="{{ $subReply->user_has_liked ? 'fa fa-thumbs-up' : 'ti ti-thumb-up' }}"></i></i> Like <span class="like-count">{{ $subReply->number_like }}</span>
                                                                             </a>
                                                                             <a href="javascript:void(0);" 
                                                                                 class="text-black me-3 pin-btn" 
@@ -624,9 +624,9 @@
                                                                                                             Reply
                                                                                                     </a>
                                                                                                     <a href="javascript:void(0);" 
-                                                                                                        class="me-3 like-btn {{ $fourthReply->number_like > 0 ? 'badge bg-label-warning rounded-pill' : 'text-black' }}"
+                                                                                                        class="me-3 gap-1 like-btn {{ $fourthReply->number_like > 0 ? 'badge bg-label-warning rounded-pill' : 'text-black' }}"
                                                                                                         data-comment-id="{{ $fourthReply->forum_post_comment_id }}">
-                                                                                                        <i class="fa fa-thumbs-up"></i> Like <span class="like-count">{{ $fourthReply->number_like }}</span>
+                                                                                                        <i class="{{ $fourthReply->user_has_liked ? 'fa fa-thumbs-up' : 'ti ti-thumb-up' }}"></i> Like <span class="like-count">{{ $fourthReply->number_like }}</span>
                                                                                                     </a>
                                                                                                     <a href="javascript:void(0);" 
                                                                                                         class="text-black me-3 pin-btn" 
@@ -726,9 +726,9 @@
                                                                                                                                     Reply
                                                                                                                             </a>
                                                                                                                             <a href="javascript:void(0);" 
-                                                                                                                                class="me-3 like-btn {{ $fifthReply->number_like > 0 ? 'badge bg-label-warning rounded-pill' : 'text-black' }}" 
+                                                                                                                                class="me-3 gap-1 like-btn {{ $fifthReply->number_like > 0 ? 'badge bg-label-warning rounded-pill' : 'text-black' }}"
                                                                                                                                 data-comment-id="{{ $fifthReply->forum_post_comment_id }}">
-                                                                                                                                <i class="fa fa-thumbs-up"></i> Like <span class="like-count">{{ $fifthReply->number_like }}</span>
+                                                                                                                                <i class="{{ $fifthReply->user_has_liked ? 'fa fa-thumbs-up' : 'ti ti-thumb-up' }}"></i> Like <span class="like-count">{{ $fifthReply->number_like }}</span>
                                                                                                                             </a>
                                                                                                                             <a href="javascript:void(0);" 
                                                                                                                                 class="text-black me-3 pin-btn" 

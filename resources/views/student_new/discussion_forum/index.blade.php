@@ -357,6 +357,7 @@
         var likeComment = "{{ route('student.discussion_forum.likeComment') }}";
         var emojiCSS = "{{ asset('vendor/emojionearea/emojionearea.css') }}";
         var emojiJS = "{{ asset('theme/assets/page/emojionearea/emojionearea.js') }}";
+        var AWS_PATH_SHOW = "{{ AWS_PATH_SHOW }}/profile_img/";
    </script>
     <script>
         const topicsInput = document.querySelector('#topics');

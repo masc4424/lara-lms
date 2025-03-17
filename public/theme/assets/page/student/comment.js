@@ -676,30 +676,35 @@ $(document).ready(function () {
   });
   
   $(document).on('click', '.like-btn', function() {
-      let button = $(this);
-      let commentId = button.data('comment-id');
-  
-      $.ajax({
-          url: likeComment,
-          type: "POST",
-          data: {
-              forum_post_comment_id: commentId,
-              _token: $('meta[name="csrf-token"]').attr('content')
-          },
-          success: function(response) {
-            if (response.status === 'liked') {
-                button.find('.like-count').text(response.likes);
-                button.removeClass('text-primary').addClass('badge bg-label-warning text-warning'); 
-            } else if (response.status === 'unliked') {
-                button.find('.like-count').text(response.likes);
-                button.removeClass('badge bg-label-warning text-warning');
+    let button = $(this);
+    let commentId = button.data('comment-id');
+    let icon = button.find('i');
+
+    $.ajax({
+        url: likeComment,
+        type: "POST",
+        data: {
+            forum_post_comment_id: commentId,
+            _token: $('meta[name="csrf-token"]').attr('content')
+        },
+        success: function(response) {
+           
+            button.find('.like-count').text(response.likes);
+            
+           
+            if (response.likes > 0) {
+                button.removeClass('text-black').addClass('badge bg-label-warning rounded-pill');
+                icon.removeClass('ti ti-thumb-up').addClass('fa fa-thumbs-up');
+            } else {
+                button.removeClass('badge bg-label-warning rounded-pill').addClass('text-black');
+                icon.removeClass('fa fa-thumbs-up').addClass('ti ti-thumb-up');
             }
-          },
-          error: function(xhr) {
-              alert(xhr.responseJSON.error);
-          }
-      });
-  });
+        },
+        error: function(xhr) {
+            alert(xhr.responseJSON.error);
+        }
+    });
+});
 
   $('.like-btn_post').click(function () {
     var forumPostId = $(this).data('forum-id');

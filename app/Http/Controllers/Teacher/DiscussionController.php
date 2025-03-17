@@ -302,6 +302,13 @@ class DiscussionController extends Controller
             // ])->exists();
             
             // $comment['user_has_liked'] = $userHasLikedComment;
+            $userHasLiked = ForumPostCommentLikeDetails::where([
+                'forum_post_comment_id' => $comment['forum_post_comment_id'],
+                'created_by' => $userId,
+                'is_like' => 'y'
+            ])->exists();
+        
+            $comment['user_has_liked'] = $userHasLiked;
             
             $isPinned = $pinnedCommentIds->where('forum_post_comment_id', $comment['forum_post_comment_id'])->first();
             $comment['is_pinned'] = !is_null($isPinned);
