@@ -18,6 +18,7 @@ use App\User;
 use App\Setting;
 use Validator;
 use Hash;
+use App\Models\ActivityLog;
 
 class MicrosoftAuthController extends BaseController
 {
@@ -68,7 +69,7 @@ class MicrosoftAuthController extends BaseController
 									$access_token = $authUser->createToken('API Token')->accessToken;
 									$this->data = [
 										'token_type' => 'Bearer',
-										'expires_in' => '864000',
+										'expires_in' => null,
 										'access_token' => $access_token
 									];
 									/*Activity Log Start*/
