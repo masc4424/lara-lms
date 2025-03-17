@@ -211,6 +211,16 @@ use Carbon\Carbon;
 
                       </td>
 
+                      @elseif(($current_time > $end_time) && ($value->routine_type == 'on') && ($value->is_conducted == 'y'))
+                      <td>
+                          <a class="btn btn-primary waves-effect waves-light"
+                              href="{{ route('student.myclass.completed.play_recording', ['routine_id' => $value->routine_id]) }}" 
+                              id="viewRecording" 
+                              data-routine_id="{{ $value->routine_id }}">
+                              View Recording
+                          </a>
+                      </td>
+
                       @else
 
                      <td>
