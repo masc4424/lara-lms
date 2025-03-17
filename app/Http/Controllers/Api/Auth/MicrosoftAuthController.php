@@ -18,6 +18,7 @@ use App\User;
 use App\Setting;
 use Validator;
 use Hash;
+use App\Models\ActivityLog;
 
 class MicrosoftAuthController extends BaseController
 {
@@ -46,10 +47,12 @@ class MicrosoftAuthController extends BaseController
 				{
 					$response = Http::withToken($request->access_token)->get('https://graph.microsoft.com/v1.0/me');
 					$microsoftUser = $response->json();
+					//dd($microsoftUser);
 					if ($response->failed()) {
 						return $this->sendError('Invalid access token', 401);
 					} else {
 						$authUser = User::where('email', $microsoftUser['mail'])->where('is_deleted', 'n')->first(['id','fname','mname','lname','mobile','dob','email','user_img','created_at','status','email_verified_at']);
+						//dd($authUser);
 						if(isset($authUser) && $authUser->status == 0)
 						{
 							return $this->sendError('Blocked User', 401);
@@ -68,9 +71,15 @@ class MicrosoftAuthController extends BaseController
 									$access_token = $authUser->createToken('API Token')->accessToken;
 									$this->data = [
 										'token_type' => 'Bearer',
-										'expires_in' => '864000',
+										'expires_in' => null,
 										'access_token' => $access_token
 									];
+									/*Activity Log Start*/
+									$logInfo['referral_id'] = $authUser->id;
+									$logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+									$logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+									ActivityLog::create_activity_logAPI('User microsoft login', 'Auth', $logInfo, $authUser->id);
+									/*Activity Log End*/
 									return $this->sendResponse($this->data,'', 'array'); 
 								}
 								else

@@ -401,6 +401,30 @@
 
 
 
+        @if(permissionCheck(['bulkimport_Question','All Permission']))
+        <tr>
+          <td><div class="ms-4">Data Migration Out side</div></td>
+          <td class="text-center">
+            
+            @if(permissionCheck(['bulkimport_bulk_upload']))
+              <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','out_side_data')}}" data-title="Bulk Import - out_side_data"><i class="ti ti-upload ti-sm"></i> Out Side Data Migration</button>
+            @endif
+
+            @if(permissionCheck(['bulkimport_view_data']))
+
+              <a href="{{route('bulkimport.showimportfiles','question')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
+            @endif
+
+            @if(permissionCheck(['bulkimport_configatation']))
+              <a href="{{route('bulkimport.blukImportConfiguration','question')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+            @endif
+          </td>
+          <td><b>Question Bank</b></td>
+        </tr>
+        @endif
+
+
+
 
 
 

@@ -676,32 +676,35 @@ $(document).ready(function () {
   });
   
   $(document).on('click', '.like-btn', function() {
-      let button = $(this);
-      let commentId = button.data('comment-id');
-  
-      $.ajax({
-          url: likeComment,
-          type: "POST",
-          data: {
-              forum_post_comment_id: commentId,
-              _token: $('meta[name="csrf-token"]').attr('content')
-          },
-          success: function(response) {
-              if (response.status === 'liked') {
-              
-                  button.find('.like-count').text(response.likes);
-                  button.addClass('text-primary'); 
-              } else if (response.status === 'unliked') {
-              
-                  button.find('.like-count').text(response.likes);
-                  button.removeClass('text-primary');
-              }
-          },
-          error: function(xhr) {
-              alert(xhr.responseJSON.error);
-          }
-      });
-  });
+    let button = $(this);
+    let commentId = button.data('comment-id');
+    let icon = button.find('i');
+
+    $.ajax({
+        url: likeComment,
+        type: "POST",
+        data: {
+            forum_post_comment_id: commentId,
+            _token: $('meta[name="csrf-token"]').attr('content')
+        },
+        success: function(response) {
+           
+            button.find('.like-count').text(response.likes);
+            
+           
+            if (response.likes > 0) {
+                button.removeClass('text-black').addClass('badge bg-label-warning rounded-pill');
+                icon.removeClass('ti ti-thumb-up').addClass('fa fa-thumbs-up');
+            } else {
+                button.removeClass('badge bg-label-warning rounded-pill').addClass('text-black');
+                icon.removeClass('fa fa-thumbs-up').addClass('ti ti-thumb-up');
+            }
+        },
+        error: function(xhr) {
+            alert(xhr.responseJSON.error);
+        }
+    });
+});
 
   $('.like-btn_post').click(function () {
     var forumPostId = $(this).data('forum-id');
@@ -1052,11 +1055,11 @@ $('.follow-btn').click(function () {
         },
         success: function(response) {
             if (response.user_has_followed) {
-                button.text('Followed');
-                button.addClass('badge bg-label-warning  p-2 rounded-pill text-warning');
+                button.html('<small>Followed</small>');
+                button.addClass('badge bg-label-warning  p-2 px-3 rounded-pill text-warning');
             } else {
-                button.text('Follow');
-                button.removeClass('badge bg-label-warning p-2 rounded-pill text-warning');
+                button.html('<small>Follow</small>');
+                button.removeClass('badge bg-label-warning p-2 px-3 rounded-pill text-warning');
             }
         },
         error: function() {

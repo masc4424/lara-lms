@@ -7,18 +7,28 @@
                 <input type="hidden" name="forum_post_id" value="{{ $discussion->forum_post_id }}">
                 <input type="hidden" name="parent_forum_post_comment" value="{{ $parentCommentId ?? 0 }}">
 
-                <div class="comment-input-group-edit d-flex align-items-center">
+                <div class="comment-input-group-edit d-flex align-items-center w-75" style="gap: 8px; max-width: 1000px;">
+                    
                     <div class="user-avatar-wrapper-edit">
-                        <div class="user-avatar-edit me-2">
-                            <span class="user-avatar-initial-edit rounded-circle bg-label-success">
-                                {{ substr(Auth::user()->name ?? 'U', 0, 1) }}
-                            </span>
+                        <div class="badge bg-label-success me-2 rounded-circle user-avatar-edit">
+                            @if(!empty(Auth::user()->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/' . Auth::user()->user_img))
+                                <img src="{{ AWS_PATH_SHOW }}/profile_img/{{ Auth::user()->user_img }}" 
+                                    alt="User Avatar" 
+                                    class="rounded-circle avatar_size_comment"
+                                    style="height: 35px; width: 35px;">
+                            @else
+                                <span class="user-avatar-initial-edit rounded-circle bg-label-success">
+                                    {{ strtoupper(substr(Auth::user()->full_name ?? 'U', 0, 1)) }}
+                                </span>
+                            @endif
                         </div>
                     </div>
                     
-                    <input type="text" id="commentTextBoxEdit" name="comment" class="form-control-edit me-2" 
-                      placeholder="Write a Comment..." 
-                      value="{{ $comment->comment ?? '' }}">  <!-- Add this value -->  
+                    <div class="flex-grow-1" style="max-width: 70%; width: 100%;">
+                        <input type="text" id="commentTextBoxEdit" name="comment" class="form-control-edit me-2" 
+                        placeholder="Write a Comment..." 
+                        value="{{ $comment->comment ?? '' }}">
+                    </div>  <!-- Add this value -->  
                       <i class="audio-record-btn-edit ti ti-microphone ti-sm cursor-pointer me-2" 
                        id="startRecordingEdit" 
                        style="{{ isset($comment->audio_blob) ? 'display:none' : '' }}"></i>

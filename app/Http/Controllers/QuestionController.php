@@ -709,7 +709,7 @@ class QuestionController extends Controller
               break;
 
               case 2:
-                $correct_array[$key] = isset($is_correct[$key]) ? 'on' : 'off';
+                $correct_array[$key] = isset($is_correct) && in_array($key+1,$is_correct) ? 'on' : 'off';
               break;
                 
               default:
@@ -782,6 +782,8 @@ class QuestionController extends Controller
             );
           } 
         }
+
+        //dd($saveoptData);
         if(!empty($saveoptData))
         {
           $is_difficalty_level = QuestionTaggingModel::insert($saveoptData);
@@ -1141,7 +1143,6 @@ class QuestionController extends Controller
           $saveoptData = array();
 
 
-
           foreach ($option_array as $key => $value) 
           {
             switch ($question_type_id) {
@@ -1151,7 +1152,7 @@ class QuestionController extends Controller
               break;
 
               case 2:
-                $correct_array[$key] = isset($is_correct[$key]) ? 'on' : 'off';
+                $correct_array[$key] = isset($is_correct) && in_array($key+1,$is_correct) ? 'on' : 'off';
                 
               break;
                 

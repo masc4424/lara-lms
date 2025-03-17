@@ -34,7 +34,7 @@
   </li>
   @endif
   <!-- Setup -->
-  @if(permissionCheck(['step_of_lms_list','master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_routine_categories','master_setup_degree_type','master_setup_result_formate_header','client_settings','venue_list','All Permission']))
+  @if(permissionCheck(['step_of_lms_list','master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_routine_categories','master_setup_degree_type','master_setup_result_formate_header','client_settings','venue_list', 'master_setup_partial_mark_rules','All Permission']))
   <li class="menu-item {{ Nav::hasSegment(['setup','faq'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-settings"></i>
@@ -53,7 +53,7 @@
       @endif
 
       <!-- Master Setup -->
-      @if(permissionCheck(['master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_degree_type','master_setup_routine_categories','master_setup_result_formate_header','All Permission']))
+      @if(permissionCheck(['master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_degree_type','master_setup_routine_categories','master_setup_result_formate_header','master_setup_partial_mark_rules','All Permission']))
       <li class="menu-item {{ Nav::hasSegment(['master-setup','faq_create','faq_edit','master_setupfaq_details'], 2, 'active open') }}">
         <a href="{{route('master_setup.index')}}" class="menu-link">
           <i class="menu-icon tf-icons ti ti-settings"></i>
@@ -1005,7 +1005,7 @@
   @endif
 
   @if(permissionCheck(['discussion_list','All Permission']))
-  <li class="menu-item {{ Nav::hasSegment('forum', 2, 'active open') }}">
+  <li class="menu-item {{ Nav::hasSegment('forum', 1, 'active open') }}">
     <a href="{{route('discussion_forum.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-messages" aria-hidden="true"></i>
       <div data-i18n="Discussion Forum">Discussion Forum</div>

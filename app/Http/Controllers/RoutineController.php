@@ -696,6 +696,7 @@ class RoutineController extends Controller
 
           $shedule_list =$shedule_list->where('adm_tran_routine_header.client_id',Auth::User()->client_id);
           $shedule_list = $shedule_list->select('adm_tran_routine_header.*', 't.term_name', 'p.name as p_name', 'c.title as c_title', 's.name as s_name', 'users.full_name as teacher', 's.name as teacher_section', 'users.user_img as teacher_image')
+          ->join('adm_tran_routine', 'adm_tran_routine.routine_header_id', '=', 'adm_tran_routine_header.routine_header_id')
           ->selectRaw('
             adm_tran_routine_header.start_time as time,
             adm_tran_routine_header.start_date as date_from,
@@ -705,8 +706,12 @@ class RoutineController extends Controller
             s.name as teacher_section,
             rc.name as category_name,
             CASE
-              WHEN CONCAT(adm_tran_routine_header.end_date, " ", adm_tran_routine_header.end_time) < NOW() 
-              THEN "EXP"
+              WHEN NOW() > CONCAT(adm_tran_routine_header.end_date, " ", adm_tran_routine_header.end_time) 
+                  AND adm_tran_routine.is_conducted = "y" 
+              THEN "CON"
+              WHEN NOW() > CONCAT(adm_tran_routine_header.end_date, " ", adm_tran_routine_header.end_time) 
+                  AND adm_tran_routine.is_conducted = "n" 
+              THEN "NOTCON"
               WHEN adm_tran_routine_header.is_active = "n"
               THEN "INACT"
               WHEN CONCAT(adm_tran_routine_header.start_date, " ", adm_tran_routine_header.start_time) > NOW() 

@@ -2,14 +2,10 @@
 
 @section('title', 'Discussion Forum')
 
-@section('breadcrumbs')
 
-
-@endsection
 
 @section('stylesheets')
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
-  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
 
 @endsection
 
@@ -57,8 +53,8 @@
         width:22px;
     }
     .avatar_size_comment {
-      height:23px;
-      width:25px;
+      height:30px;
+      width:30px;
     }
 
 </style>
@@ -66,7 +62,7 @@
 <div class="mb-3">
     <span class="text-body">
         <a href="{{ route('student.discussion_forum.index') }}">
-            <img src="{{ asset('images/default/arrow-left.svg') }}" alt="arrow" class="me-1">
+            <img src="{{ asset('images/discussion/arrow-left.svg') }}" alt="arrow" class="me-1">
         </a>
     </span>  
 </div>
@@ -74,7 +70,36 @@
 
 <div class="card shadow-sm w-75">
     <div class="card-body">
-        <h5 class="card-title mb-1">{{ $discussion->name }}</h5>
+        <div class="d-flex justify-content-between">
+            <h5 class="card-title mb-1 text-truncate" title="{{ $discussion->name }}">
+                {{ strlen($discussion->name) > 70 ? substr($discussion->name, 0, 70) . '...' : $discussion->name }}
+            </h5>
+            @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_delete','All Permission']) || permissionCheck(['discussion_edit','All Permission']))
+                <span id="dropdownMenuButton{{ $discussion->forum_post_id }}" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;">
+                    <i class="fa fa-ellipsis-h"></i>
+                </span>
+                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton{{ $discussion->forum_post_id }}">
+                    @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_edit','All Permission']))
+                        <li><a class="dropdown-item btn  waves-effect waves-light form-open" href="{{ route('student.discussion_forum.edit', ['id' => $discussion->forum_post_id]) }}" data-title="Edit Discussion"><i class="fa fa-pencil"></i> Edit</a></li>
+                    @endif
+                    @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_delete','All Permission']))
+                        <li>
+                            <form class="form-delete" id="form_delete_{{ $discussion->forum_post_id }}" 
+                                data-title="{{ $discussion->name }}" 
+                                action="{{ route('student.discussion_forum.delete', $discussion->forum_post_id) }}" 
+                                method="POST">
+                                @csrf
+                                @method('DELETE') 
+                                <input type="hidden" name="forum_post_id" value="{{ $discussion->forum_post_id }}">
+                                <button type="submit" class="dropdown-item text-danger">
+                                    <i class="fa fa-trash"></i> Delete
+                                </button>
+                            </form>
+                        </li>
+                    @endif
+                </ul>
+            @endif
+        </div>
 
     <div class="d-flex justify-content-between align-items-center">
         <div class="d-flex align-items-center">
@@ -87,14 +112,16 @@
         
         <div class = "d-block">
             <p4 class = "d-block" style="letter-spacing:3px;"><small class="text-muted" style="font-size:11px;">STARTED BY</small></p4>
-                <small class="fs-tiny text-black"> {{ $discussion->created_by_name ?? 'Unknown' }}</small> &bull;
-            <span class="fs-tiny text-muted">
-                @if($discussion->updated_at && $discussion->updated_at != $discussion->created_at)
-                  edited {{ $discussion->updated_at->diffForHumans() }}
-                @else
-                    {{ $discussion->created_at->diffForHumans() }}
-                @endif
-            </span>
+            <div class="d-flex gap-1">
+                <small class="fs-tiny"> {{ $discussion->created_by_name ?? 'Unknown' }}</small> <small>&bull;</small>
+                <span class="fs-tiny">
+                    @if($discussion->updated_at && $discussion->updated_at != $discussion->created_at)
+                    edited {{ $discussion->updated_at->diffForHumans() }}
+                    @else
+                        {{ $discussion->created_at->diffForHumans() }}
+                    @endif
+                </span>
+            </div>
         </div>
         </div>
     </div>
@@ -123,7 +150,7 @@
     <div class="d-flex align-items-center">
         @if($discussion->totalLikes > 0)
             @if(!empty($discussion->likerImage) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$discussion->likerImage))
-                <img src="{{AWS_PATH_SHOW}}/profile_img/{{$discussion->likerImage}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar">
+                <img src="{{AWS_PATH_SHOW}}/profile_img/{{$discussion->likerImage}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar" style="width:20px; height:20px">
             @else
                 {!! default_user_profile_image($discussion->likerName[0],'avatar me-2 rounded-circle avatar_size','uploadedAvatar') !!}
             @endif
@@ -138,21 +165,24 @@
 
     <div class="d-flex gap-4 align-items-center">
         <a href="javascript:void(0);" 
-            class="text-secondary me-3 follow-btn {{ $discussion->user_has_followed ? 'badge bg-label-warning p-2 rounded-pill text-warning' : '' }}" 
+            class="text-secondary me-3 follow-btn {{ $discussion->user_has_followed ? 'badge bg-label-warning p-2 px-3 rounded-pill text-warning' : '' }}" 
             data-forum-id="{{ $discussion->forum_post_id }}">
-            {{ $discussion->user_has_followed ? 'Followed' : 'Follow' }}
+            <small>{{ $discussion->user_has_followed ? 'Followed' : 'Follow' }}</small>
         </a>
         @if($discussion->user_has_liked)
-            <a href="javascript:void(0);" class="badge bg-label-warning me-3 p-2 rounded-pill like-btn_post" data-forum-id="{{ $discussion->forum_post_id }}">
+            <a href="javascript:void(0);" class="badge bg-label-warning me-3 p-2 px-3 rounded-pill like-btn_post" data-forum-id="{{ $discussion->forum_post_id }}">
                 <i class="fa fa-thumbs-up"></i>
-                    <span>Liked</span>
+                    <small>Liked</small>
             </a>
         @else
             <a href="javascript:void(0);" class="text-secondary me-3 like-btn_post" data-forum-id="{{ $discussion->forum_post_id }}">
-                <i class="fa fa-thumbs-up"></i>
+                <i class="text-black fs-5 ti ti-thumb-up"></i>
             </a>
         @endif
-        <span>{{ $discussion->total_command }} <small>Comments</small></span>
+        <a href="{{ route('student.discussion_forum.commentpage', ['id' => $discussion->forum_post_id]) }}" 
+            class="">
+            <small>{{ $discussion->total_command }} Comments</small>
+        </a>
     </div>
     <div class="mt-4">
       @if(isset($discussion) && $discussion)
@@ -161,17 +191,24 @@
               <input type="hidden" name="forum_post_id" value="{{ $discussion->forum_post_id }}">
               <input type="hidden" name="parent_forum_post_comment" value="{{ $parentCommentId ?? 0 }}"> <!-- Added Parent Comment ID -->
 
-              <div class="d-flex align-items-center">
-                  <div class="avatar-wrapper">
-                      <div class="avatar me-2">
-                          <span class="avatar-initial rounded-circle bg-label-success">
-                              {{ substr(Auth::user()->name ?? 'U', 0, 1) }}
-                          </span>
-                      </div>
-                  </div>
-                  
-                
+              <div class="d-flex align-items-center w-100" style="gap: 8px; max-width: 1000px;">
+                <div class="avatar-wrapper">
+                        <div class="avatar me-2">
+                            @if(!empty(Auth::user()->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/' . Auth::user()->user_img))
+                                <img src="{{ AWS_PATH_SHOW }}/profile_img/{{ Auth::user()->user_img }}" 
+                                    alt="User Avatar" 
+                                    class="rounded-circle avatar_size_comment"
+                                    style="height: 35px; width: 35px;">
+                            @else
+                                <span class="avatar-initial rounded-circle bg-label-success">
+                                    {{ strtoupper(substr(Auth::user()->full_name ?? 'U', 0, 1)) }}
+                                </span>
+                            @endif
+                        </div>
+                </div>
+                <div class="flex-grow-1" style="max-width: 70%; width: 100%;">
                   <input type="text" id="commentInput" name="comment" class="form-control me-2" placeholder="Write a Comment..." >
+                </div>
                   <i class="speech-to-audio ti ti-microphone ti-sm cursor-pointer me-2" id="record"></i>
                   <i class="speech-to-audio ti ti-trash ti-sm cursor-pointer me-2 text-danger" id="reRecord" style="display:none"></i>
 
@@ -233,19 +270,21 @@
                         <span class="d-block">
                             @if($comment->is_pinned)
                                 <small class="fs-tiny text-muted" style="letter-spacing:3px; font-size:11px;">
-                                    <img src="{{ asset('images/default/pinned.svg') }}" class="me-2" alt="pinned">PINNED BY {{ $comment->pinned_by_name }}
+                                    <img src="{{ asset('images/discussion/pinned.svg') }}" class="me-2" alt="pinned">PINNED BY {{ $comment->pinned_by_name }}
                                 </small>
                             @endif                        
                             <span class="d-flex mb-2 mt-1">
                                 @if(!empty($comment->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$comment->user_img))
-                                    <img src="{{AWS_PATH_SHOW}}/profile_img/{{$comment->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar" style="height:23px; width:25px;">
+                                    <img src="{{AWS_PATH_SHOW}}/profile_img/{{$comment->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar" style="width:33px; height:33px">
                                 @else
                                     {!! default_user_profile_image($comment->original_name[0],'avatar me-2 rounded-circle avatar_size_comment','uploadedAvatar') !!}
                                 @endif
-                                <small class="fs-tiny text-black mt-1 me-1"> {{ $comment->full_name ?? 'Unknown' }}</small> &bull;
-                                <span class="fs-tiny text-muted mt-1 ms-1">
-                                    {{ \Carbon\Carbon::parse($comment->created_at)->diffForHumans() }}
-                                </span>
+                                <div class="d-flex gap-1">
+                                    <small class="fs-tiny text-black"> {{ $comment->full_name ?? 'Unknown' }}</small> <small>&bull;</small>
+                                    <span class="fs-tiny text-body">
+                                        {{ \Carbon\Carbon::parse($comment->created_at)->diffForHumans() }}
+                                    </span>
+                                </div>
                             </span>
                         </span>                      
  
@@ -256,60 +295,65 @@
                 <div id="collapse{{ $comment->forum_post_comment_id }}" class="accordion-collapse collapse" data-bs-parent="#commentAccordion">
                     <div class="accordion-body">
                       <div class="d-flex">
-                        <span>{{ $comment->comment }}</span>
+                         <span class=" text-truncate" title="{{ $comment->comment }}">{{ strlen($comment->comment) > 70 ? substr($comment->comment, 0, 70) . '...' : $comment->comment }} </span>
+
+                      </div>
                         @if($comment->audio_blob)
                             <audio class="w-50 mt-4" id="plyr-audio-player" controls>
                                 <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $comment->audio_blob }}" type="audio/mp3">
                                 Your browser does not support the audio tag.
                             </audio>
                         @endif
-
-                        
-                       
-                      </div>
                        <!-- Level 1 actions -->
                        <span class="d-flex align-items-center mt-3" style="font-size:13px;">
                             <a href="javascript:void(0);" 
                                 class="text-black me-3 replyPersonal" 
                                 data-forum-id="{{ $comment->forum_post_id }}" 
                                 data-comment-id="{{ $comment->forum_post_comment_id }}">
-                                <img src="{{ asset('images/default/reply.svg') }}" alt="reply">
+                                <img src="{{ asset('images/discussion/reply.svg') }}" alt="reply">
                                     Reply
                             </a>
                             
                             <a href="javascript:void(0);" 
-                                class="text-black me-3 like-btn" 
+                                class="me-3 gap-1 like-btn {{ $comment->number_like > 0 ? 'badge bg-label-warning rounded-pill' : 'text-black' }}"
                                 data-comment-id="{{ $comment->forum_post_comment_id }}">
-                                <i class="fa fa-thumbs-up"></i> Like <span class="like-count">{{ $comment->number_like }}</span>
+                                <i class="{{ $comment->user_has_liked ? 'fa fa-thumbs-up' : 'ti ti-thumb-up' }}"></i> Like <span class="like-count">{{ $comment->number_like }}</span>
                             </a>
                             <a href="javascript:void(0);" 
                                 class="text-black me-3 pin-btn" 
                                 data-comment-id="{{ $comment->forum_post_comment_id }}">
-                                <img src="{{ asset('images/default/pin.svg') }}" style="height:15px;" alt="pin">
-                            </a>
+                                @if($comment->is_pinned)
+                                    <img src="{{ asset('images/discussion/pin.svg') }}" style="height:15px;"alt="pin">
+                                @else
+                                    <img src="{{ asset('images/discussion/pin_blank.svg') }}" style="height:13px;"alt="pin">
+                                @endif                            </a>
                             <a href="javascript:void(0);" 
                                 class="text-black me-3 speak-btn" 
                                 data-comment="{{ $comment->comment }}">
                                 <i class="fa fa-volume-up"></i>
                             </a>
-                            <div class="dropdown">
-                                <button class="btn p-0" type="button" data-bs-toggle="dropdown">
-                                    <i class="fa fa-ellipsis-h"></i>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-end">
-                                    @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_edit','All Permission']))
-                                        <li><a class="dropdown-item btn  waves-effect waves-light form-open editComment" href="javascript:void(0);" data-forum-id="{{ $comment->forum_post_id }}" 
-                                        data-comment-id="{{ $comment->forum_post_comment_id }}"><i class="fa fa-pencil"></i> Edit</a></li>
-                                    @endif
-                                    <li>
-                                        <form class="form-delete" action="{{ route('student.discussion_forum.deleteComment') }}" method="POST"  data-title="{{ $comment->comment }}" >
-                                            @csrf
-                                            <input type="hidden" name="forum_post_comment_id" value="{{ $comment->forum_post_comment_id }}">
-                                            <button type="submit" class="dropdown-item text-danger"><i class="fa fa-trash"></i> Delete</button>
-                                        </form>
-                                    </li>
-                                </ul>
-                            </div>
+                            @if($comment->created_by == Auth::id() || $discussion->created_by == Auth::id() || permissionCheck(['comment_delete','All Permission']) || permissionCheck(['comment_edit','All Permission']))
+                                <div class="dropdown">
+                                    <button class="btn p-0" type="button" data-bs-toggle="dropdown">
+                                        <i class="fa fa-ellipsis-h"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end">
+                                        @if($comment->created_by == Auth::id() || permissionCheck(['comment_edit','All Permission']))
+                                            <li><a class="dropdown-item btn  waves-effect waves-light form-open editComment" href="javascript:void(0);" data-forum-id="{{ $comment->forum_post_id }}" 
+                                            data-comment-id="{{ $comment->forum_post_comment_id }}"><i class="fa fa-pencil"></i> Edit</a></li>
+                                        @endif
+                                        @if($comment->created_by == Auth::id() || $discussion->created_by == Auth::id() || permissionCheck(['comment_delete','All Permission']))
+                                            <li>
+                                                <form class="form-delete" action="{{ route('student.discussion_forum.deleteComment') }}" method="POST"  data-title="{{ $comment->comment }}" >
+                                                    @csrf
+                                                    <input type="hidden" name="forum_post_comment_id" value="{{ $comment->forum_post_comment_id }}">
+                                                    <button type="submit" class="dropdown-item text-danger"><i class="fa fa-trash"></i> Delete</button>
+                                                </form>
+                                            </li>
+                                        @endif
+                                    </ul>
+                                </div>
+                            @endif
                         </span>
 
                         <div class="personal-reply-box"></div>
@@ -330,19 +374,21 @@
                                                 <span class="d-block">
                                                     @if($reply->is_pinned)
                                                         <small class="fs-tiny text-muted" style="letter-spacing:3px; font-size:11px;">
-                                                            <img src="{{ asset('images/default/pinned.svg') }}" class="me-2" alt="pinned">PINNED BY {{ $reply->pinned_by_name }}
+                                                            <img src="{{ asset('images/discussion/pinned.svg') }}" class="me-2" alt="pinned">PINNED BY {{ $reply->pinned_by_name }}
                                                         </small>
                                                     @endif                        
                                                     <span class="d-flex mb-2 mt-1">
                                                         @if(!empty($reply->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$reply->user_img))
-                                                            <img src="{{AWS_PATH_SHOW}}/profile_img/{{$comment->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar"  style="height:23px; width:25px;">
+                                                            <img src="{{AWS_PATH_SHOW}}/profile_img/{{$comment->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar"  style="width:33px; height:33px">
                                                         @else
                                                             {!! default_user_profile_image($reply->original_name[0],'avatar me-2 rounded-circle avatar_size_comment','uploadedAvatar') !!}
                                                         @endif
-                                                        <small class="fs-tiny text-black mt-1 me-1"> {{ $reply->full_name ?? 'Unknown' }}</small> &bull;
-                                                        <span class="fs-tiny text-muted mt-1 ms-1">
-                                                        {{ \Carbon\Carbon::parse($reply->created_at)->diffForHumans() }}
-                                                        </span>
+                                                        <div class="d-flex gap-1">
+                                                            <small class="fs-tiny text-black"> {{ $reply->full_name ?? 'Unknown' }}</small> <small>&bull;</small>
+                                                            <span class="fs-tiny text-body">
+                                                                {{ \Carbon\Carbon::parse($reply->created_at)->diffForHumans() }}
+                                                            </span>
+                                                        </div>
                                                     </span>
                                                 </span>
 
@@ -352,56 +398,66 @@
                                         <div id="collapseReply{{ $reply->forum_post_comment_id }}" class="accordion-collapse collapse" data-bs-parent="#nestedAccordion{{ $comment->forum_post_comment_id }}">
                                             <div class="accordion-body">
                                             <div class="d-flex">
-                                                <span>{{ $reply->comment }}</span>
-                                                @if($reply->audio_blob)
-                                                    <audio class="w-50 mt-4" id="plyr-audio-player" controls>
-                                                        <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $reply->audio_blob }}" type="audio/mp3">
-                                                        Your browser does not support the audio tag.
-                                                    </audio>
-                                                @endif
-                                                
+                                                <span class=" text-truncate" title="{{ $reply->comment }}">{{ strlen($reply->comment) > 70 ? substr($reply->comment, 0, 70) . '...' : $reply->comment }} </span>
+                                               
+              
                                            </div>
+                                           @if($reply->audio_blob)
+                                                <audio class="w-50 mt-4" id="plyr-audio-player" controls>
+                                                    <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $reply->audio_blob }}" type="audio/mp3">
+                                                    Your browser does not support the audio tag.
+                                                </audio>
+                                            @endif
                                            <!-- Level 2 actions -->
                                            <span class="d-flex align-items-center mt-3" style="font-size:13px;">
                                                     <a href="javascript:void(0);" 
                                                         class="text-black me-3 replyPersonal" 
                                                         data-forum-id="{{ $reply->forum_post_id }}" 
                                                         data-comment-id="{{ $reply->forum_post_comment_id }}">
-                                                        <img src="{{ asset('images/default/reply.svg') }}" alt="reply">
+                                                        <img src="{{ asset('images/discussion/reply.svg') }}" alt="reply">
                                                             Reply
                                                     </a>
                                                     <a href="javascript:void(0);" 
-                                                        class="text-black me-3 like-btn" 
+                                                        class="me-3  gap-1 like-btn {{ $reply->number_like > 0 ? 'badge bg-label-warning rounded-pill' : 'text-black' }}"
                                                         data-comment-id="{{ $reply->forum_post_comment_id }}">
-                                                        <i class="fa fa-thumbs-up"></i> Like <span class="like-count">{{ $reply->number_like }}</span>
+                                                        <i class="{{ $reply->user_has_liked ? 'fa fa-thumbs-up' : 'ti ti-thumb-up' }}"></i> Like <span class="like-count">{{ $reply->number_like }}</span>
                                                     </a>
                                                     <a href="javascript:void(0);" 
                                                         class="text-black me-3 pin-btn" 
-                                                        data-comment-id="">
-                                                        <img src="{{ asset('images/default/pin.svg') }}" alt="pin">
+                                                        data-comment-id="{{ $reply->forum_post_comment_id }}">
+                                                        @if($reply->is_pinned)
+                                                            <img src="{{ asset('images/discussion/pin.svg') }}" style="height:15px;"alt="pin">
+                                                        @else
+                                                            <img src="{{ asset('images/discussion/pin_blank.svg') }}" style="height:13px;"alt="pin">
+                                                        @endif   
                                                     </a>
                                                     <a href="javascript:void(0);" 
                                                         class="text-black me-3 speak-btn" 
                                                         data-comment="{{ $reply->comment }}">
                                                         <i class="fa fa-volume-up"></i>
                                                     </a>
-                                                    <div class="dropdown">
-                                                        <button class="btn p-0" type="button" data-bs-toggle="dropdown">
-                                                            <i class="fa fa-ellipsis-h"></i>
-                                                        </button>
-                                                        <ul class="dropdown-menu dropdown-menu-end">
-                                                            @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_edit','All Permission']))
-                                                            <li><a class="dropdown-item btn  waves-effect waves-light form-open editComment" href="javascript:void(0);" data-forum-id="{{ $reply->forum_post_id }}" 
-                                                            data-comment-id="{{ $reply->forum_post_comment_id }}"><i class="fa fa-pencil"></i> Edit</a></li>
-                                                            @endif                                             
-                                                              <li>
-                                                                <form class="form-delete" action="{{ route('student.discussion_forum.deleteComment') }}" method="POST" data-title="{{ $reply->comment }}">
-                                                                    @csrf
-                                                                    <input type="hidden" name="forum_post_comment_id" value="{{ $reply->forum_post_comment_id }}">
-                                                                    <button type="submit" class="dropdown-item text-danger"><i class="fa fa-trash"></i> Delete</button>
-                                                                </form>
-                                                            </li>                                                                </ul>
-                                                    </div>
+                                                    @if($comment->created_by == Auth::id() || $discussion->created_by == Auth::id() || permissionCheck(['comment_delete','All Permission']) || permissionCheck(['comment_edit','All Permission']))
+                                                        <div class="dropdown">
+                                                            <button class="btn p-0" type="button" data-bs-toggle="dropdown">
+                                                                <i class="fa fa-ellipsis-h"></i>
+                                                            </button>
+                                                            <ul class="dropdown-menu dropdown-menu-end">
+                                                                @if($comment->created_by == Auth::id() || permissionCheck(['comment_edit','All Permission']))
+                                                                    <li><a class="dropdown-item btn  waves-effect waves-light form-open editComment" href="javascript:void(0);" data-forum-id="{{ $reply->forum_post_id }}" 
+                                                                    data-comment-id="{{ $reply->forum_post_comment_id }}"><i class="fa fa-pencil"></i> Edit</a></li>
+                                                                @endif  
+                                                                @if($comment->created_by == Auth::id() || $discussion->created_by == Auth::id() || permissionCheck(['comment_delete','All Permission']))
+                                                                    <li>
+                                                                    <form class="form-delete" action="{{ route('student.discussion_forum.deleteComment') }}" method="POST" data-title="{{ $reply->comment }}">
+                                                                        @csrf
+                                                                        <input type="hidden" name="forum_post_comment_id" value="{{ $reply->forum_post_comment_id }}">
+                                                                        <button type="submit" class="dropdown-item text-danger"><i class="fa fa-trash"></i> Delete</button>
+                                                                    </form>
+                                                                    </li>
+                                                                @endif                                                                
+                                                                </ul>
+                                                        </div>
+                                                    @endif
                                                 </span>
                                                 <div class="personal-reply-box"></div>
                                                 <div class="edit-comment"></div>
@@ -422,19 +478,21 @@
                                                                         <span class="d-block">
                                                                             @if($subReply->is_pinned)
                                                                                 <small class="fs-tiny text-muted" style="letter-spacing:3px; font-size:11px;">
-                                                                                    <img src="{{ asset('images/default/pinned.svg') }}" class="me-2" alt="pinned">PINNED BY {{ $subReply->pinned_by_name }}
+                                                                                    <img src="{{ asset('images/discussion/pinned.svg') }}" class="me-2" alt="pinned">PINNED BY {{ $subReply->pinned_by_name }}
                                                                                 </small>
                                                                             @endif                        
                                                                             <span class="d-flex mb-2 mt-1">
                                                                                 @if(!empty($subReply->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$subReply->user_img))
-                                                                                    <img src="{{AWS_PATH_SHOW}}/profile_img/{{$subReply->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar"  style="height:23px; width:25px;">
+                                                                                    <img src="{{AWS_PATH_SHOW}}/profile_img/{{$subReply->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar"  style="width:33px; height:33px">
                                                                                 @else
                                                                                     {!! default_user_profile_image($subReply->original_name[0],'avatar me-2 rounded-circle avatar_size_comment','uploadedAvatar') !!}
                                                                                 @endif
-                                                                                <small class="fs-tiny text-black mt-1 me-1"> {{ $subReply->full_name ?? 'Unknown' }}</small> &bull;
-                                                                                <span class="fs-tiny text-muted mt-1 ms-1">
-                                                                                {{ \Carbon\Carbon::parse($subReply->created_at)->diffForHumans() }}
-                                                                                </span> 
+                                                                                <div class="d-flex gap-1">
+                                                                                    <small class="fs-tiny text-black"> {{ $subReply->full_name ?? 'Unknown' }}</small> <small>&bull;</small>
+                                                                                    <span class="fs-tiny text-body">
+                                                                                        {{ \Carbon\Carbon::parse($subReply->created_at)->diffForHumans() }}
+                                                                                    </span>
+                                                                                </div>
                                                                             </span>
                                                                         </span>
                            
@@ -444,56 +502,66 @@
                                                                 <div id="collapseSubReply{{ $subReply->forum_post_comment_id }}" class="accordion-collapse collapse" data-bs-parent="#subNestedAccordion{{ $reply->forum_post_comment_id }}">
                                                                     <div class="accordion-body">
                                                                     <div class="d-flex">
-                                                                        <span>{{ $subReply->comment }}</span>
-                                                                        @if($subReply->audio_blob)
+                                                                        <span class=" text-truncate" title="{{ $subReply->comment }}">{{ strlen($subReply->comment) > 70 ? substr($subReply->comment, 0, 70) . '...' : $subReply->comment }} </span>
+                                                                        
+                                                                        
+                                                                         </div>
+                                                                         @if($subReply->audio_blob)
                                                                             <audio class="w-50 mt-4" id="plyr-audio-player" controls>
                                                                                 <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $subReply->audio_blob }}" type="audio/mp3">
                                                                                 Your browser does not support the audio tag.
                                                                             </audio>
                                                                         @endif
-                                                                        
-                                                                         </div>
                                                                          <!-- Level 3 actions -->
                                                                         <span class="d-flex align-items-center mt-3" style="font-size:13px;">
                                                                             <a href="javascript:void(0);" 
                                                                                 class="text-black me-3 replyPersonal" 
                                                                                 data-forum-id="{{ $comment->forum_post_id }}" 
                                                                                 data-comment-id="{{ $subReply->forum_post_comment_id }}">
-                                                                                <img src="{{ asset('images/default/reply.svg') }}" alt="reply">
+                                                                                <img src="{{ asset('images/discussion/reply.svg') }}" alt="reply">
                                                                                     Reply
                                                                             </a>
                                                                             <a href="javascript:void(0);" 
-                                                                                class="text-black me-3 like-btn" 
+                                                                                class="me-3  gap-1 like-btn {{ $subReply->number_like > 0 ? 'badge bg-label-warning rounded-pill' : 'text-black' }}"
                                                                                 data-comment-id="{{ $subReply->forum_post_comment_id }}">
-                                                                                <i class="fa fa-thumbs-up"></i> Like <span class="like-count">{{ $subReply->number_like }}</span>
+                                                                                <i class="{{ $subReply->user_has_liked ? 'fa fa-thumbs-up' : 'ti ti-thumb-up' }}"></i></i> Like <span class="like-count">{{ $subReply->number_like }}</span>
                                                                             </a>
                                                                             <a href="javascript:void(0);" 
                                                                                 class="text-black me-3 pin-btn" 
-                                                                                data-comment-id="">
-                                                                                <img src="{{ asset('images/default/pin.svg') }}" alt="pin">
+                                                                                data-comment-id="{{ $subReply->forum_post_comment_id }}">
+                                                                                @if($subReply->is_pinned)
+                                                                                    <img src="{{ asset('images/discussion/pin.svg') }}" style="height:15px;"alt="pin">
+                                                                                @else
+                                                                                    <img src="{{ asset('images/discussion/pin_blank.svg') }}" style="height:13px;"alt="pin">
+                                                                                @endif  
                                                                             </a>
                                                                             <a href="javascript:void(0);" 
                                                                                 class="text-black me-3 speak-btn" 
                                                                                 data-comment="{{ $subReply->comment }}">
                                                                                 <i class="fa fa-volume-up"></i>
                                                                             </a>
-                                                                            <div class="dropdown">
-                                                                                <button class="btn p-0" type="button" data-bs-toggle="dropdown">
-                                                                                    <i class="fa fa-ellipsis-h"></i>
-                                                                                </button>
-                                                                                <ul class="dropdown-menu dropdown-menu-end">
-                                                                                    @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_edit','All Permission']))
-                                                                                    <li><a class="dropdown-item btn  waves-effect waves-light form-open editComment" href="javascript:void(0);" data-forum-id="{{ $subReply->forum_post_id }}" 
-                                                                                     data-comment-id="{{ $subReply->forum_post_comment_id }}"><i class="fa fa-pencil"></i> Edit</a></li>
-                                                                                    @endif                                                                                               
-                                                                                    <li>
-                                                                                        <form class="form-delete" action="{{ route('student.discussion_forum.deleteComment') }}" method="POST" data-title="{{ $subReply->comment }}">
-                                                                                            @csrf
-                                                                                            <input type="hidden" name="forum_post_comment_id" value="{{ $subReply->forum_post_comment_id }}">
-                                                                                            <button type="submit" class="dropdown-item text-danger"><i class="fa fa-trash"></i> Delete</button>
-                                                                                        </form>
-                                                                                    </li>                                                                                            </ul>
-                                                                            </div>
+                                                                            @if($comment->created_by == Auth::id() || $discussion->created_by == Auth::id() || permissionCheck(['comment_delete','All Permission']) || permissionCheck(['comment_edit','All Permission']))
+                                                                                <div class="dropdown">
+                                                                                    <button class="btn p-0" type="button" data-bs-toggle="dropdown">
+                                                                                        <i class="fa fa-ellipsis-h"></i>
+                                                                                    </button>
+                                                                                    <ul class="dropdown-menu dropdown-menu-end">
+                                                                                        @if($comment->created_by == Auth::id() || permissionCheck(['comment_edit','All Permission']))
+                                                                                            <li><a class="dropdown-item btn  waves-effect waves-light form-open editComment" href="javascript:void(0);" data-forum-id="{{ $subReply->forum_post_id }}" 
+                                                                                            data-comment-id="{{ $subReply->forum_post_comment_id }}"><i class="fa fa-pencil"></i> Edit</a></li>
+                                                                                        @endif 
+                                                                                        @if($comment->created_by == Auth::id() || $discussion->created_by == Auth::id() || permissionCheck(['comment_delete','All Permission']))       
+                                                                                            <li>
+                                                                                                <form class="form-delete" action="{{ route('student.discussion_forum.deleteComment') }}" method="POST" data-title="{{ $subReply->comment }}">
+                                                                                                    @csrf
+                                                                                                    <input type="hidden" name="forum_post_comment_id" value="{{ $subReply->forum_post_comment_id }}">
+                                                                                                    <button type="submit" class="dropdown-item text-danger"><i class="fa fa-trash"></i> Delete</button>
+                                                                                                </form>
+                                                                                            </li>    
+                                                                                        @endif                                                                                        
+                                                                                    </ul>
+                                                                                </div>
+                                                                            @endif
                                                                           </span>
                                                                         <div class="personal-reply-box"></div>
                                                                         <div class="edit-comment"></div>
@@ -512,19 +580,21 @@
                                                                                                 <span class="d-block">
                                                                                                     @if($fourthReply->is_pinned)
                                                                                                         <small class="fs-tiny text-muted" style="letter-spacing:3px; font-size:11px;">
-                                                                                                            <img src="{{ asset('images/default/pinned.svg') }}" class="me-2" alt="pinned">PINNED BY {{ $fourthReply->pinned_by_name }}
+                                                                                                            <img src="{{ asset('images/discussion/pinned.svg') }}" class="me-2" alt="pinned">PINNED BY {{ $fourthReply->pinned_by_name }}
                                                                                                         </small>
                                                                                                     @endif                        
                                                                                                     <span class="d-flex mb-2 mt-1">
                                                                                                         @if(!empty($fourthReply->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$fourthReply->user_img))
-                                                                                                            <img src="{{AWS_PATH_SHOW}}/profile_img/{{$fourthReply->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar"  style="height:23px; width:25px;">
+                                                                                                            <img src="{{AWS_PATH_SHOW}}/profile_img/{{$fourthReply->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar"  style="width:33px; height:33px">
                                                                                                         @else
                                                                                                             {!! default_user_profile_image($fourthReply->original_name[0],'avatar me-2 rounded-circle avatar_size_comment','uploadedAvatar') !!}
                                                                                                         @endif
-                                                                                                        <small class="fs-tiny text-black mt-1 me-1"> {{ $fourthReply->full_name ?? 'Unknown' }}</small> &bull;
-                                                                                                        <span class="fs-tiny text-muted mt-1 ms-1">
-                                                                                                        {{ \Carbon\Carbon::parse($fourthReply->created_at)->diffForHumans() }}
-                                                                                                        </span>  
+                                                                                                        <div class="d-flex gap-1">
+                                                                                                            <small class="fs-tiny text-black"> {{ $fourthReply->full_name ?? 'Unknown' }}</small> <small>&bull;</small>
+                                                                                                            <span class="fs-tiny text-body">
+                                                                                                                {{ \Carbon\Carbon::parse($fourthReply->created_at)->diffForHumans() }}
+                                                                                                            </span>
+                                                                                                        </div> 
                                                                                                     </span>
                                                                                                 </span>
                                     
@@ -534,55 +604,66 @@
                                                                                         <div id="collapseFourthReply{{ $fourthReply->forum_post_comment_id }}" class="accordion-collapse collapse" data-bs-parent="#fourthLevelAccordion{{ $subReply->forum_post_comment_id }}">
                                                                                             <div class="accordion-body">
                                                                                             <div class="d-flex">
-                                                                                                <span>{{ $fourthReply->comment }}</span>
+                                                                                                <span class=" text-truncate" title="{{ $fourthReply->comment }}">{{ strlen($fourthReply->comment) > 70 ? substr($fourthReply->comment, 0, 70) . '...' : $fourthReply->comment }} </span>
+                                                                                               
+                                                                                                
+                                                                                                </div>
                                                                                                 @if($fourthReply->audio_blob)
                                                                                                     <audio class="w-50 mt-4" id="plyr-audio-player" controls>
                                                                                                         <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $fourthReply->audio_blob }}" type="audio/mp3">
                                                                                                         Your browser does not support the audio tag.
                                                                                                     </audio>
                                                                                                 @endif
-                                                                                                
-                                                                                                </div>
                                                                                                 <!-- Level 4 actions -->
                                                                                                 <span class="d-flex align-items-center mt-3" style="font-size:13px;">
                                                                                                     <a href="javascript:void(0);" 
                                                                                                         class="text-black me-3 replyPersonal" 
                                                                                                         data-forum-id="{{ $comment->forum_post_id }}" 
                                                                                                         data-comment-id="{{ $fourthReply->forum_post_comment_id }}">
-                                                                                                        <img src="{{ asset('images/default/reply.svg') }}" alt="reply">
+                                                                                                        <img src="{{ asset('images/discussion/reply.svg') }}" alt="reply">
                                                                                                             Reply
                                                                                                     </a>
                                                                                                     <a href="javascript:void(0);" 
-                                                                                                        class="text-black me-3 like-btn" 
+                                                                                                        class="me-3 gap-1 like-btn {{ $fourthReply->number_like > 0 ? 'badge bg-label-warning rounded-pill' : 'text-black' }}"
                                                                                                         data-comment-id="{{ $fourthReply->forum_post_comment_id }}">
-                                                                                                        <i class="fa fa-thumbs-up"></i> Like <span class="like-count">{{ $fourthReply->number_like }}</span>
+                                                                                                        <i class="{{ $fourthReply->user_has_liked ? 'fa fa-thumbs-up' : 'ti ti-thumb-up' }}"></i> Like <span class="like-count">{{ $fourthReply->number_like }}</span>
                                                                                                     </a>
                                                                                                     <a href="javascript:void(0);" 
                                                                                                         class="text-black me-3 pin-btn" 
-                                                                                                        data-comment-id="">
-                                                                                                        <img src="{{ asset('images/default/pin.svg') }}" alt="pin">
+                                                                                                        data-comment-id="{{ $fourthReply->forum_post_comment_id }}">
+                                                                                                        @if($fourthReply->is_pinned)
+                                                                                                            <img src="{{ asset('images/discussion/pin.svg') }}" style="height:15px;"alt="pin">
+                                                                                                        @else
+                                                                                                            <img src="{{ asset('images/discussion/pin_blank.svg') }}" style="height:13px;"alt="pin">
+                                                                                                        @endif
                                                                                                     </a>
                                                                                                     <a href="javascript:void(0);" 
                                                                                                         class="text-black me-3 speak-btn" 
                                                                                                         data-comment="{{ $fourthReply->comment }}">
                                                                                                         <i class="fa fa-volume-up"></i>
                                                                                                     </a>
-                                                                                                    <div class="dropdown">
-                                                                                                        <button class="btn p-0" type="button" data-bs-toggle="dropdown">
-                                                                                                            <i class="fa fa-ellipsis-h"></i>
-                                                                                                        </button>
-                                                                                                        <ul class="dropdown-menu dropdown-menu-end">
-                                                                                                            @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_edit','All Permission']))
-                                                                                                            <li><a class="dropdown-item btn  waves-effect waves-light form-open editComment" href="javascript:void(0);" data-forum-id="{{ $fourthReply->forum_post_id }}" 
-                                                                                                            data-comment-id="{{ $fourthReply->forum_post_comment_id }}"><i class="fa fa-pencil"></i> Edit</a></li>
-                                                                                                            @endif                                                                                                                     <li>
-                                                                                                                <form class="form-delete" action="{{ route('student.discussion_forum.deleteComment') }}" method="POST" data-title="{{ $fourthReply->comment }}">
-                                                                                                                    @csrf
-                                                                                                                    <input type="hidden" name="forum_post_comment_id" value="{{ $fourthReply->forum_post_comment_id }}">
-                                                                                                                    <button type="submit" class="dropdown-item text-danger"><i class="fa fa-trash"></i> Delete</button>
-                                                                                                                </form>
-                                                                                                            </li>                                                                                                                </ul>
-                                                                                                    </div>
+                                                                                                    @if($comment->created_by == Auth::id() || $discussion->created_by == Auth::id() || permissionCheck(['comment_delete','All Permission']) || permissionCheck(['comment_edit','All Permission']))
+                                                                                                        <div class="dropdown">
+                                                                                                            <button class="btn p-0" type="button" data-bs-toggle="dropdown">
+                                                                                                                <i class="fa fa-ellipsis-h"></i>
+                                                                                                            </button>
+                                                                                                            <ul class="dropdown-menu dropdown-menu-end">
+                                                                                                                @if($comment->created_by == Auth::id() || permissionCheck(['comment_edit','All Permission']))
+                                                                                                                    <li><a class="dropdown-item btn  waves-effect waves-light form-open editComment" href="javascript:void(0);" data-forum-id="{{ $fourthReply->forum_post_id }}" 
+                                                                                                                    data-comment-id="{{ $fourthReply->forum_post_comment_id }}"><i class="fa fa-pencil"></i> Edit</a></li>
+                                                                                                                @endif 
+                                                                                                                @if($comment->created_by == Auth::id() || $discussion->created_by == Auth::id() || permissionCheck(['comment_delete','All Permission']))                                                                                                                    
+                                                                                                                    <li>
+                                                                                                                        <form class="form-delete" action="{{ route('student.discussion_forum.deleteComment') }}" method="POST" data-title="{{ $fourthReply->comment }}">
+                                                                                                                            @csrf
+                                                                                                                            <input type="hidden" name="forum_post_comment_id" value="{{ $fourthReply->forum_post_comment_id }}">
+                                                                                                                            <button type="submit" class="dropdown-item text-danger"><i class="fa fa-trash"></i> Delete</button>
+                                                                                                                        </form>
+                                                                                                                    </li> 
+                                                                                                                @endif                                                                                                               
+                                                                                                            </ul>
+                                                                                                        </div>
+                                                                                                    @endif
                                                                                                   </span>
                                                                                                 <div class="personal-reply-box"></div>
                                                                                                 <div class="edit-comment"></div>
@@ -602,19 +683,21 @@
                                                                                                                         <span class="d-block">
                                                                                                                             @if($fifthReply->is_pinned)
                                                                                                                                 <small class="fs-tiny text-muted" style="letter-spacing:3px; font-size:11px;">
-                                                                                                                                    <img src="{{ asset('images/default/pinned.svg') }}" class="me-2" alt="pinned">PINNED BY {{ $fifthReply->pinned_by_name }}
+                                                                                                                                    <img src="{{ asset('images/discussion/pinned.svg') }}" class="me-2" alt="pinned">PINNED BY {{ $fifthReply->pinned_by_name }}
                                                                                                                                 </small>
                                                                                                                             @endif                        
                                                                                                                             <span class="d-flex mb-2 mt-1">
                                                                                                                                 @if(!empty($fifthReply->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$fifthReply->user_img))
-                                                                                                                                    <img src="{{AWS_PATH_SHOW}}/profile_img/{{$fifthReply->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar" style="height:23px; width:25px;">
+                                                                                                                                    <img src="{{AWS_PATH_SHOW}}/profile_img/{{$fifthReply->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar" style="width:33px; height:33px">
                                                                                                                                 @else
                                                                                                                                     {!! default_user_profile_image($fifthReply->original_name[0],'avatar me-2 rounded-circle avatar_size_comment','uploadedAvatar') !!}
                                                                                                                                 @endif
-                                                                                                                                <small class="fs-tiny text-black mt-1 me-1"> {{ $fifthReply->full_name ?? 'Unknown' }}</small> &bull;
-                                                                                                                                <span class="fs-tiny text-muted mt-1 ms-1">
-                                                                                                                                {{ \Carbon\Carbon::parse($fifthReply->created_at)->diffForHumans() }}
-                                                                                                                                </span>     
+                                                                                                                                <div class="d-flex gap-1">
+                                                                                                                                    <small class="fs-tiny text-black"> {{ $fifthReply->full_name ?? 'Unknown' }}</small> <small>&bull;</small>
+                                                                                                                                    <span class="fs-tiny text-body">
+                                                                                                                                        {{ \Carbon\Carbon::parse($fifthReply->created_at)->diffForHumans() }}
+                                                                                                                                    </span>
+                                                                                                                                </div>   
                                                                                                                             </span>
                                                                                                                         </span>                                                                                                                    
                                                                                                                       </button>
@@ -623,56 +706,66 @@
                                                                                                                 <div id="collapseFifthReply{{ $fifthReply->forum_post_comment_id }}" class="accordion-collapse collapse" data-bs-parent="#fifthLevelAccordion{{ $fourthReply->forum_post_comment_id }}">
                                                                                                                     <div class="accordion-body">
                                                                                                                     <div class="d-flex justify-content-between">
-                                                                                                                        <span>{{ $fifthReply->comment }}</span>
+                                                                                                                        <span class=" text-truncate" title="{{ $fifthReply->comment }}">{{ strlen($fifthReply->comment) > 70 ? substr($fifthReply->comment, 0, 70) . '...' : $fifthReply->comment }} </span>
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        </div>
                                                                                                                         @if($fifthReply->audio_blob)
                                                                                                                             <audio class="w-50 mt-4" id="plyr-audio-player" controls>
                                                                                                                                 <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $fifthReply->audio_blob }}" type="audio/mp3">
                                                                                                                                 Your browser does not support the audio tag.
                                                                                                                             </audio>
                                                                                                                         @endif
-                                                                                                                        
-                                                                                                                        </div>
                                                                                                                         <!-- Level 5 actions -->
                                                                                                                         <span class="d-flex align-items-center mt-3" style="font-size:13px;">
                                                                                                                             <a href="javascript:void(0);" 
                                                                                                                                 class="text-black me-3 replyPersonal" 
                                                                                                                                 data-forum-id="{{ $fifthReply->forum_post_id }}" 
                                                                                                                                 data-comment-id="{{ $fifthReply->forum_post_comment_id }}">
-                                                                                                                                <img src="{{ asset('images/default/reply.svg') }}" alt="reply">
+                                                                                                                                <img src="{{ asset('images/discussion/reply.svg') }}" alt="reply">
                                                                                                                                     Reply
                                                                                                                             </a>
                                                                                                                             <a href="javascript:void(0);" 
-                                                                                                                                class="text-black me-3 like-btn" 
+                                                                                                                                class="me-3 gap-1 like-btn {{ $fifthReply->number_like > 0 ? 'badge bg-label-warning rounded-pill' : 'text-black' }}"
                                                                                                                                 data-comment-id="{{ $fifthReply->forum_post_comment_id }}">
-                                                                                                                                <i class="fa fa-thumbs-up"></i> Like <span class="like-count">{{ $fifthReply->number_like }}</span>
+                                                                                                                                <i class="{{ $fifthReply->user_has_liked ? 'fa fa-thumbs-up' : 'ti ti-thumb-up' }}"></i> Like <span class="like-count">{{ $fifthReply->number_like }}</span>
                                                                                                                             </a>
                                                                                                                             <a href="javascript:void(0);" 
                                                                                                                                 class="text-black me-3 pin-btn" 
-                                                                                                                                data-comment-id="">
-                                                                                                                                <img src="{{ asset('images/default/pin.svg') }}" alt="pin">
+                                                                                                                                data-comment-id="{{ $fifthReply->forum_post_comment_id }}">
+                                                                                                                                @if($fifthReply->is_pinned)
+                                                                                                                                    <img src="{{ asset('images/discussion/pin.svg') }}" style="height:15px;"alt="pin">
+                                                                                                                                @else
+                                                                                                                                    <img src="{{ asset('images/discussion/pin_blank.svg') }}" style="height:13px;"alt="pin">
+                                                                                                                                @endif
                                                                                                                             </a>
                                                                                                                             <a href="javascript:void(0);" 
                                                                                                                                 class="text-black me-3 speak-btn" 
                                                                                                                                 data-comment="{{ $fifthReply->comment }}">
                                                                                                                                 <i class="fa fa-volume-up"></i>
                                                                                                                             </a>
-                                                                                                                            <div class="dropdown">
-                                                                                                                                <button class="btn p-0" type="button" data-bs-toggle="dropdown">
-                                                                                                                                    <i class="fa fa-ellipsis-h"></i>
-                                                                                                                                </button>
-                                                                                                                                <ul class="dropdown-menu dropdown-menu-end">
-                                                                                                                                    @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_edit','All Permission']))
-                                                                                                                                    <li><a class="dropdown-item btn  waves-effect waves-light form-open editComment" href="javascript:void(0);" data-forum-id="{{ $fifthReply->forum_post_id }}" 
-                                                                                                                                    data-comment-id="{{ $fifthReply->forum_post_comment_id }}"><i class="fa fa-pencil"></i> Edit</a></li>
-                                                                                                                                    @endif                                                                                                                                          
-                                                                                                                                    <li>
-                                                                                                                                        <form class="form-delete" action="{{ route('student.discussion_forum.deleteComment') }}" method="POST" data-title="{{ $fifthReply->comment }}">
-                                                                                                                                            @csrf
-                                                                                                                                            <input type="hidden" name="forum_post_comment_id" value="{{ $fifthReply->forum_post_comment_id }}">
-                                                                                                                                            <button type="submit" class="dropdown-item text-danger"><i class="fa fa-trash"></i> Delete</button>
-                                                                                                                                        </form>
-                                                                                                                                    </li>                                                                                                                                        </ul>
-                                                                                                                            </div>
+                                                                                                                            @if($comment->created_by == Auth::id() || $discussion->created_by == Auth::id() || permissionCheck(['comment_delete','All Permission']) || permissionCheck(['comment_edit','All Permission']))
+                                                                                                                                <div class="dropdown">
+                                                                                                                                    <button class="btn p-0" type="button" data-bs-toggle="dropdown">
+                                                                                                                                        <i class="fa fa-ellipsis-h"></i>
+                                                                                                                                    </button>
+                                                                                                                                    <ul class="dropdown-menu dropdown-menu-end">
+                                                                                                                                        @if($comment->created_by == Auth::id() || permissionCheck(['comment_edit','All Permission']))
+                                                                                                                                            <li><a class="dropdown-item btn  waves-effect waves-light form-open editComment" href="javascript:void(0);" data-forum-id="{{ $fifthReply->forum_post_id }}" 
+                                                                                                                                            data-comment-id="{{ $fifthReply->forum_post_comment_id }}"><i class="fa fa-pencil"></i> Edit</a></li>
+                                                                                                                                        @endif  
+                                                                                                                                        @if($comment->created_by == Auth::id() || $discussion->created_by == Auth::id() || permissionCheck(['comment_delete','All Permission']))
+                                                                                                                                            <li>
+                                                                                                                                                <form class="form-delete" action="{{ route('student.discussion_forum.deleteComment') }}" method="POST" data-title="{{ $fifthReply->comment }}">
+                                                                                                                                                    @csrf
+                                                                                                                                                    <input type="hidden" name="forum_post_comment_id" value="{{ $fifthReply->forum_post_comment_id }}">
+                                                                                                                                                    <button type="submit" class="dropdown-item text-danger"><i class="fa fa-trash"></i> Delete</button>
+                                                                                                                                                </form>
+                                                                                                                                            </li>    
+                                                                                                                                        @endif                                                                                                                                    
+                                                                                                                                        </ul>
+                                                                                                                                </div>
+                                                                                                                            @endif
                                                                                                                           </span>
                                                                                                                         <div class="personal-reply-box"></div>
                                                                                                                         <div class="edit-comment"></div>
@@ -717,7 +810,6 @@
 
 @section('scriptsLib')
   <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
-  <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
 
 @endsection
 @section('scripts')
