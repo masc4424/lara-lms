@@ -28,6 +28,7 @@ use App\CommonModel;
 use App\PoModel;
 use App\PoAccountModel;
 use App\DegreeTypeModel;
+use App\PartialMarkRulesModel;
 
 class MasterSetupController extends Controller
 {

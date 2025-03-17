@@ -50,7 +50,7 @@ class ForumPostComment extends Model
                         JOIN hierarchy AS h ON fps.parent_forum_post_comment = h.forum_post_comment_id
                         WHERE fps.client_id = ".$client_id." AND fps.forum_post_id = ".$forum_post_id." AND fps.is_active = 'y'
                     )
-                    SELECT h.*, u.full_name
+                    SELECT h.*, u.full_name, u.user_img
                     FROM hierarchy AS h
                     JOIN users AS u ON u.id = h.created_by
                     ORDER BY root_forum_post_comment_id, depth, created_at";

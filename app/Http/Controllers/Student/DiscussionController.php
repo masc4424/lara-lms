@@ -53,7 +53,7 @@ class DiscussionController extends Controller
         $topics = $request->input('topics', ''); 
 
     
-        $query = ForumPost::select('adm_forum_post.*', 'users.full_name as created_by_name')
+        $query = ForumPost::select('adm_forum_post.*', 'users.full_name as created_by_name', 'users.user_img')
             ->join('users', 'users.id', '=', 'adm_forum_post.created_by')
             ->where('adm_forum_post.client_id', $clientId)
             ->orderBy('adm_forum_post.created_at', 'desc');
@@ -121,7 +121,7 @@ class DiscussionController extends Controller
                     $likerImage = $currentUser->user_img ?? null;
                     $likerName = $currentUser->full_name;
                     if ($otherLikesCount > 0) {
-                        $likedUsersText .= " & {$otherLikesCount} others";
+                        $likedUsersText .= " & {$otherLikesCount} others liked";
                     }
                 } else {
                     $latestLiker = ForumPostCommentLikeDetails::where('forum_post_id', $discussion->forum_post_id)
@@ -136,7 +136,7 @@ class DiscussionController extends Controller
                     $likerImage = $latestLiker->user_img ?? null;
                     $likerName = $latestLiker->full_name ?? 'Unknown';
                     if ($otherLikesCount > 0) {
-                        $likedUsersText .= " & {$otherLikesCount} others";
+                        $likedUsersText .= " & {$otherLikesCount} others liked";
                     }
                 }
             } else {
@@ -153,6 +153,7 @@ class DiscussionController extends Controller
             $discussion->hasLiked = !is_null($userLike);
             $discussion->user_has_liked = !is_null($userLike);
             $discussion->user_has_followed = $userHasFollowed;
+            $discussion->user_img = $discussion->user_img;
 
             return $discussion;
         });
@@ -191,13 +192,14 @@ class DiscussionController extends Controller
     {
         $userId = Auth::id(); 
         
-        $discussion = ForumPost::select('adm_forum_post.*', 'users.full_name as created_by_name')
+        $discussion = ForumPost::select('adm_forum_post.*', 'users.full_name as created_by_name', 'users.user_img')
             ->join('users', 'users.id', '=', 'adm_forum_post.created_by')
             ->where('adm_forum_post.forum_post_id', $id)
             ->first();
 
         if (!$discussion) {
-            return redirect()->route('student.discussion_forum.index')->with('error', 'Discussion not found');
+            return redirect()->route('student.discussion_forum.index');
+            // return redirect()->route('student.discussion_forum.index')->with('error', 'Discussion not found');
         }
         $discussion->original_name = $discussion->created_by_name;
 
@@ -238,7 +240,7 @@ class DiscussionController extends Controller
                 $likerName = $currentUser->full_name;
                 
                 if ($otherLikesCount > 0) {
-                    $likedUsersText .= " & {$otherLikesCount} others";
+                    $likedUsersText .= " & {$otherLikesCount} others liked";
                 }
             } else {
                 $latestLiker = ForumPostCommentLikeDetails::where('forum_post_id', $discussion->forum_post_id)
@@ -254,7 +256,7 @@ class DiscussionController extends Controller
                 $likerName = $latestLiker->full_name ?? 'Unknown';
 
                 if ($otherLikesCount > 0) {
-                    $likedUsersText .= " & {$otherLikesCount} others";
+                    $likedUsersText .= " & {$otherLikesCount} others liked";
                 }
             }
         } else {
@@ -267,6 +269,7 @@ class DiscussionController extends Controller
         $discussion->totalLikes = $totalLikes;
         $discussion->hasLiked = !is_null($userLike);
         $discussion->user_has_liked = !is_null($userLike);
+        $discussion->user_img = $discussion->user_img;
 
         $pinnedCommentIds = ForumCommentPin::where('forum_post_id', $id)
         ->where('is_active', 'y')
@@ -285,6 +288,22 @@ class DiscussionController extends Controller
             $comment['number_like'] = ForumPostComment::where('forum_post_comment_id', $comment['forum_post_comment_id'])->value('number_like') ?? 0;
             $comment['number_dis_like'] = ForumPostComment::where('forum_post_comment_id', $comment['forum_post_comment_id'])->value('number_dis_like') ?? 0;
             $comment['audio_blob'] = ForumPostComment::where('forum_post_comment_id', $comment['forum_post_comment_id'])->value('audio_blob') ?? null;
+
+            // $userHasLikedComment = ForumPostCommentLikeDetails::where([
+            //     'forum_post_comment_id' => $comment['forum_post_comment_id'],
+            //     'created_by' => $userId,
+            //     'is_like' => 'y'
+            // ])->exists();
+            
+            // $comment['user_has_liked'] = $userHasLikedComment;
+            $userHasLiked = ForumPostCommentLikeDetails::where([
+                'forum_post_comment_id' => $comment['forum_post_comment_id'],
+                'created_by' => $userId,
+                'is_like' => 'y'
+            ])->exists();
+        
+            $comment['user_has_liked'] = $userHasLiked;
+        
             
             $isPinned = $pinnedCommentIds->where('forum_post_comment_id', $comment['forum_post_comment_id'])->first();
             $comment['is_pinned'] = !is_null($isPinned);
@@ -295,6 +314,8 @@ class DiscussionController extends Controller
                 $comment['pinned_by_name'] = null;
             }
             $comment['original_name'] = $comment['full_name'];
+            $comment['user_img'] = $comment['user_img'];
+
             if ($comment['created_by'] == $userId) {
                 $comment['full_name'] = 'You';
             }
@@ -317,7 +338,8 @@ class DiscussionController extends Controller
         });
 
         $this->data['discussion'] = $discussion;
-        $this->data['comments'] = $comments;
+        // $this->data['comments'] = $comments;
+        $this->data['comments'] = $sortedComments;
 
         return view(view_student . '.discussion_forum.comment_reply', $this->data);
     }
@@ -681,7 +703,11 @@ class DiscussionController extends Controller
         ]);
     
         if (!$request->filled('comment') && !$request->filled('audio_blob')) {
-            return response()->json(['error' => 'Either a comment or an audio file is required.'], 400);
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json(['error' => 'Either a comment or an audio file is required.'], 400);
+            }
+            
+            return redirect()->back()->with('error', 'Either a comment or an audio file is required.');
         }
     
         try {
@@ -795,7 +821,7 @@ class DiscussionController extends Controller
                 $responseData['liker_image'] = $currentUser->user_img;
                 $responseData['liker_name'] = $currentUser->full_name;
                 if ($otherLikesCount > 0) {
-                    $responseData['liked_users_text'] .= " & {$otherLikesCount} others";
+                    $responseData['liked_users_text'] .= " & {$otherLikesCount} others liked";
                 }
             } else {
                 
@@ -812,7 +838,7 @@ class DiscussionController extends Controller
                     $responseData['liker_image'] = $latestLiker->user_img;
                     $responseData['liker_name'] = $latestLiker->full_name;
                     if ($otherLikesCount > 0) {
-                        $responseData['liked_users_text'] .= " & {$otherLikesCount} others";
+                        $responseData['liked_users_text'] .= " & {$otherLikesCount} others liked";
                     }
                 } else {
                     $responseData['liked_users_text'] = 'Be the first to like this post';
@@ -887,7 +913,7 @@ class DiscussionController extends Controller
                 $responseData['liker_image'] = $currentUser->user_img;
                 $responseData['liker_name'] = $currentUser->full_name;
                 if ($otherLikesCount > 0) {
-                    $responseData['liked_users_text'] .= " & {$otherLikesCount} others";
+                    $responseData['liked_users_text'] .= " & {$otherLikesCount} others liked";
                 }
             } else {
                 
@@ -904,7 +930,7 @@ class DiscussionController extends Controller
                     $responseData['liker_image'] = $latestLiker->user_img;
                     $responseData['liker_name'] = $latestLiker->full_name;
                     if ($otherLikesCount > 0) {
-                        $responseData['liked_users_text'] .= " & {$otherLikesCount} others";
+                        $responseData['liked_users_text'] .= " & {$otherLikesCount} others liked";
                     }
                 } else {
                     $responseData['liked_users_text'] = 'Be the first to like this post';
@@ -1124,7 +1150,7 @@ class DiscussionController extends Controller
 
             ActivityLog::create_activity_log('delete', 'comment');
 
-            return response()->json(['success' => trans('flash.Deleted',['module'=>__('Comment')]), 'success_details' => trans('flash.DeletedSuccessfully')]);            
+            return response()->json(['success' => trans('flash.Deleted',['module'=>__('Comment')]), 'success_details' => trans('flash.DeletedSuccessfully', ['title'=>'comment'])]);            
 
         } catch (\Exception $e) {
             DB::rollBack();

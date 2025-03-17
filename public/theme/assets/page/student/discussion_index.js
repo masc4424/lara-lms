@@ -11,7 +11,8 @@ $(function () {
 });
 $('.like-btn').click(function () {
     var forumPostId = $(this).data('forum-id');
-  
+    var likeButton = $(this);
+    
     $.ajax({
         url: likeRoute,
         type: 'POST',
@@ -21,9 +22,66 @@ $('.like-btn').click(function () {
         },
         success: function (response) {
             if (response.success) {
-              window.location = response.redirect_url;
-             
+                if (response.user_has_liked) {
+                    likeButton.removeClass('text-secondary').addClass('badge bg-label-warning p-2 px-3 rounded-pill');
+                    likeButton.html('<i class="fa fa-thumbs-up"></i> <small>Liked</small>');
+                } else {
+                    likeButton.removeClass('badge bg-label-warning p-2 px-3 rounded-pill').addClass('text-secondary');
+                    likeButton.html('<i class="text-black fs-5 ti ti-thumb-up"></i>');
+                }
                 
+                $('.liked-users-' + forumPostId).text(response.liked_users_text);
+                
+                var imageContainer = $('.liked-users-' + forumPostId).parent().find('img');
+                var avatarContainer = $('.liked-users-' + forumPostId).parent().find('.avatar:not(img.avatar)');
+                
+                if (response.total_likes > 0) {
+                    if (response.liker_image) {
+                        var tempImg = new Image();
+                        tempImg.onload = function() {
+                            avatarContainer.remove(); 
+                            
+                            if (imageContainer.length) {
+                                imageContainer.attr('src', AWS_PATH_SHOW + response.liker_image);
+                            } else {
+                                var newImage = $('<img>').attr({
+                                    'src': AWS_PATH_SHOW + response.liker_image,
+                                    'alt': 'user-avatar',
+                                    'class': 'avatar me-2 rounded-circle',
+                                    'id': 'uploadedAvatar',
+                                    'style': 'width:20px; height:20px'
+                                });
+                                $('.liked-users-' + forumPostId).parent().prepend(newImage);
+                            }
+                        };
+                        
+                        tempImg.onerror = function() {
+                            createDefaultAvatar();
+                        };
+                        
+                        tempImg.src = AWS_PATH_SHOW + response.liker_image;
+                    } else {
+                        createDefaultAvatar();
+                    }
+                } else {
+                    imageContainer.remove();
+                    avatarContainer.remove();
+                }
+                
+                function createDefaultAvatar() {
+                    imageContainer.remove();
+                    
+                    if (avatarContainer.length === 0) {
+                        var firstLetter = response.liker_name ? response.liker_name.charAt(0).toUpperCase() : 'U';
+                        var defaultAvatar = $('<div>').attr({
+                            'class': 'avatar me-2 rounded-circle avatar_size',
+                            'id': 'uploadedAvatar',
+                            'style': 'width:20px; height:20px; display:flex; align-items:center; justify-content:center; background-color:#' + generateColorCode(firstLetter) + '; color:white; font-size:10px;'
+                        }).text(firstLetter);
+                        
+                        $('.liked-users-' + forumPostId).parent().prepend(defaultAvatar);
+                    }
+                }
             } else {
                 alert(response.message);
             }
@@ -32,13 +90,26 @@ $('.like-btn').click(function () {
             alert("Something went wrong!");
         }
     });
-  });
+});
+
+function generateColorCode(letter) {
+    var hash = 0;
+    if (letter.length === 0) return hash.toString(16).padStart(6, '0');
+    
+    hash = letter.charCodeAt(0);
+    var r = (hash * 11) % 150 + 50;
+    var g = (hash * 13) % 150 + 50;
+    var b = (hash * 17) % 150 + 50;
+    
+    return ((r << 16) | (g << 8) | b).toString(16).padStart(6, '0');
+}
   
   $(document).on('submit', '.form-delete', function(event) {
     event.preventDefault();
-    var termText = $(this).data('title'),
-        action = $(this).attr('action'),
-        data = $(this).serialize();
+    var $form = $(this);
+    var termText = $form.data('title'),
+        action = $form.attr('action'),
+        data = $form.serialize();
   
     Swal.fire({
       title: 'Are you sure you want to delete ' + termText + ' ?',
@@ -61,14 +132,14 @@ $('.like-btn').click(function () {
             if (response.success) {
               Swal.fire({
                 title: response.success,
-                text:  response.success_details,
+                text: response.success_details,
                 icon: 'success',
                 customClass: {
                   confirmButton: 'btn btn-primary'
                 },
                 buttonsStyling: false
               }).then(() => {
-                location.reload(); 
+                location.reload();
               });
             } else {
               toastr.error(response.message);
@@ -78,9 +149,12 @@ $('.like-btn').click(function () {
             toastr.error("Something went wrong! Please try again.");
           }
         });
+      } else {
+        // Re-enable the button when "No" is clicked
+        $form.find('button[type="submit"]').prop('disabled', false);
       }
     });
-  });
+});
   
   $('#replyButton, .replyPersonal').click(function () {
     let button = $(this);
@@ -355,11 +429,11 @@ $('.follow-btn').click(function () {
         },
         success: function(response) {
             if (response.user_has_followed) {
-                button.text('Followed');
-                button.addClass('badge bg-label-warning  p-2 rounded-pill text-warning');
+                button.html('<small>Followed</small>');
+                button.addClass('badge bg-label-warning  p-2 px-3 rounded-pill text-warning');
             } else {
-                button.text('Follow');
-                button.removeClass('badge bg-label-warning p-2 rounded-pill text-warning');
+                button.html('<small>Follow</small>');
+                button.removeClass('badge bg-label-warning p-2 px-3 rounded-pill text-warning');
             }
         },
         error: function() {
