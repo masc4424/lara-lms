@@ -208,7 +208,7 @@
 									<input type="hidden" name="number_of_section" value=" {{$number_of_section}}">
 
 									<select disabled id="number_of_section" name="" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Configuration') }} {{ __('adminstaticword.Type') }}">
-										@for ($i = 2; $i <= 9; $i++)
+										@for ($i = 2; $i <= 12; $i++)
 										<option value="{{$i}}" {{$number_of_section == $i ? 'selected' :''}}>{{$i}}</option>
 										@endfor
 									</select>
