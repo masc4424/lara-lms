@@ -733,9 +733,34 @@ $(document).on('click', '.like-btn', function() {
     });
 });
 
+// $('.like-btn_post').click(function () {
+//     var forumPostId = $(this).data('forum-id');
+  
+//     $.ajax({
+//         url: likeRoute,
+//         type: 'POST',
+//         data: {
+//             forum_post_id: forumPostId,
+//             _token: $('meta[name="csrf-token"]').attr('content')
+//         },
+//         success: function (response) {
+//             if (response.success) {
+//                 location.reload();
+//             } else {
+//                 alert(response.message);
+//             }
+
+//         },
+//         error: function () {
+//             alert("Something went wrong!");
+//         }
+//     });
+//   });
+
 $('.like-btn_post').click(function () {
     var forumPostId = $(this).data('forum-id');
-  
+    var likeButton = $(this);
+    
     $.ajax({
         url: likeRoute,
         type: 'POST',
@@ -745,17 +770,88 @@ $('.like-btn_post').click(function () {
         },
         success: function (response) {
             if (response.success) {
-                location.reload();
+                if (response.user_has_liked) {
+                    likeButton.removeClass('text-secondary').addClass('badge bg-label-warning p-2 px-3 rounded-pill');
+                    likeButton.html('<i class="fa fa-thumbs-up"></i> <small>Liked</small>');
+                } else {
+                    likeButton.removeClass('badge bg-label-warning p-2 px-3 rounded-pill').addClass('text-secondary');
+                    likeButton.html('<i class="text-black fs-5 ti ti-thumb-up"></i>');
+                }
+                
+                $('.liked-users-' + forumPostId).text(response.liked_users_text);
+                
+                var imageContainer = $('.liked-users-' + forumPostId).parent().find('img');
+                var avatarContainer = $('.liked-users-' + forumPostId).parent().find('.avatar:not(img.avatar)');
+                
+                if (response.total_likes > 0) {
+                    if (response.liker_image) {
+                        var tempImg = new Image();
+                        tempImg.onload = function() {
+                            avatarContainer.remove(); 
+                            
+                            if (imageContainer.length) {
+                                imageContainer.attr('src', AWS_PATH_SHOW + response.liker_image);
+                            } else {
+                                var newImage = $('<img>').attr({
+                                    'src': AWS_PATH_SHOW + response.liker_image,
+                                    'alt': 'user-avatar',
+                                    'class': 'avatar me-2 rounded-circle',
+                                    'id': 'uploadedAvatar',
+                                    'style': 'width:20px; height:20px'
+                                });
+                                $('.liked-users-' + forumPostId).parent().prepend(newImage);
+                            }
+                        };
+                        
+                        tempImg.onerror = function() {
+                            createDefaultAvatar();
+                        };
+                        
+                        tempImg.src = AWS_PATH_SHOW + response.liker_image;
+                    } else {
+                        createDefaultAvatar();
+                    }
+                } else {
+                    imageContainer.remove();
+                    avatarContainer.remove();
+                }
+                
+                function createDefaultAvatar() {
+                    imageContainer.remove();
+                    
+                    if (avatarContainer.length === 0) {
+                        var firstLetter = response.liker_name ? response.liker_name.charAt(0).toUpperCase() : 'U';
+                        var defaultAvatar = $('<div>').attr({
+                            'class': 'avatar me-2 rounded-circle avatar_size',
+                            'id': 'uploadedAvatar',
+                            'style': 'width:20px; height:20px; display:flex; align-items:center; justify-content:center; background-color:#' + generateColorCode(firstLetter) + '; color:white; font-size:10px;'
+                        }).text(firstLetter);
+                        
+                        $('.liked-users-' + forumPostId).parent().prepend(defaultAvatar);
+                    }
+                }
             } else {
                 alert(response.message);
             }
-
         },
         error: function () {
             alert("Something went wrong!");
         }
     });
-  });
+});
+
+function generateColorCode(letter) {
+    var hash = 0;
+    if (letter.length === 0) return hash.toString(16).padStart(6, '0');
+    
+    hash = letter.charCodeAt(0);
+    var r = (hash * 11) % 150 + 50;
+    var g = (hash * 13) % 150 + 50;
+    var b = (hash * 17) % 150 + 50;
+    
+    return ((r << 16) | (g << 8) | b).toString(16).padStart(6, '0');
+}
+
 $('.editComment').click(function () {
     let button = $(this);
     const forumPostId = button.data('forum-id');
@@ -1094,3 +1190,42 @@ $('.follow-btn').click(function () {
         }
     });
 });
+$('#record').click(function () {
+    $('#recordingScreen').show();
+    $('.comment').removeClass('col-md-8 col-lg-9').addClass('col-md-6 col-lg-4'); 
+});
+
+$('#reRecord, #stop').click(function () {
+    $('#recordingScreen').hide();
+    $('.comment').removeClass('col-md-6 col-lg-4').addClass('col-md-8 col-lg-9'); 
+});
+$('#audioPlayer').on('loadeddata', function () {
+    $(this).show(); 
+    $('.comment').removeClass('col-md-8 col-lg-9').addClass('col-md-6 col-lg-4');
+});
+
+$('#audioPlayer').on('emptied', function () {
+    $(this).hide(); 
+    $('.comment').removeClass('col-md-6 col-lg-4').addClass('col-md-8 col-lg-9');
+});
+
+// ----
+// $('#startRecording').click(function () {
+//     $('#recordingContainer').show();
+//     $('.comment_new').removeClass('col-md-8 col-lg-9').addClass('col-md-6 col-lg-4'); 
+// });
+
+// $('#deleteRecording, #stopRecording').click(function () {
+//     $('#recordingContainer').hide();
+//     $('.comment').removeClass('col-md-6 col-lg-4').addClass('col-md-8 col-lg-9'); 
+// });
+// $('#audioPlayback').on('loadeddata', function () {
+//     $(this).show(); 
+//     $('.comment_new').removeClass('col-md-8 col-lg-9').addClass('col-md-6 col-lg-4');
+// });
+
+// $('#audioPlayback').on('emptied', function () {
+//     $(this).hide(); 
+//     $('.comment_new').removeClass('col-md-6 col-lg-4').addClass('col-md-8 col-lg-9');
+// });
+

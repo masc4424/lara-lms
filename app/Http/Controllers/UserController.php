@@ -111,9 +111,9 @@ class UserController extends Controller
         {
           $users =$users->where('users.full_name','like','%'.$request->full_name.'%');
         }
-        if($request->employee_id)
+        if($request->identification_number)
         {
-          $users =$users->where('users.employee_id','like','%'.$request->employee_id.'%');
+          $users =$users->where('users.identification_number','like','%'.$request->identification_number.'%');
         }
         if($request->role)
         {
@@ -138,7 +138,12 @@ class UserController extends Controller
         return DataTables::of($users)
           ->addIndexColumn()
           ->addColumn('full_name', function($row){
-            return '<a href="'.route('user.profile',$row->id).'">'.$row->full_name.'</a>';
+            return '<div class="d-flex justify-content-start align-items-center user-name">
+                      <div class="d-flex flex-column">
+                        <a href="'.route('user.profile',$row->id).'"><span class="emp_name text-truncate">'.$row->full_name.'</span></a>
+                        <small class="emp_post text-truncate text-muted">ID: '.(($row->identification_number) ? $row->identification_number : 'N/A').'</small>
+                      </div>
+                    </div>';
           })
           ->addColumn('email', function($row){
             return '<a href="'.route('user.profile',$row->id).'">'.$row->email.'</a>';
@@ -385,7 +390,7 @@ class UserController extends Controller
         $insertData['email'] = $request->email;
         $insertData['mobile'] = $request->mobile;
         $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
-        $insertData['employee_id'] = $request->employee_id;
+        $insertData['identification_number'] = $request->employee_id;
         $insertData['gender_id'] = $request->gender;
         $insertData['address'] = $request->address;
         $insertData['country_id'] = $request->country_id;
@@ -526,7 +531,7 @@ class UserController extends Controller
         //$insertData['email'] = $request->email;
         $insertData['mobile'] = $request->mobile;
         $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
-        $insertData['employee_id'] = $request->employee_id;
+        $insertData['identification_number'] = $request->employee_id;
         $insertData['gender_id'] = $request->gender;
         $insertData['address'] = $request->address;
         $insertData['country_id'] = $request->country_id;
