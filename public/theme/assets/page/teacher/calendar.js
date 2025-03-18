@@ -633,10 +633,17 @@ $( document ).ready(function() {
 
   // View Recording
   // ------------------------------------------------
-  $(document).on('click','.btn-view-recording-event', function() {
-    console.log($(this).data('id'));
-    toastr.error("Sorry! Recorded video does not exists");
-  })
+  $(document).on('click', '.btn-view-recording-event', function() {
+    var routineId = $(this).data('id'); // Get routine ID
+    console.log(routineId);
+
+    if (!routineId) {
+        toastr.error("Sorry! Recorded video does not exist");
+    } else {
+        // Redirect to the play recording route
+        window.location.href = '/teacher/myclass/completed/play_recording/' + routineId;
+    }
+  });
 
   $(function () {
     loadSelect2()

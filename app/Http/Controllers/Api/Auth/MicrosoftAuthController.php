@@ -47,10 +47,12 @@ class MicrosoftAuthController extends BaseController
 				{
 					$response = Http::withToken($request->access_token)->get('https://graph.microsoft.com/v1.0/me');
 					$microsoftUser = $response->json();
+					//dd($microsoftUser);
 					if ($response->failed()) {
 						return $this->sendError('Invalid access token', 401);
 					} else {
 						$authUser = User::where('email', $microsoftUser['mail'])->where('is_deleted', 'n')->first(['id','fname','mname','lname','mobile','dob','email','user_img','created_at','status','email_verified_at']);
+						//dd($authUser);
 						if(isset($authUser) && $authUser->status == 0)
 						{
 							return $this->sendError('Blocked User', 401);
