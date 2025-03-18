@@ -13,5 +13,3 @@ public/theme/assets/vendor/libs/ckeditor/
 public/ckeditor
 resources/lang/en
 /var/www/html/arivoo-dev/public/images/logo/*
-./public/theme/assets/js/pages-auth.js
-./resources/views/auth/login.blade.php
