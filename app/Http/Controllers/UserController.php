@@ -81,14 +81,15 @@ class UserController extends Controller
                 $join->on('asur.user_id','users.id')
                 ->on('r.id','asur.role_id');
                 })
-                      ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
-                      ->where('users.is_deleted','n')
-                      ->where('users.client_id',Auth::User()->client_id)
-                      ->where('users.user_type','!=','c')
-                      ->where(function($con){
-                        $con->where('users.suppot_user_type','<>','c')
-                        ->orWhereNull('users.suppot_user_type');
-                      });
+                ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','users.academic_struct_id')
+                ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
+                ->where('users.is_deleted','n')
+                ->where('users.client_id',Auth::User()->client_id)
+                ->where('users.user_type','!=','c')
+                ->where(function($con){
+                  $con->where('users.suppot_user_type','<>','c')
+                  ->orWhereNull('users.suppot_user_type');
+                });
                     
         
         if(!empty($parentChildAccount)){
@@ -131,6 +132,7 @@ class UserController extends Controller
         $users =$users->orderBy('users.fname');
         $users =$users->groupBy('users.id')
         ->select('users.*')
+        ->selectRaw("ast.name as account_name")
         ->selectRaw("GROUP_CONCAT(cr.role_name SEPARATOR ', ') as role_name");
         //->get();
         //dd($users);

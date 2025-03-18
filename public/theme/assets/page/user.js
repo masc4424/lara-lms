@@ -16,6 +16,7 @@ $(function () {
         {data: 'id', name: 'id', width: '5%', searchable: false, orderable: false},
         {data: 'full_name', name: 'users.full_name', width: '20%'},
         {data: 'role_name', name: 'role_name', width: '10%', searchable: false},
+        {data: 'account_name', name: 'account_name', width: '10%', searchable: false},
         {data: 'email', name: 'users.email', width: '20%'},
         {data: 'dob', name: 'dob', width: '10%'},
         {data: 'mobile', name: 'users.mobile', width: '10%'},
@@ -40,6 +41,17 @@ $(function () {
             if(data) {
               var role_array = data.split(',');
               return role_array.length > 1 ? role_array[0]+'<a href="javascript:void(0);" data-bs-toggle="popover" data-bs-placement="right" data-bs-html="true" data-bs-content="'+role_array.join(', ')+'" data-bs-original-title="ROLE"> +'+(role_array.length-1)+' more</a>' : data;
+            } else {
+              return data;
+            }
+          }
+        },
+        {
+          targets: 2,
+          render: function ( data, type, row ) {
+            if(data) {
+              var account_array = data.split(',');
+              return account_array.length > 1 ? account_array[0]+'<a href="javascript:void(0);" data-bs-toggle="popover" data-bs-placement="right" data-bs-html="true" data-bs-content="'+account_array.join(', ')+'" data-bs-original-title="Account"> +'+(account_array.length-1)+' more</a>' : data;
             } else {
               return data;
             }
