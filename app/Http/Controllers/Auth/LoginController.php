@@ -85,6 +85,9 @@ class LoginController extends Controller
 
                 // if user verified or not
                 if (Auth::User()->verified == 1) {
+
+
+                    
                     return redirect()->route('admin.index');
                 } else {
                     Auth::logout();
@@ -96,6 +99,7 @@ class LoginController extends Controller
                 return redirect()->route('login')->withErrors(['email' => 'Your Account has been deactivated !']); 
             }
         }
+
         else
         {
             Auth::logout();
