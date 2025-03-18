@@ -200,7 +200,7 @@
                     <input type="hidden" name="forum_post_id" value="{{ $discussion->forum_post_id }}">
                     <input type="hidden" name="parent_forum_post_comment" value="{{ $parentCommentId ?? 0 }}"> <!-- Added Parent Comment ID -->
 
-                    <div class="d-flex align-items-center w-100" style="gap: 8px; max-width: 1000px;">
+                    <div class="d-flex align-items-center w-100 mx-xl-n3" style="gap: 8px;">
                         <div class="avatar-wrapper">
                             <div class="avatar me-2">
                                 @if(!empty(Auth::user()->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/' . Auth::user()->user_img))
@@ -217,7 +217,7 @@
                         </div>
 
                         
-                        <div class="flex-grow-1" style="max-width: 70%; width: 100%;">
+                        <div class="flex-grow-1 comment col-md-8 col-lg-9">
                             <input type="text" id="commentInput" name="comment" class="form-control me-2" placeholder="Write a Comment..." >
                         </div>
                         <i class="speech-to-audio ti ti-microphone ti-sm cursor-pointer me-2" id="record"></i>
@@ -863,5 +863,6 @@
         var likeComment = "{{ route('discussion_forum.likeComment') }}";
         var emojiCSS = "{{ asset('vendor/emojionearea/emojionearea.css') }}";
         var emojiJS = "{{ asset('theme/assets/page/emojionearea/emojionearea.js') }}";
+        var AWS_PATH_SHOW = "{{ AWS_PATH_SHOW }}/profile_img/";
    </script>
 @endsection
