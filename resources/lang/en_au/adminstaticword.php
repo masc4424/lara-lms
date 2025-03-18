@@ -1384,6 +1384,7 @@ return [
     'Done' => 'Done',
     'Domain' => 'Domain',
     'Identification_Number' => 'Registration Number',
+    'continue'=>'continue',
 
 
 ];
