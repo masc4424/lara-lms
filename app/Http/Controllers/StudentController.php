@@ -143,13 +143,19 @@ class StudentController extends Controller
                         $users =$users->where('users.verified',$request->verified);
                       }
         $users = $users->select('users.*')
+                       ->selectRaw("GROUP_CONCAT(DISTINCT up.name SEPARATOR ',') as account_name")
                        ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name")
                        ->groupBy('users.id');
        
         return DataTables::of($users)
           ->addIndexColumn()
           ->addColumn('full_name', function($row){
-            return '<a href="'.route('student.course_details',$row->id).'">'.$row->full_name.'</a>';
+            return '<div class="d-flex justify-content-start align-items-center user-name">
+                      <div class="d-flex flex-column">
+                        <a href="'.route('student.course_details',$row->id).'"><span class="emp_name text-truncate">'.$row->full_name.'</span></a>
+                        <small class="emp_post text-truncate text-muted">ID: '.(($row->identification_number) ? $row->identification_number : 'N/A').'</small>
+                      </div>
+                    </div>';
           })
           ->addColumn('email', function($row){
             return '<a href="'.route('student.profile',$row->id).'">'.$row->email.'</a>';

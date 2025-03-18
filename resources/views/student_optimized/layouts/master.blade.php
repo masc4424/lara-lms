@@ -38,7 +38,18 @@
     @yield('stylesheets')
     <!-- Custom CSS -->
     <link rel="stylesheet" href='{{asset(theme."assets/css/demo.css?v=".RELEASE_VERSION)}}'>
-    
+    <style>
+      #arivooLoader {
+        position: fixed;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.9);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+      }
+    </style>
     <!-- Helpers -->
     <script src='{{asset(theme."assets/vendor/js/helpers.min.js")}}'></script>
     <!--! Template customizer & Theme config files MUST be included after core stylesheets and helpers.js in the <head> section -->

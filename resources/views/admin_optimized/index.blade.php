@@ -193,7 +193,7 @@ use Carbon\Carbon;
     <div class="card mb-2">
       @if($announcement_list->isNotEmpty())
         <div class="card-datatable table-responsive">
-            <table class="datatables-ajax table">
+            <table class="dataTable table">
               <thead>
                 <tr>
                   <th>{{ __('adminstaticword.Title') }}</th>
