@@ -700,21 +700,29 @@ $upcoming_task = DB::table('adm_tran_examination as e')
         $series = array();
         $sl = 0;
         $end_date_1 = Carbon::createFromFormat('Y-m-d', $end_date)->addDays(1)->format('Y-m-d');
-
-
-        
-
+        // while($start_date != $end_date_1)
+        // {
+        //     $categories[] = Carbon::createFromFormat('Y-m-d',$start_date)->format('d/m');
+        //     $series[] = RoutineModel::join('adm_trn_student_attendence as sa','sa.routine_id','adm_tran_routine.routine_id')
+        //                             ->where('adm_tran_routine.date',$start_date)
+        //                             ->where('sa.attendence_type','1')
+        //                             ->where('sa.client_id',Auth::User()->client_id)->count();
+        //     $start_date = Carbon::createFromFormat('Y-m-d', $start_date)->addDays(1)->format('Y-m-d');
+        // }
         while($start_date != $end_date_1)
         {
             $categories[] = Carbon::createFromFormat('Y-m-d',$start_date)->format('d/m');
-            $series[] = RoutineModel::join('adm_trn_student_attendence as sa','sa.routine_id','adm_tran_routine.routine_id')
-                                    ->where('adm_tran_routine.date',$start_date)
-                                    ->where('sa.attendence_type','1')
-                                    ->where('sa.client_id',Auth::User()->client_id)->count();
+            $series[] = DB::table('activity_log as actlog')
+                          ->join('users as u',function($join){
+                            $join->on('u.id','=','actlog.created_by')
+                              ->where('u.user_type','s')
+                              ->where('u.client_id',Auth::User()->client_id);
+                          })
+                          ->whereDate('actlog.created_at',$start_date)
+                          ->where('actlog.action_taken','site_visit')
+                          ->count();
             $start_date = Carbon::createFromFormat('Y-m-d', $start_date)->addDays(1)->format('Y-m-d');
         }
-        
-
         $this->data['lineChart'] = array(
             'series' => $series,
             'categories' => $categories

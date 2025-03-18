@@ -13,6 +13,8 @@ use Spatie\Activitylog\Contracts\Activity;
 use Illuminate\Validation\ValidationException;
 use App\Setting;
 use DB;
+use Illuminate\Http\Request;
+use App\ClientModel;
 
 
 class LoginController extends Controller
@@ -85,6 +87,9 @@ class LoginController extends Controller
 
                 // if user verified or not
                 if (Auth::User()->verified == 1) {
+
+
+                    
                     return redirect()->route('admin.index');
                 } else {
                     Auth::logout();
@@ -96,6 +101,7 @@ class LoginController extends Controller
                 return redirect()->route('login')->withErrors(['email' => 'Your Account has been deactivated !']); 
             }
         }
+
         else
         {
             Auth::logout();
@@ -153,4 +159,47 @@ class LoginController extends Controller
                                             'email' => $userSocial->getEmail()]);
         }
     }
+
+    public function custom_login(Request $request)
+    {
+        // Validate email input
+        $request->validate([
+            'email' => 'required|email',
+        ]);
+    
+        // Check if the email exists
+        $userExists = User::join('adm_mst_client as c', 'c.client_id', 'users.client_id')
+            ->where('users.email', $request->email)
+            ->exists();
+    
+        if ($userExists) {
+            $user = User::join('adm_mst_client as c', 'c.client_id', 'users.client_id')
+                ->where('users.email', $request->email)
+                ->first();
+    
+            return response()->json([
+                'message' => 'Email exists',
+                'email_exists' => true,
+                'email' => $user->email,
+                'name' => $user->full_name,
+                'client_domain' => $user->domain,
+                'client_image' => $user->logo_2,
+            ], 200);
+        } else {
+            return response()->json([
+                'message' => 'Email not found',
+                'email_exists' => false
+            ], 422);
+        }
+    }    
+
+    public function getCsrfToken(Request $request)
+    {
+        $callback = $request->query('callback', 'csrfCallback'); // JSONP callback
+    
+        return response()->json([
+            'csrf_token' => csrf_token(),
+        ])->setCallback($callback);
+    }
+
 }
