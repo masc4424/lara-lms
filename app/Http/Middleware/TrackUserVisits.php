@@ -20,8 +20,11 @@ class TrackUserVisits
             if (!Cache::has($cacheKey)) {
                 // Store in cache until the end of the day
                 Cache::put($cacheKey, true, now()->endOfDay());
-                // Insert into database
-                ActivityLog::create_activity_log('Site Visit', 'Web', NULL); 
+                if(!ActivityLog::whereDate('created_at',NOW())->where('created_by',$userId)->exists())
+                {
+                  // Insert into database
+                  ActivityLog::create_activity_log('site_visit', 'Web', NULL);
+                }
             }
         }
 
