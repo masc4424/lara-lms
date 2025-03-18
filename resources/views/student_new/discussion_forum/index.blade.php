@@ -97,10 +97,10 @@
         </div>
     </div>
 @else
-    <div class="d-flex justify-content-between align-items-center mb-2">
+    <div class="d-flex justify-content-between align-items-center">
         <h5>Explore Discussions</h5>
         @if(permissionCheck(['discussion_create','All Permission']))
-            <a href="{{ route('student.discussion_forum.create') }}" class="btn btn-primary"><i class="fas fa-plus"></i> New Discussion</a>
+            <a href="{{ route('student.discussion_forum.create') }}" class="btn btn-primary mb-3"><i class="fas fa-plus"></i> New Discussion</a>
         @endif
     </div>
     <div class="row g-2 mb-3">
@@ -240,14 +240,14 @@
                     <div class = "d-block">
                         <p4 class = "d-block" style="letter-spacing:3px;"><small class="text-muted" style="font-size:11px;">STARTED BY</small></p4>
                         <div class="d-flex gap-1">
-                            <small class="fs-tiny"> {{ $discussion->created_by_name ?? 'Unknown' }}</small> <small>&bull;</small>
-                            <span class="fs-tiny">
+                            <small class="fst-normal"> {{ $discussion->created_by_name ?? 'Unknown' }}</small> <small>&bull;</small>
+                            <small class="fst-normal">
                                 @if($discussion->updated_at && $discussion->updated_at != $discussion->created_at)
                                 edited {{ $discussion->updated_at->diffForHumans() }}
                                 @else
                                     {{ $discussion->created_at->diffForHumans() }}
                                 @endif
-                            </span>
+                            </small>
                         </div>
                     </div>
                     </div>
