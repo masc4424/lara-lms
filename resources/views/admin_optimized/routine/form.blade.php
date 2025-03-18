@@ -50,7 +50,7 @@
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">Routine Category </label>
-                <select id="category_id" name="category_id" class="form-select filter_multi select2" data-allow-clear="true" data-next-id="" data-next-url="" data-next-value="{{old('category_id')}}" data-placeholder="Select Routine Categories">
+                <select id="category_id" name="category_id" class="form-select filter_multi select2" data-allow-clear="true" data-next-value="{{old('category_id')}}" data-placeholder="Select Routine Categories">
                   <option value="" selected>{{ __('adminstaticword.Select') }} Category</option>
                   @foreach($categories as $value)
                   <option @if(old('category_id') == $value->category_id) {{ 'selected' }} @endif value="{{$value->category_id}}">{{$value->name}}</option>
