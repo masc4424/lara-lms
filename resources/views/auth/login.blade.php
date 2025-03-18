@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 
 @php
@@ -60,9 +59,6 @@ $met = App\Setting::first();
       {
         font-family: sans-serif;
       }
-      .nav-tabs.widget-nav-tabs .nav-link.active {
-          border-color: #13C5A2;
-      }
     </style>
 
   </head>
@@ -104,7 +100,7 @@ $met = App\Setting::first();
               <div class="card">
                 <div class="card-body">
                   <!-- Logo -->
-                  <div class="justify-content-center mb-4 text-center" id="logo_card">
+                  <div class="justify-content-center mb-4 text-center">
                     <a href="{{ route('admin.index') }}" class="gap-2">
                       <img title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->logo) }}" alt="{{ $project_title }}"/>
                       <p class="text-lms fw-bold ms-1 mt-2">{{ $project_title }}</p>
@@ -127,11 +123,9 @@ $met = App\Setting::first();
                     @php Session::forget('error'); @endphp
                   @endif
 
-                  <div id="Show_Error" role="alert"></div>
-
-                  <form id="formAuthentication" class="mb-3">
+                  <form id="formAuthentication" class="mb-3" action="{{ route('login') }}" method="POST">
                     @csrf
-                    <div class="mb-3" id="email_section">
+                    <div class="mb-3">
                       <label for="email" class="form-label">{{ __('frontstaticword.Email') }}</label>
                       <input
                         type="text"
@@ -140,29 +134,10 @@ $met = App\Setting::first();
                         name="email"
                         placeholder="Enter your email"
                         value="{{old('email')}}"
-                        require
+                       
                         autofocus />
                     </div>
-
-                    <div class="mb-4 mt-4" id="continue_next_password">
-                      <button class="btn btn-primary d-grid w-100 font-sans" id="continue_next_password_btn" type="submit" >{{__('adminstaticword.Continue')}}</button>
-                    </div>
-
-                    <div class="justify-content-center mb-4 text-center" id="new_ui_c1_passwod">
-                      <div>
-                        <img id="client_logo" src="" 
-                            alt="client name" 
-                            class="img-fluid rounded selectable-image w-25">
-                      </div>
-                      <h5>
-                        <img src="{{ asset('images/icons/fi_8369316.png') }}">
-                          <b></b>
-                        <img src="{{ asset('images/icons/fi_8369316.png') }}">
-                      </h5>
-                      <span class="badge bg-label-dark" id="user_email_id_pass"></span>
-                    </div>
-
-                    <div class="mb-3 form-password-toggle" id="password_section">
+                    <div class="mb-3 form-password-toggle">
                         <label class="form-label" for="password">{{ __('frontstaticword.Password') }}</label>
                       <div class="input-group input-group-merge">
                         <input
@@ -188,12 +163,9 @@ $met = App\Setting::first();
                             </a>
                         </div>  
                     </div>
-                    <div class="mb-4 mt-4" id="login_btn_section">
-                      <button class="btn btn-primary d-grid w-100 font-sans" id="login_btn_section_btn" type="button">{{__('adminstaticword.Login')}}</button>
+                    <div class="mb-4 mt-4">
+                      <button class="btn btn-primary d-grid w-100 font-sans" type="submit">{{__('adminstaticword.Login')}}</button>
                     </div>
-
-                    <!-- Hidden Div to Store Domain -->
-                    <div id="hidden_domain" style="display: none;"></div>
                   </form>
 
                   <div class="mb-2 mt-2">
@@ -283,15 +255,12 @@ $met = App\Setting::first();
     <script src='{{asset(theme."assets/js/pages-auth.js?v=".time())}}'></script>
 
     <script>
-      window.onload = function() {
-          if (window.history.replaceState) {
-              window.history.replaceState(null, null, window.location.href);
-          }
-      }
-      var login_check = "{{ route('custom_login') }}";
-      var login_submit = "{{ route('login') }}";
-      
-    </script>
+    window.onload = function() {
+        if (window.history.replaceState) {
+            window.history.replaceState(null, null, window.location.href);
+        }
+    }
+</script>
 
 
   </body>

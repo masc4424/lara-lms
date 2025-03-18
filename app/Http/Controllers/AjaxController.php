@@ -54,6 +54,7 @@ use App\ExaminationModel;
 use App\ExaminationQuestionModel;
 use App\StudentExaminationFinalModel;
 use App\StudentExaminationModel;
+use Illuminate\Support\Str;
 
 
 use App\Helpers\ImageHelper;
@@ -2277,8 +2278,7 @@ class AjaxController extends Controller
     }
 
     // Web API for user specific secret key generate
-    public function createUserSecretKey(Request $request){
-        
+    public function createUserSecretKey(Request $request){        
         $email = $request->email;
         try {
              // Force Laravel to use database_2

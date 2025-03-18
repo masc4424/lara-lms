@@ -186,12 +186,14 @@ class AuthController extends Controller
                 if($auth){
                     
                     $getClientDomain = DB::table('adm_mst_client')->where('client_id', $auth->client_id)->first();
+                    //dd($getClientDomain);
                     
                     if(isset($getClientDomain) && $getClientDomain->domain != null){
                         $client_domain = $getClientDomain->domain; 
 
                         $email = $auth->email;
                         $url = $client_domain . '/createUserSecretKey?email=' . urlencode($email);
+                        //dd($url);
                         $ch = curl_init();
                         // Set cURL options
                         curl_setopt($ch, CURLOPT_URL, $url);  // Set the URL with query parameters
@@ -201,10 +203,11 @@ class AuthController extends Controller
                         ]);
 
                         $response = curl_exec($ch);
+                        //dd($response);
 
                         // Check for errors
                         if (curl_errno($ch)) {
-                            //echo 'cURL Error: ' . curl_error($ch);
+                            //echo 'cURL Error: ' . curl_error($ch);dd(1212);
                             return redirect()->route('login')->with('error', 'Invalid domain')
                             ->with('errorDetail', 'Registered domain not found');
                         }
