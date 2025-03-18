@@ -26,7 +26,7 @@
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-2">
       <h5 class="card-header">Pop Quiz</h5>
       <div class="float-end">
-        <form id="exam_configuration_form" method="post" action="{{ route('teacher.course_contain_exam_setup.assignQuestionSelection',$per_info->examination_id) }}">
+        <form id="exam_configuration_form" method="post" action="{{ route('teacher.lesson_plan.assignQuestionSelection',$per_info->examination_id) }}">
           {{csrf_field()}}
           <input type="hidden" name="examination_id" value="{{$per_info->examination_id}}">
           <input type="hidden" name="cid" value="{{$cid}}">
@@ -197,7 +197,7 @@
               </div>
             </div>
           </div>
-          <form action="{{route('teacher.course_contain_exam_setup.addQuestionSelection',$examination_configuration_details_id)}}" method="POST" id="createquestionfrom" enctype="multipart/form-data">
+          <form action="{{route('teacher.lesson_plan.addQuestionSelection',$examination_configuration_details_id)}}" method="POST" id="createquestionfrom" enctype="multipart/form-data">
             {{ csrf_field() }}
             <input type="hidden" name="examination_configuration_details_id" value="{{$examination_configuration_details_id}}">
             <input type="hidden" name="cid" value="{{$cid}}">

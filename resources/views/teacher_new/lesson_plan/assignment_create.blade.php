@@ -42,7 +42,7 @@ $have_same_marks = isset($examination_configuration_details) ? ($examination_con
     </div>
   </div>
 </div>
-<form id="exam_configuration_form" method="post" action="{{ route('teacher.course_contain_exam_setup.createAssignment',[$exam_type, $cid, $lid]) }}">
+<form id="exam_configuration_form" method="post" action="{{ route('teacher.lesson_plan.create',[$exam_type, $cid, $lid]) }}">
 	{{csrf_field()}} 
 	
 	<div id="wizard-validation" class="bs-stepper linear">
@@ -314,5 +314,5 @@ $have_same_marks = isset($examination_configuration_details) ? ($examination_con
 var route_template = "{{route('teacher.course_contain_exam_setup.template')}}?";
 var route_exam_config = '{!! $exam_config_ajax_url !!}';
 </script>
-<script src='{{asset(theme."assets/page/teacher/course_contain_exam_configuration_assignment.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/teacher/lessonplan_assignment_exam_configuration_assignment.js?v=".time())}}'></script>
 @endsection  

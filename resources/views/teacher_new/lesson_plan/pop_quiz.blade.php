@@ -12,7 +12,7 @@
           <img src="{{ asset('images/lesson_plan/fi_10433945.svg') }}" alt="Q&A" class="me-1"> Boost Student Focus
         </span>
       </div>
-      <a href="{{route('teacher.lesson_plan.pop_quiz_create', 17, 2, 45)}}" class="btn btn-primary">
+      <a href="{{route('teacher.lesson_plan.assignQuestionSelection', 17, 2, 45)}}" class="btn btn-primary">
         <i class="fas fa-plus"></i> Create
       </a>
     </div>
@@ -23,7 +23,7 @@
       <h6 class="mb-0">Pop Quizzes</h6>
     </div>
     <div class="col-md-6 text-end">
-      <a href="{{route('teacher.lesson_plan.pop_quiz_create', 17, 2, 45)}}" class="btn btn-primary">
+      <a href="{{route('teacher.lesson_plan.assignQuestionSelection', 17, 2, 45)}}" class="btn btn-primary">
         <i class="fas fa-plus"></i> Create
       </a>
     </div>
