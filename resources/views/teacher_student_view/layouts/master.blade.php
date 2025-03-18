@@ -139,8 +139,14 @@ $client_info = App\ClientModel::getPerInfo();
     @yield('stylesheets')
   </head>
   <body>
+   <div id="arivooLoader">
+      <div class="sk-swing sk-primary w-px-200 h-px-200">
+        <div class="sk-swing-dot"></div>
+        <div class="sk-swing-dot"></div>
+      </div>
+    </div>
     <!-- Layout wrapper -->
-    <div class="layout-wrapper layout-content-navbar">
+    <div class="layout-wrapper layout-content-navbar" id="arivooContent" style="opacity:0.9">
       <div class="layout-container">
         <!-- Menu -->
 
@@ -204,38 +210,48 @@ $client_info = App\ClientModel::getPerInfo();
                 $roll = getUserRolll();
                 @endphp
                 @if($roll)
-                <ul class="navbar-nav flex-row align-items-center roll-nav">
-                    <a class="btn  btn-outline-primary waves-effect" href="javascript:void(0);" data-bs-toggle="dropdown">
-                      {{ \Illuminate\Support\Str::limit(session('current_academic_struct'), 10) }} 
-                      &bull; 
-                      {{ \Illuminate\Support\Str::limit(session('current_role'), 10) }} 
-                      <i class="fas fa-chevron-down" style="margin-left: 5px;"></i>                    
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-end roll-nav-dropdown">
+                <div class="navbar-nav m-0 flex-row align-items-center roll-nav">
+                  <a class="btn text-primary waves-effect" href="javascript:void(0);" data-bs-toggle="dropdown">
+                    <p class="fs-tiny mb-1 text-muted">CURRENT ROLE</p>                      
+                    {{ session('current_role') }} 
+                    <i class="fas fa-chevron-down" style="margin-left: 5px;"></i>
+                  </a>
+                  <ul class="dropdown-menu dropdown-menu-end roll-nav-dropdown">
                     @php
                     $cou = 0;
                     @endphp               
-                        @foreach($roll as $roll_val)
-                        @php
-                        $cou++;
-                        @endphp                     
+                    @foreach($roll as $roll_val)
+                      @php
+                      $cou++;
+                      $isCurrentRole = session('current_role') === $roll_val->role_name;
+                      $isCurrentAccountStructure = session('current_academic_struct') === $roll_val->ac_name;
+                      $isActive = $isCurrentRole && $isCurrentAccountStructure;
+                      @endphp                     
+                      <li>
+                        <a class="dropdown-item {{ $isActive ? 'bg-primary text-white' : '' }}" href="{{route('role.updateUserLastlogin',$roll_val->academic_structure_user_role_id)}}">
+                          <span >
+                            {{-- {{ \Illuminate\Support\Str::limit($roll_val->ac_name, 30, '...') . ' - ' . \Illuminate\Support\Str::limit($roll_val->role_name, 30, '...') }} --}}
+                            @if($isActive)
+                              <i class="fas fa-check text-white"></i>
+                            @endif
+                            <span class="align-middle">
+                            {{($roll_val->role_name)}}
+                            <br>
+                            {{ ($roll_val->ac_name)}}   
+                            </span>                        
+                          </span>
+                        </a>
+                      </li>
+                      @if(count($roll) > 1)
+                        @if($cou < count($roll))
                           <li>
-                            <a class="dropdown-item" href="{{route('role.updateUserLastlogin',$roll_val->academic_structure_user_role_id)}}">
-                              <span class="align-middle">
-                                {{ \Illuminate\Support\Str::limit($roll_val->ac_name, 30, '...') . ' - ' . \Illuminate\Support\Str::limit($roll_val->role_name, 30, '...') }}
-                              </span>                            
-                            </a>
+                            <div class="dropdown-divider"></div>
                           </li>
-                          @if(count($roll) > 1)
-                            @if($cou < count($roll))
-                              <li>
-                                <div class="dropdown-divider"></div>
-                              </li>
-                              @endif
                           @endif
-                        @endforeach
-                    </ul>
-                </ul>
+                      @endif
+                    @endforeach
+                  </ul>
+                </div>
                 @endif               
                 <ul class="navbar-nav flex-row align-items-center">
                  
@@ -291,7 +307,7 @@ $client_info = App\ClientModel::getPerInfo();
                       </li>
                       <li>
                         <a class="dropdown-item disabled" href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                          <i class="ti ti-logout me-2 ti-sm"></i>
+                          <i class="ti ti-logout-2 me-2 ti-sm"></i>
                           <span class="align-middle">Log Out</span>
                         </a>
                         <form id="logout-form" action="{{ route('logout') }}" method="POST">
@@ -300,11 +316,13 @@ $client_info = App\ClientModel::getPerInfo();
                       </li>
                     </ul>
                   </li>
-                  <li>
-                    <a class="dropdown-item disabled" href="">
-                      <i class="menu-icon tf-icons ti ti-messages"></i>
-                    </a>
-                  <li>
+                  @if(permissionCheck(['chat_function','All Permission']))
+                    <li>
+                      <a class="dropdown-item disabled" href="">
+                        <i class="menu-icon tf-icons ti ti-messages"></i>
+                      </a>
+                    <li>
+                  @endif
                   <!--/ User -->
                 </ul>
               </div>

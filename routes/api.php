@@ -17,14 +17,16 @@ use Illuminate\Http\Request;
 
 Route::prefix('arivoo')->group(function (){
 	/* Authendication */
+  Route::post('preLoginInfo', 'Api\Auth\LoginController@preLoginInfo');
 	Route::post('login', 'Api\Auth\LoginController@login');
 	Route::post('refresh', 'Api\Auth\LoginController@refresh');
 	Route::post('forgotPassword', 'Api\Auth\LoginController@forgotApi');
 	Route::post('validateOtp', 'Api\Auth\LoginController@verifyApi');
 	Route::post('resetPassword', 'Api\Auth\LoginController@resetApi');
+  Route::post('uploadClientLogo', 'Api\Auth\LoginController@uploadClientLogo');
 
 	/* App Version */
-	Route::get('getAppVersion','Api\Auth\LoginController@getAppVersion');
+	Route::post('getAppVersion','Api\Auth\LoginController@getAppVersion');
 
 	/* Microsoft Authendication */
 	Route::post('mslogin', 'Api\Auth\MicrosoftAuthController@mslogin');
@@ -106,6 +108,14 @@ Route::prefix('arivoo')->group(function (){
 		Route::get('getNotification', 'Api\NotificationController@getNotification');
 		Route::any('getExamLeaderboard', 'Api\ExaminationController@getExamLeaderboard');
 		Route::any('getStudentPerformance', 'Api\ExaminationController@getStudentPerformance');
+
+
+		// Notification Status update //
+		Route::any('changeNotificationStatus', 'Api\NotificationController@changeNotificationStatus');
+
+		// Announcement Status update //
+		Route::any('changeAnnouncementStatus', 'Api\AnnouncementController@changeAnnouncementStatus');
+
 
     /* Load Testing */
     Route::post('loadTest', 'Api\LoadTestController@index');

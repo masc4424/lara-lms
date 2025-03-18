@@ -23,7 +23,7 @@
     <div id="chapterTwo" class="accordion-collapse {{request()->_token ? 'collapsed show' : 'collapse'}} m-2" data-bs-parent="#courseContent">
 
 
-      <form action="{{ route('teacher.reports.course.attendance',$per_info->routine_id) }}" method="GET" enctype="multipart/form-data">
+      <form action="{{ route('teacher.reports.course.routine_attendance',$per_info->routine_id) }}" method="GET" enctype="multipart/form-data">
       {{ csrf_field() }}
 
       <div class="row">
@@ -50,7 +50,7 @@
 
           <div class="modal-footer justify-content-center">
             <button type="submit" class="btn btn-primary waves-effect waves-light m-1">Search</button>
-            <a href="{{ route('teacher.reports.course.attendance',$per_info->routine_id) }}" class="btn btn-label-secondary waves-effect">
+            <a href="{{ route('teacher.reports.course.routine_attendance',$per_info->routine_id) }}" class="btn btn-label-primary waves-effect"> 
               Reset
             </a>
           </div>
@@ -72,7 +72,7 @@
         <tr>
           <th>Student Name</th>
           <th>Email</th>
-          <th>Attendence Status</th>
+          <th>Attendance Status</th>
           
 
          

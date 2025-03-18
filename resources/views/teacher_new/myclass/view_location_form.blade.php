@@ -1,0 +1,28 @@
+<div class="d-flex justify-content-center">
+  <div class="text-center">
+    <h5 class="text-center">{{$meeting_desc}}</h5>
+
+    @if($type == "completed")
+    <div class="d-flex align-items-center gap-1 mb-4 justify-content-center">     
+      <h6>Conducted <span class="text-light mt-1 mb-3">&bull;</span> {{$time_duration}}</h6>
+    </div>
+    @else
+    <div class="d-flex align-items-center gap-1 mb-4 justify-content-center">     
+      
+      <?=$status?>
+
+      <span class="text-light mt-1 mb-3">&bull;</span>
+
+      <h6>{{$time_duration}}</h6>
+    </div>
+
+    @endif
+
+    <p class="text-center">Location</p>
+    <h5 class="text-center">{{$location}}</h5>
+  </div>
+</div>
+
+<div class="modal-footer d-flex justify-content-center">
+  <button type="button" class="btn btn-primary okay-button" data-bs-dismiss="modal">Okay</button>
+</div>

@@ -44,7 +44,6 @@ class QuestionModel extends Model
 	{
 
 
-
 		$condition = '';
 		if($question_id !=null)
 		{
@@ -162,7 +161,7 @@ class QuestionModel extends Model
 				case (7):
 					$final_result = $result;
 					
-					break;			
+					break;		
 				
 				default:
 					$final_result = $result;
@@ -174,7 +173,7 @@ class QuestionModel extends Model
 		else
 		{
 			
-			if($question_type_id == 6)
+			if($question_type_id == 6 || $question_type_id == 12)
 			{
 				$details_sql = "select * from adm_tran_question as atq ".$condition." order by atq.question_id desc ";
 				$final_result = array();

@@ -462,6 +462,9 @@ use App\Course;
 
 
         Route::any('/getHierarchTagging', 'AjaxController@getHierarchTagging')->name('ajax.getHierarchTagging');
+        Route::any('/getCourseTagging', 'AjaxController@getCourseTagging')->name('ajax.getCourseTagging');
+
+        Route::any('/getCoWithDesc', 'AjaxController@getCoWithDesc')->name('ajax.getCoWithDesc');
 
         Route::any('/getCourseQuestionType', 'AjaxController@getCourseQuestionType')->name('ajax.getCourseQuestionType');
 
@@ -478,6 +481,8 @@ use App\Course;
         Route::any('/image-uploader', 'AjaxController@image_uploader')->name('ckeditor.image_uploader');
 
         Route::any('/program_term_course', 'AjaxController@programTearmCourse')->name('ajax.program_term_course');
+        Route::any('/program_term_mst_course', 'AjaxController@programTermMstCourse')->name('ajax.program_term_mst_course');
+
 
         Route::any('/courseSection', 'AjaxController@courseSection')->name('ajax.courseSection');
 
@@ -496,9 +501,11 @@ use App\Course;
 
         Route::get('/sectionTeacher','AjaxController@sectionTeacher')->name('ajax.sectionTeacher');
         Route::any('/search-content/{id}','AjaxController@content_search')->name('ajax.content_search')->where('id', '[0-9]+');
+        Route::any('/search-content-teacher-student/{id}', 'AjaxController@content_search_teacher_student')->name('ajax.content_search_teacher_student')->where('id', '[0-9]+');
 
 
         Route::get('/get_teacher_bysection','AjaxController@get_teacher_bysection')->name('ajax.get_teacher_bysection');
+        Route::get('/get_teacher_bysections','AjaxController@get_teacher_bysections')->name('ajax.get_teacher_bysections');
 
 
         Route::get('/get-courselist-by-term','AjaxController@getCourseListByTerm')->name('ajax.getCourseListByTerm');
@@ -507,17 +514,23 @@ use App\Course;
         Route::get('/getAcademicStructureByProgram','AjaxController@getAcademicStructureByProgram')->name('ajax.getAcademicStructureByProgram');
         Route::get('/examScheduleDetailsByexamSchedule','AjaxController@examScheduleDetailsByexamSchedule')->name('ajax.examScheduleDetailsByexamSchedule');
         Route::get('/examScheduleVenueByexamScheduleDetails','AjaxController@examScheduleVenueByexamScheduleDetails')->name('ajax.examScheduleVenueByexamScheduleDetails');
+        Route::get('/get-courses-by-schedule', 'AjaxController@getCoursesBySchedule')->name('ajax.getCoursesBySchedule');
+
+        Route::get('/getsc_detailsBySchedule', 'AjaxController@getsc_detailsBySchedule')->name('ajax.getsc_detailsBySchedule');
+
 
         Route::any('/get-course-by-program','AjaxController@getCourseByProgram')->name('ajax.getCourseByProgram');
         Route::any('/get-sectionList-by-course','AjaxController@getSectionsListByCourse')->name('ajax.getSectionsListByCourse');
         Route::any('/get-courses-by-program','AjaxController@getCoursesByProgram')->name('ajax.getCoursesByProgram');
         Route::any('/get-teacher-by-course','AjaxController@getTeacherByCourse')->name('ajax.getTeacherByCourse');
+        Route::any('/get-teacher-by-courseId','AjaxController@getTeacherByCourseId')->name('ajax.getTeacherByCourseId');
 
         Route::any('/getUniversityProgramByTerm','AjaxController@getUniversityProgramByTerm')->name('ajax.getUniversityProgramByTerm');
+        Route::any('/getUniversityProgramByTermOrDepartment','AjaxController@getUniversityProgramByTermOrDepartment')->name('ajax.getUniversityProgramByTermOrDepartment');
         Route::any('/getUserByRole','AjaxController@getUserByRole')->name('ajax.getUserByRole');
 
 
-
+        Route::any('/getStudentBySection','AjaxController@getStudentBySection')->name('ajax.getStudentBySection');        
 
         Route::get('/get-section-by-course_for_search_student','AjaxController@getSectionByCourse_for_search_student')->name('ajax.section_by_course_for_search_student');
 
@@ -532,9 +545,14 @@ use App\Course;
 
         // Route::any('/get-course-by-academic_group_id','AjaxController@getCourseByAcademicGroupId')->name('ajax.getCourseByAcademicGroupId');
 
-
+        Route::any('/getMarkingSchemeByAjax','AjaxController@getMarkingSchemeByAjax')->name('ajax.getMarkingSchemeByAjax');
         
-    
+        Route::any('/getMarkingSchemeRubrics/{msc_id}','AjaxController@getMarkingSchemeRubrics')->name('ajax.getMarkingSchemeRubrics');
+
+        Route::any('/course-schemes/{cid}/{msh_id}','AjaxController@getCourseSchemes')->name('ajax.getCourseSchemes');
+
+
+        Route::any('/checkGrammar/{assign_exam_student_id}','AjaxController@checkGrammar')->name('ajax.checkGrammar');
 
     
 
@@ -554,9 +572,11 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::any('/resume-exam/{slug}/{id}', 'OnlineExaminationController@resume_exam')->name('myexams.resume_exam');
     Route::any('/reattempt-exam/{slug}/{id}', 'OnlineExaminationController@reattempt_exam')->name('myexams.reattempt_exam');
     Route::post('/save-answer', 'OnlineExaminationController@save_answer')->name('myexams.saveanswer');
+    Route::post('/save-assignment', 'OnlineExaminationController@save_assignment')->name('myexams.saveassignment');
     Route::post('/pause-exam', 'OnlineExaminationController@pause_exam')->name('myexams.pauseexam');
     Route::post('/mark-review', 'OnlineExaminationController@mark_review')->name('myexams.markreview');
     Route::post('/upload-answer-file', 'OnlineExaminationController@save_answer_file')->name('myexams.upload_answer_file');
+    Route::post('/remove-answer-file', 'OnlineExaminationController@remove_answer_file')->name('myexams.remove_answer_file');
     Route::get('/get-proctoring-feedback','OnlineExaminationController@proctoring_feedback')->name('myexams.proctoring_feedback');
     Route::get('/end-exam', 'OnlineExaminationController@end_exam')->name('myexams.end');
 
@@ -565,3 +585,6 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::any('/upload-evaluation-annotation','ExaminationMarkingController@upload_annotation')->name('examination.upload_annotation');
 });
 
+Route::prefix('cron')->group(function (){
+    Route::any('/onBoardStudentEmail','CronController@onBoardStudentEmail');
+});

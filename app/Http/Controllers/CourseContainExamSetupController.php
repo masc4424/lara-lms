@@ -33,6 +33,7 @@ use App\Exports\ChancellorExport;
 use App\QuestionPaperMasterModel;
 use App\Batch;
 use App\User;
+use App\Terms;
 
 use App\ExaminationModel;
 use App\ExaminationConfigurationModel;
@@ -47,7 +48,7 @@ use App\ExaminationNameModel;
 use Carbon\Carbon;
 use App\SectionModel;
 use App\CourseContentModel;
-
+use App\Models\ActivityLog;
 
 
 class CourseContainExamSetupController extends Controller
@@ -193,7 +194,7 @@ class CourseContainExamSetupController extends Controller
       $this->data['exam_publish_ajax_url'] = route('course_contain_exam_setup.publishExam');
 
       $this->data['courses'] = Course::getClientCourse();
-      return view(view_admin.'.course_quiz.index',$this->data);
+      return view(theme_admin.'.course_quiz.index',$this->data);
     }
 		
 	}
@@ -343,8 +344,27 @@ class CourseContainExamSetupController extends Controller
         'question_navigation' => 'required',
         //'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
+        'publish_date' => 'required',
+        'end_date' => 'required',
       ]);
+      
+      $publishDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('publish_date'));
+      $endDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('end_date'));
 
+      // Check if the end_date is before the publish_date
+      if ($endDate < $publishDate) {
+        $validator->after(function ($validator) {
+            $validator->errors()->add('end_date', 'End date cannot be before the Publish date.');
+        });
+      }
+      
+      // Check if the time parts are the same (same date but different time will be allowed)
+      if ($publishDate->toDateString() == $endDate->toDateString() && $publishDate->toTimeString() == $endDate->toTimeString()) {
+          $validator->after(function ($validator) {
+              $validator->errors()->add('end_date', 'Publish date and End date cannot have the same time.');
+          });
+      }
+      
       if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
       {
         $validator->after(function ($validator){
@@ -423,6 +443,7 @@ class CourseContainExamSetupController extends Controller
           'map_template_id'=>$request->input('template_name'),
 
           'total_marks'=>$request->input('total_marks'),
+          'integrated_course_id'=>isset($slug[3]) && !empty($slug[3]) ? $slug[3] : NULL,
 
           'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_date'))) : null,
           'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d H:i:s', strtotime($request->input('end_date'))) : null,
@@ -431,10 +452,14 @@ class CourseContainExamSetupController extends Controller
 
 
     			'client_id'=>Auth::User()->client_id,
-          'created_by'=>Auth::User()->id
+          'created_by'=>Auth::User()->id,
+          'is_graded_exam' => $request->input('is_graded_exam', 'n')
+
     		];
         //Insert exam configuration data and return insert id
         $examConfigurationId = ExaminationConfigurationModel::insertGetId($examConfigurationData);
+        ActivityLog::create_activity_log('create', 'Exam Configuration', $examConfigurationId);
+
 
         // $publish_time = $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null;
         // dd($publish_time);
@@ -466,6 +491,7 @@ class CourseContainExamSetupController extends Controller
     		//Insert exam data and return insert id
     		$examId = ExaminationModel::insertGetId($examData);
 
+        ActivityLog::create_activity_log('create', 'Exam', $examId);
 
     		$totalSection = $request->input('exam_template_type')=='ns' ? 1 : $request->input('number_of_section');
     		$examConfigurationDetailsId = [];
@@ -513,6 +539,8 @@ class CourseContainExamSetupController extends Controller
     			];
     			//Insert exam configuration details data and return insert id
     			$examConfigurationDetailsId[] = ExaminationConfigurationDetailsModel::insertGetId($examConfigurationDetailsData);
+          ActivityLog::create_activity_log('create', 'Exam Configuration Details', $examConfigurationId);
+
     		}
         if($examConfigurationId && $examId && $examConfigurationDetailsId)
         {
@@ -560,13 +588,13 @@ class CourseContainExamSetupController extends Controller
 
   		$this->data['content_list_url'] = route('course.content',$slug[3]);
 
-      return view(view_admin.'.course_quiz.create',$this->data);
+      return view(theme_admin.'.course_quiz.create',$this->data);
   	} else if($request->type == 'assignment') {
   		$this->data['exam_type_text'] = __('adminstaticword.Assignment');
-      return view(view_admin.'.course_quiz.create_assignment',$this->data);
+      return view(theme_admin.'.course_quiz.create_assignment',$this->data);
   	}
 
-  	//return view(view_admin.'.course_quiz.create',$this->data);
+  	//return view(theme_admin.'.course_quiz.create',$this->data);
   }
 
   public function createAssignment(Request $request){
@@ -580,7 +608,27 @@ class CourseContainExamSetupController extends Controller
         'question_navigation' => 'required',
         //'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
+        'publish_date' => 'required',
+        'end_date' => 'required',
       ]);
+      
+      $publishDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('publish_date'));
+      $endDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('end_date'));
+
+      // Check if the end_date is before the publish_date
+      if ($endDate < $publishDate) {
+        $validator->after(function ($validator) {
+            $validator->errors()->add('end_date', 'End date cannot be before the Publish date.');
+        });
+      }
+      
+      // Check if the time parts are the same (same date but different time will be allowed)
+      if ($publishDate->toDateString() == $endDate->toDateString() && $publishDate->toTimeString() == $endDate->toTimeString()) {
+          $validator->after(function ($validator) {
+              $validator->errors()->add('end_date', 'Publish date and End date cannot have the same time.');
+          });
+      }
+
 
       if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
       {
@@ -656,6 +704,7 @@ class CourseContainExamSetupController extends Controller
           'map_template_id'=>$request->input('template_name'),
 
           'total_marks'=>$request->input('total_marks'),
+          'integrated_course_id'=>isset($slug[3]) && !empty($slug[3]) ? $slug[3] : NULL,
 
           'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_date'))) : null,
           'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d H:i:s', strtotime($request->input('end_date'))) : null,
@@ -664,10 +713,15 @@ class CourseContainExamSetupController extends Controller
 
 
     			'client_id'=>Auth::User()->client_id,
-          'created_by'=>Auth::User()->id
+          'created_by'=>Auth::User()->id,
+          'is_graded_exam' => $request->input('is_graded_exam', 'n'),
+          'attachment_allow_for_subjective_exam' => !empty($request->input('attachment_allow_for_subjective_exam')) ? 'y' : 'n',
+
     		];
         //Insert exam configuration data and return insert id
         $examConfigurationId = ExaminationConfigurationModel::insertGetId($examConfigurationData);
+        ActivityLog::create_activity_log('create', 'Exam Configuration', $examConfigurationId);
+
 
         // $publish_time = $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null;
         // dd($publish_time);
@@ -698,6 +752,7 @@ class CourseContainExamSetupController extends Controller
 
     		//Insert exam data and return insert id
     		$examId = ExaminationModel::insertGetId($examData);
+        ActivityLog::create_activity_log('create', 'Exam', $examId);
 
 
     		$totalSection = $request->input('exam_template_type')=='ns' ? 1 : $request->input('number_of_section');
@@ -746,6 +801,7 @@ class CourseContainExamSetupController extends Controller
     			];
     			//Insert exam configuration details data and return insert id
     			$examConfigurationDetailsId[] = ExaminationConfigurationDetailsModel::insertGetId($examConfigurationDetailsData);
+          ActivityLog::create_activity_log('create', 'Exam Configuration Details', $examConfigurationId);
     		}
         if($examConfigurationId && $examId && $examConfigurationDetailsId)
         {
@@ -809,13 +865,13 @@ class CourseContainExamSetupController extends Controller
     else
     {
       $this->data['exam_config_ajax_url'] = route('course_contain_exam_setup.examConfiguationAjax');
-      return view(view_admin.'.course_quiz.template',$this->data);
+      return view(theme_admin.'.course_quiz.template',$this->data);
     }
   }
  
   public function edit(Request $request,$examination_id = null,$cid = null,$lid = null)
   {
-    $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.publish_date','ec.end_date','ec.submission_type')->find($examination_id);
+    $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.publish_date','ec.end_date','ec.submission_type','ec.attachment_allow_for_subjective_exam','ec.is_graded_exam')->find($examination_id);
 
     //dd($this->data['per_info']);
 
@@ -833,10 +889,32 @@ class CourseContainExamSetupController extends Controller
         'exam_template_type' => 'required',
         'name' => 'required',
         //'schedule_type' => 'required',
+        'is_graded_exam' => 'required',
+
         'question_navigation' => 'required',
         //'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
+        'publish_date' => 'required',
+        'end_date' => 'required',
       ]);
+      
+      $publishDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('publish_date'));
+      $endDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('end_date'));
+
+      // Check if the end_date is before the publish_date
+      if ($endDate < $publishDate) {
+        $validator->after(function ($validator) {
+            $validator->errors()->add('end_date', 'End date cannot be before the Publish date.');
+        });
+      }
+      
+      // Check if the time parts are the same (same date but different time will be allowed)
+      if ($publishDate->toDateString() == $endDate->toDateString() && $publishDate->toTimeString() == $endDate->toTimeString()) {
+          $validator->after(function ($validator) {
+              $validator->errors()->add('end_date', 'Publish date and End date cannot have the same time.');
+          });
+      }
+
       if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('examination_configuration_id','!=',$this->data['per_info']->examination_configuration_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
       {
         $validator->after(function ($validator){
@@ -905,17 +983,20 @@ class CourseContainExamSetupController extends Controller
           'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d H:i:s', strtotime($request->input('end_date'))) : null,
 
           //'is_template'=>'y',
+          'is_graded_exam' => $request->input('is_graded_exam'),
+
           'total_marks'=>$request->input('total_marks'),          
           //'map_template_id'=>$request->input('template_name'),
           'duration' =>$sum_of_duration,
           'client_id'=>Auth::User()->client_id,
-          'created_by'=>Auth::User()->id
+          'created_by'=>Auth::User()->id,
         ];
 
 
         //Insert exam configuration data and return insert id
         $examConfigurationId = ExaminationConfigurationModel::where('examination_configuration_id',$this->data['per_info']->examination_configuration_id)->update($examConfigurationData);
-
+        //dd($examConfigurationData);
+        ActivityLog::create_activity_log('update', 'Exam Configuration', $this->data['per_info']->examination_configuration_id);
 
 
         //Set exam data
@@ -942,14 +1023,16 @@ class CourseContainExamSetupController extends Controller
           'publish_time'=> !empty($request->input('publish_time')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_time'))) : null,
 
           'client_id'=>Auth::User()->client_id,
-           'created_by'=>Auth::User()->id
+           'created_by'=>Auth::User()->id,
         ];
       
         //Insert exam data and return insert id
         $examId = ExaminationModel::where('examination_id',$this->data['per_info']->examination_id)->update($examData);
+        ActivityLog::create_activity_log('update', 'Exam', $this->data['per_info']->examination_id);
 
         $updateCourseContent = CourseContentModel::where('media_content', $this->data['per_info']->examination_id)->update(['media_title' => $request->input('name')]);
-
+        $courseContentId = CourseContentModel::where('media_content', $this->data['per_info']->examination_id)->pluck('course_content_id')->first();
+        ActivityLog::create_activity_log('update', 'Course Content', $courseContentId);
 
         $totalSection = $request->input('exam_template_type')=='ns' ? 1 : $request->input('number_of_section');
         $examConfigurationDetailsId = [];
@@ -994,10 +1077,12 @@ class CourseContainExamSetupController extends Controller
           if($examination_configuration_details_id)
           {
             $examConfigurationDetailsId = ExaminationConfigurationDetailsModel::where('examination_configuration_details_id',$examination_configuration_details_id)->update($examConfigurationDetailsData);
+            ActivityLog::create_activity_log('update', 'Exam Configuration Details', $examination_configuration_details_id);
           }
           else
           {
             $examConfigurationDetailsId = ExaminationConfigurationDetailsModel::insertGetId($examConfigurationDetailsData);
+            ActivityLog::create_activity_log('create', 'Exam Configuration Details', $examConfigurationDetailsId);
           }
           
           if($examConfigurationDetailsId)
@@ -1067,7 +1152,7 @@ class CourseContainExamSetupController extends Controller
 
     if($this->data['per_info']->exam_type == 'q') {
       $this->data['exam_type_text'] = __('adminstaticword.Quiz');
-      return view(view_admin.'.course_quiz.edit',$this->data);
+      return view(theme_admin.'.course_quiz.edit',$this->data);
     } else if($this->data['per_info']->exam_type == 'a') {
       $this->data['exam_type_text'] = __('adminstaticword.Assignment');
 
@@ -1091,7 +1176,7 @@ class CourseContainExamSetupController extends Controller
         }
       }
       //dd($this->data['examination_configuration_details']);
-      return view(view_admin.'.course_quiz.edit-assignment',$this->data);
+      return view(theme_admin.'.course_quiz.edit-assignment',$this->data);
     }
     
   }
@@ -1111,7 +1196,27 @@ class CourseContainExamSetupController extends Controller
         'name' => 'required',
         'question_navigation' => 'required',
         'exam_review_by_student' => 'required',
+        'publish_date' => 'required',
+        'end_date' => 'required',
       ]);
+      
+      $publishDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('publish_date'));
+      $endDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('end_date'));
+
+      // Check if the end_date is before the publish_date
+      if ($endDate < $publishDate) {
+        $validator->after(function ($validator) {
+            $validator->errors()->add('end_date', 'End date cannot be before the Publish date.');
+        });
+      }
+      
+      // Check if the time parts are the same (same date but different time will be allowed)
+      if ($publishDate->toDateString() == $endDate->toDateString() && $publishDate->toTimeString() == $endDate->toTimeString()) {
+          $validator->after(function ($validator) {
+              $validator->errors()->add('end_date', 'Publish date and End date cannot have the same time.');
+          });
+      }
+
 
         
       if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('examination_configuration_id','!=',$this->data['per_info']->examination_configuration_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
@@ -1188,12 +1293,15 @@ class CourseContainExamSetupController extends Controller
           //'map_template_id'=>$request->input('template_name'),
           'duration' =>$sum_of_duration,
           'client_id'=>Auth::User()->client_id,
-          'created_by'=>Auth::User()->id
+          'created_by'=>Auth::User()->id,
+          'attachment_allow_for_subjective_exam' =>$request->input('attachment_allow_for_subjective_exam') ? 'y' : 'n',
+          'is_graded_exam' => $request->input('is_graded_exam') === 'y' ? 'y' : 'n',
         ];
 
 
         //Insert exam configuration data and return insert id
         $examConfigurationId = ExaminationConfigurationModel::where('examination_configuration_id',$this->data['per_info']->examination_configuration_id)->update($examConfigurationData);
+        ActivityLog::create_activity_log('update', 'Exam Configuration', $this->data['per_info']->examination_configuration_id);
 
 
 
@@ -1227,10 +1335,11 @@ class CourseContainExamSetupController extends Controller
       
         //Insert exam data and return insert id
         $examId = ExaminationModel::where('examination_id',$this->data['per_info']->examination_id)->update($examData);
+        ActivityLog::create_activity_log('update', 'Exam', $this->data['per_info']->examination_id);
 
         $updateCourseContent = CourseContentModel::where('media_content', $this->data['per_info']->examination_id)->update(['media_title' => $request->input('name')]);
-
-
+        $courseContentId = CourseContentModel::where('media_content', $this->data['per_info']->examination_id)->pluck('course_content_id')->first();
+        ActivityLog::create_activity_log('update', 'Course Content', $courseContentId);
         $totalSection = $request->input('exam_template_type')=='ns' ? 1 : $request->input('number_of_section');
         $examConfigurationDetailsId = [];
         $ch = 0;
@@ -1274,10 +1383,14 @@ class CourseContainExamSetupController extends Controller
           if($examination_configuration_details_id)
           {
             $examConfigurationDetailsId = ExaminationConfigurationDetailsModel::where('examination_configuration_details_id',$examination_configuration_details_id)->update($examConfigurationDetailsData);
+            ActivityLog::create_activity_log('update', 'Exam Configuration Details', $examination_configuration_details_id);
+
           }
           else
           {
             $examConfigurationDetailsId = ExaminationConfigurationDetailsModel::insertGetId($examConfigurationDetailsData);
+            ActivityLog::create_activity_log('create', 'Exam Configuration Details', $examConfigurationDetailsId);
+
           }
           
           if($examConfigurationDetailsId)
@@ -1326,6 +1439,8 @@ class CourseContainExamSetupController extends Controller
 
         if($is_delete)
         {
+          ActivityLog::create_activity_log('delete', 'Exam', $examination_id);
+
           DB::commit();
 
           if($request->ajax())
@@ -1406,9 +1521,9 @@ class CourseContainExamSetupController extends Controller
     if($request->exam_config_type && $request->exam_template_type)
     {
       if($request->exam_type == 'q'){
-        $returnHTML = view(view_admin.'.course_quiz.exam_configuration', $this->data)->render();// or method that you prefere to return data + RENDER is the key here
+        $returnHTML = view(theme_admin.'.course_quiz.exam_configuration', $this->data)->render();// or method that you prefere to return data + RENDER is the key here
       } else if($request->exam_type == 'a') {
-        $returnHTML = view(view_admin.'.course_quiz.exam_configuration_for_assignment', $this->data)->render();// or method that you prefere to return data + RENDER is the key here
+        $returnHTML = view(theme_admin.'.course_quiz.exam_configuration_for_assignment', $this->data)->render();// or method that you prefere to return data + RENDER is the key here
       }
       
       return response()->json(array('success' => true, 'html'=>$returnHTML) );
@@ -1422,7 +1537,7 @@ class CourseContainExamSetupController extends Controller
   public function schedule_exam(Request $request)
   {
     $this->data['id'] = $request->id;
-    $returnHTML = view(view_admin.'.course_quiz.schedule_exam', $this->data)->render();// or method that you prefere to return data + RENDER is the key here
+    $returnHTML = view(theme_admin.'.course_quiz.schedule_exam', $this->data)->render();// or method that you prefere to return data + RENDER is the key here
     return response()->json(array('success' => true, 'html'=>$returnHTML, 'action' => route('exam_setup.schedule_exam.update')));
   }
 
@@ -1443,7 +1558,8 @@ class CourseContainExamSetupController extends Controller
         $data->start_time = date('Y-m-d H:i:s', strtotime($request->start_time));
         $data->end_at = date('Y-m-d H:i:s', strtotime($request->end_at));
         $data->save();
-        
+        ActivityLog::create_activity_log('update schedule', 'Exam', $request->examination_id);
+
 
 				$examinations = ExaminationModel::leftJoin('adm_tran_examination_question as eq','eq.examination_id','adm_tran_examination.examination_id')
 				->leftJoin('adm_tran_question as q',function($join){
@@ -1462,6 +1578,8 @@ class CourseContainExamSetupController extends Controller
 				if($examinations->des_question == 0)
 				{
 					$is_update = ExaminationModel::where('adm_tran_examination.examination_id',$request->examination_id)->update(['examination_step_complete'=>'on']);
+          ActivityLog::create_activity_log('update', 'Exam', $request->examination_id);
+
 				}
 
 
@@ -1493,7 +1611,7 @@ class CourseContainExamSetupController extends Controller
   public function publish_exam(Request $request)
   {
     $this->data['id'] = $request->id;
-    $returnHTML = view(view_admin.'.course_quiz.publish_exam', $this->data)->render();// or method that you prefere to return data + RENDER is the key here
+    $returnHTML = view(theme_admin.'.course_quiz.publish_exam', $this->data)->render();// or method that you prefere to return data + RENDER is the key here
     return response()->json(array('success' => true, 'html'=>$returnHTML, 'action' => route('exam_setup.publishExam')));
   }
 
@@ -1632,7 +1750,8 @@ class CourseContainExamSetupController extends Controller
             
             ];
             $is_delete = AssignExamStudentModel::where($deleteData)->delete();
-            
+            ActivityLog::create_activity_log('delete', 'Assign Exam Student', $value);
+
           }
 
              
@@ -1657,6 +1776,7 @@ class CourseContainExamSetupController extends Controller
           if(!empty($saveData))
           {
             $insertId = AssignExamStudentModel::insert($saveData); 
+            ActivityLog::create_activity_log('create', 'Assign Exam Student', '-100');         
           }
         }
 
@@ -1710,7 +1830,7 @@ class CourseContainExamSetupController extends Controller
     $this->data['dt_ajax_url'] = route('course_contain_exam_setup.getSssignStudentExamAjax',$examination_id);
     $this->data['dt_ajax_url_new'] = route('course_contain_exam_setup.newSssignStudentExamAjax',$examination_id);
    
-    return view(view_admin.'.course_quiz.assign_student_exam',$this->data);
+    return view(theme_admin.'.course_quiz.assign_student_exam',$this->data);
   }
 
 
@@ -1922,6 +2042,8 @@ class CourseContainExamSetupController extends Controller
           
           ];
           $is_delete = AssignExamStudentModel::where($deleteData)->delete();  
+          ActivityLog::create_activity_log('delete', 'Assign Exam Student', $value);
+
         }
 
              
@@ -1946,6 +2068,7 @@ class CourseContainExamSetupController extends Controller
           if(!empty($saveData))
           {
             $insertId = AssignExamTeacherModel::insert($saveData); 
+            ActivityLog::create_activity_log('create', 'Assign Exam Teacher', $insertId);         
           }
         }
 
@@ -1957,7 +2080,8 @@ class CourseContainExamSetupController extends Controller
         {
 
         	$is_update = ExaminationModel::where('adm_tran_examination.examination_id',$examination_id)->update(['examination_step_complete'=>'on']);
-         
+          ActivityLog::create_activity_log('update', 'Exam', $examination_id);
+
           DB::commit();
 
           if($request->ajax())
@@ -1991,7 +2115,7 @@ class CourseContainExamSetupController extends Controller
     //$this->data['dt_ajax_url_new'] = route('exam_setup.newSssignStudentExamAjax',$examination_id);
    
 
-    return view(view_admin.'.course_quiz.assign_teacher_exam',$this->data);
+    return view(theme_admin.'.course_quiz.assign_teacher_exam',$this->data);
   }
 
   public function assignTeacherExamDelete(Request $request,$assign_exam_teacher_id)
@@ -2004,6 +2128,8 @@ class CourseContainExamSetupController extends Controller
       $is_deleted = AssignExamTeacherModel::deleteAssignTeacherData($assign_exam_teacher_id);
       if($is_deleted)
       {
+        ActivityLog::create_activity_log('delete', 'Assign Exam Teacher', $assign_exam_teacher_id);
+
         DB::commit();
 
         Session::flash('success',trans('flash.DeletedSuccessfully'));
@@ -2665,7 +2791,7 @@ class CourseContainExamSetupController extends Controller
     $this->data['dt_ajax_url_new'] = route('course_contain_exam_setup.assignQuestionSelection',[$examination_id,$examination_configuration_details_id,'new']);
 
 
-    return view(view_admin.'.course_quiz.question_selection',$this->data);
+    return view(theme_admin.'.course_quiz.question_selection',$this->data);
 
 
   }
@@ -2747,7 +2873,16 @@ class CourseContainExamSetupController extends Controller
 				  $questions = $questions->where('tqt.courses_id',$cid);
 				}
 
-
+        if ($request->input('term_id')) {
+          $filteredCourse = DB::table('courses as c')
+              ->join('courses as s_c', 'c.mst_courses_id', '=', 's_c.mst_courses_id')
+              ->join('adm_trn_term as t', 't.term_id', '=', 's_c.term_id')
+              ->where('c.id', $cid)
+              ->where('t.term_id', $request->input('term_id'))
+              ->pluck('s_c.id'); 
+      
+          $questions = $questions->whereIn('tqt.courses_id', $filteredCourse);
+        }      
 
 				if($request->input('question_type_id'))
 				{
@@ -2848,7 +2983,6 @@ class CourseContainExamSetupController extends Controller
 
           });
         }
-        $questions = $questions->Join('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id');
 
         $examination_configuration_id = $examination_configuration_details->examination_configuration_id;
         /*
@@ -2888,7 +3022,16 @@ class CourseContainExamSetupController extends Controller
           $questions = $questions->where('tqt.courses_id',$request->input('course_id'));
         }
 
-
+        if ($request->input('term_id')) {
+          $filteredCourse = DB::table('courses as c')
+              ->join('courses as s_c', 'c.mst_courses_id', '=', 's_c.mst_courses_id')
+              ->join('adm_trn_term as t', 't.term_id', '=', 's_c.term_id')
+              ->where('c.id', $cid)
+              ->where('t.term_id', $request->input('term_id'))
+              ->pluck('s_c.id'); 
+      
+          $questions = $questions->whereIn('tqt.courses_id', $filteredCourse);
+        }
 
         if($request->input('question_type_id'))
         {
@@ -2959,7 +3102,7 @@ class CourseContainExamSetupController extends Controller
                                 <div class="dropdown-menu dropdown-menu-end m-0">
                                   <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->question_id.'" </a>
                                   <div class="dropdown-divider"></div>
-                                  <form class="form-delete" id="form_delete_'.$row->examination_question_id.'" data-title="'.$row->examination_question_id.'" action="'.route('course_contain_exam_setup.removeExamQuestion',$row->examination_question_id).'" method="post">
+                                  <form class="form-delete" id="form_delete_'.$row->examination_question_id.'" data-title="'.$row->question_db.'" action="'.route('course_contain_exam_setup.removeExamQuestion',$row->examination_question_id).'" method="post">
                                   '.csrf_field().'
                                   <button type="submit" class="dropdown-item text-danger">Delete</button>
                                   </form>
@@ -3064,7 +3207,7 @@ class CourseContainExamSetupController extends Controller
                           'ate.end_at' => DB::raw('amec.end_date')
                       ]);       
           
-
+          ActivityLog::create_activity_log('update', 'Exam', $examination_id);         
           DB::commit();
 
           //dd($exam_course_exam);
@@ -3163,9 +3306,10 @@ class CourseContainExamSetupController extends Controller
 
     $this->data['cid'] = $cid;
     $this->data['lid'] = $lid;
+    $this->data['terms'] = Terms::getClientTerms();
 
     
-    return view(view_admin.'.course_quiz.question_selection',$this->data);
+    return view(theme_admin.'.course_quiz.question_selection',$this->data);
   }
 
 
@@ -3239,6 +3383,7 @@ class CourseContainExamSetupController extends Controller
         $ExaminationQuestionId = ExaminationQuestionModel::insert($courseSubject);
         if($ExaminationQuestionId)
         {
+          ActivityLog::create_activity_log('create', 'Exam Question', '-100');         
           DB::commit();
 
           if($request->ajax())
@@ -3506,6 +3651,8 @@ class CourseContainExamSetupController extends Controller
 
         if($is_delete)
         {
+          ActivityLog::create_activity_log('delete', 'Exam Question', $examination_question_id);
+
           DB::commit();
 
           if($request->ajax())
@@ -3595,7 +3742,7 @@ class CourseContainExamSetupController extends Controller
 
           /*Delete previous Assign Student*/
           $AssignExamTeacherStudentDelete = AssignExamTeacherStudentModel::where('examination_id',$examination_id)->delete();
-          
+          ActivityLog::create_activity_log('delete', 'Assign Exam Teacher Student', '-100');         
 
           /*Retrive Assign Student*/
           $assign_student_list = AssignExamStudentModel::where('examination_id',$examination_id)->select('assign_exam_student_id')->get()->toArray();
@@ -3629,6 +3776,7 @@ class CourseContainExamSetupController extends Controller
 
           if($isInsert)
           {
+            ActivityLog::create_activity_log('create', 'Assign Exam Teacher Student', '-100');         
             DB::commit();
 
             if($request->ajax())
@@ -3743,6 +3891,8 @@ class CourseContainExamSetupController extends Controller
             
             ];
             $is_delete = AssignExamTeacherStudentModel::where($deleteData)->delete();
+            ActivityLog::create_activity_log('delete', 'Assign Exam Teacher Student', $value);
+
             
           }
 
@@ -3768,6 +3918,7 @@ class CourseContainExamSetupController extends Controller
           if(!empty($saveData))
           {
             $insertId = AssignExamTeacherStudentModel::insert($saveData); 
+            ActivityLog::create_activity_log('create', 'Assign Exam Teacher Student', '-100');          
           }
         }
 
@@ -3840,7 +3991,7 @@ class CourseContainExamSetupController extends Controller
 		$this->data['dt_ajax_url'] = route('course_contain_exam_setup.assignTeacherExamDetailsAjax',$assign_exam_teacher_id);
 		$this->data['dt_ajax_url_new'] = route('course_contain_exam_setup.newassignTeacherExamDetailsAjax',$primary_info->examination_id);
 
-    return view(view_admin.'.course_quiz.view_teacher_student',$this->data);
+    return view(theme_admin.'.course_quiz.view_teacher_student',$this->data);
     
   }
 

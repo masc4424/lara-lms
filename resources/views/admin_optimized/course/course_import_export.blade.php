@@ -1,0 +1,126 @@
+@extends(view_admin.'/layouts.master')
+@section('title', $title)
+@section('parent_url', route('course.index'))
+@section('parent_title', __('adminstaticword.Course'))
+@section('body')
+@if(Session::has('success'))
+<div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
+  <span class="alert-icon alert-icon-lg text-success me-2">
+    <i class="ti ti-check ti-sm"></i>
+  </span>
+  <div class="d-flex flex-column ps-1">
+    <h5 class="alert-heading mb-2">{{Session::get('success')}}</h5>
+    @if(Session::has('success_details'))
+    <p class="mb-0 text-black-50">
+      {{Session::get('success_details')}}
+    </p>
+    @php Session::forget('success_details'); @endphp
+    @endif
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+</div>
+@php Session::forget('success'); @endphp
+@endif
+<style type="text/css">
+  .setting-cover-image
+  {
+    width: 96%;
+    margin-left: 15px;
+  }
+</style>
+<div class="row">
+  <div class="col-12">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+      <h5 class="card-header">{{$row->title}}</h5>
+    </div>
+  </div>
+</div>
+<div class="col-xl-12">
+  <div class="nav-align-top nav-tabs-shadow">
+    <ul class="nav nav-tabs nav-fill" role="tablist">
+      <li class="nav-item">
+        <a href="{{route('course.content',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/contents') }}" role="tab">
+          Course Content
+        </a>
+      </li>
+      </li>
+      <li class="nav-item">
+        <a href="{{route('course.student',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/students') }}" role="tab">
+          Students
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="{{route('course.copo',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/copo') }}" role="tab">
+          CO-PO
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="{{route('course.announcement',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/announcement') }}" role="tab">
+          {{__('adminstaticword.Announcements')}}
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="{{route('course.page',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/pages') }}" role="tab">
+          {{__('adminstaticword.Pages')}}
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="{{route('course.edit',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/settings') }}" role="tab">
+          {{__('adminstaticword.Settings')}}
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="{{route('course.section',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/sections') }}" role="tab">
+          {{__('adminstaticword.Sections')}}
+        </a>
+      </li>
+    </ul>
+  </div>
+</div>
+{!!$tab_content!!}
+@endsection
+@section('scripts')
+<script>
+var ajaxPageUrl = "{{route('course.page',$row->id)}}";
+var ajaxAnnouncementUrl = "{{route('course.announcement',$row->id)}}";
+var ajaxUpdateStatusUrl = "{{route('course.change_status')}}";
+var ajaxCreateSectionUrl = "{{route('course.create_section',$row->id)}}";
+var sectionRow = {!!isset($course_users) ? count($course_users) : 0!!};
+$(document).on('click', '.img-upload', function() {
+  var title = $(this).data('title'),
+      course_id = $(this).data('course-id'),
+  $.ajax({
+    headers: {
+    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+    },
+    type:"get",
+    url: ajaxFormUrl,
+    data: {course_id:course_id},
+    dataType : "json",
+    beforeSend:function(){ 
+      $('.modal[data-id="commonModal"] .modal-title').html(title);
+      $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
+      $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+      $('.modal[data-id="commonModal"]').modal('show');
+    },
+    success:function(data){
+      if(data.error) {
+        toastr.error(data.error);
+        $('.modal[data-id="commonModal"]').modal('hide');
+      } else {
+        console.log(data);
+        
+        $('.modal[data-id="commonModal"] form').attr('action',data.action)
+        $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
+        $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+        $('.modal[data-id="commonModal"]').modal('show');
+      }
+    },
+    error: function(XMLHttpRequest, textStatus, errorThrown) {
+      toastr.error("Something went wrong! Please try again");
+    }
+  });   
+})
+</script>
+<script src='{{asset(theme."assets/page/".$custom_js."?v=".time())}}'></script>
+@endsection

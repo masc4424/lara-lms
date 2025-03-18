@@ -14,7 +14,7 @@ use App\Models\Api\AiAttendanceModel;
 use App\Models\Api\RoutineModel;
 use App\StudentAttendenceModel;
 use App\Models\Api\AIfaceAttendanceModel;
-
+use App\Models\ActivityLog;
 use App\Helpers\ImageHelper;
 class AttendanceController extends BaseController
 {
@@ -67,6 +67,11 @@ class AttendanceController extends BaseController
           StudentAttendenceModel::where('routine_id',$classId)->delete();
           //Insert Attendance
           StudentAttendenceModel::insert($saveData);
+          /*Activity Log Start*/
+          $logInfo['referral_id'] = '-100';
+          $logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+          $logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+          ActivityLog::create_activity_logAPI('create', 'Routine Attendance', $logInfo);
           DB::commit();
         }
         return $this->sendResponse($this->data,'Attendace mark successful', 'array');
@@ -100,8 +105,7 @@ class AttendanceController extends BaseController
         if($request->file('face')) {
           $files = $request->file('face');
           //Call AI API to Sync with AI
-          $response = AiAttendanceModel::detectUserImageFromAI($files);
-          return $this->sendResponse($response,'', 'array');
+          $response = AiAttendanceModel::detectUserImageFromAI($classId,$files);
           $classStudents = RoutineModel::getClassStudents($classId);
           //dd($response);
           $classStudentsIds = $classStudents->pluck('user_id')->toArray();
@@ -111,28 +115,39 @@ class AttendanceController extends BaseController
             if(!$detectedUsers) {
               return $this->sendError('Incorrect Pictures', 403);
             } else {
+              $random_number = rand();
               foreach($detectedUsers as $val){
                 $ins_dataset[] = array(
                   'class_id' => $classId,
-                  'box_area' => $val['box_area'],
-                  'conf_score' => $val['conf_score'],
-                  'ext_img_id' => $val['ext_img_id'],
-                  'is_present' => $val['present'],
-                  'recognized' => $val['recognized'],
-                  'unrecognized' => $val['unrecognized'],
+                  'ext_img_id' => 0,
+                  'ext_img_unique_id' => $val['matched_face_ExternalImageId'],
+                  'transaction_id' => $random_number,
+                  'is_present' => ($val['attendance_status']==true) ? 'true' : 'false',
+                  'recognized' => ($val['attendance_status']==true) ? $val['matched_registered_face_s3'] : '',
+                  'unrecognized' => ($val['attendance_status']==false) ? $val['detected_face_s3'] : '',
                   'client_id' => $client_id,
                   'created_by' => $userid
                 );
               }
               if(isset($ins_dataset) && !empty($ins_dataset)){
                 $insert = AIfaceAttendanceModel::insert($ins_dataset);
+                $update_query = DB::statement("UPDATE adm_tran_temp_ai_face_attendances AS aifa
+                                              JOIN users AS u 
+                                                  ON u.identification_number COLLATE utf8mb4_unicode_ci = aifa.ext_img_unique_id COLLATE utf8mb4_unicode_ci
+                                              SET aifa.ext_img_id = u.id
+                                              WHERE aifa.transaction_id = $random_number");
+                /*Activity Log Start*/
+                $logInfo['referral_id'] = '-100';
+                $logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+                $logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+                ActivityLog::create_activity_logAPI('create', 'AI Attendance', $logInfo);
+                /*Activity Log End*/
               }          
             }
-
             $recognizedStudents = AIfaceAttendanceModel::getClassRecognizedStudents($classId);
             $recognizedStudentsIds = $recognizedStudents->pluck('user_id')->toArray();
             $unrecognizedStudents = AIfaceAttendanceModel::getClassUnRecognizedStudents($classId, $recognizedStudentsIds);
-            AIfaceAttendanceModel::where('class_id',$classId)->delete();
+            //AIfaceAttendanceModel::where('class_id',$classId)->delete();
             $this->data['recognized'] = [];
             $this->data['unrecognized'] = [];
             foreach($recognizedStudents as $student)

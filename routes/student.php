@@ -9,44 +9,54 @@ use App\CourseClass;
 use App\Course;
 
 Route::middleware(['is_active', 'auth'])->group(function () {
-    // Route::get('/assigned-exam', 'StudentExaminationController@index')->name('myexams.show');
-    Route::get('/assigned-course', 'StudentExaminationController@courses')->name('mycourse.list');
-    Route::get('/course-view/{id}', 'StudentExaminationController@view_course')->name('mycourse.show');
-    Route::get('/course-grid','StudentExaminationController@show_grid')->name('mycourse.show_grid');
-    Route::any('course-content/{content_session_id}','StudentExaminationController@view_course_content')->name('mycourse.view_course_content');
-    
-    
-    
+  // Route::get('/assigned-exam', 'StudentExaminationController@index')->name('myexams.show');
+  Route::get('/assigned-course', 'StudentExaminationController@courses')->name('mycourse.list');
+  Route::get('/course-view/{id}', 'StudentExaminationController@view_course')->name('mycourse.show');
+  Route::get('/course-grid','StudentExaminationController@show_grid')->name('mycourse.show_grid');
+  Route::any('course-content/{content_session_id}','StudentExaminationController@view_course_content')->name('mycourse.view_course_content');
 
-
-Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()
-{
-
+  Route::group(['namespace' => 'Student', 'prefix' => 'student'], function() {
     Route::get('/exam-result/{id}', 'StudentExaminationController@exam_result')->name('myexams.result');
-
     Route::any('/view-exam-paper/{id}', 'StudentExaminationController@view_exam_paper')->name('myexams.view_exam_paper');
-
     Route::get('/print-view-exam-paper', 'StudentExaminationController@print_view_exam_paper')->name('myexams.print_view_exam_paper');
-
     Route::get('/attandance','AttandanceController@attandance')->name('student.attandance');
-
-    
-
-
-
     Route::any('/getsemesterbyprogram','CourseController@getsemesterbyprogram')->name('student.course.getsemesterbyprogram');
     Route::any('/getcoursebysemester','CourseController@getcoursebysemester')->name('student.course.getcoursebysemester');
-    
     Route::any('/get_semester_by_program','CourseController@get_semester_by_program')->name('student.course.get_semester_by_program');
-    Route::any('/get_course_by_semester','CourseController@get_course_by_semester')->name('student.course.get_course_by_semester');
+    Route::any('/get_course_by_semester','CourseController@get_course_by_semester')->name('student.course.get_course_by_semester'); 
     
-
-      
-    Route::prefix('announcement')->group(function (){
-        Route::any('/','AnnouncementsContoller@index')->name('student.announcement.index');
-        Route::any('/view/{id}','AnnouncementsContoller@view')->name('student.announcement.view');
-        Route::any('/download-file/{id}','AnnouncementsContoller@download_file')->name('student.announcement.download');
+    Route::prefix('announcement')->group(function () {
+      Route::any('/','AnnouncementsContoller@index')->name('student.announcement.index');
+      Route::any('/view/{id}','AnnouncementsContoller@view')->name('student.announcement.view');
+      Route::any('/download-file/{id}','AnnouncementsContoller@download_file')->name('student.announcement.download');
     });
+
+    Route::prefix('forum')->group(function (){
+      Route::any('/','DiscussionController@index')->name('student.discussion_forum.index');
+      Route::any('/comment/{id}','DiscussionController@commentpage')->name('student.discussion_forum.commentpage');
+      Route::any('/discussion/post/{id}', 'DiscussionController@showPostForm')->name('student.discussion_forum.post_comment');
+      Route::any('/discussion/create', 'DiscussionController@create')->name('student.discussion_forum.create');
+      Route::any('/discussion/edit/{id}', 'DiscussionController@edit')->name('student.discussion_forum.edit');
+      Route::any('/discussion/comment/edit/{id}', 'DiscussionController@editComment')->name('student.discussion_forum.editComment');
+      Route::any('/discussion/reply', 'DiscussionController@reply')->name('student.discussion_forum.reply');
+      Route::any('/discussion/rename', 'DiscussionController@rename_title')->name('student.discussion_forum.rename');
+      Route::any('/discussion/comment', 'DiscussionController@storeComment')->name('student.discussion_forum.comment');
+      Route::any('/discussion/replyComment', 'DiscussionController@replyComment')->name('student.discussion_forum.replyComment');
+      Route::any('/discussion/editComment', 'DiscussionController@editCommentPage')->name('student.discussion_forum.editCommentPage');
+      Route::any('/discussion/forum/like', 'DiscussionController@likePost')->name('student.discussion_forum.like');
+      Route::any('/discussion/forum/like-post', 'DiscussionController@likePostCommentPage')->name('student.discussion_forum.like_commentpage');
+      Route::any('/discussion/forum/follow', 'DiscussionController@followPost')->name('student.discussion_forum.follow');
+      Route::any('/discussion/pin-comment', 'DiscussionController@pinComment')->name('student.discussion_forum.pin_comment');
+      Route::any('/discussion/forum/delete', 'DiscussionController@deletePost')->name('student.discussion_forum.delete');
+      Route::post('/discussion/forum/comment/like', 'DiscussionController@likeComment')->name('student.discussion_forum.likeComment');
+      Route::post('/discussion/comment/delete', 'DiscussionController@deleteComment')->name('student.discussion_forum.deleteComment');
+  });
+
+    /* Admmision for Program */
+        Route::get('/admission_for_program','AdmissionFormController@index')->name('student.programadmission.index');
+        Route::any('/admission_for_program/create','AdmissionFormController@admissionprogram')->name('student.programadmission.create');
+        Route::any('/admission_for_program/edit/{program_existing_student_id}', 'AdmissionFormController@edit')->name('student.programadmission.edit');
+        Route::post('admission_for_program/delete/{program_existing_student_id}', 'AdmissionFormController@delete')->name('student.programadmission.delete');
 
     Route::prefix('reports')->group(function (){
         Route::any('/exam','ReportsContoller@exam_report')->name('student.reports.exam');
@@ -55,92 +65,120 @@ Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()
         Route::any('/term','ReportsContoller@term_report')->name('student.reports.term');
         Route::any('/attendance','ReportsContoller@attendance_report')->name('student.reports.attendance');
     });
-
-
-      Route::prefix('course')->group(function (){
-
-        Route::any('/','CourseController@index')->name('student.course.index');
-        Route::prefix('contents')->group(function (){
-            Route::any('/{id}','CourseContentController@content')->name('student.course.content')->where('id', '[0-9]+');
-            Route::any('view/{id}/{content_session_id}','CourseContentController@view_content')->name('student.course.view_content');
-        });
-
-        Route::prefix('pages')->group(function (){
-            Route::any('/{id}','CourseController@page')->name('student.course.page')->where('id', '[0-9]+');
-            Route::any('/viewpage/{id}/{course_id}','CourseController@viewpage')->name('student.pages.viewpage');
-        });
-
-        Route::prefix('announcement')->group(function (){
-            Route::any('/{id}','CourseAnnouncementController@index')->name('student.course.announcement')->where('id', '[0-9]+');
-        });
-
-        Route::prefix('outcomes')->group(function (){
-            Route::any('/{id}','CourseOutcomesController@course_outcomes')->name('student.course.outcomes');
-
-            Route::any('/outcomes_details/{id}','CourseOutcomesController@course_outcomes_details')->name('student.course.outcomes_details');
-        });
-        Route::prefix('quizzes')->group(function (){
-	        Route::any('/{id}','CourseQuizzesController@index')->name('student.course.quizzes');
-	        
-	    });
-
-        Route::prefix('assignment')->group(function (){
-	        Route::any('/{id}','CourseAssignmentController@index')->name('student.course.assignment');
-	        
-	    });
-		
+    Route::prefix('course')->group(function () {
+      Route::any('/','CourseController@index')->name('student.course.index');
+      Route::prefix('contents')->group(function (){
+        Route::any('/{id}','CourseContentController@content')->name('student.course.content')->where('id', '[0-9]+');
+        Route::any('view/{id}/{content_session_id}','CourseContentController@view_content')->name('student.course.view_content');
+      });
+      Route::prefix('pages')->group(function (){
+        Route::any('/{id}','CourseController@page')->name('student.course.page')->where('id', '[0-9]+');
+        Route::any('/viewpage/{id}/{course_id}','CourseController@viewpage')->name('student.pages.viewpage');
+      });
+      Route::prefix('announcement')->group(function (){
+        Route::any('/{id}','CourseAnnouncementController@index')->name('student.course.announcement')->where('id', '[0-9]+');
+      });
+      Route::prefix('outcomes')->group(function (){
+        Route::any('/{id}','CourseOutcomesController@course_outcomes')->name('student.course.outcomes');
+        Route::any('/outcomes_details/{id}','CourseOutcomesController@course_outcomes_details')->name('student.course.outcomes_details');
+      });
+      Route::prefix('quizzes')->group(function (){
+        Route::any('/{id}','CourseQuizzesController@index')->name('student.course.quizzes');
+      });
+      Route::prefix('assignment')->group(function (){
+        Route::any('/{id}','CourseAssignmentController@index')->name('student.course.assignment');  
       });
 
-      Route::any('/examination','StudentExaminationController@index')->name('myexams.show');
+      Route::prefix('projects')->group(function (){
+				Route::any('/{id}','CourseProjectController@index')->name('student.course.projects')->where('id', '[0-9]+');
+				Route::any('/{id}/project_upload','CourseProjectController@project_upload')->name('student.course.projects.project_upload')->where('id', '[0-9]+');
+        Route::any('/{id}/project_feedback','CourseProjectController@project_upload')->name('student.course.projects.project_feedback')->where('id', '[0-9]+');
+				Route::any('/{id}/project_performance','CourseProjectController@project_performance')->name('student.course.projects.project_performance')->where('id', '[0-9]+');
+			});
 
-
-      Route::any('/examination-enrolment','ExamEnrolmentController@index')->name('examenrolment.show');
-      Route::any('/examination-enrolment-form/{id?}','ExamEnrolmentController@examEnrolmentForm')->name('examenrolment.examEnrolmentForm');
-
+      Route::prefix('progress')->group(function (){
+        Route::any('/{id}','CourseProgressController@index')->name('student.course.progress')->where('id', '[0-9]+');
+        Route::any('fetch-student-progress','CourseProgressController@fetch_student_progress')->name('student.course.fetch_student_progress');
+        Route::any('/{id}/view_question','CourseProgressController@view_question')->name('student.course.view_question');
+      });
       
-    // =========Notification Panel=================
-    Route::prefix('notification')->group(function () {
-        Route::any('/inbox', 'NotificationPanelController@inbox')->name('student.notification.inbox');
-        Route::get('/inbox_view/{id}', 'NotificationPanelController@inbox_view')->name('student.notification.inbox_view');
-        Route::post('/change-status','NotificationPanelController@change_status')->name('student.notification.change_status');
 
 
-    }); 
-
-     
-
-      //Route::get('/examination','ExaminationContoller@index')->name('student.examination.index');
-
-      Route::get('/holiday','HolidayContoller@index')->name('student.holiday.index');
-
-    Route::prefix('routine')->group(function (){
-        Route::any('/', 'RoutineContoller@index')->name('student.routine.index');
-        Route::any('/fetch-events', 'RoutineContoller@fetch_events')->name('student.routine.fetch_events');
-        Route::any('/join-online-class/{routine_id}', 'RoutineContoller@join_online_class')->name('student.routine.join_online_class');
+    });
+    Route::any('/exam_review/{id}/{student_id}','StudentExaminationController@exam_review')->name('myexams.exam_review');
+    Route::any('/examination','StudentExaminationController@index')->name('myexams.show');
+    Route::any('/examination-enrolment','ExamEnrolmentController@index')->name('examenrolment.show');
+    Route::any('/examination-enrolment-form/{id?}','ExamEnrolmentController@examEnrolmentForm')->name('examenrolment.examEnrolmentForm');
+    /* Assignment */
+    Route::prefix('assignments')->group(function () {
+      Route::get('/','AssignmentExamController@index')->name('student.assignments');
+      Route::get('/result/{id}', 'AssignmentExamController@assignment_result')->name('myassignment.result');
+      Route::get('/download/file', 'AssignmentExamController@download')->name('download.file');
     });
 
-
-
+    // =========Notification Panel=================
+    Route::prefix('notification')->group(function () {
+      Route::any('/inbox', 'NotificationPanelController@inbox')->name('student.notification.inbox');
+      Route::get('/inbox_view/{id}', 'NotificationPanelController@inbox_view')->name('student.notification.inbox_view');
+      Route::post('/change-status','NotificationPanelController@change_status')->name('student.notification.change_status');
+    }); 
+    Route::get('/holiday','HolidayContoller@index')->name('student.holiday.index');
+    Route::prefix('routine')->group(function (){
+      Route::any('/', 'RoutineContoller@index')->name('student.routine.index');
+      Route::any('/fetch-events', 'RoutineContoller@fetch_events')->name('student.routine.fetch_events');
+      Route::any('/join-online-class/{routine_id}', 'RoutineContoller@join_online_class')->name('student.routine.join_online_class');
+      Route::any('/live-lesson-plan/{routine_id}', 'RoutineContoller@live_lesson_plan')->name('student.routine.live_lesson_plan');
+      Route::any('/pre-lesson-plan/{routine_id}', 'RoutineContoller@pre_lesson_plan')->name('student.routine.pre_lesson_plan');
+      Route::any('/completed-lesson-plan/{routine_id}', 'RoutineContoller@completed_lesson_plan')->name('student.routine.completed_lesson_plan');
+      Route::any('/view-leaderboard', 'RoutineContoller@view_leaderboard')->name('student.routine.view_leaderboard');
+    });
     /*//////////////////// Poll //////////////////////*/
     Route::prefix('poll')->group(function (){
         Route::any('/submit-poll-voting', 'PollController@savePollVote')->name('student.poll.submit');
     });
     /*//////////////////// Poll //////////////////////*/
-
     Route::get('/mytask','MytaskController@index')->name('student.mytask.index');
-
-
     Route::prefix('faq')->group(function (){        
         Route::any('/list','FaqController@faq_list')->name('student.faq.list');
         Route::any('/faq_search','FaqController@faq_search')->name('student.faq.faq_search');
         Route::any('/details/{faq_id}','FaqController@faq_details')->name('student.faq.details');
     });
-
-
     Route::get('/apply_course','ApplyCourseController@courseList')->name('student.apply_course.index');
 
+    // ========= My Class =================
+    Route::prefix('myclass')->group(function () {
+      // schedule class
+      Route::get('/scheduled', 'MyClassController@schedule_index')->name('student.myclass.scheduled.index');
+      Route::get('/scheduled/view_location', 'MyClassController@schedule_form')->name('student.myclass.scheduled.view_location');
+      // completed class
+      Route::get('/completed', 'MyClassController@completed_index')->name('student.myclass.completed.index');
+      Route::get('/completed/view_location/{routine_header_id}/{routine_id}', 'MyClassController@completed_form')->name('student.myclass.completed.view_location');
+      Route::get('/completed/play_recording/{routine_id}', 'MyClassController@play_recording')->name('student.myclass.completed.play_recording');
+    });
 
+	Route::prefix('myclass')->group(function () {
+
+		// schedule class
+		Route::get('/scheduled', 'MyClassController@schedule_index')->name('student.myclass.scheduled.index');
+		Route::get('/scheduled/view_location', 'MyClassController@schedule_form')->name('student.myclass.scheduled.view_location');
+
+		// completed class
+		Route::get('/completed', 'MyClassController@completed_index')->name('student.myclass.completed.index');
+		Route::get('/completed/view_location/{routine_header_id}/{routine_id}', 'MyClassController@completed_form')->name('student.myclass.completed.view_location');
+    Route::get('/completed/play_recording/{routine_id}', 'MyClassController@play_recording')->name('student.myclass.completed.play_recording');
+    Route::get('/zoom_meeting','MyClassController@showMeeting')->name('student.myclass.showMeeting');
+    Route::get('/get-meeting-details','MyClassController@getMeetingDetails')->name('student.myclass.getMeetingDetails');
+    Route::get('/clear-zoom-session', 'MyClassController@clearZoomSession')->name('student.myclass.zoom.session');
+
+	});
+
+  // ============== Marksheet =================
+  Route::prefix('marksheet')->group(function () {
+    Route::get('/','MarksheetController@index')->name('student.marksheet');
+    Route::get('/view/{program_student_id}','MarksheetController@view')->name('student.marksheet.view');
+    Route::get('/grade_details', 'MarksheetController@grade_details')->name('student.grading-certificate.marksheet.grade_details');
+    Route::any('/marksheet_print/{program_student_id}','MarksheetController@marksheet_print')->name('student.student_marksheet_print.marksheet_print');
+  });
+  
 });
-
-
 });

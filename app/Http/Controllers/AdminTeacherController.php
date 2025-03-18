@@ -44,8 +44,12 @@ use App\Models\Api\AiAttendanceModel;
 use Carbon\Carbon;
 use DataTables;
 use App\CommonModel;
+use App\Models\ActivityLog;
 
 use App\Helpers\ImageHelper;
+
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\TeacherReportExport;
 
 class AdminTeacherController extends Controller
 {
@@ -99,6 +103,14 @@ class AdminTeacherController extends Controller
                     {
                     $users =$users->where('users.email','like','%'.$request->email.'%');
                     }
+                    if($request->full_name)
+                    {
+                      $users =$users->where('users.full_name','like','%'.$request->full_name.'%');
+                    }
+                    if($request->employee_id)
+                    {
+                      $users =$users->where('users.employee_id','like','%'.$request->employee_id.'%');
+                    }
                     if($request->role)
                     {
                     $users =$users->where('r.id',$request->role);
@@ -106,6 +118,10 @@ class AdminTeacherController extends Controller
                     if($request->status!='')
                     {
                       $users =$users->where('users.status',$request->status);
+                    }
+                    if($request->verified!='')
+                    {
+                      $users =$users->where('users.verified',$request->verified);
                     }   
                     $users = $users->select('users.*')
                     //->selectRaw("r.name as role_name")
@@ -205,6 +221,12 @@ class AdminTeacherController extends Controller
         $this->data['bulk_import'] = false;
       }
 
+      if(permissionCheck(['teacher_export','All Permission'])){
+      $this->data['route_export'] = route('adminteacher.export_criteria');
+      } else {
+        $this->data['route_export'] = null;
+      }
+
       if(permissionCheck(['teacher_update','teacher_delete','send_onboarding_mail','All Permission'])){
         $this->data['action_column'] = true;
       } else{
@@ -225,7 +247,7 @@ class AdminTeacherController extends Controller
       $this->data['accounts'] = AcademicStructModel::get_structures(Auth::user()->client_id);
 
 
-      return view(view_admin.'.user.index',$this->data);
+      return view(theme_admin.'.user.index',$this->data);
     }
   }
 
@@ -310,9 +332,14 @@ class AdminTeacherController extends Controller
        $data = User::create($insertData);
        $data->save();
        $insertId = $data->id;
+
+       ActivityLog::create_activity_log('create', 'Users', $insertId);
+
        if($request->input('role'))
        {
-         ModelHasRolesModel::insertGetId(['role_id'=>$insertData['role'],'model_type'=>'App\User','model_id'=>$insertId]);
+          ModelHasRolesModel::insertGetId(['role_id'=>$insertData['role'],'model_type'=>'App\User','model_id'=>$insertId]);
+         ActivityLog::create_activity_log('create', 'Model Has Roles', $insertData['role']);
+
        }
        if($insertId)
        {
@@ -444,6 +471,8 @@ class AdminTeacherController extends Controller
           $isUpdate = $user->where('id',$id)->update($insertData);
           $insertId = $id;
  
+          ActivityLog::create_activity_log('update', 'Users', $id);
+
          /* Employee Details */
          // $employeeData['employee_id']=$request->employee_id;
          // $employeeData['availability']=$request->availability;
@@ -456,51 +485,49 @@ class AdminTeacherController extends Controller
  
          $isRoleInitialize = ModelHasRolesModel::insertGetId(['role_id'=>$insertData['role'],'model_type'=>'App\User','model_id'=>$insertId]);*/
  
-          if($request->file('user_img')) {
-            $file = $request->file('user_img');
-            
-            //Sync with AI
-            $response = AiAttendanceModel::syncProfileImageToAI($id,$request->file('user_img'));
-
+        $file_upload = ['status' => 1, 'msg'=> ''];
+        if($request->file('user_img')) {
+          $file = $request->file('user_img');
+          //Sync with AI
+          $response = AiAttendanceModel::syncProfileImageToAI($id,$file);
+          if($response['success'])
+          {
             //Upload image
             $filename = ImageHelper::file_upload($file,'profile_img',$user->user_img);
 
             //Update DB Data
             $update_data = array(
               'user_img' => $filename,
-              'user_img_sync_with_ai' => (isset($response['success']) && $response['success']) ? 'y' : 'n',
-              'updated_by' => Auth::user()->id
+              'user_img_sync_with_ai' => (isset($response['success']) && $response['success']==1) ? 'y' : 'n',
+              'updated_by' => Auth::user()->id,
             );
             //Update Query
             $user->where('id',$id)->update($update_data);
+            ActivityLog::create_activity_log('update image', 'Users', $id);
+
           }
-         if($isUpdate)
-         {
-           
-           /*Insert into academic_structure_user_role*/
-           /*$deleteData = AcademicStructureUserRoleModel::where(['academic_struct_id' => $request->academic_struct_id, 'user_id' => $insertId, 'role_id' => $request->input('role')])->delete();
-           $academic_stc_user_role_data['academic_struct_id'] = $request->academic_struct_id;
-           $academic_stc_user_role_data['academic_group_id'] = $request->academic_group_id;
-           $academic_stc_user_role_data['user_id'] = $insertId;
-           $academic_stc_user_role_data['role_id'] = $request->input('role');
-           $academic_stc_user_role_data['client_id'] = Auth::user()->client_id;
-           $academic_stc_user_role_data['updated_by'] = Auth::user()->id;
- 
-           $academic_stc_user_role = AcademicStructureUserRoleModel::create($academic_stc_user_role_data);
-           $academic_stc_user_role->save();*/
- 
- 
-           DB::commit();
-           Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Teacher')]));
-           Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->fname.' '.$request->lname]));
-           return redirect()->route('adminteacher.index');
-         }
-         else
-         {
-           Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
-           DB::rollback();
-           return back()->withInput();
-         }
+          else
+          {
+            $file_upload['status'] = 0;
+            $file_upload['msg'] = $response['msg'];
+          }
+        }
+        if($isUpdate)
+        {
+          DB::commit();
+          Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Teacher')]));
+          Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->fname.' '.$request->lname]));
+          if(!$file_upload['status']) {
+            return redirect()->route('adminteacher.edit', $id)->withErrors($file_upload['msg']);
+          }
+          return redirect()->route('adminteacher.index');
+        }
+        else
+        {
+          Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+          DB::rollback();
+          return back()->withInput();
+        }
  
        }
        catch(Exception $e) {
@@ -550,7 +577,10 @@ class AdminTeacherController extends Controller
             ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
             ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
             ->leftJoin('adm_mst_program as p','p.program_id','ps.program_id')
-            ->leftJoin('adm_trn_term as t','t.term_id','ps.term_id')
+            ->leftJoin('adm_trn_term as t', function($join){
+                $join->on('t.term_id','=','ps.term_id')
+                      ->where('t.is_active','y');
+              })
             ->where('users.id',$id);
     if(Auth::User()->user_type=='s' && Auth::User()->suppot_user_type!='c')
     {
@@ -581,8 +611,8 @@ class AdminTeacherController extends Controller
     $this->data['is_teacher'] = true;
     $this->data['ajaxUrlAccountRole'] = route('adminteacher.assignedRoleAjax', $id);
     $this->data['account_role_url'] = route('adminteacher.assignNewRole', $id);
-    $this->data['profile_leftbar'] = view(view_admin.'.user.user_profile_leftbar', $this->data)->render();
-    return view(view_admin.'.user.profile',$this->data);
+    $this->data['profile_leftbar'] = view(theme_admin.'.user.user_profile_leftbar', $this->data)->render();
+    return view(theme_admin.'.user.profile',$this->data);
   }
 
   /**
@@ -611,6 +641,8 @@ class AdminTeacherController extends Controller
           'updated_by' => Auth::user()->id
         );
         $isUpdate = $user->update($input);
+        ActivityLog::create_activity_log('update password', 'Users', $id);
+
         if($isUpdate)
         {
           DB::commit();
@@ -635,7 +667,10 @@ class AdminTeacherController extends Controller
               ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
               ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
               ->leftJoin('adm_mst_program as p','p.program_id','ps.program_id')
-              ->leftJoin('adm_trn_term as t','t.term_id','ps.term_id')
+              ->leftJoin('adm_trn_term as t',function($join){
+                  $join->on('t.term_id','=','ps.term_id')
+                      ->where('t.is_active','y');
+                })
               ->where('users.id',$id);
       if(Auth::User()->user_type=='s' && Auth::User()->suppot_user_type!='c')
       {
@@ -660,8 +695,8 @@ class AdminTeacherController extends Controller
       $this->data['route_profile'] = route('adminteacher.profile', $id);
       $this->data['is_student'] = false;
       $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
-      $this->data['profile_leftbar'] = view(view_admin.'.user.user_profile_leftbar', $this->data)->render();
-      return view(view_admin.'.user.security',$this->data);
+      $this->data['profile_leftbar'] = view(theme_admin.'.user.user_profile_leftbar', $this->data)->render();
+      return view(theme_admin.'.user.security',$this->data);
     }
   }
 
@@ -688,6 +723,8 @@ class AdminTeacherController extends Controller
               $data = User::findOrFail($request->id);
               $data->status = $request->status;
               $data->save();
+              ActivityLog::create_activity_log('change status', 'Users', $request->id);
+
               DB::commit();
               $status_change = ['module'=>__('adminstaticword.Teacher'),'title'=>$data->full_name];
               return response()->json(['success' => ($data->status == '1') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
@@ -733,6 +770,7 @@ class AdminTeacherController extends Controller
       $data->user_img = NULL;
       $data->is_deleted = 'y';
       $data->save();
+      ActivityLog::create_activity_log('delete', 'Users', $request->id);
       DB::commit();
       if ($request->ajax()) {
         return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Teacher')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=> $data->full_name])]);
@@ -777,6 +815,8 @@ class AdminTeacherController extends Controller
             );
             $data = AcademicStructureUserRoleModel::create($input);
             $data->save();
+            $insertId = $data->academic_structure_user_role_id;
+            ActivityLog::create_activity_log('assign role', 'Users', $insertId);
 
             $input_role = array(
               'model_id'             => $id,
@@ -787,6 +827,8 @@ class AdminTeacherController extends Controller
             $RoledataCount = ModelHasRolesModel::where('model_id', $id)->where('role_id', $request->role_id)->count();
             if($RoledataCount <= 0) {
               $Roledata = ModelHasRolesModel::insert($input_role);
+              ActivityLog::create_activity_log('create', 'Model Has Roles', $id);
+
             } 
 
             DB::commit();
@@ -803,7 +845,7 @@ class AdminTeacherController extends Controller
       $this->data['user_id'] = $id;
       $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id,null,null,'y');
       $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-      $formHtml = view(view_admin.'.user.role_assign_form', $this->data)->render();
+      $formHtml = view(theme_admin.'.user.role_assign_form', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('adminteacher.assignNewRole',$id)]);
     }
   }
@@ -874,8 +916,12 @@ class AdminTeacherController extends Controller
             $checkRoleOtherAccount = AcademicStructureUserRoleModel::where('academic_struct_id', '!=', $data->academic_struct_id)->where('role_id', $data->role_id)->where('user_id', $user_id)->count();
             if($checkRoleOtherAccount <= 0) {
               $RoledataDelete = ModelHasRolesModel::where('model_id', $user_id)->where('role_id', $data->role_id)->delete();
+              ActivityLog::create_activity_log('delete', 'Model Has Roles', $user_id);
+
             }              
             $data->update($input);
+            ActivityLog::create_activity_log('update role', 'Users', $id);
+
 
             $input_role = array(
               'model_id' => $user_id,
@@ -885,6 +931,7 @@ class AdminTeacherController extends Controller
             $RoledataCount = ModelHasRolesModel::where('model_id', $user_id)->where('role_id', $request->role_id)->count();
             if($RoledataCount <= 0) {
               $Roledata = ModelHasRolesModel::insert($input_role);
+              ActivityLog::create_activity_log('create', 'Model Has Roles', $user_id);
             }   
 
 
@@ -905,7 +952,7 @@ class AdminTeacherController extends Controller
       $this->data['academic_structure'] = AcademicStructModel::get_structures(Auth::User()->client_id, $this->data['row']->academic_group_id);
       
       //dd($this->data['role']);
-      $formHtml = view(view_admin.'.user.role_assign_form', $this->data)->render();
+      $formHtml = view(theme_admin.'.user.role_assign_form', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('adminteacher.assignedRoleUpdate',[$id,$user_id])]);
 
     }
@@ -924,8 +971,12 @@ class AdminTeacherController extends Controller
       if($checkRoleOtherAccount <= 0) {
         $RoledataDelete = ModelHasRolesModel::where('model_id', $data->user_id)->where('role_id', $data->role_id)->delete();
       }
+      ActivityLog::create_activity_log('delete', 'Mode Has Roles', $data->role_id);
+
       
       $delete_data = AcademicStructureUserRoleModel::where('academic_structure_user_role_id', $request->id)->delete();
+      ActivityLog::create_activity_log('delete role', 'Users', $request->id);
+
       DB::commit();
       return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Teacher')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>"Role"])]);
     }   
@@ -933,5 +984,30 @@ class AdminTeacherController extends Controller
         DB::rollback(); 
         return back();
     }
-  }  
+  } 
+  
+  public function export_criteria(Request $request)
+  {
+    $this->data['columns'] = [
+      'user_name'             => 'Name',
+      'identification_number' => 'Teacher ID',
+      'email'                 => 'Email',
+      'dob'                   => 'DOB',
+      'mobile'                => 'Mobile',
+      'department'            => 'Department',
+      'roles'                 => 'Roles',
+      'verification_status'   => 'Verification Status',
+      'profile_status'        => 'Profile Status'
+    ];
+    $formHtml = view(theme_admin.'.user.export_criteria', $this->data)->render();
+    return \Response::json(['html'=>$formHtml, 'action'=>route('adminteacher.export')]);
+  }
+
+  public function export(Request $request)
+  {
+    $file_name="teacher_report_".time().".xls";
+    ob_end_clean();
+    ob_start();
+    return Excel::download(new TeacherReportExport($request), $file_name, \Maatwebsite\Excel\Excel::XLS);
+  }
 }

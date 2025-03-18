@@ -15,9 +15,9 @@ $(function () {
       },
       columns: [
         // {data: 'id', width: '5%'},
-        {data: 'course_code', name: 'course_code', width: '15%'},
+        {data: 'course_code', name: 'course_code', width: '5%'},
         {data: 'title_link', name: 'title_link', width: '15%'},
-        {data: 'name', name: 'name', width: '15%'},
+        {data: 'name', name: 'name', width: '10%'},
         {data: 'instructors', name: 'instructors', width: '17%'},
         {data: 'is_active', name: 'is_active', width: '12%'},
         {data: 'action', name: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
@@ -71,6 +71,9 @@ $(function () {
       university_program_id : $('#university_program_id').val(),
       program_id : $('#program_id').val(),
       course_type : $('#course_type').val(),
+      academic_struct_id : $('#academic_struct_id').val(),
+      name : $('#name').val(),
+      code : $('#code').val(),
       datatable:true
     };
     loadDT(dt_ajax_table, config);
@@ -243,7 +246,45 @@ $(function () {
         toastr.error("Something went wrong! Please try again");
       }
     });   
-  })
+  });
+
+  $(document).on('click', '.form-export', function() {
+    var title = $(this).data('title'),
+        ajaxFormUrl = $(this).data('action');
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: ajaxFormUrl,
+      dataType : "json",
+      beforeSend:function(){ 
+        $('.modal[data-id="exportModal"] .modal-title').html(title);
+        $('.modal[data-id="exportModal"] .modal-footer button[type="submit"]').prop('disabled',true);
+        $('.modal[data-id="exportModal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="exportModal"]').modal('show');
+      },
+      success:function(data){
+        if(data.error) {
+          toastr.error(data.error);
+          $('.modal[data-id="exportModal"]').modal('hide');
+        } else {
+          //$('.modal[data-id="exportModal"] form').attr('id','stfFrm');
+          $('.modal[data-id="exportModal"] form').attr('action',data.action);
+          $('.modal[data-id="exportModal"] .modal-footer button[type="submit"]').prop('disabled',false);
+          $('.modal[data-id="exportModal"] .modal-body').html(data.html);
+          $('.modal[data-id="exportModal"]').modal('show');
+          $('#accordionTwo').find('.form-select, .form-control').each(function() {
+            $('#export_'+$(this).attr('id')).val($(this).val());
+          })
+        }
+
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });   
+  });
 
   $(document).on('submit', '.form-delete', function(event) {
     event.preventDefault();
@@ -251,7 +292,7 @@ $(function () {
         data = $(this).serialize(),
         action = $(this).attr('action');
     Swal.fire({
-      title: 'Are you sure you want to delete '+termText+' ?',
+      title: 'Are you sure you want to delete '+termText+'?',
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: 'Yes',

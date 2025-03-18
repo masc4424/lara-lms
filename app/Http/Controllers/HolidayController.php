@@ -18,7 +18,7 @@ use Cookie;
 use Carbon\Carbon;
 
 use App\HolyDayCalendar;
-
+use App\Models\ActivityLog;
 
 class HolidayController extends Controller
 {
@@ -88,7 +88,7 @@ class HolidayController extends Controller
         return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
       $this->data['title'] = __('adminstaticword.Holidays');
-      return view(view_admin.'.holiday.index', $this->data);
+      return view(theme_admin.'.holiday.index', $this->data);
     }
   }
 
@@ -131,6 +131,8 @@ class HolidayController extends Controller
           );
           $data = HolyDayCalendar::create($input);
           $data->save();
+          $insertId = $data->holy_day_calendar_id;
+          ActivityLog::create_activity_log('create', 'Holiday', $insertId);
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Holiday')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->name])]);
         }
@@ -142,7 +144,7 @@ class HolidayController extends Controller
     } else {
       $this->data = array();
       $this->data['holiday_type'] = DB::table('adm_mst_holy_day_type')->where('client_id',Auth::User()->client_id)->where('is_active','y')->get();
-      $formHtml = view(view_admin.'.holiday.form', $this->data)->render();
+      $formHtml = view(theme_admin.'.holiday.form', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('holiday.create')]);
     }
   }
@@ -181,6 +183,7 @@ class HolidayController extends Controller
             'updated_by'    => Auth::User()->id 
           );
           $data->update($input);
+          ActivityLog::create_activity_log('update', 'Holiday', $id);
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.updated',['module'=>__('adminstaticword.Holiday')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->name])]);
         }
@@ -193,7 +196,7 @@ class HolidayController extends Controller
       $this->data['title'] = __('adminstaticword.Update').' '.__('adminstaticword.Holiday');
       $this->data['holiday_type'] = DB::table('adm_mst_holy_day_type')->where('client_id',Auth::User()->client_id)->where('is_active','y')->get();
       $this->data['row'] = HolyDayCalendar::where('client_id',Auth::user()->client_id)->where('holy_day_calendar_id',$id)->first();
-      $formHtml = view(view_admin.'.holiday.form', $this->data)->render();
+      $formHtml = view(theme_admin.'.holiday.form', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('holiday.update',$id)]);
 
 
@@ -222,6 +225,7 @@ class HolidayController extends Controller
               $data = HolyDayCalendar::findOrFail($request->id);
               $data->is_active = $request->status;
               $data->save();
+              ActivityLog::create_activity_log('change status', 'Holiday', $request->id);
               DB::commit();
               $status_change = ['module'=>__('adminstaticword.Holiday'),'title'=>$data->name];
               return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
@@ -250,6 +254,7 @@ class HolidayController extends Controller
           $data = HolyDayCalendar::findOrFail($id);
           $old_data = $data;
           $data->delete();
+          ActivityLog::create_activity_log('delete', 'Holiday', $id);
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Holiday')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
       }   

@@ -18,7 +18,7 @@ class ExaminationEvaluationController extends Controller
 {
   public function index(Request $request)
   {
-    if(!permissionCheck(['exam_management','All Permission'])){
+    if(!permissionCheck(['teacher_evaluation','All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
     if ($request->ajax()) 
@@ -32,6 +32,7 @@ class ExaminationEvaluationController extends Controller
                 c.title as course_name,
                 adm_tran_exam_schedule_foil.foil_no,
                 CONCAT(en.name," (",es.schedule_title,")") as name,
+                en.name as exam_type,
                 es.start_date as schedule,
                 "n" as is_active,
                 "" as marks,
@@ -76,7 +77,7 @@ class ExaminationEvaluationController extends Controller
   }
   public function evaluation_details(Request $request, $id)
   {
-    if(!permissionCheck(['exam_management','All Permission'])){
+    if(!permissionCheck(['teacher_evuluation_list_evuluate_button','All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
     $foilId = $id;

@@ -66,11 +66,11 @@
 
           <div class="row gy-4 gy-md-0">
             <div class="col-md-3 col-4 border-end w-20">
-              <a href="#" class="btn btn-primary mt-0 waves-effect waves-light float-lg-start" type="submit">
-              <span class="ti-email"></span> Send an email 
+              <a href="mailto:lms-issues-student@riceindia.org" class="btn btn-primary mt-0 waves-effect waves-light float-lg-start" type="submit">
+              <span class="ti-email"></span><i class="ti ti-mail-opened"></i> Send an email 
               </a>
             </div>
-            <div class="col-4 col-md-5 mt-2 mx-4"> Call us at <strong>+91 9330013578</strong></div>
+            <div class="col-4 col-md-5 mt-2 mx-4"> Call us at <strong>+91 0000000000</strong></div>
           </div>
 
 
@@ -86,7 +86,7 @@
 
 <div class="row">
   <div class="col-12 mt-4">
-    <p>Find your question here -</p>
+    <p style="font-size: 18px;">Find your question here -</p>
   </div>
 </div>
 

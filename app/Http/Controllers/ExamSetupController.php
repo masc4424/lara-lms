@@ -23,6 +23,7 @@ use App\SubjectModel;
 use App\TopicModel;
 use App\QuestionDifficultyModel;
 use App\QuestionTypeModel;
+use App\MstCourse;
 
 use App\QuestionModel;
 use App\QuestionOptionModel;
@@ -67,7 +68,8 @@ use App\Mail\StudentViewSolutionOnboard;
 use Illuminate\Support\Facades\Mail;
 
 use App\ClientModel;
-
+use App\Models\ActivityLog;
+use App\PartialMarkRulesModel;
 
 
 
@@ -95,18 +97,16 @@ class ExamSetupController extends Controller
       $examType = $request->exam_type;
       $examinations = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
                                       ->leftJoin('adm_tran_assign_exam_teacher as aet','aet.examination_id','adm_tran_examination.examination_id')
-                                      ->leftJoin('users','users.id','aet.teacher_id')
+                                      ->leftJoin('users as tu','tu.id','aet.teacher_id')
                                       ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id','adm_tran_examination.examination_id')
-                                      ->leftJoin('adm_tran_examination_question as eq','eq.examination_id','adm_tran_examination.examination_id')
-                                      ->leftJoin('adm_tran_assign_exam_student as aes1',function($join){
-                                      	$join->on('aes1.examination_id','adm_tran_examination.examination_id')
-                                      	->on('users.id','aes1.student_id')
-                                      	//->where('users.user_type','s')
-                                      	->whereNotNull('aes1.start_time');
+                                      ->leftJoin('users as su',function($join) {
+                                        $join->on('su.id','aes.student_id')
+                                             ->where('su.user_type','s');
                                       })
+                                      ->leftJoin('adm_tran_examination_question as eq','eq.examination_id','adm_tran_examination.examination_id')
                                       ->leftJoin('adm_tran_question as q',function($join){
                                         $join->on('q.question_id','eq.question_id')
-                                        ->where('q.question_type_id',6);
+                                        ->whereIn('q.question_type_id',[6,12]);
                                       })
                                       ->groupBy('adm_tran_examination.examination_id')
                                       ->where('adm_tran_examination.exam_type',$examType)
@@ -155,19 +155,23 @@ class ExamSetupController extends Controller
 
 
                                       $examinations = $examinations->select('adm_tran_examination.*')
-                                      ->selectRaw('aes.start_time as assigned_start_time, 
-                                      aes.end_at as assigned_end_time, 
-                                      ec.is_nat_exam_format, 
-                                      CASE WHEN adm_tran_examination.end_at < NOW()
-                                       THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete_, 
-                                       CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
-                                      ;
+                                      ->selectRaw('
+                                        ec.is_nat_exam_format, 
+                                        CASE WHEN adm_tran_examination.end_at < NOW()
+                                        THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete_, 
+                                        CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, 
+                                        COUNT(DISTINCT tu.id) as total_teacher,
+                                        GROUP_CONCAT(DISTINCT tu.full_name SEPARATOR ",") AS teachers_name,
+                                        count(DISTINCT su.id) as total_student,
+                                        SUM(CASE
+                                        WHEN q.question_type_id = 6 THEN 1
+                                        WHEN q.question_type_id = 12 THEN 1
+                                        ELSE 0 END) as des_question
+                                      ');
 
                                       if($request->input('search.value')){
                                         $examinations = $examinations->get();
                                       }
-  
-
         return DataTables::of($examinations)
               ->addIndexColumn()
               ->addColumn('name', function($row) {
@@ -190,7 +194,7 @@ class ExamSetupController extends Controller
               //   return $btn;
               // })
               ->addColumn('assign_student', function($row){
-                $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
+                $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.assign').' '.__('adminstaticword.Now').'</a>';
                 if($row->is_examination_paper_generate == 'on') {
                   $btn = ($row->total_student ? '<a href="'.route('exam_setup.assignStudentExam',$row->examination_id).'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_student.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignStudentExam',$row->examination_id).'">'. __('adminstaticword.assign').' '.__('adminstaticword.Now').'</a>');
                 }
@@ -209,9 +213,9 @@ class ExamSetupController extends Controller
               	if($row->des_question)
               	{
 
-									$btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
+									$btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.assign').' '.__('adminstaticword.Now').'</a>';
 									if($row->total_student && $row->start_time && $row->end_at) {
-									$btn = ($row->total_teacher ? '<a href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'"  title="'.$row->teachers_name.'">'. __('adminstaticword.Assign') .' '.__('adminstaticword.Now') .'</a>');
+									$btn = ($row->total_teacher ? '<a href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'"  title="'.$row->teachers_name.'">'. __('adminstaticword.assign') .' '.__('adminstaticword.Now') .'</a>');
 									}
 
 
@@ -339,10 +343,7 @@ class ExamSetupController extends Controller
                                 <button type="submit" name="processed_examination" class="text-primary dropdown-item">Start Exam</button>
                               </form>';
 
-                  if($row->assigned_start_time && $row->assigned_end_time==NULL)
-                  {
-                    $btn .= '<div class="dropdown-divider"></div><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="text-primary dropdown-item">Resume Exam</button></form>';
-                  }
+                  
 
                   if($row->require_attendance_in_centre=='y')
                   {
@@ -426,8 +427,12 @@ class ExamSetupController extends Controller
                   }
                   if($row->result_publish_type=='ba' && $row->result_process_status!='c')
                   {
-                    $btn .=   '<div class="dropdown-divider"></div>
+                    $current_datetime1 = date('Y-m-d H:i:s');
+                    if($current_datetime1 > $row->end_at)
+                    {
+                      $btn .=   '<div class="dropdown-divider"></div>
                               <a href="'.route("exam_setup.resultProcess",$row->examination_id).'" class="text-warning dropdown-item">Result Process</button></a>';
+                    }
                   }
                   else
                   {
@@ -448,16 +453,32 @@ class ExamSetupController extends Controller
                     <a href="javascript:;" class="dropdown-item text-primary change-is_proctoring_exam" data-id="'.$row->examination_id.'" data-action="'.route('proctoring.change_is_proctoring_exam').'" data-inverse-status="'.($row->is_proctoring_exam=='n' ? "y" : "n").'">'.($row->is_proctoring_exam=='n' ? "Set as Proctoring Exam" : "Remove Proctoring Exam").'</a>';
                   }
 
+                  if(permissionCheck(['exam_setup.delete_exam','All Permission'])){
+                            $btn .= '<div class="dropdown-divider"></div>
+                                  <form class="form-exam-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->name.'" action="'.route('exam_setup.delete_exam',$row->examination_id).'" method="post">
+                                  '.csrf_field().'
+                                  <button type="submit" class="dropdown-item text-danger">Delete</button>
+                                  </form>';
+                  }
+
 
 
                   $btn .=   '</div>
                           </div>';
-                  if($row->total_student_give_exam == 0)
-                  {
-                    if($row->is_examination_paper_generate != 'on')
-                    {
-                      if(permissionCheck(['exam_setup.exam.edit','All Permission'])) {
+                  
+
+                  if(permissionCheck(['exam_setup.exam.prod_edit_exam','All Permission'])) {
                         $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                  }
+                  else
+                  {
+                    if($row->total_student == 0)
+                    {
+                      if($row->is_examination_paper_generate != 'on')
+                      {
+                        if(permissionCheck(['exam_setup.exam.edit','All Permission'])) {
+                          $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                        }
                       }
                     }
                   }
@@ -625,9 +646,6 @@ class ExamSetupController extends Controller
     $this->data['template_list']=ExaminationConfigurationModel::getSelectOption();
     $this->data['exam_name'] = ExaminationNameModel::getClientExaminationName();
     if($request->ajax()) {
-
-
-
       $validator = Validator::make($request->all(), [
         'course_id' => 'required',
         'exam_template_type' => 'required',
@@ -638,7 +656,26 @@ class ExamSetupController extends Controller
         'exam_review_by_student' => 'required',
         'examination_name_id' => 'required',
       ]);
+      if($request->has('publish_date') && $request->has('end_date'))
+      {
+        $publishDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('publish_date'));
+        $endDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('end_date'));
 
+        // Check if the end_date is before the publish_date
+        if ($endDate < $publishDate) {
+          $validator->after(function ($validator) {
+              $validator->errors()->add('end_date', 'End date cannot be before the Publish date.');
+          });
+        }
+        
+        // Check if the time parts are the same (same date but different time will be allowed)
+        if ($publishDate->toDateString() == $endDate->toDateString() && $publishDate->toTimeString() == $endDate->toTimeString()) {
+            $validator->after(function ($validator) {
+                $validator->errors()->add('end_date', 'Publish date and End date cannot have the same time.');
+            });
+        }
+      }
+      
       if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
       {
         $validator->after(function ($validator){
@@ -715,6 +752,7 @@ class ExamSetupController extends Controller
           'map_template_id'=>$request->input('template_name'),
 
           'total_marks'=>$request->input('total_marks'),
+          'integrated_course_id'=>!empty($request->input('integrated_course_id'))?$request->input('integrated_course_id'):NULL,
 
           'number_of_set'=>$request->input('number_of_set'),
           'number_of_suffle_set'=>$request->input('number_of_suffle_set'),
@@ -724,12 +762,18 @@ class ExamSetupController extends Controller
 
 
     			'client_id'=>Auth::User()->client_id,
-          'created_by'=>Auth::User()->id
+          'created_by'=>Auth::User()->id,
+          'is_graded_exam' => $request->input('is_graded_exam', 'n'),
+          'attachment_allow_for_subjective_exam' => !empty($request->input('attachment_allow_for_subjective_exam')) ? 'y' : 'n',
+
+
     		];
         //Insert exam configuration data and return insert id
 
 
-        $examConfigurationId = ExaminationConfigurationModel::insertGetId($examConfigurationData);      
+        $examConfigurationId = ExaminationConfigurationModel::insertGetId($examConfigurationData);  
+        ActivityLog::create_activity_log('create', 'Exam Configuration', $examConfigurationId);         
+    
 
         // $publish_time = $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null;
         // dd($publish_time);
@@ -767,7 +811,7 @@ class ExamSetupController extends Controller
 
     		//Insert exam data and return insert id
     		$examId = ExaminationModel::insertGetId($examData);
-
+        ActivityLog::create_activity_log('create', 'Exam', $examId);         
 
     		$totalSection = $request->input('exam_template_type')=='ns' ? 1 : $request->input('number_of_section');
     		$examConfigurationDetailsId = [];      
@@ -802,7 +846,6 @@ class ExamSetupController extends Controller
     				'question_marks'=>!empty($request->input('question_marks')[$i])?$request->input('question_marks')[$i]:NULL,
     				'negative_marks'=>!empty($request->input('negative_marks')[$i])?$request->input('negative_marks')[$i]:NULL,
     				'partial_marks'=>!empty($request->input('partial_marks')[$i])?$request->input('partial_marks')[$i]:NULL,
-
             'duration_in_minutes'=>$duration_in_minutes,
 
          //   'endtimealert_duration'=>!empty($request->input('endtimealert_duration')[$i])?$request->input('endtimealert_duration')[$i]:NULL,
@@ -817,6 +860,8 @@ class ExamSetupController extends Controller
     			//Insert exam configuration details data and return insert id
     			$examConfigurationDetailsId[] = ExaminationConfigurationDetailsModel::insertGetId($examConfigurationDetailsData);
     		}
+        ActivityLog::create_activity_log('create', 'Exam Configuration Details', $examConfigurationId);         
+
         if($examConfigurationId && $examId && $examConfigurationDetailsId)
         {
 
@@ -852,7 +897,7 @@ class ExamSetupController extends Controller
       }
       catch(\Throwable  $e){
 
-      	//dd($e); 
+      	dd($e); 
 
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
@@ -861,6 +906,7 @@ class ExamSetupController extends Controller
     }
     $this->data['title']="Create new question paper";
     $this->data['course_list'] = Course::getInfo();
+    $this->data['client_courses'] = Course::getClientCourse();
     $this->data['exam_type'] = $request->type;
   	$this->data['exam_type_arr'] = ['exam'=>'e','quiz'=>'q','assignment'=>'a'];
   	$this->data['exam_type_text'] = __('adminstaticword.exam');
@@ -871,7 +917,7 @@ class ExamSetupController extends Controller
   	}
   	$this->data['exam_config_ajax_url'] = route('exam_setup.examConfiguationAjax');
     $this->data['schedule_list'] = ExamScheduleModel::getScheduleList();
-    //dd($this->data['schedule_list']);
+    // dd($this->data['schedule_list']);
   	return view(view_admin.'.exam_setup.create',$this->data);
   }
 
@@ -920,9 +966,8 @@ class ExamSetupController extends Controller
   {
 
 
-    $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.examination_schedule_id','ec.examination_schedule_details_id','ec.number_of_set','ec.number_of_suffle_set')->find($examination_id);
+    $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.examination_schedule_id','ec.examination_schedule_details_id','ec.number_of_set','ec.number_of_suffle_set','ec.attachment_allow_for_subjective_exam','ec.is_graded_exam', 'ec.integrated_course_id')->find($examination_id);
     $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
-
 
     if($request->ajax()) {
       $validator = Validator::make($request->all(), [
@@ -992,6 +1037,7 @@ class ExamSetupController extends Controller
           'exam_review_by_student'=>$request->input('exam_review_by_student'),
 
           'have_grace_time'=>!empty($request->input('have_grace_time'))?$request->input('have_grace_time'):'off',
+
           'grace_time'=>(!empty($request->input('have_grace_time')) && $request->input('have_grace_time')=='on')?$request->input('grace_time'):null,
           'is_fixed_end_time'=>!empty($request->input('is_fixed_end_time'))?$request->input('is_fixed_end_time'):'off',
 
@@ -999,6 +1045,7 @@ class ExamSetupController extends Controller
 
 
           'total_marks'=>$request->input('total_marks'),
+          'integrated_course_id'=>!empty($request->input('integrated_course_id'))?$request->input('integrated_course_id'):NULL,
           
           //'map_template_id'=>$request->input('template_name'),
           'duration' =>$sum_of_duration,
@@ -1015,14 +1062,15 @@ class ExamSetupController extends Controller
           'number_of_suffle_set'=>$request->input('number_of_suffle_set'),
           'examination_schedule_id'=>!empty($request->input('examination_schedule_id'))?$request->input('examination_schedule_id'): null,
           'examination_schedule_details_id'=>!empty($request->input('examination_schedule_details_id'))?$request->input('examination_schedule_details_id'): null,
-
+          'attachment_allow_for_subjective_exam' =>$request->input('attachment_allow_for_subjective_exam') ? 'y' : 'n',
+          'is_graded_exam' => $request->input('is_graded_exam') === 'y' ? 'y' : 'n',
         ];
 
 
         //Insert exam configuration data and return insert id
         $examConfigurationId = ExaminationConfigurationModel::where('examination_configuration_id',$this->data['per_info']->examination_configuration_id)->update($examConfigurationData);
 
-
+        ActivityLog::create_activity_log('update', 'Exam Configuration', $this->data['per_info']->examination_configuration_id);         
 
         //Set exam data
         $examData = [
@@ -1031,6 +1079,7 @@ class ExamSetupController extends Controller
           'exam_method'=>$request->input('exam_method'),
           'require_attendance_in_centre'=>($request->input('exam_method')=='on' && $request->input('require_attendance_in_centre')) ? 'y' : 'n',
           'has_manual_submit' => !empty($request->input('has_manual_submit')) ? 'y' : 'n',
+          
           //'exam_type'=>$request->input('exam_type'),
           'name'=>$request->input('name'),
           'have_grace_time'=>!empty($request->input('have_grace_time'))?$request->input('have_grace_time'):'off',
@@ -1063,7 +1112,7 @@ class ExamSetupController extends Controller
         //Insert exam data and return insert id
         $examId = ExaminationModel::where('examination_id',$this->data['per_info']->examination_id)->update($examData);
 
-
+        ActivityLog::create_activity_log('update', 'Exam', $this->data['per_info']->examination_id);         
         $totalSection = $request->input('exam_template_type')=='ns' ? 1 : $request->input('number_of_section');
         $examConfigurationDetailsId = [];
         $ch = 0;
@@ -1108,15 +1157,17 @@ class ExamSetupController extends Controller
             //'created_by'=>Auth::User()->id
           ];
 
-          //dd($examConfigurationDetailsData);
+          // dd($examConfigurationDetailsData);
           //Insert exam configuration details data and return insert id
           if($examination_configuration_details_id)
           {
             $examConfigurationDetailsId = ExaminationConfigurationDetailsModel::where('examination_configuration_details_id',$examination_configuration_details_id)->update($examConfigurationDetailsData);
+            ActivityLog::create_activity_log('update', 'Exam Configuration Details', $examination_configuration_details_id);         
           }
           else
           {
             $examConfigurationDetailsId = ExaminationConfigurationDetailsModel::insertGetId($examConfigurationDetailsData);
+            ActivityLog::create_activity_log('create', 'Exam Configuration Details', $examConfigurationDetailsId);         
           }
           
           if($examConfigurationDetailsId)
@@ -1175,6 +1226,7 @@ class ExamSetupController extends Controller
 
     $this->data['title']="Create new question paper";
     $this->data['course_list'] = Course::getInfo();
+    $this->data['client_courses'] = Course::getClientCourse();
     $this->data['exam_type'] = $this->data['per_info']->exam_type;
     $this->data['exam_type_arr'] = ['e'=>'e','q'=>'q','a'=>'a'];
 
@@ -1191,6 +1243,7 @@ class ExamSetupController extends Controller
     $this->data['schedule_list'] = ExamScheduleModel::getScheduleList();
 
     $this->data['schedule_details'] = ExamScheduleDetailsModel::getScheduleDetailsCourseBySchedule($this->data['per_info']->examination_schedule_id);
+
     //dd($this->data['schedule_details']);
     return view(view_admin.'.exam_setup.edit',$this->data);
   }
@@ -1207,6 +1260,7 @@ class ExamSetupController extends Controller
 
         if($is_delete)
         {
+          ActivityLog::create_activity_log('delete', 'Exam', $examination_id);         
           DB::commit();
 
           if($request->ajax())
@@ -1248,6 +1302,7 @@ class ExamSetupController extends Controller
       'schedule_type'=>$request->schedule_type,
       'number_of_section' => $request->number_of_section?$request->number_of_section:2,
       'exam_method' => $request->exam_method,
+      'partial_marks' => $request->partial_marks,
     );
   	$this->data['examination_configuration_details'] = NULL;
   	$this->data['exam_info'] = NULL;
@@ -1280,6 +1335,7 @@ class ExamSetupController extends Controller
   	} else if($request->exam_type == 'assignment') {
   		$this->data['exam_type_text'] = __('adminstaticword.Assignment');
   	}
+    $this->data['partial_mark_rules'] = PartialMarkRulesModel::getpartialmarksrulesList();
 
     $this->data['client_course'] = Course::getClientCourse();
     $this->data['terms'] = Terms::getClientTerms();
@@ -1337,6 +1393,7 @@ class ExamSetupController extends Controller
 				{
 					$is_update = ExaminationModel::where('adm_tran_examination.examination_id',$request->examination_id)->update(['examination_step_complete'=>'on']);
 				}
+        ActivityLog::create_activity_log('update', 'Exam', $request->examination_id);         
 				DB::commit();
         return \Response::json(['status' => 'true', 'success'=> trans('flash.Scheduled',['module'=>__('adminstaticword.Exam')]), 'success_details'=> trans('flash.ScheduledSuccessfully',['title'=>__('adminstaticword.Exam'),'date'=>date('d/m/Y', strtotime($request->start_time))])]);
       }
@@ -1398,6 +1455,7 @@ class ExamSetupController extends Controller
         $data = ExaminationModel::findOrFail($request->examination_id);
         $data->publish_time = $request->publish_time ? date('Y-m-d H:i:s', strtotime($request->publish_time)) : null;
         $data->save();
+        ActivityLog::create_activity_log('update', 'Exam', $request->examination_id);         
         DB::commit();
         return \Response::json(['status' => 'true', 'success'=> trans('flash.Published',['module'=>__('adminstaticword.Exams')]), 'success_details'=> trans('flash.PublishedSuccessfully',['title'=>$data->name, 'date'=> date('d-M-y',strtotime($request->publish_time))])]);
       }
@@ -1492,6 +1550,7 @@ class ExamSetupController extends Controller
             
             ];
             $is_delete = AssignExamStudentModel::where($deleteData)->delete();
+            ActivityLog::create_activity_log('delete', 'Assign Exam Student', $value);         
             
           }
 
@@ -1516,7 +1575,8 @@ class ExamSetupController extends Controller
 
           if(!empty($saveData))
           {
-            $insertId = AssignExamStudentModel::insert($saveData); 
+            $insertId = AssignExamStudentModel::insert($saveData);
+            ActivityLog::create_activity_log('create', 'Assign Exam Student', '-100');         
           }
         }
 
@@ -1871,6 +1931,7 @@ class ExamSetupController extends Controller
               
               ];
               $is_delete = AssignExamStudentModel::where($deleteData)->delete();  
+              ActivityLog::create_activity_log('delete', 'Assign Exam Student', $value);         
             }
 
           }
@@ -1908,6 +1969,7 @@ class ExamSetupController extends Controller
           if(!empty($saveData))
           {
             $insertId = AssignExamTeacherModel::insert($saveData);
+            ActivityLog::create_activity_log('create', 'Assign Exam Teacher', $insertId);         
           }
         }
 
@@ -1915,6 +1977,7 @@ class ExamSetupController extends Controller
         {
 
         	$is_update = ExaminationModel::where('adm_tran_examination.examination_id',$examination_id)->update(['examination_step_complete'=>'on']);
+          ActivityLog::create_activity_log('update', 'Exam', $examination_id);         
          
           DB::commit();
 
@@ -1953,10 +2016,15 @@ class ExamSetupController extends Controller
         return redirect()->back();
       }
     }
+
+   
+    
     $this->data['dt_ajax_url'] = route('exam_setup.getSssignTeacherExamAjax',$examination_id);
     $this->data['dt_ajax_url_new'] = route('exam_setup.newSssignTeacherExamAjax',$examination_id);
     $this->data['accounts'] = AcademicStructModel::get_structures(Auth::user()->client_id);
     $this->data['role_list'] = ClientRoleModel::getCLientRole();
+
+     $this->data['is_new'] = AssignExamTeacherModel::where('examination_id',$examination_id)->count() ? 'assing' : 'new';
     
     return view(view_admin.'.exam_setup.assign_teacher_exam',$this->data);
   }
@@ -1971,6 +2039,7 @@ class ExamSetupController extends Controller
       $is_deleted = AssignExamTeacherModel::deleteAssignTeacherData($assign_exam_teacher_id);
       if($is_deleted)
       {
+        ActivityLog::create_activity_log('delete', 'Assign Exam Teacher', $assign_exam_teacher_id);         
         DB::commit();
 
         //Session::flash('success',trans('flash.DeletedSuccessfully'));
@@ -2651,12 +2720,20 @@ class ExamSetupController extends Controller
    /*End teacher Assign*/
   public function assignQuestionSelection(Request $request,$examination_id,$examination_configuration_details_id=null,$type=null)
   {
-    $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->find($examination_id);
+
+
+
+    $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
+    ->select('adm_tran_examination.*','ec.examination_schedule_details_id','ec.examination_configuration_id')
+
+    ->find($examination_id);
     $examination_configuration_id = $this->data['per_info']->examination_configuration_id;
     $this->data['remark_search_key_list'] = RemarkSearchKeyModel::where('client_id',Auth::user()->client_id)->get();
     if($request->ajax()) {
     	if($type == 'new')
     	{
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
 				$examination_configuration_details = ExaminationConfigurationDetailsModel::where('examination_configuration_details_id',$examination_configuration_details_id)->first();
 				$marks = $examination_configuration_details->question_marks ? $examination_configuration_details->question_marks : 100;
 				//$marks = $examination_configuration_details->question_marks ? $examination_configuration_details->question_marks : null;
@@ -2670,6 +2747,8 @@ class ExamSetupController extends Controller
 				  });
 				}
 				$questions = $questions->Join('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id');
+        $questions = $questions->leftJoin('courses as c','c.id','tqt.courses_id');
+
 				$examination_configuration_id = $examination_configuration_details->examination_configuration_id;
 				/*$questions = $questions->Join('adm_mst_examination_configuration as ec',function($join) use($examination_configuration_id){
 				  $join->on('ec.examination_name_id','tqt.examination_name_id')
@@ -2680,7 +2759,8 @@ class ExamSetupController extends Controller
 				  $questions = $questions->Join('adm_mst_examination_configuration_details as ecd',function($join) use($examination_configuration_details_id){
                                         $join->on('ecd.course_id','tqt.courses_id')
                                         ->where('ecd.examination_configuration_details_id',$examination_configuration_details_id);
-                                      });
+                                      })
+                                      ->join('courses as c1', 'c1.id', '=', 'ecd.course_id');
 				}
 				$questions = $questions->leftJoin('adm_mst_question_type as qutype','qutype.question_type_id','adm_tran_question.question_type_id');
 				$questions = $questions->leftJoin('adm_tran_examination_question as eq',function($join) use ($examination_id){
@@ -2700,9 +2780,13 @@ class ExamSetupController extends Controller
 				{
 				  $questions = $questions->where('tqt.question_difficulty_id',$request->input('question_difficulty_id'));
 				}
+        if($request->term_id)
+        {
+          $questions =$questions->where('c.term_id',$request->term_id);
+        }
 				if($request->input('course_id'))
 				{
-				  $questions = $questions->where('tqt.courses_id',$request->input('course_id'));
+				  $questions = $questions->where('c.mst_courses_id',$request->input('course_id'));
 				}
 				if($request->input('examination_name_id'))
 				{
@@ -2745,7 +2829,22 @@ class ExamSetupController extends Controller
 				{
 				  $questions =$questions->where('tqt.label-7',$request->input('label7'));
 				}
+        $questions = $questions->where('adm_tran_question.client_id',Auth::User()->client_id);
+        $questions = $questions->where('adm_tran_question.question_type_id','!=',11);
+
+        if(!empty($parentChildAccount))
+          {
+            $questions = $questions->whereIn('c.academic_struct_id',$parentChildAccount);
+          }
 				$programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,if('.$marks.' <> 100,'.$marks.',tqt.marks) as marks');
+        if($request->search['value'])
+          {
+            $programs = $programs->Where('adm_tran_question.question_txt', 'like', '%' . $request->search['value'] . '%');
+          }
+
+          if ($request->input('search.value')) {
+            $programs = $programs->get();
+          }
 	      return DataTables::of($programs)
 	              	->addColumn('marks', function($row){
 	                    $btn = '<input type="text" class="form-control" name="weightage['.$row->question_id.']" value="'.$row->marks.'">';
@@ -2798,6 +2897,7 @@ class ExamSetupController extends Controller
 			  });
 			}
 			$questions = $questions->Join('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id');
+      $questions = $questions->leftJoin('courses as c','c.id','tqt.courses_id');
 
 			$examination_configuration_id = $examination_configuration_details->examination_configuration_id;
 			/*
@@ -2833,8 +2933,7 @@ class ExamSetupController extends Controller
 
 			if($request->input('course_id'))
 			{
-
-			  $questions = $questions->where('tqt.courses_id',$request->input('course_id'));
+        $questions = $questions->where('c.mst_courses_id',$request->input('course_id'));
 			}
 
 
@@ -2880,11 +2979,7 @@ class ExamSetupController extends Controller
 			}
 
 
-			$programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,if(eq.weightage,eq.weightage,tqt.marks) as marks,eq.examination_question_id');
-
-
-
-      
+			$programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,if(eq.weightage,eq.weightage,tqt.marks) as marks,eq.examination_question_id');      
 
       return DataTables::of($programs)
 	              ->addIndexColumn()
@@ -3002,6 +3097,7 @@ class ExamSetupController extends Controller
 
         if($ExaminationQuestionId)
         {
+          ActivityLog::create_activity_log('update', 'Exam', $examination_id);         
           DB::commit();
 
           if($request->ajax())
@@ -3035,10 +3131,12 @@ class ExamSetupController extends Controller
 
 
 
-
+    $this->data['programs'] = ProgramModel::getClientProgram(); 
+    $this->data['term_list'] = Terms::getClientTerms();
     $this->data['question_type_option'] = QuestionTypeModel::getSelectOption();
     $this->data['question_difficulty_option'] = QuestionDifficultyModel::getSelectOptionQBank();
-    $this->data['course_list'] = Course::getInfo();
+    // $this->data['course_list'] = Course::getInfo();
+    $this->data['course_list'] = MstCourse::getClientCourse();
     $this->data['library_list']=LibraryModel::getSelectOption();
 
     $this->data['examinations_list'] = ExaminationNameModel::getClientExaminationNameActive();
@@ -3090,6 +3188,8 @@ class ExamSetupController extends Controller
     $this->data['dt_ajax_url_new'] = route('exam_setup.assignQuestionSelection',[$examination_id,$examination_configuration_details_id,'new']);
 
     // For Offline Exam Paper Create //
+
+    
     if($this->data['per_info']->exam_method == "off"){
       $this->data['examination_id'] = $examination_id;
      
@@ -3160,6 +3260,7 @@ class ExamSetupController extends Controller
         $ExaminationQuestionId = ExaminationQuestionModel::insert($courseSubject);
         if($ExaminationQuestionId)
         {
+          ActivityLog::create_activity_log('create', 'Exam Question', '-100');         
           DB::commit();
           if($request->ajax()) {
             return true;
@@ -3421,6 +3522,7 @@ class ExamSetupController extends Controller
         $is_delete = ExaminationQuestionModel::where('examination_question_id',$examination_question_id)->delete();
         if($is_delete)
         {
+          ActivityLog::create_activity_log('delete', 'Exam Question', $examination_question_id);         
           DB::commit();
 
           if($request->ajax())
@@ -3466,16 +3568,19 @@ class ExamSetupController extends Controller
           $per_info_label=OfflineQuestionLebel::find($per_info->off_line_question_lebel_id);
 
           OfflineQuestionLebel::where('off_line_question_lebel_id',$per_info->off_line_question_lebel_id)->delete();
+          ActivityLog::create_activity_log('delete', 'Offline Question Lebel', $per_info->off_line_question_lebel_id);         
 
           if(OfflineQuestionLebel::where('off_line_question_sl_id',$per_info_label->off_line_question_sl_id)->count() == 0)
           {
            OfflineQuestionSerial::where('off_line_question_sl_id',$per_info_label->off_line_question_sl_id)->delete();
+           ActivityLog::create_activity_log('delete', 'Offline Question Serial', $per_info_label->off_line_question_sl_id);         
           }
 
         }
 
         if($is_delete)
         {
+          ActivityLog::create_activity_log('delete', 'Exam Question', $examination_question_id);         
           DB::commit();
 
             Session::flash('success',trans('flash.DeletedSuccessfully'));
@@ -3515,7 +3620,8 @@ class ExamSetupController extends Controller
             JOIN adm_tran_examination_question as t2 on t1.off_line_question_lebel_id = t2.off_line_question_lebel_id
             where t1.off_line_question_lebel_id =$off_line_question_lebel_id");
 
-            
+            ActivityLog::create_activity_log('delete', 'Offline Question Lebel', $off_line_question_lebel_id);         
+            ActivityLog::create_activity_log('delete', 'Exam Question', '-100');         
 
         
           DB::commit();
@@ -3544,6 +3650,9 @@ class ExamSetupController extends Controller
             JOIN adm_tran_examination_question as t3 on t2.off_line_question_lebel_id = t3.off_line_question_lebel_id
             where t1.off_line_question_sl_id =$off_line_question_sl_id");
 
+            ActivityLog::create_activity_log('delete', 'Offline Question Serial', $off_line_question_sl_id);
+            ActivityLog::create_activity_log('delete', 'Exam Question', '-100');         
+            ActivityLog::create_activity_log('delete', 'Offline Question Lebel', '-100');         
         
           DB::commit();
 
@@ -3614,7 +3723,7 @@ class ExamSetupController extends Controller
 
           /*Delete previous Assign Student*/
           $AssignExamTeacherStudentDelete = AssignExamTeacherStudentModel::where('examination_id',$examination_id)->delete();
-          
+          ActivityLog::create_activity_log('delete', 'Assign Exam Teacher Student', '-100');         
 
           /*Retrive Assign Student*/
           $assign_student_list = AssignExamStudentModel::where('examination_id',$examination_id)->select('assign_exam_student_id')->get()->toArray();
@@ -3648,6 +3757,7 @@ class ExamSetupController extends Controller
 
           if($isInsert)
           {
+            ActivityLog::create_activity_log('create', 'Assign Exam Teacher Student', '-100');         
             DB::commit();
 
             if($request->ajax())
@@ -3766,7 +3876,7 @@ class ExamSetupController extends Controller
             
             ];
             $is_delete = AssignExamTeacherStudentModel::where($deleteData)->delete();
-            
+            ActivityLog::create_activity_log('delete', 'Assign Exam Teacher Student', $value);         
           }
 
              
@@ -3791,6 +3901,7 @@ class ExamSetupController extends Controller
           if(!empty($saveData))
           {
             $insertId = AssignExamTeacherStudentModel::insert($saveData); 
+            ActivityLog::create_activity_log('create', 'Assign Exam Teacher Student', '-100');         
           }
         }
 
@@ -4013,6 +4124,7 @@ class ExamSetupController extends Controller
 
         if($questionSl)
         {
+          ActivityLog::create_activity_log('create', 'Offline Question Serial', $questionSl);         
           $inputLableData = [
             'off_line_question_sl_id' => $questionSl,
             'lebel_order_no' => $request->lebel_order_no,
@@ -4023,6 +4135,7 @@ class ExamSetupController extends Controller
           ];
           $questionLable = OfflineQuestionLebel::insertGetId($inputLableData);
           if($questionLable){
+            ActivityLog::create_activity_log('create', 'Offline Question Lebel', $questionLable);         
             DB::commit();
             $url = route('exam_setup.assignQuestionSelectionOffline', [$examination_id,$examination_configuration_details_id,$questionSl,$questionLable]);
             return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>"Offline Question Paper"]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>"Offline Question Paper"]), 'next_url' => $url]);
@@ -4191,7 +4304,17 @@ class ExamSetupController extends Controller
             });
           }
           $questions = $questions->Join('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id');
+          $questions = $questions->leftJoin('courses as c','c.id','tqt.courses_id');
+
           $examination_configuration_id = $examination_configuration_details->examination_configuration_id;
+          if($examination_configuration_details->course_id)
+          {
+            $questions = $questions->Join('adm_mst_examination_configuration_details as ecd',function($join) use($examination_configuration_details_id){
+                                          $join->on('ecd.course_id','tqt.courses_id')
+                                          ->where('ecd.examination_configuration_details_id',$examination_configuration_details_id);
+                                        })
+                                        ->join('courses as c', 'c.id', '=', 'ecd.course_id');
+          }
           /*
           $questions = $questions->Join('adm_mst_examination_configuration as ec',function($join) use($examination_configuration_id){
             $join->on('ec.examination_name_id','tqt.examination_name_id')
@@ -4203,16 +4326,30 @@ class ExamSetupController extends Controller
             $join->on('eq.question_id','adm_tran_question.question_id')->where('eq.examination_id',$examination_id);
           });
           $questions = $questions->whereNotNull('eq.question_id');
-          $questions = $questions->where('eq.examination_configuration_details_id',$examination_configuration_details_id);
+          $questions = $questions->where('adm_tran_question.client_id',Auth::User()->client_id);
+
+          //$questions = $questions->where('eq.examination_configuration_details_id',$examination_configuration_details_id);
+          if($request->input('marks'))
+          {
+            $questions = $questions->where('tqt.marks',$request->input('marks'));
+          }
           if($request->input('question_difficulty_id'))
           {
             $questions = $questions->where('tqt.question_difficulty_id',$request->input('question_difficulty_id'));
           }
 
+          if($request->term_id)
+          {
+            $questions =$questions->where('c.term_id',$request->term_id);
+          }
           if($request->input('course_id'))
           {
-            $questions = $questions->where('tqt.courses_id',$request->input('course_id'));
+            $questions = $questions->where('c.mst_courses_id',$request->input('course_id'));
           }
+          if($request->input('examination_name_id'))
+				{
+				  $questions = $questions->where('tqt.examination_name_id',$request->input('examination_name_id'));
+				}
           if($request->input('question_type_id'))
           {
             $questions = $questions->where('adm_tran_question.question_type_id',$request->input('question_type_id'));
@@ -4252,7 +4389,22 @@ class ExamSetupController extends Controller
           }
 
 
-          $programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,if(eq.weightage,eq.weightage,tqt.marks) as marks,eq.examination_question_id')->get();       
+          if(!empty($parentChildAccount))
+          {
+            $questions = $questions->whereIn('c.academic_struct_id',$parentChildAccount);
+          }
+
+          $programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,if('.$marks.' <> 100,'.$marks.',tqt.marks) as marks')->get();
+
+          if($request->search['value'])
+          {
+            $programs = $programs->Where('adm_tran_question.question_txt', 'like', '%' . $request->search['value'] . '%');
+          }
+
+          if ($request->input('search.value')) {
+            $programs = $programs->get();
+          }
+          // $programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,if(eq.weightage,eq.weightage,tqt.marks) as marks,eq.examination_question_id')->get();       
 
           return DataTables::of($programs)
                     ->addIndexColumn()
@@ -4387,6 +4539,7 @@ class ExamSetupController extends Controller
 					$leble = OfflineQuestionLebel::insertGetId($input);
 
           $url = route('exam_setup.assignQuestionSelectionOffline', [$examination_id,$examination_configuration_details_id,$sl_id,$leble]);
+          ActivityLog::create_activity_log('create', 'Offline Question Lebel', $leble);         
 					DB::commit();
 					return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>"Offline Question Paper"]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>"Offline Question Paper"]), 'next_url' => $url]);
 				}
@@ -4426,8 +4579,8 @@ class ExamSetupController extends Controller
           $examination_id = $request->exam_id;
           $sl_id = $request->sl_id;
           $examination_configuration_details_id = $request->exam_detail_id;
-					$ExaminationQuestionId = ExaminationQuestionModel::insert($input);
-					DB::commit();
+          $ExaminationQuestionId = ExaminationQuestionModel::insertGetId($input);
+          ActivityLog::create_activity_log('create', 'Exam Question', $ExaminationQuestionId);         					DB::commit();
 					return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>"Assign Offline Question"]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>"Offline Question Assigned Successfully"])]);
 				}
 				catch(Exception $e) {
@@ -4457,6 +4610,7 @@ class ExamSetupController extends Controller
       $data_set['approver_id'] = null;
     } 
     ExaminationModel::where('examination_id',$examination_id)->update($data_set);
+    ActivityLog::create_activity_log('update', 'Exam', $examination_id);         
     Session::flash('success',"Your modefication complete");
 
     $is_schedule_exam = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('ec.examination_schedule_id','examination_schedule_details_id')->where('adm_tran_examination.examination_id',$examination_id)->first();
@@ -4480,6 +4634,8 @@ class ExamSetupController extends Controller
             DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->update(['attendence_status_in_centre'=>'p']);
             StudentExaminationModel::init_student_exam($assignExamStudent->student_id,$examination_id);
           }
+          ActivityLog::create_activity_log('create', 'Student Exam', '-100');         
+          ActivityLog::create_activity_log('create', 'Assign Exam Student', '-100');                   
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.attendance_in_centre')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>'Students'])]);
         }
@@ -4513,6 +4669,7 @@ class ExamSetupController extends Controller
           {
             $counter++;
             DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assigned_student->assign_exam_student_id)->update(['attendence_status_in_centre'=>'i']);
+            ActivityLog::create_activity_log('update', 'Assign Exam Student', $assigned_student->assign_exam_student_id);         
           }
         }
         DB::commit();
@@ -4614,7 +4771,7 @@ class ExamSetupController extends Controller
 
 
                                       $examinations = $examinations->select('adm_tran_examination.*')
-                                      ->selectRaw('aes.start_time as assigned_start_time, aes.end_at as assigned_end_time, ec.is_nat_exam_format, CASE WHEN adm_tran_examination.end_at < NOW() THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete, CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
+                                      ->selectRaw('ec.is_nat_exam_format, CASE WHEN adm_tran_examination.end_at < NOW() THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete, CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
                                       ->get();
 
   
@@ -4982,6 +5139,7 @@ class ExamSetupController extends Controller
           $data = ProctoringActionValueModel::findOrFail($action_id);
           $old_data = $data;
           $data->delete();
+          ActivityLog::create_activity_log('delete', 'Proctoring Action Value', $action_id);         
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Value')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->value])]);
       }   
@@ -5010,6 +5168,7 @@ class ExamSetupController extends Controller
               $data = ProctoringActionValueModel::where('action_id', $request->id)->firstOrFail();
               $data->is_active = $request->status;
               $data->save();
+              ActivityLog::create_activity_log('change status', 'Proctoring Action Value', $request->id);         
               DB::commit();
               $status_change = ['module'=>__('adminstaticword.Action').' '.__('adminstaticword.Value'),'title'=>$data->value];
               return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
@@ -5044,7 +5203,8 @@ class ExamSetupController extends Controller
             'created_by'          => Auth::User()->id 
           );
           $insertId = ProctoringActionValueModel::insertGetId($input);
-      
+          ActivityLog::create_activity_log('create', 'Proctoring Action Value', $insertId);         
+
           //$data->save();
           DB::commit();
 
@@ -5084,6 +5244,7 @@ class ExamSetupController extends Controller
             'updated_by'          => Auth::User()->id 
           );
           $data->update($input);
+          ActivityLog::create_activity_log('update', 'Proctoring Action Value', $action_id);         
           DB::commit();
 
 
@@ -5203,6 +5364,7 @@ class ExamSetupController extends Controller
           $data = ProctoringResponseValueModel::findOrFail($respone_value_id);
           $old_data = $data;
           $data->delete();
+          ActivityLog::create_activity_log('delete', 'Proctoring Response Value', $respone_value_id);         
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Value')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->value])]);
       }   
@@ -5231,6 +5393,7 @@ class ExamSetupController extends Controller
               $data = ProctoringResponseValueModel::where('respone_value_id', $request->id)->firstOrFail();
               $data->is_active = $request->status;
               $data->save();
+              ActivityLog::create_activity_log('change status', 'Proctoring Response Value', $request->id);
               DB::commit();
               $status_change = ['module'=>__('adminstaticword.Action').' '.__('adminstaticword.Value'),'title'=>$data->value];
               return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
@@ -5268,6 +5431,7 @@ class ExamSetupController extends Controller
           $insertId = ProctoringResponseValueModel::insertGetId($input);
       
           //$data->save();
+          ActivityLog::create_activity_log('change status', 'Proctoring Response Value', $insertId);         
           DB::commit();
 
 
@@ -5306,6 +5470,7 @@ class ExamSetupController extends Controller
             'updated_by'          => Auth::User()->id 
           );
           $data->update($input);
+          ActivityLog::create_activity_log('update', 'Proctoring Response Value', $respone_value_id);         
           DB::commit();
 
 
@@ -5344,6 +5509,7 @@ class ExamSetupController extends Controller
               $data = ExaminationModel::where('examination_id', $request->id)->firstOrFail();
               $data->is_proctoring_exam = $request->status;
               $data->save();
+              ActivityLog::create_activity_log('update', 'Exam', $request->id);
               DB::commit();
               $status_change = ['module'=>__('adminstaticword.Proctoring').' '.__('adminstaticword.Status'),'title'=>$data->value];
               return response()->json(['success' => ($data->is_proctoring_exam == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
@@ -5374,6 +5540,7 @@ class ExamSetupController extends Controller
               $data = ProctoringActionValueModel::where('action_id', $request->id)->firstOrFail();
               $data->is_need_to_process = $request->status;
               $data->save();
+              ActivityLog::create_activity_log('update', 'Proctoring Action Value', $request->id);
               DB::commit();
               $status_change = ['module'=>__('adminstaticword.Action').' '.__('adminstaticword.Change'),'title'=>$data->value];
               return response()->json(['success' => ($data->is_need_to_process == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
@@ -5404,6 +5571,7 @@ class ExamSetupController extends Controller
               $data = ProctoringResponseValueModel::where('respone_value_id', $request->id)->firstOrFail();
               $data->is_need_to_process = $request->status;
               $data->save();
+              ActivityLog::create_activity_log('update', 'Proctoring Response Value', $request->id);
               DB::commit();
               $status_change = ['module'=>__('adminstaticword.Action').' '.__('adminstaticword.Status'),'title'=>$data->value];
               return response()->json(['success' => ($data->is_need_to_process == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
@@ -5436,6 +5604,7 @@ class ExamSetupController extends Controller
           'time_elapsed' => $seconds,
           'end_at' => null
       ]);
+      ActivityLog::create_activity_log('update', 'Assign Exam Student', $assign_exam_student_id);         
       return \Response::json(['status' => 'true', 'success'=> 'Reset Exam', 'success_details'=> 'Exam reset successfully.']);
     }
     else
@@ -5460,6 +5629,7 @@ class ExamSetupController extends Controller
           {
             $counter++;
             DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assigned_student->assign_exam_student_id)->update(['attendence_status_in_centre'=>'i']);
+            ActivityLog::create_activity_log('update', 'Assign Exam Student', $assigned_student->assign_exam_student_id);         
           }
         }
         DB::commit();
@@ -5577,7 +5747,9 @@ class ExamSetupController extends Controller
           {
             $assignExamStudent = DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->first();
             DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->update(['attendence_status_in_centre'=>'p']);
+            ActivityLog::create_activity_log('update', 'Assign Exam Student', $assign_exam_student_id);         
             StudentExaminationModel::init_student_exam($assignExamStudent->student_id,$examination_id);
+            ActivityLog::create_activity_log('create', 'Student Exam', '-100');         
           }
           DB::commit();
 
@@ -6098,6 +6270,7 @@ ON
               $data = ExaminationModel::findOrFail($request->examination_id);
               $data->sms_gate_data_approve_status = $request->status;
               $data->save();
+              ActivityLog::create_activity_log('update', 'Exam', $request->examination_id);          
               DB::commit();
               $status_change = ['module'=>__('adminstaticword.Examination'),'title'=>$data->title];
               return response()->json(['success' => ($data->sms_gate_data_approve_status == 'i' ? __('adminstaticword.Status').' '.__('adminstaticword.Change').'-'.__('adminstaticword.Initial') :
@@ -6280,6 +6453,7 @@ ON
 
       $questions = $questions->where('adm_tran_examination.examination_id',$examination_id);
       $questions = $questions->where('u.user_type','s');
+      $questions = $questions->whereNotNull('aes.start_time');
 
       $programs = $questions->selectRaw("u.id as user_id,concat(u.fname,' ',if(u.mname,u.mname,' '),' ',u.lname) as name,u.email,aes.assign_exam_student_id,u.mobile,aes.is_sent_mail")->get();
 
@@ -6360,12 +6534,14 @@ ON
       DB::beginTransaction();
       try {
           ExaminationResultDetailsModel::where('examination_id',$examination_id)->delete();
+          ActivityLog::create_activity_log('delete', 'Exam Result Details', '-100');          
 
           DB::statement("update adm_tran_assign_exam_student as aes  set aes.is_result_publish = 'n' WHERE  aes.examination_id ='".$examination_id."'");
 
          // DB::statement("update  adm_tran_examination  set result_process_status = 'p' WHERE  examination_id ='".$examination_id."'");
 
-          ExaminationResultDetailsModel::prepare_exam_result($examination_id);
+          ExaminationResultDetailsModel::re_process_prepare_exam_result($examination_id);
+          ActivityLog::create_activity_log('update', 'Exam Result Details', '-100');          
 
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> 'Result Process', 'success_details'=> 'Result reprocess status successfully.']);
@@ -6376,6 +6552,29 @@ ON
       }
     }
 
+  }
+
+  public function delete_exam(Request $request,$examination_id)
+  {
+    if($request->ajax()) {
+      DB::beginTransaction();
+      try {
+
+        $examdetails = ExaminationModel::where('examination_id', $examination_id)->first();
+          $is_delete =  DB::table('adm_tran_examination as t1')
+          ->leftJoin('adm_tran_examination_question as eq', 'eq.examination_id', '=', 't1.examination_id')
+          ->leftJoin('adm_tran_assign_exam_student as aes', 'aes.examination_id', '=', 't1.examination_id')
+          ->where('t1.examination_id', $examination_id)
+          ->delete();
+          ActivityLog::create_activity_log('delete', 'Exam', $examination_id);         
+          DB::commit();
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Exam')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$examdetails->name])]);
+      }   
+      catch(Exception $e) {   
+          DB::rollback(); 
+          return back();
+      }
+    }
   }
 
   

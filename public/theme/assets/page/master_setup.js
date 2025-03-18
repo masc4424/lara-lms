@@ -2,14 +2,22 @@
 var header_code = $('.card-datatable.active').data('header'),
     page = $('.card-datatable.active').data('page'),
     ajaxUrl = $('.card-datatable.active').data('ajax-url'),
+    emptyTitle = $('.card-datatable.active').data('empty-title'),
+    emptySubTitle = $('.card-datatable.active').data('empty-subtitle'),
     dt_ajax_table = '.datatables-'+header_code;
 
 //Datatable
 $(function () {
-  if (dt_ajax_table.length>0) {
+  if ($(dt_ajax_table).length>0) {
+    var emptyTableHtml  = '<div class="card-body">';
+        emptyTableHtml += (emptyTitle) ? '<h5 class="card-title">'+emptyTitle+'</h5>' : '';
+        emptyTableHtml += (emptySubTitle) ? '<p class="card-text">'+emptySubTitle+'</p>' : '';
+        emptyTableHtml += $('#add_button_'+header_code).html();
+        emptySubTitle  += '</div>';
     var config = {
       url: ajaxUrl,
       language: {
+        emptyTable: emptyTableHtml,
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       data: {
@@ -115,12 +123,12 @@ $(function () {
     else if(header_code=='master_setup_po'){
       config.columns = [
         {data: 'name', name: 'name', className: 'text-wrap'},
-        {data: 'is_active', name: 'is_active'},
-        {data: 'academic_struct_name', name: 'academic_struct_name', orderable: false}, 
+        {data: 'po_status_count', name: 'po_status_count'},
+        {data: 'po_count', name: 'po_count', orderable: false}, 
         {data: 'action', name: 'action', orderable: false, searchable: false, className: "text-center"}
       ];
       config.columnDefs= [
-        {
+        {/*
           targets: 1,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
@@ -134,7 +142,7 @@ $(function () {
             return (
               '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
             );
-          }
+          }*/
         },
         { 
           targets: 1, 
@@ -180,8 +188,16 @@ $(function () {
     header_code = $(e.target).data("header");
     dt_ajax_table = '.datatables-'+header_code;
     page = $('.card-datatable[data-header="'+header_code+'"]').data('page');
+    emptyTitle = $('.card-datatable[data-header="'+header_code+'"]').data('empty-title');
+    emptySubTitle = $('.card-datatable[data-header="'+header_code+'"]').data('empty-subtitle');
+    var emptyTableHtml  = '<div class="card-body">';
+        emptyTableHtml += (emptyTitle) ? '<h5 class="card-title">'+emptyTitle+'</h5>' : '';
+        emptyTableHtml += (emptySubTitle) ? '<p class="card-text">'+emptySubTitle+'</p>' : '';
+        emptyTableHtml += $('#add_button_'+header_code).html();
+        emptySubTitle  += '</div>';
     config.url = $('.card-datatable[data-header="'+header_code+'"]').data('ajax-url')
     config.language = {
+      emptyTable: emptyTableHtml,
       searchPlaceholder: "Search "+page.toLowerCase()+" here",
     };
     config.data = {
@@ -287,12 +303,12 @@ $(function () {
     else if(header_code=='master_setup_po'){
       config.columns = [
         {data: 'name', name: 'name', className: 'text-wrap'},
-        {data: 'is_active', name: 'is_active'},
-        {data: 'academic_struct_name', name: 'academic_struct_name', orderable: false}, 
+        {data: 'po_status_count', name: 'po_status_count'},
+        {data: 'po_count', name: 'po_count', orderable: false}, 
         {data: 'action', name: 'action', orderable: false, searchable: false, className: "text-center"}
       ];
       config.columnDefs= [
-        {
+        {/*
           targets: 1,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
@@ -306,7 +322,7 @@ $(function () {
             return (
               '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
             );
-          }
+          }*/
         },
         { 
           targets: 1, 
@@ -515,6 +531,54 @@ $(function () {
       customClass: {
         confirmButton: 'btn btn-primary me-3',
         cancelButton: 'btn btn-label-secondary'
+      },
+      buttonsStyling: false
+    }).then(function (result) {
+      if (result.value) {
+        $.ajax({
+          url: action,
+          data: data,
+          type: 'POST',
+          success: function(response) {
+            if(response.error) {
+              toastr.error(response.error);
+            } else {
+              loadDT(dt_ajax_table, config);
+              Swal.fire({
+                title: response.success,
+                text:  response.success_details,
+                icon: 'success',
+                customClass: {
+                  confirmButton: 'btn btn-primary'
+                },
+                buttonsStyling: false
+              }); 
+            }
+          },
+          error: function(XMLHttpRequest, textStatus, errorThrown) {
+            toastr.error("Something went wrong! Please try again");
+          }
+        });
+      }
+    });    
+  });
+
+  $(document).on('submit', '.form-delete-for-allpo-by-degree', function(event) {
+    event.preventDefault();
+    var text = $(this).data('title'),
+        data = $(this).serialize(),
+        action = $(this).attr('action');
+    Swal.fire({
+      title: 'Are You Sure ?',
+      html: '<p>Deleting POs will also remove COs mapped in the courses assigned in all the programs of '+ text +' Degree.</p>',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Remove it',
+      cancelButtonText: 'No, Don’t Remove',
+      customClass: {
+        confirmButton: 'btn bg-label-primary',
+        cancelButton: 'btn btn-primary me-3',
+        title: 'text-danger'
       },
       buttonsStyling: false
     }).then(function (result) {

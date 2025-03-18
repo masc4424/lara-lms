@@ -24,6 +24,7 @@ use App\DegreeTypeModel;
 use App\SpecializationModel;
 use App\Setting;
 use App\Models\UniversityProgramCourseModel;
+use App\CommonModel;
 
 
 class SchoolController extends Controller
@@ -35,10 +36,20 @@ class SchoolController extends Controller
    */
   public function index(Request $request)
   {
+
+
     if ($request->ajax()) {
+
+      $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+
       try
       {
-        $school = AcademicStructModel::where(['academic_type_id' => 1, 'client_id' => Auth::user()->client_id, 'is_active' => 'y'])->select(['academic_type_id','name as school_name', 'code','academic_struct_id as school_id']);
+        $school = AcademicStructModel::where(['academic_type_id' => 1, 'client_id' => Auth::user()->client_id, 'is_active' => 'y']);
+        if(!empty($parentChildAccount))
+        {
+          $school = $school->whereIn('academic_struct_id',$parentChildAccount);
+        }
+        $school = $school->select(['academic_type_id','name as school_name', 'code','academic_struct_id as school_id']);
         
         if($request->input('search.value')){
           $school = $school->get();
@@ -69,7 +80,7 @@ class SchoolController extends Controller
       if(!permissionCheck(['center_list', 'All Permission'])){
         return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
       }
-      return view(view_admin.'.school.index');
+      return view(theme_admin.'.school.index');
     }
   }
   
@@ -110,9 +121,12 @@ class SchoolController extends Controller
         return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
       }
       $this->data['school_id'] = $school_id;
+      $this->data['school'] = AcademicStructModel::where(['academic_type_id' => 1, 'academic_struct_id' => $school_id ,'client_id' => Auth::user()->client_id, 'is_active' => 'y'])->first();
+      $centre_name = $this->data['school']->name;
+      $this->data['centre_name'] = $centre_name;
       $this->data['parent_title'] = __('adminstaticword.School');
       $this->data['route_list'] = route('school.index');
-      return view(view_admin.'.school.department_list',$this->data);
+      return view(theme_admin.'.school.department_list',$this->data);
     }
   }
 

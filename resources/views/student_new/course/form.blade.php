@@ -42,6 +42,13 @@
           {{ __('adminstaticword.Course') }} {{ __('adminstaticword.Content') }}
         </a>
       </li>
+      @if(permissionCheck(['student_view_progress','All Permission']))
+      <li class="nav-item">
+        <a href="{{route('student.course.progress',$row->id)}}" class="nav-link {{ Nav::isResource('student/course/progress') }}" role="tab">
+          {{ __('adminstaticword.Progress') }}
+        </a>
+      </li>
+      @endif
       <!-- <li class="nav-item">
         <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#navs-justified-examination" aria-controls="navs-justified-home" aria-selected="true">
           Examinations
@@ -52,6 +59,13 @@
           Quizzes & Assignments
         </button>
       </li> -->
+      @if(permissionCheck(['student_view_projects','All Permission']))
+      <li class="nav-item">
+        <a href="{{route('student.course.projects',$row->id)}}" class="nav-link {{ Nav::isResource('student/course/projects') }}" role="tab">
+          Projects
+        </a>
+      </li>
+      @endif
       <li class="nav-item">
         <a href="{{route('student.course.announcement',$row->id)}}" class="nav-link {{ Nav::isResource('student/course/announcement') }}" role="tab">
           {{__('adminstaticword.Announcements')}}
@@ -68,7 +82,7 @@
           {{__('adminstaticword.Outcomes')}}
         </a>
       </li>
-      @endif
+     @endif
       <li class="nav-item">
         <a href="{{route('student.course.quizzes',$row->id)}}" class="nav-link {{ Nav::isResource('student/course/quizzes') }}" role="tab">
           {{__('adminstaticword.Quizzes')}}

@@ -210,7 +210,7 @@ $(function () {
       type:"get",
       url: ajaxFormUrl,
       dataType : "json",
-      beforeSend:function(){ 
+      beforeSend:function(){
         $('.modal[data-id="commonModal"] .modal-title').html(title);
         $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
         $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);

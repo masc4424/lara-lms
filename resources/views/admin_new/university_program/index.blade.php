@@ -42,6 +42,9 @@
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{__('adminstaticword.university_program')}}</h5>
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
+        @if(permissionCheck(['program_export','All Permission']))
+        <button type="button" class="btn btn-label-primary waves-effect form-export" data-title="Export {{__('adminstaticword.university_program')}} as xls file" data-action="{{route('universityprogram.export_criteria')}}"><i class="ti ti-file-export me-1"></i> Export {{__('adminstaticword.university_program')}}</button>
+        @endif
         @if(permissionCheck(['program_create','All Permission']))
         <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" 
           data-bs-toggle="popover"
@@ -85,11 +88,28 @@
         aria-labelledby="headingTwo"
         data-bs-parent="#accordionExample">
         <div class="accordion-body">
-          <div class="row justify-content-center1">
-            <div class="col-md-6 mb-4">
+          <div class="row">
+            
+            <div class="col-md-3 mb-4">
+              <select id="academic_struct_id" name="academic_struct_id" class="form-select select2" data-allow-clear="true" data-placeholder="Account">
+                <option value="">Account</option>
+                @foreach($academic_structure as $strc)
+                  <option value="{{$strc->academic_struct_id}}">{{$strc->name}}</option>
+                @endforeach
+              </select>
+            </div>
+            <div class="col-md-3 mb-4">
+              <select id="award_id" name="award_id" class="form-select select2" data-allow-clear="true" data-placeholder="Level of Study">
+                <option value="">Level of Study</option>
+                @foreach($awards as $award)
+                <option value="{{$award->award_id}}">{{$award->name}}</option>
+                @endforeach
+              </select>
+            </div>
+            <div class="col-md-3 mb-4">
               <input type="text" name="name" id="name" value="" placeholder="Name" class="form-control" maxlength="30">
             </div>
-            <div class="col-md-6 mb-4">
+            <div class="col-md-3 mb-4">
               <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="All Statuses">
                 <option value="">Status</option>
                 <option value="y">Active</option>
@@ -109,7 +129,7 @@
   </div>
 </div>
 <div class="card">
-  <div class="card-datatable table-responsive" data-ajax-url="{{route('universityprogram.index')}}" data-page="{{__('adminstaticword.university_program')}}">
+  <div class="card-datatable table-responsive overflow-visible" data-ajax-url="{{route('universityprogram.index')}}" data-page="{{__('adminstaticword.university_program')}}">
     <table class="datatables-ajax table">
       <thead>
         <tr>

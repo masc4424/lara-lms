@@ -35,7 +35,7 @@ class Course extends Model
     protected $table = 'courses';  
 
     protected $fillable = [
-        'category_id','childcategory_id','subcategory_id', 'language_id', 'client_id', 'academic_group_id', 'academic_struct_id', 'course_template_header_id', 'is_teacher_specific_content','user_id', 'title', 'course_code', 'short_detail', 'detail', 'course_credits', 'price', 'discount_price','day','video', 'video_url', 'featured','requirement','url','slug','is_active','preview_image', 'type', 'preview_type', 'duration', 'duration_type', 'instructor_revenue', 'involvement_request', 'refund_policy_id', 'assignment_enable', 'appointment_enable', 'certificate_enable', 'course_tags', 'level_tags', 'reject_txt','have_theory_marks','theory_marks','have_practical_marks','practical_marks','have_viva_marks','viva_marks','have_internal_marks','internal_marks','course_type_id','award_id','l','t','p','contain_seperation'
+        'category_id','childcategory_id','subcategory_id', 'language_id', 'client_id', 'academic_group_id', 'academic_struct_id', 'course_template_header_id', 'is_teacher_specific_content','user_id', 'title', 'course_code', 'short_detail', 'detail', 'course_credits', 'price', 'discount_price','day','video', 'video_url', 'featured','requirement','url','slug','is_active','preview_image', 'type', 'preview_type', 'duration', 'duration_type', 'instructor_revenue', 'involvement_request', 'refund_policy_id', 'assignment_enable', 'appointment_enable', 'certificate_enable', 'course_tags', 'level_tags', 'reject_txt','is_student_assign_semester_split','course_type_id','award_id','l','t','p','contain_seperation'
     ];
 
     protected $casts = [
@@ -167,9 +167,9 @@ class Course extends Model
 
         if(Auth::User()->user_type == 't')
         {
-            $results = $results->join('adm_trn_course_user as cu',function($join){
+            $sql = $sql->join('adm_trn_course_user as cu',function($join){
                 $join->on('cu.course_id','courses.id')
-                ->where('courses.user_id',Auth::User()->id);
+                ->where('cu.user_id',Auth::User()->id);
             });
         }
 
@@ -198,6 +198,54 @@ class Course extends Model
         $sql = $sql->where('courses.is_active','y');
 
         $sql= $sql->pluck('courses.title','courses.id');
+        $result = $sql->all();
+
+        
+        return $result;
+
+
+    }
+
+    public static function programTermMstCourse($program_id = null,$term_id=null)
+    {
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+        $sql = new Course();
+
+        if(Auth::User()->user_type == 't')
+        {
+            $sql = $sql->join('adm_trn_course_user as cu',function($join){
+                $join->on('cu.course_id','courses.id')
+                ->where('cu.user_id',Auth::User()->id);
+            });
+        }
+
+
+        $sql = $sql->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id');
+
+        $sql = $sql->join('adm_mst_university_program_course_semester as upcs','upcs.university_program_course_id','upc.university_program_course_id');
+
+
+        $sql = $sql->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id');
+
+        $sql = $sql->join('adm_mst_courses as mc','mc.mst_courses_id','courses.mst_courses_id');
+
+        if(!empty($parentChildAccount))
+        {
+        $sql = $sql->whereIn('up.academic_struct_id',$parentChildAccount);
+        }  
+        if($program_id)
+        {
+            $sql = $sql->where('upcs.program_id',$program_id);
+
+        }
+        if($term_id)
+        {
+            $sql = $sql->where('courses.term_id',$term_id);
+        }
+        $sql = $sql->where('courses.client_id',Auth::User()->client_id);
+        $sql = $sql->where('courses.is_active','y');
+
+        $sql= $sql->pluck('mc.course_name','mc.mst_courses_id');
         $result = $sql->all();
 
         

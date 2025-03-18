@@ -14,7 +14,7 @@ use Hash;
 
 use App\User;
 use App\Models\Api\AiAttendanceModel;
-
+use App\Models\ActivityLog;
 use App\Helpers\ImageHelper;
 
 class UserController extends BaseController
@@ -58,6 +58,12 @@ class UserController extends BaseController
 				if($user){
 					$user->update($updateData);
 					$user->save();
+          /*Activity Log Start*/
+          $logInfo['referral_id'] = Auth::user()->id;
+          $logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+          $logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+          ActivityLog::create_activity_logAPI('update', 'User', $logInfo);
+          /*Activity Log End*/
 					return $this->sendResponse('','', 'array');
 				}
 			}
@@ -76,31 +82,40 @@ class UserController extends BaseController
 		try {
 			$user = User::whereId(Auth::user()->id)->first();
 			if($request->file('profile_image')) {
-
 				$file = $request->file('profile_image');
-				
         //Sync with AI
-        $response = AiAttendanceModel::syncProfileImageToAI(Auth::user()->id,$request->file('profile_image'));
-        //Upload image
-        $filename = ImageHelper::file_upload($file,'profile_img',$user->user_img);
-				
-				//Update DB Data
-				$updateData = array(
-					'user_img' => $filename,
-          'user_img_sync_with_ai' => (isset($response['success']) && $response['success']) ? 'y' : 'n',
-					'updated_by' => Auth::user()->id
-				);
-				//Update Query
-				if($user){
-					$user->update($updateData);
-					$user->save();
-					return $this->sendResponse('','', 'array');
-				}
+        $response = AiAttendanceModel::syncProfileImageToAI(Auth::user()->id,$file);
+        if($response['success'])
+        {
+          //Upload image
+          $filename = ImageHelper::file_upload($file,'profile_img',$user->user_img);
+          
+          //Update DB Data
+          $updateData = array(
+            'user_img' => $filename,
+            'user_img_sync_with_ai' => ($response['success']==1) ? 'y' : 'n',
+            'updated_by' => Auth::user()->id
+          );
+          //Update Query
+          if($user){
+            $user->update($updateData);
+            $user->save();
+            /*Activity Log Start*/
+            $logInfo['referral_id'] = Auth::user()->id;
+            $logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+            $logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+            ActivityLog::create_activity_logAPI('update', 'User', $logInfo);
+          /*Activity Log End*/
+            return $this->sendResponse('','', 'array');
+          }
+        }
+        else
+        {
+          return $this->sendError($response['msg'], 415);
+        }
 			} else {
 				if(!empty($user->user_img)){
-					if(file_exists(AWS_PATH.'/profile_img/'.$user->user_img)){
-						unlink(AWS_PATH.'/profile_img/'.$user->user_img);
-					}
+          ImageHelper::file_remove('profile_img',$user->user_img);
 				}
 				//Update DB Data
 				$updateData = array(
@@ -144,6 +159,12 @@ class UserController extends BaseController
 					if($user){
 						$user->update(['password' => Hash::make($request->newPassword)]);
 						$user->save();
+						/*Activity Log Start*/
+            $logInfo['referral_id'] = Auth::user()->id;
+            $logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+            $logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+            ActivityLog::create_activity_logAPI('password_update', 'User', $logInfo);
+						/*Activity Log End*/
 						return $this->sendResponse('','', 'array');
 					}
 				}
@@ -314,7 +335,14 @@ class UserController extends BaseController
         {
           DB::commit();       
 
-          DB::select('call parent_to_child_account_structure_mobile('.Auth::User()->id.')');          
+          DB::select('call parent_to_child_account_structure_mobile('.Auth::User()->id.')');    
+					
+					/*Activity Log Start*/
+					$logInfo['referral_id'] = Auth::user()->id;
+					$logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+					$logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+					ActivityLog::create_activity_logAPI('update_role', 'User', $logInfo);
+					/*Activity Log End*/
 
           return $this->sendResponse('','', 'array');
         }

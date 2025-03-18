@@ -104,8 +104,6 @@
     </div>
     <div class="row">
       <div class="col-12">
-        <form id="validation-form" class="g-3" method="post" enctype="multipart/form-data">
-          {{ csrf_field() }}
           <div class="card mt-3">
             <div class="card-body">
 
@@ -126,7 +124,7 @@
                       </h2>
                       
                       <div id="accordionOne_{{$key}}" class="accordion-collapse collapse @if ($counter == 1) show @else  @endif" data-bs-parent="#accordionExample" style="">
-                        <div class="accordion-body">
+                        <div class="accordion-body  table-responsive">
 
                           <div class="col-12">
                             <div class="d-flex align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
@@ -144,6 +142,7 @@
                                     <th class="text-truncate">{{ __('adminstaticword.Terms') }}</th>
                                   {{--  <th class="text-truncate">{{ __('adminstaticword.Programs') }}</th> !--}}
                                     <th class="text-truncate">{{ __('adminstaticword.Courses') }}</th>
+                                    <th class="text-truncate">{{ __('adminstaticword.Action') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -152,6 +151,19 @@
                                 <td class="text-truncate" rowspan="">{{$value->term_name}}</td>
                                 {{--<td class="text-truncate prog_class">{{$value->program_name}}</td> !--}}
                                 <td class="text-truncate">{{$value->title}}</td>
+                                <td class="text-truncate">
+                                  @if(isset($value->course_student_id))
+                                  <div class="d-inline-block">
+                                    <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                                      <div class="dropdown-menu dropdown-menu-end m-0">
+                                        <form class="form-delete" id="form_delete_{{$value->course_student_id}}"  data-title="Course" action="{{ route('student.course_details.delete',$value->course_student_id) }}" method="post">
+                                          {{csrf_field()}}
+                                          <button type="submit" class="dropdown-item text-danger">Delete</button>
+                                        </form>
+                                      </div>
+                                  </div>
+                                  @endif
+                                </td>
                               </tr>
                               @endforeach
                             </tbody>
@@ -166,7 +178,6 @@
 
             </div>
           </div>
-        </form>
       </div>
     </div>
   </div>
@@ -181,7 +192,7 @@ var page = "{{ $title }}",
     isStudent = "{{ $is_student }}",
     requiredRole = "{{ $required_role }}";
 </script>
-
 <script src='{{asset(theme."assets/page/user.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/student_course_details.js?v=".time())}}'></script>
 
 @endsection

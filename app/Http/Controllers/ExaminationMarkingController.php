@@ -17,6 +17,7 @@ use App\StudentExaminationModel;
 use App\ExaminationConfigurationDetailsModel;
 use App\AssignExamStudentModel;
 use App\AssignExamTeacherStudentModel;
+use App\Models\ActivityLog;
 use App\Helpers\ImageHelper;
 
 class ExaminationMarkingController extends Controller
@@ -28,6 +29,9 @@ class ExaminationMarkingController extends Controller
     }
     $teacherId = Auth::User()->id;
     $assignExamStudentId = $id;
+
+    ExaminationModel::checkGrammer($assignExamStudentId);
+
     $exam_method = AssignExamStudentModel::join('adm_tran_examination as e', 'e.examination_id', '=', 'adm_tran_assign_exam_student.examination_id')->where('adm_tran_assign_exam_student.assign_exam_student_id',$assignExamStudentId)->first('e.exam_method')->exam_method;
     if($exam_method == 'on') {
       $exam_summary = DB::table(function ($query) use($assignExamStudentId) {
@@ -37,7 +41,9 @@ class ExaminationMarkingController extends Controller
           'e.examination_id',
           'e.exam_configuration_id',
           'e.name as exam_name',
-          'en.name as examination_name',
+          'e.name as examination_name',
+          'e.exam_type',
+          'e.result_process_status',
           'ec.total_marks',
           'aes.assign_exam_student_id',
           'e.question_paper_uploaded_file',
@@ -59,7 +65,7 @@ class ExaminationMarkingController extends Controller
         ->where('aes.assign_exam_student_id', '=', $assignExamStudentId);
       }, 't1')
       ->join('adm_mst_examination_configuration_details AS ecd', 'ecd.examination_configuration_id', '=', 't1.exam_configuration_id')
-      ->join('courses AS c', 'c.id', '=', 'ecd.course_id')
+      ->leftjoin('courses AS c', 'c.id', '=', 'ecd.course_id')
       ->select(
         't1.*',
         DB::raw('SUM(ecd.max_attempt_question) AS total_question'),
@@ -67,12 +73,14 @@ class ExaminationMarkingController extends Controller
       )
       ->first();
 
+
+
       $question_groups =  DB::table('adm_mst_examination_configuration_details as ecd')
             ->join('adm_tran_examination_question as eq', 'eq.examination_configuration_details_id', '=', 'ecd.examination_configuration_details_id')
             ->join('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
             ->join('adm_mst_examination_configuration', 'adm_mst_examination_configuration.examination_configuration_id', '=', 'ecd.examination_configuration_id')
             ->join('adm_tran_examination', 'adm_tran_examination.exam_configuration_id', '=', 'adm_mst_examination_configuration.examination_configuration_id')
-            ->where('q.question_type_id', 6)
+            ->whereIN('q.question_type_id', [6,12])
             ->where('adm_tran_examination.examination_id', $exam_summary->examination_id)
             ->groupBy('ecd.examination_configuration_details_id')
             ->select(
@@ -81,7 +89,15 @@ class ExaminationMarkingController extends Controller
               'ecd.max_attempt_question'
             )
             ->get();
-      $questions =  DB::table('adm_tran_student_examination as se')
+            $student_exam_exists = DB::table('adm_tran_student_examination')
+          ->where('assign_exam_student_id', $exam_summary->assign_exam_student_id)
+          ->exists();
+      
+      $table_name = $student_exam_exists ? 'adm_tran_student_examination' : 'adm_tran_student_examination_final';
+      //$questions =  DB::table('adm_tran_student_examination as se')
+      $questions = DB::table($table_name . ' as se')
+      
+
         ->join('adm_tran_examination_question AS eq', function ($join) use($exam_summary) {
           $join->on('se.examination_configuration_details_id', '=', 'eq.examination_configuration_details_id')
             ->on('se.question_id', '=', 'eq.question_id')
@@ -93,8 +109,9 @@ class ExaminationMarkingController extends Controller
               ->on('rd.question_id', '=', 'eq.question_id')
               ->where('rd.assign_exam_student_id', $exam_summary->assign_exam_student_id);
         })
+        ->leftjoin('adm_tran_student_examination_ai_respone as ai_re','se.student_examination_id','ai_re.student_examination_id')
         ->where('eq.examination_id', $exam_summary->examination_id)
-        ->where('q.question_type_id', 6)
+        ->whereIN('q.question_type_id', [6,12])
         ->orderBy('se.sequence_number')
         ->select(
           'eq.examination_question_id',
@@ -102,16 +119,24 @@ class ExaminationMarkingController extends Controller
           'eq.question_id',
           'se.sequence_number as label_text',
           'q.question_txt',
+          'q.question_img',
           'q.question_type_id',
           'eq.weightage',
           'se.desc_ans1',
           'se.desc_ans2',
+          'ai_re.coloured_original_ans1',
+          'ai_re.coloured_predicted_ans1',
           'eq.negative_marks',
           DB::raw('IF(rd.result_details_id, 1, 0) AS question_checked'),
           'rd.weightage as student_score'
         )
         ->get();
     } else {
+
+
+
+
+
       $exam_summary = DB::table(function ($query) use($assignExamStudentId) {
         $query->select(
                 'aes.assign_exam_student_id',
@@ -121,6 +146,8 @@ class ExaminationMarkingController extends Controller
                 'aes.examination_schedule_details_id',
                 'frqp.registration_no',
                 'e.examination_id',
+                'e.exam_type',
+                'e.result_process_status',
                 'e.exam_configuration_id',
                 'qps.name AS question_paper_set',
                 'ec.total_marks',
@@ -154,6 +181,9 @@ class ExaminationMarkingController extends Controller
               'ess.full_name AS student_name'
           )
           ->first();
+
+
+          
   
           
           $question_groups = DB::table('adm_mst_examination_configuration_details as ecd')
@@ -174,9 +204,10 @@ class ExaminationMarkingController extends Controller
             'eq.question_id',
             DB::raw("CONCAT(qsr.sl_no,'.',COALESCE(CONCAT(qlable.lebel_txt,'.'), ''),eq.off_line_question_sl) AS label_text"),
             'q.question_txt',
+            'q.question_img',
             'q.question_type_id',
             'eq.weightage',
-            DB::raw("'' AS desc_ans1, '' AS desc_ans2"),
+            DB::raw("'' AS desc_ans1, '' AS desc_ans2,'' as coloured_original_ans1,'' AS coloured_predicted_ans1"),
             'eq.negative_marks',
             DB::raw('IF(rd.result_details_id, 1, 0) AS question_checked'),
             'rd.weightage as student_score'
@@ -191,6 +222,8 @@ class ExaminationMarkingController extends Controller
           })
           ->where('eq.examination_id', $exam_summary->examination_id)
           ->get();
+
+          
     }
     $serial_questions = [];
     foreach($question_groups as $question_group)
@@ -208,6 +241,11 @@ class ExaminationMarkingController extends Controller
     $this->data['exam_method'] = $exam_method;
     $this->data['question_file'] = '';
     $this->data['pdf_file'] = '';
+    $this->data['img_file'] = '';
+    $this->data['docx_file'] = '';
+    $this->data['xlsx_file'] = '';
+    $this->data['ppt_file'] = '';
+
     if(!empty($exam_summary->question_paper_uploaded_file)){
       if(ImageHelper::file_exists_check($exam_summary->question_paper_uploaded_file)){
         $this->data['question_file'] = URL::to('/').AWS_PATH_SHOW.'/'.$exam_summary->question_paper_uploaded_file;
@@ -217,8 +255,34 @@ class ExaminationMarkingController extends Controller
       if(ImageHelper::file_exists_check('student_ans_files/'.$exam_summary->annoted_file)){
 
         $filePath =  $exam_summary->annoted_file;
-
-        $this->data['pdf_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+        $fileExtension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+        switch ($fileExtension) {
+          case 'pdf':
+              $this->data['pdf_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+              break;
+          case 'png':
+            $this->data['img_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+            break;
+          case 'jpg':
+            $this->data['img_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+            break;
+          case 'jpeg':
+            $this->data['img_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+            break;
+          case 'svg':
+            $this->data['img_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+            break;
+          case 'docx':
+              $this->data['docx_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+              break;
+          case 'xlsx':
+              $this->data['xlsx_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+              break;
+          case 'ppt':
+              $this->data['ppt_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+              break;
+        }
+       // $this->data['pdf_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
 
         //$this->data['pdf_file'] = URL::to('/').AWS_PATH_SHOW.'/'.$exam_summary->annoted_file;
       }
@@ -228,14 +292,57 @@ class ExaminationMarkingController extends Controller
         if(ImageHelper::file_exists_check('student_ans_files/'.$exam_summary->all_question_one_file_upload)){
 
         $filePath =  $exam_summary->all_question_one_file_upload;
+        $fileExtension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+        switch ($fileExtension) {
+          case 'pdf':
+              $this->data['pdf_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+              break;
+          case 'png':
+            $this->data['img_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+            break;
+          case 'jpg':
+            $this->data['img_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+            break;
+          case 'jpeg':
+            $this->data['img_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+            break;
+          case 'svg':
+            $this->data['img_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+            break;
+          case 'docx':
+              $this->data['docx_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+              break;
+          case 'xlsx':
+              $this->data['xlsx_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+              break;
+          case 'ppt':
+              $this->data['ppt_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+              break;
+        }
         
-        $this->data['pdf_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+        //$this->data['pdf_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
         }
         //dd(        $this->data['pdf_file']);
       }
+      //dd($serial_questions);
     $this->data['question_groups'] = $question_groups;
     $this->data['questions'] = $serial_questions;
-    $this->data['assignExamStudentId'] = $assignExamStudentId;
+    $this->data['assignExamStudentId'] = $assignExamStudentId; 
+    if (Auth::user()->user_type == 't') {
+      $data = DB::table('adm_tran_assign_exam_teacher_student')
+          ->where('assign_exam_teacher_student_id', $exam_summary->examination_id)
+          ->first();
+      if ($data) {
+        $exam_type_ = ($exam_summary->exam_type=='a') ? 'teacher.assignments.student_summary' : 'teacher.examination.student_summary';
+        $this->data['back_route'] = route($exam_type_, ['id' => $data->assign_exam_teacher_student_id]);
+      } else {
+        $exam_type_ = ($exam_summary->exam_type=='a') ? 'teacher.assignments' : 'teacher.examination.index';
+        $this->data['back_route'] = route($exam_type_);
+      }
+    }
+    else {
+      $this->data['back_route'] = route('admin.index');
+    }
     if($request->ajax()) 
     {
       $formHtml = view('evaluation.marking_popup',$this->data)->render();
@@ -254,34 +361,45 @@ class ExaminationMarkingController extends Controller
     $exam_configuration_id = $request->exam_configuration_id;
     $examination_schedule_details_id = $request->examination_schedule_details_id;
     $registration_no = $request->registration_no;
+    $assign_exam_student = DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->first();
     try {
       foreach($request->questions as $question)
       {
+        if((int)$question['question_marks']<=0) {
+          $answer_status = 'i';
+        } else if($question['question_marks']<$question['weightage']) {
+          $answer_status = 'p';
+        } else {
+          $answer_status = 'c';
+        }
         $insert_inputs = [
           'assign_exam_student_id' => $assign_exam_student_id,
           'examination_id' => $examination_id,
           'exam_configuration_id' => $exam_configuration_id,
           'examination_configuration_details_id' => $question['examination_configuration_details_id'],
+          'student_id' => $assign_exam_student->student_id ? $assign_exam_student->student_id : 0,
           'question_id' => $question['question_id'],
           'question_type_id' => $question['question_type'],
+          'answer_status' => $answer_status,
           'weightage' => $question['question_marks'],
           'created_by' => $teacherId
         ];
         $update_inputs = [
           'weightage' => $question['question_marks'],
+          'answer_status' => $answer_status,
           'updated_by' => $teacherId
         ];
         $result_object = DB::table('adm_tran_result_details')->where('assign_exam_student_id',$assign_exam_student_id)->where('question_id',$question['question_id']);
         if($result_object->exists())
         {
+          $updateId = $result_object->first()->result_details_id;
           $result_object->update($update_inputs);
+          ActivityLog::create_activity_log('update', 'Result Details', $updateId);
         }
         else
         {
-          if($question['question_marks'])
-          {
-            DB::table('adm_tran_result_details')->insert($insert_inputs);
-          }
+          $insertId = DB::table('adm_tran_result_details')->insertGetId($insert_inputs);
+          ActivityLog::create_activity_log('create', 'Result Details', $insertId); 
         }
       }
       /*update status :  p = Partial Complete, c = Complete*/
@@ -309,10 +427,13 @@ class ExaminationMarkingController extends Controller
         if($result_final_object->exists())
         {
           $result_final_object->update($update_tab2_inputs);
+          ActivityLog::create_activity_log('update', 'Tab2 Details', '-100');
+
         }
         else if($examination_schedule_details_id > 0)
         {
-          DB::table('adm_tran_tab2')->insert($insert_tab2_inputs);
+          $insertId = DB::table('adm_tran_tab2')->insertGetId($insert_tab2_inputs);
+          ActivityLog::create_activity_log('create', 'Tab2 Details', $insertId); 
         }
       }        
       
@@ -356,6 +477,8 @@ class ExaminationMarkingController extends Controller
       //Update Query
       AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->update($update_data);
       echo 1;
+      ActivityLog::create_activity_log('update', 'Assign Exam Student', $assign_exam_student_id);
+
     }
   }
 }

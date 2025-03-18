@@ -25,7 +25,7 @@ use App\CourseUser;
 use App\CommonModel;
 use App\UniversityProgramModel;
 use App\CourseSectionUnprogramModel;
-
+use App\Models\ActivityLog;
 
 class CourseSectionController extends Controller
 {
@@ -322,8 +322,8 @@ class CourseSectionController extends Controller
 
       $this->data['title'] = __('adminstaticword.Sections');
       $this->data['custom_js'] = 'course_sections.js';
-      $this->data['tab_content'] = view(view_admin.'.course.tabs.sections', $this->data)->render();
-      return view(view_admin.'.course.form', $this->data);
+      $this->data['tab_content'] = view(theme_admin.'.course.tabs.sections', $this->data)->render();
+      return view(theme_admin.'.course.form', $this->data);
     }
   }
  
@@ -367,7 +367,7 @@ class CourseSectionController extends Controller
       
       $this->data['sections'] = $section_list;
 
-    $formHtml = view(view_admin.'.course.tabs.form_section', $this->data)->render();
+    $formHtml = view(theme_admin.'.course.tabs.form_section', $this->data)->render();
     return \Response::json(['html'=>$formHtml, 'action'=>route('course.create')]);
   }
 
@@ -394,7 +394,11 @@ class CourseSectionController extends Controller
             {
               return redirect()->back()->withErrors('You cannot delete this section. Course Contents are already mapped');
             }
-            if(DB::table('adm_tran_routine_header')->where('client_id',Auth::user()->client_id)->where('course_id',$id)->where('section_id',$request->section_id)->exists())
+            if(DB::table('adm_tran_routine_header')
+              ->join('adm_tran_routine_header_section as  rhs','rhs.routine_header_id','adm_tran_routine_header.routine_header_id')
+              ->where('adm_tran_routine_header.client_id',Auth::user()->client_id)->where('adm_tran_routine_header.course_id',$id)->where('rhs.section_id',$request->section_id)
+              ->where('adm_tran_routine_header.is_deleted','n')
+              ->exists())
             {
               return redirect()->back()->withErrors('You cannot delete this section. Classes are already mapped');
             }

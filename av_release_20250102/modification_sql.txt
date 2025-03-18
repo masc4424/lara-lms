@@ -1,0 +1,24 @@
+ALTER TABLE `adm_mst_result_formate_marks_divition` CHANGE `result_formate_header_id` `result_formate_header_id` INT NULL DEFAULT NULL;
+ 
+ALTER TABLE `adm_tran_ind_grade_book` CHANGE `course_id` `course_id` INT NULL DEFAULT NULL COMMENT 'active course';
+ 
+ALTER TABLE `adm_tran_ind_grade_book` CHANGE `tran_gc_marking_scheme_id` `tran_gc_marking_scheme_id` INT NULL DEFAULT NULL;
+
+
+
+ 
+
+3. ALTER TABLE `adm_mst_examination_configuration` ADD `is_graded_exam` ENUM('y','n') NOT NULL DEFAULT 'n' AFTER `exam_method`; 
+
+6. ALTER TABLE `adm_mst_examination_configuration` ADD `attachment_allow_for_subjective_exam` ENUM('y','n') NOT NULL DEFAULT 'y' AFTER `is_graded_exam`;
+
+9. ALTER TABLE `adm_mst_examination_configuration` ADD `integrated_course_id` INT NOT NULL COMMENT 'when grading exam create for a course in out side' AFTER `is_graded_exam`;
+
+7. UPDATE `master_setup_header` SET `name` = 'Grading Scheme' WHERE `master_setup_header`.`id` = 11;
+
+10. ALTER TABLE `adm_mst_courses` ADD `result_formate_header_id` INT NULL DEFAULT NULL AFTER `award_id`;
+
+
+
+12.ALTER TABLE `adm_mst_courses` ADD `department_id` INT NULL DEFAULT NULL AFTER `academic_struct_id`;
+

@@ -1,0 +1,42 @@
+
+<div class="row g-2 mb-2 m-0"> 
+  <div class="accordion mt-2" id="accordionExample">
+    <div class="card accordion-item d-flex justify-content-between">
+      <div class="accordion-body">
+        <div class="row">
+          <div class="col-12">
+            <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3 mb-3">
+              <div class="col-md-6">
+                <select id="gc_marking_scheme_header_id" name="gc_marking_scheme_header_id" data-id="{{$row->id}}" data-action="{{route('ajax.getMarkingSchemeByAjax')}}" class="form-select select2" data-allow-clear="true" data-placeholder="Select Marking Scheme" style="width:100%">
+                  <option value="">Select Marking Scheme</option>
+                  @foreach($scheme as $marking_scheme)
+                    <option value="{{$marking_scheme->gc_marking_scheme_header_id}}">{{$marking_scheme->name}}</option>
+                  @endforeach
+                </select>
+              </div>
+              <button class="btn btn-primary waves-effect waves-light save-marking-scheme" 
+                data-action="{{route('course.save_marking_scheme')}}" 
+                data-id="{{$row->id}}">Save
+              </button>
+            </div>
+          </div>
+        </div> 
+        <div class="c_m_s"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasEnd" aria-labelledby="offcanvasEndLabel" aria-modal="true" role="dialog">
+  <div class="offcanvas-header">
+    <h5 id="offcanvasEndLabel" class="offcanvas-title"><i class="tf-icons ti ti-clipboard-list"></i> Mid-Term Examination</h5>
+    <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body mx-0 flex-grow-0">
+    <p class="fs-tiny">DESCRIPTION</p>
+    <p><i class="tf-icons ti ti-info-circle"></i> The provided weightage will be calculated on the cumulative score of exams secured by the student.</p>
+    <p><i class="tf-icons ti ti-bulb"></i> If the student has scored 90 & 56 out of 100 & 60 respectively in the examinations, then 30% of 90+56 which is 43.8 will be the score considered for generating gradebook & marksheet.</p>
+    <div class="d-flex justify-content-center">
+      <button type="button" class="btn btn-primary mb-2 d-grid waves-effect waves-light">Okay, understood</button>
+    </div>
+  </div>
+</div>

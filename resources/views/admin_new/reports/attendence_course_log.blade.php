@@ -23,23 +23,23 @@
     <div id="chapterTwo" class="accordion-collapse {{request()->_token ? 'collapsed show' : 'collapse'}} m-2" data-bs-parent="#courseContent">
 
 
-      <form action="{{ route('reports.course.attendance',$per_info->routine_id) }}" method="GET" enctype="multipart/form-data">
+      <form action="{{ route('reports.course.routine_attendance',$per_info->routine_id) }}" method="GET" enctype="multipart/form-data">
       {{ csrf_field() }}
 
       <div class="row">
         <div class="col-12">
           <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 ">
-            <div class="col-md-6">
+            <div class="col-md-12">
               <div class="row m-2">
-                <div class="col-md-6">
-
-                  <input type="text" id="mobile" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Mobile') }}" name="mobile" maxlength="32"  value="{{request()->mobile }}"/>
-
-                  
+                <div class="col-md-4">
+                  <input type="number" id="mobile" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Mobile') }}" name="mobile" maxlength="32"  value="{{request()->mobile }}"/>
                 </div>
-
-             
-
+                <div class="col-md-4">
+                  <input type="text" id="full_name" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Full Name" name="full_name" value="{{request()->full_name }}"/>
+                </div>
+                <div class="col-md-4">
+                  <input type="email" id="email" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Email" name="email" value="{{request()->email }}"/>
+                </div>
 
               </div>
             </div>
@@ -50,7 +50,7 @@
 
           <div class="modal-footer justify-content-center">
             <button type="submit" class="btn btn-primary waves-effect waves-light m-1">Search</button>
-            <a href="{{ route('reports.course.attendance',$per_info->routine_id) }}" class="btn btn-label-secondary waves-effect">
+            <a href="{{ route('reports.course.routine_attendance',$per_info->routine_id) }}" class="btn btn-label-secondary waves-effect">
               Reset
             </a>
           </div>
@@ -72,7 +72,7 @@
         <tr>
           <th>Student Name</th>
           <th>Email</th>
-          <th>Attendence Status</th>
+          <th>Attendance Status</th>
           
 
          

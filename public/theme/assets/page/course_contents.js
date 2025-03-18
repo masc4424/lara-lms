@@ -324,6 +324,8 @@ $(function () {
   $(document).on('change', '#question_type_id', function() {
     //var role=$(this).val();
     $("#exporttemplate").addClass('disablehref');
+    $("#exporttemplate").removeClass('btn-outline-success'); //admin bug 967
+    $("#exporttemplate").addClass('btn-outline-secondary');
    
     var question_type_id=$(this).find(":selected").val();
     var ajaxurl=$("#exporttemplate").data('ajax-url');
@@ -339,6 +341,8 @@ $(function () {
         type: 'get',
         success: function(response) {
           $("#exporttemplate").removeClass('disablehref');
+          $("#exporttemplate").removeClass('btn-outline-secondary');
+          $("#exporttemplate").addClass('btn-outline-success');
           $("#exporttemplate").attr('href', response);
         },
         error: function(XMLHttpRequest, textStatus, errorThrown) {
@@ -466,7 +470,7 @@ $(document).on('submit', '.form-delete', function(event) {
       globalTemplateId = $(this).data('parent-template-id'),
       globalStructId = $(this).data('parent-structure');
   Swal.fire({
-    title: 'Are you sure you want to delete '+termText+' ?',
+    title: 'Are you sure you want to delete '+termText+'?',
     icon: 'warning',
     showCancelButton: true,
     confirmButtonText: 'Yes',

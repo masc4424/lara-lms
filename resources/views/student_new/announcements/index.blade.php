@@ -116,8 +116,8 @@
           <th>{{ __('adminstaticword.Announcement') }} {{ __('adminstaticword.Title') }}</th>
           <th>{{ __('adminstaticword.CreatedBy') }}</th>
           <th>{{ __('adminstaticword.Courses') }}</th>
-          <th>{{ __('adminstaticword.Sections') }} {{ __('adminstaticword.Involved') }}</th>
-        {{--   <th>{{ __('adminstaticword.Publish') }} {{ __('adminstaticword.ON') }}</th>
+           {{--<th>{{ __('adminstaticword.Sections') }} {{ __('adminstaticword.Involved') }}</th>
+          <th>{{ __('adminstaticword.Publish') }} {{ __('adminstaticword.ON') }}</th>
           <th>{{ __('adminstaticword.ExpiresOn') }}</th>
          <th>{{ __('adminstaticword.Status') }}</th> !--}}
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>

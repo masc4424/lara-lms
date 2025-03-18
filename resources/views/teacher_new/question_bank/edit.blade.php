@@ -41,7 +41,7 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
         <span class="bs-stepper-circle">1</span>
         <span class="bs-stepper-label mt-1">
           <span class="bs-stepper-title">Question Type</span>
-          <span class="bs-stepper-subtitle">Choose Question Type</span>
+          <span class="bs-stepper-subtitle qtype">Choose Question Type</span>
         </span>
       </button>
     </div>
@@ -134,7 +134,7 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
             </div>
           </div>
           <div class="col-12 d-flex justify-content-between">
-            <button class="btn btn-label-secondary btn-prev waves-effect" type="button" disabled="">
+            <button class="btn btn-label-secondary btn-prev waves-effect" type="button">
               <i class="ti ti-arrow-left me-sm-1 me-0"></i>
               <span class="align-middle d-sm-inline-block d-none">Previous</span>
             </button>
@@ -152,7 +152,7 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
             {!!$course_question_difficulty_html!!}
           </div>
           <div class="col-12 d-flex justify-content-between">
-            <button class="btn btn-label-secondary btn-prev waves-effect" type="button">
+            <button class="btn btn-primary btn-prev waves-effect" type="button">
               <i class="ti ti-arrow-left me-sm-1 me-0"></i>
               <span class="align-middle d-sm-inline-block d-none">Previous</span>
             </button>
@@ -168,7 +168,7 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
         <div class="row g-3">
           <div id="question_body"></div>
           <div class="col-12 d-flex justify-content-between">
-            <button class="btn btn-label-secondary btn-prev waves-effect" type="button">
+            <button class="btn btn-primary btn-prev waves-effect" type="button">
               <i class="ti ti-arrow-left me-sm-1 me-0"></i>
               <span class="align-middle d-sm-inline-block d-none">Previous</span>
             </button>

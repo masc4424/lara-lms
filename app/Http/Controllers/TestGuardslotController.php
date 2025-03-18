@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 use Validator;
 use App\ExaminationConfigurationModel;
 use Auth;
-
+use App\Models\ActivityLog;
 class TestGuardslotController extends Controller
 {
 
@@ -103,6 +103,7 @@ class TestGuardslotController extends Controller
                     
 
                   $data = ExaminationModel::insertGetId($input);
+                  ActivityLog::create_activity_log('create', 'Exam', $data);
                   DB::commit();
 
                   return response()->json([
@@ -145,6 +146,8 @@ class TestGuardslotController extends Controller
                   ];
 
                   $updated = ExaminationModel::where('examination_id', $slot_id)->update($input);
+                  ActivityLog::create_activity_log('update', 'Exam', $slot_id);
+
 
                   DB::commit();
 
@@ -176,6 +179,7 @@ class TestGuardslotController extends Controller
             $data = ExaminationModel::where('examination_id', $slot_id);
             $old_data = $data;
             $data->delete();
+            ActivityLog::create_activity_log('delete', 'Exam', $slot_id);
             DB::commit();
             return \Response::json(['status' => 'true', 'success' => trans('flash.Deleted', ['module' => __('adminstaticword.slot')]), 'success_details' => trans('flash.DeletedSuccessfully')]);
         } catch (Exception $e) {

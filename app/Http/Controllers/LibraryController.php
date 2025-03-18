@@ -40,8 +40,8 @@ use App\PaperStructureModel;
 use App\PaperStructureDetailsModel;
 
 use App\LibraryCourseModel;
-
-
+use App\MstCourse;
+use App\Models\ActivityLog;
 
 class LibraryController extends Controller
 {
@@ -137,8 +137,8 @@ class LibraryController extends Controller
   public function Create(Request $request)
   {
 
-    $this->data['course_list'] = Course::getInfo();
-
+    //$this->data['course_list'] = Course::getInfo();
+    $this->data['course_list'] = MstCourse::getClientCourse();
  
    
 
@@ -184,6 +184,7 @@ class LibraryController extends Controller
           'created_by'=>Auth::User()->id
         ];
         $insertId = LibraryModel::insertGetId($saveData);
+        ActivityLog::create_activity_log('create', 'Library', $insertId);
 
         $courses_id_array = $request->input('courses_id');
         $insertLibraryCourseSubject = false;
@@ -205,7 +206,7 @@ class LibraryController extends Controller
 
           
           $insertLibraryCourseSubject = LibraryCourseModel::insert($courseSubject);
-
+          ActivityLog::create_activity_log('create', 'Library Course', '-100');
         
         }
 
@@ -256,7 +257,8 @@ class LibraryController extends Controller
     $this->data['per_info'] = LibraryModel::getInfo($library_id);
 
     $this->data['course_subject'] = LibraryCourseModel::getInfo($library_id);
-    $this->data['course_list'] = Course::getInfo();
+    // $this->data['course_list'] = Course::getInfo();
+    $this->data['course_list'] = MstCourse::getClientCourse();
 
     if($request->isMethod('post')) {
    
@@ -293,6 +295,7 @@ class LibraryController extends Controller
           'updated_by'=>Auth::User()->id
         ];
         $insertId = LibraryModel::where('library_id',$library_id)->update($saveData);
+        ActivityLog::create_activity_log('update', 'Library', $library_id);
 
 
         $courses_id_array = $request->input('courses_id');
@@ -311,9 +314,11 @@ class LibraryController extends Controller
           }
           
           $insertLibraryCourseSubject = LibraryCourseModel::insert($courseSubject);
+          ActivityLog::create_activity_log('create', 'Library Course', '-100');
 
         }else {
           LibraryCourseModel::preRecodeDelete($library_id);
+          ActivityLog::create_activity_log('delete', 'Library Course', '-100');
         }
 
 
@@ -381,6 +386,7 @@ class LibraryController extends Controller
               $data = LibraryModel::findOrFail($request->id);
               $data->is_active = $request->status;
               $data->save();
+              ActivityLog::create_activity_log('change status', 'Library', $request->id);
               DB::commit();
               $status_change = ['module'=>__('adminstaticword.Library'),'title'=>$data->name];
               return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
@@ -405,6 +411,7 @@ class LibraryController extends Controller
 
         if($is_delete)
         {
+          ActivityLog::create_activity_log('delete', 'Library', $library_id);
           DB::commit();
 
           if($request->ajax())
@@ -639,6 +646,8 @@ class LibraryController extends Controller
           
           ];
           $is_delete = LibraryIntegrateQuestionModel::where($deleteData)->delete();  
+          ActivityLog::create_activity_log('delete', 'Library Integrated Question', $value);
+
         }
 
              
@@ -664,6 +673,8 @@ class LibraryController extends Controller
           if(!empty($saveData))
           {
             $insertId = LibraryIntegrateQuestionModel::insert($saveData); 
+            ActivityLog::create_activity_log('create', 'Library Integrated Question', '-100');
+
           }
         }
 
@@ -715,9 +726,9 @@ class LibraryController extends Controller
 
 
 
-    $this->data['course_list'] = LibraryCourseModel::getCourseList($library_id);
+    // $this->data['course_list'] = LibraryCourseModel::getCourseList($library_id);
 
-
+    $this->data['course_list'] = LibraryCourseModel::getMstCourseList($library_id);
 
 
     $this->data['dt_ajax_url'] = route('library.integrated-question-ajax',[$library_id,'assing']);
@@ -765,6 +776,9 @@ class LibraryController extends Controller
      
       $questions =$questions->leftJoin('adm_mst_question_type as qutype','qutype.question_type_id','adm_tran_question.question_type_id')
         ->Join('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id');
+        
+      $questions = $questions->leftJoin('courses as c','c.id','tqt.courses_id');
+
 
 
 
@@ -794,7 +808,7 @@ class LibraryController extends Controller
       {
 
 
-        $questions = $questions->where('lcs.courses_id',$request->input('courseId'));
+        $questions = $questions->where('c.mst_courses_id',$request->input('courseId'));
       }
 
 
@@ -810,40 +824,6 @@ class LibraryController extends Controller
       else
       {
         $questions =$questions->whereNull('qpiq.library_integrate_question_id');
-      }
-
-      /*question label checking*/
-      if($request->input('label0'))
-      {
-        $questions =$questions->where('label-0',$request->input('label0'));
-      }
-      if($request->input('label1'))
-      {
-        $questions =$questions->where('label-1',$request->input('label1'));
-      }
-      if($request->input('label2'))
-      {
-        $questions =$questions->where('label-2',$request->input('label2'));
-      }
-      if($request->input('label3'))
-      {
-        $questions =$questions->where('label-3',$request->input('label3'));
-      }
-      if($request->input('label4'))
-      {
-        $questions =$questions->where('label-4',$request->input('label4'));
-      }
-      if($request->input('label5'))
-      {
-        $questions =$questions->where('label-5',$request->input('label5'));
-      }
-      if($request->input('label6'))
-      {
-        $questions =$questions->where('label-6',$request->input('label6'));
-      }
-      if($request->input('label7'))
-      {
-        $questions =$questions->where('label-7',$request->input('label7'));
       }
 
       $questions = $questions->where('adm_tran_question.client_id', Auth::user()->client_id);
@@ -989,6 +969,7 @@ class LibraryController extends Controller
 
         if($insertId)
         {
+          ActivityLog::create_activity_log('create', 'Library Integrated Question', '-100');
           DB::commit();
 
           if($request->ajax())
@@ -1066,6 +1047,7 @@ class LibraryController extends Controller
 
         if($is_delete)
         {
+          ActivityLog::create_activity_log('delete', 'Library Integrated Question', '-100');
           DB::commit();
 
           if($request->ajax())
@@ -1114,6 +1096,7 @@ class LibraryController extends Controller
 
         if($is_delete)
         {
+          ActivityLog::create_activity_log('delete', 'Library Integrated Question', $library_integrate_question_id);
           DB::commit();
 
           if($request->ajax())

@@ -2,12 +2,10 @@
 
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">{{ __('adminstaticword.Examinations')}}</a>
+  <a href="{{route('teacher.examination.index')}}" class="text-black">{{ __('adminstaticword.Examination')}}</a>
 </li>
 @endsection
-
-@section('title', 'Examination Center')
-
+@section('title',$exam_details->name)
 @section('body')
 
 @if(Session::has('success'))
@@ -31,9 +29,12 @@
 
 <div class="row">
   <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">{{__('adminstaticword.Examination')}}</h5>
-     
+    <div class="d-flex align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+      <div>
+        <h5 class="card-header">{{$exam_details->name}}</h5>
+        <p class="text-muted mt-1">{{$exam_details->title}} <i class="ti ti-point-filled fs-6"></i> {{(int)$exam_details->total_marks}} Marks</p>
+      </div>
+      <div><span class="badge bg-label-warning">{{$result_details->total_student_result_publish}}/{{$exam_details->total_student}} Marked</span></div>
     </div>
   </div>
 </div>
@@ -43,11 +44,9 @@
     <table class="datatables-ajax table">
       <thead>
         <tr>
-          <th>Student {{ __('adminstaticword.Name') }}</th>
-          <th>Email</th>
+          <th>{{ __('adminstaticword.Student') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
-          <th>{{ __('adminstaticword.Rank') }}</th>
-          <th>{{ __('adminstaticword.Marks') }} {{ __('adminstaticword.Scored') }}</th>
+          <th>{{ __('adminstaticword.Score') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>
@@ -64,5 +63,5 @@ var page = "{{__('adminstaticword.Examination')}}",
     ajaxUrl = "{{route('teacher.examination.student_summary',$id)}}",
     ajaxUpdateStatusUrl = "";
 </script>
-<script src='{{asset(theme."assets/page/teacher/examination_student.js")}}'></script>
+<script src='{{asset(theme."assets/page/teacher/teacher_examination_center.js?v=".time())}}'></script>
 @endsection

@@ -34,7 +34,7 @@
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{__('adminstaticword.Generate')}} {{__('adminstaticword.Admit')}} {{__('adminstaticword.Card')}}</h5>
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
-        @if(!permissionCheck(['exam.schedule.create','All Permission']))
+        @if(permissionCheck(['exam_schedule_create','All Permission']))
           <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('generate_admit_card.generate_new_admit_card')}}" data-title="{{ __('adminstaticword.Generate') }} {{ __('adminstaticword.Admit') }} {{ __('adminstaticword.Card') }}">
               <i class="ti ti-plus me-1"></i>{{ __('adminstaticword.Generate') }} {{ __('adminstaticword.Admit') }} {{ __('adminstaticword.Card') }}
               </a>
@@ -45,13 +45,8 @@
 </div>
 
 
-
+{{--
 <div class="row g-2 mb-2">
-  <!-- <div class="col-md-2 mb-2">
-    <button class="btn btn-primary waves-effect waves-light" type="submit" id="showReport">
-      <i class="ti ti-eye me-1"></i>Show Report
-    </button>
-  </div> -->
   <div class="accordion mt-2" id="accordionExample">
     <div class="card accordion-item">
       <h2 class="accordion-header" id="headingTwo">
@@ -72,9 +67,6 @@
         data-bs-parent="#accordionExample">
         <div class="accordion-body">
           <div class="row justify-content-center1">
-           {{-- <div class="col-md-6 mb-4">
-              <input type="text" name="name" id="name" value="" placeholder="Name" class="form-control" maxlength="30">
-            </div> !--}}
             <div class="col-md-6 mb-4">
               <select id="schedule_id" name="schedule_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.All') }} {{ __('adminstaticword.Schedules') }}" required>
                 <option value="">{{ __('adminstaticword.All') }} {{ __('adminstaticword.Schedules') }}</option>
@@ -95,7 +87,7 @@
     </div>
   </div>
 </div>
-
+!--}}
 
 <div class="card">
   <div class="card-datatable table-responsive">
@@ -122,9 +114,9 @@
         <tr>
           <td>{{$value->schedule_title}}</td>
           <td>{{$value->count_student}}</td>
-          <td>--</td>
-          <td>--</td>
-          <td>--</td>
+          <td>{{$value->gn_admint_card_student}}</td>
+          <td>{{$value->numberof_dispatch}}</td>
+          <td>{{$value->numberof_print}}</td>
           <td>
             <div class="d-inline-block">
               <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>

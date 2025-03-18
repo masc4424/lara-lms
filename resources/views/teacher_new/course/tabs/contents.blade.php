@@ -26,7 +26,10 @@
 <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column mt-3">
   <div class="left-button-groups">
     @if(permissionCheck(['teacher_course_contents_studentsview_button','All Permission']))
-      <a href="{{route('teacher_student_view.course.content',$row->id)}}" class="btn btn-label-primary waves-effect waves-light">
+      {{--<a href="{{route('teacher_student_view.course.content',$row->id)}}" class="btn btn-label-primary waves-effect waves-light">
+        <i class="ti ti-eyeglass me-1"></i>Student View
+      </a>!--}}
+      <a href="javascript:void(0)" class="btn btn-label-primary waves-effect waves-light student_view">
         <i class="ti ti-eyeglass me-1"></i>Student View
       </a>
     @endif

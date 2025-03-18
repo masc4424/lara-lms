@@ -71,7 +71,11 @@ foreach($reports_result as $key=>$value)
 
 $overall_percentage = $total_read_percentage * 100 / $total_percentage;
 
-
+if($overall_percentage < 75){
+    $data_color = 'danger';
+} else {
+    $data_color = 'success';
+}
 @endphp
 <div class="card">
   <div class="card-body pb-2">
@@ -80,7 +84,7 @@ $overall_percentage = $total_read_percentage * 100 / $total_percentage;
         <div class="me-4">
           <h5 class="mb-0"> {{round($overall_percentage)}}% Complete </h5>
         </div>
-        <div class="chart-progress" data-color="success" data-series="{{round($overall_percentage)}}"></div>
+        <div class="chart-progress" data-color="{{$data_color}}" data-series="{{round($overall_percentage)}}"></div>
       </div>
     </div>
   </div>
@@ -114,7 +118,7 @@ $overall_percentage = $total_read_percentage * 100 / $total_percentage;
           <td>
             <div class="d-flex align-items-center">
               <div class="progress w-100 me-3" style="height: 6px;">
-                <div class="progress-bar" style="width: {{round($value->total_red_performance_percentage)}}%" aria-valuenow="{{round($value->total_red_performance_percentage)}}%" aria-valuemin="0" aria-valuemax="100"></div>
+                <div class="progress-bar {{ round($value->total_red_performance_percentage) < 75 ? 'bg-danger' : 'bg-success' }}" style="width: {{round($value->total_red_performance_percentage)}}%" aria-valuenow="{{round($value->total_red_performance_percentage)}}%" aria-valuemin="0" aria-valuemax="100"></div>
               </div><span>{{round($value->total_red_performance_percentage)}}%</span>
             </div>
           </td>

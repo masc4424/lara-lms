@@ -42,6 +42,7 @@ use App\Exports\ScheduleStudentExport;
 use App\Exports\CourseCriteriaExport;
 
 use App\Exports\HolidayExport;
+use App\Exports\OutSideDataExport;
 use App\Exports\QuestionyExport;
 
 use App\Exports\ExamAttendanceUploadExport;
@@ -71,6 +72,10 @@ use App\SectionModel;
 
 use App\CommonModel;
 use App\CourseCriteriaModel;
+
+use App\AcademicStructModel;
+use App\CourseTypeModel;
+use App\Models\ActivityLog;
 
 
  
@@ -124,7 +129,7 @@ class BulkImportContoller extends Controller
       // echo "</pre>";dd();
 
 
-			$formHtml = view(view_admin.'.bulk_import.import-form', $this->data)->render();
+			$formHtml = view(theme_admin.'.bulk_import.import-form', $this->data)->render();
 			return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','staff')]);
     }
     elseif($slug == 'teacher')
@@ -137,7 +142,7 @@ class BulkImportContoller extends Controller
 
 
       $this->data['slug'] = 'teacher';
-      $formHtml = view(view_admin.'.bulk_import.import-form', $this->data)->render();
+      $formHtml = view(theme_admin.'.bulk_import.import-form', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','teacher')]);
     }
     elseif($slug == 'student')
@@ -147,7 +152,7 @@ class BulkImportContoller extends Controller
       $this->data['programs'] = UniversityProgramModel::getClientProgram();   
 
 
-      $formHtml = view(view_admin.'.bulk_import.import-form-student', $this->data)->render();
+      $formHtml = view(theme_admin.'.bulk_import.import-form-student', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','student')]);
     }
     elseif($slug == 'program')
@@ -155,7 +160,7 @@ class BulkImportContoller extends Controller
       $client_id = Auth::User()->client_id; 
       
       $this->data['slug'] = 'program';
-      $formHtml = view(view_admin.'.bulk_import.import-program', $this->data)->render();
+      $formHtml = view(theme_admin.'.bulk_import.import-program', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','program')]);
     }
 
@@ -164,7 +169,7 @@ class BulkImportContoller extends Controller
       $client_id = Auth::User()->client_id; 
       
       $this->data['slug'] = 'semester';
-      $formHtml = view(view_admin.'.bulk_import.semester', $this->data)->render();
+      $formHtml = view(theme_admin.'.bulk_import.semester', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','semester')]);
     }
     elseif($slug == 'course_master')
@@ -175,7 +180,7 @@ class BulkImportContoller extends Controller
 
       $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
 
-      $formHtml = view(view_admin.'.bulk_import.import-course_master', $this->data)->render();
+      $formHtml = view(theme_admin.'.bulk_import.import-course_master', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','course_master')]);
     }
     elseif($slug == 'active_course')
@@ -184,7 +189,7 @@ class BulkImportContoller extends Controller
       
       $this->data['slug'] = 'active_course';
 
-      $formHtml = view(view_admin.'.bulk_import.import-active_course', $this->data)->render();
+      $formHtml = view(theme_admin.'.bulk_import.import-active_course', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','active_course')]);
     }
     elseif($slug == 'course_criteria')
@@ -193,7 +198,7 @@ class BulkImportContoller extends Controller
       $this->data['program_list'] = Terms::getClientTerms();
       
       $this->data['slug'] = 'course_criteria';
-      $formHtml = view(view_admin.'.bulk_import.import-course_criteria', $this->data)->render();
+      $formHtml = view(theme_admin.'.bulk_import.import-course_criteria', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','course_criteria')]);
     }
     elseif($slug == 'holiday')
@@ -202,9 +207,23 @@ class BulkImportContoller extends Controller
       
       $this->data['slug'] = 'holiday';
 
-      $formHtml = view(view_admin.'.bulk_import.import-holiday', $this->data)->render();
+      $formHtml = view(theme_admin.'.bulk_import.import-holiday', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','holiday')]);
     }
+
+    elseif($slug == 'out_side_data')
+    {
+      $client_id = Auth::User()->client_id; 
+      
+      $this->data['slug'] = 'out_side_data';
+
+      $formHtml = view(theme_admin.'.bulk_import.out_side_data', $this->data)->render();
+      return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','out_side_data')]);
+    }
+
+
+   
+
     elseif($slug == 'question')
     {
       $client_id = Auth::User()->client_id; 
@@ -221,7 +240,7 @@ class BulkImportContoller extends Controller
       $this->data['terms'] = Terms::getClientTerms();      
       $this->data['slug'] = 'question';
 
-      $formHtml = view(view_admin.'.bulk_import.import-question', $this->data)->render();
+      $formHtml = view(theme_admin.'.bulk_import.import-question', $this->data)->render(); //theme_admin
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','question')]);
     }
     
@@ -233,7 +252,7 @@ class BulkImportContoller extends Controller
 
       $this->data['schedule_list'] = ExamScheduleModel::getScheduleList();
 
-      $formHtml = view(view_admin.'.bulk_import.import-schedule_student', $this->data)->render();
+      $formHtml = view(theme_admin.'.bulk_import.import-schedule_student', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','schedule_student')]);
     }
     elseif($slug == 'exam_attendance_upload')
@@ -244,7 +263,7 @@ class BulkImportContoller extends Controller
 
       $this->data['schedule_list'] = ExamScheduleModel::getScheduleList();
 
-      $formHtml = view(view_admin.'.bulk_import.import-exam_attendance_upload', $this->data)->render();
+      $formHtml = view(theme_admin.'.bulk_import.import-exam_attendance_upload', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','exam_attendance_upload')]);
     }
     elseif($slug == 'overall_marks_entry')
@@ -258,7 +277,7 @@ class BulkImportContoller extends Controller
 
       $this->data['terms'] = $terms;
 
-      $formHtml = view(view_admin.'.bulk_import.import-overall_marks_entry', $this->data)->render();
+      $formHtml = view(theme_admin.'.bulk_import.import-overall_marks_entry', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','overall_marks_entry')]);
     }
     elseif($slug == 'section_wise_marks_entry')
@@ -267,7 +286,7 @@ class BulkImportContoller extends Controller
       
       $this->data['slug'] = 'section_wise_marks_entry';
 
-      $formHtml = view(view_admin.'.bulk_import.import-section_wise_marks_entry', $this->data)->render();
+      $formHtml = view(theme_admin.'.bulk_import.import-section_wise_marks_entry', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','section_wise_marks_entry')]);
     }
     elseif($slug == 'exam_application')
@@ -276,7 +295,7 @@ class BulkImportContoller extends Controller
       
       $this->data['slug'] = 'exam_application';
 
-      $formHtml = view(view_admin.'.bulk_import.import-exam_application', $this->data)->render();
+      $formHtml = view(theme_admin.'.bulk_import.import-exam_application', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','exam_application')]);
     }
     elseif($slug == 'answer_sheet_upload')
@@ -287,7 +306,7 @@ class BulkImportContoller extends Controller
 
       $this->data['schedule_list'] = ExamScheduleModel::getScheduleList();
 
-      $formHtml = view(view_admin.'.bulk_import.import-answer_sheet_upload', $this->data)->render();
+      $formHtml = view(theme_admin.'.bulk_import.import-answer_sheet_upload', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','answer_sheet_upload')]);
     }
     elseif($slug == 'question_paper_upload')
@@ -298,7 +317,7 @@ class BulkImportContoller extends Controller
 
       $this->data['schedule_list'] = ExamScheduleModel::getScheduleList();
 
-      $formHtml = view(view_admin.'.bulk_import.import-question_paper_upload', $this->data)->render();
+      $formHtml = view(theme_admin.'.bulk_import.import-question_paper_upload', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','question_paper_upload')]);
     }
     elseif($slug == 'question_wise_marks_entry')
@@ -314,7 +333,7 @@ class BulkImportContoller extends Controller
 
       $this->data['terms'] = $terms;
 
-      $formHtml = view(view_admin.'.bulk_import.import-question_wise_marks_entry', $this->data)->render();
+      $formHtml = view(theme_admin.'.bulk_import.import-question_wise_marks_entry', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','question_wise_marks_entry')]);
     }
 
@@ -322,7 +341,7 @@ class BulkImportContoller extends Controller
       $this->data['terms'] = Terms::getClientTerms();
       $this->data['course_list'] = Course::getClientCourse();
       $this->data['programs'] = UniversityProgramModel::getClientProgram();      
-      $formHtml = view(view_admin.'.bulk_import.bulk-import-student-new-course-form', $this->data)->render();
+      $formHtml = view(theme_admin.'.bulk_import.bulk-import-student-new-course-form', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','course_student')]);
     }
 
@@ -331,13 +350,13 @@ class BulkImportContoller extends Controller
 
     elseif($slug == 'ra_schedule_details_student'){
       $this->data['programs'] = UniversityProgramModel::getClientProgram();      
-      $formHtml = view(view_admin.'.bulk_import.bulk-import-student-new-course-form', $this->data)->render();
+      $formHtml = view(theme_admin.'.bulk_import.bulk-import-student-new-course-form', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','ra_schedule_details_student')]);
     }
     
     elseif($slug == 'student_register'){
       $this->data['programs'] = UniversityProgramModel::getClientProgram();      
-      $formHtml = view(view_admin.'.bulk_import.bulk-import-student-register-form', $this->data)->render();
+      $formHtml = view(theme_admin.'.bulk_import.bulk-import-student-register-form', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','student_register')]);
     }
   }
@@ -444,7 +463,7 @@ class BulkImportContoller extends Controller
       $this->data['title'] = $title;
       $this->data['route_list'] = route('bulkimport.showimportfiles',[$slug]);
       $this->data['bulk_action_url'] = route('bulkimport.index');
-      return view(view_admin.'.bulk_import.showFiles',$this->data);
+      return view(theme_admin.'.bulk_import.showFiles',$this->data);
     }
   
   }
@@ -474,7 +493,7 @@ class BulkImportContoller extends Controller
       {
       
 
-        if($slug== 'course_master' || $slug == 'active_course' || $slug=='holiday' || $slug=='question' || $slug=='program' || $slug=='exam_attendance_upload' || $slug=='schedule_student' || $slug=='exam_attendance_upload' || $slug=='course_student' || $slug=='student_register' || $slug=='course_criteria')
+        if($slug== 'course_master' || $slug == 'active_course' || $slug=='holiday' || $slug=='question' || $slug=='exam_attendance_upload' || $slug=='schedule_student' || $slug=='exam_attendance_upload' || $slug=='course_student' || $slug=='student_register' || $slug=='course_criteria')
         {
           $rs = DB::table('adm_tran_bulk_import_details as t1')
           ->join("adm_tran_bulk_import_header as t2",'t2.bulk_import_header_id','=','t1.bulk_import_header_id')
@@ -643,7 +662,7 @@ class BulkImportContoller extends Controller
 
 
 
-          ->select('t1.bulk_import_details_id',DB::raw("CONCAT(COALESCE(t1.c1,' '),' ',COALESCE(t1.c2,' '),' ',COALESCE(t1.c3,'')) as userName,count(t3.bulk_import_details_id) as cntstatus"),'t1.c5','t1.c6','t2.module_name as slug',DB::raw("GROUP_CONCAT(bivr.err_msg, ' | ',biv.field_name) AS rule_name"))       
+          ->select('t1.bulk_import_details_id',DB::raw("CONCAT(COALESCE(t1.c1,' '),' ',COALESCE(t1.c2,' '),' ',COALESCE(t1.c3,'')) as userName,count(t3.bulk_import_details_id) as cntstatus"),'t1.c5','t1.c6','t2.module_name as slug','t1.c1',DB::raw("GROUP_CONCAT(bivr.err_msg, ' | ',biv.field_name) AS rule_name"))       
           ->where('t2.module_name',$slug)
           ->where('t1.bulk_import_header_id',$id)
           ->where('t1.is_active','y')
@@ -774,51 +793,51 @@ class BulkImportContoller extends Controller
       $this->data['bulk_import_header_id'] = $id;
       if($slug=='program')
       {
-        return view(view_admin.'.bulk_import.showuploadedData_program',$this->data);
+        return view(theme_admin.'.bulk_import.showuploadedData_program',$this->data);
       }
       else if($slug== 'course_master')
       {
         $this->data['title'] = __('adminstaticword.course_master');
-        return view(view_admin.'.bulk_import.showuploadedData_course_master',$this->data);
+        return view(theme_admin.'.bulk_import.showuploadedData_course_master',$this->data);
       }
       else if($slug== 'active_course')
       {
-        return view(view_admin.'.bulk_import.showuploadedData_active_course',$this->data);
+        return view(theme_admin.'.bulk_import.showuploadedData_active_course',$this->data);
       } 
       else if($slug== 'holiday')
       {
-        return view(view_admin.'.bulk_import.showuploadedData_holiday',$this->data);
+        return view(theme_admin.'.bulk_import.showuploadedData_holiday',$this->data);
       } 
       else if($slug== 'question')
       {
-        return view(view_admin.'.bulk_import.showuploadedData_question',$this->data);
+        return view(theme_admin.'.bulk_import.showuploadedData_question',$this->data);
       }
       else if($slug== 'exam_attendance_upload')
       {
-        return view(view_admin.'.bulk_import.showuploadedData_exam_attendance_upload',$this->data);
+        return view(theme_admin.'.bulk_import.showuploadedData_exam_attendance_upload',$this->data);
       }
       else if($slug== 'schedule_student')
       {
-        return view(view_admin.'.bulk_import.showuploadedData_schedule_student_upload',$this->data);
+        return view(theme_admin.'.bulk_import.showuploadedData_schedule_student_upload',$this->data);
       }
       else if($slug== 'course_student')
       {
         $this->data['title'] = __('adminstaticword.course_student');
-        return view(view_admin.'.bulk_import.showuploadedData_course_student_upload',$this->data);
+        return view(theme_admin.'.bulk_import.showuploadedData_course_student_upload',$this->data);
       }
 
       else if($slug== 'student_register')
       {
         $this->data['title'] = __('adminstaticword.register').' '.__('adminstaticword.student');;
-        return view(view_admin.'.bulk_import.showuploadedData_register_student_upload',$this->data);
+        return view(theme_admin.'.bulk_import.showuploadedData_register_student_upload',$this->data);
       }
       else if($slug=='course_criteria')
       {
-        return view(view_admin.'.bulk_import.showuploadedData_course_criteria',$this->data);
+        return view(theme_admin.'.bulk_import.showuploadedData_course_criteria',$this->data);
       }
       else
       {
-        return view(view_admin.'.bulk_import.showuploadedData',$this->data);
+        return view(theme_admin.'.bulk_import.showuploadedData',$this->data);
       } 
       
     }
@@ -852,7 +871,6 @@ class BulkImportContoller extends Controller
           
           $rand_number_is_unique = rand();      
           $update_id = BulkImportDetailsModel::where('bulk_import_header_id',$bulk_import_header_id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
-
                 DB::commit();
 
           $is_unique_check = BulkImportDetailsModel::isUniqueCheck($slug,$rand_number_is_unique);
@@ -1017,9 +1035,9 @@ class BulkImportContoller extends Controller
 
     }
    
-//dd($header_data);
     $header_id=DB::table('adm_tran_bulk_import_header')->insertGetId($header_data);
     
+    ActivityLog::create_activity_log('create', 'Bulk Import Header', $header_id);
 
     if($slug == 'question')
     {
@@ -1045,6 +1063,7 @@ class BulkImportContoller extends Controller
       ];
 
       $bqt_id=DB::table('adm_tran_bulk_question_tagging')->insertGetId($bqt);
+      ActivityLog::create_activity_log('create', 'Bulk Question Tagging', $bqt_id);
    
 
     }    
@@ -1068,6 +1087,8 @@ class BulkImportContoller extends Controller
   $update_id = BulkImportDetailsModel::where('bulk_import_header_id',$header_id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
 
   $is_unique_check = BulkImportDetailsModel::isUniqueCheck($slug,$rand_number_is_unique);
+
+  $relevent_data_check = BulkImportDetailsModel::releventDataCheck($slug,$rand_number_is_unique);
 
   
   $details_data = BulkImportDetailsModel::where('bulk_import_header_id', $header_id)->first();
@@ -1107,7 +1128,12 @@ class BulkImportContoller extends Controller
       return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Active Course Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
     }
 
-    elseif($slug == 'holiday' )
+    elseif($slug == 'out_side_data' )
+    {
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Holiday']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+    }
+
+       elseif($slug == 'holiday' )
     {
       return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Holiday']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
     }
@@ -1182,6 +1208,7 @@ class BulkImportContoller extends Controller
           $insertData['c7'] = Carbon::createFromFormat('d-m-Y',$request->c7)->format('Y-m-d');
           $insertData['c8'] = $request->c8;
           $insertData['c9'] = $request->c9;
+          $insertData['c10'] = $request->c10;
 
           /*$insertData['c11'] = $request->c11;
           $insertData['c12'] = $request->c12;
@@ -1228,11 +1255,14 @@ class BulkImportContoller extends Controller
 
 
 
-            $rand_number_is_unique = rand();
+          $import_header_data = DB::table('adm_tran_bulk_import_header as header')->select('*')->where('header.bulk_import_header_id',$user->bulk_import_header_id)->first();
+          $slug = $import_header_data->module_name;
+          $rand_number_is_unique = rand();
+          $update_id = BulkImportDetailsModel::where('bulk_import_details_id',$id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
+          $is_unique_check = BulkImportDetailsModel::isUniqueCheck($slug,$rand_number_is_unique);
+          $relevent_data_check = BulkImportDetailsModel::releventDataCheck($slug,$rand_number_is_unique);
 
-            $update_id = BulkImportDetailsModel::where('bulk_import_header_id',$bulk_import_header_id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
 
-            $is_unique_check = BulkImportDetailsModel::isUniqueCheck($slug,$rand_number_is_unique);
 
             return redirect()->route('bulkimport.showimportdata', ['staff', $user->bulk_import_header_id]);
           }
@@ -1274,7 +1304,10 @@ class BulkImportContoller extends Controller
         $this->data['route_list'] = route('bulkimport.showimportdata', ['type' => 'staff', 'id' => $this->data['row']->bulk_import_header_id]);        $this->data['is_student'] = false;
         //$this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
         $this->data['required_role'] = false;
-        return view(view_admin.'.bulk_import.form_staff',$this->data);
+
+        $this->data['account'] = AcademicStructModel::get_acccount_structure();
+
+        return view(theme_admin.'.bulk_import.form_staff',$this->data);
         //return view('admin.user.edit',$this->data);
       }
   }
@@ -1312,6 +1345,7 @@ class BulkImportContoller extends Controller
         $insertData['c7'] = Carbon::createFromFormat('d-m-Y',$request->c7)->format('Y-m-d');
         $insertData['c8'] = $request->c8;
         $insertData['c9'] = $request->c9;
+        $insertData['c10'] = $request->c10;
 
       
      
@@ -1327,6 +1361,18 @@ class BulkImportContoller extends Controller
           Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.teacher')]));
           Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1.' '.$request->c3]));
           $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
+
+
+
+          $import_header_data = DB::table('adm_tran_bulk_import_header as header')->select('*')->where('header.bulk_import_header_id',$user->bulk_import_header_id)->first();
+          $slug = $import_header_data->module_name;
+          $rand_number_is_unique = rand();
+          $update_id = BulkImportDetailsModel::where('bulk_import_details_id',$id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
+          $is_unique_check = BulkImportDetailsModel::isUniqueCheck($slug,$rand_number_is_unique);
+          $relevent_data_check = BulkImportDetailsModel::releventDataCheck($slug,$rand_number_is_unique);
+
+
+
           return redirect()->route('bulkimport.showimportdata', ['teacher', $user->bulk_import_header_id]);
         }
         else
@@ -1363,7 +1409,10 @@ class BulkImportContoller extends Controller
       $this->data['route_list'] = route('bulkimport.showimportdata', ['type' => 'teacher', 'id' => $this->data['row']->bulk_import_header_id]);      $this->data['is_student'] = false;
       //$this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
       $this->data['required_role'] = false;
-      return view(view_admin.'.bulk_import.form_teacher',$this->data);
+
+      $this->data['account'] = AcademicStructModel::get_acccount_structure();
+
+      return view(theme_admin.'.bulk_import.form_teacher',$this->data);
       //return view('admin.user.edit',$this->data);
     }
   }
@@ -1404,15 +1453,27 @@ class BulkImportContoller extends Controller
 
         $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
-    
+        
 
 
         if($isUpdate)
         {
-          DB::commit();
+          DB::commit();          
           Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Student')]));
           Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1.' '.$request->c3]));
           $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
+
+
+
+          $import_header_data = DB::table('adm_tran_bulk_import_header as header')->select('*')->where('header.bulk_import_header_id',$user->bulk_import_header_id)->first();
+          $slug = $import_header_data->module_name;
+          $rand_number_is_unique = rand();
+          $update_id = BulkImportDetailsModel::where('bulk_import_details_id',$id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
+          $is_unique_check = BulkImportDetailsModel::isUniqueCheck($slug,$rand_number_is_unique);
+          $relevent_data_check = BulkImportDetailsModel::releventDataCheck($slug,$rand_number_is_unique);
+          
+
+
           return redirect()->route('bulkimport.showimportdata', ['student', $user->bulk_import_header_id]);
         }
         else
@@ -1445,6 +1506,7 @@ class BulkImportContoller extends Controller
       $this->data['term'] = DB::table('adm_trn_term as t1')
       ->select('t1.term_name')
       ->where('t1.client_id',$client_id)
+      ->where('t1.is_active','y')
       ->get();
 
       $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
@@ -1468,7 +1530,7 @@ class BulkImportContoller extends Controller
       $this->data['route_list'] = route('bulkimport.showimportdata', ['type' => 'student', 'id' => $this->data['row']->bulk_import_header_id]);      $this->data['is_student'] = false;
       //$this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
       $this->data['required_role'] = false;
-      return view(view_admin.'.bulk_import.form_student',$this->data);
+      return view(theme_admin.'.bulk_import.form_student',$this->data);
       //return view('admin.user.edit',$this->data);
     }
   }
@@ -1489,7 +1551,8 @@ class BulkImportContoller extends Controller
             'c6' => 'Mobile No',
             'c7' => 'Date of Birth',
             'c8' => 'Role',
-            'c9' => 'Employee id'
+            'c9' => 'Employee id',
+            'c10' => 'Account'
           );
       }      
       elseif(($slug == 'teacher'))
@@ -1502,7 +1565,9 @@ class BulkImportContoller extends Controller
             'c5' => 'Email',
             'c6' => 'Mobile No',
             'c7' => 'Date of Birth',
-            'c8' => 'Employee id'
+            'c8' => 'Employee id',
+            'c9' => 'Role',
+            'c10' => 'Account'
           );
       }
       elseif(($slug == 'student'))
@@ -1517,14 +1582,20 @@ class BulkImportContoller extends Controller
             'c7' => 'Date of Birth',
             'c8' => 'Program',
             'c9' => 'Admission Term',
-            'c10' => 'Semester'
+            'c10' => 'Semester',
+            'c11' => 'Section'
           );
       }
       elseif($slug == 'program')
       {
           $field_name = array(
             'c1' => 'Program Name',
-            'c2' => 'Program Description'                
+            'c2' => 'Level of Study',
+            'c3' => 'Degree Type',
+            'c4' => 'Code',
+            'c5' => 'Duration',
+            'c6' => 'Description',
+            'c7' => 'Department'
           );
       }
       elseif($slug == 'active_course')
@@ -1549,9 +1620,11 @@ class BulkImportContoller extends Controller
             'c1' => 'Course Title',
             'c2' => 'Course Code',
             'c3' => 'Course Credits',
-            'c4' => 'Account Acadamic Structure',
-            'c5' => 'Account Acadamic Structure Level',
-            'c6' => 'Template'
+            'c4' => 'Template',
+            'c5' => 'Level of Study',
+            'c6' => 'Course Type',
+            'c15' => 'Account',
+            'c16' => 'Department',
           );
       }
       elseif($slug == 'question')
@@ -1695,7 +1768,7 @@ class BulkImportContoller extends Controller
         $this->data['route_list'] = route('bulkimport.index');
         $this->data['is_student'] = true;
         $this->data['required_role'] = false;
-        return view(view_admin.'.bulk_import.bulk_import_configuration',$this->data);
+        return view(theme_admin.'.bulk_import.bulk_import_configuration',$this->data);
   }
 
 
@@ -1714,7 +1787,8 @@ class BulkImportContoller extends Controller
             'c6' => 'Mobile No',
             'c7' => 'Date of Birth',
             'c8' => 'Role',
-            'c9' => 'Employee id'
+            'c9' => 'Employee id',
+            'c10' => 'Account'
           );
       }
       elseif(($slug == 'teacher'))
@@ -1727,7 +1801,9 @@ class BulkImportContoller extends Controller
             'c5' => 'Email',
             'c6' => 'Mobile No',
             'c7' => 'Date of Birth',
-            'c8' => 'Employee id'
+            'c8' => 'Employee id',
+            'c9' => 'Role',
+            'c10' => 'Account'
           );
       }
       elseif(($slug == 'student'))
@@ -1741,14 +1817,21 @@ class BulkImportContoller extends Controller
             'c6' => 'Mobile No',
             'c7' => 'Date of Birth',
             'c8' => 'Program',
-            'c9' => 'Admission Term'
+            'c9' => 'Admission Term',
+            'c10' => 'Semester',
+            'c11' => 'Section'
           );
       }
       elseif($slug == 'program')
       {
           $field_name = array(
             'c1' => 'Program Name',
-            'c2' => 'Program Description'                
+            'c2' => 'Level of Study',
+            'c3' => 'Degree Type',
+            'c4' => 'Code',
+            'c5' => 'Duration',
+            'c6' => 'Description',
+            'c7' => 'Department'
           );
       }
       elseif($slug == 'active_course')
@@ -1765,9 +1848,11 @@ class BulkImportContoller extends Controller
             'c1' => 'Course Title',
             'c2' => 'Course Code',
             'c3' => 'Course Credits',
-            'c4' => 'Account Acadamic Structure',
-            'c5' => 'Account Acadamic Structure Level',
-            'c6' => 'Template'
+            'c4' => 'Template',
+            'c5' => 'Level of Study',
+            'c6' => 'Course Type',
+            'c15' => 'Account',
+            'c16' => 'Department',
           );
       }
       elseif($slug == 'question')
@@ -1993,6 +2078,14 @@ class BulkImportContoller extends Controller
       $blukexport=route('blukexport.export',[$slug,$question_type_id]);
 
     }
+
+    else if($slug=='out_side_data')
+      {
+
+        $file_name="active_holiday_".rand()."--.xlsx";
+        DB::table('adm_mst_system_dowload_gn_file')->insert(['name'=>$file_name,'parm_1'=>$role]);
+        return Excel::download(new HolidayExport($role), $file_name);
+      }
     else if($slug== 'schedule_student')
     {
       
@@ -2040,8 +2133,9 @@ class BulkImportContoller extends Controller
       $role=$_REQUEST['role'];
       $academic_group_id=$_REQUEST['academic_group_id'];
       $academic_struct_id=$_REQUEST['academic_struct_id'];
+      $department_id=$_REQUEST['department_id'];
       $blukexport=route('blukexport.export',[$slug,$role]);
-      $blukexport = $blukexport . '/?academic_group_id='.$academic_group_id.'&academic_struct_id='.$academic_struct_id;
+      $blukexport = $blukexport . '/?academic_group_id='.$academic_group_id.'&academic_struct_id='.$academic_struct_id.'&department_id='.$department_id;
     }
 
     
@@ -2157,6 +2251,14 @@ class BulkImportContoller extends Controller
         DB::table('adm_mst_system_dowload_gn_file')->insert(['name'=>$file_name,'parm_1'=>$role]);
         return Excel::download(new HolidayExport($role), $file_name);
       }
+
+      else if($slug=='out_side_data')
+      {
+        $file_name="out_side_data_".rand()."--.xlsx";
+        DB::table('adm_mst_system_dowload_gn_file')->insert(['name'=>$file_name,'parm_1'=>$role]);
+        return Excel::download(new OutSideDataExport($role), $file_name);
+      }
+
       else if($slug=='question')
       {
         $file_name="question_".rand()."--.xlsx";
@@ -2287,6 +2389,7 @@ class BulkImportContoller extends Controller
           $insertData['c4'] = $request->c4;
           $insertData['c5'] = $request->c5;
           $insertData['c6'] = $request->c6;
+          $insertData['c7'] = $request->c7;
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
@@ -2295,7 +2398,7 @@ class BulkImportContoller extends Controller
           if($isUpdate)
           {
             DB::commit();
-            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Semester')]));
+            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Program')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1]));
             $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
             return redirect()->route('bulkimport.showimportdata', ['program', $user->bulk_import_header_id]);
@@ -2316,6 +2419,7 @@ class BulkImportContoller extends Controller
       } 
       else 
       {
+        $childAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
        
         $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
         ->select('*')
@@ -2337,7 +2441,18 @@ class BulkImportContoller extends Controller
         // $this->data['route_list'] = route('bulkimport.index');
         $this->data['is_student'] = false;
         $this->data['required_role'] = false;
-        return view(view_admin.'.bulk_import.form_program',$this->data);
+
+
+        $department = AcademicStructModel::where(['academic_type_id' => 2, 'client_id' => Auth::user()->client_id, 'is_active' => 'y']); 
+        if(!empty($childAccount))
+        {
+          $department = $department->whereIn('academic_struct_id',$childAccount);
+        }        
+        $this->data['department'] = $department->select('name')->get();
+
+       $this->data['semester'] = DB::table('adm_mst_program')->where('client_id',  Auth::user()->client_id)->select('name')->get();
+
+        return view(theme_admin.'.bulk_import.form_program',$this->data);
       }
   }
 
@@ -2420,7 +2535,7 @@ class BulkImportContoller extends Controller
         // $this->data['route_list'] = route('bulkimport.index');
         $this->data['is_student'] = false;
         $this->data['required_role'] = false;
-        return view(view_admin.'.bulk_import.form_course_criteria',$this->data);
+        return view(theme_admin.'.bulk_import.form_course_criteria',$this->data);
       }
   }
 
@@ -2603,7 +2718,7 @@ class BulkImportContoller extends Controller
 
 
         $this->data['question_type_option'] = QuestionTypeModel::getSelectOption();
-        return view(view_admin.'.bulk_import.form_question',$this->data);
+        return view(theme_admin.'.bulk_import.form_question',$this->data);
       }
   }
 
@@ -2627,7 +2742,10 @@ class BulkImportContoller extends Controller
           $insertData['c2'] = $request->c2;
           $insertData['c3'] = $request->c3;
           $insertData['c4'] = $request->c4;
-        
+          $insertData['c5'] = $request->c5;
+          $insertData['c6'] = $request->c6;
+          $insertData['c15'] = $request->c15;
+          $insertData['c16'] = $request->c16;
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
@@ -2656,6 +2774,7 @@ class BulkImportContoller extends Controller
       } 
       else 
       {
+        $childAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
        
         $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
         ->select('*')
@@ -2716,7 +2835,24 @@ class BulkImportContoller extends Controller
         $this->data['parent_title'] = __('adminstaticword.Course'). ' ' .__('adminstaticword.Master');
         $this->data['route_list'] = route('bulkimport.showimportdata', ['type' => 'course_master', 'id' => $this->data['row']->bulk_import_header_id]);        $this->data['is_student'] = false;
         $this->data['required_role'] = false;
-        return view(view_admin.'.bulk_import.form_course_master',$this->data);
+
+
+
+        $this->data['award'] = AwardModel::getAwardList(Auth::user()->client_id);
+        $department = AcademicStructModel::where(['academic_type_id' => 2, 'client_id' => Auth::user()->client_id, 'is_active' => 'y']); 
+        if(!empty($childAccount))
+        {
+          $department = $department->whereIn('academic_struct_id',$childAccount);
+        }        
+        $this->data['department'] = $department->select('name')->get();
+
+       $this->data['semester'] = DB::table('adm_mst_program')->where('client_id',  Auth::user()->client_id)->select('name')->get();
+
+       $this->data['course_type'] = CourseTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+
+       $this->data['account'] = AcademicStructModel::get_acccount_structure();
+
+        return view(theme_admin.'.bulk_import.form_course_master',$this->data);
       }
   }
 
@@ -2790,7 +2926,7 @@ class BulkImportContoller extends Controller
       $this->data['route_list'] = route('bulkimport.index');
       $this->data['is_student'] = false;
       $this->data['required_role'] = false;
-      return view(view_admin.'.bulk_import.form_student_register',$this->data);
+      return view(theme_admin.'.bulk_import.form_student_register',$this->data);
     }
   }
 
@@ -2907,7 +3043,7 @@ class BulkImportContoller extends Controller
       $this->data['route_list'] = route('bulkimport.index');
       $this->data['is_student'] = false;
       $this->data['required_role'] = false;
-      return view(view_admin.'.bulk_import.form_course_student',$this->data);
+      return view(theme_admin.'.bulk_import.form_course_student',$this->data);
     }
   }
 
@@ -3059,7 +3195,7 @@ class BulkImportContoller extends Controller
         $this->data['route_list'] = route('bulkimport.index');
         $this->data['is_student'] = false;
         $this->data['required_role'] = false;
-        return view(view_admin.'.bulk_import.form_active_course',$this->data);
+        return view(theme_admin.'.bulk_import.form_active_course',$this->data);
       }
   }
 
@@ -3154,7 +3290,7 @@ class BulkImportContoller extends Controller
         $this->data['route_list'] = route('bulkimport.index');
         $this->data['is_student'] = false;
         $this->data['required_role'] = false;
-        return view(view_admin.'.bulk_import.form_holiday',$this->data);
+        return view(theme_admin.'.bulk_import.form_holiday',$this->data);
       }
   }
 
@@ -3317,7 +3453,7 @@ class BulkImportContoller extends Controller
         $this->data['route_list'] = route('bulkimport.index');
         $this->data['is_student'] = false;
         $this->data['required_role'] = false;
-        return view(view_admin.'.bulk_import.form_schedule_student',$this->data);
+        return view(theme_admin.'.bulk_import.form_schedule_student',$this->data);
       }
   }
 
@@ -3437,7 +3573,7 @@ class BulkImportContoller extends Controller
         $this->data['route_list'] = route('bulkimport.index');
         $this->data['is_student'] = false;
         $this->data['required_role'] = false;
-        return view(view_admin.'.bulk_import.form_exam_attendance_upload',$this->data);
+        return view(theme_admin.'.bulk_import.form_exam_attendance_upload',$this->data);
       }
   }
 
@@ -3451,7 +3587,7 @@ class BulkImportContoller extends Controller
     $this->data['title'] = 'Class Attendance';
     $this->data['route_list'] = route('bulkimport.index');
     $this->data['parent_title'] = __('adminstaticword.Bulk').' '.__('adminstaticword.Action');
-    return view(view_admin.'.bulk_import.form_class_attendance',$this->data);
+    return view(theme_admin.'.bulk_import.form_class_attendance',$this->data);
   }
 
   public function get_semester_by_terms(Request $request ,$id)
@@ -3508,7 +3644,8 @@ class BulkImportContoller extends Controller
             'c6' => 'Mobile No',
             'c7' => 'Date of Birth',
             'c8' => 'Role',
-            'c9' => 'Employee id'
+            'c9' => 'Employee id',
+            'c10' => 'Account'
           );
       }      
       elseif(($slug == 'teacher'))
@@ -3521,7 +3658,9 @@ class BulkImportContoller extends Controller
             'c5' => 'Email',
             'c6' => 'Mobile No',
             'c7' => 'Date of Birth',
-            'c8' => 'Employee id'
+            'c8' => 'Employee id',
+            'c9' => 'Role',
+            'c10' => 'Account'
           );
       }
       elseif(($slug == 'student'))
@@ -3535,14 +3674,21 @@ class BulkImportContoller extends Controller
             'c6' => 'Mobile No',
             'c7' => 'Date of Birth',
             'c8' => 'Program',
-            'c9' => 'Admission Term'
+            'c9' => 'Admission Term',
+            'c10' => 'Semester',
+            'c11' => 'Section'
           );
       }
       elseif($slug == 'program')
       {
           $field_name = array(
             'c1' => 'Program Name',
-            'c2' => 'Program Description'                
+            'c2' => 'Level of Study',
+            'c3' => 'Degree Type',
+            'c4' => 'Code',
+            'c5' => 'Duration',
+            'c6' => 'Description',
+            'c7' => 'Department'
           );
       }
       elseif($slug == 'active_course')
@@ -3567,9 +3713,11 @@ class BulkImportContoller extends Controller
             'c1' => 'Course Title',
             'c2' => 'Course Code',
             'c3' => 'Course Credits',
-            'c4' => 'Account Acadamic Structure',
-            'c5' => 'Account Acadamic Structure Level',
-            'c6' => 'Template'
+            'c4' => 'Template',
+            'c5' => 'Level of Study',
+            'c6' => 'Course Type',
+            'c15' => 'Account',
+            'c16' => 'Department',
           );
       }
       elseif($slug == 'question')
@@ -3967,51 +4115,51 @@ class BulkImportContoller extends Controller
       $this->data['slug'] = $slug;
       if($slug=='program')
       {
-        return view(view_admin.'.bulk_import.log.showuploadedData_log_program',$this->data);
+        return view(theme_admin.'.bulk_import.log.showuploadedData_log_program',$this->data);
       }
       else if($slug== 'course_master')
       {
         $this->data['title'] = __('adminstaticword.course_master');
-        return view(view_admin.'.bulk_import.log.showuploadedData_log_course_master',$this->data);
+        return view(theme_admin.'.bulk_import.log.showuploadedData_log_course_master',$this->data);
       }
       else if($slug== 'active_course')
       {
-        return view(view_admin.'.bulk_import.log.showuploadedData_log_active_course',$this->data);
+        return view(theme_admin.'.bulk_import.log.showuploadedData_log_active_course',$this->data);
       } 
       else if($slug== 'holiday')
       {
-        return view(view_admin.'.bulk_import.log.showuploadedData_log_holiday',$this->data);
+        return view(theme_admin.'.bulk_import.log.showuploadedData_log_holiday',$this->data);
       } 
       else if($slug== 'question')
       {
-        return view(view_admin.'.bulk_import.log.showuploadedData_log_question',$this->data);
+        return view(theme_admin.'.bulk_import.log.showuploadedData_log_question',$this->data);
       }
       else if($slug== 'exam_attendance_upload')
       {
-        return view(view_admin.'.bulk_import.log.showuploadedData_log_exam_attendance_upload',$this->data);
+        return view(theme_admin.'.bulk_import.log.showuploadedData_log_exam_attendance_upload',$this->data);
       }
       else if($slug== 'schedule_student')
       {
-        return view(view_admin.'.bulk_import.showuploadedData_schedule_student_upload',$this->data);
+        return view(theme_admin.'.bulk_import.showuploadedData_schedule_student_upload',$this->data);
       }
       else if($slug== 'course_student')
       {
         $this->data['title'] = __('adminstaticword.course_student');
-        return view(view_admin.'.bulk_import.log.showuploadedData_log_course_student_upload',$this->data);
+        return view(theme_admin.'.bulk_import.log.showuploadedData_log_course_student_upload',$this->data);
       }
 
       else if($slug== 'student_register')
       {
         $this->data['title'] = __('adminstaticword.register').' '.__('adminstaticword.student');;
-        return view(view_admin.'.bulk_import.log.showuploadedData_log_register_student_upload',$this->data);
+        return view(theme_admin.'.bulk_import.log.showuploadedData_log_register_student_upload',$this->data);
       }
       elseif($slug=='course_criteria')
       {
-        return view(view_admin.'.bulk_import.log.showuploadedData_log_course_criteria',$this->data);
+        return view(theme_admin.'.bulk_import.log.showuploadedData_log_course_criteria',$this->data);
       }
       else
       {
-        return view(view_admin.'.bulk_import.log.showuploadedData_log',$this->data);
+        return view(theme_admin.'.bulk_import.log.showuploadedData_log',$this->data);
       } 
       
     }
@@ -4036,7 +4184,7 @@ class BulkImportContoller extends Controller
 
       //dd($this->data['course_list']);
 
-      $formHtml = view(view_admin.'.bulk_import.import-question-course', $this->data)->render();
+      $formHtml = view(theme_admin.'.bulk_import.import-question-course', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','question')]);
 
     }
@@ -4168,7 +4316,7 @@ class BulkImportContoller extends Controller
                   // print_r($results);
                   // echo "</pre>";dd();
 
-      return view(view_admin.'.bulk_import.course_criteria_list',$this->data);
+      return view(theme_admin.'.bulk_import.course_criteria_list',$this->data);
     }
 
 }

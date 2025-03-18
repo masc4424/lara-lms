@@ -53,10 +53,14 @@ class RoutineContoller extends Controller
       $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
       $class_event = DB::table('adm_tran_routine as routine')
                             ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
-                            ->leftJoin('adm_mst_program as program','routine.program_id','program.program_id')
-                            ->leftJoin('courses','routine.course_id','courses.id')
-                            ->leftJoin('adm_mst_section as section','routine.section_id','section.section_id')
+                            ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','routine_head.routine_header_id')
+                            ->Join('courses','routine.course_id','courses.id')
                             ->join('users as u', 'u.id', 'routine_head.user_id')
+                            ->Join('adm_mst_section as section','rhs.section_id','section.section_id')
+                            ->leftJoin('adm_mst_program as program','routine.program_id','program.program_id')
+                            
+                            
+                            
                             ->leftJoin('adm_tran_venue as v', 'v.venue_id', 'routine.location')
                             ->where('routine_head.is_deleted','n')
                             ->where('routine.is_active','y');
@@ -76,8 +80,8 @@ class RoutineContoller extends Controller
       $class_event =  $class_event->Join('adm_tran_course_student as cs', function ($join) {
         $join->on('cs.course_id', '=', 'routine.course_id')
             ->where(function ($query) {
-                $query->on('cs.section_id', '=', 'routine.section_id')
-                    ->orWhere('routine.section_id', '=', null);
+                $query->on('cs.section_id', '=', 'rhs.section_id');
+                  
             })
             ->orWhereNull('cs.course_id');
       });
@@ -151,13 +155,20 @@ class RoutineContoller extends Controller
 
     public function join_online_class(Request $request, $id)
     {
+      $userId = Auth::user()->id;
       $routine_details = RoutineModel::find($id);
       $this->data['routine_details_info'] = OMPRoutineModel::where('routine_id',$id)->first();
+
       if($routine_details->online_platform == 3 && !empty($routine_details->class_joining_link))
       {
         return redirect($routine_details->class_joining_link);
       }
-
+      //dd($this->data['routine_details_info']->zoom_join_url);
+      if($routine_details->online_platform == 1 && !empty($this->data['routine_details_info']->zoom_join_url)){
+         $join_link = $this->data['routine_details_info']->zoom_join_url.'?customer_key='.$userId;
+         //dd($join_link);
+        return redirect($join_link);
+      }
       if(empty($this->data['routine_details_info']))
       {
           return redirect(Route('admin.index'))->withErrors(['errorTeacherJoin' => 'Please wait patiently for the teacher to join the Zoom call and please try again in a few seconds.']);
@@ -169,4 +180,63 @@ class RoutineContoller extends Controller
       
     }
 
+    public function live_lesson_plan(Request $request, $id)
+    {
+      $userId = Auth::user()->id;
+      $routine_details = RoutineModel::find($id);
+      $this->data['routine_details_info'] = OMPRoutineModel::where('routine_id',$id)->first();
+
+      if($routine_details->online_platform == 3 && !empty($routine_details->class_joining_link))
+      {
+        return redirect($routine_details->class_joining_link);
+      }
+      
+      $this->data['title'] = 'My Classes';
+      $this->data['parent_title'] = __('adminstaticword.Routine');
+      $this->data['route_list'] = route('routine.index');
+      return view(view_student.'.routine.live_lesson_plan',$this->data);
+      
+    }
+
+    public function pre_lesson_plan(Request $request, $id)
+    {
+      $userId = Auth::user()->id;
+      $routine_details = RoutineModel::find($id);
+      $this->data['routine_details_info'] = OMPRoutineModel::where('routine_id',$id)->first();
+      
+      $this->data['title'] = 'My Classes';
+      $this->data['parent_title'] = __('adminstaticword.Routine');
+      $this->data['route_list'] = route('routine.index');
+      return view(view_student.'.routine.pre_lesson_plan',$this->data);
+      
+    }
+
+    public function completed_lesson_plan(Request $request, $id)
+    {
+      $userId = Auth::user()->id;
+      $routine_details = RoutineModel::find($id);
+      $this->data['routine_details_info'] = OMPRoutineModel::where('routine_id',$id)->first();
+
+      if($routine_details->online_platform == 3 && !empty($routine_details->class_joining_link))
+      {
+        return redirect($routine_details->class_joining_link);
+      }
+      
+      $this->data['title'] = 'My Classes';
+      $this->data['parent_title'] = __('adminstaticword.Routine');
+      $this->data['route_list'] = route('routine.index');
+      return view(view_student.'.routine.completed_lesson_plan',$this->data);
+      
+    }
+
+    public function view_leaderboard(Request $request)
+    {
+      $userId = Auth::user()->id;
+      
+      $this->data['title'] = 'My Classes';
+      $this->data['parent_title'] = __('adminstaticword.Routine');
+      $this->data['route_list'] = route('routine.index');
+      return view(view_student.'.routine.view_leaderboard',$this->data);
+      
+    }
 }

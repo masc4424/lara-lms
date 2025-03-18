@@ -150,7 +150,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 				</div>
 				<div class="col-md-4 col-xs-12">
 					<label class="form-label" for="total_number_question">{{__('adminstaticword.Total')}} {{__('adminstaticword.question')}} <span class="text-danger">*</span></label>
-					<input  required name="total_number_question[{{$i}}]" type="number" value="{{$total_number_question}}" data-index="{{$i}}" class="form-control total-number-question clear_txt" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
+					<input  required name="total_number_question[{{$i}}]" type="number" value="{{$total_number_question}}" data-index="{{$i}}" class="form-control total-number-question clear_txt" min="1" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
 				</div>
 				<div class="col-md-4 col-xs-12">
 					<label class="form-label" for="total_number_question">{{__('adminstaticword.Pass')}} {{__('adminstaticword.Marks')}} <span class="text-danger">*</span></label>
@@ -207,7 +207,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 					<div class="card m-1">
 						<div class="card-body px-2 py-2">
 							<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
-								<label class="form-label" for="have_same_marks">Same marks for all questions <span class="text-danger">*</span></label>
+								<label class="form-label" for="have_same_marks">Same Marks for all Questions <span class="text-danger">*</span></label>
 								<div class="btn-group have-same-marks" role="group" aria-label="Basic radio toggle button group">
 									<input type="radio" class="btn-check" name="have_same_marks[{{$i}}]" id="have_same_marks0{{$i}}" value="on" {{$have_same_marks == 'on' ? 'checked' : ''}} oninput="this.value = this.value.replace(/[^0-9]/g, '')">
 									<label class="btn btn-outline-primary waves-effect" for="have_same_marks0{{$i}}">{{ __('adminstaticword.Yes') }}</label>
@@ -296,7 +296,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 				</div>
 				<div class="{{$class}} col-xs-12">
 					<label class="form-label" for="total_number_question">{{__('adminstaticword.Total')}} {{__('adminstaticword.question')}} <span class="text-danger">*</span></label>
-					<input  required name="total_number_question[{{$i}}]" type="number" value="{{$total_number_question}}" data-index="{{$i}}" class="form-control total-number-question clear_txt" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
+					<input  required name="total_number_question[{{$i}}]" type="number" value="{{$total_number_question}}" data-index="{{$i}}" min="1" class="form-control total-number-question clear_txt" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
 				</div>
 				<div class="{{$class}} col-xs-12">
 					<label class="form-label" for="total_number_question">{{__('adminstaticword.Pass')}} {{__('adminstaticword.Marks')}} <span class="text-danger">*</span></label>
@@ -356,7 +356,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 					<div class="card m-1">
 						<div class="card-body px-2 py-2">
 							<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
-								<label class="form-label" for="have_same_marks">Same marks for all questions</label>
+								<label class="form-label" for="have_same_marks">Same Marks for all Questions</label>
 								<div class="btn-group have-same-marks" role="group" aria-label="Basic radio toggle button group">
 									<input type="radio" class="btn-check" name="have_same_marks[{{$i}}]" id="have_same_marks0{{$i}}" value="on" {{$have_same_marks == 'on' ? 'checked' : ''}}>
 									<label class="btn btn-outline-primary waves-effect" for="have_same_marks0{{$i}}">{{ __('adminstaticword.Yes') }}</label>

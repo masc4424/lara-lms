@@ -26,7 +26,7 @@ use App\ModuleModel;
 use Spatie\Permission\Models\Role;
 use App\PermissionsModel;
 use App\User;
-
+use App\Models\ActivityLog;
 
 
 
@@ -101,7 +101,7 @@ class RoleController extends Controller
       if(!permissionCheck(['role_list','All Permission'])) {
         return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
-      return view(view_admin.'.role.index');
+      return view(theme_admin.'.role.index');
     }      
   }
 
@@ -259,6 +259,7 @@ class RoleController extends Controller
           $insertId = $data->client_role_id;
           if($insertId)
           {
+            ActivityLog::create_activity_log('create', 'Client Role', $insertId);          
             $role = RoleModel::create(
             [
               'name' => $spatie_unique_name, 
@@ -273,6 +274,8 @@ class RoleController extends Controller
               'is_teacher_spacific'=>($request->role_specific_user==3) ? 'y' : 'n',
             ]);
             $role->save();
+            $roleInsertId = $role->id;
+            ActivityLog::create_activity_log('create', 'Role', $roleInsertId);          
             DB::commit();
             Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Role')]));
             Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->role_name]));
@@ -304,7 +307,7 @@ class RoleController extends Controller
                                           ->selectRaw("if (roles.system_create = 'y',CONCAT(roles.name),cr.role_name) as role_name")
                                           ->orderBy('roles.system_create','asc')->orderBy('cr.client_role_id','desc')
                                           ->get();
-        $formHtml = view(view_admin.'.role.form_popup',$this->data)->render();
+        $formHtml = view(theme_admin.'.role.form_popup',$this->data)->render();
         return \Response::json(['html'=>$formHtml, 'action'=>route('role.create')]);
     }
   }
@@ -331,6 +334,7 @@ class RoleController extends Controller
           'updated_by'=>Auth::User()->id
         ];
         $saveClientRole->update($saveData);
+        ActivityLog::create_activity_log('update', 'Client Role', $this->data['getPerInfo']->client_role_id);          
         $data = RoleModel::where('client_role_id',$this->data['getPerInfo']->client_role_id)->first();
         $is_update = RoleModel::where('id',$data->id)->update(
           [
@@ -341,6 +345,7 @@ class RoleController extends Controller
             'is_teacher_spacific'=>($request->role_specific_user==3) ? 'y' : 'n',
           ]
         );
+        ActivityLog::create_activity_log('update', 'Role', $data->id);          
         if($saveClientRole->client_role_id || $is_update)
         {
           DB::commit();
@@ -386,7 +391,7 @@ class RoleController extends Controller
 
 
  
-    return view(view_admin.'.role.form', $this->data);
+    return view(theme_admin.'.role.form', $this->data);
     //return view('admin.role.edit',$this->data);
   }
 
@@ -404,6 +409,7 @@ class RoleController extends Controller
         $is_delete = RoleModel::deleteRole($role_id);
         if($is_delete)
         {
+          ActivityLog::create_activity_log('delete', 'Role', $role_id);          
           DB::commit();
           return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Role')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>$data2->role_name])]);
         }
@@ -443,6 +449,7 @@ class RoleController extends Controller
             $data2 = ClientRoleModel::findOrFail($data->client_role_id);
             $data->is_active = $request->status;
             $data->save();
+            ActivityLog::create_activity_log('change status', 'Role', $request->id);          
             DB::commit();
             $status_change = ['module'=>__('adminstaticword.Role'),'title'=>$data2->role_name];
             return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
@@ -513,7 +520,10 @@ class RoleController extends Controller
         if($insertId)
         {
 
+          ActivityLog::create_activity_log('create', 'Create Role', $insertId);          
           $role = Role::create(['name' => $spatie_unique_name,'guard_name'=>'web','system_create'=>'n','client_id'=>Auth::User()->client_id,'client_role_id'=>$insertId]);
+          $roleId = $role->id;
+          ActivityLog::create_activity_log('create', 'Role', $roleId);          
 
           DB::commit();
 
@@ -1021,15 +1031,16 @@ class RoleController extends Controller
     $isExist = RoleHasPermissionsModel::where(['permission_id'=>$permission_id,'role_id'=>$role_id])->exists();
     if(!$isExist)
     {
-      RoleHasPermissionsModel::insert($input);
+      $insertId = RoleHasPermissionsModel::insertGetId($input);
       $parent_id = PermissionsModel::where('id',$permission_id)->first()->parents_id;
       /*give parent permission on this role*/
       if(!RoleHasPermissionsModel::where(['permission_id'=>$parent_id,'role_id'=>$role_id])->exists())
       {
         $input['permission_id'] = $parent_id;
         $input['role_id'] = $role_id;
-        $insertId = RoleHasPermissionsModel::insert($input);
+        $insertId = RoleHasPermissionsModel::insertGetId($input);
       }
+      ActivityLog::create_activity_log('create', 'Role Permissions', $insertId);          
     }
   }
 
@@ -1048,7 +1059,8 @@ class RoleController extends Controller
 
         
 
-        $insertId = RoleHasPermissionsModel::insert($input);
+        $insertId = RoleHasPermissionsModel::insertGetId($input);
+        ActivityLog::create_activity_log('create', 'Role Permissions', $insertId);          
 
         /*get parent id*/
 
@@ -1068,7 +1080,7 @@ class RoleController extends Controller
 
 
 
-          $insertId = RoleHasPermissionsModel::insert($input);
+          $insertId = RoleHasPermissionsModel::insertGetId($input);
 
         }
 
@@ -1081,7 +1093,7 @@ class RoleController extends Controller
         if($insertId)
         {
 
-          
+          ActivityLog::create_activity_log('create', 'Role Permissions', $insertId);          
 
           DB::commit();
 
@@ -1121,6 +1133,7 @@ class RoleController extends Controller
     if($isExist)
     {
       $isDelete = RoleHasPermissionsModel::where($input)->delete();
+      ActivityLog::create_activity_log('delete', 'Role Has Permissions', '-100');          
     }   
   }
 
@@ -1146,7 +1159,8 @@ class RoleController extends Controller
       if($isDelete)
       {
 
-       
+        ActivityLog::create_activity_log('create', 'Role Has Permissions', '-100');          
+
 
         DB::commit();
 
@@ -1176,40 +1190,116 @@ class RoleController extends Controller
     
   }
 
-  public function updateUserLastlogin(Request $request,$academic_structure_user_role_id)
-  {
+  // public function updateUserLastlogin(Request $request,$academic_structure_user_role_id)
+  // {
 
-   // dd($academic_structure_user_role_id);
+  //  // dd($academic_structure_user_role_id);
 
-    $sur_info=DB::table('adm_trn_academic_structure_user_role as sur')->where('sur.academic_structure_user_role_id',$academic_structure_user_role_id)->first();
-   // dd($sur_info);
+  //   $sur_info=DB::table('adm_trn_academic_structure_user_role as sur')->where('sur.academic_structure_user_role_id',$academic_structure_user_role_id)->first();
+  //  // dd($sur_info);
 
 
-    $user_id =  Auth::User()->id;
+  //   $user_id =  Auth::User()->id;
 
-    $data = Role::where('id',$sur_info->role_id)->first();
-    $user_type = 'op';
+  //   $data = Role::where('id',$sur_info->role_id)->first();
+  //   $new_data = ClientRoleModel::where('spatie_unique_name', $data->name)->first();
+  //   $user_type = 'op';
 
-    if($data->is_teacher_spacific == 'y')
-    {
-      $user_type = 't';
-    }
-    else if($data->student_specific == 'y')
-    {
-      $user_type = 's';
-    }
-
-    
-    //$user = User::find($user_id);
-
-    //dd(['last_login_role'=>$data->name,'last_login_auth_struct'=>$sur_info->academic_struct_id]);
+  //   if($data->is_teacher_spacific == 'y')
+  //   {
+  //     $user_type = 't';
+  //   }
+  //   else if($data->student_specific == 'y')
+  //   {
+  //     $user_type = 's';
+  //   }
 
     
-    User::where('id',$user_id)->update(['last_login_role'=>$data->name,'last_login_auth_struct'=>$sur_info->academic_struct_id,'user_type'=>$user_type]);
+  //   //$user = User::find($user_id);
 
-    //dd();
-    Session::flash('success', trans('flash.UpdatedSuccessfully',['title'=>$data['name']]));
-    return redirect(Route('admin.index'));
-  }
+  //   //dd(['last_login_role'=>$data->name,'last_login_auth_struct'=>$sur_info->academic_struct_id]);
+
+    
+  //   User::where('id',$user_id)->update(['last_login_role'=>$data->name,'last_login_auth_struct'=>$sur_info->academic_struct_id,'user_type'=>$user_type]);
+
+  //   //dd();
+  //   Session::flash('success', trans('flash.UpdatedSuccessfully',['title'=>$new_data['role_name']]));
+  //   return redirect(Route('admin.index'));
+  // }
+
+  public function updateUserLastlogin(Request $request, $academic_structure_user_role_id)
+{
+    DB::beginTransaction();
+    try {
+        $user_id = Auth::User()->id;
+        $user = User::where('id', $user_id)->first();
+        $user_type = Auth::user()->user_type;
+        $suppot_user_type = Auth::user()->suppot_user_type;
+        
+        $sur_info = DB::table('adm_trn_academic_structure_user_role as sur')
+            ->where('sur.academic_structure_user_role_id', $academic_structure_user_role_id)
+            ->first();
+
+        if (!$sur_info) {
+            throw new Exception('Academic structure user role not found');
+        }
+
+        $role = Role::where('id', $sur_info->role_id)->first();
+        $new_data = ClientRoleModel::where('spatie_unique_name', $role->name)->first();
+
+        $input = array(
+            'last_login_auth_struct' => $sur_info->academic_struct_id,
+            'last_login_role' => $role->name,
+        );
+
+        if ($user_type == "c" || $suppot_user_type == "c") {
+            $input['suppot_user_type'] = "c";
+        }
+
+        // Check role nature
+        if (RoleModel::where('id', $sur_info->role_id)->where('student_specific', 'y')->count()) {
+            $input['user_type'] = 's';
+        } else if (RoleModel::where('id', $sur_info->role_id)->where('is_teacher_spacific', 'y')->count()) {
+            $input['user_type'] = 't';
+        } else {
+            $input['user_type'] = 'op';
+        }
+
+        $isUpdate = $user->update($input);
+
+        if ($isUpdate) {
+            ActivityLog::create_activity_log('update', 'Users', $user_id);          
+            DB::commit();
+            
+            // Call stored procedure
+            DB::select('call parent_to_child_account_structure(' . Auth::User()->id . ')');
+
+            if (Auth::User()) {
+                $result = User::select('users.last_login_role', 'cr.role_name', 'ats.name')
+                    ->join('roles as r', DB::raw('BINARY r.name'), '=', DB::raw('BINARY users.last_login_role'))
+                    ->join('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'r.client_role_id')
+                    ->join('adm_tran_academic_struct as ats', 'ats.academic_struct_id', '=', 'users.last_login_auth_struct')
+                    ->where('users.id', Auth::User()->id);
+
+                if ($result->count() > 0) {
+                    $result = $result->first();
+                    Session::put('current_role', $result->role_name);
+                    Session::put('current_academic_struct', $result->name);
+                } else {
+                    session(['current_role' => 'Client']);
+                }
+            }
+
+            Session::flash('success', trans('flash.UpdatedSuccessfully', ['title' => $new_data['role_name']]));
+            return redirect(Route('admin.index'));
+        } else {
+            throw new Exception('Failed to update user');
+        }
+    } catch (Exception $e) {
+        DB::rollback();
+        Session::flash('error', $e->getMessage());
+        return back();
+    }
+}
        
 }

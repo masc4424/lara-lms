@@ -208,17 +208,49 @@
                                     </select>
                                   </div>
 
+                                  <div class="col-md-3 mb-3">
+              
+
+                                    <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="program_id" data-allow-clear="true" data-placeholder="All Terms" style="width:100%" data-next-url="{{route('ajax.getProgramListByTerm')}}">
+                      
+                      
+                                      <option value="">Term</option>
+                      
+                                      @foreach($term_list as $value)
+                                        <option value="{{$value->term_id}}">{{$value->term_name}}</option>
+                                      @endforeach
+                      
+                                     
+                                    </select>
+                                  </div>
+
+                                  <div class="col-md-3 mb-3">
+                                    <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id" data-allow-clear="true" data-placeholder="All Semesters" style="width:100%" data-next-url="{{route('ajax.program_term_mst_course')}}">
+                                      <option value="">Programme</option>
+                      
+                                      @foreach($programs as $value)
+                                        <option value="{{$value->program_id}}">{{$value->name}}</option>
+                                      @endforeach
+                      
+                      
+                                     
+                                    </select>
+                                  </div>
 
                                   <div class="col-md-3 question">
-                                    <select id="course_id" name="course_id" class="form-select select2" data-allow-clear="true" data-placeholder="Course" style="width:100%">
+                                    <select id="course_id" name="course_id" class="form-select hierarch_tagging select2" data-allow-clear="true" data-placeholder="All Courses" data-row="1"  next-url="{{route('ajax.getCourseTagging')}}" style="width:100%">
                                       <option value="">Course</option>
 
                                       @foreach($course_list as $key=>$value)
-                                      <option value="{{$value->id}}">{{$value->title}}</option>
+                                      <option value="{{$value->mst_courses_id}}">{{$value->title}}</option>
                                       @endforeach
                                     
                                     </select>
                                   </div>
+
+                                  <div id="dynamic_course_Structure">
+                                  </div>
+
                                   <div class="col-md-3 question">
                                     <select id="question_difficulty_id" name="question_difficulty_id" class="form-select select2" data-allow-clear="true" data-placeholder="Difficulty" style="width:100%">
                                       <option value="">Difficulty</option>
@@ -238,10 +270,10 @@
                                     
                                     </select>
                                   </div>
-                                </div>
+                                {{-- </div> --}}
                                 <br>
 
-                                <div class="row">
+                                {{-- <div class="row"> --}}
 
                                   <div class="col-md-3 question">
                                     

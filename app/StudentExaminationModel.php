@@ -22,17 +22,31 @@ class StudentExaminationModel extends Model
 		$current_datetime = date('Y-m-d H:i:s');
 
 		$sql_obj = 	ExaminationModel::join("adm_tran_assign_exam_student as asgn_exm", "asgn_exm.examination_id", "=", "adm_tran_examination.examination_id")
-								->join("adm_mst_examination_name", "adm_mst_examination_name.examination_name_id", "=", "adm_tran_examination.examination_name_id")
 								->join("adm_mst_examination_configuration as exm_config", "exm_config.examination_configuration_id", "=", "adm_tran_examination.exam_configuration_id")
-								 ->where('asgn_exm.student_id', '=', $student_id);
-
+								 ->where('asgn_exm.student_id', '=', $student_id)
+								 ->leftJoin("adm_tran_course_content as acc", "acc.media_content", "=", "adm_tran_examination.examination_id")
+									->leftJoin("adm_tran_course_structure_content_session as cscs", "cscs.course_content_id", "=", "acc.course_content_id")
+									->where('asgn_exm.student_id', '=', $student_id)
+									->where(function ($query) {
+										$query->where(function ($subQuery) {
+												$subQuery->whereIn('adm_tran_examination.exam_type', ['q', 'a'])
+																->where('cscs.is_active', 'y');
+										})
+										->orWhere('adm_tran_examination.exam_type', 'e');
+									});
+    $course_field = 'NULL as course_name,';
 		if(isset($search_param['program_id']) && !empty($search_param['program_id'])) {
 				$sql_obj = $sql_obj->join("adm_mst_examination_configuration_details as ecd", "ecd.examination_configuration_id", "=", "exm_config.examination_configuration_id");
 				$sql_obj = $sql_obj->leftjoin("courses as co", "co.id", "=", "ecd.course_id");
 				$sql_obj = $sql_obj->leftjoin("adm_mst_program as mp", "mp.program_id", "=", "co.program_id");
-
 				$sql_obj = $sql_obj->where('mp.program_id', '=', $search_param['program_id']);
-		}
+		} else if($exam_type=='a') {
+      $sql_obj = $sql_obj->join("adm_mst_examination_configuration_details as ecd", "ecd.examination_configuration_id", "=", "exm_config.examination_configuration_id");
+      $sql_obj = $sql_obj->leftjoin("courses as co", "co.id", "=", "ecd.course_id");
+      $course_field = 'co.title as course_name,';
+    }
+
+    $sql_obj = $sql_obj->leftJoin("adm_mst_examination_name", "adm_mst_examination_name.examination_name_id", "=", "adm_tran_examination.examination_name_id");
 		
 		if(isset($search_param['examination_id']) && !empty($search_param['examination_id'])) {
 			$sql_obj = $sql_obj->where('asgn_exm.examination_id', '=', $search_param['examination_id']);
@@ -50,7 +64,6 @@ class StudentExaminationModel extends Model
 				$sql_obj = $sql_obj->where('adm_tran_examination.start_time', '<', $current_datetime);
 				$sql_obj = $sql_obj->whereNotNull('asgn_exm.end_at');
 			}
-
 			else if($search_param['exam_status'] == 'yet_to_start')
 			{
 				$sql_obj = $sql_obj->where(function($join)  use ($current_datetime) { $join->where(function($join1) use ($current_datetime){
@@ -63,35 +76,30 @@ class StudentExaminationModel extends Model
 				->whereNull('asgn_exm.end_at')
 				->whereNotNull('adm_tran_examination.grace_time')
 				->whereRaw("'".$current_datetime."' BETWEEN adm_tran_examination.start_time AND DATE_ADD(adm_tran_examination.start_time,INTERVAL adm_tran_examination.grace_time MINUTE)");});
-				
-				
 				});
-
 			}
 
-			// Satyajit //
-			// else if($search_param["exam_status"] == "expired")
-			// {
+			else if($search_param['exam_status'] == 'expired')
+			{
+					$sql_obj = $sql_obj->where(function ($query) use ($current_datetime) {
+							$query->where(function ($q1) use ($current_datetime) {
+									$q1->whereNull('asgn_exm.start_time')
+										->whereNull('adm_tran_examination.grace_time')
+										->where('adm_tran_examination.end_at', '<', $current_datetime);
+							})
+							->orWhere(function ($q2) use ($current_datetime) {
+									$q2->whereNull('asgn_exm.start_time')
+										->whereNotNull('adm_tran_examination.grace_time')
+										->whereRaw("DATE_ADD(adm_tran_examination.start_time, INTERVAL adm_tran_examination.grace_time MINUTE) < ?", [$current_datetime]);
+							});
+					});
+			}
 
-			// 	$sql_obj = $sql_obj->where(function($join)  use ($current_datetime) { $join->where(function($join1) use ($current_datetime){
 
-			// 	$join1->whereRaw("asgn_exm.start_time IS NULL AND adm_tran_examination.grace_time IS NOT NULL AND DATE_ADD(adm_tran_examination.start_time,INTERVAL adm_tran_examination.grace_time MINUTE) < '".$current_datetime."'");
-
-			// 	})
-			// 	->orWhere(function($join2) use ($current_datetime) { $join2
-			// 	->whereRaw("asgn_exm.start_time IS NULL AND adm_tran_examination.grace_time IS NOT NULL AND DATE_ADD(adm_tran_examination.start_time,INTERVAL adm_tran_examination.grace_time MINUTE) < '".$current_datetime."'");});
-		
-				
-			// 	});
-
-			// }
-			
 		}
-
 		// Exclude exams where start_time is null
 		$sql_obj = $sql_obj->whereNotNull('adm_tran_examination.start_time');
-
-		$sql_obj = $sql_obj->selectRaw("adm_tran_examination.examination_id, adm_tran_examination.exam_configuration_id, adm_tran_examination.name as exam_name, adm_tran_examination.start_time, adm_tran_examination.have_grace_time, adm_tran_examination.grace_time, adm_tran_examination.end_at, adm_tran_examination.is_fixed_end_time, adm_tran_examination.instruction, adm_tran_examination.result_publish_type, adm_tran_examination.publish_time, asgn_exm.assign_exam_student_id,asgn_exm.start_time as exam_start_time, asgn_exm.is_paused, COALESCE(asgn_exm.time_elapsed,0), asgn_exm.attendence_status_in_centre, asgn_exm.end_at as exam_end_at,
+		$sql_obj = $sql_obj->selectRaw("adm_tran_examination.examination_id, adm_tran_examination.exam_configuration_id, adm_tran_examination.name as exam_name, ".$course_field." adm_tran_examination.start_time, adm_tran_examination.have_grace_time, adm_tran_examination.grace_time, adm_tran_examination.end_at, adm_tran_examination.is_fixed_end_time, adm_tran_examination.instruction, adm_tran_examination.result_publish_type, adm_tran_examination.publish_time, asgn_exm.assign_exam_student_id,asgn_exm.start_time as exam_start_time, asgn_exm.is_paused, COALESCE(asgn_exm.time_elapsed,0), asgn_exm.attendence_status_in_centre, asgn_exm.end_at as exam_end_at,
 		IFNULL(adm_tran_examination.duration,TIMESTAMPDIFF(minute, adm_tran_examination.start_time, adm_tran_examination.end_at)) as duration,
 		IF(adm_tran_examination.duration, least(((adm_tran_examination.duration*60)-COALESCE(asgn_exm.time_elapsed,0)), TIMESTAMPDIFF(SECOND, '".$current_datetime."', adm_tran_examination.end_at)), (TIMESTAMPDIFF(SECOND, '".$current_datetime."', adm_tran_examination.end_at) - COALESCE(asgn_exm.time_elapsed,0))) as duration_pending,
 		adm_mst_examination_name.name,adm_tran_examination.exam_type,exm_config.exam_review_by_student,exm_config.total_marks,exm_config.end_date,adm_tran_examination.result_process_status,adm_tran_examination.require_attendance_in_centre,adm_tran_examination.is_proctoring_exam,adm_tran_examination.has_manual_submit");
@@ -103,19 +111,10 @@ class StudentExaminationModel extends Model
 				WHEN(asgn_exm.start_time IS NULL AND adm_tran_examination.grace_time IS NULL AND adm_tran_examination.end_at < '".$current_datetime."') THEN 'expired' 
 				WHEN(asgn_exm.start_time IS NULL AND adm_tran_examination.grace_time IS NOT NULL AND DATE_ADD(adm_tran_examination.start_time,INTERVAL adm_tran_examination.grace_time MINUTE) < '".$current_datetime."') THEN 'expired'
 		END AS exam_scheduled_status");
-    
     if($exam_type) {
       $sql_obj->where('adm_tran_examination.exam_type',$exam_type);
     }
-		//$sql_obj->where('exam_scheduled_status',1);
-
-
-	//	$sql_obj = $sql_obj->whereNotNull('adm_tran_examination.start_time');
-    //	$sql_obj = $sql_obj->whereNotNull('adm_tran_examination.end_at');
-
-		$sql_obj = $sql_obj->orderBy('adm_tran_examination.start_time', 'DESC');
-
-		
+		$sql_obj = $sql_obj->orderBy('exam_scheduled_status', 'DESC');
 		return  $sql_obj->get();
 	}
 
@@ -632,6 +631,7 @@ class StudentExaminationModel extends Model
 		,lql.total_marks as lql_total_marks
 		,lql.add_on_opt
 		,atq.question_txt
+		,concat("CO",t_co.co_order) as co_name 
 		,atq.question_hint_txt
 		,atq.paragraph_contain_id
 		,atq.question_type_id
@@ -675,6 +675,16 @@ class StudentExaminationModel extends Model
 		JOIN adm_tran_question AS atq
 		ON
 		ateq.question_id = atq.question_id
+
+
+
+
+
+
+
+
+
+
 		JOIN `adm_mst_question_type` AS mst
 		ON
 		atq.question_type_id = mst.question_type_id
@@ -687,6 +697,14 @@ class StudentExaminationModel extends Model
 		LEFT JOIN adm_tran_paragraph_contain AS pc
 		ON
 		pc.paragraph_contain_id = atq.paragraph_contain_id
+
+
+		left JOIN adm_tran_question_co_tagging as qct 
+		ON
+		qct.question_id = atq.question_id
+
+		left join  adm_mst_co as t_co on t_co.co_id  = qct.co_id 
+
 
 		WHERE e.examination_id = $examination_id and ecd.examination_configuration_details_id = $examination_configuration_details_id
 		GROUP BY
@@ -882,7 +900,16 @@ class StudentExaminationModel extends Model
 		$sql_obj = 	ExaminationModel::join("adm_tran_assign_exam_student as asgn_exm", "asgn_exm.examination_id", "=", "adm_tran_examination.examination_id")
 								->join("adm_mst_examination_name", "adm_mst_examination_name.examination_name_id", "=", "adm_tran_examination.examination_name_id")
 								->join("adm_mst_examination_configuration as exm_config", "exm_config.examination_configuration_id", "=", "adm_tran_examination.exam_configuration_id")
-								 ->where('asgn_exm.student_id', '=', $student_id);
+								->leftJoin("adm_tran_course_content as acc", "acc.media_content", "=", "adm_tran_examination.examination_id")
+								->leftJoin("adm_tran_course_structure_content_session as cscs", "cscs.course_content_id", "=", "acc.course_content_id")
+								->where('asgn_exm.student_id', '=', $student_id)
+								->where(function ($query) {
+									$query->where(function ($subQuery) {
+											$subQuery->whereIn('adm_tran_examination.exam_type', ['q', 'a'])
+															 ->where('cscs.is_active', 'y');
+									})
+									->orWhere('adm_tran_examination.exam_type', 'e');
+								});
 
 		if(isset($search_param['program_id']) && !empty($search_param['program_id'])) {
 				$sql_obj = $sql_obj->join("adm_mst_examination_configuration_details as ecd", "ecd.examination_configuration_id", "=", "exm_config.examination_configuration_id");

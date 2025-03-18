@@ -13,6 +13,7 @@ use Validator;
 use App\Models\Api\ExaminationModel;
 
 use App\Helpers\ImageHelper;
+use App\Models\ActivityLog;
 
 class ExaminationController extends BaseController
 {
@@ -37,32 +38,25 @@ class ExaminationController extends BaseController
 			$courseId = $request->has('courseId') ? $request->get('courseId') : NULL;
 			$page = $request->has('pageNo') ? $request->get('pageNo') : 1;
 			$limit = $request->has('limit') ? $request->get('limit') : 20;
-			$results = ExaminationModel::getExaminations($userId, $userType, $programId, $semesterId, $termId, $courseId, $page, $limit);
-			
+      $examTypes = ['e'];
+			$results = ExaminationModel::getExaminations($userId, $userType, $programId, $semesterId, $termId, $courseId, $examTypes, $page, $limit);
 			$this->data = array();
 			$this->data['numberOfPages'] =  ceil($results['total_record']/$limit);
 			foreach($results['examLists'] as $result)
 			{
 				$examTypeName = 'Exam';
-				if($result->exam_type == 'q')
-				{
+				if($result->exam_type == 'q') {
 					$examTypeName = 'Quiz';
-				}
-				else if($result->exam_type == 'a')
-				{
+				} else if($result->exam_type == 'a') {
 					$examTypeName = 'Assignment';
 				}
-
-				if($result->exam_status == 'completed')
-				{
+				if($result->exam_status == 'completed') {
 					$resultStatus = "inprogress";
 					if(($result->result_publish_type == 'ba' && $result->result_process_status == 'c') || ($result->result_publish_type != 'ba'))
 					{
 						$resultStatus = "published";
 					}
-				}
-				else
-				{
+				} else {
 					$resultStatus = "";
 				}
         if($userType == 's')
@@ -285,6 +279,12 @@ class ExaminationController extends BaseController
 					'questionGroups' => $questionGroupLists
 				];
 			}
+			/*Activity Log Start*/
+			$logInfo['referral_id'] = Auth::user()->id;
+			$logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+			$logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+			ActivityLog::create_activity_logAPI('Examination initialization', 'Exam', $logInfo);
+			/*Activity Log End*/
 			return $this->sendResponse($this->data,'', 'array');
 		}
 		catch(Exception $e) {   
@@ -356,6 +356,12 @@ class ExaminationController extends BaseController
 					}
 
 				}
+				/*Activity Log Start*/
+				$logInfo['referral_id'] = Auth::user()->id;
+				$logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+				$logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+				ActivityLog::create_activity_logAPI('Save exam answer', 'Exam', $logInfo);
+				/*Activity Log End*/
 				return $this->sendResponse($this->data,'', 'array');
 			}
 		}
@@ -381,6 +387,7 @@ class ExaminationController extends BaseController
 			}
 			else
 			{
+        $current_datetime = date('Y-m-d H:i:s');
 				$student_id = Auth::user()->id;
 				$examStudentAssignedId = $request->has('examStudentAssignedId') ? $request->get('examStudentAssignedId') : NULL;
 				$answerComments = $request->has('answerComments') ? $request->get('answerComments') : NULL;
@@ -398,6 +405,7 @@ class ExaminationController extends BaseController
 				$update_data = array(
 						'all_question_one_file_upload' => $filename,
 						'all_question_one_comment' => $answerComments,
+            'end_at' => $current_datetime,
 						'updated_by' => $student_id
 				);
 				//Update Query
@@ -405,6 +413,12 @@ class ExaminationController extends BaseController
 					->where('assign_exam_student_id', '=', $examStudentAssignedId)
 					->where('student_id', '=', $student_id)->update($update_data);
 			}
+			/*Activity Log Start*/
+			$logInfo['referral_id'] = Auth::user()->id;
+			$logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+			$logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+			ActivityLog::create_activity_logAPI('Save exam answer file', 'Exam', $logInfo);
+			/*Activity Log End*/
 			return $this->sendResponse($this->data,'', 'array');
 		}
 		catch(Exception $e) {   

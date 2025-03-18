@@ -184,9 +184,21 @@ function initConfigurationJS()
 		});
 
 		/*Partial Marks*/
-			$('.have-partial-marks').find('input[type="radio"]').on("change",function(){
-			"off"==$(this).val()?$(this).parents(".partial-marks-container").find(".partial-marks").val("").attr("disabled",!0).attr("required",!1):$(this).parents(".partial-marks-container").find(".partial-marks").attr("disabled",!1).attr("required",!0)
+		// 	$('.have-partial-marks').find('input[type="radio"]').on("change",function(){
+		// 	"off"==$(this).val()?$(this).parents(".partial-marks-container").find(".partial-marks").val("").attr("disabled",!0).attr("required",!1):$(this).parents(".partial-marks-container").find(".partial-marks").attr("disabled",!1).attr("required",!0)
+		// });
+
+		$('.have-partial-marks').find('input[type="radio"]').on("change", function () {
+			var isPartialMarks = $(this).val();
+			var selectDropdown = $(this).parents(".partial-marks-container").find(".partial-marks");
+	
+			if (isPartialMarks === "on") {
+					selectDropdown.attr("disabled", false).attr("required", true);
+			} else {
+					selectDropdown.attr("disabled", true).val("").attr("required", false);
+			}
 		});
+	
 
 		$(".total-number-question").on("keyup", function() {
 			var total_number_question = $(this).val();
@@ -207,6 +219,17 @@ $('input[name="exam_config_type"]').on('change', function(e) {
 		$("#exam_template_type_container").addClass('d-none');
 		$("#exam_schedule_type_container").addClass('d-none');
 		$("#from_template").removeClass("d-none");
+	}
+})
+
+$('input[name="is_graded_exam"]').on('change', function(e) {
+	
+	var is_graded_exam = $("input[name='is_graded_exam']:checked").val();
+	if(is_graded_exam == 'n') {
+		$("#integrated_course").addClass("d-none");
+		$('select[name="integrated_course_id"]').val('').change();
+	} else {
+		$("#integrated_course").removeClass("d-none");
 	}
 })
 
@@ -244,6 +267,7 @@ $('select[name="exam_template_type"]').on('change', function(e) {
 		getConfigurationData();
 	}
 })
+
 
 $('#schedule_type').on('change',function(){
 	getConfigurationData();

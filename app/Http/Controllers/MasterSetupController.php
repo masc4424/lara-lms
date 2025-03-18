@@ -27,6 +27,8 @@ use App\FaqModel;
 use App\CommonModel;
 use App\PoModel;
 use App\PoAccountModel;
+use App\DegreeTypeModel;
+use App\PartialMarkRulesModel;
 
 class MasterSetupController extends Controller
 {
@@ -34,7 +36,7 @@ class MasterSetupController extends Controller
 
   public function __construct()
   {
-    $this->permissions = ['master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_degree_type','master_setup_course_type','master_setup_semester_type','master_setup_award','master_setup_result_formate_header','master_setup_camera','master_setup_rfid','All Permission'];
+    $this->permissions = ['master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_degree_type','master_setup_course_type','master_setup_semester_type','master_setup_award','master_setup_result_formate_header','master_setup_camera','master_setup_rfid','master_setup_routine_categories','All Permission'];
   }
   
   /**
@@ -44,11 +46,82 @@ class MasterSetupController extends Controller
    */
 
   public function index(Request $request)
-  {//dd(Auth::user());
+  {
     if(!permissionCheck($this->permissions)){
       return redirect()->back()->withErrors(trans('flash.NoPermission'));
     }
     if ($request->ajax()) {
+      return $this->master_setup_data($request);
+    }
+    $headers = DB::table('master_setup_header')
+        ->where('is_active', 'y')
+        ->where('master_setup_group_code', 'examination')
+        ->orderBy('ordering', 'asc')
+        ->get();
+    $this->data['headers'] = [];
+    foreach($headers as $key => $header)
+    {
+      if(permissionCheck([$header->code,'All Permission'])) {
+        $this->data['headers'][] = $header;
+      }
+    }
+
+    $group_headers = DB::table('master_setup_header_group')->where('is_active','y')->orderBy('ordering','asc')->get();
+    $this->data['group_headers'] = [];
+    foreach($group_headers as $key1 => $group_header)
+    {
+        $this->data['group_headers'][] = $group_header;
+    }
+    $this->data['code'] = $request->has('code') ? $request->get('code') : $this->data['headers'][0]->code;
+    $this->data['group_code'] = $request->has('group_code') ? $request->get('group_code') : $this->data['group_headers'][0]->group_code;
+
+    return view(theme_admin.'.master_setup.index',$this->data);
+  }
+
+  public function group(Request $request, $group_code)
+  {
+    if(!permissionCheck($this->permissions)){
+      return redirect()->back()->withErrors(trans('flash.NoPermission'));
+    }
+    
+    if ($request->ajax()) {
+      return $this->master_setup_data($request);
+    }
+
+    $headers = DB::table('master_setup_header')
+        //->join('master_setup_header_group', 'master_setup_header.master_setup_group_code', '=', 'master_setup_header_group.group_code')
+        // ->where('master_setup_header.group_code', $group_code)
+        // ->where('master_setup_header.is_active', 'y')
+        // ->orderBy('master_setup_header.ordering', 'asc')
+        ->where('is_active', 'y')
+        ->where('master_setup_group_code', $group_code)
+        ->orderBy('ordering', 'asc')
+        ->get();
+
+    $this->data['headers'] = [];
+    foreach($headers as $key => $header)
+    {
+      if(permissionCheck([$header->code,'All Permission'])) {
+        $this->data['headers'][] = $header;
+      }
+    }
+
+    $group_headers = DB::table('master_setup_header_group')->where('is_active','y')->orderBy('ordering','asc')->get();
+    $this->data['group_headers'] = [];
+    foreach($group_headers as $key1 => $group_header)
+    {
+        $this->data['group_headers'][] = $group_header;
+    }
+
+    $this->data['code'] = $request->has('code') ? $request->get('code') : $this->data['headers'][0]->code;
+    $this->data['group_code'] = $request->has('group_code') ? $request->get('group_code') : $this->data['group_headers'][0]->group_code;
+
+    return view(theme_admin.'.master_setup.index',$this->data);
+  }
+
+  public function master_setup_data(Request $request)
+  {
+    // if ($request->ajax()) {
       $header_code = $request->header_code;
       $master_setup = DB::table('master_setup_header')->where('code',$header_code)->first();
       $model_name = $master_setup->model_name;
@@ -99,31 +172,49 @@ class MasterSetupController extends Controller
 
       /////////////////////////////// Start For CO PO Section ///////////////////////
       else if($header_code=='master_setup_po'){
-
         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
-        $results = DB::table('adm_mst_po AS ampo')
-        ->join('adm_mst_po_account as ampa','ampa.po_id','ampo.po_id')
-        ->join('adm_tran_academic_struct as atas','atas.academic_struct_id','ampa.academic_struct_id')
-        ->select(
-          'ampo.po_id AS po_id'
-          ,'ampo.name AS name'
-          ,'ampo.is_active AS is_active'
-          ,'ampa.academic_struct_id AS academic_struct'
-          ,DB::raw("GROUP_CONCAT(atas.name SEPARATOR ',') as `academic_struct_name`")
-        )
-        ->where('ampo.client_id', '=' , Auth::User()->client_id)
-        ->where('ampo.is_pso', 'n');
+       // dd($request['search']['value']);
 
-        if(!empty($parentChildAccount))
+        // $results = DB::table('adm_mst_po AS ampo')
+        // ->join('adm_mst_po_account as ampa','ampa.po_id','ampo.po_id')
+        // ->join('adm_tran_academic_struct as atas','atas.academic_struct_id','ampa.academic_struct_id')
+        // ->select(
+        //   'ampo.po_id AS po_id'
+        //   ,'ampo.name AS name'
+        //   ,'ampo.is_active AS is_active'
+        //   ,'ampa.academic_struct_id AS academic_struct'
+        //   ,DB::raw("GROUP_CONCAT(atas.name SEPARATOR ',') as `academic_struct_name`")
+        // )
+        // ->where('ampo.client_id', '=' , Auth::User()->client_id)
+        // ->where('ampo.is_pso', 'n');
+
+        //dd($request);
+        $results = DB::table('adm_mst_degree_type as dt')
+        ->leftJoin('adm_mst_po as mp', 'mp.degree_type_id', '=', 'dt.degree_type_id')
+        ->where('dt.client_id', Auth::User()->client_id);
+
+
+        if($request['search']['value'])
         {
-          $results = $results->where(function($con) use($parentChildAccount){
-            $con->whereIn('atas.academic_struct_id',$parentChildAccount)->orWhereNull('atas.academic_struct_id');
-          });
+          $results = $results->where('dt.name','like','%'.$request['search']['value'].'%');
         }
+
+        $results = $results->select(DB::raw('count(mp.po_id) as count'), 'dt.name as degree_type_name','dt.is_active','dt.degree_type_id',
+        DB::raw('COUNT(CASE WHEN mp.is_active = "y" THEN 1 END) AS active_count'))
+        ->groupBy('dt.degree_type_id');
+       // ->get();
+
+
+        // if(!empty($parentChildAccount))
+        // {
+        //   $results = $results->where(function($con) use($parentChildAccount){
+        //     $con->whereIn('atas.academic_struct_id',$parentChildAccount)->orWhereNull('atas.academic_struct_id');
+        //   });
+        // }
         
-        $results = $results->groupBy('ampo.po_id')
-        ->orderBy('ampo.po_order', 'asc');
+       // $results = $results->groupBy('ampo.po_id')
+       // ->orderBy('ampo.po_order', 'asc');
       }
       /////////////////////////////// End For CO PO Section ///////////////////////
 
@@ -162,6 +253,10 @@ class MasterSetupController extends Controller
                         ->orWhere('amfc.name', 'like', "%{$search}%");
                 });
               }
+              else if($header_code=='master_setup_po') 
+              {
+                $query->where('dt.name', 'like', "%{$search}%");
+              }
               else 
               {
                 $query->where('name', 'like', "%{$search}%");
@@ -179,11 +274,31 @@ class MasterSetupController extends Controller
             }
             else if($header_code=='master_setup_faq') {
               return '<div class="truncate"><a href="'.route("faq.master_setupfaq_details",[$row->faq_id]).'">'.$row->name.'</a></div>';
+            }
+            else if($header_code=='master_setup_po') {
+              return '<div class="truncate">'.$row->degree_type_name.'</div>';
             } else {
-              return $row->name;
+              if($master_setup->has_details=='y') 
+              {
+                return '<a href="'.route("master_setup.details",[$master_setup->id,$row->$primary_key]).'" class="text-body">'.$row->name.'</a>';
+              }
+              else
+              {
+                return $row->name;
+              }
             }
         })
-        ->addColumn('academic_struct_name', function($row) use($primary_key, $master_setup, $header_code) {
+        ->addColumn('po_count', function($row) use($primary_key, $master_setup, $header_code) {
+           if($header_code=='master_setup_po') {
+            return $row->count;
+          }
+        })
+        ->addColumn('po_status_count', function($row) use($primary_key, $master_setup, $header_code) {
+          if($header_code=='master_setup_po') {
+          return '<span class="badge  bg-label-primary">'.$row->active_count.' Active</span>';
+          }
+        })
+   /*     ->addColumn('academic_struct_name', function($row) use($primary_key, $master_setup, $header_code) {
             if($header_code=='master_setup_po') {
 
               if(isset($row->academic_struct_name)) { 
@@ -231,7 +346,7 @@ class MasterSetupController extends Controller
             else {
               return '';
             }
-        })
+        })*/
         ->addColumn('action', function($row) use($primary_key, $master_setup, $header_code,$ChildAccount,$ParentAccount){
           $btn = '<div class="d-inline-block">
             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
@@ -256,16 +371,26 @@ class MasterSetupController extends Controller
             else if($header_code=='master_setup_po') {
 
 
-               // $btn .='<a href="'.route("master_setup.edit_po",[$row->po_id]).'" class="dropdown-item">Edit1</a>';
+                $btn .='<a href="'.route("master_setup.add_new_po",[$row->degree_type_id]).'" class="dropdown-item">Add PO</a>';
+               // $btn .='<a href="'.route("master_setup.delete_all_po_by_degree_type",[$row->degree_type_id]).'" class="dropdown-item">Delete</a>';
 
-                $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->po_id.'" data-action="'.route('master_setup.change_status_po').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
-                $btn .='<form class="form-delete" id="form_delete_'.$row->po_id.'" data-title="'.$row->name.'" action="'.route("master_setup.delete_po",$row->po_id).'" method="post">
+                $btn .='<form class="form-delete-for-allpo-by-degree" id="form_delete_'.$row->degree_type_id.'" data-title="'.$row->degree_type_name.'" action="'.route("master_setup.delete_all_po_by_degree_type",$row->degree_type_id).'" method="post">
                     '.csrf_field().'
                     <input type="hidden" name="header_code" value="'.$master_setup->code.'">
+                    <input type="hidden" name="degree_type_name" value="'.$row->degree_type_name.'">
+                    <input type="hidden" name="degree_type_id" value="'.$row->degree_type_id.'">
                     <button type="submit" class="dropdown-item text-danger">Delete</button>
                     </form>
                   </div>';
-     
+
+                // $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->degree_type_id.'" data-action="'.route('master_setup.change_status_po').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
+                // $btn .='<form class="form-delete" id="form_delete_'.$row->degree_type_id.'" data-title="'.$row->degree_type_name.'" action="'.route("master_setup.delete_po",$row->degree_type_id).'" method="post">
+                //     '.csrf_field().'
+                //     <input type="hidden" name="header_code" value="'.$master_setup->code.'">
+                //     <button type="submit" class="dropdown-item text-danger">Delete</button>
+                //     </form>
+                //   </div>';
+                $btn .='';
 
             }
             else
@@ -365,7 +490,7 @@ class MasterSetupController extends Controller
               else if($header_code=='master_setup_po')
               {
                 
-                  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("master_setup.edit_po",$row->$primary_key).'"><i class="text-primary ti ti-pencil"></i></a>';
+                 // $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("master_setup.edit_po",$row->$primary_key).'"><i class="text-primary ti ti-pencil"></i></a>';
 
               }
               else
@@ -376,20 +501,9 @@ class MasterSetupController extends Controller
             }
           return $btn;
         })
-        ->rawColumns(['name','action','academic_struct_name'])
+        ->rawColumns(['name','action','po_count','po_status_count'])
         ->make(true);
-    } else {
-      $headers = DB::table('master_setup_header')->where('is_active','y')->orderBy('ordering','asc')->get();
-      $this->data['headers'] = [];
-      foreach($headers as $key => $header)
-      {
-        if(permissionCheck([$header->code,'All Permission'])) {
-          $this->data['headers'][] = $header;
-        }
-      }
-      $this->data['code'] = $request->has('code') ? $request->get('code') : $this->data['headers'][0]->code;
-      return view(view_admin.'.master_setup.index',$this->data);
-    }
+    //}
   }
   /**
    * Master Setup Create
@@ -451,7 +565,7 @@ class MasterSetupController extends Controller
         $this->data['semester_nature'] = SemesterNatureModel::where('client_id',Auth::User()->client_id)->where('is_active','y')->get();
       }
       $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
-			$formHtml = view(view_admin.'.master_setup.form', $this->data)->render();
+			$formHtml = view(theme_admin.'.master_setup.form', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('master_setup.create')]);
 		}
 	}
@@ -517,7 +631,7 @@ class MasterSetupController extends Controller
         $this->data['semester_nature'] = SemesterNatureModel::where('client_id',Auth::User()->client_id)->where('is_active','y')->get();
       }
       $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
-			$formHtml = view(view_admin.'.master_setup.form', $this->data)->render();
+			$formHtml = view(theme_admin.'.master_setup.form', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('master_setup.update', $id)]);
 		}
 	}
@@ -541,7 +655,13 @@ class MasterSetupController extends Controller
     $master_setup_details = app("App\\".$model_name)::where($primary_key,$id)->first();
     $this->data['master_setup'] = $master_setup;
     $this->data['master_setup_details'] = $master_setup_details;
-    return view(view_admin.'.master_setup.'.$master_setup->code, $this->data);
+    $this->data['hid'] = $hid;
+    $this->data['id'] = $id;
+    if($master_setup->code == 'master_setup_result_formate_header')
+    {
+      $this->data['marks_divisions'] = DB::table('adm_mst_result_formate_marks_divition')->where('client_id',Auth::User()->client_id)->where('result_formate_header_id',$id)->whereNull('course_id')->orderBy('marks_to','asc')->get();
+    }
+    return view(theme_admin.'.master_setup.'.$master_setup->code, $this->data);
   }
 
   /**
@@ -691,7 +811,7 @@ class MasterSetupController extends Controller
       $this->data['name'] = $new_name;
       $this->data['po_order'] = $po_new_order;
       $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
-      $formHtml = view(view_admin.'.master_setup.create_po_form', $this->data)->render();
+      $formHtml = view(theme_admin.'.master_setup.create_po_form', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('master_setup.create_po')]);
     }
   }
@@ -866,13 +986,169 @@ class MasterSetupController extends Controller
         ->where('po_id', $po_id)
         ->pluck('academic_struct_id')
     ->toArray();
-//dd($results_po_account);
+
 
       $this->data['results'] = $results;
       $this->data['results_po_account'] = $results_po_account;
       $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
-      $formHtml = view(view_admin.'.master_setup.edit_po_form', $this->data)->render();
+      $formHtml = view(theme_admin.'.master_setup.edit_po_form', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('master_setup.edit_po',$po_id)]);
     }
-  }    
+  }
+  public function add_new_po(Request $request, $degree_type_id = null)
+  {
+    if($request->ajax())
+    {
+      $rule = array(
+        'degree_type_id' => 'required'
+      );
+      $validator = validator::make($request->all(),$rule);
+      if($validator->fails())
+      {
+        Return \Response::json(['errors'=>$validator->errors()]);
+      }
+      else
+      {
+        DB::beginTransaction();
+        try{
+
+          $po_id = $request->input('po_id'); // Array of po_ids
+          $description = $request->input('description'); // Array of descriptions
+          $status = $request->input('newstatus'); // Array of descriptions
+          $sequence_number_match = 0;
+          //dd($request);
+          foreach($description as $index => $description_val) {
+            $sequence_number_match +=1;
+
+            if(isset($po_id[$index]) && (PoModel::where('po_id',$po_id[$index])->where('client_id',Auth::User()->client_id)->where('degree_type_id',$request->input('degree_type_id'))->count() > 0))
+            {
+                $updateData = [
+                'degree_type_id' => $request->input('degree_type_id'),
+                'description' => $request->description[$index],
+                'is_active' => $request->newstatus[$index],
+                'client_id' => Auth::User()->client_id,
+                'created_by' => Auth::User()->id,
+              ];
+              PoModel::where('po_id',$po_id[$index])->where('client_id',Auth::User()->client_id)->where('degree_type_id',$request->input('degree_type_id'))->update($updateData); 
+            }
+            else
+            {
+              $forAddData[] = [
+                'degree_type_id' => $request->input('degree_type_id'),
+                'description' => $request->description[$index],
+                'is_active' => $request->newstatus[$index],
+                'client_id' => Auth::User()->client_id,
+                'created_by' => Auth::User()->id
+              ];
+
+            }
+
+            
+            
+            
+          }
+           if(!empty($forAddData))
+              {              
+                $isPoInsert = PoModel::insert($forAddData);              
+              }
+          DB::commit();
+
+          if($sequence_number_match > 0)
+          {
+              return response()->json([
+                'success' => 'PO', 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>"PO"]), 'sourse_from_url'=>route("master_setup.index_group",["course","code=master_setup_po"])
+              ]);
+          }
+        }
+        catch(Exception $e){
+          DB::rollback();
+          return back();
+        }
+      }
+    }
+    else
+    {
+      if(isset($degree_type_id))
+      {
+        $this->data['degree'] = DegreeTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->where('degree_type_id',$degree_type_id)->first();
+        $this->data['degree_type_id'] = $degree_type_id;
+      }
+      $this->data['degree_types'] = DegreeTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      $this->data['title'] = 'New POs';
+      $this->data['route_list'] = route("master_setup.index_group",["course","code=master_setup_po"]);
+      return view(view_admin.'.co_po.create_form',$this->data);
+    }
+  }
+  public function getPoRow(Request $request)
+  {
+     $i = $request->input('i');
+        $new_qua = '';
+    
+
+                $new_qua .= '<div class="card mt-2">
+                              <div class="card-body">
+                                  <div class="col-md-12">
+                                      <div class="d-flex align-items-md-start align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+                                        
+
+                                        <div class="wrapper-counter-status">
+                                        <span class="badge bg-label-info counter-de">'.$i.'</span>
+
+                                                  <label class="switch switch-primary switch-sm me-4 pe-2">
+                                                    <input type="checkbox" name="status[]" class="switch-input" checked="" value="y" />
+                                                    <span class="switch-toggle-slider">
+                                                      <span class="switch-on">
+                                                        <span class="switch-off"></span>
+                                                      </span>
+                                                    </span>
+                                                  </label>
+                                        </div>
+
+
+                                        <div class="create-button" id="add_button_master_setup_degree_type">
+                                            <a type="button" name="btn_rem" href="javascript:void(0)" class="btn btn-close btn_rem_del waves-effect waves-light"><i class="ti ti-x ti-xs"></i></a>
+                                        </div>
+                                      </div>
+                                  </div>
+                                  <div class="col-md-12">
+                                    <div class="form-group mb-3">
+                                      <label class="form-label" for="detail">Description <span class="text-danger">*</span></label>
+                                      <textarea rows="2" class="form-control " id="description" placeholder="Start writing here..." name="description[]" required></textarea>
+                                    </div>
+                                  </div>
+                              </div>
+                            </div>';
+
+        //echo $new_qua;
+        return \Response::json(['html'=>$new_qua]);
+  }
+  public function getPoByDegree(Request $request)
+  {
+    $degree_type_id = $request->degree_type_id;
+    $this->data['getPo'] = PoModel::where('degree_type_id',$degree_type_id)->get();//dd($this->data['getPo']);
+    $formHtml = view(view_admin.'.co_po.get_po_by_degree',$this->data)->render();
+    return \Response::json(['html'=>$formHtml, 'action'=>'']);
+  }
+  public function delete_all_po_by_degree_type(Request $request, $id)
+  {
+      if($request->ajax()) {
+        DB::beginTransaction();
+              try {
+          $header_code = $request->header_code;
+          
+          $data = PoModel::where('degree_type_id',$request->degree_type_id)->where('client_id',Auth::user()->client_id)->get();
+          $old_data = $data;//dd($data);
+          if(isset($data))
+          {
+            PoModel::where('degree_type_id',$request->degree_type_id)->where('client_id',Auth::user()->client_id)->delete();
+          }
+          DB::commit();
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>'PO (Program Outcomes)']), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>'all PO under '.$request->degree_type_name])]);
+              }   
+              catch(Exception $e) {   
+                      DB::rollback(); 
+                      return back();
+              }
+      }
+  } 
 }

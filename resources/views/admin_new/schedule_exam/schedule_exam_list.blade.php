@@ -84,7 +84,7 @@
 								<th>Set</th>
 								<th>{{ __('adminstaticword.Duration') }} </th>
 								
-								<th>{{ __('adminstaticword.Schedule') }}</th>
+							{{--	<th>{{ __('adminstaticword.Schedule') }}</th> !--}}
 								<th>{{ __('adminstaticword.User') }}</th>
 								
 								<th>{{ __('adminstaticword.Selective_exam_paper') }}</th>

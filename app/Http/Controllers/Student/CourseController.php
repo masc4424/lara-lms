@@ -147,7 +147,11 @@ class CourseController extends Controller
     $courses = DB::table('adm_tran_course_student as course_students')
     ->join('users', 'course_students.user_id', '=', 'users.id')
     ->join('courses', 'course_students.course_id', '=', 'courses.id')
-    ->join('adm_trn_term', 'adm_trn_term.term_id', '=', 'courses.term_id')
+    // ->join('adm_trn_term', 'adm_trn_term.term_id', '=', 'courses.term_id')
+    ->join('adm_trn_term', function($join){
+      $join->on('adm_trn_term.term_id','=','courses.term_id')
+            ->where('adm_trn_term.is_active','y');
+      })
     ->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', '=', 'courses.mst_courses_id')
     ->join('adm_mst_university_program_course_semester as upcs', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
 
@@ -257,22 +261,22 @@ class CourseController extends Controller
               {
                 $progress_bar_class = '';
               }
-              elseif(($per >= 1) && ($per <= 30))
+              elseif(($per >= 1) && ($per <= 25))
               {
                 $progress_bar_class = 'progress-bar  bg-danger';
               }
-              elseif(($per >= 31) && ($per <= 50))
+              elseif(($per >= 25) && ($per <= 75))
               {
                 $progress_bar_class = 'progress-bar  bg-warning';
               }
-              elseif(($per >= 51) && ($per <= 75))
-              {
-                $progress_bar_class = 'progress-bar  bg-info';
-              }
-              elseif(($per > 75))
+              elseif(($per >= 75) && ($per <= 100))
               {
                 $progress_bar_class = 'progress-bar  bg-success';
               }
+              // elseif(($per > 75))
+              // {
+              //   $progress_bar_class = 'progress-bar  bg-success';
+              // }
               else
               {
                 $progress_bar_class = 'progress-bar';
@@ -298,7 +302,7 @@ class CourseController extends Controller
             ->make(true);
     } else {
 
-    $this->data['programs'] = UniversityProgramModel::getClientProgram();
+    $this->data['programs'] = UniversityProgramModel::getStudentPrograms();
     $this->data['semester'] = ProgramModel::getClientProgram();
     //$this->data['courses'] = Course::getClientCourse();
 
@@ -396,6 +400,11 @@ class CourseController extends Controller
     $programName = UniversityProgramCourseModel::join('adm_mst_university_program_course_semester as upcs','upcs.university_program_course_id','adm_mst_university_program_course.university_program_course_id')
     ->join('adm_mst_program as amp', 'amp.program_id', '=', 'upcs.program_id')
     ->join('adm_mst_university_program as amup', 'amup.university_program_id', '=', 'adm_mst_university_program_course.university_program_id')
+    ->join('adm_tran_program_student as aps', function($join) {
+      $join->on('aps.university_program_id', '=','amup.university_program_id')
+           ->on('aps.program_id', '=', 'amp.program_id')
+           ->where('aps.user_id', '=', Auth::User()->id);
+  })
     ->select('amup.name as program_name', 'amp.name as title', 'amp.program_id')
     ->where('adm_mst_university_program_course.university_program_id', $request->university_program_id)
     ->groupBy('amp.program_id')

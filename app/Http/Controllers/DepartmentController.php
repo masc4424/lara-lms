@@ -27,7 +27,7 @@ use App\UniversityProgramModel;
 use App\Models\UniversityProgramCourseModel;
 use App\CommonModel;
 use App\Models\UniversityProgramCourseSemesterModel;
-
+use App\Models\ActivityLog;
 
 class DepartmentController extends Controller
 {
@@ -89,7 +89,7 @@ class DepartmentController extends Controller
       if(!permissionCheck(['department_list', 'All Permission'])){
         return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
       }
-      return view(view_admin.'.department.index');
+      return view(theme_admin.'.department.index');
     }
   }
 
@@ -157,7 +157,7 @@ class DepartmentController extends Controller
 
 
 
-      return view(view_admin.'.department.course_list', $this->data);
+      return view(theme_admin.'.department.course_list', $this->data);
 
   }
 
@@ -165,103 +165,78 @@ class DepartmentController extends Controller
   // Modified By Amit on 06-08-2024
   public function AssignNewCourse(Request $request, $program_id = null)
   {
-    try{
-        $this->data['course_name'] = '';
-        $this->data['code'] = '';
+    if ($request->ajax()) {
+      try {
+        //Account Structure
         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
-        $term = Terms::where(['is_active' => 'y', 'is_admission' => 'y', 'client_id' => Auth::user()->client_id])->first('term_id');
-        if(empty($term)){
-          $term = Terms::where(['client_id' => Auth::user()->client_id])->orderBy('term_id','desc')->first('term_id');
-        }
-        
-        $term = Terms::where(['is_active' => 'y', 'is_admission' => 'y', 'client_id' => Auth::user()->client_id])->first('term_id');
-        if(empty($term)){
-          $term = Terms::where(['client_id' => Auth::user()->client_id])->orderBy('term_id','desc')->first('term_id');
-        }
-        
-        $query = DB::table('adm_mst_courses as mc')
-        ->leftJoin('adm_mst_university_program_course as upc', function($join) use ($program_id) {
-            $join->on('upc.mst_courses_id', '=', 'mc.mst_courses_id')
-                ->where('upc.university_program_id', '=', $program_id);
-        })
-        ->leftJoin('adm_mst_university_program as up', function($join) use ($program_id) {
-            $join->on('up.university_program_id', '=', 'upc.university_program_id')
-                ->where('up.university_program_id', '=', $program_id);
-        })
-        ->whereNull('upc.mst_courses_id')
-        ->where('mc.client_id', '=', Auth::user()->client_id)
-        ->where('mc.is_deleted', '!=', 'y')
-        ->when(isset($parentChildAccount) && !empty($parentChildAccount), function($query) use ($parentChildAccount) {
-            $query->whereIn('mc.academic_struct_id', $parentChildAccount);
-        });
 
-        if($request->course_name){
-          $query = $query->where('mc.course_name', 'like', '%'.$request->course_name.'%');
-          $this->data['course_name'] = $request->course_name;        
-        }
-
-        if($request->code){
-          $query = $query->where('mc.course_code', 'like', '%'.$request->code.'%');
-          $this->data['code'] = $request->code;
-        }
-
-        $query = $query->groupBy('mc.mst_courses_id')
-        ->select('mc.*', 'mc.mst_courses_id', 'mc.course_name as course_name', 'mc.course_code')
-        ->get();
-
-        /*$sql = 'SELECT
-          mc.*
-          ,mc.mst_courses_id
-          ,mc.course_name as course_name
-          ,mc.course_code      
-      FROM
-          `adm_mst_courses` as mc
-          LEFT JOIN  adm_mst_university_program_course as upc on upc.mst_courses_id = mc.mst_courses_id and upc.university_program_id ='.$program_id.'
-          LEFT JOIN adm_mst_university_program as up on up.university_program_id = upc.university_program_id and up.university_program_id ='.$program_id.'
-      WHERE
-          upc.mst_courses_id is null AND mc.client_id = '.Auth::user()->client_id.' AND mc.is_deleted != "y" ' . $custom_cond . '
-        GROUP BY
-              mc.mst_courses_id';
-        $result = DB::select($sql);*/
-
-        //Sampurna 10/8/24 program_list dropdown will be based on semester type (bug 843) 
+        //Get Semester Nature ID
         $semesterNatureId = DB::table('adm_mst_program as p')
-            ->join('adm_mst_university_program as up', 'p.program_id', '=', 'up.duration')
-            ->join('adm_mst_semester_type as st', 'p.semester_type_id', '=', 'st.semester_type_id')
-            ->where('up.university_program_id', $program_id)
-            ->where('p.client_id', Auth::user()->client_id)
-            ->where('p.is_active', 'y')
-            ->value('st.semester_nature_id');
+                              ->join('adm_mst_university_program as up', 'p.program_id', '=', 'up.duration')
+                              ->join('adm_mst_semester_type as st', 'p.semester_type_id', '=', 'st.semester_type_id')
+                              ->where('up.university_program_id', $program_id)
+                              ->where('p.client_id', Auth::user()->client_id)
+                              ->where('p.is_active', 'y')
+                              ->value('st.semester_nature_id');
 
-            
+        //Get Semester Type IDs
+        $semesterTypeIds =  DB::table('adm_mst_semester_type')->where('semester_nature_id', $semesterNatureId)->pluck('semester_type_id')->toArray();
 
-            $semesterTypeIds = DB::table('adm_mst_semester_type')
-            ->where('semester_nature_id', $semesterNatureId)
-            ->pluck('semester_type_id')
-            ->toArray();
-
-        //dd($semesterTypeId);
-        //dd($this->data);
-        $this->data['course_list'] = $query;
-        $this->data['program_id'] = $program_id;
-        
-        //$this->data['programList'] = ProgramModel::where('is_active','y')->where('client_id',Auth::user()->client_id)->get();   
-        //Sampurna 10/8/24 program_list dropdown will be based on semester type (bug 843) 
-        $this->data['programList'] = DB::table('adm_mst_program')
+        //Get Semester Lists
+        $programList = DB::table('adm_mst_program')
               ->whereIn('semester_type_id', $semesterTypeIds)
               ->where('client_id', Auth::user()->client_id)
               ->where('is_active', 'y')
               ->get();
 
-        return view(view_admin.'.department.assign_new_course', $this->data);
+        $assign_new_course  = DB::table('adm_mst_courses as mc')
+                                ->leftJoin('adm_mst_university_program_course as upc', function($join) use ($program_id) {
+                                  $join->on('upc.mst_courses_id', '=', 'mc.mst_courses_id')
+                                      ->where('upc.university_program_id', '=', $program_id);
+                                })
+                                ->whereNull('upc.mst_courses_id')
+                                ->where('mc.client_id', '=', Auth::user()->client_id)
+                                ->where('mc.is_deleted', '!=', 'y')
+                                ->when(isset($parentChildAccount) && !empty($parentChildAccount), function($query) use ($parentChildAccount) {
+                                  $query->whereIn('mc.academic_struct_id', $parentChildAccount);
+                                })
+                                // Apply condition if 'Course Name' filter is provided
+                                ->when($request->course_name, function($q) use ($request) {
+                                  $q->where('mc.course_name','like','%'.$request->course_name.'%');
+                                })
+                                // Apply condition if 'Course Code' filter is provided
+                                ->when($request->code, function($q) use ($request) {
+                                  $q->where('mc.course_code','like','%'.$request->code.'%');
+                                })
+                                ->groupBy('mc.mst_courses_id')
+                                ->select('mc.mst_courses_id', 'mc.course_name as course_name', 'mc.course_code');
+        return DataTables::of($assign_new_course)
+          ->addIndexColumn()
+          ->addColumn('course_name', function($row) {
+            return $row->course_name.' -<strong>('.$row->course_code.')</strong>';
+          })
+          ->addColumn('semester', function($row) use ($programList) {
+            $html = '<select id="program_id_'.$row->mst_courses_id.'" name="program_id['.$row->mst_courses_id.'][]" class="form-select select2"  data-coursetitle="'.$row->course_name.'" data-allow-clear="true" data-placeholder="'.__('adminstaticword.Select').' '.__('adminstaticword.Semester').'" multiple>';
+            $html .= "<option value=''>Select Semester</option>";
+            foreach($programList as $key=>$value)
+            {
+              $html .= "<option value=".$value->program_id.">".$value->name."</option>";
+            }
+            $html .= "</select>";
+            return $html;
+          })
+          ->rawColumns(['course_name','semester'])
+          ->make(true);
       }
       catch(Exception $e)
       {
         return null;
       }
-
-      
-
+    }
+    else {
+      $this->data['program_id'] = $program_id;
+      return view(theme_admin.'.department.assign_new_course', $this->data);
+    }
   }
 
  
@@ -309,6 +284,9 @@ class DepartmentController extends Controller
           }
           $data = ProgramModel::create($input);
           $data->save();
+          $insertId = $data->program_id;
+          ActivityLog::create_activity_log('create', 'Program', $insertId);
+
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Semester')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->name])]);
         }
@@ -333,7 +311,7 @@ class DepartmentController extends Controller
       $this->data['setting'] = Setting::first();
       $this->data['degree_types'] = DegreeTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['specializations'] = SpecializationModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-      $formHtml = view(view_admin.'.course_program.form', $this->data)->render();;
+      $formHtml = view(theme_admin.'.course_program.form', $this->data)->render();;
       return \Response::json(['html'=>$formHtml, 'action'=>route('courseprogram.create')]);
     }
   }
@@ -380,6 +358,7 @@ class DepartmentController extends Controller
             }
           }
           $data->update($input);
+          ActivityLog::create_activity_log('update', 'Program', $id);
           
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Semester')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->name])]);
@@ -404,7 +383,7 @@ class DepartmentController extends Controller
       $this->data['degree_types'] = DegreeTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['specializations'] = SpecializationModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['academic_structure'] = AcademicStructModel::get_structures(Auth::user()->client_id,$this->data['row']->academic_group_id);
-      $formHtml = view(view_admin.'.course_program.form', $this->data)->render();
+      $formHtml = view(theme_admin.'.course_program.form', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('courseprogram.update',$id)]);
 
 
@@ -430,6 +409,7 @@ class DepartmentController extends Controller
             ];
 
             $upc_id = UniversityProgramCourseModel::insertGetId($data_set);
+            ActivityLog::create_activity_log('create', 'University Program Course', $upc_id);
 
             // Semester  //
             if(!empty($request->input('program_id')[$id])){
@@ -442,6 +422,7 @@ class DepartmentController extends Controller
                 ];
 
                 $upcs_id = UniversityProgramCourseSemesterModel::insertGetId($sem_data);
+                ActivityLog::create_activity_log('create', 'University Program Course Semester', $upcs_id);
               }
             }
 
@@ -481,6 +462,11 @@ class DepartmentController extends Controller
     $program = UniversityProgramModel::where('university_program_id', $program_id)->first();
     $semester = ProgramModel::where('program_id', $semester_id)->first();
     if($request->isMethod('post')) {
+      $request->validate([
+        'number_of_core_course' => 'required',
+        'number_of_elective_course' => 'required'
+      ]);
+    
       try {
         DB::beginTransaction();
         $input = array(
@@ -489,13 +475,17 @@ class DepartmentController extends Controller
           'client_id'						      => Auth::User()->client_id
         );
         if($course_criteria->exists()) {
+          $criteria_id = $course_criteria->first()->id;
           $input['updated_by'] = Auth::User()->id;
           $course_criteria->update($input);
+          ActivityLog::create_activity_log('update', 'Course Criteria', $criteria_id); 
         } else {
           $input['university_program_id'] = $program_id;
           $input['program_id'] = $semester_id;
           $input['created_by'] = Auth::User()->id;
-          DB::table('adm_tran_course_criteria')->insertGetId($input);
+          $insertId=DB::table('adm_tran_course_criteria')->insertGetId($input);
+          ActivityLog::create_activity_log('create', 'Course Criteria', $insertId); 
+
         } 
         DB::commit();
         Session::flash('success',trans('flash.Updated',['module'=>'Course Criteria']));
@@ -511,7 +501,7 @@ class DepartmentController extends Controller
       $this->data['row'] = $course_criteria->first();
       $this->data['program'] = $program;
       $this->data['semester'] = $semester;
-      $formHtml = view(view_admin.'.department.update_course_criteria_form', $this->data)->render();
+      $formHtml = view(theme_admin.'.department.update_course_criteria_form', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('department.updateCourseCriteria',[$program_id,$semester_id])]);
     }
   }

@@ -56,7 +56,7 @@ use App\RemarkSearchKeyModel;
 use App\Models\ExamScheduleModel;
 use App\Models\ExamScheduleDetailsModel;
 use App\RoleModel;
-
+use App\Models\ActivityLog;
 class ResultProcessController extends Controller
 {
   public function index(Request $request)
@@ -71,6 +71,7 @@ class ResultProcessController extends Controller
 
       //$result =  DB::select($sql);
         //dd($result);
+        $exam_schedules = $exam_schedules->where('term.is_active', 'y');
 
         if ($request->input('search.value')) {              
           $exam_schedules = $exam_schedules->get();
@@ -98,6 +99,7 @@ class ResultProcessController extends Controller
 
   public function process(Request $request,$var_examination_schedule_id)
   {
+ 
 
     try
     {
@@ -105,6 +107,7 @@ class ResultProcessController extends Controller
 
 
       DB::select('call schedulTotalMarksCal('.$var_examination_schedule_id.')');
+      ActivityLog::create_activity_log('create', 'Exam Schedule Detail Total Marks', '-100');          
 
       Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Result').''.__('adminstaticword.Process')]));
 

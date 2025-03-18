@@ -3,7 +3,7 @@ namespace App\Helpers;
 use App\CourseTemplateModel;
 use Auth;
 use DB;
-
+use App\Helpers\ImageHelper;
 
 class CourseStructureHelper
 {
@@ -250,9 +250,9 @@ class CourseStructureHelper
                                                       {
                                                         CourseStructureHelper::$html .= '<i class="ti ti-grip-vertical ti-sm ms-3 me-1 drag-handle cursor-move"></i>';
                                                         if($content['is_active']=='y') {
-                                                          CourseStructureHelper::$html .= '<button type="button" class="btn btn-sm rounded-pill btn-icon btn-label-success waves-effect ms-2 change-status" data-id="'.$content['course_structure_content_session_id'].'" data-action="'.route('teacher.course.content_change_status').'" data-inverse-status="n" data-parent-structure="'.$parentId.'" data-parent-template-id="'.$templateId.'"><i class="ti ti-check ti-xs"></i></button>';
+                                                          CourseStructureHelper::$html .= '<button type="button" class="btn btn-sm rounded-pill btn-icon btn-label-success waves-effect ms-2 change-status" data-id="'.$content['course_structure_content_session_id'].'" data-action="'.route($route_change_content_status).'" data-inverse-status="n" data-parent-structure="'.$parentId.'" data-parent-template-id="'.$templateId.'"><i class="ti ti-check ti-xs"></i></button>';
                                                         } else {
-                                                          CourseStructureHelper::$html .= '<button type="button" class="btn btn-sm rounded-pill btn-icon btn-label-danger waves-effect ms-2 change-status change-status" data-id="'.$content['course_structure_content_session_id'].'" data-action="'.route('teacher.course.content_change_status').'" data-inverse-status="y" data-parent-structure="'.$parentId.'" data-parent-template-id="'.$templateId.'"><i class="ti ti-ban ti-xs"></i></button>';
+                                                          CourseStructureHelper::$html .= '<button type="button" class="btn btn-sm rounded-pill btn-icon btn-label-danger waves-effect ms-2 change-status change-status" data-id="'.$content['course_structure_content_session_id'].'" data-action="'.route($route_change_content_status).'" data-inverse-status="y" data-parent-structure="'.$parentId.'" data-parent-template-id="'.$templateId.'"><i class="ti ti-ban ti-xs"></i></button>';
                                                         }
                                                       }
                                                       else
@@ -272,12 +272,34 @@ class CourseStructureHelper
                                                           <input class="form-check-input content-checkbox" type="checkbox" name="multi_content_id[]" value="'.$content['course_structure_content_session_id'].'" id="content_checkbox_'.$content['course_structure_content_session_id'].'">
                                                       </div>';
                                                       }
-                                                      CourseStructureHelper::$html .= '<a class="accordion-button px-0 collapsed text-primary" href="'.$content_route.'">
+                                                      if(!in_array($user_type,['s','sv']) && in_array($content['code'],['document','audio','video']) && $content['media_path'] != NULL && !ImageHelper::file_exists_check('course_content/'.$content['media_path']))
+                                                      {
+                                                        CourseStructureHelper::$html .= '<a class="accordion-button px-0 collapsed text-danger" href="'.$content_route.'">
                                                       <i class="ti ti-'.$content['icon'].' ti-sm me-1"></i>
-                                                      '.$content['media_title'].'
-                                                      </a>
-                                                    </div>
+                                                      '.$content['media_title'].' (File Corrupted)
+                                                      </a>';
+                                                      }
+                                                      else
+                                                      {
+                                                        CourseStructureHelper::$html .= '<a class="accordion-button px-0 collapsed text-primary" href="'.$content_route.'">
+                                                        <i class="ti ti-'.$content['icon'].' ti-sm me-1"></i>
+                                                        '.$content['media_title'].'
+                                                        </a>';
+                                                      }
+                                                    CourseStructureHelper::$html .= '</div>
                                                     <div class="d-flex align-items-center '.$me_class.'">';
+                                                    if(!in_array($user_type,['s','sv']) && in_array($content['code'],['document','audio','video']) && $content['media_path'] != NULL && !ImageHelper::file_exists_check('course_content/'.$content['media_path']))
+                                                    {
+                                                      CourseStructureHelper::$html .= '<a href="javascript:void(0);" 
+                                                            class="form-open badge bg-label-primary me-3" 
+                                                            data-action="'.route($route_add_content,[$course_id,$parentId,$content['course_structure_content_session_id']]).'"
+                                                            data-template-id="'.$templateId.'" 
+                                                            data-parent-structure="'.$parentId.'" 
+                                                            data-parent-template-id="'.$templateId.'"
+                                                            data-course-structure="'.$parentId.'"
+                                                            data-type="'.$content['code'].'"
+                                                            data-title="Reupload '.$content['name'].'">Re-Upload</a>';
+                                                    }
                                                     if($content['code'] =='quiz' || $content['code'] == 'assignment') {
                                                       if(in_array($user_type,['s','sv'])) {
                                                         $exam_status = getexaminationStateForStudent($content['media_content']);
@@ -701,7 +723,7 @@ class CourseStructureHelper
     if (preg_match($shortUrlRegex, $url, $matches)) {
         $youtube_id = $matches[count($matches) - 1];
     }
-    if(!$youtube_id) return '';
+    if(!isset($youtube_id)) return '';
     else return 'https://www.youtube.com/embed/' . $youtube_id ;
   }
 

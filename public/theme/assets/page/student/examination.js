@@ -21,7 +21,7 @@ $(function () {
         {data: 'exam_type', name: 'exam_type'},
         {data: 'schedule', name: 'schedule', width: '20%'},
         {data: 'duration', name: 'duration', width: '20%'},
-        {data: 'total_marks', name: 'total_marks'},
+        {data: 'total_marks', name: 'total_marks', width: '20%'},
         
         {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
       ],

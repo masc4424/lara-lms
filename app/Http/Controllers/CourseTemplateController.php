@@ -13,6 +13,7 @@ use Validator;
 
 use App\CourseTemplateHeaderModel;
 use App\CourseTemplateModel;
+use App\Models\ActivityLog;
 
 class CourseTemplateController extends Controller
 {
@@ -66,7 +67,7 @@ class CourseTemplateController extends Controller
       {
         return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
-      return view(view_admin.'.course_template.index');
+      return view(theme_admin.'.course_template.index');
     }
   }
 
@@ -77,7 +78,7 @@ class CourseTemplateController extends Controller
     }
     if($request->ajax()) 
     {
-      $formHtml = view(view_admin.'.course_template.form_popup')->render();
+      $formHtml = view(theme_admin.'.course_template.form_popup')->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('coursetemplate.create_step1')]);
     }
     else
@@ -111,7 +112,7 @@ class CourseTemplateController extends Controller
       $this->data['row'] = (object)$row;
       $this->data['levels'] = [];
       $this->data['action'] = route('coursetemplate.store');
-      return view(view_admin.'.course_template.form', $this->data);
+      return view(theme_admin.'.course_template.form', $this->data);
     }
   }
 
@@ -142,8 +143,10 @@ class CourseTemplateController extends Controller
       $input = $request->all();
       $courseTemplateHeaderId = $id;
       CourseTemplateHeaderModel::where('course_template_header_id', '=', $courseTemplateHeaderId)->update(['name' => $request->name]);
+      ActivityLog::create_activity_log('update', 'Course Template Header', $courseTemplateHeaderId);
       if (CourseTemplateModel::where('course_template_header_id', '=', $courseTemplateHeaderId)->exists()) {
         CourseTemplateModel::where('course_template_header_id', '=', $courseTemplateHeaderId)->delete();
+        ActivityLog::create_activity_log('delete', 'Course Template Header', $courseTemplateHeaderId);
       }
       $countTemplateHeiarchy = isset($request->hiearchy) ? count($request->hiearchy) : 0;
       $courseTemplateId = 0;
@@ -155,8 +158,10 @@ class CourseTemplateController extends Controller
           $templateData['name'] = $request->hiearchy[$i]['level'];
           if (CourseTemplateModel::where('course_template_id', '=', $courseTemplateId)->exists()) {
             CourseTemplateModel::where('course_template_id', '=', $courseTemplateId)->update(['is_leaf_node' => 'n']);
+            ActivityLog::create_activity_log('update', 'Course Template', $courseTemplateId);
           }
           $courseTemplateId = CourseTemplateModel::insertGetId($templateData);
+          ActivityLog::create_activity_log('create', 'Course Template', $courseTemplateId);
         }
       }
       Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Template')]));
@@ -168,7 +173,7 @@ class CourseTemplateController extends Controller
       $this->data['levels'] = CourseTemplateModel::where('course_template_header_id',$id)->get();
       $this->data['action'] = route('coursetemplate.edit', $id);
       $this->data['route_list'] = route('coursetemplate.index');
-      return view(view_admin.'.course_template.form', $this->data);
+      return view(theme_admin.'.course_template.form', $this->data);
     }
   }
 
@@ -200,6 +205,8 @@ class CourseTemplateController extends Controller
     $templateHeaderData['name'] = $request->name;
     $templateHeaderData['client_id'] = Auth::User()->client_id;
     $courseTemplateHeaderId = CourseTemplateHeaderModel::insertGetId($templateHeaderData);
+    ActivityLog::create_activity_log('create', 'Course Template Header', $courseTemplateHeaderId);
+
     $countTemplateHeiarchy = isset($request->hiearchy) ? count($request->hiearchy) : 0;
     $courseTemplateId = 0;
     if($countTemplateHeiarchy>0) {
@@ -210,8 +217,12 @@ class CourseTemplateController extends Controller
         $templateData['name'] = $request->hiearchy[$i]['level'];
         if (CourseTemplateModel::where('course_template_id', '=', $courseTemplateId)->exists()) {
           CourseTemplateModel::where('course_template_id', '=', $courseTemplateId)->update(['is_leaf_node' => 'n']);
+          ActivityLog::create_activity_log('update', 'Course Template', $courseTemplateId);
+
         }
         $courseTemplateId = CourseTemplateModel::insertGetId($templateData);
+        ActivityLog::create_activity_log('create', 'Course Template', $courseTemplateId);
+
       }
     }
     Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Template')]));
@@ -242,6 +253,8 @@ class CourseTemplateController extends Controller
             $data = CourseTemplateHeaderModel::findOrFail($request->id);
             $data->is_active = $request->status;
             $data->save();
+            ActivityLog::create_activity_log('change status', 'Course Template Header', $request->id);
+
             DB::commit();
             $status_change = ['module'=>__('adminstaticword.Template'),'title'=>$data->name];
             return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
@@ -275,7 +288,9 @@ class CourseTemplateController extends Controller
             return response()->json(['error' => "Course Template is already used in Courses."]);
         } else {    
             $courseTemp = CourseTemplateHeaderModel::where('course_template_header_id', $id)->first();        
-            $value = CourseTemplateHeaderModel::where('course_template_header_id',$id)->delete();   
+            $value = CourseTemplateHeaderModel::where('course_template_header_id',$id)->delete(); 
+            ActivityLog::create_activity_log('delete', 'Course Template Header', $id);
+  
             DB::commit();
             return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.CourseTemplate')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$courseTemp->name])]);
         }

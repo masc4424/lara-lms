@@ -1,13 +1,19 @@
+@php
+use App\Helpers\ImageHelper;
+@endphp
 @extends('evaluation/layouts.master')
 @section('title', __('adminstaticword.Examination') .' '.__('adminstaticword.Center'))
-@section('examination_name', $exam_summary->examination_name)
+@section('examination_name', ((strlen($exam_summary->examination_name) > 25) ? \Illuminate\Support\Str::limit($exam_summary->examination_name, 25, '...') : $exam_summary->examination_name))
+@section('full_examination_name', $exam_summary->examination_name)
+@section('exam_method',$exam_method)
+@section('back_route', $back_route)
 @section('schedule_name', $exam_summary->schedule_title)
-@section('course_name', $exam_summary->course_name)
+@section('course_name', ((strlen($exam_summary->course_name) > 25) ? \Illuminate\Support\Str::limit($exam_summary->course_name, 25, '...') : $exam_summary->course_name))
+@section('full_course_name', $exam_summary->course_name)
 @section('question_paper_set', $exam_summary->question_paper_set)
 @section('student_name', $exam_summary->student_name)
+@section('total_marks', (int)$exam_summary->total_marks)
 @section('stylesheets')
-
-
 <link rel="stylesheet" href='{{asset(theme."assets/page/common/annotation/css/main.css")}}' />
 <style>
 .accordion:not(.accordion-bordered) > .card:not(:last-of-type) {
@@ -88,21 +94,31 @@
   <div class="col-md-8">
     <div class="nav-align-top mb-3">
       <ul class="nav nav-pills mb-2 nav-fill" role="tablist">
+        @if($pdf_file || $ppt_file || $docx_file || $xlsx_file || $img_file)
         <li class="nav-item" role="presentation">
-          <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab" data-bs-target="#navs-pills-justified-home" aria-controls="navs-pills-justified-home" aria-selected="true">
+          <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab" data-bs-target="#navs-pills-justified-sheet" aria-controls="navs-pills-justified-home" aria-selected="true">
             <i class="tf-icons ti ti-file-description ti-xs me-1"></i> Answer Sheet
           </button>
         </li>
+        @endif
+        @if($exam_method=='on')
+        <li class="nav-item" role="presentation">
+          <button type="button" class="nav-link @if(!$pdf_file && !$ppt_file && !$docx_file && !$xlsx_file && !$img_file) active @endif" role="tab" data-bs-toggle="tab" data-bs-target="#navs-pills-justified-text" aria-controls="navs-pills-justified-home" aria-selected="true">
+            <i class="tf-icons ti ti-text ti-xs me-1"></i> Text response
+          </button>
+        </li>
+        @endif
         @if($exam_summary->question_paper_uploaded_file)
         <li class="nav-item" role="presentation">
-          <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#navs-pills-justified-profile" aria-controls="navs-pills-justified-profile" aria-selected="false" tabindex="-1">
+          <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#navs-pills-justified-question" aria-controls="navs-pills-justified-profile" aria-selected="false" tabindex="-1">
             <i class="tf-icons ti ti-file-code ti-xs me-1"></i> Question Paper
           </button>
         </li>
         @endif
       </ul>
       <div class="tab-content p-0">
-        <div class="tab-pane fade active show" id="navs-pills-justified-home" role="tabpanel">
+        @if($pdf_file || $ppt_file || $docx_file || $xlsx_file || $img_file)
+        <div class="tab-pane fade active show" id="navs-pills-justified-sheet" role="tabpanel">
           @if($pdf_file)
           <div id="annotationContainer">
             <input type="hidden" id="assignExamStudentId" name="assignExamStudentId" value="{{$assignExamStudentId}}"/>
@@ -130,16 +146,9 @@
               </select>
               <select class="tool me-1" name="brushsize" id="brushsize"  onchange="changebrushsize(this.value)">
                 <option value="1">Brush Size</option>
-                <option value="1">1</option>
-                <option value="2">2</option>
-                <option value="3">3</option>
-                <option value="4">4</option>
-                <option value="5">5</option>
-                <option value="6">6</option>
-                <option value="7">9</option>
-                <option value="8">8</option>
-                <option value="9">9</option>
-                <option value="10">10</option>
+                @for($i=1; $i<=10; $i++)
+                <option value="{{$i}}">{{$i}}</option>
+                @endfor
               </select>
               <input type="color" class="tool me-1" id="colorPicker" onchange="changeColor(this.value)" value="#000000" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Set Color">
               <div class="palette-control me-1">
@@ -171,18 +180,149 @@
               </div>
             </div>
           </div>
-          @else
-          <div class="subjective-response p-4">
-            @foreach($questions as $key=>$value)
-            <div class="scroll-sec">
-              <h5>Answer of Question {!! $value->label_text !!} :</h5>
-              <p>{!! $value->desc_ans1 !!}</p>
-            </div>
-            @endforeach                      
+          @elseif($ppt_file || $docx_file || $xlsx_file || $img_file)
+          <div class="file-display-container text-center" style="margin-top:117px; margin-bottom:117px;">
+            @if($ppt_file)
+              <div class="file-icon-container">
+                  <i class="fa-solid fa-file-powerpoint fa-5x text-warning"></i>
+              </div>
+              {{-- <p class="file-name">PowerPoint File</p> --}}
+              <a href="{{ $ppt_file }}" class="btn btn-primary mt-2" download><i class="fa-solid fa-download me-1"></i>Download File</a>
+            @elseif($docx_file)
+              <div class="file-icon-container">
+                  <i class="fa-solid fa-file-word fa-5x text-primary"></i>
+              </div>
+              {{-- <p class="file-name">Word Document</p> --}}
+              <a href="{{ $docx_file }}" class="btn btn-primary mt-2" download><i class="fa-solid fa-download me-1"></i>Download File</a>
+            @elseif($img_file)
+              <div class="file-icon-container">
+                  <i class="fa-solid fa-image fa-5x text-primary"></i>
+              </div>
+              {{-- <p class="file-name">Word Document</p> --}}
+              <a href="{{ $img_file }}" class="btn btn-primary mt-2" download><i class="fa-solid fa-download me-1"></i>Download File</a>
+            @elseif($xlsx_file)
+              <div class="file-icon-container">
+                  <i class="fa-solid fa-file-excel fa-5x text-success"></i>
+              </div>
+              {{-- <p class="file-name">Excel File</p> --}}
+              <a href="{{ $xlsx_file }}" class="btn btn-primary mt-2" download><i class="fa-solid fa-download me-1"></i>Download File</a>
+            @endif
           </div>
           @endif
         </div>
-        <div class="tab-pane fade py-5" id="navs-pills-justified-profile" role="tabpanel">
+        @endif
+        <div class="tab-pane fade @if(!$pdf_file && !$ppt_file && !$docx_file && !$xlsx_file && !$img_file) active show else py-5 @endif" id="navs-pills-justified-text" role="tabpanel">
+          
+          
+
+         <div class="subjective-response p-4">
+          
+            <div class="row">            
+              <div class="col-md-8 ">
+                <h5> <strong> All Text Response </strong> </h5>
+              </div>
+              <div class="col-md-4 ">
+                <button class="btn btn-primary waves-effect waves-light btn_proofread">                
+                  <i class="ti ti-text-spellcheck"></i>
+                  <span class="align-middle">Proofread Responses</span>
+                </button> 
+              </div>
+            </div>
+
+           
+            @php $iq =1; @endphp
+            @foreach($questions as $key=>$value)
+              <div class="initail_data">
+                <div class="card mb-4">              
+                  <h6 class="card-header"><strong>Answer {!! $value->label_text !!} :</strong></h6>
+                  <div class="card-body">
+                    
+                    
+                    @if($value->desc_ans2 != null && ImageHelper::file_exists_check('student_ans_files/'.$value->desc_ans2))
+                      <audio id="audioPlayer" class="mt-xxl-n3" controls="" style="" src="{{AWS_PATH_SHOW . '/student_ans_files/' . $value->desc_ans2}}"></audio>
+                    @endif
+                    
+                    @if($value->desc_ans1 != null)
+                    <div id="autosize-demo" rows="3" class="form-control">
+                      {!! $value->desc_ans1 !!}
+                    </div>
+                    @else
+                    <div id="autosize-demo" rows="3" class="form-control">
+                      No answer given
+                    </div>
+                    @endif
+                  </div>
+                </div>
+              </div>
+
+              <hr />
+
+              <div class="proofread_data d-none">
+
+                <div class="card mb-4 correct" id="correct_{{$iq}}"> 
+                  <div class="d-flex">           
+                    <h6 class="card-header"><strong>Answer {!! $value->label_text !!} :</strong></h6> 
+                    <span class="badge bg-label-success p-2 m-4 fa-2x">4 spelling correction</span> 
+                    <span class="badge bg-label-primary p-2 m-4 fa-2x">1 Grammar correction</span>
+                  </div>  
+                  <div class="card-body">
+
+                    @if($value->desc_ans2 != null && ImageHelper::file_exists_check('student_ans_files/'.$value->desc_ans2))
+                      <audio id="audioPlayer" class="mt-xxl-n3" controls="" style="" src="{{AWS_PATH_SHOW . '/student_ans_files/' . $value->desc_ans2}}"></audio>
+                    @endif
+                    
+                    @if($value->coloured_predicted_ans1 != null)
+                    <div id="autosize-demo" rows="3" class="form-control border border-success" >
+                      {!! $value->coloured_predicted_ans1 !!}
+                    </div>
+                    
+
+
+                    <button type="button" class="btn btn-label-primary waves-effect p-2 m-1 mt-2 toggle_btn" data-hide="correct_{{$iq}}" data-display="old_{{$iq}}"><i class="ti ti-switch-horizontal"></i><span class="align-middle"> Original Response</span></button>
+
+                    @endif
+                  </div>
+                </div>
+
+                
+
+                <div class="card mb-4 old d-none" id="old_{{$iq}}"> 
+                  <div class="d-flex">           
+                    <h6 class="card-header"><strong>Answer {!! $value->label_text !!} :</strong></h6> 
+                    <span class="badge bg-label-danger p-2 m-4 fa-2x">4 spelling mistake</span> 
+                    <span class="badge bg-label-warning p-2 m-4 fa-2x">1 Grammar incorrect</span>
+                  </div>  
+                  <div class="card-body">
+
+                    @if($value->desc_ans2 != null && ImageHelper::file_exists_check('student_ans_files/'.$value->desc_ans2))
+                      <audio id="audioPlayer" class="mt-xxl-n3" controls="" style="" src="{{AWS_PATH_SHOW . '/student_ans_files/' . $value->desc_ans2}}"></audio>
+                    @endif
+
+                    @if($value->coloured_original_ans1 != null)
+                    <div id="autosize-demo" rows="3" class="form-control border border-danger" >
+                     {!! $value->coloured_original_ans1 !!}
+                    </div>
+                    
+
+                    <button type="button" class="btn btn-label-primary waves-effect p-2 m-1 mt-2 toggle_btn" data-display="correct_{{$iq}}" data-hide="old_{{$iq}}"><i class="ti ti-switch-horizontal"></i><span class="align-middle"> Correct Response</span></button>
+                    @endif
+                  </div>
+                </div>
+                
+              </div>
+            @php $iq++; @endphp
+            @endforeach          
+
+          </div>
+
+
+
+
+        <!-- New Design -->
+
+
+        </div>
+        <div class="tab-pane fade py-5" id="navs-pills-justified-question" role="tabpanel">
           <p class="text-center">
             No Question Paper found
           </p>
@@ -270,7 +410,7 @@
                     <div class="me-1 ms-1 fw-bold" style="width:30%">Q {{$question->label_text}} :</div>
                     <div class="d-flex justify-content-between">
                       <div class="input-group">
-                        <input type="number" class="form-control student-marks" data-question-id="{{$question->question_id}}" value="{{$question->student_score}}" step="any" max="{{$question->weightage}}" placeholder="Enter Marks">
+                        <input type="number" class="form-control student-marks" data-question-id="{{$question->question_id}}" value="{{$question->student_score}}" step="any" max="{{$question->weightage}}" placeholder="Enter Marks" {{ $exam_summary->result_process_status == 'c' ? 'disabled' : '' }}>
                         <span class="input-group-text" id="basic-addon13">Out of {{$question->weightage}}</span>
                       </div>
                       <div class="ms-2">
@@ -311,8 +451,9 @@
                   <input type="hidden" name="questions[{{$key}}][question_id]" value="{{$question->question_id}}">
                   <input type="hidden" name="questions[{{$key}}][question_type]" value="{{$question->question_type_id}}">
                   <input type="hidden" name="questions[{{$key}}][examination_configuration_details_id]" value="{{$question->examination_configuration_details_id}}">
+                  <input type="hidden" name="questions[{{$key}}][weightage]" value="{{$question->weightage}}">
                   <div class="input-group">
-                    <input type="number" class="form-control student-marks" data-question-id="{{$question->question_id}}" name="questions[{{$key}}][question_marks]" value="{{$question->student_score}}" step="any" max="{{$question->weightage}}" placeholder="Enter Marks">
+                    <input type="number" class="form-control student-marks" data-question-id="{{$question->question_id}}" name="questions[{{$key}}][question_marks]" value="{{$question->student_score}}" step="any" max="{{$question->weightage}}" placeholder="Enter Marks" {{ $exam_summary->result_process_status == 'c' ? 'disabled' : '' }}>
                     <span class="input-group-text" id="basic-addon13">Out of {{$question->weightage}}</span>
                   </div>
                   <div class="ms-2">
@@ -326,10 +467,12 @@
             </div>
           </div>
         </div>
-        <div class="d-flex justify-content-center mt-2">
-          <button type="button" class="btn btn-label-primary me-2 w-50 waves-effect save-evaluation">Save</button>
-          <button type="button" class="btn btn-primary w-50 waves-effect waves-light submit-evaluation" data-title="{{$exam_summary->student_name}}" data-action="{{route('examination.evaluation_marking',$assignExamStudentId)}}">Submit</button>
-        </div>
+        @if($exam_summary->result_process_status != 'c')
+          <div class="d-flex justify-content-center mt-2">
+            <button type="button" class="btn btn-label-primary me-2 w-50 waves-effect save-evaluation">Save</button>
+            <button type="button" class="btn btn-primary w-50 waves-effect waves-light submit-evaluation" data-title="{{$exam_summary->student_name}}" data-action="{{route('examination.evaluation_marking',$assignExamStudentId)}}">Submit</button>
+          </div>
+        @endif
       </form>
     </div>
   </div>

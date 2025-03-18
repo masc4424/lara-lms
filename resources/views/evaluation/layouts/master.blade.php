@@ -97,6 +97,11 @@ $client_info = App\ClientModel::getPerInfo();
           <!-- Navbar -->
           <nav class="align-items-center bg-navbar-theme container-xxl d-flex justify-content-between layout-navbar navbar navbar-detached navbar-expand-xl" id="layout-navbar">
             <div class="app-brand demo">
+              @if(View::hasSection('back_route'))
+              <a href="@yield('back_route')" class="me-2">
+                <span class="ti ti-arrow-left"></span>
+              </a>
+              @endif
               <a href="{{ route('admin.index') }}" class="app-brand-link">
                 <span class="app-brand-logo demo">
                   @if($client_info->logo_2)
@@ -105,22 +110,31 @@ $client_info = App\ClientModel::getPerInfo();
                   <img title="{{ $project_title }}" src="@if($client_info->logo_2) {{ url('lms_media/client_logo/'.$client_info->logo_2) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}"/>
                   @endif
                 </span>
-                <span class="app-brand-img demo menu-text fw-bold"><img title="{{ $project_title }}" src="@if($client_info->logo_2) {{ url('lms_media/client_logo/'.$client_info->logo_2) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}" /></span>
+                <span class="app-brand-img demo menu-text fw-bold w-px-50"><img class="w-100" title="{{ $project_title }}" src="@if($client_info->logo_2) {{ url('lms_media/client_logo/'.$client_info->logo_2) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}" /></span>
               </a>
             </div>
             <div class="navbar-nav-center d-flex align-items-center">
               <div class="border-end">
-                <div class="me-2 ms-2 fw-bold">@yield('examination_name')</div>
+                <div class="me-2 ms-2 fw-bold" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-original-title="@yield('full_examination_name')">@yield('examination_name')</div>
               </div>
+              @if(View::hasSection('exam_method') && trim(View::getSection('exam_method')) === 'off')
               <div class="border-end">
                 <div class="me-2 ms-2 fw-bold">@yield('schedule_name')</div>
               </div>
+              @endif
               <div class="border-end">
-                <div class="me-2 ms-2 fw-bold">@yield('course_name')</div>
+                <div class="me-2 ms-2 fw-bold" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-original-title="@yield('full_course_name')">@yield('course_name')</div>
               </div>
+              @if(View::hasSection('exam_method') && trim(View::getSection('exam_method')) === 'off')
               <div>
                 <div class="me-2 ms-2 fw-bold">@yield('question_paper_set')</div>
               </div>
+              @endif
+              @if(View::hasSection('exam_method') && trim(View::getSection('exam_method')) === 'on')
+              <div>
+                <div class="me-2 ms-2 fw-bold">Marks : @yield('total_marks')</div>
+              </div>
+              @endif
             </div>
             <div class="d-flex align-items-center" id="navbar-collapse">
               <ul class="navbar-nav flex-row align-items-center ms-auto">
@@ -132,12 +146,10 @@ $client_info = App\ClientModel::getPerInfo();
                     </div>
                     <div class="flex-shrink-0 ms-3 me-3">
                       <div class="avatar">
-                        <img src="{{ Avatar::create(View::getSections()['student_name'])->toBase64() }}" alt class="rounded-circle" />
+                        
                       </div>
                     </div>
-                    <div class="flex-grow-1 align-content-around">
-                      <span class="fw-medium d-block">@yield('student_name')</span>
-                    </div>
+                   
                   </div>
                 </li>
                 <!--/ User -->

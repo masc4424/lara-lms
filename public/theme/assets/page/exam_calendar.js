@@ -11,7 +11,7 @@
  **/
 
 'use strict';
-
+loadSelect2()
 let direction = 'ltr';
 
 if (isRtl) {
@@ -25,33 +25,21 @@ $( document ).ready(function() {
       addEventSidebar = document.getElementById('addEventSidebar'),
       appOverlay = document.querySelector('.app-overlay'),
       calendarsColor = {
-        on_classes: 'warning',
-        off_classes: 'primary',
         on_exam: 'success',
-        //Holiday: 'success',
       },
       offcanvasTitle = document.querySelector('.offcanvas-title'),
       btnToggleSidebar = document.querySelector('.btn-toggle-sidebar'),
       btnSubmit = document.querySelector('button[type="submit"]'),
       btnDeleteEvent = document.querySelector('.btn-delete-event'),
       btnCancel = document.querySelector('.btn-cancel'),
-      btnJoin = document.querySelector('.btn-join'),
       eventTitleHtml = document.querySelector('#eventTitleHtml'),
       eventTitle = document.querySelector('#eventTitle'),
       eventStartDate = document.querySelector('#eventStartDate'),
-      eventEndDate = document.querySelector('#eventEndDate'),
       eventTime=document.querySelector('#eventTime'),
       eventUrl = document.querySelector('#eventURL'),
-      eventType = document.querySelector('#eventType'),
-      eventCenter = document.querySelector('#eventCenter'),
-      eventInstructor = document.querySelector('#eventInstructor'),
-      eventProgram = document.querySelector('#eventProgram'),
       eventCourse = document.querySelector('#eventCourse'),
-      eventSection = document.querySelector('#eventSection'),
       eventLabel = $('#eventLabel'), // ! Using jquery vars due to select2 jQuery dependency
       eventGuests = $('#eventGuests'), // ! Using jquery vars due to select2 jQuery dependency
-      eventLocation = document.querySelector('#eventLocation'),
-      eventDescription = document.querySelector('#eventDescription'),
       allDaySwitch = document.querySelector('.allDay-switch'),
       selectAll = document.querySelector('.select-all'),
       filterInput = [].slice.call(document.querySelectorAll('.input-filter')),
@@ -77,66 +65,11 @@ $( document ).ready(function() {
 
         return $badge;
       }
-      eventLabel.wrap('<div class="position-relative"></div>').select2({
-        placeholder: 'Select value',
-        dropdownParent: eventLabel.parent(),
-        templateResult: renderBadges,
-        templateSelection: renderBadges,
-        minimumResultsForSearch: -1,
-        escapeMarkup: function (es) {
-          return es;
-        }
-      });
-    }
-
-    // Event Guests (select2)
-    if (eventGuests.length) {
-      function renderGuestAvatar(option) {
-        if (!option.id) {
-          return option.text;
-        }
-        var $avatar =
-          "<div class='d-flex flex-wrap align-items-center'>" +
-          "<div class='avatar avatar-xs me-2'>" +
-          "<img src='" +
-          assetsPath +
-          'img/avatars/' +
-          $(option.element).data('avatar') +
-          "' alt='avatar' class='rounded-circle' />" +
-          '</div>' +
-          option.text +
-          '</div>';
-
-        return $avatar;
-      }
-      eventGuests.wrap('<div class="position-relative"></div>').select2({
-        placeholder: 'Select value',
-        dropdownParent: eventGuests.parent(),
-        closeOnSelect: false,
-        templateResult: renderGuestAvatar,
-        templateSelection: renderGuestAvatar,
-        escapeMarkup: function (es) {
-          return es;
-        }
-      });
     }
 
     // Event start (flatpicker)
     if (eventStartDate) {
       var start = eventStartDate.flatpickr({
-        enableTime: true,
-        altFormat: 'Y-m-dTH:i:S',
-        onReady: function (selectedDates, dateStr, instance) {
-          if (instance.isMobile) {
-            instance.mobileInput.setAttribute('step', null);
-          }
-        }
-      });
-    }
-
-    // Event end (flatpicker)
-    if (eventEndDate) {
-      var end = eventEndDate.flatpickr({
         enableTime: true,
         altFormat: 'Y-m-dTH:i:S',
         onReady: function (selectedDates, dateStr, instance) {
@@ -167,70 +100,19 @@ $( document ).ready(function() {
       if (offcanvasTitle) {
         offcanvasTitle.innerHTML = 'My Calendar';
       }
-      // btnSubmit.innerHTML = 'Update';
-      // btnSubmit.classList.add('btn-update-event');
-      // btnSubmit.classList.remove('btn-add-event');
-      // btnDeleteEvent.classList.remove('d-none');
+
       eventTitleHtml.innerHTML = eventToUpdate.title;
-      var routineCategory = eventToUpdate.extendedProps.routine_categories=='exam' ? 'Exam' : 'Class';
-      eventType.innerHTML = eventToUpdate.extendedProps.routine_type=='on' ? '<small class="badge bg-label-success">Online '+routineCategory+'</small>' : '<small class="badge bg-label-secondary">Offline '+routineCategory+'</small>';
-      btnJoin.innerHTML = '';
+      //var routineCategory = eventToUpdate.extendedProps.routine_categories=='exam' ? 'Exam' : 'Class';
+      // eventType.innerHTML = eventToUpdate.extendedProps.routine_type=='on' ? '<small class="badge bg-label-success">Online '+routineCategory+'</small>' : '<small class="badge bg-label-secondary">Offline '+routineCategory+'</small>';
       let startDiff = moment().diff(eventToUpdate.start, 'minutes');
       let endDiff = moment().diff(eventToUpdate.end, 'minutes');
-      if(eventToUpdate.extendedProps.routine_type=='on' && startDiff>=0 && endDiff<=0) {
-        if(eventToUpdate.extendedProps.routine_categories=='exam') {
-          var joinLink = APP_URL+"/pre-processing-exam/join-online-exam/"+eventToUpdate.id;
-        } else {
-          var joinLink = APP_URL+"/routine/join-online-class/"+eventToUpdate.id;
-        } 
-        btnJoin.innerHTML = '<a href="'+joinLink+'" class="btn btn-primary btn-sm btn-toggle-sidebar waves-effect waves-light me-2">Join</a>';
-      }
-      eventTime.innerHTML = moment(eventToUpdate.start).format('DD MMMM YYYY')+' '+moment(eventToUpdate.start).format('h:mm a')+' - '+moment(eventToUpdate.end).format('h:mm a')
-      eventCenter.innerHTML = '';
-      if(eventToUpdate.extendedProps.location) {
-        eventCenter.innerHTML = '<hr style="opacity:0.5"><h6><i class="ti ti-map-pin me-1"></i> '+eventToUpdate.extendedProps.location+'</h6>';
-      }
-      eventInstructor.innerHTML = '';
-      if(eventToUpdate.extendedProps.instructor_full_name) {
-        eventInstructor.innerHTML = '<hr style="opacity:0.5"><h6><i class="ti ti-user me-1"></i> '+eventToUpdate.extendedProps.instructor_full_name+' (Organizer)</h6>';
-      }
-      eventProgram.innerHTML = '';
-      if(eventToUpdate.extendedProps.program_name) {
-        eventProgram.innerHTML = eventToUpdate.extendedProps.program_name;
-      }
+
+      eventTime.innerHTML = moment(eventToUpdate.start).format('DD MMMM YYYY')+' '+moment(eventToUpdate.start).format('h:mm a')      
       eventCourse.innerHTML = '';
       if(eventToUpdate.extendedProps.course_name) {
         eventCourse.innerHTML = eventToUpdate.extendedProps.course_name;
       }
-      eventSection.innerHTML = '';
-      if(eventToUpdate.extendedProps.section_name) {
-        eventSection.innerHTML = eventToUpdate.extendedProps.section_name;
-      }
-      
-      
 
-      // start.setDate(eventToUpdate.start, true, 'Y-m-d');
-      // //eventToUpdate.allDay === true ? (allDaySwitch.checked = true) : (allDaySwitch.checked = false);
-      // eventToUpdate.end !== null
-      //   ? end.setDate(eventToUpdate.end, true, 'Y-m-d')
-      //   : end.setDate(eventToUpdate.start, true, 'Y-m-d');
-      // eventLabel.val(eventToUpdate.extendedProps.calendar).trigger('change');
-      // eventToUpdate.extendedProps.location !== undefined
-      //   ? (eventLocation.value = eventToUpdate.extendedProps.location)
-      //   : null;
-      eventToUpdate.extendedProps.guests !== undefined
-        ? eventGuests.val(eventToUpdate.extendedProps.guests).trigger('change')
-        : null;
-      eventToUpdate.extendedProps.description !== undefined
-        ? (eventDescription.value = eventToUpdate.extendedProps.description)
-        : null;
-
-      // // Call removeEvent function
-      // btnDeleteEvent.addEventListener('click', e => {
-      //   removeEvent(parseInt(eventToUpdate.id));
-      //   // eventToUpdate.remove();
-      //   bsAddEventSidebar.hide();
-      // });
     }
 
     // Modify sidebar toggler
@@ -265,10 +147,7 @@ $( document ).ready(function() {
     // --------------------------------------------------------------------------------------------------
     function fetchEvents(info, successCallback) {
       // Fetch Events from API endpoint reference
-      var programId = $('#program').val();
-      var teacher = $('#teacher').val();
       var course = $('#course').val();
-      var section = $('#section').val();
 
       $.ajax({
         headers: {
@@ -276,7 +155,7 @@ $( document ).ready(function() {
         },
         url: APP_URL+'/exam-routine/fetch-events',
         type:"get",
-        data:{programId:programId,teacher:teacher,course:course,section:section},
+        data:{course:course},
         dataType : "json",
         success: function (result) {
           var calendars = selectedCalendars();
@@ -312,13 +191,11 @@ $( document ).ready(function() {
       // // }
     }
 
-    // Init FullCalendar
-    // ------------------------------------------------
     let calendar = new Calendar(calendarEl, {
       initialView: 'dayGridMonth',
       events: fetchEvents,
       plugins: [dayGridPlugin, interactionPlugin, listPlugin, timegridPlugin],
-      editable: true,
+      editable: false,
       dragScroll: true,
       dayMaxEvents: 2,
       eventResizableFromStart: true,
@@ -331,6 +208,11 @@ $( document ).ready(function() {
         start: 'sidebarToggle, prev,next, title',
         end: 'dayGridMonth,timeGridWeek,timeGridDay,listMonth'
       },
+      eventTimeFormat: { // For event rendering
+        hour: 'numeric',
+        minute: '2-digit',
+        meridiem: 'short'
+      },
       direction: direction,
       initialDate: new Date(),
       navLinks: true, // can click day/week names to navigate views
@@ -340,12 +222,12 @@ $( document ).ready(function() {
         return ['fc-event-' + colorName];
       },
       dateClick: function (info) {
-        let date = moment(info.date).format('YYYY-MM-DD');
-        let createURL = APP_URL+'/routine/create?start-date='+date;
-        if (createURL) {
-          info.jsEvent.preventDefault();
-          window.open(createURL, '_blank');
-        }
+        // let date = moment(info.date).format('YYYY-MM-DD');
+        // let createURL = APP_URL+'/routine/create?start-date='+date;
+        // if (createURL) {
+        //   info.jsEvent.preventDefault();
+        //   window.open(createURL, '_blank');
+        // }
         // resetValues();
         // bsAddEventSidebar.show();
 
@@ -369,6 +251,26 @@ $( document ).ready(function() {
       viewDidMount: function () {
         modifyToggler();
       },
+      dayCellDidMount: function(info) {
+        if(typeof(info.el) != "undefined" && holidays.find(item => item.hdate === info.el.getAttribute('data-date')))
+        {
+          var item = holidays.find(item => item.hdate === info.el.getAttribute('data-date'));
+          var dayFrame = info.el.querySelector('.fc-daygrid-day-frame');
+          if(dayFrame) {
+            dayFrame.classList.add('fc-day-holiday','fc-holiday');
+            var hname = document.createElement('div');
+            hname.classList.add('fc-day-holiday-name', 'text-center');
+            hname.setAttribute('data-bs-toggle','tooltip');
+            hname.setAttribute('data-bs-placement','bottom');
+            hname.setAttribute('data-bs-original-title',item.hname);
+            // Set a maximum length for truncation
+            var maxLength = 16;
+            var truncatedHname = item.hname.length > maxLength ? item.hname.substring(0, maxLength) + '...' : item.hname;
+            hname.textContent = truncatedHname;
+            dayFrame.append(hname);
+          }
+        }
+      },
       eventDidMount: function (info) {
         var eventElement = info.el;
         while(eventElement.childNodes.length>0)
@@ -385,8 +287,10 @@ $( document ).ready(function() {
           }
           eventElement = eventElement.childNodes[0];
         }
-      }
+      },
     });
+    // Init FullCalendar
+    // ------------------------------------------------
 
     // Render calendar
     calendar.render();
@@ -422,11 +326,6 @@ $( document ).ready(function() {
       currentEvents[currentEvents.findIndex(el => el.id === eventData.id)] = eventData; // Update event by id
       calendar.refetchEvents();
 
-      // ? To update event directly to calender (won't update currentEvents object)
-      // let propsToUpdate = ['id', 'title', 'url'];
-      // let extendedPropsToUpdate = ['calendar', 'guests', 'location', 'description'];
-
-      // updateEventInCalendar(eventData, propsToUpdate, extendedPropsToUpdate);
     }
 
     // Remove Event
@@ -477,13 +376,7 @@ $( document ).ready(function() {
           });
         }
       });
-      // currentEvents = currentEvents.filter(function (event) {
-      //   return event.id != eventId;
-      // });
-      // calendar.refetchEvents();
-
-      // ? To delete event directly to calender (won't update currentEvents object)
-      // removeEventInCalendar(eventId);
+      
     }
 
     // (Update Event In Calendar (UI Only)
@@ -493,8 +386,7 @@ $( document ).ready(function() {
 
       // --- Set event properties except date related ----- //
       // ? Docs: https://fullcalendar.io/docs/Event-setProp
-      // dateRelatedProps => ['start', 'end', 'allDay']
-      // eslint-disable-next-line no-plusplus
+      
       for (var index = 0; index < propsToUpdate.length; index++) {
         var propName = propsToUpdate[index];
         existingEvent.setProp(propName, updatedEventData[propName]);
@@ -523,58 +415,49 @@ $( document ).ready(function() {
 
     // Add new event
     // ------------------------------------------------
-    btnSubmit.addEventListener('click', e => {
-      if (btnSubmit.classList.contains('btn-add-event')) {
-        if (isFormValid) {
-          let newEvent = {
-            id: calendar.getEvents().length + 1,
-            title: eventTitle.value,
-            start: eventStartDate.value,
-            end: eventEndDate.value,
-            startStr: eventStartDate.value,
-            endStr: eventEndDate.value,
-            display: 'block',
-            extendedProps: {
-              location: eventLocation.value,
-              guests: eventGuests.val(),
-              calendar: eventLabel.val(),
-              description: eventDescription.value
-            }
-          };
-          if (eventUrl.value) {
-            newEvent.url = eventUrl.value;
-          }
-          if (allDaySwitch.checked) {
-            newEvent.allDay = true;
-          }
-          addEvent(newEvent);
-          bsAddEventSidebar.hide();
-        }
-      } else {
-        // Update event
-        // ------------------------------------------------
-        if (isFormValid) {
-          let eventData = {
-            id: eventToUpdate.id,
-            title: eventTitle.value,
-            start: eventStartDate.value,
-            end: eventEndDate.value,
-            url: eventUrl.value,
-            extendedProps: {
-              location: eventLocation.value,
-              guests: eventGuests.val(),
-              calendar: eventLabel.val(),
-              description: eventDescription.value
-            },
-            display: 'block',
-            allDay: allDaySwitch.checked ? true : false
-          };
+    // btnSubmit.addEventListener('click', e => {
+    //   if (btnSubmit.classList.contains('btn-add-event')) {
+    //     if (isFormValid) {
+    //       let newEvent = {
+    //         id: calendar.getEvents().length + 1,
+    //         title: eventTitle.value,
+    //         start: eventStartDate.value,
+    //         startStr: eventStartDate.value,
+    //         display: 'block',
+    //         extendedProps: {
+    //           calendar: eventLabel.val(),
+    //         }
+    //       };
+    //       if (eventUrl.value) {
+    //         newEvent.url = eventUrl.value;
+    //       }
+    //       if (allDaySwitch.checked) {
+    //         newEvent.allDay = true;
+    //       }
+    //       addEvent(newEvent);
+    //       bsAddEventSidebar.hide();
+    //     }
+    //   } else {
+    //     // Update event
+    //     // ------------------------------------------------
+    //     if (isFormValid) {
+    //       let eventData = {
+    //         id: eventToUpdate.id,
+    //         title: eventTitle.value,
+    //         start: eventStartDate.value,
+    //         url: eventUrl.value,
+    //         extendedProps: {
+    //           calendar: eventLabel.val(),
+    //         },
+    //         display: 'block',
+    //         allDay: allDaySwitch.checked ? true : false
+    //       };
 
-          updateEvent(eventData);
-          bsAddEventSidebar.hide();
-        }
-      }
-    });
+    //       updateEvent(eventData);
+    //       bsAddEventSidebar.hide();
+    //     }
+    //   }
+    // });
 
     // Call removeEvent function
     btnDeleteEvent.addEventListener('click', e => {
@@ -587,13 +470,13 @@ $( document ).ready(function() {
     // ------------------------------------------------
     function resetValues() {
       // eventEndDate.value = '';
-      eventUrl.value = '';
-      eventStartDate.value = '';
-      eventTitle.value = '';
-      eventLocation.value = '';
-      allDaySwitch.checked = false;
-      eventGuests.val('').trigger('change');
-      eventDescription.value = '';
+      // eventUrl.value = '';
+      // eventStartDate.value = '';
+      // eventTitle.value = '';
+      // eventLocation.value = '';
+      // allDaySwitch.checked = false;
+      // eventGuests.val('').trigger('change');
+      // eventDescription.value = '';
     }
 
     // When modal hides reset input values

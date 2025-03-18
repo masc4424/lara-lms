@@ -75,21 +75,50 @@ $have_same_marks = isset($examination_configuration_details) ? ($examination_con
 				<input type="hidden" name="exam_type" value="{{$exam_type_arr[$exam_type]}}">
 				<div class="card card-hover-border-gray mb-3">
 					<div class="card-body">
-
-						
-						<div class="col-md-12 d-none">
-							<div class="form-group mb-3" id="exam_config_type_container">
-								<div class="form-check form-check-inline">
-									<input class="form-check-input" type="radio" name="exam_config_type" id="inlineRadio1" value="M" checked>
-									<label class="form-check-label" for="inlineRadio1">{{ __('adminstaticword.manual') }}</label>
-								</div>
-								<div class="form-check form-check-inline">
-									<input class="form-check-input" type="radio" name="exam_config_type" id="inlineRadio2" value="FT">
-									<label class="form-check-label" for="inlineRadio2">{{ __('adminstaticword.from_template') }}</label>
-								</div>
+						<div class="col-md-12">
+							<div class="form-group mb-3">
+								<label class="form-label" for="name">{{ __('adminstaticword.Title') }} <span class="text-danger">*</span></label>
+								<input type="text" name="name" value="" class="form-control" placeholder="{{ __('adminstaticword.exam_title_placeholder')}} {{$exam_type_text}}">
 							</div>
 						</div>
 
+						@if(permissionCheck(['grading_scheme_list','All Permission']))
+							<div class="col-md-12">
+								<div class="form-group mb-3" id="exam_graded_type_container">
+									<small>BASIC SETTINGS</small>
+									<br>
+									<div class="form-check form-check-inline">
+										<input class="form-check-input" type="radio" name="is_graded_exam" id="inlineRadio1" value="y">
+										<label class="form-check-label" for="inlineRadio1">Graded</label>
+									</div>
+									<div class="form-check form-check-inline">
+										<input class="form-check-input" type="radio" name="is_graded_exam" id="inlineRadio2" value="n" checked>
+										<label class="form-check-label" for="inlineRadio2">Non-Graded</label>
+									</div>
+								</div>
+							</div>
+						@endif
+
+						<div class="col-md-12 d-none">
+							<div class="form-group mb-3" id="exam_config_type_container">
+								<div class="form-check form-check-inline">
+									<input class="form-check-input" type="radio" name="exam_config_type" id="inlineRadio3" value="M" checked>
+									<label class="form-check-label" for="inlineRadio3">{{ __('adminstaticword.manual') }}</label>
+								</div>
+								<div class="form-check form-check-inline">
+									<input class="form-check-input" type="radio" name="exam_config_type" id="inlineRadio4" value="FT">
+									<label class="form-check-label" for="inlineRadio4">{{ __('adminstaticword.from_template') }}</label>
+								</div>
+							</div>
+						</div>
+						<div class="col-md-12 mt-2">
+							<div class="form-group mb-3 online_off_line">
+								<div class="form-check-inline">
+									<input class="form-check-input me-1" type="checkbox" name="attachment_allow_for_subjective_exam" id="attachment_allow_for_subjective_exam" value="y" checked/>
+									<label class="form-check-label" for="attachment_allow_for_subjective_exam"> {{ __('adminstaticword.allowed_subjective_questions') }} ?</label>
+								</div>
+							</div>
+						</div>
 						<div class="col-md-12">
 							<div class="form-group mb-2 d-none" id="from_template">
 								<label class="form-label" for="template_name">Select Template</label>
@@ -101,21 +130,12 @@ $have_same_marks = isset($examination_configuration_details) ? ($examination_con
 								</select>
 							</div>
 						</div>
-
-						<div class="col-md-12">
-							<div class="form-group mb-3">
-								<label class="form-label" for="name">{{ __('adminstaticword.Title') }} <span class="text-danger">*</span></label>
-								<input type="text" name="name" value="" class="form-control" placeholder="{{ __('adminstaticword.exam_title_placeholder')}} {{$exam_type_text}}">
-							</div>
-						</div>
-
 						
-
 						<div class="row">
 							<div class="col-md col-xs-12" id="exam_schedule_type_container">
 								<div class="form-group mb-2">
 									<label class="form-label" for="total_number_question">{{__('adminstaticword.Total')}} {{__('adminstaticword.question')}} <span class="text-danger">*</span></label>
-									<input  required name="total_number_question[0]" type="number" value="" data-index="0" class="form-control total-number-question clear_txt" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
+									<input  required name="total_number_question[0]" type="number" value="" data-index="0" class="form-control total-number-question clear_txt" min="1" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
 								</div>
 							</div>
 
@@ -123,19 +143,15 @@ $have_same_marks = isset($examination_configuration_details) ? ($examination_con
 								<div class="form-group mb-2">
 									<label class="form-label" for="total_number_question">{{__('adminstaticword.Pass')}} {{__('adminstaticword.Marks')}} <span class="text-danger">*</span></label>
 									<input value="" name="pass_marks[0]" type="text" class="form-control" placeholder="" required oninput="this.value = this.value.match(/^\d*\.?\d{0,2}$/) ? this.value : this.value.slice(0, -1)" />
-									
 								</div>
-							</div>							
-						</div>
-
-
-
-
-						<div class="col-md-12">
-							<div class="form-group mb-3">
-								<label class="form-label" for="name">Total Marks<span class="text-danger">*</span></label>
-								<input type="text" name="total_marks" value="" class="form-control" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)">
 							</div>
+              
+              <div class="col-md col-xs-12">
+                <div class="form-group mb-3">
+                  <label class="form-label" for="name">Total Marks<span class="text-danger">*</span></label>
+                  <input type="text" name="total_marks" value="" class="form-control" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)">
+                </div>
+              </div>
 						</div>
 
 						
@@ -177,11 +193,11 @@ $have_same_marks = isset($examination_configuration_details) ? ($examination_con
 							</div>
 						</div>
 
-						<div class="col-md col-xs-12 same-marks-container">
+						<div class="col-md col-xs-12 same-marks-container mb-3">
 							<div class="card m-1">
 									<div class="card-body px-2 py-2">
 											<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
-													<label class="form-label" for="have_same_marks">Same marks for all questions <span class="text-danger">*</span></label>
+													<label class="form-label" for="have_same_marks">Same Marks for all Questions <span class="text-danger">*</span></label>
 													<div class="btn-group have-same-marks" role="group" aria-label="Basic radio toggle button group">
 															<input type="radio" class="btn-check" name="have_same_marks[0]" id="have_same_marks00" value="on" onclick="document.querySelector('.question-marks').removeAttribute('disabled')" {{$have_same_marks == 'on' ? 'checked' : ''}}>
 															<label class="btn btn-outline-primary waves-effect" for="have_same_marks00">{{ __('adminstaticword.Yes') }}</label>
@@ -199,10 +215,10 @@ $have_same_marks = isset($examination_configuration_details) ? ($examination_con
 						<div class="row">
 							<div class="col-md col-xs-12" id="exam_schedule_type_container">
 								<div class="form-group mb-2">
-									<label class="form-label" for="publish_date">Publish Date<span class="text-danger">*</span></label>
+									<label class="form-label" for="publish_date">Publish Date and Time <span class="text-danger">*</span></label>
 									<!-- <input type="text" name="publish_date" id="publish_date" value="" class="form-control datepicker-disable-past" placeholder=""> -->
 									<div class="input-group has-end-datetimepicker datetimepicker datetimepicker-disable-past" id="datepickerStart" data-enddatepicker=".end-datepicker">
-										<input type="text" id="start_date" name="publish_date" class="form-control" placeholder="DD-MM-YYYY" autocomplete="off" data-input>
+										<input type="text" id="start_date" name="publish_date" class="form-control" placeholder="DD-MM-YYYY HH:MM" autocomplete="off" data-input>
 										<span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
 									</div>
 								</div>
@@ -210,10 +226,10 @@ $have_same_marks = isset($examination_configuration_details) ? ($examination_con
 
 							<div class="col-md col-xs-12" id="exam_schedule_type_container">
 								<div class="form-group mb-2">
-									<label class="form-label" for="name">Last Date to Submit<span class="text-danger">*</span></label>
+									<label class="form-label" for="name">Expiry Date and Time <span class="text-danger">*</span></label>
 									<!-- <input type="text" name="end_date" value="" class="form-control datepicker-disable-past" placeholder=""> -->
 									<div class="input-group has-end-datetimepicker datetimepicker datetimepicker-disable-past" id="datepickerStart" data-enddatepicker=".end-datepicker">
-										<input type="text" id="end_date" name="end_date" class="form-control" placeholder="DD-MM-YYYY"  autocomplete="off" data-input>
+										<input type="text" id="end_date" name="end_date" class="form-control" placeholder="DD-MM-YYYY HH:MM" autocomplete="off" data-input>
 										<span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
 									</div>
 									

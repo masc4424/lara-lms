@@ -179,12 +179,13 @@ $( document ).ready(function() {
       let endDiff = moment().diff(eventToUpdate.end, 'minutes');
       if(eventToUpdate.extendedProps.routine_type=='on') {
         if(startDiff>=0 && endDiff<=0) {
-          btnJoin.innerHTML = '<a href="'+eventToUpdate.extendedProps.joinLink+'" class="btn btn-primary btn-sm btn-toggle-sidebar waves-effect waves-light me-2" target="_blank">Join</a>';
+          btnJoin.innerHTML = '<button href="" class="btn btn-primary btn-sm btn-toggle-sidebar waves-effect waves-light me-2" id="adminZoomMeet" data-routine_id="'+eventToUpdate.id+'">Join</button>';
         } else if(endDiff>0 && routineCategory=='Class') {
           if(eventToUpdate.extendedProps.is_conducted=='n') {
             btnJoin.innerHTML = '<button class="btn btn-primary btn-sm waves-effect waves-light me-2">Not Conducted</button>';
           } else {
-            btnJoin.innerHTML = '<button class="btn btn-primary btn-sm btn-view-recording-event waves-effect waves-light me-2" data-id="'+eventToUpdate.id+'">View Recording</button>';
+            btnJoin.innerHTML = '<button class="btn btn-primary btn-sm btn-download-recording-event waves-effect waves-light me-2" data-id="'+eventToUpdate.id+'" data-action="'+eventToUpdate.extendedProps.downloadRecordingLink+'">Download Recording</button>';
+            // btnJoin.innerHTML = '<button class="btn btn-primary btn-sm btn-view-recording-event waves-effect waves-light me-2" data-id="'+eventToUpdate.id+'">View Recording</button>';
           }
         }
       }
@@ -692,6 +693,43 @@ $( document ).ready(function() {
     console.log($(this).data('id'));
     toastr.error("Sorry! Recorded video does not exists");
   })
+
+  $(document).on('click','.btn-download-recording-event', function() {
+    var thisObj = $(this);
+    //loader
+    thisObj.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Downloading...');
+    $.ajax({
+      headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      url: thisObj.data('action'),
+      type: 'POST',
+      success: function(response) {
+        // remove Loader
+        thisObj.prop('disabled', false).html('Download Recording');
+        if(response.error) {
+          toastr.error(response.error);
+        } else {
+          Swal.fire({
+            title: response.success,
+            text:  response.success_details,
+            icon: 'success',
+            customClass: {
+              confirmButton: 'btn btn-primary'
+            },
+            buttonsStyling: false
+          }); 
+        }
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        // disable loader
+        thisObj.prop('disabled', false).html('Download Recording');
+        toastr.error("Something went wrong! Please try again");
+      }
+    });
+  })
+
+  
 
   $(function () {
     loadSelect2()

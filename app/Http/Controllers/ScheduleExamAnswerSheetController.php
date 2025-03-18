@@ -29,7 +29,7 @@ use App\AssignExamStudentModel;
 use App\Models\FoilRegistrationQuestionPapperModel;
 
 use App\Helpers\ImageHelper;
-
+use App\Models\ActivityLog;
 class ScheduleExamAnswerSheetController extends Controller
 {
   
@@ -180,7 +180,7 @@ class ScheduleExamAnswerSheetController extends Controller
         $btn = '';
         // if(permissionCheck(['admin_upload_answer_sheet_media_button', 'All Permission'])){
           if($row->all_question_one_file_upload != null){
-            $file_path = asset('public/lms_media/'.$row->all_question_one_file_upload);
+            $file_path = AWS_PATH_SHOW . '/student_ans_files/' . $row->all_question_one_file_upload;
             $btn = '<a href="'.$file_path.'" target="_blank"><button type="button" class="btn btn-outline-primary waves-effect"><i class="fa-solid fa-file-arrow-down"></i></button></a>';
           // }
         } else { 
@@ -245,6 +245,7 @@ class ScheduleExamAnswerSheetController extends Controller
               );
               //Update Query
               AssignExamStudentModel::where('assign_exam_student_id', '=', $assign_exam_student_id)->update($update_data);
+              ActivityLog::create_activity_log('update', 'Assign Exam Student', $assign_exam_student_id);          
               // Response
               Session::flash('success','File has been uploaded successfully');
           } else {

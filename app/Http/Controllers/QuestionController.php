@@ -38,6 +38,7 @@ use App\LibraryIntegrateQuestionModel;
 use App\LibraryModel;
 use App\ExaminationNameModel;
 use App\QuestionCategoriesModel;
+use App\MstCourse;
 
 use App\Terms;
 
@@ -48,7 +49,8 @@ use App\CourseStructureModel;
 use App\RemarkSearchKeyModel;
 use App\CommonModel;
 use App\UniversityProgramModel;
-
+use App\Helpers\ImageHelper;
+use App\Models\ActivityLog;
 
 
 
@@ -106,7 +108,7 @@ class QuestionController extends Controller
         
           if($request->course_id)
           {
-            $questions =$questions->where('tqt.courses_id',$request->course_id);
+            $questions =$questions->where('c.mst_courses_id',$request->course_id);
           }
           /*question label checking*/
           if($request->input('label0'))
@@ -223,7 +225,10 @@ class QuestionController extends Controller
         
         $this->data['term_list'] = Terms::getClientTerms();
 
-        $this->data['courses'] = Course::getClientCourse();
+        //$this->data['courses'] = Course::getClientCourse();
+
+        $this->data['courses'] = MstCourse::getClientCourse();
+        // dd($this->data['courses']);
 
         $this->data['exam_name_list'] = ExaminationNameModel::getClientExaminationName();
 
@@ -401,7 +406,8 @@ class QuestionController extends Controller
             $data->update($input);
 
 
-            
+            ActivityLog::create_activity_log('update', 'Paragraph Contain', $id);         
+
             DB::commit();
          
             return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.PASSAGE')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>"Your Passage update successfully"])]);
@@ -432,6 +438,7 @@ class QuestionController extends Controller
             $data = ParagraphContainModel::findOrFail($paragraph_contain_id);
             $old_data = $data;
             $data->delete();
+            ActivityLog::create_activity_log('update', 'Paragraph Contain', $paragraph_contain_id);         
             DB::commit();
             return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('Passage')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>"Your selected passage delete successfully"])]);
         }   
@@ -459,8 +466,9 @@ class QuestionController extends Controller
                 $data = ParagraphContainModel::where('paragraph_contain_id', $request->id)->first();
                 $data->is_active = $request->status;
                 $data->save();
+                ActivityLog::create_activity_log('update', 'Paragraph Contain', $request->id);         
                 DB::commit();
-                $status_change = ['module'=>__('adminstaticword.Passage'),'title'=>"Your Selected Passage's status updated"];
+                $status_change = ['module'=>__('adminstaticword.PASSAGE'),'title'=>"Your Selected Passage's status updated"];
                 return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
             }   
             catch(Exception $e) {   
@@ -609,9 +617,11 @@ class QuestionController extends Controller
           /*Insert paragraph data*/
           $paragraphData = [
             'contain'=>$request->input('passage'),
+            'client_id' => Auth::user()->client_id,
             'created_by'=>Auth::User()->id
           ];
           $paragraph_contain_id = ParagraphContainModel::insertGetId($paragraphData);
+          ActivityLog::create_activity_log('create', 'Paragraph Contain', $paragraph_contain_id);         
           
         }
 
@@ -635,9 +645,28 @@ class QuestionController extends Controller
         {
           $saveData['is_group_question'] ='y';
         }
+        
+        // for upload audio file //
+
+        if($request->file('attachment'))  // currently upload only 1 file. 
+        {
+            $attachment_data = [];
+            $file = $request->file('attachment');
+            foreach ($file as $key => $value) 
+            {
+              $extension = $value->getClientOriginalExtension();                
+              // File Name
+              $filename = ImageHelper::file_upload($value,'question_file');
+              $saveData['question_img'] =$filename;
+            }
+        }
+
+        //dd($saveData);
+        //======================//
 
         $insertId = QuestionModel::insertGetId($saveData);
-
+        ActivityLog::create_activity_log('create', 'Question', $insertId);
+      
         /* Insert Data in adm_tran_question_option */
         $option_array = $request->input('option');
         $is_correct = $request->input('is_correct') ? $request->input('is_correct') : 1;
@@ -662,11 +691,12 @@ class QuestionController extends Controller
             ];  
           } 
           $ismatOptionInsert = MatchingOptionModel::insert($matOptionData);
+          ActivityLog::create_activity_log('create', 'Matching Option', '-100');
 
 
 
         }
-        if($question_type_id != 6)
+        if($question_type_id != 6 && $question_type_id != 12)
         {
           foreach ($option_array as $key => $value) 
           {
@@ -679,7 +709,7 @@ class QuestionController extends Controller
               break;
 
               case 2:
-                $correct_array[$key] = isset($is_correct[$key]) ? 'on' : 'off';
+                $correct_array[$key] = isset($is_correct) && in_array($key+1,$is_correct) ? 'on' : 'off';
               break;
                 
               default:
@@ -696,6 +726,7 @@ class QuestionController extends Controller
             $option_sequence++;
           }
           $is_option_inser = QuestionOptionModel::insert($saveoptData);
+          ActivityLog::create_activity_log('create', 'Question Option', '-100');
         }
 
         /* Insert difficalty level*/
@@ -751,17 +782,22 @@ class QuestionController extends Controller
             );
           } 
         }
+
+        //dd($saveoptData);
         if(!empty($saveoptData))
         {
           $is_difficalty_level = QuestionTaggingModel::insert($saveoptData);
+          ActivityLog::create_activity_log('create', 'Question Tagging', '-100');
         }
         if(!empty($saveBtlData))
         {
           $is_btl_data = DB::table('adm_tran_question_btl_tagging')->insert($saveBtlData);
+          ActivityLog::create_activity_log('create', 'Question Btl Tagging', '-100');
         }
         if(!empty($saveCOData))
         {
           $is_co_data = DB::table('adm_tran_question_co_tagging')->insert($saveCOData);
+          ActivityLog::create_activity_log('create', 'Question CO Tagging', '-100');
         }
         if($request->input('library_id'))
         {
@@ -772,6 +808,7 @@ class QuestionController extends Controller
             'created_by'=>Auth::User()->id
           ];
           $libraryIntegrateInsertId = LibraryIntegrateQuestionModel::insertGetId($saveData);
+          ActivityLog::create_activity_log('create', 'Library Integrate Question', $libraryIntegrateInsertId);
         }
         DB::commit();
         if(checkMailConfiguration('ckeditor_image_upload_as_base64') == 'n') {
@@ -910,7 +947,7 @@ class QuestionController extends Controller
                           })
                           ->where('co.mst_courses_id',$course->mst_courses_id)
                           ->orderBy('co.co_id')
-                          ->select(['qct.question_co_tagging_id','co.co_id','co.name'])->get();
+                          ->select(['qct.question_co_tagging_id','co.co_id','co.co_order'])->get();
       }
 
       $this->data['course_program'] = $course_array;
@@ -988,8 +1025,10 @@ class QuestionController extends Controller
           if($question_header->paragraph_contain_id) {
             $paragraph_contain_id = ParagraphContainModel::where('paragraph_contain_id',$question_header->paragraph_contain_id)->update($paragraphData);
             $paragraph_contain_id = $question_header->paragraph_contain_id;
+            ActivityLog::create_activity_log('update', 'Paragraph Contain', $question_header->paragraph_contain_id);
           } else {
             $paragraph_contain_id = ParagraphContainModel::insertGetId($paragraphData);
+            ActivityLog::create_activity_log('create', 'Paragraph Contain', $paragraph_contain_id);
           }
          
         }
@@ -1005,11 +1044,27 @@ class QuestionController extends Controller
           'paragraph_contain_id' => $paragraph_contain_id
         ];
 
+        // for upload audio file //
+
+        if($request->file('attachment'))  // currently upload only 1 file. 
+        {
+            $attachment_data = [];
+            $file = $request->file('attachment');
+            foreach ($file as $key => $value) 
+            {
+              $extension = $value->getClientOriginalExtension();                
+              // File Name
+              $filename = ImageHelper::file_upload($value,'question_file');
+              $saveData['question_img'] =$filename;
+            }
+        }
+
 
      
 
 
         $isUpdate = QuestionModel::where('question_id',$question_id)->update($saveData);
+        ActivityLog::create_activity_log('update', 'Question', $question_id);
 
         /* Insert Data in adm_tran_question_option */
         $option_array = $request->input('option');
@@ -1049,6 +1104,7 @@ class QuestionController extends Controller
 
            
             MatchingOptionModel::where('sequence_number',$sequence_number_match)->where('question_id',$question_id)->update($updateData); 
+            ActivityLog::create_activity_log('update', 'Matching Option', '-100');
 
             }
             else
@@ -1070,21 +1126,21 @@ class QuestionController extends Controller
           {
             
             $ismatOptionInsert = MatchingOptionModel::insert($matOptionData);
-            
+            ActivityLog::create_activity_log('create', 'Matching Option', '-100');
           }
 
           $is_delete = MatchingOptionModel::where('sequence_number','>',$sequence_number_match)->where('question_id',$question_id)->delete();
+          ActivityLog::create_activity_log('delete', 'Matching Option', '-100');
 
           
         }
-        if($question_type_id != 6)
+        if($question_type_id != 6 && $question_type_id != 12)
         {
           /* Trancate all previous entered question options */
           //$ispreviousrecodeDeleted = QuestionOptionModel::where('question_id',$question_id)->delete();
 
 
           $saveoptData = array();
-
 
 
           foreach ($option_array as $key => $value) 
@@ -1096,7 +1152,7 @@ class QuestionController extends Controller
               break;
 
               case 2:
-                $correct_array[$key] = isset($is_correct[$key]) ? 'on' : 'off';
+                $correct_array[$key] = isset($is_correct) && in_array($key+1,$is_correct) ? 'on' : 'off';
                 
               break;
                 
@@ -1115,7 +1171,7 @@ class QuestionController extends Controller
             ];
 
               $is_delete = QuestionOptionModel::where('option_sequence',$option_sequence)->where('question_id',$question_id)->update($updateData);
-
+              ActivityLog::create_activity_log('update', 'Question Option', '-100');
             }
             else
             {
@@ -1135,11 +1191,13 @@ class QuestionController extends Controller
           if(!empty($saveoptData))
           {
             $is_option_inser = QuestionOptionModel::insert($saveoptData);
+            ActivityLog::create_activity_log('create', 'Question Option', '-100');
             $option_sequence = $option_sequence+1;
           }
         
             /* Remove Option */
             QuestionOptionModel::where('option_sequence','>',$option_sequence-1)->where('question_id',$question_id)->delete();
+            ActivityLog::create_activity_log('delete', 'Question Option', '-100');
           
         }
 
@@ -1149,6 +1207,7 @@ class QuestionController extends Controller
         
         /* Trancate all previous entered question tagging */
         $CourseQuestionDifficultyIsDeleted = QuestionTaggingModel::where('question_id',$question_id)->delete();
+        ActivityLog::create_activity_log('delete', 'Question Tagging', '-100');
 
         /* Insert difficalty level*/
         $courses_id_array = $request->input('courses_id');
@@ -1195,8 +1254,11 @@ class QuestionController extends Controller
 
           /* Trancate all previous entered question blooms_taxonomy_level */
           DB::table('adm_tran_question_btl_tagging')->where('question_id',$question_id)->delete();
+          ActivityLog::create_activity_log('delete', 'Question Btl Tagging', '-100');
           /* Trancate all previous entered Co */
           DB::table('adm_tran_question_co_tagging')->where('question_id',$question_id)->delete();
+          ActivityLog::create_activity_log('delete', 'Question CO Tagging', '-100');
+
 
 
 
@@ -1224,14 +1286,17 @@ class QuestionController extends Controller
         if(!empty($saveoptData))
         {
           $is_difficalty_level = QuestionTaggingModel::insert($saveoptData);
+          ActivityLog::create_activity_log('create', 'Question Tagging', '-100');
         }
         if(!empty($saveBtlData))
         {
           $is_btl_data = DB::table('adm_tran_question_btl_tagging')->insert($saveBtlData);
+          ActivityLog::create_activity_log('create', 'Question Btl Tagging', '-100');
         }
         if(!empty($saveCOData))
         {
           $is_co_data = DB::table('adm_tran_question_co_tagging')->insert($saveCOData);
+          ActivityLog::create_activity_log('create', 'Question CO Tagging', '-100');
         }
         if($request->input('library_id'))
         {
@@ -1242,6 +1307,7 @@ class QuestionController extends Controller
             'created_by'=>Auth::User()->id
           ];
           $libraryIntegrateInsertId = LibraryIntegrateQuestionModel::insertGetId($saveData);
+          ActivityLog::create_activity_log('create', 'Library Integrate Question', $libraryIntegrateInsertId);
         }
 
 
@@ -1481,29 +1547,14 @@ class QuestionController extends Controller
       if($request->isMethod('post'))
       {
 
-
+        
         DB::beginTransaction();
         try {
-
-          $have_in_exampaper = DB::table('adm_tran_examination_question as q')->where('q.question_id',$question_id)->count();
-
-          //dd($have_in_exampaper);
-          if($have_in_exampaper>0)
-          {
-            //Session::flash('error','You can not delete question because this question have in question paper');
-            //return redirect(Route('question.index'));
-
-
-            return response()->json(['error' =>  'You can not delete question because this question have in question paper']);
-          }
-
-
           $is_delete = QuestionModel::deleteQuestion($question_id);
-
-
 
           if($is_delete)
           {
+            ActivityLog::create_activity_log('delete', 'Question', $question_id);
             DB::commit();
 
             if($request->ajax())
@@ -1524,7 +1575,7 @@ class QuestionController extends Controller
 
         }
         catch(\Throwable  $e){ 
-          //dd($e);
+       
           DB::rollback(); 
           return back();
         }
@@ -1574,11 +1625,13 @@ class QuestionController extends Controller
           }
 
           $deleteId = LibraryIntegrateQuestionModel::where('question_id',$request->input('question_id'))->delete();
+          ActivityLog::create_activity_log('delete', 'Library Integrate Question', '-100');
           
           $insertId = LibraryIntegrateQuestionModel::insert($saveData);
 
           if($insertId)
           {
+            ActivityLog::create_activity_log('create', 'Library Integrate Question', '-100');
             DB::commit();
 
             if($request->ajax())
@@ -1624,6 +1677,7 @@ class QuestionController extends Controller
                 $data = QuestionModel::where('question_id', $request->id)->first();
                 $data->is_active = $request->status;
                 $data->save();
+                ActivityLog::create_activity_log('change status', 'Question', $request->id);
                 DB::commit();
                 $status_change = ['module'=>__('adminstaticword.Question'),'title'=>$data->name];
                 return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);

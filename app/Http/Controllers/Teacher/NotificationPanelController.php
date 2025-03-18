@@ -19,6 +19,7 @@ use App\AcademicStructModel;
 use App\RoleModel;
 use App\Course;
 use App\Models\NotificationUser;
+use App\Models\ActivityLog;
 use App\common\Utils;
 use DateTime;
 use DataTables;
@@ -178,6 +179,7 @@ class NotificationPanelController extends Controller
                 $header_data['client_id'] = Auth::User()->client_id;
                 $header_data['platform'] = $request->platform;
                 $header_id = NotificationHeader::insertGetId($header_data);
+                ActivityLog::create_activity_log('create', 'Notification Header', $header_id);
 
                 if($header_id)
                 {
@@ -214,8 +216,10 @@ class NotificationPanelController extends Controller
                             }
                             $notification_attchment = NotificationAttachment::insert($attachment_data);
                         }
+                        ActivityLog::create_activity_log('create', 'Notification Messages', $msg_id);
                     }
                 }
+                
 
                 if($request->user_type == "a") // a = all users, s = specific users 
                 { 
@@ -227,9 +231,11 @@ class NotificationPanelController extends Controller
                         $entity_data['is_student'] = 'y';
 
                         $entity_id = NotificationEntities::insertGetId($entity_data);  
+                        ActivityLog::create_activity_log('create', 'Notification Entities', $entity_id);
                         DB::commit();
 
                         $result = DB::select('call 	userSetForNotification('.$header_id.')');
+                        ActivityLog::create_activity_log('create', 'Notification Users', '-100');  
                         
                         // Email notification code here //
                         
@@ -239,13 +245,15 @@ class NotificationPanelController extends Controller
                         
                         if($is_scheduled == 'n'){
                             $updateStatus = NotificationUser::updateNotificationSentStatus($header_id);
+                            ActivityLog::create_activity_log('change notification sent status', 'Notification Users', '-100');
                         }              
 
                         // Send email notification here //
 
                         $email_data['msg_title'] = $request->msg_title;
                         $email_data['msg_body'] = $request->msg_body;
-                        $email_data['filename'] = $filename != '' ? 'notification_file/'.$filename : '';
+                        //$email_data['filename'] = $filename != '' ? 'notification_file/'.$filename : '';
+                        $email_data['filename'] = $filename != '' ? AWS_PATH_SHOW.'/notification_file/'.$filename : '';
                         $email_data['email_list'] = $email_list;
 
                         $notify_email = Utils::sendNotificationEmail($email_data);
@@ -256,6 +264,7 @@ class NotificationPanelController extends Controller
                         } else {
                             if($is_scheduled == 'n'){
                                 $updateStatus = NotificationUser::updateNotificationSentStatus($header_id);
+                                ActivityLog::create_activity_log('change notification sent status', 'Notification Users', '-100');
                             }
                             return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Notification')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->msg_title])]);
                         }  
@@ -285,6 +294,7 @@ class NotificationPanelController extends Controller
                             );
 
                             $entityInsert = NotificationEntities::insertGetId($entity_data);
+                            ActivityLog::create_activity_log('create', 'Notification Entities', $entityInsert);
                             
                             $email_data = []; $email_list = [];
                             if(isset($request->specific_role_user_email) && !empty($request->specific_role_user_email)){
@@ -299,13 +309,15 @@ class NotificationPanelController extends Controller
 
                                     $email_list[] = $value;
                                 }
-                                $emailInsert = NotificationSelectiveMail::insert($email_data);                                    
+                                $emailInsert = NotificationSelectiveMail::insert($email_data);   
+                                ActivityLog::create_activity_log('create', 'Notification Selective Mail', '-100');                                 
                             }
 
                             //dd($email_list);
                             DB::commit();    
 
-                            $result = DB::select('call 	userSetForNotification('.$header_id.')');                        
+                            $result = DB::select('call 	userSetForNotification('.$header_id.')');                
+                            ActivityLog::create_activity_log('create', 'Notification Users', '-100');        
 
                             // Email notification code here //
                             
@@ -315,12 +327,14 @@ class NotificationPanelController extends Controller
                         
                             if($is_scheduled == 'n'){
                                 $updateStatus = NotificationUser::updateNotificationSentStatus($header_id);
+                                ActivityLog::create_activity_log('change notification sent status', 'Notification Users', '-100');
                             }                  
 
                             // Send email notification here //
                             $email_info['msg_title'] = $request->msg_title;
                             $email_info['msg_body'] = $request->msg_body;
-                            $email_info['filename'] = $filename != '' ? 'notification_file/'.$filename : '';
+                            //$email_info['filename'] = $filename != '' ? 'notification_file/'.$filename : '';
+                            $email_data['filename'] = $filename != '' ? AWS_PATH_SHOW.'/notification_file/'.$filename : '';
                             $email_info['email_list'] = $email_list;
 
                             $notify_email = Utils::sendNotificationEmail($email_info);
@@ -332,6 +346,7 @@ class NotificationPanelController extends Controller
                             } else {
                                 if($is_scheduled == 'n'){
                                     $updateStatus = NotificationUser::updateNotificationSentStatus($header_id);
+                                    ActivityLog::create_activity_log('change notification sent status', 'Notification Users', '-100');
                                 }  
                                 return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Notification')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->msg_title])]);
                             }
@@ -369,6 +384,7 @@ class NotificationPanelController extends Controller
                                 DB::commit();
 
                                 $result = DB::select('call 	userSetForNotification('.$header_id.')');
+                                ActivityLog::create_activity_log('create', 'Notification Users', '-100');
 
                                 // Email notification code here //
                                 
@@ -378,12 +394,14 @@ class NotificationPanelController extends Controller
                         
                                 if($is_scheduled == 'n'){
                                     $updateStatus = NotificationUser::updateNotificationSentStatus($header_id);
+                                    ActivityLog::create_activity_log('change notification sent status', 'Notification Users', '-100');
                                 }                
 
                                 // Send email notification here //
                                 $email_data['msg_title'] = $request->msg_title;
                                 $email_data['msg_body'] = $request->msg_body;
-                                $email_data['filename'] = $filename != '' ? 'notification_file/'.$filename : '';
+                                //$email_data['filename'] = $filename != '' ? 'notification_file/'.$filename : '';
+                                $email_data['filename'] = $filename != '' ? AWS_PATH_SHOW.'/notification_file/'.$filename : '';
                                 $email_data['email_list'] = $email_list;
 
                                 $notify_email = Utils::sendNotificationEmail($email_data);
@@ -394,6 +412,7 @@ class NotificationPanelController extends Controller
                                 } else {
                                     if($is_scheduled == 'n'){
                                         $updateStatus = NotificationUser::updateNotificationSentStatus($header_id);
+                                        ActivityLog::create_activity_log('change notification sent status', 'Notification Users', '-100');
                                     } 
                                     return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Notification')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->msg_title])]);
                                 }  
@@ -651,7 +670,7 @@ class NotificationPanelController extends Controller
                             <i class="text-primary fa-solid fa-paperclip"></i></a>';
                         }
                     } else {
-                        if (permissionCheck(['teacher_notification_download_attachment_button','All Permission'])) {
+                        if (permissionCheck(['teacher_notification_attachment_download_button','All Permission'])) {
                             $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon" data-title="'. __("adminstaticword.Download") .' '. __('adminstaticword.Attachment').'"></a>';
                         }
                     }
@@ -706,6 +725,7 @@ class NotificationPanelController extends Controller
                 $data = NotificationUser::findOrFail($request->id);
                 $data->is_seen = $request->status;
                 $data->save();
+                ActivityLog::create_activity_log('change status', 'Notification Users', $request->id);  
                 DB::commit();
                 
                 $status_change = ['module'=>__('adminstaticword.Notification'),'title'=>"Notification"];

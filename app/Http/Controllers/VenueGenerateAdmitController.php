@@ -39,11 +39,29 @@ class VenueGenerateAdmitController extends Controller
 {
   public function index(Request $request)
   {      
-    $this->data['schedule_list'] = DB::table('adm_tran_schedule_admit_card AS sac')
-    ->join('adm_tran_examination_schedule AS es', 'es.examination_schedule_id', '=', 'sac.examination_schedule_id')
-    ->select('es.schedule_title','sac.schedule_admit_card_id','es.examination_schedule_id',
-        DB::raw('COUNT(sac.examination_schedule_id) as count_student'))
-    ->groupBy('es.examination_schedule_id')
+    // $this->data['schedule_list'] = DB::table('adm_tran_schedule_admit_card AS sac')
+    // ->join('adm_tran_examination_schedule AS es', 'es.examination_schedule_id', '=', 'sac.examination_schedule_id')
+    // ->select('es.schedule_title','sac.schedule_admit_card_id','es.examination_schedule_id',
+    //     DB::raw('COUNT(sac.examination_schedule_id) as count_student'))
+    // ->groupBy('es.examination_schedule_id')
+    // ->get();
+
+    $this->data['schedule_list'] = DB::table('adm_tran_exam_schedule_student AS ess')
+    ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'ess.examination_schedule_id')
+    ->Join('adm_tran_schedule_admit_card as sac', function($join) {
+        $join->on('sac.examination_schedule_id', '=', 'ess.examination_schedule_id')
+             ->on('sac.registration_no', '=', 'ess.registration_no');
+    })
+    ->select(
+        'ess.*',
+        'es.schedule_title',
+        DB::raw('count(ess.exam_schedule_student_id) as total_schedule_student'),
+        DB::raw('count(sac.schedule_admit_card_id) as gn_admint_card_student'),
+        DB::raw('count(sac.is_dispatch) AS numberof_dispatch'),
+        DB::raw('count(sac.is_print) as numberof_print'),
+        DB::raw('COUNT(sac.examination_schedule_id) as count_student')
+    )
+    ->groupBy('ess.examination_schedule_id')
     ->get();
 
 
@@ -105,7 +123,7 @@ class VenueGenerateAdmitController extends Controller
           ->join('adm_tran_exam_schedule_student as ess', function ($join) {
               $join->on(DB::raw('ess.registration_no COLLATE utf8mb4_general_ci'), '=', DB::raw('sac.registration_no COLLATE utf8mb4_general_ci'));
           })  
-          ->where('sac.examination_schedule_id', $id);
+          ->where('sac.examination_schedule_id', $id)->groupBy('ess.registration_no');
 
           if($request->input('search.value')){
             $student = $student->get();

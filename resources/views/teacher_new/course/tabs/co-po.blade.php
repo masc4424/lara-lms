@@ -1,4 +1,8 @@
 <div class="col-md">
+  <a href="javascript:void(0)" class="btn btn-primary rounded-pill mt-3">Mapping</a>
+  <a href="{{route('teacher.course.active_course_copo_add',$id)}}" class="btn bg-label-primary rounded-pill mt-3">COs</a>
+</div>
+<div class="col-md">
   <!-- <small class="text-light fw-medium">Accordion With Border</small> -->
   @php $i = 1; @endphp
   @if(count($result1) > 0)
@@ -12,11 +16,19 @@
         <div id="accordionStyle-inner-{{$key}}" class="accordion-collapse collapse accordion-inner-show @if($i == 1) show @else  @endif" data-bs-parent="#accordionStyle{{$key}}" style="">
           <div class="accordion-body overflow-x-scroll">
             <div class="table-wrappe">
-            <table class="table table-bordered mb-2" border="0" cellpadding="0" cellspacing="0">
+
+          @php
+          $width = 90;
+          $po_count = count($value['po']);
+          $colwith = $width / $po_count;
+          @endphp
+
+
+            <table class="table table-bordered mb-2" border="0" cellpadding="0" cellspacing="0" width="100%">
               <thead>
                   <th  class="text-center"><b>CO/PO</b></th>
                   @foreach($value['po'] as $key_po=>$po)
-                  <th  class="text-center">{{$po}} <i class="ti ti-info-circle" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="" data-bs-original-title="{{$result[$key]['po_description'][$key_po]}}"></i></th>
+                  <th  class="text-center" width="{{round($colwith)}}%">{{$po}} <i class="ti ti-info-circle" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="" data-bs-original-title="{{$result[$key]['po_description'][$key_po]}}"></i></th>
                   @endforeach
               </thead>
               <tbody>
@@ -25,7 +37,7 @@
                   <td width="10%" class="text-center">{{$co}} <i class="ti ti-info-circle" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="" data-bs-original-title="{{$result[$key]['co_description'][$key_co]}}"></i></td>
 
                   @foreach($value['po'] as $key_co_po=>$co_po)
-                  <td class="text-center">
+                  <td class="text-center" width="{{round($colwith)}}%">
                     
 
                     @if(array_key_exists($co_po, $result[$key]['co_po'][$co]) && !empty($result[$key]['co_po'][$co][$co_po]))
@@ -88,4 +100,5 @@
 @if(count($result1) > 0)
 @endif
 @section('scripts')
+
 @endsection

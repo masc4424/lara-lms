@@ -4,6 +4,8 @@ $language = Session::get('changed_language'); //or 'english' //set the system la
 $rtl = array('ar','he','ur', 'arc', 'az', 'dv', 'ku', 'fa'); //make a list of rtl languages
 $met = App\Setting::first();
 $client_info = App\ClientModel::getPerInfo();
+
+use Carbon\Carbon;
 @endphp
 <html lang="en" class="light-style layout-navbar-fixed @if(View::hasSection('hasCollapsedMenu')) @yield('hasCollapsedMenu') @endif layout-menu-fixed" @if (in_array($language,$rtl)) dir="rtl" @endif data-theme="1" data-assets-path='{{asset(theme)}}' data-template="vertical-menu-template-no-customizer">
   <head>
@@ -81,8 +83,14 @@ $client_info = App\ClientModel::getPerInfo();
     @yield('stylesheets')
   </head>
   <body>
+   <div id="arivooLoader">
+      <div class="sk-swing sk-primary w-px-200 h-px-200">
+        <div class="sk-swing-dot"></div>
+        <div class="sk-swing-dot"></div>
+      </div>
+    </div>
     <!-- Layout wrapper -->
-    <div class="layout-wrapper layout-content-navbar">
+    <div class="layout-wrapper layout-content-navbar" id="arivooContent" style="opacity:0.9">
       <div class="layout-container">
         <!-- Menu -->
         <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
@@ -139,38 +147,48 @@ $client_info = App\ClientModel::getPerInfo();
                 $roll = getUserRolll();
                 @endphp
                 @if($roll)
-                <ul class="navbar-nav flex-row align-items-center roll-nav">
-                    <a class="btn  btn-outline-primary waves-effect" href="javascript:void(0);" data-bs-toggle="dropdown">
-                      {{ \Illuminate\Support\Str::limit(session('current_academic_struct'), 10) }} 
-                      &bull; 
-                      {{ \Illuminate\Support\Str::limit(session('current_role'), 10) }} 
-                      <i class="fas fa-chevron-down" style="margin-left: 5px;"></i>
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-end roll-nav-dropdown">
+                <div class="navbar-nav m-0 flex-row align-items-center roll-nav">
+                  <a class="btn text-primary waves-effect" href="javascript:void(0);" data-bs-toggle="dropdown">
+                    <p class="fs-tiny mb-1 text-muted">CURRENT ROLE</p>                      
+                    {{ session('current_role') }} 
+                    <i class="fas fa-chevron-down" style="margin-left: 5px;"></i>
+                  </a>
+                  <ul class="dropdown-menu dropdown-menu-end roll-nav-dropdown">
                     @php
                     $cou = 0;
                     @endphp               
-                        @foreach($roll as $roll_val)
-                        @php
-                        $cou++;
-                        @endphp                     
+                    @foreach($roll as $roll_val)
+                      @php
+                      $cou++;
+                      $isCurrentRole = session('current_role') === $roll_val->role_name;
+                      $isCurrentAccountStructure = session('current_academic_struct') === $roll_val->ac_name;
+                      $isActive = $isCurrentRole && $isCurrentAccountStructure;
+                      @endphp                     
+                      <li>
+                        <a class="dropdown-item {{ $isActive ? 'bg-primary text-white' : '' }}" href="{{route('role.updateUserLastlogin',$roll_val->academic_structure_user_role_id)}}">
+                          <span >
+                            {{-- {{ \Illuminate\Support\Str::limit($roll_val->ac_name, 30, '...') . ' - ' . \Illuminate\Support\Str::limit($roll_val->role_name, 30, '...') }} --}}
+                            @if($isActive)
+                              <i class="fas fa-check text-white"></i>
+                            @endif
+                            <span class="align-middle">
+                            {{($roll_val->role_name)}}
+                            <br>
+                            {{ ($roll_val->ac_name)}}   
+                            </span>                        
+                          </span>
+                        </a>
+                      </li>
+                      @if(count($roll) > 1)
+                        @if($cou < count($roll))
                           <li>
-                            <a class="dropdown-item" href="{{route('role.updateUserLastlogin',$roll_val->academic_structure_user_role_id)}}">
-                              <span class="align-middle">
-                                {{ \Illuminate\Support\Str::limit($roll_val->ac_name, 30, '...') . ' - ' . \Illuminate\Support\Str::limit($roll_val->role_name, 30, '...') }}
-                              </span>
-                            </a>
+                            <div class="dropdown-divider"></div>
                           </li>
-                          @if(count($roll) > 1)
-                            @if($cou < count($roll))
-                              <li>
-                                <div class="dropdown-divider"></div>
-                              </li>
-                              @endif
                           @endif
-                        @endforeach
-                    </ul>
-                </ul>
+                      @endif
+                    @endforeach
+                  </ul>
+                </div>
                 @endif               
                 <ul class="navbar-nav flex-row align-items-center">
                  <!-- Notification -->
@@ -178,7 +196,7 @@ $client_info = App\ClientModel::getPerInfo();
                   $notifications = notificationTray();
                   @endphp
                   <li class="nav-item ">
-                    <a class="nav-link" href="{{route('teacher.faq.list')}}" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Help & FAQ">
+                    <a class="nav-link" href="{{route('teacher.faq.list')}}" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Help">
                       <i class="ti ti-help ti-md"></i>
                     </a>
                   </li>
@@ -196,7 +214,7 @@ $client_info = App\ClientModel::getPerInfo();
                       <li class="dropdown-menu-header border-bottom">
                         <div class="dropdown-header d-flex align-items-center py-3">
                         <i class="ti ti-notification fs-3"></i>&nbsp;
-                          <h5 class="text-body mb-0 me-auto">Notification</h5>
+                          <h5 class="text-body mb-0 me-auto">Notifications</h5>
                           <a
                             href="javascript:void(0)"
                             class="dropdown-notifications-all text-body"
@@ -226,6 +244,15 @@ $client_info = App\ClientModel::getPerInfo();
                           $hours = $interval->days * 24 + $interval->h;
                           $minutes = $interval->i;
                           $totalHours = $hours + ($minutes / 60);
+
+
+
+                          $created_at = $notification->created_at;
+                          $now = Carbon::now();
+                          $diffInDays = $created_at->diffInDays($now);
+                          $diffInWeeks = floor($diffInDays / 7);
+                          $diffInMonths = floor($diffInDays / 30);
+                          $diffInYears = floor($diffInDays / 365);
                           @endphp
                           <li class="list-group-item list-group-item-action dropdown-notifications-item">
                             <div class="d-flex">
@@ -242,7 +269,27 @@ $client_info = App\ClientModel::getPerInfo();
                               <div class="flex-grow-1">
                                 <h6 class="mb-1">{{$notification->msg_title}} 🎉</h6>
                                 <p class="mb-0">{!! $msg_body !!}</p>
-                                <small class="text-muted">{{$hours}}h {{$minutes}}m ago</small>
+                                {{--<small class="text-muted">{{$hours}}h {{$minutes}}m ago</small>!--}}
+                                @if($diffInDays < 1)
+                                    <small class="text-muted">
+                                    @if($hours > 0)
+                                      {{ $hours }}h
+                                    @endif
+                                    @if($minutes > 0)
+                                    {{$minutes}}m ago
+                                    @else
+                                    Just now
+                                    @endif
+                                    </small>
+                                @elseif($diffInDays >= 1 && $diffInDays <= 7)
+                                    <small class="text-muted">{{ $diffInDays }} day{{ $diffInDays > 1 ? 's' : '' }}</small> <!-- 1-7 Days -->
+                                @elseif($diffInWeeks >= 1 && $diffInWeeks <= 4)
+                                    <small class="text-muted">{{ $diffInWeeks }} week{{ $diffInWeeks > 1 ? 's' : '' }}</small> <!-- 1-4 Weeks -->
+                                @elseif($diffInMonths >= 1 && $diffInMonths <= 12)
+                                    <small class="text-muted">{{ $diffInMonths }} month{{ $diffInMonths > 1 ? 's' : '' }}</small> <!-- 1-12 Months -->
+                                @else
+                                    <small class="text-muted">{{ $diffInYears }} year{{ $diffInYears > 1 ? 's' : '' }}</small> <!-- Year -->
+                                @endif
                               </div>
                               </a>      
                             </div>
@@ -317,7 +364,7 @@ $client_info = App\ClientModel::getPerInfo();
                     </li>
                     <li>
                       <a class="dropdown-item" href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                        <i class="ti ti-logout me-2 ti-sm"></i>
+                        <i class="ti ti-logout-2 me-2 ti-sm"></i>
                         <span class="align-middle">Log Out</span>
                       </a>
                       <form id="logout-form" action="{{ route('logout') }}" method="POST">
@@ -326,12 +373,14 @@ $client_info = App\ClientModel::getPerInfo();
                     </li>
                   </ul>
                 </li>
-                <li>
-                    <a class="dropdown-item" href="{{route('chat')}}">
+                @if(permissionCheck(['chat_function','All Permission']))
+                  <li>
+                    <a target="__blank" class="dropdown-item" href="{{route('chat')}}">
                       {{--<a class="dropdown-item" href="#">!--}}
                       <i class="menu-icon tf-icons ti ti-messages"></i>
                     </a>
                   <li>
+                @endif
                 <!--/ User -->
               </ul>
             </div>
@@ -394,6 +443,68 @@ $client_info = App\ClientModel::getPerInfo();
                   </form>
                 </div>
               </div>
+
+              <div class="modal fade" data-id="myclassfirstmodal" data-bs-backdrop="static" tabindex="-1" style="display: none;" aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-centered">
+                  <div class="modal-content">
+                    <div class="modal-header justify-content-center">
+                      <h5 class="modal-title text-center" id="myclassfirstmodalTitle"></h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                      
+                    </div>
+                    <div class="modal-footer justify-content-center">
+                      <a href="{{ route('teacher.view_quiz_review') }}" class="btn bg-label-primary waves-effect waves-light">End Quiz</a>
+                      <button type="button" class="btn btn-primary waves-effect" data-bs-dismiss="modal">{{ __('adminstaticword.close') }}</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="modal fade" data-id="responsefirstmodal" data-bs-backdrop="static" tabindex="-1" style="display: none;" aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-centered">
+                  <div class="modal-content">
+                    <div class="modal-header justify-content-center">
+                      <h5 class="modal-title text-center" id="responsefirstmodalTitle"></h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                      
+                    </div>
+                    <div class="modal-footer justify-content-center">
+                     <button type="button" class="btn bg-label-primary waves-effect" data-bs-dismiss="modal">{{ __('adminstaticword.close') }}</button>
+                      <a href="{{route('teacher.view_quiz_review')}}" class="btn btn-primary waves-effect waves-light">View their responses</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="modal fade" data-id="incompletemodal" data-bs-backdrop="static" tabindex="-1" style="display: none;" aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-centered">
+                  <div class="modal-content">
+                    <div class="modal-header justify-content-center">
+                      <h5 class="modal-title text-center" id="incompletemodalTitle"></h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                      
+                    </div>
+                    <div class="modal-footer justify-content-center">
+                     <button type="button" class="btn bg-label-primary waves-effect" data-bs-dismiss="modal">{{ __('adminstaticword.cancel') }}</button>
+                      <a href="{{route('user.switchRoleAccount')}}" class="btn btn-primary waves-effect waves-light">Save</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+
+              <div class="offcanvas offcanvas-end side_modal w-50" data-id="common_sideModal" tabindex="-1" id="offcanvasEnd" aria-labelledby="offcanvasEndLabel" aria-modal="true" role="dialog">
+                <div class="side_modal_body" style="max-height: 100vh; overflow-y: auto;">
+                </div>
+              </div>
+
+
             </div>
             <!-- / Content -->
             </div>
@@ -477,6 +588,7 @@ $client_info = App\ClientModel::getPerInfo();
       var maxFileUploadSize = {{MAX_FILE_UPLOAD_SIZE}};
     </script>
     <script src='{{asset(theme."assets/js/main.js?v=".RELEASE_VERSION)}}'></script>
+    <script src='{{asset(theme."assets/js/custom.js?v=".RELEASE_VERSION)}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/tagify/tagify.min.js")}}'></script>
     @yield('scripts')
   </body>

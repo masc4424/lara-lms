@@ -44,6 +44,17 @@ use App\UniversityProgramModel;
 use App\CommonModel;
 use App\AcademicStructureUserRoleModel;
 use App\Terms;
+use App\MstCourse;
+use App\Models\MarkingSchemeCourse;
+use App\Models\MarkingSchemeHeader;
+use App\Models\MarkingScheme;
+use App\Models\ResultFormateMarksDivision;
+use App\AssignExamStudentModel;
+use App\ExaminationModel;
+use App\ExaminationQuestionModel;
+use App\StudentExaminationFinalModel;
+use App\StudentExaminationModel;
+
 
 use App\Helpers\ImageHelper;
 
@@ -53,7 +64,7 @@ class AjaxController extends Controller
     public function getQuestionTemplate(Request $request)
     {
 
-
+        $q_type = '';
         $question_type = QuestionTypeModel::where('question_type_label_id',$request->input('question_type_id'))->first()->question_type_id;
         $new_qua = '';
         //dd($question_type);
@@ -81,41 +92,45 @@ class AjaxController extends Controller
         {
             /*MCQ*/
             case(1):
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.mcq', $this->data)->render();
             break;
 
             /* MSQ */        
             case(2):
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.msq', $this->data)->render();
             break;
 
             /* Matching */
             case(3):
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.matching', $this->data)->render();
             break;    
 
             /* Group MCQ */
             case(4):
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.group_mcq', $this->data)->render();
             break;    
 
             /*Fill in the blanks*/
             case (5):
-
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.fitb_single', $this->data)->render();
             break;       
 
 
             /*Name the Following*/
             case (9):
-
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.fitb_single', $this->data)->render();
             break;           
 
 
             /*Correct the sentence*/
             case (10):
-
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.fitb_single', $this->data)->render();
             break;           
 
@@ -127,21 +142,31 @@ class AjaxController extends Controller
 
             /*Subjective Question*/
             case(6):
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.subjective', $this->data)->render();
             break;    
 
             /*True or False*/
             case(7):
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.true_false', $this->data)->render();       
+            break; 
+
+            /*Speaking*/
+            case(12):   
+                $q_type = "Audio Based";        
+                $new_qua = view(view_admin.'.question.question_type.speaking', $this->data)->render();       
             break; 
 
             /*costom type*/
             default:
+                $q_type = "Chose Question Type"; 
                $new_qua = view(view_admin.'.question.question_type.fitb_single', $this->data)->render();
             break;  
 
         }
-        echo $new_qua;
+        //echo $new_qua;
+        return response()->json(['html' => $new_qua, 'q_type' => $q_type]);
     }
 
     /* Edit Question */
@@ -241,60 +266,75 @@ class AjaxController extends Controller
         {
             /*MCQ*/
             case(1):
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.mcq', $this->data)->render();
             break;
 
             /* MSQ */        
             case(2):
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.msq', $this->data)->render();
             break;
 
             /* Matching */
             case(3):
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.matching', $this->data)->render();
             break;    
 
             /* Group MCQ */
             case(4):
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.group_mcq', $this->data)->render();
             break;    
 
             /*Fill in the blanks*/
             case(5):
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.fitb_single', $this->data)->render();
             break;
 
 
             /*Name the Following*/
             case (9):
-
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.fitb_single', $this->data)->render();
             break;        
 
 
             /*Correct the sentence*/
             case (10):
-
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.fitb_single', $this->data)->render();
             break;
 
 
             /*Subjective Question*/
             case(6):
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.subjective', $this->data)->render();
             break;    
 
             /*True or False*/
             case(7):
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.true_false', $this->data)->render();       
+            break; 
+
+            /*Speaking*/
+            case(12): 
+                $q_type = "Audio Based";           
+                $new_qua = view(view_admin.'.question.question_type.speaking', $this->data)->render();       
             break; 
 
             /*costom type*/
             default:
+                $q_type = "Chose Question Type"; 
                $new_qua = view(view_admin.'.question.question_type.fitb_single', $this->data)->render();
             break;  
         }
-        echo $new_qua;
+        //echo $new_qua;
+        return response()->json(['html' => $new_qua, 'q_type' => $q_type]);
     }
 
     /* difficulty row add */
@@ -492,7 +532,7 @@ class AjaxController extends Controller
                 $new_qua .='<tr>';
                 $new_qua .='<td>'.$i.'</td>';
                 $new_qua .='<td><div class="wizerd-input"><textarea required name="option[]" id="editor'.($i+2).'" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></div></td>';
-                $new_qua .='<td><div class="wizerd-input"><input class="form-check-input" type="radio" name="is_correct" id="inlineRadio1" value="'.$i.'"/></div></td>';
+                $new_qua .='<td><div class="wizerd-input"><input class="form-check-input" type="radio" name="is_correct" id="inlineRadio1" value="'.$i.'"/> Mark as correct</div></td>';
                 $new_qua .='</tr>';
             break;
 
@@ -520,7 +560,7 @@ class AjaxController extends Controller
                 $new_qua .='<tr>';
                 $new_qua .='<td>'.$i.'</td>';
                 $new_qua .='<td><div class="wizerd-input"><textarea required name="option[]" id="editor'.($i+2).'" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></div></td>';
-                $new_qua .='<td><div class="wizerd-input"><input class="form-check-input minimal" type="radio" name="is_correct" value="'.$i.'"></div></td>';
+                $new_qua .='<td class="text-center1"><div class="wizerd-input radio"><input class="form-check-input minimal" type="radio" name="is_correct" value="'.$i.'"> Mark as correct</div></td>';
                 $new_qua .='</tr>';
             break;    
 
@@ -710,7 +750,8 @@ class AjaxController extends Controller
         }
 
         $this->data['question_array'] = QuestionModel::getQuestionDetails($question_id,$this->data['question_header']->question_type_id);
-
+        
+        //dd($this->data['question_array']);
 
         //$formHtml = view(view_admin.'.terms.form', $this->data)->render();
         //return \Response::json(['html'=>$formHtml, 'action'=>route('terms.update', $id)]);
@@ -751,6 +792,10 @@ class AjaxController extends Controller
 
             case(6):
                 $formHtml = view('admin.question.view_qution_descriptive',$this->data)->render();
+                break;
+
+            case(12):
+                $formHtml = view('admin.question.view_qution_speaking',$this->data)->render();
                 break;
 
             case(7):
@@ -955,12 +1000,71 @@ class AjaxController extends Controller
 
     public function getHierarchTagging(Request $request)
     {
+        
         if(!$request->input('course_id'))
         {
-            return true;
+            return '';
         }
         $course_id = $request->input('course_id');
         $this->data['row'] = $request->input('row');
+
+        $this->data['course']=$course = Course::find($course_id);
+
+        $this->data['templates'] = CourseTemplateModel::leftJoin('adm_tran_course_template as ct','ct.parent_course_template_id','adm_tran_course_template.course_template_id')
+        ->where('adm_tran_course_template.course_template_header_id',$course->course_template_header_id)
+        ->orderBy('adm_tran_course_template.parent_course_template_id')
+        ->select('adm_tran_course_template.*')
+        ->selectRaw('COALESCE(ct.course_template_id,0) as child_id')
+
+        ->get();
+
+       
+
+        $first_templates_row = CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)->where('parent_course_template_id',0)->first();
+       //$first_templates_row = CourseStructureModel
+
+        $this->data['first_lavel_option'] = array();
+
+       if(CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)->where('parent_course_template_id',0)->count())
+       {
+        $this->data['first_lavel_option'] = CourseStructureModel::where('course_id',$course_id)->where('course_template_id',$first_templates_row->course_template_id)->get();
+       }
+       
+       $this->data['blooms_taxonomy_levels'] = DB::table('adm_mst_blooms_taxonomy_level')->where('client_id',Auth::User()->client_id)->get(['blooms_taxonomy_level_id','name']);
+       $this->data['co_list'] = DB::table('adm_mst_co')->where('mst_courses_id',$course->mst_courses_id)->where('client_id',Auth::User()->client_id)->selectRaw('co_id, CONCAT("CO", co_order) as name')->get();
+
+       $new_qua = view('admin.course.course_stucture_opt', $this->data)->render();
+       
+       echo $new_qua;
+    }
+
+    public function getCourseTagging(Request $request)
+    {
+        if(!$request->input('course_id') )
+        {
+            return '';
+        }
+
+        $mst_course_id = $request->input('course_id');
+
+        // if(!$request->input('course_id') || !$request->input('term_id'))
+        // {
+            $term_id = $request->input('term_id');
+
+            $course_id = Course::where('mst_courses_id',$mst_course_id);
+            if($request->input('term_id'))
+            {
+                $course_id = $course_id->where('term_id',$term_id);
+            }
+                $course_id = $course_id->orderBy('id','DESC')->count() ? $course_id->first()->id : 0;
+        // else{
+        //     $course_id = '0';
+        // }
+
+        if($course_id!=0)
+        {
+
+        $this->data['row'] = '1';
 
         $this->data['course']=$course = Course::find($course_id);
 
@@ -991,6 +1095,52 @@ class AjaxController extends Controller
         $new_qua = view('admin.course.course_stucture_opt', $this->data)->render();
         
        echo $new_qua;
+        }
+        else{
+            echo '';
+        }
+    }
+
+    public function getCoWithDesc(Request $request)
+    {
+        if(!$request->input('course_id'))
+        {
+            return true;
+        }
+        $course_id = $request->input('course_id');
+        $this->data['row'] = $request->input('row');
+
+        $this->data['course']=$course = Course::find($course_id);
+
+        $this->data['templates'] = CourseTemplateModel::leftJoin('adm_tran_course_template as ct','ct.parent_course_template_id','adm_tran_course_template.course_template_id')
+        ->where('adm_tran_course_template.course_template_header_id',$course->course_template_header_id)
+        ->orderBy('adm_tran_course_template.parent_course_template_id')
+        ->select('adm_tran_course_template.*')
+        ->selectRaw('COALESCE(ct.course_template_id,0) as child_id')
+
+        ->get();
+
+       
+
+        $first_templates_row = CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)->where('parent_course_template_id',0)->first();
+       //$first_templates_row = CourseStructureModel
+
+        $this->data['first_lavel_option'] = array();
+
+       if(CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)->where('parent_course_template_id',0)->count())
+       {
+        $this->data['first_lavel_option'] = CourseStructureModel::where('course_id',$course_id)->where('course_template_id',$first_templates_row->course_template_id)->get();
+       }
+       
+       $this->data['blooms_taxonomy_levels'] = DB::table('adm_mst_blooms_taxonomy_level')->where('client_id',Auth::User()->client_id)->get(['blooms_taxonomy_level_id','name']);
+       $this->data['co_list'] = DB::table('adm_mst_co')->where('mst_courses_id',$course->mst_courses_id)->where('client_id',Auth::User()->client_id)->get(['co_id','co_order','description']);
+       //dd($this->data['co_list']);
+        
+       // $new_qua = view('admin.course.co_structure', $this->data)->render();
+        
+     //  echo $new_qua;
+        $formHtml = view('admin.course.co_structure', $this->data)->render();
+        return \Response::json(['html'=>$formHtml]);
     }
 
 
@@ -1248,6 +1398,34 @@ class AjaxController extends Controller
 
     }
 
+    public function programTermMstCourse(Request $request)
+    {
+        if($request->program_term_id)
+        {
+            $program_term = explode('###',$request['program_term_id']);
+
+          
+
+            $program_id = $program_term[0];
+            $term_id = $program_term[1];
+        }
+        else
+        {
+
+            $program_id = $request['program_id'];
+            $term_id = $request['term_id'];
+
+        }
+
+        //$term_id =$request->input('term_id');
+        //$program_id =$request->input('program_id');
+        $result = Course::programTermMstCourse($program_id,$term_id);
+        
+       
+        return response()->json($result);
+
+    }
+
 
     public function courseSection(Request $request)
     {
@@ -1284,6 +1462,22 @@ class AjaxController extends Controller
         $course_users = $course_users->groupBy('users.id')
         ->pluck('users.full_name','users.id')->all();
 
+        return $course_users;
+    }
+
+    public function get_teacher_bysections(Request $request)
+    {
+        $course_id =$request->input('course_id');
+        $section_id =$request->input('section_id');
+        $course_users = DB::table('adm_trn_course_user as cu')
+        ->join('users','users.id','cu.user_id')
+        ->where('cu.client_id',Auth::user()->client_id)
+        ->where('cu.course_id',$course_id);
+        if($section_id)
+        {
+            $course_users = $course_users->whereIn('cu.section_id',$section_id);
+        }
+        $course_users = $course_users->groupBy('users.id')->pluck('users.full_name','users.id')->all();
         return $course_users;
     }
 
@@ -1517,10 +1711,45 @@ class AjaxController extends Controller
         ]);
         $content_array = [];
         foreach($contents as $content) {
+            $url = '';
+            if(Auth::User()->user_type == 's') {
+                $url = route('student.course.view_content', [$id, $content->course_structure_content_session_id]);
+            } elseif(Auth::User()->user_type == 't') {
+                $url = route('teacher.course.view_content', [$id, $content->course_structure_content_session_id]);
+            } else {
+                $url = route('course.view_content', [$id, $content->course_structure_content_session_id]);
+            }
             $content_array[] = array(
                 'name' => $content->media_title,
                 'icon' => 'ti-'.$content->icon,
-                'url'  => route('course.view_content',[$id,$content->course_structure_content_session_id])
+                'url'  => $url
+            ); 
+        }
+        $search_data = [
+        "content" => $content_array 
+        ];
+        return response()->json($search_data);
+    }
+
+    public function content_search_teacher_student(Request $request, $id)
+    {
+        $contents = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
+        ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
+        ->join('adm_tran_course_structure', 'adm_tran_course_structure_content_session.course_structure_id', '=', 'adm_tran_course_structure.course_structure_id')
+        ->where('adm_tran_course_structure.course_id', '=', $id)->get(
+        [
+        'course_structure_content_session_id',
+        'adm_tran_course_content.media_title',
+        'adm_mst_media_type.icon'
+        ]);
+        $content_array = [];
+        foreach($contents as $content) {
+            $url = '';
+            $url = route('teacher_student_view.course.view_content', [$id, $content->course_structure_content_session_id]);
+            $content_array[] = array(
+                'name' => $content->media_title,
+                'icon' => 'ti-'.$content->icon,
+                'url'  => $url
             ); 
         }
         $search_data = [
@@ -1695,30 +1924,25 @@ class AjaxController extends Controller
         return response()->json($course);
     }
 
-    public function getSectionListByCourse(Request $request){
-
-
-        $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
-
-
-
-        $course_id = $request['course_id'];
-        $section = DB::table('adm_trn_course_user as cu');
-        $section = $section->join('adm_mst_section',function($join) use($parentChildAccount){
-            $join->on('cu.section_id','adm_mst_section.section_id');
-            if(!empty($parentChildAccount))
-            {
-                $join->where(function($con) use($parentChildAccount){
-                    $con->whereIn('adm_mst_section.academic_struct_id',$parentChildAccount)
-                    ->orWhereNull('adm_mst_section.academic_struct_id');
-                });
-            }  
-        });
-
-        $section = $section->where('cu.course_id', $course_id);
-        $section = $section->groupBy('adm_mst_section.section_id');
-        $section = $section->pluck('adm_mst_section.name','adm_mst_section.section_id')->all();
-        return response()->json($section);
+    public function getSectionListByCourse(Request $request)
+    {
+      $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+      $course_id = $request['course_id'];
+      $section = DB::table('adm_trn_course_user as cu');
+      $section = $section->join('adm_mst_section',function($join) use($parentChildAccount){
+          $join->on('cu.section_id','adm_mst_section.section_id');
+          if(!empty($parentChildAccount))
+          {
+              $join->where(function($con) use($parentChildAccount){
+                  $con->whereIn('adm_mst_section.academic_struct_id',$parentChildAccount)
+                  ->orWhereNull('adm_mst_section.academic_struct_id');
+              });
+          }  
+      });
+      $section = $section->where('cu.course_id', $course_id);
+      $section = $section->groupBy('adm_mst_section.section_id');
+      $section = $section->pluck('adm_mst_section.name','adm_mst_section.section_id')->all();
+      return response()->json($section);
     }
 
     public function getProgramListByTerm(Request $request)
@@ -1837,6 +2061,32 @@ class AjaxController extends Controller
         return response()->json($programs);
     }
 
+    public function getUniversityProgramByTermOrDepartment(Request $request)
+    {
+        $term_id = $request->input('term_id');
+        $department_id = $request->input('department_id');
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+        $programs = UniversityProgramModel::Join('adm_tran_academic_struct as as','as.academic_struct_id','adm_mst_university_program.academic_struct_id')
+        ->join('adm_mst_university_program_course as upc', 'upc.university_program_id', 'adm_mst_university_program.university_program_id')
+        ->join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id')        
+        ->where('adm_mst_university_program.client_id', '=' , Auth::User()->client_id);
+        if(!empty($parentChildAccount))
+        {
+          $programs = $programs->whereIn('adm_mst_university_program.academic_struct_id',$parentChildAccount);
+        }
+        if(!empty($term_id))
+        {
+          $programs = $programs->where('c.term_id', '=' , $term_id);
+        }
+        if(!empty($department_id))
+        {
+          $programs = $programs->where('as.academic_struct_id', '=' , $department_id);
+        }
+        $programs = $programs->groupBy('adm_mst_university_program.university_program_id')
+        ->pluck('adm_mst_university_program.name','adm_mst_university_program.university_program_id')->all();
+        return response()->json($programs);
+    }
+
     public function getCoursesByProgram(Request $request)
     {
         $program_id = $request->input('Program_id');
@@ -1889,6 +2139,32 @@ class AjaxController extends Controller
     //     return response()->json($course);
     // }
 
+    public function getTeacherByCourseId(Request $request)
+    {
+        $course = $request->input('course_id');
+    
+        // Check if user_type is 's'
+        if (Auth::user()->user_type == 's') {
+            $userId = Auth::user()->is_student_view == 'y' ? Auth::user()->student_view_id : Auth::user()->id;
+            $clientId = Auth::user()->client_id;
+    
+            // Query to get the teacher's full names
+            $teachers = DB::table('adm_tran_course_student as acs')
+                ->join('adm_trn_course_user as acu', function($join) {
+                    $join->on('acs.course_id', '=', 'acu.course_id')
+                         ->on('acs.section_id', '=', 'acu.section_id');
+                })
+                ->join('users as u', 'acu.user_id', '=', 'u.id')
+                ->where('acs.user_id', $userId)
+                ->where('acs.course_id', $course)
+                ->where('acu.client_id', $clientId);
+            $teachers = $teachers->pluck('u.full_name', 'u.id');
+    
+        }
+    
+        return response()->json($teachers);
+    }
+
     public function getSectionByCourse_for_search_student(Request $request)
     {
         $course_id = !empty($request['id']) ? $request['id'] : $request['assign_student_course_id'];
@@ -1907,6 +2183,19 @@ class AjaxController extends Controller
         return response()->json($course);
     }
 
+    public function getStudentBySection(Request $request)
+    {
+        $section_id = $request->input('section_id');
+        $user = User::join('adm_tran_course_student as cs', 'cs.user_id', '=', 'users.id')
+        ->where('cs.client_id', Auth::user()->client_id);
+        if($section_id){
+            $user = $user->where('cs.section_id', $section_id);
+        }
+
+        $user = $user->pluck('users.full_name', 'users.id')->all();
+        return response()->json($user);
+
+    }
 
     public function getUserByRole(Request $request){
         $role = $request->input('role_id');
@@ -1965,12 +2254,78 @@ class AjaxController extends Controller
 
 
     public function getCourseByTermOrUniversityProgram(Request $request){
-
+       
         $university_program_id = $request['university_program_id'];
         $term_id = $request['term_id'];
         $course = Course::getCourseByTermOrUniversityProgram($university_program_id,$term_id);
         return response()->json($course);
     }
+
+
+    public function getMarkingSchemeByAjax(Request $request)
+    {
+        $this->data['course_id'] = 1;
+        $formHtml = view(view_admin.'.course.tabs.course_marking_scheme_ajax', $this->data)->render(); 
+	    return \Response::json(['html'=>$formHtml,'success' => true]);
+    }
+
+
+    public function getMarkingSchemeRubrics(Request $request, $msc_id= null){
+    try {
+        
+        $this->data['rubrics_details'] = array();
+        $returnHTML = view(theme_admin.'.marking-scheme.msc_rubrics_side_modal', $this->data)->render();
+        return response()->json(array('success' => true, 'html'=>$returnHTML) );
+        } catch (\Throwable $e) {
+            dd($e);    
+            return response()->json(['errors' => "Some error occurred!"]);
+        }
+    }
+
+    public function getCourseSchemes(Request $request, $cid = null, $msh_id= null){
+    try {
+        
+        $this->data['marking_schemes'] = MarkingSchemeHeader::getMarkingScheme($msh_id);
+        $this->data['grading_schemes'] = ResultFormateMarksDivision::where('client_id',Auth::User()->client_id)->where('course_id',$cid);
+
+        $returnHTML = view(theme_admin.'.marking-scheme.msc_rubrics_side_modal', $this->data)->render();
+        
+        return response()->json(array('success' => true, 'html'=>$returnHTML) );
+        } catch (\Throwable $e) {
+            dd($e);    
+            return response()->json(['errors' => "Some error occurred!"]);
+        }
+    }
+
+    public function checkGrammar(Request $request, $assign_exam_student_id)
+    {
+        ExaminationModel::checkGrammer($assign_exam_student_id);
+    }
+    
+    public function getCoursesBySchedule(Request $request)
+    {
+        $scheduleId = $request->examination_schedule_details_id;
+
+        $courses = ExamScheduleDetailsModel::where('examination_schedule_details_id', $scheduleId)
+            ->join('courses', 'courses.id', '=', 'adm_tran_examination_schedule_details.courses_id')
+            ->select('courses.id', 'courses.title')
+            ->get();
+
+        return response()->json($courses);
+    }
+
+
+    public function getsc_detailsBySchedule(Request $request)
+    {
+        $scheduleId = $request->examination_schedule_id;
+
+        $courses = ExamScheduleDetailsModel::where('examination_schedule_id', $scheduleId)
+            ->join('courses', 'courses.id', '=', 'adm_tran_examination_schedule_details.courses_id')
+            ->pluck('courses.title', 'adm_tran_examination_schedule_details.examination_schedule_details_id');
+
+        return response()->json($courses);
+    }
+
     
 } 
 

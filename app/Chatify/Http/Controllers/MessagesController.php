@@ -690,6 +690,7 @@ class MessagesController extends Controller
         }
     }
 
+
     public function unblock_user(Request $request, $blocked_user_id)
     {
         $data = ChatBlockUserModel::where('blocker_id',Auth::User()->id)

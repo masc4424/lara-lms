@@ -9,6 +9,7 @@
     use App\ClientSettingsValueModel;
     use Illuminate\Support\Facades\Auth;
     use Illuminate\Support\Facades\DB;
+    use Carbon\Carbon;
 
 
 
@@ -61,22 +62,22 @@
     function getexaminationState($examination_id,$user_id=NULL)
     {
       $current_datetime = date('Y-m-d H:i:s');
-      $sql_obj = 	ExaminationModel::join("adm_tran_assign_exam_student as asgn_exm", "asgn_exm.examination_id", "=", "adm_tran_examination.examination_id")
-                  ->join("adm_mst_examination_name", "adm_mst_examination_name.examination_name_id", "=", "adm_tran_examination.examination_name_id")
-                  ->join("adm_mst_examination_configuration as exm_config", "exm_config.examination_configuration_id", "=", "adm_tran_examination.exam_configuration_id")
-                  ->where('adm_tran_examination.examination_id', '=', $examination_id);
-                  //->where('asgn_exm.student_id', '=', Auth::User()->id);
-      if($user_id) {
-        $sql_obj = $sql_obj->where('asgn_exm.student_id', '=', $user_id);
-      }
-      $sql_obj = $sql_obj->selectRaw("asgn_exm.assign_exam_student_id,adm_tran_examination.exam_type,CASE WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND adm_tran_examination.grace_time IS NULL AND '".$current_datetime."' BETWEEN adm_tran_examination.start_time AND adm_tran_examination.end_at) THEN 'yet_to_start'
-      WHEN(asgn_exm.start_time IS NOT NULL AND asgn_exm.end_at IS NULL AND adm_tran_examination.grace_time IS NULL AND '".$current_datetime."' BETWEEN adm_tran_examination.start_time AND adm_tran_examination.end_at) THEN 'resume_exam'
-          WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND adm_tran_examination.grace_time IS NOT NULL AND '".$current_datetime."' BETWEEN adm_tran_examination.start_time AND DATE_ADD(adm_tran_examination.start_time,INTERVAL adm_tran_examination.grace_time MINUTE)) THEN 'yet_to_start' 
-          WHEN(adm_tran_examination.start_time > '".$current_datetime."') THEN 'upcoming' 
-          WHEN(adm_tran_examination.start_time < '".$current_datetime."') THEN 'completed' 
-          WHEN(asgn_exm.start_time IS NULL AND adm_tran_examination.grace_time IS NULL AND adm_tran_examination.end_at < '".$current_datetime."') THEN 'expired' 
-          WHEN(asgn_exm.start_time IS NULL AND adm_tran_examination.grace_time IS NOT NULL AND DATE_ADD(adm_tran_examination.start_time,INTERVAL adm_tran_examination.grace_time MINUTE) < '".$current_datetime."') THEN 'expired'
-      END AS exam_scheduled_status");
+      $sql_obj = 	ExaminationModel::leftJoin("adm_tran_assign_exam_student as asgn_exm", "asgn_exm.examination_id", "=", "adm_tran_examination.examination_id")
+                                  ->leftJoin("users as u",function($join){
+                                    $join->on("u.id", "=", "asgn_exm.student_id")
+                                    ->where('u.user_type','s');
+                                  })
+                                  ->where('adm_tran_examination.examination_id', '=', $examination_id)
+                                  ->selectRaw("
+                                    adm_tran_examination.exam_type,
+                                    adm_tran_examination.result_publish_type,
+                                    adm_tran_examination.result_process_status,
+                                    CASE WHEN (adm_tran_examination.start_time > '".$current_datetime."') THEN 'upcoming'
+                                    WHEN('".$current_datetime."' BETWEEN adm_tran_examination.start_time AND adm_tran_examination.end_at) THEN 'yet_to_start'
+                                    WHEN(adm_tran_examination.start_time < '".$current_datetime."' AND COUNT(asgn_exm.assign_exam_student_id) > 0) THEN 'completed'
+                                    WHEN adm_tran_examination.grace_time IS NULL AND adm_tran_examination.end_at < '".$current_datetime."' AND COUNT(asgn_exm.assign_exam_student_id) = 0 THEN 'expired'
+                                    WHEN(adm_tran_examination.grace_time IS NOT NULL AND DATE_ADD(adm_tran_examination.start_time,INTERVAL adm_tran_examination.grace_time MINUTE) < '".$current_datetime."') AND COUNT(asgn_exm.assign_exam_student_id) = 0 THEN 'expired'
+                                    END AS exam_scheduled_status");
       $sql_obj = $sql_obj->orderBy('adm_tran_examination.start_time', 'ASC');
       return  $sql_obj->first();
     }
@@ -304,3 +305,103 @@
         
         return $data;
     }
+
+    function formatMinutes($totalMinutes) {
+      $seconds = $totalMinutes * 60;
+      
+      $days = floor($seconds / 86400); // 86400 seconds in a day
+      $seconds %= 86400;
+  
+      $hours = floor($seconds / 3600); // 3600 seconds in an hour
+      $seconds %= 3600;
+  
+      $minutes = floor($seconds / 60); // 60 seconds in a minute
+      $seconds %= 60;
+  
+      $formattedTime = '';
+  
+      if ($days > 0) {
+          $formattedTime .= $days . ' days';
+          if ($hours > 0) {
+              $formattedTime .= ', ' . $hours . ' hours';
+          }
+      } elseif ($hours > 0) {
+          $formattedTime .= $hours . ' hours';
+      }
+  
+      if ($minutes > 0 || (!$formattedTime && $seconds > 0)) {
+          $formattedTime .= ($formattedTime ? ', ' : '') . $minutes . ' minutes';
+      }
+  
+      if ($seconds > 0) {
+          $formattedTime .= ($formattedTime ? ', ' : '') . $seconds . ' seconds';
+      }
+  
+      return $formattedTime;
+  }
+
+//   function formatTimeDifference($startDateTime, $endDateTime) {
+//     // Parse the start and end datetime strings into DateTime objects
+//     $start = new DateTime($startDateTime);
+//     $end = new DateTime($endDateTime);
+
+//     // Calculate the difference
+//     $interval = $start->diff($end);
+
+//     // Extract the difference into days, hours, minutes, and seconds
+//     $days = $interval->d;
+//     $hours = $interval->h;
+//     $minutes = $interval->i;
+//     $seconds = $interval->s;
+
+//     // Build the formatted time difference
+//     $formattedTime = '';
+
+//     if ($days > 0) {
+//         $formattedTime .= $days . ' days';
+//         if ($hours > 0) {
+//             $formattedTime .= ' ' . $hours . ' hrs';
+//         }
+//     } elseif ($hours > 0) {
+//         $formattedTime .= $hours . ' hrs';
+//     }
+
+//     if ($minutes > 0 || (!$formattedTime && $seconds > 0)) {
+//         $formattedTime .= ($formattedTime ? ' ' : '') . $minutes . ' mins';
+//     }
+
+//     // if ($seconds > 0) {
+//     //     $formattedTime .= ($formattedTime ? ', ' : '') . $seconds . ' seconds';
+//     // }
+
+//     return $formattedTime;
+// }
+
+function formatTimeDifference($startDateTime, $endDateTime) {
+    // Parse the start and end datetime strings into DateTime objects
+    $start = new DateTime($startDateTime);
+    $end = new DateTime($endDateTime);
+    
+    // Calculate the difference
+    $interval = $start->diff($end);
+    
+    // Extract the difference into days, hours, minutes, and seconds
+    $days = $interval->d;
+    $hours = $interval->h;
+    $minutes = $interval->i;
+    $seconds = $interval->s;
+    
+    // Build the formatted time difference
+    if ($interval->days >= 1) {
+        return $days . ' day' . ($days > 1 ? 's' : '');
+    } else {
+        $formattedTime = [];
+        if ($hours > 0) {
+            $formattedTime[] = $hours . ' hr' . ($hours > 1 ? 's' : '');
+        }
+        if ($minutes > 0) {
+            $formattedTime[] = $minutes . ' min' . ($minutes > 1 ? 's' : '');
+        }
+        return implode(' ', $formattedTime);
+    }
+}

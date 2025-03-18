@@ -42,6 +42,8 @@ use App\ProgramStudentModel;
 use App\AcademicStructureUserRoleModel;
 use App\AcademicStructModel;
 use App\GenderModel;
+use App\Terms;
+use App\UniversityProgramModel;
 use App\Models\Api\AiAttendanceModel;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
@@ -49,6 +51,9 @@ use DataTables;
 
 use App\Helpers\ImageHelper;
 
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\StaffReportExport;
+use App\Models\ActivityLog;
 class UserController extends Controller
 {
   public function __construct()
@@ -102,6 +107,14 @@ class UserController extends Controller
         {
           $users =$users->where('users.email','like','%'.$request->email.'%');
         }
+        if($request->full_name)
+        {
+          $users =$users->where('users.full_name','like','%'.$request->full_name.'%');
+        }
+        if($request->employee_id)
+        {
+          $users =$users->where('users.employee_id','like','%'.$request->employee_id.'%');
+        }
         if($request->role)
         {
           $users =$users->where('r.id',$request->role);
@@ -110,6 +123,10 @@ class UserController extends Controller
         {
           $users =$users->where('users.status',$request->status);
         } 
+        if($request->verified!='')
+        {
+          $users =$users->where('users.verified',$request->verified);
+        }
        // $users =$users->limit(7);         
         $users =$users->orderBy('users.fname');
         $users =$users->groupBy('users.id')
@@ -202,6 +219,12 @@ class UserController extends Controller
       } else {
         $this->data['bulk_import'] = false;
       }
+
+      if(permissionCheck(['staff_export','All Permission'])){
+      $this->data['route_export'] = route('user.export_criteria');
+      } else {
+        $this->data['route_export'] = null;
+      }
       
       if(permissionCheck(['staff_update','staff_delete','send_onboarding_mail','All Permission'])){
         $this->data['action_column'] = true;
@@ -218,7 +241,7 @@ class UserController extends Controller
       $this->data['ajaxUrlAccountRole'] = "";
       $this->data['accounts'] = AcademicStructModel::get_structures(Auth::user()->client_id);
 
-      return view(view_admin.'.user.index',$this->data);
+      return view(theme_admin.'.user.index',$this->data);
     }
   }
 
@@ -266,8 +289,11 @@ class UserController extends Controller
 
   public function pending_request(Request $request, $user_type)
   {
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
     if ($request->ajax()) {
-          $query = User::select('users.id', 'users.fname', 'users.lname', 'users.email', 'users.dob', 'users.mobile', 'users.user_type', 'users.suppot_user_type', 'users.verified', 'users.status', 'users.has_onboarding_mail_sent')
+          $query = User::leftJoin('adm_tran_program_student AS ps','ps.user_id', 'users.id')
+          ->select('users.id', 'users.fname', 'users.lname', 'users.email', 'users.dob', 'users.mobile', 'users.user_type', 'users.suppot_user_type', 'users.verified', 'users.status', 'users.has_onboarding_mail_sent')
               ->selectRaw("CONCAT(users.fname, ' ', users.lname) as full_name")
               ->where('users.has_onboarding_mail_sent', 'n')
               ->where('users.verified', '0')
@@ -285,7 +311,18 @@ class UserController extends Controller
                   $query->where('users.user_type', 't');
                   break;
               case 'student':
-                  $query->where('users.user_type', 's');
+                  $query->where('users.user_type', 's')
+                  // Apply condition if 'Term' filter is provided
+                    ->when($request->term_id, function($q) use ($request) {
+                    $q->where('ps.term_id', $request->term_id);
+                    })
+                    ->when($request->program_id, function($q) use ($request) {
+                      $q->where('ps.program_id', $request->program_id);
+                    })
+                    // Apply condition if 'Program' filter is provided
+                    ->when($request->university_program_id, function($q) use ($request) {
+                      $q->where('ps.university_program_id', $request->university_program_id);
+                    });
                   break;
               default:
                   $query->where('users.user_type', $requestedUserType);
@@ -297,8 +334,14 @@ class UserController extends Controller
           $users = $query->get();
           return datatables()->of($users)->make(true);
     }
-    $title = Ucfirst($user_type).' Pending Requests';
-    return view(view_admin . '.user.user_pending_request', compact('title','user_type'));
+    $this->data['title'] = Ucfirst($user_type).' Pending Requests';
+
+      $this->data['terms'] = Terms::getClientTerms();
+      $program_id = ProgramModel::getClientProgram();
+      $this->data['program_id'] = $program_id;
+      $this->data['user_type'] =  $user_type;
+      $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
+    return view(theme_admin . '.user.user_pending_request', $this->data);
   }
     
 
@@ -381,9 +424,11 @@ class UserController extends Controller
         {
           /*Assign role*/
           ModelHasRolesModel::insert(['role_id'=>$request->input('role'),'model_type'=>'App\User','model_id'=>$insertId]);
+          ActivityLog::create_activity_log('create', 'Model Has Roles', '-100');          
         }
         if($insertId)
         {
+          ActivityLog::create_activity_log('create', 'User', $insertId);          
           DB::commit();
           $role_id = ModelHasRolesModel::where('model_id',$insertId)->first()->role_id;
           DB::select("update users set role=".$role_id." where id=".$data->id);
@@ -397,6 +442,8 @@ class UserController extends Controller
           $academic_stc_user_role_data['created_by'] = Auth::user()->id;
           $academic_stc_user_role = AcademicStructureUserRoleModel::create($academic_stc_user_role_data);
           $academic_stc_user_role->save();
+          $academicStructureUserRoleId = $academic_stc_user_role->academic_structure_user_role_id;
+          ActivityLog::create_activity_log('create', 'Academic Structure User Role', $academicStructureUserRoleId);          
           DB::select('call parent_to_child_account_structure('.$insertId.')');
           User::sendSingleOnboardEmail($mail_data);
           Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Staff')]));
@@ -514,52 +561,46 @@ class UserController extends Controller
 
         //ModelHasRolesModel::where('model_id',$id)->delete();
         //$role_array = $request->input('role');
-
         /*Assign role*/
         if($request->input('role'))
         {
           ModelHasRolesModel::insert(['role_id'=>$request->input('role'),'model_type'=>'App\User','model_id'=>$insertId]);
+          ActivityLog::create_activity_log('create', 'Model Has Roles', '-100');          
         }
-        
+        $file_upload = ['status' => 1, 'msg'=> ''];
         if($request->file('user_img')) {
           $file = $request->file('user_img');
-
           //Sync with AI
           $response = AiAttendanceModel::syncProfileImageToAI($id,$file);
+          if($response['success'])
+          {
+            //Upload image
+            $filename = ImageHelper::file_upload($file,'profile_img',$user->user_img);
 
-          //Upload image
-          $filename = ImageHelper::file_upload($file,'profile_img',$user->user_img);
-
-          //Update DB Data
-          $update_data = array(
-            'user_img' => $filename,
-            'user_img_sync_with_ai' => (isset($response['success']) && $response['success']) ? 'y' : 'n',
-            'updated_by' => Auth::user()->id,
-          );
-          //Update Query
-          $user->where('id',$id)->update($update_data);
+            //Update DB Data
+            $update_data = array(
+              'user_img' => $filename,
+              'user_img_sync_with_ai' => (isset($response['success']) && $response['success']==1) ? 'y' : 'n',
+              'updated_by' => Auth::user()->id,
+            );
+            //Update Query
+            $user->where('id',$id)->update($update_data);
+          }
+          else
+          {
+            $file_upload['status'] = 0;
+            $file_upload['msg'] = $response['msg'];
+          }
         }
         if($isUpdate)
         {
-          
-          /*Insert into academic_structure_user_role*/
-          /*$deleteData = AcademicStructureUserRoleModel::where(['academic_struct_id' => $request->academic_struct_id, 'user_id' => $insertId, 'role_id' => $request->input('role')])->delete();
-          
-          $academic_stc_user_role_data['academic_struct_id'] = $request->academic_struct_id;
-          $academic_stc_user_role_data['academic_group_id'] = $request->academic_group_id;
-          $academic_stc_user_role_data['user_id'] = $insertId;
-          $academic_stc_user_role_data['role_id'] = $request->input('role');
-          $academic_stc_user_role_data['client_id'] = Auth::user()->client_id;
-          $academic_stc_user_role_data['updated_by'] = Auth::user()->id;
-
-          $academic_stc_user_role = AcademicStructureUserRoleModel::create($academic_stc_user_role_data);
-          $academic_stc_user_role->save();*/
-          
-
-          DB::commit();
-            
+          ActivityLog::create_activity_log('update', 'User', $insertId);          
+          DB::commit(); 
           Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Staff')]));
           Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->fname.' '.$request->lname]));
+          if(!$file_upload['status']) {
+            return redirect()->route('user.edit', $id)->withErrors($file_upload['msg']);
+          }
           return redirect()->route('user.index');
           
         }
@@ -637,7 +678,10 @@ class UserController extends Controller
               ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
               ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
               ->leftJoin('adm_mst_program as p','p.program_id','ps.program_id')
-              ->leftJoin('adm_trn_term as t','t.term_id','ps.term_id')
+              ->leftJoin('adm_trn_term as t',function($join){
+                  $join->on('t.term_id','=','ps.term_id')
+                        ->where('t.is_active','y');
+                })
               ->where('users.id',$id);
       if(Auth::User()->user_type=='s' && Auth::User()->suppot_user_type!='c')
       {
@@ -667,8 +711,8 @@ class UserController extends Controller
       $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
       $this->data['ajaxUrlAccountRole'] = route('user.assignedRoleAjax', $id);
       $this->data['account_role_url'] = route('user.assignNewRole', $id);
-      $this->data['profile_leftbar'] = view(view_admin.'.user.user_profile_leftbar', $this->data)->render();
-      return view(view_admin.'.user.profile',$this->data);
+      $this->data['profile_leftbar'] = view(theme_admin.'.user.user_profile_leftbar', $this->data)->render();
+      return view(theme_admin.'.user.profile',$this->data);
     }
 
     /**
@@ -699,6 +743,7 @@ class UserController extends Controller
           $isUpdate = $user->update($input);
           if($isUpdate)
           {
+            ActivityLog::create_activity_log('password update', 'User', $id);          
             DB::commit();
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Password')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$user->full_name]));
@@ -721,7 +766,10 @@ class UserController extends Controller
               ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
               ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
               ->leftJoin('adm_mst_program as p','p.program_id','ps.program_id')
-              ->leftJoin('adm_trn_term as t','t.term_id','ps.term_id')
+              ->leftJoin('adm_trn_term as t',function($join){
+                $join->on('t.term_id','=','ps.term_id')
+                      ->where('t.is_active','y');
+                })
               ->where('users.id',$id);
       if(Auth::User()->user_type=='s' && Auth::User()->suppot_user_type!='c')
       {
@@ -748,8 +796,8 @@ class UserController extends Controller
       $this->data['is_student'] = false;
       $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
       $this->data['ajaxUrlAccountRole'] = "";
-      $this->data['profile_leftbar'] = view(view_admin.'.user.user_profile_leftbar', $this->data)->render();
-      return view(view_admin.'.user.security',$this->data);
+      $this->data['profile_leftbar'] = view(theme_admin.'.user.user_profile_leftbar', $this->data)->render();
+      return view(theme_admin.'.user.security',$this->data);
       }
     }
 
@@ -776,6 +824,7 @@ class UserController extends Controller
                 $data = User::findOrFail($request->id);
                 $data->status = $request->status;
                 $data->save();
+                ActivityLog::create_activity_log('change status', 'User', $request->id);          
                 DB::commit();
                 $status_change = ['module'=>__('adminstaticword.Staff'),'title'=>$data->full_name];
                 return response()->json(['success' => ($data->status == '1') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
@@ -815,6 +864,7 @@ class UserController extends Controller
         $data->user_img = NULL;
         $data->is_deleted = 'y';
         $data->save();
+        ActivityLog::create_activity_log('delete', 'User', $request->id);
         DB::commit();
         if ($request->ajax()) {
           return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Staff')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=> $data->full_name])]);
@@ -855,6 +905,7 @@ class UserController extends Controller
             $data->save();
           }
         }
+        ActivityLog::create_activity_log('bulk delete', 'Users', '-100');          
         DB::commit();
         return response()->json(['success' => trans('flash.Deleted',['module'=>$user_type]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=> 'selected '.$user_type])]);
       }   
@@ -912,29 +963,40 @@ class UserController extends Controller
         $insertData['detail'] = $request->detail;
         $isUpdate = $user->where('id',$id)->update($insertData);
         $insertId = $id;
+        $file_upload = ['status' => 1, 'msg'=> ''];
         if($request->file('user_img')) {
           $file = $request->file('user_img');
-          
           //Sync with AI
-          $response = AiAttendanceModel::syncProfileImageToAI($id,$request->file('user_img'));
-          
-          //Upload image
-          $filename = ImageHelper::file_upload($file,'profile_img',$user->user_img);
-          
-          //Update DB Data
-          $update_data = array(
-            'user_img' => $filename,
-            'user_img_sync_with_ai' => (isset($response['success']) && $response['success']) ? 'y' : 'n',
-            'updated_by' => Auth::user()->id
-          );
-          //Update Query
-          $user->where('id',$id)->update($update_data);
+          $response = AiAttendanceModel::syncProfileImageToAI($id,$file);
+          if($response['success'])
+          {
+            //Upload image
+            $filename = ImageHelper::file_upload($file,'profile_img',$user->user_img);
+
+            //Update DB Data
+            $update_data = array(
+              'user_img' => $filename,
+              'user_img_sync_with_ai' => (isset($response['success']) && $response['success']==1) ? 'y' : 'n',
+              'updated_by' => Auth::user()->id,
+            );
+            //Update Query
+            $user->where('id',$id)->update($update_data);
+          }
+          else
+          {
+            $file_upload['status'] = 0;
+            $file_upload['msg'] = $response['msg'];
+          }
         }
         if($isUpdate)
         {
+          ActivityLog::create_activity_log('update', 'User', $insertId);          
           DB::commit();
           Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Profile')]));
           Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>'Your Profile']));
+          if(!$file_upload['status']) {
+            return redirect()->route('user.edit_profile')->withErrors($file_upload['msg']);
+          }
           return redirect()->route('admin.index');
         }
         else
@@ -1002,7 +1064,10 @@ class UserController extends Controller
                 ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
                 ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
                 ->leftJoin('adm_mst_program as p','p.program_id','ps.program_id')
-                ->leftJoin('adm_trn_term as t','t.term_id','ps.term_id')
+                ->leftJoin('adm_trn_term as t',function($join){
+                    $join->on('t.term_id','=','ps.term_id')
+                        ->where('t.is_active','y');
+                  })
                 ->where('users.id',$id);
     if(Auth::User()->user_type=='s' && Auth::User()->suppot_user_type!='c')
     {
@@ -1120,7 +1185,10 @@ class UserController extends Controller
                       ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
                       ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
                       ->leftJoin('adm_mst_program as p','p.program_id','ps.program_id')
-                      ->leftJoin('adm_trn_term as t','t.term_id','ps.term_id')
+                      ->leftJoin('adm_trn_term as t',function($join){
+                          $join->on('t.term_id','=','ps.term_id')
+                              ->where('t.is_active','y');
+                        })
                       ->where('users.id',$id);
           if(Auth::User()->user_type=='s' && Auth::User()->suppot_user_type!='c')
           {
@@ -1158,8 +1226,8 @@ class UserController extends Controller
       $this->data['parent_title'] = __('adminstaticword.Admin');
       $this->data['route_list'] = route('user.my_profile');
       $this->data['ajaxUrlAccountRole'] = "";
-      $this->data['profile_leftbar'] = view(view_admin.'.user.profile_leftbar', $this->data)->render();
-      return view(view_admin.'.user.my_profile',$this->data);
+      $this->data['profile_leftbar'] = view(theme_admin.'.user.profile_leftbar', $this->data)->render();
+      return view(theme_admin.'.user.my_profile',$this->data);
     }
   }
 
@@ -1198,6 +1266,7 @@ class UserController extends Controller
         $isUpdate = $user->update($input);
         if($isUpdate)
         {
+          ActivityLog::create_activity_log('update password', 'User', $id);          
           DB::commit();
           Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Password')]));
           Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$user->full_name]));
@@ -1220,7 +1289,10 @@ class UserController extends Controller
                   ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
                   ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
                   ->leftJoin('adm_mst_program as p','p.program_id','ps.program_id')
-                  ->leftJoin('adm_trn_term as t','t.term_id','ps.term_id')
+                  ->leftJoin('adm_trn_term as t',function($join){
+                      $join->on('t.term_id','=','ps.term_id')
+                          ->where('t.is_active','y');
+                    })
                   ->where('users.id',$id);
     if(Auth::User()->user_type=='s' && Auth::User()->suppot_user_type!='c')
     {
@@ -1259,8 +1331,8 @@ class UserController extends Controller
         $this->data['route_list'] = route('user.my_profile');
         $this->data['parent_title'] = __('adminstaticword.Admin');
         $this->data['ajaxUrlAccountRole'] = "";
-        $this->data['profile_leftbar'] = view(view_admin.'.user.profile_leftbar', $this->data)->render();
-        return view(view_admin.'.user.my_security',$this->data);
+        $this->data['profile_leftbar'] = view(theme_admin.'.user.profile_leftbar', $this->data)->render();
+        return view(theme_admin.'.user.my_security',$this->data);
 
       }
     }
@@ -1358,6 +1430,8 @@ class UserController extends Controller
             );
             $data = AcademicStructureUserRoleModel::create($input);
             $data->save();
+            $academicStructureUserRoleId = $data->academic_structure_user_role_id;
+            ActivityLog::create_activity_log('create', 'Academic Structure User Role', $academicStructureUserRoleId);          
 
             $input_role = array(
               'model_id'             => $id,
@@ -1368,6 +1442,7 @@ class UserController extends Controller
             $RoledataCount = ModelHasRolesModel::where('model_id', $id)->where('role_id', $request->role_id)->count();
             if($RoledataCount <= 0) {
               $Roledata = ModelHasRolesModel::insert($input_role);
+              ActivityLog::create_activity_log('create', 'Model Has Roles', '-100');          
             } 
 
             DB::commit();
@@ -1384,7 +1459,7 @@ class UserController extends Controller
       $this->data['user_id'] = $id;
       $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id,null,null,'y');
       $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-      $formHtml = view(view_admin.'.user.role_assign_form', $this->data)->render();
+      $formHtml = view(theme_admin.'.user.role_assign_form', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('adminteacher.assignNewRole',$id)]);
     }
   }
@@ -1456,6 +1531,7 @@ class UserController extends Controller
               $RoledataDelete = ModelHasRolesModel::where('model_id', $user_id)->where('role_id', $data->role_id)->delete();
             }              
             $data->update($input);
+            ActivityLog::create_activity_log('update', 'Academic Structure User Role', $id);          
 
             $input_role = array(
               'model_id' => $user_id,
@@ -1465,6 +1541,7 @@ class UserController extends Controller
             $RoledataCount = ModelHasRolesModel::where('model_id', $user_id)->where('role_id', $request->role_id)->count();
             if($RoledataCount <= 0) {
               $Roledata = ModelHasRolesModel::insert($input_role);
+              ActivityLog::create_activity_log('create', 'Model Has Roles', '-100');          
             }   
 
 
@@ -1485,7 +1562,7 @@ class UserController extends Controller
       $this->data['academic_structure'] = AcademicStructModel::get_structures(Auth::User()->client_id, $this->data['row']->academic_group_id);
       
       //dd($this->data['role']);
-      $formHtml = view(view_admin.'.user.role_assign_form', $this->data)->render();
+      $formHtml = view(theme_admin.'.user.role_assign_form', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('adminteacher.assignedRoleUpdate',[$id,$user_id])]);
 
     }
@@ -1505,6 +1582,7 @@ class UserController extends Controller
       }
       
       $delete_data = AcademicStructureUserRoleModel::where('academic_structure_user_role_id', $request->id)->delete();
+      ActivityLog::create_activity_log('delete', 'Academic Structure User Role', $request->id);          
       DB::commit();
       return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Teacher')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>"Role"])]);
     }   
@@ -1659,6 +1737,7 @@ class UserController extends Controller
 
         if($isUpdate)
         {
+          ActivityLog::create_activity_log('update', 'User', $id);          
           DB::commit();
          
 
@@ -1770,7 +1849,10 @@ class UserController extends Controller
                   ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
                   ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
                   ->leftJoin('adm_mst_program as p','p.program_id','ps.program_id')
-                  ->leftJoin('adm_trn_term as t','t.term_id','ps.term_id')
+                  ->leftJoin('adm_trn_term as t',function($join){
+                      $join->on('t.term_id','=','ps.term_id')
+                          ->where('t.is_active','y');
+                  })
                   ->where('users.id',$id);
     if(Auth::User()->user_type=='s' && Auth::User()->suppot_user_type!='c')
     {
@@ -1816,8 +1898,8 @@ class UserController extends Controller
         $this->data['parent_title'] = __('adminstaticword.Admin');
         $this->data['ajaxUrlAccountRole'] = "";
         $this->data['account_change_url'] = route('user.switchRoleAccount');
-        $this->data['profile_leftbar'] = view(view_admin.'.user.profile_leftbar', $this->data)->render();
-        return view(view_admin.'.user.switch_role_account',$this->data);
+        $this->data['profile_leftbar'] = view(theme_admin.'.user.profile_leftbar', $this->data)->render();
+        return view(theme_admin.'.user.switch_role_account',$this->data);
 
       }
     }
@@ -1877,7 +1959,10 @@ class UserController extends Controller
                   ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
                   ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
                   ->leftJoin('adm_mst_program as p','p.program_id','ps.program_id')
-                  ->leftJoin('adm_trn_term as t','t.term_id','ps.term_id')
+                  ->leftJoin('adm_trn_term as t',function($join){
+                      $join->on('t.term_id','=','ps.term_id')
+                          ->where('t.is_active','y');
+                  })
                   ->where('users.id',$id);
       if(Auth::User()->user_type=='s' && Auth::User()->suppot_user_type!='c')
       {
@@ -1906,6 +1991,31 @@ class UserController extends Controller
         return view(view_student.'.user.student_program_details',$this->data);
       }
     }
+  }
+
+  public function export_criteria(Request $request)
+  {
+    $this->data['columns'] = [
+      'user_name'             => 'Name',
+      'identification_number' => 'Employee ID',
+      'email'                 => 'Email',
+      'dob'                   => 'DOB',
+      'mobile'                => 'Mobile',
+      'account'               => 'Account',
+      'roles'                 => 'Roles',
+      'verification_status'   => 'Verification Status',
+      'profile_status'        => 'Profile Status'
+    ];
+    $formHtml = view(theme_admin.'.user.export_criteria', $this->data)->render();
+    return \Response::json(['html'=>$formHtml, 'action'=>route('user.export')]);
+  }
+
+  public function export(Request $request)
+  {
+    $file_name="staff_report_".time().".xls";
+    ob_end_clean();
+    ob_start();
+    return Excel::download(new StaffReportExport($request), $file_name, \Maatwebsite\Excel\Excel::XLS);
   }
 
 }

@@ -28,7 +28,7 @@ use App\Models\ExamScheduleFoilModel;
 use App\AssignExamStudentModel;
 use App\Models\FoilRegistrationQuestionPapperModel;
 use App\TabTwoModel;
-
+use App\Models\ActivityLog;
 
 
 class MarksEntryController extends Controller
@@ -121,8 +121,12 @@ class MarksEntryController extends Controller
 
   public function presentStudentForMarksEntry(Request $request, $foil_id)
 	{
+
       $current_datetime = date('Y-m-d H:i:s');
-      $sql = 'SELECT t1.*, t2.* FROM  (
+      $sql = 'SELECT t1.*,
+t2.tab2_id,t2.theory_marks 
+
+    FROM  (
 
     SELECT
         adm_tran_exam_schedule_foil.exam_schedule_foil_id,
@@ -142,14 +146,9 @@ class MarksEntryController extends Controller
         qps.name AS paper_set,
         aes.all_question_one_file_upload,
         c.id as course_id,
-        c.have_theory_marks,
-        c.theory_marks AS theory_marks_max,
-        c.have_practical_marks,
-        c.practical_marks AS practical_marks_max,
-        c.have_viva_marks,
-        c.viva_marks AS viva_marks_max,
-        c.have_internal_marks,
-        c.internal_marks AS internal_marks_max,
+        "y" as have_theory_marks,
+        0  as theory_marks_max,
+        
         esd.examination_schedule_details_id
         
     FROM
@@ -168,7 +167,7 @@ class MarksEntryController extends Controller
         ess.registration_no = frqp.registration_no AND es.examination_schedule_id = ess.examination_schedule_id
     JOIN adm_tran_assign_exam_student AS aes
     ON
-        aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id and aes.all_question_one_file_upload is not null
+        aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id 
         
     JOIN courses AS c
     ON
@@ -186,16 +185,14 @@ class MarksEntryController extends Controller
         es.client_id = '.Auth::user()->client_id.' AND frqp.exam_schedule_foil_id = '.$foil_id.' AND aes.attendence_status = "p"
     ) AS t1 
     
-    JOIN (
+   LEFT JOIN (
 
     SELECT
         examination_schedule_details_id,
         registration_no,
         tab2_id,
-        MAX(IF(marks_type = "t", marks, NULL)) AS theory_marks,
-        MAX(IF(marks_type = "p", marks, NULL)) AS practical_marks,
-        MAX(IF(marks_type = "i", marks, NULL)) AS internal_marks,
-        MAX(IF(marks_type = "v", marks, NULL)) AS viva_marks
+        MAX(IF(marks_type = "t", marks, NULL)) AS theory_marks
+       
     FROM
         adm_tran_tab2
     GROUP BY
@@ -216,17 +213,52 @@ class MarksEntryController extends Controller
 
     public function scheduleExamMarksEntry(Request $request){
         $marks = $request->input('marks');
+
+
+
+
+
         try{
             DB::beginTransaction();
             if(isset($marks) && !empty($marks)){
                 foreach($marks as $tab_key => $value){
                     foreach($value as $key => $val){
                         foreach($val as $st_key => $res){
-                            $update = TabTwoModel::where(['examination_schedule_details_id' => $tab_key, 'registration_no' => $key, 'marks_type' => $st_key])->update(['marks'=> $res, 'ready_for_result' => 'y', 'updated_by' => Auth::user()->id]);
+                            if($res){
+
+                            if(TabTwoModel::where(['examination_schedule_details_id' => $tab_key, 'registration_no' => $key, 'marks_type' => $st_key])->count())
+                            {
+                               $update = TabTwoModel::where(['examination_schedule_details_id' => $tab_key, 'registration_no' => $key, 'marks_type' => $st_key])->update(['marks'=> $res, 'ready_for_result' => 'y', 'updated_by' => Auth::user()->id]); 
+                            }
+                            else
+                            {
+                                // $insert_by_get_id = TabTwoModel::InsertByGetid(['examination_schedule_details_id' => $tab_key,'registration_no' => $key, 'marks_type' => $st_key,'marks'=> $res, 'ready_for_result' => 'y', 'created_by' => Auth::user()->id]);
+                                try {
+                                    $inserted = TabTwoModel::create([
+                                        'examination_schedule_details_id' => $tab_key,
+                                        'registration_no' => $key,
+                                        'marks_type' => $st_key,
+                                        'marks' => $res,
+                                        'ready_for_result' => 'y',
+                                        'client_id' => Auth::user()->client_id,
+                                        'created_by' => Auth::user()->id
+                                    ]);
+                                    $insertedId = $inserted->id;
+                                } catch (\Exception $e) {
+                                    // Handle the exception, log it, or return an error response
+                                    dd($e->getMessage());
+                                }
+                            }
+
+
+                            
                         }
+                    }
                         
                     }
                 }
+                ActivityLog::create_activity_log('update', 'Tab Two', '-100');
+
                 DB::commit();
                 Session::flash('success', __('adminstaticword.update_success_msg'));
             } else {

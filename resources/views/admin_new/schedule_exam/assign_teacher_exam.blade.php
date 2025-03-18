@@ -98,7 +98,7 @@
             </li>
           </ul>
           <div class="tab-content px-0">
-            <div class="tab-pane fade show active" id="navs-justified-home" role="tabpanel">
+            <div class="tab-pane  fade show active" id="navs-justified-home" role="tabpanel">
               <div class="row">
                 <div class="col-md-12 col-xl-12">
                   <div class="card shadow-none bg-transparent border mb-3">
@@ -173,7 +173,7 @@
                         @if(count($teacher_info)>0)
                          <div class="float-end mt-3 mb-3">
                           <a href="{{route('schedule_exam_setup.assignTeacherExam',$per_info->examination_id)}}" class="btn btn-outline-primary waves-effect">Clear All</a>&nbsp;
-                          <button  type="submit" name="submit" value="submit" class="btn btn-primary" title="">{{ __('adminstaticword.Save') }}</button>
+                          <button  type="submit" name="submit" value="submit" class="btn btn-primary" hidden title="">{{ __('adminstaticword.Save') }}</button>
                         </div> 
                         @endif
                       </form>
@@ -183,7 +183,7 @@
               </div>
             </div>
 
-            <div class="tab-pane fade" id="navs-justified-profile" role="tabpanel">
+            <div class="tab-pane" id="navs-justified-profile" role="tabpanel">
               <form id="exam_configuration_form" method="post" action="{{route('schedule_exam_setup.assignTeacherExam',$per_info->examination_id)}}">
                 {{csrf_field()}}
                 <div class="row">
@@ -302,7 +302,7 @@ var page = "{{__('adminstaticword.Teacher')}}",
     ajaxUrl = "{!! $dt_ajax_url_new !!}",
     ajaxUpdateStatusUrl = "";
 </script>
-<script src='{{asset(theme."assets/page/pre_exam_paper_allotment_user.js")}}'></script>
+<script src='{{asset(theme."assets/page/pre_exam_paper_allotment_user.js?v=".time())}}'></script>
 @endsection  
 
 

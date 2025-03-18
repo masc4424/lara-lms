@@ -89,10 +89,10 @@
             <div class="col-md-3 mb-3">
               <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="Select Status">
                 <option value="">Status</option>
-                <option value="1">Running</option>
-                <option value="2">Upcoming</option>
-                <option value="3">Completed</option>
-              </select>
+                <option value="1" {{request()->status == '1' ? 'selected' : ''}}>Running</option>
+                <option value="2" {{request()->status == '2' ? 'selected' : ''}}>Upcoming</option>
+                <option value="3" {{request()->status == '3' ? 'selected' : ''}}>Completed</option>
+            </select>
             </div>
           </div>
           <div class="justify-content-center mt-3 text-center">
@@ -143,7 +143,7 @@
           <td>
             @if(permissionCheck(['admin_report_exam_attendance', 'All Permission']))
               <a href="{{route('reports.exam.attendence',$value->examination_id)}}" class="btn btn-icon btn-label-primary waves-effect">
-                <span class="ti ti-arrow-right"></span>
+                <span class="ti ti-arrow-right mt-2"></span>
               </a>
             @endif
           </td>

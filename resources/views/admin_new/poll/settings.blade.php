@@ -33,6 +33,16 @@
 </div>
 @php Session::forget('success'); @endphp
 @endif
+@if ($errors->any())
+<div class="alert alert-danger">
+    <strong>Whoops!</strong> There were some problems with your input.<br><br>
+    <ul>
+        @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
+        @endforeach
+    </ul>
+</div>
+@endif
 
 <div class="row">
   <div class="col-10 pr-3">
@@ -79,7 +89,7 @@
         </div>
         <div class="col-sm-6">
           <label class="form-label" for="email">Poll Expiry Date & Time</label>
-            <div class="input-group datetimepicker-disable-past end-datetimepicker" id="datetimepickerEnd">
+            <div class="input-group datetimepicker-disable-past has-end-datetimepicker" id="datetimepickerEnd">
               <input type="text" id="expires_at" name="expires_at" class="form-control flatpickr-input active" placeholder="" value="{{($pollSettingsData->expires_at) ? date('d-m-Y H:i',strtotime($pollSettingsData->expires_at)) : ''}}" autocomplete="off" data-input="" required="" readonly="readonly">
               <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
             </div>

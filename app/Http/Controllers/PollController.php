@@ -14,7 +14,7 @@ use App\CourseContentModel;
 use App\CourseStructureContentSessionModel;
 use App\Models\PollSettingsModel;
 use App\Models\PollContentModel;
-
+use App\Models\ActivityLog;
 class PollController extends Controller
 {
   public function create(Request $request)
@@ -29,6 +29,7 @@ class PollController extends Controller
         'created_by'              =>  Auth::User()->id,
       ];
       $poll_settings_id = PollSettingsModel::insertGetId($insertPollSettingsData);
+      ActivityLog::create_activity_log('create', 'Poll Settings', $poll_settings_id);         
       $parent_id = 0;
       $sequence_number = 1;
       foreach($request->questions as $question)
@@ -46,6 +47,7 @@ class PollController extends Controller
         ];
         $sequence_number++;
         $parent_id = PollContentModel::insertGetId($insertPollContentData);
+        ActivityLog::create_activity_log('create', 'Poll Content', $parent_id);         
       }
       if(!empty($slug[2]) && !empty($slug[3]))
       {
@@ -85,6 +87,7 @@ class PollController extends Controller
         'updated_by'              =>  Auth::User()->id,
       ];
       PollSettingsModel::where('poll_settings_id',$poll_settings_id)->update($updatePollSettingsData);
+      ActivityLog::create_activity_log('update', 'Poll Settings', $poll_settings_id);         
       $parent_id = 0;
       $sequence_number = 1;
       foreach($request->questions as $question)
@@ -104,6 +107,7 @@ class PollController extends Controller
           ];
           $sequence_number++;
           PollContentModel::where('poll_content_id',$question['content_id'])->update($updatePollContentData);
+          ActivityLog::create_activity_log('update', 'Poll Content', $question['content_id']);         
         }
         else
         {
@@ -119,7 +123,8 @@ class PollController extends Controller
             'client_id'               =>  Auth::User()->client_id
           ];
           $sequence_number++;
-          PollContentModel::insertGetId($insertPollContentData);
+          $insertPollId = PollContentModel::insertGetId($insertPollContentData);
+          ActivityLog::create_activity_log('create', 'Poll Content', $insertPollId);         
         } 
       }
       if(!empty($slug[3]) && !empty($slug[4]))
@@ -152,6 +157,24 @@ class PollController extends Controller
     $this->data['ccid'] = isset($slug[5]) && !empty($slug[5]) ? $slug[5] : NULL;
     $pollSettingsData = PollSettingsModel::where('poll_settings_id',$poll_settings_id)->first();
     if($request->isMethod('post')) {    
+      $publish_on = date('Y-m-d H:i:s', strtotime($request->publish_on));
+      $expires_at = date('Y-m-d H:i:s', strtotime($request->expires_at));
+
+      // Check if the end_date is before the publish_date
+      if ($expires_at < $publish_on) {
+          return redirect()->back()
+              ->withInput()
+              ->withErrors(['expires_at' => 'The expiration date must be after the publish date.']);
+      }
+
+      // Check if the time parts are the same (same date but different time allowed)
+      $publish_date = date('Y-m-d', strtotime($publish_on));
+      $expires_date = date('Y-m-d', strtotime($expires_at));
+      if ($publish_date == $expires_date && strtotime($publish_on) == strtotime($expires_at)) {
+          return redirect()->back()
+              ->withInput()
+              ->withErrors(['expires_at' => 'The expiration date and time cannot be exactly the same as the publish date and time.']);
+      }
       $input_data = [
         'publish_on'              =>  date('Y-m-d H:i:s',strtotime($request->publish_on)),
         'expires_at'              =>  date('Y-m-d H:i:s',strtotime($request->expires_at)),
@@ -160,6 +183,7 @@ class PollController extends Controller
         'updated_by'              =>  Auth::User()->id,
       ];
       PollSettingsModel::where('poll_settings_id',$poll_settings_id)->update($input_data);
+      ActivityLog::create_activity_log('update', 'Poll Settings', $poll_settings_id);         
       if(!empty($slug[3]) && !empty($slug[4]))
       {
         Session::flash('success',trans('flash.Updated',['module'=>'Poll Settings']));
@@ -184,8 +208,12 @@ class PollController extends Controller
       {
         $questionId = $pollContent->content_ref_id;
         QuestionOptionModel::where('question_id',$questionId)->delete();
+        ActivityLog::create_activity_log('delete', 'Question Option', '-100');         
+
         QuestionModel::where('question_id',$questionId)->delete();
+        ActivityLog::create_activity_log('delete', 'Question', $questionId);         
       }
+      ActivityLog::create_activity_log('delete', 'Poll Content', $request->id);         
       $pollContent->delete();
       return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=> 'Poll Question'])]);
     }
@@ -195,6 +223,7 @@ class PollController extends Controller
   {
     if(!empty($request->id)) {
       QuestionOptionModel::where('question_option_id',$request->id)->delete();
+      ActivityLog::create_activity_log('delete', 'Question Option', $request->id);         
       return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=> 'Poll Question Option'])]);
     }
   }
@@ -228,13 +257,17 @@ class PollController extends Controller
       'updated_by'              =>  Auth::User()->id,
     ];
     QuestionModel::where('question_id',$questionId)->update($updateQuestiondata);
+    ActivityLog::create_activity_log('update', 'Question', $questionId);         
+
     $option_sequence = 1;
     foreach($question['question_options'] as $key => $question_option)
     {
       if(isset($question['question_options_id'][$key]) && $question['question_options_id'][$key]) {
         $this->updatePollQuestionOption($questionId, $question_option, $option_sequence, $question['question_options_id'][$key]);
+        ActivityLog::create_activity_log('update', 'Question Option', $question['question_options_id'][$key]);         
       } else {
         $this->addPollQuestionOption($questionId, $question_option, $option_sequence);
+        ActivityLog::create_activity_log('create', 'Question Option', '-100');         
       }
       $option_sequence++;
     }

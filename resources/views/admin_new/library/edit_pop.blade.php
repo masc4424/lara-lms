@@ -38,7 +38,7 @@
       <select class="form-select select2 select2-hidden-accessible" data-allow-clear="true" name="courses_id[]" multiple >
       <option  disabled="none" value="">Select Course</option>
       @foreach($course_list as $key=>$value)
-      <option value="{{$value->id}}" {{ in_array($value->id,$course_subject_array) ? 'selected' : '' }}> {{$value->title}} </option>
+      <option value="{{$value->mst_courses_id}}" {{ in_array($value->mst_courses_id,$course_subject_array) ? 'selected' : '' }}> {{$value->title}} </option>
       @endforeach
     </div>
   </div>

@@ -73,7 +73,7 @@ use App\CourseTypeModel;
 use App\AwardModel;
 use App\ProgramStudentModel;
 use App\TempStudentRegistrationModel;
-
+use App\Models\ActivityLog;
 
 class StudentRegistrationController extends Controller
 {
@@ -102,6 +102,7 @@ class StudentRegistrationController extends Controller
           ->join('adm_trn_term as t', 't.semester_type_id', '=', 'p.semester_type_id')
           ->where('up.university_program_id', $university_program_id)
           ->where('t.is_admission','y')
+          ->where('t.is_active','y')
           ->select('up.university_program_id', 'up.name', DB::raw('MAX(t.term_id) as max_term_id'));
 
           $lest_term_id = $result->first()->max_term_id ? $result->first()->max_term_id : -1;
@@ -147,7 +148,10 @@ class StudentRegistrationController extends Controller
           ->where('ps_pre_sem.university_program_id',$university_program_id);
         })
         ->join('users as u', 'u.id', '=', 'ps.user_id')
-        ->join('adm_trn_term as t', 't.term_id', '=', 'ps.term_id')
+        ->join('adm_trn_term as t', function($join){
+            $join->on('t.term_id','=','ps.term_id')
+                  ->where('t.is_active','y');
+          })
         ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'ps.university_program_id')
         ->leftJoin('adm_mst_program as p', 'p.program_id', '=', 'ps.program_id')
         ->leftJoin('adm_mst_program as p_', 'p_.program_id', '=', 'ps_pre_sem.program_id');
@@ -250,7 +254,7 @@ class StudentRegistrationController extends Controller
       //$this->data['terms'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get(['term_id','term_name','is_admission']);
         
       $this->data['active_term'] = Terms::getActiveTerms();
-      return view(view_admin.'.student_registration.index',$this->data);
+      return view(theme_admin.'.student_registration.index',$this->data);
     }
   }
 
@@ -298,6 +302,7 @@ class StudentRegistrationController extends Controller
             ->join('adm_trn_term as t', 't.semester_type_id', '=', 'p.semester_type_id')
             ->where('up.university_program_id', $student_program_data->university_program_id)
             ->where('t.is_admission','y')
+            ->where('t.is_active','y')
             ->select('up.university_program_id', 'up.name', DB::raw('MAX(t.term_id) as max_term_id'));
 
             $lest_term_id = $result->first()->max_term_id ? $result->first()->max_term_id : -1;                        
@@ -320,7 +325,8 @@ class StudentRegistrationController extends Controller
 
 
 
-              $promoted = ProgramStudentModel::insert($insert_data);
+              $promoted = ProgramStudentModel::insertGetId($insert_data);
+              ActivityLog::create_activity_log('create', 'Program Student', $promoted);
 
               if($promoted){
                 TempStudentRegistrationModel::where('temp_student_registration_id', $value)->delete();
@@ -382,6 +388,7 @@ class StudentRegistrationController extends Controller
     ->join('adm_trn_term as t', 't.semester_type_id', '=', 'p.semester_type_id')
     ->where('up.university_program_id', $university_program_id)
     ->where('t.is_admission','y')
+    ->where('t.is_active','y')
     ->select('up.university_program_id', 'up.name', DB::raw('MAX(t.term_id) as max_term_id'));
 
     $lest_term_id = $result->first()->max_term_id ? $result->first()->max_term_id : -1;
@@ -397,7 +404,7 @@ class StudentRegistrationController extends Controller
       //dd($this->data['programs']);
       //$this->data['terms'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get(['term_id','term_name','is_admission']); 
 
-      return view(view_admin.'.student_registration.register_student',$this->data);
+      return view(theme_admin.'.student_registration.register_student',$this->data);
     }
   }
 
@@ -420,6 +427,7 @@ class StudentRegistrationController extends Controller
           }
           $insert = TempStudentRegistrationModel::insert($insert_data);
           if($insert){
+            ActivityLog::create_activity_log('create', 'Temp Student Registration', '-100');
             return \Response::json(['status'=>true, 'message'=>"Successfully Registered", 'action'=>route('student-registration.register_student')]);
           } else {
             return \Response::json(['status'=>false, 'message'=>'Something went wrong']);
@@ -454,7 +462,7 @@ class StudentRegistrationController extends Controller
       } else {
         
         $this->data['term_list'] = Terms::getClientTerms('client_id',Auth::User()->client_id);
-        $formHtml = view(view_admin.'.course.choose_term', $this->data)->render();
+        $formHtml = view(theme_admin.'.course.choose_term', $this->data)->render();
         return \Response::json(['html'=>$formHtml, 'action'=>route('course.choose_term')]);
       }
       
@@ -484,6 +492,7 @@ class StudentRegistrationController extends Controller
               $data = Course::findOrFail($request->id);
               $data->is_active = $request->status;
               $data->save();
+              ActivityLog::create_activity_log('change status', 'Course', $request->id);
               DB::commit();
 							$status_change = ['module'=>__('adminstaticword.Course'),'title'=>$data->title];
               return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusPublished', $status_change) : trans('flash.StatusUnpublished', $status_change)]);
@@ -525,8 +534,8 @@ class StudentRegistrationController extends Controller
     }
     $this->data['title'] = __('adminstaticword.Students');
     $this->data['custom_js'] = 'course_students.js';
-    $this->data['tab_content'] = view(view_admin.'.course.tabs.students', $this->data)->render();
-    return view(view_admin.'.course.form', $this->data);
+    $this->data['tab_content'] = view(theme_admin.'.course.tabs.students', $this->data)->render();
+    return view(theme_admin.'.course.form', $this->data);
   }
 
   public function assign_students_by_section(Request $request, $id, $sid)
@@ -557,6 +566,8 @@ class StudentRegistrationController extends Controller
             );
             $data = CourseStudentModel::create($input);
             $data->save();
+            $courseStudentId = $data->course_student_id;
+            ActivityLog::create_activity_log('create', 'Course Student', $courseStudentId);
           }
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Assigned',['module'=>__('adminstaticword.Student')]), 'success_details'=> trans('flash.AssignedSuccessfully',['nos'=>count($request->course_student_id)])]);
@@ -593,8 +604,8 @@ class StudentRegistrationController extends Controller
         $this->data['sid'] = $sid;
         $this->data['title'] = __('adminstaticword.Assign').' '.__('adminstaticword.Students');
         $this->data['custom_js'] = 'course_assign_students.js';
-        $this->data['tab_content'] = view(view_admin.'.course.tabs.form_student', $this->data)->render();
-        return view(view_admin.'.course.form', $this->data);
+        $this->data['tab_content'] = view(theme_admin.'.course.tabs.form_student', $this->data)->render();
+        return view(theme_admin.'.course.form', $this->data);
     }
   }
 
@@ -613,6 +624,7 @@ class StudentRegistrationController extends Controller
           $data = CourseStudentModel::where('course_id', $id)->where('section_id', $sid)->where('client_id', Auth::User()->client_id)
                                     ->whereIn('course_student_id', $request->course_student_id);
           $data->delete();
+          ActivityLog::create_activity_log('delete', 'Course Student', '-100');
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> count($request->course_student_id). ' students has been removed.']);
         }
@@ -724,8 +736,8 @@ class StudentRegistrationController extends Controller
       $this->data['custom_js'] = 'course_students.js';
 
       
-      $this->data['tab_content'] = view(view_admin.'.course.tabs.students', $this->data)->render();
-      return view(view_admin.'.course.form', $this->data);
+      $this->data['tab_content'] = view(theme_admin.'.course.tabs.students', $this->data)->render();
+      return view(theme_admin.'.course.form', $this->data);
     }
   }
 

@@ -8,6 +8,7 @@ use Auth;
 use Validator;
 use App\ResultFormateHeaderModel;
 use App\Models\ResultFormateMarksDivision;
+use App\Models\ActivityLog;
 
 class ScheduleResultTemplateController extends Controller
 {
@@ -108,10 +109,12 @@ class ScheduleResultTemplateController extends Controller
 					if($schedule_result_template_object->exists())
 					{
 						$schedule_result_template_object->update($unpdate_inputs);
+						ActivityLog::create_activity_log('update', 'Schedule Result Template', '-100');          
 					}
 					else
 					{
-						DB::table('adm_schedule_result_template')->insert($insert_inputs);
+						$insertId = DB::table('adm_schedule_result_template')->insertGetId($insert_inputs);
+						ActivityLog::create_activity_log('create', 'Schedule Result Template', $insertId);
 					}
 					DB::commit();
 					return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=> 'Schedule Result Template']), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=> 'Template'])]);

@@ -14,6 +14,7 @@ use App\SectionModel;
 use App\Models\Api\CourseModel;
 use App\Helpers\CourseStructureHelper;
 use App\Helpers\ImageHelper;
+use App\Models\ActivityLog;
 
 class CourseController extends BaseController
 {
@@ -147,6 +148,12 @@ class CourseController extends BaseController
 				if(!empty($content))
 				{
 					$this->data = CourseModel::markCourseMaterialStatus(Auth::User()->id, $courseId, $contentId);
+					/*Activity Log Start*/
+					$logInfo['referral_id'] = Auth::user()->id;
+					$logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+					$logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+					ActivityLog::create_activity_logAPI('course content mark', 'Course', $logInfo);
+					/*Activity Log End*/
 					return $this->sendResponse($this->data,'', 'object');
 				} else {
 					return $this->sendError('No Content found', 204); 
@@ -183,6 +190,12 @@ class CourseController extends BaseController
 				if(!empty($content))
 				{
 					$this->data = CourseModel::markCourseMaterialStatus(Auth::User()->id, $courseId, $contentId, $remainingTime);
+					/*Activity Log Start*/
+					$logInfo['referral_id'] = Auth::user()->id;
+					$logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+					$logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+					ActivityLog::create_activity_logAPI('course material progress', 'Course', $logInfo);
+					/*Activity Log End*/
 					return $this->sendResponse($this->data,'', 'object');
 				} else {
 					return $this->sendError('No Content found', 204); 

@@ -19,7 +19,7 @@ use App\StudentExaminationModel;
 use App\AssignExamTeacherStudentFeedbackModel;
 
 use App\Helpers\ImageHelper;
-
+use App\Models\ActivityLog;
 use DB;
 
 class TeacherController extends Controller 
@@ -298,6 +298,7 @@ class TeacherController extends Controller
           if(AssignExamTeacherStudentFeedbackModel::where('assign_exam_teacher_student_id',$assign_exam_teacher_student_id)->where('question_id',$question_id)->count())
           {
             $opt = AssignExamTeacherStudentFeedbackModel::where('assign_exam_teacher_student_id',$assign_exam_teacher_student_id)->where('question_id',$question_id)->update($input);
+            ActivityLog::create_activity_log('update', 'Assign Exam Teacher Student Feedback', '-100');
 
           }
           else
@@ -306,6 +307,7 @@ class TeacherController extends Controller
             $input['question_id']=$question_id;
             $input['assign_exam_teacher_student_id']=$assign_exam_teacher_student_id;
             $opt = AssignExamTeacherStudentFeedbackModel::insertGetId($input);
+            ActivityLog::create_activity_log('create', 'Assign Exam Teacher Student Feedback', $opt);
           }
 
           DB::commit();
@@ -420,6 +422,7 @@ class TeacherController extends Controller
             ];
 
             $is_update = StudentExaminationModel::where('assign_exam_student_id',$assign_exam_teacher_student->assign_exam_student_id)->where('question_id',$key)->update(['is_student_answered'=>'y']);
+            ActivityLog::create_activity_log('update', 'Student Exam', '-100');
 
           }
         }
@@ -428,15 +431,18 @@ class TeacherController extends Controller
         if(!empty($saveData))
         {
           $is_insert = AssignExamTeacherStudentMarksModel::insert($saveData);
+          ActivityLog::create_activity_log('update', 'Assign Exam Teacher Student Marks', '-100');
         }
         if($request->input('action_type') == 'final')
         {
           /*update satus*/
           $update_satus =  AssignExamTeacherStudentModel::where('assign_exam_teacher_student_id',$assign_exam_teacher_student_id)->update(['paper_checking_status'=>'c']);
+          ActivityLog::create_activity_log('update', 'Assign Exam Teacher Student Feedback', $assign_exam_teacher_student_id);
         }
         elseif($request->input('action_type') == 'save')
         {
           $update_satus =  AssignExamTeacherStudentModel::where('assign_exam_teacher_student_id',$assign_exam_teacher_student_id)->update(['paper_checking_status'=>'p']);
+          ActivityLog::create_activity_log('update', 'Assign Exam Teacher Student Feedback', $assign_exam_teacher_student_id);
         }
         if($is_insert||$is_delete)
         {

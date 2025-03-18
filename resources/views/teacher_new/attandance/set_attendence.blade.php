@@ -1,5 +1,5 @@
 @extends(view_teacher.'/layouts.master')
-@section('title', 'Mark Attendance')
+@section('title', 'Edit Attendance')
 @section('stylesheets')
 <style>
 .btn-check:checked + .btn-outline-primary, .btn-check:active + .btn-outline-primary, .btn-outline-primary:active, .btn-outline-primary.active, .btn-outline-primary.dropdown-toggle.show {
@@ -33,7 +33,7 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{$routine_details->title}} [{{$routine_details->se_name}}] (Today)</h5>
-      <h7 class="m-0 badge bg-label-primary"><a href=" javascript:void(0)">{{ __('adminstaticword.Total') }} {{ __('adminstaticword.Student') }} : {{count($course_student_list)}}</a></h7>
+      <h7 class="m-0 badge bg-label-primary"><span href=" javascript:void(0)">{{ __('adminstaticword.Total') }} {{ __('adminstaticword.Student') }} : {{count($course_student_list)}}</a></span>
     </div>
   </div>
 </div>
@@ -66,7 +66,7 @@
         <thead>
         <tr class="text-nowrap">
           <th style="width:65%">{{ __('adminstaticword.Student') }}</th>
-          <th style="text-align: center;">{{ __('adminstaticword.Attendence') }}</th>
+          <th style="text-align: center;">Attendance</th>
         </tr>
         </thead>
         <tbody class="table-border-bottom-0">

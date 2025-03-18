@@ -52,6 +52,7 @@ use App\QuestionTypeModel;
 use App\Course;
 
 use App\CommonModel;
+use App\Models\ActivityLog;
 use App\UniversityProgramModel;
 
 
@@ -981,6 +982,7 @@ class BulkImportContoller extends Controller
 
         if($is_update)
         {
+          ActivityLog::create_activity_log('update', 'Bulk Import Details', '-100');
           DB::commit();
           
           $validation_exicution = DB::select('call bullkUploadDataInTable('.$rand_number.')');
@@ -1268,6 +1270,7 @@ class BulkImportContoller extends Controller
       $this->data['term'] = DB::table('adm_trn_term as t1')
       ->select('t1.term_name')
       ->where('t1.client_id',$client_id)
+      ->where('t1.is_active','y')
       ->get();
 
       $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')

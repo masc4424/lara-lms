@@ -38,7 +38,7 @@ var url = "{!! $routine_details_info->zoom_join_url !!}";
 window.onload = function() {
     // similar behavior as clicking on a link
   //alert(url);
-  window.location.href = url;
+  //window.location.href = url;
 }
 
 </script>

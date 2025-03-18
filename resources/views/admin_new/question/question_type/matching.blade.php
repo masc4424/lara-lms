@@ -1,14 +1,31 @@
 
 
 <!-- Question -->
-<div class="col-md-12">
-  <div class="form-group mb-3">
-    <label class="form-label" for="detail">{{ __('adminstaticword.Question') }} <span class="text-danger">*</span></label>
-    
-    <textarea id="editor1" name="question_txt" rows="2" class="form-control text-editor clear_txt" placeholder="" required>@if(isset($question_header->question_txt)) {{$question_header->question_txt}} @endif</textarea>
-  </div>
+<div class="d-flex">
+	<div class="col-md-9">
+		<div class="form-group mb-3">
+			<h6>{{ __('adminstaticword.Question') }} <span class="text-danger">*</span></h6>
+			
+			<textarea id="editor1" name="question_txt" rows="2" class="form-control text-editor clear_txt" placeholder="" required>@if(isset($question_header->question_txt)) {{$question_header->question_txt}} @endif</textarea>
+		</div>
+	</div>
+	<div class="col-md-3">
+		<div class="card mb-4">
+			<div class="card-body">
+				<div class="dropzone needsclick" id="dropzone-multi">
+					<div class="dz-message needsclick">
+						Drop audio file or click to upload
+						<!-- <span class="note needsclick">(You can only upload one file at once. Make a .zip file if you want to upload multiple files.)</span> -->
+					</div>
+						<div class="fallback">
+							<!-- <input name="attachment" type="file" /> -->
+							<input name="file" type="file" />
+						</div>
+				</div>
+			</div>
+		</div>
+	</div>
 </div>
-
 <!-- Question Matching Option -->
 
 
@@ -33,10 +50,10 @@
 
 	<div class="table-responsive">
 		<table id="dynamic_table" class="table table-bordered">
-			<thead>
+			<thead class="table-light">
 				<tr>
 
-					<th style="width:5%"></th>
+					<th style="width:5%">Sr No.</th>
 					<th style="width:45%">{{ __('adminstaticword.LeftColumnValue')}}</th>
 
 					<th style="width:5%"></th>
@@ -110,9 +127,9 @@
 </div>
 				
 <div class="card">
-	<div class="card-header demo-inline-spacing">
+	<div class="card-header1 demo-inline-spacing mb-2">
 
-		<h6>{{ __('adminstaticword.options') }} :</h6>
+		<h6 class="float-start">{{ __('adminstaticword.options') }} :</h6>
 
 
 		@if($question_array)
@@ -120,7 +137,7 @@
 			$matching_ans_option = $question_array['matching_ans_option'][0];
 			@endphp
 		@endif			
-		<div class="float-end">
+		<div class="text-end">
 			<input type="hidden" id="ans_i" @if(isset($matching_ans_option->maxoption)) value="{{$matching_ans_option->maxoption}}" @else value="2" @endif>
 			
 			<button type="button" name="btn_rem" id="match_rem_qua" class="btn btn-danger bW" title="Remove Option"><i class="fa fa-minus" aria-hidden="true"></i></button>
@@ -132,11 +149,11 @@
 
 	<div class="table-responsive">
 		<table id="dynamic_table_match" class="table table-bordered">
-			<thead>
+			<thead class="table-light">
 				<tr>
 					<th style="width:10%">Sr No.</th>
 					<th style="width:70%">{{ __('adminstaticword.option') }} :</th>
-					<th style="width:20%"></th>
+					<th style="width:20%">Actions</th>
 				</tr>
 			</thead>
 			<tbody>

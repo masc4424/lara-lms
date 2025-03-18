@@ -36,7 +36,7 @@ use App\Country;
 use App\Models\VenueModel;
 use App\CameraModel;
 use App\RfidModel;
-
+use App\Models\ActivityLog;
 class VenueController extends Controller
 {
   public function index(Request $request)
@@ -88,7 +88,7 @@ class VenueController extends Controller
       if(!permissionCheck(['venue_list', 'All Permission'])){
         return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
       }
-      return view(view_admin.'.venue.index');
+      return view(theme_admin.'.venue.index');
     }
   }
 
@@ -108,6 +108,7 @@ class VenueController extends Controller
           $data = VenueModel::findOrFail($venue_id);
           $old_data = $data;
           $data->delete();
+          ActivityLog::create_activity_log('delete', 'Venue', $venue_id);          
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Venue')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
       }   
@@ -192,6 +193,7 @@ class VenueController extends Controller
            
             if($insertId)
                 {
+                  ActivityLog::create_activity_log('create', 'Venue', $insertId);          
                   DB::commit();
                   Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Venue')]));
                   Session::flash('success_details',trans('flash.AddedSuccessfully',['title' => $insertedVenueName]));
@@ -223,7 +225,7 @@ class VenueController extends Controller
           $this->data['countries'] = Country::all();
           $this->data['title'] = __('adminstaticword.Add').' '.__('adminstaticword.Venue');
           $this->data['route_list'] = route('venue.index');
-          return view(view_admin.'.venue.add_venue', $this->data);
+          return view(theme_admin.'.venue.add_venue', $this->data);
       }
   }
 
@@ -314,6 +316,7 @@ class VenueController extends Controller
 
           if($isUpdate)
           {
+            ActivityLog::create_activity_log('update', 'Venue', $id);          
             DB::commit();
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Venue')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->venue_name]));
@@ -355,7 +358,7 @@ class VenueController extends Controller
         $this->data['route_list'] = route('venue.index');
         $this->data['is_student'] = false;
         $this->data['required_role'] = false;
-        return view(view_admin.'.venue.edit_venue',$this->data);
+        return view(theme_admin.'.venue.edit_venue',$this->data);
       }
   }
 

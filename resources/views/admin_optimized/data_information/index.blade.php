@@ -33,7 +33,6 @@
           <th>{{ __('adminstaticword.Entity') }} </th>
           <th>{{ __('adminstaticword.Breadcrumbs') }} </th>
           <th>{{ __('adminstaticword.Status') }}</th>
-
           @if(permissionCheck(['step_of_lms_action','All Permission']))
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
           @endif
@@ -71,8 +70,8 @@
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 
           <td class="text-center">
-            <a href="{{ route('master_setup.index', ['code' => 'master_setup_question_difficulty']) }}">
-                <i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i>
+            <a href="{{ route('master_setup.index_group', ['group_code' => 'examination', 'code' => 'master_setup_question_difficulty']) }}">                
+              <i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i>
             </a>
           </td>
           @endif
@@ -90,7 +89,7 @@
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 
           <td class="text-center">
-            <a href="{{ route('master_setup.index', ['code' => 'master_setup_question_categories']) }}">
+            <a href="{{ route('master_setup.index_group', ['group_code' => 'examination', 'code' => 'master_setup_question_categories']) }}">
                 <i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i>
             </a>
           </td>
@@ -109,8 +108,8 @@
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 
           <td class="text-center">
-            <a href="{{ route('master_setup.index', ['code' => 'master_setup_gender']) }}">
-                <i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i>
+            <a href="{{ route('master_setup.index_group', ['group_code' => 'general', 'code' => 'master_setup_gender']) }}">
+              <i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i>
             </a>
           </td>
           @endif
@@ -128,8 +127,8 @@
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 
           <td class="text-center">
-            <a href="{{ route('master_setup.index', ['code' => 'master_setup_section']) }}">
-                <i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i>
+            <a href="{{ route('master_setup.index_group', ['group_code' => 'routine', 'code' => 'master_setup_section']) }}">
+              <i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i>
             </a>
           </td>
           @endif
