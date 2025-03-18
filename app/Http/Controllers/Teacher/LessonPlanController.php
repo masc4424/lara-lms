@@ -106,25 +106,7 @@ class LessonPlanController extends Controller
     return view(view_teacher.'.lesson_plan.pop_quiz_create'); 
         
   }
-  public function lessonPlan(Request $request, $id)
-  {
-      $userId = Auth::User()->id;
-      $course = Course::find($id);
-
-    
-      $this->data['custom_js'] = 'view_details.js';
-      $this->data['row'] = $course;
-      $this->data['title'] = __('adminstaticword.LessonPlan');
   
-      if ($request->ajax()) {
-        
-          return \Response::json(['html' => 'Your HTML content here']);
-      } else {
-      
-          $this->data['tab_content'] = view(view_teacher.'.course.tabs.lesson_plan', $this->data)->render();
-          return view(view_teacher.'.course.form', $this->data);
-      }
-  }
   public function showSideModal(Request $request)
   {
       try {

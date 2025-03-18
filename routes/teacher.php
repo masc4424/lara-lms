@@ -119,8 +119,8 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 	        Route::any('/{id}/section/{sid}','CourseController@section_student')->name('teacher.course.section_student');
 	    });
 			Route::prefix('lesson-plan')->group(function (){
-				Route::any('/{id}','LessonPlanController@lessonPlan')->name('teacher.course.lesson_plan')->where('id', '[0-9]+');
-				Route::any('/view-details-info', 'LessonPlanController@showSideModal')->name('teacher.course.showModal');
+				Route::any('/{id}','CourseLessonPlanController@lessonPlan')->name('teacher.course.lesson_plan')->where('id', '[0-9]+');
+				Route::any('/view-details-info', 'CourseLessonPlanController@showSideModal')->name('teacher.course.showModal');
 
 				
 			});
