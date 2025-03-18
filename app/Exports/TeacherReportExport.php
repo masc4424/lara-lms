@@ -24,7 +24,7 @@ class TeacherReportExport implements FromCollection, WithHeadings, WithCustomCsv
     // Define the mapping of column names to display names
     $this->mapping = [
       "user_name" => "Name",
-      "identification_number" => "Student ID",
+      "identification_number" => "Employee ID",
       "email" => "Email",
       "dob" => "Date of Birth (DD-MM-YYYY)",
       "mobile" => "Mobile Number",
@@ -44,7 +44,7 @@ class TeacherReportExport implements FromCollection, WithHeadings, WithCustomCsv
     // Define the SQL for each column
     $availableColumns = [
       "user_name" => "CONCAT(users.fname, ' ', COALESCE(users.mname, ''), ' ', users.lname) AS user_name",
-      "identification_number" => "users.employee_id",
+      "identification_number" => "users.identification_number",
       "email" => "users.email",
       "dob" => "DATE_FORMAT(users.dob, '%d-%m-%Y') as dob",
       "mobile" => "users.mobile",

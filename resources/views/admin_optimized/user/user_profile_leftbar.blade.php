@@ -11,7 +11,7 @@
           <h4 class="mb-1">{{$row->full_name}}</h4>
           <small>
               {{ ($row->user_type == 's') ? __('adminstaticword.rollNo') : __('adminstaticword.EmployeeId') }} :  
-              {{ ($row->user_type == 's') ? ($row->identification_number ? $row->identification_number : 'N/A') : ($row->employee_id ? $row->employee_id : 'N/A') }}
+              {{ ($row->identification_number ? $row->identification_number : 'N/A') }}
           </small>        
         </div>
       </div>

@@ -39,6 +39,7 @@ class Kernel extends HttpKernel
           \App\Http\Middleware\CheckReferral::class,
           \App\Http\Middleware\PreventBackHistory::class,
           \App\Http\Middleware\SetAwsPath::class,
+          \App\Http\Middleware\TrackUserVisits::class,
         ],
 
         'api' => [
@@ -85,6 +86,7 @@ class Kernel extends HttpKernel
         'role_or_permission' => \Spatie\Permission\Middlewares\RoleOrPermissionMiddleware::class,
 
         'launch.page' => \App\Http\Middleware\LaunchPageMiddleware::class,
+        'track.visits' => \App\Http\Middleware\TrackUserVisits::class,
     ];
 
     /**
