@@ -44,7 +44,7 @@ class StaffReportExport implements FromCollection, WithHeadings, WithCustomCsvSe
     // Define the SQL for each column
     $availableColumns = [
       "user_name" => "CONCAT(users.fname, ' ', COALESCE(users.mname, ''), ' ', users.lname) AS user_name",
-      "identification_number" => "users.employee_id",
+      "identification_number" => "users.identification_number",
       "email" => "users.email",
       "dob" => "DATE_FORMAT(users.dob, '%d-%m-%Y') as dob",
       "mobile" => "users.mobile",

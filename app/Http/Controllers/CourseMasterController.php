@@ -59,7 +59,7 @@ class CourseMasterController extends Controller
       try {
         sleep(1);
         // $courses = MstCourse::where('adm_mst_courses.client_id', '=' , Auth::User()->client_id);
-        $courses = MstCourse::where('adm_mst_courses.client_id', '=' , Auth::User()->client_id)
+        $courses = MstCourse::join('adm_tran_academic_struct as atas','atas.academic_struct_id','adm_mst_courses.academic_struct_id')->where('adm_mst_courses.client_id', '=' , Auth::User()->client_id)
 
           ->where('adm_mst_courses.is_deleted', '!=', 'y');
 
@@ -70,27 +70,27 @@ class CourseMasterController extends Controller
 
         if($request->name)
         {
-          $courses =$courses->where('title','like','%'.$request->name.'%');
+          $courses =$courses->where('adm_mst_courses.title','like','%'.$request->name.'%');
         }
         if($request->code)
         {
-          $courses =$courses->where('course_code','like','%'.$request->code.'%');
+          $courses =$courses->where('adm_mst_courses.course_code','like','%'.$request->code.'%');
         }
         if($request->course_type)
         {
-          $courses =$courses->where('is_elective_course','like','%'.$request->course_type.'%');
+          $courses =$courses->where('adm_mst_courses.is_elective_course','like','%'.$request->course_type.'%');
         }
         if($request->academic_struct_id)
         {
-          $courses =$courses->where('academic_struct_id',$request->academic_struct_id);
+          $courses =$courses->where('adm_mst_courses.academic_struct_id',$request->academic_struct_id);
         }
 
-        $courses = $courses->select(['adm_mst_courses.mst_courses_id', 'adm_mst_courses.course_code', 'adm_mst_courses.title', 'adm_mst_courses.is_active','adm_mst_courses.academic_struct_id'])
+        $courses = $courses->select(['adm_mst_courses.mst_courses_id', 'adm_mst_courses.course_code', 'adm_mst_courses.title', 'adm_mst_courses.is_active','adm_mst_courses.academic_struct_id','atas.name as account_name'])
                           ->selectRaw('ROW_NUMBER() OVER(ORDER BY adm_mst_courses.created_at DESC) as Serial');
                            
         $sl = 1;  
 
-
+//dd($courses->get());
         $ChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
         $ParentAccount = CommonModel::parentAccountStructure(Auth::User()->last_login_auth_struct);
 
@@ -102,6 +102,9 @@ class CourseMasterController extends Controller
         })
         ->addColumn('sl_no', function($row){
           return $row->Serial;
+        })
+        ->addColumn('account_name', function($row){
+          return $row->account_name;
         })
         ->addColumn('action', function($row) use($ChildAccount,$ParentAccount){
           $btn = '';
@@ -139,7 +142,7 @@ class CourseMasterController extends Controller
         }
           return $btn;
         })
-        ->rawColumns(['sl_no','action','title'])
+        ->rawColumns(['sl_no','action','title','account_name'])
         ->make(true);
 
 

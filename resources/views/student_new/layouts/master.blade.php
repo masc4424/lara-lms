@@ -69,7 +69,7 @@ use Carbon\Carbon;
     <!-- Page CSS -->
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/pages/cards-advance.css")}}' />
 
-    <link rel="stylesheet" href='{{asset(theme."assets/css/demo.css?v=".time())}}'>
+    <link rel="stylesheet" href='{{asset(theme."assets/css/demo.css?v=".RELEASE_VERSION)}}'>
 
     <!-- Helpers -->
     <script src='{{asset(theme."assets/vendor/js/helpers.js")}}'></script>
@@ -103,33 +103,42 @@ use Carbon\Carbon;
       <img style="display:none" src="https://www.facebook.com/tr?id={{ $met->fb_pixel }}&ev=PageView&noscript=1"/>
     </noscript>
     @yield('stylesheets')
-
     <style type="text/css">
+      #arivooLoader {
+        position: fixed;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.9);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+      }
       .app-brand-logo.demo img {
-  width: 55px;
-  height: auto;
-}
+        width: 55px;
+        height: auto;
+      }
 
-    .logo-img-container {
-      width: 180px;
-      height: 64px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
+      .logo-img-container {
+        width: 180px;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
 
-    .logo-img-container img {
-      max-width: 100%;
-      max-height: 100%;
-    }
-    @media (max-width: 400px) {
+      .logo-img-container img {
+        max-width: 100%;
+        max-height: 100%;
+      }
+      @media (max-width: 400px) {
+            .header-master-search {
+                  width: 200px !important; 
+              }
+          }
           .header-master-search {
-                width: 200px !important; 
-            }
-        }
-        .header-master-search {
-            width: 300px; 
-        }
+              width: 300px; 
+          }
     </style>
   </head>
 
