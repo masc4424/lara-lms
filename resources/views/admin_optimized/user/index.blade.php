@@ -106,7 +106,7 @@
             @endif
             @if(($is_student))
               <div class="col-md-3 mb-4">
-                <input type="text" name="identification_number" id="identification_number" value="" placeholder="Identification Number" class="form-control">
+                <input type="text" name="identification_number" id="identification_number" value="" placeholder="{{ __('adminstaticword.Identification_Number') }}" class="form-control">
               </div>
             @endif
             <div class="col-md-3 mb-4">
@@ -192,7 +192,11 @@
         <tr>
           <th></th>
           <th>{{ __('adminstaticword.Name') }}</th>
+          @if(($is_staff) || ($is_teacher))
           <th>{{ __('adminstaticword.Role') }}</th>
+          @else
+          <th>{{ __('adminstaticword.Program') }}</th>
+          @endif
           <th>{{ __('adminstaticword.Email') }}</th>
           <th>{{ __('adminstaticword.DOB') }}</th>
           <th>{{ __('adminstaticword.Mobile') }}</th>

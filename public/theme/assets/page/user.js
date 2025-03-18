@@ -677,7 +677,6 @@ $(function () {
       program_id : $('#program_id').val(),
       account : $('#account').val(),
       identification_number : $('#identification_number').val(),
-      employee_id : $('#employee_id').val(),
       datatable:true
     };
     loadDT(dt_ajax_table, config);
