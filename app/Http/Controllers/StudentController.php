@@ -143,7 +143,8 @@ class StudentController extends Controller
                         $users =$users->where('users.verified',$request->verified);
                       }
         $users = $users->select('users.*')
-                       ->selectRaw("GROUP_CONCAT(DISTINCT up.name SEPARATOR ',') as role_name")
+                       ->selectRaw("GROUP_CONCAT(DISTINCT up.name SEPARATOR ',') as account_name")
+                       ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name")
                        ->groupBy('users.id');
        
         return DataTables::of($users)

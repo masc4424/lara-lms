@@ -101,7 +101,7 @@
           <div class="row justify-content-center1">
             @if(($is_staff) || ($is_teacher))
               <div class="col-md-3 mb-4">
-                <input type="text" name="employee_id" id="employee_id" value="" placeholder="Employee ID" class="form-control">
+                <input type="text" name="identification_number" id="identification_number" value="" placeholder="Employee ID" class="form-control">
               </div>
             @endif
             @if(($is_student))
@@ -192,8 +192,9 @@
         <tr>
           <th></th>
           <th>{{ __('adminstaticword.Name') }}</th>
-          @if(($is_staff) || ($is_teacher))
           <th>{{ __('adminstaticword.Role') }}</th>
+          @if(($is_staff) || ($is_teacher))
+          <th>{{ __('adminstaticword.Account') }}</th>
           @else
           <th>{{ __('adminstaticword.Program') }}</th>
           @endif
