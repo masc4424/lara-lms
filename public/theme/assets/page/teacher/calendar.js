@@ -201,8 +201,8 @@ $( document ).ready(function() {
         eventInstructor.innerHTML = '<hr style="opacity:0.5"><h6><i class="ti ti-user me-1"></i> '+eventToUpdate.extendedProps.instructor_full_name+' (Organizer)</h6>';
       }
       eventProgram.innerHTML = '';
-      if(eventToUpdate.extendedProps.program_name) {
-        eventProgram.innerHTML = eventToUpdate.extendedProps.program_name;
+      if(eventToUpdate.extendedProps.term_name) {
+        eventProgram.innerHTML = eventToUpdate.extendedProps.term_name;
       }
       eventCourse.innerHTML = '';
       if(eventToUpdate.extendedProps.course_name) {

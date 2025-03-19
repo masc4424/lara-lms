@@ -434,6 +434,7 @@ $('.follow-btn').click(function () {
             } else {
                 button.html('<small>Follow</small>');
                 button.removeClass('badge bg-label-warning p-2 px-3 rounded-pill text-warning');
+                button.addClass('text-body');
             }
         },
         error: function() {
