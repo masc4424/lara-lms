@@ -136,6 +136,7 @@ class RoutineController extends Controller
                           routine_head.routine_categories,
                           IFNULL(v.name,'N/A') as location,
                           routine.is_conducted,
+                          term.term_name,
                           program.name as program_name,
                           courses.title as course_name,
                           GROUP_CONCAT( DISTINCT section.name) as section_name
