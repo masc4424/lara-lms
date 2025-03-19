@@ -68,31 +68,24 @@ class LessonPlanController extends Controller
   public function course_select(Request $request)
   {
     if ($request->isMethod('post')) {
-        $request->validate([
-            'mst_courses_id' => 'required',
-        ]);
-        
-        // Check if this course's lesson plan already exists for this user
-        $existingPlan = LessonPlanCourse::where('user_id', Auth::id())
-                                      ->where('mst_courses_id', $request->mst_courses_id)
-                                      ->first();
-        
-        if ($existingPlan) {
-            // If exists, show error message and redirect back
-            return redirect()->back()
-                          ->withInput()
-                          ->with('error', 'Lesson plan for this course has already been created.');
-        }
-        
-        // If doesn't exist, create new record
-        LessonPlanCourse::create([
-            'user_id' => Auth::id(),
-            'mst_courses_id' => $request->mst_courses_id,
-            'client_id' => Auth::user()->client_id,
-            'created_by' => Auth::id(),
-        ]);
-        
-        return redirect()->route('teacher.lesson_plan.lesson_plan_index', ['mst_courses_id' => $request->mst_courses_id]);
+      $request->validate([
+        'mst_courses_id' => 'required',
+      ]);
+      
+      $existingPlan = LessonPlanCourse::where('user_id', Auth::id())->where('mst_courses_id', $request->mst_courses_id)->first();
+      
+      if ($existingPlan) {
+        return redirect()->back()->withInput()->with('error', 'Lesson plan for this course has already been created.');
+      }
+      
+      LessonPlanCourse::create([
+        'user_id' => Auth::id(),
+        'mst_courses_id' => $request->mst_courses_id,
+        'client_id' => Auth::user()->client_id,
+        'created_by' => Auth::id(),
+      ]);
+      
+      return redirect()->route('teacher.lesson_plan.lesson_plan_index', ['mst_courses_id' => $request->mst_courses_id]);
     }
     
     $this->data['course_list'] = MstCourse::all();
@@ -119,11 +112,12 @@ class LessonPlanController extends Controller
         ->groupBy('lp.lesson_plan_id', 'lp.module_title')
         ->get();
 
+    $this->data['mst_courses_id'] = $mst_courses_id;
+
     $this->data['lesson_plan_count'] = $this->data['lesson_plans']->count();
 
     return view(view_teacher . '.lesson_plan.lesson_plan_index', $this->data);
   }
-
 
   public function create_lesson_plan(Request $request, $mst_courses_id)
   {
@@ -365,8 +359,21 @@ class LessonPlanController extends Controller
     return view(view_teacher.'.lesson_plan.unit_box', $this->data)->render();
   }
 
-  public function interactive_activity(Request $request, $mst_courses_id, $tab = null)
+  public function interactive_activity(Request $request, $mst_courses_id, $lesson_plan_id, $tab = null)
   {
+    $this->data['course'] = MstCourse::where('mst_courses_id', $mst_courses_id)->first();
+
+    $moduleTitle = DB::table('adm_tran_lesson_plan as lp')
+      ->join('adm_tran_teacher_lesson_plan_course_session as ls', 'lp.lesson_plan_id', '=', 'ls.lesson_plan_id')
+      ->join('adm_tran_teacher_lesson_plan_course as lc', 'ls.teacher_lesson_plan_course_id', '=', 'lc.teacher_lesson_plan_course_id')
+      ->where('lc.mst_courses_id', $mst_courses_id)
+      ->where('lc.client_id', Auth::User()->client_id)
+      ->where('lc.user_id', Auth::User()->id)
+      ->select('lp.module_title')
+      ->first();
+
+    $this->data['module_title'] = $moduleTitle->module_title;
+
     if ($tab === null) {
       $currentRoute = request()->route()->getName();
       if ($currentRoute === 'teacher.lesson_plan.assignment') {
@@ -375,30 +382,44 @@ class LessonPlanController extends Controller
           $tab = 'pop_quiz';
       }
     }
-    
+    $this->data['mst_courses_id'] = $mst_courses_id;
     $this->data['segment'] = request()->segment(2);
     $this->data['tab'] = $tab;
     
     return view(view_teacher.'.lesson_plan.interactive_activity', $this->data)->render();
   }
 
-  public function pop_quiz_create(Request $request)
-  {
-    return view(view_teacher.'.lesson_plan.pop_quiz_create'); 
+  // public function pop_quiz_create(Request $request)
+  // {
+  //   return view(view_teacher.'.lesson_plan.pop_quiz_create'); 
         
-  }
+  // }
   
-  public function showSideModal(Request $request)
+  public function viewdetailsLessonPlan(Request $request, $mst_courses_id, $lesson_plan_id)
   {
-      try {
-          $returnHTML = view(view_teacher . '.course.tabs.view_details_side_modal')->render();
-  
-          return response()->json([ 'success' => true, 'html' => $returnHTML ]);
-  
-      } catch (Exception $e) {
-          \Log::error('showSideModal Error: ' . $e->getMessage());
-          return response()->json(['success' => false, 'errors' => 'Failed to load modal.'], 500);
-      }
+    $this->data['course'] = MstCourse::where('mst_courses_id', $mst_courses_id)->first();
+    $this->data['lesson_plan'] = LessonPlan::find($lesson_plan_id);
+    $this->data['lesson_plan_units_blooms'] = DB::table('adm_tran_lesson_plan_units as atlp')
+    ->join('adm_tran_lesson_plan_blooms_taxonomy as atlpbt', 'atlp.lesson_plan_units_id', '=', 'atlpbt.lesson_plan_units_id')
+    ->join('adm_mst_blooms_taxonomy_level as btl', 'atlpbt.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')
+    ->select(
+        'atlp.lesson_plan_units_id',
+        'atlp.unit_title as unit_name',
+        'atlp.learning_outcome as description',
+        'btl.name as blooms_taxonomy_level_name'
+    )
+    ->where('atlp.lesson_plan_id', $lesson_plan_id)
+    ->get()
+    ->groupBy('lesson_plan_units_id');
+
+    $this->data['lesson_plan_blooms_taxonomy'] = LessonPlanBloomsTaxonomy::join('adm_mst_blooms_taxonomy_level as btl', 'adm_tran_lesson_plan_blooms_taxonomy.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')->where('lesson_plan_id', $lesson_plan_id)->get();
+    $this->data['lesson_plan_cos'] = LessonPlanCos::join('adm_mst_co as amc', 'adm_tran_lesson_plan_cos.co_id', '=', 'amc.co_id')
+    ->where('adm_tran_lesson_plan_cos.lesson_plan_id', $lesson_plan_id)
+    ->select('amc.*')
+    ->get();
+
+    $returnHTML = view(view_teacher.'.lesson_plan.add_lesson_view', $this->data)->render();
+    return response()->json(array('success' => true, 'html'=>$returnHTML) );        
   }
 
   public function assignQuestionSelection(Request $request, $examination_id = null, $cid=null, $lid = null, $examination_configuration_details_id=null, $type=null)

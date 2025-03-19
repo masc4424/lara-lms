@@ -4,7 +4,7 @@
   <a href="javascript:void(0);" class="text-black">{{__('adminstaticword.LessonPlan')}}</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">Course A</a>
+  <a href="javascript:void(0);" class="text-black">{{ $course->course_name }}</a>
 </li>
 @endsection
 @section('title', __('adminstaticword.New'))
@@ -29,14 +29,13 @@
 @endif
 <div class="d-flex align-items-center">
   <h4>
-    <a href="{{ route('teacher.lesson_plan.lesson_plan_index', 1) }}" class="text-dark">
+    <a href="{{ route('teacher.lesson_plan.lesson_plan_index', $mst_courses_id) }}" class="text-dark">
       <i class="fas fa-arrow-left"></i>
     </a>
     {{__('adminstaticword.InteractiveActivity')}}
   </h4>
 </div>
-<p class="mt-xl-n3 mx-4">Module Title Here</p>
-
+<p class="mt-xl-n3 mx-4">{{ $module_title }}</p>
 <div class="card">
   <div class="card-body px-5">    
     <ul class="nav nav-tabs" id="lessonTab" role="tablist">
@@ -57,13 +56,10 @@
     </div> 
   </div>    
 </div>
-
 <div class="mt-2 mb-3 float-end">
   <button type="button" class="btn btn-label-primary waves-effect">Cancel</button>
   <button type="submit" id="saveButton" name="submit" value="submit" class="btn btn-primary waves-effect">Save</button>
 </div>
-
-
 @endsection
 @section('scripts')
 <script src='{{asset(theme."assets/page/teacher/interactive_activity.js")}}'></script>
