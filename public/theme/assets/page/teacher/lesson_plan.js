@@ -25,17 +25,17 @@ $(function () {
 
   $('#validation-form').validate({
     rules: {
-      'module_title': {
+        module_title: {
         required: true,
       },
-      'learning_outcome': {
+      learning_outcome: {
         required: true,
       },
-      'unit_title[]': {
-        validateEach: true,
+      unit_title: {
+        required: true,
       },
-      'unit_learning_outcome[]': {
-        validateEach: true,
+      unit_learning_outcome: {
+        required: true,
       },
     },
     messages: {

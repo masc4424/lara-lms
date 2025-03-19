@@ -37,22 +37,37 @@ class CourseLessonPlanController extends Controller
 {
   public function lessonPlan(Request $request, $id)
   {
-    $userId = Auth::User()->id;
-    $course = Course::find($id);
-  
-    $this->data['custom_js'] = 'view_details.js';
-    $this->data['row'] = $course;
-    $this->data['title'] = __('adminstaticword.LessonPlan');
+    $user_id = Auth::id();
 
-    if ($request->ajax()) {
-      
-        return \Response::json(['html' => 'Your HTML content here']);
-    } else {
+    $this->data['lesson_plans'] = DB::table('adm_tran_lesson_plan as lp')
+        ->join('adm_tran_teacher_lesson_plan_course_session as cs', 'lp.lesson_plan_id', '=', 'cs.lesson_plan_id')
+        ->join('adm_tran_teacher_lesson_plan_course as tlpc', 'cs.teacher_lesson_plan_course_id', '=', 'tlpc.teacher_lesson_plan_course_id')
+        ->join('courses', 'courses.mst_courses_id', '=', 'tlpc.mst_courses_id') // Match courses.mst_courses_id
+        ->leftJoin('adm_tran_lesson_plan_units as lu', 'lp.lesson_plan_id', '=', 'lu.lesson_plan_id')
+        ->leftJoin('adm_tran_lesson_plan_cos as cos', 'lp.lesson_plan_id', '=', 'cos.lesson_plan_id')
+        ->leftJoin('adm_tran_lesson_plan_blooms_taxonomy as bl', 'lp.lesson_plan_id', '=', 'bl.lesson_plan_id')
+        ->where('lp.client_id', Auth::user()->client_id)
+        ->where('courses.id', $id) // Ensure matching course id
+        ->select(
+            'lp.lesson_plan_id',
+            'lp.module_title',
+            DB::raw('COUNT(DISTINCT lu.lesson_plan_units_id) as unit_count'),
+            DB::raw('COUNT(DISTINCT cos.lesson_plan_cos_id) as cos_count'),
+            DB::raw('COUNT(DISTINCT bl.lesson_plan_blooms_taxonomy_id) as blooms_count')
+        )
+        ->groupBy('lp.lesson_plan_id', 'lp.module_title')
+        ->get();
+
+    $this->data['lesson_plan_count'] = $this->data['lesson_plans']->count();
+    $this->data['custom_js'] = 'view_details.js';
+    $this->data['row'] = Course::find($id);
+    $this->data['mst_courses_id'] = $this->data['row']->mst_courses_id;
+    $this->data['title'] = __('adminstaticword.LessonPlan');
+    $this->data['tab_content'] = view(view_teacher.'.course.tabs.lesson_plan', $this->data)->render();
     
-        $this->data['tab_content'] = view(view_teacher.'.course.tabs.lesson_plan', $this->data)->render();
-        return view(view_teacher.'.course.form', $this->data);
-    }
+    return view(view_teacher.'.course.form', $this->data);
   }
+
 
   public function showSideModal(Request $request)
   {
