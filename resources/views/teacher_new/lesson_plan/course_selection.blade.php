@@ -24,6 +24,17 @@
 </div>
 @php Session::forget('success'); @endphp
 @endif
+@if(Session::has('error'))
+<div class="alert alert-danger alert-dismissible d-flex align-items-baseline" role="alert">
+  <span class="alert-icon alert-icon-lg text-danger me-2">
+    <i class="ti ti-alert-circle ti-sm"></i>
+  </span>
+  <div class="d-flex flex-column ps-1">
+    <h5 class="alert-heading mb-0">{{Session::get('error')}}</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+</div>
+@endif
 <div class="d-flex mb-2">
   <span>
     <a href="{{ route('teacher.lesson_plan.index') }}" class="text-dark d-flex align-items-center">
@@ -34,20 +45,25 @@
 <span>
   <small>CHOOSE A COURSE FOR CREATING LESSON PLANS</small>
 </span>
-<div class="card row p-4 mt-2">
-  <div class="col-6 mb-3">
-    <label for="course" class="form-label">Course<span class="text-danger">*</span></label>
-    <select id="course" class="form-select select2">
-      <option selected>Select</option>
-      <option value="1">Course A</option>
-      <option value="2">Course B</option>
-    </select>
+<form id="validation-form" method="POST" action="{{ route('teacher.lesson_plan.course_selection') }}">
+  @csrf
+  <div class="card row p-4 mt-2">
+    <div class="form-group col-6 mb-3">
+      <label for="mst_courses_id" class="form-label">Course <span class="text-danger">*</span></label>
+      <select id="mst_courses_id" name="mst_courses_id" class="form-select select2">
+        <option value="">Select</option>
+        @foreach($course_list as $course)
+          <option value="{{$course->mst_courses_id}}">{{$course->course_name}}</option>
+        @endforeach
+      </select>
+    </div>
   </div>
-</div>
-<div class="d-flex justify-content-end mt-3">
-  <a href="{{ route('teacher.lesson_plan.index') }}" class="btn bg-label-danger me-2">Cancel</a>
-  <a href="{{route('teacher.lesson_plan.lesson_plan_index', '1')}}" class="btn btn-primary">Next</a>
-</div>
+  <div class="d-flex justify-content-end mt-3">
+    <a href="{{ route('teacher.lesson_plan.index') }}" class="btn bg-label-danger me-2">Cancel</a>
+    <button type="submit" class="btn btn-primary">Next</button>
+  </div>
+</form>
+
 @endsection
 @section('scripts')
 <script src='{{asset(theme."assets/page/teacher/course_selection.js")}}'></script>

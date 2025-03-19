@@ -589,12 +589,12 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 	Route::prefix('lesson-plan')->group(function () {
 		Route::any('/', 'LessonPlanController@index')->name('teacher.lesson_plan.index');
 		Route::any('/course', 'LessonPlanController@course_select')->name('teacher.lesson_plan.course_selection');
-		Route::any('/index/{id}', 'LessonPlanController@lesson_plan_index')->name('teacher.lesson_plan.lesson_plan_index');
-		Route::any('/lesson-plan-create/{id}', 'LessonPlanController@create_lesson_plan')->name('teacher.lesson_plan.create_lesson_plan');
-		Route::any('/lesson-plan-edit/{id}', 'LessonPlanController@edit_lesson_plan')->name('teacher.lesson_plan.edit_lesson_plan');
+		Route::any('/index/{mst_courses_id}', 'LessonPlanController@lesson_plan_index')->name('teacher.lesson_plan.lesson_plan_index');
+		Route::any('/lesson-plan-create/{mst_courses_id}', 'LessonPlanController@create_lesson_plan')->name('teacher.lesson_plan.create_lesson_plan');
+		Route::any('/lesson-plan-edit/{mst_courses_id}/{id}', 'LessonPlanController@edit_lesson_plan')->name('teacher.lesson_plan.edit_lesson_plan');
 		Route::post('/lesson-plan-delete/{id}', 'LessonPlanController@delete_lesson_plan')->name('teacher.lesson_plan.delete_lesson_plan');
 		Route::get('/get-unit-box', 'LessonPlanController@getUnitBox')->name('teacher.lesson_plan.get_unit_box');
-		Route::get('/interactive_activity', 'LessonPlanController@interactive_activity')->name('teacher.lesson_plan.interactive_activity');
+		Route::any('/interactive_activity/{mst_courses_id}', 'LessonPlanController@interactive_activity')->name('teacher.lesson_plan.interactive_activity');
     Route::any('/pop-quiz', 'LessonPlanController@interactive_activity')->name('teacher.lesson_plan.pop_quiz');
     Route::any('/assignment', 'LessonPlanController@interactive_activity')->name('teacher.lesson_plan.assignment');
 		Route::any('/assignQuestionSelection/{id}/{cid?}/{lid?}/{cofig_dtail_id?}/{type?}','LessonPlanController@assignQuestionSelection')->name('teacher.lesson_plan.assignQuestionSelection');

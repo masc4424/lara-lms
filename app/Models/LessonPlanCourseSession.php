@@ -4,9 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class TeacherLessonPlanCourseSession extends Model
+class LessonPlanCourseSession extends Model
 {
-
   protected $table = 'adm_tran_teacher_lesson_plan_course_session';
   protected $primaryKey = 'teacher_lesson_plan_course_session_id';
 

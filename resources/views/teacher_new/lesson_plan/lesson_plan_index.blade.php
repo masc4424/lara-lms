@@ -4,7 +4,7 @@
   <a href="javascript:void(0);" class="text-black">{{__('adminstaticword.LessonPlan')}}</a>
 </li>
 @endsection
-@section('title', 'Course A')
+@section('title', $course->course_name)
 @section('body')
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
@@ -24,13 +24,13 @@
 </div>
 @php Session::forget('success'); @endphp
 @endif
-<div>
+@if($lesson_plan_count == 0)
   <div class="d-flex justify-content-start align-items-center">
     <h4>
-      <a href="{{route('teacher.lesson_plan.course_selection')}}" class="text-dark">
+      <a href="{{route('teacher.lesson_plan.course_selection', $course->mst_courses_id)}}" class="text-dark">
         <i class="ti ti-arrow-left"></i>
       </a>
-      Course A
+      {{ $course->course_name }}
     </h4>
   </div>
   <div class="card text-center mb-3">
@@ -57,12 +57,12 @@
           <img src="{{ asset('images/lesson_plan/fi_10433945.svg') }}" alt="Q&A" class="me-1">Measurable Learning Progress
         </span>
       </div>
-      <a href="{{route('teacher.lesson_plan.create_lesson_plan', 1)}}" class="btn btn-primary">
+      <a href="{{route('teacher.lesson_plan.create_lesson_plan', $course->mst_courses_id)}}" class="btn btn-primary">
         <i class="fas fa-plus"></i> Lesson Plan
       </a>
     </div>
   </div>
-</div>
+@else
 <div class="row mb-2">
   <div class="col-12">
     <div class="d-flex justify-content-between align-items-center">
@@ -71,11 +71,11 @@
           <a href="{{route('teacher.lesson_plan.course_selection')}}" class="text-dark">
             <i class="ti ti-arrow-left"></i>
           </a>
-          Course A
+          {{ $course->course_name }}
         </h4>
       </div>
       <div>
-        <a href="{{route('teacher.lesson_plan.create_lesson_plan', 1)}}" class="btn btn-primary">
+        <a href="{{route('teacher.lesson_plan.create_lesson_plan', $course->mst_courses_id)}}" class="btn btn-primary">
           <i class="ti ti-plus me-1"></i> Lesson Plan
         </a>
       </div>
@@ -83,24 +83,26 @@
   </div>
 </div>
 <div class="row">
+  @foreach($lesson_plans as $lesson)
   <div class="col-md-4 col-sm-12 mb-4">
     <div class="card">
       <div class="card-body">
         <div class="d-flex justify-content-between">
-          <span class="badge btn bg-label-info mb-2">3 COs & 4 BLs</span>
+          <span class="badge btn bg-label-info mb-2">{{ $lesson->cos_count }} COs & {{ $lesson->blooms_count }} BLs</span>
           <div class="d-flex justify-content-end gap-2">
-            <a href="{{route('teacher.lesson_plan.edit_lesson_plan', 1)}}" class="text-black"><i class="ti ti-pencil"></i></a>
-            <form class="form-delete" action="{{ route('teacher.lesson_plan.delete_lesson_plan', 1) }}" method="POST" data-title="Lesson Plan" style="display: inline;">
+            <a href="{{ route('teacher.lesson_plan.edit_lesson_plan', ['mst_courses_id' => $course->mst_courses_id, 'id' => $lesson->lesson_plan_id]) }}" class="text-black">
+              <i class="ti ti-pencil"></i>
+            </a>
+            <form class="form-delete" action="{{ route('teacher.lesson_plan.delete_lesson_plan', $lesson->lesson_plan_id) }}" method="POST" data-title="Lesson Plan" style="display: inline;">
               @csrf
               <button type="submit" class="text-black border-0 bg-transparent">
-                  <i class="text-black ti ti-trash ti-sm"></i>
+                <i class="text-black ti ti-trash ti-sm"></i>
               </button>
             </form>
-
           </div>
         </div>
-        <h6 class="card-title">Understanding basics of physics and its potential</h6>
-        <span class="mb-1"><i class="ti ti-clock mb-1"></i> 2 Units</span>
+        <h6 class="card-title">{{ $lesson->module_title }}</h6>
+        <span class="mb-1"><i class="ti ti-clock mb-1"></i> {{ $lesson->unit_count }} Units</span>
         <div class="mt-3">
           <a href="javascript:void(0)" aria-controls="offcanvasEnd" data-action="{{route('teacher.course.add_lesson_modal')}}" class="btn bg-label-primary me-2 side_modal_open w-100">
             View Details
@@ -109,8 +111,9 @@
       </div>
     </div>
   </div>
+  @endforeach
 </div>
-
+@endif
 @endsection
 @section('scripts')
   <script src='{{asset(theme."assets/page/teacher/lesson_plan_index.js")}}'></script>
