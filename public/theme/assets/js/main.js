@@ -38,7 +38,7 @@ if (document.getElementById('layout-menu')) {
     } else {
       setTimeout(function () {
         document.getElementById("arivooLoader").style.display = "none";
-      }, 1500);
+      }, 10000);
     }
  });
 

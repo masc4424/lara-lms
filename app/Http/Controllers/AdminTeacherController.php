@@ -85,6 +85,7 @@ class AdminTeacherController extends Controller
                     ->on('r.id','asur.role_id');
                     })
                     ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
+                    ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','users.academic_struct_id')
                     ->where('users.client_id',Auth::User()->client_id)
                     ->where('users.is_deleted','n');
                     if(!empty($parentChildAccount))
@@ -107,9 +108,9 @@ class AdminTeacherController extends Controller
                     {
                       $users =$users->where('users.full_name','like','%'.$request->full_name.'%');
                     }
-                    if($request->employee_id)
+                    if($request->identification_number)
                     {
-                      $users =$users->where('users.employee_id','like','%'.$request->employee_id.'%');
+                      $users =$users->where('users.identification_number','like','%'.$request->identification_number.'%');
                     }
                     if($request->role)
                     {
@@ -126,7 +127,8 @@ class AdminTeacherController extends Controller
                     $users = $users->select('users.*')
                     //->selectRaw("r.name as role_name")
                     ->groupBy('users.id')
-                      ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name");
+                    ->selectRaw("ast.name as account_name")
+                    ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name");
                     //->get();
 
 
@@ -134,7 +136,12 @@ class AdminTeacherController extends Controller
       return DataTables::of($users)
               ->addIndexColumn()
               ->addColumn('full_name', function($row){
-                return '<a href="'.route('adminteacher.profile',$row->id).'">'.$row->full_name.'</a>';
+                return '<div class="d-flex justify-content-start align-items-center user-name">
+                      <div class="d-flex flex-column">
+                        <a href="'.route('adminteacher.profile',$row->id).'"><span class="emp_name text-truncate">'.$row->full_name.'</span></a>
+                        <small class="emp_post text-truncate text-muted">ID: '.(($row->identification_number) ? $row->identification_number : 'N/A').'</small>
+                      </div>
+                    </div>';
               })
               ->addColumn('email', function($row){
                 return '<a href="'.route('adminteacher.profile',$row->id).'">'.$row->email.'</a>';
@@ -303,7 +310,7 @@ class AdminTeacherController extends Controller
        $insertData['email'] = $request->email;
        $insertData['mobile'] = $request->mobile;
        $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
-       $insertData['employee_id'] = $request->employee_id;
+       $insertData['identification_number'] = $request->employee_id;
        $insertData['gender_id'] = $request->gender;
        $insertData['address'] = $request->address;
        $insertData['country_id'] = $request->country_id;
@@ -443,7 +450,7 @@ class AdminTeacherController extends Controller
           //$insertData['email'] = $request->email;
           $insertData['mobile'] = $request->mobile;
           $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
-          $insertData['employee_id'] = $request->employee_id;
+          $insertData['identification_number'] = $request->employee_id;
           $insertData['gender_id'] = $request->gender;
           $insertData['address'] = $request->address;
           $insertData['country_id'] = $request->country_id;
