@@ -174,7 +174,7 @@
               <div class="form-group">
                 <label for="schedule_pdf" class="form-label">Upload {{ __('adminstaticword.Schedule') }} File</label>
                 <div class="input-group">
-                  <input type="file" class="form-control" id="schedule_pdf" name="schedule_pdf" accept="application/pdf, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/vnd.ms-excel, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, image/*" aria-describedby="inputGroupFileAddon04" aria-label="Upload">
+                  <input type="file" class="form-control" id="schedule_pdf" name="schedule_pdf" accept="application/pdf, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/vnd.ms-excel, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, .png, .jpg, .jpeg" aria-describedby="inputGroupFileAddon04" aria-label="Upload">
                 </div>
               </div>
             </div>
