@@ -84,6 +84,10 @@
                     <a href="{{route('master_setup.add_new_po')}}" class="btn btn-primary waves-effect waves-light  pl-3 ps-3">
                         <i class="ti ti-plus me-1"></i>New PO
                     </a>
+                    @elseif($header->code == 'master_setup_course_categories')
+                      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('master_setup.create')}}" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
+                        <i class="ti ti-plus me-1"></i>Course Category
+                      </a>
                     @else
                       <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('master_setup.create')}}" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
                         <i class="ti ti-plus me-1"></i>{{$header->name}}
