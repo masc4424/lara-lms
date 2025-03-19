@@ -125,13 +125,13 @@ class OnlineExaminationController extends Controller
       'updated_by' => $student_id
     );
     AssignExamStudentModel::where('examination_id', $examination_id)->where('student_id', $student_id)->update($update_data);
-    ActivityLog::create_activity_log('update', 'Assign Exam Student', '-100');                                            
+    // ActivityLog::create_activity_log('update', 'Assign Exam Student', '-100');                                            
     if(Auth::user()->user_type != 's') {
       StudentExaminationModel::init_student_exam($student_id,$examination_id);
-      ActivityLog::create_activity_log('create', 'Admin/Teacher Exam', '-100');                                            
+      // ActivityLog::create_activity_log('create', 'Admin/Teacher Exam', '-100');                                            
     } else if($exam_session['require_attendance_in_centre']=='n') {
       StudentExaminationModel::init_student_exam($student_id,$examination_id);
-      ActivityLog::create_activity_log('create', 'Student Exam', '-100');                                            
+      // ActivityLog::create_activity_log('create', 'Student Exam', '-100');                                            
     }
     return redirect()->route('myexams.start');
   }
@@ -145,7 +145,7 @@ class OnlineExaminationController extends Controller
     foreach($student_list as $key=>$value)
     {
       StudentExaminationModel::init_student_exam($value->student_id,$value->examination_id);
-      ActivityLog::create_activity_log('create', 'Student Exam', '-100');                                            
+      // ActivityLog::create_activity_log('create', 'Student Exam', '-100');                                            
     }
     return redirect()->to($this->route_exam);
   }
@@ -169,7 +169,7 @@ class OnlineExaminationController extends Controller
         'updated_by' => $student_id
       );
       AssignExamStudentModel::where('assign_exam_student_id', $exam_session['assign_exam_student_id'])->update($update_data); 
-      ActivityLog::create_activity_log('update', 'Assign Exam Student', $exam_session['assign_exam_student_id']);                                            
+      // ActivityLog::create_activity_log('update', 'Assign Exam Student', $exam_session['assign_exam_student_id']);                                            
     }
     $this->save_time_elapsed($exam_session);
     $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$exam_session['examination_id']])->first();
@@ -343,7 +343,7 @@ class OnlineExaminationController extends Controller
               $data['message'] = 'Successfully Answered';
               $update_data['is_student_answered'] = 'y';
               StudentExaminationModel::where('student_examination_id', '=', $student_examination_id)->update($update_data);
-              ActivityLog::create_activity_log('update', 'Student Exam', $student_examination_id);                                            
+              // ActivityLog::create_activity_log('update', 'Student Exam', $student_examination_id);                                            
           }
           else
           {
@@ -362,7 +362,7 @@ class OnlineExaminationController extends Controller
           }
           $update_data['is_student_answered'] = 'n';
           StudentExaminationModel::where('student_examination_id', '=', $student_examination_id)->update($update_data);
-          ActivityLog::create_activity_log('update', 'Student Exam', $student_examination_id);                                            
+          // ActivityLog::create_activity_log('update', 'Student Exam', $student_examination_id);                                            
           $data['success'] = 2;
           $data['message'] = 'Successfully Cleared Answered';
       } 
@@ -386,7 +386,7 @@ class OnlineExaminationController extends Controller
       if(isset($answer_options[$student_examination_id]) && $answer_options[$student_examination_id] != NULL) {
         $update_data['desc_ans1'] = $answer_options[$student_examination_id];
         StudentExaminationModel::where('student_examination_id', '=', $student_examination_id)->update($update_data);
-        ActivityLog::create_activity_log('update', 'Student Exam', $student_examination_id);                                            
+        // ActivityLog::create_activity_log('update', 'Student Exam', $student_examination_id);                                            
       }
     }
     $data['success'] = 1;
@@ -405,7 +405,7 @@ class OnlineExaminationController extends Controller
     );
     $exam_details = ExaminationModel::where('examination_id',$id)->first();
     AssignExamStudentModel::where('assign_exam_student_id', $exam_session['assign_exam_student_id'])->update($update_data);
-    ActivityLog::create_activity_log('update', 'Assign Exam Student', $exam_session['assign_exam_student_id']);                                            
+    // ActivityLog::create_activity_log('update', 'Assign Exam Student', $exam_session['assign_exam_student_id']);                                            
     $this->save_time_elapsed($exam_session);
     $current_exam = StudentExaminationModel::get_student_examination($student_id, $exam_session['examination_id'], $exam_details->exam_type)->first();
     if(!$current_exam) {
@@ -429,7 +429,7 @@ class OnlineExaminationController extends Controller
     );
     $exam_details = ExaminationModel::where('examination_id',$id)->first();
     AssignExamStudentModel::where('examination_id', $examination_id)->where('student_id', $student_id)->update($update_data);
-    ActivityLog::create_activity_log('update', 'Assign Exam Student', '-100');                                            
+    // ActivityLog::create_activity_log('update', 'Assign Exam Student', '-100');                                            
     if(Auth::user()->user_type == 's')
     {
       $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id], $exam_details->exam_type)->first();
@@ -478,7 +478,7 @@ class OnlineExaminationController extends Controller
     );
     $exam_details = ExaminationModel::where('examination_id',$id)->first();
     AssignExamStudentModel::where('examination_id', $examination_id)->where('student_id', $student_id)->update($update_data);
-    ActivityLog::create_activity_log('update', 'Assign Exam Student', '-100');                                            
+    // ActivityLog::create_activity_log('update', 'Assign Exam Student', '-100');                                            
     if(Auth::user()->user_type == 's')
     {
       $this->reinitialize_exam($client_id, $student_id, $examination_id);
@@ -515,7 +515,7 @@ class OnlineExaminationController extends Controller
       'has_manual_submit' => $current_exam->has_manual_submit
     ]);
     StudentExaminationModel::init_student_exam($student_id,$examination_id);
-    ActivityLog::create_activity_log('create', 'Student Exam', '-100');                                            
+    // ActivityLog::create_activity_log('create', 'Student Exam', '-100');                                            
     return redirect()->route('myexams.start');
   }
 
@@ -544,7 +544,7 @@ class OnlineExaminationController extends Controller
           );
           //Update Query
           AssignExamStudentModel::where('examination_id', '=', $examination_id)->where('student_id', '=', $student_id)->update($update_data);
-          ActivityLog::create_activity_log('update', 'Assign Exam Student', '-100');                                            
+          // ActivityLog::create_activity_log('update', 'Assign Exam Student', '-100');                                            
           // Response
           $data['success'] = 1;
           $data['message'] = 'File Uploaded Successfully!';
@@ -573,7 +573,7 @@ class OnlineExaminationController extends Controller
     );
     //Update Query
     AssignExamStudentModel::where('examination_id', '=', $examination_id)->where('student_id', '=', $student_id)->update($update_data);
-    ActivityLog::create_activity_log('update', 'Assign Exam Student', '-100');                                            
+    // ActivityLog::create_activity_log('update', 'Assign Exam Student', '-100');                                            
     // Response
     $data['success'] = 1;
     $data['message'] = 'File Removed Successfully!';
@@ -592,7 +592,7 @@ class OnlineExaminationController extends Controller
         $student_examination_id = $request->input('student_examination_id');
         $update_data['student_remark'] = $request->input('question_review');
         StudentExaminationModel::where('student_examination_id', '=', $student_examination_id)->update($update_data);
-        ActivityLog::create_activity_log('update', 'Student Exam', $student_examination_id);                                            
+        // ActivityLog::create_activity_log('update', 'Student Exam', $student_examination_id);                                            
         $data['success'] = 1;
         $data['message'] = 'Review Submitted Successfully!';
     }
@@ -641,7 +641,7 @@ class OnlineExaminationController extends Controller
     $result_publish_type = ExaminationModel::where('examination_id', '=', $examination_id)->first(['result_publish_type'])->result_publish_type;
     if($result_publish_type == 'i') {
         ExaminationResultDetailsModel::prepare_student_exam_result($assign_exam_student_id);
-        ActivityLog::create_activity_log('create', 'Exam Result Details', '-100');                                            
+        // ActivityLog::create_activity_log('create', 'Exam Result Details', '-100');                                            
         AssignExamStudentModel::where('assign_exam_student_id', '=', $assign_exam_student_id)->update(['is_result_publish'=>'y']);
         $data['redirect_url'] = $this->route_exam;
         if(Auth::User()->user_type == 's') {
@@ -653,7 +653,7 @@ class OnlineExaminationController extends Controller
       $data['publish_type'] = "ba";
       $data['message'] = "Please come back once result is published by Admin!";
     }
-    ActivityLog::create_activity_log('update', 'Assign Exam Student',$assign_exam_student_id);                                            
+    // ActivityLog::create_activity_log('update', 'Assign Exam Student',$assign_exam_student_id);                                            
     return Response::json($data); 
   }
 
@@ -674,7 +674,7 @@ class OnlineExaminationController extends Controller
     $exam_session['exam_start_time'] = $current_datetime;
     Session::put('exam_session', $exam_session);
     AssignExamStudentModel::where('assign_exam_student_id', $exam_session['assign_exam_student_id'])->update($update_data);
-    ActivityLog::create_activity_log('update', 'Assign Exam Student',$exam_session['assign_exam_student_id']);                                            
+    // ActivityLog::create_activity_log('update', 'Assign Exam Student',$exam_session['assign_exam_student_id']);                                            
   }
 
   protected function reinitialize_exam($client_id, $student_id,$examination_id)
@@ -685,50 +685,50 @@ class OnlineExaminationController extends Controller
 																											->first(['assign_exam_student_id'])->assign_exam_student_id;
 			if(StudentExaminationModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->exists()) {
 				StudentExaminationModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->delete();
-        ActivityLog::create_activity_log('delete', 'Student Exam','-100');                                            
+        // ActivityLog::create_activity_log('delete', 'Student Exam','-100');                                            
 			}
       // Delete from Student examination final
       if(StudentExaminationFinalModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->exists()) {
 				StudentExaminationFinalModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->delete();
-        ActivityLog::create_activity_log('delete', 'Student Exam Final','-100');                                            
+        // ActivityLog::create_activity_log('delete', 'Student Exam Final','-100');                                            
 			}
 
 			if(StudentExaminationOptionModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->exists()) {
 				StudentExaminationOptionModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->delete();
-        ActivityLog::create_activity_log('delete', 'Student Exam Option','-100');                                            
+        // ActivityLog::create_activity_log('delete', 'Student Exam Option','-100');                                            
 			}
 
       // Delete from Student examination Option final
       if(StudentExaminationOptionFinalModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->exists()) {
 				StudentExaminationOptionFinalModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->delete();
-        ActivityLog::create_activity_log('delete', 'Student Exam Option Final','-100');                                            
+        // ActivityLog::create_activity_log('delete', 'Student Exam Option Final','-100');                                            
 			}
 
 
 			if(StudentExaminationMatchingOptionModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->exists()) {
 				StudentExaminationMatchingOptionModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->delete();
-        ActivityLog::create_activity_log('delete', 'Student Exam Matching Option','-100');                                            
+        // ActivityLog::create_activity_log('delete', 'Student Exam Matching Option','-100');                                            
 			}
 
       // Delete from Student examination matching Option final
       if(StudentExaminationMatchingOptionFinalModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->exists()) {
 				StudentExaminationMatchingOptionFinalModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->delete();
-        ActivityLog::create_activity_log('delete', 'Student Exam Matching Option Final','-100');                                            
+        // ActivityLog::create_activity_log('delete', 'Student Exam Matching Option Final','-100');                                            
 			}
 
       // Delete from Student gradebook data
       if(IndGradeBook::where('student_id',$student_id)->where('examination_id',$examination_id)->exists()) {
 				IndGradeBook::where('student_id',$student_id)->where('examination_id',$examination_id)->delete();
-        ActivityLog::create_activity_log('delete', 'Gradebook','-100');                                            
+        // ActivityLog::create_activity_log('delete', 'Gradebook','-100');                                            
 
 			}
 
 			if(ExaminationResultDetailsModel::where('student_id',$student_id)->where('examination_id',$examination_id)->exists()) {
 				ExaminationResultDetailsModel::where('student_id',$student_id)->where('examination_id',$examination_id)->delete();
-        ActivityLog::create_activity_log('delete', 'Exam Result Details','-100');                                            
+        // ActivityLog::create_activity_log('delete', 'Exam Result Details','-100');                                            
 			}
 			AssignExamStudentModel::where('student_id',$student_id)->where('examination_id',$examination_id)->delete();
-      ActivityLog::create_activity_log('delete', 'Assign Exam Student',$assign_exam_student_id);                                            
+      // ActivityLog::create_activity_log('delete', 'Assign Exam Student',$assign_exam_student_id);                                            
 
 		}
 		$assign_exam_data[]=[
@@ -738,7 +738,7 @@ class OnlineExaminationController extends Controller
 			'created_by'=>$student_id
 		];
 		AssignExamStudentModel::insert($assign_exam_data);
-    ActivityLog::create_activity_log('create', 'Assign Exam Student','-100');                                            
+    // ActivityLog::create_activity_log('create', 'Assign Exam Student','-100');                                            
 		return true;
 	}
 }
