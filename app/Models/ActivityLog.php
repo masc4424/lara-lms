@@ -36,17 +36,18 @@ class ActivityLog extends Model
 
         
         $location = 'Unknown';
-        try {
-            $response = Http::get("http://ip-api.com/json/{$ip}");
-            if ($response->successful()) {
-                $data = $response->json();
-                if ($data['status'] === 'success') {
-                    $location = $data['city'] . ', ' . $data['country'];
-                }
-            }
-        } catch (\Exception $e) {
-            \Log::error('Location detection failed: ' . $e->getMessage());
-        }
+        // Need to be optimized
+        // try {
+        //     $response = Http::get("http://ip-api.com/json/{$ip}");
+        //     if ($response->successful()) {
+        //         $data = $response->json();
+        //         if ($data['status'] === 'success') {
+        //             $location = $data['city'] . ', ' . $data['country'];
+        //         }
+        //     }
+        // } catch (\Exception $e) {
+        //     \Log::error('Location detection failed: ' . $e->getMessage());
+        // }
 
         ActivityLog::create([
             'action_taken' => $action,
@@ -68,18 +69,18 @@ class ActivityLog extends Model
       $userAgent = (isset($log_info['user_agent']) && $log_info['user_agent']) ? $log_info['user_agent'] : $request->header('User-Agent');
       
       $location = 'Unknown';
-
-      try {
-        $response = Http::get("http://ip-api.com/json/{$ip}");
-        if ($response->successful()) {
-          $data = $response->json();
-          if ($data['status'] === 'success') {
-              $location = $data['city'] . ', ' . $data['country'];
-          }
-        }
-      } catch (\Exception $e) {
-        \Log::error('Location detection failed: ' . $e->getMessage());
-      }
+      // Need to be optimized
+      // try {
+      //   $response = Http::get("http://ip-api.com/json/{$ip}");
+      //   if ($response->successful()) {
+      //     $data = $response->json();
+      //     if ($data['status'] === 'success') {
+      //         $location = $data['city'] . ', ' . $data['country'];
+      //     }
+      //   }
+      // } catch (\Exception $e) {
+      //   \Log::error('Location detection failed: ' . $e->getMessage());
+      // }
 
       ActivityLog::create([
           'action_taken' => $action,
