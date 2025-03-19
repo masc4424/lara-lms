@@ -44,7 +44,7 @@ if(!defined('theme_admin')) define('theme_admin','admin_optimized');
 if(!defined('view_teacher')) define('view_teacher','teacher_new');
 if(!defined('view_student')) define('view_student','student_new');
 if(!defined('teacher_student_view')) define('teacher_student_view','teacher_student_view');
-if(!defined('MAX_FILE_UPLOAD_SIZE')) define('MAX_FILE_UPLOAD_SIZE','100'); //100 MB
+if(!defined('MAX_FILE_UPLOAD_SIZE')) define('MAX_FILE_UPLOAD_SIZE','100'); //100 MB Now
 
 
 if(!defined('SLANGLANGUAGE')) define('SLANGLANGUAGE',json_encode(array('kill','fight','slap')));
