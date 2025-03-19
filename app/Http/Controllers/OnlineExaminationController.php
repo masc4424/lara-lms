@@ -305,11 +305,10 @@ class OnlineExaminationController extends Controller
           $i=1;
           $update_data = [];
           if(is_array($answer_options[$sequence_number]) && $question_type != 12) {
-              foreach($answer_options[$sequence_number] as $ans) {
-                  $field_ans =$answer_fields.$i;
-                  $update_data[$field_ans] = $ans;
-                  $i++;
-              }
+            for($i=1; $i<=$total_fields; $i++) {
+              $field_ans =$answer_fields.$i;
+              $update_data[$field_ans] = isset($answer_options[$sequence_number][$i]) ? $answer_options[$sequence_number][$i] : NULL;
+            }
           } else {
             if($question_type == 12 && $already_answered == 'n') {
               if($answer_options[$sequence_number]) {
