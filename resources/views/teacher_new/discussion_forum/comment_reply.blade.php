@@ -117,14 +117,14 @@
         <div class = "d-block">
             <p4 class = "d-block" style="letter-spacing:3px;"><small class="text-muted" style="font-size:11px;">STARTED BY</small></p4>
             <div class="d-flex gap-1">
-                <small class="fs-tiny"> {{ $discussion->created_by_name ?? 'Unknown' }}</small> <small>&bull;</small>
-                <span class="fs-tiny">
+                <small class="fst-normal"> {{ $discussion->created_by_name ?? 'Unknown' }}</small> <small>&bull;</small>
+                <small class="fst-normal">
                     @if($discussion->updated_at && $discussion->updated_at != $discussion->created_at)
                     edited {{ $discussion->updated_at->diffForHumans() }}
                     @else
                         {{ $discussion->created_at->diffForHumans() }}
                     @endif
-                </span>
+                </small>
             </div>
         </div>
         </div>
@@ -285,10 +285,10 @@
                                     {!! default_user_profile_image($comment->original_name[0],'avatar me-2 rounded-circle avatar_size_comment','uploadedAvatar') !!}
                                 @endif
                                 <div class="d-flex gap-1">
-                                    <small class="fs-tiny text-black"> {{ $comment->full_name ?? 'Unknown' }}</small> <small>&bull;</small>
-                                    <span class="fs-tiny text-body">
+                                    <small class="fst-normal text-black"> {{ $comment->full_name ?? 'Unknown' }}</small> <small>&bull;</small>
+                                    <small class="fst-normal text-body">
                                         {{ \Carbon\Carbon::parse($comment->created_at)->diffForHumans() }}
-                                    </span>
+                                    </small>
                                 </div>
                             </span>
                         </span>                      
@@ -388,10 +388,10 @@
                                                             {!! default_user_profile_image($reply->original_name[0],'avatar me-2 rounded-circle avatar_size_comment','uploadedAvatar') !!}
                                                         @endif
                                                         <div class="d-flex gap-1">
-                                                            <small class="fs-tiny text-black"> {{ $reply->full_name ?? 'Unknown' }}</small> <small>&bull;</small>
-                                                            <span class="fs-tiny text-body">
+                                                            <small class="fst-normal text-black"> {{ $reply->full_name ?? 'Unknown' }}</small> <small>&bull;</small>
+                                                            <small class="fst-normal text-body">
                                                                 {{ \Carbon\Carbon::parse($reply->created_at)->diffForHumans() }}
-                                                            </span>
+                                                            </small>
                                                         </div>
                                                     </span>
                                                 </span>
@@ -493,10 +493,10 @@
                                                                                     {!! default_user_profile_image($subReply->original_name[0],'avatar me-2 rounded-circle avatar_size_comment','uploadedAvatar') !!}
                                                                                 @endif
                                                                                 <div class="d-flex gap-1">
-                                                                                    <small class="fs-tiny text-black"> {{ $subReply->full_name ?? 'Unknown' }}</small> <small>&bull;</small>
-                                                                                    <span class="fs-tiny text-body">
+                                                                                    <small class="fst-normal text-black"> {{ $subReply->full_name ?? 'Unknown' }}</small> <small>&bull;</small>
+                                                                                    <small class="fst-normal text-body">
                                                                                         {{ \Carbon\Carbon::parse($subReply->created_at)->diffForHumans() }}
-                                                                                    </span>
+                                                                                    </small>
                                                                                 </div>
                                                                             </span>
                                                                         </span>
@@ -593,10 +593,10 @@
                                                                                                             {!! default_user_profile_image($fourthReply->original_name[0],'avatar me-2 rounded-circle avatar_size_comment','uploadedAvatar') !!}
                                                                                                         @endif
                                                                                                         <div class="d-flex gap-1">
-                                                                                                            <small class="fs-tiny text-black"> {{ $fourthReply->full_name ?? 'Unknown' }}</small> <small>&bull;</small>
-                                                                                                            <span class="fs-tiny text-body">
+                                                                                                            <small class="fst-normal text-black"> {{ $fourthReply->full_name ?? 'Unknown' }}</small> <small>&bull;</small>
+                                                                                                            <small class="fst-normal text-body">
                                                                                                                 {{ \Carbon\Carbon::parse($fourthReply->created_at)->diffForHumans() }}
-                                                                                                            </span>
+                                                                                                            </small>
                                                                                                         </div>
                                                                                                     </span>
                                                                                                 </span>
@@ -696,10 +696,10 @@
                                                                                                                                     {!! default_user_profile_image($fifthReply->original_name[0],'avatar me-2 rounded-circle avatar_size_comment','uploadedAvatar') !!}
                                                                                                                                 @endif
                                                                                                                                 <div class="d-flex gap-1">
-                                                                                                                                    <small class="fs-tiny text-black"> {{ $fifthReply->full_name ?? 'Unknown' }}</small> <small>&bull;</small>
-                                                                                                                                    <span class="fs-tiny text-body">
+                                                                                                                                    <small class="fst-normal text-black"> {{ $fifthReply->full_name ?? 'Unknown' }}</small> <small>&bull;</small>
+                                                                                                                                    <small class="fst-normal text-body">
                                                                                                                                         {{ \Carbon\Carbon::parse($fifthReply->created_at)->diffForHumans() }}
-                                                                                                                                    </span>
+                                                                                                                                    </small>
                                                                                                                                 </div>    
                                                                                                                             </span>
                                                                                                                         </span>
