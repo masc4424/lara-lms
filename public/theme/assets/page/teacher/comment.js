@@ -1185,3 +1185,61 @@ $('#audioPlayer').on('emptied', function () {
     $(this).hide(); 
     $('.comment').removeClass('col-md-6 col-lg-4').addClass('col-md-8 col-lg-9');
 });
+
+$(document).ready(function() {
+    $(document).on('click', '#startRecording', function() {
+        console.log("Start recording clicked");
+        var commentNew = $(this).closest('.comment-input-group').find('.comment_new');
+        console.log("Found comment_new elements:", commentNew.length);
+        $('#recordingContainer').show();
+        commentNew.removeClass('col-md-8 col-lg-8').addClass('col-md-6 col-lg-3');
+    });
+
+    $(document).on('click', '#deleteRecording, #stopRecording', function() {
+        $('#recordingContainer').hide();
+        $(this).closest('.comment-input-group').find('.comment_new')
+            .removeClass('col-md-6 col-lg-3').addClass('col-md-8 col-lg-8');
+    });
+
+    $(document).on('loadeddata', '#audioPlayback', function() {
+        $(this).show();
+        $(this).closest('.comment-input-group').find('.comment_new')
+            .removeClass('col-md-8 col-lg-9').addClass('col-md-6 col-lg-3');
+    });
+
+    $(document).on('emptied', '#audioPlayback', function() {
+        $(this).hide();
+        $(this).closest('.comment-input-group').find('.comment_new')
+            .removeClass('col-md-6 col-lg-3').addClass('col-md-8 col-lg-8');
+    });
+    //edit comment
+    $(document).on('click', '#startRecordingEdit', function() {
+        console.log("Start recording clicked");
+        var commentNew = $(this).closest('.comment-input-group-edit').find('.comment_new_edit');
+        console.log("Found comment_new elements:", commentNew.length);
+        $('#recordingContainerEdit').show();
+        // Remove all column classes and add consistent ones
+        commentNew.removeClass('col-md-4 col-lg-4').addClass('col-lg-3');
+    });
+
+    // When stopping or deleting recording
+    $(document).on('click', '#deleteRecordingEdit, #stopRecordingEdit', function() {
+        $('#recordingContainerEdit').hide();
+        $(this).closest('.comment-input-group-edit').find('.comment_new_edit')
+            .removeClass('col-lg-3').addClass('col-md-4 col-lg-4');
+    });
+
+    // When audio loads
+    $(document).on('loadeddata', '#audioPlaybackEdit', function() {
+        $(this).show();
+        $(this).closest('.comment-input-group-edit').find('.comment_new_edit')
+            .removeClass('col-md-4 col-lg-4').addClass('col-lg-3');
+    });
+
+    // When audio is emptied
+    $(document).on('emptied', '#audioPlaybackEdit', function() {
+        $(this).hide();
+        $(this).closest('.comment-input-group-edit').find('.comment_new_edit')
+            .removeClass('col-lg-3').addClass('col-md-4 col-lg-4');
+    });
+});
