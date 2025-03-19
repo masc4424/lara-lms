@@ -60,6 +60,7 @@ class RoutineController extends Controller
       $class_event = DB::table('adm_tran_routine as routine')
                             ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
                             ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','routine_head.routine_header_id')
+                            ->join('adm_trn_term as term', 'term.term_id', 'routine_head.term_id')
                             ->Join('courses','routine.course_id','courses.id')
                             ->Join('adm_mst_section as section','rhs.section_id','section.section_id')
 
@@ -106,6 +107,7 @@ class RoutineController extends Controller
                               routine_head.routine_categories,
                               IFNULL(v.name,'N/A') as location,
                               routine.is_conducted,
+                              term.term_name,
                               program.name as program_name,
                               courses.title as course_name,
                               GROUP_CONCAT( DISTINCT section.name) as section_name
