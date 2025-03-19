@@ -110,7 +110,7 @@ class AdminTeacherController extends Controller
                     }
                     if($request->identification_number)
                     {
-                      $users =$users->where('users.identification_number','like','%'.$request->identification_number.'%');
+                      $users =$users->where('users.employee_id','like','%'.$request->identification_number.'%');
                     }
                     if($request->role)
                     {
@@ -139,7 +139,7 @@ class AdminTeacherController extends Controller
                 return '<div class="d-flex justify-content-start align-items-center user-name">
                       <div class="d-flex flex-column">
                         <a href="'.route('adminteacher.profile',$row->id).'"><span class="emp_name text-truncate">'.$row->full_name.'</span></a>
-                        <small class="emp_post text-truncate text-muted">ID: '.(($row->identification_number) ? $row->identification_number : 'N/A').'</small>
+                        <small class="emp_post text-truncate text-muted">ID: '.(($row->employee_id) ? $row->employee_id : 'N/A').'</small>
                       </div>
                     </div>';
               })
@@ -310,7 +310,7 @@ class AdminTeacherController extends Controller
        $insertData['email'] = $request->email;
        $insertData['mobile'] = $request->mobile;
        $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
-       $insertData['identification_number'] = $request->employee_id;
+       $insertData['employee_id'] = $request->employee_id;
        $insertData['gender_id'] = $request->gender;
        $insertData['address'] = $request->address;
        $insertData['country_id'] = $request->country_id;
@@ -450,7 +450,7 @@ class AdminTeacherController extends Controller
           //$insertData['email'] = $request->email;
           $insertData['mobile'] = $request->mobile;
           $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
-          $insertData['identification_number'] = $request->employee_id;
+          $insertData['employee_id'] = $request->employee_id;
           $insertData['gender_id'] = $request->gender;
           $insertData['address'] = $request->address;
           $insertData['country_id'] = $request->country_id;

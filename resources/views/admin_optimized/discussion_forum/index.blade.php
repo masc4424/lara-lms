@@ -316,9 +316,9 @@
                 <div class="d-flex gap-4 align-items-center">
                     @if(permissionCheck(['follow_post','All Permission']))
                         <a href="javascript:void(0);" 
-                            class="text-secondary me-3 follow-btn {{ $discussion->user_has_followed ? 'badge bg-label-warning p-2 px-3 rounded-pill text-warning' : '' }}" 
+                            class="me-3 follow-btn {{ $discussion->user_has_followed ? 'badge bg-label-warning p-2 px-3 rounded-pill text-warning' : '' }}" 
                             data-forum-id="{{ $discussion->forum_post_id }}">
-                           <small> {{ $discussion->user_has_followed ? 'Followed' : 'Follow' }}</small>
+                           <small class="{{ $discussion->user_has_followed ? 'text-warning' : 'text-body' }}"> {{ $discussion->user_has_followed ? 'Followed' : 'Follow' }}</small>
                         </a>
                     @endif
                 
