@@ -290,6 +290,7 @@ $(function () {
               extend: 'pdf',
               text: '<i class="ti ti-file-description me-1"></i>Pdf',
               className: 'dropdown-item',
+              orientation:'landscape',              
               exportOptions: {
                 columns: columns,
                 // prevent avatar to be display
