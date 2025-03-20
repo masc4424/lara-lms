@@ -82,22 +82,24 @@ class AcademicStructModel extends Model
 
     public Static function get_structure_hierarchy($client_id)
     {
-      // Get the maximum depth for the client
-      $maximumDepth = AcademicStructModel::where('client_id', $client_id)->max('depth');
-      // Start building the query
-      $query = AcademicStructModel::from('adm_tran_academic_struct as as1')
-          ->selectRaw('as1.*, CONCAT(' . buildConcatPart($maximumDepth) . ') as struct_name')
-          ->leftJoin('adm_tran_academic_struct as acs', 'acs.parent_academic_struct_id', '=', 'as1.academic_struct_id')
-          ->groupBy('as1.academic_struct_id')
-          ->orderBy('as1.academic_struct_id')
-          ->where('as1.client_id', $client_id)
-          ->addSelect(DB::raw('COUNT(acs.academic_struct_id) as total_sub_account'));
-      // Add dynamic joins based on the depth
-      for($i=2; $i<=$maximumDepth; $i++) {
+    // Get the maximum depth for the client
+    $maximumDepth = AcademicStructModel::where('client_id', $client_id)->max('depth');
+    // Start building the query
+    $query = AcademicStructModel::from('adm_tran_academic_struct as as1')
+        ->selectRaw('as1.*, CONCAT(' . buildConcatPart($maximumDepth) . ') as struct_name')
+        ->leftJoin('adm_tran_academic_struct as acs', 'acs.parent_academic_struct_id', '=', 'as1.academic_struct_id')
+        ->leftJoin('adm_mst_academic_type as at', 'at.academic_type_id', '=', 'as1.academic_type_id')
+        ->groupBy('as1.academic_struct_id')
+        ->orderBy('as1.academic_struct_id')
+        ->where('as1.client_id', $client_id)
+        ->addSelect(DB::raw('COUNT(acs.academic_struct_id) as total_sub_account'))
+        ->addSelect('at.type_name');
+    // Add dynamic joins based on the depth
+    for($i=2; $i<=$maximumDepth; $i++) {
         $query->leftJoin("adm_tran_academic_struct as as{$i}", "as{$i}.academic_struct_id", "=", "as" . ($i - 1) . ".parent_academic_struct_id");
-      }
-      // Fetch the results
-      return $query->get();
+    }
+    // Fetch the results
+    return $query->get();
     }
 
     public static function generate_unique_code()

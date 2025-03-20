@@ -26,6 +26,12 @@ class AcademicStructureHelper
               if($itemBranch['parent_academic_struct_id']) {
                 $account_level = 'Sub Account';
               }
+
+              $type_label = '';
+              if(isset($itemBranch['type_name']) && !empty($itemBranch['type_name'])) {
+                $type_label = '<div class="badge bg-label-info text-info me-1 fs-tiny mb-1">' . $itemBranch['type_name'] . '</div>';
+              }
+
               AcademicStructureHelper::$html .= '<div class="card accordion-item border">
                                                     <div class="accordion-header d-flex align-items-center flex-grow-1 text-truncate">
                                                       <div 
@@ -35,8 +41,11 @@ class AcademicStructureHelper
                                                           data-bs-target="#collapse'.$itemBranch['academic_struct_id'].'" aria-expanded="true">
 
                                                           <div>
-                                                          '.$itemBranch['name'].' ('.$itemBranch['total_sub_account'].')
-                                                         <span class="text-muted">'.$struct_name.'</span></div>
+                                                            ' . $type_label . '
+                                                            <br>
+                                                            '.$itemBranch['name'].' ('.$itemBranch['total_sub_account'].')
+                                                            <span class="text-muted">'.$struct_name.'</span>
+                                                         </div>
                                                       </div>';
             if (permissionCheck(['academic_structure_create', 'All Permission'])) {
               AcademicStructureHelper::$html .= '     <button type="button"
