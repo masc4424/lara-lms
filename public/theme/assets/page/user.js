@@ -47,7 +47,7 @@ $(function () {
           }
         },
         {
-          targets: 2,
+          targets: 3,
           render: function ( data, type, row ) {
             if(data) {
               var account_array = data.split(',');
@@ -58,7 +58,7 @@ $(function () {
           }
         },
         {
-          targets: 6,
+          targets: 7,
           render: function (data, type, full, meta) {
             var $status_number = full['verified'];
             var $status = {
@@ -74,7 +74,7 @@ $(function () {
           }
         },
         {
-          targets: 7,
+          targets: 8,
           render: function (data, type, full, meta) {
             var $status_number = full['status'];
             var $status = {
