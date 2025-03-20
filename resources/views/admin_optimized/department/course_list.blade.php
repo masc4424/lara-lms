@@ -176,7 +176,7 @@
                   <?php $j++ ?>
                   @endforeach
                   <tr>
-                    <td class="text-center"  colspan="8"><b>TOTAL</b></td>
+                    <td class="text-center" colspan="8"><b>TOTAL</b></td>
                     <td class="text-center"><b>{{intval($t)}}</b></td>
                     <td class="text-center"><b>{{intval($ct)}}</b></td>
                   </tr> 
