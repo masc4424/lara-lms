@@ -42,12 +42,12 @@ class CourseLessonPlanController extends Controller
     $this->data['lesson_plans'] = DB::table('adm_tran_lesson_plan as lp')
         ->join('adm_tran_teacher_lesson_plan_course_session as cs', 'lp.lesson_plan_id', '=', 'cs.lesson_plan_id')
         ->join('adm_tran_teacher_lesson_plan_course as tlpc', 'cs.teacher_lesson_plan_course_id', '=', 'tlpc.teacher_lesson_plan_course_id')
-        ->join('courses', 'courses.mst_courses_id', '=', 'tlpc.mst_courses_id') // Match courses.mst_courses_id
+        ->join('courses', 'courses.mst_courses_id', '=', 'tlpc.mst_courses_id')
         ->leftJoin('adm_tran_lesson_plan_units as lu', 'lp.lesson_plan_id', '=', 'lu.lesson_plan_id')
         ->leftJoin('adm_tran_lesson_plan_cos as cos', 'lp.lesson_plan_id', '=', 'cos.lesson_plan_id')
         ->leftJoin('adm_tran_lesson_plan_blooms_taxonomy as bl', 'lp.lesson_plan_id', '=', 'bl.lesson_plan_id')
         ->where('lp.client_id', Auth::user()->client_id)
-        ->where('courses.id', $id) // Ensure matching course id
+        ->where('courses.id', $id)
         ->select(
             'lp.lesson_plan_id',
             'lp.module_title',
@@ -66,17 +66,5 @@ class CourseLessonPlanController extends Controller
     $this->data['tab_content'] = view(view_teacher.'.course.tabs.lesson_plan', $this->data)->render();
     
     return view(view_teacher.'.course.form', $this->data);
-  }
-
-
-  public function showSideModal(Request $request)
-  {
-    try {
-      $returnHTML = view(view_teacher . '.course.tabs.view_details_side_modal')->render();
-      return response()->json([ 'success' => true, 'html' => $returnHTML ]);
-    } catch (Exception $e) {
-      \Log::error('showSideModal Error: ' . $e->getMessage());
-      return response()->json(['success' => false, 'errors' => 'Failed to load modal.'], 500);
-    }
   }
 }

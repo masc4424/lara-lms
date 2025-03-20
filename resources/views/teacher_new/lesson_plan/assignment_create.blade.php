@@ -1,12 +1,6 @@
 @extends(view_teacher.'/layouts.master')
 @section('breadcrumbs')
-<li class="breadcrumb-item">
-  <a href="{{route('teacher.course.index')}}">Course</a>
-</li>
-@if(isset($course_details))
-<li class="breadcrumb-item">
-  <a href="{{route('teacher.course.content',$cid)}}">{{$course_details->title}}</a>
-</li>
+
 @endif
 @endsection
 
@@ -42,7 +36,7 @@ $have_same_marks = isset($examination_configuration_details) ? ($examination_con
     </div>
   </div>
 </div>
-<form id="exam_configuration_form" method="post" action="{{ route('teacher.lesson_plan.create',[$exam_type, $cid, $lid]) }}">
+<form id="exam_configuration_form" method="post" action="{{ route('teacher.lesson_plan.assignment_create') }}">
 	{{csrf_field()}} 
 	
 	<div id="wizard-validation" class="bs-stepper linear">

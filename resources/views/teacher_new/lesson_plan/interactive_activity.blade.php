@@ -30,7 +30,7 @@
 <div class="d-flex align-items-center">
   <h4>
     <a href="{{ route('teacher.lesson_plan.lesson_plan_index', $mst_courses_id) }}" class="text-dark">
-      <i class="fas fa-arrow-left"></i>
+      <i class="ti ti-arrow-left"></i>
     </a>
     {{__('adminstaticword.InteractiveActivity')}}
   </h4>
@@ -40,12 +40,12 @@
   <div class="card-body px-5">    
     <ul class="nav nav-tabs" id="lessonTab" role="tablist">
       <li class="nav-item" role="presentation">
-        <a href="{{ route('teacher.lesson_plan.pop_quiz') }}" class="nav-link {{ $tab == 'pop_quiz' ? 'active' : '' }}" role="tab">
+        <a href="{{ route('teacher.lesson_plan.pop_quiz', ['mst_courses_id' => $mst_courses_id, 'lesson_plan_id' => $lesson_plan_id]) }}" class="nav-link {{ $tab == 'pop_quiz' ? 'active' : '' }}" role="tab">
           Pop Quiz
         </a>
       </li>
       <li class="nav-item">
-        <a href="{{ route('teacher.lesson_plan.assignment') }}" class="nav-link {{ $tab == 'assignment' ? 'active' : '' }}" role="tab">
+        <a href="{{ route('teacher.lesson_plan.assignment', ['mst_courses_id' => $mst_courses_id, 'lesson_plan_id' => $lesson_plan_id]) }}" class="nav-link {{ $tab == 'assignment' ? 'active' : '' }}" role="tab">
           Assignment
         </a>
       </li>

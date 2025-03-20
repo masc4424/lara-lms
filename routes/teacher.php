@@ -594,16 +594,16 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::any('/lesson-plan-edit/{mst_courses_id}/{id}', 'LessonPlanController@edit_lesson_plan')->name('teacher.lesson_plan.edit_lesson_plan');
 		Route::post('/lesson-plan-delete/{id}', 'LessonPlanController@delete_lesson_plan')->name('teacher.lesson_plan.delete_lesson_plan');
 		Route::get('/get-unit-box', 'LessonPlanController@getUnitBox')->name('teacher.lesson_plan.get_unit_box');
-		Route::any('/interactive_activity/{mst_courses_id}', 'LessonPlanController@interactive_activity')->name('teacher.lesson_plan.interactive_activity');
-    Route::any('/pop-quiz', 'LessonPlanController@interactive_activity')->name('teacher.lesson_plan.pop_quiz');
-    Route::any('/assignment', 'LessonPlanController@interactive_activity')->name('teacher.lesson_plan.assignment');
+		Route::any('/interactive_activity/{mst_courses_id}/{lesson_plan_id}/{tab?}', 'LessonPlanController@interactive_activity')->name('teacher.lesson_plan.interactive_activity');
+    Route::any('/pop-quiz/{mst_courses_id}/{lesson_plan_id}', 'LessonPlanController@interactive_activity')->name('teacher.lesson_plan.pop_quiz');
+    Route::any('/assignment/{mst_courses_id}/{lesson_plan_id}', 'LessonPlanController@interactive_activity')->name('teacher.lesson_plan.assignment');
 		Route::any('/assignQuestionSelection/{id}/{cid?}/{lid?}/{cofig_dtail_id?}/{type?}','LessonPlanController@assignQuestionSelection')->name('teacher.lesson_plan.assignQuestionSelection');
 		Route::any('/add-questionSelection/{id}','LessonPlanController@addQuestionSelection')->name('teacher.lesson_plan.addQuestionSelection');
 		Route::get('/getAjaxQuestion/{id}','LessonPlanController@getAjaxQuestion')->name('teacher.lesson_plan.getAjaxQuestion');
 		Route::any('/remove_exam_question/{id}','LessonPlanController@removeExamQuestion')->name('teacher.lesson_plan.removeExamQuestion');
 		Route::any('/view-lesson-plan/{mst_courses_id}/{lesson_plan_id}', 'LessonPlanController@viewdetailsLessonPlan')->name('teacher.course.add_lesson_modal');
 
-		Route::any('/assignment-create/{type}/{cid?}/{lid?}','LessonPlanController@assignment_create')->name('teacher.lesson_plan.create');
+		Route::any('/assignment-create','LessonPlanController@assignment_create')->name('teacher.lesson_plan.assignment_create');
 		Route::get('/exam-configuration','LessonPlanController@examConfiguationAjax')->name('teacher.lesson_plan.examConfiguationAjax');
 	});
 	

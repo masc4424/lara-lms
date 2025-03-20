@@ -25,15 +25,24 @@ use Carbon\Carbon;
 </div>
 @php Session::forget('success'); @endphp
 @endif
-<div class="d-flex justify-content-between align-items-center mb-2">
-  <div class="row invoice-preview mt-3 mb-0">
+<div class="d-flex justify-content-between align-items-center">
+  <div class="row">
     <div class="d-flex justify-content-between">
-      <h5><a href="{{ route('teacher.lesson_plan.lesson_plan_index') }}"><i class="fas fa-arrow-left"></i></a>  12th Feb, 2025 at 2:30PM </h5>
-
+      <h5>
+        <a href="{{ route('teacher.myclass.completed.index') }}">
+          <i class="ti ti-arrow-left text-black"></i>
+        </a>  
+        {{ \Carbon\Carbon::parse($routine_details->date)->format('d M, Y') }} at 
+        {{ \Carbon\Carbon::parse($routine_details->start_time)->format('h:i A') }}
+      </h5>
     </div>
-    <div class="d-flex justify-content-between mt-0">
-      <h6>Concrete & Raw Materials &bull; Offline &bull; <span class="text-primary">\
-        <b>2 Sections<b></span>
+    <div class="d-flex justify-content-between">
+      <h6 class="mx-4 mt-xl-n3 text-muted">
+        {{ $routine_details->class_name }} &bull; 
+        {{ $routine_details->mode }} &bull; 
+        <span class="text-primary">
+          <b>{{ $routine_details->section_count }} Sections</b>
+        </span>
       </h6>
     </div>
   </div>
@@ -43,35 +52,20 @@ use Carbon\Carbon;
   </div>
 </div>
 
-
 <div class="card">
   <div class="card-body">
-    <div class="card border-1 mt-3 mb-3">
+    <div class="card mb-3">
       <div class="d-flex align-items-center mt-2">
         <img 
         src="{{ asset('images/default/user.png') }}" 
         alt="You" 
         class="rounded-circle me-2 m-2 mb-2" 
         style="width: 20px; height: 20px; object-fit: cover;">
-        <div>
-        <div class="mt-3"><h6>2 topics are left to be covered. Thermo dynamics and advanced kinetic energy & advanced numericals.</h6></div>
-        </div>
+        <div class="mt-1"><h6>2 topics are left to be covered. Thermo dynamics and advanced kinetic energy & advanced numericals.</h6></div>
       </div>
     </div>
-    <h5 class="mb-0">Understanding basics of physics and its potential</h5>
+    <h5 class="mb-0">{{ $lesson_plans->module_name}}</h5>
     <small class="mt-0 text-muted">3 Topics & 2 quizzes</small>
-    <div class="d-flex flex-wrap gap-2 mb-4 mt-2">
-      <span class="badge rounded-pill bg-label-danger text-black">
-          Rotational Kinetic Energy
-      </span>
-      <span class="badge rounded-pill bg-label-danger text-black">
-          Meeting Learning Objectives
-      </span>
-      <span class="badge rounded-pill bg-label-danger text-black">
-          Enhanced Student Understanding
-      </span>   
-    </div>
-
     <div class="mt-2 mb-4">
       <small>GOALS</small>
     </div>

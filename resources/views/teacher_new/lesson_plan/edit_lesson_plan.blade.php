@@ -144,8 +144,12 @@
     </div>
     
     <div class="d-flex justify-content-end mt-4">
-        <a href="{{ route('teacher.lesson_plan.interactive_activity', $mst_courses_id) }}" class="btn bg-label-primary me-2"> <i class="ti ti-plus"></i> Interactive Activity</a>
-        <button type="submit" class="btn btn-primary">Save</button>
+        <button type="submit" name="action_type" value="interactive" class="btn bg-label-primary me-2">
+            <i class="ti ti-plus"></i> Interactive Activity
+        </button>
+        <button type="submit" name="action_type" value="save" class="btn btn-primary">
+            Save
+        </button>
     </div>
 </form>
 @endsection

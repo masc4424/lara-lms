@@ -545,7 +545,7 @@ class MyClassController extends Controller
                        </a>';
                 if(permissionCheck(['under_development','All Permission'])) {
      
-                  $btn .='<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" 
+                  $btn .='<a class="btn btn-sm waves-effect rounded-circle bg-label-success d-flex w-25" 
                     href="'.route('teacher.routine.completed_lesson_plan',$row->routine_id).'" 
                     style="float: right"><i class="ti ti-subtask"></i>
                   </a>';
@@ -666,7 +666,6 @@ class MyClassController extends Controller
     return response()->json(['html' => $formHtml, 'action' => route('teacher.myclass.completed.view_location')]);
   }
 
-
   public function play_recording(Request $request, $routine_id = null, $omp_transaction_id = null)
   {
     $class_data = RoutineModel::getOnlineRoutineData($routine_id);
@@ -695,6 +694,7 @@ class MyClassController extends Controller
     }
     return view(view_teacher.'.myclass.play_recording', $this->data);
   }
+
   public function myclass_lessonPlan(Request $request)
   {
     $this->data['title'] = 'My Classes';
@@ -703,6 +703,7 @@ class MyClassController extends Controller
     return view(view_teacher.'.myclass.myclass_lesson_plan',$this->data); 
         
   }
+
   public function myclass_addlessonPlan(Request $request)
   {
     $this->data['title'] = 'My Classes';
@@ -711,11 +712,13 @@ class MyClassController extends Controller
     return view(view_teacher.'.myclass.add_lesson',$this->data); 
         
   }
+
   public function myclass_showModalLessonPlan(Request $request)
   {
     $returnHTML = view(view_teacher.'.myclass.add_lesson_view')->render();
     return response()->json(array('success' => true, 'html'=>$returnHTML) );        
   }
+
   public function myclass_showModalLessonPlan_view(Request $request)
   {
     $returnHTML = view(view_teacher.'.myclass.add_lesson_view_details')->render();
@@ -739,8 +742,7 @@ class MyClassController extends Controller
     $this->data['title'] = 'My Classes';
     $this->data['parent_title'] = __('adminstaticword.Routine');
     $this->data['route_list'] = route('routine.index');
-    return view(view_teacher.'.myclass.myclass_lesson_plan_live',$this->data); 
-        
+    return view(view_teacher.'.myclass.myclass_lesson_plan_live',$this->data);    
   }
 
   public function completed_lesson_plan(Request $request, $routine_id)
@@ -748,9 +750,41 @@ class MyClassController extends Controller
     $this->data['title'] = 'My Classes';
     $this->data['parent_title'] = __('adminstaticword.Routine');
     $this->data['route_list'] = route('routine.index');
-    $this->data['routine_details'] = RoutineModel::find($routine_id);
-    return view(view_teacher.'.myclass.completed_lesson_plan', $this->data);
+    
+    $routine_details = RoutineModel::join('courses as c', 'c.id', '=', 'adm_tran_routine.course_id')
+      ->join('adm_tran_routine_header as rh', 'rh.routine_header_id', '=', 'adm_tran_routine.routine_header_id')
+      ->where('adm_tran_routine.routine_id', $routine_id)
+      ->select(
+          'adm_tran_routine.*',
+          'c.title as class_name',
+          'rh.routine_type',
+          DB::raw('(SELECT COUNT(DISTINCT section_id) FROM adm_tran_routine_header_section WHERE routine_header_id = rh.routine_header_id) as section_count')
+      )
+      ->first();
+    
+    if ($routine_details) {
+      $routine_details->mode = $routine_details->routine_type == "on" ? 'Online' : 'Offline';
+    }
+    
+    $lesson_plans = DB::table('courses as c')
+      ->join('adm_tran_teacher_lesson_plan_course as tlpc', 'tlpc.mst_courses_id', '=', 'c.mst_courses_id')
+      ->join('adm_tran_teacher_lesson_plan_course_session as tlpcs', 'tlpc.teacher_lesson_plan_course_id', '=', 'tlpcs.teacher_lesson_plan_course_id')
+      ->join('adm_tran_lesson_plan as lp', 'tlpcs.lesson_plan_id', '=', 'lp.lesson_plan_id')
+      ->where('c.id', $routine_details->course_id)
+      ->select(
+          'lp.module_title as module_name',
+          'lp.learning_outcome as description', 
+          'tlpcs.*', 
+          'tlpc.*'
+      )
+      ->first();
+
+    $this->data['routine_details'] = $routine_details;
+    $this->data['lesson_plans'] = $lesson_plans;
+    return view(view_teacher . '.myclass.completed_lesson_plan', $this->data);
   }
+
+
   public function endQuiz(Request $request)
   {
     $formHtml = view(view_teacher . '.myclass.end_quiz')->render();
