@@ -66,11 +66,11 @@
 
           <div class="row gy-4 gy-md-0">
             <div class="col-md-3 col-4 border-end w-20">
-              <a href="mailto:lms-issues-student@riceindia.org" class="btn btn-primary mt-0 waves-effect waves-light float-lg-start" type="submit">
+              <a href="mailto:{{$gsetting->support_email}}" class="btn btn-primary mt-0 waves-effect waves-light float-lg-start" type="submit">
               <span class="ti-email"></span><i class="ti ti-mail-opened"></i> Send an email 
               </a>
             </div>
-            <div class="col-4 col-md-5 mt-2 mx-4"> Call us at <strong>+91 0000000000</strong></div>
+            <div class="col-4 col-md-5 mt-2 mx-4"> Call us at <strong>{{$gsetting->support_phone}}</strong></div>
           </div>
 
 
