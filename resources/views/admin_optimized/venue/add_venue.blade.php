@@ -106,6 +106,12 @@
                 <input type="text" pattern="[0-9]*" oninput="this.value = this.value.replace(/\D/g, '').substring(0, 6)" maxlength="6" id="total_capacity" class="form-control" placeholder="{{ __('adminstaticword.Total') }} {{ __('adminstaticword.Capacity') }}" name="total_capacity"  required />
               </div>
             </div>
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Actual') }} {{ __('adminstaticword.Capacity') }}  <span class="text-danger">*</span></label>
+                <input type="text" pattern="[0-9]*" oninput="this.value = this.value.replace(/\D/g, '').substring(0, 6)" maxlength="6" id="actual_capacity" class="form-control" placeholder="{{ __('adminstaticword.Actual') }} {{ __('adminstaticword.Capacity') }}" name="actual_capacity"  required />
+              </div>
+            </div>
             @if(permissionCheck(['non_mandatory_venue_information','All Permission']))
             <div class="col-md-6">
               <div class="form-group mb-3">

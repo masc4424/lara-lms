@@ -113,7 +113,7 @@
       <thead>
         <tr>
           <th>{{ __('adminstaticword.Semester') }} {{ __('adminstaticword.Title') }}</th>
-          <th>{{ __('adminstaticword.Semester') }} {{__('Type')}}</th>
+          <th>{{ __('adminstaticword.SemesterType') }}</th>
           <th>{{ __('adminstaticword.Promote') }} {{ __('adminstaticword.From') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>

@@ -55,6 +55,7 @@
           <th>Venue {{ __('adminstaticword.Name') }}</th>
           <th>{{ __('adminstaticword.Room') }} {{ __('adminstaticword.Code') }}</th>
           <th>{{ __('adminstaticword.Total') }} {{ __('adminstaticword.Capacity') }}</th>
+          <th>{{ __('adminstaticword.Actual') }} {{ __('adminstaticword.Capacity') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>
