@@ -434,8 +434,12 @@ class LessonPlanController extends Controller
     return view(view_teacher.'.lesson_plan.interactive_activity', $this->data)->render();
   }
 
-  public function assignment_create(Request $request){
+  public function assignment_create(Request $request, $mst_courses_id, $lesson_plan_id){
     $slug = $request->segments();
+
+    $this->data['course'] = MstCourse::where('mst_courses_id', $mst_courses_id)->first();
+    $this->data['template_list']=ExaminationConfigurationModel::getSelectOption();
+    $this->data['exam_name'] = ExaminationNameModel::getClientExaminationName();
     if($request->isMethod('post')) {
       //dd($request->all());
       $validator = Validator::make($request->all(), [
@@ -443,7 +447,6 @@ class LessonPlanController extends Controller
         'exam_template_type' => 'required',
         'name' => 'required',
         'question_navigation' => 'required',
-        //'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
       ]);
 
@@ -493,11 +496,6 @@ class LessonPlanController extends Controller
       }
       DB::beginTransaction();
       try {
-    		//Set exam configuration data
-
-        //dd($request->input('publish_time'));
-        
-        //dd($publish_time);
 
         $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
 
@@ -534,14 +532,8 @@ class LessonPlanController extends Controller
     			'client_id'=>Auth::User()->client_id,
           'created_by'=>Auth::User()->id
     		];
-        //Insert exam configuration data and return insert id
         $examConfigurationId = ExaminationConfigurationModel::insertGetId($examConfigurationData);
 
-        // $publish_time = $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null;
-        // dd($publish_time);
-
-
-    		//Set exam data
     		$examData = [
           'examination_name_id'=>$request->input('examination_name_id'),
           'publish_time'=>$request->input('publish_time') ? $request->input('publish_time') : null,
@@ -592,7 +584,7 @@ class LessonPlanController extends Controller
     			$examConfigurationDetailsData = [
     				'examination_configuration_id'=>$examConfigurationId,
     				'group_name'=>!empty($request->input('group_name')[$i])?$request->input('group_name')[$i]:NULL,
-    				'course_id'=>$slug[4],
+    				'course_id'=>$mst_courses_id,
     				'pass_marks'=>!empty($request->input('pass_marks')[$i])?$request->input('pass_marks')[$i]:NULL,
 
     				
@@ -634,16 +626,21 @@ class LessonPlanController extends Controller
         {
           DB::rollback(); 
           Session::flash('error',trans('flash.AddErorr'));
-          return redirect(Route('teacher.course.content',$slug[4]));
+          return redirect(Route('teacher.lesson_plan.assignment',['mst_courses_id' => $mst_courses_id, 'lesson_plan_id' => $lesson_plan_id]));
         }
       }
       catch(\Throwable  $e){ 
 
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
-        return redirect(Route('teacher.course.content',$slug[4]));
+        return redirect(Route('teacher.lesson_plan.assignment',['mst_courses_id' => $mst_courses_id, 'lesson_plan_id' => $lesson_plan_id]));
       }
     }
+  	
+  	$this->data['exam_config_ajax_url'] = route('teacher.course_contain_exam_setup.examConfiguationAjax');
+    $this->data['mst_courses_id'] = $mst_courses_id;
+    $this->data['lesson_plan_id'] = $lesson_plan_id;
+    return view(view_teacher.'.lesson_plan.assignment_create',$this->data);
   }
 
   public function assignQuestionSelection(Request $request, $examination_id = null, $cid=null, $lid = null, $examination_configuration_details_id=null, $type=null)
