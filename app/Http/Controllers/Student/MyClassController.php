@@ -122,21 +122,23 @@ class MyClassController extends Controller
 
                     if(Carbon::parse($row->date)->isToday())
                     {
-                      if(($current_time > $start_time)&&($current_time < $end_time) ){
-                        $disable_class=$row->is_conducted == 'y' ? "btn-danger" : "disabled btn-secondary";
-                          return '<button href="" class="btn '.$disable_class.'" id="joinZoom" data-routine_id="' . $row->routine_id . '">
+                      if (($current_time > $start_time) && ($current_time < $end_time)) {
+                        $disable_class = $row->is_conducted == 'y' ? "btn-danger" : "disabled btn-secondary";
+                        
+                        // Start with the Join button
+                        $output = '<button href="" class="btn ' . $disable_class . '" id="joinZoom" data-routine_id="' . $row->routine_id . '">
                                       Join
                                   </button>';
                         
-                                  if(permissionCheck(['under_development','All Permission'])) {
-
-                                      return '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-50" 
-                                      href="'.route('student.routine.live_lesson_plan',$row->routine_id).'" 
-                                      style="float: right"><i class="ti ti-subtask"></i></a>';
-                                  }
-                        return '</div>';
-                          
-                      } 
+                        // Append the <a> link if the permission check passes
+                        if (permissionCheck(['under_development', 'All Permission'])) {
+                            $output .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" 
+                                        href="' . route('student.routine.live_lesson_plan', $row->routine_id) . '" 
+                                        style="float: right"><i class="ti ti-subtask"></i></a>';
+                        }
+                    
+                        return $output; // Return the final concatenated string
+                    } 
                       else {
                         if(permissionCheck(['under_development','All Permission'])) {
                           return '<div class="d-flex">
@@ -301,8 +303,8 @@ class MyClassController extends Controller
           ->addColumn('action', function ($row) {
 
               if ($row['routine_type'] === 'off') {
-                $btn = '<div class="d-flex">
-                          <a href="javascript:void(0);" class="btn btn-primary form-open" data-action="'.route("student.myclass.completed.view_location", array($row->routine_header_id, $row->routine_id)).'?type=completed">Location</a>';
+                $btn = '<div class="d-flex gap-2">
+                          <a href="javascript:void(0);" class="btn btn-primary form-open rounded-circle w-25" data-action="'.route("student.myclass.completed.view_location", array($row->routine_header_id, $row->routine_id)).'?type=completed"><i class="fa-solid fa-location-dot"></i></a>';
                           if(permissionCheck(['under_development','All Permission'])) {
 
                             $btn .='<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" 
