@@ -16,6 +16,10 @@ Route::any('/test/{question_id?}','TermsController@test')->name('terms.test');
 Route::get('microsoft-login','Auth\AuthController@microsoftSignin')->name('microsoftSignin');
 Route::get('mscallback','Auth\AuthController@callback')->name('callback');
 
+
+Route::post('custom_login', 'Auth\LoginController@custom_login')->name('custom_login');
+Route::any('user_details','Auth\LoginController@user_details')->name('user_details');
+
 Route::prefix('dashboard')->group(function (){
     Route::get('/', 'AdminController@index')->name('admin.index');
     Route::get('/student-engagement', 'AdminController@student_engagement')->name('admin.student_engagement');
@@ -2066,3 +2070,5 @@ Route::prefix('iplog')->group(function (){
     Route::any('/','IpLogController@index')->name('ip_logs.index');
     
 });
+
+
