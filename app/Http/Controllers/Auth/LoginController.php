@@ -153,4 +153,111 @@ class LoginController extends Controller
                                             'email' => $userSocial->getEmail()]);
         }
     }
+
+
+    public function user_details(Request $request)
+    {
+        // Validate email input
+        $request->validate([
+            'email' => 'required|email',
+        ]);
+    
+        // Check if the email exists
+        $userExists = User::join('adm_mst_client as c', 'c.client_id', 'users.client_id')
+            ->where('users.email', $request->email)
+            ->exists();
+    
+        if ($userExists) {
+            $user = User::join('adm_mst_client as c', 'c.client_id', 'users.client_id')
+                ->where('users.email', $request->email)
+                ->first();
+    
+            return response()->json([
+                'message' => 'Email exists',
+                'email_exists' => true,
+                'email' => $user->email,
+                'name' => $user->full_name,
+                'client_domain' => $user->domain,
+                'client_image' => $user->logo_2,
+            ], 200);
+        } else {
+            return response()->json([
+                'message' => 'Email not found',
+                'email_exists' => false
+            ], 422);
+        }
+    }
+
+
+    public function custom_login(Request $request)
+    {
+        $credentials = $request->only('email', 'password');
+    
+        $auth = User::where('email', $request->input('email'))->first();
+    
+        if ($auth) {
+            $getClientDomain = DB::table('adm_mst_client')->where('client_id', $auth->client_id)->first();
+    
+            if (isset($getClientDomain) && $getClientDomain->domain != null) {
+                $client_domain = $getClientDomain->domain;
+                $email = $auth->email;
+                $url = $client_domain . '/createUserSecretKey?email=' . urlencode($email);
+    
+                $ch = curl_init();
+                curl_setopt($ch, CURLOPT_URL, $url);
+                curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                curl_setopt($ch, CURLOPT_HTTPHEADER, [
+                    'Accept: application/json',
+                ]);
+    
+                if ($request->getSchemeAndHttpHost() == $getClientDomain->domain) {
+                    if (!Auth::attempt($credentials)) {
+                        return response()->json(['error' => 'Unauthorized'], 401);
+                    } else {
+                        
+                        return response()->json([
+                            'success' => 'Login Successful',
+                            'redirect_url' => $getClientDomain->domain . '/dashboard'
+                        ], 200);
+                    }
+                }
+    
+                $response = curl_exec($ch);
+                if (curl_errno($ch)) {
+                    return response()->json([
+                        'error' => 'Invalid domain',
+                        'errorDetail' => 'Registered domain not found'
+                    ], 400);
+                }
+                curl_close($ch);
+    
+                $callback_res = json_decode($response, true);
+    
+                if ($callback_res['status']) {
+                    $secret_key = $callback_res['data'];
+                    $redirect_url = $client_domain . '/arivoo-callback?token=' . $secret_key . '&email=' . $auth->email;
+    
+                  
+                    return response()->json([
+                        'success' => 'Login Successful',
+                        'redirect_url' => $redirect_url
+                    ], 200);
+                } else {
+                    return response()->json([
+                        'error' => 'Invalid domain',
+                        'errorDetail' => 'Registered domain not found'
+                    ], 400);
+                }
+            } else {
+                return response()->json([
+                    'error' => 'Invalid domain',
+                    'errorDetail' => 'Registered domain not found'
+                ], 400);
+            }
+        }
+    
+        return response()->json(['error' => 'User not found'], 404);
+    }
+
+
 }

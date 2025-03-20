@@ -56,7 +56,7 @@
 							@if($question->$option_id)
 							<div class="form-group mb-2">
 								<div class="form-check answer-option-block">
-									<input type="checkbox" class="answer-option form-check-input" id="answer_option{{$sequence_number}}q{{$i}}" name="answer_option[{{$sequence_number}}][]" value="{{$question->$option_id}}" @if($question->$option_id==$question->$ans) checked @endif>
+									<input type="checkbox" class="answer-option form-check-input" id="answer_option{{$sequence_number}}q{{$i}}" name="answer_option[{{$sequence_number}}][{{$i}}]" value="{{$question->$option_id}}" @if($question->$option_id==$question->$ans) checked @endif>
 									<label class="form-check-label" for="answer_option{{$sequence_number}}{{$i}}"><b>{{NUMTOALPHACAP[$i]}}.</b> <span class="answer">{!! $question->$option_value !!}</span></label>
 								</div>
 							</div>
