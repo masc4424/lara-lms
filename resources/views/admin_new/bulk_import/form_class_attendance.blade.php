@@ -199,7 +199,7 @@ $(document).on('change', 'select#terms_id', function() {
           console.log(data.status);
           if(data.status == 'true')
           {
-            var html_semester = "<option value=''>Select Semester</option>";
+            var html_semester = "<option value=''>Select {{ __('adminstaticword.Semester') }}</option>";
             $.each(data.semester_details, function(key, value) {
               html_semester+= "<option value='"+ value.program_id +"'>"+ value.semester +"</option>"
             });
@@ -213,7 +213,7 @@ $(document).on('change', 'select#terms_id', function() {
           }
           else
           {
-            var html_semester = "<option value=''>Select Semester</option>";
+            var html_semester = "<option value=''>Select {{ __('adminstaticword.Semester') }}</option>";
             levelSelector_semester.html(html_semester);
             // var html_program = "<option value=''>Select Program</option>";
             // levelSelector_program.html(html_program);
@@ -223,7 +223,7 @@ $(document).on('change', 'select#terms_id', function() {
     }
     else
     {
-            var html_semester = "<option value=''>Select Semester</option>";
+            var html_semester = "<option value=''>Select {{ __('adminstaticword.Semester') }}</option>";
             levelSelector_semester.html(html_semester);
             // var html_program = "<option value=''>Select Program</option>";
             // levelSelector_program.html(html_program);

@@ -85,7 +85,7 @@
         <tr>
           <th>Course Name</th>
           <th>Section</th>
-          <th>Semester</th>
+          <th>{{ __('adminstaticword.Semester') }}</th>
           <th>Number of Students</th>
           <th>Details</th>
 
