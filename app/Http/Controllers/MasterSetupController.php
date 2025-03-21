@@ -530,6 +530,10 @@ class MasterSetupController extends Controller
 						'client_id'						=> Auth::User()->client_id,
 						'created_by'					=> Auth::User()->id	
 					);
+          if($request->header_code == 'master_setup_course_type')
+          {
+            $input['is_elective'] = $request->has('is_elective') ? 'y' : 'n';
+          }
           if($request->header_code == 'master_setup_question_type')
           {
             $input['question_type_id'] = !empty($request->question_type_id) ? $request->question_type_id : 5;
@@ -611,7 +615,11 @@ class MasterSetupController extends Controller
           if($request->header_code == 'master_setup_semester_type')
           {
             $input['semester_nature_id'] = $request->semester_nature_id;
-          }        
+          }     
+          if($request->header_code == 'master_setup_course_type')
+          {
+            $input['is_elective'] = $request->has('is_elective') ? 'y' : 'n';
+          }   
 					$data->update($input);
 					DB::commit();
 					return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>$master_setup->name]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$data->name])]);

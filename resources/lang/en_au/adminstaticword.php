@@ -1386,6 +1386,7 @@ return [
     'Identification_Number' => 'Registration Number',
     'Actual' => 'Actual',
     'SemesterType' => 'Term Type',
+    'Elective' => 'Elective',
 
 
 ];
