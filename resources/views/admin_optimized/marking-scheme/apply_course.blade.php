@@ -282,7 +282,7 @@
                                 <div class="form-group mb-3">
                                   <label for="program_id">{{ __('adminstaticword.Semesters') }}</label>
                                   <select id="program_id" name="program_id" class="form-select select2 required" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
-                                    <option value="">All Semesters</option>
+                                    <option value="">All {{ __('adminstaticword.Semesters') }}</option>
                                     @php $selected_program_id = isset($user_semester_term['program_id']) ? $user_semester_term['program_id'] : old('program_id'); @endphp
                                     @if($semester)
                                       @foreach($semester as $value)

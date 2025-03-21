@@ -74,7 +74,7 @@
                 <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.promoted_from') }} {{ __('adminstaticword.Semester') }}</label>
                 <div class="form-group mb-2">
                   <select id="c4" name="c4" class="form-select select2" data-allow-clear="true" data-placeholder="Select a template" >
-                    <option value="">Select a Semester</option>
+                    <option value="">Select a {{ __('adminstaticword.Semester') }}</option>
                     @if($semester)
                     @foreach($semester as $val)
                     <option value="{{$val->name}}" {{$val->name == $row->c4 ? 'selected="selected"' : ''}}>{{$val->name}}</option>
@@ -90,7 +90,7 @@
                 <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.promoted_to') }} {{ __('adminstaticword.Semester') }}</label>
                 <div class="form-group mb-2">
                   <select id="c5" name="c5" class="form-select select2" data-allow-clear="true" data-placeholder="Select a template" >
-                    <option value="">Select a Semester</option>
+                    <option value="">Select a {{ __('adminstaticword.Semester') }}</option>
                     @if($semester)
                     @foreach($semester as $val)
                     <option value="{{$val->name}}" {{$val->name == $row->c5 ? 'selected="selected"' : ''}}>{{$val->name}}</option>

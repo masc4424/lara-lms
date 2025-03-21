@@ -61,6 +61,8 @@ class ResultProcessController extends Controller
 {
   public function index(Request $request)
   { 
+
+ 
     if($request->ajax())
     {
       $exam_schedules = ExamScheduleModel::join('adm_trn_term as term', 'term.term_id', 'adm_tran_examination_schedule.term_id')

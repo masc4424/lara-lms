@@ -1825,6 +1825,7 @@ Route::middleware(['ip_block'])->group(function () {
                     Route::any('/process/{var_examination_schedule_id}','ResultProcessController@process')->name('result_process.process');
                 });
 
+
                 Route::prefix('manual_result_entry')->group(function (){
                     Route::get('/','ManualResultEntryController@index')->name('manual_result_entry.index');
 

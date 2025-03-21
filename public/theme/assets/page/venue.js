@@ -16,6 +16,7 @@ $(function () {
         {data: 'name', name: 'name', width: '20%'},
         {data: 'code', name: 'code', width: '20%'},
         {data: 'total_capacity', name: 'total_capacity', width: '20%'},
+        {data: 'actual_capacity', name: 'actual_capacity', width: '20%'},
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
@@ -156,7 +157,15 @@ $(function () {
       },
       total_capacity: {
         required: true,
-      }/*,
+      },
+      actual_capacity: {
+        required: true,
+        number: true,
+        max: function () {
+            return parseInt($('#total_capacity').val()); // Ensure actual_capacity ≤ total_capacity
+        }
+      }
+      /*,
       code_numeric: {
         required: true,
       },
@@ -189,7 +198,13 @@ $(function () {
       },
       code: {
         required: "Please enter code",
-      }/*,
+      },
+      actual_capacity: {
+        required: "Please enter actual capacity",
+        number: "Please enter a valid number",
+        max: "Actual capacity cannot be greater than total capacity",
+      }
+      /*,
       code_numeric: {
         required: "Please enter code numeric",
       },
