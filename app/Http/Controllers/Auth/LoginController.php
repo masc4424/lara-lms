@@ -13,6 +13,8 @@ use Spatie\Activitylog\Contracts\Activity;
 use Illuminate\Validation\ValidationException;
 use App\Setting;
 use DB;
+use Illuminate\Http\Request;
+use App\ClientModel;
 
 
 class LoginController extends Controller
@@ -85,6 +87,9 @@ class LoginController extends Controller
 
                 // if user verified or not
                 if (Auth::User()->verified == 1) {
+
+
+                    
                     return redirect()->route('admin.index');
                 } else {
                     Auth::logout();
@@ -96,6 +101,7 @@ class LoginController extends Controller
                 return redirect()->route('login')->withErrors(['email' => 'Your Account has been deactivated !']); 
             }
         }
+
         else
         {
             Auth::logout();
@@ -154,7 +160,6 @@ class LoginController extends Controller
         }
     }
 
-
     public function user_details(Request $request)
     {
         // Validate email input
@@ -186,8 +191,7 @@ class LoginController extends Controller
                 'email_exists' => false
             ], 422);
         }
-    }
-
+    }    
 
     public function custom_login(Request $request)
     {

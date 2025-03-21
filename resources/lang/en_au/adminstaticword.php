@@ -1384,8 +1384,13 @@ return [
     'Done' => 'Done',
     'Domain' => 'Domain',
     'Identification_Number' => 'Registration Number',
+
+    'continue'=>'continue',
+
     'Actual' => 'Actual',
     'SemesterType' => 'Term Type',
+    'Elective' => 'Elective',
+
 
 
 ];

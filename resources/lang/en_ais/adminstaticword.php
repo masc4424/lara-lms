@@ -1330,5 +1330,7 @@ return [
     'Identification_Number' => 'Identification Number',
     'Actual' => 'Actual',
     'SemesterType' => 'Term Type',
+    'Elective' => 'Elective',
 
+    'continue'=>'continue',
 ];

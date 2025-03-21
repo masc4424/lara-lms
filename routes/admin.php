@@ -15,6 +15,9 @@ Route::any('/test/{question_id?}','TermsController@test')->name('terms.test');
 
 Route::get('microsoft-login','Auth\AuthController@microsoftSignin')->name('microsoftSignin');
 Route::get('mscallback','Auth\AuthController@callback')->name('callback');
+Route::any('custom_login','Auth\LoginController@custom_login')->name('custom_login');
+Route::any('get-csrf-token','Auth\LoginController@getCsrfToken')->name('get-csrf-token');
+Route::get('arivoo-callback','Auth\AuthController@arivooCallback')->name('arivooCallback');
 
 
 Route::post('custom_login', 'Auth\LoginController@custom_login')->name('custom_login');
@@ -210,6 +213,8 @@ Route::middleware(['ip_block'])->group(function () {
                         Route::any('/getPoByDegree','MasterSetupController@getPoByDegree')->name('master_setup.getPoByDegree');
 
                         Route::any('/delete_all_po_by_degree_type/{degree_type_id?}','MasterSetupController@delete_all_po_by_degree_type')->name('master_setup.delete_all_po_by_degree_type');
+
+                        Route::any('/assignedCourseTypeToDegreeType/{degree_type_id}','MasterSetupController@assignedCourseTypeToDegreeType')->name('master_setup.assignedCourseTypeToDegreeType');
 
 
                     });
