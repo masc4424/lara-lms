@@ -133,6 +133,7 @@
 var page = "{{__('adminstaticword.Course')}}",
     ajaxUrl = "{{route('course-mst.index')}}",
     ajaxUpdateStatusUrl = "{{route('course-mst.change_status')}}";
+    ajaxElectivedata = "{{route('course-mst.getDetails')}}";
 </script>
 <script src='{{asset(theme."assets/page/course_master.js?v=".RELEASE_VERSION)}}'></script>
 <script src='{{asset(theme."assets/page/bulk_import/bulk_upload_course_master.js?v=".RELEASE_VERSION)}}'></script>

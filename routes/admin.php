@@ -1025,6 +1025,7 @@ Route::middleware(['ip_block'])->group(function () {
                     Route::post('/change-status','CourseMasterController@change_status')->name('course-mst.change_status');
                     Route::any('/destroy/{id}','CourseMasterController@destroy')->name('course-mst.destroy');
                     Route::any('/settings/{id}','CourseMasterController@settings')->name('course.settings');
+                    Route::any('/get_elective_data','CourseMasterController@getDetails')->name('course-mst.getDetails');
 
                     Route::prefix('course-outcomes')->group(function (){
                         Route::any('/{course_id}','CourseMasterController@co')->name('course.co');
