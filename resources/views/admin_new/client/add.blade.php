@@ -95,7 +95,7 @@
 
                 <div class="col-12 col-md-6">
                   <label class="form-label mb-0" for="code">{{ __('adminstaticword.Code') }}:<sup class="redstar">*</sup></label>
-                  <input value="{{ old('code')}}"  name="code" type="text" class="form-control" placeholder="" disabled />
+                  <input value="{{ old('code')}}"  name="code" type="text" class="form-control" placeholder="" />
                 </div>
 
                 <div class="col-12 col-md-6">
