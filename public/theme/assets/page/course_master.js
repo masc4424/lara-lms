@@ -324,5 +324,36 @@ $(function () {
       }
     });    
   });		
+  $(document).on('change', '#course_type_id', function() {
+    const courseTypeId = $(this).val();
+    console.log("Course type selected:", courseTypeId);
+    
+    if (courseTypeId) {
+      $.ajax({
+        headers: {
+          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type: "POST",
+        url: ajaxElectivedata,
+        dataType: "json",
+        data: { course_type_id: courseTypeId },
+        success: function(response) {
+          console.log("Response:", response);
+         
+          if (response.is_elective === 'y') {
+            $('#is_elective_course').prop('checked', true);
+          } else {
+            $('#is_elective_course').prop('checked', false);
+          }
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          console.error("Ajax error:", textStatus, errorThrown);
+          toastr.error("Failed to fetch course type details!");
+        }
+      });
+    } else {
+      $('#is_elective_course').prop('checked', false);
+    }
+  });
 
 });
