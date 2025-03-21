@@ -1501,4 +1501,6 @@ return [
     'Actual' => 'Actual',
     'SemesterType' => 'Term Type',
     'Elective' => 'Elective',
+
+    'continue'=>'continue',
 ];

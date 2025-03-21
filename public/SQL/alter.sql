@@ -1,0 +1,1 @@
+ALTER TABLE `users` ADD `secret_key` TEXT NULL DEFAULT NULL AFTER `user_type_mobile`;

@@ -1332,4 +1332,5 @@ return [
     'SemesterType' => 'Term Type',
     'Elective' => 'Elective',
 
+    'continue'=>'continue',
 ];

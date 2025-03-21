@@ -15,6 +15,9 @@ Route::any('/test/{question_id?}','TermsController@test')->name('terms.test');
 
 Route::get('microsoft-login','Auth\AuthController@microsoftSignin')->name('microsoftSignin');
 Route::get('mscallback','Auth\AuthController@callback')->name('callback');
+Route::any('custom_login','Auth\LoginController@custom_login')->name('custom_login');
+Route::any('get-csrf-token','Auth\LoginController@getCsrfToken')->name('get-csrf-token');
+Route::get('arivoo-callback','Auth\AuthController@arivooCallback')->name('arivooCallback');
 
 
 Route::post('custom_login', 'Auth\LoginController@custom_login')->name('custom_login');
@@ -1821,6 +1824,7 @@ Route::middleware(['ip_block'])->group(function () {
                     Route::any('/','ResultProcessController@index')->name('result_process.index');
                     Route::any('/process/{var_examination_schedule_id}','ResultProcessController@process')->name('result_process.process');
                 });
+
 
                 Route::prefix('manual_result_entry')->group(function (){
                     Route::get('/','ManualResultEntryController@index')->name('manual_result_entry.index');
