@@ -19,6 +19,10 @@ Route::any('custom_login','Auth\LoginController@custom_login')->name('custom_log
 Route::any('get-csrf-token','Auth\LoginController@getCsrfToken')->name('get-csrf-token');
 Route::get('arivoo-callback','Auth\AuthController@arivooCallback')->name('arivooCallback');
 
+
+Route::post('custom_login', 'Auth\LoginController@custom_login')->name('custom_login');
+Route::any('user_details','Auth\LoginController@user_details')->name('user_details');
+
 Route::prefix('dashboard')->group(function (){
     Route::get('/', 'AdminController@index')->name('admin.index');
     Route::get('/student-engagement', 'AdminController@student_engagement')->name('admin.student_engagement');
@@ -1821,6 +1825,7 @@ Route::middleware(['ip_block'])->group(function () {
                     Route::any('/process/{var_examination_schedule_id}','ResultProcessController@process')->name('result_process.process');
                 });
 
+
                 Route::prefix('manual_result_entry')->group(function (){
                     Route::get('/','ManualResultEntryController@index')->name('manual_result_entry.index');
 
@@ -2069,3 +2074,5 @@ Route::prefix('iplog')->group(function (){
     Route::any('/','IpLogController@index')->name('ip_logs.index');
     
 });
+
+

@@ -105,7 +105,7 @@
         <tr>
           <th>Term</th>
           <th>Program</th>
-          <th>Semester</th>
+          <th>{{ __('adminstaticword.Semester') }}</th>
           <th>Course</th>
           <th>Weekly</th>
           <th>Monthly</th>
@@ -180,7 +180,7 @@
         <tr>
           <th>Term</th>
           <th>Program</th>
-          <th>Semester</th>
+          <th>{{ __('adminstaticword.Semester') }}</th>
           <th>Course</th>
           <th>Weekly</th>
           <th>Monthly</th>

@@ -89,9 +89,9 @@
                 </select>
               </div>
               <div class="col-md-3 mb-3">
-                <label for="program_id">Semesters <span class="text-danger">*</span></label>
+                <label for="program_id">{{ __('adminstaticword.Semesters') }} <span class="text-danger">*</span></label>
                 <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select Semester">
-                  <option value="">Select Semester</option>
+                  <option value="">Select {{ __('adminstaticword.Semester') }}</option>
                 </select>
               </div>
               <div class="col-md-3 mb-3">

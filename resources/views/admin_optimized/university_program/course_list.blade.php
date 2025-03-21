@@ -70,7 +70,7 @@
                   <tr>
                     <td width="10%" class="text-center"><b>SI No</b></td>
                     <td width="15%" class="text-center"><b>Course Name</b></td>
-                    <td width="15%" class="text-center"><b>Semester</b></td>                   
+                    <td width="15%" class="text-center"><b>{{ __('adminstaticword.Semester') }}</b></td>                   
                     <td width="10%" class="text-center"><b>Action</b></td>
                   </tr>
                   @foreach($course_list as $course)

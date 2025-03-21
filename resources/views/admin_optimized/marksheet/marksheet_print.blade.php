@@ -19,7 +19,7 @@ $client_info = App\ClientModel::getPerInfo();
       <tbody>
         <tr>
           <td colspan="2"><b>Programme:</b> {{ $program->name ?? 'N/A' }}</td>
-          <td><b>Semester:</b> {{ $semester->name ?? 'N/A' }}</td>
+          <td><b>{{ __('adminstaticword.Semester') }}:</b> {{ $semester->name ?? 'N/A' }}</td>
         </tr>
         <tr>
           <td colspan="2"><b>Name:</b> {{ $marksheet->user_name ?? 'N/A' }}</td>
