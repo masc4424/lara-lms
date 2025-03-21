@@ -835,8 +835,25 @@ class UniversityProgramController extends Controller
               $insertId_acc = $data_acc->po_account_id;
               ActivityLog::create_activity_log('create', 'PO Account', $insertId_acc);
 
+
+              $results = PoProgramModel::where('university_program_id',$university_program_id)->where('client_id', '=' , Auth::User()->client_id)
+                                ->orderBy('po_program_id','desc')->limit(1)->first();
+
+
+                            if((isset($results->po_order)) && ($results->po_order > 0))
+                            {
+                            $ore = $results->po_order;
+                            }
+                            else
+                            {
+                            $ore = 0;
+                            }
+                            $po_new_order = ($ore + 1);
+                            //$new_name = 'CO' . $po_new_order;
+
               $input = array(
               'po_id'                => $data->po_id,
+              'po_order'             => $po_new_order,
               'university_program_id' => $university_program_id,
               'client_id'           => Auth::User()->client_id,
               'created_by'          => Auth::User()->id,
@@ -884,7 +901,8 @@ class UniversityProgramController extends Controller
       $po_new_order = ($ore + 1);
 
       //$po_new_order = ($results->po_order + 1);
-      $new_name = 'PSO' . $po_new_order;
+      //$new_name = 'PSO' . $po_new_order;
+      $new_name = 'PSO';
       $this->data['name'] = $new_name;
       $this->data['po_order'] = $po_new_order;
 

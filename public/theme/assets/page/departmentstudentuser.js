@@ -5,11 +5,19 @@ $(function () {
       page = $('.card-datatable').data('page'),
       ajaxUrl = $('.card-datatable').data('ajax-url');
   
-  if (dt_ajax_table.length) {
+  if ($(dt_ajax_table).length) {
     var config = {
       processing: true,
       serverSide: true,
-      url: ajaxUrl,
+      ajax: {
+        url: ajaxUrl,
+        data: function(d) {
+          d.email = $('#email').val();
+          d.program_id = $('#program_id').val();
+          d.mobile_no = $('#mobile_no').val();
+          d.datatable = true;
+        }
+      },
       language: {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
@@ -17,10 +25,9 @@ $(function () {
         {data: 'full_name', name: 'full_name', width: '25%'},
         {data: 'email', name: 'email', width: '15%'},
         {data: 'semester', name: 'semester', width: '15%'},
-        
         {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
       ],
-      columnDefs  : [
+      columnDefs: [
         // {
         //   targets: 0,
         //   searchable: false,
@@ -33,26 +40,62 @@ $(function () {
         //     selectAllRender: '<input type="checkbox" class="form-check-input">'
         //   }
         // },
-        
       ],
       order: [],
       select: {
         style: 'multi',
         selector: 'td:first-child .dt-checkboxes'
-      }
+      },
+      dom: '<"card-header flex-column flex-md-row"<"head-label text-center"><"dt-action-buttons text-end pt-3 pt-md-0"B>><"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-center justify-content-md-end"f>>t<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+      buttons: [
+        {
+          extend: 'collection',
+          className: 'btn btn-label-primary dropdown-toggle',
+          text: '<i class="ti ti-file-export me-sm-1"></i> <span class="d-none d-sm-inline-block">Export</span>',
+          buttons: [
+            {
+              extend: 'csv',
+              text: '<i class="ti ti-file-text me-1"></i>CSV',
+              className: 'dropdown-item',
+              exportOptions: { columns: [0, 1, 2] }
+            },
+            {
+              extend: 'excel',
+              text: '<i class="ti ti-file-spreadsheet me-1"></i>Excel',
+              className: 'dropdown-item',
+              exportOptions: { columns: [0, 1, 2] }
+            },
+            {
+              extend: 'pdf',
+              text: '<i class="ti ti-file-description me-1"></i>PDF',
+              className: 'dropdown-item',
+              exportOptions: { columns: [0, 1, 2] },
+              customize: function (doc) {
+                doc.styles.tableHeader.alignment = 'center';
+                doc.content[1].table.body.forEach(function (row) {
+                  row.forEach(function (cell) {
+                    cell.alignment = 'center';
+                  });
+                });
+                doc.content[1].margin = [80, 20, 80, 20];
+                doc.styles.tableHeader.fontSize = 12;
+                doc.styles.tableHeader.bold = true;
+                doc.content[1].table.widths = ['30%', '30%', '40%'];
+              }
+            }
+          ]
+        }
+      ]
     };
-    loadDT(dt_ajax_table, config);
+    
+    // Direct initialization instead of loadDT
+    var table = $(dt_ajax_table).DataTable(config);
+    
+    // For search button
+    $(document).on('click', '#search', function() {
+      table.ajax.reload();
+    });
   }
-
-  $(document).on('click', '#search', function() {
-    config.data = {
-      email: $('#email').val(),
-      program_id : $('#program_id').val(),
-      mobile_no : $('#mobile_no').val(),
-      datatable:true
-    };
-    loadDT(dt_ajax_table, config);
-  });
 
   // Change Status
   $(document).on('click', '.change-status', function() {

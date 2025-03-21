@@ -1503,4 +1503,5 @@ return [
     'Elective' => 'Elective',
 
     'continue'=>'continue',
+    'Continue'=>'Continue',
 ];

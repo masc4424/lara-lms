@@ -393,6 +393,31 @@ class MasterSetupController extends Controller
                 $btn .='';
 
             }
+            else if($header_code=='master_setup_po') {
+
+
+                $btn .='<a href="'.route("master_setup.add_new_po",[$row->degree_type_id]).'" class="dropdown-item">Add PO</a>';
+               // $btn .='<a href="'.route("master_setup.delete_all_po_by_degree_type",[$row->degree_type_id]).'" class="dropdown-item">Delete</a>';
+
+                $btn .='<form class="form-delete-for-allpo-by-degree" id="form_delete_'.$row->degree_type_id.'" data-title="'.$row->degree_type_name.'" action="'.route("master_setup.delete_all_po_by_degree_type",$row->degree_type_id).'" method="post">
+                    '.csrf_field().'
+                    <input type="hidden" name="header_code" value="'.$master_setup->code.'">
+                    <input type="hidden" name="degree_type_name" value="'.$row->degree_type_name.'">
+                    <input type="hidden" name="degree_type_id" value="'.$row->degree_type_id.'">
+                    <button type="submit" class="dropdown-item text-danger">Delete</button>
+                    </form>
+                  </div>';
+
+                // $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->degree_type_id.'" data-action="'.route('master_setup.change_status_po').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
+                // $btn .='<form class="form-delete" id="form_delete_'.$row->degree_type_id.'" data-title="'.$row->degree_type_name.'" action="'.route("master_setup.delete_po",$row->degree_type_id).'" method="post">
+                //     '.csrf_field().'
+                //     <input type="hidden" name="header_code" value="'.$master_setup->code.'">
+                //     <button type="submit" class="dropdown-item text-danger">Delete</button>
+                //     </form>
+                //   </div>';
+                $btn .='';
+
+            }
             else
             {
 
@@ -446,7 +471,11 @@ class MasterSetupController extends Controller
                   $btn .='<a href="'.route("master_setup.details",[$master_setup->id,$row->$primary_key]).'" class="dropdown-item">View Details</a>';
                 }
 
-                $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->$primary_key.'" data-action="'.route('master_setup.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
+                if($header_code=='master_setup_degree_type') {
+                  $btn .='<a href="javascript:void(0);" class="dropdown-item form-open" data-action="'.route('master_setup.assignedCourseTypeToDegreeType',$row->$primary_key).'" data-title="Course Type Mapping">Course Type Mapping</a><div class="dropdown-divider"></div>';
+                }
+
+                $btn .='<a href="javascript:void(0);" class="dropdown-item change-status" data-id="'.$row->$primary_key.'" data-action="'.route('master_setup.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
                 if($header_code!='omp')
                 {
                   $btn .='<div class="dropdown-divider"></div>
@@ -1158,5 +1187,57 @@ class MasterSetupController extends Controller
                       return back();
               }
       }
-  } 
+  }
+  
+  public function assignedCourseTypeToDegreeType(Request $request, $id)
+  {
+    if($request->isMethod('post')) {
+			$rule  =  array(
+				'course_types' => 'required|array',
+			);
+			$validator = Validator::make($request->all(),$rule);
+			if($validator->fails()) {
+				return \Response::json(['errors'=>$validator->errors()]);
+			} else {
+				DB::beginTransaction();
+				try {
+          $course_types = $request->input('course_types', []); // Get selected checkboxes
+
+          // Step 1: Insert or update selected degrees
+          $upsertData = [];
+          foreach ($course_types as $course_type) {
+            $upsertData[] = [
+              'course_type_id'  => $course_type,
+              'degree_type_id'  => $id,
+              'client_id'       => Auth::User()->client_id,
+              'created_by'      => Auth::User()->id,
+              'updated_by'      => Auth::User()->id
+            ];
+          }
+          // Use upsert to insert or update records
+          DB::table('adm_tran_coursetype_degreetype_mapping')->upsert($upsertData, ['client_id', 'degree_type_id', 'course_type_id'],['updated_by']);
+
+          // Step 2: Delete degrees that were unchecked
+          DB::table('adm_tran_coursetype_degreetype_mapping')->where('client_id', Auth::User()->client_id)->where('degree_type_id', $id)->whereNotIn('course_type_id', $course_types)->delete();
+					DB::commit();
+					return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>'Degree Type']), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>'Course Type Mapping'])]);
+				}
+				catch(Exception $e) {
+					DB::rollback(); 
+					return back();
+				}
+			}
+		} else {
+      $this->data['course_types'] = DB::table('adm_mst_course_type as ct')
+                                      ->leftJoin('adm_tran_coursetype_degreetype_mapping as cdm',function($join) use($id){
+                                        $join->on('cdm.course_type_id','=','ct.course_type_id')
+                                            ->where('cdm.client_id',Auth::User()->client_id)
+                                            ->where('cdm.degree_type_id',$id);
+                                      })
+                                      ->where('ct.client_id',Auth::User()->client_id)
+                                      ->orderBy('ct.name','asc')->get(['ct.course_type_id','ct.name','cdm.coursetype_degreetype_mapping_id']);
+			$formHtml = view(theme_admin.'.master_setup.coursetype_degreetype_mapping', $this->data)->render();
+			return \Response::json(['html'=>$formHtml, 'action'=>route('master_setup.assignedCourseTypeToDegreeType',$id)]);
+		}
+  }
 }

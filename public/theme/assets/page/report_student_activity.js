@@ -103,6 +103,9 @@ $(function () {
                       if (item.classList !== undefined && item.classList.contains('user-name')) {
                         //result = result + item.lastChild.firstChild.textContent;
                         result = result + item.querySelector('.emp_name').textContent;
+                      } else if (item.classList !== undefined && item.classList.contains('chart-progress')) {
+                        // Extract the percentage value from data-series attribute
+                        result = result + item.getAttribute('data-series') + '%';
                       } else if (item.innerText === undefined) {
                         result = result + item.textContent;
                       } else result = result + item.innerText;
@@ -110,6 +113,19 @@ $(function () {
                     return result;
                   }
                 }
+              },
+              customize: function(doc) {
+                // Center align the "Total Classes Attended" column (index 2)
+                doc.content[1].table.body.forEach(function(row) {
+                  // Apply 'center' alignment to the third column (index 2)
+                  if (row[2]) {
+                    row[2].alignment = 'center';
+                  }
+                });
+                
+                // Also center the header for consistency
+                doc.content[1].table.headerRows = 1;
+                doc.content[1].table.body[0][2].alignment = 'center';
               }
             },
           ]
