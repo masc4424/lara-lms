@@ -33,7 +33,7 @@
           <th>Reg No</th>
           <th>Program</th>
           <th>Term</th>
-          <th>semester</th>
+          <th>{{ __('adminstaticword.Semester') }}</th>
           <th>Require Course</th>
           <th>Allocated Course</th>
           <th>Tally result of core</th>

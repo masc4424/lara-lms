@@ -71,7 +71,7 @@
                           <td>{{$value_2->full_name}}</td>
                           <td>{{$value_2->email}}</td>
                           <td>
-                            <select  name="student_registration_data[program_id][]" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="Select semester">
+                            <select  name="student_registration_data[program_id][]" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Semester') }}">
                             @foreach($programs as $program)
                               @if(!in_array($program->program_id,explode(',',$value_2->already_reg_program_id)))
                               <option value="{{$program->program_id}}">{{$program->name}}</option>

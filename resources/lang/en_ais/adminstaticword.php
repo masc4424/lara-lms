@@ -857,8 +857,8 @@ return [
     'Program' => 'Classes',   
     'Programs' => 'Classes',
     'university_program' => 'Classes',
-    'Semester'=>'Semester',
-    'Semesters'=>'Semesters',  
+    'Semester'=>'Term Category',
+    'Semesters'=>'Term Categories',  
     'Students'=>'Students',
     'Choose' => 'Choose',
     'Document' => 'Document',
@@ -1122,7 +1122,7 @@ return [
     'Theory'=>'External',
     'Present'=>'Present',
     'Absent'=>'Absent',
-    'Semester'=>'Semester',
+    'Semester'=>'Term Category',
     'Award' =>'Level Of Study',
     "course" => "Subject",
     "Marksheet" => "Marksheet",
@@ -1328,6 +1328,8 @@ return [
     'Done' => 'Done',
     'Domain' => 'Domain',
     'Identification_Number' => 'Identification Number',
+    'Actual' => 'Actual',
+    'SemesterType' => 'Term Type',
 
     'continue'=>'continue',
 ];

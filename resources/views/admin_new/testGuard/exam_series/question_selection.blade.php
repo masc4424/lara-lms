@@ -225,7 +225,7 @@
                                   </div>
 
                                   <div class="col-md-3 mb-3">
-                                    <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id" data-allow-clear="true" data-placeholder="All Semesters" style="width:100%" data-next-url="{{route('ajax.program_term_mst_course')}}">
+                                    <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id" data-allow-clear="true" data-placeholder="All {{ __('adminstaticword.Semesters') }}" style="width:100%" data-next-url="{{route('ajax.program_term_mst_course')}}">
                                       <option value="">Programme</option>
                       
                                       @foreach($programs as $value)

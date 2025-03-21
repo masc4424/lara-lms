@@ -117,7 +117,7 @@
         <tr>
           <th>{{ __('adminstaticword.Name') }}</th>
           <th>{{ __('adminstaticword.Email') }}</th>
-          <th>Semester</th>
+          <th>{{ __('adminstaticword.Semester') }}</th>
           <th>{{ __('adminstaticword.Role') }}</th>
         </tr>
       </thead>

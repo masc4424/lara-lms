@@ -136,7 +136,7 @@
                   @empty
                   @endforelse
                   <tr>
-                    <td><b>Semester Total</b></td>
+                    <td><b>{{ __('adminstaticword.Semester') }} Total</b></td>
                     <td></td>
                     <td>{{ $semesterTotals[$semester] ?? 0 }}</td>
                     <td>{{ $semesterMarksTotals[$semester] ?? 0 }}</td>
