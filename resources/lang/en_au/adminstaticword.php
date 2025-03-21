@@ -1386,9 +1386,11 @@ return [
     'Identification_Number' => 'Registration Number',
 
     'continue'=>'continue',
+    'Continue'=>'Continue',
 
     'Actual' => 'Actual',
     'SemesterType' => 'Term Type',
+    'Elective' => 'Elective',
 
 
 

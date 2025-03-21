@@ -917,5 +917,20 @@ class CourseMasterController extends Controller
     ob_start();
     return Excel::download(new CourseMasterReportExport($request), $file_name, \Maatwebsite\Excel\Excel::XLS);
   }
+  public function getDetails(Request $request)
+{
+    $courseTypeId = $request->input('course_type_id');
+    $courseType = CourseTypeModel::where('course_type_id', $courseTypeId)
+                                 ->where('client_id', Auth::User()->client_id)
+                                 ->first();
+    
+    if ($courseType) {
+        return response()->json([
+            'is_elective' => $courseType->is_elective
+        ]);
+    }
+    
+    return response()->json(['error' => 'Course type not found'], 404);
+}
 
 }

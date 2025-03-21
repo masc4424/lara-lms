@@ -1093,7 +1093,7 @@ function loadDT(table_id, config)
   if(typeof config.paging === "undefined") config.paging = true;
   if(typeof config.lengthChange === "undefined") config.lengthChange = true;
   if(typeof config.ordering === "undefined") config.ordering = true;
-  
+  if(typeof config.processing === "undefined") config.processing = true;
   dtTable = $(table_id).dataTable({
     ajax: {
       url: config.url,
@@ -1104,7 +1104,7 @@ function loadDT(table_id, config)
       }
     },
     lengthMenu: [10, 25, 50, 100, 200, 300, 400, 500],
-    processing    : true,
+    processing    : config.processing,
     serverSide    : true,
     //stateSave     : true,
     scrollX       : true,

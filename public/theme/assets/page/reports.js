@@ -17,6 +17,7 @@ $(function () {
   if (dt_basic_table.length) {
     dt_basic = dt_basic_table.DataTable({
       order: [[1, 'desc']],
+      scrollX: true,
       dom: '<"card-header flex-column flex-md-row"<"head-label text-center"><"dt-action-buttons text-end pt-3 pt-md-0"B>><"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-center justify-content-md-end"f>>t<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
       displayLength: 10,
       lengthMenu: [10, 25, 50, 75, 100, 200],
@@ -102,6 +103,33 @@ $(function () {
                     return result;
                   }
                 }
+              },
+              customize: function (doc) {
+                doc.pageOrientation = 'landscape'; // Sets page to landscape mode
+                doc.pageSize = 'A4'; // Increases page size to fit more content
+                doc.defaultStyle.fontSize = 9; // Reduces font size for better fit
+                doc.styles.tableHeader.fontSize = 10; // Adjusts header font size
+                // Center-align headers
+                doc.styles.tableHeader.alignment = 'center';
+
+                // Center-align table content
+                doc.content[1].table.body.forEach(function (row) {
+                    row.forEach(function (cell) {
+                        cell.alignment = 'center';
+                    });
+                });
+                // Auto-adjust column widths
+                let tableWidth = doc.content[1].table.widths;
+                if (tableWidth) {
+                  doc.content[1].table.widths = Array(tableWidth.length).fill('*'); // Distribute width evenly
+                }
+                // Center the entire table on the page
+                doc.content[1].layout = 'lightHorizontalLines';
+                doc.content[1].margin = [30, 20, 30, 20]; // Adjust margins
+                doc.content[1].alignment = 'center'; // Center the entire table
+                
+                // Make sure the page has enough space
+                doc.content[1].table.widths = Array(doc.content[1].table.body[0].length).fill('auto');
               }
             },
           ]
