@@ -92,9 +92,16 @@ class CourseOutcomesController extends Controller
             'pop.po_program_id',
             'co_po.points',
             'co.description as co_description',
-            'po.description as po_description'
+            'po.description as po_description',
+            'po.is_pso'
         )
-        ->selectRaw('CONCAT("po",pop.po_order) as po_name')
+        //->selectRaw('CONCAT("po",pop.po_order) as po_name')
+        ->selectRaw('
+            CASE 
+                WHEN po.is_pso = "y" THEN CONCAT("pso", pop.po_order)
+                ELSE CONCAT("po", pop.po_order)
+            END as po_name
+        ')
         ->selectRaw('CONCAT("CO",co.co_order) as co_name')
         //->orderBy('po.is_pso', 'asc')
         //->orderBy('po.po_id', 'asc')

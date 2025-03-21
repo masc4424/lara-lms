@@ -160,7 +160,7 @@ class CourseController extends Controller
         $join->on('ps.user_id', '=', 'course_students.user_id')
              ->on('up.university_program_id', '=', 'ps.university_program_id')
              ->on('courses.term_id', '=', 'ps.term_id')
-             ->on('upcs.program_id','ps.program_id')
+             //->on('upcs.program_id','ps.program_id')
              ->where('ps.user_id', '=', Auth::User()->id);
     })
     

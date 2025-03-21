@@ -37,9 +37,11 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4">
       <h4 class="card-header">{{ __('adminstaticword.SemesterGradeCard') }}</h4>
-      <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
-        <a href="{{route('grading-certificate.marksheet.new_marksheet')}}" class="btn btn-primary waves-effect waves-light"> <i class="ti ti-plus me-1"></i>Generate</a>          
-      </div>
+      @if(permissionCheck(['marksheet_generate','All Permission']))
+        <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
+          <a href="{{route('grading-certificate.marksheet.new_marksheet')}}" class="btn btn-primary waves-effect waves-light"> <i class="ti ti-plus me-1"></i>Generate</a>          
+        </div>
+      @endif
     </div>
   </div>
 </div>
@@ -158,9 +160,11 @@
         <h5>No marksheets generated yet!</h5>
           <img class="w-auto" src="{{ url('images/default/Marksheet_1.png') }}" alt="No Marksheet">
       </div>
-      <a href="{{route('grading-certificate.marksheet.new_marksheet')}}" class="btn btn-primary waves-effect waves-light mt-4" title="Add Generate">
-              <i class="ti ti-plus me-1"></i>Generate
-          </a>
+      @if(permissionCheck(['marksheet_generate','All Permission']))
+        <a href="{{route('grading-certificate.marksheet.new_marksheet')}}" class="btn btn-primary waves-effect waves-light mt-4" title="Add Generate">
+            <i class="ti ti-plus me-1"></i>Generate
+        </a>
+      @endif
     </div>
   </div>
 @endif
