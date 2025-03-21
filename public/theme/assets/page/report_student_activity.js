@@ -117,15 +117,24 @@ $(function () {
               customize: function(doc) {
                 // Center align the "Total Classes Attended" column (index 2)
                 doc.content[1].table.body.forEach(function(row) {
-                  // Apply 'center' alignment to the third column (index 2)
-                  if (row[2]) {
-                    row[2].alignment = 'center';
-                  }
+                    // Apply 'center' alignment to the third column (index 2)
+                    if (row[2]) {
+                        row[2].alignment = 'center';
+                    }
                 });
                 
                 // Also center the header for consistency
                 doc.content[1].table.headerRows = 1;
                 doc.content[1].table.body[0][2].alignment = 'center';
+                
+                // Center the entire table on the page
+                doc.content[1].alignment = 'center';
+            
+                // Set margins to center the content
+                doc.pageMargins = [40, 60, 40, 60]; // [left, top, right, bottom]
+                
+                // Optionally, you can set the width of the table to be a percentage of the page width
+                doc.content[1].table.widths = ['*', '*', '*', '*']; // Adjust based on your columns
               }
             },
           ]
