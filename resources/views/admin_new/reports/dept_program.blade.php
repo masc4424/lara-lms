@@ -82,7 +82,7 @@
             <a href="{{route('reports.dept_program')}}" class="btn btn-label-primary waves-effect">
               Reset
             </a>
-            <button type="submit" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">{{ __('adminstaticword.Search') }}</button>
+            
           </div>
         </div>
       </div>

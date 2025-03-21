@@ -44,7 +44,7 @@
                   <select id="status" class="form-control select2" name="status">
                     <option value="">Select Status</option>
                     <option value="a" {{ request()->status == 'a' ? 'selected' : '' }}>Absent</option>
-                    <option value="c" {{ request()->status == 'c' ? 'selected' : '' }}>Completed</option>
+                    <option value="c" {{ request()->status == 'c' ? 'selected' : '' }}>Submitted</option>
                   </select>
                 </div>
               </div>
