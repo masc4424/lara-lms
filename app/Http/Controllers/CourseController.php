@@ -1123,10 +1123,8 @@ class CourseController extends Controller
                             }  
                           })
                          ->leftJoin('users','users.id','cu.user_id')
-                    
                           ->where('cu.client_id',Auth::user()->client_id)
                           ->where('cu.course_id',$id)
-                        
                           ->where(function($con){
                             $con->where('users.status',1)
                             ->orWhereNull('cu.user_id');
@@ -1318,6 +1316,10 @@ class CourseController extends Controller
     })
     ->join('adm_mst_university_program AS up', 'up.university_program_id', '=', 'ps.university_program_id')
     ->join('adm_mst_university_program_course AS upc', 'upc.university_program_id', '=', 'up.university_program_id')
+    ->join('adm_mst_university_program_course_semester as upcs', function ($join) {
+      $join->on('upcs.university_program_course_id', '=', 'upc.university_program_course_id')
+           ->on('ps.program_id', '=', 'upcs.program_id');
+    })
     ->join('courses AS c', function ($join) {
         $join->on('c.mst_courses_id', '=', 'upc.mst_courses_id')
              ->on('ps.term_id', '=', 'c.term_id');

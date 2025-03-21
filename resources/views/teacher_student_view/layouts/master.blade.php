@@ -129,18 +129,22 @@ $client_info = App\ClientModel::getPerInfo();
       .menu-inner-shadow {
     position: relative;
 }
+  #arivooLoader {
+        position: fixed;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+      }
     </style>
-    {{-- <style type="text/css">
-      .app-brand-logo.demo img {
-  width: 40px;
-  height: auto;
-}
-    </style> --}}
     @yield('stylesheets')
   </head>
   <body>
    <div id="arivooLoader">
-      <div class="sk-swing sk-primary w-px-200 h-px-200">
+      <div class="sk-swing sk-primary w-px-50 h-px-50">
         <div class="sk-swing-dot"></div>
         <div class="sk-swing-dot"></div>
       </div>
