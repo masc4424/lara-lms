@@ -1,7 +1,6 @@
 @extends(view_teacher.'/layouts.master')
 @section('breadcrumbs')
 
-@endif
 @endsection
 
 @section('title', __('adminstaticword.New').' '. __('adminstaticword.Assignment_setting'))
@@ -36,7 +35,7 @@ $have_same_marks = isset($examination_configuration_details) ? ($examination_con
     </div>
   </div>
 </div>
-<form id="exam_configuration_form" method="post" action="{{ route('teacher.lesson_plan.assignment_create') }}">
+<form id="exam_configuration_form" method="post" action="{{ route('teacher.lesson_plan.assignment_create', ['mst_courses_id' => $mst_courses_id, 'lesson_plan_id' => $lesson_plan_id]) }}">
 	{{csrf_field()}} 
 	
 	<div id="wizard-validation" class="bs-stepper linear">
@@ -66,7 +65,7 @@ $have_same_marks = isset($examination_configuration_details) ? ($examination_con
 		<div class="bs-stepper-content">
 			<div class="row">
 			<div class="col-md-6 col-xs-12">
-				<input type="hidden" name="exam_type" value="{{$exam_type_arr[$exam_type]}}">
+				<input type="hidden" name="exam_type" value="a">
 				<div class="card card-hover-border-gray mb-3">
 					<div class="card-body">
 						<div class="col-md-12">
