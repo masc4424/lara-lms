@@ -597,7 +597,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::any('/interactive_activity/{mst_courses_id}/{lesson_plan_id}/{tab?}', 'LessonPlanController@interactive_activity')->name('teacher.lesson_plan.interactive_activity');
     Route::any('/pop-quiz/{mst_courses_id}/{lesson_plan_id}', 'LessonPlanController@interactive_activity')->name('teacher.lesson_plan.pop_quiz');
     Route::any('/assignment/{mst_courses_id}/{lesson_plan_id}', 'LessonPlanController@interactive_activity')->name('teacher.lesson_plan.assignment');
-		Route::any('/assignQuestionSelection/{id}/{cid?}/{lid?}/{cofig_dtail_id?}/{type?}','LessonPlanController@assignQuestionSelection')->name('teacher.lesson_plan.assignQuestionSelection');
+		Route::any('/assignQuestionSelection/{mst_course_id}/{lesson_plan_id}/{exam_id?}/{type?}','LessonPlanController@assignQuestionSelection')->name('teacher.lesson_plan.assignQuestionSelection');
 		Route::any('/add-questionSelection/{id}','LessonPlanController@addQuestionSelection')->name('teacher.lesson_plan.addQuestionSelection');
 		Route::get('/getAjaxQuestion/{id}','LessonPlanController@getAjaxQuestion')->name('teacher.lesson_plan.getAjaxQuestion');
 		Route::any('/remove_exam_question/{id}','LessonPlanController@removeExamQuestion')->name('teacher.lesson_plan.removeExamQuestion');
@@ -605,6 +605,11 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 		Route::any('/assignment-create/{mst_courses_id}/{lesson_plan_id}','LessonPlanController@assignment_create')->name('teacher.lesson_plan.assignment_create');
 		Route::get('/exam-configuration','LessonPlanController@examConfiguationAjax')->name('teacher.lesson_plan.examConfiguationAjax');
+
+		Route::get('/createPOPQuiz/{mst_courses_id}/{lesson_plan_id}','LessonPlanController@createPOPQuiz')->name('teacher.lesson_plan.createPOPQuiz');
+
+
+
 	});
 	
 

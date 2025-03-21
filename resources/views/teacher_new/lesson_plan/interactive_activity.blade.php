@@ -52,7 +52,7 @@
     </ul>
 
     <div class="tab-content px-0">
-      @include(view_teacher.'.lesson_plan.' . $tab)
+      {!! $tab_page !!}
     </div> 
   </div>    
 </div>

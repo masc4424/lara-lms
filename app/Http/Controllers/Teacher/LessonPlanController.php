@@ -41,6 +41,7 @@ use App\Models\LessonPlanCourseSession;
 use App\MstCourse;
 use App\CoModel;
 use Illuminate\Support\Facades\Log;
+use App\Models\ExamLessonPlan;
 
 class LessonPlanController extends Controller
 {
@@ -420,18 +421,27 @@ class LessonPlanController extends Controller
       ->first();
 
     $this->data['module_title'] = $moduleTitle->module_title;
+    $this->data['lesson_plan_id'] = $lesson_plan_id;
 
     if ($tab === null) {
       $currentRoute = request()->route()->getName();
       $tab = ($currentRoute === 'teacher.lesson_plan.assignment') ? 'assignment' : 'pop_quiz';
     }
-
+    
     $this->data['mst_courses_id'] = $mst_courses_id;
-    $this->data['segment'] = request()->segment(2);
+    if($tab == "pop_quiz"){
+
+      $this->data['getPopQuiz'] = ExamLessonPlan::getPopQuiz($lesson_plan_id);
+
+      $this->data['tab_page'] = view(view_teacher.'.lesson_plan.pop_quiz', $this->data)->render();
+    } else {
+      $this->data['tab_page'] = view(view_teacher.'.lesson_plan.assignment')->render();
+    }
+
     $this->data['tab'] = $tab;
     $this->data['lesson_plan_id'] = $lesson_plan_id;
  
-    return view(view_teacher.'.lesson_plan.interactive_activity', $this->data)->render();
+    return view(view_teacher.'.lesson_plan.interactive_activity', $this->data);
   }
 
   public function assignment_create(Request $request, $mst_courses_id, $lesson_plan_id){
@@ -643,18 +653,22 @@ class LessonPlanController extends Controller
     return view(view_teacher.'.lesson_plan.assignment_create',$this->data);
   }
 
-  public function assignQuestionSelection(Request $request, $examination_id = null, $cid=null, $lid = null, $examination_configuration_details_id=null, $type=null)
+  public function assignQuestionSelection(Request $request, $mst_courses_id, $lesson_plan_id, $examination_id = null, $type = null)
   {
     //dd($examination_id);
-    $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->find($examination_id);
+    $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id','ec.examination_configuration_id')->where('adm_tran_examination.examination_id', $examination_id)->first();
+
     $examination_configuration_id = $this->data['per_info']->examination_configuration_id;
+    $examination_configuration_details_id = $this->data['per_info']->examination_configuration_details_id;
+    //dd($this->data['per_info']);
+    
 
     if($request->ajax()) {   
     	if($type == 'new')
     	{
 				$examination_configuration_details = ExaminationConfigurationDetailsModel::where('examination_configuration_details_id',$examination_configuration_details_id)->first();
-
-        $marks = $examination_configuration_details->question_marks ? $examination_configuration_details->question_marks : 100;
+        //dd($examination_configuration_details);
+        $marks = isset($examination_configuration_details->question_marks) ? $examination_configuration_details->question_marks : 100;
 
 				$questions = new QuestionModel;
 				if($request->input('library_id'))
@@ -667,7 +681,7 @@ class LessonPlanController extends Controller
 				}
 				$questions = $questions->Join('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id');
 
-				$examination_configuration_id = $examination_configuration_details->examination_configuration_id;
+				//$examination_configuration_id = $examination_configuration_details->examination_configuration_id;
 
 				/*$questions = $questions->Join('adm_mst_examination_configuration as ec',function($join) use($examination_configuration_id){
 				  $join->on('ec.examination_name_id','tqt.examination_name_id')
@@ -678,9 +692,9 @@ class LessonPlanController extends Controller
 				{
 
 				  $questions = $questions->Join('adm_mst_examination_configuration_details as ecd',function($join) use($examination_configuration_details_id){
-				  $join->on('ecd.course_id','tqt.courses_id')
-				  ->where('ecd.examination_configuration_details_id',$examination_configuration_details_id);
-				});
+            $join->on('ecd.course_id','tqt.courses_id')
+            ->where('ecd.examination_configuration_details_id',$examination_configuration_details_id);
+				  });
 
 				}
 
@@ -705,16 +719,16 @@ class LessonPlanController extends Controller
 				  $questions = $questions->where('tqt.question_difficulty_id',$request->input('question_difficulty_id'));
 				}
 
-				if($cid)
-				{
-				  $questions = $questions->where('tqt.courses_id',$cid);
-				}
+				// if($cid)
+				// {
+				//   $questions = $questions->where('tqt.courses_id',$cid);
+				// }
 
         if ($request->input('term_id')) {
           $filteredCourse = DB::table('courses as c')
               ->join('courses as s_c', 'c.mst_courses_id', '=', 's_c.mst_courses_id')
               ->join('adm_trn_term as t', 't.term_id', '=', 's_c.term_id')
-              ->where('c.id', $cid)
+              //->where('c.id', $cid)
               ->where('t.term_id', $request->input('term_id'))
               ->pluck('s_c.id'); 
       
@@ -734,7 +748,7 @@ class LessonPlanController extends Controller
           $questions = $questions->where('adm_tran_question.question_type_id', 6);
         }
 
-        $lebel_result_arr = DB::select('call Child_to_parent_course_structure('.$lid.')');
+        //$lebel_result_arr = DB::select('call Child_to_parent_course_structure('.$lid.')');
 
         // Infuture Needed // Dont delete
 
@@ -775,22 +789,17 @@ class LessonPlanController extends Controller
 
 				//$programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,tqt.marks')->get();
 
-        $programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,if('.$marks.' <> 100,'.$marks.',tqt.marks) as marks')->get(); 
+        $programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,if('.$marks.' <> 100,'.$marks.',tqt.marks) as marks')->groupBy('adm_tran_question.question_id')->get(); 
 
 	      //dd($programs);
 
-	      return DataTables::of($programs)
-	        
+	      return DataTables::of($programs)	        
 	              	->addColumn('marks', function($row){
 	                    $btn = '<input type="text" class="form-control" name="weightage['.$row->question_id.']" value="'.$row->marks.'">';
-
-
-	                    
 	                    return $btn;
 	                })
 	               ->addColumn('question', function($row){
 	                    $btn = Utils::getReadModeStrOnly(strip_tags($row->question_db)).'</div>';
-	                    
 	                    return $btn;
 	                })
 	              ->addColumn('action', function($row){
@@ -804,8 +813,7 @@ class LessonPlanController extends Controller
 	                              <button type="submit" class="dropdown-item text-danger">Delete</button>
 	                              </form>
 	                            </div>
-	                          </div>';
-	                  
+	                          </div>';	                  
 	                  return $btn;
 	              })
 	              ->rawColumns(['action','question','marks'])
@@ -814,9 +822,6 @@ class LessonPlanController extends Controller
       else
       {
         $examination_configuration_details = ExaminationConfigurationDetailsModel::where('examination_configuration_details_id',$examination_configuration_details_id)->first();
-
-
-
 
         $questions = new QuestionModel;
         if($request->input('library_id'))
@@ -827,102 +832,43 @@ class LessonPlanController extends Controller
 
           });
         }
-        $questions = $questions->Join('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id');
+        //$questions = $questions->Join('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id');
 
-        $examination_configuration_id = $examination_configuration_details->examination_configuration_id;
+        //$examination_configuration_id = $examination_configuration_details->examination_configuration_id;
         /*
         $questions = $questions->Join('adm_mst_examination_configuration as ec',function($join) use($examination_configuration_id){
           $join->on('ec.examination_name_id','tqt.examination_name_id')
           ->where('ec.examination_configuration_id',$examination_configuration_id);
         });
         */
-
-      
-
         $questions = $questions->leftJoin('adm_mst_question_type as qutype','qutype.question_type_id','adm_tran_question.question_type_id');
 
-
-
-        $questions = $questions->leftJoin('adm_tran_examination_question as eq',function($join) use ($examination_id){
+        $questions = $questions->Join('adm_tran_examination_question as eq',function($join) use ($examination_id){
         $join->on('eq.question_id','adm_tran_question.question_id')->where('eq.examination_id',$examination_id);
         });
 
-
-
-
-
         $questions = $questions->whereNotNull('eq.question_id');
-
         $questions = $questions->where('eq.examination_configuration_details_id',$examination_configuration_details_id);
-
-
         if($request->input('question_difficulty_id'))
         {
           $questions = $questions->where('tqt.question_difficulty_id',$request->input('question_difficulty_id'));
         }
-
         if($request->input('course_id'))
         {
 
           $questions = $questions->where('tqt.courses_id',$request->input('course_id'));
         }
-
-
-
         if($request->input('question_type_id'))
         {
           $questions = $questions->where('adm_tran_question.question_type_id',$request->input('question_type_id'));
         }
 
-
-        /*question label checking*/
-        if($request->input('label0'))
-        {
-          $questions =$questions->where('tqt.label-0',$request->input('label0'));
-        }
-        if($request->input('label1'))
-        {
-          $questions =$questions->where('tqt.label-1',$request->input('label1'));
-        }
-        if($request->input('label2'))
-        {
-          $questions =$questions->where('tqt.label-2',$request->input('label2'));
-        }
-        if($request->input('label3'))
-        {
-          $questions =$questions->where('tqt.label-3',$request->input('label3'));
-        }
-        if($request->input('label4'))
-        {
-          $questions =$questions->where('tqt.label-4',$request->input('label4'));
-        }
-        if($request->input('label5'))
-        {
-          $questions =$questions->where('tqt.label-5',$request->input('label5'));
-        }
-        if($request->input('label6'))
-        {
-          $questions =$questions->where('tqt.label-6',$request->input('label6'));
-        }
-        if($request->input('label7'))
-        {
-          $questions =$questions->where('tqt.label-7',$request->input('label7'));
-        }
-
-
-        $programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,eq.examination_question_id,eq.weightage as marks')->get(); //tqt.marks,
-
-
-
-      
+        $programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,eq.examination_question_id,eq.weightage as marks')->get(); //tqt.marks,      
 
         return DataTables::of($programs)
 	              ->addIndexColumn()
 	              ->addColumn('checkbox', function($row){
-	                    $btn = '<input type="checkbox" class="form-check-input all_select" name="question_id['.$row->question_id.']" value="'.$row->question_id.'">';
-
-
-	                    
+	                    $btn = '<input type="checkbox" class="form-check-input all_select" name="question_id['.$row->question_id.']" value="'.$row->question_id.'">';	                    
 	                    return $btn;
 	                })	              
 	               ->addColumn('question', function($row){
@@ -948,8 +894,6 @@ class LessonPlanController extends Controller
           })
           ->rawColumns(['action','checkbox','question'])
           ->make(true);
-
-
       }        
 
 
@@ -961,28 +905,7 @@ class LessonPlanController extends Controller
       //dd($request->all());
       $validator = Validator::make($request->all(), [
         'examination_id' => 'required',
-        "lid" => 'required',
       ]);
-
-
-      $validator->after(function ($validator) use($examination_id,$examination_configuration_id)
-      {
-
-        $group_question = ExaminationConfigurationDetailsModel::getGroupQuestion($examination_configuration_id,$examination_id);
-
-        $examination_configuration_details_get = ExaminationConfigurationDetailsModel::where('examination_configuration_id',$examination_configuration_id)->get();
-        foreach ($examination_configuration_details_get as $key_psd => $value_psd) {
-
-          if($value_psd->total_number_question != count($group_question[$value_psd->examination_configuration_details_id]))
-          {
-            $validator->errors()->add('question_count', 'Please assign the required no of questions before generating the exam');
-
-          }
-        }
-
-        
-      });
-
       
       if ($validator->fails()) {
         if($request->ajax())
@@ -994,12 +917,7 @@ class LessonPlanController extends Controller
           ]);
         }
         else
-        {
-
-          // Session::flash('error',trans('flash.AddErorr'));
-          // return redirect(Route('library'));
-
-          
+        {          
           return redirect()
           ->back()
           ->withErrors($validator)
@@ -1011,37 +929,30 @@ class LessonPlanController extends Controller
       try {
         
           $courseSubject=[
-            'is_examination_paper_generate'=>'on',
+            'pop_quiz_status'=>'c',
+            'pop_quiz_duration' => $request->duration,
             'client_id'=>Auth::User()->client_id,
             'created_by'=>Auth::User()->id
           ];
        
         $ExaminationQuestionId = ExaminationModel::where('examination_id',$examination_id)->update($courseSubject);
 
-
-
-
         if($ExaminationQuestionId)
         {
           // Course content logic //
-
           //$sp_call = DB::select("CALL 	cour_exam_examascontain($examination_id, ".$request->input('cid').",  )",array($examination_id, $request->input('cid'), $request->input('lid'), Auth::User()->id));
-          $cid = $request->input("cid");
+          /*id = $request->input("cid");
           $lid = $request->input("lid");
           $created_by = Auth::User()->id;
-
-
           $exam_course_exam = DB::select('call cour_exam_examascontain('.$examination_id.','.$cid.','.$lid.','.Auth::User()->id.')');
-
           $updateDate = DB::table('adm_tran_examination as ate')
                       ->join('adm_mst_examination_configuration as amec', 'ate.exam_configuration_id', '=', 'amec.examination_configuration_id')
                       ->where('ate.examination_id', $examination_id)
                       ->update([
                           'ate.start_time' => DB::raw('amec.publish_date'),
                           'ate.end_at' => DB::raw('amec.end_date')
-                      ]);
-
-         
+                      ]); 
+          */      
 
           DB::commit();
 
@@ -1051,14 +962,10 @@ class LessonPlanController extends Controller
           }
           else
           {
-            if($this->data['per_info']->exam_type != "a"){
-               Session::flash('success',"You have successfuly added a quiz");
-            } else {
-              Session::flash('success',"You have successfuly added a Assignment");
-            }
-            return redirect(Route('teacher.lesson_plan.create',$cid));
+            Session::flash('success',"You have successfuly added a quiz");
+            return redirect(Route('teacher.lesson_plan.pop_quiz', [$mst_courses_id,$lesson_plan_id]));
           }
-         
+
         }
         else
         {
@@ -1083,57 +990,42 @@ class LessonPlanController extends Controller
     $this->data['question_difficulty_option'] = QuestionDifficultyModel::getSelectOptionQBank();
     $this->data['course_list'] = Course::getInfo();
     $this->data['library_list']=LibraryModel::getSelectOption();
-
-
-
-
     $this->data['title']="Create new question paper";
+    $this->data['examination_id'] = $examination_id;
+    $this->data['mst_courses_id'] = $mst_courses_id;
+    $this->data['lesson_plan_id'] = $lesson_plan_id;
     
-    $this->data['exam_type'] = $this->data['per_info']->exam_type;
-    $this->data['exam_type_arr'] = ['e'=>'e','q'=>'q','a'=>'a'];
+    //$this->data['exam_type'] = $this->data['per_info']->exam_type;
+    //$this->data['exam_type_arr'] = ['e'=>'e','q'=>'q','a'=>'a'];
 
     $this->data['exam_type_text'] = __('adminstaticword.exam');
 
-    if($this->data['per_info']->exam_type == 'q') {
-      $this->data['exam_type_text'] = __('adminstaticword.Quiz');
-    } else if($this->data['per_info']->exam_type == 'a') {
-      $this->data['exam_type_text'] = __('adminstaticword.Assignment');
-    }
+    // if($this->data['per_info']->exam_type == 'q') {
+    //   $this->data['exam_type_text'] = __('adminstaticword.Quiz');
+    // } else if($this->data['per_info']->exam_type == 'a') {
+    //   $this->data['exam_type_text'] = __('adminstaticword.Assignment');
+    // }
 
 
 
-    $this->data['examination_configuration_details'] = ExaminationConfigurationDetailsModel::where('examination_configuration_id',$this->data['per_info']->examination_configuration_id)->first();
+     $this->data['examination_configuration_details'] = ExaminationConfigurationDetailsModel::where('examination_configuration_id',$this->data['per_info']->examination_configuration_id)->first();
 
+     //dd($this->data['examination_configuration_details']);
 
+     $this->data['examination_configuration_details_get'] = ExaminationConfigurationDetailsModel::where('examination_configuration_id',$this->data['per_info']->examination_configuration_id)->get();
 
-    $this->data['examination_configuration_details_get'] = ExaminationConfigurationDetailsModel::where('examination_configuration_id',$this->data['per_info']->examination_configuration_id)->get();
-
-    if($examination_configuration_details_id == null)
-    {
-    	$examination_configuration_details_id=$this->data['examination_configuration_details']->examination_configuration_details_id;
-
-    }
-
-    $this->data['examination_configuration_details_id']=$examination_configuration_details_id;
-
-
+    $this->data['examination_configuration_details_id'] = $this->data['examination_configuration_details']->examination_configuration_details_id;
 
     $this->data['group_question'] = ExaminationConfigurationDetailsModel::getGroupQuestion($this->data['per_info']->exam_configuration_id,$examination_id);
 
-
-    //dd( count($this->data['group_question'][$this->data['examination_configuration_details_id']]));
-
+    //dd($this->data['group_question']);
 
     $this->data['active'] = count($this->data['group_question'][$this->data['examination_configuration_details_id']]) ? 'assing' : 'new';
+    //dd($this->data['active']);
+    $this->data['dt_ajax_url'] = route('teacher.lesson_plan.assignQuestionSelection',[$mst_courses_id, $lesson_plan_id, $examination_id,'assing']);
 
+    $this->data['dt_ajax_url_new'] = route('teacher.lesson_plan.assignQuestionSelection',[$mst_courses_id, $lesson_plan_id, $examination_id,'new']);
 
-    $this->data['dt_ajax_url'] = route('teacher.lesson_plan.assignQuestionSelection',[$examination_id,$cid,$lid,$examination_configuration_details_id,'assing']);
-
-
-    $this->data['dt_ajax_url_new'] = route('teacher.lesson_plan.assignQuestionSelection',[$examination_id,$cid,$lid,$examination_configuration_details_id,'new']);
-
-    $this->data['cid'] = $cid;
-    $this->data['lid'] = $lid;
     $this->data['terms'] = Terms::getUserTerms('t');
 
     return view(view_teacher.'.lesson_plan.question_selection',$this->data);
@@ -1188,9 +1080,11 @@ class LessonPlanController extends Controller
       }
       DB::beginTransaction();
       try {
-        $examination_id =$this->data['examination_configuration']->examination_id; 
+        $examination_id = $request->input('examination_id');
         $weightage_array = $request->input('weightage');
         $question_id_array = $request->input('question_id');
+
+        //dd($weightage_array);
 
         $cid = $request->input('cid');
         $lid = $request->input('lid');
@@ -1219,22 +1113,25 @@ class LessonPlanController extends Controller
           else
           {
             Session::flash('success',trans('flash.AddedSuccessfully'));
-            return redirect(Route('teacher.lesson_plan.assignQuestionSelection',[$examination_id,$cid,$lid,$examination_configuration_details_id]));
+            return redirect()->back()->with('error', trans('flash.AddErorr'));
+            //return redirect(Route('teacher.lesson_plan.assignQuestionSelection',[$examination_id,$cid,$lid,$examination_configuration_details_id]));
           }
          
         }
         else
         {
           Session::flash('error',trans('flash.AddErorr'));
-          return redirect(Route('teacher.lesson_plan.assignQuestionSelection',[$examination_id,$cid,$lid,$examination_configuration_details_id]));
+          return redirect()->back()->with('error', trans('flash.AddErorr'));
+          //return redirect(Route('teacher.lesson_plan.assignQuestionSelection',[$examination_id,$cid,$lid,$examination_configuration_details_id]));
         }
 
       }
       catch(\Throwable  $e){ 
-     
+        dd($e);
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
-        return redirect(Route('teacher.course_contain_exam_setup'));
+        return redirect()->back()->with('error', trans('flash.AddErorr'));
+        //return redirect(Route('teacher.course_contain_exam_setup'));
       }
 
     }
@@ -1578,4 +1475,82 @@ class LessonPlanController extends Controller
   		return response()->json(array('success' => false, 'html'=>'') );
   	}   
   }
+
+
+
+  public function createPOPQuiz(Request $request, $mst_course_id, $lesson_plan_id)
+  {
+    
+    $client_id = Auth::user()->client_id;
+    try { 
+      $pendingQuiz = ExaminationModel::join('adm_mst_examination_lesson_plan as elp','elp.examination_id','adm_tran_examination.examination_id')->where(['elp.lesson_plan_id' => $lesson_plan_id, 'adm_tran_examination.pop_quiz_status' => 'p'])->first();
+
+      if(isset($pendingQuiz) && !empty($pendingQuiz)){
+        return redirect()->route('teacher.lesson_plan.assignQuestionSelection', [$mst_course_id, $lesson_plan_id, $pendingQuiz->examination_id]);
+      }
+      
+      DB::beginTransaction();      
+      // One configuration will be set predefined statically for POP Quiz.
+      $checkConfig = ExaminationConfigurationModel::where(['is_pop_quiz' => 'y', 'client_id' => 1])->first(); 
+      
+      if(!empty($checkConfig)){
+
+        $getPOPQuiz = ExamLessonPlan::where(['lesson_plan_id' => $lesson_plan_id])->orderBy('examination_lesson_plan_id', 'desc')->first();
+        if(!empty($getPOPQuiz)){
+          $name = $getPOPQuiz->pop_quiz_order_number + 1;
+        } else {
+          $name = 1;
+        }
+
+        $examData = [
+          'examination_name_id'=> 1,
+          'publish_time'=> null,
+          'exam_configuration_id'=> $checkConfig->examination_configuration_id,
+          'exam_type'=>'q',
+          'name'=>'Quiz '.$name,
+          'client_id'=>Auth::User()->client_id,
+          'created_by'=>Auth::User()->id
+        ];
+
+    		//Insert exam data and return insert id
+    		$examId = ExaminationModel::insertGetId($examData);
+
+        if($examId){
+
+          $popQuizData = [
+            'lesson_plan_id'=> $lesson_plan_id,
+            'examination_id'=> $examId,
+            'pop_quiz_order_number'=> $name,
+            'client_id'=>Auth::User()->client_id,
+            'created_by'=>Auth::User()->id
+          ];
+
+          $result = ExamLessonPlan::insertGetId($popQuizData);         
+
+        } 
+
+        if($result){
+          DB::commit();
+          return redirect()->route('teacher.lesson_plan.assignQuestionSelection', [$mst_course_id, $lesson_plan_id, $examId]);
+        } else {
+          Session::flash('error',"MIssing Configuration");
+          return redirect()->back()->with('error', 'MIssing Configuration!');
+        }
+
+      } else {
+        Session::flash('error',"MIssing Configuration");
+        return redirect()->back()->with('error', 'MIssing Configuration!');
+      }
+
+    }
+    catch(\Throwable  $e){
+      DB::rollback(); 
+      Session::flash('error',"MIssing Configuration");
+      return redirect()->back()->with('error', 'MIssing Configuration!');
+    }
+    
+  
+  }
+
+  
 }
