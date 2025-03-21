@@ -214,6 +214,8 @@ Route::middleware(['ip_block'])->group(function () {
 
                         Route::any('/delete_all_po_by_degree_type/{degree_type_id?}','MasterSetupController@delete_all_po_by_degree_type')->name('master_setup.delete_all_po_by_degree_type');
 
+                        Route::any('/assignedCourseTypeToDegreeType/{degree_type_id}','MasterSetupController@assignedCourseTypeToDegreeType')->name('master_setup.assignedCourseTypeToDegreeType');
+
 
                     });
 
@@ -1023,6 +1025,7 @@ Route::middleware(['ip_block'])->group(function () {
                     Route::post('/change-status','CourseMasterController@change_status')->name('course-mst.change_status');
                     Route::any('/destroy/{id}','CourseMasterController@destroy')->name('course-mst.destroy');
                     Route::any('/settings/{id}','CourseMasterController@settings')->name('course.settings');
+                    Route::any('/get_elective_data','CourseMasterController@getDetails')->name('course-mst.getDetails');
 
                     Route::prefix('course-outcomes')->group(function (){
                         Route::any('/{course_id}','CourseMasterController@co')->name('course.co');
@@ -1824,6 +1827,7 @@ Route::middleware(['ip_block'])->group(function () {
                     Route::any('/','ResultProcessController@index')->name('result_process.index');
                     Route::any('/process/{var_examination_schedule_id}','ResultProcessController@process')->name('result_process.process');
                 });
+
 
                 Route::prefix('manual_result_entry')->group(function (){
                     Route::get('/','ManualResultEntryController@index')->name('manual_result_entry.index');

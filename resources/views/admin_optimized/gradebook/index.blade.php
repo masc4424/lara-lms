@@ -210,16 +210,18 @@
 
                         @endphp
 
-                        <td class="d-flex align-items-center">
+                        <td>
+                          <div class="d-flex align-items-center">
                             <img
                             src="{{ asset('images/default/user.png') }}"
                             alt="Theresa Webb"
                             class="rounded-circle me-3"
                             style="width: 20px; height: 20px; object-fit: cover;">
                             <div>
-                            <div>{{$studen_info[0]}}</div>
-                            <small class="text-muted">{{$studen_info[1]}}</small>
+                              <div>{{$studen_info[0]}}</div>
+                              <small class="text-muted">{{$studen_info[1]}}</small>
                             </div>
+                          </div>
                         </td>
 
 

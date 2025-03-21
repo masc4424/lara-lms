@@ -43,7 +43,7 @@
         position: fixed;
         width: 100%;
         height: 100%;
-        background: rgba(255, 255, 255, 0.9);
+        background: rgba(255, 255, 255, 0.2);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -58,7 +58,7 @@
   </head>
   <body>
     <div id="arivooLoader">
-      <div class="sk-swing sk-primary w-px-200 h-px-200">
+      <div class="sk-swing sk-primary w-px-50 h-px-50">
         <div class="sk-swing-dot"></div>
         <div class="sk-swing-dot"></div>
       </div>

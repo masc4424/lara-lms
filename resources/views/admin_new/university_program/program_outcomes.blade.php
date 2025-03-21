@@ -41,9 +41,9 @@
       <h5 class="card-header">{{__('adminstaticword.ProgramOutcomes')}} (PO) <br> <span class="form-label">{{$university_program_name->name}}</span>
       </h5>
       @if(permissionCheck(['po_create','All Permission']))
-  {{--    <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('program.pso.pso_create',$university_program_id)}}"  data-bs-toggle="modal">
+      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('program.pso.pso_create',$university_program_id)}}"  data-bs-toggle="modal">
         <i class="ti ti-plus me-1"></i> PSO
-      </a>  !--}}
+      </a>
       @endif
 
 

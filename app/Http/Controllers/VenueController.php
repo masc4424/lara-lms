@@ -131,6 +131,7 @@ class VenueController extends Controller
           'venue_name' => 'required',
           'code' => 'required',
           'total_capacity' => 'required|numeric|digits_between:1,6',
+          'actual_capacity' => 'required|numeric|lte:total_capacity',
         //  'pin' => 'required|digits:6|regex:/^[0-9]{6}$/',
           
        //   'phone' => 'required|regex:/^[0-9]{10}$/',
@@ -162,6 +163,7 @@ class VenueController extends Controller
             $data->code = $request['code'];
             $data->code_numeric = isset($request['code_numeric']) ? $request['code_numeric'] : '';
             $data->total_capacity = $request['total_capacity'];
+            $data->actual_capacity = $request['actual_capacity'];
             $data->contact_person = isset($request['contact_person']) ? $request['contact_person'] : '';
             $data->phone = isset($request['phone']) ? $request['phone'] : '';
             $data->altenative_phone = isset($request['altenative_phone']) ? $request['altenative_phone'] : '';
@@ -240,6 +242,7 @@ class VenueController extends Controller
           'venue_name' => 'required',
           'code' => 'required',
           'total_capacity' => 'required|numeric|digits_between:1,6',
+          'actual_capacity' => 'required|numeric|lte:total_capacity',
       /*  'venue_name' => 'required',
         'pin' => 'required|digits:6|regex:/^[0-9]{6}$/',
         'total_capacity' => 'required|numeric|digits_between:1,6',
@@ -271,6 +274,7 @@ class VenueController extends Controller
           'venue_name' => 'required',
           'code' => 'required',
           'total_capacity' => 'required|numeric|digits_between:1,6',
+          'actual_capacity' => 'required|numeric|lte:total_capacity',
           ];
 
           $validator = Validator::make($request->all(), $data, []);
@@ -284,6 +288,7 @@ class VenueController extends Controller
           $insertData['code'] = $request->code;
           $insertData['code_numeric'] = $request->code_numeric;
           $insertData['total_capacity'] = $request->total_capacity;
+          $insertData['actual_capacity'] = $request->actual_capacity;
           $insertData['contact_person'] = $request->contact_person;
           $insertData['phone'] = $request->phone;
           $insertData['altenative_phone'] = $request->altenative_phone;

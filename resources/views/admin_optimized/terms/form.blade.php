@@ -14,10 +14,10 @@
   </div>
   <div class="col-md-6">
     <div class="form-group mb-3">
-      <label class="form-label" for="formValidationName">{{ __('adminstaticword.Semester') }} {{__('Type')}} <span class="text-danger">*</span></label>
+      <label class="form-label" for="formValidationName">{{ __('adminstaticword.SemesterType') }} <span class="text-danger">*</span></label>
       <div class="form-group">
-        <select id="semester_type_id" name="semester_type_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Semester') }} {{__('Type')}}" >
-          <option value="">Select {{ __('adminstaticword.Semester') }} {{__('Type')}}</option>
+        <select id="semester_type_id" name="semester_type_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.SemesterType') }}" >
+          <option value="">Select {{ __('adminstaticword.SemesterType') }}</option>
           @foreach($examination_name_list as $key=>$value)
           <option value="{{$value->semester_type_id}}" {{(isset($row) && ($value->semester_type_id==$row->semester_type_id)) ? 'selected="selected"' : ''}}> {{$value->name}}</option>
           @endforeach

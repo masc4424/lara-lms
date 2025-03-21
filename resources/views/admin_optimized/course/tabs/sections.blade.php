@@ -78,8 +78,7 @@
                 <div class="col mb-3">
                   <label for="course_code" class="form-label">Mentor</label>
                   <div class="form-group">
-                    <select id="mentor" name="mentor" class="form-select select2" data-allow-clear="true" data-placeholder="Select"> 
-                      <option value="" selected>Select</option>
+                    <select id="mentor{{$row_key}}" name="mentor" class="form-select select2" data-allow-clear="true" disabled> 
                     </select>
                   </div>
                 </div>
