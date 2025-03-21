@@ -119,8 +119,8 @@ class courseMasterExport implements FromCollection,WithHeadings,WithEvents
             ['columns_name'=>'E','options'=>$award_arr],
             ['columns_name'=>'F','options'=>$course_type_arr],
             ['columns_name'=>'G','options'=>array('Yes')],
-            ['columns_name'=>'O','options'=>'AccountList'],
-            ['columns_name'=>'P','options'=>'DepartmentList'],
+            ['columns_name'=>'K','options'=>'AccountList'],
+            ['columns_name'=>'L','options'=>'DepartmentList'],
           
         ];
 
@@ -146,10 +146,10 @@ class courseMasterExport implements FromCollection,WithHeadings,WithEvents
             'Level Of Study',
             'Course Type',
             'Is Elective Course',
-            'Theory Marks',
-            'Practical Marks',
-            'Viva Marks',
-            'Internal Marks',
+            // 'Theory Marks',
+            // 'Practical Marks',
+            // 'Viva Marks',
+            // 'Internal Marks',
             'L',
             'T',
             'P',
