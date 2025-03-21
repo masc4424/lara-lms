@@ -77,7 +77,7 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                     <label class="form-label mb-0" for="code">
                       {{ __('adminstaticword.Code') }}:<sup class="redstar">*</sup>
                     </label>
-                    <input   name="code" type="text" class="form-control" placeholder="" value="{{$code}}" disabled />
+                    <input   name="code" type="text" class="form-control" placeholder="" value="{{$code}}" />
                   </div>
                 
                   <div class="col-md-6 col-12">

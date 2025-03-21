@@ -87,9 +87,16 @@ class CourseCoPoController extends Controller
             'pop.po_program_id',
             'co_po.points',
             'co.description as co_description',
-            'po.description as po_description'
+            'po.description as po_description',
+            'po.is_pso'
         )
-        ->selectRaw('CONCAT("po",pop.po_order) as po_name')
+        //->selectRaw('CONCAT("po",pop.po_order) as po_name')
+        ->selectRaw('
+            CASE 
+                WHEN po.is_pso = "y" THEN CONCAT("pso", pop.po_order)
+                ELSE CONCAT("po", pop.po_order)
+            END as po_name
+        ')
         ->selectRaw('CONCAT("CO",co.co_order) as co_name')
         //->orderBy('po.is_pso', 'asc')
         //->orderBy('po.po_id', 'asc')
@@ -174,14 +181,38 @@ class CourseCoPoController extends Controller
 
                         foreach($pos as $po_name => $points)
                         {
-                           $po = DB::table('adm_mst_po')
-                           ->join('adm_mst_po_program as pop',function($join) use($university_program_id){
-                            $join->on('adm_mst_po.po_id','pop.po_id')
-                            ->where('pop.university_program_id',$university_program_id);
+                          if(strpos($po_name, 'po') !== false)
+                          {
+                              $po = DB::table('adm_mst_po')
+                             ->join('adm_mst_po_program as pop',function($join) use($university_program_id){
+                              $join->on('adm_mst_po.po_id','pop.po_id')
+                              ->where('pop.university_program_id',$university_program_id);
 
-                           })
-                           ->where('pop.po_order', str_replace('po', '', $po_name))->where('adm_mst_po.client_id', Auth::User()->client_id)->select('adm_mst_po.*','pop.po_program_id')->first();
-                           $po_id = $po->po_id;
+                             })
+                             ->where('pop.po_order', str_replace('po', '', $po_name))->where('adm_mst_po.client_id', Auth::User()->client_id)->select('adm_mst_po.*','pop.po_program_id')->first();
+                             $po_id = $po->po_id;
+                          }
+                          else
+                          {
+                              $po = DB::table('adm_mst_po')
+                             ->join('adm_mst_po_program as pop',function($join) use($university_program_id){
+                              $join->on('adm_mst_po.po_id','pop.po_id')
+                              ->where('pop.university_program_id',$university_program_id);
+
+                             })
+                             ->where('pop.po_order', str_replace('pso', '', $po_name))->where('adm_mst_po.client_id', Auth::User()->client_id)->select('adm_mst_po.*','pop.po_program_id')->first();
+                             $po_id = $po->po_id;
+                          }
+
+
+                           // $po = DB::table('adm_mst_po')
+                           // ->join('adm_mst_po_program as pop',function($join) use($university_program_id){
+                           //  $join->on('adm_mst_po.po_id','pop.po_id')
+                           //  ->where('pop.university_program_id',$university_program_id);
+
+                           // })
+                           // ->where('pop.po_order', str_replace('po', '', $po_name))->where('adm_mst_po.client_id', Auth::User()->client_id)->select('adm_mst_po.*','pop.po_program_id')->first();
+                           // $po_id = $po->po_id;
 
                            /*$po_program = DB::table('adm_mst_po_program')->where('university_program_id', $university_program_id)->where('client_id', Auth::User()->client_id)
                                         ->where('po_id', $po_id)->first();*/
@@ -306,9 +337,16 @@ class CourseCoPoController extends Controller
             'pop.po_program_id',
             'co_po.points',
             'co.description as co_description',
-            'po.description as po_description'
+            'po.description as po_description',
+            'po.is_pso'
         )
-        ->selectRaw('CONCAT("po",pop.po_order) as po_name')
+        //->selectRaw('CONCAT("po",pop.po_order) as po_name')
+         ->selectRaw('
+                        CASE 
+                            WHEN po.is_pso = "y" THEN CONCAT("pso", pop.po_order)
+                            ELSE CONCAT("po", pop.po_order)
+                        END as po_name
+                    ')
         ->selectRaw('CONCAT("CO",co.co_order) as co_name')
         //->orderBy('po.is_pso', 'asc')
        // ->orderBy('po.po_id', 'asc')
