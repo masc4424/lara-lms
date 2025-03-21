@@ -194,6 +194,7 @@ a.btn.btn-primary.btn-xs.waves-effect.waves-light {
             <h6><i class="menu-icon tf-icons ti ti-stack-2"></i>  <span id="eventProgram"></span></h6>
             <h6><i class="menu-icon tf-icons ti ti-book-2"></i>  <span id="eventCourse"></span></h6>
             <h6><i class="menu-icon tf-icons ti ti-chalkboard"></i> <span id="eventSection"></span></h6>
+            <a href="#" class="btn btn-primary"> <i class="ti ti-subtask"></i> Lesson Plan</a>
           </div>
           <div class="clearfix"></div>
         </div>
@@ -220,6 +221,8 @@ let holidays = JSON.parse('<?php echo $holidays ?>');
 <script>
   var zoomPage = "{{ route('teacher.myclass.showMeeting') }}";
   var zoomfstJoin = "{{ route('teacher.routine.join_online_class', ':routine_id') }}";
+  var lessonPlanRoute = "{{ route('teacher.myclass.lessonplan', ':routine_id') }}";
+  
   $(document).on('click', '#joinMeetZoomcalender', function() {
     let routineId = $(this).data('routine_id');
     var zoomJoinUrl = zoomfstJoin.replace(':routine_id', routineId);

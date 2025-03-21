@@ -24,7 +24,7 @@
 @endif
 <div class="row invoice-preview mb-0">
   <div class="d-flex justify-content-between">
-    <h5><a href="{{ route('teacher.view_quiz_review') }}"><i class="text-black fas fa-arrow-left"></i></a>  Understanding basics of physics and its potential </h5>
+    <h5><a href="{{ route('teacher.myclass.lesson_plan.view_quiz_review', ['routine_id' => $routine_id]) }}"><i class="text-black fas fa-arrow-left"></i></a>  Understanding basics of physics and its potential </h5>
   </div>
   <div class="d-flex justify-content-between mt-0 mx-4">
     <h6>12th Feb, 2025 &bull; Student Responses &bull; <span class="text-primary"><b>2 Sections</b></span></h6>
