@@ -456,7 +456,8 @@ class ClientController extends Controller
               'name' => 'required|max:30',
               'active_from' => 'required',
               // 'primary_color' => 'max:25',
-              // 'secondary_color' => 'max:25'  
+              // 'secondary_color' => 'max:25'
+              'code' => 'required'  
           ];
 
           // Define image validation rules
@@ -551,6 +552,7 @@ class ClientController extends Controller
 
         $saveData = [
           'parent_client_id'=>Auth::User()->client_id,
+          'code' => $request->input('code'),
           //'code'=>$getCode,
           'name'=>$request->input('name'),
 
