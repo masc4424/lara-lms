@@ -89,8 +89,8 @@
               </select>
             </div>
             <div class="col-md-3 mb-3">
-              <select id="semester_program_id" name="semester_program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.select')}} {{__('adminstaticword.Semesters')}}">
-                <option value="">{{__('adminstaticword.select')}} {{__('adminstaticword.Semesters')}}</option>     
+              <select id="semester_program_id" name="semester_program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.select')}} {{__('adminstaticword.Semester')}}">
+                <option value="">{{__('adminstaticword.select')}} {{__('adminstaticword.Semester')}}</option>     
               </select>
             </div>
           </div>

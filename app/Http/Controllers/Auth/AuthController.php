@@ -12,6 +12,10 @@ use Socialite;
 use Auth;
 use App\User;
 use File;
+use Laravel\Passport\Token;
+use Laravel\Passport\RefreshToken;
+use Illuminate\Support\Facades\Http;
+use DB;
 
 class AuthController extends Controller
 {
@@ -126,6 +130,7 @@ class AuthController extends Controller
 
     public function callback(Request $request)
     {
+        //dd($request->all());
         // Validate state
         $expectedState = session('oauthState');
         $request->session()->forget('oauthState');
@@ -177,15 +182,58 @@ class AuthController extends Controller
                 $auth  = User::where([
                         'email' => $user->getmail()
                     ])->first();
+               
                 if($auth){
+                    
+                    $getClientDomain = DB::table('adm_mst_client')->where('client_id', $auth->client_id)->first();
+                    //dd($getClientDomain);
+                    
+                    if(isset($getClientDomain) && $getClientDomain->domain != null){
+                        $client_domain = $getClientDomain->domain; 
 
-                    // Update email flag //
-                    $update = User::where('id',$auth->id)->update(['verified' => 1, 'email_verified_at' => date('Y-m-d H:i:s')]);
-                    Auth::login($auth);
-                    return redirect('/');
+                        $email = $auth->email;
+                        $url = $client_domain . '/createUserSecretKey?email=' . urlencode($email);
+                        //dd($url);
+                        $ch = curl_init();
+                        // Set cURL options
+                        curl_setopt($ch, CURLOPT_URL, $url);  // Set the URL with query parameters
+                        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);  // Return the response as a string
+                        curl_setopt($ch, CURLOPT_HTTPHEADER, [
+                            'Accept: application/json',
+                        ]);
+
+                        $response = curl_exec($ch);
+                        //dd($response);
+
+                        // Check for errors
+                        if (curl_errno($ch)) {
+                            //echo 'cURL Error: ' . curl_error($ch);dd(1212);
+                            return redirect()->route('login')->with('error', 'Invalid domain')
+                            ->with('errorDetail', 'Registered domain not found');
+                        }
+                        // Close cURL session
+                        curl_close($ch);
+
+                        $callback_res = json_decode($response, true);
+
+                        //dd($callback_res);
+                        if($callback_res['status']){
+                            $secret_key = $callback_res['data'];
+                            $redirect_url = $client_domain.'/arivoo-callback?token='.$secret_key.'&email='.$auth->email;
+                            return redirect()->away($redirect_url);
+                        } else {
+                            return redirect()->route('login')->with('error', 'Invalid domain')
+                            ->with('errorDetail', 'Registered domain not found');
+                        }
+
+                    } else {
+                        return redirect()->route('login')->with('error', 'Invalid domain')
+                        ->with('errorDetail', 'Registered domain not found');
+                    }
+                    
                 } else {
                     return redirect()->route('login')->with('error', 'Invalid auth state')
-                    ->with('errorDetail', 'These credentials do not match our records.');;
+                    ->with('errorDetail', 'These credentials do not match our records.');
                     
                 }
             }
@@ -201,6 +249,25 @@ class AuthController extends Controller
         ->with('error', $request->query('error'))
         ->with('errorDetail', $request->query('error_description'));
     }
+
+    public function arivooCallback(Request $request)
+    {
+        $token = $request->query('token');
+        $email = $request->query('email');
+        if (!$token) {
+            return redirect()->route('login')->with('error', 'Invalid token');
+        }
+        // Validate the token
+        $authUser = User::where(['email' => $email, 'secret_key' => $token])->first();
+        if ($authUser) {
+            Auth::login($authUser);
+            $remove_key = User::where('id', Auth::user()->id)->update(['secret_key' => null]);
+            return redirect('/dashboard');
+        }
+        return redirect()->route('login')->with('error', 'Invalid authentication token');
+    }
+
+
 
 
 

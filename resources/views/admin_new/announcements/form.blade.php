@@ -42,8 +42,8 @@
             <div class="col-md-4 col-sm-12 mb-3">
               <div class="form-group">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Semester') }} </label>
-                <select id="program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select Semester">
-                  <option value="">Select Semester</option>
+                <select id="program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Semester') }}">
+                  <option value="">Select {{ __('adminstaticword.Semester') }}</option>
                   @foreach ($programs as $program)
                   <option value="{{ $program->program_id }}" {{ (!empty($row->program_id) && $program->program_id==$row->program_id) ? 'selected' : ''}}>{{ $program->name }}</option>
                   @endforeach
