@@ -48,8 +48,12 @@
         <h4 class="card-header"><i class="ti ti-arrow-left me-1 text-muted"></i>{{ __('adminstaticword.New') }} {{ __('adminstaticword.SemesterGradeCard') }}</h4>
       </a>
       <div class="d-flex justify-content-end gap-1">
-        <a href="" class="btn btn-label-secondary print d-none disabled">Print All</a>
-        <a href="javascript:void(0);" class="btn btn-secondary generate_now" data-action="{{ route('grading-certificate.marksheet.generate_marksheet') }}" data-title="student" disabled>Generate Now</a>
+        @if(permissionCheck(['marksheet_print','All Permission']))
+          <a href="" class="btn btn-label-secondary print d-none disabled">Print All</a>
+        @endif
+        @if(permissionCheck(['marksheet_generate','All Permission']))
+          <a href="javascript:void(0);" class="btn btn-secondary generate_now" data-action="{{ route('grading-certificate.marksheet.generate_marksheet') }}" data-title="student" disabled>Generate Now</a>
+        @endif
       </div>
     </div>
   </div>

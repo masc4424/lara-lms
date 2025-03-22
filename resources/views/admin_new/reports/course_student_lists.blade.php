@@ -85,7 +85,7 @@
 @endsection
 @section('scripts')
 <script>
-  var columns = [0,1];
+  var columns = [0,1,2];
   var title = '';
 </script>
 <script src='{{asset(theme."assets/page/reports.js?v=".time())}}'></script>

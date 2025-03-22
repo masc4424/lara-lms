@@ -10,8 +10,8 @@
           </div>
 
           <div id="accordionStyle-inner-{{$key}}" class="accordion-collapse collapse accordion-inner-show  show " data-bs-parent="#accordionStyle{{$key}}" style="">
-            <div class="accordion-body">
-
+            <div class="accordion-body overflow-x-scroll">
+            <div class="table-wrappe">
               <table class="table table-bordered mb-2" border="0" cellpadding="0" cellspacing="0">
                 <thead>
                     <th  class="text-center"><b>CO/PO</b></th>
@@ -51,7 +51,7 @@
                   
                 </tbody>
               </table>
-
+            </div>
               <div class="col-12"> 
                 <button class="btn btn-primary mt-2 mb-3 waves-effect waves-light float-end" type="submit">
                   {{ __('adminstaticword.Update') }}

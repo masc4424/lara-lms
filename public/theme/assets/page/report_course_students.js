@@ -74,7 +74,7 @@ $(function () {
               text: '<i class="ti ti-file-description me-1"></i>Pdf',
               className: 'dropdown-item',
               exportOptions: {
-                columns: columns,
+                columns: [0, 1, 2],
                 // prevent avatar to be display
                 format: {
                   body: function (inner, coldex, rowdex) {
@@ -91,7 +91,28 @@ $(function () {
                     return result;
                   }
                 }
-              }
+              },
+              customize: function (doc) {
+                // Center-align headers
+                doc.styles.tableHeader.alignment = 'center';
+                
+                // Center-align table body
+                doc.content[1].table.body.forEach(function (row) {
+                  row.forEach(function (cell) {
+                    cell.alignment = 'center';
+                  });
+                });
+            
+                // Center the table on the page
+                doc.content[1].margin = [80, 20, 80, 20]; // [left, top, right, bottom] margins
+            
+                // Increase font size and bold headers
+                doc.styles.tableHeader.fontSize = 12;
+                doc.styles.tableHeader.bold = true;
+            
+                // Adjust table width to avoid stretching
+                doc.content[1].table.widths = ['30%', '30%', '40%']; // Adjust column widths
+              }          
             },
           ]
         },
