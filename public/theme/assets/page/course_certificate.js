@@ -115,8 +115,12 @@ $(document).on('submit', '.modal[data-id="commonModal"] form', function(e) {
         window.location.href = response.redirect_url;
       }
     },
-    error: function(XMLHttpRequest, textStatus, errorThrown) {
-      toastr.error("Something went wrong! Please try again");
+    error: function(xhr, textStatus, errorThrown) {
+      if (xhr.responseJSON && xhr.responseJSON.error) {
+        toastr.error(xhr.responseJSON.error);
+      } else {
+        toastr.error("Something went wrong! Please try again");
+      }
     }
   });
 }); 
