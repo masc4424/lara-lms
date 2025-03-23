@@ -84,7 +84,12 @@ class UserController extends BaseController
 			if($request->file('profile_image')) {
 				$file = $request->file('profile_image');
         //Sync with AI
-        $response = AiAttendanceModel::syncProfileImageToAI(Auth::user()->id,$file);
+        if(Auth::user()->user_type == 's') {
+          $identification_number = Auth::user()->identification_number ? Auth::user()->identification_number : Auth::user()->id;
+        } else {
+          $identification_number = Auth::user()->employee_id ? Auth::user()->employee_id : Auth::user()->id;
+        }
+        $response = AiAttendanceModel::syncProfileImageToAI($identification_number,$file);
         if($response['success'])
         {
           //Upload image
