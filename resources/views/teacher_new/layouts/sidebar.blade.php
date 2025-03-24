@@ -136,7 +136,7 @@
       <div data-i18n="Reports & Analytics">Reports & Analytics</div>
     </a>
     <ul class="menu-sub">
-      <li class="menu-item {{ Nav::isRoute('teacher.reports.course_activity') }}">
+      <li class="menu-item {{ Nav::isRoute(['teacher.reports.course_activity', 'teacher.reports.lesson_plan']) }}">
         <a href="{{route('teacher.reports.course_activity')}}" class="menu-link">
           <div data-i18n="{{ __('adminstaticword.CourseActivity') }}">{{ __('adminstaticword.CourseActivity') }}</div>
         </a>
