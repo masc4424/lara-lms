@@ -56,10 +56,14 @@
     </div> 
   </div>    
 </div>
+
+{{-- 
 <div class="mt-2 mb-3 float-end">
   <button type="button" class="btn btn-label-primary waves-effect">Cancel</button>
   <button type="submit" id="saveButton" name="submit" value="submit" class="btn btn-primary waves-effect">Save</button>
 </div>
+--}}
+
 @endsection
 @section('scripts')
 <script src='{{asset(theme."assets/page/teacher/interactive_activity.js")}}'></script>

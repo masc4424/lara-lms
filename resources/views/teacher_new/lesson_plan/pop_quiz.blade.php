@@ -21,7 +21,7 @@
             <div class="d-flex justify-content-between">
               <span class="badge btn bg-label-info mb-2">{{ $val->pop_quiz_duration != null ? $val->pop_quiz_duration : 0 }} mins</span>
               <div class="d-flex justify-content-end gap-2">
-                  <a href="" class="text-black"><i class="ti ti-pencil"></i></a>
+                  <a href="{{route('teacher.lesson_plan.assignQuestionSelection', [$mst_courses_id, $lesson_plan_id, $val->examination_id])}}" class="text-black"><i class="ti ti-pencil"></i></a>
                   <a href="javascript:void(0);" class="text-black"><i class="ti ti-trash"></i></a>
               </div>
             </div>

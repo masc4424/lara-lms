@@ -608,7 +608,8 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 		Route::get('/createPOPQuiz/{mst_courses_id}/{lesson_plan_id}','LessonPlanController@createPOPQuiz')->name('teacher.lesson_plan.createPOPQuiz');
 
-
+		Route::any('/assignQuestionSelectionAssesment/{mst_course_id}/{lesson_plan_id}/{exam_id?}/{type?}','LessonPlanController@assignQuestionSelectionAssesment')->name('teacher.lesson_plan.assignQuestionSelectionAssesment');
+		Route::any('/add-questionSelection-assesment/{id}','LessonPlanController@addQuestionSelectionAssesment')->name('teacher.lesson_plan.addQuestionSelectionAssesment');
 
 	});
 	
