@@ -68,7 +68,7 @@ class AIfaceAttendanceModel extends Model
               ->where('aifa.class_id',$routine_id)
               ->where('aifa.transaction_id',$transaction_id)
               ->whereNotIn('aifa.ext_img_id',$recognizedStudentsIds)
-              ->groupBy('aifa.unrecognized')
+              ->groupBy('aifa.temp_ai_face_attendance_id')
               ->orderBy('aifa.ext_img_id')
               ->select(
                 DB::raw("u.id as user_id"),
