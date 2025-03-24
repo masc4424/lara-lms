@@ -40,7 +40,6 @@ class ReportsContoller extends Controller
 
     public function course_activity(Request $request)
     {
-      $this->data['qparam'] = '';
       $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
       $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
       $this->data['section_id'] = isset($request->section_id) ? $request->section_id : NULL;
