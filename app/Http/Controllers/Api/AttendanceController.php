@@ -142,51 +142,51 @@ class AttendanceController extends BaseController
                 $logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
                 ActivityLog::create_activity_logAPI('create', 'AI Attendance', $logInfo);
                 /*Activity Log End*/
-              }          
-            }
-            $recognizedStudents = AIfaceAttendanceModel::getClassRecognizedStudents($classId);
-            $recognizedStudentsIds = $recognizedStudents->pluck('user_id')->toArray();
-            $unrecognizedStudents = AIfaceAttendanceModel::getClassUnRecognizedStudents($classId, $recognizedStudentsIds);
-            //AIfaceAttendanceModel::where('class_id',$classId)->delete();
-            $this->data['recognized'] = [];
-            $this->data['unrecognized'] = [];
-            foreach($recognizedStudents as $student)
-            {
-              if($student->user_img && ImageHelper::file_exists_check('profile_img/'.$student->user_img)) {
-								$user_img = AWS_PATH_SHOW.'/profile_img/'.$student->user_img;
-							} else {
-								$user_img = NULL;
-							}
-              $this->data['recognized'][] = [
-                "student_id" => (int)$student->user_id,
-                "student_uid" => (string)$student->identification_number,
-                "student_name" => (string)$student->full_name,
-                "student_image" => $user_img,
-                "semester_name" => $student->semester_name,
-                "section_name"=>$student->section_name,
-                "present" => (string)$student->attendence_type
-              ]; 
-            }
-            foreach($unrecognizedStudents as $student)
-            {
-              if($student->user_img && ImageHelper::file_exists_check('profile_img/'.$student->user_img)) {
-								$user_img = AWS_PATH_SHOW.'/profile_img/'.$student->user_img;
-							} else if($student->recognized) {
-								$user_img = $student->recognized;
-							} else {
-                $user_img = $student->unrecognized;
               }
-              $this->data['unrecognized'][] = [
-                "student_id" => (int)$student->user_id,
-                "student_uid" => (string)$student->identification_number,
-                "student_name" => (string)$student->full_name,
-                "student_image" => $user_img,
-                "semester_name" => $student->semester_name,
-                "section_name"=>$student->section_name,
-                "present" => (string)$student->attendence_type
-              ]; 
+              $recognizedStudents = AIfaceAttendanceModel::getClassRecognizedStudents($classId,$random_number);
+              $recognizedStudentsIds = $recognizedStudents->pluck('user_id')->toArray();
+              $unrecognizedStudents = AIfaceAttendanceModel::getClassUnRecognizedStudents($classId, $random_number, $recognizedStudentsIds);
+              //AIfaceAttendanceModel::where('class_id',$classId)->delete();
+              $this->data['recognized'] = [];
+              $this->data['unrecognized'] = [];
+              foreach($recognizedStudents as $student)
+              {
+                if($student->user_img && ImageHelper::file_exists_check('profile_img/'.$student->user_img)) {
+                  $user_img = AWS_PATH_SHOW.'/profile_img/'.$student->user_img;
+                } else {
+                  $user_img = NULL;
+                }
+                $this->data['recognized'][] = [
+                  "student_id" => (int)$student->user_id,
+                  "student_uid" => (string)$student->identification_number,
+                  "student_name" => (string)$student->full_name,
+                  "student_image" => $user_img,
+                  "semester_name" => $student->semester_name,
+                  "section_name"=>$student->section_name,
+                  "present" => (string)$student->attendence_type
+                ]; 
+              }
+              foreach($unrecognizedStudents as $student)
+              {
+                if($student->user_img && ImageHelper::file_exists_check('profile_img/'.$student->user_img)) {
+                  $user_img = AWS_PATH_SHOW.'/profile_img/'.$student->user_img;
+                } else if($student->recognized) {
+                  $user_img = $student->recognized;
+                } else {
+                  $user_img = $student->unrecognized;
+                }
+                $this->data['unrecognized'][] = [
+                  "student_id" => (int)$student->user_id,
+                  "student_uid" => (string)$student->identification_number,
+                  "student_name" => (string)$student->full_name,
+                  "student_image" => $user_img,
+                  "semester_name" => $student->semester_name,
+                  "section_name"=>$student->section_name,
+                  "present" => (string)$student->attendence_type
+                ]; 
+              }
+              return $this->sendResponse($this->data,'', 'array');
             }
-            return $this->sendResponse($this->data,'', 'array');
           }
           else
           {
