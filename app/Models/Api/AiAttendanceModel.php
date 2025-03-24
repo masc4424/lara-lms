@@ -106,12 +106,13 @@ class AiAttendanceModel extends Model
       try {
         if($files)
         {
+          $random_num = rand(0,999);
           //Blank Array of FileName
           $filenames = [];
           foreach ($files as $key => $file) {
             $extension = $file->getClientOriginalExtension();
             // File Name
-            $filenames[] = ($key+1).'.'.$extension;
+            $filenames[] = ($key+1).$random_num.'.'.$extension;
           }
           //Call API to get presigned_url
           $response = $client->post($ai_client->domain.$API_endpoint_pre, [
@@ -132,7 +133,7 @@ class AiAttendanceModel extends Model
             foreach ($files as $key => $file) 
             {
               $extension = $file->getClientOriginalExtension();
-              $filename = ($key+1).'.'.$extension;
+              $filename = ($key+1).$random_num.'.'.$extension;
               $presignedUrl = $urlMap[$filename]['presigned_url'] ?? null;
               if($presignedUrl) {
                 //Upload image into presigned_url
