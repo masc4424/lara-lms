@@ -6,10 +6,10 @@
 </div>
 
 <div class="offcanvas-body mx-0 flex-grow-0 mt-xl-n4">
-  <p class="text-muted">3 Topics & 2 Quizzes</p>
+  <p class="text-muted mt-xxl-n4">3 Topics & 2 Quizzes</p>
   <div class="card mb-3">
-    <div class="card-body d-flex p-2">
-      <small><img src="{{ asset('images/default/user.png') }}" class="avatar avatar-sm rounded-circle img-fluid"></small>
+    <div class="card-body d-flex p-2 align-items-center gap-1">
+      <img src="{{ asset('images/default/user.png') }}" class="avatar avatar-sm rounded-circle img-fluid">
       <b><small>2 topics are left to be covered. Thermo dynamics and advanced kinetic energy & advanced numericals.</small></b>
     </div>
   </div>
@@ -129,7 +129,7 @@
 
   <div class="row">
     <div class="col-md-6 col-sm-12 mb-4">
-        <div class="card">
+        <div class="card shadow-none border">
             <div class="card-body">
                 <div class="d-flex justify-content-between">
                   <span class="badge btn bg-label-info mb-2">2 days</span>
@@ -150,7 +150,7 @@
 
   <div class="row mt-3">
     <div class="col-md-6 col-sm-12 mb-4">
-        <div class="card">
+        <div class="card shadow-none border">
             <div class="card-body">
                 <div class="d-flex justify-content-between">
                     <span class="badge btn bg-label-info mb-2">2 mins</span>
@@ -165,11 +165,10 @@
         </div>
     </div>
     <div class="col-md-6 col-sm-12 mb-4">
-      <div class="card">
+      <div class="card shadow-none border">
           <div class="card-body">
               <div class="d-flex justify-content-between">
-                  <span class="badge btn bg-label-info mb-2">2 mins</span>
-                
+                <span class="badge btn bg-label-info mb-2">2 mins</span> 
               </div>
               <h6 class="card-title">Quiz Title A</h6>
               <span class="mb-1"><i class="text-primary ti ti-book mb-1"></i> 5 questions</span>
