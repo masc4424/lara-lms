@@ -802,14 +802,14 @@
     {{--  @if(permissionCheck(['reports.export_absent_list','All Permission']))  !--}}
       {{-- <li class="menu-item {{ Nav::isRoute('reports.export_absent_list') }}"> --}}
 
-      @if(permissionCheck(['reports.student_course_allocation','All Permission']))  
+      {{-- @if(permissionCheck(['reports.student_course_allocation','All Permission']))  
         <li class="menu-item {{ Nav::isRoute('reports.student_course_allocation') }}">
 
             <a href="{{route('reports.student_course_allocation')}}" class="menu-link">
               <div data-i18n="Student Course Allocation">Student Course Allocation</div>
             </a>
         </li>
-      @endif  
+      @endif  --}}
    
       @if(permissionCheck(['meaning_of_permission','All Permission']))
 
