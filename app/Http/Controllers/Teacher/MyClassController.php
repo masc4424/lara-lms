@@ -97,14 +97,14 @@ class MyClassController extends Controller
                 if (($current_time > $start_time) && ($current_time < $end_time) && $row->date == date('Y-m-d')) {
                     $btn .= '<button href="" class="btn btn-danger p-2 me-2" id="joinMeetingzoom" data-routine_id="' . $row->routine_id . '">Join</button>';
                     if(permissionCheck(['under_development','All Permission'])) {
-                      $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" href="'.route('teacher.myclass.lessonplan_live', $row->routine_id).'">
+                      $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-20" href="'.route('teacher.myclass.lessonplan_live', $row->routine_id).'">
                                   <i class="ti ti-subtask me-1"></i>
                               </a>';
                     }
                 } else {
                     $btn .= '<a href="javascript:void(0);" class="btn btn-secondary me-2">Join</a>';
                     if(permissionCheck(['under_development','All Permission'])) {
-                      $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" href="'.route('teacher.lesson_plan.add_lesson', $row->routine_id).'">
+                      $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-20" href="'.route('teacher.myclass.lessonplan', $row->routine_id).'">
                                   <i class="ti ti-subtask me-1"></i>
                               </a>';
                     }
@@ -183,11 +183,11 @@ class MyClassController extends Controller
 
                           if(permissionCheck(['under_development','All Permission'])) {
                             if (($current_time > $start_time) && ($current_time < $end_time) && Carbon::parse($row->date)->isToday()) {
-                              $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" href="'.route('teacher.myclass.lessonplan_live', $row->routine_id).'">
+                              $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-20" href="'.route('teacher.myclass.lessonplan_live', $row->routine_id).'">
                                     <i class="ti ti-subtask me-1"></i>
                                 </a>';
                             } else {
-                              $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" href="'.route('teacher.myclass.lessonplan', $row->routine_id).'">
+                              $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-20" href="'.route('teacher.myclass.lessonplan', $row->routine_id).'">
                                     <i class="ti ti-subtask me-1"></i>
                                 </a>';
                             }
@@ -555,7 +555,7 @@ class MyClassController extends Controller
                        </a>';
                 if(permissionCheck(['under_development','All Permission'])) {
      
-                  $btn .='<a class="btn btn-sm waves-effect rounded-circle bg-label-success d-flex w-25" 
+                  $btn .='<a class="btn btn-sm waves-effect rounded-circle bg-label-success d-flex w-20" 
                     href="'.route('teacher.routine.completed_lesson_plan',$row->routine_id).'" 
                     style="float: right"><i class="ti ti-subtask"></i>
                   </a>';
@@ -576,7 +576,7 @@ class MyClassController extends Controller
                  $btn .= '<a href="javascript:void(0)" class="btn btn-sm btn-icon text-secondary" data-title="'.$row->title.'"><i class="fa-solid fa-circle-arrow-up fa-2x"></i></a>';
                  
                  if(permissionCheck(['under_development','All Permission'])) {
-                  $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" 
+                  $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-20" 
                       href="'.route('teacher.routine.completed_lesson_plan',$row->routine_id).'" 
                       style="float: right"><i class="ti ti-subtask"></i>
                     </a>';
@@ -599,7 +599,7 @@ class MyClassController extends Controller
                 <i class="fa-solid fa-location-dot fa-2x"></i>
               </a>';
               if(permissionCheck(['under_development','All Permission'])) {
-                $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" 
+                $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-20" 
                               href="'.route('teacher.routine.completed_lesson_plan',$row->routine_id).'" 
                               style="float: right"><i class="ti ti-subtask"></i>
                             </a>';
@@ -734,7 +734,12 @@ class MyClassController extends Controller
       ->leftJoin('adm_tran_lesson_plan_units as lu', 'lp.lesson_plan_id', '=', 'lu.lesson_plan_id')
       ->leftJoin('adm_tran_lesson_plan_blooms_taxonomy as bl', 'lp.lesson_plan_id', '=', 'bl.lesson_plan_id')
       ->join('adm_mst_blooms_taxonomy_level as btl', 'bl.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')
-      ->where('lp.client_id', Auth::user()->client_id)  
+      ->join('adm_mst_routine_lesson_plan_session as rlps', function ($join) use ($routine_id) {
+          $join->on('rlps.teacher_lesson_plan_course_session_id', '=', 'cs.teacher_lesson_plan_course_session_id')
+              ->where('rlps.routine_id', '=', $routine_id)
+              ->where('rlps.is_active', '=', 'y');
+      })
+      ->where('lp.client_id', Auth::user()->client_id)
       ->where('c.id', $routine_details->course_id)
       ->select(
           'lp.lesson_plan_id',
@@ -928,7 +933,12 @@ class MyClassController extends Controller
       ->leftJoin('adm_tran_lesson_plan_units as lu', 'lp.lesson_plan_id', '=', 'lu.lesson_plan_id')
       ->leftJoin('adm_tran_lesson_plan_blooms_taxonomy as bl', 'lp.lesson_plan_id', '=', 'bl.lesson_plan_id')
       ->join('adm_mst_blooms_taxonomy_level as btl', 'bl.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')
-      ->where('lp.client_id', Auth::user()->client_id)  
+      ->join('adm_mst_routine_lesson_plan_session as rlps', function ($join) use ($routine_id) {
+          $join->on('rlps.teacher_lesson_plan_course_session_id', '=', 'cs.teacher_lesson_plan_course_session_id')
+              ->where('rlps.routine_id', '=', $routine_id)
+              ->where('rlps.is_active', '=', 'y');
+      })
+      ->where('lp.client_id', Auth::user()->client_id)
       ->where('c.id', $routine_details->course_id)
       ->select(
           'lp.lesson_plan_id',
@@ -1042,7 +1052,12 @@ class MyClassController extends Controller
       ->leftJoin('adm_tran_lesson_plan_units as lu', 'lp.lesson_plan_id', '=', 'lu.lesson_plan_id')
       ->leftJoin('adm_tran_lesson_plan_blooms_taxonomy as bl', 'lp.lesson_plan_id', '=', 'bl.lesson_plan_id')
       ->join('adm_mst_blooms_taxonomy_level as btl', 'bl.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')
-      ->where('lp.client_id', Auth::user()->client_id)  
+      ->join('adm_mst_routine_lesson_plan_session as rlps', function ($join) use ($routine_id) {
+          $join->on('rlps.teacher_lesson_plan_course_session_id', '=', 'cs.teacher_lesson_plan_course_session_id')
+              ->where('rlps.routine_id', '=', $routine_id)
+              ->where('rlps.is_active', '=', 'y');
+      })
+      ->where('lp.client_id', Auth::user()->client_id)
       ->where('c.id', $routine_details->course_id)
       ->select(
           'lp.lesson_plan_id',

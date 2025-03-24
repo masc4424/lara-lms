@@ -145,7 +145,7 @@ class MyClassController extends Controller
                         if (permissionCheck(['under_development','All Permission'])) {
                           return '<div class="d-flex">
                               <span class="btn btn-secondary me-2 disabled">Join</span>
-                              <a class="align-items-center bg-label-primary btn btn-sm d-flex h-auto rounded-circle w-75 waves-effect" 
+                              <a class="align-items-center bg-label-primary btn btn-sm d-flex h-auto rounded-circle w-25 waves-effect" 
                                  href="' . $lesson_plan_route . '" 
                                  style="float: right"><i class="ti ti-subtask"></i></a>
                           </div>';
@@ -155,7 +155,7 @@ class MyClassController extends Controller
                         if (permissionCheck(['under_development','All Permission'])) {
                           return '<div class="d-flex">
                               <span class="btn btn-secondary me-2 disabled">Join</span>
-                              <a class="align-items-center bg-label-primary btn btn-sm d-flex h-auto rounded-circle w-75 waves-effect" 
+                              <a class="align-items-center bg-label-primary btn btn-sm d-flex h-auto rounded-circle w-25 waves-effect" 
                                 href="' . $lesson_plan_route . '" 
                                 style="float: right"><i class="ti ti-subtask"></i></a>
                           </div>';
