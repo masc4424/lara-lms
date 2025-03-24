@@ -48,6 +48,20 @@
     </select>
   </div>
 </div>
+<div class="col-md-12 mb-3">
+  <div class="form-group">
+    <div class="form-check">
+      @php $is_default = (isset($row) && $row->is_default == 'y') ? true : false; @endphp
+      <input type="checkbox" id="is_default" name="is_default" class="form-check-input" 
+             value="y" {{ $is_default ? 'checked' : '' }} disabled>
+      <label for="is_default" class="form-check-label">{{ __('adminstaticword.Default') }}</label>
+      
+      @if($is_default)
+      <input type="hidden" name="is_default" value="y">
+      @endif
+    </div>
+  </div>
+</div>
 @endif
 @if($header_code == "master_setup_semester_type")
 <div class="col-md-12 mb-3">
@@ -61,6 +75,18 @@
         @endforeach
       @endif
     </select>
+  </div>
+</div>
+@endif
+@if($header_code == "master_setup_course_type")
+<div class="col-md-12 mb-3">
+  <div class="form-group">
+    <div class="form-check">
+      @php $is_elective = (isset($row) && $row->is_elective == 'y') ? true : false; @endphp
+      <input type="checkbox" id="is_elective" name="is_elective" class="form-check-input" 
+             value="y" {{ $is_elective ? 'checked' : '' }}>
+      <label for="is_elective" class="form-check-label">{{ __('adminstaticword.Elective') }}</label>
+    </div>
   </div>
 </div>
 @endif

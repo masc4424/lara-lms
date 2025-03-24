@@ -203,7 +203,7 @@
 <div class="card mt-2 text-center">
   <div class="card-body py-5">
     <h5 class="card-title">No exam report lined up!</h5>
-    <p class="card-text">Please select a Semester, Subject, Course & Exam to view your exam reports !</p>
+    <p class="card-text">Please select a {{ __('adminstaticword.Semester') }}, Subject, Course & Exam to view your exam reports !</p>
   </div>
 </div>
 @endif

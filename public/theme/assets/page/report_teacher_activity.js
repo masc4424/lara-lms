@@ -94,6 +94,21 @@ $(function () {
                     return result;
                   }
                 }
+              },
+              customize: function (doc) {
+                // Center align table headers
+                doc.styles.tableHeader.alignment = 'center';
+                
+                // Center align table body content
+                doc.content[1].table.body.forEach(function(row) {
+                  row.forEach(function(cell) {
+                    cell.alignment = 'center';
+                  });
+                });
+            
+                // Optional: Increase font size and make text bold
+                doc.styles.tableHeader.fontSize = 12;
+                doc.styles.tableHeader.bold = true;
               }
             },
           ]

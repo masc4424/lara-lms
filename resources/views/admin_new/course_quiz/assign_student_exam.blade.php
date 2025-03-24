@@ -80,7 +80,7 @@
                   <div class="d-flex  gap-2 mb-3">
                     <div class="col-md-2">
                       <select id="sort_by_e" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
-                        <option value="">Semester</option>
+                        <option value="">{{ __('adminstaticword.Semester') }}</option>
                       </select>
                     </div>
                     <div class="col-md-2">

@@ -44,7 +44,7 @@
         position: fixed;
         width: 100%;
         height: 100%;
-        background: rgba(255, 255, 255, 0.9);
+        background: rgba(255, 255, 255, 0.2);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -59,13 +59,13 @@
   </head>
   <body>
     <div id="arivooLoader">
-      <div class="sk-swing sk-primary w-px-200 h-px-200">
+      <div class="sk-swing sk-primary w-px-50 h-px-50">
         <div class="sk-swing-dot"></div>
         <div class="sk-swing-dot"></div>
       </div>
     </div>
     <!-- Layout wrapper -->
-    <div class="layout-wrapper layout-content-navbar" id="arivooContent" style="opacity:0.9">
+    <div class="layout-wrapper layout-content-navbar" id="arivooContent" style="opacity:0.7">
       <div class="layout-container">
         <!-- Menu -->
         <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">

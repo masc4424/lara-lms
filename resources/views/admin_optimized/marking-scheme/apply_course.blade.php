@@ -108,7 +108,7 @@
           
           <div class="d-flex gap-3">
             @if(isset($mc_details['non_custom']) && !empty($mc_details['non_custom']))
-            @foreach ($mc_details['non_custom'] as $val)
+            {{-- @foreach ($mc_details['non_custom'] as $val)
               <div class="border card mt-2 shadow-none">
                 <div class="card-body waves-button">
 
@@ -127,7 +127,32 @@
                   </a>
                 </div>
               </div>
-            @endforeach
+            @endforeach --}}
+            <div class="d-flex flex-wrap">
+              @foreach ($mc_details['non_custom'] as $val)
+                <div class="card-wrapper" style="flex: 0 0 auto; margin: 0.5rem;">
+                  <div class="border card shadow-none">
+                    <div class="card-body waves-button d-flex align-items-center">
+                      <div class="me-auto">
+                        @if($val['nevigate_type'] == 'e')
+                          <i class="tf-icons ti ti-clipboard-list"></i> {{$val['exam_type_mame']}}
+                        @elseif($val['nevigate_type'] == 'a')
+                          <i class="tf-icons ti ti-writing-sign"></i> Assignments                  
+                        @else                  
+                          <i class="tf-icons ti ti-clock"></i> Quizzes
+                        @endif
+                      </div>
+                      
+                      <button class="btn btn-sm btn-label-success mx-2">{{$val['weightage']}}%</button>
+                      
+                      <a aria-controls="offcanvasEnd" class="side_modal_open" data-action="{{route("grading-certificate.marking-scheme.scheme-details-info", $val['tran_gc_marking_scheme_id'])}}?nevigate_type={{$val['nevigate_type']}}">
+                        <span class="badge badge-center rounded-pill bg-label-primary"><i class="ti ti-chevron-right"></i></span>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              @endforeach
+            </div>
             
             @endif
 
@@ -141,7 +166,7 @@
           <div class="d-flex gap-3">
 
             @if(isset($mc_details['custom']) && !empty($mc_details['custom']))
-            @foreach ($mc_details['custom'] as $val)
+            {{-- @foreach ($mc_details['custom'] as $val)
             <div class="border card mt-2 shadow-none">              
               <div class="card-body waves-button">
                 <i class="tf-icons ti ti-settings"></i>  {{$val['custom_name']}}
@@ -151,7 +176,26 @@
                 </a>
               </div>
             </div>
-            @endforeach
+            @endforeach --}}
+              <div class="d-flex flex-wrap">
+                @foreach ($mc_details['custom'] as $val)
+                  <div class="card-wrapper" style="flex: 0 0 auto; margin: 0.5rem;">
+                    <div class="border card shadow-none">              
+                      <div class="card-body waves-button d-flex align-items-center">
+                        <div class="me-auto">
+                          <i class="tf-icons ti ti-settings"></i> {{$val['custom_name']}}
+                        </div>
+                        
+                        <button class="btn btn-sm btn-label-success mx-2">{{$val['weightage']}}%</button>
+                        
+                        <a class="side_modal_open" data-action="{{route("grading-certificate.marking-scheme.scheme-details-info", $val['tran_gc_marking_scheme_id'])}}?nevigate_type={{$val['nevigate_type']}}">
+                          <span class="badge badge-center rounded-pill bg-label-primary"><i class="ti ti-chevron-right"></i></span>
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                @endforeach
+              </div>
             @endif
 
            
@@ -282,7 +326,7 @@
                                 <div class="form-group mb-3">
                                   <label for="program_id">{{ __('adminstaticword.Semesters') }}</label>
                                   <select id="program_id" name="program_id" class="form-select select2 required" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
-                                    <option value="">All Semesters</option>
+                                    <option value="">All {{ __('adminstaticword.Semesters') }}</option>
                                     @php $selected_program_id = isset($user_semester_term['program_id']) ? $user_semester_term['program_id'] : old('program_id'); @endphp
                                     @if($semester)
                                       @foreach($semester as $value)
