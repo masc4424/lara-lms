@@ -299,7 +299,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::any('/term','ReportsContoller@term_report')->name('teacher.reports.term');
 		Route::any('/attendance','ReportsContoller@attendance_report')->name('teacher.reports.attendance');
 		Route::any('/class-allotment','ReportsContoller@class_allotment_report')->name('teacher.reports.class_allotment');
-
+		Route::any('/lesson-plan','ReportsContoller@lesson_plan')->name('teacher.reports.lesson_plan');
 
 		Route::prefix('exam')->group(function (){
 				Route::any('/running-exam','ReportsContoller@running_exam')->name('teacher.reports.exam.running');
@@ -563,6 +563,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 			Route::any('/quiz-response/{routine_id}', 'MyClassController@quiz_response')->name('teacher.quiz_response');
 			Route::any('/routine-incomplete/{routine_id}', 'MyClassController@routine_incomplete')->name('teacher.myclass.lesson_plan.routine_incomplete');
 			Route::post('/mark-complete/{routine_id}', 'MyClassController@markComplete')->name('teacher.myclass.lesson_plan.mark_complete');
+			Route::any('/lesson-plan-view/{routine_id?}', 'MyClassController@lessonplan_view')->name('teacher.myclass.lessonplan_view');
 		});
 		
 

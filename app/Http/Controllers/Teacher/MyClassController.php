@@ -1367,4 +1367,12 @@ class MyClassController extends Controller
       }
     }
   }
+
+  public function lessonplan_view(Request $request)
+  {
+    $this->data['title'] = 'My Classes';
+    $this->data['parent_title'] = __('adminstaticword.Routine');
+    $this->data['route_list'] = route('routine.index');
+    return view(view_teacher.'.myclass.lesson_plan_view',$this->data); 
+  }
 }
