@@ -21,7 +21,7 @@
 @endif
 @if($lesson_plan == 0)
     <div class="card text-center mb-3">
-        <div class="card-body d-flex flex-column align-items-center justify-content-center mb-4">
+        <div class="card-body d-flex flex-column align-items-center justify-content-center">
             <h5>No courses found where lesson plans will be created.</h5>
             <img src="{{ asset('images/lesson_plan/Group.png') }}" alt="No {{ __('adminstaticword.Discussions') }} found" class="img-fluid mb-4" style="width: 100px;">
             <p class="mt-2 mb-4">You can create lesson plans for</p>

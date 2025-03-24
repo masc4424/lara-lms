@@ -117,7 +117,9 @@ class MyClassController extends Controller
                   $current_time = str_replace(':', '', date("H:i:s"));
                   $start_time = str_replace(':', '', $row->start_time);
                   $end_time = str_replace(':', '', $row->end_time);
-
+                  $lesson_plan_route = ($current_time > $start_time && $current_time < $end_time) 
+                  ? route('student.routine.live_lesson_plan', $row->routine_id) 
+                  : route('student.routine.pre_lesson_plan', $row->routine_id);
                   if ($row->routine_type == 'on') {
 
                     if(Carbon::parse($row->date)->isToday())
@@ -132,37 +134,41 @@ class MyClassController extends Controller
                         
                         // Append the <a> link if the permission check passes
                         if (permissionCheck(['under_development', 'All Permission'])) {
-                            $output .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" 
-                                        href="' . route('student.routine.live_lesson_plan', $row->routine_id) . '" 
-                                        style="float: right"><i class="ti ti-subtask"></i></a>';
+                          $output .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" 
+                                      href="' . $lesson_plan_route . '" 
+                                      style="float: right"><i class="ti ti-subtask"></i></a>';
                         }
                     
                         return $output; // Return the final concatenated string
                     } 
                       else {
-                        if(permissionCheck(['under_development','All Permission'])) {
+                        if (permissionCheck(['under_development','All Permission'])) {
                           return '<div class="d-flex">
-                            <span class="btn btn-secondary me-2 disabled">Join</span>
-                            <a class= "align-items-center bg-label-primary btn btn-sm d-flex h-auto rounded-circle w-75 waves-effect" href="'.route('student.routine.pre_lesson_plan',$row->routine_id).'" style="float: right"><i class="ti ti-subtask"></i></a>
-                          </div> ';
+                              <span class="btn btn-secondary me-2 disabled">Join</span>
+                              <a class="align-items-center bg-label-primary btn btn-sm d-flex h-auto rounded-circle w-75 waves-effect" 
+                                 href="' . $lesson_plan_route . '" 
+                                 style="float: right"><i class="ti ti-subtask"></i></a>
+                          </div>';
                         }
                       }
                     } else {
-                      if(permissionCheck(['under_development','All Permission'])) {
-
-                     return '<div class="d-flex">
-                      <span class="btn btn-secondary me-2 disabled">Join</span>
-                      <a class= "align-items-center bg-label-primary btn btn-sm d-flex h-auto rounded-circle w-75 waves-effect" href="'.route('student.routine.pre_lesson_plan',$row->routine_id).'" style="float: right"><i class="ti ti-subtask"></i></a>
-                     </div>';
+                        if (permissionCheck(['under_development','All Permission'])) {
+                          return '<div class="d-flex">
+                              <span class="btn btn-secondary me-2 disabled">Join</span>
+                              <a class="align-items-center bg-label-primary btn btn-sm d-flex h-auto rounded-circle w-75 waves-effect" 
+                                href="' . $lesson_plan_route . '" 
+                                style="float: right"><i class="ti ti-subtask"></i></a>
+                          </div>';
+                        }
                       }
-                    }
 
                   } else {
                       $btn = '<div class="d-flex justify-content-between gap-1">
                         <a href="javascript:void(0);" class="btn btn-primary form-open" data-action="'.route("student.myclass.completed.view_location", array($row->routine_header_id, $row->routine_id)).'?type=upcoming">Location</a>';
-                        if(permissionCheck(['under_development','All Permission'])) {
-
-                        $btn .= '<a class= "align-items-center bg-label-primary btn btn-sm d-flex rounded-circle waves-effect" href="'.route('student.routine.pre_lesson_plan',$row->routine_id).'" style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>';
+                        if (permissionCheck(['under_development','All Permission'])) {
+                          $btn .= '<a class="align-items-center bg-label-primary btn btn-sm d-flex rounded-circle waves-effect" 
+                                    href="' . $lesson_plan_route . '" 
+                                    style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>';
                         }
                       $btn .= '</div>';
 
@@ -535,5 +541,178 @@ class MyClassController extends Controller
   {
       session()->forget(['success', 'sdkKey', 'sdkSecret', 'meetingId', 'passWord', 'userId', 'userName', 'role']);
       return response()->json(['success' => true]);
+  }
+
+  public function live_lesson_plan(Request $request, $routine_id)
+  {
+    $routine_details = RoutineModel::join('courses as c', 'c.id', '=', 'adm_tran_routine.course_id')
+      ->join('adm_tran_routine_header as rh', 'rh.routine_header_id', '=', 'adm_tran_routine.routine_header_id')
+      ->where('adm_tran_routine.routine_id', $routine_id)
+      ->select(
+          'adm_tran_routine.*',
+          'c.title as class_name',
+          'rh.routine_type',
+          DB::raw('(SELECT COUNT(DISTINCT section_id) FROM adm_tran_routine_header_section WHERE routine_header_id = rh.routine_header_id) as section_count')
+      )
+      ->first();
+    
+    if ($routine_details) {
+      $routine_details->mode = $routine_details->routine_type == "on" ? 'Online' : 'Offline';
+    }
+
+    $this->data['lesson_plans'] = DB::table('adm_tran_lesson_plan as lp')
+      ->join('adm_tran_teacher_lesson_plan_course_session as cs', 'lp.lesson_plan_id', '=', 'cs.lesson_plan_id')
+      ->join('adm_tran_teacher_lesson_plan_course as tlc', 'cs.teacher_lesson_plan_course_id', '=', 'tlc.teacher_lesson_plan_course_id')
+      ->join('courses as c', 'c.mst_courses_id', '=', 'tlc.mst_courses_id')
+      ->leftJoin('adm_tran_lesson_plan_units as lu', 'lp.lesson_plan_id', '=', 'lu.lesson_plan_id')
+      ->leftJoin('adm_tran_lesson_plan_cos as cos', 'lp.lesson_plan_id', '=', 'cos.lesson_plan_id')
+      ->join('adm_mst_co as amc', 'cos.co_id', '=', 'amc.co_id')
+      ->leftJoin('adm_tran_lesson_plan_blooms_taxonomy as bl', 'lp.lesson_plan_id', '=', 'bl.lesson_plan_id')
+      ->join('adm_mst_blooms_taxonomy_level as btl', 'bl.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')
+      ->where('lp.client_id', Auth::user()->client_id)  
+      ->where('c.id', $routine_details->course_id)
+      ->select(
+          'lp.lesson_plan_id',
+          'lp.module_title',
+          'lp.learning_outcome',
+          'cs.teacher_lesson_plan_course_session_id',
+          'lu.unit_title',
+          'lu.learning_outcome as unit_learning_outcome',
+          'btl.name as blooms_taxonomy_level_name',
+          'amc.name',
+          DB::raw('COUNT(DISTINCT cos.lesson_plan_cos_id) as cos_count'),
+          DB::raw('COUNT(DISTINCT bl.lesson_plan_blooms_taxonomy_id) as blooms_count')
+      )
+      ->groupBy('lp.lesson_plan_id', 'lp.module_title', 'cs.teacher_lesson_plan_course_session_id')
+      ->get();
+    
+    $this->data['title'] = 'My Classes';
+    $this->data['parent_title'] = __('adminstaticword.Routine');
+    $this->data['route_list'] = route('routine.index');
+    $this->data['routine_details'] = $routine_details;
+    return view(view_student.'.myclass.live_lesson_plan',$this->data);
+    
+  }
+
+  public function pre_lesson_plan(Request $request, $routine_id)
+  {
+    $routine_details = RoutineModel::join('courses as c', 'c.id', '=', 'adm_tran_routine.course_id')
+      ->join('adm_tran_routine_header as rh', 'rh.routine_header_id', '=', 'adm_tran_routine.routine_header_id')
+      ->where('adm_tran_routine.routine_id', $routine_id)
+      ->select(
+          'adm_tran_routine.*',
+          'c.title as class_name',
+          'rh.routine_type',
+          DB::raw('(SELECT COUNT(DISTINCT section_id) FROM adm_tran_routine_header_section WHERE routine_header_id = rh.routine_header_id) as section_count')
+      )
+      ->first();
+    
+    if ($routine_details) {
+      $routine_details->mode = $routine_details->routine_type == "on" ? 'Online' : 'Offline';
+    }
+
+    // dd($routine_details);
+    
+    $this->data['lesson_plans'] = DB::table('adm_tran_lesson_plan as lp')
+      ->join('adm_tran_teacher_lesson_plan_course_session as cs', 'lp.lesson_plan_id', '=', 'cs.lesson_plan_id')
+      ->join('adm_tran_teacher_lesson_plan_course as tlc', 'cs.teacher_lesson_plan_course_id', '=', 'tlc.teacher_lesson_plan_course_id')
+      ->join('courses as c', 'c.mst_courses_id', '=', 'tlc.mst_courses_id')
+      ->leftJoin('adm_tran_lesson_plan_units as lu', 'lp.lesson_plan_id', '=', 'lu.lesson_plan_id')
+      ->leftJoin('adm_tran_lesson_plan_cos as cos', 'lp.lesson_plan_id', '=', 'cos.lesson_plan_id')
+      ->join('adm_mst_co as amc', 'cos.co_id', '=', 'amc.co_id')
+      ->leftJoin('adm_tran_lesson_plan_blooms_taxonomy as bl', 'lp.lesson_plan_id', '=', 'bl.lesson_plan_id')
+      ->join('adm_mst_blooms_taxonomy_level as btl', 'bl.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')
+      ->where('lp.client_id', Auth::user()->client_id)  
+      ->where('c.id', $routine_details->course_id)
+      ->select(
+          'lp.lesson_plan_id',
+          'lp.module_title',
+          'lp.learning_outcome',
+          'cs.teacher_lesson_plan_course_session_id',
+          'lu.unit_title',
+          'lu.learning_outcome as unit_learning_outcome',
+          'btl.name as blooms_taxonomy_level_name',
+          'amc.name',
+          DB::raw('COUNT(DISTINCT cos.lesson_plan_cos_id) as cos_count'),
+          DB::raw('COUNT(DISTINCT bl.lesson_plan_blooms_taxonomy_id) as blooms_count')
+      )
+      ->groupBy('lp.lesson_plan_id', 'lp.module_title', 'cs.teacher_lesson_plan_course_session_id')
+      ->get();
+
+      // dd($this->data['lesson_plans']);
+
+    $this->data['routine_details'] = $routine_details;
+    $this->data['title'] = 'My Classes';
+    $this->data['parent_title'] = __('adminstaticword.Routine');
+    $this->data['route_list'] = route('routine.index');
+    return view(view_student.'.myclass.pre_lesson_plan',$this->data);
+    
+  }
+
+  public function completed_lesson_plan(Request $request, $routine_id)
+  {
+    $routine_details = RoutineModel::join('courses as c', 'c.id', '=', 'adm_tran_routine.course_id')
+      ->join('adm_tran_routine_header as rh', 'rh.routine_header_id', '=', 'adm_tran_routine.routine_header_id')
+      ->where('adm_tran_routine.routine_id', $routine_id)
+      ->select(
+          'adm_tran_routine.*',
+          'c.title as class_name',
+          'rh.routine_type',
+          DB::raw('(SELECT COUNT(DISTINCT section_id) FROM adm_tran_routine_header_section WHERE routine_header_id = rh.routine_header_id) as section_count')
+      )
+      ->first();
+    
+    if ($routine_details) {
+      $routine_details->mode = $routine_details->routine_type == "on" ? 'Online' : 'Offline';
+    }
+
+    // dd($routine_details);
+    
+    $this->data['lesson_plans'] = DB::table('adm_tran_lesson_plan as lp')
+      ->join('adm_tran_teacher_lesson_plan_course_session as cs', 'lp.lesson_plan_id', '=', 'cs.lesson_plan_id')
+      ->join('adm_tran_teacher_lesson_plan_course as tlc', 'cs.teacher_lesson_plan_course_id', '=', 'tlc.teacher_lesson_plan_course_id')
+      ->join('courses as c', 'c.mst_courses_id', '=', 'tlc.mst_courses_id')
+      ->leftJoin('adm_tran_lesson_plan_units as lu', 'lp.lesson_plan_id', '=', 'lu.lesson_plan_id')
+      ->leftJoin('adm_tran_lesson_plan_cos as cos', 'lp.lesson_plan_id', '=', 'cos.lesson_plan_id')
+      ->join('adm_mst_co as amc', 'cos.co_id', '=', 'amc.co_id')
+      ->leftJoin('adm_tran_lesson_plan_blooms_taxonomy as bl', 'lp.lesson_plan_id', '=', 'bl.lesson_plan_id')
+      ->join('adm_mst_blooms_taxonomy_level as btl', 'bl.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')
+      ->where('lp.client_id', Auth::user()->client_id)  
+      ->where('c.id', $routine_details->course_id)
+      ->select(
+          'lp.lesson_plan_id',
+          'lp.module_title',
+          'lp.learning_outcome',
+          'cs.teacher_lesson_plan_course_session_id',
+          'lu.unit_title',
+          'lu.learning_outcome as unit_learning_outcome',
+          'btl.name as blooms_taxonomy_level_name',
+          'amc.name',
+          DB::raw('COUNT(DISTINCT cos.lesson_plan_cos_id) as cos_count'),
+          DB::raw('COUNT(DISTINCT bl.lesson_plan_blooms_taxonomy_id) as blooms_count')
+      )
+      ->groupBy('lp.lesson_plan_id', 'lp.module_title', 'cs.teacher_lesson_plan_course_session_id')
+      ->get();
+
+      // dd($this->data['lesson_plans']);
+
+    $this->data['routine_details'] = $routine_details;
+    $this->data['title'] = 'My Classes';
+    $this->data['parent_title'] = __('adminstaticword.Routine');
+    $this->data['route_list'] = route('routine.index');
+    $this->data['routine_id'] = $routine_id;
+    return view(view_student.'.myclass.completed_lesson_plan',$this->data);
+    
+  }
+
+  public function view_leaderboard(Request $request)
+  {
+    $userId = Auth::user()->id;
+    
+    $this->data['title'] = 'My Classes';
+    $this->data['parent_title'] = __('adminstaticword.Routine');
+    $this->data['route_list'] = route('routine.index');
+    return view(view_student.'.myclass.view_leaderboard',$this->data);
+    
   }
 }

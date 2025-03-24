@@ -23,9 +23,6 @@
                 <img src="{{ asset('images/lesson_plan/fi_10433945.svg') }}" alt="Q&A" class="me-1">Measurable Learning Progress
                 </span>
             </div>
-            <a href="" class="btn btn-primary">
-                <i class="fas fa-plus"></i> Lesson Plan
-            </a>
         </div>
     </div>
 @else
@@ -53,7 +50,7 @@
                         <div class="mt-3">
                             <a href="javascript:void(0)" aria-controls="offcanvasEnd" 
                                 data-action="{{ route('teacher.course.add_lesson_modal', ['mst_courses_id' => $row->mst_courses_id, 'lesson_plan_id' => $lesson->lesson_plan_id]) }}"
-                                class="btn bg-label-primary me-2 side_modal_open">
+                                class="btn bg-label-primary me-2 side_modal_open w-100">
                                     View Details
                             </a>
                         </div>

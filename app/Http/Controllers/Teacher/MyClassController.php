@@ -181,12 +181,17 @@ class MyClassController extends Controller
                             $btn .= '</div>
                           </div>';
 
-                          // Ongoing or Not started
                           if(permissionCheck(['under_development','All Permission'])) {
-                            $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" href="'.route('teacher.myclass.lessonplan_live', $row->routine_id).'">
-                                  <i class="ti ti-subtask me-1"></i>
-                              </a>';
+                            if (($current_time > $start_time) && ($current_time < $end_time) && Carbon::parse($row->date)->isToday()) {
+                              $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" href="'.route('teacher.myclass.lessonplan_live', $row->routine_id).'">
+                                    <i class="ti ti-subtask me-1"></i>
+                                </a>';
+                            } else {
+                              $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" href="'.route('teacher.myclass.lessonplan', $row->routine_id).'">
+                                    <i class="ti ti-subtask me-1"></i>
+                                </a>';
                             }
+                          }
             }
         
             $btn .= '</div>';
@@ -727,8 +732,6 @@ class MyClassController extends Controller
       ->join('adm_tran_teacher_lesson_plan_course as tlc', 'cs.teacher_lesson_plan_course_id', '=', 'tlc.teacher_lesson_plan_course_id')
       ->join('courses as c', 'c.mst_courses_id', '=', 'tlc.mst_courses_id')
       ->leftJoin('adm_tran_lesson_plan_units as lu', 'lp.lesson_plan_id', '=', 'lu.lesson_plan_id')
-      ->leftJoin('adm_tran_lesson_plan_cos as cos', 'lp.lesson_plan_id', '=', 'cos.lesson_plan_id')
-      ->join('adm_mst_co as amc', 'cos.co_id', '=', 'amc.co_id')
       ->leftJoin('adm_tran_lesson_plan_blooms_taxonomy as bl', 'lp.lesson_plan_id', '=', 'bl.lesson_plan_id')
       ->join('adm_mst_blooms_taxonomy_level as btl', 'bl.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')
       ->where('lp.client_id', Auth::user()->client_id)  
@@ -740,13 +743,55 @@ class MyClassController extends Controller
           'cs.teacher_lesson_plan_course_session_id',
           'lu.unit_title',
           'lu.learning_outcome as unit_learning_outcome',
-          'btl.name as blooms_taxonomy_level_name',
-          'amc.name',
-          DB::raw('COUNT(DISTINCT cos.lesson_plan_cos_id) as cos_count'),
-          DB::raw('COUNT(DISTINCT bl.lesson_plan_blooms_taxonomy_id) as blooms_count')
+          'btl.name as blooms_taxonomy_level_name'
       )
       ->groupBy('lp.lesson_plan_id', 'lp.module_title', 'cs.teacher_lesson_plan_course_session_id')
       ->get();
+
+    foreach ($this->data['lesson_plans'] as $lesson) 
+    {
+      $lesson->cos = DB::table('adm_tran_lesson_plan_cos as cos')
+        ->join('adm_mst_co as amc', 'cos.co_id', '=', 'amc.co_id')
+        ->where('cos.lesson_plan_id', $lesson->lesson_plan_id)
+        ->select(
+            'cos.lesson_plan_cos_id',
+            'amc.name',
+            'amc.description',
+            'amc.co_id'
+        )
+        ->get();
+  
+      $lesson->blooms_taxonomy_levels = DB::table('adm_tran_lesson_plan_blooms_taxonomy as bl')
+        ->join('adm_mst_blooms_taxonomy_level as btl', 'bl.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')
+        ->where('bl.lesson_plan_id', $lesson->lesson_plan_id)
+        ->whereNull('bl.lesson_plan_units_id') // Show only those that are NULL
+        ->select(
+            'bl.blooms_taxonomy_level_id',
+            'btl.name as blooms_taxonomy_level_name'
+        )
+        ->get();
+
+      $lesson->units = DB::table('adm_tran_lesson_plan_units as lu')
+        ->where('lu.lesson_plan_id', $lesson->lesson_plan_id)
+        ->select(
+            'lu.lesson_plan_units_id',
+            'lu.unit_title',
+            'lu.learning_outcome as unit_learning_outcome'
+        )
+        ->get();
+
+      foreach ($lesson->units as $unit) {
+        $unit->blooms_taxonomy_levels = DB::table('adm_tran_lesson_plan_blooms_taxonomy as bl')
+          ->join('adm_mst_blooms_taxonomy_level as btl', 'bl.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')
+          ->where('bl.lesson_plan_id', $lesson->lesson_plan_id)
+          ->where('bl.lesson_plan_units_id', $unit->lesson_plan_units_id) // Match with unit
+          ->select(
+              'bl.blooms_taxonomy_level_id',
+              'btl.name as blooms_taxonomy_level_name'
+          )
+          ->get();
+      }
+    }
 
     $this->data['title'] = 'My Classes';
     $this->data['parent_title'] = __('adminstaticword.Routine');
@@ -754,6 +799,11 @@ class MyClassController extends Controller
     $this->data['routine_id'] = $routine_id;
     $this->data['routine_details'] = $routine_details;
     $this->data['routine_lesson_plan'] = RoutineLessonPlanSession::where(['client_id' => Auth::User()->client_id])->count();
+    $this->data['last_reason'] = DB::table('adm_mst_lesson_plan_reason')
+      ->where('routine_lesson_plan_session_id', $this->data['session']->routine_lesson_plan_session_id ?? null)
+      ->where('client_id', Auth::user()->client_id)
+      ->orderBy('created_at', 'desc')
+      ->first();
 
     return view(view_teacher.'.myclass.myclass_lesson_plan',$this->data);    
   }
@@ -876,8 +926,6 @@ class MyClassController extends Controller
       ->join('adm_tran_teacher_lesson_plan_course as tlc', 'cs.teacher_lesson_plan_course_id', '=', 'tlc.teacher_lesson_plan_course_id')
       ->join('courses as c', 'c.mst_courses_id', '=', 'tlc.mst_courses_id')
       ->leftJoin('adm_tran_lesson_plan_units as lu', 'lp.lesson_plan_id', '=', 'lu.lesson_plan_id')
-      ->leftJoin('adm_tran_lesson_plan_cos as cos', 'lp.lesson_plan_id', '=', 'cos.lesson_plan_id')
-      ->join('adm_mst_co as amc', 'cos.co_id', '=', 'amc.co_id')
       ->leftJoin('adm_tran_lesson_plan_blooms_taxonomy as bl', 'lp.lesson_plan_id', '=', 'bl.lesson_plan_id')
       ->join('adm_mst_blooms_taxonomy_level as btl', 'bl.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')
       ->where('lp.client_id', Auth::user()->client_id)  
@@ -889,13 +937,55 @@ class MyClassController extends Controller
           'cs.teacher_lesson_plan_course_session_id',
           'lu.unit_title',
           'lu.learning_outcome as unit_learning_outcome',
-          'btl.name as blooms_taxonomy_level_name',
-          'amc.name',
-          DB::raw('COUNT(DISTINCT cos.lesson_plan_cos_id) as cos_count'),
-          DB::raw('COUNT(DISTINCT bl.lesson_plan_blooms_taxonomy_id) as blooms_count')
+          'btl.name as blooms_taxonomy_level_name'
       )
       ->groupBy('lp.lesson_plan_id', 'lp.module_title', 'cs.teacher_lesson_plan_course_session_id')
       ->get();
+
+    foreach ($this->data['lesson_plans'] as $lesson) 
+    {
+      $lesson->cos = DB::table('adm_tran_lesson_plan_cos as cos')
+        ->join('adm_mst_co as amc', 'cos.co_id', '=', 'amc.co_id')
+        ->where('cos.lesson_plan_id', $lesson->lesson_plan_id)
+        ->select(
+            'cos.lesson_plan_cos_id',
+            'amc.name',
+            'amc.description',
+            'amc.co_id'
+        )
+        ->get();
+  
+      $lesson->blooms_taxonomy_levels = DB::table('adm_tran_lesson_plan_blooms_taxonomy as bl')
+        ->join('adm_mst_blooms_taxonomy_level as btl', 'bl.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')
+        ->where('bl.lesson_plan_id', $lesson->lesson_plan_id)
+        ->whereNull('bl.lesson_plan_units_id') // Show only those that are NULL
+        ->select(
+            'bl.blooms_taxonomy_level_id',
+            'btl.name as blooms_taxonomy_level_name'
+        )
+        ->get();
+
+      $lesson->units = DB::table('adm_tran_lesson_plan_units as lu')
+        ->where('lu.lesson_plan_id', $lesson->lesson_plan_id)
+        ->select(
+            'lu.lesson_plan_units_id',
+            'lu.unit_title',
+            'lu.learning_outcome as unit_learning_outcome'
+        )
+        ->get();
+
+      foreach ($lesson->units as $unit) {
+        $unit->blooms_taxonomy_levels = DB::table('adm_tran_lesson_plan_blooms_taxonomy as bl')
+          ->join('adm_mst_blooms_taxonomy_level as btl', 'bl.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')
+          ->where('bl.lesson_plan_id', $lesson->lesson_plan_id)
+          ->where('bl.lesson_plan_units_id', $unit->lesson_plan_units_id) // Match with unit
+          ->select(
+              'bl.blooms_taxonomy_level_id',
+              'btl.name as blooms_taxonomy_level_name'
+          )
+          ->get();
+      }
+    }
 
     $this->data['title'] = 'My Classes';
     $this->data['parent_title'] = __('adminstaticword.Routine');
@@ -903,9 +993,12 @@ class MyClassController extends Controller
     $this->data['routine_id'] = $routine_id;
     $this->data['routine_details'] = $routine_details;
     $this->data['routine_lesson_plan'] = RoutineLessonPlanSession::where(['client_id' => Auth::User()->client_id])->count();
-    $this->data['session'] = RoutineLessonPlanSession::where('client_id', Auth::user()->client_id)
-    ->where('routine_id', $routine_id)
-    ->first();
+    $this->data['session'] = RoutineLessonPlanSession::where('client_id', Auth::user()->client_id)->where('routine_id', $routine_id)->first();
+    $this->data['last_reason'] = DB::table('adm_mst_lesson_plan_reason')
+      ->where('routine_lesson_plan_session_id', $this->data['session']->routine_lesson_plan_session_id ?? null)
+      ->where('client_id', Auth::user()->client_id)
+      ->orderBy('created_at', 'desc')
+      ->first();
 
     return view(view_teacher.'.myclass.myclass_lesson_plan_live',$this->data);    
   }
@@ -923,13 +1016,18 @@ class MyClassController extends Controller
     $this->data['route_list'] = route('routine.index');
     
     $routine_details = RoutineModel::join('courses as c', 'c.id', '=', 'adm_tran_routine.course_id')
-      ->join('adm_tran_routine_header as rh', 'rh.routine_header_id', '=', 'adm_tran_routine.routine_header_id')
-      ->where('adm_tran_routine.routine_id', $routine_id)
-      ->select(
-          'adm_tran_routine.*',
-          'c.title as class_name',
-          'rh.routine_type',
-          DB::raw('(SELECT COUNT(DISTINCT section_id) FROM adm_tran_routine_header_section WHERE routine_header_id = rh.routine_header_id) as section_count')
+    ->join('adm_tran_routine_header as rh', 'rh.routine_header_id', '=', 'adm_tran_routine.routine_header_id')
+    ->where('adm_tran_routine.routine_id', $routine_id)
+    ->select(
+        'adm_tran_routine.*',
+        'c.id as course_id',
+        'c.title as class_name',
+        'rh.routine_type',
+        DB::raw('(SELECT COUNT(DISTINCT section_id) FROM adm_tran_routine_header_section WHERE routine_header_id = rh.routine_header_id) as section_count'),
+        DB::raw('(SELECT GROUP_CONCAT(DISTINCT s.name ORDER BY s.name ASC SEPARATOR ", ") 
+                    FROM adm_tran_routine_header_section AS h
+                    JOIN adm_mst_section AS s ON s.section_id = h.section_id
+                    WHERE h.routine_header_id = rh.routine_header_id) as section_names')
       )
       ->first();
     
@@ -942,8 +1040,6 @@ class MyClassController extends Controller
       ->join('adm_tran_teacher_lesson_plan_course as tlc', 'cs.teacher_lesson_plan_course_id', '=', 'tlc.teacher_lesson_plan_course_id')
       ->join('courses as c', 'c.mst_courses_id', '=', 'tlc.mst_courses_id')
       ->leftJoin('adm_tran_lesson_plan_units as lu', 'lp.lesson_plan_id', '=', 'lu.lesson_plan_id')
-      ->leftJoin('adm_tran_lesson_plan_cos as cos', 'lp.lesson_plan_id', '=', 'cos.lesson_plan_id')
-      ->join('adm_mst_co as amc', 'cos.co_id', '=', 'amc.co_id')
       ->leftJoin('adm_tran_lesson_plan_blooms_taxonomy as bl', 'lp.lesson_plan_id', '=', 'bl.lesson_plan_id')
       ->join('adm_mst_blooms_taxonomy_level as btl', 'bl.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')
       ->where('lp.client_id', Auth::user()->client_id)  
@@ -955,19 +1051,65 @@ class MyClassController extends Controller
           'cs.teacher_lesson_plan_course_session_id',
           'lu.unit_title',
           'lu.learning_outcome as unit_learning_outcome',
-          'btl.name as blooms_taxonomy_level_name',
-          'amc.name',
-          DB::raw('COUNT(DISTINCT cos.lesson_plan_cos_id) as cos_count'),
-          DB::raw('COUNT(DISTINCT bl.lesson_plan_blooms_taxonomy_id) as blooms_count')
+          'btl.name as blooms_taxonomy_level_name'
       )
       ->groupBy('lp.lesson_plan_id', 'lp.module_title', 'cs.teacher_lesson_plan_course_session_id')
       ->get();
 
+    foreach ($this->data['lesson_plans'] as $lesson) 
+    {
+      $lesson->cos = DB::table('adm_tran_lesson_plan_cos as cos')
+        ->join('adm_mst_co as amc', 'cos.co_id', '=', 'amc.co_id')
+        ->where('cos.lesson_plan_id', $lesson->lesson_plan_id)
+        ->select(
+            'cos.lesson_plan_cos_id',
+            'amc.name',
+            'amc.description',
+            'amc.co_id'
+        )
+        ->get();
+  
+      $lesson->blooms_taxonomy_levels = DB::table('adm_tran_lesson_plan_blooms_taxonomy as bl')
+        ->join('adm_mst_blooms_taxonomy_level as btl', 'bl.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')
+        ->where('bl.lesson_plan_id', $lesson->lesson_plan_id)
+        ->whereNull('bl.lesson_plan_units_id') // Show only those that are NULL
+        ->select(
+            'bl.blooms_taxonomy_level_id',
+            'btl.name as blooms_taxonomy_level_name'
+        )
+        ->get();
+
+      $lesson->units = DB::table('adm_tran_lesson_plan_units as lu')
+        ->where('lu.lesson_plan_id', $lesson->lesson_plan_id)
+        ->select(
+            'lu.lesson_plan_units_id',
+            'lu.unit_title',
+            'lu.learning_outcome as unit_learning_outcome'
+        )
+        ->get();
+
+      foreach ($lesson->units as $unit) {
+        $unit->blooms_taxonomy_levels = DB::table('adm_tran_lesson_plan_blooms_taxonomy as bl')
+          ->join('adm_mst_blooms_taxonomy_level as btl', 'bl.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')
+          ->where('bl.lesson_plan_id', $lesson->lesson_plan_id)
+          ->where('bl.lesson_plan_units_id', $unit->lesson_plan_units_id) // Match with unit
+          ->select(
+              'bl.blooms_taxonomy_level_id',
+              'btl.name as blooms_taxonomy_level_name'
+          )
+          ->get();
+      }
+    }
+
+    
     $this->data['routine_details'] = $routine_details;
     $this->data['routine_id'] = $routine_id;
-    $this->data['session'] = RoutineLessonPlanSession::where('client_id', Auth::user()->client_id)
-    ->where('routine_id', $routine_id)
-    ->first();
+    $this->data['session'] = RoutineLessonPlanSession::where('client_id', Auth::user()->client_id)->where('routine_id', $routine_id)->first();
+    $this->data['last_reason'] = DB::table('adm_mst_lesson_plan_reason')
+      ->where('routine_lesson_plan_session_id', $this->data['session']->routine_lesson_plan_session_id ?? null)
+      ->where('client_id', Auth::user()->client_id)
+      ->orderBy('created_at', 'desc')
+      ->first();
     return view(view_teacher . '.myclass.completed_lesson_plan', $this->data);
   }
   
@@ -1001,12 +1143,16 @@ class MyClassController extends Controller
 
             DB::commit();
 
-            return \Response::json([
-              'status' => 'true',
-              'redirect_url' => route('teacher.myclass.lessonplan_live', ['routine_id' => $routine_id]),
-              'success' => trans('flash.Added', ['module' => __('adminstaticword.Reason')]),
-              'success_details' => trans('flash.AddedSuccessfully', ['title' => $request->reason])
-            ]);
+            if(request()->ajax()) {
+              return response()->json([
+                'success' => trans('flash.Added', ['module' => __('adminstaticword.Reason')]),
+                'success_details' => trans('flash.AddedSuccessfully', ['title' => $request->reason])
+              ]);
+            }
+            
+            return redirect()->back()->with('success', 'Comment saved successfully!');
+          
+            
           } catch (Exception $e) {
               DB::rollback();
               return \Response::json(['error' => trans('flash.SomethingWentWrong')]);
@@ -1016,8 +1162,8 @@ class MyClassController extends Controller
         $this->data['routine_id'] = $routine_id;
         $formHtml = view(view_teacher . '.myclass.routine_incomplete', $this->data)->render();
         return \Response::json([
-            'html' => $formHtml,
-            'action' => route('teacher.myclass.lesson_plan.routine_incomplete', ['routine_id' => $routine_id])
+          'html' => $formHtml,
+          'action' => route('teacher.myclass.lesson_plan.routine_incomplete', ['routine_id' => $routine_id])
         ]);
     } 
   }
@@ -1040,7 +1186,107 @@ class MyClassController extends Controller
     } catch (\Exception $e) {
         return response()->json(['status' => 'error', 'message' => 'Something went wrong.']);
     }
-  } 
+  }
+
+  public function assignment_result(Request $request, $routine_id)
+  {
+    $this->data['title'] = 'My Classes';
+    $this->data['parent_title'] = __('adminstaticword.Routine');
+    $this->data['route_list'] = route('routine.index');
+    
+    $routine_details = RoutineModel::join('courses as c', 'c.id', '=', 'adm_tran_routine.course_id')
+    ->join('adm_tran_routine_header as rh', 'rh.routine_header_id', '=', 'adm_tran_routine.routine_header_id')
+    ->where('adm_tran_routine.routine_id', $routine_id)
+    ->select(
+        'adm_tran_routine.*',
+        'c.id as course_id',
+        'c.title as class_name',
+        'rh.routine_type',
+        DB::raw('(SELECT COUNT(DISTINCT section_id) FROM adm_tran_routine_header_section WHERE routine_header_id = rh.routine_header_id) as section_count'),
+        DB::raw('(SELECT GROUP_CONCAT(DISTINCT s.name ORDER BY s.name ASC SEPARATOR ", ") 
+                    FROM adm_tran_routine_header_section AS h
+                    JOIN adm_mst_section AS s ON s.section_id = h.section_id
+                    WHERE h.routine_header_id = rh.routine_header_id) as section_names')
+      )
+      ->first();
+    
+    if ($routine_details) {
+      $routine_details->mode = $routine_details->routine_type == "on" ? 'Online' : 'Offline';
+    }
+    
+    $students = [
+      [
+        'id' => 1,
+        'name' => 'Marvin McKinney',
+        'avatar' => 'assets/img/avatars/1.png',
+        'status' => 'Not submitted',
+        'status_class' => 'bg-label-danger',
+        'score' => null,
+        'action' => 'Send a reminder',
+        'action_class' => 'btn-primary'
+      ],
+      [
+        'id' => 2,
+        'name' => 'Savannah Nguyen',
+        'avatar' => 'assets/img/avatars/2.png',
+        'status' => 'Submitted',
+        'status_class' => 'bg-label-success',
+        'score' => null,
+        'action' => 'Check',
+        'action_class' => 'btn-primary'
+      ],
+      [
+        'id' => 3,
+        'name' => 'Savannah Nguyen',
+        'avatar' => 'assets/img/avatars/2.png',
+        'status' => 'Submitted',
+        'status_class' => 'bg-label-success',
+        'score' => null,
+        'action' => 'Resume',
+        'action_class' => 'btn-primary'
+      ],
+      [
+        'id' => 4,
+        'name' => 'Savannah Nguyen',
+        'avatar' => 'assets/img/avatars/2.png',
+        'status' => 'Submitted',
+        'status_class' => 'bg-label-success',
+        'score' => '16/30',
+        'action' => 'Re-check',
+        'action_class' => 'btn-label-primary'
+      ]
+    ];
+    
+    // If AJAX request for DataTables
+    if ($request->ajax()) {
+      return DataTables::of($students)
+        ->addIndexColumn()
+        ->addColumn('student', function($row) {
+          return '<div class="d-flex align-items-center">
+                    <img src="'.asset('images/default/user.png').'" alt="Student" class="rounded-circle me-3" width="36" height="36">
+                    <span>'.$row['name'].'</span>
+                  </div>';
+        })
+        ->addColumn('assignment', function($row) {
+          return '<span class="badge '.$row['status_class'].'">'.$row['status'].'</span>';
+        })
+        ->addColumn('score', function($row) {
+          return $row['score'] ?? '-';
+        })
+        ->addColumn('action', function($row) {
+          return '<button class="btn btn-sm '.$row['action_class'].'">'.$row['action'].'</button>';
+        })
+        ->rawColumns(['student', 'assignment', 'action'])
+        ->make(true);
+    }
+    
+    $this->data['routine_details'] = $routine_details;
+    $this->data['routine_id'] = $routine_id;
+    $this->data['students'] = $students;
+    $this->data['total_entries'] = count($students);
+    
+    return view(view_teacher . '.myclass.assignment_result', $this->data);
+  }
 
 
   public function viewResponse(Request $request)

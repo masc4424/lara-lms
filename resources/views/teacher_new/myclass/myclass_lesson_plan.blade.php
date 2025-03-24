@@ -25,13 +25,13 @@
 <div class="d-flex justify-content-between align-items-center">
   <div class="row">
     <div class="d-flex justify-content-between">
-      <h5>
-        <a href="{{ route('teacher.myclass.completed.index') }}">
+      <h4>
+        <a href="{{ route('teacher.myclass.scheduled.index') }}">
           <i class="ti ti-arrow-left text-black"></i>
         </a>  
         {{ \Carbon\Carbon::parse($routine_details->date)->format('d M, Y') }} at 
         {{ \Carbon\Carbon::parse($routine_details->start_time)->format('h:i A') }}
-      </h5>
+      </h4>
     </div>
     <div class="d-flex justify-content-between">
       <h6 class="mx-4 mt-xl-n3 text-muted">
@@ -50,7 +50,7 @@
 
 @if($routine_lesson_plan == 0)
   <div class="card text-center mb-2">
-    <div class="card-body d-flex flex-column align-items-center justify-content-center mb-4">
+    <div class="card-body d-flex flex-column align-items-center justify-content-center">
       <h5>No lesson plans found.</h5>
       <img src="{{ asset('images/default/8961448_3973477 1.svg') }}" alt="No {{ __('adminstaticword.lessonplan') }} found" class="img-fluid mb-4" style="width: 100px;">
       <a href="{{ route('teacher.lesson_plan.add_lesson', ['routine_id' => $routine_id]) }}" class="btn btn-primary">
@@ -72,19 +72,21 @@
           </form>
         </div>
         <p class="text-muted">3 Topics & 2 Quizzes</p>
-        <div class="card mb-3">
-          <div class="card-body d-flex p-2">
-            <small><img src="{{ asset('images/default/user.png') }}" class="avatar avatar-sm rounded-circle img-fluid"></small>
-            <b><small>2 topics are left to be covered. Thermo dynamics and advanced kinetic energy & advanced numericals.</small></b>
+        @if($last_reason)
+          <div class="card mb-3">
+            <div class="card-body d-flex p-2 align-items-center gap-2">
+              <img src="{{ asset('images/default/user.png') }}" class="avatar avatar-sm rounded-circle img-fluid">
+              <b>{{ $last_reason->reason }}</b>
+            </div>
           </div>
-        </div>
+        @endif
         <div class="mt-2 mb-4">
           <small class="fw-bold"> LEARNING OUTCOME</small>
         </div>
         <div class="mb-4">
           <p>{{ $lesson->learning_outcome }}</p>
         </div>
-      
+
         <!-- CLASS OUTCOMES start -->
         <div class="mt-2 mb-4">
           <small class="fw-bold">CLASS OUTCOMES</small>
@@ -92,31 +94,33 @@
 
         <div class="col-md mb-4 mb-md-2">
           <div class="accordion mt-3" id="accordionExample">
-            <div class="card accordion-item ">
-              <h2 class="accordion-header" id="headingOne">
-                <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionOne" aria-expanded="true" aria-controls="accordionOne">    
-                  <span>{{ $lesson->name }} - Analysing BT4, understanding BL2</span>
+            @foreach($lesson->cos as $key => $co)
+            <div class="card accordion-item">
+              <h2 class="accordion-header" id="heading{{ $co->lesson_plan_cos_id }}">
+                <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordion{{ $co->lesson_plan_cos_id }}" aria-expanded="false" aria-controls="accordion{{ $co->lesson_plan_cos_id }}">    
+                  <span>{{ $co->name }} - Analysing BT4, understanding BL2</span>
                 </button>
               </h2>
 
               <div
-                id="accordionOne"
-                class="accordion-collapse collapse "
+                id="accordion{{ $co->lesson_plan_cos_id }}"
+                class="accordion-collapse collapse"
                 data-bs-parent="#accordionExample">
                 <div class="accordion-body">
                   <div class="row justify-content-center1">
-                  <div class="col-md-12 mb-3">
-                    <small class="text-muted">DESCRIPTION</small>
+                    <div class="col-md-12 mb-3">
+                      <small class="text-muted">DESCRIPTION</small>
+                    </div>
+                    <div class="col-md-12 mb-3">
+                      <small class="text-muted">{{ $co->description }}</small>
+                    </div>
                   </div>
-                  <div class="col-md-12 mb-3">
-                    <small class="text-muted">Lemon drops chocolate cake gummies carrot cake chupa chups muffin topping. Sesame snaps icing marzipan gummi bears macaroon dragée danish caramels powder.</small>
-                  </div>
-                </div>
                 </div>
               </div>
             </div>
+            @endforeach
           </div>
-        </div> 
+        </div>
 
         <!-- CLASS OUTCOMES end -->
 
@@ -125,10 +129,13 @@
           <small class="fw-bold"> BLOOMS TAXONOMY LEVELS</small>
         </div>
         <div class="d-flex flex-wrap gap-2 mb-4 mt-2">
-          <span class="badge rounded-pill bg-label-secondary text-black">
-            {{ $lesson->blooms_taxonomy_level_name }}
-          </span>
+          @foreach($lesson->blooms_taxonomy_levels as $btl)
+            <span class="badge rounded-pill bg-label-secondary text-black">
+              {{ $btl->blooms_taxonomy_level_name }}
+            </span>
+          @endforeach
         </div>
+
         <!-- BLOOMS TAXONOMY LEVELS end -->
 
         <!-- Units start -->
@@ -138,36 +145,38 @@
 
         <div class="col-md mb-4">
           <div class="accordion mt-3" id="accordionExample">
-            <div class="card accordion-item">
-              <h2 class="accordion-header" id="heading">
-                <button
-                    type="button"
-                    class="accordion-button collapsed"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#accordion"
-                    aria-expanded="false"
-                    aria-controls="accordion">
-                    <span>{{ $lesson->unit_title }}</span>
-                </button>
-              </h2>
-              <div id="accordion" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
-                <div class="accordion-body">
-                  <div class="row justify-content-center1">
-                    <div class="d-flex flex-wrap gap-2 mb-4 mt-2">
-                      <span class="badge rounded-pill bg-label-secondary text-black">
-                        {{ $lesson->blooms_taxonomy_level_name }}
-                      </span>
-                    </div>
-                    <div class="col-md-12 mb-3">
-                      <small class="text-muted">DESCRIPTION</small>
-                    </div>
-                    <div class="col-md-12 mb-3">
-                      <small class="text-muted">{{ $lesson->unit_learning_outcome }}</small>
-                    </div>
-                  </div> 
-                </div>
-              </div>
-            </div>
+              @foreach($lesson->units as $unit)
+                  <div class="card accordion-item">
+                      <h2 class="accordion-header" id="heading{{ $loop->index }}">
+                          <button
+                              type="button"
+                              class="accordion-button collapsed"
+                              data-bs-toggle="collapse"
+                              data-bs-target="#accordion{{ $loop->index }}"
+                              aria-expanded="false"
+                              aria-controls="accordion{{ $loop->index }}">
+                              <span>{{ $unit->unit_title }}</span>
+                          </button>
+                      </h2>
+                      <div id="accordion{{ $loop->index }}" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
+                          <div class="accordion-body">
+                              <div class="d-flex flex-wrap gap-2 mb-4 mt-2">
+                                  @foreach($unit->blooms_taxonomy_levels as $btl)
+                                      <span class="badge rounded-pill bg-label-secondary text-black">
+                                          {{ $btl->blooms_taxonomy_level_name }}
+                                      </span>
+                                  @endforeach
+                              </div>
+                              <div class="col-md-12 mb-3">
+                                  <small class="text-muted">DESCRIPTION</small>
+                              </div>
+                              <div class="col-md-12 mb-3">
+                                  <small class="text-muted">{{ $unit->unit_learning_outcome }}</small>
+                              </div>
+                          </div>
+                      </div>
+                  </div>
+              @endforeach
           </div>
         </div>
         <!-- Units end -->
