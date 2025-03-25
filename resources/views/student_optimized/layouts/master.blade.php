@@ -2,7 +2,7 @@
 @php
   $met = App\Setting::first();
   $client_info = App\ClientModel::getPerInfo();
-
+  $customLinkList = App\CustomLinkModel::where('is_student','y')->where('is_active','y')->get();
   $lastRoleName = getUserRolll(Auth::user()->last_login_role);
   use Carbon\Carbon;
 @endphp
@@ -86,7 +86,7 @@
           <div class="menu-inner-shadow"></div>
 
           <!-- Left side column. contains the logo and sidebar -->
-          @include(view_student.'.layouts.sidebar')
+          @include(view_student.'.layouts.sidebar', ['customLinkList' => $customLinkList])
         </aside>
         <!-- / Menu -->
 
