@@ -34,7 +34,7 @@
   </li>
   @endif
 
-  <li class="menu-item {{ Nav::isRoute(['teacher.myclass.scheduled.index', 'teacher.myclass.completed.index', 'teacher.myclass.scheduled.attendance'], 0, 'active') }}">
+  <li class="menu-item {{ Nav::isRoute(['teacher.myclass.scheduled.index', 'teacher.myclass.completed.index', 'teacher.myclass.scheduled.attendance', 'teacher.myclass.lessonplan', 'teacher.lesson_plan.add_lesson', 'teacher.routine.completed_lesson_plan', 'teacher.myclass.lessonplan_live'], 0, 'active') }}">
     <a href="{{route('teacher.myclass.scheduled.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-video" aria-hidden="true"></i>
       <div data-i18n="{{  __('adminstaticword.myclass') }}">{{ __('adminstaticword.myclass') }}</div>
@@ -136,7 +136,7 @@
       <div data-i18n="Reports & Analytics">Reports & Analytics</div>
     </a>
     <ul class="menu-sub">
-      <li class="menu-item {{ Nav::isRoute('teacher.reports.course_activity') }}">
+      <li class="menu-item {{ Nav::isRoute(['teacher.reports.course_activity', 'teacher.reports.lesson_plan']) }}">
         <a href="{{route('teacher.reports.course_activity')}}" class="menu-link">
           <div data-i18n="{{ __('adminstaticword.CourseActivity') }}">{{ __('adminstaticword.CourseActivity') }}</div>
         </a>

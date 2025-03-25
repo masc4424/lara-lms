@@ -28,7 +28,7 @@
   <div class="d-flex justify-content-start align-items-center">
     <h4>
       <a href="{{route('teacher.lesson_plan.course_selection', $course->mst_courses_id)}}" class="text-dark">
-        <i class="ti ti-arrow-left"></i>
+        <i class="ti ti-arrow-left mt-xxl-n1"></i>
       </a>
       {{ $course->course_name }}
     </h4>
@@ -69,7 +69,7 @@
       <div class="d-flex align-items-center">
         <h4>
           <a href="{{route('teacher.lesson_plan.course_selection')}}" class="text-dark">
-            <i class="ti ti-arrow-left"></i>
+            <i class="ti ti-arrow-left mt-xxl-n1"></i>
           </a>
           {{ $course->course_name }}
         </h4>
@@ -89,7 +89,7 @@
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <span class="badge btn bg-label-info mb-2">{{ $lesson->cos_count }} COs & {{ $lesson->blooms_count }} BLs</span>
-          <div class="d-flex justify-content-end gap-2">
+          <div class="d-flex justify-content-end">
             <a href="{{ route('teacher.lesson_plan.edit_lesson_plan', ['mst_courses_id' => $course->mst_courses_id, 'id' => $lesson->lesson_plan_id]) }}" class="text-black">
               <i class="ti ti-pencil"></i>
             </a>

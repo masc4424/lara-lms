@@ -2977,6 +2977,7 @@ ON
         $this->data['report_data'] = array();
         $this->data['terms'] = Terms::getClientTerms(Auth::User()->user_type);
         $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
+        $this->data['programs'] = UniversityProgramModel::getClientProgram();
 
         $this->data['reports_result'] = array();
         if($request->term_id && $request->teacher_id)

@@ -4,16 +4,15 @@ $(function () {
   loadSelect2();
   initCkeditor('resource',285);
   // Add unit dynamically
-  $('#add-unit').on('click', function() {
-    $.ajax({
-    url: routeUnitBox,
-    success: function(response) {
-        $('#unit-section').append(response);
-        loadSelect2();
-    },
-    error: function() {
-        alert("Error loading unit box.");
-    }
+  let unitIndex = $("#unit-section .unit-item").length;
+
+  $("#add-unit").on('click', function() {
+    $.get(routeUnitBox, function (data) {
+      let newUnit = $(data);
+      newUnit.find(".unit-bloom-taxonomy").attr("name", `unit_blooms_taxonomy_level_id[${unitIndex}][]`);
+      $("#unit-section").append(newUnit);
+      unitIndex++;
+      $(".select2").select2();
     });
   });
 
@@ -77,5 +76,4 @@ $(function () {
       $(element).removeClass('is-invalid');
     }
   });
-
 });

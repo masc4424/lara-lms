@@ -246,14 +246,14 @@ class LessonPlanController extends Controller
         'unit_title.*' => 'required',
         'unit_learning_outcome.*' => 'required',
       ]);
-          
+
       try {
         $lessonPlan = [
-          'module_title' => $request->input('module_title'),
-          'learning_outcome' => $request->input('learning_outcome'),
-          'resource' => $request->input('resource'),
-          'client_id' => Auth::User()->client_id,
-          'created_by' => Auth::User()->id
+            'module_title' => $request->input('module_title'),
+            'learning_outcome' => $request->input('learning_outcome'),
+            'resource' => $request->input('resource'),
+            'client_id' => Auth::User()->client_id,
+            'updated_by' => Auth::User()->id
         ];
 
         LessonPlan::where('lesson_plan_id', $id)->update($lessonPlan);
@@ -262,66 +262,57 @@ class LessonPlanController extends Controller
         $unitLearningOutcomes = $request->input('unit_learning_outcome', []);
         $unitBloomsTaxonomyLevels = $request->input('unit_blooms_taxonomy_level_id', []);
 
-        LessonPlanUnits::where('lesson_plan_id', $id)->delete();
-        LessonPlanBloomsTaxonomy::where('lesson_plan_id', $id)->delete();
-        LessonPlanCos::where('lesson_plan_id', $id)->delete();
+        $existingUnits = LessonPlanUnits::where('lesson_plan_id', $id)->pluck('lesson_plan_units_id')->toArray();
+        $newUnitIds = [];
 
         foreach ($unitTitles as $index => $unitTitle) {
-          // unit
-          $lessonPlanUnit = [
+          $unitData = [
             'lesson_plan_id' => $id,
             'unit_title' => $unitTitle,
-            'learning_outcome' => isset($unitLearningOutcomes[$index]) ? $unitLearningOutcomes[$index] : '',
+            'learning_outcome' => $unitLearningOutcomes[$index] ?? '',
             'order_of_units' => $index + 1,
             'client_id' => Auth::User()->client_id,
-            'created_by' => Auth::User()->id
+            'updated_by' => Auth::User()->id
           ];
 
-          $lessonPlanUnitId = LessonPlanUnits::insertGetId($lessonPlanUnit);
+          if (isset($existingUnits[$index])) {
+            LessonPlanUnits::where('lesson_plan_units_id', $existingUnits[$index])->update($unitData);
+            $lessonPlanUnitId = $existingUnits[$index];
+          } else {
+              $lessonPlanUnitId = LessonPlanUnits::insertGetId($unitData);
+          }
 
-          // bloom taxonomy for each unit
+          $newUnitIds[] = $lessonPlanUnitId;
+
           if (isset($unitBloomsTaxonomyLevels[$index]) && is_array($unitBloomsTaxonomyLevels[$index])) {
             foreach ($unitBloomsTaxonomyLevels[$index] as $bloomsId) {
-              $lessonPlanBloomsTaxonomy = [
-                'lesson_plan_id' => $id,
-                'blooms_taxonomy_level_id' => $bloomsId,
-                'lesson_plan_units_id' => $lessonPlanUnitId
-              ];
-
-              LessonPlanBloomsTaxonomy::insert($lessonPlanBloomsTaxonomy);
+              LessonPlanBloomsTaxonomy::updateOrInsert(
+                ['lesson_plan_id' => $id, 'lesson_plan_units_id' => $lessonPlanUnitId, 'blooms_taxonomy_level_id' => $bloomsId],
+                ['client_id' => Auth::User()->client_id, 'updated_by' => Auth::User()->id]
+              );
             }
           }
         }
 
-        // bloom taxonomy for each module
         if ($request->has('blooms_taxonomy_level_id') && is_array($request->input('blooms_taxonomy_level_id'))) {
-          foreach ($request->input('blooms_taxonomy_level_id') as $bloomsId) {
-            $lessonPlanBloomsTaxonomy = [
-              'lesson_plan_id' => $id,
-              'blooms_taxonomy_level_id' => $bloomsId,
-              'client_id' => Auth::User()->client_id,
-              'created_by' => Auth::User()->id
-            ];
-            
-            LessonPlanBloomsTaxonomy::insert($lessonPlanBloomsTaxonomy);
-          }
+            foreach ($request->input('blooms_taxonomy_level_id') as $bloomsId) {
+                LessonPlanBloomsTaxonomy::updateOrInsert(
+                    ['lesson_plan_id' => $id, 'blooms_taxonomy_level_id' => $bloomsId],
+                    ['client_id' => Auth::User()->client_id, 'updated_by' => Auth::User()->id]
+                );
+            }
         }
-        
+
         if ($request->has('co_id') && is_array($request->input('co_id'))) {
-          foreach ($request->input('co_id') as $coId) {
-            $lessonPlanCO = [
-              'lesson_plan_id' => $id,
-              'co_id' => $coId,
-              'client_id' => Auth::User()->client_id,
-              'created_by' => Auth::User()->id
-            ];
-
-            LessonPlanCos::insert($lessonPlanCO);
-          }
+            foreach ($request->input('co_id') as $coId) {
+                LessonPlanCos::updateOrInsert(
+                    ['lesson_plan_id' => $id, 'co_id' => $coId],
+                    ['client_id' => Auth::User()->client_id, 'updated_by' => Auth::User()->id]
+                );
+            }
         }
 
-        $tab = $request->input('tab', 'pop_quiz'); // 'default' can be changed to any meaningful value
-
+        $tab = $request->input('tab', 'pop_quiz');
 
         if ($request->input('action_type') == 'interactive') {
           return redirect()->route('teacher.lesson_plan.interactive_activity', [
@@ -331,26 +322,24 @@ class LessonPlanController extends Controller
           ]);
         }
 
-        return redirect()->route('teacher.lesson_plan.lesson_plan_index', $mst_courses_id)->with('success', 'Lesson Plan Created Successfully!');
+        return redirect()->route('teacher.lesson_plan.lesson_plan_index', $mst_courses_id)->with('success', 'Lesson Plan Updated Successfully!');
 
       } catch (\Exception $e) {
           \Log::error('Error saving lesson plan: ' . $e->getMessage());
           return redirect()->back()->with('error', 'Error updating lesson plan: ' . $e->getMessage());
       }
-
     } else {
+        $this->data['lesson_plan'] = LessonPlan::where('lesson_plan_id', $id)->first();
+        $this->data['lesson_plan_units'] = LessonPlanUnits::where('lesson_plan_id', $id)->get();
+        $this->data['lesson_plan_blooms_taxonomy'] = LessonPlanBloomsTaxonomy::where('lesson_plan_id', $id)->get();
+        $this->data['lesson_plan_cos'] = LessonPlanCos::where('lesson_plan_id', $id)->get();
+        $this->data['cos'] = CoModel::where('client_id', Auth::user()->client_id)->where('mst_courses_id', $mst_courses_id)->get(['co_id', 'name']);
+        $this->data['blooms_taxonomy_levels'] = DB::table('adm_mst_blooms_taxonomy_level')->where('client_id', Auth::User()->client_id)->get(['blooms_taxonomy_level_id', 'name']);
+        $this->data['mst_courses_id'] = $mst_courses_id;
+        $this->data['id'] = $id;
+        $this->data['course'] = MstCourse::where('mst_courses_id', $mst_courses_id)->first();
 
-      $this->data['lesson_plan'] = LessonPlan::where('lesson_plan_id', $id)->first();
-      $this->data['lesson_plan_units'] = LessonPlanUnits::where('lesson_plan_id', $id)->get();
-      $this->data['lesson_plan_blooms_taxonomy'] = LessonPlanBloomsTaxonomy::where('lesson_plan_id', $id)->get();
-      $this->data['lesson_plan_cos'] = LessonPlanCos::where('lesson_plan_id', $id)->get();
-      $this->data['cos'] = CoModel::where('client_id', Auth::user()->client_id)->where('mst_courses_id', $mst_courses_id)->get(['co_id', 'name']);
-      $this->data['blooms_taxonomy_levels'] = DB::table('adm_mst_blooms_taxonomy_level')->where('client_id', Auth::User()->client_id)->get(['blooms_taxonomy_level_id', 'name']);
-      $this->data['mst_courses_id'] = $mst_courses_id;
-      $this->data['id'] = $id;
-      $this->data['course'] = MstCourse::where('mst_courses_id', $mst_courses_id)->first();
-      
-      return view(view_teacher . '.lesson_plan.edit_lesson_plan', $this->data);
+        return view(view_teacher . '.lesson_plan.edit_lesson_plan', $this->data);
     }
   }
 

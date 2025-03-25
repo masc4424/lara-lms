@@ -1499,4 +1499,7 @@ return [
     'Domain' => 'Domain',
     'LessonPlan' => 'Lesson Plan',
     'InteractiveActivity' => 'Interactive Activity',
+    'Sendreminders' => 'Send reminders',
+    'Plannedon' => 'Planned on',
+    
 ];
