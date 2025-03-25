@@ -120,15 +120,14 @@
       </div>
     </div>
   @endforeach
-
   <!-- Units end -->
 
-  <div class="mt-2 mb-3">
-    <small class="fw-bold"> ASSIGNMENTS</small>
+  <div class="mb-2">
+    <small> ASSIGNMENTS</small>
   </div>
 
   <div class="row">
-    <div class="col-md-6 col-sm-12 mb-4">
+    <div class="col-md-6 col-sm-12 mb-2">
         <div class="card shadow-none border">
             <div class="card-body">
                 <div class="d-flex justify-content-between">
@@ -142,41 +141,32 @@
             </div>
         </div>
     </div>
-</div>
-
-  <div class="mt-2 mb-4">
-    <small>POP QUIZZES</small>
   </div>
 
-  <div class="row mt-3">
-    <div class="col-md-6 col-sm-12 mb-4">
-        <div class="card shadow-none border">
+  @if(!$PopQuiz->isEmpty())
+    <div class="">
+      <small>POP QUIZZES</small>
+    </div>
+
+    <div class="row mt-3">
+      @foreach($PopQuiz as $quiz)
+        <div class="col-md-6 col-sm-12 mb-2">
+          <div class="card shadow-none border">
             <div class="card-body">
-                <div class="d-flex justify-content-between">
-                    <span class="badge btn bg-label-info mb-2">2 mins</span>
-                  
-                </div>
-                <h6 class="card-title">Quiz Title A</h6>
-                <span class="mb-1"><i class="text-primary ti ti-book mb-1"></i> 5 questions</span>
-                <div class="mt-3">
-                    <a href="javascript:void(0)" class="btn bg-label-primary btn-sm w-100 shadow-none">View <i class="ti ti-eye"></i></a>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-6 col-sm-12 mb-4">
-      <div class="card shadow-none border">
-          <div class="card-body">
               <div class="d-flex justify-content-between">
-                <span class="badge btn bg-label-info mb-2">2 mins</span> 
+                <span class="badge btn bg-label-info mb-2">{{ $quiz->pop_quiz_duration != null ? $quiz->pop_quiz_duration : 0 }} mins</span>
               </div>
-              <h6 class="card-title">Quiz Title A</h6>
-              <span class="mb-1"><i class="text-primary ti ti-book mb-1"></i> 5 questions</span>
+              <h6 class="card-title">{{ $quiz->name}}</h6>
+              <span class="mb-1"><i class="text-primary ti ti-book mb-1"></i> {{ $quiz->total_questions }} questions</span>
               <div class="mt-3">
-                  <a href="javascript:void(0)" class="btn bg-label-primary btn-sm w-100 shadow-none">View <i class="ti ti-eye"></i></a>
+                <a href="" class="btn bg-label-primary btn-sm w-100 shadow-none">
+                  View <i class="ti ti-eye"></i>
+                </a>
               </div>
+            </div>
           </div>
-      </div>
+        </div>
+      @endforeach
     </div>
-  </div>
+  @endif
 </div>

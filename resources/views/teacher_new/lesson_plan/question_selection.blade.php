@@ -23,15 +23,14 @@
 
 <div class="row">
   <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-2">
+    <div class="d-flex align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-2">
       <h5 class="card-header">Pop Quiz</h5>
       <div class="float-end">
         <form id="exam_configuration_form" method="post" action="{{ route('teacher.lesson_plan.assignQuestionSelection',[$mst_courses_id,$lesson_plan_id,$examination_id]) }}">
-
           {{csrf_field()}}
-          <div class="d-flex">
+          <div class="d-flex gap-2">
             <div class="form-group">              
-              <input type="number" name="duration" value="" class="form-control" placeholder="Duration (in mins)">
+              <input type="number" name="duration" value="" class="form-control" placeholder="Duration (in mins)" max="0" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" required>
             </div> 
             <div class="form-group">
               <input type="hidden" name="examination_id" value="{{$per_info->examination_id}}">
@@ -40,8 +39,6 @@
               <button type="submit" name="submit" value="submit" class="btn btn-success"><i class="fa fa-info-circle me-2"></i> Generate {{$exam_type_text}}</button>
             </div>
           </div>
-
-
         </form>
       </div>
     </div>

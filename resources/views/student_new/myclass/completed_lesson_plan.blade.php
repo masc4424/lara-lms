@@ -48,45 +48,32 @@ use Carbon\Carbon;
         <p>{{ $lesson->learning_outcome }}</p>
       </div>
 
-      <div class="mb-2">
-        <small>POP QUIZZES</small>
-      </div>
+      @if(!$PopQuiz->isEmpty())
+        <div class="mb-2">
+          <small>POP QUIZZES</small>
+        </div>
 
-      <div class="row">
-        <div class="col-md-4 col-sm-12 mb-2">
-          <div class="border-1 card shadow-none">
-              <div class="card-body">
+        <div class="row mt-2">
+          @foreach($PopQuiz as $quiz)
+            <div class="col-md-4 col-sm-12 mb-4">
+              <div class="card shadow-none border">
+                <div class="card-body">
                   <div class="d-flex justify-content-between">
-                      <span class="badge btn bg-label-info mb-2">2 mins</span>
+                    <span class="badge btn bg-label-info mb-2">{{ $quiz->pop_quiz_duration != null ? $quiz->pop_quiz_duration : 0 }} mins</span>
                   </div>
-                  <h6 class="card-title">Quiz Title A</h6>
-                  <span class="text-black mb-1"><i class="ti ti-book mb-1 text-primary"></i> 5 questions</span>
+                  <h6 class="card-title">{{ $quiz->name}}</h6>
+                  <span class="mb-1"><i class="text-primary ti ti-book mb-1"></i> {{ $quiz->total_questions }} questions</span>
                   <div class="mt-2 d-flex gap-2 align-items-center">
                     <a href="" class="btn btn-label-primary flex-fill w-100">
                       <small>View Results</small>
                     </a>
                   </div>
+                </div>
               </div>
-          </div>
+            </div>
+          @endforeach
         </div>
-
-        <div class="col-md-4 col-sm-12 mb-4">
-          <div class="border-1 card shadow-none">
-              <div class="card-body">
-                  <div class="d-flex justify-content-between">
-                      <span class="badge btn bg-label-info mb-2">2 mins</span>
-                  </div>
-                  <h6 class="card-title">Quiz Title A</h6>
-                  <span class="text-black mb-1"><i class="ti ti-book mb-1 text-primary"></i> 5 questions</span>
-                  <div class="mt-2 d-flex gap-2 align-items-center">
-                    <a href="" class="btn btn-label-primary flex-fill w-100">
-                      <small>View Results</small>
-                    </a>
-                  </div>
-              </div>
-          </div>
-        </div>
-      </div>
+      @endif
 
       <div class="mb-2">
         <small> ASSIGNMENTS</small>

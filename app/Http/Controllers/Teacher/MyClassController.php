@@ -26,6 +26,7 @@ use App\Models\RoutineLessonPlanSession;
 use App\Models\LessonPlanCourseSession;
 use App\Models\LessonPlanReason;
 use Illuminate\Support\Facades\Log;
+use App\Models\ExamLessonPlan;
 
 class MyClassController extends Controller
 {
@@ -809,6 +810,8 @@ class MyClassController extends Controller
       ->where('client_id', Auth::user()->client_id)
       ->orderBy('created_at', 'desc')
       ->first();
+    $this->data['PopQuiz'] = ExamLessonPlan::getPopQuiz($lesson->lesson_plan_id);
+
 
     return view(view_teacher.'.myclass.myclass_lesson_plan',$this->data);    
   }
@@ -1009,6 +1012,7 @@ class MyClassController extends Controller
       ->where('client_id', Auth::user()->client_id)
       ->orderBy('created_at', 'desc')
       ->first();
+    $this->data['PopQuiz'] = ExamLessonPlan::getPopQuiz($lesson->lesson_plan_id);
 
     return view(view_teacher.'.myclass.myclass_lesson_plan_live',$this->data);    
   }
@@ -1125,6 +1129,8 @@ class MyClassController extends Controller
       ->where('client_id', Auth::user()->client_id)
       ->orderBy('created_at', 'desc')
       ->first();
+    $this->data['PopQuiz'] = ExamLessonPlan::getPopQuiz($lesson->lesson_plan_id);
+
     return view(view_teacher . '.myclass.completed_lesson_plan', $this->data);
   }
   
