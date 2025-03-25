@@ -71,12 +71,12 @@ $have_same_marks = isset($examination_configuration_details) ? ($examination_con
 						<div class="col-md-12">
 							<div class="form-group mb-3">
 								<label class="form-label" for="name">{{ __('adminstaticword.Title') }} <span class="text-danger">*</span></label>
-								<input type="text" name="name" value="" class="form-control" placeholder="{{ __('adminstaticword.exam_title_placeholder')}} {{$exam_type_text}}">
+								<input type="text" name="name" value="" class="form-control" placeholder="{{ __('adminstaticword.exam_title_placeholder')}}"> 
 							</div>
 						</div>
 
 						@if(permissionCheck(['grading_scheme_list','All Permission']))
-							<div class="col-md-12 d-none">
+							<div class="col-md-12">
 								<div class="form-group mb-3" id="exam_graded_type_container">
 									<small>BASIC SETTINGS</small>
 									<br>
@@ -104,7 +104,7 @@ $have_same_marks = isset($examination_configuration_details) ? ($examination_con
 								</div>
 							</div>
 						</div>
-						<div class="col-md-12 mt-2 d-none">
+						<div class="col-md-12 mt-2">
 							<div class="form-group mb-3 online_off_line">
 								<div class="form-check-inline">
 									<input class="form-check-input me-1" type="checkbox" name="attachment_allow_for_subjective_exam" id="attachment_allow_for_subjective_exam" value="y" checked/>
@@ -167,9 +167,9 @@ $have_same_marks = isset($examination_configuration_details) ? ($examination_con
 									<label class="form-label" for="exam_template_type">{{ __('adminstaticword.Configuration') }} {{ __('adminstaticword.Type') }} <span class="text-danger">*</span></label>
 									<select id="exam_template_type" name="exam_template_type" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Configuration') }} {{ __('adminstaticword.Type') }}">
 										<option value="">Select {{ __('adminstaticword.Configuration') }} {{ __('adminstaticword.Type') }}</option>
-										<option value="ns" selected="selected">{{ __('adminstaticword.no_sectional') }}  {{$exam_type_text}}</option>
-										<option value="st">{{ __('adminstaticword.sectional_timed') }}  {{$exam_type_text}}</option>
-										<option value="snt">{{ __('adminstaticword.sectional_nontimed') }}  {{$exam_type_text}}</option>
+										<option value="ns" selected="selected">{{ __('adminstaticword.no_sectional') }}</option>
+										<option value="st">{{ __('adminstaticword.sectional_timed') }} </option>
+										<option value="snt">{{ __('adminstaticword.sectional_nontimed') }}</option>
 									</select>
 								</div>
 							</div>
@@ -271,8 +271,8 @@ $have_same_marks = isset($examination_configuration_details) ? ($examination_con
 												<label class="form-check-label" for="validForHours">Hours</label>
 											</div>
 										</div>
-										<div class="input-group" style="max-width: 160px;">
-											<input type="number" id="valid_for_value" name="valid_for_value" class="form-control" min="1" placeholder="Enter days" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 3)">	
+										<div class="input-group col-md col-xs-6" >
+											<input type="number" id="valid_for_value" name="valid_for_value" class="form-control" min="1" placeholder="Enter Day/Hour(s)" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 3)">	
 										</div>
 									</div>
 								</div>
