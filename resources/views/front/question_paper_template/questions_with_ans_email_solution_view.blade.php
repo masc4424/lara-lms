@@ -25,7 +25,7 @@
 				<div class="col-md-6">
 
 					<label class="form-check-label d-flex" for="answer_option{{$question->sequence_number}}{{$i}}">
-						{!! $question->$is_correct == 'on' ? '<i class="fa fa-check" style="color: #1da30e;" aria-hidden="true"></i>' : '' !!}  
+						{!! $question->$is_correct == 'on' ? '<i class="fa fa-check mt-1" style="color: #1da30e;" aria-hidden="true"></i>' : '' !!}  
 
 
 									@if($question->$option_id==$question->ans1)
@@ -44,6 +44,19 @@
 		@break
 	@case(2)
 		<div class="row">
+			@php
+			$option_id_array = array();
+							@endphp
+
+							@for($i=1;$i<=$question->maxoption;$i++)
+								@php
+								$ans = 'ans'.$i ;
+								$ans_id_array[] = $question->$ans;
+								@endphp
+
+						  @endfor
+
+
 			@for($i=1;$i<=$question->maxoption;$i++)
 			@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $is_correct = 'is_correct_'.$i; @endphp
 			@if($question->$option_id)
@@ -51,16 +64,25 @@
 				<div class="col-md-6">
 					<label class="form-check-label d-flex" for="answer_option{{$question->sequence_number}}{{$i}}">
 
+
+						
+
+
 									@if($question->$is_correct == 'on')
 									
-									<span class="col-sm-1 response-msg text-success">
-										<i class="fa fa-check-circle"></i> {{ __('adminstaticword.YourAnswerCorrect') }}
-									</span class="col-sm-1 response-msg text-success">
-										>
+									<span class="col-sm-1 response-msg text-success" title="{{ __('adminstaticword.YourAnswerCorrect') }}"><i class="fa fa-check" style="color: #1da30e;" aria-hidden="true"></i></span>
 
-									@elseif($question->$is_correct == 'off' && in_array($question->$option_id,$ans_id_array))
+											@if(in_array($question->$option_id,$ans_id_array))
+											<i class="fa fa-check-circle mt-1 mr-1" style="color: #1da30e;" aria-hidden="true"></i>
+											@endif
+									@else
+											@if($question->$is_correct == 'off' && in_array($question->$option_id,$ans_id_array))
 
-									<span class="col-sm-1 response-msg text-danger" title="{{ __('adminstaticword.YourAnswerIncorrect') }}"><i class="fa fa-times-circle"></i> </span>
+											<span class="col-sm-1 response-msg text-danger" title="{{ __('adminstaticword.YourAnswerIncorrect') }}"><i class="fa fa-times-circle"></i> </span>
+
+											@elseif(in_array($question->$option_id,$ans_id_array))
+											<i class="fa fa-check-circle" style="color: #1da30e;" aria-hidden="true"></i>
+											@endif
 									
 
 									@endif
@@ -124,18 +146,42 @@
 				@if($question->$option_id)
 				<div class="col-md-6">
 
-					<label class="form-check-label d-flex" for="answer_option{{$question->sequence_number}}{{$i}}">{!! $question->$is_correct == 'on' ? '<i class="fa fa-check" style="color: #1da30e;" aria-hidden="true"></i>' : '' !!}   
+					<label class="form-check-label d-flex" for="answer_option{{$question->sequence_number}}{{$i}}">
+
+					{{--	{!! $question->$is_correct == 'on' ? '<i class="fa fa-check" style="color: #1da30e;" aria-hidden="true"></i>' : '' !!}   !--}}
 
 						@if($question->$option_id==$question->ans1)
 						@if($question->student_give_ans_status == 'c')
-						<span class="col-sm-1 response-msg text-success" title="{{ __('adminstaticword.YourAnswerCorrect') }}"><i class="fa fa-check-circle"></i> </span>
+					{{--	<span class="col-sm-1 response-msg text-success" title="{{ __('adminstaticword.YourAnswerCorrect') }}"><i class="fa fa-check-circle"></i> </span>!--}}
 						@else
-						<span class="col-sm-1 response-msg text-danger" title="{{ __('adminstaticword.YourAnswerIncorrect') }}"><i class="fa fa-times-circle"></i> </span>
+						{{--<span class="col-sm-1 response-msg text-danger" title="{{ __('adminstaticword.YourAnswerIncorrect') }}"><i class="fa fa-times-circle"></i> </span>!--}}
 						@endif
-						@endif
+						@endif 
+
+						Correct answer is :<span class="answer ml-2">{!! $question->$option_value !!} </span></label>
 
 
-					 <span class="answer ml-2">{!! $question->$option_value !!} </span></label>
+						@if($question->is_student_answered == 'y')
+
+										@if($question->student_give_ans_status == 'c')
+										<div class="response-msg text-success"><i class="fa fa-check-circle"></i> {{ __('adminstaticword.YourAnswerCorrect') }}</div>
+										@else
+										<div class="response-msg text-danger"><i class="fa fa-times-circle"></i> {{ __('adminstaticword.YourAnswerIncorrect') }}</div>
+
+										<div class="response-msg text-danger"><i class="fa fa-times-circle"></i> Your answer is - {{$question->ans1}} </div>
+
+
+										@endif
+
+									@else
+										
+										<div class="response-msg text-danger"><i class="fa fa-times-circle"></i> {{ __('adminstaticword.ThisAnsweris') }} - {!! html_entity_decode($question->option_1) !!}</div>
+
+
+									@endif
+
+
+					 
 
 				
 				</div>
