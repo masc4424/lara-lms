@@ -97,15 +97,15 @@
                     
   <div class="mb-3">
       <div class="form-check form-check-inline">
-          <input class="form-check-input" type="checkbox" id="is_admin" name="is_admin" value="y" >
+          <input class="form-check-input" type="checkbox" id="is_admin" name="is_admin" value="y" {{ isset($row) && $row->is_admin == 'y' ? 'checked' : '' }}>
           <label class="form-check-label" for="is_admin">Staff</label>
       </div>
       <div class="form-check form-check-inline">
-          <input class="form-check-input" type="checkbox" id="is_teacher" name="is_teacher" value="y">
+          <input class="form-check-input" type="checkbox" id="is_teacher" name="is_teacher" value="y" {{ isset($row) && $row->is_teacher == 'y' ? 'checked' : '' }}>
           <label class="form-check-label" for="is_teacher">Teacher</label>
       </div>
       <div class="form-check form-check-inline">
-          <input class="form-check-input" type="checkbox" id="is_student" name="is_student" value="y">
+          <input class="form-check-input" type="checkbox" id="is_student" name="is_student" value="y" {{ isset($row) && $row->is_student == 'y' ? 'checked' : '' }}>
           <label class="form-check-label" for="is_student">Student</label>
       </div>
   </div>
@@ -182,7 +182,7 @@
   </div>
   
   <div class="form-check form-switch mt-3">
-      <input class="form-check-input" type="checkbox" id="is_active" name="is_active" value="y">
+      <input class="form-check-input" type="checkbox" id="is_active" name="is_active" value="y" {{ isset($row) && $row->is_active == 'y' ? 'checked' : '' }}>
       <label class="form-check-label" for="is_active">Active</label>
   </div>
   

@@ -336,6 +336,15 @@
       </a>
     </li>
     @endif
+    @foreach($customLinkList as $key => $value)
+      <li class="menu-item">
+        <a href="{{$value->custom_link}}" class="menu-link">
+          <i class="menu-icon tf-icons ti ti-arrow-up-right" aria-hidden="true"></i>
+          <div data-i18n="{{$value->display_text}}">{{$value->display_text}}</div>
+        </a>
+      </li>
+    @endforeach
+ 
 
 
 </ul>

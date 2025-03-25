@@ -25,6 +25,7 @@ use App\SemesterNatureModel;
 use App\AcademicStructModel;
 use App\FaqModel;
 use App\CommonModel;
+use App\CustomLinkModel;
 use App\PoModel;
 use App\PoAccountModel;
 use App\DegreeTypeModel;
@@ -217,7 +218,14 @@ class MasterSetupController extends Controller
        // ->orderBy('ampo.po_order', 'asc');
       }
       /////////////////////////////// End For CO PO Section ///////////////////////
+      else if($header_code=='master_setup_external_link'){
+        $results = DB::table('adm_mst_custom_link as cl')
+        ->where('cl.client_id', Auth::User()->client_id)
+        ->select('cl.*',
+          'cl.display_text AS name'
+      );
 
+      }
       else if($header_code=='master_setup_semester_type') {
         $results = app("App\\".$model_name)::leftJoin('adm_mst_semester_nature','adm_mst_semester_nature.semester_nature_id','adm_mst_semester_type.semester_nature_id')->where('adm_mst_semester_type.client_id', Auth::user()->client_id)->select(['adm_mst_semester_type.*','adm_mst_semester_nature.name as nature_name']);
       }
@@ -555,6 +563,16 @@ class MasterSetupController extends Controller
           $rule['name'] = 'required';
       }
 			$validator = Validator::make($request->all(),$rule);
+      if($request->header_code == 'master_setup_external_link') {
+        if(CustomLinkModel::where('client_id',Auth::User()->client_id)
+            ->where('display_text', $request->display_text)
+            ->exists())
+        {
+          $validator->after(function ($validator){
+            $validator->errors()->add('display_text', 'Name already exist');
+          });
+        }
+      }
 			if($validator->fails()) {
 				return \Response::json(['errors'=>$validator->errors()]);
 			} else {
@@ -647,6 +665,16 @@ class MasterSetupController extends Controller
           $rule['name'] = 'required';
       }
 			$validator = Validator::make($request->all(),$rule);
+      if($request->header_code == 'master_setup_external_link') {
+        if(CustomLinkModel::where('client_id',Auth::User()->client_id)
+            ->where('display_text', $request->display_text)
+            ->exists())
+        {
+          $validator->after(function ($validator){
+            $validator->errors()->add('display_text', 'Name already exist');
+          });
+        }
+      }
 			if($validator->fails()) {
 				return \Response::json(['errors'=>$validator->errors()]);
 			} else {

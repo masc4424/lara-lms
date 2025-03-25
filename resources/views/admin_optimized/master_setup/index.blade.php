@@ -133,7 +133,6 @@
                       <tr>
                         <th>{{ __('adminstaticword.ButtonText') }}</th>
                         <th>{{ __('adminstaticword.Status') }}</th>
-                        <th>{{ __('adminstaticword.Roles') }}</th>
                         <th class="text-center">{{ __('adminstaticword.Action') }}</th>
                       </tr>
                     </thead>

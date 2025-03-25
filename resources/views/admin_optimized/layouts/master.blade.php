@@ -3,6 +3,7 @@
   $met = App\Setting::first();
   $client_info = App\ClientModel::getPerInfo();
   $lastRoleName = getUserRolll(Auth::user()->last_login_role);
+  $customLinkList = App\CustomLinkModel::where('is_admin','y')->where('is_active','y')->get();
   use Carbon\Carbon;
 @endphp
 
@@ -86,7 +87,7 @@
           <!-- <div class="menu-inner-shadow"></div> -->
 
           <!-- Left side column. contains the logo and sidebar -->
-          @include(view_admin.'.layouts.sidebar')
+          @include(view_admin.'.layouts.sidebar', ['customLinkList' => $customLinkList])
         </aside>
         <!-- / Menu -->
         <!-- Layout container -->

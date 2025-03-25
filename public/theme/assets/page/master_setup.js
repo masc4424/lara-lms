@@ -122,9 +122,8 @@ $(function () {
     }
     else if(header_code == 'master_setup_external_link') {
         config.columns = [
-            {data: 'display_text', name: 'display_text', className: 'text-wrap'},
+            {data: 'name', name: 'name', className: 'text-wrap'},
             {data: 'is_active', name: 'is_active'},
-            {data: 'roles', name: 'roles', orderable: false},
             {data: 'action', name: 'action', orderable: false, searchable: false, className: "text-center"}
         ];
         config.columnDefs = [
@@ -140,28 +139,14 @@ $(function () {
                         return data;
                     }
                     return (
-                        '' + $status[$status_number].title + ''
+                      '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
                     );
                 }
+                
             },
-            {
-                targets: 2,
-                render: function (data, type, full, meta) {
-                    var roles = [];
-                    if (full['is_admin'] == 'y') {
-                        roles.push("Admin");
-                    }
-                    if (full['is_teacher'] == 'y') {
-                        roles.push("Teacher");
-                    }
-                    if (full['is_student'] == 'y') {
-                        roles.push("Student");
-                    }
-                    return roles.join(', ');
-                }
-            },
+            
             { 
-                targets: 3, 
+                targets: 2, 
                 orderable: false
             }
         ];
