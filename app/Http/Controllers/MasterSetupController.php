@@ -665,16 +665,16 @@ class MasterSetupController extends Controller
           $rule['name'] = 'required';
       }
 			$validator = Validator::make($request->all(),$rule);
-      if($request->header_code == 'master_setup_external_link') {
-        if(CustomLinkModel::where('client_id',Auth::User()->client_id)
-            ->where('display_text', $request->display_text)
-            ->exists())
-        {
-          $validator->after(function ($validator){
-            $validator->errors()->add('display_text', 'Name already exist');
-          });
-        }
-      }
+      // if($request->header_code == 'master_setup_external_link') {
+      //   if(CustomLinkModel::where('client_id',Auth::User()->client_id)
+      //       ->where('display_text', $request->display_text)
+      //       ->exists())
+      //   {
+      //     $validator->after(function ($validator){
+      //       $validator->errors()->add('display_text', 'Name already exist');
+      //     });
+      //   }
+      // }
 			if($validator->fails()) {
 				return \Response::json(['errors'=>$validator->errors()]);
 			} else {
