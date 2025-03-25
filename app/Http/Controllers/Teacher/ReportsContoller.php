@@ -2304,12 +2304,29 @@ WHERE
                               ->Join('adm_trn_course_user as cu','cu.course_id','courses.id')
                               ->Join('adm_trn_term as t','t.term_id','courses.term_id')
                               ->Join('adm_mst_program as p','p.program_id','courses.program_id')
+                              ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
+                              ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
                               ->join('users as u','cu.user_id','u.id')
                               ->where('cu.user_id',Auth::User()->id)
                               // Apply condition if 'term' filter is provided
                               ->when($request->term_id, function($q) use ($request) {
                                 $q->where('courses.term_id',$request->term_id);
                               })
+                              // University Program Filter
+                              ->when($request->university_program_id, function($q) use ($request) {
+                                $q->where('upc.university_program_id', $request->university_program_id);
+                              })                                
+                            
+                              // Course Filter
+                              ->when($request->course_id, function($q) use ($request) {
+                                $q->where('courses.id', $request->course_id);
+                               })
+                            
+                               // Program (Semester) Filter
+                               ->when($request->program_id, function($q) use ($request) {
+                                $q->where('courses.program_id', $request->program_id);
+                               })
+                            
                               // Apply condition if 'Account' filter is provided
                               ->when($parentChildAccount, function($q) use ($parentChildAccount) {
                                 $q->whereIn('courses.academic_struct_id',$parentChildAccount);
@@ -2317,7 +2334,7 @@ WHERE
                               ->orderBy('p.name','asc')
                               ->selectRaw("
                                 'Odd Term 2024' AS term,
-                                'BCA' AS program,
+                                'B.Tech (Electrical Engineering)' AS program,
                                 p.name AS semester,
                                 courses.title,
                                 '3' AS weekly,

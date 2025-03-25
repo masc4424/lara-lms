@@ -120,6 +120,38 @@ $(function () {
         }
       ]
     }
+    else if(header_code == 'master_setup_external_link') {
+        config.columns = [
+            {data: 'name', name: 'name', className: 'text-wrap'},
+            {data: 'is_active', name: 'is_active'},
+            {data: 'action', name: 'action', orderable: false, searchable: false, className: "text-center"}
+        ];
+        config.columnDefs = [
+            {
+                targets: 1,
+                render: function (data, type, full, meta) {
+                    var $status_number = full['is_active'];
+                    var $status = {
+                        'y': { title: 'Active', class: ' bg-label-success' },
+                        'n': { title: 'Inactive', class: ' bg-label-danger' },
+                    };
+                    if (typeof $status[$status_number] === 'undefined') {
+                        return data;
+                    }
+                    return (
+                      '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
+                    );
+                }
+                
+            },
+            
+            { 
+                targets: 2, 
+                orderable: false
+            }
+        ];
+    }
+  
     else if(header_code=='master_setup_po'){
       config.columns = [
         {data: 'name', name: 'name', className: 'text-wrap'},
@@ -675,6 +707,28 @@ $(function () {
       $(element).removeClass('is-invalid');
     }
   });
-
+  $('input[name="colorOptions"]').on("click", function () {
+    changeColor($(this).attr("onclick").match(/'(.*?)'/)[1]); // Extract color from onclick
 });
 
+});
+function updateButtonText(text) {
+  var button = document.getElementById('previewButton');
+  
+  button.innerHTML = '';
+  
+  var icon = document.createElement('i');
+  icon.className = 'ti ti-arrow-up-right';
+  button.appendChild(icon);
+  
+  var displayText = text || 'Display Text';
+  button.appendChild(document.createTextNode(displayText));
+}
+function changeColor(color) {
+  $("#previewButton").css("background-color", color);
+  
+  $(".color-option").removeClass("border-secondary shadow");
+  
+  let selectedColor = $('input[name="colorOptions"]:checked').attr("id");
+  $(`label[for="${selectedColor}"]`).addClass("border-secondary shadow");
+}

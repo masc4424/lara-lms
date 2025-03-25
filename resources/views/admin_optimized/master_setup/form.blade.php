@@ -2,8 +2,10 @@
 <div class="row">
   <div class="col-md-12 mb-3">
     <div class="form-group">
-      <label for="name" class="form-label">{{ __('adminstaticword.Name') }} <span class="text-danger">*</span></label>
-      <input type="text" id="name" name="name" class="form-control" placeholder="Enter the name" value="{{isset($row) ? $row->name : ''}}">
+      @if ($header_code !== 'master_setup_external_link')
+        <label for="name" class="form-label">{{ __('adminstaticword.Name') }} <span class="text-danger">*</span></label>
+        <input type="text" id="name" name="name" class="form-control" placeholder="Enter the name" value="{{ isset($row) ? $row->name : '' }}">
+      @endif
     </div>
   </div>
 </div>
@@ -79,14 +81,109 @@
 </div>
 @endif
 @if($header_code == "master_setup_course_type")
-<div class="col-md-12 mb-3">
-  <div class="form-group">
-    <div class="form-check">
-      @php $is_elective = (isset($row) && $row->is_elective == 'y') ? true : false; @endphp
-      <input type="checkbox" id="is_elective" name="is_elective" class="form-check-input" 
-             value="y" {{ $is_elective ? 'checked' : '' }}>
-      <label for="is_elective" class="form-check-label">{{ __('adminstaticword.Elective') }}</label>
+  <div class="col-md-12 mb-3">
+    <div class="form-group">
+      <div class="form-check">
+        @php $is_elective = (isset($row) && $row->is_elective == 'y') ? true : false; @endphp
+        <input type="checkbox" id="is_elective" name="is_elective" class="form-check-input"
+              value="y" {{ $is_elective ? 'checked' : '' }}>
+        <label for="is_elective" class="form-check-label">{{ __('adminstaticword.Elective') }}</label>
+      </div>
     </div>
   </div>
-</div>
+@endif
+@if($header_code == "master_setup_external_link")
+  <p class="text-muted">This link will be visible to the selected roles in the vertical menu on the left.</p>
+                    
+  <div class="mb-3">
+      <div class="form-check form-check-inline">
+          <input class="form-check-input" type="checkbox" id="is_admin" name="is_admin" value="y" {{ isset($row) && $row->is_admin == 'y' ? 'checked' : '' }}>
+          <label class="form-check-label" for="is_admin">Staff</label>
+      </div>
+      <div class="form-check form-check-inline">
+          <input class="form-check-input" type="checkbox" id="is_teacher" name="is_teacher" value="y" {{ isset($row) && $row->is_teacher == 'y' ? 'checked' : '' }}>
+          <label class="form-check-label" for="is_teacher">Teacher</label>
+      </div>
+      <div class="form-check form-check-inline">
+          <input class="form-check-input" type="checkbox" id="is_student" name="is_student" value="y" {{ isset($row) && $row->is_student == 'y' ? 'checked' : '' }}>
+          <label class="form-check-label" for="is_student">Student</label>
+      </div>
+  </div>
+    
+   <div class="row">
+      <div class="col-md-6 mb-3">
+          <label for="custom_link" class="form-label">Web Page Link*</label>
+          <input type="text" class="form-control" id="custom_link" name="custom_link" placeholder="For eg: www.youtube.com Acidsbases&s"  value="{{ isset($row) ? $row->custom_link : '' }}">
+      </div>
+      <div class="col-md-6 mb-3">
+          <label for="display_text" class="form-label">Display text*</label>
+          <input type="text" class="form-control" id="display_text" name="display_text" placeholder="For eg: Fees payment" value="{{ isset($row) ? $row->display_text : '' }}" 
+          onkeyup="updateButtonText(this.value)">
+      </div>
+    
+        <div class="col-md-6">
+          <p class="text-body">BUTTON COLOR</p>
+          <div class="d-flex gap-3">
+              <div class="form-check form-check-inline m-0 p-0">
+                  <!-- <input class="form-check-input d-none" type="radio" name="colorOptions" id="color1" onclick="changeColor('#7167E8')" value="#7167E8"  {{ isset($row) && $row->set_color == '#7167E8' ? 'checked' : '' }}>  -->
+                  <input class="form-check-input d-none" type="radio" name="colorOptions" id="color1" onclick="changeColor('#7167E8')" value="#7167E8" 
+                      {{ isset($row) && $row->set_color == '#7167E8' ? 'checked' : '' }}> 
+                  <label class="color-option border border-2 p-2 d-flex justify-content-center align-items-center rounded-3" 
+                        for="color1">
+                      <span class="d-block p-3" style="background-color: #7167E8;"></span>
+                  </label>
+              </div>
+              <div class="form-check form-check-inline m-0 p-0">
+                  <!-- <input class="form-check-input d-none" type="radio" name="colorOptions" id="color2" onclick="changeColor('#429193')" value="#429193"  {{ isset($row) && $row->set_color == '#429193' ? 'checked' : '' }}> -->
+                  <input class="form-check-input d-none" type="radio" name="colorOptions" id="color2" onclick="changeColor('#429193')" value="#429193" 
+                    {{ isset($row) && $row->set_color == '#429193' ? 'checked' : '' }}>
+                  <label class="color-option border border-2 p-2 d-flex justify-content-center align-items-center rounded-3" 
+                        for="color2">
+                      <span class="d-block p-3" style="background-color: #429193;"></span>
+                  </label>
+              </div>
+              <div class="form-check form-check-inline m-0 p-0">
+                  <!-- <input class="form-check-input d-none" type="radio" name="colorOptions" id="color3"  onclick="changeColor('#F3AF44')" value="#F3AF44"  {{ isset($row) && $row->set_color == '#F3AF44' ? 'checked' : '' }}> -->
+                  <input class="form-check-input d-none" type="radio" name="colorOptions" id="color3" onclick="changeColor('#F3AF44')" value="#F3AF44" 
+                    {{ isset($row) && $row->set_color == '#F3AF44' ? 'checked' : '' }}>
+                  <label class="color-option border border-2 p-2 d-flex justify-content-center align-items-center rounded-3" 
+                        for="color3">
+                      <span class="d-block p-3" style="background-color: #F3AF44;"></span>
+                  </label>
+              </div>
+              <div class="form-check form-check-inline m-0 p-0">
+                  <!-- <input class="form-check-input d-none" type="radio" name="colorOptions" id="color4" onclick="changeColor('#D94C65')" value="#D94C65"  {{ isset($row) && $row->set_color == '#D94C65' ? 'checked' : '' }}> -->
+                  <input class="form-check-input d-none" type="radio" name="colorOptions" id="color4" onclick="changeColor('#D94C65')" value="#D94C65" 
+                    {{ isset($row) && $row->set_color == '#D94C65' ? 'checked' : '' }}>
+                  <label class="color-option border border-2 p-2 d-flex justify-content-center align-items-center rounded-3" 
+                        for="color4">
+                      <span class="d-block p-3" style="background-color: #D94C65;"></span>
+                  </label>
+              </div>
+              <div class="form-check form-check-inline m-0 p-0">
+                  <!-- <input class="form-check-input d-none" type="radio" name="colorOptions" id="color5" value="#4790E5" onclick="changeColor('#4790E5')" value="#4790E5"  {{ isset($row) && $row->set_color == '#4790E5' ? 'checked' : '' }}> -->
+                  <input class="form-check-input d-none" type="radio" name="colorOptions" id="color5" onclick="changeColor('#4790E5')" value="#4790E5" 
+                     {{ isset($row) && $row->set_color == '#4790E5' ? 'checked' : '' }}>
+                  <label class="color-option border border-2 p-2 d-flex justify-content-center align-items-center rounded-3" 
+                        for="color5">
+                      <span class="d-block p-3" style="background-color: #4790E5;"></span>
+                  </label>
+              </div>
+          </div>
+      </div>
+      <div class="col-md-6">
+          <p class="text-body">HOVER PREVIEW</p>
+          <button class="btn" id="previewButton" 
+                  style="background-color: {{ isset($row) && $row->set_color ? $row->set_color : '#7167E8' }}; color: white;">
+              <i class="ti ti-arrow-up-right me-2"></i>
+              {{ isset($row) ? $row->display_text : 'Display Text' }}
+          </button>
+      </div>
+  </div>
+  
+  <div class="form-check form-switch mt-3">
+      <input class="form-check-input" type="checkbox" id="is_active" name="is_active" value="y" {{ isset($row) && $row->is_active == 'y' ? 'checked' : '' }}>
+      <label class="form-check-label" for="is_active">Active</label>
+  </div>
+  
 @endif
