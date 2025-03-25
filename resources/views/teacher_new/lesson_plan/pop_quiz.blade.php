@@ -1,6 +1,6 @@
 <div class="tab-pane fade show active" id="pop-quiz" role="tabpanel">
   
-@if(isset($getPopQuiz) && !empty($getPopQuiz))
+@if(isset($getPopQuiz) && $getPopQuiz->isNotEmpty())
 
 
   <div class="row">
@@ -36,8 +36,10 @@
 
     @endforeach
 
-    @else
+  </div>
+  @else
 
+  <div class="row">
     <div class="text-center">
       <div class="d-flex flex-column align-items-center justify-content-center">
         <h5>Create Pop-quizzes for an immersive learning experience for students</h5>
@@ -56,10 +58,8 @@
         </a>
       </div>
     </div>
-
-    @endif
-
-
-
   </div>
+  @endif
+
+
 </div>

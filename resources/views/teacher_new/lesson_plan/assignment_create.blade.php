@@ -263,16 +263,16 @@ $have_same_marks = isset($examination_configuration_details) ? ($examination_con
 										<label class="form-label">VALID FOR</label>
 										<div class="d-flex align-items-center mb-2">
 											<div class="form-check me-3">
-												<input class="form-check-input" type="radio" name="valid_for_type" id="validForDays" value="days" checked>
+												<input class="form-check-input" type="radio" name="validity_type" id="validForDays" value="d" checked>
 												<label class="form-check-label" for="validForDays">Days</label>
 											</div>
 											<div class="form-check">
-												<input class="form-check-input" type="radio" name="valid_for_type" id="validForHours" value="hours">
+												<input class="form-check-input" type="radio" name="validity_type" id="validForHours" value="h">
 												<label class="form-check-label" for="validForHours">Hours</label>
 											</div>
 										</div>
 										<div class="input-group col-md col-xs-6" >
-											<input type="number" id="valid_for_value" name="valid_for_value" class="form-control" min="1" placeholder="Enter Day/Hour(s)" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 3)">	
+											<input type="number" id="validity" name="validity" class="form-control" min="1" placeholder="Enter Day/Hour(s)" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 3)">	
 										</div>
 									</div>
 								</div>

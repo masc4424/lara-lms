@@ -20,9 +20,31 @@ class ExamLessonPlan extends Model
         [
             'adm_mst_examination_lesson_plan.lesson_plan_id' => $lesson_plan_id, 
             'adm_mst_examination_lesson_plan.client_id' => $client_id,
-            'adm_mst_examination_lesson_plan.exam_type' => 'q'
+            'adm_mst_examination_lesson_plan.exam_type' => 'q',
+            'e.created_by' => Auth::user()->id
         ])
         ->select('e.name','e.examination_id','e.pop_quiz_status','e.pop_quiz_duration',DB::raw('COUNT(eq.examination_question_id) as total_questions'))
+        ->groupBy('e.examination_id');
+        $result = $query->get();
+
+        //dd($result);
+        return $result;
+        
+	}
+
+    public static function getAssesment($lesson_plan_id, $mst_course_id = null){
+        $client_id = Auth::user()->client_id;
+		$query = ExamLessonPlan::join('adm_tran_examination as e','adm_mst_examination_lesson_plan.examination_id','e.examination_id');
+        $query = $query->leftjoin('adm_tran_examination_question as eq', 'e.examination_id', 'eq.examination_id');
+		$query = $query->where(
+        [
+            'adm_mst_examination_lesson_plan.lesson_plan_id' => $lesson_plan_id, 
+            'adm_mst_examination_lesson_plan.client_id' => $client_id,
+            'adm_mst_examination_lesson_plan.exam_type' => 'a',
+            'e.is_examination_paper_generate' => 'on',
+            'e.created_by' => Auth::user()->id
+        ])
+        ->select('e.name','e.examination_id','adm_mst_examination_lesson_plan.validity_type','adm_mst_examination_lesson_plan.validity', DB::raw('COUNT(eq.examination_question_id) as total_questions'))
         ->groupBy('e.examination_id');
         $result = $query->get();
 
