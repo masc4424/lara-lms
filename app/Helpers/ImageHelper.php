@@ -183,7 +183,7 @@ class ImageHelper
         }
       } else {
         if(file_exists(public_path('lms_media').'/'.$folder.'/'.$filename)){
-          return file_get_contents(public_path('lms_media').'/'.$folder.'/'.$filename);
+          return AWS_PATH_SHOW.'/'.$folder.'/'. $filename;
         }
       }
     }
