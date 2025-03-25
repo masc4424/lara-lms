@@ -171,6 +171,23 @@ class ImageHelper
     }
   }
 
+  public static function file_get_content($folder,$filename=NULL) 
+  {
+    $use_s3 = checkMailConfiguration('enable_s3_configuration');
+    $aws_sub_bucket = checkMailConfiguration('s3_sub_bucket');
+    if(!empty($filename))
+    {
+      if($use_s3=='y') {
+        if(Storage::disk('s3')->exists($aws_sub_bucket.'/'.$folder.'/'.$filename)) {
+          return Storage::disk('s3')->temporaryUrl($aws_sub_bucket.'/'.$folder.'/'.$filename, now()->addMinutes(10));
+        }
+      } else {
+        if(file_exists(public_path('lms_media').'/'.$folder.'/'.$filename)){
+          return file_get_contents(public_path('lms_media').'/'.$folder.'/'.$filename);
+        }
+      }
+    }
+  }
 
   public static function video_file_upload($file,$folder,$filename=NULL) 
   {
