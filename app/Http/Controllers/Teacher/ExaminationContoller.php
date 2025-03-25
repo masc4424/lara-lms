@@ -125,7 +125,7 @@ class ExaminationContoller extends Controller
       when t_s_status._status='c' THEN 'c'
       ELSE 'p' END AS is_active,
       ROUND(SUM(ec.total_marks)) AS marks,
-      SUM(ec.duration) AS duration
+      IFNULL(ec.duration,TIMESTAMPDIFF(minute, adm_tran_examination.start_time, adm_tran_examination.end_at)) as duration
       FROM
           `adm_tran_examination`
       JOIN adm_mst_examination_configuration AS ec
