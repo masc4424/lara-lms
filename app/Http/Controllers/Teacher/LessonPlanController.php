@@ -424,6 +424,7 @@ class LessonPlanController extends Controller
 
       $this->data['tab_page'] = view(view_teacher.'.lesson_plan.pop_quiz', $this->data)->render();
     } else {
+      $this->data['get_assesment'] = ExamLessonPlan::getAssesment($lesson_plan_id);
       $this->data['tab_page'] = view(view_teacher.'.lesson_plan.assignment', $this->data)->render();
     }
 
@@ -517,7 +518,7 @@ class LessonPlanController extends Controller
           'map_template_id'=>$request->input('template_name'),
 
           'total_marks'=>$request->input('total_marks'),
-          'integrated_course_id'=>$slug[4],
+          'integrated_course_id'=>null,
 
           'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_date'))) : null,
           'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d H:i:s', strtotime($request->input('end_date'))) : null,
@@ -546,24 +547,29 @@ class LessonPlanController extends Controller
           'result_publish_type'=>'ba',
 
           'publish_time' => $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null,
-
-          
-
     			'client_id'=>Auth::User()->client_id,
           'created_by'=>Auth::User()->id
     		];
-
 
     		//Insert exam data and return insert id
     		$examId = ExaminationModel::insertGetId($examData);
         ActivityLog::create_activity_log('create', 'Exam', $examId);
 
+        $popQuizData = [
+          'lesson_plan_id'=> $lesson_plan_id,
+          'examination_id'=> $examId,
+          'pop_quiz_order_number'=> null,
+          'exam_type'=> 'a',
+          'validity_type'=> $request->validity_type,
+          'validity'=> $request->validity,
+          'client_id'=>Auth::User()->client_id,
+          'created_by'=>Auth::User()->id
+        ];
+
+        $result = ExamLessonPlan::insertGetId($popQuizData);
 
     		$totalSection = $request->input('exam_template_type')=='ns' ? 1 : $request->input('number_of_section');
     		$examConfigurationDetailsId = [];
-
-       
-
 
     		for($i=0;$i<$totalSection;$i++)
     		{
@@ -577,16 +583,12 @@ class LessonPlanController extends Controller
             $duration_in_minutes=!empty($request->input('duration')[$i])?$request->input('duration')[$i]:NULL;
           }
 
-
     			//Set exam configuration details data
     			$examConfigurationDetailsData = [
     				'examination_configuration_id'=>$examConfigurationId,
     				'group_name'=>!empty($request->input('group_name')[$i])?$request->input('group_name')[$i]:NULL,
-    				'course_id'=>$mst_courses_id,
+    				'course_id'=> null,
     				'pass_marks'=>!empty($request->input('pass_marks')[$i])?$request->input('pass_marks')[$i]:NULL,
-
-    				
-
     				'question_marks'=>!empty($request->input('question_marks')[$i])?$request->input('question_marks')[$i]:NULL,
     				'negative_marks'=>!empty($request->input('negative_marks')[$i])?$request->input('negative_marks')[$i]:NULL,
 
@@ -607,6 +609,7 @@ class LessonPlanController extends Controller
     			$examConfigurationDetailsId[] = ExaminationConfigurationDetailsModel::insertGetId($examConfigurationDetailsData);
           ActivityLog::create_activity_log('create', 'Exam Configuration Details', $examConfigurationId);
     		}
+
         if($examConfigurationId && $examId && $examConfigurationDetailsId)
         {
           DB::commit();
@@ -617,7 +620,7 @@ class LessonPlanController extends Controller
           else
           {
             Session::flash('success',trans('flash.AddedSuccessfully'));
-            return redirect(Route('teacher.lesson_plan.assignQuestionSelectionAssesment',['mst_courses_id' => $mst_courses_id, 'lesson_plan_id' => $lesson_plan_id,'type' => 'assesment']));
+            return redirect(Route('teacher.lesson_plan.assignQuestionSelectionAssesment',['mst_course_id' => $mst_courses_id, 'lesson_plan_id' => $lesson_plan_id,'exam_id' => $examId, 'type' => 'assesment']));
           }
         }
         else
@@ -628,7 +631,7 @@ class LessonPlanController extends Controller
         }
       }
       catch(\Throwable  $e){ 
-
+        //dd($e);
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
         return redirect(Route('teacher.lesson_plan.assignment',['mst_courses_id' => $mst_courses_id, 'lesson_plan_id' => $lesson_plan_id]));
@@ -1088,8 +1091,6 @@ class LessonPlanController extends Controller
           ];
         }
 
-        //dd($courseSubject);
-
         $ExaminationQuestionId = ExaminationQuestionModel::insert($courseSubject);
         if($ExaminationQuestionId)
         {
@@ -1103,7 +1104,6 @@ class LessonPlanController extends Controller
           {
             Session::flash('success',trans('flash.AddedSuccessfully'));
             return redirect()->back()->with('error', trans('flash.AddErorr'));
-            //return redirect(Route('teacher.lesson_plan.assignQuestionSelection',[$examination_id,$cid,$lid,$examination_configuration_details_id]));
           }
          
         }
@@ -1111,7 +1111,6 @@ class LessonPlanController extends Controller
         {
           Session::flash('error',trans('flash.AddErorr'));
           return redirect()->back()->with('error', trans('flash.AddErorr'));
-          //return redirect(Route('teacher.lesson_plan.assignQuestionSelection',[$examination_id,$cid,$lid,$examination_configuration_details_id]));
         }
 
       }
@@ -1120,7 +1119,6 @@ class LessonPlanController extends Controller
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
         return redirect()->back()->with('error', trans('flash.AddErorr'));
-        //return redirect(Route('teacher.course_contain_exam_setup'));
       }
 
     }
@@ -1137,7 +1135,7 @@ class LessonPlanController extends Controller
   // Assesment //
   public function assignQuestionSelectionAssesment(Request $request, $mst_courses_id, $lesson_plan_id, $examination_id = null, $type = null)
   {
-    dd($examination_id);
+    //dd($examination_id);
     $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id','ec.examination_configuration_id')->where('adm_tran_examination.examination_id', $examination_id)->first();
 
     $examination_configuration_id = $this->data['per_info']->examination_configuration_id;
@@ -1388,6 +1386,24 @@ class LessonPlanController extends Controller
       $validator = Validator::make($request->all(), [
         'examination_id' => 'required',
       ]);
+
+      $validator->after(function ($validator) use($examination_id,$examination_configuration_id)
+      {
+
+        $group_question = ExaminationConfigurationDetailsModel::getGroupQuestion($examination_configuration_id,$examination_id);
+
+        $examination_configuration_details_get = ExaminationConfigurationDetailsModel::where('examination_configuration_id',$examination_configuration_id)->get();
+        foreach ($examination_configuration_details_get as $key_psd => $value_psd) {
+
+          if($value_psd->total_number_question != count($group_question[$value_psd->examination_configuration_details_id]))
+          {
+            $validator->errors()->add('question_count', 'Please assign the required no of questions before generating the exam');
+
+          }
+        }
+
+        
+      });
       
       if ($validator->fails()) {
         if($request->ajax())
@@ -1411,8 +1427,7 @@ class LessonPlanController extends Controller
       try {
         
           $courseSubject=[
-            'pop_quiz_status'=>'c',
-            'pop_quiz_duration' => $request->duration,
+            'is_examination_paper_generate'=>'on',
             'client_id'=>Auth::User()->client_id,
             'created_by'=>Auth::User()->id
           ];
@@ -1426,15 +1441,16 @@ class LessonPlanController extends Controller
           /*id = $request->input("cid");
           $lid = $request->input("lid");
           $created_by = Auth::User()->id;
-          $exam_course_exam = DB::select('call cour_exam_examascontain('.$examination_id.','.$cid.','.$lid.','.Auth::User()->id.')');
+          $exam_course_exam = DB::select('call cour_exam_examascontain('.$examination_id.','.$cid.','.$lid.','.Auth::User()->id.')');*/ 
+
           $updateDate = DB::table('adm_tran_examination as ate')
-                      ->join('adm_mst_examination_configuration as amec', 'ate.exam_configuration_id', '=', 'amec.examination_configuration_id')
-                      ->where('ate.examination_id', $examination_id)
-                      ->update([
-                          'ate.start_time' => DB::raw('amec.publish_date'),
-                          'ate.end_at' => DB::raw('amec.end_date')
-                      ]); 
-          */      
+            ->join('adm_mst_examination_configuration as amec', 'ate.exam_configuration_id', '=', 'amec.examination_configuration_id')
+            ->where('ate.examination_id', $examination_id)
+            ->update([
+                'ate.start_time' => DB::raw('amec.publish_date'),
+                'ate.end_at' => DB::raw('amec.end_date')
+            ]); 
+               
 
           DB::commit();
 
@@ -1489,7 +1505,7 @@ class LessonPlanController extends Controller
     // }
 
 
-
+    $this->data['exam_type_text'] = __('adminstaticword.Assignment');
      $this->data['examination_configuration_details'] = ExaminationConfigurationDetailsModel::where('examination_configuration_id',$this->data['per_info']->examination_configuration_id)->first();
 
      //dd($this->data['examination_configuration_details']);
@@ -1510,19 +1526,13 @@ class LessonPlanController extends Controller
 
     $this->data['terms'] = Terms::getUserTerms('t');
 
-    return view(view_teacher.'.lesson_plan.question_selection',$this->data);
+    return view(view_teacher.'.lesson_plan.question_selection_assesment',$this->data);
   }
 
   public function addQuestionSelectionAssesment(Request $request,$examination_configuration_details_id)
   {
     $this->data['examination_configuration_details'] = ExaminationConfigurationDetailsModel::where('examination_configuration_details_id',$examination_configuration_details_id)->first();
-
-
-
-    $this->data['course_list'] = Course::getSelectOptionQBank($this->data['examination_configuration_details']->course_id);
-
-
-    
+    //$this->data['course_list'] = Course::getSelectOptionQBank($this->data['examination_configuration_details']->course_id);    
 
     $this->data['examination_configuration'] = ExaminationConfigurationModel::join('adm_tran_examination as exa','exa.exam_configuration_id','adm_mst_examination_configuration.examination_configuration_id')
     ->where('examination_configuration_id', $this->data['examination_configuration_details']->examination_configuration_id)
@@ -1548,10 +1558,6 @@ class LessonPlanController extends Controller
         }
         else
         {
-
-          // Session::flash('error',trans('flash.AddErorr'));
-          // return redirect(Route('library'));
-
           
           return redirect()
           ->back()
@@ -1566,10 +1572,8 @@ class LessonPlanController extends Controller
         $weightage_array = $request->input('weightage');
         $question_id_array = $request->input('question_id');
 
-        //dd($weightage_array);
-
-        $cid = $request->input('cid');
-        $lid = $request->input('lid');
+        //$cid = $request->input('cid');
+        //$lid = $request->input('lid');
         foreach ($question_id_array as $key => $value) {
           $courseSubject[]=[
             'examination_configuration_details_id'=>$request->input('examination_configuration_details_id'),
@@ -1577,11 +1581,9 @@ class LessonPlanController extends Controller
             'question_id'=>$value,
             'weightage'=>$weightage_array[$key],
             'client_id'=>Auth::User()->client_id,
-             'created_by'=>Auth::User()->id
+            'created_by'=>Auth::User()->id
           ];
         }
-
-        //dd($courseSubject);
 
         $ExaminationQuestionId = ExaminationQuestionModel::insert($courseSubject);
         if($ExaminationQuestionId)
@@ -1596,7 +1598,6 @@ class LessonPlanController extends Controller
           {
             Session::flash('success',trans('flash.AddedSuccessfully'));
             return redirect()->back()->with('error', trans('flash.AddErorr'));
-            //return redirect(Route('teacher.lesson_plan.assignQuestionSelection',[$examination_id,$cid,$lid,$examination_configuration_details_id]));
           }
          
         }
@@ -1604,7 +1605,6 @@ class LessonPlanController extends Controller
         {
           Session::flash('error',trans('flash.AddErorr'));
           return redirect()->back()->with('error', trans('flash.AddErorr'));
-          //return redirect(Route('teacher.lesson_plan.assignQuestionSelection',[$examination_id,$cid,$lid,$examination_configuration_details_id]));
         }
 
       }
@@ -1613,7 +1613,6 @@ class LessonPlanController extends Controller
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
         return redirect()->back()->with('error', trans('flash.AddErorr'));
-        //return redirect(Route('teacher.course_contain_exam_setup'));
       }
 
     }
@@ -1626,6 +1625,7 @@ class LessonPlanController extends Controller
    
   }
 
+  // End Assesment question //
 
 
   public function getAjaxQuestion(Request $request,$examination_configuration_details_id)
@@ -1844,8 +1844,6 @@ class LessonPlanController extends Controller
 
   public function removeExamQuestion(Request $request,$examination_question_id)
   {
-
-
 
     if($request->ajax() || $request->isMethod('post'))
     {
