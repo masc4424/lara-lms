@@ -105,6 +105,7 @@ class LessonPlanController extends Controller
         ->join('adm_tran_teacher_lesson_plan_course as tlc', 'cs.teacher_lesson_plan_course_id', '=', 'tlc.teacher_lesson_plan_course_id')
         ->where('lp.client_id', Auth::user()->client_id)
         ->where('tlc.mst_courses_id', $mst_courses_id)
+        ->where('tlc.user_id', Auth::user()->id)
         ->select(
             'lp.lesson_plan_id',
             'lp.module_title',
