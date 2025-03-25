@@ -367,7 +367,8 @@ class MasterSetupController extends Controller
             }
         })*/
         ->addColumn('action', function($row) use($primary_key, $master_setup, $header_code,$ChildAccount,$ParentAccount){
-          $btn = '<div class="d-inline-block">
+          $delete_btn_class = ($header_code=='master_setup_section' && $row->is_default == 'y') ? 'd-none' : 'd-inline-block';
+          $btn = '<div class="'.$delete_btn_class.'">
             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
             <div class="dropdown-menu dropdown-menu-end m-0">';
 
