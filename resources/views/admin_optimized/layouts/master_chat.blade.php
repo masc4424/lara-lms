@@ -6,6 +6,7 @@ $rtl = array('ar','he','ur', 'arc', 'az', 'dv', 'ku', 'fa'); //make a list of rt
 $met = App\Setting::first();
 
 $client_info = App\ClientModel::getPerInfo();
+$lastRoleName = getUserRolll(Auth::user()->last_login_role);
 
 use Carbon\Carbon;
 @endphp
@@ -250,7 +251,7 @@ use Carbon\Carbon;
                 <div class="navbar-nav m-0 flex-row align-items-center roll-nav">
                   <a class="btn text-primary waves-effect" href="javascript:void(0);" data-bs-toggle="dropdown">
                     <p class="fs-tiny mb-1 text-muted">CURRENT ROLE</p>                      
-                    {{ session('current_role') }} 
+                    {{$lastRoleName }}
                     <i class="fas fa-chevron-down" style="margin-left: 5px;"></i>
                   </a>
                   <ul class="dropdown-menu dropdown-menu-end roll-nav-dropdown">
@@ -260,8 +261,8 @@ use Carbon\Carbon;
                     @foreach($roll as $roll_val)
                       @php
                       $cou++;
-                      $isCurrentRole = session('current_role') === $roll_val->role_name;
-                      $isCurrentAccountStructure = session('current_academic_struct') === $roll_val->ac_name;
+                      $isCurrentRole = $lastRoleName == $roll_val->role_name;
+                      $isCurrentAccountStructure = Auth::user()->last_login_auth_struct == $roll_val->academic_struct_id;
                       $isActive = $isCurrentRole && $isCurrentAccountStructure;
                       @endphp                     
                       <li>
@@ -441,7 +442,7 @@ use Carbon\Carbon;
                             </div>
                             <div class="flex-grow-1">
                               <span class="fw-medium d-block">{{Auth::User()['full_name']}}</span>
-                              <small class="text-muted">{{session('current_role')}}</small>
+                              <small class="text-muted">{{$lastRoleName}}</small>
                             </div>
                           </div>
                         </a>

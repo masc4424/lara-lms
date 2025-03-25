@@ -180,7 +180,7 @@
 'use strict';
 
 let events = [];
-let holidays = JSON.parse('<?php echo $holidays ?>');
+let holidays = JSON.parse(`<?php echo $holidays ?>`);
 
 
 </script>

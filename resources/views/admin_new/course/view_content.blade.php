@@ -94,9 +94,7 @@
           </audio>
           @elseif(in_array($ext,['csv']))
             @php        
-            $filePath = AWS_PATH_SHOW.'/course_content/' . $course_structure_content_session->media_path;
-           // $filePath = public_path('lms_media'.$filePath);
-
+            $filePath = App\Helpers\ImageHelper::file_get_content('course_content',$course_structure_content_session->media_path);
             $data = [];
             if (($handle = fopen($filePath, 'r')) !== false) {
                 while (($row = fgetcsv($handle)) !== false) {
