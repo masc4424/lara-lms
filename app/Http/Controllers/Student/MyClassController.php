@@ -706,14 +706,11 @@ class MyClassController extends Controller
     $this->data['PopQuiz'] = $lesson_plan_id ? ExamLessonPlan::getPopQuiz($lesson_plan_id) : collect();
     $this->data['assesment'] = $lesson_plan_id ? ExamLessonPlan::getAssesment($lesson_plan_id): collect();
 
-
     return view(view_student.'.myclass.completed_lesson_plan',$this->data);  
   }
 
   public function view_leaderboard(Request $request)
-  {
-    $userId = Auth::user()->id;
-    
+  {    
     $this->data['title'] = 'My Classes';
     $this->data['parent_title'] = __('adminstaticword.Routine');
     $this->data['route_list'] = route('routine.index');

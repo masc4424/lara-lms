@@ -196,7 +196,7 @@ use Carbon\Carbon;
                         <a href="javascript:void(0)" class="btn btn-label-primary flex-fill w-100">
                           <small>Details</small>
                         </a>
-                        <a href="{{ route('teacher.myclass.completed.assignment_result', ['routine_id' => $routine_id]) }}" class="btn btn-primary flex-fill w-100">
+                        <a href="{{ route('teacher.myclass.completed.assignment_result', ['id' => $val->examination_id, 'routine_id' => $routine_id]) }}" class="btn btn-primary flex-fill w-100">
                           <small>Results</small>
                         </a>
                       </div>
