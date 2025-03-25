@@ -123,6 +123,18 @@
                     </thead>
                   </table>
                 </div>
+              @elseif($header->code == 'master_setup_external_link')
+                <div class="card-datatable table-responsive @if($code==$header->code) active @endif" data-ajax-url="{{route('master_setup.index')}}" data-header="{{$header->code}}" data-page="{{$header->name}}" data-empty-title="{{$header->empty_title}}"  data-empty-subtitle="{{$header->empty_subtitle}}" style="width:100%">
+                  <table class="datatables-{{$header->code}} table">
+                    <thead>
+                      <tr>
+                        <th>{{ __('adminstaticword.ButtonText') }}</th>
+                        <th>{{ __('adminstaticword.Status') }}</th>
+                        <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+                      </tr>
+                    </thead>
+                  </table>
+                </div>
               @elseif($header->code == 'master_setup_po')
                 <div class="card-datatable table-responsive @if($code==$header->code) active @endif" data-ajax-url="{{route('master_setup.index')}}" data-header="{{$header->code}}" data-page="{{$header->name}}" data-empty-title="{{$header->empty_title}}"  data-empty-subtitle="{{$header->empty_subtitle}}" style="width:100%">
                   <table class="datatables-{{$header->code}} table">
