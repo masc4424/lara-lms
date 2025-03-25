@@ -40,13 +40,13 @@ use Carbon\Carbon;
       </div>
     @endforeach
 
-    <div class="mt-2 mb-4">
+    <div class="mt-1 mb-1">
       <small>POP QUIZZES</small>
     </div>
     
     <div class="row">
-      <div class="col-md-4 col-sm-12 mb-4">
-        <div class="border-1 card">
+      <div class="col-md-4 col-sm-12">
+        <div class="border-1 card shadow-none">
             <div class="card-body">
                 <div class="d-flex">
                   <img src="{{ asset('images/default/fi_191.jpg') }}" alt="" class="img-fluid mb-2">

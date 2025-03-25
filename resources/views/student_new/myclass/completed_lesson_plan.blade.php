@@ -34,10 +34,6 @@ use Carbon\Carbon;
         View Leaderboard
     </a>
   </div>
-  <!-- <div>
-    <button class="btn bg-label-primary">Change Comment</button>
-    <button class="btn btn-success ms-2">Mark as Complete</button>
-  </div> -->
 </div>
 <div class="card">
   <div class="card-body">
@@ -45,19 +41,19 @@ use Carbon\Carbon;
       <div class="d-flex justify-content-between">
         <b><h5 class="mb-0">{{ $lesson->module_title }}</h5></b>
       </div>
-      <div class="mt-2 mb-4">
+      <div class="mb-2 mt-2">
         <small class="fw-bold"> LEARNING OUTCOME</small>
       </div>
-      <div class="mb-4">
+      <div class="mb-2">
         <p>{{ $lesson->learning_outcome }}</p>
       </div>
 
-      <div class="mt-2 mb-4">
-        <small> POP QUIZZES</small>
+      <div class="mb-2">
+        <small>POP QUIZZES</small>
       </div>
 
       <div class="row">
-        <div class="col-md-4 col-sm-12 mb-4">
+        <div class="col-md-4 col-sm-12 mb-2">
           <div class="border-1 card shadow-none">
               <div class="card-body">
                   <div class="d-flex justify-content-between">
@@ -92,12 +88,12 @@ use Carbon\Carbon;
         </div>
       </div>
 
-      <div class="mt-2 mb-4">
+      <div class="mb-2">
         <small> ASSIGNMENTS</small>
       </div>
 
       <div class="row">
-        <div class="col-md-4 col-sm-12 mb-4">
+        <div class="col-md-4 col-sm-12 mb-2">
           <div class="border-1 card shadow-none">
               <div class="card-body">
                   <div class="d-flex justify-content-between">
@@ -113,9 +109,7 @@ use Carbon\Carbon;
               </div>
           </div>
         </div>
-      </div>
-
-      
+      </div>   
     @endforeach
   </div>
 </div>

@@ -164,7 +164,7 @@ class MyClassController extends Controller
 
                   } else {
                       $btn = '<div class="d-flex justify-content-between gap-1">
-                        <a href="javascript:void(0);" class="btn btn-primary form-open" data-action="'.route("student.myclass.completed.view_location", array($row->routine_header_id, $row->routine_id)).'?type=upcoming">Location</a>';
+                        <a href="javascript:void(0);" class="btn btn-primary form-open" data-action="'.route("student.myclass.completed.view_location", array($row->routine_header_id, $row->routine_id)).'?type=upcoming" >Location</a>';
                         if (permissionCheck(['under_development','All Permission'])) {
                           $btn .= '<a class="align-items-center bg-label-primary btn btn-sm d-flex rounded-circle waves-effect" 
                                     href="' . $lesson_plan_route . '" 
@@ -310,12 +310,12 @@ class MyClassController extends Controller
 
               if ($row['routine_type'] === 'off') {
                 $btn = '<div class="d-flex gap-2">
-                          <a href="javascript:void(0);" class="btn btn-primary form-open rounded-circle w-25" data-action="'.route("student.myclass.completed.view_location", array($row->routine_header_id, $row->routine_id)).'?type=completed"><i class="fa-solid fa-location-dot"></i></a>';
+                          <a href="javascript:void(0);" class="btn btn-primary form-open rounded-circle" data-action="'.route("student.myclass.completed.view_location", array($row->routine_header_id, $row->routine_id)).'?type=completed" style="width: 40px; height: 40px;"><i class="fa-solid fa-location-dot"></i></a>';
                           if(permissionCheck(['under_development','All Permission'])) {
 
-                            $btn .='<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" 
+                            $btn .='<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex" 
                               href="'.route('student.routine.completed_lesson_plan',$row->routine_id).'" 
-                              style="float: right"><i class="ti ti-subtask"></i>
+                              style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i>
                             </a>';
                           }
                        $btn .= '</div>';
@@ -323,29 +323,29 @@ class MyClassController extends Controller
               } else {
 
                 if ($row->is_conducted == 'y' && $row->recording != null) {
-                  $btn = '<div class="d-inline-block">
+                  $btn = '<div class="d-flex gap-2">
                           <a href="'.route("student.myclass.completed.play_recording", $row->routine_id).'" data-bs-toggle="tooltip" title="">
                             <svg xmlns="http://www.w3.org/2000/svg" height="48" width="48" viewBox="0 0 24 24" fill="currentColor">
                               <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/>
                             </svg>
                           </a>';
                           if(permissionCheck(['under_development','All Permission'])) {
-                            $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" 
+                            $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex" 
                               href="'.route('student.routine.completed_lesson_plan',$row->routine_id).'" 
-                              style="float: right"><i class="ti ti-subtask"></i>
+                              style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i>
                             </a>';
                           }
                       $btn .=  '</div>';
                 } else {
-                  $btn = '<div class="d-inline-block">                          
+                  $btn = '<div class="d-flex gap-2">                          
                           <button type="button" class="btn rounded-pill btn-icon btn-secondary waves-effect waves-light" title="No Recording available for this class">
                             <span class="ti ti-player-play-filled"></span>
                           </button>';
                           if(permissionCheck(['under_development','All Permission'])) {
 
-                         $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" 
+                         $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex" 
                             href="'.route('student.routine.completed_lesson_plan',$row->routine_id).'" 
-                            style="float: right"><i class="ti ti-subtask"></i>
+                            style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i>
                           </a>';
                         }
                         $btn .='</div>';
@@ -565,11 +565,14 @@ class MyClassController extends Controller
       ->join('adm_tran_teacher_lesson_plan_course as tlc', 'cs.teacher_lesson_plan_course_id', '=', 'tlc.teacher_lesson_plan_course_id')
       ->join('courses as c', 'c.mst_courses_id', '=', 'tlc.mst_courses_id')
       ->leftJoin('adm_tran_lesson_plan_units as lu', 'lp.lesson_plan_id', '=', 'lu.lesson_plan_id')
-      ->leftJoin('adm_tran_lesson_plan_cos as cos', 'lp.lesson_plan_id', '=', 'cos.lesson_plan_id')
-      ->join('adm_mst_co as amc', 'cos.co_id', '=', 'amc.co_id')
       ->leftJoin('adm_tran_lesson_plan_blooms_taxonomy as bl', 'lp.lesson_plan_id', '=', 'bl.lesson_plan_id')
       ->join('adm_mst_blooms_taxonomy_level as btl', 'bl.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')
-      ->where('lp.client_id', Auth::user()->client_id)  
+      ->join('adm_mst_routine_lesson_plan_session as rlps', function ($join) use ($routine_id) {
+          $join->on('rlps.teacher_lesson_plan_course_session_id', '=', 'cs.teacher_lesson_plan_course_session_id')
+              ->where('rlps.routine_id', '=', $routine_id)
+              ->where('rlps.is_active', '=', 'y');
+      })
+      ->where('lp.client_id', Auth::user()->client_id)
       ->where('c.id', $routine_details->course_id)
       ->select(
           'lp.lesson_plan_id',
@@ -578,10 +581,7 @@ class MyClassController extends Controller
           'cs.teacher_lesson_plan_course_session_id',
           'lu.unit_title',
           'lu.learning_outcome as unit_learning_outcome',
-          'btl.name as blooms_taxonomy_level_name',
-          'amc.name',
-          DB::raw('COUNT(DISTINCT cos.lesson_plan_cos_id) as cos_count'),
-          DB::raw('COUNT(DISTINCT bl.lesson_plan_blooms_taxonomy_id) as blooms_count')
+          'btl.name as blooms_taxonomy_level_name'
       )
       ->groupBy('lp.lesson_plan_id', 'lp.module_title', 'cs.teacher_lesson_plan_course_session_id')
       ->get();
@@ -618,11 +618,14 @@ class MyClassController extends Controller
       ->join('adm_tran_teacher_lesson_plan_course as tlc', 'cs.teacher_lesson_plan_course_id', '=', 'tlc.teacher_lesson_plan_course_id')
       ->join('courses as c', 'c.mst_courses_id', '=', 'tlc.mst_courses_id')
       ->leftJoin('adm_tran_lesson_plan_units as lu', 'lp.lesson_plan_id', '=', 'lu.lesson_plan_id')
-      ->leftJoin('adm_tran_lesson_plan_cos as cos', 'lp.lesson_plan_id', '=', 'cos.lesson_plan_id')
-      ->join('adm_mst_co as amc', 'cos.co_id', '=', 'amc.co_id')
       ->leftJoin('adm_tran_lesson_plan_blooms_taxonomy as bl', 'lp.lesson_plan_id', '=', 'bl.lesson_plan_id')
       ->join('adm_mst_blooms_taxonomy_level as btl', 'bl.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')
-      ->where('lp.client_id', Auth::user()->client_id)  
+      ->join('adm_mst_routine_lesson_plan_session as rlps', function ($join) use ($routine_id) {
+          $join->on('rlps.teacher_lesson_plan_course_session_id', '=', 'cs.teacher_lesson_plan_course_session_id')
+              ->where('rlps.routine_id', '=', $routine_id)
+              ->where('rlps.is_active', '=', 'y');
+      })
+      ->where('lp.client_id', Auth::user()->client_id)
       ->where('c.id', $routine_details->course_id)
       ->select(
           'lp.lesson_plan_id',
@@ -631,10 +634,7 @@ class MyClassController extends Controller
           'cs.teacher_lesson_plan_course_session_id',
           'lu.unit_title',
           'lu.learning_outcome as unit_learning_outcome',
-          'btl.name as blooms_taxonomy_level_name',
-          'amc.name',
-          DB::raw('COUNT(DISTINCT cos.lesson_plan_cos_id) as cos_count'),
-          DB::raw('COUNT(DISTINCT bl.lesson_plan_blooms_taxonomy_id) as blooms_count')
+          'btl.name as blooms_taxonomy_level_name'
       )
       ->groupBy('lp.lesson_plan_id', 'lp.module_title', 'cs.teacher_lesson_plan_course_session_id')
       ->get();
@@ -673,11 +673,14 @@ class MyClassController extends Controller
       ->join('adm_tran_teacher_lesson_plan_course as tlc', 'cs.teacher_lesson_plan_course_id', '=', 'tlc.teacher_lesson_plan_course_id')
       ->join('courses as c', 'c.mst_courses_id', '=', 'tlc.mst_courses_id')
       ->leftJoin('adm_tran_lesson_plan_units as lu', 'lp.lesson_plan_id', '=', 'lu.lesson_plan_id')
-      ->leftJoin('adm_tran_lesson_plan_cos as cos', 'lp.lesson_plan_id', '=', 'cos.lesson_plan_id')
-      ->join('adm_mst_co as amc', 'cos.co_id', '=', 'amc.co_id')
       ->leftJoin('adm_tran_lesson_plan_blooms_taxonomy as bl', 'lp.lesson_plan_id', '=', 'bl.lesson_plan_id')
       ->join('adm_mst_blooms_taxonomy_level as btl', 'bl.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')
-      ->where('lp.client_id', Auth::user()->client_id)  
+      ->join('adm_mst_routine_lesson_plan_session as rlps', function ($join) use ($routine_id) {
+          $join->on('rlps.teacher_lesson_plan_course_session_id', '=', 'cs.teacher_lesson_plan_course_session_id')
+              ->where('rlps.routine_id', '=', $routine_id)
+              ->where('rlps.is_active', '=', 'y');
+      })
+      ->where('lp.client_id', Auth::user()->client_id)
       ->where('c.id', $routine_details->course_id)
       ->select(
           'lp.lesson_plan_id',
@@ -686,10 +689,7 @@ class MyClassController extends Controller
           'cs.teacher_lesson_plan_course_session_id',
           'lu.unit_title',
           'lu.learning_outcome as unit_learning_outcome',
-          'btl.name as blooms_taxonomy_level_name',
-          'amc.name',
-          DB::raw('COUNT(DISTINCT cos.lesson_plan_cos_id) as cos_count'),
-          DB::raw('COUNT(DISTINCT bl.lesson_plan_blooms_taxonomy_id) as blooms_count')
+          'btl.name as blooms_taxonomy_level_name'
       )
       ->groupBy('lp.lesson_plan_id', 'lp.module_title', 'cs.teacher_lesson_plan_course_session_id')
       ->get();
