@@ -1038,7 +1038,15 @@ WHERE po.is_active = 'y' AND ((po.is_pso = 'n' AND  pop.po_program_id IS null) O
                     return $btn;
               })
               ->addColumn('sl_no', function($row){
-                    $btn = '<span>PO'.$row->po_order.'</span>';
+                if($row->is_pso == 'y')
+                {
+                  $btn = '<span>PSO'.$row->po_order.'</span>';
+                }
+                else
+                {
+                  $btn = '<span>PO'.$row->po_order.'</span>';
+                }
+                    
                     return $btn;
               })
               ->addColumn('action', function($row) use ($university_program_id){
