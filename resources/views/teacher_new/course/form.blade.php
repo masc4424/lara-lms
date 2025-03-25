@@ -51,6 +51,11 @@
       </li>
       </li>
       <li class="nav-item">
+        <a href="{{route('teacher.course.discussions',$row->id)}}" class="nav-link {{ Nav::isResource('teacher/course-mgt/discussions') }}" role="tab">
+          Discussions
+        </a>
+      </li>
+      <li class="nav-item">
         <a href="{{route('teacher.course.student',$row->id)}}" class="nav-link {{ Nav::isResource('teacher/course-mgt/students') }} {{Nav::isResource('teacher/course-mgt/student-progress')}}" role="tab">
           Students
         </a>

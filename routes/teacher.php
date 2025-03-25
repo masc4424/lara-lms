@@ -110,7 +110,12 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		// 		Route::any('/{id}','CourseController@student')->name('teacher.course.student')->where('id', '[0-9]+');
 		// 		Route::any('/{id}/section/{sid}','CourseController@section_student')->name('teacher.course.section_student');
 		// });
+		Route::prefix('discussions')->group(function (){
+			Route::any('/{id}','CourseDiscussionController@discussions')->name('teacher.course.discussions')->where('id', '[0-9]+');
+			Route::any('/create/{id}','CourseDiscussionController@create_discussion')->name('teacher.course.create_discussion');
 
+			
+		});
 
 	    Route::prefix('students')->group(function (){
 	        Route::any('/{id}','CourseController@student')->name('teacher.course.student')->where('id', '[0-9]+');

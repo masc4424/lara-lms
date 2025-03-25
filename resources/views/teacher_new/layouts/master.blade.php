@@ -4,6 +4,7 @@ $language = Session::get('changed_language'); //or 'english' //set the system la
 $rtl = array('ar','he','ur', 'arc', 'az', 'dv', 'ku', 'fa'); //make a list of rtl languages
 $met = App\Setting::first();
 $client_info = App\ClientModel::getPerInfo();
+$customLinkList = App\CustomLinkModel::where('is_teacher','y')->where('is_active','y')->get();
 $lastRoleName = getUserRolll(Auth::user()->last_login_role);
 use Carbon\Carbon;
 @endphp
@@ -120,7 +121,7 @@ use Carbon\Carbon;
           </div>
           <div class="menu-inner-shadow"></div>
           <!-- Left side column. contains the logo and sidebar -->
-          @include(view_teacher.'.layouts.sidebar')
+          @include(view_teacher.'.layouts.sidebar', ['customLinkList' => $customLinkList])
         </aside>
         <!-- / Menu -->
         <!-- Layout container -->
