@@ -31,6 +31,7 @@ use App\Models\ForumPostComment;
 use App\Models\ForumPostCommentLikeDetails;
 use App\Models\ForumPostFollowDetails;
 use App\Models\ForumCommentPin;
+use App\Models\ForumHead;
 use App\Models\User;
 use App\CommonModel;
 use App\Models\UniversityProgramCourseSemesterModel;
@@ -422,6 +423,22 @@ class DiscussionController extends Controller
                     'slug' => $request->topic,
                     'created_by' => Auth::id(),
                     'client_id' => Auth::user()->client_id
+                ]);
+                ForumHead::create([
+                    'forum_post_id' => $insertId,
+                    'client_id' => Auth::user()->client_id,
+                    'program_id' => $request->program_id ?? null,
+                    'course_id' => $request->course_id ?? null,
+                    'term_id' => $request->term_id ?? null,
+                    'academic_group_id' => $request->academic_group_id ?? null,
+                    'academic_struct_id' => $request->academic_struct_id ?? null,
+                    'section_id' => $request->section_id ?? null,
+                    'publish_on' => $request->publish_on ?? null,
+                    'expires_on' => $request->expires_on ?? null,
+                    'is_active' => $request->is_active ?? 1,
+                    'created_by' => Auth::id(),
+                    'updated_by' => Auth::id(),
+                    'university_program_id' => $request->university_program_id ?? null
                 ]);
 
                 ActivityLog::create_activity_log('create', 'discussion forum', $insertId);
@@ -1033,6 +1050,7 @@ class DiscussionController extends Controller
             ForumPostCommentLikeDetails::where('forum_post_id', $forumPostId)->delete();
 
             ForumPostComment::where('forum_post_id', $forumPostId)->delete();
+            ForumHead::where('forum_post_id', $forumPostId)->delete();
 
             $forumPost = ForumPost::findOrFail($forumPostId);
             $forumPost->delete();
