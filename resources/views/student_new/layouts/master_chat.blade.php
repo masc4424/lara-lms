@@ -6,6 +6,7 @@ $rtl = array('ar','he','ur', 'arc', 'az', 'dv', 'ku', 'fa'); //make a list of rt
 $met = App\Setting::first();
 
 $client_info = App\ClientModel::getPerInfo();
+$customLinkList = App\CustomLinkModel::where('is_student','y')->where('is_active','y')->get();
 
 $lastRoleName = getUserRolll(Auth::user()->last_login_role);
 use Carbon\Carbon;
@@ -146,7 +147,7 @@ use Carbon\Carbon;
           <div class="menu-inner-shadow"></div>
 
           <!-- Left side column. contains the logo and sidebar -->
-          @include(view_student.'.layouts.sidebar')
+          @include(view_student.'.layouts.sidebar', ['customLinkList' => $customLinkList])
         </aside>
         <!-- / Menu -->
 
