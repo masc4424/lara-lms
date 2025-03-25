@@ -41,10 +41,7 @@
         <li class="nav-item" role="presentation">     
           <a href="{{ route('master_setup.index_group', ['group_code' => $group_header->group_code]) }}" 
             type="button" 
-            class="nav-link 
-            {{ Nav::isResource('group/'.$group_header->group_code) }}
-            {{-- @if($group_code==$group_header->group_code) active @endif --}}
-             " 
+            class="nav-link {{ Nav::isResource('group/'.$group_header->group_code) }}" 
             data-header="{{$group_header->group_code}}">
              {{$group_header->name}}
           </a>         

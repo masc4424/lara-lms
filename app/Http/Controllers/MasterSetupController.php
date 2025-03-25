@@ -54,11 +54,7 @@ class MasterSetupController extends Controller
     if ($request->ajax()) {
       return $this->master_setup_data($request);
     }
-    $headers = DB::table('master_setup_header')
-        ->where('is_active', 'y')
-        ->where('master_setup_group_code', 'examination')
-        ->orderBy('ordering', 'asc')
-        ->get();
+    $headers = DB::table('master_setup_header')->where('is_active', 'y')->orderBy('ordering', 'asc')->get();
     $this->data['headers'] = [];
     foreach($headers as $key => $header)
     {
@@ -66,16 +62,31 @@ class MasterSetupController extends Controller
         $this->data['headers'][] = $header;
       }
     }
-
+    $group_head = [];
+    if(count($this->data['headers']) == 0){
+      return redirect()->back()->withErrors(trans('flash.NoPermission'));
+    } else {
+      foreach($this->data['headers'] as $head)
+      {
+        if(!in_array($head->master_setup_group_code,$group_head)) {
+          $group_head[] = $head->master_setup_group_code;
+        }
+      }
+    }
     $group_headers = DB::table('master_setup_header_group')->where('is_active','y')->orderBy('ordering','asc')->get();
     $this->data['group_headers'] = [];
     foreach($group_headers as $key1 => $group_header)
     {
+      if(in_array($group_header->group_code,$group_head))
+      {
         $this->data['group_headers'][] = $group_header;
+      }
+    }
+    if(count($this->data['group_headers']) == 0){
+      return redirect()->back()->withErrors(trans('flash.NoPermission'));
     }
     $this->data['code'] = $request->has('code') ? $request->get('code') : $this->data['headers'][0]->code;
     $this->data['group_code'] = $request->has('group_code') ? $request->get('group_code') : $this->data['group_headers'][0]->group_code;
-
     return view(theme_admin.'.master_setup.index',$this->data);
   }
 

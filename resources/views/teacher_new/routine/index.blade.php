@@ -213,7 +213,7 @@ a.btn.btn-primary.btn-xs.waves-effect.waves-light {
 'use strict';
 
 let events = [];
-let holidays = JSON.parse('<?php echo $holidays ?>');
+let holidays = JSON.parse(`<?php echo $holidays ?>`);
 
 </script>
 <script src='{{asset(theme."assets/page/teacher/calendar.js?v=".time())}}'></script>
