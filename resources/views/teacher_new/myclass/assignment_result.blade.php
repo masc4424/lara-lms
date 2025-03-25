@@ -32,9 +32,9 @@ use Carbon\Carbon;
     </a>
     <h5 class="mb-0">Assignment II</h5>
   </div>
-  <button class="btn btn-primary" id="send-reminders-btn">
+  <!-- <button class="btn btn-primary" id="send-reminders-btn">
     Send reminders
-  </button>
+  </button> -->
 </div>
 
 <div class="mt-xxl-n2 mx-4 small text-muted">
@@ -49,7 +49,7 @@ use Carbon\Carbon;
 </div>
 
 <div class="card mt-2">
-  <div class="card-datatable table-responsive" data-ajax-url="{{ route('teacher.myclass.completed.assignment_result', ['routine_id' => $routine_id]) }}" data-page="{{__('adminstaticword.Students')}}">
+  <div class="card-datatable table-responsive">
     <table class="datatables-ajax table">
       <thead>
         <tr>
@@ -63,6 +63,12 @@ use Carbon\Carbon;
   </div>
 </div>
 @endsection
+
 @section('scripts')
+<script>
+var page = "{{__('adminstaticword.Examination')}}",
+    ajaxUrl = "{{route('teacher.examination.student_summary_from_mytask',$id)}}",
+    ajaxUpdateStatusUrl = "";
+</script>
 <script src='{{asset(theme."assets/page/teacher/assignment_result.js")}}'></script>
 @endsection

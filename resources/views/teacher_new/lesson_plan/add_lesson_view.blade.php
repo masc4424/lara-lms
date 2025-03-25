@@ -5,9 +5,9 @@
   <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
 </div>
 
-<div class="offcanvas-body mx-0 flex-grow-0 mt-xl-n4">
-  <p class="text-muted mt-xxl-n4">3 Topics & 2 Quizzes</p>
-  <div class="card mb-3">
+<div class="offcanvas-body mx-0 flex-grow-0 mt-sm-n5">
+  <small class="text-muted mt-xxl-n4">3 Topics & 2 Quizzes</small>
+  <div class="card mb-3 mt-4">
     <div class="card-body d-flex p-2 align-items-center gap-1">
       <img src="{{ asset('images/default/user.png') }}" class="avatar avatar-sm rounded-circle img-fluid">
       <b><small>2 topics are left to be covered. Thermo dynamics and advanced kinetic energy & advanced numericals.</small></b>
