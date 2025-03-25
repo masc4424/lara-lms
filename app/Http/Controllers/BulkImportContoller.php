@@ -861,6 +861,9 @@ class BulkImportContoller extends Controller
 
         $bulk_import_header_id = $request->input('bulk_import_header_id');
 
+        
+
+        $import_header_data = DB::table('adm_tran_bulk_import_header as header')->select('*')->where('header.bulk_import_header_id',$bulk_import_header_id)->first();
 
         $datacount = BulkImportDetailsModel::where('bulk_import_header_id',$bulk_import_header_id)->where('is_active','y')->count();
         //print_r($datacount);dd();
@@ -909,11 +912,13 @@ class BulkImportContoller extends Controller
             Session::flash('success',trans('flash.Updated',['module'=>ucfirst($slug).' List']));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=> 'all '.ucfirst($slug).' List']));
            
-            return back();
+            //return back();
+            return redirect()->route('bulkimport.showimportfiles', [$import_header_data->module_name]);
 
           }
           else
           {
+            Session::flash('error', "The data can't be move until the error is resolved.");
             return back();
           }
         }

@@ -36,7 +36,7 @@
 
 
 
-    function getUserRolll(){
+    function getUserRolll($lastLoginRole = NULL){
 
         $user_id = Auth::User()->id;        
 
@@ -51,12 +51,16 @@
         })
         ->leftJoin('adm_tran_academic_struct as ac','ac.academic_struct_id','sur.academic_struct_id')
         ->whereNotNull('sur.academic_structure_user_role_id')
-        ->select('roles.*','ac.name as ac_name','sur.academic_structure_user_role_id','cr.role_name');
+        ->select('roles.*','ac.name as ac_name','sur.academic_structure_user_role_id','cr.role_name','sur.academic_struct_id');
         
 
         //dd($programs->get());
-
-        return $programs->count()  > 1 ? $programs->get() : [] ;
+        if($lastLoginRole == NULL){
+            return $programs->count()  > 1 ? $programs->get() : [] ;
+        }
+        else{
+            return $programs->where('roles.name',$lastLoginRole)->count() ?  $programs->where('roles.name',$lastLoginRole)->first()->role_name : '';
+        }
     }
 
     function getexaminationState($examination_id,$user_id=NULL)
