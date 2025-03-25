@@ -105,6 +105,7 @@ class LessonPlanController extends Controller
         ->join('adm_tran_teacher_lesson_plan_course as tlc', 'cs.teacher_lesson_plan_course_id', '=', 'tlc.teacher_lesson_plan_course_id')
         ->where('lp.client_id', Auth::user()->client_id)
         ->where('tlc.mst_courses_id', $mst_courses_id)
+        ->where('tlc.user_id', Auth::user()->id)
         ->select(
             'lp.lesson_plan_id',
             'lp.module_title',
@@ -391,6 +392,7 @@ class LessonPlanController extends Controller
     ->where('adm_tran_lesson_plan_cos.lesson_plan_id', $lesson_plan_id)
     ->select('amc.*')
     ->get();
+    $this->data['PopQuiz'] = ExamLessonPlan::getPopQuiz($lesson_plan_id);
 
     $returnHTML = view(view_teacher.'.lesson_plan.add_lesson_view', $this->data)->render();
     return response()->json(array('success' => true, 'html'=>$returnHTML) );        

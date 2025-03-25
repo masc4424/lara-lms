@@ -20,6 +20,7 @@ use App\ProgramModel;
 use App\User;
 use App\Models\UniversityProgramCourseModel;
 use App\StudentAttendenceModel;
+use App\Models\ExamLessonPlan;
 
 use Illuminate\Http\Request;
 
@@ -645,8 +646,8 @@ class MyClassController extends Controller
     $this->data['title'] = 'My Classes';
     $this->data['parent_title'] = __('adminstaticword.Routine');
     $this->data['route_list'] = route('routine.index');
-    return view(view_student.'.myclass.pre_lesson_plan',$this->data);
     
+    return view(view_student.'.myclass.pre_lesson_plan',$this->data);
   }
 
   public function completed_lesson_plan(Request $request, $routine_id)
@@ -701,8 +702,10 @@ class MyClassController extends Controller
     $this->data['parent_title'] = __('adminstaticword.Routine');
     $this->data['route_list'] = route('routine.index');
     $this->data['routine_id'] = $routine_id;
-    return view(view_student.'.myclass.completed_lesson_plan',$this->data);
-    
+    $lesson_plan_id = $this->data['lesson_plans']->isNotEmpty() ? $this->data['lesson_plans']->first()->lesson_plan_id : null;
+    $this->data['PopQuiz'] = $lesson_plan_id ? ExamLessonPlan::getPopQuiz($lesson_plan_id) : collect();
+
+    return view(view_student.'.myclass.completed_lesson_plan',$this->data);  
   }
 
   public function view_leaderboard(Request $request)

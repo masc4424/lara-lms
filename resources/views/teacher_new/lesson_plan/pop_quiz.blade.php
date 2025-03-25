@@ -4,11 +4,10 @@
 
 
   <div class="row">
-
-    <div class="col-md-6">
+    <div class="col-md-6 mb-2 mt-2">
       <h6 class="mb-0">Pop Quizzes</h6>
     </div>
-    <div class="col-md-6 text-end">
+    <div class="col-md-6 mb-2 text-end">
       <a href="{{route('teacher.lesson_plan.createPOPQuiz',[$mst_courses_id, $lesson_plan_id])}}" class="btn btn-primary pop_quiz" >
         <i class="fas fa-plus"></i> Create
       </a>
