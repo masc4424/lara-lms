@@ -770,7 +770,7 @@ class MyClassController extends Controller
       $lesson->blooms_taxonomy_levels = DB::table('adm_tran_lesson_plan_blooms_taxonomy as bl')
         ->join('adm_mst_blooms_taxonomy_level as btl', 'bl.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')
         ->where('bl.lesson_plan_id', $lesson->lesson_plan_id)
-        ->whereNull('bl.lesson_plan_units_id') // Show only those that are NULL
+        ->whereNull('bl.lesson_plan_units_id')
         ->select(
             'bl.blooms_taxonomy_level_id',
             'btl.name as blooms_taxonomy_level_name'
@@ -790,7 +790,7 @@ class MyClassController extends Controller
         $unit->blooms_taxonomy_levels = DB::table('adm_tran_lesson_plan_blooms_taxonomy as bl')
           ->join('adm_mst_blooms_taxonomy_level as btl', 'bl.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')
           ->where('bl.lesson_plan_id', $lesson->lesson_plan_id)
-          ->where('bl.lesson_plan_units_id', $unit->lesson_plan_units_id) // Match with unit
+          ->where('bl.lesson_plan_units_id', $unit->lesson_plan_units_id) 
           ->select(
               'bl.blooms_taxonomy_level_id',
               'btl.name as blooms_taxonomy_level_name'
@@ -811,7 +811,7 @@ class MyClassController extends Controller
       ->orderBy('created_at', 'desc')
       ->first();
     $this->data['PopQuiz'] = ExamLessonPlan::getPopQuiz($lesson->lesson_plan_id);
-
+    $this->data['assesment'] = ExamLessonPlan::getAssesment($lesson->lesson_plan_id);
 
     return view(view_teacher.'.myclass.myclass_lesson_plan',$this->data);    
   }
@@ -971,7 +971,7 @@ class MyClassController extends Controller
       $lesson->blooms_taxonomy_levels = DB::table('adm_tran_lesson_plan_blooms_taxonomy as bl')
         ->join('adm_mst_blooms_taxonomy_level as btl', 'bl.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')
         ->where('bl.lesson_plan_id', $lesson->lesson_plan_id)
-        ->whereNull('bl.lesson_plan_units_id') // Show only those that are NULL
+        ->whereNull('bl.lesson_plan_units_id')
         ->select(
             'bl.blooms_taxonomy_level_id',
             'btl.name as blooms_taxonomy_level_name'
@@ -991,7 +991,7 @@ class MyClassController extends Controller
         $unit->blooms_taxonomy_levels = DB::table('adm_tran_lesson_plan_blooms_taxonomy as bl')
           ->join('adm_mst_blooms_taxonomy_level as btl', 'bl.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')
           ->where('bl.lesson_plan_id', $lesson->lesson_plan_id)
-          ->where('bl.lesson_plan_units_id', $unit->lesson_plan_units_id) // Match with unit
+          ->where('bl.lesson_plan_units_id', $unit->lesson_plan_units_id) 
           ->select(
               'bl.blooms_taxonomy_level_id',
               'btl.name as blooms_taxonomy_level_name'
@@ -1013,6 +1013,7 @@ class MyClassController extends Controller
       ->orderBy('created_at', 'desc')
       ->first();
     $this->data['PopQuiz'] = ExamLessonPlan::getPopQuiz($lesson->lesson_plan_id);
+    $this->data['assesment'] = ExamLessonPlan::getAssesment($lesson->lesson_plan_id);
 
     return view(view_teacher.'.myclass.myclass_lesson_plan_live',$this->data);    
   }
@@ -1091,7 +1092,7 @@ class MyClassController extends Controller
       $lesson->blooms_taxonomy_levels = DB::table('adm_tran_lesson_plan_blooms_taxonomy as bl')
         ->join('adm_mst_blooms_taxonomy_level as btl', 'bl.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')
         ->where('bl.lesson_plan_id', $lesson->lesson_plan_id)
-        ->whereNull('bl.lesson_plan_units_id') // Show only those that are NULL
+        ->whereNull('bl.lesson_plan_units_id')
         ->select(
             'bl.blooms_taxonomy_level_id',
             'btl.name as blooms_taxonomy_level_name'
@@ -1111,7 +1112,7 @@ class MyClassController extends Controller
         $unit->blooms_taxonomy_levels = DB::table('adm_tran_lesson_plan_blooms_taxonomy as bl')
           ->join('adm_mst_blooms_taxonomy_level as btl', 'bl.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')
           ->where('bl.lesson_plan_id', $lesson->lesson_plan_id)
-          ->where('bl.lesson_plan_units_id', $unit->lesson_plan_units_id) // Match with unit
+          ->where('bl.lesson_plan_units_id', $unit->lesson_plan_units_id) 
           ->select(
               'bl.blooms_taxonomy_level_id',
               'btl.name as blooms_taxonomy_level_name'
@@ -1119,8 +1120,7 @@ class MyClassController extends Controller
           ->get();
       }
     }
-
-    
+ 
     $this->data['routine_details'] = $routine_details;
     $this->data['routine_id'] = $routine_id;
     $this->data['session'] = RoutineLessonPlanSession::where('client_id', Auth::user()->client_id)->where('routine_id', $routine_id)->first();
@@ -1130,6 +1130,7 @@ class MyClassController extends Controller
       ->orderBy('created_at', 'desc')
       ->first();
     $this->data['PopQuiz'] = ExamLessonPlan::getPopQuiz($lesson->lesson_plan_id);
+    $this->data['assesment'] = ExamLessonPlan::getAssesment($lesson->lesson_plan_id);
 
     return view(view_teacher . '.myclass.completed_lesson_plan', $this->data);
   }

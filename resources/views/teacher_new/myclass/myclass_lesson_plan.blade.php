@@ -180,31 +180,35 @@
         </div>
         <!-- Units end -->
 
-        <div class="mt-2 mb-3">
-          <small> ASSIGNMENTS</small>
-        </div>
+        @if(!$assesment->isEmpty())
+          <div class="mt-2 mb-3">
+            <small> ASSIGNMENTS</small>
+          </div>
 
-        <div class="row">
-          <div class="col-md-4 col-sm-12 mb-4">
-              <div class="card">
-                  <div class="card-body">
-                      <div class="d-flex justify-content-between">
-                        <span class="badge btn bg-label-info mb-2">2 days</span>
-                      </div>
-                      <h6 class="card-title">Assignment Title</h6>
-                      <span class="mb-1"><i class="text-primary ti ti-book mb-1"></i> 30 marks</span>
-                      <div class="mt-3">
-                        <a href="javascript:void(0)" 
-                          aria-controls="offcanvasEnd" 
-                          data-action="{{ route('teacher.lesson_plan.add_lesson_modal_view', ['routine_id' => $routine_id]) }}" 
-                          class="btn bg-label-primary flex-fill w-100 side_modal_open">
-                          <i class="ti ti-eye"></i> Details
-                        </a>
+          <div class="row">
+            @foreach($assesment as $val)
+              <div class="col-md-4 col-sm-12 mb-4">
+                  <div class="card">
+                      <div class="card-body">
+                          <div class="d-flex justify-content-between">
+                            <span class="badge btn bg-label-info mb-2">{{ $val->validity_type == 'd' ? $val->validity. ' Days' : $val->validity. ' Hours' }}</span>
+                          </div>
+                          <h6 class="card-title">{{$val->name}}</h6>
+                          <span class="mb-1"><i class="text-primary ti ti-book mb-1"></i> {{$val->total_marks}} marks</span>
+                          <div class="mt-3">
+                            <a href="javascript:void(0)" 
+                              aria-controls="offcanvasEnd" 
+                              data-action="{{ route('teacher.lesson_plan.add_lesson_modal_view', ['routine_id' => $routine_id]) }}" 
+                              class="btn bg-label-primary flex-fill w-100 side_modal_open">
+                              <i class="ti ti-eye"></i> Details
+                            </a>
+                          </div>
                       </div>
                   </div>
               </div>
+            @endforeach
           </div>
-        </div>
+        @endif
 
         @if(!$PopQuiz->isEmpty())
           <!-- POP Quiz Start -->
