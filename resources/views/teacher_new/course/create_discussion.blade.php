@@ -111,7 +111,7 @@
 
 @endsection
 @section('scripts')
-  <script src='{{asset(theme."assets/page/teacher/discussion_forum.js")}}'></script>
+  <script src='{{asset(theme."assets/page/teacher/course_discussion_create.js")}}'></script>
   <script>
         var likeRoute = "{{ route('teacher.discussion_forum.like') }}";
         var deleteRoute = "{{ route('teacher.discussion_forum.delete') }}";
