@@ -92,7 +92,7 @@ use Carbon\Carbon;
                       <span class="text-black"><i class="ti ti-book mb-1 text-primary"></i> {{$val->total_marks}} marks</span>
                       <div class="mt-2 d-flex gap-2 align-items-center">
                         <a href="" class="btn btn-primary flex-fill w-100">
-                          <small>Upload</small>
+                          Start
                         </a>
                       </div>
                   </div>

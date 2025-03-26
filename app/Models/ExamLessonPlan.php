@@ -21,7 +21,7 @@ class ExamLessonPlan extends Model
             'adm_mst_examination_lesson_plan.lesson_plan_id' => $lesson_plan_id, 
             'adm_mst_examination_lesson_plan.client_id' => $client_id,
             'adm_mst_examination_lesson_plan.exam_type' => 'q',
-            // 'e.created_by' => Auth::user()->id
+            'e.created_by' => Auth::user()->id
         ])
         ->select('e.name','e.examination_id','e.pop_quiz_status','e.pop_quiz_duration',DB::raw('COUNT(eq.examination_question_id) as total_questions'))
         ->groupBy('e.examination_id');
@@ -43,7 +43,7 @@ class ExamLessonPlan extends Model
             'adm_mst_examination_lesson_plan.client_id' => $client_id,
             'adm_mst_examination_lesson_plan.exam_type' => 'a',
             'e.is_examination_paper_generate' => 'on',
-            // 'e.created_by' => Auth::user()->id
+            'e.created_by' => Auth::user()->id
         ])
         ->select('e.name','e.examination_id','adm_mst_examination_lesson_plan.validity_type','adm_mst_examination_lesson_plan.validity', DB::raw('COUNT(eq.examination_question_id) as total_questions'), DB::raw('ROUND(ecd.total_marks) as total_marks'))
         ->groupBy('e.examination_id');
