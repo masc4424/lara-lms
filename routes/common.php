@@ -456,6 +456,8 @@ use App\Course;
 
         Route::any('/imgConvertWord', 'AjaxController@imgConvertWord')->name('ajax.imgConvertWord');
 
+        Route::any('/imgConvertWord_forAIS', 'AjaxController@imgConvertWord_forAIS')->name('ajax.imgConvertWord_forAIS');
+
         Route::any('/getDefaultQuestionPaperFormate', 'AjaxController@getDefaultQuestionPaperFormate')->name('ajax.getDefaultQuestionPaperFormate');
 
 
