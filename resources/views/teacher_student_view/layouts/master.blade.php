@@ -7,6 +7,8 @@ $met = App\Setting::first();
 $lastRoleName = getUserRolll(Auth::user()->last_login_role);
 
 $client_info = App\ClientModel::getPerInfo();
+$customLinkList = App\CustomLinkModel::where('is_teacher','y')->where('is_active','y')->get();
+
 
 @endphp
 
@@ -181,7 +183,7 @@ $client_info = App\ClientModel::getPerInfo();
           <div class="menu-inner-shadow"></div>
 
           <!-- Left side column. contains the logo and sidebar -->
-          @include(teacher_student_view.'.layouts.sidebar')
+          @include(teacher_student_view.'.layouts.sidebar', ['customLinkList' => $customLinkList])
         </aside>
         <!-- / Menu -->
 
