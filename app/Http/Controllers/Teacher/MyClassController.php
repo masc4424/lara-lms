@@ -1004,57 +1004,56 @@ class MyClassController extends Controller
       ->groupBy('lp.lesson_plan_id', 'lp.module_title', 'cs.teacher_lesson_plan_course_session_id')
       ->get();
       
-    $examination = DB::table('adm_tran_examination')
-        ->join('adm_mst_examination_configuration', 'adm_tran_examination.exam_configuration_id', '=', 'adm_mst_examination_configuration.examination_configuration_id')
-        ->where('adm_tran_examination.examination_id', $id)
-        ->select(
-            'adm_tran_examination.*',
-            DB::raw('SUM(adm_mst_examination_configuration.total_marks) AS total_marks')
-        )
-        ->first();
+      $examinations = DB::select("
 
-    $students = DB::select("
-        SELECT 
-            tc_al.assign_exam_teacher_student_id,
-            CONCAT(u.fname,' ',IF(u.mname, CONCAT(u.mname,' '), ''), u.lname) as name,
-            u.email,
-            tc_al.paper_checking_status as is_active,
-            '-' as ranking,
-            '-' as marks,
-            aes.end_at
-        FROM 
-            adm_tran_assign_exam_teacher_student AS tc_al 
-        JOIN 
-            adm_tran_assign_exam_student as aes ON aes.assign_exam_student_id = tc_al.assign_exam_student_id 
-        JOIN 
-            users as u ON u.id = aes.student_id 
-        JOIN( 
-            SELECT 
-                ec.examination_configuration_id, 
-                adm_tran_examination.examination_id, 
-                adm_tran_examination.name, 
-                adm_tran_examination.start_time AS SCHEDULE, 
-                SUM(ec.total_marks) AS marks, 
-                SUM(ec.duration) AS duration 
-            FROM 
-                adm_tran_examination 
-            JOIN 
-                adm_mst_examination_configuration AS ec ON ec.examination_configuration_id = adm_tran_examination.exam_configuration_id 
-            JOIN 
-                adm_mst_examination_configuration_details AS ecd ON ecd.examination_configuration_id = ec.examination_configuration_id 
-            JOIN 
-                adm_tran_assign_exam_teacher AS et ON et.examination_id = adm_tran_examination.examination_id AND et.teacher_id = ?
-            GROUP BY 
-                adm_tran_examination.examination_id 
-            HAVING 
-                adm_tran_examination.examination_id = ?
-        ) AS t_s_status ON t_s_status.examination_id = tc_al.examination_id 
-        WHERE 
-            tc_al.examination_id = ?
-    ", [Auth::User()->id, $id, $id]);
+          SELECT
+        tc_al.assign_exam_teacher_student_id
+        ,CONCAT(u.fname,' ',if(u.mname,CONCAT(u.mname,' '),''),u.lname) as name
+          ,u.email
+          ,tc_al.paper_checking_status as is_active
+          ,'-' as ranking
+          ,'-' as marks
+          ,aes.end_at
+          
+      FROM
+          adm_tran_assign_exam_teacher_student AS tc_al
+          JOIN adm_tran_assign_exam_student as aes on aes.assign_exam_student_id = tc_al.assign_exam_student_id
+          JOIN users as u on u.id = aes.student_id
+      JOIN(
+          SELECT
+              ec.examination_configuration_id,
+              adm_tran_examination.examination_id,
+              `adm_tran_examination`.`name`,
+              adm_tran_examination.start_time AS SCHEDULE,
+              SUM(ec.total_marks) AS marks,
+              SUM(ec.duration) AS duration
+          FROM
+              `adm_tran_examination`
+          JOIN adm_mst_examination_configuration AS ec
+          ON
+              ec.examination_configuration_id = adm_tran_examination.exam_configuration_id
+          JOIN adm_mst_examination_configuration_details AS ecd
+          ON
+              ecd.examination_configuration_id = ec.examination_configuration_id
+          JOIN adm_tran_assign_exam_teacher AS et
+          ON
+              et.examination_id = adm_tran_examination.examination_id AND et.teacher_id = ".Auth::User()->id." 
+          GROUP BY
+              adm_tran_examination.examination_id
+          HAVING
+              adm_tran_examination.examination_id = '".$id."' 
+      ) AS t_s_status
+      ON
+          t_s_status.examination_id = tc_al.examination_id
+      WHERE
+          tc_al.examination_id = '".$id."';"
+
+
+            
+    );
 
     if ($request->ajax()) {
-        return DataTables::of($students)
+        return DataTables::of($examinations)
             ->addIndexColumn()
             ->addColumn('action', function($row) {
                 if ($row->is_active == 'n') {
@@ -1083,9 +1082,6 @@ class MyClassController extends Controller
     $this->data['title'] = 'Assignment Results';
     $this->data['parent_title'] = __('adminstaticword.Examination');
     $this->data['route_list'] = route('teacher.myclass.completed.index');
-    $this->data['examination_details'] = $examination;
-    $this->data['students'] = $students;
-    $this->data['total_entries'] = count($students);
     $this->data['id'] = $id;
     $this->data['routine_id'] = $routine_id;
     $lesson_plan_id = $this->data['lesson_plans']->isNotEmpty() ? $this->data['lesson_plans']->first()->lesson_plan_id : null;

@@ -39,7 +39,7 @@ use Carbon\Carbon;
   </button> -->
 </div>
 
-<div class="mt-xxl-n2 mx-4 small text-muted">
+<div class="mx-4 small text-muted">
   {{ \Carbon\Carbon::parse($routine_details->date)->format('d M, Y') }} &bull; 
   @foreach($assesment as $val)
     {{$val->total_marks}} marks
