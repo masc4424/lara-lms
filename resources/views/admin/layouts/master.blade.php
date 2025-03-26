@@ -17,6 +17,8 @@ $rtl = array('ar','he','ur', 'arc', 'az', 'dv', 'ku', 'fa'); //make a list of rt
 
   @php
     $met = App\Setting::first();
+    $customLinkList = App\CustomLinkModel::where('is_admin','y')->where('is_active','y')->get();
+
   @endphp
 
  
@@ -220,7 +222,7 @@ $rtl = array('ar','he','ur', 'arc', 'az', 'dv', 'ku', 'fa'); //make a list of rt
     </header>
 
     <!-- Left side column. contains the logo and sidebar -->
-    @include('admin.layouts.sidebar')
+    @include('admin.layouts.sidebar', ['customLinkList' => $customLinkList])
     
     <!-- Content Wrapper. Contains page content -->
     <div class="content-wrapper">
