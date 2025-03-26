@@ -393,6 +393,7 @@ class LessonPlanController extends Controller
     ->select('amc.*')
     ->get();
     $this->data['PopQuiz'] = ExamLessonPlan::getPopQuiz($lesson_plan_id);
+    $this->data['assesment'] = ExamLessonPlan::getAssesment($lesson_plan_id);
 
     $returnHTML = view(view_teacher.'.lesson_plan.add_lesson_view', $this->data)->render();
     return response()->json(array('success' => true, 'html'=>$returnHTML) );        
