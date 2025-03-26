@@ -2297,63 +2297,41 @@ ON
     $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
     $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
     $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
-
-
-
-
     $costom_condition = '';
-
     if($request->input('program_id'))
     {
-        $costom_condition .= ' AND c.program_id='.$request->input('program_id');
-
+      $costom_condition .= ' AND c.program_id='.$request->input('program_id');
     }
 
     if($request->input('course_id'))
     {
-
-        $costom_condition .= ' AND c.id='.$request->input('course_id');
-
+      $costom_condition .= ' AND c.id='.$request->input('course_id');
     }
 
     if($request->input('term_id'))
     {
-
-        $costom_condition .= ' AND c.term_id = '.$request->input('term_id');
-
+      $costom_condition .= ' AND c.term_id = '.$request->input('term_id');
     }
-
-
-
     $this->data['running_exam_list'] = DB::Select("
-
-
-    SELECT
-    c.id
-    ,c.title
-    -- ,se.name as section
-    ,p.name as program
-    ,count(cs.user_id) as student
-
-    FROM
-    `courses` as c
-    JOIN adm_tran_course_student as cs on cs.course_id = c.id 
-    -- JOIN adm_mst_section as se on se.section_id = cs.section_id
-    JOIN adm_mst_program as p on p.program_id = c.program_id
-    WHERE
-    c.client_id = ".Auth::User()->client_id." ".$costom_condition."
-    GROUP by c.id,c.term_id,c.program_id;
-
-
-
+      SELECT 
+        c.id
+        ,c.title
+        -- ,se.name as section
+        ,p.name as program
+        ,count(DISTINCT cs.user_id) as student
+      FROM
+        `courses` as c
+      JOIN adm_tran_course_student as cs on cs.course_id = c.id 
+      -- JOIN adm_mst_section as se on se.section_id = cs.section_id
+      JOIN adm_mst_program as p on p.program_id = c.program_id
+      WHERE
+      c.client_id = ".Auth::User()->client_id." ".$costom_condition."
+      GROUP by c.id,c.term_id,c.program_id;
     ");
-
     //dd($this->data['running_exam_list']);
-
     $this->data['program_list'] = ProgramModel::getClientProgram();
     $this->data['course_list'] = Course::getClientCourse();
     $this->data['term_list'] = Terms::getClientTerms();
-
     return view(view_admin.'.reports.student_course', $this->data);
   }
 
@@ -2362,55 +2340,33 @@ ON
 
     $this->data['course_info'] = Course::find($course_id);
     $this->data['title'] = "Student List of ".$this->data['course_info'] ->title;
-
-
-
-
-     $costom_condition = '';
-
-        if($request->input('mobile'))
-        {
-            $costom_condition .= " AND u.mobile like '%".$request->input('mobile')."%'";
-
-        }
-
-        if($request->input('full_name'))
-        {
-            $costom_condition .= " AND u.full_name like '%".$request->input('full_name')."%'";
-
-        }
-
-        if($request->input('email'))
-        {
-            $costom_condition .= " AND u.email like '%".$request->input('email')."%'";
-
-        }
-
-
-        $this->data['running_exam_list'] = DB::Select("
-
-
-            SELECT
-            u.id,
-            u.fname,
-            u.mname,
-            u.lname,
-            u.email,
-            u.mobile,
-            u.full_name
-         
-        FROM
-            `adm_tran_course_student` AS cs
-    
-        JOIN users AS u
-        ON
-            u.id = cs.user_id and u.user_type = 's'
-      
-        WHERE
-            cs.course_id = ".$course_id." ".$costom_condition);
-
-
-
+    $costom_condition = '';
+    if($request->input('mobile'))
+    {
+      $costom_condition .= " AND u.mobile like '%".$request->input('mobile')."%'";
+    }
+    if($request->input('full_name'))
+    {
+      $costom_condition .= " AND u.full_name like '%".$request->input('full_name')."%'";
+    }
+    if($request->input('email'))
+    {
+      $costom_condition .= " AND u.email like '%".$request->input('email')."%'";
+    }
+    $this->data['running_exam_list'] = DB::Select("
+      SELECT
+        u.id,
+        u.fname,
+        u.mname,
+        u.lname,
+        u.email,
+        u.mobile,
+        u.full_name
+      FROM
+        `adm_tran_course_student` AS cs
+      JOIN users AS u ON u.id = cs.user_id and u.user_type = 's'
+      WHERE cs.course_id = ".$course_id." ".$costom_condition." 
+      GROUP BY cs.user_id");
     return view(view_admin.'.reports.course_student_list', $this->data);
   }
 
