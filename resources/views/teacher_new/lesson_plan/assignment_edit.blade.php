@@ -3,7 +3,7 @@
 
 @endsection
 
-@section('title', __('adminstaticword.New').' '. __('adminstaticword.Assignment_setting'))
+@section('title', __('adminstaticword.Edit').' '. __('adminstaticword.Assignment_setting'))
 @section('stylesheets')
 <style>
 .btn-check:checked + .btn-outline-primary, .btn-check:active + .btn-outline-primary, .btn-outline-primary:active, .btn-outline-primary.active, .btn-outline-primary.dropdown-toggle.show {

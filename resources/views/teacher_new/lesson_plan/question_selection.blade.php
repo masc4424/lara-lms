@@ -4,10 +4,10 @@
   <a href="javascript:void(0);" class="text-black">{{__('adminstaticword.LessonPlan')}}</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">Course A</a>
+  <a href="javascript:void(0);" class="text-black">Pop Quiz</a>
 </li>
 @endsection
-@section('title', __('adminstaticword.New'))
+@section('title', $per_info->name)
 @section('body')
 
 @if ($errors->any())
