@@ -19,7 +19,7 @@
             <div class="d-flex justify-content-between">
               <span class="badge btn bg-label-info mb-2">Valid for {{ $val->validity_type == 'd' ? $val->validity. ' Days' : $val->validity. ' Hours' }}</span>
               <div class="d-flex justify-content-end gap-2">
-                <a href="javascript:void(0)" class="text-black"><i class="ti ti-pencil"></i></a>
+                <a href="{{ route('teacher.lesson_plan.assignment_edit', ['mst_courses_id' => $mst_courses_id, 'lesson_plan_id' => $lesson_plan_id,'examination_id' => $val->examination_id]) }}" class="text-black"><i class="ti ti-pencil"></i></a>
                 <a href="javascript:void(0);" class="text-black"><i class="ti ti-trash"></i></a>
               </div>
             </div>
