@@ -215,7 +215,7 @@
                     Comment
                 </a>
 
-                    <div class="personal-reply-box"></div>
+                   <div class="personal-reply-box"></div>
 
                 </div>
                 </div>
