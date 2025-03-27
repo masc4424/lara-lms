@@ -103,7 +103,7 @@ class QuestionController extends Controller
         
           if($request->course_id)
           {
-            $questions =$questions->where('c.mst_courses_id',$request->course_id);
+            $questions =$questions->where('c.id',$request->course_id);
           }
           /*question label checking*/
           if($request->input('label0'))
@@ -219,11 +219,11 @@ class QuestionController extends Controller
         
         $this->data['term_list'] = Terms::getUserTerms('t');
 
-        $this->data['courses'] = MstCourse::getClientCourse();
+        //$this->data['courses'] = MstCourse::getClientCourse();
 
         $this->data['exam_name_list'] = ExaminationNameModel::getClientExaminationName();
         
-        $this->data['courses'] = Course::all();
+        $this->data['courses'] = MstCourse::getTeacherCourses();
         return view(view_teacher.'.question_bank.index', $this->data);
       }
     }
