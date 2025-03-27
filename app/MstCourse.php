@@ -129,5 +129,16 @@ class MstCourse extends Model
         return $result;
     }
 
+    public static function getTeacherCourses(){
+        $result = Course::where('courses.client_id', '=' , Auth::User()->client_id)
+        ->Join('adm_trn_course_user as cu','cu.course_id','courses.id')
+        ->join('users as u','cu.user_id','u.id')
+        ->where('cu.user_id',Auth::User()->id)
+        ->select(['courses.id', 'course_code', 'title', 'courses.is_active'])
+        ->groupBy('courses.id')->get();
+        return $result;
+    }
+    
+
     
 }
