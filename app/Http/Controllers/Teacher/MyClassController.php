@@ -1085,7 +1085,7 @@ class MyClassController extends Controller
     $this->data['id'] = $id;
     $this->data['routine_id'] = $routine_id;
     $lesson_plan_id = $this->data['lesson_plans']->isNotEmpty() ? $this->data['lesson_plans']->first()->lesson_plan_id : null;
-    $this->data['assesment'] = $lesson_plan_id ? ExamLessonPlan::getAssesment($lesson_plan_id) : null;
+    $this->data['assesment'] = $lesson_plan_id ? ExamLessonPlan::getAssesment($lesson_plan_id, null)->where('examination_id', $id) : null;
 
     return view(view_teacher . '.myclass.assignment_result', $this->data);
   }

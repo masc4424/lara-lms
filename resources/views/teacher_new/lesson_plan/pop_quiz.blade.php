@@ -28,7 +28,7 @@
             <h6 class="card-title">{{$val->name}}</h6>
             <span class="mb-1"><i class="text-primary ti ti-book mb-1"></i> {{$val->total_questions}} questions</span>
             <div class="mt-3">
-              <a href="javascript:void(0)" class="btn bg-label-primary btn-sm w-100 shadow-none">View <i class="ti ti-eye me-1"></i></a>
+              <a href="{{ route('myexams.questionPaperTemplate',[$val->examination_id,'woa']) }}" class="btn bg-label-primary btn-sm w-100 shadow-none">View <i class="ti ti-eye me-1"></i></a>
             </div>
           </div>
         </div>

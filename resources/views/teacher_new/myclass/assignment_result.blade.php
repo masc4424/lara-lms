@@ -30,9 +30,11 @@ use Carbon\Carbon;
     <a href="{{ route('teacher.routine.completed_lesson_plan', ['routine_id' => $routine_id]) }}" class="text-black">
       <i class="ti ti-arrow-left"></i>
     </a>
-    @foreach($assesment as $val)
-      <h5 class="mb-0">{{$val->name}}</h5>
-      @endforeach
+    <h5 class="mb-0">
+      @if(isset($assesment) && $assesment->isNotEmpty())
+        {{ $assesment->first()->name }}
+      @endif
+    </h5>
   </div>
   <!-- <button class="btn btn-primary" id="send-reminders-btn">
     Send reminders
@@ -41,9 +43,9 @@ use Carbon\Carbon;
 
 <div class="mx-4 small text-muted">
   {{ \Carbon\Carbon::parse($routine_details->date)->format('d M, Y') }} &bull; 
-  @foreach($assesment as $val)
-    {{$val->total_marks}} marks
-  @endforeach &bull; 
+  @if(isset($assesment) && $assesment->isNotEmpty())
+    {{ $assesment->first()->total_marks }} Marks &bull; 
+  @endif 
   <span class="text-primary" 
     data-bs-toggle="popover" data-bs-placement="right" data-bs-html="true" 
     data-bs-content="<div style='display: flex; gap: 10px;'>{{ implode('</div><div>', explode(',', $routine_details->section_names)) }}</div>" 

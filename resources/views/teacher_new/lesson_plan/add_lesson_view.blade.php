@@ -130,18 +130,18 @@
     <div class="row">
       @foreach($assesment as $val)
         <div class="col-md-6 col-sm-12 mb-2">
-            <div class="card shadow-none border">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between">
-                      <span class="badge btn bg-label-info mb-2">{{ $val->validity_type == 'd' ? $val->validity. ' Days' : $val->validity. ' Hours' }}</span>
-                    </div>
-                    <h6 class="card-title">{{$val->name}}</h6>
-                    <span class="mb-1"><i class="text-primary ti ti-book mb-1"></i> {{$val->total_marks}} marks</span>
-                    <div class="mt-3">
-                        <a href="javascript:void(0)" class="btn bg-label-primary btn-sm w-100 shadow-none"><i class="ti ti-eye"></i>  Details</a>
-                    </div>
-                </div>
+          <div class="card shadow-none border">
+            <div class="card-body">
+              <div class="d-flex justify-content-between">
+                <span class="badge btn bg-label-info mb-2">{{ $val->validity_type == 'd' ? $val->validity. ' Days' : $val->validity. ' Hours' }}</span>
+              </div>
+              <h6 class="card-title">{{$val->name}}</h6>
+              <span class="mb-1"><i class="text-primary ti ti-book mb-1"></i> {{$val->total_marks}} marks</span>
+              <div class="mt-3">
+                <a href="{{ route('myexams.questionPaperTemplate',[$val->examination_id,'woa']) }}" class="btn bg-label-primary btn-sm w-100 shadow-none"><i class="ti ti-eye"></i>  Details</a>
+              </div>
             </div>
+          </div>
         </div>
       @endforeach
     </div>
@@ -163,7 +163,7 @@
               <h6 class="card-title">{{ $quiz->name}}</h6>
               <span class="mb-1"><i class="text-primary ti ti-book mb-1"></i> {{ $quiz->total_questions }} questions</span>
               <div class="mt-3">
-                <a href="" class="btn bg-label-primary btn-sm w-100 shadow-none">
+                <a href="{{ route('myexams.questionPaperTemplate',[$quiz->examination_id,'woa']) }}" class="btn bg-label-primary btn-sm w-100 shadow-none">
                   View <i class="ti ti-eye"></i>
                 </a>
               </div>
