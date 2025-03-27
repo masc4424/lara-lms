@@ -113,8 +113,19 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::prefix('discussions')->group(function (){
 			Route::any('/{id}','CourseDiscussionController@discussions')->name('teacher.course.discussions')->where('id', '[0-9]+');
 			Route::any('/create/{id}','CourseDiscussionController@create_discussion')->name('teacher.course.create_discussion');
-
-			
+			Route::any('/edit/{cid}/{id}', 'CourseDiscussionController@edit_discussion')->name('teacher.course.edit_discussion');
+			Route::any('/course/discussions/like', 'CourseDiscussionController@likePost')->name('teacher.course.like');
+			Route::any('/course/discussion/follow', 'CourseDiscussionController@followPost')->name('teacher.course.follow');
+			Route::any('/course/discussion/delete', 'CourseDiscussionController@deletePost')->name('teacher.course.delete');
+			Route::any('/comment/{cid}/{id}','CourseDiscussionController@commentpage')->name('teacher.course.commentpage');
+			Route::any('/comment/create', 'CourseDiscussionController@storeComment')->name('teacher.course.comment');
+			Route::any('/comment/reply', 'CourseDiscussionController@replyComment')->name('teacher.course.replyComment');
+			Route::any('/comment/delete', 'CourseDiscussionController@deleteComment')->name('teacher.course.deleteComment');
+			Route::any('/comment/pin', 'CourseDiscussionController@pinComment')->name('teacher.course.pin_comment');
+			Route::any('/comment/like-post', 'CourseDiscussionController@likePostCommentPage')->name('teacher.course.like_commentpage');
+			Route::any('/comment/like', 'CourseDiscussionController@likeComment')->name('teacher.course.likeComment');
+			Route::any('/discussion/comment/edit/{id}', 'CourseDiscussionController@editComment')->name('teacher.course.editComment');
+			Route::any('/comment/editComment', 'CourseDiscussionController@editCommentPage')->name('teacher.course.editCommentPage');
 		});
 
 	    Route::prefix('students')->group(function (){

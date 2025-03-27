@@ -660,11 +660,11 @@ class MyClassController extends Controller
     }
   }
 
-  public function completed_form(Request $request)
-  {
-    $formHtml = view(view_teacher . '.myclass.completed_view_location_form')->render();
-    return response()->json(['html' => $formHtml, 'action' => route('teacher.myclass.completed.view_location')]);
-  }
+  // public function completed_form(Request $request)
+  // {
+  //   $formHtml = view(view_teacher . '.myclass.completed_view_location_form')->render();
+  //   return response()->json(['html' => $formHtml, 'action' => route('teacher.myclass.completed.view_location')]);
+  // }
 
 
   public function play_recording(Request $request, $routine_id = null, $omp_transaction_id = null)

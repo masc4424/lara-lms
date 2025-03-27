@@ -1,5 +1,5 @@
 @if($discussions->isEmpty() && request('filter') == 'Following')
-    <div class="d-flex justify-content-between align-items-center mb-1">
+    <div class="d-flex justify-content-between align-items-center mb-1 mt-3">
         <h5>Explore Discussions</h5>
     </div>
     <div class="d-inline">
@@ -22,7 +22,7 @@
         </div>
     </div>
 @elseif($discussions->isEmpty())
-    <div class="card text-center">
+    <div class="card text-center mt-3">
         <div class="card-body d-flex flex-column align-items-center justify-content-center mb-4">
             <h5>No {{ __('adminstaticword.Discussions') }} found.</h5>
             <img src="{{ asset('images/discussion/Illustration.png') }}" alt="No {{ __('adminstaticword.Discussions') }} found" class="img-fluid mb-4" style="width: 100px;">
@@ -63,7 +63,7 @@
         </div>
     </div>
 @else
-    <div class="d-flex justify-content-between align-items-center">
+    <div class="d-flex justify-content-between align-items-center mt-3">
         <h5>Explore Discussions</h5>
         <a href="{{ route('teacher.course.create_discussion', $row->id) }}" class="btn btn-primary mb-3"><i class="fas fa-plus"></i> New Discussion</a>
     </div>
@@ -101,13 +101,13 @@
                         </span>
                         <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton{{ $discussion->forum_post_id }}">
                             @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_edit','All Permission']))
-                                <li><a class="dropdown-item btn  waves-effect waves-light form-open" href="{{ route('teacher.discussion_forum.edit', ['id' => $discussion->forum_post_id]) }}" data-title="Edit Discussion"><i class="fa fa-pencil"></i> Edit</a></li>
+                                <li><a class="dropdown-item btn  waves-effect waves-light form-open" href="{{ route('teacher.course.edit_discussion', ['cid'=>$id,'id' => $discussion->forum_post_id]) }}" data-title="Edit Discussion"><i class="fa fa-pencil"></i> Edit</a></li>
                             @endif
                             @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_delete','All Permission']))
                                 <li>
                                     <form class="form-delete" id="form_delete_{{ $discussion->forum_post_id }}" 
                                         data-title="{{ $discussion->name }}" 
-                                        action="" 
+                                        action="{{ route('teacher.course.delete', $discussion->forum_post_id) }}" 
                                         method="POST">
                                         @csrf
                                         @method('DELETE') 
@@ -204,17 +204,16 @@
                             <i class="text-black fs-5 ti ti-thumb-up"></i>
                         </a>
                     @endif
-                    <a href="" 
+                    <a href="{{ route('teacher.course.commentpage', ['cid'=>$id, 'id' => $discussion->forum_post_id]) }}" 
                         class="">
                         <small>{{ $discussion->total_command }} Comments</small>
                     </a>
                 </div>
                 <div class="mt-3">
-                <a href="" 
+                <a href="{{ route('teacher.course.commentpage', ['cid'=>$id, 'id' => $discussion->forum_post_id]) }}" 
                     class="btn btn-primary">
                     Comment
                 </a>
-
 
                     <div class="personal-reply-box"></div>
 
