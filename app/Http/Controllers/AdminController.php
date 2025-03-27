@@ -75,7 +75,7 @@ class AdminController extends Controller
         {
             
 
-
+            
             $start_date = date('Y-m-d');
             $end_date = Carbon::createFromFormat('Y-m-d', $start_date)->subMonth(1)->format('Y-m-d');
             $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
@@ -104,32 +104,29 @@ class AdminController extends Controller
             }
 
             $this->data['teacher_attendence'] = round($attendence_persentage,2);
-          
+
+            $teacher_course = Course::where('courses.client_id', '=' , Auth::User()->client_id)
+                    ->Join('adm_trn_course_user as cu','cu.course_id','courses.id')
+                    ->join('users as u','cu.user_id','u.id')
+                    ->where('cu.user_id',Auth::User()->id)
+                    ->select(['courses.id', 'course_code', 'title', 'courses.is_active'])
+                    ->groupBy('courses.id')->get();
 
 
-            // $teacher_course = Course::join('adm_trn_term as t','t.term_id','courses.term_id')
-            // ->join('adm_trn_course_user as cu','cu.course_id','courses.id')
-            // ->where('courses.is_active','y')
-
-            // ->where('cu.user_id',Auth::User()->id)->groupby('cu.course_id');
-
-
-            $teacher_course = Course::join('adm_trn_term as t', 't.term_id', 'courses.term_id')
-                ->join('adm_trn_course_user as cu', 'cu.course_id', 'courses.id')
-                ->where('courses.is_active', 'y')
-                ->where('t.is_active', 'y')  // Check if term is active
-                ->where('cu.user_id', Auth::User()->id);
-
-
-               
+            // Deleted Code //
+            // $teacher_course = Course::join('adm_trn_term as t', 't.term_id', 'courses.term_id')
+            //     ->join('adm_trn_course_user as cu', 'cu.course_id', 'courses.id')
+            //     ->where('courses.is_active', 'y')
+            //     ->where('t.is_active', 'y')  // Check if term is active
+            //     ->where('cu.user_id', Auth::User()->id);              
                 
-                $teacher_course = $teacher_course->groupBy('cu.course_id');
+            //     $teacher_course = $teacher_course->groupBy('cu.course_id');
+            // Deleted Code //
 
 
+            $this->data['acive_course_count'] = count($teacher_course);
 
-            $this->data['acive_course_count'] = count($teacher_course->get());
-
-            $this->data['teacher_course'] = $teacher_course->get();
+            $this->data['teacher_course'] = $teacher_course;
 
 
             $todayDate = date("Y-m-d");
