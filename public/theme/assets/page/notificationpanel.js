@@ -5,7 +5,8 @@ $(function () {
 
     var dt_static_table = '.datatables-static'
 
-    if (dt_static_table.length>0) {
+    if ($(dt_static_table).length>0) {
+        
       var config = {
         language: {
           searchPlaceholder: "Search "+page.toLowerCase()+" here",

@@ -56,7 +56,9 @@ class DiscussionController extends Controller
     
         $query = ForumPost::select('adm_forum_post.*', 'users.full_name as created_by_name', 'users.user_img')
             ->join('users', 'users.id', '=', 'adm_forum_post.created_by')
+            ->join('adm_tran_forum_head','adm_tran_forum_head.forum_post_id','=','adm_forum_post.forum_post_id')
             ->where('adm_forum_post.client_id', $clientId)
+            ->where('adm_tran_forum_head.course_id',null)
             ->orderBy('adm_forum_post.created_at', 'desc');
 
 

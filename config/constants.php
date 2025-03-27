@@ -51,4 +51,3 @@ if(!defined('SLANGLANGUAGE')) define('SLANGLANGUAGE',json_encode(array('kill','f
 
 
 
-
