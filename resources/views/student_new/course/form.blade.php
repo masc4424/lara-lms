@@ -26,6 +26,13 @@
 @php Session::forget('success'); @endphp
 @endif
 
+<style>
+    .avatar_size {
+        height:20px;
+        width:22px;
+    }
+</style>
+
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
@@ -42,6 +49,13 @@
           {{ __('adminstaticword.Course') }} {{ __('adminstaticword.Content') }}
         </a>
       </li>
+      @if(permissionCheck(['under_development','All Permission']))
+        <li class="nav-item">
+          <a href="{{route('student.course.discussions',$row->id)}}" class="nav-link {{ Nav::isResource('student/course/discussions') }}" role="tab">
+            Discussions
+          </a>
+        </li>
+      @endif
       @if(permissionCheck(['student_view_progress','All Permission']))
       <li class="nav-item">
         <a href="{{route('student.course.progress',$row->id)}}" class="nav-link {{ Nav::isResource('student/course/progress') }}" role="tab">
@@ -104,6 +118,8 @@
 @endsection
 
 @section('scripts')
+<script src='{{asset(theme."assets/page/student/course_discussions.js")}}'></script>
+
 <script>
 var ajaxPageUrl = "{{route('student.course.page',$row->id)}}";
 var ajaxAnnouncementUrl = "{{route('student.course.announcement',$row->id)}}";
@@ -112,6 +128,17 @@ var ajaxCreateSectionUrl = "{{route('course.create_section',$row->id)}}";
 
 var ajaxQuizsUrl = "{{route('student.course.quizzes',$row->id)}}";
 var ajaxAssigmnentUrl = "{{route('student.course.assignment',$row->id)}}";
+//course discussions
+var likeRoute = "{{ route('student.course.like') }}";
+var followRoute = "{{ route('student.course.follow') }}";
+var indexRoute = "{{ route('student.discussion_forum.index') }}";
+var deleteRoute = "{{ route('student.course.delete') }}";
+var replyRoute = "{{ route('student.course.replyComment') }}";
+var likeComment = "{{ route('student.discussion_forum.likeComment') }}";
+var emojiCSS = "{{ asset('vendor/emojionearea/emojionearea.css') }}";
+var emojiJS = "{{ asset('theme/assets/page/emojionearea/emojionearea.js') }}";
+var AWS_PATH_SHOW = "{{ AWS_PATH_SHOW }}/profile_img/";
+
 
 var sectionRow = {!!isset($course_users) ? count($course_users) : 0!!};
 </script>
