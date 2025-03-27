@@ -98,14 +98,14 @@
   </div>
 </div>
 
-<div class="card mt-4">
+<!-- <div class="card mt-4">
   <div class="card-datatable2 table-responsive">
     <table class="datatables-basic table">
       <thead class="bg-body bg-label-primary">
         <tr>
           <th>Term</th>
           <th>Program</th>
-          <th>Semester</th>
+          <th>{{ __('adminstaticword.Semester') }}</th>
           <th>Course</th>
           <th>Weekly</th>
           <th>Monthly</th>
@@ -162,7 +162,6 @@
           <td class="border-1">4</td>
           <td class="border-1">0</td>
         </tr>
-        <!-- Total Row -->
         <tr>
           <td colspan="4" class="border-1"><strong>Total</strong></td>
           <td class="border-1"><strong>14</strong></td>
@@ -172,7 +171,7 @@
       </tbody>
     </table>
   </div>
-</div>
+</div> -->
 <div class="card mt-4">
   <div class="card-datatable table-responsive mt-2" data-ajax-url="{{route('teacher.reports.class_allotment')}}">
     <table class="datatables-ajax table table-bordered">
@@ -180,7 +179,7 @@
         <tr>
           <th>Term</th>
           <th>Program</th>
-          <th>Semester</th>
+          <th>{{ __('adminstaticword.Semester') }}</th>
           <th>Course</th>
           <th>Weekly</th>
           <th>Monthly</th>

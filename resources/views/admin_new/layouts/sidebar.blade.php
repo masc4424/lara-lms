@@ -802,14 +802,14 @@
     {{--  @if(permissionCheck(['reports.export_absent_list','All Permission']))  !--}}
       {{-- <li class="menu-item {{ Nav::isRoute('reports.export_absent_list') }}"> --}}
 
-      @if(permissionCheck(['reports.student_course_allocation','All Permission']))  
+      {{-- @if(permissionCheck(['reports.student_course_allocation','All Permission']))  
         <li class="menu-item {{ Nav::isRoute('reports.student_course_allocation') }}">
 
             <a href="{{route('reports.student_course_allocation')}}" class="menu-link">
               <div data-i18n="Student Course Allocation">Student Course Allocation</div>
             </a>
         </li>
-      @endif  
+      @endif  --}}
    
       @if(permissionCheck(['meaning_of_permission','All Permission']))
 
@@ -1021,5 +1021,16 @@
       </a>
     </li>
   @endif
+  @foreach($customLinkList as $key => $value)
+    <li class="menu-item">
+      <a href="{{$value->custom_link}}" class="menu-link"
+        onmouseover="this.style.backgroundColor='{{ $value->set_color ?? '#7167E8' }}'; this.style.color='white'; this.querySelector('i').style.color='white';"
+        onmouseout="this.style.backgroundColor=''; this.style.color=''; this.querySelector('i').style.color='';">
+        <i class="menu-icon tf-icons ti ti-arrow-up-right" aria-hidden="true"></i>
+        <div data-i18n="{{$value->display_text}}">{{$value->display_text}}</div>
+      </a>
+    </li>
+  @endforeach
+
   
 </ul>

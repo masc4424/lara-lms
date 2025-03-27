@@ -67,8 +67,8 @@
               </select>
             </div>
             <div class="col-md-3 mb-2">
-              <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm_user')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Select Semester" style="width:100%">
-                <option value="">Select Semester</option>
+              <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm_user')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Semester') }}" style="width:100%">
+                <option value="">Select {{ __('adminstaticword.Semester') }}</option>
               </select>
             </div>
             <div class="col-md-3 mb-2">
@@ -188,7 +188,7 @@
 @endsection
 @section('scripts')
 <script>
-  var columns = [0,1,2,3,4,5,6,7];
+  var columns = [0,1,2,3,4,5,6];
   var title = '';
    $('#term_id').change()
 </script>

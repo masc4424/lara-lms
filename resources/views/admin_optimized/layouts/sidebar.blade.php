@@ -996,5 +996,15 @@
       </a>
     </li>
   @endif
+  @foreach($customLinkList as $key => $value)
+  <li class="menu-item">
+    <a href="{{$value->custom_link}}" class="menu-link"
+      onmouseover="this.style.backgroundColor='{{ $value->set_color ?? '#7167E8' }}'; this.style.color='white'; this.querySelector('i').style.color='white';"
+        onmouseout="this.style.backgroundColor=''; this.style.color=''; this.querySelector('i').style.color='';">
+      <i class="menu-icon tf-icons ti ti-arrow-up-right" aria-hidden="true"></i>
+      <div data-i18n="{{$value->display_text}}">{{$value->display_text}}</div>
+    </a>
+  </li>
+  @endforeach
  
 </ul>

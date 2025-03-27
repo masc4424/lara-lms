@@ -34,8 +34,8 @@
             <div class="col-md-6">
               <div class="row m-2">
                 <div class="col-md-6">
-                  <select id="program_id" name="program_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Semester" style="width:100%">
-                    <option value="">Select Semester</option>
+                  <select id="program_id" name="program_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Semester') }}" style="width:100%">
+                    <option value="">Select {{ __('adminstaticword.Semester') }}</option>
                     @foreach($program_list as $key=>$value)
                     <option value="{{$value->program_id}}" {{request()->program_id == $value->program_id ? 'selected' : ''}}>{{$value->name}}</option>
                     @endforeach

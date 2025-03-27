@@ -41,21 +41,32 @@ class ExaminationResultDetailsModel extends Model
 				CASE WHEN(
 						q.question_type_id IN(5, 7) AND FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_option_value as BINARY) USING utf8))
 				) THEN 'c' WHEN(
-						q.question_type_id = 2 AND(
-								FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8)) and FIND_IN_SET(CONVERT(CAST(ans2 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))
-						)
-				) THEN 'c' 
+						 q.question_type_id = 2 AND(
 
-				WHEN(
-						q.question_type_id = 2 AND(
-								NOT FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8)) and FIND_IN_SET(CONVERT(CAST(ans2 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))
-						)
-				) THEN 'p' 
-				WHEN(
-						q.question_type_id = 2 AND(
-								 FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8)) and NOT FIND_IN_SET(CONVERT(CAST(ans2 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))
-						)
-				) THEN 'p' 
+                CONVERT(
+                CAST(ans1 AS BINARY) USING utf8mb4
+                ) IS NOT NULL
+                OR 
+                CONVERT(
+                CAST(ans2 AS BINARY) USING utf8mb4
+                ) IS NOT NULL
+                OR
+                CONVERT(
+                CAST(ans3 AS BINARY) USING utf8mb4
+                ) IS NOT NULL
+                OR
+                CONVERT(
+                CAST(ans4 AS BINARY) USING utf8mb4
+                ) IS NOT NULL
+                OR
+                CONVERT(
+                CAST(ans5 AS BINARY) USING utf8mb4
+                ) IS NOT NULL
+
+             
+            )
+        ) THEN 'p'  
+
 
 				WHEN(
 						q.question_type_id = 1 AND FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))
@@ -180,6 +191,127 @@ class ExaminationResultDetailsModel extends Model
 						rd.examination_id = pre_result.examination_id AND rd.exam_configuration_id = pre_result.exam_configuration_id AND rd.examination_configuration_details_id = pre_result.examination_configuration_details_id AND rd.student_id = pre_result.student_id AND rd.question_id = pre_result.question_id
 				WHERE
 		rd.result_details_id IS NULL;
+
+
+
+
+
+		UPDATE 
+ adm_tran_result_details as frd
+ JOIN(
+SELECT t3.*,pmrd.weightage as pm_weightage,(if( pmrd.weightage>0,t3.weightage * pmrd.weightage/100,0)) as final_get_marks ,(if( pmrd.weightage<0,-1*(t3.weightage * pmrd.weightage/100),0)) as final_get_negetive_marks 
+FROM
+(
+
+SELECT t2.*
+,(t2.num_give_ans - t2.indi_currect_give_ans) as indi_incurrect_give_ans
+,case when t2.indi_currect_give_ans = 0 THEN 'i'
+ when t2.indi_currect_give_ans = t2.num_correct_op and (t2.num_give_ans - t2.indi_currect_give_ans)  = 0 THEN 'c'
+ ELSE 'p' 
+end as ans_status
+
+FROM(
+SELECT t1.*
+,(
+   if(t1.ans1 is NOT null AND
+    FIND_IN_SET(
+            CONVERT(
+                CAST(t1.ans1 AS BINARY) USING utf8mb4
+            ),
+            CONVERT(
+                CAST(t1.correct_ans_id AS BINARY) USING utf8mb4
+            )),1,0
+        ) 
+      + 
+      if(t1.ans2 is NOT null AND
+    FIND_IN_SET(
+            CONVERT(
+                CAST(t1.ans2 AS BINARY) USING utf8mb4
+            ),
+            CONVERT(
+                CAST(t1.correct_ans_id AS BINARY) USING utf8mb4
+            )),1,0
+        )
+    +
+     if(t1.ans1 is NOT null AND
+    FIND_IN_SET(
+            CONVERT(
+                CAST(t1.ans3 AS BINARY) USING utf8mb4
+            ),
+            CONVERT(
+                CAST(t1.correct_ans_id AS BINARY) USING utf8mb4
+            )),1,0
+        ) 
+      + 
+     if(t1.ans1 is NOT null AND
+    FIND_IN_SET(
+            CONVERT(
+                CAST(t1.ans4 AS BINARY) USING utf8mb4
+            ),
+            CONVERT(
+                CAST(t1.correct_ans_id AS BINARY) USING utf8mb4
+            )),1,0
+        ) 
+      + 
+     if(t1.ans5 is NOT null AND
+    FIND_IN_SET(
+            CONVERT(
+                CAST(t1.ans5 AS BINARY) USING utf8mb4
+            ),
+            CONVERT(
+                CAST(t1.correct_ans_id AS BINARY) USING utf8mb4
+            )),1,0
+        ) 
+      
+         ) as indi_currect_give_ans
+      
+
+FROM(
+
+SELECT
+    rd.`result_details_id`,
+    rd.assign_exam_student_id,
+    rd.examination_id,
+    rd.exam_configuration_id,
+    rd.examination_configuration_details_id,
+    ecd.partial_marks,
+    eq.weightage,
+    se.question_id
+    ,count(qo.question_option_id) as num_option
+    ,sum(if(qo.is_correct = 'on',1,0)) as num_correct_op
+    ,(if(se.ans1 is not null,1,0)+if(se.ans2 is not null,1,0)+if(se.ans3 is not null,1,0)+if(se.ans4 is not null,1,0)+if(se.ans5 is not null,1,0)) as num_give_ans
+    ,se.ans1,se.ans2,se.ans3,se.ans4,se.ans5,
+    GROUP_CONCAT(IF(qo.is_correct = 'on',question_option_id,NULL)) AS correct_ans_id
+    
+    
+FROM
+    `adm_tran_result_details` as rd
+    JOIN adm_mst_examination_configuration_details as ecd on ecd.examination_configuration_details_id = rd.examination_configuration_details_id
+    JOIN adm_tran_student_examination as se on se.assign_exam_student_id = rd.assign_exam_student_id and se.question_id = rd.question_id and se.examination_configuration_details_id = rd.examination_configuration_details_id
+    JOIN adm_tran_examination_question as eq on eq.question_id = rd.question_id and eq.examination_id = rd.examination_id and rd.examination_configuration_details_id = eq.examination_configuration_details_id
+    JOIN adm_tran_question as q on rd.question_id = q.question_id and q.question_type_id = 2
+    JOIN adm_tran_question_option as qo on qo.question_id = q.question_id
+WHERE
+    rd.`answer_status` = 'p' and rd.assign_exam_student_id=".$assign_exam_student_id."
+    GROUP by rd.result_details_id) as t1
+    ) as t2
+    
+    ) as t3
+    
+    
+    JOIN adm_mst_partial_mark_rules_details as pmrd on pmrd.partial_mark_rules_id = t3.partial_marks and 
+    CASE when t3.indi_incurrect_give_ans > 0 THEN   pmrd.num_correct_op = t3.num_correct_op and pmrd.indi_current_given_ans =0 
+    ELSE
+      pmrd.num_correct_op = t3.num_correct_op and pmrd.indi_current_given_ans = t3.indi_currect_give_ans and pmrd.indi_incurrent_given_ans = 0
+    END
+) as t5 on frd.result_details_id = t5.result_details_id
+SET frd.weightage = t5.final_get_marks , frd.negative_marks = t5.final_get_negetive_marks , frd.answer_status = t5.ans_status;    
+
+
+
+
+
+
 
 
 
@@ -343,22 +475,31 @@ FROM
 				CASE WHEN(
 						q.question_type_id IN(5, 7) AND FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_option_value as BINARY) USING utf8))
 				) THEN 'c' WHEN(
-						q.question_type_id = 2 AND(
-								FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8)) and FIND_IN_SET(CONVERT(CAST(ans2 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))
-						)
-				) THEN 'c' 
+						           q.question_type_id = 2 AND(
 
-				WHEN(
-						q.question_type_id = 2 AND(
-								NOT FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8)) and FIND_IN_SET(CONVERT(CAST(ans2 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))
-						)
-				) THEN 'p' 
-				WHEN(
-						q.question_type_id = 2 AND(
-								 FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8)) and NOT FIND_IN_SET(CONVERT(CAST(ans2 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))
-						)
-				) THEN 'p' 
+                CONVERT(
+                CAST(ans1 AS BINARY) USING utf8mb4
+                ) IS NOT NULL
+                OR 
+                CONVERT(
+                CAST(ans2 AS BINARY) USING utf8mb4
+                ) IS NOT NULL
+                OR
+                CONVERT(
+                CAST(ans3 AS BINARY) USING utf8mb4
+                ) IS NOT NULL
+                OR
+                CONVERT(
+                CAST(ans4 AS BINARY) USING utf8mb4
+                ) IS NOT NULL
+                OR
+                CONVERT(
+                CAST(ans5 AS BINARY) USING utf8mb4
+                ) IS NOT NULL
 
+             
+            )
+        ) THEN 'p' 
 				WHEN(
 						q.question_type_id = 1 AND FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))
 				) THEN 'c' WHEN(
@@ -482,6 +623,122 @@ FROM
 						rd.examination_id = pre_result.examination_id AND rd.exam_configuration_id = pre_result.exam_configuration_id AND rd.examination_configuration_details_id = pre_result.examination_configuration_details_id AND rd.student_id = pre_result.student_id AND rd.question_id = pre_result.question_id
 				WHERE
 		rd.result_details_id IS NULL;
+
+
+
+
+		UPDATE 
+ adm_tran_result_details as frd
+ JOIN(
+SELECT t3.*,pmrd.weightage as pm_weightage,(if( pmrd.weightage>0,t3.weightage * pmrd.weightage/100,0)) as final_get_marks ,(if( pmrd.weightage<0,-1*(t3.weightage * pmrd.weightage/100),0)) as final_get_negetive_marks 
+FROM
+(
+
+SELECT t2.*
+,(t2.num_give_ans - t2.indi_currect_give_ans) as indi_incurrect_give_ans
+,case when t2.indi_currect_give_ans = 0 THEN 'i'
+ when t2.indi_currect_give_ans = t2.num_correct_op and (t2.num_give_ans - t2.indi_currect_give_ans)  = 0 THEN 'c'
+ ELSE 'p' 
+end as ans_status
+
+FROM(
+SELECT t1.*
+,(
+   if(t1.ans1 is NOT null AND
+    FIND_IN_SET(
+            CONVERT(
+                CAST(t1.ans1 AS BINARY) USING utf8mb4
+            ),
+            CONVERT(
+                CAST(t1.correct_ans_id AS BINARY) USING utf8mb4
+            )),1,0
+        ) 
+      + 
+      if(t1.ans2 is NOT null AND
+    FIND_IN_SET(
+            CONVERT(
+                CAST(t1.ans2 AS BINARY) USING utf8mb4
+            ),
+            CONVERT(
+                CAST(t1.correct_ans_id AS BINARY) USING utf8mb4
+            )),1,0
+        )
+    +
+     if(t1.ans1 is NOT null AND
+    FIND_IN_SET(
+            CONVERT(
+                CAST(t1.ans3 AS BINARY) USING utf8mb4
+            ),
+            CONVERT(
+                CAST(t1.correct_ans_id AS BINARY) USING utf8mb4
+            )),1,0
+        ) 
+      + 
+     if(t1.ans1 is NOT null AND
+    FIND_IN_SET(
+            CONVERT(
+                CAST(t1.ans4 AS BINARY) USING utf8mb4
+            ),
+            CONVERT(
+                CAST(t1.correct_ans_id AS BINARY) USING utf8mb4
+            )),1,0
+        ) 
+      + 
+     if(t1.ans5 is NOT null AND
+    FIND_IN_SET(
+            CONVERT(
+                CAST(t1.ans5 AS BINARY) USING utf8mb4
+            ),
+            CONVERT(
+                CAST(t1.correct_ans_id AS BINARY) USING utf8mb4
+            )),1,0
+        ) 
+      
+         ) as indi_currect_give_ans
+      
+
+FROM(
+
+SELECT
+    rd.`result_details_id`,
+    rd.assign_exam_student_id,
+    rd.examination_id,
+    rd.exam_configuration_id,
+    rd.examination_configuration_details_id,
+    ecd.partial_marks,
+    eq.weightage,
+    se.question_id
+    ,count(qo.question_option_id) as num_option
+    ,sum(if(qo.is_correct = 'on',1,0)) as num_correct_op
+    ,(if(se.ans1 is not null,1,0)+if(se.ans2 is not null,1,0)+if(se.ans3 is not null,1,0)+if(se.ans4 is not null,1,0)+if(se.ans5 is not null,1,0)) as num_give_ans
+    ,se.ans1,se.ans2,se.ans3,se.ans4,se.ans5,
+    GROUP_CONCAT(IF(qo.is_correct = 'on',question_option_id,NULL)) AS correct_ans_id
+    
+    
+FROM
+    `adm_tran_result_details` as rd
+    JOIN adm_mst_examination_configuration_details as ecd on ecd.examination_configuration_details_id = rd.examination_configuration_details_id
+    JOIN adm_tran_student_examination as se on se.assign_exam_student_id = rd.assign_exam_student_id and se.question_id = rd.question_id and se.examination_configuration_details_id = rd.examination_configuration_details_id
+    JOIN adm_tran_examination_question as eq on eq.question_id = rd.question_id and eq.examination_id = rd.examination_id and rd.examination_configuration_details_id = eq.examination_configuration_details_id
+    JOIN adm_tran_question as q on rd.question_id = q.question_id and q.question_type_id = 2
+    JOIN adm_tran_question_option as qo on qo.question_id = q.question_id
+WHERE
+    rd.`answer_status` = 'p' and rd.examination_id=".$examination_id."
+    GROUP by rd.result_details_id) as t1
+    ) as t2
+    
+    ) as t3
+    
+    
+    JOIN adm_mst_partial_mark_rules_details as pmrd on pmrd.partial_mark_rules_id = t3.partial_marks and 
+    CASE when t3.indi_incurrect_give_ans > 0 THEN   pmrd.num_correct_op = t3.num_correct_op and pmrd.indi_current_given_ans =0 
+    ELSE
+      pmrd.num_correct_op = t3.num_correct_op and pmrd.indi_current_given_ans = t3.indi_currect_give_ans and pmrd.indi_incurrent_given_ans = 0
+    END
+) as t5 on frd.result_details_id = t5.result_details_id
+SET frd.weightage = t5.final_get_marks , frd.negative_marks = t5.final_get_negetive_marks , frd.answer_status = t5.ans_status;    
+
+
 
 
 
@@ -623,20 +880,30 @@ FROM
 						q.question_type_id IN(5, 7) AND FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_option_value as BINARY) USING utf8))
 				) THEN 'c' WHEN(
 						q.question_type_id = 2 AND(
-								FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8)) and FIND_IN_SET(CONVERT(CAST(ans2 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))
-						)
-				) THEN 'c' 
 
-				WHEN(
-						q.question_type_id = 2 AND(
-								NOT FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8)) and FIND_IN_SET(CONVERT(CAST(ans2 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))
-						)
-				) THEN 'p' 
-				WHEN(
-						q.question_type_id = 2 AND(
-								 FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8)) and NOT FIND_IN_SET(CONVERT(CAST(ans2 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))
-						)
-				) THEN 'p' 
+                CONVERT(
+                CAST(ans1 AS BINARY) USING utf8mb4
+                ) IS NOT NULL
+                OR 
+                CONVERT(
+                CAST(ans2 AS BINARY) USING utf8mb4
+                ) IS NOT NULL
+                OR
+                CONVERT(
+                CAST(ans3 AS BINARY) USING utf8mb4
+                ) IS NOT NULL
+                OR
+                CONVERT(
+                CAST(ans4 AS BINARY) USING utf8mb4
+                ) IS NOT NULL
+                OR
+                CONVERT(
+                CAST(ans5 AS BINARY) USING utf8mb4
+                ) IS NOT NULL
+
+             
+            )
+        ) THEN 'p'
 
 				WHEN(
 						q.question_type_id = 1 AND FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))
@@ -761,6 +1028,121 @@ FROM
 						rd.examination_id = pre_result.examination_id AND rd.exam_configuration_id = pre_result.exam_configuration_id AND rd.examination_configuration_details_id = pre_result.examination_configuration_details_id AND rd.student_id = pre_result.student_id AND rd.question_id = pre_result.question_id
 				WHERE
 		rd.result_details_id IS NULL;
+
+
+
+
+		UPDATE 
+ adm_tran_result_details as frd
+ JOIN(
+SELECT t3.*,pmrd.weightage as pm_weightage,(if( pmrd.weightage>0,t3.weightage * pmrd.weightage/100,0)) as final_get_marks ,(if( pmrd.weightage<0,-1*(t3.weightage * pmrd.weightage/100),0)) as final_get_negetive_marks 
+FROM
+(
+
+SELECT t2.*
+,(t2.num_give_ans - t2.indi_currect_give_ans) as indi_incurrect_give_ans
+,case when t2.indi_currect_give_ans = 0 THEN 'i'
+ when t2.indi_currect_give_ans = t2.num_correct_op and (t2.num_give_ans - t2.indi_currect_give_ans)  = 0 THEN 'c'
+ ELSE 'p' 
+end as ans_status
+
+FROM(
+SELECT t1.*
+,(
+   if(t1.ans1 is NOT null AND
+    FIND_IN_SET(
+            CONVERT(
+                CAST(t1.ans1 AS BINARY) USING utf8mb4
+            ),
+            CONVERT(
+                CAST(t1.correct_ans_id AS BINARY) USING utf8mb4
+            )),1,0
+        ) 
+      + 
+      if(t1.ans2 is NOT null AND
+    FIND_IN_SET(
+            CONVERT(
+                CAST(t1.ans2 AS BINARY) USING utf8mb4
+            ),
+            CONVERT(
+                CAST(t1.correct_ans_id AS BINARY) USING utf8mb4
+            )),1,0
+        )
+    +
+     if(t1.ans1 is NOT null AND
+    FIND_IN_SET(
+            CONVERT(
+                CAST(t1.ans3 AS BINARY) USING utf8mb4
+            ),
+            CONVERT(
+                CAST(t1.correct_ans_id AS BINARY) USING utf8mb4
+            )),1,0
+        ) 
+      + 
+     if(t1.ans1 is NOT null AND
+    FIND_IN_SET(
+            CONVERT(
+                CAST(t1.ans4 AS BINARY) USING utf8mb4
+            ),
+            CONVERT(
+                CAST(t1.correct_ans_id AS BINARY) USING utf8mb4
+            )),1,0
+        ) 
+      + 
+     if(t1.ans5 is NOT null AND
+    FIND_IN_SET(
+            CONVERT(
+                CAST(t1.ans5 AS BINARY) USING utf8mb4
+            ),
+            CONVERT(
+                CAST(t1.correct_ans_id AS BINARY) USING utf8mb4
+            )),1,0
+        ) 
+      
+         ) as indi_currect_give_ans
+      
+
+FROM(
+
+SELECT
+    rd.`result_details_id`,
+    rd.assign_exam_student_id,
+    rd.examination_id,
+    rd.exam_configuration_id,
+    rd.examination_configuration_details_id,
+    ecd.partial_marks,
+    eq.weightage,
+    se.question_id
+    ,count(qo.question_option_id) as num_option
+    ,sum(if(qo.is_correct = 'on',1,0)) as num_correct_op
+    ,(if(se.ans1 is not null,1,0)+if(se.ans2 is not null,1,0)+if(se.ans3 is not null,1,0)+if(se.ans4 is not null,1,0)+if(se.ans5 is not null,1,0)) as num_give_ans
+    ,se.ans1,se.ans2,se.ans3,se.ans4,se.ans5,
+    GROUP_CONCAT(IF(qo.is_correct = 'on',question_option_id,NULL)) AS correct_ans_id
+    
+    
+FROM
+    `adm_tran_result_details` as rd
+    JOIN adm_mst_examination_configuration_details as ecd on ecd.examination_configuration_details_id = rd.examination_configuration_details_id
+    JOIN adm_tran_student_examination_final as se on se.assign_exam_student_id = rd.assign_exam_student_id and se.question_id = rd.question_id and se.examination_configuration_details_id = rd.examination_configuration_details_id
+    JOIN adm_tran_examination_question as eq on eq.question_id = rd.question_id and eq.examination_id = rd.examination_id and rd.examination_configuration_details_id = eq.examination_configuration_details_id
+    JOIN adm_tran_question as q on rd.question_id = q.question_id and q.question_type_id = 2
+    JOIN adm_tran_question_option as qo on qo.question_id = q.question_id
+WHERE
+    rd.`answer_status` = 'p' and rd.examination_id=".$examination_id."
+    GROUP by rd.result_details_id) as t1
+    ) as t2
+    
+    ) as t3
+    
+    
+    JOIN adm_mst_partial_mark_rules_details as pmrd on pmrd.partial_mark_rules_id = t3.partial_marks and 
+    CASE when t3.indi_incurrect_give_ans > 0 THEN   pmrd.num_correct_op = t3.num_correct_op and pmrd.indi_current_given_ans =0 
+    ELSE
+      pmrd.num_correct_op = t3.num_correct_op and pmrd.indi_current_given_ans = t3.indi_currect_give_ans and pmrd.indi_incurrent_given_ans = 0
+    END
+) as t5 on frd.result_details_id = t5.result_details_id
+SET frd.weightage = t5.final_get_marks , frd.negative_marks = t5.final_get_negetive_marks , frd.answer_status = t5.ans_status;    
+
 
 
 		");

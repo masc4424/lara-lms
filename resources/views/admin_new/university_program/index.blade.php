@@ -45,6 +45,11 @@
         @if(permissionCheck(['program_export','All Permission']))
         <button type="button" class="btn btn-label-primary waves-effect form-export" data-title="Export {{__('adminstaticword.university_program')}} as xls file" data-action="{{route('universityprogram.export_criteria')}}"><i class="ti ti-file-export me-1"></i> Export {{__('adminstaticword.university_program')}}</button>
         @endif
+        @if($bulk_import)
+          @if(permissionCheck(['bulkimport','All Permission']))
+            <a href="{{route('bulkimport.index')}}" class="btn btn-label-primary waves-effect waves-light"><i class="ti ti-upload me-1"></i> {{ __('adminstaticword.Bulk') }} {{ __('adminstaticword.Upload') }}</a>
+          @endif
+        @endif
         @if(permissionCheck(['program_create','All Permission']))
         <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" 
           data-bs-toggle="popover"
@@ -53,11 +58,6 @@
           data-action="{{route('universityprogram.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.university_program') }}">
           <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.university_program") }}
         </a>
-        @endif
-        @if($bulk_import)
-          @if(permissionCheck(['bulkimport','All Permission']))
-            <a href="{{route('bulkimport.index')}}" class="btn btn-label-primary waves-effect waves-light"><i class="ti ti-upload me-1"></i> {{ __('adminstaticword.Bulk') }} {{ __('adminstaticword.Upload') }}</a>
-          @endif
         @endif
       </div>
     </div>

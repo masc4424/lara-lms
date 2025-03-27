@@ -160,7 +160,7 @@ class LoginController extends Controller
         }
     }
 
-    public function custom_login(Request $request)
+    public function user_details(Request $request)
     {
         // Validate email input
         $request->validate([
@@ -193,13 +193,75 @@ class LoginController extends Controller
         }
     }    
 
-    public function getCsrfToken(Request $request)
+    public function custom_login(Request $request)
     {
-        $callback = $request->query('callback', 'csrfCallback'); // JSONP callback
+        $credentials = $request->only('email', 'password');
     
-        return response()->json([
-            'csrf_token' => csrf_token(),
-        ])->setCallback($callback);
+        $auth = User::where('email', $request->input('email'))->first();
+    
+        if ($auth) {
+            $getClientDomain = DB::table('adm_mst_client')->where('client_id', $auth->client_id)->first();
+    
+            if (isset($getClientDomain) && $getClientDomain->domain != null) {
+                $client_domain = $getClientDomain->domain;
+                $email = $auth->email;
+                $url = $client_domain . '/createUserSecretKey?email=' . urlencode($email);
+    
+                $ch = curl_init();
+                curl_setopt($ch, CURLOPT_URL, $url);
+                curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                curl_setopt($ch, CURLOPT_HTTPHEADER, [
+                    'Accept: application/json',
+                ]);
+    
+                if ($request->getSchemeAndHttpHost() == $getClientDomain->domain) {
+                    if (!Auth::attempt($credentials)) {
+                        return response()->json(['error' => 'Unauthorized'], 401);
+                    } else {
+                        
+                        return response()->json([
+                            'success' => 'Login Successful',
+                            'redirect_url' => $getClientDomain->domain . '/dashboard'
+                        ], 200);
+                    }
+                }
+    
+                $response = curl_exec($ch);
+                if (curl_errno($ch)) {
+                    return response()->json([
+                        'error' => 'Invalid domain',
+                        'errorDetail' => 'Registered domain not found'
+                    ], 400);
+                }
+                curl_close($ch);
+    
+                $callback_res = json_decode($response, true);
+    
+                if ($callback_res['status']) {
+                    $secret_key = $callback_res['data'];
+                    $redirect_url = $client_domain . '/arivoo-callback?token=' . $secret_key . '&email=' . $auth->email;
+    
+                  
+                    return response()->json([
+                        'success' => 'Login Successful',
+                        'redirect_url' => $redirect_url
+                    ], 200);
+                } else {
+                    return response()->json([
+                        'error' => 'Invalid domain',
+                        'errorDetail' => 'Registered domain not found'
+                    ], 400);
+                }
+            } else {
+                return response()->json([
+                    'error' => 'Invalid domain',
+                    'errorDetail' => 'Registered domain not found'
+                ], 400);
+            }
+        }
+    
+        return response()->json(['error' => 'User not found'], 404);
     }
+
 
 }

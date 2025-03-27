@@ -6,7 +6,8 @@ $rtl = array('ar','he','ur', 'arc', 'az', 'dv', 'ku', 'fa'); //make a list of rt
 $met = App\Setting::first();
 
 $client_info = App\ClientModel::getPerInfo();
-
+$customLinkList = App\CustomLinkModel::where('is_student','y')->where('is_active','y')->get();
+$lastRoleName = getUserRolll(Auth::user()->last_login_role);
 use Carbon\Carbon;
 @endphp
 
@@ -108,7 +109,7 @@ use Carbon\Carbon;
         position: fixed;
         width: 100%;
         height: 100%;
-        background: rgba(255, 255, 255, 0.9);
+        background: rgba(255, 255, 255, 0.2);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -144,7 +145,7 @@ use Carbon\Carbon;
 
   <body>
    <div id="arivooLoader">
-      <div class="sk-swing sk-primary w-px-200 h-px-200">
+      <div class="sk-swing sk-primary w-px-50 h-px-50">
         <div class="sk-swing-dot"></div>
         <div class="sk-swing-dot"></div>
       </div>
@@ -172,7 +173,7 @@ use Carbon\Carbon;
           <div class="menu-inner-shadow"></div>
 
           <!-- Left side column. contains the logo and sidebar -->
-          @include(view_student.'.layouts.sidebar')
+          @include(view_student.'.layouts.sidebar', ['customLinkList' => $customLinkList])
         </aside>
         <!-- / Menu -->
 
@@ -209,7 +210,7 @@ use Carbon\Carbon;
                 <div class="navbar-nav m-0 flex-row align-items-center roll-nav">
                   <a class="btn text-primary waves-effect" href="javascript:void(0);" data-bs-toggle="dropdown">
                     <p class="fs-tiny mb-1 text-muted">CURRENT ROLE</p>                      
-                    {{ session('current_role') }} 
+                    {{$lastRoleName }}
                     <i class="fas fa-chevron-down" style="margin-left: 5px;"></i>
                   </a>
                   <ul class="dropdown-menu dropdown-menu-end roll-nav-dropdown">
@@ -219,8 +220,8 @@ use Carbon\Carbon;
                     @foreach($roll as $roll_val)
                       @php
                       $cou++;
-                      $isCurrentRole = session('current_role') === $roll_val->role_name;
-                      $isCurrentAccountStructure = session('current_academic_struct') === $roll_val->ac_name;
+                      $isCurrentRole = $lastRoleName == $roll_val->role_name;
+                      $isCurrentAccountStructure = Auth::user()->last_login_auth_struct == $roll_val->academic_struct_id;
                       $isActive = $isCurrentRole && $isCurrentAccountStructure;
                       @endphp                     
                       <li>

@@ -133,8 +133,8 @@
               </select>
             </div>
             <div class="col-md-3 mb-2">
-              <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select Semester" style="width:100%">
-                <option value="">Select Semester</option>
+              <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Semester') }}" style="width:100%">
+                <option value="">Select {{ __('adminstaticword.Semester') }}</option>
               </select>
             </div>
             @endif
