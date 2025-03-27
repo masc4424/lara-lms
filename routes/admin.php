@@ -440,6 +440,14 @@ Route::middleware(['ip_block'])->group(function () {
                 Route::any('/edit-scale/{hid}/{id}','ResultFormateMarksDivisionController@update_scale')->name('result_formate_marks_division.update_scale');
                 });
 
+                Route::prefix('partial-marks-set-rules')->group(function (){
+                    Route::any('/{id}','PartialMarkSetRuleController@index')->name('partial_marks_set_rules.index');
+                    Route::any('/create/{id}','PartialMarkSetRuleController@create')->name('partial_marks_set_rules.create');
+                    Route::any('/update/{id}','PartialMarkSetRuleController@update')->name('partial_marks_set_rules.update');
+                    Route::post('/delete/{id}','PartialMarkSetRuleController@delete')->name('partial_marks_set_rules.delete');
+
+                });
+
 
                 /*==== Client Setting ===*///Aivie Ladge-webel 20.12.23
                 Route::prefix('client-setting')->group(function (){

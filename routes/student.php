@@ -71,6 +71,23 @@ Route::middleware(['is_active', 'auth'])->group(function () {
         Route::any('/{id}','CourseContentController@content')->name('student.course.content')->where('id', '[0-9]+');
         Route::any('view/{id}/{content_session_id}','CourseContentController@view_content')->name('student.course.view_content');
       });
+      Route::prefix('discussions')->group(function (){
+        Route::any('/{id}','CourseDiscussionController@discussions')->name('student.course.discussions')->where('id', '[0-9]+');
+        Route::any('/create/{id}','CourseDiscussionController@create_discussion')->name('student.course.create_discussion');
+        Route::any('/edit/{cid}/{id}', 'CourseDiscussionController@edit_discussion')->name('student.course.edit_discussion');
+        Route::any('/course/discussions/like', 'CourseDiscussionController@likePost')->name('student.course.like');
+        Route::any('/course/discussion/follow', 'CourseDiscussionController@followPost')->name('student.course.follow');
+        Route::any('/course/discussion/delete', 'CourseDiscussionController@deletePost')->name('student.course.delete');
+        Route::any('/comment/{cid}/{id}','CourseDiscussionController@commentpage')->name('student.course.commentpage');
+        Route::any('/comment/create', 'CourseDiscussionController@storeComment')->name('student.course.comment');
+        Route::any('/comment/reply', 'CourseDiscussionController@replyComment')->name('student.course.replyComment');
+        Route::any('/comment/delete', 'CourseDiscussionController@deleteComment')->name('student.course.deleteComment');
+        Route::any('/comment/pin', 'CourseDiscussionController@pinComment')->name('student.course.pin_comment');
+        Route::any('/comment/like-post', 'CourseDiscussionController@likePostCommentPage')->name('student.course.like_commentpage');
+        Route::any('/comment/like', 'CourseDiscussionController@likeComment')->name('student.course.likeComment');
+        Route::any('/discussion/comment/edit/{id}', 'CourseDiscussionController@editComment')->name('student.course.editComment');
+        Route::any('/comment/editComment', 'CourseDiscussionController@editCommentPage')->name('student.course.editCommentPage');
+      });
       Route::prefix('pages')->group(function (){
         Route::any('/{id}','CourseController@page')->name('student.course.page')->where('id', '[0-9]+');
         Route::any('/viewpage/{id}/{course_id}','CourseController@viewpage')->name('student.pages.viewpage');
