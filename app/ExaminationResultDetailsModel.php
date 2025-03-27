@@ -846,8 +846,6 @@ FROM
 							    rd.assign_exam_student_id");
 	}
 
-
-
 	public Static function re_process_prepare_exam_result($examination_id)
 	{
 
@@ -1217,3 +1215,4 @@ SET frd.weightage = t5.final_get_marks , frd.negative_marks = t5.final_get_neget
 
 
 }
+
