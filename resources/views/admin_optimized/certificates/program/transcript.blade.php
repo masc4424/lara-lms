@@ -94,70 +94,83 @@
     }
   @endphp
 
-  @foreach($programs as $program)
-    <div class="accordion" id="accordionExample1">
-      <div class="card accordion-item">
-        <h2 class="accordion-header" id="headingTwo1">
-          <button
-            type="button"
-            class="accordion-button collapsed"
-            data-bs-toggle="collapse"
-            data-bs-target="#accordionTwo1"
-            aria-expanded="true"
-            aria-controls="accordionTwo">
-            {{ $program->name }} 
-          </button>
-        </h2>
-        <div id="accordionTwo1" class="accordion-collapse collapse" aria-labelledby="headingTwo1" data-bs-parent="#accordionExample1">
-          <div class="accordion-body">
-            <div class="card-datatable table-responsive">
-              <table class="datatables-basic border table display nowrap">
-                <thead>
-                  <tr>
-                    <th>COURSE</th>
-                    <th>TYPE</th>
-                    <th>CREDIT</th>
-                    <th>MARKS</th>
-                    <th>GRADE</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @forelse($new_result[$program->program_id] as $result)
-                    <tr>
-                      <td class="d-flex flex-column">
-                        <div>{{ $result->course_name }}</div>
-                        <small class="text-muted">{{ $result->course_code }}</small>
-                      </td>
-                      <td>{{ $result->course_type }}</td>
-                      <td>{{ $result->credit }}</td>
-                      <td>{{ $result->actual_get_score }}</td>
-                      <td>{{ $result->name }}</td>
-                    </tr>
-                  @empty
-                  @endforelse
-                  <tr>
-                    <td><b>{{ __('adminstaticword.Semester') }} Total</b></td>
-                    <td></td>
-                    <td>{{ $semesterTotals[$semester] ?? 0 }}</td>
-                    <td>{{ $semesterMarksTotals[$semester] ?? 0 }}</td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <td><b>Cumulative Total</b></td>
-                    <td></td>
-                    <td>{{ $cumulativeTotal }}</td>
-                    <td>{{ $cumulativeMarksTotal }}</td>
-                    <td></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>  
+  @if($transcript == 0)
+    <div class="card d-flex align-items-center justify-content-center mt-3 mb-2 p-4">
+      <h5 class="text-center">No transcript data available</h5>
+    </div>
+  @elseif(count($programs) == 0 || empty($new_result))
+    <div class="card d-flex align-items-center justify-content-center mt-3 mb-2">
+      <h5 class="text-center mb-2 mt-4">No transcript available for {{$students->full_name}}</h5>
+      <div class="text-center mb-1 mt-2">      
+        <img class="w-75" src="{{ asset('images/default/no_slot.png') }}" alt="">
+      </div>
+    </div> 
+  @else
+    @foreach($programs as $program)
+      @if(!empty($new_result[$program->program_id]))
+        <div class="accordion" id="accordionExample1">
+          <div class="card accordion-item">
+            <h2 class="accordion-header" id="headingTwo1">
+              <button
+                type="button"
+                class="accordion-button collapsed"
+                data-bs-toggle="collapse"
+                data-bs-target="#accordionTwo1"
+                aria-expanded="true"
+                aria-controls="accordionTwo">
+                {{ $program->name }} 
+              </button>
+            </h2>
+            <div id="accordionTwo1" class="accordion-collapse collapse" aria-labelledby="headingTwo1" data-bs-parent="#accordionExample1">
+              <div class="accordion-body">
+                <div class="card-datatable table-responsive">
+                  <table class="datatables-basic border table display nowrap">
+                    <thead>
+                      <tr>
+                        <th>COURSE</th>
+                        <th>TYPE</th>
+                        <th>CREDIT</th>
+                        <th>MARKS</th>
+                        <th>GRADE</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @foreach($new_result[$program->program_id] as $result)
+                        <tr>
+                          <td class="d-flex flex-column">
+                            <div>{{ $result->course_name }}</div>
+                            <small class="text-muted">{{ $result->course_code }}</small>
+                          </td>
+                          <td>{{ $result->course_type }}</td>
+                          <td>{{ $result->credit }}</td>
+                          <td>{{ $result->actual_get_score }}</td>
+                          <td>{{ $result->name }}</td>
+                        </tr>
+                      @endforeach
+                      <tr>
+                        <td><b>{{ __('adminstaticword.Semester') }} Total</b></td>
+                        <td></td>
+                        <td>{{ $semesterTotals[$semester] ?? 0 }}</td>
+                        <td>{{ $semesterMarksTotals[$semester] ?? 0 }}</td>
+                        <td></td>
+                      </tr>
+                      <tr>
+                        <td><b>Cumulative Total</b></td>
+                        <td></td>
+                        <td>{{ $cumulativeTotal }}</td>
+                        <td>{{ $cumulativeMarksTotal }}</td>
+                        <td></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>  
+              </div>
+            </div>
           </div>
         </div>
-      </div>
-    </div>
-  @endforeach
-
+      @endif
+    @endforeach
+  @endif
 @endif
 @endsection
 @section('scriptsLib')

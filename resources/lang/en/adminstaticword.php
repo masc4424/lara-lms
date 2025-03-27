@@ -1504,4 +1504,10 @@ return [
 
     'continue'=>'continue',
     'Continue'=>'Continue',
+    'PartialMarkRules' => 'Partial Mark Rule',
+    'SetRules' => 'Set Rules',
+    'Rule' => 'Rule',
+    'correctoption' => 'No. of correct option',
+    'gcorrectoption' => 'No. of given correct option',
+    'gincorrectoption' => 'No. of given incorrect option',
 ];
