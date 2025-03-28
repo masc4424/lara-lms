@@ -395,182 +395,223 @@ class CourseCoPoController extends Controller
     public function active_course_copo_add(Request $request, $id)
     {
         $course = Course::find($id);
-        $this->data['row'] = $course;
-        $this->data['id'] = $id;
-
+        $CO_query = DB::table('adm_mst_co')->selectRaw('COUNT(co_id) as total_co,MAX(co_order) as last_co_index')->where('mst_courses_id',$course->mst_courses_id);
+        $this->data['total_co'] = 0;
+        $this->data['last_co_index'] = 0;
+        if($CO_query->exists())
+        {
+          $CO_result = $CO_query->first();
+          $this->data['total_co'] = $CO_result->total_co;
+          $this->data['last_co_index'] = $CO_result->last_co_index;
+        }
         if($request->ajax())
         {
-          $rule = array(
-            'description.*' => 'required'
-          );
-          $validator = validator::make($request->all(),$rule);
-          if($validator->fails())
-          {
-            Return \Response::json(['errors'=>$validator->errors()]);
-          }
-          else
-          {
-            DB::beginTransaction();
-            try{
-
-            //    $course = Course::find($id);
-
-              $co_id = $request->input('co_id');
-              $description = $request->input('description');
-              $sequence_number_match = 0;
-              foreach($description as $index => $description_val)
-              {
-                $sequence_number_match +=1;
-
-                if(isset($co_id[$index]) && (DB::table('adm_mst_co')->where('co_id',$co_id[$index])->where('client_id',Auth::User()->client_id)->where('mst_courses_id',$course->mst_courses_id)->count() > 0))
+          if($request->isMethod('post')) {
+            $rule  =  array(
+              'description' => 'required'
+            );
+            $validator = Validator::make($request->all(),$rule);
+            if($validator->fails()) {
+              return \Response::json(['errors'=>$validator->errors()]);
+            } else {
+              DB::beginTransaction();
+              try {
+                $co_input = [
+                  'mst_courses_id' => $course->mst_courses_id,
+                  'name'  => 'CO'.($this->data['last_co_index']+1),
+                  'co_order' => ($this->data['last_co_index']+1),
+                  'description' => $request->description,
+                  'client_id' => Auth::User()->client_id,
+                  'created_by' => Auth::User()->id
+                ];
+                $insertId = DB::table('adm_mst_co')->insertGetId($co_input);
+                if(!empty($request->co_blooms_taxonomy))
                 {
-                    $updateData = [
-                    'co_order' => $sequence_number_match,
-                    'description' => $request->description[$index],
-                    'created_by' => Auth::User()->id,
-                  ];
-                  DB::table('adm_mst_co')->where('co_id',$co_id[$index])->where('client_id',Auth::User()->client_id)->where('mst_courses_id',$course->mst_courses_id)->update($updateData);
-
-                  // dd('123');
-                  // $updateBloomsTaxonomy = [
-                  //   'co_id' => $sequence_number_match,
-                  //   'blooms_taxonomy_level_id' => $request->description[$index],
-                  //   'client_id' => Auth::User()->client_id,
-                  //   'created_by' => Auth::User()->id
-                  // ];
-
-                  // DB::table('adm_mst_co_blooms_taxonomy')->update($updateBloomsTaxonomy);
-
-
-                  ActivityLog::create_activity_log('update', 'CO', $co_id[$index]);
+                  $co_blooms_inputs = [];
+                  foreach($request->co_blooms_taxonomy as $co_blooms_taxonomy)
+                  {
+                    $co_blooms_inputs[] = [
+                      'co_id' => $insertId,
+                      'blooms_taxonomy_level_id' => $co_blooms_taxonomy,
+                      'client_id' => Auth::User()->client_id,
+                      'created_by' => Auth::User()->id
+                    ];
+                  }
+                  if(count($co_blooms_inputs)>0) {
+                    DB::table('adm_mst_co_blooms_taxonomy')->insert($co_blooms_inputs);
+                  }
                 }
-                else
-                {
-
-                    $results = DB::table('adm_mst_co AS amco')       
-                                ->where('amco.client_id', '=' , Auth::User()->client_id)
-                                ->where('amco.mst_courses_id', '=' , $course->mst_courses_id)
-                                ->orderBy('amco.co_order','desc')->limit(1)->first();
-
-
-                            if((isset($results->co_order)) && ($results->co_order > 0))
-                            {
-                            $ore = $results->co_order;
-                            }
-                            else
-                            {
-                            $ore = 0;
-                            }
-                            $po_new_order = ($ore + 1);
-                            $new_name = 'CO' . $po_new_order;
-
-                            $forAddData = [
-                            'mst_courses_id' => $course->mst_courses_id,
-                            'co_order' => $po_new_order,
-                            'description' => $request->description[$index],
-                            'client_id' => Auth::User()->client_id,
-                            'created_by' => Auth::User()->id,
-                            //'name' => $new_name,
-                            ];
-                                if(!empty($forAddData))
-                                {              
-                                    $isPoInsert = DB::table('adm_mst_co')->insert($forAddData);              
-                                }
-                }
+                ActivityLog::create_activity_log('create', 'CO', $insertId);
+                DB::commit();
+                return \Response::json(['status' => 'true', 'redirect_url' => route('teacher.course.active_course_copo_add',$id), 'success'=> trans('flash.Added',['module'=> 'CO']), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'CO'.($this->data['last_co_index']+1)])]);
               }
-
-              DB::commit();
-               
-
-              if($sequence_number_match > 0)
-              {
-                  return response()->json([
-                    'success' => 'CO', 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>"CO"]), 'sourse_from_url'=>route("teacher.course.copo",$id)
-                  ]);
+              catch(Exception $e) {
+                DB::rollback(); 
+                return back();
               }
             }
-            catch(Exception $e){
-              DB::rollback();
-              return back();
-            }
+          } else {
+            $this->data['blooms_taxonomy_levels'] = DB::table('adm_mst_blooms_taxonomy_level')->where('client_id',Auth::User()->client_id)->get(['blooms_taxonomy_level_id','name']);
+            $formHtml = view(view_teacher.'.course.tabs.form_co',$this->data)->render();
+            return \Response::json(['html'=>$formHtml, 'action'=>route('teacher.course.active_course_copo_add',$id)]);
           }
         }
         else
         {
-           // $this->data['row'] = $course;
-            $this->data['title'] = 'New COs';
-            $this->data['route_list'] = route('teacher.course.copo',$id);
-            $this->data['custom_js'] = 'active_course_co_add.js';
-            $this->data['tab_content'] = view(view_teacher.'.course.tabs.active_course_copo_add', $this->data)->render();
-
-            return view(view_teacher.'.course.form', $this->data);
+          $this->data['row'] = $course;
+          $this->data['id'] = $id;
+          $this->data['title'] = 'New COs';
+          $this->data['route_list'] = route('teacher.course.copo',$id);
+          $this->data['course_cos'] = DB::table('adm_mst_co as co')
+                                       ->leftJoin('adm_mst_co_blooms_taxonomy as co_blooms','co_blooms.co_id','co.co_id')
+                                       ->leftJoin('adm_mst_blooms_taxonomy_level as blooms','blooms.blooms_taxonomy_level_id','co_blooms.blooms_taxonomy_level_id')
+                                       ->where('co.client_id',Auth::User()->client_id)
+                                       ->where('co.mst_courses_id',$course->mst_courses_id)
+                                       ->groupBy('co.co_id')
+                                       ->orderBy('co.co_order', 'asc')
+                                       ->selectRaw("
+                                          co.co_id,
+                                          co.name,
+                                          co.co_order,
+                                          co.description,
+                                          GROUP_CONCAT(CONCAT('<span class=\"badge bg-label-info\">', blooms.name, '</span>') SEPARATOR ' ') AS blooms_taxonomy
+                                       ")
+                                       ->get();
+          $this->data['custom_js'] = 'active_course_co_add.js';
+          $this->data['tab_content'] = view(view_teacher.'.course.tabs.active_course_copo_add', $this->data)->render();
+          return view(view_teacher.'.course.form', $this->data);
         }
     }
-    public function getCoOnLoad(Request $request)
-    {   
-        $course_id = $request->id;
-        $this->data['getCo'] = DB::table('adm_mst_co As co')
-                                ->join('courses as c', 'co.mst_courses_id', '=', 'c.mst_courses_id')
-                                ->where('c.id',$course_id)->get();
-        $this->data['course_id'] = $course_id;
-
-        $this->data['blooms_taxonomy_levels'] = DB::table('adm_mst_blooms_taxonomy_level')->where('client_id',Auth::User()->client_id)->get(['blooms_taxonomy_level_id','name']);
-
-        $formHtml = view(view_teacher.'.course.tabs.get_co',$this->data)->render();
-        return \Response::json(['html'=>$formHtml, 'action'=>'']);
-    }
-    public function getCoRow(Request $request)
+    public function active_course_copo_edit(Request $request, $id, $co_id)
     {
-         $i = $request->input('i');
-            $new_qua = '';
+      $course = Course::find($id);
+      if($request->ajax())
+      {
+        if($request->isMethod('post')) {
+          $rule  =  array(
+            'description' => 'required'
+          );
+          $validator = Validator::make($request->all(),$rule);
+          if($validator->fails()) {
+            return \Response::json(['errors'=>$validator->errors()]);
+          } else {
+            DB::beginTransaction();
+            try {
+              $co_input = [
+                'description' => $request->description,
+                'client_id' => Auth::User()->client_id,
+                'updated_by' => Auth::User()->id
+              ];
+              DB::table('adm_mst_co')->where('mst_courses_id',$course->mst_courses_id)->where('co_id',$co_id)->update($co_input);
+              $co_blooms_taxonomy = $request->input('co_blooms_taxonomy', []); // Get selected checkboxes
+
+              // Step 1: Insert or update selected degrees
+              $upsertData = [];
+              foreach ($co_blooms_taxonomy as $co_blooms_taxonom) {
+                $upsertData[] = [
+                  'co_id' => $co_id,
+                  'blooms_taxonomy_level_id' => $co_blooms_taxonom,
+                  'client_id' => Auth::User()->client_id,
+                  'created_by' => Auth::User()->id,
+                  'updated_by' => Auth::User()->id
+                ];
+              }
+              // Use upsert to insert or update records
+              DB::table('adm_mst_co_blooms_taxonomy')->upsert($upsertData, ['client_id', 'co_id', 'blooms_taxonomy_level_id'],['updated_by']);
+
+              // Step 2: Delete degrees that were unchecked
+              DB::table('adm_mst_co_blooms_taxonomy')->where('client_id', Auth::User()->client_id)->where('co_id', $co_id)->whereNotIn('blooms_taxonomy_level_id', $co_blooms_taxonomy)->delete();
+              
+              ActivityLog::create_activity_log('update', 'CO', $co_id);
+              DB::commit();
+              return \Response::json(['status' => 'true', 'redirect_url' => route('teacher.course.active_course_copo_add',$id), 'success'=> trans('flash.Updated',['module'=> 'CO']), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=> $request->name])]);
+            }
+            catch(Exception $e) {
+              DB::rollback(); 
+              return back();
+            }
+          }
+        } else {
+          $this->data['course_co'] = DB::table('adm_mst_co as co')
+                                       ->leftJoin('adm_mst_co_blooms_taxonomy as co_blooms','co_blooms.co_id','co.co_id')
+                                       ->where('co.client_id',Auth::User()->client_id)
+                                       ->where('co.co_id',$co_id)
+                                       ->groupBy('co.co_id')
+                                       ->selectRaw("
+                                          co.co_id,
+                                          co.name,
+                                          co.co_order,
+                                          co.description,
+                                          GROUP_CONCAT(co_blooms.blooms_taxonomy_level_id SEPARATOR ',') AS blooms_taxonomy
+                                       ")
+                                       ->first();
+          //dd($this->data['course_co']);
+          $this->data['blooms_taxonomy_levels'] = DB::table('adm_mst_blooms_taxonomy_level')->where('client_id',Auth::User()->client_id)->get(['blooms_taxonomy_level_id','name']);
+          $formHtml = view(view_teacher.'.course.tabs.form_co',$this->data)->render();
+          return \Response::json(['html'=>$formHtml, 'action'=>route('teacher.course.active_course_copo_edit',[$id,$co_id])]);
+        }
+      }
+    }
+    // public function getCoOnLoad(Request $request)
+    // {   
+    //     $course_id = $request->id;
+    //     $this->data['getCo'] = DB::table('adm_mst_co As co')
+    //                             ->join('courses as c', 'co.mst_courses_id', '=', 'c.mst_courses_id')
+    //                             ->where('c.id',$course_id)->get();
+    //     $this->data['course_id'] = $course_id;
+
+    //     $this->data['blooms_taxonomy_levels'] = DB::table('adm_mst_blooms_taxonomy_level')->where('client_id',Auth::User()->client_id)->get(['blooms_taxonomy_level_id','name']);
+
+    //     $formHtml = view(view_teacher.'.course.tabs.get_co',$this->data)->render();
+    //     return \Response::json(['html'=>$formHtml, 'action'=>'']);
+    // }
+    // public function getCoRow(Request $request)
+    // {
+    //      $i = $request->input('i');
+    //         $new_qua = '';
         
 
-                    $new_qua .= '<div class="card mt-2">
-                                  <div class="card-body">
-                                      <div class="col-md-12">
-                                          <div class="d-flex align-items-md-start align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+    //                 $new_qua .= '<div class="card mt-2">
+    //                               <div class="card-body">
+    //                                   <div class="col-md-12">
+    //                                       <div class="d-flex align-items-md-start align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
                                             
 
-                                            <div class="wrapper-counter-status">
-                                            <span class="badge bg-label-info counter-de">CO'.$i.'</span>
+    //                                         <div class="wrapper-counter-status">
+    //                                         <span class="badge bg-label-info counter-de">CO'.$i.'</span>
                                                       
-                                            </div>
+    //                                         </div>
 
 
-                                            <div class="create-button" id="add_button_master_setup_degree_type">
-                                                <a type="button" name="btn_rem" href="javascript:void(0)" class="btn btn-close btn_rem_del waves-effect waves-light"><i class="ti ti-x ti-xs"></i></a>
-                                            </div>
-                                          </div>
-                                      </div>
-                                      <div class="col-md-12">
-                                        <div class="form-group mb-3">
-                                          <label class="form-label" for="detail">Description <span class="text-danger">*</span></label>
-                                          <textarea rows="2" class="form-control required" id="description" placeholder="Start writing here..." name="description[]" required></textarea>
-                                        </div>
-                                      </div>
-                                  </div>
-                                </div>';
+    //                                         <div class="create-button" id="add_button_master_setup_degree_type">
+    //                                             <a type="button" name="btn_rem" href="javascript:void(0)" class="btn btn-close btn_rem_del waves-effect waves-light"><i class="ti ti-x ti-xs"></i></a>
+    //                                         </div>
+    //                                       </div>
+    //                                   </div>
+    //                                   <div class="col-md-12">
+    //                                     <div class="form-group mb-3">
+    //                                       <label class="form-label" for="detail">Description <span class="text-danger">*</span></label>
+    //                                       <textarea rows="2" class="form-control required" id="description" placeholder="Start writing here..." name="description[]" required></textarea>
+    //                                     </div>
+    //                                   </div>
+    //                               </div>
+    //                             </div>';
 
-            //echo $new_qua;
-            return \Response::json(['html'=>$new_qua]);
-    }
+    //         //echo $new_qua;
+    //         return \Response::json(['html'=>$new_qua]);
+    // }
     public function delete_co(Request $request, $id, $course_id)
     {
       if($request->ajax()) {
         DB::beginTransaction();
-              try {
-          $header_code = $request->header_code;
-                  
-
-
+        try {
           $data = DB::table('adm_mst_co as c')->where('c.co_id',$request->id)->first();
           $old_data = $data;
+          DB::table('adm_mst_co_blooms_taxonomy')->where('co_id', $request->id)->delete();
           DB::table('adm_mst_co')->where('co_id', $request->id)->delete();
           $deleteId = $old_data->co_id;
           ActivityLog::create_activity_log('delete', 'CO', $deleteId);
-
           DB::commit();
-
           DB::beginTransaction();
           $result = DB::table('adm_mst_co as co')          
           ->join('courses as c','c.mst_courses_id','co.mst_courses_id')
@@ -590,13 +631,13 @@ class CourseCoPoController extends Controller
                       ->where('co.co_id', $co_val->co_id)
                       ->where('co.client_id', Auth::User()->client_id)
                       ->where('co.mst_courses_id', $co_val->mst_courses_id)
-                      ->update(['co_order' => $newind]);
+                      ->update(['name' => 'CO'.$newind, 'co_order' => $newind]);
                 }
             }
           }
           DB::commit();
 
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>'CO']), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>'COs'])]);
+          return \Response::json(['status' => 'true', 'redirect_url' => route('teacher.course.active_course_copo_add',$course_id), 'success'=> trans('flash.Deleted',['module'=>'CO']), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>'COs'])]);
               }   
               catch(Exception $e) {   
                       DB::rollback(); 
