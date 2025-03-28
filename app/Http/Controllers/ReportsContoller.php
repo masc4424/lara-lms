@@ -2913,7 +2913,7 @@ ON
             $this->data['is_student'] = true;
             $this->data['is_teacher'] = false;
             $this->data['route_list'] = route('reports.deptprogramstudent',$id);
-            $this->data['programs'] = ProgramModel::getClientProgram();
+            $this->data['programs'] = ProgramModel::getClientProgram($id);
 
 
             return view(view_admin.'.reports.user_student', $this->data);
