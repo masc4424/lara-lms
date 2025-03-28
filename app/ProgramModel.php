@@ -58,20 +58,18 @@ class ProgramModel extends Model
 
 
 
-    public Static function getClientProgram()
+    public Static function getClientProgram($id=NULL)
     {
-        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
-
-        $client_id = Auth::User()->client_id;
-
-        $result = ProgramModel::where('client_id',$client_id)->where('is_active','y');
-        // if(!empty($parentChildAccount))
-        // {
-        //     $result = $result->whereIn('academic_struct_id',$parentChildAccount);
-        // }
-
-        $result = $result->get();
-        return $result;
+      $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+      $client_id = Auth::User()->client_id;
+      $result = ProgramModel::where('client_id',$client_id)->where('is_active','y');
+      if($id) {
+        $program_details = DB::table('adm_mst_university_program')->where('client_id',Auth::User()->client_id)->where('university_program_id',$id)->first();
+        $duration = $program_details->duration;
+        $result = $result->where('program_id','<=', $duration)->orderBy('program_id','asc');
+      }
+      $result = $result->get();
+      return $result;
     }
 
     public static function getClientProgramWithTermProgram($term_id,$programId=null)
