@@ -37,10 +37,11 @@ class CourseLessonPlanController extends Controller
 {
   public function lessonPlan(Request $request, $id)
   {
-    $this->data['lesson_plans'] = DB::table('adm_tran_lesson_plan as lp')
-      ->join('adm_tran_teacher_lesson_plan_course_session as cs', 'lp.lesson_plan_id', '=', 'cs.lesson_plan_id')
-      ->join('adm_tran_teacher_lesson_plan_course as tlpc', 'cs.teacher_lesson_plan_course_id', '=', 'tlpc.teacher_lesson_plan_course_id')
-      ->join('courses', 'courses.mst_courses_id', '=', 'tlpc.mst_courses_id')
+    $this->data['lesson_plans'] = DB::table('adm_tran_teacher_lesson_plan_course as tlpc')
+      ->join('adm_mst_courses as mst_courses', 'mst_courses.mst_courses_id', '=', 'tlpc.mst_courses_id') 
+      ->join('courses', 'courses.mst_courses_id', '=', 'mst_courses.mst_courses_id')
+      ->join('adm_tran_teacher_lesson_plan_course_session as cs', 'tlpc.teacher_lesson_plan_course_id', '=', 'cs.teacher_lesson_plan_course_id') 
+      ->join('adm_tran_lesson_plan as lp', 'cs.lesson_plan_id', '=', 'lp.lesson_plan_id')
       ->leftJoin('adm_tran_lesson_plan_units as lu', 'lp.lesson_plan_id', '=', 'lu.lesson_plan_id')
       ->leftJoin('adm_tran_lesson_plan_cos as cos', 'lp.lesson_plan_id', '=', 'cos.lesson_plan_id')
       ->leftJoin('adm_tran_lesson_plan_blooms_taxonomy as bl', 'lp.lesson_plan_id', '=', 'bl.lesson_plan_id')

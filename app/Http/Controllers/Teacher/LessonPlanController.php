@@ -97,25 +97,25 @@ class LessonPlanController extends Controller
   {
     $this->data['course'] = MstCourse::where('mst_courses_id', $mst_courses_id)->first();
 
-    $this->data['lesson_plans'] = DB::table('adm_tran_lesson_plan as lp')
-        ->join('adm_tran_teacher_lesson_plan_course_session as cs', 'lp.lesson_plan_id', '=', 'cs.lesson_plan_id')
-        ->leftJoin('adm_tran_lesson_plan_units as lu', 'lp.lesson_plan_id', '=', 'lu.lesson_plan_id')
-        ->leftJoin('adm_tran_lesson_plan_cos as cos', 'lp.lesson_plan_id', '=', 'cos.lesson_plan_id')
-        ->leftJoin('adm_tran_lesson_plan_blooms_taxonomy as bl', 'lp.lesson_plan_id', '=', 'bl.lesson_plan_id')
-        ->join('adm_tran_teacher_lesson_plan_course as tlc', 'cs.teacher_lesson_plan_course_id', '=', 'tlc.teacher_lesson_plan_course_id')
-        ->where('lp.client_id', Auth::user()->client_id)
-        ->where('tlc.mst_courses_id', $mst_courses_id)
-        ->where('tlc.user_id', Auth::user()->id)
-        ->select(
-            'lp.lesson_plan_id',
-            'lp.module_title',
-            DB::raw('COUNT(DISTINCT lu.lesson_plan_units_id) as unit_count'),
-            DB::raw('COUNT(DISTINCT cos.lesson_plan_cos_id) as cos_count'),
-            DB::raw('COUNT(DISTINCT bl.lesson_plan_blooms_taxonomy_id) as blooms_count')
-        )
-        ->groupBy('lp.lesson_plan_id', 'lp.module_title')
-        ->get();
-
+    $this->data['lesson_plans'] = DB::table('adm_tran_teacher_lesson_plan_course as tlc')
+      ->join('adm_tran_teacher_lesson_plan_course_session as cs', 'tlc.teacher_lesson_plan_course_id', '=', 'cs.teacher_lesson_plan_course_id')
+      ->join('adm_tran_lesson_plan as lp', 'cs.lesson_plan_id', '=', 'lp.lesson_plan_id')
+      ->leftJoin('adm_tran_lesson_plan_units as lu', 'lp.lesson_plan_id', '=', 'lu.lesson_plan_id')
+      ->leftJoin('adm_tran_lesson_plan_cos as cos', 'lp.lesson_plan_id', '=', 'cos.lesson_plan_id')
+      ->leftJoin('adm_tran_lesson_plan_blooms_taxonomy as bl', 'lp.lesson_plan_id', '=', 'bl.lesson_plan_id')
+      ->where('lp.client_id', Auth::user()->client_id)
+      ->where('tlc.mst_courses_id', $mst_courses_id)
+      ->where('tlc.user_id', Auth::user()->id)
+      ->select(
+          'lp.lesson_plan_id',
+          'lp.module_title',
+          DB::raw('COUNT(DISTINCT lu.lesson_plan_units_id) as unit_count'),
+          DB::raw('COUNT(DISTINCT cos.lesson_plan_cos_id) as cos_count'),
+          DB::raw('COUNT(DISTINCT bl.lesson_plan_blooms_taxonomy_id) as blooms_count')
+      )
+      ->groupBy('lp.lesson_plan_id', 'lp.module_title')
+      ->get();
+      
     $this->data['mst_courses_id'] = $mst_courses_id;
     $this->data['lesson_plan_count'] = $this->data['lesson_plans']->count();
 
@@ -450,12 +450,12 @@ class LessonPlanController extends Controller
         'exam_review_by_student' => 'required',
       ]);
 
-      if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
-      {
-        $validator->after(function ($validator){
-          $validator->errors()->add('name', 'Name already exist');
-        });
-      }
+      // if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
+      // {
+      //   $validator->after(function ($validator){
+      //     $validator->errors()->add('name', 'Name already exist');
+      //   });
+      // }
 
       // Add validation for pass_marks
       if ($request->has('pass_marks') && $request->has('total_marks')) {
