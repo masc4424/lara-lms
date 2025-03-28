@@ -1087,6 +1087,8 @@ ON
     $this->data['program_list'] = ProgramModel::getClientProgram();
     $this->data['course_list'] = Course::getClientCourseByProgramTermUser();
     $this->data['term_list'] = Terms::getClientTerms();
+    $this->data['exam_type_name'] = ExaminationNameModel::getClientExaminationName();
+
 
     //dd($this->data['course_list']);
 
@@ -1220,6 +1222,8 @@ ON
     $this->data['program_list'] = ProgramModel::getClientProgram();
     $this->data['course_list'] = Course::getClientCourseByProgramTermUser();
     $this->data['term_list'] = Terms::getClientTerms();
+    $this->data['exam_type_name'] = ExaminationNameModel::getClientExaminationName();
+
 
     //dd($this->data['term_list']);
 
@@ -1359,6 +1363,8 @@ ON
     $this->data['program_list'] = ProgramModel::getClientProgram();
     $this->data['course_list'] = Course::getClientCourseByProgramTermUser();
     $this->data['term_list'] = Terms::getClientTerms();
+    $this->data['exam_type_name'] = ExaminationNameModel::getClientExaminationName();
+
 
     //dd($this->data['term_list']);
 
@@ -1489,6 +1495,8 @@ ON
     $this->data['program_list'] = ProgramModel::getClientProgram();
     $this->data['course_list'] = Course::getClientCourseByProgramTermUser();
     $this->data['term_list'] = Terms::getClientTerms();
+    $this->data['exam_type_name'] = ExaminationNameModel::getClientExaminationName();
+
 
     //dd($this->data['term_list']);
 
@@ -1598,6 +1606,8 @@ ON
     $this->data['program_list'] = ProgramModel::getClientProgram();
     $this->data['course_list'] = Course::getClientCourseByProgramTermUser();
     $this->data['term_list'] = Terms::getClientTerms();
+    $this->data['exam_type_name'] = ExaminationNameModel::getClientExaminationName();
+
 
     //dd($this->data['term_list']);   
 
@@ -1711,6 +1721,8 @@ ON
         $this->data['program_list'] = ProgramModel::getClientProgram();
         $this->data['course_list'] = Course::getClientCourseByProgramTermUser();
         $this->data['term_list'] = Terms::getClientTerms();
+        $this->data['exam_type_name'] = ExaminationNameModel::getClientExaminationName();
+
 
         //dd($this->data['term_list']);
 
@@ -1811,6 +1823,8 @@ ON
         $this->data['program_list'] = ProgramModel::getClientProgram();
         $this->data['course_list'] = Course::getClientCourse();
         $this->data['term_list'] = Terms::getClientTerms();
+        $this->data['exam_type_name'] = ExaminationNameModel::getClientExaminationName();
+
 
 
         return view(view_admin.'.reports.list_marks', $this->data);
