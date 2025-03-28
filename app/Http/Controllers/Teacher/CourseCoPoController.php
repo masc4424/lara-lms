@@ -394,13 +394,14 @@ class CourseCoPoController extends Controller
     }
     public function active_course_copo_add(Request $request, $id)
     {
-        $this->data['row'] = Course::find($id);
+        $course = Course::find($id);
+        $this->data['row'] = $course;
         $this->data['id'] = $id;
 
         if($request->ajax())
         {
           $rule = array(
-            'description' => 'required'
+            'description.*' => 'required'
           );
           $validator = validator::make($request->all(),$rule);
           if($validator->fails())
@@ -412,7 +413,7 @@ class CourseCoPoController extends Controller
             DB::beginTransaction();
             try{
 
-                $course = Course::find($id);
+            //    $course = Course::find($id);
 
               $co_id = $request->input('co_id');
               $description = $request->input('description');
@@ -428,7 +429,19 @@ class CourseCoPoController extends Controller
                     'description' => $request->description[$index],
                     'created_by' => Auth::User()->id,
                   ];
-                  DB::table('adm_mst_co')->where('co_id',$co_id[$index])->where('client_id',Auth::User()->client_id)->where('mst_courses_id',$course->mst_courses_id)->update($updateData); 
+                  DB::table('adm_mst_co')->where('co_id',$co_id[$index])->where('client_id',Auth::User()->client_id)->where('mst_courses_id',$course->mst_courses_id)->update($updateData);
+
+                  // dd('123');
+                  // $updateBloomsTaxonomy = [
+                  //   'co_id' => $sequence_number_match,
+                  //   'blooms_taxonomy_level_id' => $request->description[$index],
+                  //   'client_id' => Auth::User()->client_id,
+                  //   'created_by' => Auth::User()->id
+                  // ];
+
+                  // DB::table('adm_mst_co_blooms_taxonomy')->update($updateBloomsTaxonomy);
+
+
                   ActivityLog::create_activity_log('update', 'CO', $co_id[$index]);
                 }
                 else
@@ -500,6 +513,9 @@ class CourseCoPoController extends Controller
                                 ->join('courses as c', 'co.mst_courses_id', '=', 'c.mst_courses_id')
                                 ->where('c.id',$course_id)->get();
         $this->data['course_id'] = $course_id;
+
+        $this->data['blooms_taxonomy_levels'] = DB::table('adm_mst_blooms_taxonomy_level')->where('client_id',Auth::User()->client_id)->get(['blooms_taxonomy_level_id','name']);
+
         $formHtml = view(view_teacher.'.course.tabs.get_co',$this->data)->render();
         return \Response::json(['html'=>$formHtml, 'action'=>'']);
     }
