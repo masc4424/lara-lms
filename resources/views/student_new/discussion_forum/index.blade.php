@@ -253,7 +253,7 @@
                     </div>
                 </div>
                 @if(!empty($discussion->img) && App\Helpers\ImageHelper::file_exists_check('forum_posts/'.$discussion->img))
-                    <div class="d-flex justify-content-center mt-3 bg-label-primary">
+                    <div class="d-flex justify-content-center mt-3 bg-label-secondary">
                         <div class="d-flex justify-content-center align-items-center w-100" style="max-width: 500px; max-height: 400px; overflow: hidden;">
                             <img src="{{ AWS_PATH_SHOW }}/forum_posts/{{ $discussion->img }}" 
                                 alt="Post Image" 
