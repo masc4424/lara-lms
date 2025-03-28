@@ -26,20 +26,26 @@ use Carbon\Carbon;
 @php Session::forget('success'); @endphp
 @endif
 <div class="d-flex align-items-center justify-content-between">
-  <div class="d-flex align-items-center">
-    <a href="{{ route('teacher.routine.completed_lesson_plan', ['routine_id' => $routine_id]) }}" class="text-black me-2">
+  <div class="d-flex align-items-center gap-1">
+    <a href="{{ route('teacher.routine.completed_lesson_plan', ['routine_id' => $routine_id]) }}" class="text-black">
       <i class="ti ti-arrow-left"></i>
     </a>
-    <h5 class="mb-0">Assignment II</h5>
+    <h5 class="mb-0">
+      @if(isset($assesment) && $assesment->isNotEmpty())
+        {{ $assesment->first()->name }}
+      @endif
+    </h5>
   </div>
-  <button class="btn btn-primary" id="send-reminders-btn">
+  <!-- <button class="btn btn-primary" id="send-reminders-btn">
     Send reminders
-  </button>
+  </button> -->
 </div>
 
-<div class="mt-xxl-n2 mx-4 small text-muted">
+<div class="mx-4 small text-muted">
   {{ \Carbon\Carbon::parse($routine_details->date)->format('d M, Y') }} &bull; 
-  30 marks &bull; 
+  @if(isset($assesment) && $assesment->isNotEmpty())
+    {{ $assesment->first()->total_marks }} Marks &bull; 
+  @endif 
   <span class="text-primary" 
     data-bs-toggle="popover" data-bs-placement="right" data-bs-html="true" 
     data-bs-content="<div style='display: flex; gap: 10px;'>{{ implode('</div><div>', explode(',', $routine_details->section_names)) }}</div>" 
@@ -49,7 +55,7 @@ use Carbon\Carbon;
 </div>
 
 <div class="card mt-2">
-  <div class="card-datatable table-responsive" data-ajax-url="{{ route('teacher.myclass.completed.assignment_result', ['routine_id' => $routine_id]) }}" data-page="{{__('adminstaticword.Students')}}">
+  <div class="card-datatable table-responsive">
     <table class="datatables-ajax table">
       <thead>
         <tr>
@@ -63,6 +69,12 @@ use Carbon\Carbon;
   </div>
 </div>
 @endsection
+
 @section('scripts')
+<script>
+var page = "{{__('adminstaticword.Examination')}}",
+    ajaxUrl = "{{ route('teacher.myclass.completed.assignment_result', ['routine_id' => $routine_id, 'id' => $id]) }}";
+    ajaxUpdateStatusUrl = "";
+</script>
 <script src='{{asset(theme."assets/page/teacher/assignment_result.js")}}'></script>
 @endsection

@@ -4,10 +4,10 @@
   <a href="javascript:void(0);" class="text-black">{{__('adminstaticword.LessonPlan')}}</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">Course A</a>
+  <a href="javascript:void(0);" class="text-black">Pop Quiz</a>
 </li>
 @endsection
-@section('title', __('adminstaticword.New'))
+@section('title', $per_info->name)
 @section('body')
 
 @if ($errors->any())
@@ -23,15 +23,22 @@
 
 <div class="row">
   <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-2">
+    <div class="d-flex align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-2">
       <h5 class="card-header">Pop Quiz</h5>
       <div class="float-end">
-        <form id="exam_configuration_form" method="post" action="{{ route('teacher.lesson_plan.assignQuestionSelection',$per_info->examination_id) }}">
+        <form id="exam_configuration_form" method="post" action="{{ route('teacher.lesson_plan.assignQuestionSelection',[$mst_courses_id,$lesson_plan_id,$examination_id]) }}">
           {{csrf_field()}}
-          <input type="hidden" name="examination_id" value="{{$per_info->examination_id}}">
-          <input type="hidden" name="cid" value="{{$cid}}">
-          <input type="hidden" name="lid" value="{{$lid}}">
-          <button type="submit" name="submit" value="submit" class="btn btn-success"><i class="fa fa-info-circle me-2"></i> Generate {{$exam_type_text}}</button>
+          <div class="d-flex gap-2">
+            <div class="form-group">              
+              <input type="number" name="duration" value="{{$per_info->pop_quiz_duration}}" class="form-control" placeholder="Duration (in mins)" min="1" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" required>
+            </div> 
+            <div class="form-group">
+              <input type="hidden" name="examination_id" value="{{$per_info->examination_id}}">
+              <input type="hidden" name="cid" value="">
+              <input type="hidden" name="lid" value="">
+              <button type="submit" name="submit" value="submit" class="btn btn-success"><i class="fa fa-info-circle me-2"></i> Generate {{$exam_type_text}}</button>
+            </div>
+          </div>
         </form>
       </div>
     </div>
@@ -40,7 +47,7 @@
 
 <div id="wizard-validation" class="bs-stepper linear">
   <div class="bs-stepper-content" id="exam_configuration_tab">
-    <div class="mb-4">
+    <!-- <div class="mb-4">
       <ul class="nav nav-pills mb-4" role="tablist"> 
         <li class="nav-item" role="presentation">  
           <div class="form-group mb-3">
@@ -49,7 +56,7 @@
           </div>    
         </li>
       </ul>
-    </div>
+    </div> -->
     <div class="row">
       <div class="col-xl-12">
         <div class="nav-align-top  mb-4">
@@ -200,8 +207,7 @@
           <form action="{{route('teacher.lesson_plan.addQuestionSelection',$examination_configuration_details_id)}}" method="POST" id="createquestionfrom" enctype="multipart/form-data">
             {{ csrf_field() }}
             <input type="hidden" name="examination_configuration_details_id" value="{{$examination_configuration_details_id}}">
-            <input type="hidden" name="cid" value="{{$cid}}">
-            <input type="hidden" name="lid" value="{{$lid}}">
+            <input type="hidden" name="examination_id" value="{{$per_info->examination_id}}">
             <div class="card-datatable table-responsive border">
               <table class="datatables-ajax-2 table">
                 <thead>
@@ -237,7 +243,7 @@ var page = "{{__('adminstaticword.Question')}}",
     tab_name = "{!! $active !!}",
     ajaxUpdateStatusUrl = "";
 </script>
-<script src='{{asset(theme."assets/page/teacher/course_contain_assign_question_exam.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/teacher/lesson_plan_assign_question_exam.js?v=".time())}}'></script>
 
 
 @endsection  

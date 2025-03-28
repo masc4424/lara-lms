@@ -177,77 +177,65 @@ use Carbon\Carbon;
       </div>
       <!-- Units end -->
 
-      <div class="mt-2 mb-4">
-        <small> ASSIGNMENTS</small>
-      </div>
-
-      <div class="row">
-        <div class="col-md-4 col-sm-12 mb-4">
-          <div class="border-1 card shadow-none">
-              <div class="card-body">
-                  <div class="d-flex justify-content-between">
-                    <span class="badge btn bg-label-info mb-2">2 days</span>
-                  </div>
-                  <h6 class="card-title">Assignment Title</h6>
-                  <span class="text-black"><i class="ti ti-book mb-1 text-primary"></i> 30 marks</span>
-                  <div class="mt-2 d-flex gap-2 align-items-center">
-                    <a href="javascript:void(0)" class="btn btn-label-primary flex-fill w-100">
-                      <small>Details</small>
-                    </a>
-                    <a href="{{ route('teacher.myclass.completed.assignment_result', ['routine_id' => $routine_id]) }}" class="btn btn-primary flex-fill w-100">
-                      <small>Results</small>
-                    </a>
-                  </div>
-              </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="mt-2 mb-4">
-        <small> POP QUIZZES</small>
-      </div>
-
-      <div class="row">
-        <div class="col-md-4 col-sm-12 mb-4">
-          <div class="border-1 card shadow-none">
-              <div class="card-body">
-                  <div class="d-flex justify-content-between">
-                      <span class="badge btn bg-label-info mb-2">2 mins</span>
-                  </div>
-                  <h6 class="card-title">Quiz Title A</h6>
-                  <span class="text-black mb-1"><i class="ti ti-book mb-1 text-primary"></i> 5 questions</span>
-                  <div class="mt-2 d-flex gap-2 align-items-center">
-                    <a href="javascript:void(0)" aria-controls="offcanvasEnd" data-action="{{ route('teacher.lesson_plan.add_lesson_modal_view', ['routine_id' => $routine_id]) }}" class="btn btn-label-primary flex-fill w-100 side_modal_open">
-                      <small>Details</small>
-                    </a>
-                    <a href="{{ route('teacher.myclass.lesson_plan.view_quiz_review', ['routine_id' => $routine_id]) }}" class="btn btn-primary flex-fill w-100">
-                      <small>Results</small>
-                    </a>
-                  </div>
-              </div>
-          </div>
+      @if(!$assesment->isEmpty())
+        <div class="mt-2 mb-2">
+          <small> ASSIGNMENTS</small>
         </div>
 
-        <div class="col-md-4 col-sm-12 mb-4">
-          <div class="border-1 card shadow-none">
-              <div class="card-body">
-                  <div class="d-flex justify-content-between">
-                      <span class="badge btn bg-label-info mb-2">2 mins</span>
-                  </div>
-                  <h6 class="card-title">Quiz Title A</h6>
-                  <span class="text-black mb-1"><i class="ti ti-book mb-1 text-primary"></i> 5 questions</span>
-                  <div class="mt-2 d-flex gap-2 align-items-center">
-                    <a href="javascript:void(0)" aria-controls="offcanvasEnd" data-action="{{ route('teacher.lesson_plan.add_lesson_modal_view', ['routine_id' => $routine_id]) }}" class="btn btn-label-primary flex-fill w-100 side_modal_open">
-                      <small>Details</small>
-                    </a>
-                    <a href="{{ route('teacher.myclass.lesson_plan.view_quiz_review', ['routine_id' => $routine_id]) }}" class="btn btn-primary flex-fill w-100">
-                      <small>Results</small>
-                    </a>
+        <div class="row">
+          @foreach($assesment as $val)
+            <div class="col-md-4 col-sm-12 mb-2">
+              <div class="border-1 card shadow-none">
+                  <div class="card-body">
+                      <div class="d-flex justify-content-between">
+                        <span class="badge btn bg-label-info mb-2">{{ $val->validity_type == 'd' ? $val->validity. ' Days' : $val->validity. ' Hours' }}</span>
+                      </div>
+                      <h6 class="card-title">{{$val->name}}</h6>
+                      <span class="text-black"><i class="ti ti-book mb-1 text-primary"></i> {{$val->total_marks}} marks</span>
+                      <div class="mt-2 d-flex gap-2 align-items-center">
+                        <a href="{{ route('myexams.questionPaperTemplate',[$val->examination_id,'woa']) }}" class="btn btn-label-primary flex-fill w-100">
+                          <small>Details</small>
+                        </a>
+                        <a href="{{ route('teacher.myclass.completed.assignment_result', ['id' => $val->examination_id, 'routine_id' => $routine_id]) }}" class="btn btn-primary flex-fill w-100">
+                          <small>Results</small>
+                        </a>
+                      </div>
                   </div>
               </div>
-          </div>
+            </div>
+          @endforeach
         </div>
-      </div>
+      @endif
+
+      @if(!$PopQuiz->isEmpty())
+        <!-- POP Quiz Start -->
+        <div class="">
+          <small>POP QUIZZES</small>
+        </div>
+
+        <div class="row mt-2">
+          @foreach($PopQuiz as $quiz)
+            <div class="col-md-4 col-sm-12 mb-2">
+              <div class="card shadow-none border">
+                <div class="card-body">
+                  <div class="d-flex justify-content-between">
+                    <span class="badge btn bg-label-info mb-2">{{ $quiz->pop_quiz_duration != null ? $quiz->pop_quiz_duration : 0 }} mins</span>
+                  </div>
+                  <h6 class="card-title">{{ $quiz->name}}</h6>
+                  <span class="mb-1"><i class="text-primary ti ti-book mb-1"></i> {{ $quiz->total_questions }} questions</span>
+                  <div class="mt-2 d-flex gap-2 align-items-center">
+                    <a href="{{ route('myexams.questionPaperTemplate',[$quiz->examination_id,'woa']) }}" data-action="{{ route('teacher.lesson_plan.add_lesson_modal_view', ['routine_id' => $routine_id]) }}" class="btn btn-label-primary flex-fill w-100 side_modal_open"><i class="ti ti-eye"></i> 
+                      <small>Details</small>
+                    </a>
+                    <a href="javascript:void(0)" class="btn btn-primary w-100 flex-fill my_class_first_modal" data-action="{{route('teacher.myclass.lesson_plan.end_quiz', ['routine_id' => $routine_id])}}" data-title="Revision Quiz for Thermodynamics & Kinetic Energy">1:59</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          @endforeach
+        </div>
+        <!-- POP Quiz end -->
+      @endif
     @endforeach
   </div>
 </div>

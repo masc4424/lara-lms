@@ -20,6 +20,8 @@ use App\ProgramModel;
 use App\User;
 use App\Models\UniversityProgramCourseModel;
 use App\StudentAttendenceModel;
+use App\Models\ExamLessonPlan;
+use App\Models\LessonPlan;
 
 use Illuminate\Http\Request;
 
@@ -545,47 +547,10 @@ class MyClassController extends Controller
 
   public function live_lesson_plan(Request $request, $routine_id)
   {
-    $routine_details = RoutineModel::join('courses as c', 'c.id', '=', 'adm_tran_routine.course_id')
-      ->join('adm_tran_routine_header as rh', 'rh.routine_header_id', '=', 'adm_tran_routine.routine_header_id')
-      ->where('adm_tran_routine.routine_id', $routine_id)
-      ->select(
-          'adm_tran_routine.*',
-          'c.title as class_name',
-          'rh.routine_type',
-          DB::raw('(SELECT COUNT(DISTINCT section_id) FROM adm_tran_routine_header_section WHERE routine_header_id = rh.routine_header_id) as section_count')
-      )
-      ->first();
-    
-    if ($routine_details) {
-      $routine_details->mode = $routine_details->routine_type == "on" ? 'Online' : 'Offline';
-    }
+    $routine_details = LessonPlan::getLessonPlansByRoutine($routine_id);
+    $course_id = $routine_details->course_id;
 
-    $this->data['lesson_plans'] = DB::table('adm_tran_lesson_plan as lp')
-      ->join('adm_tran_teacher_lesson_plan_course_session as cs', 'lp.lesson_plan_id', '=', 'cs.lesson_plan_id')
-      ->join('adm_tran_teacher_lesson_plan_course as tlc', 'cs.teacher_lesson_plan_course_id', '=', 'tlc.teacher_lesson_plan_course_id')
-      ->join('courses as c', 'c.mst_courses_id', '=', 'tlc.mst_courses_id')
-      ->leftJoin('adm_tran_lesson_plan_units as lu', 'lp.lesson_plan_id', '=', 'lu.lesson_plan_id')
-      ->leftJoin('adm_tran_lesson_plan_blooms_taxonomy as bl', 'lp.lesson_plan_id', '=', 'bl.lesson_plan_id')
-      ->join('adm_mst_blooms_taxonomy_level as btl', 'bl.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')
-      ->join('adm_mst_routine_lesson_plan_session as rlps', function ($join) use ($routine_id) {
-          $join->on('rlps.teacher_lesson_plan_course_session_id', '=', 'cs.teacher_lesson_plan_course_session_id')
-              ->where('rlps.routine_id', '=', $routine_id)
-              ->where('rlps.is_active', '=', 'y');
-      })
-      ->where('lp.client_id', Auth::user()->client_id)
-      ->where('c.id', $routine_details->course_id)
-      ->select(
-          'lp.lesson_plan_id',
-          'lp.module_title',
-          'lp.learning_outcome',
-          'cs.teacher_lesson_plan_course_session_id',
-          'lu.unit_title',
-          'lu.learning_outcome as unit_learning_outcome',
-          'btl.name as blooms_taxonomy_level_name'
-      )
-      ->groupBy('lp.lesson_plan_id', 'lp.module_title', 'cs.teacher_lesson_plan_course_session_id')
-      ->get();
-    
+    $this->data['lesson_plans'] = LessonPlan::getLessonPlans($routine_id, $course_id);
     $this->data['title'] = 'My Classes';
     $this->data['parent_title'] = __('adminstaticword.Routine');
     $this->data['route_list'] = route('routine.index');
@@ -596,119 +561,78 @@ class MyClassController extends Controller
 
   public function pre_lesson_plan(Request $request, $routine_id)
   {
-    $routine_details = RoutineModel::join('courses as c', 'c.id', '=', 'adm_tran_routine.course_id')
-      ->join('adm_tran_routine_header as rh', 'rh.routine_header_id', '=', 'adm_tran_routine.routine_header_id')
-      ->where('adm_tran_routine.routine_id', $routine_id)
-      ->select(
-          'adm_tran_routine.*',
-          'c.title as class_name',
-          'rh.routine_type',
-          DB::raw('(SELECT COUNT(DISTINCT section_id) FROM adm_tran_routine_header_section WHERE routine_header_id = rh.routine_header_id) as section_count')
-      )
-      ->first();
-    
-    if ($routine_details) {
-      $routine_details->mode = $routine_details->routine_type == "on" ? 'Online' : 'Offline';
-    }
+    $routine_details = LessonPlan::getLessonPlansByRoutine($routine_id);
+    $course_id = $routine_details->course_id;
 
-    // dd($routine_details);
-    
-    $this->data['lesson_plans'] = DB::table('adm_tran_lesson_plan as lp')
-      ->join('adm_tran_teacher_lesson_plan_course_session as cs', 'lp.lesson_plan_id', '=', 'cs.lesson_plan_id')
-      ->join('adm_tran_teacher_lesson_plan_course as tlc', 'cs.teacher_lesson_plan_course_id', '=', 'tlc.teacher_lesson_plan_course_id')
-      ->join('courses as c', 'c.mst_courses_id', '=', 'tlc.mst_courses_id')
-      ->leftJoin('adm_tran_lesson_plan_units as lu', 'lp.lesson_plan_id', '=', 'lu.lesson_plan_id')
-      ->leftJoin('adm_tran_lesson_plan_blooms_taxonomy as bl', 'lp.lesson_plan_id', '=', 'bl.lesson_plan_id')
-      ->join('adm_mst_blooms_taxonomy_level as btl', 'bl.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')
-      ->join('adm_mst_routine_lesson_plan_session as rlps', function ($join) use ($routine_id) {
-          $join->on('rlps.teacher_lesson_plan_course_session_id', '=', 'cs.teacher_lesson_plan_course_session_id')
-              ->where('rlps.routine_id', '=', $routine_id)
-              ->where('rlps.is_active', '=', 'y');
-      })
-      ->where('lp.client_id', Auth::user()->client_id)
-      ->where('c.id', $routine_details->course_id)
-      ->select(
-          'lp.lesson_plan_id',
-          'lp.module_title',
-          'lp.learning_outcome',
-          'cs.teacher_lesson_plan_course_session_id',
-          'lu.unit_title',
-          'lu.learning_outcome as unit_learning_outcome',
-          'btl.name as blooms_taxonomy_level_name'
-      )
-      ->groupBy('lp.lesson_plan_id', 'lp.module_title', 'cs.teacher_lesson_plan_course_session_id')
-      ->get();
-
-      // dd($this->data['lesson_plans']);
+    $this->data['lesson_plans'] = LessonPlan::getLessonPlans($routine_id, $course_id);
 
     $this->data['routine_details'] = $routine_details;
     $this->data['title'] = 'My Classes';
     $this->data['parent_title'] = __('adminstaticword.Routine');
     $this->data['route_list'] = route('routine.index');
-    return view(view_student.'.myclass.pre_lesson_plan',$this->data);
     
+    return view(view_student.'.myclass.pre_lesson_plan',$this->data);
   }
 
   public function completed_lesson_plan(Request $request, $routine_id)
   {
-    $routine_details = RoutineModel::join('courses as c', 'c.id', '=', 'adm_tran_routine.course_id')
-      ->join('adm_tran_routine_header as rh', 'rh.routine_header_id', '=', 'adm_tran_routine.routine_header_id')
-      ->where('adm_tran_routine.routine_id', $routine_id)
-      ->select(
-          'adm_tran_routine.*',
-          'c.title as class_name',
-          'rh.routine_type',
-          DB::raw('(SELECT COUNT(DISTINCT section_id) FROM adm_tran_routine_header_section WHERE routine_header_id = rh.routine_header_id) as section_count')
-      )
-      ->first();
-    
-    if ($routine_details) {
-      $routine_details->mode = $routine_details->routine_type == "on" ? 'Online' : 'Offline';
-    }
+    $routine_details = LessonPlan::getLessonPlansByRoutine($routine_id);
+    $course_id = $routine_details->course_id;
 
-    // dd($routine_details);
-    
-    $this->data['lesson_plans'] = DB::table('adm_tran_lesson_plan as lp')
-      ->join('adm_tran_teacher_lesson_plan_course_session as cs', 'lp.lesson_plan_id', '=', 'cs.lesson_plan_id')
-      ->join('adm_tran_teacher_lesson_plan_course as tlc', 'cs.teacher_lesson_plan_course_id', '=', 'tlc.teacher_lesson_plan_course_id')
-      ->join('courses as c', 'c.mst_courses_id', '=', 'tlc.mst_courses_id')
-      ->leftJoin('adm_tran_lesson_plan_units as lu', 'lp.lesson_plan_id', '=', 'lu.lesson_plan_id')
-      ->leftJoin('adm_tran_lesson_plan_blooms_taxonomy as bl', 'lp.lesson_plan_id', '=', 'bl.lesson_plan_id')
-      ->join('adm_mst_blooms_taxonomy_level as btl', 'bl.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')
-      ->join('adm_mst_routine_lesson_plan_session as rlps', function ($join) use ($routine_id) {
-          $join->on('rlps.teacher_lesson_plan_course_session_id', '=', 'cs.teacher_lesson_plan_course_session_id')
-              ->where('rlps.routine_id', '=', $routine_id)
-              ->where('rlps.is_active', '=', 'y');
-      })
-      ->where('lp.client_id', Auth::user()->client_id)
-      ->where('c.id', $routine_details->course_id)
-      ->select(
-          'lp.lesson_plan_id',
-          'lp.module_title',
-          'lp.learning_outcome',
-          'cs.teacher_lesson_plan_course_session_id',
-          'lu.unit_title',
-          'lu.learning_outcome as unit_learning_outcome',
-          'btl.name as blooms_taxonomy_level_name'
-      )
-      ->groupBy('lp.lesson_plan_id', 'lp.module_title', 'cs.teacher_lesson_plan_course_session_id')
-      ->get();
-
-      // dd($this->data['lesson_plans']);
-
+    $this->data['lesson_plans'] = LessonPlan::getLessonPlans($routine_id, $course_id);
     $this->data['routine_details'] = $routine_details;
     $this->data['title'] = 'My Classes';
     $this->data['parent_title'] = __('adminstaticword.Routine');
     $this->data['route_list'] = route('routine.index');
     $this->data['routine_id'] = $routine_id;
-    return view(view_student.'.myclass.completed_lesson_plan',$this->data);
-    
+
+    $lesson_plan_id = $this->data['lesson_plans']->isNotEmpty() ? $this->data['lesson_plans']->first()->lesson_plan_id : null;
+
+    if ($lesson_plan_id) {
+      $client_id = Auth::user()->client_id;
+
+      $pop_quizzes = DB::table('adm_mst_examination_lesson_plan')
+        ->join('adm_tran_examination as e', 'adm_mst_examination_lesson_plan.examination_id', '=', 'e.examination_id')
+        ->leftJoin('adm_tran_examination_question as eq', 'e.examination_id', '=', 'eq.examination_id')
+        ->where([
+            'adm_mst_examination_lesson_plan.lesson_plan_id' => $lesson_plan_id,
+            'adm_mst_examination_lesson_plan.client_id' => $client_id,
+            'adm_mst_examination_lesson_plan.exam_type' => 'q'
+        ])
+        ->select('e.name', 'e.examination_id', 'e.pop_quiz_status', 'e.pop_quiz_duration', 
+            DB::raw('COUNT(eq.examination_question_id) as total_questions'))
+        ->groupBy('e.examination_id')
+        ->get();
+
+        $assessments = DB::table('adm_mst_examination_lesson_plan')
+          ->join('adm_tran_examination as e', 'adm_mst_examination_lesson_plan.examination_id', '=', 'e.examination_id')
+          ->join('adm_mst_examination_configuration as ecd', 'e.exam_configuration_id', '=', 'ecd.examination_configuration_id')
+          ->leftJoin('adm_tran_examination_question as eq', 'e.examination_id', '=', 'eq.examination_id')
+          ->where([
+              'adm_mst_examination_lesson_plan.lesson_plan_id' => $lesson_plan_id,
+              'adm_mst_examination_lesson_plan.client_id' => $client_id,
+              'adm_mst_examination_lesson_plan.exam_type' => 'a',
+              'e.is_examination_paper_generate' => 'on'
+          ])
+          ->select(
+              'e.name', 'e.examination_id', 
+              'adm_mst_examination_lesson_plan.validity_type', 
+              'adm_mst_examination_lesson_plan.validity', 
+              DB::raw('COUNT(eq.examination_question_id) as total_questions'), 
+              DB::raw('ROUND(ecd.total_marks) as total_marks')
+          )
+          ->groupBy('e.examination_id')
+          ->get();
+      }
+
+    $this->data['PopQuiz'] = $pop_quizzes;
+    $this->data['assesment'] = $assessments;
+
+    return view(view_student.'.myclass.completed_lesson_plan',$this->data);  
   }
 
   public function view_leaderboard(Request $request)
-  {
-    $userId = Auth::user()->id;
-    
+  {    
     $this->data['title'] = 'My Classes';
     $this->data['parent_title'] = __('adminstaticword.Routine');
     $this->data['route_list'] = route('routine.index');

@@ -5,9 +5,9 @@
   <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
 </div>
 
-<div class="offcanvas-body mx-0 flex-grow-0 mt-xl-n4">
-  <p class="text-muted mt-xxl-n4">3 Topics & 2 Quizzes</p>
-  <div class="card mb-3">
+<div class="offcanvas-body mx-0 flex-grow-0 mt-sm-n5">
+  <small class="text-muted mt-xxl-n4">3 Topics & 2 Quizzes</small>
+  <div class="card mb-3 mt-4">
     <div class="card-body d-flex p-2 align-items-center gap-1">
       <img src="{{ asset('images/default/user.png') }}" class="avatar avatar-sm rounded-circle img-fluid">
       <b><small>2 topics are left to be covered. Thermo dynamics and advanced kinetic energy & advanced numericals.</small></b>
@@ -120,63 +120,57 @@
       </div>
     </div>
   @endforeach
-
   <!-- Units end -->
 
-  <div class="mt-2 mb-3">
-    <small class="fw-bold"> ASSIGNMENTS</small>
-  </div>
-
-  <div class="row">
-    <div class="col-md-6 col-sm-12 mb-4">
-        <div class="card shadow-none border">
-            <div class="card-body">
-                <div class="d-flex justify-content-between">
-                  <span class="badge btn bg-label-info mb-2">2 days</span>
-                </div>
-                <h6 class="card-title">Assignment Title</h6>
-                <span class="mb-1"><i class="text-primary ti ti-book mb-1"></i> 30 marks</span>
-                <div class="mt-3">
-                    <a href="javascript:void(0)" class="btn bg-label-primary btn-sm w-100 shadow-none"><i class="ti ti-eye"></i>  Details</a>
-                </div>
-            </div>
-        </div>
+  @if(!$assesment->isEmpty())
+    <div class="mb-2">
+      <small> ASSIGNMENTS</small>
     </div>
-</div>
 
-  <div class="mt-2 mb-4">
-    <small>POP QUIZZES</small>
-  </div>
-
-  <div class="row mt-3">
-    <div class="col-md-6 col-sm-12 mb-4">
-        <div class="card shadow-none border">
+    <div class="row">
+      @foreach($assesment as $val)
+        <div class="col-md-6 col-sm-12 mb-2">
+          <div class="card shadow-none border">
             <div class="card-body">
-                <div class="d-flex justify-content-between">
-                    <span class="badge btn bg-label-info mb-2">2 mins</span>
-                  
-                </div>
-                <h6 class="card-title">Quiz Title A</h6>
-                <span class="mb-1"><i class="text-primary ti ti-book mb-1"></i> 5 questions</span>
-                <div class="mt-3">
-                    <a href="javascript:void(0)" class="btn bg-label-primary btn-sm w-100 shadow-none">View <i class="ti ti-eye"></i></a>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-6 col-sm-12 mb-4">
-      <div class="card shadow-none border">
-          <div class="card-body">
               <div class="d-flex justify-content-between">
-                <span class="badge btn bg-label-info mb-2">2 mins</span> 
+                <span class="badge btn bg-label-info mb-2">{{ $val->validity_type == 'd' ? $val->validity. ' Days' : $val->validity. ' Hours' }}</span>
               </div>
-              <h6 class="card-title">Quiz Title A</h6>
-              <span class="mb-1"><i class="text-primary ti ti-book mb-1"></i> 5 questions</span>
+              <h6 class="card-title">{{$val->name}}</h6>
+              <span class="mb-1"><i class="text-primary ti ti-book mb-1"></i> {{$val->total_marks}} marks</span>
               <div class="mt-3">
-                  <a href="javascript:void(0)" class="btn bg-label-primary btn-sm w-100 shadow-none">View <i class="ti ti-eye"></i></a>
+                <a href="{{ route('myexams.questionPaperTemplate',[$val->examination_id,'woa']) }}" class="btn bg-label-primary btn-sm w-100 shadow-none"><i class="ti ti-eye"></i>  Details</a>
               </div>
+            </div>
           </div>
-      </div>
+        </div>
+      @endforeach
     </div>
-  </div>
+  @endif
+  
+  @if(!$PopQuiz->isEmpty())
+    <div class="">
+      <small>POP QUIZZES</small>
+    </div>
+
+    <div class="row mt-3">
+      @foreach($PopQuiz as $quiz)
+        <div class="col-md-6 col-sm-12 mb-2">
+          <div class="card shadow-none border">
+            <div class="card-body">
+              <div class="d-flex justify-content-between">
+                <span class="badge btn bg-label-info mb-2">{{ $quiz->pop_quiz_duration != null ? $quiz->pop_quiz_duration : 0 }} mins</span>
+              </div>
+              <h6 class="card-title">{{ $quiz->name}}</h6>
+              <span class="mb-1"><i class="text-primary ti ti-book mb-1"></i> {{ $quiz->total_questions }} questions</span>
+              <div class="mt-3">
+                <a href="{{ route('myexams.questionPaperTemplate',[$quiz->examination_id,'woa']) }}" class="btn bg-label-primary btn-sm w-100 shadow-none">
+                  View <i class="ti ti-eye"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      @endforeach
+    </div>
+  @endif
 </div>
