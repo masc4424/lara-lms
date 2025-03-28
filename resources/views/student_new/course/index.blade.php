@@ -125,10 +125,11 @@
         <tr>
           <th></th>
          {{-- <th>{{ __('adminstaticword.Term') }}</th>  !--}}
+          <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}</th>
           <th>{{ __('adminstaticword.Program') }}</th>
           <th>{{ __('adminstaticword.Semester') }}</th>
           <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Code') }}</th>
-          <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}</th>
+          <!-- <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}</th> -->
           <th>{{ __('adminstaticword.Instructors') }}</th>
         
           <th>{{ __('adminstaticword.Status') }}</th>

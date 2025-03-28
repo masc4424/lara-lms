@@ -62,10 +62,10 @@
         </div>
         <div class="col-md-3 mb-2">
           <select id="exam_template_type" name="exam_template_type" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select Exam Type" style="width:100%">
-            <option value="">Exam Type</option>
-            <option value="ns" {{request()->exam_template_type == 'ns' ? 'selected' : ''}} >Non-Sectional</option>
-            <option value="snt" {{request()->exam_template_type == 'snt' ? 'selected' : ''}} >Sectional whith No Time Limit</option>
-            <option value="nt" {{request()->exam_template_type == 'nt' ? 'selected' : ''}} >Sectional with Time Limit</option>
+           <option value="">Select {{ __('adminstaticword.Examination') }} {{ __('adminstaticword.Type') }}</option>
+            @foreach($exam_type_name as $name)
+             <option value="{{$name->examination_name_id }}">{{$name->name}}</option>
+            @endforeach
           </select>
         </div>
         <div class="modal-footer justify-content-center">
