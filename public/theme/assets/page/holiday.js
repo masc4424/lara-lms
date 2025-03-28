@@ -11,6 +11,8 @@ $(function () {
       language: {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
+      processing: false,
+
       columns: [
         // {data: 'holy_day_calendar_id', width: '5%'},
         {data: 'start_day', name: 'start_day', width: '15%'},
