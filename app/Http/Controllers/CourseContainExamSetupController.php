@@ -365,18 +365,12 @@ class CourseContainExamSetupController extends Controller
           });
       }
       
-      if (!in_array($request->input('exam_type'), ['q', 'a'])) {
-        if(ExaminationConfigurationModel::where('client_id', Auth::User()->client_id)
-            ->where('configuration_name', 'like', '%'.$request->name.'%')
-            ->where('is_template', 'n')
-            ->where('exam_template_type', 'not in', ['q', 'a']) // Exclude quiz and assignment types
-            ->count())
-        {
-            $validator->after(function ($validator){
-                $validator->errors()->add('name', 'Name already exist');
-            });
-        }
-      }
+      // if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
+      // {
+      //   $validator->after(function ($validator){
+      //     $validator->errors()->add('name', 'Name already exist');
+      //   });
+      // }
 
       // Add validation for pass_marks
       if ($request->has('pass_marks') && $request->has('total_marks')) {
@@ -449,9 +443,7 @@ class CourseContainExamSetupController extends Controller
           'map_template_id'=>$request->input('template_name'),
 
           'total_marks'=>$request->input('total_marks'),
-          'integrated_course_id' => (in_array($request->input('exam_type'), ['q', 'a'])) 
-              ? NULL 
-              : (isset($slug[3]) && !empty($slug[3]) ? $slug[3] : NULL),
+          'integrated_course_id'=>NULL,
 
           'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_date'))) : null,
           'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d H:i:s', strtotime($request->input('end_date'))) : null,
@@ -638,22 +630,12 @@ class CourseContainExamSetupController extends Controller
       }
 
 
-      $examination = ExaminationModel::where('client_id', Auth::User()->client_id)
-      ->where('configuration_name', 'like', '%' . $request->name . '%')
-      ->where('is_template', 'n')
-      ->first();
-  
-      if ($examination && in_array($examination->exam_type, ['q', 'a'])) {
-          if (ExaminationConfigurationModel::where('client_id', Auth::User()->client_id)
-              ->where('configuration_name', 'like', '%' . $request->name . '%')
-              ->where('is_template', 'n')
-              ->count()) 
-          {
-              $validator->after(function ($validator) {
-                  $validator->errors()->add('name', 'Name already exists');
-              });
-          }
-      }
+      // if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
+      // {
+      //   $validator->after(function ($validator){
+      //     $validator->errors()->add('name', 'Name already exist');
+      //   });
+      // }
 
       // Add validation for pass_marks
       if ($request->has('pass_marks') && $request->has('total_marks')) {
@@ -722,9 +704,7 @@ class CourseContainExamSetupController extends Controller
           'map_template_id'=>$request->input('template_name'),
 
           'total_marks'=>$request->input('total_marks'),
-          'integrated_course_id' => (in_array($request->input('exam_type'), ['q', 'a'])) 
-              ? NULL 
-              : (isset($slug[3]) && !empty($slug[3]) ? $slug[3] : NULL),
+          'integrated_course_id'=>NULL,
 
           'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_date'))) : null,
           'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d H:i:s', strtotime($request->input('end_date'))) : null,
@@ -935,12 +915,12 @@ class CourseContainExamSetupController extends Controller
           });
       }
 
-      if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('examination_configuration_id','!=',$this->data['per_info']->examination_configuration_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
-      {
-        $validator->after(function ($validator){
-          $validator->errors()->add('name', 'Name already exist');
-        });
-      }
+      // if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('examination_configuration_id','!=',$this->data['per_info']->examination_configuration_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
+      // {
+      //   $validator->after(function ($validator){
+      //     $validator->errors()->add('name', 'Name already exist');
+      //   });
+      // }
 
       // Add validation for pass_marks
       if ($request->has('pass_marks') && $request->has('total_marks')) {
@@ -1239,12 +1219,12 @@ class CourseContainExamSetupController extends Controller
 
 
         
-      if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('examination_configuration_id','!=',$this->data['per_info']->examination_configuration_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
-      {
-        $validator->after(function ($validator){
-          $validator->errors()->add('name', 'Name already exist');
-        });
-      }
+      // if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('examination_configuration_id','!=',$this->data['per_info']->examination_configuration_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
+      // {
+      //   $validator->after(function ($validator){
+      //     $validator->errors()->add('name', 'Name already exist');
+      //   });
+      // }
 
       // Add validation for pass_marks
       if ($request->has('pass_marks') && $request->has('total_marks')) {
