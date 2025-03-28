@@ -12,6 +12,8 @@ $(function () {
       language: {
         searchPlaceholder: "Search " + page.toLowerCase() + " here",
       },
+      processing: false,
+
       columns: [
         { data: 'routine_header_id', name: 'routine_header_id', width: '5%', visible: false },
         { data: 'category_name', name: 'category_name', width: '20%' },

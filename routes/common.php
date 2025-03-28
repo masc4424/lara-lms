@@ -554,6 +554,8 @@ use App\Course;
 
         Route::any('/checkGrammar/{assign_exam_student_id}','AjaxController@checkGrammar')->name('ajax.checkGrammar');
 
+        Route::any('/getTermCategoryByProgram','AjaxController@getTermCategoryByProgram')->name('ajax.getTermCategoryByProgram');
+
     
 
 
