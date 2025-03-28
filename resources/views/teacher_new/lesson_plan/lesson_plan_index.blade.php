@@ -93,12 +93,13 @@
             <a href="{{ route('teacher.lesson_plan.edit_lesson_plan', ['mst_courses_id' => $course->mst_courses_id, 'id' => $lesson->lesson_plan_id]) }}" class="text-black">
               <i class="ti ti-pencil"></i>
             </a>
-            <form class="form-delete" action="{{ route('teacher.lesson_plan.delete_lesson_plan', $lesson->lesson_plan_id) }}" method="POST" data-title="Lesson Plan" style="display: inline;">
+            <!-- <form class="form-delete" action="{{ route('teacher.lesson_plan.delete_lesson_plan', $lesson->lesson_plan_id) }}" method="POST" data-title="Lesson Plan" style="display: inline;">
               @csrf
               <button type="submit" class="text-black border-0 bg-transparent">
                 <i class="text-black ti ti-trash ti-sm"></i>
               </button>
-            </form>
+            </form> -->
+            <a href="javascript:void(0);" class="text-black"><i class="ti ti-trash"></i></a>
           </div>
         </div>
         <h6 class="card-title">{{ $lesson->module_title }}</h6>
