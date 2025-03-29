@@ -889,7 +889,7 @@ class CourseContainExamSetupController extends Controller
         'exam_template_type' => 'required',
         'name' => 'required',
         //'schedule_type' => 'required',
-        'is_graded_exam' => 'required',
+        //'is_graded_exam' => 'required',
 
         'question_navigation' => 'required',
         //'shuffle_question' => 'required',

@@ -106,7 +106,7 @@ class RoutineModel extends Model
         $result = RoutineModel::join('courses as c', 'c.id', '=', 'adm_tran_routine.course_id')        
         ->join('adm_tran_routine_header as rh', 'rh.routine_header_id', '=', 'adm_tran_routine.routine_header_id')
         ->join('adm_mst_program as p', 'p.program_id', '=', 'c.program_id') 
-        ->join('adm_tran_venue as v', 'v.venue_id', 'rh.location')
+        ->leftjoin('adm_tran_venue as v', 'v.venue_id', 'rh.location')
         ->select(
             'adm_tran_routine.*',
             'c.title',
