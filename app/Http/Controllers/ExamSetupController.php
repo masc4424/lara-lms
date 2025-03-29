@@ -6227,7 +6227,7 @@ ON
   public function exam_export_absent_view(Request $request)
   {
     //$examination_array = implode(',', $request->examination_id);dd($examination_array);
-    $examination_ids = $request->examination_id; 
+    $examination_ids = $request->examination_id ?? [];
     $results = DB::table('adm_tran_program_student AS ps')
     ->join('users AS u', 'u.id', '=', 'ps.user_id')
     ->join('adm_mst_university_program AS up', 'ps.university_program_id', '=', 'up.university_program_id')
