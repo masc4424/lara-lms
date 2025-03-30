@@ -31,6 +31,10 @@
 .copo-dd .select2-container {
         min-width: 150px !important;
   }
+.avatar_size {
+      height:20px;
+      width:22px;
+  }
 </style>
 
 <div class="row">
@@ -50,6 +54,13 @@
         </a>
       </li>
       </li>
+      @if(permissionCheck(['under_development','All Permission']))
+        <li class="nav-item">
+          <a href="{{route('teacher.course.discussions',$row->id)}}" class="nav-link {{ Nav::isResource('teacher/course-mgt/discussions') }}" role="tab">
+            Discussions
+          </a>
+        </li>
+      @endif
       <li class="nav-item">
         <a href="{{route('teacher.course.student',$row->id)}}" class="nav-link {{ Nav::isResource('teacher/course-mgt/students') }} {{Nav::isResource('teacher/course-mgt/student-progress')}}" role="tab">
           Students
@@ -162,6 +173,7 @@
 @endsection
 
 @section('scripts')
+<script src='{{asset(theme."assets/page/teacher/course_discussions.js")}}'></script>
 <script>
   var routegetRubricRowTemplate = "{{route('teacher.course.getRubricRowTemplate',$row->id)}}";
 var ajaxPageUrl = "{{route('teacher.course.page',$row->id)}}";
@@ -171,6 +183,16 @@ var ajaxCreateSectionUrl = "{{route('teacher.course.create_section',$row->id)}}"
 
 var ajaxQuizsUrl = "{{route('teacher.course.quizzes',$row->id)}}";
 var ajaxAssigmnentUrl = "{{route('teacher.course.assignment',$row->id)}}";
+//course discussions
+  var likeRoute = "{{ route('teacher.course.like') }}";
+  var followRoute = "{{ route('teacher.course.follow') }}";
+  var indexRoute = "{{ route('teacher.discussion_forum.index') }}";
+  var deleteRoute = "{{ route('teacher.course.delete') }}";
+  var replyRoute = "{{ route('teacher.course.replyComment') }}";
+  var likeComment = "{{ route('teacher.discussion_forum.likeComment') }}";
+  var emojiCSS = "{{ asset('vendor/emojionearea/emojionearea.css') }}";
+  var emojiJS = "{{ asset('theme/assets/page/emojionearea/emojionearea.js') }}";
+  var AWS_PATH_SHOW = "{{ AWS_PATH_SHOW }}/profile_img/";
 
 
 var sectionRow = {!!isset($course_users) ? count($course_users) : 0!!};
@@ -246,31 +268,31 @@ $(document).on('click', '.student_view', function() {
 });
 </script>
 <script type="text/javascript">
-  $(document).ready(function() {
-    var ajaxFormUrl = "{{route('teacher.course.getCoOnLoad')}}";
-    var id = "{{$row->id}}";
-      $.ajax({
-        headers: {
-        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-        },
-        type:"get",
-        url: ajaxFormUrl,
-        dataType : "json",
-        data: {id:id},
-        beforeSend:function(){
-        },
-        success:function(data){
-          if(data.error) {
-            toastr.error(data.error);
-          } else {
-            $('.newpo_wrapper').html(data.html);
-          }
+  // $(document).ready(function() {
+  //   var ajaxFormUrl = "{{route('teacher.course.getCoOnLoad')}}";
+  //   var id = "{{$row->id}}";
+  //     $.ajax({
+  //       headers: {
+  //       'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+  //       },
+  //       type:"get",
+  //       url: ajaxFormUrl,
+  //       dataType : "json",
+  //       data: {id:id},
+  //       beforeSend:function(){
+  //       },
+  //       success:function(data){
+  //         if(data.error) {
+  //           toastr.error(data.error);
+  //         } else {
+  //           $('.newpo_wrapper').html(data.html);
+  //         }
 
-        },
-        error: function(XMLHttpRequest, textStatus, errorThrown) {
-          toastr.error("Something went wrong! Please try again");
-        }
-      });   
-  });
+  //       },
+  //       error: function(XMLHttpRequest, textStatus, errorThrown) {
+  //         toastr.error("Something went wrong! Please try again");
+  //       }
+  //     });   
+  // });
 </script>
 @endsection

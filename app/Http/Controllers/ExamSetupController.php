@@ -35,6 +35,8 @@ use App\QuestionPaperMasterModel;
 use App\Batch;
 use App\User;
 
+use App\QuestionTaggingModel;
+
 use App\ExaminationModel;
 use App\ExaminationConfigurationModel;
 use App\ExaminationConfigurationDetailsModel;
@@ -2747,6 +2749,8 @@ class ExamSetupController extends Controller
 				  });
 				}
 				$questions = $questions->Join('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id');
+        $questions = $questions->leftJoin('adm_tran_question_co_tagging as cotag','cotag.question_id','adm_tran_question.question_id');
+        $questions = $questions->leftJoin('adm_tran_question_btl_tagging as btltag','btltag.question_id','adm_tran_question.question_id');
         $questions = $questions->leftJoin('courses as c','c.id','tqt.courses_id');
 
 				$examination_configuration_id = $examination_configuration_details->examination_configuration_id;
@@ -2796,6 +2800,14 @@ class ExamSetupController extends Controller
 				{
 				  $questions = $questions->where('adm_tran_question.question_type_id',$request->input('question_type_id'));
 				}
+        if($request->input('co_id'))
+				{
+				  $questions = $questions->where('cotag.co_id',$request->input('co_id'));
+				}
+        if($request->input('blooms_taxonomy_level_id'))
+				{
+				  $questions = $questions->where('btltag.blooms_taxonomy_level_id',$request->input('blooms_taxonomy_level_id'));
+				}
 				/*question label checking*/
 				if($request->input('label0'))
 				{
@@ -2837,6 +2849,7 @@ class ExamSetupController extends Controller
             $questions = $questions->whereIn('c.academic_struct_id',$parentChildAccount);
           }
 				$programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,if('.$marks.' <> 100,'.$marks.',tqt.marks) as marks');
+        $programs = $programs->groupBy('tqt.question_id');
         if($request->search['value'])
           {
             $programs = $programs->Where('adm_tran_question.question_txt', 'like', '%' . $request->search['value'] . '%');
@@ -2979,7 +2992,8 @@ class ExamSetupController extends Controller
 			}
 
 
-			$programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,if(eq.weightage,eq.weightage,tqt.marks) as marks,eq.examination_question_id');      
+			$programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,if(eq.weightage,eq.weightage,tqt.marks) as marks,eq.examination_question_id');    
+      $programs = $programs->groupBy('tqt.question_id');
 
       return DataTables::of($programs)
 	              ->addIndexColumn()
@@ -3138,7 +3152,8 @@ class ExamSetupController extends Controller
     // $this->data['course_list'] = Course::getInfo();
     $this->data['course_list'] = MstCourse::getClientCourse();
     $this->data['library_list']=LibraryModel::getSelectOption();
-
+    $this->data['co_list'] = QuestionTaggingModel::getQuestionCoTagging();
+    $this->data['btl_list'] = QuestionTaggingModel::getQuestionBtlTagging();
     $this->data['examinations_list'] = ExaminationNameModel::getClientExaminationNameActive();
 
     //dd($this->data['examinations_list']);
@@ -6225,7 +6240,7 @@ ON
   public function exam_export_absent_view(Request $request)
   {
     //$examination_array = implode(',', $request->examination_id);dd($examination_array);
-    $examination_ids = $request->examination_id; 
+    $examination_ids = $request->examination_id ?? [];
     $results = DB::table('adm_tran_program_student AS ps')
     ->join('users AS u', 'u.id', '=', 'ps.user_id')
     ->join('adm_mst_university_program AS up', 'ps.university_program_id', '=', 'up.university_program_id')

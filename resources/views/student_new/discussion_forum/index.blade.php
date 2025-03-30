@@ -35,7 +35,7 @@
     <div class="d-flex justify-content-between align-items-center mb-1">
         <h5>Explore Discussions</h5>
     </div>
-    <div class="d-inline ms-3">
+    <div class="d-inline">
         <a href="{{ route('student.discussion_forum.index', ['filter' => 'All']) }}" 
             class="btn rounded-pill {{ request('filter', 'All') == 'All' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2">
             <small>All</small>
@@ -174,7 +174,7 @@
         </div>
 
     </div>
-    <div class="d-inline ms-3">
+    <div class="d-inline">
         <a href="{{ route('student.discussion_forum.index', ['filter' => 'All']) }}" 
             class="btn rounded-pill {{ request('filter', 'All') == 'All' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2">
             <small>All</small>
@@ -253,8 +253,12 @@
                     </div>
                 </div>
                 @if(!empty($discussion->img) && App\Helpers\ImageHelper::file_exists_check('forum_posts/'.$discussion->img))
-                    <div class="mt-3">
-                        <img src="{{ AWS_PATH_SHOW }}/forum_posts/{{ $discussion->img }}" alt="Post Image" class="img-fluid rounded d-inline-block">
+                    <div class="d-flex justify-content-center mt-3 bg-label-secondary">
+                        <div class="d-flex justify-content-center align-items-center w-100" style="max-width: 500px; max-height: 400px; overflow: hidden;">
+                            <img src="{{ AWS_PATH_SHOW }}/forum_posts/{{ $discussion->img }}" 
+                                alt="Post Image" 
+                                class="img-fluid mw-100 mh-100">
+                        </div>
                     </div>
                 @endif
 

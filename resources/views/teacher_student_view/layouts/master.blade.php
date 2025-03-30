@@ -4,8 +4,11 @@
 $language = Session::get('changed_language'); //or 'english' //set the system language
 $rtl = array('ar','he','ur', 'arc', 'az', 'dv', 'ku', 'fa'); //make a list of rtl languages
 $met = App\Setting::first();
+$lastRoleName = getUserRolll(Auth::user()->last_login_role);
 
 $client_info = App\ClientModel::getPerInfo();
+$customLinkList = App\CustomLinkModel::where('is_teacher','y')->where('is_active','y')->get();
+
 
 @endphp
 
@@ -180,7 +183,7 @@ $client_info = App\ClientModel::getPerInfo();
           <div class="menu-inner-shadow"></div>
 
           <!-- Left side column. contains the logo and sidebar -->
-          @include(teacher_student_view.'.layouts.sidebar')
+          @include(teacher_student_view.'.layouts.sidebar', ['customLinkList' => $customLinkList])
         </aside>
         <!-- / Menu -->
 
@@ -217,7 +220,7 @@ $client_info = App\ClientModel::getPerInfo();
                 <div class="navbar-nav m-0 flex-row align-items-center roll-nav">
                   <a class="btn text-primary waves-effect" href="javascript:void(0);" data-bs-toggle="dropdown">
                     <p class="fs-tiny mb-1 text-muted">CURRENT ROLE</p>                      
-                    {{ session('current_role') }} 
+                    {{$lastRoleName }}
                     <i class="fas fa-chevron-down" style="margin-left: 5px;"></i>
                   </a>
                   <ul class="dropdown-menu dropdown-menu-end roll-nav-dropdown">
@@ -227,8 +230,8 @@ $client_info = App\ClientModel::getPerInfo();
                     @foreach($roll as $roll_val)
                       @php
                       $cou++;
-                      $isCurrentRole = session('current_role') === $roll_val->role_name;
-                      $isCurrentAccountStructure = session('current_academic_struct') === $roll_val->ac_name;
+                      $isCurrentRole = $lastRoleName == $roll_val->role_name;
+                      $isCurrentAccountStructure = Auth::user()->last_login_auth_struct == $roll_val->academic_struct_id;
                       $isActive = $isCurrentRole && $isCurrentAccountStructure;
                       @endphp                     
                       <li>

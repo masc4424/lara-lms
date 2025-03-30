@@ -177,6 +177,8 @@ $(function () {
           examination_name_id : $('#examination_name_id').val(),
 
           remark_search_key_id : $('#remark_search_key_id').val(),
+          co_id: $('#co_id').val(),
+          blooms_taxonomy_level_id: $('#blooms_taxonomy_level_id').val(),
 
           label0 : label0,
           label1 : label1,

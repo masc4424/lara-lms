@@ -433,6 +433,7 @@ $('.follow-btn').click(function () {
             if (response.user_has_followed) {
                 button.html('<small>Followed</small>');
                 button.addClass('badge bg-label-warning  p-2 px-3 rounded-pill text-warning');
+                button.removeClass('text-body');
             } else {
                 button.html('<small>Follow</small>');
                 button.removeClass('badge bg-label-warning p-2 px-3 rounded-pill text-warning');

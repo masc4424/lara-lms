@@ -25,6 +25,7 @@ use App\SemesterNatureModel;
 use App\AcademicStructModel;
 use App\FaqModel;
 use App\CommonModel;
+use App\CustomLinkModel;
 use App\PoModel;
 use App\PoAccountModel;
 use App\DegreeTypeModel;
@@ -36,7 +37,7 @@ class MasterSetupController extends Controller
 
   public function __construct()
   {
-    $this->permissions = ['master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_degree_type','master_setup_course_type','master_setup_semester_type','master_setup_award','master_setup_result_formate_header','master_setup_camera','master_setup_rfid','master_setup_routine_categories','master_setup_course_categories','All Permission'];
+    $this->permissions = ['master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_degree_type','master_setup_course_type','master_setup_semester_type','master_setup_award','master_setup_result_formate_header','master_setup_camera','master_setup_rfid','master_setup_external_link', 'master_setup_routine_categories','master_setup_course_categories','All Permission'];
   }
   
   /**
@@ -53,11 +54,7 @@ class MasterSetupController extends Controller
     if ($request->ajax()) {
       return $this->master_setup_data($request);
     }
-    $headers = DB::table('master_setup_header')
-        ->where('is_active', 'y')
-        ->where('master_setup_group_code', 'examination')
-        ->orderBy('ordering', 'asc')
-        ->get();
+    $headers = DB::table('master_setup_header')->where('is_active', 'y')->orderBy('ordering', 'asc')->get();
     $this->data['headers'] = [];
     foreach($headers as $key => $header)
     {
@@ -65,16 +62,31 @@ class MasterSetupController extends Controller
         $this->data['headers'][] = $header;
       }
     }
-
+    $group_head = [];
+    if(count($this->data['headers']) == 0){
+      return redirect()->back()->withErrors(trans('flash.NoPermission'));
+    } else {
+      foreach($this->data['headers'] as $head)
+      {
+        if(!in_array($head->master_setup_group_code,$group_head)) {
+          $group_head[] = $head->master_setup_group_code;
+        }
+      }
+    }
     $group_headers = DB::table('master_setup_header_group')->where('is_active','y')->orderBy('ordering','asc')->get();
     $this->data['group_headers'] = [];
     foreach($group_headers as $key1 => $group_header)
     {
+      if(in_array($group_header->group_code,$group_head))
+      {
         $this->data['group_headers'][] = $group_header;
+      }
+    }
+    if(count($this->data['group_headers']) == 0){
+      return redirect()->back()->withErrors(trans('flash.NoPermission'));
     }
     $this->data['code'] = $request->has('code') ? $request->get('code') : $this->data['headers'][0]->code;
     $this->data['group_code'] = $request->has('group_code') ? $request->get('group_code') : $this->data['group_headers'][0]->group_code;
-
     return view(theme_admin.'.master_setup.index',$this->data);
   }
 
@@ -217,7 +229,14 @@ class MasterSetupController extends Controller
        // ->orderBy('ampo.po_order', 'asc');
       }
       /////////////////////////////// End For CO PO Section ///////////////////////
+      else if($header_code=='master_setup_external_link'){
+        $results = DB::table('adm_mst_custom_link as cl')
+        ->where('cl.client_id', Auth::User()->client_id)
+        ->select('cl.*',
+          'cl.display_text AS name'
+      );
 
+      }
       else if($header_code=='master_setup_semester_type') {
         $results = app("App\\".$model_name)::leftJoin('adm_mst_semester_nature','adm_mst_semester_nature.semester_nature_id','adm_mst_semester_type.semester_nature_id')->where('adm_mst_semester_type.client_id', Auth::user()->client_id)->select(['adm_mst_semester_type.*','adm_mst_semester_nature.name as nature_name']);
       }
@@ -348,7 +367,8 @@ class MasterSetupController extends Controller
             }
         })*/
         ->addColumn('action', function($row) use($primary_key, $master_setup, $header_code,$ChildAccount,$ParentAccount){
-          $btn = '<div class="d-inline-block">
+          $delete_btn_class = ($header_code=='master_setup_section' && $row->is_default == 'y') ? 'd-none' : 'd-inline-block';
+          $btn = '<div class="'.$delete_btn_class.'">
             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
             <div class="dropdown-menu dropdown-menu-end m-0">';
 
@@ -471,6 +491,10 @@ class MasterSetupController extends Controller
                   $btn .='<a href="'.route("master_setup.details",[$master_setup->id,$row->$primary_key]).'" class="dropdown-item">View Details</a>';
                 }
 
+                if ($header_code == 'master_setup_partial_mark_rules') {
+                  $btn .= '<a href="' . route('partial_marks_set_rules.index', [$row->$primary_key]) . '" class="dropdown-item">Set Rules</a>';
+                } 
+
                 if($header_code=='master_setup_degree_type') {
                   $btn .='<a href="javascript:void(0);" class="dropdown-item form-open" data-action="'.route('master_setup.assignedCourseTypeToDegreeType',$row->$primary_key).'" data-title="Course Type Mapping">Course Type Mapping</a><div class="dropdown-divider"></div>';
                 }
@@ -545,20 +569,39 @@ class MasterSetupController extends Controller
 	{
 		if($request->isMethod('post')) {
 			$rule  =  array(
-				'name' => 'required',
+				// 'name' => 'required',
         'header_code' => 'required'
 			);
+      if($request->header_code == 'master_setup_external_link') {
+        $rule['display_text'] = 'required';
+        $rule['custom_link'] = 'required|url';
+      } else {
+          $rule['name'] = 'required';
+      }
 			$validator = Validator::make($request->all(),$rule);
+      if($request->header_code == 'master_setup_external_link') {
+        if(CustomLinkModel::where('client_id',Auth::User()->client_id)
+            ->where('display_text', $request->display_text)
+            ->exists())
+        {
+          $validator->after(function ($validator){
+            $validator->errors()->add('display_text', 'Name already exist');
+          });
+        }
+      }
 			if($validator->fails()) {
 				return \Response::json(['errors'=>$validator->errors()]);
 			} else {
 				DB::beginTransaction();
 				try {
 					$input = array(
-						'name'        		    => $request->name,
+						// 'name'        		    => $request->name,
 						'client_id'						=> Auth::User()->client_id,
 						'created_by'					=> Auth::User()->id	
 					);
+          if($request->header_code != 'master_setup_external_link') {
+              $input['name'] = $request->name;
+          }
           if($request->header_code == 'master_setup_course_type')
           {
             $input['is_elective'] = $request->has('is_elective') ? 'y' : 'n';
@@ -577,6 +620,17 @@ class MasterSetupController extends Controller
           {
             $input['semester_nature_id'] = $request->semester_nature_id;
           }
+          if($request->header_code == 'master_setup_external_link') {
+            $input['display_text'] = $request->display_text;
+            $input['custom_link'] = $request->custom_link;
+            $input['set_color'] = $request->colorOptions;
+            $input['is_student'] = $request->has('is_student') ? 'y' : 'n';
+            $input['is_teacher'] = $request->has('is_teacher') ? 'y' : 'n';
+            $input['is_admin'] = $request->has('is_admin') ? 'y' : 'n';
+            $input['is_active'] = $request->has('is_active') ? 'y' : 'n';
+            
+         }
+
           $master_setup = DB::table('master_setup_header')->where('code',$request->header_code)->first();
           $model_name = $master_setup->model_name;
 					$data = app("App\\".$model_name)::create($input);
@@ -617,10 +671,26 @@ class MasterSetupController extends Controller
     $model_name = $master_setup->model_name;
 		if($request->isMethod('post')) { 
 			$rule  =  array(
-				'name' => 'required',
+				// 'name' => 'required',
         'header_code' => 'required'
 			);
+      if($header_code == 'master_setup_external_link') {
+        $rule['display_text'] = 'required';
+        $rule['custom_link'] = 'required|url';
+      } else {
+          $rule['name'] = 'required';
+      }
 			$validator = Validator::make($request->all(),$rule);
+      // if($request->header_code == 'master_setup_external_link') {
+      //   if(CustomLinkModel::where('client_id',Auth::User()->client_id)
+      //       ->where('display_text', $request->display_text)
+      //       ->exists())
+      //   {
+      //     $validator->after(function ($validator){
+      //       $validator->errors()->add('display_text', 'Name already exist');
+      //     });
+      //   }
+      // }
 			if($validator->fails()) {
 				return \Response::json(['errors'=>$validator->errors()]);
 			} else {
@@ -628,9 +698,12 @@ class MasterSetupController extends Controller
 				try {
 					$data = app("App\\".$model_name)::findOrFail($id);
 					$input = array(
-						'name'        		    => $request->name,
+						// 'name'        		    => $request->name,
 						'updated_by'					=> Auth::User()->id	
 					);
+          if($header_code != 'master_setup_external_link') {
+            $input['name'] = $request->name;
+          }
           if($request->header_code == 'master_setup_question_type')
           {
             $input['question_type_id'] = !empty($request->question_type_id) ? $request->question_type_id : 5;
@@ -648,7 +721,17 @@ class MasterSetupController extends Controller
           if($request->header_code == 'master_setup_course_type')
           {
             $input['is_elective'] = $request->has('is_elective') ? 'y' : 'n';
-          }   
+          }  
+          if($header_code == 'master_setup_external_link') {
+            $input['display_text'] = $request->display_text;
+            $input['custom_link'] = $request->custom_link;
+            $input['set_color'] = $request->colorOptions;
+            $input['is_student'] = $request->has('is_student') ? 'y' : 'n';
+            $input['is_teacher'] = $request->has('is_teacher') ? 'y' : 'n';
+            $input['is_admin'] = $request->has('is_admin') ? 'y' : 'n';
+            $input['is_active'] = $request->has('is_active') ? 'y' : 'n';
+          }
+
 					$data->update($input);
 					DB::commit();
 					return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>$master_setup->name]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$data->name])]);

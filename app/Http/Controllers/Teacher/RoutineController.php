@@ -50,7 +50,7 @@ class RoutineController extends Controller
       $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
       
       $this->data['courses'] = Course::getClientCourse();
-      $this->data['terms'] = Terms::getClientTerms();
+      $this->data['terms'] = Terms::getTermsByLoggedInUser();
       
       return view(view_teacher.'.routine.index',$this->data);
     }

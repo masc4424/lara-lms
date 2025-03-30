@@ -30,6 +30,7 @@ use App\Models\ForumPostComment;
 use App\Models\ForumPostCommentLikeDetails;
 use App\Models\ForumPostFollowDetails;
 use App\Models\ForumCommentPin;
+use App\Models\ForumHead;
 use App\CommonModel;
 use App\Models\User;
 use App\Models\UniversityProgramCourseSemesterModel;
@@ -54,7 +55,9 @@ class DiscussionController extends Controller
     
         $query = ForumPost::select('adm_forum_post.*', 'users.full_name as created_by_name', 'users.user_img')
             ->join('users', 'users.id', '=', 'adm_forum_post.created_by')
+            ->join('adm_tran_forum_head','adm_tran_forum_head.forum_post_id','=','adm_forum_post.forum_post_id')
             ->where('adm_forum_post.client_id', $clientId)
+            ->where('adm_tran_forum_head.course_id',null)
             ->orderBy('adm_forum_post.created_at', 'desc');
 
     
@@ -492,6 +495,23 @@ class DiscussionController extends Controller
                     'created_by' => Auth::id(),
                     'client_id' => Auth::user()->client_id
                 ]);
+                ForumHead::create([
+                    'forum_post_id' => $insertId,
+                    'client_id' => Auth::user()->client_id,
+                    'program_id' => $request->program_id ?? null,
+                    'course_id' => $request->course_id ?? null,
+                    'term_id' => $request->term_id ?? null,
+                    'academic_group_id' => $request->academic_group_id ?? null,
+                    'academic_struct_id' => $request->academic_struct_id ?? null,
+                    'section_id' => $request->section_id ?? null,
+                    'publish_on' => $request->publish_on ?? null,
+                    'expires_on' => $request->expires_on ?? null,
+                    'is_active' => $request->is_active ?? 1,
+                    'created_by' => Auth::id(),
+                    'updated_by' => Auth::id(),
+                    'university_program_id' => $request->university_program_id ?? null
+                ]);
+    
 
                 ActivityLog::create_activity_log('create', 'discussion forum', $insertId);
 
@@ -1155,6 +1175,7 @@ class DiscussionController extends Controller
             ForumPostCommentLikeDetails::where('forum_post_id', $forumPostId)->delete();
 
             ForumPostComment::where('forum_post_id', $forumPostId)->delete();
+            ForumHead::where('forum_post_id', $forumPostId)->delete();
 
             $forumPost = ForumPost::findOrFail($forumPostId);
             $forumPost->delete();
