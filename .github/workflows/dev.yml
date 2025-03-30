@@ -16,19 +16,7 @@ jobs:
       - name: Checkout the files
         uses: actions/checkout@v4
 
-      - name: Install OpenVPN
-        run: sudo apt-get update && sudo apt-get install -y openvpn
-
-      - name: Decode and save VPN configuration
-        run: |
-          echo "${{ secrets.VPN_CONFIG }}" | base64 --decode > vpn-config.ovpn
-
-      - name: Connect to VPN
-        run: |
-          sudo openvpn --config vpn-config.ovpn --daemon --log /tmp/openvpn.log
-          sleep 10  # Wait for VPN to establish connection
-
-      - name: Check VPN Connection
+      - name: Verify VPN Connection
         run: ip a  # List network interfaces to verify VPN is connected or not
 
       - name: Deploy to EC2
@@ -38,7 +26,4 @@ jobs:
           REMOTE_HOST: ${{ secrets.EC2_HOST }}
           REMOTE_USER: ${{ secrets.EC2_USERNAME }}
           TARGET: ${{ secrets.TARGET_DIR_DEV }}
-
-      - name: Disconnect VPN
-        run: sudo pkill openvpn
 
