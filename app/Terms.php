@@ -152,6 +152,18 @@ class Terms extends Model
     return $result;
   }
 
+  public static function getTermsByLoggedInUser()
+  {
+      return Course::join('adm_trn_course_user as cu', 'cu.course_id', 'courses.id')
+                  ->join('adm_trn_term as t', 't.term_id', 'cu.term_id')
+                  ->select(['t.term_id', 't.term_name'])
+                  ->where('cu.user_id', Auth::User()->id)
+                  ->where('t.client_id', Auth::User()->client_id)
+                  ->where('t.is_active', 'y')
+                  ->groupBy('t.term_id')
+                  ->get();
+  }
+
   
 
 }

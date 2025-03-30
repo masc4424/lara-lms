@@ -36,7 +36,11 @@ class ExaminationResultDetailsModel extends Model
 				se.student_id,
 				q.question_id,
 				q.question_type_id,
-				CASE WHEN CONVERT(CAST(ans1 as BINARY) USING utf8) IS NOT NULL 
+				CASE WHEN CONVERT(CAST(ans1 as BINARY) USING utf8) IS NOT NULL
+                OR CONVERT(CAST(ans2 as BINARY) USING utf8) IS NOT NULL
+                OR CONVERT(CAST(ans3 as BINARY) USING utf8) IS NOT NULL
+                OR CONVERT(CAST(ans4 as BINARY) USING utf8) IS NOT NULL
+                OR CONVERT(CAST(ans5 as BINARY) USING utf8) IS NOT NULL
                 THEN 
 				CASE WHEN(
 						q.question_type_id IN(5, 7) AND FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_option_value as BINARY) USING utf8))
@@ -233,7 +237,7 @@ SELECT t1.*
             )),1,0
         )
     +
-     if(t1.ans1 is NOT null AND
+     if(t1.ans3 is NOT null AND
     FIND_IN_SET(
             CONVERT(
                 CAST(t1.ans3 AS BINARY) USING utf8mb4
@@ -243,7 +247,7 @@ SELECT t1.*
             )),1,0
         ) 
       + 
-     if(t1.ans1 is NOT null AND
+     if(t1.ans4 is NOT null AND
     FIND_IN_SET(
             CONVERT(
                 CAST(t1.ans4 AS BINARY) USING utf8mb4
@@ -470,7 +474,11 @@ FROM
 				se.student_id,
 				q.question_id,
 				q.question_type_id,
-				CASE WHEN CONVERT(CAST(ans1 as BINARY) USING utf8) IS NOT NULL 
+				CASE WHEN CONVERT(CAST(ans1 as BINARY) USING utf8) IS NOT NULL
+                OR CONVERT(CAST(ans2 as BINARY) USING utf8) IS NOT NULL
+                OR CONVERT(CAST(ans3 as BINARY) USING utf8) IS NOT NULL
+                OR CONVERT(CAST(ans4 as BINARY) USING utf8) IS NOT NULL
+                OR CONVERT(CAST(ans5 as BINARY) USING utf8) IS NOT NULL
                 THEN 
 				CASE WHEN(
 						q.question_type_id IN(5, 7) AND FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_option_value as BINARY) USING utf8))
@@ -664,7 +672,7 @@ SELECT t1.*
             )),1,0
         )
     +
-     if(t1.ans1 is NOT null AND
+     if(t1.ans3 is NOT null AND
     FIND_IN_SET(
             CONVERT(
                 CAST(t1.ans3 AS BINARY) USING utf8mb4
@@ -674,7 +682,7 @@ SELECT t1.*
             )),1,0
         ) 
       + 
-     if(t1.ans1 is NOT null AND
+     if(t1.ans4 is NOT null AND
     FIND_IN_SET(
             CONVERT(
                 CAST(t1.ans4 AS BINARY) USING utf8mb4
@@ -874,7 +882,11 @@ FROM
 				se.student_id,
 				q.question_id,
 				q.question_type_id,
-				CASE WHEN CONVERT(CAST(ans1 as BINARY) USING utf8) IS NOT NULL 
+				CASE WHEN CONVERT(CAST(ans1 as BINARY) USING utf8) IS NOT NULL
+                OR CONVERT(CAST(ans2 as BINARY) USING utf8) IS NOT NULL
+                OR CONVERT(CAST(ans3 as BINARY) USING utf8) IS NOT NULL
+                OR CONVERT(CAST(ans4 as BINARY) USING utf8) IS NOT NULL
+                OR CONVERT(CAST(ans5 as BINARY) USING utf8) IS NOT NULL
                 THEN 
 				CASE WHEN(
 						q.question_type_id IN(5, 7) AND FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_option_value as BINARY) USING utf8))
@@ -1069,7 +1081,7 @@ SELECT t1.*
             )),1,0
         )
     +
-     if(t1.ans1 is NOT null AND
+     if(t1.ans3 is NOT null AND
     FIND_IN_SET(
             CONVERT(
                 CAST(t1.ans3 AS BINARY) USING utf8mb4
@@ -1079,7 +1091,7 @@ SELECT t1.*
             )),1,0
         ) 
       + 
-     if(t1.ans1 is NOT null AND
+     if(t1.ans4 is NOT null AND
     FIND_IN_SET(
             CONVERT(
                 CAST(t1.ans4 AS BINARY) USING utf8mb4

@@ -18,6 +18,7 @@ return [
     '500_error_message' => 'Internal Server error',
     'from' => 'from',
     'to' => 'to',
+    'internet_connection' => "Oops, looks like there's a hiccup 😅 Check your internet connection !"
 
 ];
  

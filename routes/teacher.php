@@ -195,6 +195,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 
 			Route::any('/active_course_copo_add/{id}','CourseCoPoController@active_course_copo_add')->name('teacher.course.active_course_copo_add')->where('id', '[0-9]+');
+      Route::any('/active_course_copo_edit/{id}/{course_id}','CourseCoPoController@active_course_copo_edit')->name('teacher.course.active_course_copo_edit')->where('id', '[0-9]+');
 
 			
 			

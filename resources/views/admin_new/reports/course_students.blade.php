@@ -77,7 +77,7 @@
           <td>{{$r_data->total_students}}</td>
           <td>
           @if(permissionCheck(['admin_report_course_student_lists', 'All Permission']))
-            <a href="{{route('reports.course_student_lists',[$r_data->course_id])}}?section_id={{$r_data->section_id}}" class="btn btn-icon btn-label-primary waves-effect">
+            <a href="{{route('reports.course_student_lists',[$r_data->course_id])}}?section_id={{$r_data->section_id}}" class="btn btn-icon btn-label-primary waves-effect d-flex">
               <span class="ti ti-arrow-right"></span>
             </a>
           @endif

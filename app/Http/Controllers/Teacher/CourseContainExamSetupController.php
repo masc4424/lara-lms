@@ -337,9 +337,9 @@ class CourseContainExamSetupController extends Controller
         'exam_template_type' => 'required',
         'name' => 'required',
         //'schedule_type' => 'required',
-        'is_graded_exam' => 'required',
+        //'is_graded_exam' => 'required',
         'question_navigation' => 'required',
-        'shuffle_question' => 'required',
+        // 'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
       ]);
 
@@ -401,7 +401,7 @@ class CourseContainExamSetupController extends Controller
     			'description'=>$request->input('description'),
     			'question_navigation'=>$request->input('question_navigation'),
     			
-          'shuffle_question'=> $request->input('shuffle_question'),
+          'shuffle_question' => $request->input('shuffle_question', 'n'),
     			'exam_review_by_student'=>'y',
 
           'have_grace_time'=>!empty($request->input('have_grace_time'))?$request->input('have_grace_time'):'off',
@@ -528,7 +528,7 @@ class CourseContainExamSetupController extends Controller
         }
       }
       catch(\Throwable  $e){ 
-        //dd($e);
+        // dd($e);
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
         //return redirect(Route('teacher.course_contain_exam_setup'));
@@ -824,7 +824,7 @@ class CourseContainExamSetupController extends Controller
         'exam_template_type' => 'required',
         'name' => 'required',
         //'schedule_type' => 'required',
-        'is_graded_exam' => 'required',
+        //'is_graded_exam' => 'required',
         'question_navigation' => 'required',
         'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
@@ -1112,7 +1112,7 @@ class CourseContainExamSetupController extends Controller
         'examination_name_id' => 'required',
         'exam_template_type' => 'required',
         'name' => 'required',
-        'is_graded_exam' => 'required',
+        //'is_graded_exam' => 'required',
         //'attachment_allow_for_subjective_exam' => 'required',
         'question_navigation' => 'required',
         'exam_review_by_student' => 'required',
@@ -2829,7 +2829,8 @@ class CourseContainExamSetupController extends Controller
 
 				//$programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,tqt.marks')->get();
 
-        $programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,if('.$marks.' <> 100,'.$marks.',tqt.marks) as marks')->get(); 
+        $programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,if('.$marks.' <> 100,'.$marks.',tqt.marks) as marks'); 
+        $programs = $programs->groupBy('tqt.question_id');
 
 	      //dd($programs);
 
@@ -2964,7 +2965,8 @@ class CourseContainExamSetupController extends Controller
         }
 
 
-        $programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,eq.examination_question_id,eq.weightage as marks')->get(); //tqt.marks,
+        $programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,eq.examination_question_id,eq.weightage as marks'); //tqt.marks,
+        $programs = $programs->groupBy('tqt.question_id');
 
 
 
