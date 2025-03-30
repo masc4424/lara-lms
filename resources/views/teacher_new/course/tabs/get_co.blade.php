@@ -23,6 +23,19 @@
                 <label class="form-label" for="detail">Description <span class="text-danger">*</span></label>
                 <textarea rows="2" class="form-control " id="description" placeholder="Start writing here..." name="description[]" required>{{$co->description}}</textarea>
               </div>
+
+              <div class="form-group mb-3">
+                <label class="form-label" for="detail">Blooms Taxonomy for this CO</label>
+                <div class="col-md-4">
+                  <select class="form-select select2" id="btl_{{$coun}}" name="btl[{{$coun}}][]" data-row="{{$coun}}" multiple data-placeholder="No Data Selected">
+                      @foreach($blooms_taxonomy_levels as $blooms_taxonomy_level)
+                      <option value="{{$blooms_taxonomy_level->blooms_taxonomy_level_id}}" >{{$blooms_taxonomy_level->name}}</option>
+                      @endforeach
+                    </select>  
+                </div>
+              </div>
+
+
             </div>
         </div>
       </div>
