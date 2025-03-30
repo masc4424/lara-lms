@@ -117,7 +117,7 @@
               </td>
               <td><div class="d-flex justify-content-start align-items-center">{{$value->total_publish}} <sub>/{{$value->total_content}}</sub></div></td>
               <td><div class="d-flex justify-content-start align-items-center">{{$value->total_unpublish}} <sub>/{{$value->total_content}}</sub></div></td>
-              <td><div class="d-flex justify-content-start align-items-center">{{Carbon\Carbon::parse('2023-10-12')->diffForHumans()}}</div></td>
+              <td><div class="d-flex justify-content-start align-items-center">{{ Carbon\Carbon::parse($value->last_updated)->diffForHumans() }}</div></td>
             </tr>
             @endforeach
           

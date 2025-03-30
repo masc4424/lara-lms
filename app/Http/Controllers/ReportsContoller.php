@@ -84,7 +84,12 @@ class ReportsContoller extends Controller
             $costom_condition .= " AND ec.exam_template_type ='".$request->input('exam_template_type')."' ";
 
         }
+        if($request->input('exam_type_id'))
+        {
 
+            $costom_condition .= " AND c.examination_name_id ='".$request->input('exam_type_id')."' ";
+
+        }
         if($request->input('status')) {
             switch($request->input('status')) {
                 case '1': // Running
@@ -113,15 +118,8 @@ class ReportsContoller extends Controller
 
         SELECT
         c.examination_id,
-        IF(
-        c.exam_type = 'e',
-        'Examination',
-        IF(
-        c.exam_type = 'q',
-        'Quiz',
-        'Assessment'
-        )
-        ) AS exam_type,
+        en.name AS exam_type,
+        
         c.start_time,
         c.end_at,
         case
@@ -147,6 +145,7 @@ class ReportsContoller extends Controller
         sum(cd.total_number_question) as total_number_question 
         FROM
         adm_tran_examination AS c
+        JOIN adm_mst_examination_name AS en ON en.examination_name_id = c.examination_name_id
         JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id = c.exam_configuration_id
         JOIN adm_mst_examination_configuration_details as cd on cd.examination_configuration_id = ec.examination_configuration_id
 
@@ -617,7 +616,8 @@ ON
                 c.course_code,
                 COUNT(cc.course_content_id) AS total_content,
                 SUM(if(cscs.is_active = 'y',1,0)) as total_publish,
-                SUM(if(cscs.is_active = 'n',1,0)) as total_unpublish
+                SUM(if(cscs.is_active = 'n',1,0)) as total_unpublish,
+                MAX(cscs.updated_at) AS last_updated
                 FROM
                 `adm_trn_course_user` AS cs
                 JOIN courses AS c
@@ -2470,7 +2470,7 @@ ON
     ,c.title 
     ,se.name as section 
     ,p.name as program 
-    ,count(sa.student_id) as number_student 
+    ,count(DISTINCT sa.student_id) as number_student 
     FROM `adm_trn_student_attendence` as sa 
     JOIN adm_tran_routine as r on r.routine_id = sa.routine_id 
     JOIN courses as c on c.id = r.course_id -- and c.program_id = r.program_id 
