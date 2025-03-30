@@ -50,15 +50,15 @@ class ImageHelper
 
     if(!empty($unlink_filename))
     {
-    if($use_s3=='y') {
-      if(Storage::disk('s3')->exists($aws_sub_bucket.'/'.$directory.'/'.$unlink_filename)) {
-        //Storage::disk('s3')->delete($aws_sub_bucket.'/'.$directory.'/'.$unlink_filename);
+      if($use_s3=='y') {
+        if(Storage::disk('s3')->exists($aws_sub_bucket.'/'.$directory.'/'.$unlink_filename)) {
+          //Storage::disk('s3')->delete($aws_sub_bucket.'/'.$directory.'/'.$unlink_filename);
+        }
+      } else {
+        if (file_exists($directory . '/' . $unlink_filename)) {
+          unlink($directory . '/' . $unlink_filename);
+        }
       }
-    } else {
-      if (file_exists($directory . '/' . $unlink_filename)) {
-        unlink($directory . '/' . $unlink_filename);
-      }
-    }
     }
     // File extension
     $extension = $file->getClientOriginalExtension();
@@ -145,7 +145,6 @@ class ImageHelper
         if(Storage::disk('s3')->exists($aws_sub_bucket.'/'.$folder.'/'.$unlink_filename)) {
           //Storage::disk('s3')->delete($aws_sub_bucket.'/'.$folder.'/'.$unlink_filename);
         }
-        
       } else {
         if(file_exists(public_path('lms_media').'/'.$folder.'/'.$unlink_filename)){
           unlink(public_path('lms_media').'/'.$folder.'/'.$unlink_filename);
@@ -172,6 +171,23 @@ class ImageHelper
     }
   }
 
+  public static function file_get_content($folder,$filename=NULL) 
+  {
+    $use_s3 = checkMailConfiguration('enable_s3_configuration');
+    $aws_sub_bucket = checkMailConfiguration('s3_sub_bucket');
+    if(!empty($filename))
+    {
+      if($use_s3=='y') {
+        if(Storage::disk('s3')->exists($aws_sub_bucket.'/'.$folder.'/'.$filename)) {
+          return Storage::disk('s3')->temporaryUrl($aws_sub_bucket.'/'.$folder.'/'.$filename, now()->addMinutes(10));
+        }
+      } else {
+        if(file_exists(public_path('lms_media').'/'.$folder.'/'.$filename)){
+          return AWS_PATH_SHOW.'/'.$folder.'/'. $filename;
+        }
+      }
+    }
+  }
 
   public static function video_file_upload($file,$folder,$filename=NULL) 
   {
@@ -204,6 +220,31 @@ class ImageHelper
         file_put_contents($publicPath, $file);
     }
     return $filename;
+  }
+
+  public static function file_reupload_without_s3($file, $directory, $original_filename, $unlink_filename=NULL)
+  {
+    if(!empty($unlink_filename) && file_exists($directory . '/' . $unlink_filename)) {
+      unlink($directory . '/' . $unlink_filename);
+    }
+    
+    // File Name
+    $filename = $original_filename;
+    $location = public_path('lms_media').'/'.$directory.'/';
+    $file->move($location,$filename);
+    return $filename;
+  }
+
+  public static function remote_file_exists($url) 
+  {
+    $ch = curl_init($url);
+    curl_setopt($ch, CURLOPT_NOBODY, true);
+    curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+    curl_setopt($ch, CURLOPT_TIMEOUT, 10);
+    curl_exec($ch);
+    $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+    return $http_code == 200;
   }
     
 }

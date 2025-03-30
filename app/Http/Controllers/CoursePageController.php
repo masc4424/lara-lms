@@ -20,6 +20,7 @@ use Cookie;
 use App\CoursePageModel;
 use App\Course;
 use App\Terms;
+use App\Models\ActivityLog;
 use Carbon\Carbon;
 
 
@@ -89,8 +90,8 @@ class CoursePageController extends Controller
       $this->data['row'] = Course::find($id);
       $this->data['title'] = __('adminstaticword.Pages');
       $this->data['custom_js'] = 'course_pages.js';
-      $this->data['tab_content'] = view(view_admin.'.course.tabs.pages', $this->data)->render();
-      return view(view_admin.'.course.form', $this->data);
+      $this->data['tab_content'] = view(theme_admin.'.course.tabs.pages', $this->data)->render();
+      return view(theme_admin.'.course.form', $this->data);
     }
   }
 
@@ -101,7 +102,7 @@ class CoursePageController extends Controller
     $this->data['title'] = __('adminstaticword.Edit').' '.__('adminstaticword.Pages');
     $this->data['parent_title'] = __('adminstaticword.Pages');
     $this->data['route_list'] = route('course.page',$request->course_id);
-    return view(view_admin.'.course.viewpage', $this->data);
+    return view(theme_admin.'.course.viewpage', $this->data);
   }
   
   public function create(Request $request, $id)
@@ -127,6 +128,9 @@ class CoursePageController extends Controller
           $input['publish_on'] = Carbon::createFromFormat('d-m-Y',$request->publish_on)->format('Y-m-d');
           $data = CoursePageModel::create($input);
           $data->save();
+          $insertId = $data->course_page_id;
+          ActivityLog::create_activity_log('create', 'Course Page', $insertId);
+
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Course')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->title])]);
         }
@@ -137,7 +141,7 @@ class CoursePageController extends Controller
       }
     } else {
       $this->data['id'] = $id;
-      $formHtml = view(view_admin.'.course.tabs.form_page', $this->data)->render();
+      $formHtml = view(theme_admin.'.course.tabs.form_page', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('course.create_page', $id)]);
     }
     
@@ -165,6 +169,8 @@ class CoursePageController extends Controller
           $input['course_id'] = $id;
           $input['publish_on'] = Carbon::createFromFormat('d-m-Y',$request->publish_on)->format('Y-m-d');
           $data->update($input);
+          ActivityLog::create_activity_log('update', 'Course Page', $pid);
+
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Page')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$data->title])]);
         }
@@ -176,7 +182,7 @@ class CoursePageController extends Controller
     } else {
       $this->data['id'] = $id;
       $this->data['row'] = CoursePageModel::findOrFail($pid);
-      $formHtml = view(view_admin.'.course.tabs.form_page', $this->data)->render();
+      $formHtml = view(theme_admin.'.course.tabs.form_page', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('course.update_page', [$id, $pid])]);
     }
   }
@@ -201,6 +207,8 @@ class CoursePageController extends Controller
               $data = CoursePageModel::findOrFail($request->id);
               $data->is_active = $request->status;
               $data->save();
+              ActivityLog::create_activity_log('change status', 'Course Page', $request->id);
+
               DB::commit();
 							$status_change = ['module'=>__('adminstaticword.Page'),'title'=>$data->title];
               return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
@@ -223,6 +231,8 @@ class CoursePageController extends Controller
           
           $old_data = $data;
           $data->delete();
+          ActivityLog::create_activity_log('delete', 'Course Page', $pid);
+
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Page')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
       }   

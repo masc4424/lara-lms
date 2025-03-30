@@ -145,7 +145,8 @@
           <td>{{$value->prasent}}<sub>/{{$value->total_class}}</sub></td>
           <td>75%</td>
           <td>
-            <a class="btn btn-outline-primary" href="{{ route('student.course.content', ['id' => $value->id]) }}">
+            <!-- <a class="btn btn-outline-primary" href="{{ route('student.course.content', ['id' => $value->id]) }}"> -->
+            <a class="btn btn-outline-primary" href="{{ route('student.myclass.completed.index') }}">
               View
             </a>
           </td>

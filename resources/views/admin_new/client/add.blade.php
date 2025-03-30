@@ -95,7 +95,7 @@
 
                 <div class="col-12 col-md-6">
                   <label class="form-label mb-0" for="code">{{ __('adminstaticword.Code') }}:<sup class="redstar">*</sup></label>
-                  <input value="{{ old('code')}}"  name="code" type="text" class="form-control" placeholder="" disabled />
+                  <input value="{{ old('code')}}"  name="code" type="text" class="form-control" placeholder="" />
                 </div>
 
                 <div class="col-12 col-md-6">
@@ -151,6 +151,13 @@
                   <label class="form-label mb-0" for="copyright">{{ __('adminstaticword.copyright') }}:</label>
                   <input value="{{ old('copyright')}}"  name="copyright" type="text" class="form-control" placeholder="" />
                 </div>
+
+                @if(permissionCheck(['sub_domain','All Permission']))
+                  <div class="col-12 col-md-6">
+                    <label class="form-label mb-0" for="domain">{{ __('adminstaticword.Domain') }}:</label>
+                    <input value="{{ old('domain')}}" name="domain" type="text" class="form-control" placeholder="" />
+                  </div>
+                @endif
               </div>  
 
               <div class="col-md-3 col-12">

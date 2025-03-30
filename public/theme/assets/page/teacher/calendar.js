@@ -179,7 +179,7 @@ $( document ).ready(function() {
       let endDiff = moment().diff(eventToUpdate.end, 'minutes');
       if(eventToUpdate.extendedProps.routine_type=='on') {
         if(startDiff>=0 && endDiff<=0) {
-          btnJoin.innerHTML = '<a href="'+eventToUpdate.extendedProps.joinLink+'" class="btn btn-primary btn-sm btn-toggle-sidebar waves-effect waves-light me-2" target="_blank">Join</a>';
+          btnJoin.innerHTML = '<button href="" class="btn btn-primary btn-sm btn-toggle-sidebar waves-effect waves-light me-2" id="joinMeetZoomcalender" data-routine_id="'+eventToUpdate.id+'">Join</button>';
         } else if(endDiff>0 && routineCategory=='Class') {
           if(eventToUpdate.extendedProps.is_conducted=='n') {
             btnJoin.innerHTML = '<button class="btn btn-primary btn-sm waves-effect waves-light me-2">Not Conducted</button>';
@@ -201,8 +201,8 @@ $( document ).ready(function() {
         eventInstructor.innerHTML = '<hr style="opacity:0.5"><h6><i class="ti ti-user me-1"></i> '+eventToUpdate.extendedProps.instructor_full_name+' (Organizer)</h6>';
       }
       eventProgram.innerHTML = '';
-      if(eventToUpdate.extendedProps.program_name) {
-        eventProgram.innerHTML = eventToUpdate.extendedProps.program_name;
+      if(eventToUpdate.extendedProps.term_name) {
+        eventProgram.innerHTML = eventToUpdate.extendedProps.term_name;
       }
       eventCourse.innerHTML = '';
       if(eventToUpdate.extendedProps.course_name) {
@@ -633,10 +633,17 @@ $( document ).ready(function() {
 
   // View Recording
   // ------------------------------------------------
-  $(document).on('click','.btn-view-recording-event', function() {
-    console.log($(this).data('id'));
-    toastr.error("Sorry! Recorded video does not exists");
-  })
+  $(document).on('click', '.btn-view-recording-event', function() {
+    var routineId = $(this).data('id'); // Get routine ID
+    console.log(routineId);
+
+    if (!routineId) {
+        toastr.error("Sorry! Recorded video does not exist");
+    } else {
+        // Redirect to the play recording route
+        window.location.href = '/teacher/myclass/completed/play_recording/' + routineId;
+    }
+  });
 
   $(function () {
     loadSelect2()

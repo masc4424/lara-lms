@@ -9,6 +9,7 @@
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.min.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.min.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/bootstrap-daterangepicker/bootstrap-daterangepicker.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.min.css")}}' />
 @endsection
 <!-- Page CSS -->
 @section('body')
@@ -193,7 +194,7 @@ use Carbon\Carbon;
     <div class="card mb-2">
       @if($announcement_list->isNotEmpty())
         <div class="card-datatable table-responsive">
-            <table class="datatables-ajax table">
+            <table class="dataTable table">
               <thead>
                 <tr>
                   <th>{{ __('adminstaticword.Title') }}</th>
@@ -321,6 +322,7 @@ use Carbon\Carbon;
     <script src='{{asset(theme."assets/vendor/libs/moment/moment.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables-bootstrap5.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/bootstrap-daterangepicker/bootstrap-daterangepicker.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
 @endsection
 @section('scripts')
   <script>

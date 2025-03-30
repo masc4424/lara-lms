@@ -42,14 +42,14 @@
             <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Student') }} {{ __('adminstaticword.Name') }} </label>
-                <input type="text" id="c1" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Student') }} {{ __('adminstaticword.Name') }}" name="c1"  @if(!empty($row->c1)) value="{{$row->c1}}" @else value="{{old('c1')}}" @endif />
+                <input type="text" id="c1" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Student') }} {{ __('adminstaticword.Name') }}" name="c1"  @if(!empty($row->c1)) value="{{$row->c1}}" @else value="{{old('c1')}}" @endif required   />
               </div>
             </div>
 
             <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Email') }} </label>
-                <input type="text" id="c2" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Email') }}" name="c2" @if(!empty($row->c2)) value="{{$row->c2}}" @else value="{{old('c2')}}" @endif />
+                <input type="text" id="c2" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Email') }}" name="c2" @if(!empty($row->c2)) value="{{$row->c2}}" @else value="{{old('c2')}}" @endif required />
               </div>
             </div>
 
@@ -74,7 +74,7 @@
                 <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.promoted_from') }} {{ __('adminstaticword.Semester') }}</label>
                 <div class="form-group mb-2">
                   <select id="c4" name="c4" class="form-select select2" data-allow-clear="true" data-placeholder="Select a template" >
-                    <option value="">Select a Semester</option>
+                    <option value="">Select a {{ __('adminstaticword.Semester') }}</option>
                     @if($semester)
                     @foreach($semester as $val)
                     <option value="{{$val->name}}" {{$val->name == $row->c4 ? 'selected="selected"' : ''}}>{{$val->name}}</option>
@@ -90,7 +90,7 @@
                 <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.promoted_to') }} {{ __('adminstaticword.Semester') }}</label>
                 <div class="form-group mb-2">
                   <select id="c5" name="c5" class="form-select select2" data-allow-clear="true" data-placeholder="Select a template" >
-                    <option value="">Select a Semester</option>
+                    <option value="">Select a {{ __('adminstaticword.Semester') }}</option>
                     @if($semester)
                     @foreach($semester as $val)
                     <option value="{{$val->name}}" {{$val->name == $row->c5 ? 'selected="selected"' : ''}}>{{$val->name}}</option>

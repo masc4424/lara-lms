@@ -1,6 +1,6 @@
 @extends(view_admin.'/layouts.master')
 @section('parent_url', route('schedule_exam_setup.exampaperallotment'))
-@section('parent_title', __('adminstaticword.Examination').' '. __('adminstaticword.Center'))
+@section('parent_title', __('adminstaticword.Assigned').' '. __('adminstaticword.Evaluator'))
 @section('title',$per_info->name)
 @section('body')
 
@@ -58,7 +58,7 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-2">
-      <h5 class="card-header">{{__('adminstaticword.Assign')}} {{__('adminstaticword.User')}}</h5>
+      <h5 class="card-header">{{__('adminstaticword.Assign')}} {{__('adminstaticword.Evaluator')}}</h5>
     </div>
   </div>
 </div>

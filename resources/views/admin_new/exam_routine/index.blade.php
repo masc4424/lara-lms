@@ -10,6 +10,12 @@
 @section('title', __('adminstaticword.Examination').' '. __('adminstaticword.Routine'))
 @section('stylesheets')
 <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/pages/app-calendar.css")}}' />
+<style>
+  .fc-disabled-day {
+    background: #e4dddd;
+    opacity: .6;
+  }
+</style>
 @endsection
 
 @section('body')
@@ -44,22 +50,12 @@
 </div>
 @endif
 
-<div class="row g-2">
+{{-- <div class="row g-2">
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="program" name="program" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Examination Shedule">
-        <option value="">Examination Shedule</option>
-        @foreach($programs as $program)
-        <option value="{{$program->program_id}}">{{$program->name}}</option>
-        @endforeach
-      </select>
-    </div>
-  </div>
-  <div class="col-md-2 mb-3">
-    <div class="form-group">
-      <select id="course" name="course" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Program">
+      <select id="course" name="course" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Courses">
 
-        <option value="">Program</option>
+        <option value="">Course</option>
 
         @foreach($courses as $key=>$value)
 
@@ -69,43 +65,8 @@
       </select>
     </div>
   </div>
-  <div class="col-md-2 mb-3">
-    <div class="form-group">
-      <select id="section" name="section" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Department" >
-        <option value="">Department</option>
 
-        @foreach($sections as $key=>$value)
-        
-        <option value="{{$value->section_id}}">{{$value->name}}</option>
-
-        @endforeach
-
-      </select>
-    </div>
-  </div>
-  <div class="col-md-2 mb-3">
-    <div class="form-group">
-      <select id="teacher" name="teacher" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Semester">
-        <option value="">Semester</option>
-        @foreach($teachers as $teacher)
-        <option value="{{$teacher->id}}">{{$teacher->full_name}}</option>
-        @endforeach
-      </select>
-    </div>
-  </div>
-
-  <div class="col-md-2 mb-3">
-    <div class="form-group">
-      <select id="teacher" name="teacher" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Venue">
-        <option value="">Venue</option>
-        @foreach($teachers as $teacher)
-        <option value="{{$teacher->id}}">{{$teacher->full_name}}</option>
-        @endforeach
-      </select>
-    </div>
-  </div>
-
-</div>
+</div> --}}
 
 <div class="card app-calendar-wrapper">
   <div class="row g-0">
@@ -114,37 +75,23 @@
       <div class="border-bottom p-4 my-sm-0 mb-3">
         <div class="d-grid">
 
-          @if(permissionCheck(['routine.create']))
-          <a class="btn btn-primary btn-toggle-sidebar" href="{{route('exam_routine.create')}}"><i class="ti ti-plus me-1"></i> {{ __('adminstaticword.Auto')}} {{ __('adminstaticword.create')}} {{ __('adminstaticword.Routine')}}</a>
+          @if(permissionCheck(['examination_routine_auto_create']))
+          <a class="btn btn-primary btn-toggle-sidebar mb-1" href="{{route('exam_routine.create')}}"><i class="ti ti-plus me-1"></i> {{ __('adminstaticword.Auto')}} {{ __('adminstaticword.create')}} {{ __('adminstaticword.Routine')}}</a>
           @endif
-          
-          <!-- <button class="btn btn-primary btn-toggle-sidebar" data-bs-toggle="offcanvas" data-bs-target="#addEventSidebar" aria-controls="addEventSidebar">
-            <i class="ti ti-plus me-1"></i>
-            <span class="align-middle">{{ __('adminstaticword.Add') }} {{ __('adminstaticword.Routine') }}</span>
-          </button> -->
+
+          @if(permissionCheck(['examination_routine_manual_create']))
+          <a class="btn btn-primary btn-toggle-sidebar" href="{{route('exam_routine.manual_create')}}"><i class="ti ti-plus me-1"></i> Manual Create Routine </a>
+          @endif 
         </div>
       </div>
       <div class="p-3">
         <!-- inline calendar (flatpicker) -->
         <div class="inline-calendar"></div>
-
         <hr class="container-m-nx mb-4 mt-3" />
 
         <!-- Filter -->
-        <div class="mb-3 ms-3">
-          <small class="text-small text-muted text-uppercase align-middle">Filter</small>
-        </div>
-
-        <div class="form-check mb-2 ms-3">
-          <input
-            class="form-check-input select-all"
-            type="checkbox"
-            id="selectAll"
-            data-value="all"
-            checked />
-          <label class="form-check-label" for="selectAll">View All</label>
-        </div>
-        <div class="app-calendar-events-filter ms-3">
+        
+        <div class="app-calendar-events-filter ms-3 d-none">
           <div class="form-check form-check-success mb-2">
             <input
               class="form-check-input input-filter"
@@ -185,19 +132,14 @@
         <div class="offcanvas-body mt-4 pt-0">
           <div class="card-body p-0">
             <h5 class="card-title mb-2 float-start" id="eventTitleHtml"></h5>
-            <div class="float-end" id="eventType"></div>
             <div class="clearfix"></div>
             <div class="text-muted" id="eventTime"></div>
             <div class="mb-3 d-flex justify-content-start my-3">
               <div class="btn-join"></div>
-              <div><button class="btn btn-label-danger btn-sm btn-delete-event">Delete</button></div>
+              {{-- <div><button class="btn btn-label-danger btn-sm btn-delete-event">Delete</button></div> --}}
             </div>
-            <div id="eventCenter"></div>
-            <div id="eventInstructor"></div>
             <hr style="opacity:0.5">
-            <h6><i class="menu-icon tf-icons ti ti-stack-2"></i>  <span id="eventProgram"></span></h6>
             <h6><i class="menu-icon tf-icons ti ti-book-2"></i>  <span id="eventCourse"></span></h6>
-            <h6><i class="menu-icon tf-icons ti ti-chalkboard"></i> <span id="eventSection"></span></h6>
           </div>
           <div class="clearfix"></div>
         </div>
@@ -216,289 +158,9 @@
  */
 'use strict';
 
-let date = new Date();
-let nextDay = new Date(new Date().getTime() + 24 * 60 * 60 * 1000);
-// prettier-ignore
-let nextMonth = date.getMonth() === 11 ? new Date(date.getFullYear() + 1, 0, 1) : new Date(date.getFullYear(), date.getMonth() + 1, 1);
-// prettier-ignore
-let prevMonth = date.getMonth() === 11 ? new Date(date.getFullYear() - 1, 0, 1) : new Date(date.getFullYear(), date.getMonth() - 1, 1);
-
 let events = [];
+let holidays = JSON.parse('<?php echo $holidays ?>');
 
-// let events = [
-//   {
-//     id: 1,
-//     url: '',
-//     title: 'Design Review',
-//     start: date,
-//     end: nextDay,
-//     allDay: false,
-//     extendedProps: {
-//       calendar: 'Classes'
-//     }
-//   },
-//   {
-//     id: 2,
-//     url: '',
-//     title: 'Meeting With Client',
-//     start: new Date(date.getFullYear(), date.getMonth() + 1, -11),
-//     end: new Date(date.getFullYear(), date.getMonth() + 1, -10),
-//     allDay: true,
-//     extendedProps: {
-//       calendar: 'Classes'
-//     }
-//   },
-//   {
-//     id: 3,
-//     url: '',
-//     title: 'Holiday Trip',
-//     allDay: true,
-//     start: new Date(date.getFullYear(), date.getMonth() + 1, -9),
-//     end: new Date(date.getFullYear(), date.getMonth() + 1, -9),
-//     extendedProps: {
-//       calendar: 'Holiday'
-//     }
-//   },
-//   {
-//     id: 4,
-//     url: '',
-//     title: "Doctor's Appointment",
-//     start: new Date(date.getFullYear(), date.getMonth() + 1, -11),
-//     end: new Date(date.getFullYear(), date.getMonth() + 1, -10),
-//     extendedProps: {
-//       calendar: 'Exams'
-//     }
-//   },
-//   {
-//     id: 5,
-//     url: '',
-//     title: 'Dart Game?',
-//     start: new Date(date.getFullYear(), date.getMonth() + 1, -13),
-//     end: new Date(date.getFullYear(), date.getMonth() + 1, -12),
-//     allDay: true,
-//     extendedProps: {
-//       calendar: 'Exams'
-//     }
-//   },
-//   {
-//     id: 6,
-//     url: '',
-//     title: 'Meditation',
-//     start: new Date(date.getFullYear(), date.getMonth() + 1, -13),
-//     end: new Date(date.getFullYear(), date.getMonth() + 1, -12),
-//     allDay: true,
-//     extendedProps: {
-//       calendar: 'Exams'
-//     }
-//   },
-//   {
-//     id: 7,
-//     url: '',
-//     title: 'Dinner',
-//     start: new Date(date.getFullYear(), date.getMonth() + 1, -13),
-//     end: new Date(date.getFullYear(), date.getMonth() + 1, -12),
-//     extendedProps: {
-//       calendar: 'Holiday'
-//     }
-//   },
-//   {
-//     id: 8,
-//     url: '',
-//     title: 'Product Review',
-//     start: new Date(date.getFullYear(), date.getMonth() + 1, -13),
-//     end: new Date(date.getFullYear(), date.getMonth() + 1, -12),
-//     allDay: true,
-//     extendedProps: {
-//       calendar: 'Classes'
-//     }
-//   },
-//   {
-//     id: 9,
-//     url: '',
-//     title: 'Monthly Meeting',
-//     start: nextMonth,
-//     end: nextMonth,
-//     allDay: true,
-//     extendedProps: {
-//       calendar: 'Classes'
-//     }
-//   },
-//   {
-//     id: 10,
-//     url: '',
-//     title: 'Monthly Checkup',
-//     start: prevMonth,
-//     end: prevMonth,
-//     allDay: true,
-//     extendedProps: {
-//       calendar: 'Exams'
-//     }
-//   },
-//   {
-//     id: 11,
-//     url: '',
-//     title: 'Math Class',
-//     allDay: false,
-//     start: new Date(date.getFullYear(), date.getMonth() + 1, -9),
-//     end: new Date(date.getFullYear(), date.getMonth() + 1, -9),
-//     extendedProps: {
-//       calendar: 'Classes'
-//     }
-//   }
-// ];
-
-// let events = [
-//   {
-//     id: "1",
-//     title: "MATH",
-//     start: "2023-08-12T14:00:00",
-//     end: "2023-08-12T25:15:00",
-//     routine_categories: "Classes",
-//     extendedProps: {
-//       calendar: "Classes"
-//     }
-//   },
-//   {
-//     id: "2",
-//     title: "MATH",
-//     start: "2023-08-14T14:00:00",
-//     end: "2023-08-14T25:15:00",
-//     routine_categories: "Classes",
-//     extendedProps: {
-//       calendar: "Classes"
-//     }
-//   },
-//   {
-//     id: "3",
-//     title: "MATH",
-//     start: "2023-08-15T14:00:00",
-//     end: "2023-08-15T25:15:00",
-//     routine_categories: "Classes",
-//     extendedProps: {
-//       calendar: "Classes"
-//     }
-//   },
-//   {
-//     id: "4",
-//     title: "MATH",
-//     start: "2023-08-16T14:00:00",
-//     end: "2023-08-16T25:15:00",
-//     routine_categories: "Classes",
-//     extendedProps: {
-//       calendar: "Classes"
-//     }
-//   },
-//   {
-//     id: "5",
-//     title: "MATH",
-//     start: "2023-08-17T14:00:00",
-//     end: "2023-08-17T25:15:00",
-//     routine_categories: "Classes",
-//     extendedProps: {
-//       calendar: "Classes"
-//     }
-//   },
-//   {
-//     id: "6",
-//     title: "MATH",
-//     start: "2023-08-18T14:00:00",
-//     end: "2023-08-18T25:15:00",
-//     routine_categories: "Classes",
-//     extendedProps: {
-//       calendar: "Classes"
-//     }
-//   },
-//   {
-//     id: "7",
-//     title: "MATH",
-//     start: "2023-08-21T14:00:00",
-//     end: "2023-08-21T25:15:00",
-//     routine_categories: "Classes",
-//     extendedProps: {
-//       calendar: "Classes"
-//     }
-//   },
-//   {
-//     id: "8",
-//     title: "MATH",
-//     start: "2023-08-22T14:00:00",
-//     end: "2023-08-22T25:15:00",
-//     routine_categories: "Classes",
-//     extendedProps: {
-//       calendar: "Classes"
-//     }
-//   },
-//   {
-//     id: "9",
-//     title: "MATH",
-//     start: "2023-08-23T14:00:00",
-//     end: "2023-08-23T25:15:00",
-//     routine_categories: "Classes",
-//     extendedProps: {
-//       calendar: "Classes"
-//     }
-//   },
-//   {
-//     id: "10",
-//     title: "MATH",
-//     start: "2023-08-24T14:00:00",
-//     end: "2023-08-24T25:15:00",
-//     routine_categories: "Classes",
-//     extendedProps: {
-//       calendar: "Classes"
-//     }
-//   },
-//   {
-//     id: "11",
-//     title: "MATH",
-//     start: "2023-08-27T14:00:00",
-//     end: "2023-08-27T25:15:00",
-//     routine_categories: "Classes",
-//     extendedProps: {
-//       calendar: "Classes"
-//     }
-//   },
-//   {
-//     id: "12",
-//     title: "MATH",
-//     start: "2023-08-28T14:00:00",
-//     end: "2023-08-28T25:15:00",
-//     routine_categories: "Classes",
-//     extendedProps: {
-//       calendar: "Classes"
-//     }
-//   },
-//   {
-//     id: "13",
-//     title: "MATH",
-//     start: "2023-08-29T14:00:00",
-//     end: "2023-08-29T25:15:00",
-//     routine_categories: "Classes",
-//     extendedProps: {
-//       calendar: "Classes"
-//     }
-//   },
-//   {
-//     id: "14",
-//     title: "MATH",
-//     start: "2023-08-30T14:00:00",
-//     end: "2023-08-30T25:15:00",
-//     routine_categories: "Classes",
-//     extendedProps: {
-//       calendar: "Classes"
-//     }
-//   },
-//   {
-//     id: "15",
-//     title: "MATH",
-//     start: "2023-08-31T14:00:00",
-//     end: "2023-08-31T25:15:00",
-//     routine_categories: "Classes",
-//     extendedProps: {
-//       calendar: "Classes"
-//     }
-//   }
-// ]
 </script>
 <script src='{{asset(theme."assets/page/exam_calendar.js?v=".time())}}'></script>
 @endsection

@@ -23,7 +23,8 @@ use App\OMPRoutineModel;
 use App\HolyDayCalendar;
 use App\CommonModel;
 
-
+use App\Models\ActivityLog;
+use App\OMPDetailsModel;
 
 class RoutineController extends Controller
 {
@@ -49,7 +50,7 @@ class RoutineController extends Controller
       $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
       
       $this->data['courses'] = Course::getClientCourse();
-      $this->data['terms'] = Terms::getClientTerms();
+      $this->data['terms'] = Terms::getTermsByLoggedInUser();
       
       return view(view_teacher.'.routine.index',$this->data);
     }
@@ -59,6 +60,7 @@ class RoutineController extends Controller
       $class_event = DB::table('adm_tran_routine as routine')
                             ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
                             ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','routine_head.routine_header_id')
+                            ->join('adm_trn_term as term', 'term.term_id', 'routine_head.term_id')
                             ->Join('courses','routine.course_id','courses.id')
                             ->Join('adm_mst_section as section','rhs.section_id','section.section_id')
 
@@ -105,6 +107,7 @@ class RoutineController extends Controller
                               routine_head.routine_categories,
                               IFNULL(v.name,'N/A') as location,
                               routine.is_conducted,
+                              term.term_name,
                               program.name as program_name,
                               courses.title as course_name,
                               GROUP_CONCAT( DISTINCT section.name) as section_name
@@ -199,6 +202,23 @@ class RoutineController extends Controller
         }
         else if($routine_details->omp_id == 1)
         {
+          $existing_meeting = OMPRoutineModel::where('routine_id', $routine_id)->first();
+          $ompdetails = OMPDetailsModel::where(['client_id'=>Auth::user()->client_id, 'is_active' => 'y'])->first();
+          if ($existing_meeting && $ompdetails) {
+            $meetingDetails = [
+                'success' => true,
+                'sdkKey' => $ompdetails->sdk_key,
+                'sdkSecret' => $ompdetails->sdk_secret_key,
+                'message' => "Meeting already exists",
+                'meetingId' => $existing_meeting->zoom_id,
+                'passWord' => $existing_meeting->zoom_password ?? null,
+                'userId' => Auth::user()->id,
+                'userName' => Auth::user()->fullname.'|'.Auth::user()->id,
+                'role'=> 1,
+            ];
+            session($meetingDetails);
+            return response()->json($meetingDetails);
+          } 
           $insert_id=0;
           if(OMPRoutineModel::where('routine_id',$routine_id)->count() == 0)
           {
@@ -295,60 +315,39 @@ class RoutineController extends Controller
 
             $insert_id = OMPRoutineModel::insertGetId($omp_routine);
           }
-          
 
-          if($insert_id)
-          {
+          if ($insert_id) {
+            ActivityLog::create_activity_log('create', 'OMP Routine Model', $insert_id);
             DB::commit();
 
-           
+            $meetingDetails =[
+                'success' => true,
+                'sdkKey' => $ompdetails->sdk_key,
+                'sdkSecret' => $ompdetails->sdk_secret_key,
+                'meetingId' => $response->id,
+                'passWord' => $response->password ?? null,
+                'userId' => Auth::user()->id,
+                'userName' => Auth::user()->fullname.'|'.Auth::user()->id,
+                'role'=> 1,
+              ];
+              session($meetingDetails);
+              return response()->json($meetingDetails);
           }
         }
         else
         {
-
-          Session::flash('delete', "Some problem Try Again");
-
-          return back()->withInput();
-
+          return response()->json(['success' => false, 'message' => "Some problem, try again."]);
         }  
       }
-      catch(Exception $e) {
-        DB::rollback(); 
-        return back();
-      } 
+      catch (Exception $e) {
+        DB::rollback();
+        return response()->json(['success' => false, 'message' => "Transaction failed."]);
+      }
 
 
     }  
-    else
-    {
-
-
-
-
-      Session::flash('delete', "Some problem Try Again");
-     
-      return back()->withInput();
-    }
-
-    $this->data['routine_details_info'] = OMPRoutineModel::where('routine_id',$routine_id)->first();
-
-    //dd($this->data['routine_details_info']);
-
-      $this->data['title'] = __('adminstaticword.OnlineClass');
-          $this->data['parent_title'] = __('adminstaticword.Routine');
-          $this->data['route_list'] = route('routine.index');
-          
-
-    return view(view_teacher.'.routine.join_online_class',$this->data);
-
-      
+    else {
+      return response()->json(['success' => false, 'message' => "Routine not found."]);
+    }    
   }
-
-
-
-
-
-
-
 }

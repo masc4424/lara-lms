@@ -43,8 +43,8 @@
     </select>
   </div>
   <div class="col-md-3 mb-2">
-    <select id="program_id" name="program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="Select Semester" style="width:100%">
-      <option value="">Select Semester</option>
+    <select id="program_id" name="program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Semester') }}" style="width:100%">
+      <option value="">Select {{ __('adminstaticword.Semester') }}</option>
     </select>
   </div>
   
@@ -77,7 +77,7 @@
           <td>{{$r_data->total_students}}</td>
           <td>
           @if(permissionCheck(['admin_report_course_student_lists', 'All Permission']))
-            <a href="{{route('reports.course_student_lists',[$r_data->course_id])}}?section_id={{$r_data->section_id}}" class="btn btn-icon btn-label-primary waves-effect">
+            <a href="{{route('reports.course_student_lists',[$r_data->course_id])}}?section_id={{$r_data->section_id}}" class="btn btn-icon btn-label-primary waves-effect d-flex">
               <span class="ti ti-arrow-right"></span>
             </a>
           @endif
@@ -92,7 +92,7 @@
 <div class="card mt-2 text-center">
   <div class="card-body py-5">
     <h5 class="card-title">No Course report lined up!</h5>
-    <p class="card-text">Please select a Term & Semester to view your exam reports !</p>
+    <p class="card-text">Please select a Term & {{ __('adminstaticword.Semester') }} to view your exam reports !</p>
   </div>
 </div>
 @endif

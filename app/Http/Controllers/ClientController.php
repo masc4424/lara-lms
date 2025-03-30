@@ -34,9 +34,11 @@ use Carbon\Carbon;
 use App\RoleModel;
 use App\AcademicGroupModel;
 use App\ClientSettingsValueModel;
+use App\Models\ActivityLog;
 use DataTables;
 
-
+use GuzzleHttp;
+use Laravel\Passport\Client;
 use App\Helpers\ImageHelper;
 
 
@@ -338,10 +340,15 @@ class ClientController extends Controller
           // 'logo_2'=>$filename2,
           // 'full_logo'=>$filename3,
           // 'fav_icon'=>$filename4,
+          
           'copyright'=>$request->input('copyright'),
           'completed_step' =>1,
           'created_by'=>Auth::User()->id
         ];
+        if(permissionCheck(['sub_domain','All Permission']))
+        {
+          $saveData['domain'] = $request->input('domain');
+        }
         //Insert exam configuration data and return insert id
         $insertId = ClientModel::insertGetId($saveData);
  
@@ -354,14 +361,16 @@ class ClientController extends Controller
             'description' =>  $request->input('name'),
             'created_by'  =>  Auth::User()->id,
           ];
-          AcademicGroupModel::insertGetId($input);
+          $insertAcademicId = AcademicGroupModel::insertGetId($input);
+          ActivityLog::create_activity_log('create', 'Academic Group', $insertAcademicId);
 
           $settinginput = [
             'client_id'   =>  $insertId,
             'created_by'  =>  Auth::User()->id,
           ];
 
-          ClientSettingsValueModel::insertGetId($settinginput);
+          $insertClientSettingsId = ClientSettingsValueModel::insertGetId($settinginput);
+          ActivityLog::create_activity_log('create', 'Client Settings Value', $insertClientSettingsId);
  
           DB::commit();
 
@@ -393,6 +402,7 @@ class ClientController extends Controller
         ];
 
         $insertclientlogo = ClientModel::where('client_id',$insertId)->update($saveInput);
+        ActivityLog::create_activity_log('create', 'Clients', $insertId);
 
           if($request->ajax())
           {
@@ -446,7 +456,8 @@ class ClientController extends Controller
               'name' => 'required|max:30',
               'active_from' => 'required',
               // 'primary_color' => 'max:25',
-              // 'secondary_color' => 'max:25'  
+              // 'secondary_color' => 'max:25'
+              'code' => 'required'  
           ];
 
           // Define image validation rules
@@ -505,8 +516,31 @@ class ClientController extends Controller
 
         if($request->file('full_logo')){
           $file = $request->file('full_logo');
+          // Convert file to base64
+          $base64File = base64_encode(file_get_contents($file->getPathname()));
           $filename3 = ImageHelper::file_upload_with_prefix($file,'client_logo','l3',$clientdata->full_logo);
-
+          try {
+            $client = new GuzzleHttp\Client();
+            $auth_client = Client::find(2);
+            $response = $client->post(CENTRAL_DOMAIN . '/api/arivoo/uploadClientLogo', [
+              'headers' => [
+                  'Accept' => 'application/json',
+                  'Content-Type' => 'application/json',
+              ],
+              'json' => [
+                  'client_id' => $auth_client->id,
+                  'client_secret' => $auth_client->secret,
+                  'lmsClientId' => $clientdata->code,
+                  'filename' => $filename3,
+                  'clientLogo' => $base64File, // Send base64 string
+              ],
+            ]);  
+          } catch (\GuzzleHttp\Exception\RequestException $e) {
+              dd(
+                  'Error Message: ' . $e->getMessage(),
+                  'Response: ' . ($e->getResponse() ? $e->getResponse()->getBody()->getContents() : 'No response')
+              );
+          }
         }
 
         if($request->file('fav_icon')){
@@ -518,6 +552,7 @@ class ClientController extends Controller
 
         $saveData = [
           'parent_client_id'=>Auth::User()->client_id,
+          'code' => $request->input('code'),
           //'code'=>$getCode,
           'name'=>$request->input('name'),
 
@@ -542,6 +577,11 @@ class ClientController extends Controller
           
         ];
 
+        if(permissionCheck(['sub_domain','All Permission']))
+        {
+          $saveData['domain'] = $request->input('domain');
+        }
+
         if($filename1!=''){
           $saveData['logomark']=$filename1;
         }
@@ -562,8 +602,7 @@ class ClientController extends Controller
         //Insert exam configuration data and return insert id
         $insertId = ClientModel::where('client_id',$client_id)->update($saveData);
 
-
-
+        ActivityLog::create_activity_log('update', 'Clients', $client_id);
        
        
         if($insertId)
@@ -576,6 +615,8 @@ class ClientController extends Controller
             'updated_by'  =>  Auth::User()->id
           ];
           AcademicGroupModel::where('client_id',$client_id)->update($update);
+          $insertAcademicId = AcademicGroupModel::where('client_id',$client_id)->pluck('academic_group_id')->first();
+          ActivityLog::create_activity_log('update', 'Academic Group', $insertAcademicId);
 
           DB::commit();
           if($request->ajax())
@@ -716,12 +757,13 @@ class ClientController extends Controller
           $data = User::where('id',$this->data['user_info']->id)->update($input);
 
           ClientModel::where('client_id',$client_id)->update(['completed_step'=>2]);
+          ActivityLog::create_activity_log('update', 'Clients', $client_id);
 
           /*Update user */
           if($data)
           {
 
-
+            ActivityLog::create_activity_log('update', 'Users', $this->data['user_info']->id);
             DB::commit();
 
 
@@ -775,6 +817,7 @@ class ClientController extends Controller
           $data = User::create($input);
 
           ClientModel::where('client_id',$client_id)->update(['completed_step'=>2]);
+          ActivityLog::create_activity_log('update', 'Clients', $client_id);
 
           $insertId = $data->save();
           $insertId = $data->id;
@@ -786,10 +829,14 @@ class ClientController extends Controller
             
 
             $role = RoleModel::create(['name' => $client_id,'guard_name'=>'web','system_create'=>'y','client_id'=>$client_id]);
+            $roleId = $role->id;
+            ActivityLog::create_activity_log('create', 'Role', $roleId);
+
 
             $getPermissions = PermissionsModel::setClientPermission($client_id,$role->id,$insertId);
 
             User::where('id',$insertId)->update(['role'=>$role->id]);
+            ActivityLog::create_activity_log('create', 'Users', $insertId);
 
             DB::select("update `users` JOIN roles on users.role = roles.id set users.last_login_role = roles.name where users.id = $data->id");
 
@@ -876,7 +923,9 @@ class ClientController extends Controller
       try {
 
         /*delete All client data package*/
-        $isDelete =ClientPackageModel::where('client_id',$client_id)->delete();
+        $deleteId = ClientPackageModel::where('client_id',$client_id)->pluck('client_package_id')->first();
+        $isDelete =ClientPackageModel::where('client_id',$client_id)->delete();      
+        ActivityLog::create_activity_log('delete', 'Client Package', $deleteId);  
 
 
         //$package_option_array =$request->package_option;
@@ -898,9 +947,13 @@ class ClientController extends Controller
         $insertId = ClientPackageModel::insert($saveData);
 
         ClientModel::where('client_id',$client_id)->update(['completed_step'=>3]);
+        ActivityLog::create_activity_log('update', 'Clients', $client_id);
+
     
         if($insertId)
         {
+          ActivityLog::create_activity_log('create', 'Client Package', $insertId);
+
           DB::commit();
           if($request->ajax())
           {
@@ -1049,11 +1102,16 @@ class ClientController extends Controller
             $role = $getRole;
           }else{
             $role = Role::create(['name' => $client_id,'guard_name'=>'web','system_create'=>'y']);
+            $roleId = $role->id; 
+            ActivityLog::create_activity_log('create', 'Role', $roleId);
+
           }
           
           $getPermissions = PermissionsModel::setClientPermission($client_id,$role->id,$getUser->id,$request->permission);
 
           ClientModel::where('client_id',$client_id)->update(['completed_step'=>3]);
+          ActivityLog::create_activity_log('update', 'Clients', $client_id);
+
           DB::commit();
 
 
@@ -1136,11 +1194,14 @@ class ClientController extends Controller
               $data = ClientModel::findOrFail($request->client_id);
               $data->is_active = $request->status;
               $data->save();
+              ActivityLog::create_activity_log('change status', 'Clients', $client_id);
 
               $user = User::where('client_id',$request->client_id)->first();
               if($user){
                 $user->status = ($request->status=='y')?1:0;
                 $user->save();
+                $userId = $user->id;
+                ActivityLog::create_activity_log('change status', 'Users', $userId);
               }
               DB::commit();
 							$status_change = ['module'=>'Client Setting','title'=>$data->name];
@@ -1177,6 +1238,8 @@ class ClientController extends Controller
         
 
         $data->delete();
+        ActivityLog::create_activity_log('delete', 'Clients', $old_data->client_id);
+
         DB::commit();
         return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>$data->name]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
 			}   

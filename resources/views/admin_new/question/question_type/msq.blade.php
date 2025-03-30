@@ -1,9 +1,26 @@
 
-
-<div class="col-md-12">
-	<div class="form-group mb-3 wizerd-input">
-		<h6>{{ __('adminstaticword.Question') }} <span class="text-danger">*</span></h6>
-		<textarea id="editor1" name="question_txt" rows="2" class="form-control text-editor clear_txt" placeholder="" required>@if(isset($question_header->question_txt)) {{$question_header->question_txt}} @endif</textarea>
+<div class="d-flex">
+	<div class="col-md-9">
+		<div class="form-group mb-3 wizerd-input">
+			<h6>{{ __('adminstaticword.Question') }} <span class="text-danger">*</span></h6>
+			<textarea id="editor1" name="question_txt" rows="2" class="form-control text-editor clear_txt" placeholder="" required>@if(isset($question_header->question_txt)) {{$question_header->question_txt}} @endif</textarea>
+		</div>
+	</div>
+	<div class="col-md-3">
+		<div class="card mb-4">
+			<div class="card-body">
+				<div class="dropzone needsclick" id="dropzone-multi">
+					<div class="dz-message needsclick">
+						Drop audio file or click to upload
+						<!-- <span class="note needsclick">(You can only upload one file at once. Make a .zip file if you want to upload multiple files.)</span> -->
+					</div>
+						<div class="fallback">
+							<!-- <input name="attachment" type="file" /> -->
+							<input name="file" type="file" />
+						</div>
+				</div>
+			</div>
+		</div>
 	</div>
 </div>
 <div class="d-flex justify-content-between mb-3 mt-2">
@@ -51,7 +68,7 @@
 								</td>
 								<td>
 									<div class="wizerd-input">       
-										<input class="form-check-input" type="checkbox" name="is_correct[]" value="1" @if($question_array->$correct=='on') checked @endif>
+										<input class="form-check-input" type="checkbox" name="is_correct[]" value="{{$option_number}}" @if($question_array->$correct=='on') checked @endif>
 									</div>
 								</td>
 							</tr>
@@ -65,7 +82,7 @@
 							<tr>
 								<td>2</td>
 								<td><div class="wizerd-input"><textarea name="option[]" id="editor4" class="form-control text-editor clear_txt height-34" placeholder="Enter option 2"/></textarea></div></td>
-								<td><div class="wizerd-input"><input type="checkbox" name="is_correct[]" value="1" class="form-check-input clear_opt"></div></td>
+								<td><div class="wizerd-input"><input type="checkbox" name="is_correct[]" value="2" class="form-check-input clear_opt"></div></td>
 							</tr>
 							@endif
 						</tbody>

@@ -30,6 +30,18 @@ if (document.getElementById('layout-menu')) {
     window.Helpers.initCustomOptionCheck();
   }, 1000);
 
+  // Hide loader when page is fully loaded
+  window.addEventListener("load", function() {
+    document.getElementById("arivooContent").removeAttribute("style");
+    if($(document).find('.datatables-ajax').length == 0 && $(document).find('.datatables-ajax-e').length == 0) {
+      document.getElementById("arivooLoader").style.display = "none";
+    } else {
+      setTimeout(function () {
+        document.getElementById("arivooLoader").style.display = "none";
+      }, 10000);
+    }
+ });
+
   if (typeof Waves !== 'undefined') {
     Waves.init();
     Waves.attach(".btn[class*='btn-']:not([class*='btn-outline-']):not([class*='btn-label-'])", ['waves-light']);
@@ -1080,7 +1092,8 @@ function loadDT(table_id, config)
   if(typeof config.info === "undefined") config.info = true;
   if(typeof config.paging === "undefined") config.paging = true;
   if(typeof config.lengthChange === "undefined") config.lengthChange = true;
-  
+  if(typeof config.ordering === "undefined") config.ordering = true;
+  if(typeof config.processing === "undefined") config.processing = true;
   dtTable = $(table_id).dataTable({
     ajax: {
       url: config.url,
@@ -1091,7 +1104,7 @@ function loadDT(table_id, config)
       }
     },
     lengthMenu: [10, 25, 50, 100, 200, 300, 400, 500],
-    processing    : true,
+    processing    : config.processing,
     serverSide    : true,
     //stateSave     : true,
     scrollX       : true,
@@ -1106,6 +1119,7 @@ function loadDT(table_id, config)
     columnDefs    : config.columnDefs,
     select        : config.select,
     info          : config.info,
+    ordering      : config.ordering,
     bDestroy      : true,
     initComplete  : function() {
       $(table_id).parents('.dataTables_wrapper').find('input[type="search"]').css({'display' : 'inline-block', 'font-size' : '0.9375rem' });
@@ -1126,6 +1140,7 @@ function loadDT(table_id, config)
         $(table_id).DataTable().search($sb.val()).draw();
       });
       loadSelect2();
+      document.getElementById("arivooLoader").style.display = "none";
     },
     fnDrawCallback: function (settings) {
       // $('.dataTables_filter input').attr('maxlength', 15);
@@ -1459,13 +1474,17 @@ function loadTimePicker()
 
 function loadSelect2()
 {
-  $(".select2").select2({
-    placeholder: function(){
-      $(this).data('placeholder');
-    }
-  }).on('select2:open', function() {
-    //$('.select2-search__field').attr('maxlength', 30);
-  });
+  if($(".select2").length>0)
+  {
+    $(".select2").select2({
+      placeholder: function(){
+        $(this).data('placeholder');
+      }
+    }).on('select2:open', function() {
+      //$('.select2-search__field').attr('maxlength', 30);
+    });
+  }
+  
 }
 
 function loadModalSelect2()

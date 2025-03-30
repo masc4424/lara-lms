@@ -1,6 +1,6 @@
 @extends(view_admin.'/layouts.master')
 @section('parent_url', route('schedule_exam_setup.exampaperallotment'))
-@section('parent_title', __('adminstaticword.Examination').' '. __('adminstaticword.Center'))
+@section('parent_title', __('adminstaticword.Assigned').' '. __('adminstaticword.Evaluator'))
 @section('title',$per_info->name)
 @section('body')
 
@@ -58,7 +58,7 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-2">
-      <h5 class="card-header">{{__('adminstaticword.Assign')}} {{__('adminstaticword.User')}}</h5>
+      <h5 class="card-header">{{__('adminstaticword.Assign')}} {{__('adminstaticword.Evaluator')}}</h5>
     </div>
   </div>
 </div>
@@ -79,7 +79,7 @@
                 data-table="1"
                 aria-controls="navs-justified-home"
                 aria-selected="true">
-                {{ __('adminstaticword.Assigned')}} {{ __('adminstaticword.User')}}
+                {{ __('adminstaticword.Assigned')}} {{ __('adminstaticword.Evaluator')}}
               </button>
             </li>
 
@@ -93,7 +93,7 @@
                 data-table="2"
                 aria-controls="navs-justified-profile"
                 aria-selected="false">
-                {{ __('adminstaticword.Add') }} {{ __('adminstaticword.User') }}
+                {{ __('adminstaticword.Add') }} {{ __('adminstaticword.Evaluator') }}
               </button>
             </li>
           </ul>
@@ -130,8 +130,8 @@
                           <table class="table">
                             <thead>
                               <tr>
-                                <th>User Name</th>
-                                 <th>No. OF STUDENT</th>
+                                <th>Evaluator Name</th>
+                                 <th>No. OF Evaluator</th>
                                 <!--<th>Action</th> -->
                               </tr>
                             </thead>
@@ -142,7 +142,7 @@
                               <tr>
                                 <td>{{$value->fname}} {{$value->lname}} : [{{$value->id}}] <br>
                                   <strong>Email:</strong> <small>{{$value->email}}</small>  <br>
-                                  <strong>Role:</strong> <small>{{$value->role_name}}</small>
+                               {{--   <strong>Role:</strong> <small>{{$value->role_name}}</small> !--}}
                                 </td>
                                 <td><input type="text" name="assigned_teacher_student[{{$value->assign_exam_teacher_id}}]"  value="{{$value->student_count}}" class="form-control assigned_student_amount w-75" disabled="disabled"></td>
                                 <td>

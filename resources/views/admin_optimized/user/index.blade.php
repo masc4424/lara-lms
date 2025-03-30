@@ -99,13 +99,16 @@
         data-bs-parent="#accordionExample">
         <div class="accordion-body">
           <div class="row justify-content-center1">
-            <div class="col-md-3 mb-4">
-              <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Status') }}">
-                <option value="">{{ __('adminstaticword.Status') }}</option>
-                <option value="1">{{ __('adminstaticword.Active') }}</option>
-                <option value="0">{{ __('adminstaticword.Deactive') }}</option>
-              </select>
-            </div>
+            @if(($is_staff) || ($is_teacher))
+              <div class="col-md-3 mb-4">
+                <input type="text" name="identification_number" id="identification_number" value="" placeholder="Employee ID" class="form-control">
+              </div>
+            @endif
+            @if(($is_student))
+              <div class="col-md-3 mb-4">
+                <input type="text" name="identification_number" id="identification_number" value="" placeholder="{{ __('adminstaticword.Identification_Number') }}" class="form-control">
+              </div>
+            @endif
             <div class="col-md-3 mb-4">
               <input type="text" name="mobile_no" id="mobile_no" value="" placeholder="{{ __('adminstaticword.Mobile') }}" class="form-control" maxlength="10">
             </div>
@@ -133,8 +136,8 @@
               </select>
             </div>
             <div class="col-md-3 mb-2">
-              <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select Semester" style="width:100%">
-                <option value="">Select Semester</option>
+              <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Semester')}}" style="width:100%">
+                <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Semester')}}</option>
               </select>
             </div>
             @endif
@@ -148,6 +151,13 @@
               </select>
             </div>
             @endif
+            <div class="col-md-3 mb-4">
+              <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Status') }}">
+                <option value="">{{ __('adminstaticword.Status') }}</option>
+                <option value="1">{{ __('adminstaticword.Active') }}</option>
+                <option value="0">{{ __('adminstaticword.Deactive') }}</option>
+              </select>
+            </div>
             <div class="col-md-3 mb-4">
               <select id="role" name="role" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Role') }}">
                 <option value="">{{ __('adminstaticword.Role') }}</option>
@@ -183,6 +193,11 @@
           <th></th>
           <th>{{ __('adminstaticword.Name') }}</th>
           <th>{{ __('adminstaticword.Role') }}</th>
+          @if(($is_staff) || ($is_teacher))
+          <th>{{ __('adminstaticword.Account') }}</th>
+          @else
+          <th>{{ __('adminstaticword.Program') }}</th>
+          @endif
           <th>{{ __('adminstaticword.Email') }}</th>
           <th>{{ __('adminstaticword.DOB') }}</th>
           <th>{{ __('adminstaticword.Mobile') }}</th>

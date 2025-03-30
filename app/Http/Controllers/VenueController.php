@@ -36,7 +36,7 @@ use App\Country;
 use App\Models\VenueModel;
 use App\CameraModel;
 use App\RfidModel;
-
+use App\Models\ActivityLog;
 class VenueController extends Controller
 {
   public function index(Request $request)
@@ -108,6 +108,7 @@ class VenueController extends Controller
           $data = VenueModel::findOrFail($venue_id);
           $old_data = $data;
           $data->delete();
+          ActivityLog::create_activity_log('delete', 'Venue', $venue_id);          
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Venue')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
       }   
@@ -130,6 +131,7 @@ class VenueController extends Controller
           'venue_name' => 'required',
           'code' => 'required',
           'total_capacity' => 'required|numeric|digits_between:1,6',
+          'actual_capacity' => 'required|numeric|lte:total_capacity',
         //  'pin' => 'required|digits:6|regex:/^[0-9]{6}$/',
           
        //   'phone' => 'required|regex:/^[0-9]{10}$/',
@@ -161,6 +163,7 @@ class VenueController extends Controller
             $data->code = $request['code'];
             $data->code_numeric = isset($request['code_numeric']) ? $request['code_numeric'] : '';
             $data->total_capacity = $request['total_capacity'];
+            $data->actual_capacity = $request['actual_capacity'];
             $data->contact_person = isset($request['contact_person']) ? $request['contact_person'] : '';
             $data->phone = isset($request['phone']) ? $request['phone'] : '';
             $data->altenative_phone = isset($request['altenative_phone']) ? $request['altenative_phone'] : '';
@@ -192,6 +195,7 @@ class VenueController extends Controller
            
             if($insertId)
                 {
+                  ActivityLog::create_activity_log('create', 'Venue', $insertId);          
                   DB::commit();
                   Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Venue')]));
                   Session::flash('success_details',trans('flash.AddedSuccessfully',['title' => $insertedVenueName]));
@@ -238,6 +242,7 @@ class VenueController extends Controller
           'venue_name' => 'required',
           'code' => 'required',
           'total_capacity' => 'required|numeric|digits_between:1,6',
+          'actual_capacity' => 'required|numeric|lte:total_capacity',
       /*  'venue_name' => 'required',
         'pin' => 'required|digits:6|regex:/^[0-9]{6}$/',
         'total_capacity' => 'required|numeric|digits_between:1,6',
@@ -269,6 +274,7 @@ class VenueController extends Controller
           'venue_name' => 'required',
           'code' => 'required',
           'total_capacity' => 'required|numeric|digits_between:1,6',
+          'actual_capacity' => 'required|numeric|lte:total_capacity',
           ];
 
           $validator = Validator::make($request->all(), $data, []);
@@ -282,6 +288,7 @@ class VenueController extends Controller
           $insertData['code'] = $request->code;
           $insertData['code_numeric'] = $request->code_numeric;
           $insertData['total_capacity'] = $request->total_capacity;
+          $insertData['actual_capacity'] = $request->actual_capacity;
           $insertData['contact_person'] = $request->contact_person;
           $insertData['phone'] = $request->phone;
           $insertData['altenative_phone'] = $request->altenative_phone;
@@ -314,6 +321,7 @@ class VenueController extends Controller
 
           if($isUpdate)
           {
+            ActivityLog::create_activity_log('update', 'Venue', $id);          
             DB::commit();
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Venue')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->venue_name]));

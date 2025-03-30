@@ -49,6 +49,19 @@
           <div class="row">
             <div class="col-md-4">
               <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Routine Category </label>
+                <select id="category_id" name="category_id" class="form-select filter_multi select2" data-allow-clear="true" data-next-value="{{old('category_id')}}" data-placeholder="Select Routine Categories">
+                  <option value="" selected>{{ __('adminstaticword.Select') }} Category</option>
+                  @foreach($categories as $value)
+                  <option @if(old('category_id') == $value->category_id) {{ 'selected' }} @endif value="{{$value->category_id}}">{{$value->name}}</option>
+                  @endforeach
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-4">
+              <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Terms') }} <span class="text-danger">*</span></label>
                 <select id="term_id" name="term_id" class="form-select filter_multi select2" data-allow-clear="true" data-next-id="program_id" data-next-url="{{route('ajax.getProgramListByTerm')}}" data-next-value="{{old('program_id')}}" data-placeholder="Select {{ __('adminstaticword.Terms') }}">
                   <option value="" selected>{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Terms') }}</option>
@@ -201,10 +214,10 @@
               </div>
             </div>
             <div class="col-md-6 mb-2 repetition-fields {{(old('isRepetition') === null) || (old('isRepetition') != '1') ? 'd-none' : ''}}">
-              <label for="end_date" class="form-label">End Date</label>
+              <label for="end_date" class="form-label">End Date <span class="text-danger">*</span></label>
               <div class="form-group">
                 <div class="input-group datepicker-disable-past end-datepicker" id="datepickerEnd">
-                  <input type="text" id="end_date" name="end_date" class="form-control datepicker" placeholder="DD-MM-YYYY" value="{{ old('end_date') }}" autocomplete="off" data-input>
+                  <input type="text" id="end_date" name="end_date" class="form-control datepicker" placeholder="DD-MM-YYYY" value="{{ old('end_date') }}" autocomplete="off" data-input required>
                   <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
                 </div>
               </div>

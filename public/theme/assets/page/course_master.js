@@ -12,11 +12,12 @@ $(function () {
       },
       columns: [
         // {data: 'mst_courses_id', width: '5%'},
-        {data: 'sl_no', name: 'sl_no', width: '10%', searchable: false},
+        {data: 'sl_no', name: 'sl_no', width: '5%', searchable: false},
         {data: 'course_code', name: 'course_code', width: '15%'},
         {data: 'title', name: 'course_name', width: '40%'},
-        {data: 'is_active', name: 'is_active', width: '15%'},
-        {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
+        {data: 'account_name', name: 'account_name', width: '30%'},
+        {data: 'is_active', name: 'is_active', width: '5%'},
+        {data: 'action', name: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
         // {
@@ -32,7 +33,7 @@ $(function () {
         //   }
         // },
         {
-          targets: 3,
+          targets: 4,
           searchable: false,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
@@ -49,7 +50,7 @@ $(function () {
           }
         },
         { 
-          targets: 4, 
+          targets: 5, 
           orderable:  false
         }
       ],
@@ -322,26 +323,37 @@ $(function () {
         });
       }
     });    
+  });		
+  $(document).on('change', '#course_type_id', function() {
+    const courseTypeId = $(this).val();
+    console.log("Course type selected:", courseTypeId);
+    
+    if (courseTypeId) {
+      $.ajax({
+        headers: {
+          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type: "POST",
+        url: ajaxElectivedata,
+        dataType: "json",
+        data: { course_type_id: courseTypeId },
+        success: function(response) {
+          console.log("Response:", response);
+         
+          if (response.is_elective === 'y') {
+            $('#is_elective_course').prop('checked', true);
+          } else {
+            $('#is_elective_course').prop('checked', false);
+          }
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          console.error("Ajax error:", textStatus, errorThrown);
+          toastr.error("Failed to fetch course type details!");
+        }
+      });
+    } else {
+      $('#is_elective_course').prop('checked', false);
+    }
   });
-
-
-  $(document).on('change','input[name="have_theory_marks"]', function(e) {
-		var have_theory_marks = $("input[name='have_theory_marks']:checked").val();
-			"on" == have_theory_marks ? $("#theory_marks").attr("disabled", false).attr("required", true):$("#theory_marks").attr("disabled",true).val("").attr("required", false)
-	});
-  $(document).on('change','input[name="have_practical_marks"]', function(e) {
-		var have_practical_marks = $("input[name='have_practical_marks']:checked").val();
-			"on" == have_practical_marks ? $("#practical_marks").attr("disabled", false).attr("required", true):$("#practical_marks").attr("disabled",true).val("").attr("required", false)
-	});
-  $(document).on('change','input[name="have_viva_marks"]', function(e) {
-		var have_viva_marks = $("input[name='have_viva_marks']:checked").val();
-			"on" == have_viva_marks ? $("#viva_marks").attr("disabled", false).attr("required", true):$("#viva_marks").attr("disabled",true).val("").attr("required", false)
-	});
-  $(document).on('change','input[name="have_internal_marks"]', function(e) {
-		var have_internal_marks = $("input[name='have_internal_marks']:checked").val();
-			"on" == have_internal_marks ? $("#internal_marks").attr("disabled", false).attr("required", true):$("#internal_marks").attr("disabled",true).val("").attr("required", false)
-	});
-
-		
 
 });

@@ -123,64 +123,66 @@
         </div>
         <div id="accordionStyle<?=$i?>-<?=$i?>" class="accordion-collapse collapse show accordion-inner-show" data-bs-parent="#accordionStyle<?=$i?>" style="">
           <div class="accordion-body">
-            <table class="table table-bordered mb-2" border="0" cellpadding="0" cellspacing="0">
-              <tbody>
-                <tr>
-                  <td width="10%" class="text-center" rowspan="2"><b>SI No</b></td>
-                  <td width="15%" class="text-center" rowspan="2"><b>Category Index</b></td>
-                  <td width="15%" class="text-center" rowspan="2"><b>Paper code</b></td>
-                  <td width="30%" class="text-center" rowspan="2"><b>Name of the paper</b></td>
-                  <td width="30%" class="text-center" rowspan="2"><b>Core/Elective</b></td>
-                  <td class="text-center" colspan="4"><b>Periods per week</b></td>
-                  <td width="10%" class="text-center" rowspan="2"><b>Credit</b></td>
-                  <td width="10%" class="text-center" rowspan="2"><b>Action</b></td>
-                </tr>
-                <tr>
-                  <td class="text-center"><b>L</b></td>
-                  <td class="text-center"><b>T</b></td>
-                  <td class="text-center"><b>P</b></td>
-                  <td class="text-center"><b>Total</b></td>
-                </tr>
-                @php
-                $t=0;
-                $ct=0;
-                @endphp
-                @foreach($value as $course)
-                <tr>
-                  <td class="text-center">{{$j}}</td>
-                  <td class="text-center">{{$course->course_type_name}}</td>
-                  <td class="text-center">{{$course->course_code}}</td>
-                  <td class="text-center">{{$course->course_name}}</td>
-                  <td class="text-center">{{$course->is_elective_course=='y' ? 'Elective' : 'Core'}}</td>
-                  <td class="text-center">{{ intval($course->l) }}</td>
-                  <td class="text-center">{{ intval($course->t) }}</td>
-                  <td class="text-center">{{ intval($course->p) }}</td>
+            <div class="table-responsive">
+              <table class="table table-bordered mb-2" border="0" cellpadding="0" cellspacing="0">
+                <tbody>
+                  <tr>
+                    <td width="10%" class="text-center" rowspan="2"><b>SI No</b></td>
+                    <td width="15%" class="text-center" rowspan="2"><b>Category Index</b></td>
+                    <td width="15%" class="text-center" rowspan="2"><b>Paper code</b></td>
+                    <td width="30%" class="text-center" rowspan="2"><b>Name of the paper</b></td>
+                    <td width="30%" class="text-center" rowspan="2"><b>Core/Elective</b></td>
+                    <td class="text-center" colspan="4"><b>Periods per week</b></td>
+                    <td width="10%" class="text-center" rowspan="2"><b>Credit</b></td>
+                    <td width="10%" class="text-center" rowspan="2"><b>Action</b></td>
+                  </tr>
+                  <tr>
+                    <td class="text-center"><b>L</b></td>
+                    <td class="text-center"><b>T</b></td>
+                    <td class="text-center"><b>P</b></td>
+                    <td class="text-center"><b>Total</b></td>
+                  </tr>
                   @php
-                  $t = $t+$course->l+$course->p+$course->t;
-                  $ct = $ct+$course->course_credits;
+                  $t=0;
+                  $ct=0;
                   @endphp
-                  <td class="text-center">{{ intval($course->l+$course->p+$course->t) }}</td>
-                  <td class="text-center">{{ intval($course->course_credits) }}</td>
-                  <td class="text-center">
-                    @if(permissionCheck(['delete_course_from_program','All Permission']))
-                      <form class="form-delete-assign-course" id="form_delete_{{$course->university_program_course_id}}" data-title="{{$course->course_name}}" action="{{route('universityprogram.AssignCourseDelete', $course->university_program_course_id)}}" method="post">
-                          {!! csrf_field() !!}
-                        <small>
-                          <button type="submit" class="btn btn-label-danger m-1 waves-effect delete-button"><i class="ti ti-trash me-1"></i></button>
-                        </small>
-                      </form>
-                    @endif
-                  </td>
-                </tr>
-                <?php $j++ ?>
-                @endforeach
-                <tr>
-                  <td class="text-center"  colspan="7"><b>TOTAL</b></td>
-                  <td class="text-center"><b>{{intval($t)}}</b></td>
-                  <td class="text-center"><b>{{intval($ct)}}</b></td>
-                </tr> 
-              </tbody>
-            </table>
+                  @foreach($value as $course)
+                  <tr>
+                    <td class="text-center">{{$j}}</td>
+                    <td class="text-center">{{$course->course_type_name}}</td>
+                    <td class="text-center">{{$course->course_code}}</td>
+                    <td class="text-center">{{$course->course_name}}</td>
+                    <td class="text-center">{{$course->is_elective_course=='y' ? 'Elective' : 'Core'}}</td>
+                    <td class="text-center">{{ intval($course->l) }}</td>
+                    <td class="text-center">{{ intval($course->t) }}</td>
+                    <td class="text-center">{{ intval($course->p) }}</td>
+                    @php
+                    $t = $t+$course->l+$course->p+$course->t;
+                    $ct = $ct+$course->course_credits;
+                    @endphp
+                    <td class="text-center">{{ intval($course->l+$course->p+$course->t) }}</td>
+                    <td class="text-center">{{ intval($course->course_credits) }}</td>
+                    <td class="text-center">
+                      @if(permissionCheck(['delete_course_from_program','All Permission']))
+                        <form class="form-delete-assign-course" id="form_delete_{{$course->university_program_course_id}}" data-title="{{$course->course_name}}" action="{{route('universityprogram.AssignCourseDelete', $course->university_program_course_id)}}" method="post">
+                            {!! csrf_field() !!}
+                          <small>
+                            <button type="submit" class="btn btn-label-danger m-1 waves-effect delete-button"><i class="ti ti-trash me-1"></i></button>
+                          </small>
+                        </form>
+                      @endif
+                    </td>
+                  </tr>
+                  <?php $j++ ?>
+                  @endforeach
+                  <tr>
+                    <td class="text-center" colspan="8"><b>TOTAL</b></td>
+                    <td class="text-center"><b>{{intval($t)}}</b></td>
+                    <td class="text-center"><b>{{intval($ct)}}</b></td>
+                  </tr> 
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>

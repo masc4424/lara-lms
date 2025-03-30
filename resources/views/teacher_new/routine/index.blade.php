@@ -213,8 +213,39 @@ a.btn.btn-primary.btn-xs.waves-effect.waves-light {
 'use strict';
 
 let events = [];
-let holidays = JSON.parse('<?php echo $holidays ?>');
+let holidays = JSON.parse(`<?php echo $holidays ?>`);
 
 </script>
 <script src='{{asset(theme."assets/page/teacher/calendar.js?v=".time())}}'></script>
+<script>
+  var zoomPage = "{{ route('teacher.myclass.showMeeting') }}";
+  var zoomfstJoin = "{{ route('teacher.routine.join_online_class', ':routine_id') }}";
+  $(document).on('click', '#joinMeetZoomcalender', function() {
+    let routineId = $(this).data('routine_id');
+    var zoomJoinUrl = zoomfstJoin.replace(':routine_id', routineId);
+    let $this = $(this);
+    $this.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Joining...');
+
+    $.ajax({
+        url: zoomJoinUrl,
+        type: "GET",
+        success: function(response) {
+          $this.prop('disabled', false).html('Join');
+          window.open(zoomPage, "_blank");
+          setTimeout(function() {
+              $.ajax({
+                  url: clearZoomSession,
+                  type: "GET",
+                  success: function() {
+                      console.log("Zoom session cleared");
+                  }
+              });
+          }, 2 * 60 * 1000);
+        },
+        error: function(error) {
+          console.log("Error creating Zoom meeting:", error.responseJSON);
+        }
+    });
+  });
+</script>
 @endsection

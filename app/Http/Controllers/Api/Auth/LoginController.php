@@ -14,9 +14,13 @@ use Laravel\Passport\Token;
 use Laravel\Passport\RefreshToken;
 use App\Mail\ForgetPassword;
 use App\User;
+use App\ClientModel;
 use App\Setting;
 use Validator;
 use Hash;
+
+use App\Helpers\ImageHelper;
+use App\Models\ActivityLog;
 
 class LoginController extends BaseController
 {
@@ -27,13 +31,12 @@ class LoginController extends BaseController
 		$this->client = Client::find(2);
 	}
 
-	public function login(Request $request)
+  public function preLoginInfo(Request $request)
 	{
 		$validator = Validator::make($request->all(), [
 			'client_id' => 'required',
 			'client_secret' => 'required',
-			'emailId' => 'required',
-			'password' => 'required'
+			'emailId' => 'required'
 		]);
 		if($validator->fails()) 
 		{
@@ -56,10 +59,84 @@ class LoginController extends BaseController
 						{
 							DB::select('call parent_to_child_account_structure_mobile('.$authUser->id.')');
               $authUser = User::where('email', $request->emailId)->where('is_deleted', 'n')->first(['id','fname','mname','lname','mobile','dob','email','user_img','created_at','status','user_type_mobile','email_verified_at','client_id']);
+							if($authUser->email_verified_at != NULL)
+							{
+                $client_info = ClientModel::where('client_id',$authUser->client_id)->first();
+                if($client_info->logo_2  && file_exists(AWS_PATH.'/client_logo/'.$client_info->logo_2)) {
+                  $client_logo = url('lms_media/client_logo/'.$client_info->logo_2);
+                } else {
+                  $client_logo = NULL;
+                }
+                $this->data = [
+                  'lmsClientId'=> $client_info->client_id,
+                  'clientName' => $client_info->name,
+                  'clientLogo' => $client_logo,
+                  'domain'     => $client_info->domain
+                ];
+								/*Activity Log Start*/
+								$logInfo['referral_id'] = $authUser->id;
+								$logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+								$logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+								ActivityLog::create_activity_logAPI('User pre login info', 'Auth', $logInfo, $authUser->id);
+								/*Activity Log End*/
+								
+                return $this->sendResponse($this->data,'', 'array');								
+							}
+							else
+							{
+								return $this->sendError('Verify your email', 402);
+							}
+						}
+						else
+						{
+							return $this->sendError('Invalid User login', 401);
+						} 
+					}
+				}
+				else
+				{
+					return $this->sendError('Invalid Client ID or Secret', 401);
+				}
+			}
+			catch(Exception $e) {
+				return $this->sendError('Forbidden', 403);
+			}
+		}
+	}
+
+	public function login(Request $request)
+	{
+		$validator = Validator::make($request->all(), [
+			'client_id' => 'required',
+			'client_secret' => 'required',
+			'emailId' => 'required',
+			'password' => 'required'
+		]);
+		if($validator->fails()) 
+		{
+			return $this->sendError('Invalid Input', 403);
+		}
+		else 
+		{
+			try {
+				if($this->client->id == $request->client_id && $this->client->secret == $request->client_secret)
+				{
+					$authUser = DB::table('users')->where('email', $request->emailId)->where('is_deleted', 'n')->first(['id','fname','mname','lname','mobile','dob','email','password','user_img','created_at','status','user_type_mobile','email_verified_at','client_id']);
+					//dd($authUser);
+					if(isset($authUser) && $authUser->status == 0)
+					{
+						return $this->sendError('Blocked User', 401);
+					}
+					else
+					{
+						if(isset($authUser))
+						{
+							DB::select('call parent_to_child_account_structure_mobile('.$authUser->id.')');
+              $authUser = User::where('email', $request->emailId)->where('is_deleted', 'n')->first(['id','fname','mname','lname','mobile','dob','email','password','user_img','created_at','status','user_type_mobile','email_verified_at','client_id']);
 
 							if($authUser->email_verified_at != NULL)
 							{
-
+                $client_info = ClientModel::where('client_id',$authUser->client_id)->first();
 								$ai_attendance = DB::table('adm_client_settings_value')->where('client_id', $authUser->client_id)->first('user_attendance_with_ai');
 								if(isset($ai_attendance) && !empty($ai_attendance) && $ai_attendance->user_attendance_with_ai == 'y'){
 									$ai_attendance_status = 'y';
@@ -81,14 +158,26 @@ class LoginController extends BaseController
                   );
                 }
 								$request->request->add([
+                  'clientId' => $authUser->client_id,
+                  'domain' => $client_info->domain,
+                  'ums_domain' => $client_info->ums_domain,
+                  'web_secret_key'  =>  $client_info->web_secret_key,
                   'user_type_mobile' => $authUser->user_type_mobile != NULL ? $authUser->user_type_mobile : 's',
                   'role'  => $role,
-                  'AIFaceAttendance' => $ai_attendance_status
+                  'AIFaceAttendance' => $ai_attendance_status,
+                  'passwordHash' => $authUser->password,
                 ]);
 								Token::where('user_id', $authUser->id)->where('client_id', $this->client->id)->delete();
 								RefreshToken::whereNotIn('access_token_id',function($query) {
 										$query->select('id as access_token_id')->from('oauth_access_tokens');
 								})->delete();
+								
+								/*Activity Log Start*/
+								$logInfo['referral_id'] = $authUser->id;
+								$logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+								$logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+								ActivityLog::create_activity_logAPI('User login', 'Auth', $logInfo, $authUser->id);
+								/*Activity Log End*/
 								return $this->issueToken($request, 'password'); 
 							}
 							else
@@ -151,6 +240,12 @@ class LoginController extends BaseController
 						Mail::to($user->email)->send(new ForgetPassword($mail_data));
 						$user->code = $code;
 						$user->save();
+						/*Activity Log Start*/
+						$logInfo['referral_id'] = $user->id;
+						$logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+						$logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+						ActivityLog::create_activity_logAPI('Forgot Password', 'Auth', $logInfo, $user->id);
+						/*Activity Log End*/
 						return $this->sendResponse('','', 'array');
 					}
 					catch(\Swift_TransportException $e){
@@ -196,6 +291,12 @@ class LoginController extends BaseController
 					$user->code = null;
 					$user->token = $token;
 					$user->save();
+					/*Activity Log Start*/
+					$logInfo['referral_id'] = $user->id;
+					$logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+					$logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+					ActivityLog::create_activity_logAPI('OTP validation', 'Auth', $logInfo, $user->id);
+					/*Activity Log End*/
 					$this->data['token'] = $token;
 					return $this->sendResponse($this->data,'', 'array');
 				}
@@ -230,6 +331,12 @@ class LoginController extends BaseController
 					$user->update(['password' => Hash::make($request->password)]);
 					$user->token = NULL;
 					$user->save();
+					/*Activity Log Start*/
+					$logInfo['referral_id'] = $user->id;
+					$logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+					$logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+					ActivityLog::create_activity_logAPI('Password Reset', 'Auth', $logInfo, $user->id);
+					/*Activity Log End*/
 					return $this->sendResponse('','', 'array');
 				}
 				else 
@@ -280,6 +387,56 @@ class LoginController extends BaseController
 			}
 		}
 	}
+
+  public function uploadClientLogo(Request $request)
+  {
+    $validator = Validator::make($request->all(), [
+			'lmsClientId' => 'required',
+      'filename' => 'required',
+      'clientLogo' => 'required'
+		]);
+		if($validator->fails()) 
+		{
+			return $this->sendError('Invalid Input', 403);
+		}
+		else 
+		{
+      try {
+        if($this->client->id == $request->client_id && $this->client->secret == $request->client_secret)
+        {
+          $lmsClientId = $request->input('lmsClientId');
+          $req_filename = $request->input('filename');
+          $base64File = $request->input('clientLogo');
+          if(ClientModel::where('code', $lmsClientId)->exists())
+          {
+						$clientdata = ClientModel::where('code', $lmsClientId)->first();
+            // Decode base64
+            $fileData = base64_decode($base64File);
+            // Define file path
+            $filePath = 'lms_media/client_logo/' . $req_filename;
+            // Save file
+            file_put_contents(public_path($filePath), $fileData);
+            $saveData['full_logo']=$req_filename;
+            ClientModel::where('code',$lmsClientId)->update($saveData);
+						/*Activity Log Start*/
+						$logInfo['referral_id'] = $clientdata->client_id;
+						$logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+						$logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+						ActivityLog::create_activity_logAPI('Client Logo Upload', 'Auth', $logInfo, $clientdata->client_id);
+						/*Activity Log End*/
+            return $this->sendResponse('','', 'array');
+          }
+        }
+        else
+        {
+          return $this->sendError('Invalid Client ID or Secret', 401);
+        }
+      }
+      catch(Exception $e) {
+        return $this->sendError('Forbidden', 403);
+      }
+		}
+  }
 
 	public function logoutApi()
 	{

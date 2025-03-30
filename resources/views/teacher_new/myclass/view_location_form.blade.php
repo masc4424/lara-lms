@@ -4,7 +4,7 @@
 
     @if($type == "completed")
     <div class="d-flex align-items-center gap-1 mb-4 justify-content-center">     
-      <h6>Conducted {{$time_duration}} ago</h6>
+      <h6>Conducted <span class="text-light mt-1 mb-3">&bull;</span> {{$time_duration}}</h6>
     </div>
     @else
     <div class="d-flex align-items-center gap-1 mb-4 justify-content-center">     
@@ -13,7 +13,7 @@
 
       <span class="text-light mt-1 mb-3">&bull;</span>
 
-      <h6>{{$time_duration}} left</h6>
+      <h6>{{$time_duration}}</h6>
     </div>
 
     @endif

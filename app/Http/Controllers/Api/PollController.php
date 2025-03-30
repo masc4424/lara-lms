@@ -15,6 +15,7 @@ use App\Models\PollUserResponseModel;
 use App\CourseStudentModel;
 
 use App\Helpers\ImageHelper;
+use App\Models\ActivityLog;
 
 class PollController extends BaseController
 {
@@ -51,6 +52,7 @@ class PollController extends BaseController
         $poll_id = $request->poll_id;
         $course_id = $request->course_id;
         $total_students = CourseStudentModel::where('client_id',$clientId)->where('course_id',$course_id)->count();
+        $poll_details = DB::table('adm_mst_poll_settings')->where('poll_settings_id', $poll_id)->first();
         $poll_questions = PollModel::getPollVoting($poll_id,$userId);
         $polls = [];
         foreach($poll_questions as $key => $poll_question)
@@ -102,6 +104,9 @@ class PollController extends BaseController
         }
         $this->data = array(
           'total_students' => $total_students,
+          'publish_on' => $poll_details->publish_on,
+          'expires_at' => $poll_details->expires_at,
+          'peer_response' => $poll_details->peer_response,
           'polls' => $polls
         );
         return $this->sendResponse($this->data, '', 'array');
@@ -157,8 +162,20 @@ class PollController extends BaseController
             $pollUserResponse = PollUserResponseModel::where('poll_content_id',$pollContentId)->where('user_id',$userId);
             if($pollUserResponse->exists()) {
               $pollUserResponse->update($updateData);
+              /*Activity Log Start*/
+              $logInfo['referral_id'] = Auth::user()->id;
+              $logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+              $logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+              ActivityLog::create_activity_logAPI('poll response update', 'Poll', $logInfo);
+              /*Activity Log End*/
             } else {
               PollUserResponseModel::insert($insertData);
+              /*Activity Log Start*/
+              $logInfo['referral_id'] = Auth::user()->id;
+              $logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+              $logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+              ActivityLog::create_activity_logAPI('poll response create', 'Poll', $logInfo);
+              /*Activity Log End*/
             }
 
           break;
@@ -169,9 +186,21 @@ class PollController extends BaseController
             if($pollUserResponse->exists()) {
               if($isChecked=='false') {
                 $pollUserResponse->delete();
+                /*Activity Log Start*/
+                $logInfo['referral_id'] = Auth::user()->id;
+                $logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+                $logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+                ActivityLog::create_activity_logAPI('poll response update', 'Poll', $logInfo);
+                /*Activity Log End*/
               }
             } else {
               PollUserResponseModel::insert($insertData);
+              /*Activity Log Start*/
+              $logInfo['referral_id'] = Auth::user()->id;
+              $logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+              $logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+              ActivityLog::create_activity_logAPI('poll response create', 'Poll', $logInfo);
+              /*Activity Log End*/
             }
 
           break;

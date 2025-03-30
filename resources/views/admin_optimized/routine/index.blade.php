@@ -4,7 +4,7 @@
   <a href="javascript:void(0);" class="text-black">Routine Management</a>
 </li>
 @endsection
-@section('title', __('adminstaticword.Routine'))
+@section('title', __('adminstaticword.Calendar'))
 @section('stylesheets')
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/fullcalendar/fullcalendar.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
@@ -54,8 +54,8 @@
 <div class="row g-2">
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="program" name="program" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="All Semester">
-        <option value="">Semester</option>
+      <select id="program" name="program" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="All {{ __('adminstaticword.Semester') }}">
+        <option value="">{{ __('adminstaticword.Semester') }}</option>
         @foreach($programs as $program)
         <option value="{{$program->program_id}}">{{$program->name}}</option>
         @endforeach
@@ -225,7 +225,40 @@
  */
 'use strict';
 let events = [];
-let holidays = JSON.parse('<?php echo $holidays ?>');
+let holidays = JSON.parse(`<?php echo $holidays ?>`);
 </script>
 <script src='{{asset(theme."assets/page/calendar.js?v=".RELEASE_VERSION)}}'></script>
+<script>
+    var zoomPage = "{{ route('teacher.myclass.showMeeting') }}";
+    var zoomfstJoin = "{{ route('teacher.routine.join_online_class', ':routine_id') }}";
+    var clearZoomSession = "{{ route('teacher.myclass.zoom.session') }}";
+
+    $(document).on('click', '#adminZoomMeet', function() {
+        let routineId = $(this).data('routine_id');
+        var zoomJoinUrl = zoomfstJoin.replace(':routine_id', routineId);
+        let $this = $(this);
+        $this.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Joining...');
+
+        $.ajax({
+            url: zoomJoinUrl,
+            type: "GET",
+            success: function(response) {
+              $this.prop('disabled', false).html('Join');
+              window.open(zoomPage, "_blank");
+              setTimeout(function() {
+                  $.ajax({
+                      url: clearZoomSession,
+                      type: "GET",
+                      success: function() {
+                          console.log("Zoom session cleared");
+                      }
+                  });
+              }, 2 * 60 * 1000);
+            },
+            error: function(error) {
+              console.log("Error creating Zoom meeting:", error.responseJSON);
+            }
+        });
+      });
+  </script>
 @endsection

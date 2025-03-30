@@ -133,7 +133,7 @@
         @foreach($result as $key=>$value)
         <tr>
           <td>{{$value->name}}</td>
-          <td>{{round($value->marks_percentage)}}%</td>
+          <td>{{round($value->marks_percentage)}}</td>
         </tr> 
         @endforeach
        

@@ -173,7 +173,7 @@
                         @if(count($teacher_info)>0)
                          <div class="float-end mt-3 mb-3">
                           <a href="{{route('schedule_exam_setup.assignTeacherExam',$per_info->examination_id)}}" class="btn btn-outline-primary waves-effect">Clear All</a>&nbsp;
-                          <button  type="submit" name="submit" value="submit" class="btn btn-primary" title="">{{ __('adminstaticword.Save') }}</button>
+                          <button  type="submit" name="submit" value="submit" class="btn btn-primary" hidden title="">{{ __('adminstaticword.Save') }}</button>
                         </div> 
                         @endif
                       </form>

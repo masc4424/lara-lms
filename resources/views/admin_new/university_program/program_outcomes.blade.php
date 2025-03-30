@@ -200,9 +200,9 @@
                 <div class="d-flex justify-content-end mb-2">
                   @if(permissionCheck(['po_update','All Permission']))
 
-                    <button type="submit" name="submit" value="delete" class="btn btn-label-danger waves-effect waves-light float-end remove-student" disabled>
+                {{--    <button type="submit" name="submit" value="delete" class="btn btn-label-danger waves-effect waves-light float-end remove-student" disabled>
                       {{ __("adminstaticword.remove") }}
-                    </button>
+                    </button> !--}}
                   @endif
                 </div>
                 <div class="card-datatable table-responsive border">
@@ -212,6 +212,8 @@
                         <th></th>
                         <th>{{ __('adminstaticword.Po') }} {{ __('adminstaticword.Number') }}</th>
                         <th>{{ __('adminstaticword.Details') }} </th>
+                        <th>{{ __('adminstaticword.Status') }} </th>
+                        <th>{{ __('adminstaticword.Action') }} </th>
                       </tr>
                     </thead>
                   </table>

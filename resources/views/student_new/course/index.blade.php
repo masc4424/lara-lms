@@ -72,7 +72,7 @@
             <div class="col-md-2 mb-3">
               <div class="form-group">
                 <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-action="{{route('student.course.getcoursebysemester')}}">
-                  <option value="">Select Semester</option>
+                  <option value="">Select {{ __('adminstaticword.Semester') }}</option>
                   
                 </select>
               </div>
@@ -125,10 +125,11 @@
         <tr>
           <th></th>
          {{-- <th>{{ __('adminstaticword.Term') }}</th>  !--}}
+          <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}</th>
           <th>{{ __('adminstaticword.Program') }}</th>
           <th>{{ __('adminstaticword.Semester') }}</th>
           <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Code') }}</th>
-          <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}</th>
+          <!-- <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}</th> -->
           <th>{{ __('adminstaticword.Instructors') }}</th>
         
           <th>{{ __('adminstaticword.Status') }}</th>

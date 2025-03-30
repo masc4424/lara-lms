@@ -2,8 +2,8 @@
 @php
   $met = App\Setting::first();
   $client_info = App\ClientModel::getPerInfo();
-
-
+  $customLinkList = App\CustomLinkModel::where('is_student','y')->where('is_active','y')->get();
+  $lastRoleName = getUserRolll(Auth::user()->last_login_role);
   use Carbon\Carbon;
 @endphp
 <html lang="en" class="light-style layout-navbar-fixed @if(View::hasSection('hasCollapsedMenu')) @yield('hasCollapsedMenu') @endif layout-menu-fixed" data-theme="1" data-assets-path='{{asset(theme)}}' data-template="vertical-menu-template-no-customizer">
@@ -33,10 +33,23 @@
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/node-waves/node-waves.min.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.min.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/typeahead-js/typeahead.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/spinkit/spinkit.min.css")}}' />
+
     @yield('stylesheets')
     <!-- Custom CSS -->
     <link rel="stylesheet" href='{{asset(theme."assets/css/demo.css?v=".RELEASE_VERSION)}}'>
-    
+    <style>
+      #arivooLoader {
+        position: fixed;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+      }
+    </style>
     <!-- Helpers -->
     <script src='{{asset(theme."assets/vendor/js/helpers.min.js")}}'></script>
     <!--! Template customizer & Theme config files MUST be included after core stylesheets and helpers.js in the <head> section -->
@@ -44,8 +57,14 @@
     <script src='{{asset(theme."assets/js/config.js")}}'></script>
   </head>
   <body>
+    <div id="arivooLoader">
+      <div class="sk-swing sk-primary w-px-50 h-px-50">
+        <div class="sk-swing-dot"></div>
+        <div class="sk-swing-dot"></div>
+      </div>
+    </div>
     <!-- Layout wrapper -->
-    <div class="layout-wrapper layout-content-navbar">
+    <div class="layout-wrapper layout-content-navbar" id="arivooContent" style="opacity:0.9">
       <div class="layout-container">
         <!-- Menu -->
 
@@ -67,7 +86,7 @@
           <div class="menu-inner-shadow"></div>
 
           <!-- Left side column. contains the logo and sidebar -->
-          @include(view_student.'.layouts.sidebar')
+          @include(view_student.'.layouts.sidebar', ['customLinkList' => $customLinkList])
         </aside>
         <!-- / Menu -->
 
@@ -104,7 +123,7 @@
                 <div class="navbar-nav m-0 flex-row align-items-center roll-nav">
                   <a class="btn text-primary waves-effect" href="javascript:void(0);" data-bs-toggle="dropdown">
                     <p class="fs-tiny mb-1 text-muted">CURRENT ROLE</p>                      
-                    {{ session('current_role') }} 
+                    {{$lastRoleName }}
                     <i class="fas fa-chevron-down" style="margin-left: 5px;"></i>
                   </a>
                   <ul class="dropdown-menu dropdown-menu-end roll-nav-dropdown">
@@ -114,8 +133,8 @@
                     @foreach($roll as $roll_val)
                       @php
                       $cou++;
-                      $isCurrentRole = session('current_role') === $roll_val->role_name;
-                      $isCurrentAccountStructure = session('current_academic_struct') === $roll_val->ac_name;
+                      $isCurrentRole = $lastRoleName == $roll_val->role_name;
+                      $isCurrentAccountStructure = Auth::user()->last_login_auth_struct == $roll_val->academic_struct_id;
                       $isActive = $isCurrentRole && $isCurrentAccountStructure;
                       @endphp                     
                       <li>
@@ -351,7 +370,7 @@
                     </li>
                     <li>
                       <a class="dropdown-item" href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                        <i class="ti ti-logout me-2 ti-sm"></i>
+                        <i class="ti ti-logout-2 me-2 ti-sm"></i>
                         <span class="align-middle">{{ __('adminstaticword.LogOut') }}</span>
                       </a>
                       <form id="logout-form" action="{{ route('logout') }}" method="POST">
@@ -360,12 +379,14 @@
                     </li>
                   </ul>
                 </li>
-                <li>
+                @if(permissionCheck(['chat_function','All Permission']))
+                  <li>
                     <a class="dropdown-item" href="{{route('chat')}}" target="_blank">
                    {{--    <a class="dropdown-item" href="#"> !--}}
                       <i class="menu-icon tf-icons ti ti-messages"></i>
                     </a>
                   <li>
+                @endif
                 <!--/ User -->
               </ul>
             </div>

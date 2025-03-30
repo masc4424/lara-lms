@@ -53,7 +53,7 @@ use App\Helpers\ImageHelper;
 
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\StaffReportExport;
-
+use App\Models\ActivityLog;
 class UserController extends Controller
 {
   public function __construct()
@@ -81,14 +81,15 @@ class UserController extends Controller
                 $join->on('asur.user_id','users.id')
                 ->on('r.id','asur.role_id');
                 })
-                      ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
-                      ->where('users.is_deleted','n')
-                      ->where('users.client_id',Auth::User()->client_id)
-                      ->where('users.user_type','!=','c')
-                      ->where(function($con){
-                        $con->where('users.suppot_user_type','<>','c')
-                        ->orWhereNull('users.suppot_user_type');
-                      });
+                ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','users.academic_struct_id')
+                ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
+                ->where('users.is_deleted','n')
+                ->where('users.client_id',Auth::User()->client_id)
+                ->where('users.user_type','!=','c')
+                ->where(function($con){
+                  $con->where('users.suppot_user_type','<>','c')
+                  ->orWhereNull('users.suppot_user_type');
+                });
                     
         
         if(!empty($parentChildAccount)){
@@ -111,6 +112,10 @@ class UserController extends Controller
         {
           $users =$users->where('users.full_name','like','%'.$request->full_name.'%');
         }
+        if($request->identification_number)
+        {
+          $users =$users->where('users.employee_id','like','%'.$request->identification_number.'%');
+        }
         if($request->role)
         {
           $users =$users->where('r.id',$request->role);
@@ -127,6 +132,7 @@ class UserController extends Controller
         $users =$users->orderBy('users.fname');
         $users =$users->groupBy('users.id')
         ->select('users.*')
+        ->selectRaw("ast.name as account_name")
         ->selectRaw("GROUP_CONCAT(cr.role_name SEPARATOR ', ') as role_name");
         //->get();
         //dd($users);
@@ -134,7 +140,12 @@ class UserController extends Controller
         return DataTables::of($users)
           ->addIndexColumn()
           ->addColumn('full_name', function($row){
-            return '<a href="'.route('user.profile',$row->id).'">'.$row->full_name.'</a>';
+            return '<div class="d-flex justify-content-start align-items-center user-name">
+                      <div class="d-flex flex-column">
+                        <a href="'.route('user.profile',$row->id).'"><span class="emp_name text-truncate">'.$row->full_name.'</span></a>
+                        <small class="emp_post text-truncate text-muted">ID: '.(($row->employee_id) ? $row->employee_id : 'N/A').'</small>
+                      </div>
+                    </div>';
           })
           ->addColumn('email', function($row){
             return '<a href="'.route('user.profile',$row->id).'">'.$row->email.'</a>';
@@ -420,9 +431,11 @@ class UserController extends Controller
         {
           /*Assign role*/
           ModelHasRolesModel::insert(['role_id'=>$request->input('role'),'model_type'=>'App\User','model_id'=>$insertId]);
+          ActivityLog::create_activity_log('create', 'Model Has Roles', '-100');          
         }
         if($insertId)
         {
+          ActivityLog::create_activity_log('create', 'User', $insertId);          
           DB::commit();
           $role_id = ModelHasRolesModel::where('model_id',$insertId)->first()->role_id;
           DB::select("update users set role=".$role_id." where id=".$data->id);
@@ -436,6 +449,8 @@ class UserController extends Controller
           $academic_stc_user_role_data['created_by'] = Auth::user()->id;
           $academic_stc_user_role = AcademicStructureUserRoleModel::create($academic_stc_user_role_data);
           $academic_stc_user_role->save();
+          $academicStructureUserRoleId = $academic_stc_user_role->academic_structure_user_role_id;
+          ActivityLog::create_activity_log('create', 'Academic Structure User Role', $academicStructureUserRoleId);          
           DB::select('call parent_to_child_account_structure('.$insertId.')');
           User::sendSingleOnboardEmail($mail_data);
           Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Staff')]));
@@ -553,11 +568,11 @@ class UserController extends Controller
 
         //ModelHasRolesModel::where('model_id',$id)->delete();
         //$role_array = $request->input('role');
-
         /*Assign role*/
         if($request->input('role'))
         {
           ModelHasRolesModel::insert(['role_id'=>$request->input('role'),'model_type'=>'App\User','model_id'=>$insertId]);
+          ActivityLog::create_activity_log('create', 'Model Has Roles', '-100');          
         }
         $file_upload = ['status' => 1, 'msg'=> ''];
         if($request->file('user_img')) {
@@ -586,6 +601,7 @@ class UserController extends Controller
         }
         if($isUpdate)
         {
+          ActivityLog::create_activity_log('update', 'User', $insertId);          
           DB::commit(); 
           Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Staff')]));
           Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->fname.' '.$request->lname]));
@@ -734,6 +750,7 @@ class UserController extends Controller
           $isUpdate = $user->update($input);
           if($isUpdate)
           {
+            ActivityLog::create_activity_log('password update', 'User', $id);          
             DB::commit();
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Password')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$user->full_name]));
@@ -814,6 +831,7 @@ class UserController extends Controller
                 $data = User::findOrFail($request->id);
                 $data->status = $request->status;
                 $data->save();
+                ActivityLog::create_activity_log('change status', 'User', $request->id);          
                 DB::commit();
                 $status_change = ['module'=>__('adminstaticword.Staff'),'title'=>$data->full_name];
                 return response()->json(['success' => ($data->status == '1') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
@@ -853,6 +871,7 @@ class UserController extends Controller
         $data->user_img = NULL;
         $data->is_deleted = 'y';
         $data->save();
+        ActivityLog::create_activity_log('delete', 'User', $request->id);
         DB::commit();
         if ($request->ajax()) {
           return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Staff')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=> $data->full_name])]);
@@ -893,6 +912,7 @@ class UserController extends Controller
             $data->save();
           }
         }
+        ActivityLog::create_activity_log('bulk delete', 'Users', '-100');          
         DB::commit();
         return response()->json(['success' => trans('flash.Deleted',['module'=>$user_type]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=> 'selected '.$user_type])]);
       }   
@@ -977,6 +997,7 @@ class UserController extends Controller
         }
         if($isUpdate)
         {
+          ActivityLog::create_activity_log('update', 'User', $insertId);          
           DB::commit();
           Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Profile')]));
           Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>'Your Profile']));
@@ -1252,6 +1273,7 @@ class UserController extends Controller
         $isUpdate = $user->update($input);
         if($isUpdate)
         {
+          ActivityLog::create_activity_log('update password', 'User', $id);          
           DB::commit();
           Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Password')]));
           Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$user->full_name]));
@@ -1415,6 +1437,8 @@ class UserController extends Controller
             );
             $data = AcademicStructureUserRoleModel::create($input);
             $data->save();
+            $academicStructureUserRoleId = $data->academic_structure_user_role_id;
+            ActivityLog::create_activity_log('create', 'Academic Structure User Role', $academicStructureUserRoleId);          
 
             $input_role = array(
               'model_id'             => $id,
@@ -1425,6 +1449,7 @@ class UserController extends Controller
             $RoledataCount = ModelHasRolesModel::where('model_id', $id)->where('role_id', $request->role_id)->count();
             if($RoledataCount <= 0) {
               $Roledata = ModelHasRolesModel::insert($input_role);
+              ActivityLog::create_activity_log('create', 'Model Has Roles', '-100');          
             } 
 
             DB::commit();
@@ -1513,6 +1538,7 @@ class UserController extends Controller
               $RoledataDelete = ModelHasRolesModel::where('model_id', $user_id)->where('role_id', $data->role_id)->delete();
             }              
             $data->update($input);
+            ActivityLog::create_activity_log('update', 'Academic Structure User Role', $id);          
 
             $input_role = array(
               'model_id' => $user_id,
@@ -1522,6 +1548,7 @@ class UserController extends Controller
             $RoledataCount = ModelHasRolesModel::where('model_id', $user_id)->where('role_id', $request->role_id)->count();
             if($RoledataCount <= 0) {
               $Roledata = ModelHasRolesModel::insert($input_role);
+              ActivityLog::create_activity_log('create', 'Model Has Roles', '-100');          
             }   
 
 
@@ -1562,6 +1589,7 @@ class UserController extends Controller
       }
       
       $delete_data = AcademicStructureUserRoleModel::where('academic_structure_user_role_id', $request->id)->delete();
+      ActivityLog::create_activity_log('delete', 'Academic Structure User Role', $request->id);          
       DB::commit();
       return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Teacher')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>"Role"])]);
     }   
@@ -1716,6 +1744,7 @@ class UserController extends Controller
 
         if($isUpdate)
         {
+          ActivityLog::create_activity_log('update', 'User', $id);          
           DB::commit();
          
 

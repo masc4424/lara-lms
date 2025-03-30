@@ -15,6 +15,7 @@ use App\ProgramModel;
 use App\AcademicGroupModel;
 use App\Course;
 use App\SectionModel;
+use App\Models\ActivityLog;
 use Carbon\Carbon;
 use App\RoutineHeaderModel;
 
@@ -244,6 +245,11 @@ class RoutineContoller extends Controller
 
           if($insert_id)
           {
+            ActivityLog::create_activity_log(
+              'join online class',
+              'OMP Routine Model',
+              $insert_id
+            );
             DB::commit();
 
            

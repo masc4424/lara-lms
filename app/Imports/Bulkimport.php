@@ -125,15 +125,15 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
             'c5' => trim($row['level_of_study']),
             'c6' => trim($row['course_type']),
             'c7' => trim($row['is_elective_course']),
-            'c8' => trim($row['theory_marks']),
-            'c9' => trim($row['practical_marks']),
-            'c10' => trim($row['viva_marks']),
-            'c11' => trim($row['internal_marks']),
-            'c12' => trim($row['l']),
-            'c13' => trim($row['p']),
-            'c14' => trim($row['t']),
-            'c15' => trim($row['account']),
-            'c16' => trim($row['department'])
+            // 'c8' => trim($row['theory_marks']),
+            // 'c9' => trim($row['practical_marks']),
+            // 'c10' => trim($row['viva_marks']),
+            // 'c11' => trim($row['internal_marks']),
+            'c8' => trim($row['l']),
+            'c9' => trim($row['t']),
+            'c10' => trim($row['p']),
+            'c11' => trim($row['account']),
+            'c12' => trim($row['department'])
             
             //'rand_upload_lock'=> rand()
             // Add more columns as needed
@@ -166,6 +166,32 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
             'c4' => date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['ends_on_dd_mm_yyyy']),'Y-m-d'),
             'c5' => trim($row['term_id']),
             'c6' => trim($row['is_multiple_days']),
+            
+            ]);
+
+        }
+
+        else if($per_info->module_name == 'out_side_data')
+        {
+            
+            return new Bulkimportdetail([
+            'bulk_import_header_id'=>$bulk_import_header_id,
+            'c1' => trim($row['c1']),
+            'c2' => trim($row['c2']),
+            'c3' => trim($row['c3']),
+            'c4' => trim($row['c4']),
+            'c5' => trim($row['c5']),
+            'c6' => trim($row['c6']),
+            'c7' => trim($row['c7']),
+            'c8' => trim($row['c8']),
+            'c9' => trim($row['c9']),
+            'c10' => trim($row['c10']),
+            'c11' => trim($row['c11']),
+            'c12' => trim($row['c12']),
+            'c13' => trim($row['c13']),
+            'c14' => trim($row['c14']),
+            'c15' => trim($row['c15']),
+           
             
             ]);
 

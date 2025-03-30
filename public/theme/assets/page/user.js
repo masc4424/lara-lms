@@ -16,6 +16,7 @@ $(function () {
         {data: 'id', name: 'id', width: '5%', searchable: false, orderable: false},
         {data: 'full_name', name: 'users.full_name', width: '20%'},
         {data: 'role_name', name: 'role_name', width: '10%', searchable: false},
+        {data: 'account_name', name: 'account_name', width: '10%', searchable: false},
         {data: 'email', name: 'users.email', width: '20%'},
         {data: 'dob', name: 'dob', width: '10%'},
         {data: 'mobile', name: 'users.mobile', width: '10%'},
@@ -46,7 +47,18 @@ $(function () {
           }
         },
         {
-          targets: 6,
+          targets: 3,
+          render: function ( data, type, row ) {
+            if(data) {
+              var account_array = data.split(',');
+              return account_array.length > 1 ? account_array[0]+'<a href="javascript:void(0);" data-bs-toggle="popover" data-bs-placement="right" data-bs-html="true" data-bs-content="'+account_array.join(', ')+'" data-bs-original-title="Account"> +'+(account_array.length-1)+' more</a>' : data;
+            } else {
+              return data;
+            }
+          }
+        },
+        {
+          targets: 7,
           render: function (data, type, full, meta) {
             var $status_number = full['verified'];
             var $status = {
@@ -62,7 +74,7 @@ $(function () {
           }
         },
         {
-          targets: 7,
+          targets: 8,
           render: function (data, type, full, meta) {
             var $status_number = full['status'];
             var $status = {
@@ -676,6 +688,7 @@ $(function () {
       university_program_id : $('#university_program_id').val(),
       program_id : $('#program_id').val(),
       account : $('#account').val(),
+      identification_number : $('#identification_number').val(),
       datatable:true
     };
     loadDT(dt_ajax_table, config);

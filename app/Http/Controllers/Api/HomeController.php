@@ -43,6 +43,7 @@ class HomeController extends BaseController
 			$this->data = [
 				'projectTitle' => $defaultSettings->project_title,
 				'copyRightText' => $defaultSettings->cpy_txt,
+        'clientName'  => $clientInfo->name,
 				'clientLogo' => (!empty($clientInfo->logo_2) && ImageHelper::file_exists_check('client_logo/'.$clientInfo->logo_2)) ? AWS_PATH_SHOW.'/client_logo/'.$clientInfo->logo_2 : NULL,
 				'defaultLogo' => (!empty($defaultSettings->logo) && file_exists(public_path().'/images/logo/'.$defaultSettings->logo)) ? URL::to('').'/images/logo/'.$defaultSettings->logo : NULL
 			];

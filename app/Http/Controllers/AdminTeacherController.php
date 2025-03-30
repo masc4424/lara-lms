@@ -44,6 +44,7 @@ use App\Models\Api\AiAttendanceModel;
 use Carbon\Carbon;
 use DataTables;
 use App\CommonModel;
+use App\Models\ActivityLog;
 
 use App\Helpers\ImageHelper;
 
@@ -84,6 +85,7 @@ class AdminTeacherController extends Controller
                     ->on('r.id','asur.role_id');
                     })
                     ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
+                    ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','users.academic_struct_id')
                     ->where('users.client_id',Auth::User()->client_id)
                     ->where('users.is_deleted','n');
                     if(!empty($parentChildAccount))
@@ -106,6 +108,10 @@ class AdminTeacherController extends Controller
                     {
                       $users =$users->where('users.full_name','like','%'.$request->full_name.'%');
                     }
+                    if($request->identification_number)
+                    {
+                      $users =$users->where('users.employee_id','like','%'.$request->identification_number.'%');
+                    }
                     if($request->role)
                     {
                     $users =$users->where('r.id',$request->role);
@@ -121,7 +127,8 @@ class AdminTeacherController extends Controller
                     $users = $users->select('users.*')
                     //->selectRaw("r.name as role_name")
                     ->groupBy('users.id')
-                      ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name");
+                    ->selectRaw("ast.name as account_name")
+                    ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name");
                     //->get();
 
 
@@ -129,7 +136,12 @@ class AdminTeacherController extends Controller
       return DataTables::of($users)
               ->addIndexColumn()
               ->addColumn('full_name', function($row){
-                return '<a href="'.route('adminteacher.profile',$row->id).'">'.$row->full_name.'</a>';
+                return '<div class="d-flex justify-content-start align-items-center user-name">
+                      <div class="d-flex flex-column">
+                        <a href="'.route('adminteacher.profile',$row->id).'"><span class="emp_name text-truncate">'.$row->full_name.'</span></a>
+                        <small class="emp_post text-truncate text-muted">ID: '.(($row->employee_id) ? $row->employee_id : 'N/A').'</small>
+                      </div>
+                    </div>';
               })
               ->addColumn('email', function($row){
                 return '<a href="'.route('adminteacher.profile',$row->id).'">'.$row->email.'</a>';
@@ -327,9 +339,14 @@ class AdminTeacherController extends Controller
        $data = User::create($insertData);
        $data->save();
        $insertId = $data->id;
+
+       ActivityLog::create_activity_log('create', 'Users', $insertId);
+
        if($request->input('role'))
        {
-         ModelHasRolesModel::insertGetId(['role_id'=>$insertData['role'],'model_type'=>'App\User','model_id'=>$insertId]);
+          ModelHasRolesModel::insertGetId(['role_id'=>$insertData['role'],'model_type'=>'App\User','model_id'=>$insertId]);
+         ActivityLog::create_activity_log('create', 'Model Has Roles', $insertData['role']);
+
        }
        if($insertId)
        {
@@ -461,6 +478,8 @@ class AdminTeacherController extends Controller
           $isUpdate = $user->where('id',$id)->update($insertData);
           $insertId = $id;
  
+          ActivityLog::create_activity_log('update', 'Users', $id);
+
          /* Employee Details */
          // $employeeData['employee_id']=$request->employee_id;
          // $employeeData['availability']=$request->availability;
@@ -491,6 +510,8 @@ class AdminTeacherController extends Controller
             );
             //Update Query
             $user->where('id',$id)->update($update_data);
+            ActivityLog::create_activity_log('update image', 'Users', $id);
+
           }
           else
           {
@@ -627,6 +648,8 @@ class AdminTeacherController extends Controller
           'updated_by' => Auth::user()->id
         );
         $isUpdate = $user->update($input);
+        ActivityLog::create_activity_log('update password', 'Users', $id);
+
         if($isUpdate)
         {
           DB::commit();
@@ -707,6 +730,8 @@ class AdminTeacherController extends Controller
               $data = User::findOrFail($request->id);
               $data->status = $request->status;
               $data->save();
+              ActivityLog::create_activity_log('change status', 'Users', $request->id);
+
               DB::commit();
               $status_change = ['module'=>__('adminstaticword.Teacher'),'title'=>$data->full_name];
               return response()->json(['success' => ($data->status == '1') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
@@ -752,6 +777,7 @@ class AdminTeacherController extends Controller
       $data->user_img = NULL;
       $data->is_deleted = 'y';
       $data->save();
+      ActivityLog::create_activity_log('delete', 'Users', $request->id);
       DB::commit();
       if ($request->ajax()) {
         return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Teacher')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=> $data->full_name])]);
@@ -796,6 +822,8 @@ class AdminTeacherController extends Controller
             );
             $data = AcademicStructureUserRoleModel::create($input);
             $data->save();
+            $insertId = $data->academic_structure_user_role_id;
+            ActivityLog::create_activity_log('assign role', 'Users', $insertId);
 
             $input_role = array(
               'model_id'             => $id,
@@ -806,6 +834,8 @@ class AdminTeacherController extends Controller
             $RoledataCount = ModelHasRolesModel::where('model_id', $id)->where('role_id', $request->role_id)->count();
             if($RoledataCount <= 0) {
               $Roledata = ModelHasRolesModel::insert($input_role);
+              ActivityLog::create_activity_log('create', 'Model Has Roles', $id);
+
             } 
 
             DB::commit();
@@ -893,8 +923,12 @@ class AdminTeacherController extends Controller
             $checkRoleOtherAccount = AcademicStructureUserRoleModel::where('academic_struct_id', '!=', $data->academic_struct_id)->where('role_id', $data->role_id)->where('user_id', $user_id)->count();
             if($checkRoleOtherAccount <= 0) {
               $RoledataDelete = ModelHasRolesModel::where('model_id', $user_id)->where('role_id', $data->role_id)->delete();
+              ActivityLog::create_activity_log('delete', 'Model Has Roles', $user_id);
+
             }              
             $data->update($input);
+            ActivityLog::create_activity_log('update role', 'Users', $id);
+
 
             $input_role = array(
               'model_id' => $user_id,
@@ -904,6 +938,7 @@ class AdminTeacherController extends Controller
             $RoledataCount = ModelHasRolesModel::where('model_id', $user_id)->where('role_id', $request->role_id)->count();
             if($RoledataCount <= 0) {
               $Roledata = ModelHasRolesModel::insert($input_role);
+              ActivityLog::create_activity_log('create', 'Model Has Roles', $user_id);
             }   
 
 
@@ -943,8 +978,12 @@ class AdminTeacherController extends Controller
       if($checkRoleOtherAccount <= 0) {
         $RoledataDelete = ModelHasRolesModel::where('model_id', $data->user_id)->where('role_id', $data->role_id)->delete();
       }
+      ActivityLog::create_activity_log('delete', 'Mode Has Roles', $data->role_id);
+
       
       $delete_data = AcademicStructureUserRoleModel::where('academic_structure_user_role_id', $request->id)->delete();
+      ActivityLog::create_activity_log('delete role', 'Users', $request->id);
+
       DB::commit();
       return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Teacher')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>"Role"])]);
     }   

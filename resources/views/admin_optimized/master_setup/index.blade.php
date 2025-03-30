@@ -41,10 +41,7 @@
         <li class="nav-item" role="presentation">     
           <a href="{{ route('master_setup.index_group', ['group_code' => $group_header->group_code]) }}" 
             type="button" 
-            class="nav-link 
-            {{ Nav::isResource('group/'.$group_header->group_code) }}
-            {{-- @if($group_code==$group_header->group_code) active @endif --}}
-             " 
+            class="nav-link {{ Nav::isResource('group/'.$group_header->group_code) }}" 
             data-header="{{$group_header->group_code}}">
              {{$group_header->name}}
           </a>         
@@ -81,9 +78,13 @@
                         <i class="ti ti-plus me-1"></i>Question
                       </a>
                     @elseif($header->code == 'master_setup_po')
-                    <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open pl-3 ps-3" data-action="{{route('master_setup.create_po')}}" >
-                        <i class="ti ti-plus me-1"></i>PO
+                    <a href="{{route('master_setup.add_new_po')}}" class="btn btn-primary waves-effect waves-light  pl-3 ps-3">
+                        <i class="ti ti-plus me-1"></i>New PO
                     </a>
+                    @elseif($header->code == 'master_setup_course_categories')
+                      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('master_setup.create')}}" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
+                        <i class="ti ti-plus me-1"></i>Course Category
+                      </a>
                     @else
                       <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('master_setup.create')}}" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
                         <i class="ti ti-plus me-1"></i>{{$header->name}}
@@ -122,14 +123,26 @@
                     </thead>
                   </table>
                 </div>
+              @elseif($header->code == 'master_setup_external_link')
+                <div class="card-datatable table-responsive @if($code==$header->code) active @endif" data-ajax-url="{{route('master_setup.index')}}" data-header="{{$header->code}}" data-page="{{$header->name}}" data-empty-title="{{$header->empty_title}}"  data-empty-subtitle="{{$header->empty_subtitle}}" style="width:100%">
+                  <table class="datatables-{{$header->code}} table">
+                    <thead>
+                      <tr>
+                        <th>{{ __('adminstaticword.ButtonText') }}</th>
+                        <th>{{ __('adminstaticword.Status') }}</th>
+                        <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+                      </tr>
+                    </thead>
+                  </table>
+                </div>
               @elseif($header->code == 'master_setup_po')
                 <div class="card-datatable table-responsive @if($code==$header->code) active @endif" data-ajax-url="{{route('master_setup.index')}}" data-header="{{$header->code}}" data-page="{{$header->name}}" data-empty-title="{{$header->empty_title}}"  data-empty-subtitle="{{$header->empty_subtitle}}" style="width:100%">
                   <table class="datatables-{{$header->code}} table">
                     <thead>
                       <tr>
-                        <th>{{ __('adminstaticword.Po') }} {{ __('adminstaticword.Number') }}</th>
+                        <th>{{ __('adminstaticword.Degree') }} {{ __('adminstaticword.Type') }}</th>
                         <th>{{ __('adminstaticword.Status') }}</th>
-                        <th>{{ __('adminstaticword.Accounts') }}</th>
+                        <th>{{ __('adminstaticword.Po') }}</th>
                         <th class="text-center">{{ __('adminstaticword.Action') }}</th>
                       </tr>
                     </thead>

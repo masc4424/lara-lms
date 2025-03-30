@@ -77,7 +77,7 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                     <label class="form-label mb-0" for="code">
                       {{ __('adminstaticword.Code') }}:<sup class="redstar">*</sup>
                     </label>
-                    <input   name="code" type="text" class="form-control" placeholder="" value="{{$code}}" disabled />
+                    <input   name="code" type="text" class="form-control" placeholder="" value="{{$code}}" />
                   </div>
                 
                   <div class="col-md-6 col-12">
@@ -110,34 +110,42 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                 </div>--}}
 
                 <div class="col-12 col-md-6">
-                  <label class="form-label mb-1" for="logomark">{{ __('adminstaticword.Logomark') }}:</label><br>
+                  <label class="form-label" for="logomark">{{ __('adminstaticword.Logomark') }}:</label>
+                  <div class="image-container rounded-3 bg-body mb-2">
                   @if($client_per_info->logomark !='' && App\Helpers\ImageHelper::file_exists_check('client_logo/'.$client_per_info->logomark))
-                  <img src="{{AWS_PATH_SHOW}}/client_logo/{{$client_per_info->logomark}}" style="max-height:100px;" alt="logo" class="mb-2 w-100"><br>
+                  <img src="{{AWS_PATH_SHOW}}/client_logo/{{$client_per_info->logomark}}" alt="logo-mark" class="">
                   @endif
+                  </div>
                   <input value="{{ old('logomark')}}"  name="logomark" type="file" class="form-control" placeholder="" />
                 </div>
 
-                <div class="col-12 col-md-6">
-                    <label class="form-label mb-1" for="logo_2">{{ __('adminstaticword.logo2') }}:</label><br>
-                    @if($client_per_info->logo_2 !='' && App\Helpers\ImageHelper::file_exists_check('client_logo/'.$client_per_info->logo_2))
-                    <img src="{{AWS_PATH_SHOW}}/client_logo/{{$client_per_info->logo_2}}" style="max-height:100px;" alt="logo" class="mb-2 w-100"><br>
-                    @endif
+                  <div class="col-12 col-md-6">
+                    <label class="form-label mb-1" for="logo_2">{{ __('adminstaticword.logo2') }}:</label>
+                    <div class="image-container rounded-3 bg-body mb-2">
+                      @if($client_per_info->logo_2 !='' && App\Helpers\ImageHelper::file_exists_check('client_logo/'.$client_per_info->logo_2))
+                      <img src="{{AWS_PATH_SHOW}}/client_logo/{{$client_per_info->logo_2}}" alt="logo" class="">
+                      @endif
+                    </div>
                     <input value="{{ old('logo_2')}}"  name="logo_2" type="file" class="form-control" placeholder="" />
                   </div>
 
                   <div class="col-12 col-md-6">
-                    <label class="form-label mb-1" for="full_logo">{{ __('adminstaticword.Full_Logo') }}:</label><br>
-                    @if($client_per_info->full_logo !='' && App\Helpers\ImageHelper::file_exists_check('client_logo/'.$client_per_info->full_logo))
-                    <img src="{{AWS_PATH_SHOW}}/client_logo/{{$client_per_info->full_logo}}" style="max-height:100px;" alt="logo" class="mb-2 w-100"><br>
-                    @endif
+                    <label class="form-label mb-1" for="full_logo">{{ __('adminstaticword.Full_Logo') }}:</label>
+                    <div class="image-container rounded-3 bg-body mb-2">
+                      @if($client_per_info->full_logo !='' && App\Helpers\ImageHelper::file_exists_check('client_logo/'.$client_per_info->full_logo))
+                      <img src="{{AWS_PATH_SHOW}}/client_logo/{{$client_per_info->full_logo}}" alt="Full Logo" class="">
+                      @endif
+                    </div>
                     <input value="{{ old('full_logo')}}"  name="full_logo" type="file" class="form-control" placeholder="" />
                   </div>
 
                   <div class="col-12 col-md-6">
-                    <label class="form-label mb-1" for="fav_icon">{{ __('adminstaticword.Fav_Icon') }}:</label><br>
-                    @if($client_per_info->fav_icon !='' && App\Helpers\ImageHelper::file_exists_check('client_logo/'.$client_per_info->fav_icon))
-                    <img src="{{AWS_PATH_SHOW}}/client_logo/{{$client_per_info->fav_icon}}" style="max-height:100px;" alt="logo" class="mb-2 w-100"><br>
-                    @endif
+                    <label class="form-label mb-1" for="fav_icon">{{ __('adminstaticword.Fav_Icon') }}:</label>
+                    <div class="image-container rounded-3 bg-body mb-2">
+                      @if($client_per_info->fav_icon !='' && App\Helpers\ImageHelper::file_exists_check('client_logo/'.$client_per_info->fav_icon))
+                      <img src="{{AWS_PATH_SHOW}}/client_logo/{{$client_per_info->fav_icon}}" alt="Full Logo" class=" ">
+                      @endif
+                    </div>
                     <input value="{{ old('fav_icon')}}"  name="fav_icon" type="file" class="form-control" placeholder="" />
                   </div>
 
@@ -145,6 +153,13 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                     <label class="form-label mb-0" for="copyright">{{ __('adminstaticword.copyright') }}:</label>
                     <input value="{{ $client_per_info->copyright }}"  name="copyright" type="text" class="form-control" placeholder="" />
                   </div>
+
+                  @if(permissionCheck(['sub_domain','All Permission']))
+                    <div class="col-12 col-md-6">
+                      <label class="form-label mb-0" for="domain">{{ __('adminstaticword.Domain') }}:</label>
+                      <input value="{{ $client_per_info->domain }}" name="domain" type="text" class="form-control" placeholder="" />
+                    </div>
+                  @endif
               </div>  
 
                

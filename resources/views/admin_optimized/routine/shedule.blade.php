@@ -75,8 +75,8 @@
               </select>
             </div>
             <div class="col-md-3 mb-3">
-              <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id"  data-next-url="{{route('ajax.course_by_programterm_user')}}" data-next-value="" data-allow-clear="true" data-placeholder="All Semester">
-                <option value="">All Semester</option>
+              <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id"  data-next-url="{{route('ajax.course_by_programterm_user')}}" data-next-value="" data-allow-clear="true" data-placeholder="All {{ __('adminstaticword.Semester') }}">
+                <option value="">All {{ __('adminstaticword.Semester') }}</option>
                 @foreach($programs as $value)
                   <option value="{{$value->program_id}}">{{$value->name}}</option>
                 @endforeach
@@ -97,6 +97,16 @@
                   </select>
               </div>
             </div>
+            <div class="col-md-3 mb-3">
+              <div class="form-group">
+                  <select id="category_id" name="category_id" class="form-select select2" data-allow-clear="true" data-placeholder="All Categories">
+                      <option value="">Category</option>
+                      @foreach($categories as $category)
+                      <option value="{{ $category->category_id }}">{{ $category->name }}</option>
+                      @endforeach
+                  </select>
+              </div>
+            </div>
           </div>
           <div class="justify-content-center mt-3 text-center">
             <a href="" class="btn btn-label-primary waves-effect">
@@ -109,7 +119,7 @@
     </div>
   </div>
 </div>
-<div class="d-flex">
+<div class="d-flex mt-3">
   <i class="fa fa-info-circle"> </i>
   <p class="px-1" style="font-size: 12px;">Routine titles are automatically generated after course name</p>
 </div>
@@ -119,6 +129,7 @@
       <thead>
         <tr>
           <th>{{ __('adminstaticword.SlNo') }}</th>
+          <th>Category</th>
           <th>{{ __('adminstaticword.Term') }} {{ __('adminstaticword.Title') }}</th>
           <th>{{ __('adminstaticword.Semester') }}</th>
           <th>{{ __('adminstaticword.Title') }}</th>

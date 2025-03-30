@@ -10,6 +10,7 @@ $(function () {
       language: {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
+      processing: false,
       data: {
         term_id : $('#term_id').val()
       },

@@ -20,7 +20,7 @@ $(function () {
         {data: 'course_name', name: 'course_name', width: '10%'},
         {data: 'venue_name', name: 'venue_name', width: '18%'},
         {data: 'foil_no', name: 'foil_no', width: '18%'},
-        {data: 'student', name: 'student', width: '8%'},
+     //   {data: 'student', name: 'student', width: '8%'},
 
         {data: 'action', name: 'action', width: '15%', orderable: false, searchable: false, className: "text-center"}
       ],

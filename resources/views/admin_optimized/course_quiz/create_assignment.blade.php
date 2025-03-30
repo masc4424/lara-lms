@@ -112,7 +112,30 @@ $have_same_marks = isset($examination_configuration_details) ? ($examination_con
 							</div>
 						</div>
 
-						
+						@if(permissionCheck(['grading_scheme_list','All Permission']))
+							<div class="col-md-12">
+								<label for="" class="mb-1" style="font-size:11px;">BASIC SETTINGS</label>
+								<div class="form-group mb-3" id="exam_grade_container">
+									<div class="form-check form-check-inline">
+										<input class="form-check-input" type="radio" name="is_graded_exam" id="inlineRadio3" value="y">
+										<label class="form-check-label" for="inlineRadio3">{{ __('adminstaticword.Graded') }}</label>
+									</div>
+									<div class="form-check form-check-inline">
+										<input class="form-check-input" type="radio" name="is_graded_exam" id="inlineRadio4" value="n" checked>
+										<label class="form-check-label" for="inlineRadio4">{{ __('adminstaticword.NonGraded') }}</label>
+									</div>
+								</div>
+							</div>
+						@endif
+
+						<div class="col-md-12 mt-2">
+							<div class="form-group mb-3">
+								<div class="form-check-inline">
+									<input class="form-check-input me-1" type="checkbox" name="attachment_allow_for_subjective_exam" id="attachment_allow_for_subjective_exam" value="y" checked/>
+									<label class="form-check-label" for="attachment_allow_for_subjective_exam"> {{ __('adminstaticword.allowed_subjective_questions') }} ?</label>
+								</div>
+							</div>
+						</div>
 
 						<div class="row">
 							<div class="col-md col-xs-12" id="exam_schedule_type_container">
@@ -203,7 +226,7 @@ $have_same_marks = isset($examination_configuration_details) ? ($examination_con
 							<div class="col-md col-xs-12" id="exam_schedule_type_container">
 								<div class="form-group mb-2">
 									<label class="form-label" for="publish_date">Publish Date<span class="text-danger">*</span></label>
-									<div class="input-group has-end-datetimepicker datetimepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
+									<div class="input-group has-end-datetimepicker datetimepicker datetimepicker-disable-past" id="datepickerStart" data-enddatepicker=".end-datepicker">
 										<input type="text" id="start_date" name="publish_date" class="form-control" placeholder="DD-MM-YYYY" autocomplete="off" data-input>
 										<span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
 									</div>

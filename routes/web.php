@@ -20,7 +20,7 @@ use App\Course;
 */
 
 
-Route::middleware(['web'])->group(function () {
+Route::middleware(['web','track.visits'])->group(function () {
 
     
     

@@ -13,6 +13,7 @@ use Validator;
 use App\Models\Api\ExaminationModel;
 
 use App\Helpers\ImageHelper;
+use App\Models\ActivityLog;
 
 class ExaminationController extends BaseController
 {
@@ -206,6 +207,10 @@ class ExaminationController extends BaseController
 									}
 									$correctAnswers = implode(",",$correctOptions); 
 									break;
+                case 7:
+                  $option_value = 'option_1';
+                  $correctAnswers = $question->$option_value;
+                  break;
 								case 9:
 								case 10:
 									$correctOptions = [];
@@ -218,10 +223,6 @@ class ExaminationController extends BaseController
 										}
 									}
 									$correctAnswers = implode(",",$correctOptions); 
-									break;
-								case 7:
-									$option_value = 'option_1';
-									$correctAnswers = $question->$option_value;
 									break;	
 							}
 							$questionLists[] = array(
@@ -231,6 +232,7 @@ class ExaminationController extends BaseController
 								'questionType' => $question->question_type_name,
 								'isGroupQuestion' =>  $question->is_group_question,
 								'questionTitle' => $question->question_txt,
+                'questionAudio' => ((!empty($question->question_img) && ImageHelper::file_exists_check('question_file/'.$question->question_img)) ? AWS_PATH_SHOW.'/question_file/'.$question->question_img : NULL),
 								'questionHint' => $question->question_hint_txt,
 								'questionPositiveMarks' => $question->weightage,
 								'questionNegetiveMarks' => $question->negative_marks,
@@ -278,6 +280,12 @@ class ExaminationController extends BaseController
 					'questionGroups' => $questionGroupLists
 				];
 			}
+			/*Activity Log Start*/
+			$logInfo['referral_id'] = Auth::user()->id;
+			$logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+			$logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+			ActivityLog::create_activity_logAPI('Examination initialization', 'Exam', $logInfo);
+			/*Activity Log End*/
 			return $this->sendResponse($this->data,'', 'array');
 		}
 		catch(Exception $e) {   
@@ -349,6 +357,12 @@ class ExaminationController extends BaseController
 					}
 
 				}
+				/*Activity Log Start*/
+				$logInfo['referral_id'] = Auth::user()->id;
+				$logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+				$logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+				ActivityLog::create_activity_logAPI('Save exam answer', 'Exam', $logInfo);
+				/*Activity Log End*/
 				return $this->sendResponse($this->data,'', 'array');
 			}
 		}
@@ -400,6 +414,12 @@ class ExaminationController extends BaseController
 					->where('assign_exam_student_id', '=', $examStudentAssignedId)
 					->where('student_id', '=', $student_id)->update($update_data);
 			}
+			/*Activity Log Start*/
+			$logInfo['referral_id'] = Auth::user()->id;
+			$logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+			$logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+			ActivityLog::create_activity_logAPI('Save exam answer file', 'Exam', $logInfo);
+			/*Activity Log End*/
 			return $this->sendResponse($this->data,'', 'array');
 		}
 		catch(Exception $e) {   

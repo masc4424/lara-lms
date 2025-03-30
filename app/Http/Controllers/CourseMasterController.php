@@ -13,42 +13,8 @@ use Validator;
 use DB;
 use Image;
 use Auth;
-use Redirect;
 use Session;
-use Cookie;
 
-
-use App\CourseInclude;
-use App\WhatLearn;
-use App\CourseChapter;
-use App\RelatedCourse;
-use App\CourseClass;
-use App\Categories;
-use App\User;
-use App\Wishlist;
-use App\ReviewRating;
-use App\Question;
-use App\Announcement;
-use App\Order;
-use App\Answer;
-use App\Cart;
-use App\ReportReview;
-use App\SubCategory;
-use App\QuizTopic;
-use App\Quiz;
-use App\BundleCourse;
-use App\CourseProgress;
-use App\Adsense;
-use App\Assignment;
-use App\Appointment;
-use App\BBL;
-use App\Meeting;
-use App\Currency;
-use App\PlanSubscribe;
-use App\Setting;
-use App\Googlemeet;
-use App\JitsiMeeting;
-use App\RefundPolicy;
 use App\AcademicGroupModel;
 use App\AcademicStructModel;
 use App\CourseTemplateHeaderModel;
@@ -61,7 +27,7 @@ use App\CourseUser;
 use App\CoursePageModel;
 use App\MediaTypeModel;
 use App\CourseStudentModel;
-
+use App\ResultFormateHeaderModel;
 
 use App\Course;
 use App\MstCourse;
@@ -70,7 +36,7 @@ use App\AwardModel;
 use Exception;
 use App\CommonModel;
 use App\CoModel;
-
+use App\Models\ActivityLog;
 use App\Helpers\ImageHelper;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\CourseMasterReportExport;
@@ -93,7 +59,7 @@ class CourseMasterController extends Controller
       try {
         sleep(1);
         // $courses = MstCourse::where('adm_mst_courses.client_id', '=' , Auth::User()->client_id);
-        $courses = MstCourse::where('adm_mst_courses.client_id', '=' , Auth::User()->client_id)
+        $courses = MstCourse::join('adm_tran_academic_struct as atas','atas.academic_struct_id','adm_mst_courses.academic_struct_id')->where('adm_mst_courses.client_id', '=' , Auth::User()->client_id)
 
           ->where('adm_mst_courses.is_deleted', '!=', 'y');
 
@@ -104,27 +70,27 @@ class CourseMasterController extends Controller
 
         if($request->name)
         {
-          $courses =$courses->where('title','like','%'.$request->name.'%');
+          $courses =$courses->where('adm_mst_courses.title','like','%'.$request->name.'%');
         }
         if($request->code)
         {
-          $courses =$courses->where('course_code','like','%'.$request->code.'%');
+          $courses =$courses->where('adm_mst_courses.course_code','like','%'.$request->code.'%');
         }
         if($request->course_type)
         {
-          $courses =$courses->where('is_elective_course','like','%'.$request->course_type.'%');
+          $courses =$courses->where('adm_mst_courses.is_elective_course','like','%'.$request->course_type.'%');
         }
         if($request->academic_struct_id)
         {
-          $courses =$courses->where('academic_struct_id',$request->academic_struct_id);
+          $courses =$courses->where('adm_mst_courses.academic_struct_id',$request->academic_struct_id);
         }
 
-        $courses = $courses->select(['adm_mst_courses.mst_courses_id', 'adm_mst_courses.course_code', 'adm_mst_courses.title', 'adm_mst_courses.is_active','adm_mst_courses.academic_struct_id'])
+        $courses = $courses->select(['adm_mst_courses.mst_courses_id', 'adm_mst_courses.course_code', 'adm_mst_courses.title', 'adm_mst_courses.is_active','adm_mst_courses.academic_struct_id','atas.name as account_name'])
                           ->selectRaw('ROW_NUMBER() OVER(ORDER BY adm_mst_courses.created_at DESC) as Serial');
                            
         $sl = 1;  
 
-
+//dd($courses->get());
         $ChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
         $ParentAccount = CommonModel::parentAccountStructure(Auth::User()->last_login_auth_struct);
 
@@ -136,6 +102,9 @@ class CourseMasterController extends Controller
         })
         ->addColumn('sl_no', function($row){
           return $row->Serial;
+        })
+        ->addColumn('account_name', function($row){
+          return $row->account_name;
         })
         ->addColumn('action', function($row) use($ChildAccount,$ParentAccount){
           $btn = '';
@@ -173,7 +142,7 @@ class CourseMasterController extends Controller
         }
           return $btn;
         })
-        ->rawColumns(['sl_no','action','title'])
+        ->rawColumns(['sl_no','action','title','account_name'])
         ->make(true);
 
 
@@ -250,15 +219,7 @@ class CourseMasterController extends Controller
           $input['course_name'] = $input['title'];
 
 
-          $input['have_theory_marks'] = (!empty($request->input('have_theory_marks')) && $request->input('have_theory_marks')=='on') ?'y':'n';
-          $input['have_practical_marks'] = (!empty($request->input('have_practical_marks')) && $request->input('have_practical_marks')=='on') ?'y':'n';
-          $input['have_viva_marks'] = (!empty($request->input('have_viva_marks')) && $request->input('have_viva_marks')=='on') ?'y':'n';
-          $input['have_internal_marks'] = (!empty($request->input('have_internal_marks')) && $request->input('have_internal_marks')=='on') ?'y':'n';
-
-          $input['theory_marks'] = (!empty($request->input('have_theory_marks')) && $request->input('have_theory_marks')=='on')?$request->input('theory_marks'):null;
-          $input['practical_marks'] = (!empty($request->input('have_practical_marks')) && $request->input('have_practical_marks')=='on')?$request->input('practical_marks'):null;
-          $input['viva_marks'] = (!empty($request->input('have_viva_marks')) && $request->input('have_viva_marks')=='on')?$request->input('viva_marks'):null;
-          $input['internal_marks'] = (!empty($request->input('have_internal_marks')) && $request->input('have_internal_marks')=='on')?$request->input('internal_marks'):null;
+          $input['is_student_assign_semester_split'] = (!empty($request->input('is_student_assign_semester_split')) && $request->input('is_student_assign_semester_split')=='on') ?'y':'n';
 
           $input['course_type_id'] = $request->input('course_type_id');
 
@@ -275,6 +236,9 @@ class CourseMasterController extends Controller
 
           $data = MstCourse::create($input);
           $data->save();
+          $insertId = $data->mst_courses_id;
+          ActivityLog::create_activity_log('create', 'Course Master', $insertId);
+
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Course')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->title])]);
         }
@@ -295,6 +259,7 @@ class CourseMasterController extends Controller
       $this->data['course_type_list'] = CourseTypeModel::where('client_id', '=' ,Auth::User()->client_id)->get();
       $this->data['award_list'] = AwardModel::where('client_id', '=' ,Auth::User()->client_id)->get();
       $this->data['templates'] = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
+      $this->data['grading_schemes'] = ResultFormateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
       $formHtml = view(theme_admin.'.course_master.form_popup', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('course-mst.create')]);
     }
@@ -349,14 +314,7 @@ class CourseMasterController extends Controller
           
 
 
-          $input['have_theory_marks'] = (!empty($request->input('have_theory_marks')) && $request->input('have_theory_marks')=='on') ?'y':'n';
-          $input['have_practical_marks'] = (!empty($request->input('have_practical_marks')) && $request->input('have_practical_marks')=='on') ?'y':'n';
-          $input['have_viva_marks'] = (!empty($request->input('have_viva_marks')) && $request->input('have_viva_marks')=='on') ?'y':'n';
-          $input['have_internal_marks'] = (!empty($request->input('have_internal_marks')) && $request->input('have_internal_marks')=='on') ?'y':'n';
-          $input['theory_marks'] = (!empty($request->input('have_theory_marks')) && $request->input('have_theory_marks')=='on')?$request->input('theory_marks'):null;
-          $input['practical_marks'] = (!empty($request->input('have_practical_marks')) && $request->input('have_practical_marks')=='on')?$request->input('practical_marks'):null;
-          $input['viva_marks'] = (!empty($request->input('have_viva_marks')) && $request->input('have_viva_marks')=='on')?$request->input('viva_marks'):null;
-          $input['internal_marks'] = (!empty($request->input('have_internal_marks')) && $request->input('have_internal_marks')=='on')?$request->input('internal_marks'):null;
+          $input['is_student_assign_semester_split'] = (!empty($request->input('is_student_assign_semester_split')) && $request->input('is_student_assign_semester_split')=='on') ?'y':'n';
           $input['course_type_id'] = $request->input('course_type_id');
           $input['award_id'] = $request->input('award_id');
           $input['department_id'] = $request->input('department_id');
@@ -369,6 +327,8 @@ class CourseMasterController extends Controller
 
           //dd($input);
           $MstCourse->update($input);
+          ActivityLog::create_activity_log('update', 'Course Master', $id);
+
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Course')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$MstCourse->title])]);
         }
@@ -379,14 +339,10 @@ class CourseMasterController extends Controller
       }
     } else {
       $this->data['per_info'] = MstCourse::find($id);
-      if(Auth::user()->academic_group_id)
-      {
-          $this->data['academic_structure_group'] = AcademicGroupModel::where('academic_group_id',Auth::user()->academic_group_id)->where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-      }
-      else
-      {
+      if(Auth::user()->academic_group_id) {
+        $this->data['academic_structure_group'] = AcademicGroupModel::where('academic_group_id',Auth::user()->academic_group_id)->where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      } else {
         $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-
       }
 
     $childAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
@@ -403,6 +359,7 @@ class CourseMasterController extends Controller
       $this->data['course_type_list'] = CourseTypeModel::where('client_id', '=' ,Auth::User()->client_id)->get();
       $this->data['award_list'] = AwardModel::where('client_id', '=' ,Auth::User()->client_id)->get();
       $this->data['templates'] = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
+      $this->data['grading_schemes'] = ResultFormateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
       $formHtml = view(theme_admin.'.course_master.form_popup_edit', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('course-mst.edit',$id)]);
     }
@@ -434,6 +391,8 @@ class CourseMasterController extends Controller
           }
           $data = Course::findOrFail($id);
           $data->update($input);
+          ActivityLog::create_activity_log('update', 'Active Course', $id);
+
           DB::commit();
           Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Course').' '.__('adminstaticword.Settings')]));
           Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$data->title]));
@@ -498,6 +457,8 @@ class CourseMasterController extends Controller
     }
 
     $course->update($input);
+    ActivityLog::create_activity_log('update', 'Active Course', $id);
+
     Session::flash('success',trans('flash.UpdatedSuccessfully'));
     return redirect('course-mgt');
   }
@@ -525,6 +486,8 @@ class CourseMasterController extends Controller
               $data = MstCourse::findOrFail($request->id);
               $data->is_active = $request->status;
               $data->save();
+              ActivityLog::create_activity_log('change status', 'Course Master', $request->id);
+
               DB::commit();
 							$status_change = ['module'=>__('adminstaticword.Course'),'title'=>$data->title];
               return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusPublished', $status_change) : trans('flash.StatusUnpublished', $status_change)]);
@@ -568,6 +531,8 @@ class CourseMasterController extends Controller
           // Update is_deleted flag (if necessary)
           $course->is_deleted = 'y';
           $course->save();
+          ActivityLog::create_activity_log('delete', 'Course Master', $id);
+
 
           DB::commit();
 
@@ -683,6 +648,8 @@ class CourseMasterController extends Controller
             //dd($input);
             //$data = Course::findOrFail($id);
             $data->update($input);
+            ActivityLog::create_activity_log('update', 'Active Course', $course_id);
+
             DB::commit();
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Course').' '.__('adminstaticword.Image')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$data->title. ' ' . __('adminstaticword.Course').' '.__('adminstaticword.Image')]));
@@ -705,9 +672,9 @@ class CourseMasterController extends Controller
               ->where('adm_mst_co.mst_courses_id', $course_id);
 
              
-            if($request->name)
+            if($request['search']['value'])
             {
-              $co =$co->where('title','like','%'.$request->name.'%');
+              $co =$co->where('description','like','%'.$request['search']['value'].'%');
             }
             $co =$co->orderBy('adm_mst_co.co_order','asc');
                                          
@@ -718,7 +685,7 @@ class CourseMasterController extends Controller
                   return '';
                 })
                 ->addColumn('co_number', function ($row) {
-                    return $row->name;
+                    return 'CO'.$row->co_order;
                 })
                 ->addColumn('detail', function ($row) {
                     return '<div class="truncate_co_details">'.$row->description.'</div>';
@@ -776,17 +743,33 @@ class CourseMasterController extends Controller
 
           //dd($request->academic_struct_id);
 
+          $results = DB::table('adm_mst_co AS amco')       
+        ->where('amco.client_id', '=' , Auth::User()->client_id)
+        ->where('amco.mst_courses_id', '=' , $course_id)
+        ->orderBy('amco.co_order','desc')->limit(1)->first();
+
+        if((isset($results->co_order)) && ($results->co_order > 0))
+        {
+          $ore = $results->co_order;
+        }
+        else
+        {
+          $ore = 0;
+        }
+        $po_new_order = ($ore + 1);
+
           $input = array(
-            'name'                => $request->name,
-            'co_order'            => $request->co_order,
+           // 'name'                => $request->name,
+            'co_order'            => $po_new_order,
             'description'         => $request->description,
             'mst_courses_id'      => $request->course_id,
             'client_id'           => Auth::User()->client_id,
             'created_by'          => Auth::User()->id 
           );
           $data = CoModel::create($input);
+          $insertId = $data->co_id;
+          ActivityLog::create_activity_log('create', 'CO', $insertId);
 
-          
          // $data->save();
           DB::commit();
 
@@ -816,7 +799,7 @@ class CourseMasterController extends Controller
         $ore = 0;
       }
       $po_new_order = ($ore + 1);
-      $new_name = 'CO' . $po_new_order;
+      $new_name = 'CO';
       $this->data['name'] = $new_name;
       $this->data['co_order'] = $po_new_order;
       $this->data['course_id'] = $course_id;
@@ -842,6 +825,7 @@ class CourseMasterController extends Controller
                 $data = CoModel::findOrFail($request->id);
                 $data->is_active = $request->status;
                 $data->save();
+                ActivityLog::create_activity_log('change status', 'CO', $request->id);
                 DB::commit();
                               $status_change = ['module'=>'CO','title'=>$data->name];
                 return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
@@ -878,6 +862,7 @@ class CourseMasterController extends Controller
           
           //$data = PoModel::create($input);
           $poRecord->update($input);
+          ActivityLog::create_activity_log('update', 'CO', $co_id);
 
         }
 
@@ -932,5 +917,20 @@ class CourseMasterController extends Controller
     ob_start();
     return Excel::download(new CourseMasterReportExport($request), $file_name, \Maatwebsite\Excel\Excel::XLS);
   }
+  public function getDetails(Request $request)
+{
+    $courseTypeId = $request->input('course_type_id');
+    $courseType = CourseTypeModel::where('course_type_id', $courseTypeId)
+                                 ->where('client_id', Auth::User()->client_id)
+                                 ->first();
+    
+    if ($courseType) {
+        return response()->json([
+            'is_elective' => $courseType->is_elective
+        ]);
+    }
+    
+    return response()->json(['error' => 'Course type not found'], 404);
+}
 
 }

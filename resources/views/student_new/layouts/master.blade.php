@@ -6,7 +6,8 @@ $rtl = array('ar','he','ur', 'arc', 'az', 'dv', 'ku', 'fa'); //make a list of rt
 $met = App\Setting::first();
 
 $client_info = App\ClientModel::getPerInfo();
-
+$customLinkList = App\CustomLinkModel::where('is_student','y')->where('is_active','y')->get();
+$lastRoleName = getUserRolll(Auth::user()->last_login_role);
 use Carbon\Carbon;
 @endphp
 
@@ -62,12 +63,14 @@ use Carbon\Carbon;
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/jstree/jstree.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/plyr/plyr.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/dropzone/dropzone.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/tagify/tagify.css")}}' />
+
 
 
     <!-- Page CSS -->
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/pages/cards-advance.css")}}' />
 
-    <link rel="stylesheet" href='{{asset(theme."assets/css/demo.css?v=".time())}}'>
+    <link rel="stylesheet" href='{{asset(theme."assets/css/demo.css?v=".RELEASE_VERSION)}}'>
 
     <!-- Helpers -->
     <script src='{{asset(theme."assets/vendor/js/helpers.js")}}'></script>
@@ -101,39 +104,54 @@ use Carbon\Carbon;
       <img style="display:none" src="https://www.facebook.com/tr?id={{ $met->fb_pixel }}&ev=PageView&noscript=1"/>
     </noscript>
     @yield('stylesheets')
-
     <style type="text/css">
+      #arivooLoader {
+        position: fixed;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+      }
       .app-brand-logo.demo img {
-  width: 55px;
-  height: auto;
-}
+        width: 55px;
+        height: auto;
+      }
 
-    .logo-img-container {
-      width: 180px;
-      height: 64px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
+      .logo-img-container {
+        width: 180px;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
 
-    .logo-img-container img {
-      max-width: 100%;
-      max-height: 100%;
-    }
-    @media (max-width: 400px) {
+      .logo-img-container img {
+        max-width: 100%;
+        max-height: 100%;
+      }
+      @media (max-width: 400px) {
+            .header-master-search {
+                  width: 200px !important; 
+              }
+          }
           .header-master-search {
-                width: 200px !important; 
-            }
-        }
-        .header-master-search {
-            width: 300px; 
-        }
+              width: 300px; 
+          }
     </style>
   </head>
 
   <body>
+   <div id="arivooLoader">
+      <div class="sk-swing sk-primary w-px-50 h-px-50">
+        <div class="sk-swing-dot"></div>
+        <div class="sk-swing-dot"></div>
+      </div>
+    </div>
     <!-- Layout wrapper -->
-    <div class="layout-wrapper layout-content-navbar">
+    <div class="layout-wrapper layout-content-navbar" id="arivooContent" style="opacity:0.9">
       <div class="layout-container">
         <!-- Menu -->
 
@@ -155,7 +173,7 @@ use Carbon\Carbon;
           <div class="menu-inner-shadow"></div>
 
           <!-- Left side column. contains the logo and sidebar -->
-          @include(view_student.'.layouts.sidebar')
+          @include(view_student.'.layouts.sidebar', ['customLinkList' => $customLinkList])
         </aside>
         <!-- / Menu -->
 
@@ -192,7 +210,7 @@ use Carbon\Carbon;
                 <div class="navbar-nav m-0 flex-row align-items-center roll-nav">
                   <a class="btn text-primary waves-effect" href="javascript:void(0);" data-bs-toggle="dropdown">
                     <p class="fs-tiny mb-1 text-muted">CURRENT ROLE</p>                      
-                    {{ session('current_role') }} 
+                    {{$lastRoleName }}
                     <i class="fas fa-chevron-down" style="margin-left: 5px;"></i>
                   </a>
                   <ul class="dropdown-menu dropdown-menu-end roll-nav-dropdown">
@@ -202,8 +220,8 @@ use Carbon\Carbon;
                     @foreach($roll as $roll_val)
                       @php
                       $cou++;
-                      $isCurrentRole = session('current_role') === $roll_val->role_name;
-                      $isCurrentAccountStructure = session('current_academic_struct') === $roll_val->ac_name;
+                      $isCurrentRole = $lastRoleName == $roll_val->role_name;
+                      $isCurrentAccountStructure = Auth::user()->last_login_auth_struct == $roll_val->academic_struct_id;
                       $isActive = $isCurrentRole && $isCurrentAccountStructure;
                       @endphp                     
                       <li>
@@ -438,7 +456,7 @@ use Carbon\Carbon;
                     </li>
                     <li>
                       <a class="dropdown-item" href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                        <i class="ti ti-logout me-2 ti-sm"></i>
+                        <i class="ti ti-logout-2 me-2 ti-sm"></i>
                         <span class="align-middle">{{ __('adminstaticword.LogOut') }}</span>
                       </a>
                       <form id="logout-form" action="{{ route('logout') }}" method="POST">
@@ -447,12 +465,14 @@ use Carbon\Carbon;
                     </li>
                   </ul>
                 </li>
-                <li>
+                @if(permissionCheck(['chat_function','All Permission']))
+                  <li>
                     <a target="__blank" class="dropdown-item" href="{{route('chat')}}">
-                   {{--    <a class="dropdown-item" href="#"> !--}}
+                    {{--    <a class="dropdown-item" href="#"> !--}}
                       <i class="menu-icon tf-icons ti ti-messages"></i>
                     </a>
                   <li>
+                @endif
                 <!--/ User -->
               </ul>
             </div>
@@ -516,6 +536,15 @@ use Carbon\Carbon;
                   </form>
                 </div>
               </div>
+
+
+              <!-- Side Modal -->
+              <div class="offcanvas offcanvas-end side_modal" data-id="common_sideModal" tabindex="-1" id="offcanvasEnd" aria-labelledby="offcanvasEndLabel" aria-modal="true" role="dialog">
+                <div class="side_modal_body" style="max-height: 100vh; overflow-y: auto;">
+                </div>
+              </div>
+
+
             </div>
             <!-- / Content -->
 
@@ -591,6 +620,7 @@ use Carbon\Carbon;
     <script src='{{asset(theme."assets/vendor/libs/plyr/plyr.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/jstree/jstree.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/dropzone/dropzone.min.js")}}'></script> 
+    <script src='{{asset(theme."assets/vendor/libs/tagify/tagify.js")}}'></script>
 
 
     <script src='{{asset(theme."assets/vendor/libs/ckeditor/ckeditor.js")}}'></script>

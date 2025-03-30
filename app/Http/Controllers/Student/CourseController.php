@@ -160,7 +160,7 @@ class CourseController extends Controller
         $join->on('ps.user_id', '=', 'course_students.user_id')
              ->on('up.university_program_id', '=', 'ps.university_program_id')
              ->on('courses.term_id', '=', 'ps.term_id')
-             ->on('upcs.program_id','ps.program_id')
+             //->on('upcs.program_id','ps.program_id')
              ->where('ps.user_id', '=', Auth::User()->id);
     })
     
@@ -302,7 +302,7 @@ class CourseController extends Controller
             ->make(true);
     } else {
 
-    $this->data['programs'] = UniversityProgramModel::getClientProgram();
+    $this->data['programs'] = UniversityProgramModel::getStudentPrograms();
     $this->data['semester'] = ProgramModel::getClientProgram();
     //$this->data['courses'] = Course::getClientCourse();
 
@@ -400,6 +400,11 @@ class CourseController extends Controller
     $programName = UniversityProgramCourseModel::join('adm_mst_university_program_course_semester as upcs','upcs.university_program_course_id','adm_mst_university_program_course.university_program_course_id')
     ->join('adm_mst_program as amp', 'amp.program_id', '=', 'upcs.program_id')
     ->join('adm_mst_university_program as amup', 'amup.university_program_id', '=', 'adm_mst_university_program_course.university_program_id')
+    ->join('adm_tran_program_student as aps', function($join) {
+      $join->on('aps.university_program_id', '=','amup.university_program_id')
+           ->on('aps.program_id', '=', 'amp.program_id')
+           ->where('aps.user_id', '=', Auth::User()->id);
+  })
     ->select('amup.name as program_name', 'amp.name as title', 'amp.program_id')
     ->where('adm_mst_university_program_course.university_program_id', $request->university_program_id)
     ->groupBy('amp.program_id')

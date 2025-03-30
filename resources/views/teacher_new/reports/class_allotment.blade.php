@@ -7,7 +7,14 @@
 
 @section('title', $title)
 @section('body')
-
+@section('stylesheets')
+<style>
+        td[rowspan] {
+            vertical-align: middle;
+            text-align: center;
+        }
+    </style>
+    @endsection
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
@@ -91,14 +98,14 @@
   </div>
 </div>
 
-<div class="card mt-4">
-  <div class="card-datatable table-responsive">
+<!-- <div class="card mt-4">
+  <div class="card-datatable2 table-responsive">
     <table class="datatables-basic table">
       <thead class="bg-body bg-label-primary">
         <tr>
           <th>Term</th>
           <th>Program</th>
-          <th>Semester</th>
+          <th>{{ __('adminstaticword.Semester') }}</th>
           <th>Course</th>
           <th>Weekly</th>
           <th>Monthly</th>
@@ -155,13 +162,31 @@
           <td class="border-1">4</td>
           <td class="border-1">0</td>
         </tr>
-        <!-- Total Row -->
         <tr>
           <td colspan="4" class="border-1"><strong>Total</strong></td>
           <td class="border-1"><strong>14</strong></td>
           <td class="border-1"><strong>56</strong></td>
           <td class="border-1"><strong>44</strong></td>
         </tr>
+      </tbody>
+    </table>
+  </div>
+</div> -->
+<div class="card mt-4">
+  <div class="card-datatable table-responsive mt-2" data-ajax-url="{{route('teacher.reports.class_allotment')}}">
+    <table class="datatables-ajax table table-bordered">
+      <thead>
+        <tr>
+          <th>Term</th>
+          <th>Program</th>
+          <th>{{ __('adminstaticword.Semester') }}</th>
+          <th>Course</th>
+          <th>Weekly</th>
+          <th>Monthly</th>
+          <th>Term Wise</th>
+        </tr>
+      </thead>
+      <tbody>
       </tbody>
     </table>
   </div>
@@ -177,5 +202,5 @@
 <script>
   var title = '{{$title}}';
 </script>
-<script src='{{asset(theme."assets/page/teacher/reports.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/teacher/report_class_allotment.js?v=".time())}}'></script>
 @endsection

@@ -17,11 +17,13 @@ use Illuminate\Http\Request;
 
 Route::prefix('arivoo')->group(function (){
 	/* Authendication */
+  Route::post('preLoginInfo', 'Api\Auth\LoginController@preLoginInfo');
 	Route::post('login', 'Api\Auth\LoginController@login');
 	Route::post('refresh', 'Api\Auth\LoginController@refresh');
 	Route::post('forgotPassword', 'Api\Auth\LoginController@forgotApi');
 	Route::post('validateOtp', 'Api\Auth\LoginController@verifyApi');
 	Route::post('resetPassword', 'Api\Auth\LoginController@resetApi');
+  Route::post('uploadClientLogo', 'Api\Auth\LoginController@uploadClientLogo');
 
 	/* App Version */
 	Route::post('getAppVersion','Api\Auth\LoginController@getAppVersion');
@@ -59,6 +61,14 @@ Route::prefix('arivoo')->group(function (){
 		Route::post('updateCourseMaterialProgress','Api\CourseController@updateCourseMaterialProgress');
 		Route::get('getCoursePages','Api\CourseController@getCoursePages');
     Route::get('getCourseStudents','Api\CourseController@getCourseStudents');
+
+		/* Lesson Plan */
+		// Route::get('getAllLessonPlans','Api\LessonplanController@getAllLessonPlans');
+		Route::post('addLessonPlan','Api\LessonplanController@addLessonPlan');
+		Route::post('removeLessonPlan','Api\LessonplanController@removeLessonPlan');
+		Route::post('markCompleteLessonPlan','Api\LessonplanController@markCompleteLessonPlan');
+		Route::post('markIncompleteLessonPlan','Api\LessonplanController@markIncompleteLessonPlan');
+		Route::get('startLessonQuiz','Api\LessonplanController@startLessonQuiz');
 
     /* Poll & Servey */
     Route::get('getPoll','Api\PollController@getPoll');

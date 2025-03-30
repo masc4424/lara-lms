@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\RoutineCategory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 Use Auth;
@@ -28,7 +29,7 @@ use App\City;
 use App\Models\VenueModel;
 use App\CommonModel;
 use App\HolyDayCalendar;
-
+use App\Models\ActivityLog;
 use App\Helpers\ImageHelper;
 
 class RoutineController extends Controller
@@ -113,7 +114,7 @@ class RoutineController extends Controller
                           if($request->section)
                           {
                            
-                            $class_event =  $class_event->where('routine.section_id',$request->section);
+                            $class_event =  $class_event->where('rhs.section_id',$request->section);
 
                           }
                           // if(Auth::User()->user_type == 'c')
@@ -135,6 +136,7 @@ class RoutineController extends Controller
                           routine_head.routine_categories,
                           IFNULL(v.name,'N/A') as location,
                           routine.is_conducted,
+                          term.term_name,
                           program.name as program_name,
                           courses.title as course_name,
                           GROUP_CONCAT( DISTINCT section.name) as section_name
@@ -220,6 +222,7 @@ class RoutineController extends Controller
     $this->data['courses'] = Course::getClientCourse();
     $this->data['sections'] = SectionModel::getClientSection();
     $this->data['users'] = User::getUser(Auth::User()->client_id);
+    $this->data['categories'] = RoutineCategory::where('client_id', Auth::user()->client_id)->get();
     if($request->isMethod('post')){
       /*Validation*/
       $data = [
@@ -267,6 +270,7 @@ class RoutineController extends Controller
         $saveData=[
           'routine_type'=>$request->class_mode,
           'online_platform' => $request->online_platform,
+          'category_id' => $request->category_id,
           'routine_categories'=>'Classes',
           'term_id'=>$request->term_id,
           'course_id'=>$request->course_id,
@@ -310,7 +314,7 @@ class RoutineController extends Controller
 
         if($routineInsertId)
         {
-
+          ActivityLog::create_activity_log('create', 'Routine Header', $routineInsertId);          
 
           if($request->allow_for_all_sections == 'y') {
             
@@ -341,7 +345,6 @@ class RoutineController extends Controller
           if(!empty($input_data)) {
            
             DB::table('adm_tran_routine_header_section')->insert($input_data);
-        
 
           }
         
@@ -371,6 +374,7 @@ class RoutineController extends Controller
           }
 
           $update_sataus = $this->CreateRoutineByInsertId($routineInsertId); 
+          ActivityLog::create_activity_log('create', 'Routine Header Section', '-100');          
           DB::commit();         
           Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Routine')]));
           return redirect()->route('routine.index');
@@ -396,10 +400,9 @@ class RoutineController extends Controller
     // $this->data['venues'] = VenueModel::all();
     $this->data['venues'] = VenueModel::where('client_id',Auth::User()->client_id)->get();
     //return view('admin.routine.create',$this->data);
+  
     return view(theme_admin.'.routine.form',$this->data);
   }
-
-
 
   public function CreateRoutineByInsertId($routineInsertId)
   {
@@ -415,6 +418,7 @@ class RoutineController extends Controller
           ,routine_categories
           ,program_id
           ,course_id
+          ,category_id
           
           ,user_id
           ,class_joining_link
@@ -434,6 +438,7 @@ class RoutineController extends Controller
       ,t1.routine_categories
       ,t1.program_id
       ,t1.course_id
+      ,t1.category_id
      
       ,t1.user_id
       ,t1.class_joining_link
@@ -452,6 +457,7 @@ class RoutineController extends Controller
           ,t1.routine_categories
           ,t1.program_id
           ,t1.course_id
+          ,t1.category_id
          
           ,t1.user_id
           ,t1.class_joining_link
@@ -591,6 +597,7 @@ class RoutineController extends Controller
           }
           if($insert_id)
           {
+            ActivityLog::create_activity_log('create', 'OMP Routine', $insert_id);          
             DB::commit();
           }
         }
@@ -663,6 +670,7 @@ class RoutineController extends Controller
                                 });
                               }  
                           })
+                          ->join('adm_mst_routine_categories as rc', 'rc.category_id', 'adm_tran_routine_header.category_id')
                           ->join('users','users.id','adm_tran_routine_header.user_id')
                           ->where('adm_tran_routine_header.is_deleted','n')
                           ->where('t.is_active', 'y');
@@ -682,11 +690,14 @@ class RoutineController extends Controller
           if ($request->teacher_id) {
             $shedule_list = $shedule_list->where('users.id', $request->teacher_id);
           }
-        
+          if ($request->category_id) {
+            $shedule_list =$shedule_list->where('adm_tran_routine_header.category_id',$request->category_id);
+          }
         
 
           $shedule_list =$shedule_list->where('adm_tran_routine_header.client_id',Auth::User()->client_id);
           $shedule_list = $shedule_list->select('adm_tran_routine_header.*', 't.term_name', 'p.name as p_name', 'c.title as c_title', 's.name as s_name', 'users.full_name as teacher', 's.name as teacher_section', 'users.user_img as teacher_image')
+          ->join('adm_tran_routine', 'adm_tran_routine.routine_header_id', '=', 'adm_tran_routine_header.routine_header_id')
           ->selectRaw('
             adm_tran_routine_header.start_time as time,
             adm_tran_routine_header.start_date as date_from,
@@ -694,9 +705,14 @@ class RoutineController extends Controller
             adm_tran_routine_header.end_time as end_time,
             users.full_name as teacher,
             s.name as teacher_section,
+            rc.name as category_name,
             CASE
-              WHEN CONCAT(adm_tran_routine_header.end_date, " ", adm_tran_routine_header.end_time) < NOW() 
-              THEN "EXP"
+              WHEN NOW() > CONCAT(adm_tran_routine_header.end_date, " ", adm_tran_routine_header.end_time) 
+                  AND adm_tran_routine.is_conducted = "y" 
+              THEN "CON"
+              WHEN NOW() > CONCAT(adm_tran_routine_header.end_date, " ", adm_tran_routine_header.end_time) 
+                  AND adm_tran_routine.is_conducted = "n" 
+              THEN "NOTCON"
               WHEN adm_tran_routine_header.is_active = "n"
               THEN "INACT"
               WHEN CONCAT(adm_tran_routine_header.start_date, " ", adm_tran_routine_header.start_time) > NOW() 
@@ -804,7 +820,7 @@ class RoutineController extends Controller
 
         $this->data['programs'] = ProgramModel::getClientProgram();
         $this->data['term_list'] = Terms::getClientTerms();
-
+        $this->data['categories'] = RoutineCategory::where('client_id', Auth::user()->client_id)->get();
         $this->data['courses'] = Course::getClientCourse();
         $this->data['sections'] = SectionModel::getClientSection();
         $this->data['AWS_PATH_SHOW'] = $AWS_PATH_SHOW;
@@ -836,6 +852,7 @@ class RoutineController extends Controller
       try {
         $data = $temp_data = RoutineModel::findOrFail($request->id);
         $data->delete();
+        ActivityLog::create_activity_log('delete', 'Routine', $request->id);          
         DB::commit();
         return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Routine')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>'Class '. $temp_data->description])]);
       }   
@@ -854,6 +871,7 @@ class RoutineController extends Controller
           $data = RoutineHeaderModel::findOrFail($request->id);
           $data->is_deleted ='y';
           $data->save();
+          ActivityLog::create_activity_log('update', 'Routine', $request->id);          
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Schedule')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$data->description])]);
       }   
@@ -890,6 +908,7 @@ class RoutineController extends Controller
             }
             $data->is_active = $request->status;
             $data->save();
+            ActivityLog::create_activity_log('update', 'Routine', $request->id);          
             DB::commit();
             $status_change = ['module'=>__('adminstaticword.Schedule'),'title'=>$data->description];
             return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);

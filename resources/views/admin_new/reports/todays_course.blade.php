@@ -43,8 +43,8 @@
           </select>
         </div>
         <div class="col-md-3 mb-2">
-          <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm_user')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Select Semester" style="width:100%">
-            <option value="">Select Semester</option>
+          <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm_user')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Semester') }}" style="width:100%">
+            <option value="">Select {{ __('adminstaticword.Semester') }}</option>
           </select>
         </div>
         <div class="col-md-3 mb-2">
@@ -98,7 +98,7 @@
           <td>{{$value->end_time}}</td>
           <td>{{$value->routine_type}}</td>
 
-          <td>{{$value->location}}</td>
+          <td>{{$value->location_name}}</td>
           <td>{{$value->fname}} {{$value->mname}} {{$value->lname}}</td>
 
           <td>

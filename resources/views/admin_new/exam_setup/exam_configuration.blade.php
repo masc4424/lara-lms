@@ -51,7 +51,7 @@ $exam_method = $exam_method;
 			<div class="card m-1">
 				<div class="card-body px-2 py-2">
 					<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
-						<label class="form-label" for="template_name">{{ __('adminstaticword.exam_review_by_student') }} <span class="text-danger">*</span>
+						<label class="form-label" for="template_name">Post Exam Review By Students <span class="text-danger">*</span>
 							<i
 							class="ti ti-help text-muted ti-xs"
 							data-bs-toggle="tooltip"
@@ -271,7 +271,7 @@ $exam_method = $exam_method;
 					<div class="card m-1">
 						<div class="card-body px-2 py-2">
 							<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
-								<label class="form-label" for="have_partial_marks">Partial Marking (by %)
+								<label class="form-label" for="have_partial_marks">Partial Marking Rules
 									<i
                                     class="ti ti-help text-muted ti-xs"
                                     data-bs-toggle="tooltip"
@@ -280,16 +280,24 @@ $exam_method = $exam_method;
 									</i>
 								</label>
 								<div class="btn-group have-partial-marks" role="group" aria-label="Basic radio toggle button group">
-									<input type="radio" class="btn-check" name="have_partial_marks[{{$i}}]" id="have_partial_marks0{{$i}}" value="on" {{$is_fixed_end_time == 'on' ? 'checked' : ''}}>
-									<label class="btn btn-outline-primary btn-sm waves-effect" for="have_partial_marks0{{$i}}">{{ __('adminstaticword.Yes') }}</label>
-									<input type="radio" class="btn-check" name="have_partial_marks[{{$i}}]" id="have_partial_marks1{{$i}}" value="off" {{$is_fixed_end_time != 'on' ? 'checked' : ''}}>
-									<label class="btn btn-outline-primary btn-sm waves-effect" for="have_partial_marks1{{$i}}">{{ __('adminstaticword.No') }}</label>
+										<input type="radio" class="btn-check" name="have_partial_marks[{{$i}}]" id="have_partial_marks0{{$i}}" value="on" {{$have_partial_marks == 'on' ? 'checked' : ''}}>
+										<label class="btn btn-outline-primary btn-sm waves-effect" for="have_partial_marks0{{$i}}">{{ __('adminstaticword.Yes') }}</label>
+										<input type="radio" class="btn-check" name="have_partial_marks[{{$i}}]" id="have_partial_marks1{{$i}}" value="off" {{$have_partial_marks != 'on' ? 'checked' : ''}}>
+										<label class="btn btn-outline-primary btn-sm waves-effect" for="have_partial_marks1{{$i}}">{{ __('adminstaticword.No') }}</label>
 								</div>
 							</div>
 						</div>
 					</div>
 					<div class="form-group mt-2 px-1">
-						<input value="{{$partial_marks}}" name="partial_marks[{{$i}}]" type="number" step="0.01" min="0" max="100" class="form-control partial-marks effect_on" placeholder="Enter a partial mark %" @if($have_partial_marks == 'off') disabled="disabled" @endif />
+						<select name="partial_marks[{{$i}}]" id="partial_marks{{$i}}" class="form-select form-select-sm select2 partial-marks" {{$have_partial_marks == 'off' ? 'disabled' : ''}}>
+							<option value="">Select partial mark rules</option>
+							@foreach($partial_mark_rules as $rule)
+							<option value="{{ $rule->partial_mark_rules_id }}" 
+							{{$partial_marks == $rule->partial_mark_rules_id ? 'selected' : ''}}>
+									{{ $rule->name }}
+							</option>
+							@endforeach
+						</select>
 					</div>
 				</div>
 			</div>
@@ -419,7 +427,7 @@ $exam_method = $exam_method;
 					<div class="card m-1">
 						<div class="card-body px-2 py-2">
 							<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
-								<label class="form-label" for="have_partial_marks">Partial Marking (by %) <span class="text-danger">*</span>
+								<label class="form-label" for="have_partial_marks">Partial Marking Rules <span class="text-danger">*</span>
 									<i
                                     class="ti ti-help text-muted ti-xs"
                                     data-bs-toggle="tooltip"
@@ -436,8 +444,19 @@ $exam_method = $exam_method;
 							</div>
 						</div>
 					</div>
-					<div class="form-group mt-2 px-1">
+					<!-- <div class="form-group mt-2 px-1">
 						<input value="{{$partial_marks}}" name="partial_marks[{{$i}}]" type="number" step="0.01" min="0" class="form-control partial-marks effect_on" placeholder="Enter a partial mark %" @if($have_partial_marks == 'off') disabled="disabled" @endif />
+					</div> -->
+					<div class="form-group mt-2 px-1">
+						<select name="partial_marks[{{$i}}]" id="partial_marks{{$i}}" class="form-select form-select-sm select2 partial-marks" {{$have_partial_marks == 'off' ? 'disabled' : ''}}>
+							<option value="">Select partial mark rules</option>
+							@foreach($partial_mark_rules as $rule)
+							<option value="{{ $rule->partial_mark_rules_id }}" 
+							{{$partial_marks == $rule->partial_mark_rules_id ? 'selected' : ''}}>
+									{{ $rule->name }}
+							</option>
+							@endforeach
+						</select>
 					</div>
 				</div>
 			</div>

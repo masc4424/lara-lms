@@ -106,13 +106,14 @@
   </div>
 </div>
 <div class="card">
-  <div class="card-datatable table-responsive">
+  <div class="card-datatable table-responsive overflow-visible">
     <table class="datatables-ajax table">
       <thead>
         <tr>
           <th>{{ __('adminstaticword.SlNo') }}</th>
           <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Code') }}</th>
           <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}</th>
+          <th>{{ __('adminstaticword.Account') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
@@ -132,6 +133,7 @@
 var page = "{{__('adminstaticword.Course')}}",
     ajaxUrl = "{{route('course-mst.index')}}",
     ajaxUpdateStatusUrl = "{{route('course-mst.change_status')}}";
+    ajaxElectivedata = "{{route('course-mst.getDetails')}}";
 </script>
 <script src='{{asset(theme."assets/page/course_master.js?v=".RELEASE_VERSION)}}'></script>
 <script src='{{asset(theme."assets/page/bulk_import/bulk_upload_course_master.js?v=".RELEASE_VERSION)}}'></script>

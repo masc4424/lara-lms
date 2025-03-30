@@ -60,7 +60,7 @@ class ClientSettingController extends Controller
                     ->rawColumns(['action','prop_value'])
                     ->make(true);
           } else {
-          
+            $this->data['code'] = NULL;
             $this->data['headers'] = DB::table('master_setup_header')->where('is_active','y')->get();
             return view(view_admin.'.master_setup.index',$this->data);
           }

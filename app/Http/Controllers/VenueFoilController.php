@@ -35,7 +35,7 @@ use App\City;
 use App\Country;
 
 use App\VenueModel;
-
+use App\Models\ActivityLog;
 class VenueFoilController extends Controller
 {
   public function index(Request $request)
@@ -85,6 +85,7 @@ class VenueFoilController extends Controller
         }
         //echo $schedule_id.','.$number_of_student;dd();
         $per_formance = DB::select('call FoilNoGenerate('.$schedule_id.','.$number_of_student.')');
+        ActivityLog::create_activity_log('create', 'Foil Registration Question Paper', '-100');         
         // Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Staff')]));
         //     Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->full_name]));
             return redirect()->route('venue_foil.index');
@@ -92,6 +93,9 @@ class VenueFoilController extends Controller
   }
   public function venue_foil_assign_student(Request $request, $id)
   {
+
+
+
       if($request->ajax())
       {
 
@@ -99,7 +103,9 @@ class VenueFoilController extends Controller
         {
           sleep(1);
 
-          $student = DB::table('adm_tran_foil_registration_question_papper as rqp')
+
+          /*
+          $student = DB::table('adm_tran_foil_registration_question_papper123 as rqp')
           ->select('ess.registration_no','ess.full_name','ess.pincode','rqp.foil_registration_question_papper_id')
           ->join('adm_tran_exam_schedule_student as ess', function ($join) {
               $join->on(DB::raw('ess.registration_no COLLATE utf8mb4_general_ci'), '=', DB::raw('rqp.registration_no COLLATE utf8mb4_general_ci'));
@@ -107,6 +113,23 @@ class VenueFoilController extends Controller
           ->where('rqp.exam_schedule_foil_id', $id);
 
           if ($request->input('search.value')) {              
+            $student = $student->get();
+          }
+          */
+
+
+        $student = DB::table('adm_tran_exam_schedule_foil as esf')
+            ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
+            ->join('adm_tran_foil_registration_question_papper as rqp', 'rqp.exam_schedule_foil_id', '=', 'esf.exam_schedule_foil_id')
+            ->join('adm_tran_exam_schedule_student as ess', function ($join) {
+                $join->on('ess.registration_no', '=', 'rqp.registration_no')
+                     ->on('ess.examination_schedule_id', '=', 'esd.examination_schedule_id');
+            })
+            ->where('esf.exam_schedule_foil_id', '=', $id);
+            //->select('rqp.*')
+            //->get();
+
+            if ($request->input('search.value')) {              
             $student = $student->get();
           }
 

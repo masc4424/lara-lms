@@ -17,6 +17,7 @@ $(function () {
   if (dt_basic_table.length) {
     dt_basic = dt_basic_table.DataTable({
       order: [[1, 'desc']],
+      scrollX: true,
       dom: '<"card-header flex-column flex-md-row"<"head-label text-center"><"dt-action-buttons text-end pt-3 pt-md-0"B>><"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-center justify-content-md-end"f>>t<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
       displayLength: 10,
       lengthMenu: [10, 25, 50, 75, 100, 200],
@@ -102,6 +103,43 @@ $(function () {
                     return result;
                   }
                 }
+              },
+              customize: function (doc) {
+                // Defensive checks
+                if (!doc || !doc.content || !doc.content[1] || !doc.content[1].table) {
+                  console.error('PDF export structure is unexpected');
+                  return;
+                }
+            
+                // Page setup
+                doc.pageOrientation = 'landscape';
+                doc.pageSize = 'A4';
+                doc.defaultStyle.fontSize = 9;
+                
+                // Header styles
+                doc.styles.tableHeader.fontSize = 10;
+                doc.styles.tableHeader.alignment = 'center';
+            
+                // Ensure table has widths array
+                var columnCount = doc.content[1].table.body[0].length;
+                doc.content[1].table.widths = Array(columnCount).fill('*');
+            
+                // Center-align content
+                doc.content[1].table.body.forEach(function (row) {
+                  row.forEach(function (cell) {
+                    cell.alignment = 'center';
+                  });
+                });
+            
+                // Centering the entire table
+                doc.content[1].margin = [0, 20, 0, 20];
+                doc.content[1].alignment = 'center';
+            
+                // Add light horizontal lines
+                doc.content[1].layout = 'lightHorizontalLines';
+            
+                // Debug logging
+                console.log('PDF Export Customization Applied');
               }
             },
           ]

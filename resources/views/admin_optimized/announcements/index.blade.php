@@ -96,13 +96,13 @@
   </div>
 </div>
 <div class="card">
-  <div class="card-datatable table-responsive" data-ajax-url="{{route('announcement.index')}}" data-page="{{__('adminstaticword.Announcement')}}">
+  <div class="card-datatable table-responsive overflow-visible" data-ajax-url="{{route('announcement.index')}}" data-page="{{__('adminstaticword.Announcement')}}">
     <table class="datatables-ajax table">
       <thead>
         <tr>
           <th>{{ __('adminstaticword.Title') }}</th>
           <th>{{ __('adminstaticword.CreatedBy') }}</th>
-          <th>Semester</th>
+          <th>{{ __('adminstaticword.Semester') }}</th>
           <th>Course</th>
           <th>{{ __('adminstaticword.Status') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>

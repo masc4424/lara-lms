@@ -2,7 +2,8 @@
 @php
   $met = App\Setting::first();
   $client_info = App\ClientModel::getPerInfo();
-
+  $lastRoleName = getUserRolll(Auth::user()->last_login_role);
+  $customLinkList = App\CustomLinkModel::where('is_admin','y')->where('is_active','y')->get();
   use Carbon\Carbon;
 @endphp
 
@@ -34,11 +35,23 @@
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.min.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/typeahead-js/typeahead.min.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/spinkit/spinkit.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.css")}}' />
 
     @yield('stylesheets')
     <!-- Custom CSS -->
     <link rel="stylesheet" href='{{asset(theme."assets/css/demo.css?v=".RELEASE_VERSION)}}'>
-    
+    <style>
+      #arivooLoader {
+        position: fixed;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+      }
+    </style>
     <!-- Helpers -->
     <script src='{{asset(theme."assets/vendor/js/helpers.min.js")}}'></script>
     <!--! Template customizer & Theme config files MUST be included after core stylesheets and helpers.js in the <head> section -->
@@ -46,8 +59,14 @@
     <script src='{{asset(theme."assets/js/config.js")}}'></script>
   </head>
   <body>
+    <div id="arivooLoader">
+      <div class="sk-swing sk-primary w-px-50 h-px-50">
+        <div class="sk-swing-dot"></div>
+        <div class="sk-swing-dot"></div>
+      </div>
+    </div>
     <!-- Layout wrapper -->
-    <div class="layout-wrapper layout-content-navbar">
+    <div class="layout-wrapper layout-content-navbar" id="arivooContent" style="opacity:0.7">
       <div class="layout-container">
         <!-- Menu -->
         <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
@@ -68,7 +87,7 @@
           <!-- <div class="menu-inner-shadow"></div> -->
 
           <!-- Left side column. contains the logo and sidebar -->
-          @include(view_admin.'.layouts.sidebar')
+          @include(view_admin.'.layouts.sidebar', ['customLinkList' => $customLinkList])
         </aside>
         <!-- / Menu -->
         <!-- Layout container -->
@@ -104,7 +123,7 @@
                 <div class="navbar-nav m-0 flex-row align-items-center roll-nav">
                   <a class="btn text-primary waves-effect" href="javascript:void(0);" data-bs-toggle="dropdown">
                     <p class="fs-tiny mb-1 text-muted">CURRENT ROLE</p>                      
-                    {{ session('current_role') }} 
+                      {{$lastRoleName }}
                     <i class="fas fa-chevron-down" style="margin-left: 5px;"></i>
                   </a>
                   <ul class="dropdown-menu dropdown-menu-end roll-nav-dropdown">
@@ -114,8 +133,8 @@
                     @foreach($roll as $roll_val)
                       @php
                       $cou++;
-                      $isCurrentRole = session('current_role') === $roll_val->role_name;
-                      $isCurrentAccountStructure = session('current_academic_struct') === $roll_val->ac_name;
+                      $isCurrentRole = $lastRoleName == $roll_val->role_name;
+                      $isCurrentAccountStructure = Auth::user()->last_login_auth_struct == $roll_val->academic_struct_id;
                       $isActive = $isCurrentRole && $isCurrentAccountStructure;
                       @endphp                     
                       <li>
@@ -329,7 +348,7 @@
                       </li>
                       <li>
                         <a class="dropdown-item" href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                          <i class="ti ti-logout me-2 ti-sm"></i>
+                          <i class="ti ti-logout-2 me-2 ti-sm"></i>
                           <span class="align-middle">Log Out</span>
                         </a>
                         <form id="logout-form" action="{{ route('logout') }}" method="POST">
@@ -338,12 +357,14 @@
                       </li>
                     </ul>
                   </li>
-                  <li>
-                   {{-- <a class="dropdown-item" href="{{route('chat')}}"> !--}}
-                    <a target="__blank" class="dropdown-item" href="{{route('chat')}}">
-                      <i class="menu-icon tf-icons ti ti-messages"></i>
-                    </a>
-                  <li>
+                  @if(permissionCheck(['chat_function','All Permission']))
+                    <li>
+                    {{-- <a class="dropdown-item" href="{{route('chat')}}"> !--}}
+                      <a target="__blank" class="dropdown-item" href="{{route('chat')}}">
+                        <i class="menu-icon tf-icons ti ti-messages"></i>
+                      </a>
+                    <li>
+                  @endif
                   <!--/ User -->
                 </ul>
               </div>
@@ -428,6 +449,20 @@
                   </form>
                 </div>
               </div>
+              <div class="modal fade" data-id="previewModal" data-bs-backdrop="static" tabindex="-1" style="display: none;" aria-hidden="true">
+                <div class="modal-dialog modal-xl modal-dialog-centered">
+                  <form class="modal-content" id="export-form" method="post" action="" enctype="multipart/form-data">
+                    {{ csrf_field() }}
+                    <div class="modal-header justify-content-center">
+                      <h5 class="modal-title text-center" id="backDropModalTitle"></h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                      
+                    </div>
+                  </form>
+                </div>
+              </div>
               <div class="modal fade" data-id="firstLoginModal" data-bs-backdrop="static" tabindex="-1" style="display: none;" aria-hidden="true">
                 <div class="modal-dialog modal-lg modal-dialog-centered">
                   <div class="modal-content">
@@ -445,6 +480,14 @@
                   </div>
                 </div>
               </div>
+
+
+              <div class="offcanvas offcanvas-end side_modal w-50" data-id="common_sideModal" tabindex="-1" id="offcanvasEnd" aria-labelledby="offcanvasEndLabel" aria-modal="true" role="dialog">
+                <div class="side_modal_body" style="max-height: 100vh; overflow-y: auto;">
+                </div>
+              </div>
+
+
             </div>
             <!-- / Content -->
 
@@ -488,6 +531,8 @@
     <script src='{{asset(theme."assets/vendor/libs/i18n/i18n.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/typeahead-js/typeahead.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/js/menu.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.js")}}'></script>
+
     <!-- endbuild -->
 
     <!-- Vendors JS -->

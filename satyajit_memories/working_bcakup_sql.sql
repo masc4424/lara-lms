@@ -1,187 +1,387 @@
-BEGIN
-
-SET @var_gc_marking_scheme_header_id = (
-    SELECT gc_marking_scheme_header_id
-    FROM adm_gc_marking_scheme_course
-    WHERE course_id = var_active_course_id
-    LIMIT 1
-);
-
-
-
-
-drop table if exists temp_mc_info;
-CREATE TEMPORARY TABLE temp_mc_info
-
+INSERT INTO `adm_tran_result_details`(
+    `assign_exam_student_id`,
+    `examination_id`,
+    `exam_configuration_id`,
+    `examination_configuration_details_id`,
+    `student_id`,
+    `question_id`,
+    `question_type_id`,
+    `answer_status`,
+    `weightage`,
+    `negative_marks`
+)
 SELECT
-    
-    msc.gc_marking_scheme_header_id,
-    msc.course_id,
-    mc.tran_gc_marking_scheme_id,
-    mc.nevigate_type,
-    mc.examination_name_id,
-    mc.custom_name,
-    mc.custom_nevigate_id,
-    mc.weightage
-    
+    pre_result.*
 FROM
-    `adm_gc_marking_scheme_course` AS msc
-    JOIN adm_tran_gc_marking_scheme as mc on mc.gc_marking_scheme_header_id = msc.gc_marking_scheme_header_id
-    
-WHERE
-    msc.course_id = var_active_course_id;    
-
- 
-    
-
-
-
-/*Quize,Assessment list*/
-
-drop table if exists temp_exam_list;
-CREATE TEMPORARY TABLE temp_exam_list
-
-SELECT
-    c.id,
-    cc.media_title as exam_name,
-    ec.total_marks,
-    e.exam_type,
-    e.examination_id
+    (
+    SELECT
+        ae.assign_exam_student_id,
+        e.examination_id,
+        e.exam_configuration_id,
+        se.examination_configuration_details_id,
+        se.student_id,
+        q.question_id,
+        q.question_type_id,
+        CASE WHEN CONVERT(
+            CAST(ans1 AS BINARY) USING utf8
+        ) IS NOT NULL THEN CASE WHEN(
+            q.question_type_id IN(5, 7) AND FIND_IN_SET(
+                CONVERT(
+                    CAST(ans1 AS BINARY) USING utf8
+                ),
+                CONVERT(
+                    CAST(correct_option_value AS BINARY) USING utf8
+                )
+            )
+        ) THEN 'c' WHEN(
+            q.question_type_id = 2 AND(
+                FIND_IN_SET(
+                    CONVERT(
+                        CAST(ans1 AS BINARY) USING utf8
+                    ),
+                    CONVERT(
+                        CAST(correct_ans_id AS BINARY) USING utf8
+                    )
+                ) AND FIND_IN_SET(
+                    CONVERT(
+                        CAST(ans2 AS BINARY) USING utf8
+                    ),
+                    CONVERT(
+                        CAST(correct_ans_id AS BINARY) USING utf8
+                    )
+                )
+            )
+        ) THEN 'c' WHEN(
+            q.question_type_id = 2 AND(
+                NOT FIND_IN_SET(
+                    CONVERT(
+                        CAST(ans1 AS BINARY) USING utf8
+                    ),
+                    CONVERT(
+                        CAST(correct_ans_id AS BINARY) USING utf8
+                    )
+                ) AND FIND_IN_SET(
+                    CONVERT(
+                        CAST(ans2 AS BINARY) USING utf8
+                    ),
+                    CONVERT(
+                        CAST(correct_ans_id AS BINARY) USING utf8
+                    )
+                )
+            )
+        ) THEN 'p' WHEN(
+            q.question_type_id = 2 AND(
+                FIND_IN_SET(
+                    CONVERT(
+                        CAST(ans1 AS BINARY) USING utf8
+                    ),
+                    CONVERT(
+                        CAST(correct_ans_id AS BINARY) USING utf8
+                    )
+                ) AND NOT FIND_IN_SET(
+                    CONVERT(
+                        CAST(ans2 AS BINARY) USING utf8
+                    ),
+                    CONVERT(
+                        CAST(correct_ans_id AS BINARY) USING utf8
+                    )
+                )
+            )
+        ) THEN 'p' WHEN(
+            q.question_type_id = 1 AND FIND_IN_SET(
+                CONVERT(
+                    CAST(ans1 AS BINARY) USING utf8
+                ),
+                CONVERT(
+                    CAST(correct_ans_id AS BINARY) USING utf8
+                )
+            )
+        ) THEN 'c' WHEN(
+            q.question_type_id = 3 AND mtch_ans.is_correct = 1
+        ) THEN 'c' WHEN(
+            q.question_type_id = 6 AND aetsm.question_id IS NOT NULL
+        ) THEN 'c' ELSE 'i'
+END ELSE NULL
+END AS answer_status,
+CASE WHEN(
+    q.question_type_id IN(5, 7) AND FIND_IN_SET(
+        CONVERT(
+            CAST(ans1 AS BINARY) USING utf8
+        ),
+        CONVERT(
+            CAST(correct_option_value AS BINARY) USING utf8
+        )
+    )
+) THEN qpq.weightage WHEN(
+    q.question_type_id = 2 AND(
+        FIND_IN_SET(
+            CONVERT(
+                CAST(ans1 AS BINARY) USING utf8
+            ),
+            CONVERT(
+                CAST(correct_ans_id AS BINARY) USING utf8
+            )
+        ) OR FIND_IN_SET(
+            CONVERT(
+                CAST(ans2 AS BINARY) USING utf8
+            ),
+            CONVERT(
+                CAST(correct_ans_id AS BINARY) USING utf8
+            )
+        )
+    )
+) THEN IF(
+    FIND_IN_SET(
+        CONVERT(
+            CAST(ans1 AS BINARY) USING utf8
+        ),
+        CONVERT(
+            CAST(correct_ans_id AS BINARY) USING utf8
+        )
+    ) AND FIND_IN_SET(
+        CONVERT(
+            CAST(ans2 AS BINARY) USING utf8
+        ),
+        CONVERT(
+            CAST(correct_ans_id AS BINARY) USING utf8
+        )
+    ),
+    qpq.weightage,
+    IF(
+        ecd.partial_marks IS NOT NULL,
+        (
+            qpq.weightage *(ecd.partial_marks / 100)
+        ),
+        qpq.weightage
+    )
+) WHEN(
+    q.question_type_id = 1 AND FIND_IN_SET(
+        CONVERT(
+            CAST(ans1 AS BINARY) USING utf8
+        ),
+        CONVERT(
+            CAST(correct_ans_id AS BINARY) USING utf8
+        )
+    )
+) THEN qpq.weightage WHEN(
+    q.question_type_id = 3 AND mtch_ans.is_correct = 1
+) THEN qpq.weightage WHEN(
+    q.question_type_id = 6 AND aetsm.question_id IS NOT NULL
+) THEN aetsm.marks ELSE 0
+END AS weightage,
+CASE WHEN(
+    q.question_type_id IN(5, 7) AND ! FIND_IN_SET(
+        CONVERT(
+            CAST(ans1 AS BINARY) USING utf8
+        ),
+        CONVERT(
+            CAST(correct_option_value AS BINARY) USING utf8
+        )
+    )
+) THEN IF(
+    ecd.negative_marks IS NOT NULL,
+    qpq.weightage *(ecd.negative_marks / 100),
+    0
+) WHEN(
+    q.question_type_id = 2 AND(
+        ! FIND_IN_SET(
+            CONVERT(
+                CAST(ans1 AS BINARY) USING utf8
+            ),
+            CONVERT(
+                CAST(correct_ans_id AS BINARY) USING utf8
+            )
+        ) AND ! FIND_IN_SET(
+            CONVERT(
+                CAST(ans2 AS BINARY) USING utf8
+            ),
+            CONVERT(
+                CAST(correct_ans_id AS BINARY) USING utf8
+            )
+        )
+    )
+) THEN IF(
+    ecd.negative_marks IS NOT NULL,
+    qpq.weightage *(ecd.negative_marks / 100),
+    0
+) WHEN(
+    q.question_type_id = 1 AND ! FIND_IN_SET(
+        CONVERT(
+            CAST(ans1 AS BINARY) USING utf8
+        ),
+        CONVERT(
+            CAST(correct_ans_id AS BINARY) USING utf8
+        )
+    )
+) THEN IF(
+    ecd.negative_marks IS NOT NULL,
+    qpq.weightage *(ecd.negative_marks / 100),
+    0
+) WHEN(
+    q.question_type_id = 3 AND mtch_ans.is_correct = 0
+) THEN IF(
+    ecd.negative_marks IS NOT NULL,
+    qpq.weightage *(ecd.negative_marks / 100),
+    0
+) WHEN(q.question_type_id = 6) THEN 0 ELSE 0
+END AS negative_marks
 FROM
-    `courses` AS c
-JOIN adm_tran_course_structure AS cs
+    `adm_tran_student_examination` AS se
+JOIN adm_tran_question AS q
 ON
-    cs.course_id = c.id
-JOIN adm_tran_course_structure_content_session AS cscs
+    q.question_id = se.question_id
+LEFT JOIN(
+    SELECT
+        question_id,
+        GROUP_CONCAT(question_option_id) AS correct_ans_id,
+        GROUP_CONCAT(option_value) AS correct_option_value
+    FROM
+        `adm_tran_question_option`
+    WHERE
+        is_correct = 'on'
+    GROUP BY
+        question_id
+) AS qo
 ON
-    cscs.course_structure_id = cs.course_structure_id
-JOIN adm_tran_course_content AS cc
+    se.question_id = qo.question_id
+JOIN adm_tran_assign_exam_student AS ae
 ON
-    cc.course_content_id = cscs.course_content_id
+    ae.assign_exam_student_id = se.assign_exam_student_id
 JOIN adm_tran_examination AS e
 ON
-    e.examination_id = cc.media_content AND e.result_process_status = 'c'
-JOIN adm_mst_examination_configuration AS ec
+    e.examination_id = ae.examination_id
+JOIN adm_tran_examination_question AS qpq
 ON
-    ec.examination_configuration_id = e.exam_configuration_id AND ec.is_graded_exam
+    qpq.examination_id = e.examination_id AND qpq.question_id = se.question_id
+LEFT JOIN(
+    SELECT
+        `question_id`,
+        `student_id`,
+        `assign_exam_student_id`,
+        IF(
+            MAX(
+                IF(
+                    left_ans_option_id != right_ans_option_id,
+                    1,
+                    0
+                )
+            ) = 1,
+            0,
+            1
+        ) AS is_correct
+    FROM
+        `adm_tran_student_examination_matching_option`
+    GROUP BY
+        `question_id`,
+        `student_id`,
+        `assign_exam_student_id`
+) AS mtch_ans
+ON
+    mtch_ans.`question_id` = se.question_id AND se.student_id = mtch_ans.student_id AND mtch_ans.assign_exam_student_id = se.assign_exam_student_id
+LEFT JOIN adm_mst_examination_configuration_details AS ecd
+ON
+    ecd.examination_configuration_details_id = se.examination_configuration_details_id
+LEFT JOIN adm_tran_assign_exam_teacher_student AS aets
+ON
+    aets.assign_exam_student_id = se.assign_exam_student_id
+LEFT JOIN adm_tran_assign_exam_teacher_student_marks AS aetsm
+ON
+    aetsm.assign_exam_teacher_student_id = aets.assign_exam_teacher_student_id AND aetsm.question_id = se.question_id
 WHERE
-    c.id = var_active_course_id
-
-
-/*out side exam create for grading exam*/
-
-union
-
-SELECT
-    ec.integrated_course_id as id,
-    e.name as exam_name, 
-    ec.total_marks,
-    e.exam_type,
-    e.examination_id
-FROM
-    `adm_tran_examination` as e
-    JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id =e.exam_configuration_id
- WHERE 
-    ec.is_graded_exam = 'y' 
-    and ec.integrated_course_id = var_active_course_id
-
-/*Shedule exam*/
-
-union
-
-SELECT
-    esd.courses_id AS id,
-    en.name as exam_name,
-    ec.total_marks,
-    e.exam_type,
-    e.examination_id
-FROM
-    `adm_tran_examination` AS e
-JOIN adm_mst_examination_configuration AS ec
+    ae.examination_id = 496
+) AS pre_result
+LEFT JOIN adm_tran_result_details AS rd
 ON
-    ec.examination_configuration_id = e.exam_configuration_id
-JOIN adm_tran_examination_schedule_details AS esd
-ON
-    esd.examination_schedule_details_id = ec.examination_schedule_details_id
-JOIN adm_mst_examination_name AS en
-ON
-    en.examination_name_id = ec.examination_name_id
+    rd.examination_id = pre_result.examination_id AND rd.exam_configuration_id = pre_result.exam_configuration_id AND rd.examination_configuration_details_id = pre_result.examination_configuration_details_id AND rd.student_id = pre_result.student_id AND rd.question_id = pre_result.question_id
 WHERE
-    ec.is_graded_exam = 'y' 
-    AND esd.courses_id = var_active_course_id; 
-
-drop table if exists temp_header_info;
-CREATE TEMPORARY TABLE temp_header_info
-select 
-temp_mc_info.tran_gc_marking_scheme_id,
-temp_mc_info.gc_marking_scheme_header_id,
-temp_mc_info.course_id,
-temp_mc_info.nevigate_type, 
-temp_mc_info.examination_name_id,
-temp_mc_info.custom_nevigate_id,
-temp_mc_info.weightage, 
-if(temp_mc_info.nevigate_type='c',temp_mc_info.custom_name,temp_exam_list.exam_name) as hader_name,
-if(temp_mc_info.nevigate_type='c',temp_mc_info.custom_name,
-    CASE temp_mc_info.nevigate_type
-    WHEN 'q' THEN 'Quiz'
-    WHEN 'a' THEN 'Assessment'
-    WHEN 'e' THEN 'Examination'
-    WHEN 'stu' THEN 'Student'
-    WHEN 'tot' THEN 'Total Marks'
-    WHEN 'gre' THEN 'Grade'
-    else '' end ) as mc_hader_name,
-
--- if(temp_mc_info.nevigate_type = 'c',temp_mc_info.custom_name,temp_exam_list.exam_name) as header_name,
-temp_exam_list.examination_id,
-temp_exam_list.total_marks
-
-from temp_mc_info
-left JOIN temp_exam_list on temp_exam_list.exam_type = temp_mc_info.nevigate_type
-ORDER BY FIELD(temp_mc_info.nevigate_type, 'stu','q', 'a', 'e', 'c','tot','gre');
-
-
-
-
-drop table if exists temp_basic_cal_data;
-CREATE TEMPORARY TABLE temp_basic_cal_data
-select cs.user_id,igd.total_marks as igd_total_marks,
--- if(temp_header_info.nevigate_type = 'tot',acsg_.actual_get_score,igd.get_score) as actual_get_score,
-case temp_header_info.nevigate_type 
-when 'gre' then acsg.name
-when 'tot' then acsg.actual_get_score
-when 'stu' THEN CONCAT(u.full_name,' | ',u.identification_number)
-else
-igd.get_score
-
-end as igd_get_score,
-temp_header_info.* from temp_header_info
-JOIN adm_tran_course_student as cs on cs.course_id=var_active_course_id and 1=1
-JOIN users as u on u.id = cs.user_id
-left JOIN adm_tran_ind_grade_book as igd on CASE temp_header_info.nevigate_type
-when 'c'  then temp_header_info.tran_gc_marking_scheme_id = igd.tran_gc_marking_scheme_id
-else igd.examination_id = temp_header_info.examination_id
-end
-and igd.course_id = temp_header_info.course_id and igd.student_id = cs.user_id 
-left JOIN adm_tran_active_course_student_grade as acsg on 
-acsg.gc_marking_scheme_header_id = temp_header_info.gc_marking_scheme_header_id
-and acsg.course_id=temp_header_info.course_id
-and acsg.student_id=cs.user_id and (temp_header_info.nevigate_type = 'gre' or temp_header_info.nevigate_type = 'tot') 
-
-ORDER BY cs.user_id,FIELD(temp_header_info.nevigate_type, 'stu','q', 'a', 'e', 'c','tot','gre')
-;
-
-select t1.*,fmd.name,fmd.client_id from( 
-select gc_marking_scheme_header_id,course_id,user_id,sum(coalesce(mc_actual_get_score,0)) as actual_get_score
-from(
-select user_id,sum(igd_total_marks) as total_marks,
-sum(igd_get_score) as get_score,tran_gc_marking_scheme_id,gc_marking_scheme_header_id,course_id,
-weightage, sum(igd_get_score)/sum(igd_total_marks)*weightage as mc_actual_get_score
-from temp_basic_cal_data 
-GROUP by tran_gc_marking_scheme_id,user_id) as t1 GROUP by user_id 
-) as t1 
-JOIN adm_mst_result_formate_marks_divition as fmd on fmd.course_id=t1.course_id
-and t1.actual_get_score between fmd.marks_from and fmd.marks_to;
-
-
-
-END
+    rd.result_details_id IS NULL;
+INSERT INTO `adm_tran_student_examination_final`(
+    `examination_configuration_details_id`,
+    `assign_exam_student_id`,
+    `student_id`,
+    `sequence_number`,
+    `question_id`,
+    `is_student_answered`,
+    `ans1`,
+    `ans2`,
+    `ans3`,
+    `ans4`,
+    `ans5`,
+    `desc_ans1`,
+    `desc_ans2`,
+    `doc_ans1`,
+    `doc_ans2`,
+    `student_remark`,
+    `teacher_remark`,
+    `created_by`,
+    `created_at`,
+    `updated_by`,
+    `updated_at`
+)
+SELECT
+    se.`examination_configuration_details_id`,
+    se.`assign_exam_student_id`,
+    se.`student_id`,
+    se.`sequence_number`,
+    se.`question_id`,
+    se.`is_student_answered`,
+    se.`ans1`,
+    se.`ans2`,
+    se.`ans3`,
+    se.`ans4`,
+    se.`ans5`,
+    se.`desc_ans1`,
+    se.`desc_ans2`,
+    se.`doc_ans1`,
+    se.`doc_ans2`,
+    se.`student_remark`,
+    se.`teacher_remark`,
+    se.`created_by`,
+    se.`created_at`,
+    se.`updated_by`,
+    se.`updated_at`
+FROM
+    adm_tran_student_examination AS se
+JOIN `adm_tran_assign_exam_student` AS aes
+ON
+    se.assign_exam_student_id = aes.assign_exam_student_id AND aes.`examination_id` = 496;
+DELETE
+    se.*
+FROM
+    adm_tran_student_examination AS se
+JOIN `adm_tran_assign_exam_student` AS aes
+ON
+    se.assign_exam_student_id = aes.assign_exam_student_id AND aes.`examination_id` = 496;
+INSERT INTO `adm_tran_student_examination_option_final`(
+    `assign_exam_student_id`,
+    `student_id`,
+    `sequence_number`,
+    `question_id`,
+    `question_option_id`,
+    `created_by`,
+    `created_at`,
+    `updated_by`,
+    `updated_at`
+)
+SELECT
+    se.`assign_exam_student_id`,
+    se.`student_id`,
+    se.`sequence_number`,
+    se.`question_id`,
+    se.`question_option_id`,
+    se.`created_by`,
+    se.`created_at`,
+    se.`updated_by`,
+    se.`updated_at`
+FROM
+    adm_tran_student_examination_option AS se
+JOIN `adm_tran_assign_exam_student` AS aes
+ON
+    se.assign_exam_student_id = aes.assign_exam_student_id AND aes.`examination_id` = 496;
+DELETE
+    se.*
+FROM
+    adm_tran_student_examination_option AS se
+JOIN `adm_tran_assign_exam_student` AS aes
+ON
+    se.assign_exam_student_id = aes.assign_exam_student_id AND aes.`examination_id` = 496

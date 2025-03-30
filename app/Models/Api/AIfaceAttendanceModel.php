@@ -8,7 +8,7 @@ use DB;
 class AIfaceAttendanceModel extends Model
 {
 	protected $table = 'adm_tran_temp_ai_face_attendances';
-  public static function getClassRecognizedStudents($routine_id)
+  public static function getClassRecognizedStudents($routine_id,$transaction_id)
   {
     return  DB::table('adm_tran_course_student as cs')
               ->join('adm_tran_routine as r',function($join) use($routine_id) {
@@ -27,9 +27,10 @@ class AIfaceAttendanceModel extends Model
                 $join->on('ps.user_id','cs.user_id')
                   ->on('ps.term_id','c.term_id');
               })
-              ->leftJoin('adm_tran_temp_ai_face_attendances as aifa',function($join) use($routine_id){
+              ->leftJoin('adm_tran_temp_ai_face_attendances as aifa',function($join) use($routine_id,$transaction_id){
                 $join->on('aifa.ext_img_id','cs.user_id')
-                     ->where('aifa.class_id',$routine_id);
+                     ->where('aifa.class_id',$routine_id)
+                     ->where('aifa.transaction_id',$transaction_id);
               })
               ->leftjoin('adm_mst_program as p','p.program_id','ps.program_id')
               ->groupBy('cs.user_id')
@@ -52,7 +53,7 @@ class AIfaceAttendanceModel extends Model
               )
               ->get();
   }
-  public static function getClassUnRecognizedStudents($routine_id,$recognizedStudentsIds)
+  public static function getClassUnRecognizedStudents($routine_id,$transaction_id,$recognizedStudentsIds)
   {
     return  DB::table('adm_tran_temp_ai_face_attendances as aifa')
               ->leftJoin('adm_tran_course_student as cs','cs.user_id','aifa.ext_img_id')
@@ -65,8 +66,9 @@ class AIfaceAttendanceModel extends Model
               })
               ->leftjoin('adm_mst_program as p','p.program_id','ps.program_id')
               ->where('aifa.class_id',$routine_id)
+              ->where('aifa.transaction_id',$transaction_id)
               ->whereNotIn('aifa.ext_img_id',$recognizedStudentsIds)
-              ->groupBy('aifa.unrecognized')
+              ->groupBy('aifa.temp_ai_face_attendance_id')
               ->orderBy('aifa.ext_img_id')
               ->select(
                 DB::raw("u.id as user_id"),

@@ -120,15 +120,47 @@ $(function () {
         }
       ]
     }
+    else if(header_code == 'master_setup_external_link') {
+        config.columns = [
+            {data: 'name', name: 'name', className: 'text-wrap'},
+            {data: 'is_active', name: 'is_active'},
+            {data: 'action', name: 'action', orderable: false, searchable: false, className: "text-center"}
+        ];
+        config.columnDefs = [
+            {
+                targets: 1,
+                render: function (data, type, full, meta) {
+                    var $status_number = full['is_active'];
+                    var $status = {
+                        'y': { title: 'Active', class: ' bg-label-success' },
+                        'n': { title: 'Inactive', class: ' bg-label-danger' },
+                    };
+                    if (typeof $status[$status_number] === 'undefined') {
+                        return data;
+                    }
+                    return (
+                      '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
+                    );
+                }
+                
+            },
+            
+            { 
+                targets: 2, 
+                orderable: false
+            }
+        ];
+    }
+  
     else if(header_code=='master_setup_po'){
       config.columns = [
         {data: 'name', name: 'name', className: 'text-wrap'},
-        {data: 'is_active', name: 'is_active'},
-        {data: 'academic_struct_name', name: 'academic_struct_name', orderable: false}, 
+        {data: 'po_status_count', name: 'po_status_count'},
+        {data: 'po_count', name: 'po_count', orderable: false}, 
         {data: 'action', name: 'action', orderable: false, searchable: false, className: "text-center"}
       ];
       config.columnDefs= [
-        {
+        {/*
           targets: 1,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
@@ -142,7 +174,7 @@ $(function () {
             return (
               '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
             );
-          }
+          }*/
         },
         { 
           targets: 1, 
@@ -303,12 +335,12 @@ $(function () {
     else if(header_code=='master_setup_po'){
       config.columns = [
         {data: 'name', name: 'name', className: 'text-wrap'},
-        {data: 'is_active', name: 'is_active'},
-        {data: 'academic_struct_name', name: 'academic_struct_name', orderable: false}, 
+        {data: 'po_status_count', name: 'po_status_count'},
+        {data: 'po_count', name: 'po_count', orderable: false}, 
         {data: 'action', name: 'action', orderable: false, searchable: false, className: "text-center"}
       ];
       config.columnDefs= [
-        {
+        {/*
           targets: 1,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
@@ -322,7 +354,7 @@ $(function () {
             return (
               '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
             );
-          }
+          }*/
         },
         { 
           targets: 1, 
@@ -563,6 +595,54 @@ $(function () {
     });    
   });
 
+  $(document).on('submit', '.form-delete-for-allpo-by-degree', function(event) {
+    event.preventDefault();
+    var text = $(this).data('title'),
+        data = $(this).serialize(),
+        action = $(this).attr('action');
+    Swal.fire({
+      title: 'Are You Sure ?',
+      html: '<p>Deleting POs will also remove COs mapped in the courses assigned in all the programs of '+ text +' Degree.</p>',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Remove it',
+      cancelButtonText: 'No, Don’t Remove',
+      customClass: {
+        confirmButton: 'btn bg-label-primary',
+        cancelButton: 'btn btn-primary me-3',
+        title: 'text-danger'
+      },
+      buttonsStyling: false
+    }).then(function (result) {
+      if (result.value) {
+        $.ajax({
+          url: action,
+          data: data,
+          type: 'POST',
+          success: function(response) {
+            if(response.error) {
+              toastr.error(response.error);
+            } else {
+              loadDT(dt_ajax_table, config);
+              Swal.fire({
+                title: response.success,
+                text:  response.success_details,
+                icon: 'success',
+                customClass: {
+                  confirmButton: 'btn btn-primary'
+                },
+                buttonsStyling: false
+              }); 
+            }
+          },
+          error: function(XMLHttpRequest, textStatus, errorThrown) {
+            toastr.error("Something went wrong! Please try again");
+          }
+        });
+      }
+    });    
+  });
+
   // Get Form /Aivie Ladge-webel 20.12.23
   $(document).on('click', '.form-open-setting', function() {
     var id = $(this).data('id'),
@@ -627,6 +707,28 @@ $(function () {
       $(element).removeClass('is-invalid');
     }
   });
-
+  $('input[name="colorOptions"]').on("click", function () {
+    changeColor($(this).attr("onclick").match(/'(.*?)'/)[1]); // Extract color from onclick
 });
 
+});
+function updateButtonText(text) {
+  var button = document.getElementById('previewButton');
+  
+  button.innerHTML = '';
+  
+  var icon = document.createElement('i');
+  icon.className = 'ti ti-arrow-up-right';
+  button.appendChild(icon);
+  
+  var displayText = text || 'Display Text';
+  button.appendChild(document.createTextNode(displayText));
+}
+function changeColor(color) {
+  $("#previewButton").css("background-color", color);
+  
+  $(".color-option").removeClass("border-secondary shadow");
+  
+  let selectedColor = $('input[name="colorOptions"]:checked').attr("id");
+  $(`label[for="${selectedColor}"]`).addClass("border-secondary shadow");
+}

@@ -5,6 +5,17 @@ namespace App\Models\Api;
 use Illuminate\Database\Eloquent\Model;
 use DB;
 use Illuminate\Support\Facades\URL;
+
+use App\AssignExamStudentModel;
+use App\StudentExaminationModel;
+use App\StudentExaminationFinalModel;
+use App\StudentExaminationOptionModel;
+use App\StudentExaminationOptionFinalModel;
+use App\StudentExaminationMatchingOptionModel;
+use App\StudentExaminationMatchingOptionFinalModel;
+use App\Models\IndGradeBook;
+use App\ExaminationResultDetailsModel;
+
 use App\Helpers\ImageHelper;
 
 class ExaminationModel extends Model
@@ -602,195 +613,328 @@ class ExaminationModel extends Model
   }
 
   public Static function prepare_student_exam_result($assign_exam_student_id)
-  {
-    DB::statement("INSERT INTO `adm_tran_result_details`(
-      `assign_exam_student_id`,
-      `examination_id`,
-      `exam_configuration_id`,
-      `examination_configuration_details_id`,
-      `student_id`,
-      `question_id`,
-      `question_type_id`,
-      `answer_status`,
-      `weightage`,
-      `negative_marks`
-    )
+	{
+		DB::statement("INSERT INTO `adm_tran_result_details`(
+			`assign_exam_student_id`,
+			`examination_id`,
+			`exam_configuration_id`,
+			`examination_configuration_details_id`,
+			`student_id`,
+			`question_id`,
+			`question_type_id`,
+			`answer_status`,
+			`weightage`,
+			`negative_marks`
+	  )
     SELECT
       pre_result.*
     FROM
-    (
-      SELECT
-        ae.assign_exam_student_id,
-        e.examination_id,
-        e.exam_configuration_id,
-        se.examination_configuration_details_id,
-        se.student_id,
-        q.question_id,
-        q.question_type_id,
-        CASE WHEN CONVERT(CAST(ans1 as BINARY) USING utf8) IS NOT NULL 
+		(
+			SELECT
+				ae.assign_exam_student_id,
+				e.examination_id,
+				e.exam_configuration_id,
+				se.examination_configuration_details_id,
+				se.student_id,
+				q.question_id,
+				q.question_type_id,
+				CASE WHEN CONVERT(CAST(ans1 as BINARY) USING utf8) IS NOT NULL 
                 THEN 
-        CASE WHEN(
-            q.question_type_id IN(5, 7) AND FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_option_value as BINARY) USING utf8))
-        ) THEN 'c' WHEN(
-            q.question_type_id = 2 AND(
-                FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8)) and FIND_IN_SET(CONVERT(CAST(ans2 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))
-            )
-        ) THEN 'c' 
+				CASE WHEN(
+						q.question_type_id IN(5, 7) AND FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_option_value as BINARY) USING utf8))
+				) THEN 'c' WHEN(
+						q.question_type_id = 2 AND(
+								FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8)) and FIND_IN_SET(CONVERT(CAST(ans2 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))
+						)
+				) THEN 'c' 
 
-        WHEN(
-            q.question_type_id = 2 AND(
-                NOT FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8)) and FIND_IN_SET(CONVERT(CAST(ans2 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))
-            )
-        ) THEN 'p' 
-        WHEN(
-            q.question_type_id = 2 AND(
-                 FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8)) and NOT FIND_IN_SET(CONVERT(CAST(ans2 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))
-            )
-        ) THEN 'p' 
+				WHEN(
+						q.question_type_id = 2 AND(
+								NOT FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8)) and FIND_IN_SET(CONVERT(CAST(ans2 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))
+						)
+				) THEN 'p' 
+				WHEN(
+						q.question_type_id = 2 AND(
+								 FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8)) and NOT FIND_IN_SET(CONVERT(CAST(ans2 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))
+						)
+				) THEN 'p' 
 
-        WHEN(
-            q.question_type_id = 1 AND FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))
-        ) THEN 'c' WHEN(
-            q.question_type_id = 3 AND mtch_ans.is_correct = 1
-        ) THEN 'c' WHEN(
-            q.question_type_id = 6 AND aetsm.question_id IS NOT NULL
-        ) THEN 'c' ELSE 'i'
+				WHEN(
+						q.question_type_id = 1 AND FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))
+				) THEN 'c' WHEN(
+						q.question_type_id = 3 AND mtch_ans.is_correct = 1
+				) THEN 'c' WHEN(
+						q.question_type_id = 6 AND aetsm.question_id IS NOT NULL
+				) THEN 'c' ELSE 'i'
                 END
                 ELSE NULL                
-        END AS answer_status,
-        CASE WHEN(
-            q.question_type_id IN(5, 7) AND FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8) ,CONVERT(CAST(correct_option_value as BINARY) USING utf8) )
-        ) THEN qpq.weightage WHEN(
-            q.question_type_id = 2 AND(
-                FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8)) OR FIND_IN_SET(CONVERT(CAST(ans2 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))
-            )
-        ) THEN IF(
-            FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8)) AND FIND_IN_SET(CONVERT(CAST(ans2 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8)),
-            qpq.weightage,
-            IF(
-                ecd.partial_marks IS NOT NULL,
-                (
-                    qpq.weightage *(ecd.partial_marks / 100)
-                ),
-                qpq.weightage
-            )
-        ) WHEN(
-            q.question_type_id = 1 AND FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))
-        ) THEN qpq.weightage WHEN(
-            q.question_type_id = 3 AND mtch_ans.is_correct = 1
-        ) THEN qpq.weightage WHEN(
-            q.question_type_id = 6 AND aetsm.question_id IS NOT NULL
-        ) THEN aetsm.marks ELSE 0
-        END AS weightage,
-        CASE WHEN(
-            q.question_type_id IN(5, 7) AND ! FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_option_value as BINARY) USING utf8))
-        ) THEN IF(
-            ecd.negative_marks IS NOT NULL,
-            qpq.weightage *(ecd.negative_marks / 100),
-            0
-        ) WHEN(
-            q.question_type_id = 2 AND(
-                ! FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8)) AND ! FIND_IN_SET(CONVERT(CAST(ans2 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))
-            )
-        ) THEN IF(
-            ecd.negative_marks IS NOT NULL,
-            qpq.weightage *(ecd.negative_marks / 100),
-            0
-        ) WHEN(
-            q.question_type_id = 1 AND ! FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))
-        ) THEN IF(
-            ecd.negative_marks IS NOT NULL,
-            qpq.weightage *(ecd.negative_marks / 100),
-            0
-        ) WHEN(
-            q.question_type_id = 3 AND mtch_ans.is_correct = 0
-        ) THEN IF(
-            ecd.negative_marks IS NOT NULL,
-            qpq.weightage *(ecd.negative_marks / 100),
-            0
-        ) WHEN(q.question_type_id = 6) THEN 0 ELSE 0
-        END AS negative_marks
-      FROM
-        `adm_tran_student_examination` AS se
-        JOIN adm_tran_question AS q ON q.question_id = se.question_id
-        LEFT JOIN(
-          SELECT
-              question_id,
-              GROUP_CONCAT(question_option_id) AS correct_ans_id,
-              GROUP_CONCAT(option_value) AS correct_option_value
-          FROM
-              `adm_tran_question_option`
-          WHERE
-              is_correct = 'on'
-          GROUP BY
-              question_id
-      ) AS qo
-      ON se.question_id = qo.question_id
-      JOIN adm_tran_assign_exam_student AS ae ON ae.assign_exam_student_id = se.assign_exam_student_id
-      JOIN adm_tran_examination AS e ON e.examination_id = ae.examination_id
-      JOIN adm_tran_examination_question AS qpq ON qpq.examination_id = e.examination_id AND qpq.question_id = se.question_id
-      LEFT JOIN(
-        SELECT
-            `question_id`,
-            `student_id`,
-            `assign_exam_student_id`,
-            IF(
-                MAX(
-                    IF(
-                        left_ans_option_id != right_ans_option_id,
-                        1,
-                        0
-                    )
-                ) = 1,
-                0,
-                1
-            ) AS is_correct
-        FROM
-          `adm_tran_student_examination_matching_option`
-        GROUP BY
-          `question_id`,
-          `student_id`,
-          `assign_exam_student_id`
-        ) AS mtch_ans
-        ON
-            mtch_ans.`question_id` = se.question_id AND se.student_id = mtch_ans.student_id AND mtch_ans.assign_exam_student_id = se.assign_exam_student_id
-        LEFT JOIN adm_mst_examination_configuration_details AS ecd
-        ON
-            ecd.examination_configuration_details_id = se.examination_configuration_details_id
-        LEFT JOIN adm_tran_assign_exam_teacher_student AS aets
-        ON
-            aets.assign_exam_student_id = se.assign_exam_student_id
-        LEFT JOIN adm_tran_assign_exam_teacher_student_marks AS aetsm
-        ON
-            aetsm.assign_exam_teacher_student_id = aets.assign_exam_teacher_student_id AND aetsm.question_id = se.question_id
-        WHERE
-            ae.assign_exam_student_id = $assign_exam_student_id
-        ) AS pre_result
-        LEFT JOIN adm_tran_result_details AS rd
-        ON
-            rd.examination_id = pre_result.examination_id AND rd.exam_configuration_id = pre_result.exam_configuration_id AND rd.examination_configuration_details_id = pre_result.examination_configuration_details_id AND rd.student_id = pre_result.student_id AND rd.question_id = pre_result.question_id
-        WHERE
-    rd.result_details_id IS NULL"); 
-  }
+				END AS answer_status,
+				CASE WHEN(
+						q.question_type_id IN(5, 7) AND FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8) ,CONVERT(CAST(correct_option_value as BINARY) USING utf8) )
+				) THEN qpq.weightage WHEN(
+						q.question_type_id = 2 AND(
+								FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8)) OR FIND_IN_SET(CONVERT(CAST(ans2 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))
+						)
+				) THEN IF(
+						FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8)) AND FIND_IN_SET(CONVERT(CAST(ans2 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8)),
+						qpq.weightage,
+						IF(
+								ecd.partial_marks IS NOT NULL,
+								(
+										qpq.weightage *(ecd.partial_marks / 100)
+								),
+								qpq.weightage
+						)
+				) WHEN(
+						q.question_type_id = 1 AND FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))
+				) THEN qpq.weightage WHEN(
+						q.question_type_id = 3 AND mtch_ans.is_correct = 1
+				) THEN qpq.weightage WHEN(
+						q.question_type_id = 6 AND aetsm.question_id IS NOT NULL
+				) THEN aetsm.marks ELSE 0
+				END AS weightage,
+				CASE WHEN(
+						q.question_type_id IN(5, 7) AND ! FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_option_value as BINARY) USING utf8))
+				) THEN IF(
+						ecd.negative_marks IS NOT NULL,
+						qpq.weightage *(ecd.negative_marks / 100),
+						0
+				) WHEN(
+						q.question_type_id = 2 AND(
+								! FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8)) AND ! FIND_IN_SET(CONVERT(CAST(ans2 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))
+						)
+				) THEN IF(
+						ecd.negative_marks IS NOT NULL,
+						qpq.weightage *(ecd.negative_marks / 100),
+						0
+				) WHEN(
+						q.question_type_id = 1 AND ! FIND_IN_SET(CONVERT(CAST(ans1 as BINARY) USING utf8), CONVERT(CAST(correct_ans_id as BINARY) USING utf8))
+				) THEN IF(
+						ecd.negative_marks IS NOT NULL,
+						qpq.weightage *(ecd.negative_marks / 100),
+						0
+				) WHEN(
+						q.question_type_id = 3 AND mtch_ans.is_correct = 0
+				) THEN IF(
+						ecd.negative_marks IS NOT NULL,
+						qpq.weightage *(ecd.negative_marks / 100),
+						0
+				) WHEN(q.question_type_id = 6) THEN 0 ELSE 0
+				END AS negative_marks
+			FROM
+				`adm_tran_student_examination` AS se
+				JOIN adm_tran_question AS q ON q.question_id = se.question_id
+				LEFT JOIN(
+					SELECT
+							question_id,
+							GROUP_CONCAT(question_option_id) AS correct_ans_id,
+							GROUP_CONCAT(option_value) AS correct_option_value
+					FROM
+							`adm_tran_question_option`
+					WHERE
+							is_correct = 'on'
+					GROUP BY
+							question_id
+			) AS qo
+			ON se.question_id = qo.question_id
+			JOIN adm_tran_assign_exam_student AS ae ON ae.assign_exam_student_id = se.assign_exam_student_id
+			JOIN adm_tran_examination AS e ON e.examination_id = ae.examination_id
+			JOIN adm_tran_examination_question AS qpq ON qpq.examination_id = e.examination_id AND qpq.question_id = se.question_id
+			LEFT JOIN(
+				SELECT
+						`question_id`,
+						`student_id`,
+						`assign_exam_student_id`,
+						IF(
+								MAX(
+										IF(
+												left_ans_option_id != right_ans_option_id,
+												1,
+												0
+										)
+								) = 1,
+								0,
+								1
+						) AS is_correct
+				FROM
+					`adm_tran_student_examination_matching_option`
+				GROUP BY
+					`question_id`,
+					`student_id`,
+					`assign_exam_student_id`
+				) AS mtch_ans
+				ON
+						mtch_ans.`question_id` = se.question_id AND se.student_id = mtch_ans.student_id AND mtch_ans.assign_exam_student_id = se.assign_exam_student_id
+				LEFT JOIN adm_mst_examination_configuration_details AS ecd
+				ON
+						ecd.examination_configuration_details_id = se.examination_configuration_details_id
+				LEFT JOIN adm_tran_assign_exam_teacher_student AS aets
+				ON
+						aets.assign_exam_student_id = se.assign_exam_student_id
+				LEFT JOIN adm_tran_assign_exam_teacher_student_marks AS aetsm
+				ON
+						aetsm.assign_exam_teacher_student_id = aets.assign_exam_teacher_student_id AND aetsm.question_id = se.question_id
+				WHERE
+						ae.assign_exam_student_id = $assign_exam_student_id
+				) AS pre_result
+				LEFT JOIN adm_tran_result_details AS rd
+				ON
+						rd.examination_id = pre_result.examination_id AND rd.exam_configuration_id = pre_result.exam_configuration_id AND rd.examination_configuration_details_id = pre_result.examination_configuration_details_id AND rd.student_id = pre_result.student_id AND rd.question_id = pre_result.question_id
+				WHERE
+		rd.result_details_id IS NULL;
+
+
+
+
+
+
+
+
+		INSERT INTO `adm_tran_student_examination_final`(
+   `examination_configuration_details_id`, `assign_exam_student_id`, `student_id`, `sequence_number`, `question_id`, `is_student_answered`, `ans1`, `ans2`, `ans3`, `ans4`, `ans5`, `desc_ans1`, `desc_ans2`, `doc_ans1`, `doc_ans2`, `student_remark`, `teacher_remark`, `created_by`, `created_at`, `updated_by`, `updated_at`)
+    SELECT 
+
+    se.`examination_configuration_details_id`, se.`assign_exam_student_id`, se.`student_id`, se.`sequence_number`, se.`question_id`, se.`is_student_answered`, se.`ans1`, se.`ans2`, se.`ans3`, se.`ans4`, se.`ans5`, se.`desc_ans1`, se.`desc_ans2`, se.`doc_ans1`, se.`doc_ans2`, se.`student_remark`, se.`teacher_remark`, se.`created_by`, se.`created_at`, se.`updated_by`, se.`updated_at`
+
+    FROM
+      adm_tran_student_examination as se
+        JOIN `adm_tran_assign_exam_student` as aes on se.assign_exam_student_id = aes.assign_exam_student_id and  aes.`assign_exam_student_id` = $assign_exam_student_id;
+        
+    DELETE
+      se.*
+    FROM
+      adm_tran_student_examination as se
+        JOIN `adm_tran_assign_exam_student` as aes on se.assign_exam_student_id = aes.assign_exam_student_id and  aes.`assign_exam_student_id` = $assign_exam_student_id;
+
+
+    INSERT INTO `adm_tran_student_examination_option_final`(
+      `assign_exam_student_id`,`student_id`,`sequence_number`,`question_id`,`question_option_id`,`created_by`,`created_at`,`updated_by`,`updated_at`)
+
+    select
+      se.`assign_exam_student_id`, se.`student_id`, se.`sequence_number`, se.`question_id`, se.`question_option_id`, se.`created_by`, se.`created_at`, se.`updated_by`, se.`updated_at`
+      
+    FROM
+      adm_tran_student_examination_option as se
+        JOIN `adm_tran_assign_exam_student` as aes on se.assign_exam_student_id = aes.assign_exam_student_id and  aes.`assign_exam_student_id` = $assign_exam_student_id;
+        
+    DELETE
+      se.*
+    FROM
+      adm_tran_student_examination_option as se
+    JOIN `adm_tran_assign_exam_student` as aes on se.assign_exam_student_id = aes.assign_exam_student_id and  aes.`assign_exam_student_id` = $assign_exam_student_id;
+
+
+
+
+		");
+
+		DB::statement("update adm_tran_assign_exam_student as aes  set aes.is_result_publish = 'y' WHERE  aes.assign_exam_student_id ='".$assign_exam_student_id."'");
+
+		//DB::statement("update  adm_tran_examination  set result_process_status = 'c' WHERE  assign_exam_student_id ='".$assign_exam_student_id."'");
+
+		//DB::statement("update  adm_tran_examination  set result_process_status = 'c' WHERE  examination_id ='".$examination_id."'");	
+		//dd(1234);
+		DB::statement("DELETE
+							    igb.*
+							FROM
+							    adm_tran_ind_grade_book AS igb
+							JOIN(
+							    SELECT
+							        rd.`examination_id`,
+							        rd.assign_exam_student_id,
+							        aes.student_id,
+							        ec.integrated_course_id,
+							        ec.total_marks,
+							        SUM(rd.weightage) AS get_score,
+							        ec.client_id,
+							        ec.client_id AS created_by
+							    FROM
+							        `adm_tran_result_details` AS rd
+							    JOIN adm_mst_examination_configuration AS ec
+							    ON
+							        ec.examination_configuration_id = rd.exam_configuration_id
+							    JOIN adm_tran_assign_exam_student AS aes
+							    ON
+							        aes.assign_exam_student_id = rd.assign_exam_student_id
+							    WHERE
+							        rd.assign_exam_student_id = $assign_exam_student_id
+							    GROUP BY
+							        rd.assign_exam_student_id
+							) AS t1
+							ON
+							    t1.examination_id = igb.examination_id AND t1.student_id = igb.student_id AND t1.integrated_course_id = igb.course_id;
+							INSERT INTO `adm_tran_ind_grade_book`(
+							    `examination_id`,
+							    `student_id`,
+							    `course_id`,
+							    `total_marks`,
+							    `get_score`,
+							    `client_id`,
+							    `created_by`
+							)
+							SELECT
+							    rd.`examination_id`,
+							    aes.student_id,
+							    ec.integrated_course_id,
+							    ec.total_marks,
+							    SUM(rd.weightage) AS get_score,
+							    ec.client_id,
+							    ec.client_id
+							FROM
+							    `adm_tran_result_details` AS rd
+							JOIN adm_mst_examination_configuration AS ec
+							ON
+							    ec.examination_configuration_id = rd.exam_configuration_id
+							JOIN adm_tran_assign_exam_student AS aes
+							ON
+							    aes.assign_exam_student_id = rd.assign_exam_student_id
+							WHERE
+							    rd.assign_exam_student_id = $assign_exam_student_id
+							GROUP BY
+							    rd.assign_exam_student_id
+		");	
+	}
 
   public Static function get_examination_result($studentId,$examStudentAssignedId,$examination_id)
   {
     $data = [];
     if($examination_id)
     {
-      $examInfoQuery = DB::select("SELECT c.examination_id,IF(c.exam_type = 'e','Examination',IF(c.exam_type = 'q','Quiz','Assignment')) AS exam_type,
-                                  c.start_time,c.end_at,c.name,
-                                  if(ec.schedule_type='nt','No timer',if(ec.schedule_type='npt' ,'No Pause Time','Pause Time')) as schedule_type,
-                                  if(ec.exam_template_type='ns','Non-Sectional',if(ec.exam_template_type='st' ,'Sectional With Time','Sectional with out time')) as exam_template_type,
-                                  ec.duration,sum(cd.pass_marks) as pass_marks,sum(cd.max_attempt_question) as max_attempt_question,sum(cd.total_number_question) as total_number_question,sum(if(q.question_type_id=6,1,0)) as total_number_subjective_question 
-                                  FROM adm_tran_examination AS c
-                                  JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id = c.exam_configuration_id
-                                  JOIN adm_mst_examination_configuration_details as cd on cd.examination_configuration_id = ec.examination_configuration_id
-                                  JOIN adm_tran_examination_question as eq on eq.examination_configuration_details_id = cd.examination_configuration_details_id
-                                  LEFT JOIN adm_tran_question as q ON q.question_id = eq.question_id AND q.question_type_id = 6
-                                  LEFT JOIN courses as c1 on c1.id = cd.course_id
-                                  LEFT JOIN adm_mst_program as p on p.program_id = c1.program_id
-                                  WHERE c.examination_id = ".$examination_id." group by c.examination_id having c.examination_id is not null Limit 1"
+      $examInfoQuery = DB::select("SELECT t1.*, sum(if(q.question_type_id=6,1,0)) as total_number_subjective_question 
+                                   FROM
+                                    (
+                                      SELECT c.examination_id,IF(c.exam_type = 'e','Examination',IF(c.exam_type = 'q','Quiz','Assignment')) AS exam_type,
+                                            c.start_time,c.end_at,c.name,IF(ec.schedule_type = 'nt','No timer',IF(ec.schedule_type = 'npt','No Pause Time','Pause Time')) AS schedule_type,
+                                            IF(ec.exam_template_type = 'ns','Non-Sectional',IF(ec.exam_template_type = 'st','Sectional With Time','Sectional with out time')) AS exam_template_type,
+                                            ec.duration,SUM(cd.pass_marks) AS pass_marks,SUM(cd.max_attempt_question) AS max_attempt_question,SUM(cd.total_number_question) AS total_number_question
+                                      FROM
+                                          adm_tran_examination AS c
+                                      JOIN adm_mst_examination_configuration AS ec
+                                      ON
+                                          ec.examination_configuration_id = c.exam_configuration_id
+                                      JOIN adm_mst_examination_configuration_details AS cd
+                                      ON
+                                          cd.examination_configuration_id = ec.examination_configuration_id
+                                      LEFT JOIN courses AS c1
+                                      ON
+                                          c1.id = cd.course_id
+                                      LEFT JOIN adm_mst_program AS p
+                                      ON
+                                          p.program_id = c1.program_id
+                                      WHERE
+                                          c.examination_id = $examination_id
+                                      GROUP BY
+                                          c.examination_id
+                                      HAVING
+                                          c.examination_id IS NOT NULL
+                                      LIMIT 1
+                                  ) AS t1
+                                  JOIN adm_tran_examination_question AS eq
+                                  ON
+                                      eq.examination_id = t1.examination_id
+                                  LEFT JOIN adm_tran_question AS q
+                                  ON
+                                      q.question_id = eq.question_id AND q.question_type_id = 6"
                                 );
       if(count($examInfoQuery)) {           
         $examInfo = $examInfoQuery[0];
@@ -986,35 +1130,58 @@ class ExaminationModel extends Model
 		return $result;
   }
 
-  public Static  function clear_exam_records($client_id,$student_id,$examination_id)
-  {
-    if(DB::table('adm_tran_assign_exam_student')->where('examination_id',$examination_id)->where('student_id',$student_id)->exists()) {
-      $assignExamData = DB::table('adm_tran_assign_exam_student')->where('examination_id',$examination_id)->where('student_id',$student_id)->first();
-      $examStudentAssignedId = $assignExamData->assign_exam_student_id;
-      $updateData = [
-        'start_time' => NULL,
-        'end_at' => NULL,
-        'duration' => NULL,
-        'all_question_one_file_upload' => NULL,
-        'all_question_one_comment' => NULL,
-        'is_result_publish' => 'n',
-        'updated_by' => $student_id,
-        'is_paused' => 'n',
-        'time_elapsed' => NULL,
-        'total_time_elapsed' => NULL
-      ];
-      DB::table('adm_tran_assign_exam_student')
-        ->where('assign_exam_student_id',$examStudentAssignedId)
-        ->update($updateData);
-      if(DB::table('adm_tran_result_details')->where('assign_exam_student_id',$examStudentAssignedId)->exists()) {
-        DB::table('adm_tran_result_details')->where('assign_exam_student_id',$examStudentAssignedId)->delete();
-      }
-      return true;
-    }
-  }
+  public Static  function clear_exam_records($client_id, $student_id, $examination_id)
+	{
+		if(AssignExamStudentModel::where('student_id',$student_id)->where('examination_id',$examination_id)->exists()) 
+		{
+			$assign_exam_student_id = AssignExamStudentModel::where('student_id',$student_id)->where('examination_id',$examination_id)
+																											->first(['assign_exam_student_id'])->assign_exam_student_id;
+			if(StudentExaminationModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->exists()) {
+				StudentExaminationModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->delete();                                          
+			}
+      // Delete from Student examination final
+      if(StudentExaminationFinalModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->exists()) {
+				StudentExaminationFinalModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->delete();                                           
+			}
+
+			if(StudentExaminationOptionModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->exists()) {
+				StudentExaminationOptionModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->delete();                                          
+			}
+
+      // Delete from Student examination Option final
+      if(StudentExaminationOptionFinalModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->exists()) {
+				StudentExaminationOptionFinalModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->delete();                                          
+			}
 
 
+			if(StudentExaminationMatchingOptionModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->exists()) {
+				StudentExaminationMatchingOptionModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->delete();                                            
+			}
 
+      // Delete from Student examination matching Option final
+      if(StudentExaminationMatchingOptionFinalModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->exists()) {
+				StudentExaminationMatchingOptionFinalModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->delete();                                           
+			}
+
+      // Delete from Student gradebook data
+      if(IndGradeBook::where('student_id',$student_id)->where('examination_id',$examination_id)->exists()) {
+				IndGradeBook::where('student_id',$student_id)->where('examination_id',$examination_id)->delete();                                            
+			}
+
+			if(ExaminationResultDetailsModel::where('student_id',$student_id)->where('examination_id',$examination_id)->exists()) {
+				ExaminationResultDetailsModel::where('student_id',$student_id)->where('examination_id',$examination_id)->delete();                                            
+			}
+			AssignExamStudentModel::where('student_id',$student_id)->where('examination_id',$examination_id)->delete();                                           
+		}
+		$assign_exam_data[]=[
+			'examination_id'=>$examination_id,
+			'student_id'=>$student_id,
+			'client_id'=>$client_id,
+			'created_by'=>$student_id
+		];
+		AssignExamStudentModel::insert($assign_exam_data);                                            
+		return true;
+	}
 
   public static function getAdminResult($examination_id)
   {
@@ -1065,86 +1232,61 @@ class ExaminationModel extends Model
 
 
 
-    $result_samary = DB::select("SELECT 
-    users.id,
-    users.full_name,
-    users.dob,
-    users.email,
-    sch.name as school_name,
-    sect.name as section_name,
-    strm.name as stream,
-    t1.assign_exam_student_id,
-    sum(t1.get_marks) as actual_total_get_marks,
-    sum(t1.get_marks_) as original_total_get_marks,
-    sum(t1.negative_marks) as original_total_negative_marks,
-
-    count(*) as total_row,
-    ROW_NUMBER() OVER(ORDER BY sum(t1.get_marks) DESC) as rank_,
-    -- ROW_NUMBER() OVER(ORDER BY sum(t1.get_marks) DESC) as rank
-
-    CONCAT('".URL::to('').AWS_PATH_SHOW."/profile_img/',users.user_img) AS img_path
-
-    
-    
-
-    FROM adm_tran_assign_exam_student  as t2
-
+    $result_samary = DB::select("
+    SELECT 
+      users.id,
+      users.full_name,
+      users.dob,
+      users.email,
+      sch.name as school_name,
+      sect.name as section_name,
+      strm.name as stream,
+      t1.assign_exam_student_id,
+      sum(t1.get_marks) as actual_total_get_marks,
+      sum(t1.get_marks_) as original_total_get_marks,
+      sum(t1.negative_marks) as original_total_negative_marks,
+      CAST(COUNT(*) AS CHAR) as total_row,
+      CAST(ROW_NUMBER() OVER(ORDER BY SUM(t1.get_marks) DESC) AS CHAR) AS rank_,
+      CONCAT('".AWS_PATH_SHOW."/profile_img/',users.user_img) AS img_path
+    FROM adm_tran_assign_exam_student as t2
     JOIN users on t2.student_id = users.id and users.user_type='s'
-    JOIN adm_tran_program_student as ps on ps.user_id = users.id and ps.is_active = 'y'
-    left JOIN adm_mst_section as sch on ps.section_id = sch.section_id
-    left JOIN adm_mst_section as sect on ps.section_id_2 = sect.section_id 
-    left JOIN adm_mst_section as strm on ps.section_id_3 = strm.section_id 
-
+    JOIN adm_tran_program_student as ps ON ps.user_id = users.id and ps.is_active = 'y'
+    LEFT JOIN adm_mst_section as sch ON ps.section_id = sch.section_id
+    LEFT JOIN adm_mst_section as sect ON ps.section_id_2 = sect.section_id 
+    LEFT JOIN adm_mst_section as strm ON ps.section_id_3 = strm.section_id 
     JOIN
     (
-    SELECT
-    rd.`assign_exam_student_id`,
-    ecd.group_name,
-    ec.configuration_name,
-    sum(COALESCE(rd.weightage)) as get_marks_,
-    sum(COALESCE(rd.negative_marks)) as negative_marks,
-
-    sum(COALESCE(rd.weightage)) - sum(COALESCE(rd.negative_marks)) as get_marks,
-
-    if(ecd.question_marks,ecd.question_marks * ecd.max_attempt_question ,sum(COALESCE(eq.weightage))) as total_marks,
-    sum(if(rd.answer_status='c',1,0)) as get_correct,
-    ecd.max_attempt_question - sum(if(rd.answer_status in('c','p','i'),1,0)) as not_attempted,
-    ecd.max_attempt_question as total_question,
-
-    sum(if(rd.answer_status='i',1,0))  as get_incorrect,
-
-    ecd.pass_marks,
-
-    rd.examination_configuration_details_id
-
-    FROM
-    `adm_tran_result_details` as rd
-
-    JOIN adm_mst_examination_configuration_details as ecd on ecd.examination_configuration_details_id =rd.examination_configuration_details_id
-    JOIN adm_mst_examination_configuration ec on ec.examination_configuration_id = ecd.examination_configuration_id
-    JOIN adm_tran_examination_question as eq on eq.examination_id = rd.examination_id and eq.question_id = rd.question_id
-    JOIN adm_tran_student_examination as se on se.examination_configuration_details_id = rd.examination_configuration_details_id and se.assign_exam_student_id = rd.assign_exam_student_id and se.question_id = rd.question_id
+      SELECT
+        rd.`assign_exam_student_id`,
+        ecd.group_name,
+        ec.configuration_name,
+        sum(COALESCE(rd.weightage)) as get_marks_,
+        sum(COALESCE(rd.negative_marks)) as negative_marks,
+        sum(COALESCE(rd.weightage)) - sum(COALESCE(rd.negative_marks)) as get_marks,
+        if(ecd.question_marks,ecd.question_marks * ecd.max_attempt_question ,sum(COALESCE(eq.weightage))) as total_marks,
+        sum(if(rd.answer_status='c',1,0)) as get_correct,
+        ecd.max_attempt_question - sum(if(rd.answer_status in('c','p','i'),1,0)) as not_attempted,
+        ecd.max_attempt_question as total_question,
+        sum(if(rd.answer_status='i',1,0))  as get_incorrect,
+        ecd.pass_marks,
+        rd.examination_configuration_details_id
+    FROM `adm_tran_result_details` as rd
+    JOIN adm_mst_examination_configuration_details as ecd ON ecd.examination_configuration_details_id =rd.examination_configuration_details_id
+    JOIN adm_mst_examination_configuration ec ON ec.examination_configuration_id = ecd.examination_configuration_id
+    JOIN adm_tran_examination_question as eq ON eq.examination_id = rd.examination_id and eq.question_id = rd.question_id
+    JOIN adm_tran_student_examination as se ON se.examination_configuration_details_id = rd.examination_configuration_details_id and se.assign_exam_student_id = rd.assign_exam_student_id and se.question_id = rd.question_id
     WHERE
     rd.examination_id = $examination_id
-    -- rd.`assign_exam_student_id` = 26
-
     GROUP BY rd.examination_configuration_details_id,rd.assign_exam_student_id) as t1 on t1.assign_exam_student_id = t2.assign_exam_student_id
     GROUP BY t1.assign_exam_student_id ORDER BY actual_total_get_marks DESC;");
-
-    //dd($result_samary);
-
     $final_result = array();
-
     foreach($result_samary as $key=>$value)
     {
       if(isset($result[$value->assign_exam_student_id]))
       {
-
         $final_result['leaderboar'][]=$value;
       }
-      
     }
-
     return($final_result);
   }
 

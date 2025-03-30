@@ -13,6 +13,10 @@ use Spatie\Activitylog\Contracts\Activity;
 use Illuminate\Validation\ValidationException;
 use App\Setting;
 use DB;
+use Illuminate\Http\Request;
+use App\ClientModel;
+
+use Illuminate\Support\Facades\Crypt;
 
 
 class LoginController extends Controller
@@ -151,6 +155,199 @@ class LoginController extends Controller
         else {
             return view('auth.register', ['name'=> $userSocial->getName(), 
                                             'email' => $userSocial->getEmail()]);
+        }
+    }
+
+    public function user_details(Request $request)
+    {
+        // Validate email input
+        $request->validate([
+            'email' => 'required|email',
+        ]);
+    
+        // Check if the email exists
+        $userExists = User::join('adm_mst_client as c', 'c.client_id', 'users.client_id')
+            ->where('users.email', $request->email)
+            ->exists();
+    
+        if ($userExists) {
+            $user = User::join('adm_mst_client as c', 'c.client_id', 'users.client_id')
+                ->where('users.email', $request->email)
+                ->first();
+    
+            return response()->json([
+                'message' => 'Email exists',
+                'email_exists' => true,
+                'email' => $user->email,
+                'name' => $user->full_name,
+                'client_domain' => $user->domain,
+                'client_image' => $user->logo_2,
+            ], 200);
+        } else {
+            return response()->json([
+                'message' => 'Email not found',
+                'email_exists' => false
+            ], 422);
+        }
+    }    
+
+    public function getCsrfToken(Request $request)
+    {
+        $callback = $request->query('callback', 'csrfCallback'); // JSONP callback
+    
+        return response()->json([
+            'csrf_token' => csrf_token(),
+        ])->setCallback($callback);
+    }
+
+    private function generateToken($user, $password)
+    {
+        $payload = [
+            'id' => $user->id,
+            'email' => $user->email,
+            'password_hash' => hash('sha256', $password), // Store password hash, not the actual password
+            'timestamp' => now()->timestamp,
+        ];
+        
+        return Crypt::encryptString(json_encode($payload));
+    }
+    
+    public function custom_login(Request $request)
+    {
+        $credentials = $request->only('email', 'password');
+    
+        // ✅ Ensure both email and password are provided
+        if (!isset($credentials['email']) || !isset($credentials['password'])) {
+            return response()->json(['error' => 'Email and password are required'], 400);
+        }
+    
+        $auth = User::where('email', $request->input('email'))->first();
+    
+        // ✅ User must exist and password must be valid
+        if (!$auth || !Auth::attempt($credentials)) {
+            return response()->json(['error' => 'Unauthorized'], 401);
+        }
+    
+        // ✅ Fetch client domain only after authentication
+        $getClientDomain = DB::table('adm_mst_client')->where('client_id', $auth->client_id)->first();
+    
+        if (!$getClientDomain || $getClientDomain->domain == null) {
+            return response()->json([
+                'error' => 'Invalid domain',
+                'errorDetail' => 'Registered domain not found'
+            ], 400);
+        }
+    
+        $client_domain = $getClientDomain->domain;
+        
+        // ✅ If the domain matches, redirect to the dashboard
+        if ($request->getSchemeAndHttpHost() == $client_domain) {
+            return response()->json([
+                'success' => 'Login Successful',
+                'redirect_url' => $client_domain . '/dashboard'
+            ], 200);
+        }
+    
+        // ✅ If domain doesn't match, proceed with secret key generation
+        $email = $auth->email;
+        $url = $client_domain . '/createUserSecretKey?email=' . urlencode($email);
+    
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, $url);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, ['Accept: application/json']);
+    
+        $response = curl_exec($ch);
+        curl_close($ch);
+    
+        if ($response === false) {
+            return response()->json([
+                'error' => 'Invalid domain',
+                'errorDetail' => 'Registered domain not found'
+            ], 400);
+        }
+    
+        $callback_res = json_decode($response, true);
+    
+        if (isset($callback_res['status']) && $callback_res['status']) {
+            $secret_key = $callback_res['data'];
+            $redirect_url = $client_domain . '/arivoo-callback?token=' . $secret_key . '&email=' . $auth->email;
+    
+            return response()->json([
+                'success' => 'Login Successful',
+                'redirect_url' => $redirect_url
+            ], 200);
+        }
+    
+        return response()->json([
+            'error' => 'Invalid domain',
+            'errorDetail' => 'Registered domain not found'
+        ], 400);
+    }    
+
+    public function arivooCallback(Request $request)
+    {
+        $token = $request->query('token');
+        $email = $request->query('email');
+        if (!$token) {
+            return redirect()->route('login')->with('error', 'Invalid token');
+        }
+        // Validate the token
+        $authUser = User::where(['email' => $email, 'secret_key' => $token])->first();
+        if ($authUser) {
+            Auth::login($authUser);
+            $remove_key = User::where('id', Auth::user()->id)->update(['secret_key' => null]);
+            return redirect('/dashboard');
+        }
+        return redirect()->route('login')->with('error', 'Invalid authentication token');
+    }
+
+    public function verify_login(Request $request)
+    {
+        $callback = $request->query('callback'); // JSONP callback (optional)
+        $token = $request->query('token');
+        $password = $request->query('password'); // Get password from query (or you could use a form)
+        
+        if (!$token) {
+            return response()->json(['error' => 'Token missing'], 400);
+        }
+        
+        try {
+            // Decrypt the token using Laravel's Crypt
+            $decoded = json_decode(Crypt::decryptString($token), true);
+            
+            // Verify the password hash if password is provided
+            if ($password && hash('sha256', $password) !== $decoded['password_hash']) {
+                return response()->json(['error' => 'Invalid password'], 401);
+            }
+            
+            // Find the user
+            $user = User::where('email', $decoded['email'])->first();
+            
+            if (!$user) {
+                return response()->json(['error' => 'User not found'], 404);
+            }
+            
+            // Log the user in
+            Auth::login($user);
+            
+            // If callback exists, return JSONP response
+            if ($callback) {
+                $response = [
+                    'message' => 'Login verified',
+                    'user' => [
+                        'name' => $user->full_name,
+                        'email' => $user->email
+                    ]
+                ];
+                return response($callback . '(' . json_encode($response) . ')')->header('Content-Type', 'application/javascript');
+            }
+            
+            // If it's a normal browser request, redirect to dashboard
+            return redirect('/dashboard');
+            
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Invalid token'], 400);
         }
     }
 }

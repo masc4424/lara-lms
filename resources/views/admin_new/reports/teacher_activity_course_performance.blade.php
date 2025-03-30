@@ -60,6 +60,18 @@
 @if(!empty($reports_result))
 <div class="nav-align-top nav-tabs-shadow mb-4">
   <ul class="nav nav-tabs" role="tablist">
+ 
+    <li class="nav-item">
+      <a
+        href="{{route('reports.teacher_activity_course_progress')}}{{$qparam}}"
+        class="nav-link"
+        role="tab"
+        data-bs-target="#navs-top-course"
+        aria-controls="navs-top-course"
+        aria-selected="true">
+        Course Progress
+      </a>
+    </li>
     <li class="nav-item">
       <a
         href="{{route('reports.teacher_activity_attandance')}}{{$qparam}}"
@@ -105,7 +117,7 @@
               </td>
               <td><div class="d-flex justify-content-start align-items-center">{{$value->total_publish}} <sub>/{{$value->total_content}}</sub></div></td>
               <td><div class="d-flex justify-content-start align-items-center">{{$value->total_unpublish}} <sub>/{{$value->total_content}}</sub></div></td>
-              <td><div class="d-flex justify-content-start align-items-center">{{Carbon\Carbon::parse('2023-10-12')->diffForHumans()}}</div></td>
+              <td><div class="d-flex justify-content-start align-items-center">{{ Carbon\Carbon::parse($value->last_updated)->diffForHumans() }}</div></td>
             </tr>
             @endforeach
           

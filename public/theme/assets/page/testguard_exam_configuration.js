@@ -210,6 +210,17 @@ $('input[name="exam_config_type"]').on('change', function(e) {
 	}
 })
 
+$('input[name="is_graded_exam"]').on('change', function(e) {
+	
+	var is_graded_exam = $("input[name='is_graded_exam']:checked").val();
+	if(is_graded_exam == 'n') {
+		$("#integrated_course").addClass("d-none");
+		$('select[name="integrated_course_id"]').val('').change();
+	} else {
+		$("#integrated_course").removeClass("d-none");
+	}
+})
+
 $('#select_template').on('change',function(){
 	var select_template = $('#select_template').val();
 	var examination_name_id = $('#examination_name_id').val();

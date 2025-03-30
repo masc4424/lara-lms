@@ -56,11 +56,13 @@ use App\RemarkSearchKeyModel;
 use App\Models\ExamScheduleModel;
 use App\Models\ExamScheduleDetailsModel;
 use App\RoleModel;
-
+use App\Models\ActivityLog;
 class ResultProcessController extends Controller
 {
   public function index(Request $request)
   { 
+
+ 
     if($request->ajax())
     {
       $exam_schedules = ExamScheduleModel::join('adm_trn_term as term', 'term.term_id', 'adm_tran_examination_schedule.term_id')
@@ -99,6 +101,7 @@ class ResultProcessController extends Controller
 
   public function process(Request $request,$var_examination_schedule_id)
   {
+ 
 
     try
     {
@@ -106,6 +109,7 @@ class ResultProcessController extends Controller
 
 
       DB::select('call schedulTotalMarksCal('.$var_examination_schedule_id.')');
+      ActivityLog::create_activity_log('create', 'Exam Schedule Detail Total Marks', '-100');          
 
       Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Result').''.__('adminstaticword.Process')]));
 

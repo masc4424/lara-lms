@@ -27,46 +27,37 @@
       </button>
     </div>
     <div id="chapterTwo" class="accordion-collapse {{request()->_token ? 'collapsed show' : 'collapse'}} m-2" data-bs-parent="#courseContent">
-
-
       <form action="{{ route('reports.exam.attendence',$examination_id) }}" method="GET" enctype="multipart/form-data">
-      {{ csrf_field() }}
-
-      <div class="row">
-        <div class="col-12">
-          <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 ">
-            <div class="col-md-6">
+        {{ csrf_field() }}
+        <div class="row">
+          <div class="col-12">
+            <!-- <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 "> -->
+            <div>
               <div class="row m-2">
-                <div class="col-md-6">
-
+                <div class="col-md-4">
                   <input type="text" id="mobile" class="form-control only-number" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Mobile') }}" name="mobile" maxlength="15"  value="{{request()->mobile }}"/>
-
-                  
                 </div>
-
-             
-
-
+                <div class="col-md-4">
+                  <input type="text" id="name" class="form-control" placeholder="Enter Name" name="name" value="{{ request()->name }}" />
+                </div>
+                <div class="col-md-4">
+                  <select id="status" class="form-control select2" name="status">
+                    <option value="">Select Status</option>
+                    <option value="a" {{ request()->status == 'a' ? 'selected' : '' }}>Absent</option>
+                    <option value="c" {{ request()->status == 'c' ? 'selected' : '' }}>Submitted</option>
+                  </select>
+                </div>
               </div>
             </div>
-
+            <div class="modal-footer justify-content-center">
+              <a href="{{ route('reports.exam.attendence',$examination_id) }}" class="btn btn-label-primary waves-effect">
+                Reset
+              </a>
+              <button type="submit" class="btn btn-primary waves-effect waves-light m-1">Search</button>
+            </div>
           </div>
-
-          
-
-          <div class="modal-footer justify-content-center">
-            <button type="submit" class="btn btn-primary waves-effect waves-light m-1">Search</button>
-            <a href="{{ route('reports.exam.attendence',$examination_id) }}" class="btn btn-label-secondary waves-effect">
-              Reset
-            </a>
-          </div>
-
         </div>
-      </div>
-
       </form>
-
-
     </div>
   </div>
 </div>
@@ -117,10 +108,10 @@
           <td>{{$value->fname}} {{$value->mname}} {{$value->lname}}</td>
           <td>{{$value->email}} </td>
           <td>{{$value->start_time ? $value->start_time : '--'}}</td>
-          <td><span class="badge  bg-label-success">{{$value->start_time ? 'Yes' : '--'}}</span></td>
+          <td><span class="badge  bg-label-danger">{{$value->start_time ? 'Yes' : '--'}}</span></td>
 
           <!-- <td><span class="badge  bg-label-danger">{{$value->start_time ? 'Not yet' : '--'}}</span></td> -->
-          <td><span class="badge  bg-label-success">{{$value->start_time ? 'None' : '--'}}</span></td>
+          <td><span class="badge  bg-label-danger">{{$value->start_time ? 'None' : '--'}}</span></td>
           
 
 

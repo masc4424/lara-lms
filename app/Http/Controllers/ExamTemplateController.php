@@ -49,7 +49,8 @@ use App\ProgramModel;
 use App\Course;
 use App\ProgramCourseModel;
 use App\Terms;
-
+use App\Models\ActivityLog;
+use App\PartialMarkRulesModel;
 
 
 class ExamTemplateController extends Controller
@@ -196,6 +197,7 @@ class ExamTemplateController extends Controller
         //Insert exam configuration data and return insert id
 
         $examConfigurationId = ExaminationConfigurationModel::insertGetId($examConfigurationData);
+        ActivityLog::create_activity_log('create', 'Exam Configuration', $examConfigurationId);         
 
         $totalSection = $request->input('exam_template_type')=='ns' ? 1 : $request->input('number_of_section');
         //dd($request->input());
@@ -234,9 +236,10 @@ class ExamTemplateController extends Controller
             'created_by'=>Auth::User()->id
           ];
 
-          //dd($examConfigurationDetailsData);
+          // dd($examConfigurationDetailsData);
           //Insert exam configuration details data and return insert id
           $examConfigurationDetailsId[] = ExaminationConfigurationDetailsModel::insertGetId($examConfigurationDetailsData);
+          ActivityLog::create_activity_log('create', 'Exam Configuration Details', $examConfigurationId);         
         }
         if($examConfigurationId  && $examConfigurationDetailsId)
         {
@@ -353,7 +356,7 @@ class ExamTemplateController extends Controller
 
         //Insert exam configuration data and return insert id
         $examConfigurationId = ExaminationConfigurationModel::where('examination_configuration_id',$this->data['per_info']->examination_configuration_id)->update($examConfigurationData);
-
+        ActivityLog::create_activity_log('update', 'Exam Configuration', $this->data['per_info']->examination_configuration_id);         
 
         $totalSection = $request->input('exam_template_type')=='ns' ? 1 : $request->input('number_of_section');
         $examConfigurationDetailsId = [];
@@ -398,10 +401,12 @@ class ExamTemplateController extends Controller
           if($examination_configuration_details_id)
           {
             $examConfigurationDetailsId = ExaminationConfigurationDetailsModel::where('examination_configuration_details_id',$examination_configuration_details_id)->update($examConfigurationDetailsData);
+            ActivityLog::create_activity_log('update', 'Exam Configuration Details', $examination_configuration_details_id);         
           }
           else
           {
             $examConfigurationDetailsId = ExaminationConfigurationDetailsModel::insertGetId($examConfigurationDetailsData);
+            ActivityLog::create_activity_log('create', 'Exam Configuration Details', $examConfigurationDetailsId);         
           }
           
           if($examConfigurationDetailsId)
@@ -469,6 +474,7 @@ class ExamTemplateController extends Controller
         $is_delete = ExaminationConfigurationModel::deleteInfo($examination_configuration_id);
         if($is_delete)
         {
+          ActivityLog::create_activity_log('delete', 'Exam Configuration', $examination_configuration_id);         
           DB::commit();
           
           Session::flash('delete',trans('flash.DeletedSuccessfully'));
@@ -497,7 +503,8 @@ class ExamTemplateController extends Controller
       'exam_config_type' => $request->exam_config_type,
       'exam_template_type' => $request->exam_template_type,
       'number_of_section' => $request->number_of_section?$request->number_of_section:2,
-      'schedule_type'=>$request->schedule_type
+      'schedule_type'=>$request->schedule_type,
+      'partial_marks' => $request->partial_marks,
     );
     $this->data['examination_configuration_details'] = NULL;
     $this->data['exam_info'] = NULL;
@@ -531,7 +538,7 @@ class ExamTemplateController extends Controller
    
 
     $this->data['client_course'] = Course::getClientCourse();
-
+    $this->data['partial_mark_rules'] = PartialMarkRulesModel::getpartialmarksrulesList();
 
     
     $returnHTML = view('admin.exam_template.exam_configuration', $this->data)->render();
@@ -553,6 +560,7 @@ class ExamTemplateController extends Controller
             $data = ExaminationConfigurationModel::findOrFail($request->id);
             $data->is_active = $request->status;
             $data->save();
+            ActivityLog::create_activity_log('change status', 'Exam Configuration', $request->id);         
             DB::commit();
             $status_change = ['module'=>__('adminstaticword.Template'),'title'=>$data->configuration_name];
             return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);

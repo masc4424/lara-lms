@@ -31,7 +31,14 @@
               <iframe width="100%" height="380px" src="{{$embeddedURL}}"></iframe>
             </div>
           @elseif($course_structure_content_session->code=='quiz' || $course_structure_content_session->code=='assignment')
-            <div class="d-flex mt-4 justify-content-center">
+          <div class="d-flex">
+            @if(!$isExpired)
+                <span class="btn btn-label-primary btn-sm">{{ $expirationMessage }}</span>
+              @else
+               <span class="btn btn-label-secondary btn-sm">Expired for students</span>
+              @endif
+          </div>  
+          <div class="d-flex mt-4 justify-content-center">
             @php $exam_status = getexaminationState($course_structure_content_session->media_content); @endphp
             @if(isset($exam_status) && $exam_status)
               @if($exam_status->exam_scheduled_status=='completed')
@@ -111,7 +118,7 @@
           </audio>
           @elseif(in_array($ext,['csv']))
             @php        
-            $filePath = AWS_PATH_SHOW.'/course_content/' . $course_structure_content_session->media_path;
+            $filePath = App\Helpers\ImageHelper::file_get_content('course_content',$course_structure_content_session->media_path);
             $data = [];
             if (($handle = fopen($filePath, 'r')) !== false) {
                 while (($row = fgetcsv($handle)) !== false) {

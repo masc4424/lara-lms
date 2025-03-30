@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\CourseStudentModel;
 use App\RoutineModel;
 use App\StudentAttendenceModel;
+use App\Models\ActivityLog;
 use Hash;
 use Session;
 use Image;
@@ -67,6 +68,7 @@ class AttandanceController extends Controller
 
           }
           StudentAttendenceModel::where('routine_id',$routine_id)->delete();
+          ActivityLog::create_activity_log('delete', 'Student Attendance', '-100');
           if(!empty($saveData))
           {
             $is_insert = StudentAttendenceModel::insert($saveData);
@@ -75,6 +77,14 @@ class AttandanceController extends Controller
           {
             DB::commit();
             Session::flash('success', 'Attendance have been marked');
+
+            if($request->query('route') == 'myclass-completed') {
+              return redirect()->route('teacher.myclass.completed.index');
+            }
+            elseif($request->query('route') == 'myclass-schedule'){
+              return redirect()->route('teacher.myclass.scheduled.index');
+            }
+
             return redirect()->route('admin.index',$routine_id);
           }
           else

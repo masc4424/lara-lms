@@ -115,8 +115,8 @@ class CourseAssignmentController extends Controller
       $this->data['row'] = Course::find($id);
       $this->data['title'] = __('adminstaticword.Assignment');
       $this->data['custom_js'] = 'course_assignment.js';
-      $this->data['tab_content'] = view(view_admin.'.course.tabs.assignment', $this->data)->render();
-      return view(view_admin.'.course.form', $this->data);
+      $this->data['tab_content'] = view(theme_admin.'.course.tabs.assignment', $this->data)->render();
+      return view(theme_admin.'.course.form', $this->data);
     }
   }
   

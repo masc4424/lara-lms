@@ -40,11 +40,11 @@
   </li>
 
   
-  @if(permissionCheck(['under_development','All Permission']))
+  @if(permissionCheck(['marksheet_list','All Permission']))
     <li class="menu-item {{ Nav::hasSegment('marksheet', 2, 'active open') }}">
       <a href="{{route('student.marksheet')}}" class="menu-link">
         <i class="menu-icon tf-icons ti ti-notes" aria-hidden="true"></i>
-        <div data-i18n="{{__('adminstaticword.Marksheet') }}">{{__('adminstaticword.Marksheet') }}</div>
+        <div data-i18n="{{__('adminstaticword.SemesterGradeCard') }}">{{__('adminstaticword.SemesterGradeCard') }}</div>
       </a>
     </li>
   @endif
@@ -108,7 +108,7 @@
     <ul class="menu-sub">
       <li class="menu-item {{ Nav::isRoute('student.reports.exam') }}">
         <a href="{{route('student.reports.exam')}}" class="menu-link">
-          <div data-i18n="{{ __('adminstaticword.Examination') }}">{{ __('adminstaticword.Examination') }}</div>
+          <div data-i18n="{{ __('adminstaticword.Examination') }}">Exam Performance</div>
         </a>
       </li>
       <li class="menu-item {{ Nav::isRoute('student.reports.course') }}">
@@ -160,5 +160,22 @@
     </li>
   @endif
 
-
+  @if(permissionCheck(['discussion_list','All Permission']))
+  <li class="menu-item {{ Nav::hasSegment('forum', 2, 'active open') }}">
+    <a href="{{route('student.discussion_forum.index')}}" class="menu-link">
+      <i class="menu-icon tf-icons ti ti-messages" aria-hidden="true"></i>
+      <div data-i18n="Discussion Forum">Discussion Forum</div>
+    </a>
+  </li>
+  @endif
+  @foreach($customLinkList as $key => $value)
+    <li class="menu-item">
+      <a href="{{$value->custom_link}}" class="menu-link"
+        onmouseover="this.style.backgroundColor='{{ $value->set_color ?? '#7167E8' }}'; this.style.color='white'; this.querySelector('i').style.color='white';"
+        onmouseout="this.style.backgroundColor=''; this.style.color=''; this.querySelector('i').style.color='';">
+        <i class="menu-icon tf-icons ti ti-arrow-up-right" aria-hidden="true"></i>
+        <div data-i18n="{{$value->display_text}}">{{$value->display_text}}</div>
+      </a>
+    </li>
+  @endforeach
 </ul>
