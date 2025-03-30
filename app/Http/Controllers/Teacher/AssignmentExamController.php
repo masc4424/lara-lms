@@ -366,13 +366,19 @@ class AssignmentExamController extends Controller
 
       
       $this->data['sections'] = DB::table('adm_trn_course_user as cu')
-                                      ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
-                                      ->join('users','users.id','cu.user_id')
-                                      ->where('cu.client_id',Auth::user()->client_id)
-                                      ->where('cu.course_id',$id)
-                                      ->groupBy('cu.section_id')
-                                      ->select(['cu.section_id','sec.name'])
-                                      ->get();
+                      ->leftJoin('adm_mst_section as sec', 'sec.section_id', '=', 'cu.section_id')
+                      ->join('users', 'users.id', '=', 'cu.user_id')
+                      ->where('cu.client_id', Auth::user()->client_id)
+                      ->whereIn('cu.course_id', function ($query) {
+                          $query->select('course_id')
+                                ->from('adm_trn_course_user')
+                                ->where('user_id', Auth::user()->id)
+                                ->where('client_id', Auth::user()->client_id);
+                      })
+                      ->whereNotNull('cu.section_id')
+                      ->groupBy('cu.section_id', 'sec.name')
+                      ->select('cu.section_id', 'sec.name')
+                      ->get();
       $this->data['result_details'] =  DB::table('adm_tran_assign_exam_teacher_student as aets')->where('aets.examination_id',$id)
                             ->selectRaw('SUM(IF(aets.paper_checking_status = "c", 1, 0)) as total_student_result_publish')
                             ->first();

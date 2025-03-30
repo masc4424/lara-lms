@@ -105,31 +105,41 @@ $(function () {
                 }
               },
               customize: function (doc) {
-                doc.pageOrientation = 'landscape'; // Sets page to landscape mode
-                doc.pageSize = 'A4'; // Increases page size to fit more content
-                doc.defaultStyle.fontSize = 9; // Reduces font size for better fit
-                doc.styles.tableHeader.fontSize = 10; // Adjusts header font size
-                // Center-align headers
-                doc.styles.tableHeader.alignment = 'center';
-
-                // Center-align table content
-                doc.content[1].table.body.forEach(function (row) {
-                    row.forEach(function (cell) {
-                        cell.alignment = 'center';
-                    });
-                });
-                // Auto-adjust column widths
-                let tableWidth = doc.content[1].table.widths;
-                if (tableWidth) {
-                  doc.content[1].table.widths = Array(tableWidth.length).fill('*'); // Distribute width evenly
+                // Defensive checks
+                if (!doc || !doc.content || !doc.content[1] || !doc.content[1].table) {
+                  console.error('PDF export structure is unexpected');
+                  return;
                 }
-                // Center the entire table on the page
-                doc.content[1].layout = 'lightHorizontalLines';
-                doc.content[1].margin = [30, 20, 30, 20]; // Adjust margins
-                doc.content[1].alignment = 'center'; // Center the entire table
+            
+                // Page setup
+                doc.pageOrientation = 'landscape';
+                doc.pageSize = 'A4';
+                doc.defaultStyle.fontSize = 9;
                 
-                // Make sure the page has enough space
-                doc.content[1].table.widths = Array(doc.content[1].table.body[0].length).fill('auto');
+                // Header styles
+                doc.styles.tableHeader.fontSize = 10;
+                doc.styles.tableHeader.alignment = 'center';
+            
+                // Ensure table has widths array
+                var columnCount = doc.content[1].table.body[0].length;
+                doc.content[1].table.widths = Array(columnCount).fill('*');
+            
+                // Center-align content
+                doc.content[1].table.body.forEach(function (row) {
+                  row.forEach(function (cell) {
+                    cell.alignment = 'center';
+                  });
+                });
+            
+                // Centering the entire table
+                doc.content[1].margin = [0, 20, 0, 20];
+                doc.content[1].alignment = 'center';
+            
+                // Add light horizontal lines
+                doc.content[1].layout = 'lightHorizontalLines';
+            
+                // Debug logging
+                console.log('PDF Export Customization Applied');
               }
             },
           ]
