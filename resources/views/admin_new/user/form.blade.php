@@ -267,7 +267,7 @@
               <div class="col-md-4">
                 <div class="form-group mb-3">
                   <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }} <span class="text-danger">*</span></label>
-                  <select id="university_program_id" name="university_program_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
+                  <select id="university_program_id" name="university_program_id" class="form-select filter_data select2" data-next-url="{{ route('ajax.getTermCategoryByProgram') }}" data-next-id="program_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
                     <option value="">{{ __('adminstaticword.Select') }}</option>
                     @foreach ($programs as $program)
                     <option value="{{ $program->university_program_id }}" {{ (!empty($program_students->university_program_id) && $program->university_program_id==$program_students->university_program_id) ? 'selected' : ''}}>{{ $program->name }}</option>
@@ -280,7 +280,7 @@
               <div class="col-md-4">
                 <div class="form-group mb-3">
                   <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }} <span class="text-danger">*</span></label>
-                  <select id="university_program_id" name="university_program_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
+                  <select id="university_program_id" name="university_program_id" class="form-select filter_data select2" data-next-url="{{ route('ajax.getTermCategoryByProgram') }}" data-next-id="program_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
                     <option value="">{{ __('adminstaticword.Select') }}</option>
                     @foreach ($programs as $program)
                     <option value="{{ $program->university_program_id }}" {{ (!empty($program_students->university_program_id) && $program->university_program_id==$program_students->university_program_id) ? 'selected' : ''}}>{{ $program->name }}</option>

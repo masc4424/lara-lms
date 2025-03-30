@@ -37,7 +37,15 @@
 			@if($question->$option_id)
 
 				<div class="col-md-6">
-					<label class="form-check-label d-flex" for="answer_option{{$question->sequence_number}}{{$i}}"><b>{{NUMTOALPHACAP[$i]}}.</b> <span class="answer">{!! $question->$option_value !!}</span></label>
+					<label class="form-check-label d-flex" for="answer_option{{$question->sequence_number}}{{$i}}">
+
+
+
+						@if($question->$is_correct == 'on')
+						<i class="fa fa-check" style="color: #1da30e;" aria-hidden="true"></i>
+						@endif
+
+						<b>{{NUMTOALPHACAP[$i]}}.</b> <span class="answer">{!! $question->$option_value !!}</span></label>
 				</div>
 			@endif
 			@endfor
