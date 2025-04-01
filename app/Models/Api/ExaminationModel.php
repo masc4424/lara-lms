@@ -1580,6 +1580,71 @@ class ExaminationModel extends Model
 
   } 
 
+  protected function reinitialize_exam($client_id, $student_id,$examination_id)
+	{
+		if(AssignExamStudentModel::where('student_id',$student_id)->where('examination_id',$examination_id)->exists()) 
+		{
+			$assign_exam_student_id = AssignExamStudentModel::where('student_id',$student_id)->where('examination_id',$examination_id)
+																											->first(['assign_exam_student_id'])->assign_exam_student_id;
+			if(StudentExaminationModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->exists()) {
+				StudentExaminationModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->delete();
+        // ActivityLog::create_activity_log('delete', 'Student Exam','-100');                                            
+			}
+      // Delete from Student examination final
+      if(StudentExaminationFinalModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->exists()) {
+				StudentExaminationFinalModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->delete();
+        // ActivityLog::create_activity_log('delete', 'Student Exam Final','-100');                                            
+			}
+
+			if(StudentExaminationOptionModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->exists()) {
+				StudentExaminationOptionModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->delete();
+        // ActivityLog::create_activity_log('delete', 'Student Exam Option','-100');                                            
+			}
+
+      // Delete from Student examination Option final
+      if(StudentExaminationOptionFinalModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->exists()) {
+				StudentExaminationOptionFinalModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->delete();
+        // ActivityLog::create_activity_log('delete', 'Student Exam Option Final','-100');                                            
+			}
+
+
+			if(StudentExaminationMatchingOptionModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->exists()) {
+				StudentExaminationMatchingOptionModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->delete();
+        // ActivityLog::create_activity_log('delete', 'Student Exam Matching Option','-100');                                            
+			}
+
+      // Delete from Student examination matching Option final
+      if(StudentExaminationMatchingOptionFinalModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->exists()) {
+				StudentExaminationMatchingOptionFinalModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->delete();
+        // ActivityLog::create_activity_log('delete', 'Student Exam Matching Option Final','-100');                                            
+			}
+
+      // Delete from Student gradebook data
+      if(IndGradeBook::where('student_id',$student_id)->where('examination_id',$examination_id)->exists()) {
+				IndGradeBook::where('student_id',$student_id)->where('examination_id',$examination_id)->delete();
+        // ActivityLog::create_activity_log('delete', 'Gradebook','-100');                                            
+
+			}
+
+			if(ExaminationResultDetailsModel::where('student_id',$student_id)->where('examination_id',$examination_id)->exists()) {
+				ExaminationResultDetailsModel::where('student_id',$student_id)->where('examination_id',$examination_id)->delete();
+        // ActivityLog::create_activity_log('delete', 'Exam Result Details','-100');                                            
+			}
+			AssignExamStudentModel::where('student_id',$student_id)->where('examination_id',$examination_id)->delete();
+      // ActivityLog::create_activity_log('delete', 'Assign Exam Student',$assign_exam_student_id);                                            
+
+		}
+		$assign_exam_data[]=[
+			'examination_id'=>$examination_id,
+			'student_id'=>$student_id,
+			'client_id'=>$client_id,
+			'created_by'=>$student_id
+		];
+		AssignExamStudentModel::insert($assign_exam_data);
+    // ActivityLog::create_activity_log('create', 'Assign Exam Student','-100');                                            
+		return true;
+	}
+
 
 
 
