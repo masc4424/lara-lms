@@ -198,10 +198,13 @@
             <small>All</small>
         </a>
 
-        <a href="{{ route('discussion_forum.index', ['filter' => 'By You']) }}" 
-            class="btn rounded-pill {{ request('filter') == 'By You' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2 filter-btn">
-            <small>By You</small>
-        </a>
+        @if(permissionCheck(['filter_discussion_by_you','All Permission']) )
+            <a href="{{ route('discussion_forum.index', ['filter' => 'By You']) }}" 
+                class="btn rounded-pill {{ request('filter') == 'By You' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2 filter-btn">
+                <small>By You</small>
+            </a>
+        @endif
+
         <a href="{{ route('discussion_forum.index', ['filter' => 'Following']) }}" 
             class="btn rounded-pill {{ request('filter') == 'Following' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2 filter-btn">
             <small>Following</small>
@@ -339,11 +342,13 @@
                             </a>
                         @endif
                     @endif
-                    <a href="{{ route('discussion_forum.commentpage', ['id' => $discussion->forum_post_id]) }}" 
-                        class="">
-                        <small> {{ $discussion->total_command }} Comments</small>
-                    </a>
-                  
+                    @if(permissionCheck(['view_post_comments','All Permission']))
+                        <a href="{{ route('discussion_forum.commentpage', ['id' => $discussion->forum_post_id]) }}" 
+                            class="">
+                            <small> {{ $discussion->total_command }} Comments</small>
+                        </a>
+                    @endif
+                    
                 </div>
                 <div class="mt-3">
                 @if(permissionCheck(['view_post_comments','All Permission']))
