@@ -7,6 +7,12 @@
             class="btn rounded-pill {{ request('filter', 'All') == 'All' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2">
             <small>All</small>
         </a>
+        @if(permissionCheck(['filter_discussion_by_you','All Permission']) )
+            <a href="{{ route('student.course.discussions', ['id' => $id, 'filter' => 'By You']) }}" 
+                class="btn rounded-pill {{ request('filter') == 'By You' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2 filter-btn">
+                <small>By You</small>
+            </a>
+        @endif
 
         <a href="{{ route('student.course.discussions', ['id' => $id, 'filter' => 'Following']) }}" 
             class="btn rounded-pill {{ request('filter') == 'Following' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2 filter-btn">
