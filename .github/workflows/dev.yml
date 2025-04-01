@@ -20,7 +20,6 @@ jobs:
       - name: Change file permissions and ownership locally
         run: |
           sudo chown -R www-data:www-data .   # Change ownership locally to www-data
-          sudo chmod -R 755 .                 # Set permissions locally to 755
 
       - name: Deploy to EC2
         uses: easingthemes/ssh-deploy@main
