@@ -27,8 +27,9 @@ jobs:
 
       - name: Set Permissions on EC2
         run: |
-          ssh -o StrictHostKeyChecking=no ${{ secrets.EC2_USERNAME }}@${{ secrets.EC2_HOST }} << 'EOF'
+          ssh -tt -o StrictHostKeyChecking=no ${{ secrets.EC2_USERNAME }}@${{ secrets.EC2_HOST }} << 'EOF'
           sudo chown -R www-data:www-data ${{ secrets.TARGET_DIR_DEV }}/storage ${{ secrets.TARGET_DIR_DEV }}/bootstrap/cache
           sudo chmod -R 775 ${{ secrets.TARGET_DIR_DEV }}/storage ${{ secrets.TARGET_DIR_DEV }}/bootstrap/cache
           sudo chmod -R 644 ${{ secrets.TARGET_DIR_DEV }}/public
+          exit
           EOF
