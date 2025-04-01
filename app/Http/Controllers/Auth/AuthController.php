@@ -268,6 +268,29 @@ class AuthController extends Controller
     }
 
 
+    public function googleSignin()
+    {
+        return Socialite::driver('google')->redirect();
+    }
+
+    public function googleCallback(Request $request){
+        $googleUser = Socialite::driver('google')->user();
+        dd($googleUser);
+        // Find or create the user
+        $user = User::updateOrCreate(
+            ['email' => $googleUser->getEmail()],
+            [
+                'name' => $googleUser->getName(),
+                'google_id' => $googleUser->getId(),
+                'password' => bcrypt('password'), // Dummy password
+            ]
+        );
+
+        Auth::login($user);
+
+        return redirect('/dashboard');
+    }
+
 
 
 

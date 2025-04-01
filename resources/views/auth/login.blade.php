@@ -174,6 +174,12 @@ $met = App\Setting::first();
                     </a>
                   </div>
 
+                  <div class="mb-2 mt-2">
+                    <a href="{{route('googleSignin')}}" class="btn btn-outline-dark w-100  waves-effect font-sans">
+                      <img src="https://learn.microsoft.com/en-us/entra/identity-platform/media/howto-add-branding-in-apps/ms-symbollockup_mssymbol_19.png" class="me-2">Sign in with Google 
+                    </a>
+                  </div>
+
 
 
                   <!-- <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column mb-3">
