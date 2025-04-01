@@ -35,6 +35,8 @@ use App\QuestionPaperMasterModel;
 use App\Batch;
 use App\User;
 
+use App\QuestionTaggingModel;
+
 use App\ExaminationModel;
 use App\ExaminationConfigurationModel;
 use App\ExaminationConfigurationDetailsModel;
@@ -2747,6 +2749,8 @@ class ExamSetupController extends Controller
 				  });
 				}
 				$questions = $questions->Join('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id');
+        $questions = $questions->leftJoin('adm_tran_question_co_tagging as cotag','cotag.question_id','adm_tran_question.question_id');
+        $questions = $questions->leftJoin('adm_tran_question_btl_tagging as btltag','btltag.question_id','adm_tran_question.question_id');
         $questions = $questions->leftJoin('courses as c','c.id','tqt.courses_id');
 
 				$examination_configuration_id = $examination_configuration_details->examination_configuration_id;
@@ -2795,6 +2799,14 @@ class ExamSetupController extends Controller
 				if($request->input('question_type_id'))
 				{
 				  $questions = $questions->where('adm_tran_question.question_type_id',$request->input('question_type_id'));
+				}
+        if($request->input('co_id'))
+				{
+				  $questions = $questions->where('cotag.co_id',$request->input('co_id'));
+				}
+        if($request->input('blooms_taxonomy_level_id'))
+				{
+				  $questions = $questions->where('btltag.blooms_taxonomy_level_id',$request->input('blooms_taxonomy_level_id'));
 				}
 				/*question label checking*/
 				if($request->input('label0'))
@@ -3140,7 +3152,8 @@ class ExamSetupController extends Controller
     // $this->data['course_list'] = Course::getInfo();
     $this->data['course_list'] = MstCourse::getClientCourse();
     $this->data['library_list']=LibraryModel::getSelectOption();
-
+    $this->data['co_list'] = QuestionTaggingModel::getQuestionCoTagging();
+    $this->data['btl_list'] = QuestionTaggingModel::getQuestionBtlTagging();
     $this->data['examinations_list'] = ExaminationNameModel::getClientExaminationNameActive();
 
     //dd($this->data['examinations_list']);
