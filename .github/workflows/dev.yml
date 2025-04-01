@@ -25,4 +25,5 @@ jobs:
           REMOTE_USER: ${{ secrets.EC2_USERNAME }}
           TARGET: ${{ secrets.TARGET_DIR_DEV }}
 
-
+      - name: Change file ownership to www-data
+        run: sudo chown -R www-data:www-data ${{ secrets.TARGET_DIR_DEV }}
