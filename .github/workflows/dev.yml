@@ -17,6 +17,10 @@ jobs:
       - name: Verify VPN Connection
         run: ip a  # List network interfaces to verify VPN is connected or nott
 
+      - name: Change file permissions and ownership locally
+        run: |
+          sudo chown -R www-data:www-data .
+
       - name: Deploy to EC2
         uses: easingthemes/ssh-deploy@main
         env:
@@ -24,4 +28,8 @@ jobs:
           REMOTE_HOST: ${{ secrets.EC2_HOST }}
           REMOTE_USER: ${{ secrets.EC2_USERNAME }}
           TARGET: ${{ secrets.TARGET_DIR_DEV }}
+
+      - name: Change file ownership to www-data on production
+        run: |
+          ssh -i ${{ secrets.SSH_PRIVATE_KEY }} ubuntu@${{ secrets.EC2_HOST }} "sudo chown -R www-data:www-data ${TARGET_DIR_DEV}"
 
