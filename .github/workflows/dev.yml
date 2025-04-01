@@ -25,9 +25,3 @@ jobs:
           REMOTE_USER: ${{ secrets.EC2_USERNAME }}
           TARGET: ${{ secrets.TARGET_DIR_DEV }}
 
-      - name: Save SSH Key to a file
-        run: echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_rsa && chmod 600 ~/.ssh/id_rsa
-
-      - name: Change file ownership to www-data on production
-        run: |
-          ssh -i ~/.ssh/id_rsa ubuntu@13.202.142.244 "sudo chown -R www-data:www-data /var/www/html/arivoo-dev"
