@@ -30,4 +30,4 @@ jobs:
 
       - name: Change file ownership to www-data on production
         run: |
-          ssh -i ~/.ssh/id_rsa ubuntu@${{ secrets.EC2_HOST }} "sudo chown -R www-data:www-data ${TARGET_DIR_DEV}"
+          ssh -i ~/.ssh/id_rsa ubuntu@13.202.142.244 "sudo chown -R www-data:www-data /var/www/html/arivoo-dev"
