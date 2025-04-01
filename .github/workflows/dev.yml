@@ -25,11 +25,10 @@ jobs:
           REMOTE_USER: ${{ secrets.EC2_USERNAME }}
           TARGET: ${{ secrets.TARGET_DIR_DEV }}
 
-      - name: Set Permissions on EC2
+      - name: Set Laravel Permissions
         run: |
-          ssh -tt -o StrictHostKeyChecking=no ${{ secrets.EC2_USERNAME }}@${{ secrets.EC2_HOST }} << 'EOF'
-          sudo chown -R www-data:www-data ${{ secrets.TARGET_DIR_DEV }}/storage ${{ secrets.TARGET_DIR_DEV }}/bootstrap/cache
-          sudo chmod -R 775 ${{ secrets.TARGET_DIR_DEV }}/storage ${{ secrets.TARGET_DIR_DEV }}/bootstrap/cache
-          sudo chmod -R 644 ${{ secrets.TARGET_DIR_DEV }}/public
-          exit
+          ssh -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa ubuntu@${{ secrets.EC2_HOST }} << 'EOF'
+            sudo chown -R www-data:www-data /var/www/html/arivoo-dev
+            sudo chmod -R 775 /var/www/html/arivoo-dev/storage /var/www/html/arivoo-dev/bootstrap/cache
           EOF
+
