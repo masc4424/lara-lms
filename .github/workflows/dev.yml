@@ -25,17 +25,3 @@ jobs:
           REMOTE_USER: ${{ secrets.EC2_USERNAME }}
           TARGET: ${{ secrets.TARGET_DIR_DEV }}
 
-      - name: Debug TARGET_DIR_DEV
-        run: echo "Target directory:${{ secrets.TARGET_DIR_DEV }}"
-
-      - name: Check if target directory exists
-        run: |
-          if [ -d "${{ secrets.TARGET_DIR_DEV }}" ]; then
-            echo "Directory exists."
-          else
-            echo "Directory does not exist."
-            exit 1
-          fi
-
-      - name: Change file ownership to www-data
-        run: sudo chown -R www-data:www-data ${{ secrets.TARGET_DIR_DEV }}
