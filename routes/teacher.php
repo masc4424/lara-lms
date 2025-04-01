@@ -564,6 +564,8 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 			Route::any('/routine-incomplete/{routine_id}', 'MyClassController@routine_incomplete')->name('teacher.myclass.lesson_plan.routine_incomplete');
 			Route::post('/mark-complete/{routine_id}', 'MyClassController@markComplete')->name('teacher.myclass.lesson_plan.mark_complete');
 			Route::any('/lesson-plan-view/{routine_id?}', 'MyClassController@lessonplan_view')->name('teacher.myclass.lessonplan_view');
+			Route::any('/allocate_assignment/{routine_id}', 'MyClassController@allocate_assignment')->name('teacher.myclass.lesson_plan.allocate_assignment');
+			Route::any('/startQuiz/{routine_id}', 'MyClassController@startQuiz')->name('teacher.myclass.lesson_plan.startQuiz');
 		});
 		
 

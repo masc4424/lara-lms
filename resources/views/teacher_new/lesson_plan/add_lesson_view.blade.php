@@ -6,7 +6,10 @@
 </div>
 
 <div class="offcanvas-body mx-0 flex-grow-0 mt-sm-n5">
-  <small class="text-muted mt-xxl-n4">3 Topics & 2 Quizzes</small>
+  <small class="text-muted mt-xxl-n4">    
+    {{ $PopQuizCount }} {{ $PopQuizCount == 1 ? 'Pop Quiz' : 'Pop Quizzes' }} &  
+    {{ $assesmentCount }} {{ $assesmentCount == 1 ? 'Assignment' : 'Assignments' }}
+  </small>
   <div class="card mb-3 mt-4">
     <div class="card-body d-flex p-2 align-items-center gap-1">
       <img src="{{ asset('images/default/user.png') }}" class="avatar avatar-sm rounded-circle img-fluid">
@@ -47,10 +50,10 @@
           <div class="accordion-body">
             <div class="row justify-content-center1">
               <div class="col-md-12 mb-3">
-                <small class="text-muted">DESCRIPTION</small>
+                <small >DESCRIPTION</small>
               </div>
               <div class="col-md-12 mb-3">
-                <small class="text-muted">{{ $co->description }}</small>
+                <small >{{ $co->description }}</small>
               </div>
             </div>
           </div>
@@ -106,10 +109,10 @@
                   @endforeach
                 </div>
                 <div class="col-md-12 mb-3">
-                  <small class="text-muted">DESCRIPTION</small>
+                  <small >DESCRIPTION</small>
                 </div>
                 <div class="col-md-12 mb-3">
-                  <small class="text-muted">
+                  <small >
                     {{ $bloom->description }}
                   </small>
                 </div>
@@ -133,7 +136,10 @@
           <div class="card shadow-none border">
             <div class="card-body">
               <div class="d-flex justify-content-between">
-                <span class="badge btn bg-label-info mb-2">{{ $val->validity_type == 'd' ? $val->validity. ' Days' : $val->validity. ' Hours' }}</span>
+                <span class="badge btn bg-label-info mb-2">
+                  {{ $val->validity }} 
+                  {{ $val->validity == 1 ? ($val->validity_type == 'd' ? 'Day' : 'Hour') : ($val->validity_type == 'd' ? 'Days' : 'Hours') }}
+                </span>
               </div>
               <h6 class="card-title">{{$val->name}}</h6>
               <span class="mb-1"><i class="text-primary ti ti-book mb-1"></i> {{$val->total_marks}} marks</span>
@@ -158,7 +164,10 @@
           <div class="card shadow-none border">
             <div class="card-body">
               <div class="d-flex justify-content-between">
-                <span class="badge btn bg-label-info mb-2">{{ $quiz->pop_quiz_duration != null ? $quiz->pop_quiz_duration : 0 }} mins</span>
+                <span class="badge btn bg-label-info mb-2">
+                  {{ $quiz->pop_quiz_duration ?? 0 }} 
+                  {{ $quiz->pop_quiz_duration == 1 ? 'min' : 'mins' }}
+                </span>
               </div>
               <h6 class="card-title">{{ $quiz->name}}</h6>
               <span class="mb-1"><i class="text-primary ti ti-book mb-1"></i> {{ $quiz->total_questions }} questions</span>

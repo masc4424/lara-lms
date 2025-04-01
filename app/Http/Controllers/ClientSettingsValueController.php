@@ -57,6 +57,9 @@ class ClientSettingsValueController extends Controller
           'user_attendance_with_ai' => isset($request->user_attendance_with_ai) ? 'y' : 'n',
           'ckeditor_image_upload_as_base64' => isset($request->ckeditor_image_upload_as_base64) ? 'y' : 'n',
           'enable_s3_configuration' => isset($request->enable_s3_configuration) ? 'y' : 'n',
+          'activity_log_enable' => isset($request->activity_log_enable) ? 'y' : 'n',
+          'activity_log_enable_with_third_party_api_enable' => isset($request->activity_log_enable_with_third_party_api_enable) ? 'y' : 'n',
+          'lesson_plan_assesment_quiz_assign_student_manually' => isset($request->lesson_plan_assesment_quiz_assign_student_manually) ? 'y' : 'n',
           'client_id'=>Auth::User()->client_id,
           'is_active'=>'y',
           'created_by'=>Auth::User()->id          

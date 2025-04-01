@@ -77,9 +77,7 @@ class LessonPlan extends Model
         ->groupBy('lp.lesson_plan_id', 'lp.module_title', 'cs.teacher_lesson_plan_course_session_id')
         ->get();
 
-    // Enhance lesson plans with additional details
-    $enhancedLessonPlans = $lesson_plans->map(function ($lesson) {
-        // Fetch Course Outcomes (COS)
+    $lessonPlans = $lesson_plans->map(function ($lesson) {
         $lesson->cos = DB::table('adm_tran_lesson_plan_cos as cos')
             ->join('adm_mst_co as amc', 'cos.co_id', '=', 'amc.co_id')
             ->where('cos.lesson_plan_id', $lesson->lesson_plan_id)
@@ -91,7 +89,6 @@ class LessonPlan extends Model
             )
             ->get();
 
-        // Fetch Blooms Taxonomy Levels for Lesson Plan
         $lesson->blooms_taxonomy_levels = DB::table('adm_tran_lesson_plan_blooms_taxonomy as bl')
             ->join('adm_mst_blooms_taxonomy_level as btl', 'bl.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')
             ->where('bl.lesson_plan_id', $lesson->lesson_plan_id)
@@ -102,7 +99,6 @@ class LessonPlan extends Model
             )
             ->get();
 
-        // Fetch Units
         $lesson->units = DB::table('adm_tran_lesson_plan_units as lu')
             ->where('lu.lesson_plan_id', $lesson->lesson_plan_id)
             ->select(
@@ -112,7 +108,6 @@ class LessonPlan extends Model
             )
             ->get();
 
-        // Fetch Blooms Taxonomy Levels for each Unit
         $lesson->units->transform(function ($unit) use ($lesson) {
             $unit->blooms_taxonomy_levels = DB::table('adm_tran_lesson_plan_blooms_taxonomy as bl')
                 ->join('adm_mst_blooms_taxonomy_level as btl', 'bl.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')
@@ -130,6 +125,6 @@ class LessonPlan extends Model
         return $lesson;
     });
 
-    return $enhancedLessonPlans;
+    return $lessonPlans;
   }
 }

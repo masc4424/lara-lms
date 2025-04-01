@@ -99,4 +99,60 @@ $(function () {
         }
     });
   });
+
+  $(".allocate-assignment").on("click", function(e) {
+    var routine_id = $(this).data('routine-id');
+
+    $.ajax({
+      url: allocateassignmentUrl,
+      type: "POST",
+      headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      data: {
+        routine_id: routine_id
+      },
+      success: function(response) {
+        if (response.status === 'success') {
+          toastr.success(response.message, 'Success', { timeOut: 3000 });
+          setTimeout(function() {
+            location.reload();
+          });
+        } else {
+            toastr.error('Failed to update status.', 'Error', { timeOut: 3000 });
+        }
+      },
+      error: function(xhr) {
+        toastr.error('Something went wrong.', 'Error', { timeOut: 3000 });
+      }
+    });
+  });
+
+  $(".lesson_quiz").on("click", function(e) {
+    var routine_id = $(this).data('routine-id');
+
+    $.ajax({
+      url: startQuizUrl,
+      type: "POST",
+      headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      data: {
+        routine_id: routine_id
+      },
+      success: function(response) {
+        if (response.status === 'success') {
+          toastr.success(response.message, 'Success', { timeOut: 3000 });
+          setTimeout(function() {
+            location.reload();
+          });
+        } else {
+            toastr.error('Failed to update status.', 'Error', { timeOut: 3000 });
+        }
+      },
+      error: function(xhr) {
+        toastr.error('Something went wrong.', 'Error', { timeOut: 3000 });
+      }
+    });
+  });
 });

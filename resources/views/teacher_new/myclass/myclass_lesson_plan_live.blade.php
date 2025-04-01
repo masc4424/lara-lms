@@ -21,7 +21,7 @@
 </div>
 @php Session::forget('success'); @endphp
 @endif
-<div class="d-flex justify-content-between align-items-center">
+<div class="">
   <div class="row">
     <div class="d-flex justify-content-between">
       <h5>
@@ -43,17 +43,22 @@
           <b>{{ $routine_details->section_count }} Sections</b>
         </span>
       </h6>
+      <div class="d-flex gap-2 align-items-center flex-wrap mt-lg-n5">
+        @if($settings->lesson_plan_assesment_quiz_assign_student_manually == 'y' && $session->partial_status == 'c')
+          <button class="btn bg-label-primary allocate-assignment">
+            Allocate Assignment
+          </button>
+        @endif
+        @if($session->partial_status !== 'c')
+          <a href="javascript:void(0)" class="btn bg-label-primary waves-effect waves-light form-open" data-action="{{route('teacher.myclass.lesson_plan.routine_incomplete', ['routine_id' => $routine_id])}}" data-title="Routine Partially Complete">
+            Change Comment
+          </a>
+          <button class="btn btn-success mark-complete-btn" data-routine-id="{{ $routine_id }}">
+            Mark as complete
+          </button>
+        @endif
+      </div>
     </div>
-  </div>
-  <div>
-    @if($session->partial_status !== 'c')
-      <a href="javascript:void(0)" class="btn bg-label-primary waves-effect waves-light form-open me-2" data-action="{{route('teacher.myclass.lesson_plan.routine_incomplete', ['routine_id' => $routine_id])}}" data-title="Routine Partially Complete">
-        Incomplete
-      </a>
-      <button class="btn btn-success mark-complete-btn" data-routine-id="{{ $routine_id }}">
-        Mark as complete
-      </button>
-    @endif
   </div>
 </div>
 
@@ -63,7 +68,10 @@
       <div class="d-flex justify-content-between">
         <b><h5 class="mb-0">{{ $lesson->module_title }}</h5></b>
       </div>
-      <p class="text-muted">3 Topics & 2 Quizzes</p>
+      <p class="text-muted">
+        {{ $PopQuizCount }} {{ $PopQuizCount == 1 ? 'Pop Quiz' : 'Pop Quizzes' }} &  
+        {{ $assesmentCount }} {{ $assesmentCount == 1 ? 'Assignment' : 'Assignments' }}
+      </p>
       @if($last_reason)
         <div class="card mb-3">
           <div class="card-body d-flex p-2 align-items-center gap-2">
@@ -224,7 +232,7 @@
                     <a href="{{ route('myexams.questionPaperTemplate',[$quiz->examination_id,'woa']) }}" class="btn btn-label-primary flex-fill w-100"><i class="ti ti-eye"></i> 
                       <small>Details</small>
                     </a>
-                    <a href="javascript:void(0)" class="btn btn-primary w-100 flex-fill my_class_first_modal" data-action="{{route('teacher.myclass.lesson_plan.end_quiz', ['routine_id' => $routine_id])}}" data-title="Revision Quiz for Thermodynamics & Kinetic Energy">1:59</a>
+                    <a href="javascript:void(0)" class="btn btn-primary w-100 flex-fill my_class_first_modal lesson_quiz" data-action="{{route('teacher.myclass.lesson_plan.end_quiz', ['routine_id' => $routine_id])}}" data-title="Revision Quiz for Thermodynamics & Kinetic Energy">Start</a>
                   </div>
                 </div>
               </div>
@@ -295,6 +303,8 @@
 @section('scripts')
 <script>
   var markCompleteUrl = "{{ route('teacher.myclass.lesson_plan.mark_complete', ['routine_id' => $routine_id]) }}";
+      allocateassignmentUrl = "{{ route('teacher.myclass.lesson_plan.allocate_assignment', ['routine_id' => $routine_id]) }}";
+      startQuizUrl= "{{ route('teacher.myclass.lesson_plan.startQuiz', ['routine_id' => $routine_id]) }}";
 </script>
 <script src='{{asset(theme."assets/page/teacher/myclass_lesson_plan_live.js")}}'></script>
 @endsection

@@ -1501,5 +1501,7 @@ return [
     'InteractiveActivity' => 'Interactive Activity',
     'Sendreminders' => 'Send reminders',
     'Plannedon' => 'Planned on',
-    
+    'EnableActivityLog' => 'Enable Activity Log',
+    'ThirdPartyApiEnable' => 'with Third Party Api Enable',
+    'LessonplanManually' => 'Lesson Plan Assignment and Quiz Student Assign Manually',
 ];

@@ -387,13 +387,23 @@ class LessonPlanController extends Controller
     ->get()
     ->groupBy('lesson_plan_units_id');
 
-    $this->data['lesson_plan_blooms_taxonomy'] = LessonPlanBloomsTaxonomy::join('adm_mst_blooms_taxonomy_level as btl', 'adm_tran_lesson_plan_blooms_taxonomy.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')->where('lesson_plan_id', $lesson_plan_id)->get();
-    $this->data['lesson_plan_cos'] = LessonPlanCos::join('adm_mst_co as amc', 'adm_tran_lesson_plan_cos.co_id', '=', 'amc.co_id')
-    ->where('adm_tran_lesson_plan_cos.lesson_plan_id', $lesson_plan_id)
-    ->select('amc.*')
+    $this->data['lesson_plan_blooms_taxonomy'] = LessonPlanBloomsTaxonomy::join(
+      'adm_mst_blooms_taxonomy_level as btl', 
+      'adm_tran_lesson_plan_blooms_taxonomy.blooms_taxonomy_level_id', '=', 
+      'btl.blooms_taxonomy_level_id'
+    )
+    ->where('lesson_plan_id', $lesson_plan_id)
+    ->whereNull('adm_tran_lesson_plan_blooms_taxonomy.lesson_plan_units_id')
     ->get();
+
+    $this->data['lesson_plan_cos'] = LessonPlanCos::join('adm_mst_co as amc', 'adm_tran_lesson_plan_cos.co_id', '=', 'amc.co_id')
+      ->where('adm_tran_lesson_plan_cos.lesson_plan_id', $lesson_plan_id)
+      ->select('amc.*')
+      ->get();
     $this->data['PopQuiz'] = ExamLessonPlan::getPopQuiz($lesson_plan_id);
+    $this->data['PopQuizCount'] = $this->data['PopQuiz']->count();
     $this->data['assesment'] = ExamLessonPlan::getAssesment($lesson_plan_id);
+    $this->data['assesmentCount'] = $this->data['assesment']->count();
 
     $returnHTML = view(view_teacher.'.lesson_plan.add_lesson_view', $this->data)->render();
     return response()->json(array('success' => true, 'html'=>$returnHTML) );        
