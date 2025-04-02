@@ -1,11 +1,9 @@
 name: qb-ais
 
-# Trigger deployment only on push to master branch
 on:
   push:
     branches:
        qb-ais_23-05-24
-
 
 jobs:
   deploy:

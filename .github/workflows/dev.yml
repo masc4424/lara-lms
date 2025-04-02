@@ -1,11 +1,9 @@
 name: arivoo-dev
 
-# Trigger deployment only on push to master branch
 on:
   push:
     branches:
-       arivoo-dev-20-10-24
-
+      - arivoo-dev-20-10-24
 
 jobs:
   deploy:

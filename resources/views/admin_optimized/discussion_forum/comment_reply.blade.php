@@ -191,10 +191,12 @@
                     </a>
                 @endif
             @endif
-            <a href="{{ route('discussion_forum.commentpage', ['id' => $discussion->forum_post_id]) }}" 
-                class="">
-                <small>{{ $discussion->total_command }} Comments</small>
-            </a>
+            @if(permissionCheck(['view_post_comments','All Permission']))
+                <a href="{{ route('discussion_forum.commentpage', ['id' => $discussion->forum_post_id]) }}" 
+                    class="">
+                    <small>{{ $discussion->total_command }} Comments</small>
+                </a>
+            @endif
     </div>
     <div class="mt-4">
         @if(isset($discussion) && $discussion)

@@ -324,19 +324,20 @@
                             </a>
                         @endif
                     @endif
-                    <a href="{{ route('student.discussion_forum.commentpage', ['id' => $discussion->forum_post_id]) }}" 
-                        class="">
-                        <small>{{ $discussion->total_command }} Comments</small>
-                    </a>
+                    @if(permissionCheck(['view_post_comments','All Permission']))
+                        <a href="{{ route('student.discussion_forum.commentpage', ['id' => $discussion->forum_post_id]) }}" 
+                            class="">
+                            <small>{{ $discussion->total_command }} Comments</small>
+                        </a>
+                    @endif
                 </div>
                 <div class="mt-3">
-                @if(permissionCheck(['view_post_comments','All Permission']))
-                    <a href="{{ route('student.discussion_forum.commentpage', ['id' => $discussion->forum_post_id]) }}" 
-                        class="btn btn-primary">
-                        Comment
-                    </a>
-                @endif
-
+                    @if(permissionCheck(['view_post_comments','All Permission']))
+                        <a href="{{ route('student.discussion_forum.commentpage', ['id' => $discussion->forum_post_id]) }}" 
+                            class="btn btn-primary">
+                            Comment
+                        </a>
+                    @endif
 
                     <div class="personal-reply-box"></div>
 

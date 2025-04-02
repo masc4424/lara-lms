@@ -578,71 +578,86 @@ class ReportsContoller extends Controller
 
         $result = DB::select("
 
-        select 
-        ROW_NUMBER() OVER(ORDER BY t1.weightage desc) student_rank 
-        ,t1.*
-        FROM
-        (
-        SELECT
-        rd.examination_id
-        ,rd.assign_exam_student_id
-        ,sum(rd.weightage) as weightage
-        ,rd.student_id  
-        ,u.fname
-        ,u.mname
-        ,u.lname
-        FROM
-        `adm_tran_result_details` as rd
-        JOIN adm_mst_examination_configuration_details as ecd on rd.examination_configuration_details_id = ecd.examination_configuration_details_id
-        JOIN (
-
-        select p3.examination_configuration_id,if(count(distinct new_course_id)>1,'1','0') as problem_status
-        from
-        (
-        SELECT p2.examination_configuration_id,if(p2.course_id is null,-1,p2.course_id) as new_course_id
-        FROM `adm_mst_examination_configuration_details` as p1 
-        join adm_mst_examination_configuration_details as p2 on p1.examination_configuration_id = p2.examination_configuration_id
-        WHERE p1.course_id =".$request->course_id."
-        group by p2.examination_configuration_details_id
-        ) as p3
-        group by p3.examination_configuration_id
-
-        ) as chk on chk.examination_configuration_id=ecd.examination_configuration_id and problem_status = 0
-
-
-
-        JOIN users as u on u.id = rd.student_id and u.user_type = 's' 
-
-        GROUP BY rd.student_id
-        ) as t1
-        JOIN adm_tran_examination as e on e.examination_id = t1.examination_id
-
-        JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id = e.exam_configuration_id and ec.exam_review_by_student = 'y'
-        JOIN adm_mst_examination_configuration_details as ecd on ecd.examination_configuration_id = ec.examination_configuration_id
-
-        JOIN (
-
-        select p3.examination_configuration_id,if(count(distinct new_course_id)>1,'1','0') as problem_status
-        from
-        (
-        SELECT p2.examination_configuration_id,if(p2.course_id is null,-1,p2.course_id) as new_course_id
-        FROM `adm_mst_examination_configuration_details` as p1 
-        join adm_mst_examination_configuration_details as p2 on p1.examination_configuration_id = p2.examination_configuration_id
-        WHERE p1.course_id =".$request->course_id."
-        group by p2.examination_configuration_details_id
-        ) as p3
-        group by p3.examination_configuration_id
-
-        ) as chk on chk.examination_configuration_id=ec.examination_configuration_id and problem_status = 0
-
-
-        JOIN courses as cou on cou.id = ecd.course_id
-        WHERE cou.id =".$request->course_id."
-        and cou.term_id=".$request->term_id."
-        and cou.program_id =".$request->program_id."
-
-
-        order by student_rank;
+        SELECT 
+            student_data.*
+        FROM (
+            SELECT 
+                ROW_NUMBER() OVER(ORDER BY sub.weightage DESC) AS student_rank,
+                sub.examination_id,
+                sub.assign_exam_student_id,
+                sub.weightage,
+                sub.student_id,
+                sub.fname,
+                sub.mname,
+                sub.lname
+            FROM (
+                SELECT
+                    rd.examination_id, 
+                    rd.assign_exam_student_id, 
+                    SUM(rd.weightage) AS weightage, 
+                    rd.student_id,  
+                    u.fname, 
+                    u.mname, 
+                    u.lname
+                FROM `adm_tran_result_details` AS rd
+                JOIN adm_mst_examination_configuration_details AS ecd 
+                    ON rd.examination_configuration_details_id = ecd.examination_configuration_details_id
+                JOIN (
+                    SELECT 
+                        p3.examination_configuration_id, 
+                        IF(COUNT(DISTINCT new_course_id) > 1, '1', '0') AS problem_status
+                    FROM (
+                        SELECT 
+                            p2.examination_configuration_id, 
+                            IF(p2.course_id IS NULL, -1, p2.course_id) AS new_course_id
+                        FROM `adm_mst_examination_configuration_details` AS p1 
+                        JOIN adm_mst_examination_configuration_details AS p2 
+                            ON p1.examination_configuration_id = p2.examination_configuration_id
+                        WHERE p1.course_id = ".$request->course_id."
+                        GROUP BY p2.examination_configuration_details_id
+                    ) AS p3
+                    GROUP BY p3.examination_configuration_id
+                ) AS chk 
+                ON chk.examination_configuration_id = ecd.examination_configuration_id 
+                AND problem_status = 0
+                JOIN users AS u 
+                    ON u.id = rd.student_id 
+                    AND u.user_type = 's'
+                GROUP BY rd.student_id, rd.examination_id, rd.assign_exam_student_id, u.fname, u.mname, u.lname
+            ) AS sub
+            JOIN adm_tran_examination AS e 
+                ON e.examination_id = sub.examination_id
+            JOIN adm_mst_examination_configuration AS ec 
+                ON ec.examination_configuration_id = e.exam_configuration_id 
+                AND ec.exam_review_by_student = 'y'
+            JOIN adm_mst_examination_configuration_details AS ecd 
+                ON ecd.examination_configuration_id = ec.examination_configuration_id
+            JOIN (
+                SELECT 
+                    p3.examination_configuration_id, 
+                    IF(COUNT(DISTINCT new_course_id) > 1, '1', '0') AS problem_status
+                FROM (
+                    SELECT 
+                        p2.examination_configuration_id, 
+                        IF(p2.course_id IS NULL, -1, p2.course_id) AS new_course_id
+                    FROM `adm_mst_examination_configuration_details` AS p1 
+                    JOIN adm_mst_examination_configuration_details AS p2 
+                        ON p1.examination_configuration_id = p2.examination_configuration_id
+                    WHERE p1.course_id = 73
+                    GROUP BY p2.examination_configuration_details_id
+                ) AS p3
+                GROUP BY p3.examination_configuration_id
+            ) AS chk 
+            ON chk.examination_configuration_id = ec.examination_configuration_id 
+            AND problem_status = 0
+            JOIN courses AS cou 
+                ON cou.id = ecd.course_id
+            WHERE cou.id = ".$request->course_id."
+            AND cou.term_id = ".$request->term_id."
+            AND cou.program_id = ".$request->program_id."
+        ) AS student_data
+        GROUP BY student_data.student_id
+        ORDER BY student_data.student_rank;
         ");
 
 

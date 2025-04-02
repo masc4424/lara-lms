@@ -1,0 +1,201 @@
+<?php
+
+namespace App\Models\Api;
+
+use Illuminate\Database\Eloquent\Model;
+
+use Auth;
+use DB;
+
+class LessonPlanModel extends Model
+{
+  public Static function getAllLessonPlans($userId)
+  {
+    $lessonPlansCO = collect(DB::select("SELECT
+        tlpc.teacher_lesson_plan_course_id,
+        tlpc.user_id, 
+        tlpc.mst_courses_id, 
+        tlpcs.teacher_lesson_plan_course_session_id, 
+        tlpcs.lesson_plan_id, 
+        lp.module_title, 
+        lp.learning_outcome, 
+        lp.resource, 
+        lpc.co_id, 
+        co.name as co_name, 
+        co.co_order, 
+        co.description 
+      FROM adm_tran_teacher_lesson_plan_course AS tlpc
+      JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs ON tlpc.teacher_lesson_plan_course_id = tlpcs.teacher_lesson_plan_course_id
+      JOIN adm_tran_lesson_plan AS lp ON lp.lesson_plan_id = tlpcs.lesson_plan_id
+      LEFT JOIN adm_tran_lesson_plan_cos AS lpc ON lpc.lesson_plan_id = lp.lesson_plan_id AND lpc.lesson_plan_units_id IS NULL
+      LEFT JOIN adm_mst_co as co on co.co_id = lpc.co_id
+      WHERE tlpc.user_id = $userId")
+    );
+
+    $lessonPlansBTL = collect(DB::select("SELECT 
+        tlpc.teacher_lesson_plan_course_id, 
+        tlpc.user_id, 
+        tlpc.mst_courses_id, 
+        tlpcs.teacher_lesson_plan_course_session_id, 
+        tlpcs.lesson_plan_id, 
+        lp.module_title, 
+        lp.learning_outcome, 
+        lp.resource, 
+        lpbt.blooms_taxonomy_level_id, 
+        btl.name as btl_name 
+      FROM adm_tran_teacher_lesson_plan_course AS tlpc
+      JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs ON tlpc.teacher_lesson_plan_course_id = tlpcs.teacher_lesson_plan_course_id
+      JOIN adm_tran_lesson_plan AS lp ON lp.lesson_plan_id = tlpcs.lesson_plan_id
+      LEFT JOIN adm_tran_lesson_plan_blooms_taxonomy as lpbt on lpbt.lesson_plan_id =lp.lesson_plan_id and lpbt.lesson_plan_units_id is null
+      LEFT JOIN adm_mst_blooms_taxonomy_level as btl on btl.blooms_taxonomy_level_id = lpbt.blooms_taxonomy_level_id
+      WHERE tlpc.user_id = $userId")
+    );
+
+    $lessonPlansUnitsCO = collect(DB::select("SELECT
+        tlpc.teacher_lesson_plan_course_id,
+        tlpc.`user_id`,
+        tlpc.mst_courses_id,
+        tlpcs.teacher_lesson_plan_course_session_id,
+        tlpcs.lesson_plan_id,
+        lp.module_title,
+        lp.learning_outcome,
+        lp.resource,
+        lpu.lesson_plan_units_id,
+        lpu.order_of_units,
+        lpu.unit_title,
+        lpu.learning_outcome,
+        lpc.co_id, 
+        co.name as co_name,
+        co.co_order,
+        co.description  
+      FROM `adm_tran_teacher_lesson_plan_course` AS tlpc
+      JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs ON tlpc.teacher_lesson_plan_course_id = tlpcs.teacher_lesson_plan_course_id
+      JOIN adm_tran_lesson_plan AS lp ON lp.lesson_plan_id = tlpcs.lesson_plan_id
+      JOIN adm_tran_lesson_plan_units as lpu on lpu.lesson_plan_id = lp.lesson_plan_id
+      LEFT JOIN adm_tran_lesson_plan_cos AS lpc ON lpc.lesson_plan_id = lp.lesson_plan_id AND lpc.lesson_plan_units_id = lpu.lesson_plan_units_id
+      LEFT JOIN adm_mst_co as co on co.co_id = lpc.co_id
+      WHERE tlpc.user_id = $userId")
+    );
+
+    $lessonPlansUnitsBTL = collect(DB::select("SELECT
+        tlpc.teacher_lesson_plan_course_id,
+        tlpc.`user_id`,
+        tlpc.mst_courses_id,
+        tlpcs.teacher_lesson_plan_course_session_id,
+        tlpcs.lesson_plan_id,
+        lp.module_title,
+        lp.learning_outcome,
+        lp.resource,
+        lpu.lesson_plan_units_id,
+        lpu.order_of_units,
+        lpu.unit_title,
+        lpu.learning_outcome,
+        lpbt.blooms_taxonomy_level_id,
+        btl.name as btl_name,
+        btl.description as btl_description
+      FROM `adm_tran_teacher_lesson_plan_course` AS tlpc
+      JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs ON tlpc.teacher_lesson_plan_course_id = tlpcs.teacher_lesson_plan_course_id
+      JOIN adm_tran_lesson_plan AS lp ON lp.lesson_plan_id = tlpcs.lesson_plan_id
+      JOIN adm_tran_lesson_plan_units as lpu on lpu.lesson_plan_id = lp.lesson_plan_id
+      LEFT JOIN adm_tran_lesson_plan_blooms_taxonomy as lpbt on lpbt.lesson_plan_id =lp.lesson_plan_id and lpbt.lesson_plan_units_id = lpu.lesson_plan_units_id
+      LEFT JOIN adm_mst_blooms_taxonomy_level as btl on btl.blooms_taxonomy_level_id = lpbt.blooms_taxonomy_level_id 
+      WHERE tlpc.user_id = $userId")
+    );
+
+    $lessonPlansExams = collect(DB::select("SELECT
+        tlpc.teacher_lesson_plan_course_id,
+        tlpc.`user_id`,
+        tlpc.mst_courses_id,
+        tlpcs.teacher_lesson_plan_course_session_id,
+        tlpcs.lesson_plan_id,
+        lp.module_title,
+        lp.learning_outcome,
+        lp.resource,
+        elp.examination_id,
+        elp.pop_quiz_order_number,
+        elp.exam_type,
+        elp.validity,
+        e.name as exam_name
+      FROM `adm_tran_teacher_lesson_plan_course` AS tlpc
+      JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs ON tlpc.teacher_lesson_plan_course_id = tlpcs.teacher_lesson_plan_course_id
+      JOIN adm_tran_lesson_plan AS lp ON lp.lesson_plan_id = tlpcs.lesson_plan_id
+      LEFT JOIN adm_mst_examination_lesson_plan as elp ON elp.lesson_plan_id = lp.lesson_plan_id AND elp.is_active = 'y'
+      LEFT JOIN adm_tran_examination as e ON e.examination_id = elp.examination_id
+      WHERE tlpc.user_id = $userId")
+    );
+
+    $mergedData = $lessonPlansCO->groupBy('lesson_plan_id')->map(function ($coGroup) use ($lessonPlansBTL, $lessonPlansUnitsCO, $lessonPlansUnitsBTL, $lessonPlansExams) {
+      $first = $coGroup->first();
+  
+      // Fetch Bloom's Taxonomy for this lesson plan
+      $btlGroup = $lessonPlansBTL->where('lesson_plan_id', $first->lesson_plan_id);
+  
+      // Fetch Units for this lesson plan
+      $unitGroup = $lessonPlansUnitsCO->where('lesson_plan_id', $first->lesson_plan_id)->map(function ($unit) use ($lessonPlansUnitsBTL, $lessonPlansUnitsCO) {
+          
+        // Fetch class outcomes related to this specific unit (using `lesson_plan_units_id`)
+        $unitClassOutcomes = $lessonPlansUnitsCO->where('lesson_plan_units_id', $unit->lesson_plan_units_id)->filter(fn($item) => !is_null($item->co_id));
+  
+        // Fetch Bloom's Taxonomy Levels related to this specific unit
+        $unitBTL = $lessonPlansUnitsBTL->where('lesson_plan_units_id', $unit->lesson_plan_units_id)->filter(fn($item) => !is_null($item->blooms_taxonomy_level_id));
+  
+        return [
+            'unitTitle' => (string)$unit->unit_title,
+            'unitLearingOutcomes' => (string)$unit->learning_outcome,
+            'classOutcomes' => $unitClassOutcomes->map(fn($item) => [
+                'id' => (int)$item->co_id,
+                'title' => (string)$item->co_name,
+                'description' => (string)$item->description,
+            ])->values(),
+            'bloomsTaxonomyLevels' => $unitBTL->map(fn($item) => [
+                'id' => (int)$item->blooms_taxonomy_level_id,
+                'title' => (string)$item->btl_name,
+            ])->values(),
+        ];
+      });
+  
+      // Fetch Exams and Assignments
+      $taskGroup = $lessonPlansExams->where('lesson_plan_id', $first->lesson_plan_id);
+      $popQuizzes = $taskGroup->where('exam_type', 'q')->map(fn($item) => [
+          'id' => (int)$item->examination_id,
+          'title' => (string)$item->exam_name,
+      ])->values();
+  
+      $assignments = $taskGroup->where('exam_type', 'a')->map(fn($item) => [
+          'id' => (int)$item->examination_id,
+          'title' => (string)$item->exam_name,
+      ])->values();
+  
+      return [
+          'lessonPlanId' => (int)$first->lesson_plan_id,
+          'lessonPlanCourseSessionId' => (int)$first->teacher_lesson_plan_course_session_id,
+          'details' => [
+              'title' => (string)$first->module_title ?? "",
+              'learningOutcomes' => (string)$first->learning_outcome ?? "",
+              'resourses' => (string)$first->resource ?? "",
+              'classOutcomes' => $coGroup
+                  ->filter(fn($item) => !is_null($item->co_id))
+                  ->map(fn($item) => [
+                      'id' => (int)$item->co_id,
+                      'title' => (string)$item->co_name,
+                      'description' => (string)$item->description,
+                  ])->values(),
+              'bloomsTaxonomyLevels' => $btlGroup
+                  ->filter(fn($item) => !is_null($item->blooms_taxonomy_level_id))
+                  ->map(fn($item) => [
+                      'id' => (int)$item->blooms_taxonomy_level_id,
+                      'title' => (string)$item->btl_name,
+                  ])->values(),
+              'units' => $unitGroup->values(),
+          ],
+          'tasks' => [
+              'popQuizes' => $popQuizzes,
+              'assignments' => $assignments
+          ]
+      ];
+  })->values();
+  
+  return $mergedData;
+  
+  }
+}

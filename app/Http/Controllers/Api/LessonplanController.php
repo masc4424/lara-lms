@@ -11,6 +11,7 @@ use DB;
 use Validator;
 use Hash;
 use App\Models\ActivityLog;
+use App\Models\Api\LessonPlanModel;
 use App\Models\Api\RoutineLessonPlanSession;
 use App\Models\Api\LessonPlanReason;
 use App\Models\Api\ExaminationModel;
@@ -28,133 +29,23 @@ class LessonplanController extends BaseController
 	}
 
 
-	// public function getAllLessonPlans(Request $request)
-	// {
-  //   try {
-	// 		$validator = Validator::make($request->all(), [
-	// 			'courseId' => 'nullable|integer|exists:adm_mst_courses,mst_courses_id'
-	// 		]);
+	public function getAllLessonPlans(Request $request)
+	{
+    try {
+			$validator = Validator::make($request->all(), [
+				'courseId' => 'nullable|integer|exists:adm_mst_courses,mst_courses_id'
+			]);
 
-	// 		if ($validator->fails()) {
-	// 			return $this->sendError('Invalid Input', 403);
-	// 		}
-
-	// 		$courseId = $request->get('courseId');
-
-	// 		$lessonPlans = DB::table('adm_tran_teacher_lesson_plan_course as tlpc')
-	// 			->join('adm_mst_courses as mst_courses', 'mst_courses.mst_courses_id', '=', 'tlpc.mst_courses_id')
-	// 			->join('courses', 'courses.mst_courses_id', '=', 'mst_courses.mst_courses_id')
-	// 			->join('adm_tran_teacher_lesson_plan_course_session as cs', 'tlpc.teacher_lesson_plan_course_id', '=', 'cs.teacher_lesson_plan_course_id')
-	// 			->join('adm_tran_lesson_plan as lp', 'cs.lesson_plan_id', '=', 'lp.lesson_plan_id')
-	// 			->when($courseId, function ($query) use ($courseId) {
-	// 					return $query->where('tlpc.mst_courses_id', $courseId);
-	// 			})
-	// 			->select(
-	// 					'lp.lesson_plan_id',
-	// 					'lp.module_title as title',
-	// 					'lp.learning_outcome as learningOutcomes'
-	// 			)
-	// 			->get();
-
-	// 		$classOutcomes = DB::table('adm_tran_lesson_plan_cos as lp_cos')
-	// 			->join('adm_mst_co as amc', 'lp_cos.co_id', '=', 'amc.co_id')
-	// 			->select(
-	// 					'lp_cos.lesson_plan_id',
-	// 					'amc.co_id as id',
-	// 					'amc.name as titles',
-	// 					'amc.description as description'
-	// 			)
-	// 			->get();
-
-	// 		$bloomsTaxonomyLevels = DB::table('adm_tran_lesson_plan_blooms_taxonomy as lp_btl')
-	// 			->join('adm_mst_blooms_taxonomy_level as btl', 'lp_btl.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')
-	// 			->select(
-	// 					'lp_btl.lesson_plan_id',
-	// 					'btl.blooms_taxonomy_level_id as id',
-	// 					'btl.name'
-	// 			)
-	// 			->get();
-
-	// 		$units = DB::table('adm_tran_lesson_plan_units as atlp')
-	// 			->join('adm_tran_lesson_plan_blooms_taxonomy as atlpbt', 'atlp.lesson_plan_units_id', '=', 'atlpbt.lesson_plan_units_id')
-	// 			->join('adm_mst_blooms_taxonomy_level as btl', 'atlpbt.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')
-	// 			->select(
-	// 					'atlp.lesson_plan_id',
-	// 					'atlp.lesson_plan_units_id',
-	// 					'atlp.unit_title as unitTitle',
-	// 					'atlp.learning_outcome as unitLearningOutcomes',
-	// 					'btl.blooms_taxonomy_level_id as id',
-	// 					'btl.name'
-	// 			)
-	// 			->get();
-
-  //       $formattedLessonPlans = [];
-
-  //       foreach ($lessonPlansQuery as $lesson) {
-	// 				$lessonClassOutcomes = [];
-	// 				foreach ($classOutcomes as $outcome) {
-	// 					if ($outcome->lesson_plan_id == $lesson->lesson_plan_id) {
-	// 						$lessonClassOutcomes[] = [
-	// 							'id' => $outcome->id,
-	// 							'titles' => $outcome->titles,
-	// 							'description' => $outcome->description
-	// 						];
-	// 					}
-	// 				}
-
-	// 				$lessonBloomsTaxonomyLevels = [];
-	// 				foreach ($bloomsTaxonomyLevels as $bloomLevel) {
-	// 					if ($bloomLevel->lesson_plan_id == $lesson->lesson_plan_id) {
-	// 						$lessonBloomsTaxonomyLevels[] = [
-	// 							'id' => $bloomLevel->id,
-	// 							'title' => $bloomLevel->name
-	// 						];
-	// 					}
-	// 				}
-
-	// 				$lessonUnits = [];
-	// 				$processedUnitIds = [];
-	// 				foreach ($units as $unit) {
-	// 					if ($unit->lesson_plan_id == $lesson->lesson_plan_id) {								
-	// 						$unitBloomLevels = [];
-	// 						foreach ($units as $bloomUnit) {
-	// 							if ($bloomUnit->lesson_plan_id == $lesson->lesson_plan_id && 
-	// 								$bloomUnit->lesson_plan_units_id == $unit->lesson_plan_units_id) {
-	// 								$unitBloomLevels[] = [
-	// 									'id' => $bloomUnit->id,
-	// 									'title' => $bloomUnit->name
-	// 								];
-	// 							}
-	// 						}
-
-	// 						$lessonUnits[] = [
-	// 							'unitTitle' => $unit->unitTitle,
-	// 							'unitLearingOutcomes' => $unit->unitLearningOutcomes,
-	// 							'bloomsTaxonomyLevels' => $unitBloomLevels
-	// 						];
-
-	// 						$processedUnitIds[] = $unit->lesson_plan_units_id;	
-	// 					}
-	// 				}
-
-	// 				$formattedLessonPlans[] = [
-	// 					'lessonPlanId' => $lesson->lesson_plan_id,
-	// 					'details' => [
-	// 						'title' => $lesson->title,
-	// 						'learningOutcomes' => $lesson->learningOutcomes,
-	// 						'classOutcomes' => $lessonClassOutcomes,
-	// 						'bloomsTaxonomyLevels' => $lessonBloomsTaxonomyLevels,
-	// 						'units' => $lessonUnits
-	// 					]
-	// 				];
-  //       }
-
-  //       return $this->sendResponse($formattedLessonPlans, 'Lesson plans retrieved successfully.');
-
-  //   } catch (Exception $e) {
-  //       return $this->sendError('Forbidden', 403);
-  //   }
-	// }
+			if ($validator->fails()) {
+				return $this->sendError('Invalid Input', 403);
+			}
+			$courseId = $request->get('courseId');
+      $getAllLessonPlan = LessonPlanModel::getAllLessonPlans(Auth::User()->id);
+      return $this->sendResponse($getAllLessonPlan,'', 'array');
+    } catch (Exception $e) {
+        return $this->sendError('Forbidden', 403);
+    }
+	}
 
 	public function addLessonPlan(Request $request)
 	{
@@ -164,7 +55,7 @@ class LessonplanController extends BaseController
 		}
 		try {
 			$validator = Validator::make($request->all(), [
-				'lessonPlanId' => 'required',
+				'lessonPlanCourseSessionId' => 'required',
 				'classId' => 'required',
 			]);
 			if($validator->fails()) 
@@ -174,7 +65,7 @@ class LessonplanController extends BaseController
 			else
 			{
 				$existingLessonPlan = RoutineLessonPlanSession::where('routine_id', $request->classId)
-					->where('teacher_lesson_plan_course_session_id', $request->lessonPlanId)
+					->where('teacher_lesson_plan_course_session_id', $request->lessonPlanCourseSessionId)
 					->where('partial_status', 'c')
 					->first();
 
@@ -182,7 +73,7 @@ class LessonplanController extends BaseController
 						return $this->sendError('This lesson plan is already added to this routine', 400); 
 				} else {
 					$lessonplan = new RoutineLessonPlanSession();
-					$lessonplan->teacher_lesson_plan_course_session_id = $request->lessonPlanId;
+					$lessonplan->teacher_lesson_plan_course_session_id = $request->lessonPlanCourseSessionId;
 					$lessonplan->routine_id = $request->classId;
 					$lessonplan->client_id = Auth::user()->client_id;
 					$lessonplan->created_by = Auth::id();
@@ -214,7 +105,7 @@ class LessonplanController extends BaseController
 		}
 		try {
 			$validator = Validator::make($request->all(), [
-				'lessonPlanId' => 'required',
+				'lessonPlanCourseSessionId' => 'required',
 				'classId' => 'required',
 			]);
 			if($validator->fails()) 
@@ -223,7 +114,7 @@ class LessonplanController extends BaseController
 			}
 			else
 			{
-				$lessonplan = RoutineLessonPlanSession::where('teacher_lesson_plan_course_session_id', $request->lessonPlanId)
+				$lessonplan = RoutineLessonPlanSession::where('teacher_lesson_plan_course_session_id', $request->lessonPlanCourseSessionId)
             ->where('routine_id', $request->classId)
             ->first();
 
@@ -253,7 +144,7 @@ class LessonplanController extends BaseController
 		}
 		try {
 			$validator = Validator::make($request->all(), [
-				'lessonPlanId' => 'required',
+				'lessonPlanCourseSessionId' => 'required',
 				'classId' => 'required',
 			]);
 			if($validator->fails()) 
@@ -262,7 +153,7 @@ class LessonplanController extends BaseController
 			}
 			else
 			{
-				$lessonplan = RoutineLessonPlanSession::where('teacher_lesson_plan_course_session_id', $request->lessonPlanId)
+				$lessonplan = RoutineLessonPlanSession::where('teacher_lesson_plan_course_session_id', $request->lessonPlanCourseSessionId)
             ->where('routine_id', $request->classId)
             ->first();
 
@@ -299,7 +190,7 @@ class LessonplanController extends BaseController
 
     try {
 			$validator = Validator::make($request->all(), [
-					'lessonPlanId' => 'required',
+					'lessonPlanCourseSessionId' => 'required',
 					'classId' => 'required',
 					'incompleteReason' => 'required',
 			]);
@@ -308,7 +199,7 @@ class LessonplanController extends BaseController
 					return $this->sendError('Invalid Input', 403);
 			}
 
-			$lessonplan = RoutineLessonPlanSession::where('teacher_lesson_plan_course_session_id', $request->lessonPlanId)
+			$lessonplan = RoutineLessonPlanSession::where('teacher_lesson_plan_course_session_id', $request->lessonPlanCourseSessionId)
 					->where('routine_id', $request->classId)
 					->first();
 
