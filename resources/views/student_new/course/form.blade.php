@@ -49,7 +49,7 @@
           {{ __('adminstaticword.Course') }} {{ __('adminstaticword.Content') }}
         </a>
       </li>
-      @if(permissionCheck(['under_development','All Permission']))
+      @if(permissionCheck(['student_course_discussion','All Permission']))
         <li class="nav-item">
           <a href="{{route('student.course.discussions',$row->id)}}" class="nav-link {{ Nav::isResource('student/course/discussions') }}" role="tab">
             Discussions
