@@ -90,16 +90,23 @@
             <img src="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}" style="width:100%; height:auto;">
           </div>
           @elseif(in_array($ext,['pdf']))
-          <div class="mt-4 mb-2 float-end">
-            <a class="btn btn-label-primary" href="#" onclick="window.open('{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}', '_blank', 'fullscreen=yes'); return false;">View <i class="menu-icon tf-icons ti ti-search" aria-hidden="true"></i></a>
-          </div>
-          <div class="clearfix"></div>
-          <div class="card academy-content shadow-none border p-1">
-            <object data="{{ AWS_PATH_SHOW }}/course_content/{{ $course_structure_content_session->media_path }}" type="application/{{$ext}}" width="100%" height="800px">
+
+            @if(!empty($course_structure_content_session->media_path) && App\Helpers\ImageHelper::file_exists_check('course_content/'.$course_structure_content_session->media_path))
+            <div class="card academy-content shadow-none border p-1 mt-4">
+              <object data="{{ AWS_PATH_SHOW }}/course_content/{{ $course_structure_content_session->media_path }}" type="application/{{$ext}}" width="100%" height="800px">
+                <div class="text-center">
+                    <div class="mt-2 mb-2">Your browser does not support this content viewer. Please click on below View link</div>
+                    <a class="btn btn-label-primary" href="#" onclick="window.open('{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}', '_blank', 'fullscreen=yes'); return false;">View <i class="menu-icon tf-icons ti ti-search" aria-hidden="true"></i></a>  
+                </div>
+              </object>
+            </div>
+            @else
+            <div class="card academy-content shadow-none border p-1 mt-4">
               <img src="{{ asset('images/errors/obj404error.png') }}" alt="Login Limit Reached Illustration" class="d-block m-auto"><br>
-              <p class="text-center fs-4">File not found</p>
-            </object>
-          </div>
+                <p class="text-center fs-4">File not found</p>
+            </div>
+            @endif
+          
           @elseif(in_array($ext,['txt']))
           <div class="mt-4 mb-2 float-end">
             <a class="btn btn-label-primary" href="#" onclick="window.open('{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}', '_blank', 'fullscreen=yes'); return false;">View <i class="menu-icon tf-icons ti ti-search" aria-hidden="true"></i></a>
