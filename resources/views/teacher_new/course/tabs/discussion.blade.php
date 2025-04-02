@@ -8,7 +8,7 @@
             <small>All</small>
         </a>
         @if(permissionCheck(['filter_discussion_by_you','All Permission']) )
-            <a href="{{ route('teacher.discussion_forum.index', ['filter' => 'By You']) }}" 
+            <a href="{{ route('teacher.course.discussions', ['id' => $id, 'filter' => 'By You']) }}" 
                 class="btn rounded-pill {{ request('filter') == 'By You' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2 filter-btn">
                 <small>By You</small>
             </a>
