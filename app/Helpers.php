@@ -408,4 +408,11 @@ function formatTimeDifference($startDateTime, $endDateTime) {
         }
         return implode(' ', $formattedTime);
     }
-}
+  }
+
+  if (!function_exists('formatNumber')) {
+    function formatNumber($number)
+    {
+        return strpos($number, '.') !== false ? rtrim(rtrim($number, '0'), '.') : $number;
+    }
+  }
