@@ -181,6 +181,28 @@
         </tr>
         @endif
 
+      {{--  @if(permissionCheck(['bulkimport_course_student','All Permission'])) --}}
+
+        <tr>
+          <td><div class="ms-4">Profile Image</div></td>
+          <td class="text-center">
+            
+            {{-- @if(permissionCheck(['bulkimport_bulk_upload'])) --}}
+
+              <a type="button" class="btn btn-label-primary btn-sm waves-effect waves-light" href="{{route('bulkimport.profileImageUpload')}}" data-title="Bulk Import - Profile Image"><i class="ti ti-upload ti-sm"></i> Bulk Upload</a>
+
+          {{-- @endif --}}
+
+           
+
+          </td>
+          <td><b>Users</b></td>
+        </tr>
+
+       {{--  @endif --}}
+
+
+
         {{--@if(permissionCheck(['bulkimport_Student_Paper_Allocation','All Permission']))
         <tr>
           <td><div class="ms-4">Student Paper Allocation</div></td>
