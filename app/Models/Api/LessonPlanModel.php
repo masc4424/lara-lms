@@ -9,7 +9,7 @@ use DB;
 
 class LessonPlanModel extends Model
 {
-  public Static function getAllLessonPlans($userId)
+  public Static function getAllLessonPlans($userId,$mstCoursesId)
   {
     $lessonPlansCO = collect(DB::select("SELECT
         tlpc.teacher_lesson_plan_course_id,
@@ -29,7 +29,7 @@ class LessonPlanModel extends Model
       JOIN adm_tran_lesson_plan AS lp ON lp.lesson_plan_id = tlpcs.lesson_plan_id
       LEFT JOIN adm_tran_lesson_plan_cos AS lpc ON lpc.lesson_plan_id = lp.lesson_plan_id AND lpc.lesson_plan_units_id IS NULL
       LEFT JOIN adm_mst_co as co on co.co_id = lpc.co_id
-      WHERE tlpc.user_id = $userId")
+      WHERE tlpc.user_id = $userId AND tlpc.mst_courses_id = $mstCoursesId")
     );
 
     $lessonPlansBTL = collect(DB::select("SELECT 
@@ -48,7 +48,7 @@ class LessonPlanModel extends Model
       JOIN adm_tran_lesson_plan AS lp ON lp.lesson_plan_id = tlpcs.lesson_plan_id
       LEFT JOIN adm_tran_lesson_plan_blooms_taxonomy as lpbt on lpbt.lesson_plan_id =lp.lesson_plan_id and lpbt.lesson_plan_units_id is null
       LEFT JOIN adm_mst_blooms_taxonomy_level as btl on btl.blooms_taxonomy_level_id = lpbt.blooms_taxonomy_level_id
-      WHERE tlpc.user_id = $userId")
+      WHERE tlpc.user_id = $userId AND tlpc.mst_courses_id = $mstCoursesId")
     );
 
     $lessonPlansUnitsCO = collect(DB::select("SELECT
@@ -74,7 +74,7 @@ class LessonPlanModel extends Model
       JOIN adm_tran_lesson_plan_units as lpu on lpu.lesson_plan_id = lp.lesson_plan_id
       LEFT JOIN adm_tran_lesson_plan_cos AS lpc ON lpc.lesson_plan_id = lp.lesson_plan_id AND lpc.lesson_plan_units_id = lpu.lesson_plan_units_id
       LEFT JOIN adm_mst_co as co on co.co_id = lpc.co_id
-      WHERE tlpc.user_id = $userId")
+      WHERE tlpc.user_id = $userId AND tlpc.mst_courses_id = $mstCoursesId")
     );
 
     $lessonPlansUnitsBTL = collect(DB::select("SELECT
@@ -99,7 +99,7 @@ class LessonPlanModel extends Model
       JOIN adm_tran_lesson_plan_units as lpu on lpu.lesson_plan_id = lp.lesson_plan_id
       LEFT JOIN adm_tran_lesson_plan_blooms_taxonomy as lpbt on lpbt.lesson_plan_id =lp.lesson_plan_id and lpbt.lesson_plan_units_id = lpu.lesson_plan_units_id
       LEFT JOIN adm_mst_blooms_taxonomy_level as btl on btl.blooms_taxonomy_level_id = lpbt.blooms_taxonomy_level_id 
-      WHERE tlpc.user_id = $userId")
+      WHERE tlpc.user_id = $userId AND tlpc.mst_courses_id = $mstCoursesId")
     );
 
     $lessonPlansExams = collect(DB::select("SELECT
@@ -121,7 +121,7 @@ class LessonPlanModel extends Model
       JOIN adm_tran_lesson_plan AS lp ON lp.lesson_plan_id = tlpcs.lesson_plan_id
       LEFT JOIN adm_mst_examination_lesson_plan as elp ON elp.lesson_plan_id = lp.lesson_plan_id AND elp.is_active = 'y'
       LEFT JOIN adm_tran_examination as e ON e.examination_id = elp.examination_id
-      WHERE tlpc.user_id = $userId")
+      WHERE tlpc.user_id = $userId AND tlpc.mst_courses_id = $mstCoursesId")
     );
 
     $mergedData = $lessonPlansCO->groupBy('lesson_plan_id')->map(function ($coGroup) use ($lessonPlansBTL, $lessonPlansUnitsCO, $lessonPlansUnitsBTL, $lessonPlansExams) {
