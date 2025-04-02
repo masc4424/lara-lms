@@ -190,7 +190,7 @@ class CourseDiscussionController extends Controller
          
             return \Response::json(['html' => 'Your HTML content here']);
         } else {
-            if(!permissionCheck([' ','All Permission']))
+            if(!permissionCheck(['teacher_course_discussion','All Permission']))
             {
                 return redirect()->back()->withErrors(trans('flash.NoPermission'));
             }
