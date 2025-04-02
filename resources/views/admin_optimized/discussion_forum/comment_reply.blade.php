@@ -155,18 +155,20 @@
       </p>
 
     <!-- <small class="text-muted">Moupriya Das & 999 others</small> -->
-    <div class="d-flex align-items-center">
-        @if($discussion->totalLikes > 0)
-            @if(!empty($discussion->likerImage) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$discussion->likerImage))
-                <img src="{{AWS_PATH_SHOW}}/profile_img/{{$discussion->likerImage}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar" style="width:20px; height:20px">
-            @else
-                {!! default_user_profile_image($discussion->likerName[0],'avatar me-2 rounded-circle avatar_size','uploadedAvatar') !!}
+    @if(permissionCheck(['view_likers','All Permission']))
+        <div class="d-flex align-items-center">
+            @if($discussion->totalLikes > 0)
+                @if(!empty($discussion->likerImage) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$discussion->likerImage))
+                    <img src="{{AWS_PATH_SHOW}}/profile_img/{{$discussion->likerImage}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar" style="width:20px; height:20px">
+                @else
+                    {!! default_user_profile_image($discussion->likerName[0],'avatar me-2 rounded-circle avatar_size','uploadedAvatar') !!}
+                @endif
             @endif
-        @endif
-        <small class="text-body liked-users-{{ $discussion->forum_post_id }}">
-            {{ $discussion->likedUsersText }}
-        </small>
-    </div>
+            <small class="text-body liked-users-{{ $discussion->forum_post_id }}">
+                {{ $discussion->likedUsersText }}
+            </small>
+        </div>
+    @endif
 
 
     <hr />
@@ -178,7 +180,7 @@
                 data-forum-id="{{ $discussion->forum_post_id }}">
                 <small class="{{ $discussion->user_has_followed ? 'text-warning' : 'text-body' }}">{{ $discussion->user_has_followed ? 'Followed' : 'Follow' }}</small>
             </a>
-            @endif
+        @endif
             @if(permissionCheck(['like_post','All Permission']))
                 @if($discussion->user_has_liked)
                     <a href="javascript:void(0);" class="badge bg-label-warning me-3 p-2 px-3 like-btn_post rounded-pill" data-forum-id="{{ $discussion->forum_post_id }}">
@@ -339,7 +341,7 @@
                                     <i class="{{ $comment->user_has_liked ? 'fa fa-thumbs-up' : 'ti ti-thumb-up' }}"></i> Like <span class="like-count">{{ $comment->number_like }}</span>
                                 </a>
                             @endif
-                            @if(permissionCheck(['pin_comment','All Permission']))
+                            @if($discussion->created_by == Auth::id() || permissionCheck(['pin_comment','All Permission']))
                                 <a href="javascript:void(0);" 
                                     class="text-black me-3 pin-btn" 
                                     data-comment-id="{{ $comment->forum_post_comment_id }}">
@@ -449,15 +451,17 @@
                                                             <i class="{{ $reply->user_has_liked ? 'fa fa-thumbs-up' : 'ti ti-thumb-up' }}"></i> Like <span class="like-count">{{ $reply->number_like }}</span>
                                                         </a>
                                                     @endif
-                                                    <a href="javascript:void(0);" 
-                                                        class="text-black me-3 pin-btn" 
-                                                        data-comment-id="{{ $reply->forum_post_comment_id }}">
-                                                        @if($reply->is_pinned)
-                                                            <img src="{{ asset('images/discussion/pin.svg') }}" style="height:15px;"alt="pin">
-                                                        @else
-                                                            <img src="{{ asset('images/discussion/pin_blank.svg') }}" style="height:13px;"alt="pin">
-                                                        @endif     
-                                                    </a>
+                                                    @if($discussion->created_by == Auth::id() || permissionCheck(['pin_comment','All Permission']))
+                                                        <a href="javascript:void(0);" 
+                                                            class="text-black me-3 pin-btn" 
+                                                            data-comment-id="{{ $reply->forum_post_comment_id }}">
+                                                            @if($reply->is_pinned)
+                                                                <img src="{{ asset('images/discussion/pin.svg') }}" style="height:15px;"alt="pin">
+                                                            @else
+                                                                <img src="{{ asset('images/discussion/pin_blank.svg') }}" style="height:13px;"alt="pin">
+                                                            @endif     
+                                                        </a>
+                                                    @endif
                                                     <a href="javascript:void(0);" 
                                                         class="text-black me-3 speak-btn" 
                                                         data-comment="{{ $reply->comment }}">
@@ -560,15 +564,17 @@
                                                                                     <i class="{{ $subReply->user_has_liked ? 'fa fa-thumbs-up' : 'ti ti-thumb-up' }}"></i></i> Like <span class="like-count">{{ $subReply->number_like }}</span>
                                                                                 </a>
                                                                             @endif
-                                                                            <a href="javascript:void(0);" 
-                                                                                class="text-black me-3 pin-btn" 
-                                                                                data-comment-id="{{ $subReply->forum_post_comment_id }}">
-                                                                                @if($subReply->is_pinned)
-                                                                                    <img src="{{ asset('images/discussion/pin.svg') }}" style="height:15px;"alt="pin">
-                                                                                @else
-                                                                                    <img src="{{ asset('images/discussion/pin_blank.svg') }}" style="height:13px;"alt="pin">
-                                                                                @endif   
-                                                                            </a>
+                                                                            @if($discussion->created_by == Auth::id() || permissionCheck(['pin_comment','All Permission']))
+                                                                                <a href="javascript:void(0);" 
+                                                                                    class="text-black me-3 pin-btn" 
+                                                                                    data-comment-id="{{ $subReply->forum_post_comment_id }}">
+                                                                                    @if($subReply->is_pinned)
+                                                                                        <img src="{{ asset('images/discussion/pin.svg') }}" style="height:15px;"alt="pin">
+                                                                                    @else
+                                                                                        <img src="{{ asset('images/discussion/pin_blank.svg') }}" style="height:13px;"alt="pin">
+                                                                                    @endif   
+                                                                                </a>
+                                                                            @endif
                                                                             <a href="javascript:void(0);" 
                                                                                 class="text-black me-3 speak-btn" 
                                                                                 data-comment="{{ $subReply->comment }}">
@@ -667,15 +673,17 @@
                                                                                                             <i class="{{ $fourthReply->user_has_liked ? 'fa fa-thumbs-up' : 'ti ti-thumb-up' }}"></i> Like <span class="like-count">{{ $fourthReply->number_like }}</span>
                                                                                                         </a>
                                                                                                     @endif
-                                                                                                    <a href="javascript:void(0);" 
-                                                                                                        class="text-black me-3 pin-btn" 
-                                                                                                        data-comment-id="{{ $fourthReply->forum_post_comment_id }}">
-                                                                                                        @if($fourthReply->is_pinned)
-                                                                                                            <img src="{{ asset('images/discussion/pin.svg') }}" style="height:15px;"alt="pin">
-                                                                                                        @else
-                                                                                                            <img src="{{ asset('images/discussion/pin_blank.svg') }}" style="height:13px;"alt="pin">
-                                                                                                        @endif  
-                                                                                                    </a>
+                                                                                                    @if($discussion->created_by == Auth::id() || permissionCheck(['pin_comment','All Permission']))
+                                                                                                        <a href="javascript:void(0);" 
+                                                                                                            class="text-black me-3 pin-btn" 
+                                                                                                            data-comment-id="{{ $fourthReply->forum_post_comment_id }}">
+                                                                                                            @if($fourthReply->is_pinned)
+                                                                                                                <img src="{{ asset('images/discussion/pin.svg') }}" style="height:15px;"alt="pin">
+                                                                                                            @else
+                                                                                                                <img src="{{ asset('images/discussion/pin_blank.svg') }}" style="height:13px;"alt="pin">
+                                                                                                            @endif  
+                                                                                                        </a>
+                                                                                                    @endif
                                                                                                     <a href="javascript:void(0);" 
                                                                                                         class="text-black me-3 speak-btn" 
                                                                                                         data-comment="{{ $fourthReply->comment }}">
@@ -776,15 +784,17 @@
                                                                                                                                     <i class="{{ $fifthReply->user_has_liked ? 'fa fa-thumbs-up' : 'ti ti-thumb-up' }}"></i> Like <span class="like-count">{{ $fifthReply->number_like }}</span>
                                                                                                                                 </a>
                                                                                                                             @endif
-                                                                                                                            <a href="javascript:void(0);" 
-                                                                                                                                class="text-black me-3 pin-btn" 
-                                                                                                                                data-comment-id="{{ $fifthReply->forum_post_comment_id }}">
-                                                                                                                                @if($fifthReply->is_pinned)
-                                                                                                                                    <img src="{{ asset('images/discussion/pin.svg') }}" style="height:15px;"alt="pin">
-                                                                                                                                @else
-                                                                                                                                    <img src="{{ asset('images/discussion/pin_blank.svg') }}" style="height:13px;"alt="pin">
-                                                                                                                                @endif
-                                                                                                                            </a>
+                                                                                                                            @if($discussion->created_by == Auth::id() || permissionCheck(['pin_comment','All Permission']))
+                                                                                                                                <a href="javascript:void(0);" 
+                                                                                                                                    class="text-black me-3 pin-btn" 
+                                                                                                                                    data-comment-id="{{ $fifthReply->forum_post_comment_id }}">
+                                                                                                                                    @if($fifthReply->is_pinned)
+                                                                                                                                        <img src="{{ asset('images/discussion/pin.svg') }}" style="height:15px;"alt="pin">
+                                                                                                                                    @else
+                                                                                                                                        <img src="{{ asset('images/discussion/pin_blank.svg') }}" style="height:13px;"alt="pin">
+                                                                                                                                    @endif
+                                                                                                                                </a>
+                                                                                                                            @endif
                                         
                                                                                                                             <a href="javascript:void(0);" 
                                                                                                                                 class="text-black me-3 speak-btn" 
