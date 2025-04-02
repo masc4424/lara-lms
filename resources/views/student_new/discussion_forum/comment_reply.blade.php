@@ -440,17 +440,17 @@
                                                         data-comment="{{ $reply->comment }}">
                                                         <i class="fa fa-volume-up"></i>
                                                     </a>
-                                                    @if($comment->created_by == Auth::id() || $discussion->created_by == Auth::id() || permissionCheck(['comment_delete','All Permission']) || permissionCheck(['comment_edit','All Permission']))
+                                                    @if($reply->created_by == Auth::id() || $discussion->created_by == Auth::id() || permissionCheck(['comment_delete','All Permission']) || permissionCheck(['comment_edit','All Permission']))
                                                         <div class="dropdown">
                                                             <button class="btn p-0" type="button" data-bs-toggle="dropdown">
                                                                 <i class="fa fa-ellipsis-h"></i>
                                                             </button>
                                                             <ul class="dropdown-menu dropdown-menu-end">
-                                                                @if($comment->created_by == Auth::id() || permissionCheck(['comment_edit','All Permission']))
+                                                                @if($reply->created_by == Auth::id() || permissionCheck(['comment_edit','All Permission']))
                                                                     <li><a class="dropdown-item btn  waves-effect waves-light form-open editComment" href="javascript:void(0);" data-forum-id="{{ $reply->forum_post_id }}" 
                                                                     data-comment-id="{{ $reply->forum_post_comment_id }}"><i class="fa fa-pencil"></i> Edit</a></li>
                                                                 @endif  
-                                                                @if($comment->created_by == Auth::id() || $discussion->created_by == Auth::id() || permissionCheck(['comment_delete','All Permission']))
+                                                                @if($reply->created_by == Auth::id() || $discussion->created_by == Auth::id() || permissionCheck(['comment_delete','All Permission']))
                                                                     <li>
                                                                     <form class="form-delete" action="{{ route('student.discussion_forum.deleteComment') }}" method="POST" data-title="{{ $reply->comment }}">
                                                                         @csrf
@@ -544,17 +544,17 @@
                                                                                 data-comment="{{ $subReply->comment }}">
                                                                                 <i class="fa fa-volume-up"></i>
                                                                             </a>
-                                                                            @if($comment->created_by == Auth::id() || $discussion->created_by == Auth::id() || permissionCheck(['comment_delete','All Permission']) || permissionCheck(['comment_edit','All Permission']))
+                                                                            @if($subReply->created_by == Auth::id() || $discussion->created_by == Auth::id() || permissionCheck(['comment_delete','All Permission']) || permissionCheck(['comment_edit','All Permission']))
                                                                                 <div class="dropdown">
                                                                                     <button class="btn p-0" type="button" data-bs-toggle="dropdown">
                                                                                         <i class="fa fa-ellipsis-h"></i>
                                                                                     </button>
                                                                                     <ul class="dropdown-menu dropdown-menu-end">
-                                                                                        @if($comment->created_by == Auth::id() || permissionCheck(['comment_edit','All Permission']))
+                                                                                        @if($subReply->created_by == Auth::id() || permissionCheck(['comment_edit','All Permission']))
                                                                                             <li><a class="dropdown-item btn  waves-effect waves-light form-open editComment" href="javascript:void(0);" data-forum-id="{{ $subReply->forum_post_id }}" 
                                                                                             data-comment-id="{{ $subReply->forum_post_comment_id }}"><i class="fa fa-pencil"></i> Edit</a></li>
                                                                                         @endif 
-                                                                                        @if($comment->created_by == Auth::id() || $discussion->created_by == Auth::id() || permissionCheck(['comment_delete','All Permission']))       
+                                                                                        @if($subReply->created_by == Auth::id() || $discussion->created_by == Auth::id() || permissionCheck(['comment_delete','All Permission']))       
                                                                                             <li>
                                                                                                 <form class="form-delete" action="{{ route('student.discussion_forum.deleteComment') }}" method="POST" data-title="{{ $subReply->comment }}">
                                                                                                     @csrf
@@ -646,17 +646,17 @@
                                                                                                         data-comment="{{ $fourthReply->comment }}">
                                                                                                         <i class="fa fa-volume-up"></i>
                                                                                                     </a>
-                                                                                                    @if($comment->created_by == Auth::id() || $discussion->created_by == Auth::id() || permissionCheck(['comment_delete','All Permission']) || permissionCheck(['comment_edit','All Permission']))
+                                                                                                    @if($fourthReply->created_by == Auth::id() || $discussion->created_by == Auth::id() || permissionCheck(['comment_delete','All Permission']) || permissionCheck(['comment_edit','All Permission']))
                                                                                                         <div class="dropdown">
                                                                                                             <button class="btn p-0" type="button" data-bs-toggle="dropdown">
                                                                                                                 <i class="fa fa-ellipsis-h"></i>
                                                                                                             </button>
                                                                                                             <ul class="dropdown-menu dropdown-menu-end">
-                                                                                                                @if($comment->created_by == Auth::id() || permissionCheck(['comment_edit','All Permission']))
+                                                                                                                @if($fourthReply->created_by == Auth::id() || permissionCheck(['comment_edit','All Permission']))
                                                                                                                     <li><a class="dropdown-item btn  waves-effect waves-light form-open editComment" href="javascript:void(0);" data-forum-id="{{ $fourthReply->forum_post_id }}" 
                                                                                                                     data-comment-id="{{ $fourthReply->forum_post_comment_id }}"><i class="fa fa-pencil"></i> Edit</a></li>
                                                                                                                 @endif 
-                                                                                                                @if($comment->created_by == Auth::id() || $discussion->created_by == Auth::id() || permissionCheck(['comment_delete','All Permission']))                                                                                                                    
+                                                                                                                @if($fourthReply->created_by == Auth::id() || $discussion->created_by == Auth::id() || permissionCheck(['comment_delete','All Permission']))                                                                                                                    
                                                                                                                     <li>
                                                                                                                         <form class="form-delete" action="{{ route('student.discussion_forum.deleteComment') }}" method="POST" data-title="{{ $fourthReply->comment }}">
                                                                                                                             @csrf
@@ -748,17 +748,17 @@
                                                                                                                                 data-comment="{{ $fifthReply->comment }}">
                                                                                                                                 <i class="fa fa-volume-up"></i>
                                                                                                                             </a>
-                                                                                                                            @if($comment->created_by == Auth::id() || $discussion->created_by == Auth::id() || permissionCheck(['comment_delete','All Permission']) || permissionCheck(['comment_edit','All Permission']))
+                                                                                                                            @if($fifthReply->created_by == Auth::id() || $discussion->created_by == Auth::id() || permissionCheck(['comment_delete','All Permission']) || permissionCheck(['comment_edit','All Permission']))
                                                                                                                                 <div class="dropdown">
                                                                                                                                     <button class="btn p-0" type="button" data-bs-toggle="dropdown">
                                                                                                                                         <i class="fa fa-ellipsis-h"></i>
                                                                                                                                     </button>
                                                                                                                                     <ul class="dropdown-menu dropdown-menu-end">
-                                                                                                                                        @if($comment->created_by == Auth::id() || permissionCheck(['comment_edit','All Permission']))
+                                                                                                                                        @if($fifthReply->created_by == Auth::id() || permissionCheck(['comment_edit','All Permission']))
                                                                                                                                             <li><a class="dropdown-item btn  waves-effect waves-light form-open editComment" href="javascript:void(0);" data-forum-id="{{ $fifthReply->forum_post_id }}" 
                                                                                                                                             data-comment-id="{{ $fifthReply->forum_post_comment_id }}"><i class="fa fa-pencil"></i> Edit</a></li>
                                                                                                                                         @endif  
-                                                                                                                                        @if($comment->created_by == Auth::id() || $discussion->created_by == Auth::id() || permissionCheck(['comment_delete','All Permission']))
+                                                                                                                                        @if($fifthReply->created_by == Auth::id() || $discussion->created_by == Auth::id() || permissionCheck(['comment_delete','All Permission']))
                                                                                                                                             <li>
                                                                                                                                                 <form class="form-delete" action="{{ route('student.discussion_forum.deleteComment') }}" method="POST" data-title="{{ $fifthReply->comment }}">
                                                                                                                                                     @csrf
