@@ -430,32 +430,7 @@
                                             @endif
                                            <!-- Level 2 actions -->
                                            <span class="d-flex align-items-center mt-3" style="font-size:13px;">
-                                                    <a href="javascript:void(0);" 
-                                                        class="text-black me-3 replyPersonal" 
-                                                        data-forum-id="{{ $reply->forum_post_id }}" 
-                                                        data-comment-id="{{ $reply->forum_post_comment_id }}">
-                                                        <img src="{{ asset('images/discussion/reply.svg') }}" alt="reply">
-                                                            Reply
-                                                    </a>
-                                                    <a href="javascript:void(0);" 
-                                                        class="me-3  gap-1 like-btn {{ $reply->number_like > 0 ? 'badge bg-label-warning rounded-pill' : 'text-black' }}"
-                                                        data-comment-id="{{ $reply->forum_post_comment_id }}">
-                                                        <i class="{{ $reply->user_has_liked ? 'fa fa-thumbs-up' : 'ti ti-thumb-up' }}"></i> Like <span class="like-count">{{ $reply->number_like }}</span>
-                                                    </a>
-                                                    <a href="javascript:void(0);" 
-                                                        class="text-black me-3 pin-btn" 
-                                                        data-comment-id="{{ $reply->forum_post_comment_id }}">
-                                                        @if($reply->is_pinned)
-                                                            <img src="{{ asset('images/discussion/pin.svg') }}" style="height:15px;"alt="pin">
-                                                        @else
-                                                            <img src="{{ asset('images/discussion/pin_blank.svg') }}" style="height:13px;"alt="pin">
-                                                        @endif   
-                                                    </a>
-                                                    <a href="javascript:void(0);" 
-                                                        class="text-black me-3 speak-btn" 
-                                                        data-comment="{{ $reply->comment }}">
-                                                        <i class="fa fa-volume-up"></i>
-                                                    </a>
+                                                    
                                             @if(permissionCheck(['add_comment_reply','All Permission']))
                                                 <a href="javascript:void(0);" 
                                                     class="text-black me-3 replyPersonal" 
