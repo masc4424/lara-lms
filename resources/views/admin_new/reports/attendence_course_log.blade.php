@@ -87,7 +87,12 @@
 
           <td>{{$value->email}}</td>
       
-          <td><span class="badge  {{lebale_color[$value->status]}}">{{lable[$value->status]}}</span></td>
+          <td>
+              <span class="badge {{ lebale_color[$value->status]}}">
+                  {{ lable[$value->status] ?? 'N/A' }}
+              </span>
+          </td>
+
 
 
      
