@@ -101,13 +101,17 @@
           <div id="accordion{{ $unit_id }}" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
             <div class="accordion-body">
               <div class="row justify-content-center1">
-                <div class="d-flex flex-wrap gap-2 mb-4 mt-2">
-                  @foreach($blooms as $bloom)
-                    <span class="badge rounded-pill bg-label-secondary text-black">
-                      {{ $bloom->blooms_taxonomy_level_name }}
-                    </span>
-                  @endforeach
-                </div>
+                @if($blooms->isNotEmpty())
+                  <div class="d-flex flex-wrap gap-2 mb-4 mt-2">
+                    @foreach($blooms as $bloom)
+                      @if(!empty($bloom->blooms_taxonomy_level_name)) 
+                        <span class="badge rounded-pill bg-label-secondary text-black">
+                          {{ $bloom->blooms_taxonomy_level_name }}
+                        </span>
+                      @endif
+                    @endforeach
+                  </div>
+                @endif
                 <div class="col-md-12 mb-3">
                   <small >DESCRIPTION</small>
                 </div>

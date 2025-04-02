@@ -375,13 +375,13 @@ class LessonPlanController extends Controller
     $this->data['course'] = MstCourse::where('mst_courses_id', $mst_courses_id)->first();
     $this->data['lesson_plan'] = LessonPlan::find($lesson_plan_id);
     $this->data['lesson_plan_units_blooms'] = DB::table('adm_tran_lesson_plan_units as atlp')
-    ->join('adm_tran_lesson_plan_blooms_taxonomy as atlpbt', 'atlp.lesson_plan_units_id', '=', 'atlpbt.lesson_plan_units_id')
-    ->join('adm_mst_blooms_taxonomy_level as btl', 'atlpbt.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')
+    ->leftJoin('adm_tran_lesson_plan_blooms_taxonomy as atlpbt', 'atlp.lesson_plan_units_id', '=', 'atlpbt.lesson_plan_units_id')
+    ->leftJoin('adm_mst_blooms_taxonomy_level as btl', 'atlpbt.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')
     ->select(
         'atlp.lesson_plan_units_id',
         'atlp.unit_title as unit_name',
         'atlp.learning_outcome as description',
-        'btl.name as blooms_taxonomy_level_name'
+        DB::raw('COALESCE(btl.name, "") as blooms_taxonomy_level_name') // Handle NULL values
     )
     ->where('atlp.lesson_plan_id', $lesson_plan_id)
     ->get()
