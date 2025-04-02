@@ -27,6 +27,35 @@
             
         </div>
     </div>
+@elseif($discussions->isEmpty() && request('filter') == 'By You')
+    <div class="d-flex justify-content-between align-items-center mb-1">
+        <h5>Explore Discussions</h5>
+    </div>
+    <div class="d-inline">
+        <a href="{{ route('teacher.course.discussions', ['id' => $id, 'filter' => 'All']) }}" 
+            class="btn rounded-pill {{ request('filter', 'All') == 'All' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2">
+            <small>All</small>
+        </a>
+        @if(permissionCheck(['filter_discussion_by_you','All Permission']) )
+            <a href="{{ route('teacher.course.discussions', ['id' => $id, 'filter' => 'By You']) }}" 
+                class="btn rounded-pill {{ request('filter') == 'By You' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2 filter-btn">
+                <small>By You</small>
+            </a>
+        @endif
+
+        <a href="{{ route('teacher.course.discussions', ['id' => $id, 'filter' => 'Following']) }}" 
+            class="btn rounded-pill {{ request('filter') == 'Following' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2 filter-btn">
+            <small>Following</small>
+        </a>
+
+    </div>
+    <div class="card text-center mt-3">
+        <div class="card-body d-flex flex-column align-items-center justify-content-center pb-2">
+            <h5>No Discussion Found</h5>
+            <img src="{{ asset('images/discussion/no_follow.png') }}" alt="No followed discussions" class="img-fluid mb-4" style="width: 100px;">
+            
+        </div>
+    </div>
 @elseif($discussions->isEmpty())
     <div class="card text-center mt-3">
         <div class="card-body d-flex flex-column align-items-center justify-content-center mb-4">
