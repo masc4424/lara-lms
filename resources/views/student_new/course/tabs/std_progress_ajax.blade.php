@@ -87,8 +87,8 @@
                 <tr>
                   <td>{{$key}}</td>
                   <td>{{$val['qw']}}</td>
-                  <td style="width:12px">{{$val['qaat']}}</td>
-                  <td>{{$val['qwdm']}}</td>
+                  <td style="width:12px">{{ number_format($val['qaat'], 0)}}</td>
+                  <td>{{ number_format($val['qwdm'], 2) }}</td>
                 </tr>
 
                 
@@ -98,7 +98,7 @@
               <td class="fw-bold">Total</td>
               <td></td>
               <td style="width:12px"></td>
-              <td><b>{{$tot_wdg}}</b> (Grade NA)</td>
+              <td><b>{{ number_format($tot_wdg, 2) }}</b> (Grade NA)</td>
             </tbody>
           </table>
         </div>
