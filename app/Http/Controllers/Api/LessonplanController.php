@@ -15,6 +15,7 @@ use App\Models\Api\LessonPlanModel;
 use App\Models\Api\RoutineLessonPlanSession;
 use App\Models\Api\LessonPlanReason;
 use App\Models\Api\ExaminationModel;
+use App\Models\Api\CourseModel;
 
 class LessonplanController extends BaseController
 {
@@ -33,14 +34,15 @@ class LessonplanController extends BaseController
 	{
     try {
 			$validator = Validator::make($request->all(), [
-				'courseId' => 'nullable|integer|exists:adm_mst_courses,mst_courses_id'
+				'courseId' => 'required'
 			]);
 
 			if ($validator->fails()) {
 				return $this->sendError('Invalid Input', 403);
 			}
 			$courseId = $request->get('courseId');
-      $getAllLessonPlan = LessonPlanModel::getAllLessonPlans(Auth::User()->id);
+      $course = CourseModel::find($courseId);
+      $getAllLessonPlan = LessonPlanModel::getAllLessonPlans(Auth::User()->id,$course->mst_courses_id);
       return $this->sendResponse($getAllLessonPlan,'', 'array');
     } catch (Exception $e) {
         return $this->sendError('Forbidden', 403);
