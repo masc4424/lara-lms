@@ -71,7 +71,10 @@
             </button>
           </form>
         </div>
-        <small class="text-muted">3 Topics & 2 Quizzes</small>
+        <p class="text-muted">
+          {{ $PopQuizCount }} {{ $PopQuizCount == 1 ? 'Pop Quiz' : 'Pop Quizzes' }} &  
+          {{ $assesmentCount }} {{ $assesmentCount == 1 ? 'Assignment' : 'Assignments' }}
+        </p>
         @if($last_reason)
           <div class="card mb-3">
             <div class="card-body d-flex p-2 align-items-center gap-2">

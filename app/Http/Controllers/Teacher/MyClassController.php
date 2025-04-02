@@ -795,6 +795,8 @@ class MyClassController extends Controller
       $lesson = $this->data['lesson_plans'][0];
       $this->data['PopQuiz'] = ExamLessonPlan::getPopQuiz($lesson->lesson_plan_id);
       $this->data['assesment'] = ExamLessonPlan::getAssesment($lesson->lesson_plan_id);
+      $this->data['PopQuizCount'] = $this->data['PopQuiz']->count();
+      $this->data['assesmentCount'] = $this->data['assesment']->count();
     } else {
         $this->data['PopQuiz'] = null;
         $this->data['assesment'] = null;

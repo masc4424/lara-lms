@@ -119,9 +119,12 @@ class MyClassController extends Controller
                   $current_time = str_replace(':', '', date("H:i:s"));
                   $start_time = str_replace(':', '', $row->start_time);
                   $end_time = str_replace(':', '', $row->end_time);
-                  $lesson_plan_route = ($current_time > $start_time && $current_time < $end_time) 
-                  ? route('student.routine.live_lesson_plan', $row->routine_id) 
-                  : route('student.routine.pre_lesson_plan', $row->routine_id);
+                  if ($current_time > $start_time && $current_time < $end_time) {
+                    $lesson_plan_route = route('student.routine.live_lesson_plan', $row->routine_id);
+                  } else {
+                      $lesson_plan_route = route('student.routine.pre_lesson_plan', $row->routine_id);
+                  }
+
                   if ($row->routine_type == 'on') {
 
                     if(Carbon::parse($row->date)->isToday())

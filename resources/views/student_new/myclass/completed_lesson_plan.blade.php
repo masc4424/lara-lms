@@ -10,13 +10,13 @@ use Carbon\Carbon;
 <div class="d-flex justify-content-between align-items-center">
   <div class="row">
     <div class="d-flex justify-content-between">
-      <h5>
+      <h4>
         <a href="{{ route('student.myclass.completed.index') }}">
           <i class="ti ti-arrow-left text-black"></i>
         </a>  
         {{ \Carbon\Carbon::parse($routine_details->date)->format('d M, Y') }} at 
         {{ \Carbon\Carbon::parse($routine_details->start_time)->format('h:i A') }}
-      </h5>
+      </h4>
     </div>
     <div class="d-flex justify-content-between">
       <h6 class="mx-4 mt-xl-n3 text-muted">
