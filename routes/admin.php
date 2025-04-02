@@ -1524,7 +1524,9 @@ Route::middleware(['ip_block'])->group(function () {
 
                     Route::any('/CourseCriteriaList','BulkImportContoller@CourseCriteriaList')->name('bulkimport.CourseCriteriaList');
 
-                    Route::any('/profileImageUpload/{upload_row_count?}','BulkImportContoller@profileImageUpload')->name('bulkimport.profileImageUpload');
+                    // Route::any('/profileImageUpload/{upload_row_count?}','BulkImportContoller@profileImageUpload')->name('bulkimport.profileImageUpload');
+                    Route::any('/profileImageUpload','BulkImportContoller@profileImageUpload1')->name('bulkimport.profileImageUpload');
+
 
                 });
 

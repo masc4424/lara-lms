@@ -77,7 +77,7 @@ use App\AcademicStructModel;
 use App\CourseTypeModel;
 use App\Models\ActivityLog;
 
-
+use App\Helpers\ImageHelper;
  
 class BulkImportContoller extends Controller
 {
@@ -4377,5 +4377,41 @@ class BulkImportContoller extends Controller
       return view(theme_admin.'.bulk_import.profile_image_upload',$this->data);
     }
 
+    public function profileImageUpload1(Request $request)
+    {
+      if ($request->isMethod('post')) {
+        $request->validate([
+          'file' => 'required',
+          'file.*' => 'file|mimes:jpg,jpeg,png',
+        ]);
+
+        $files = $request->file('file');
+
+        if (!is_array($files)) {
+          $files = [$files];
+        }
+
+        foreach ($files as $file) {
+          $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+          $user = User::where('identification_number', $originalFilename)->first();
+
+          if ($user) {
+            $filename = ImageHelper::file_upload($file, 'profile_img', $user->user_img);
+
+            if ($filename) {
+              $user->update(['user_img' => $filename]);
+            } else {
+                return response()->json(['error' => 'Failed to upload image.'], 500);
+            }
+          } else {
+              return response()->json(['error' => 'No user found with identification number: ' . $originalFilename], 400);
+          }
+        }
+
+        return response()->json(['success' => 'Profile images uploaded successfully.']);
+      }
+
+      return view(theme_admin . '.bulk_import.profile_image_upload1');
+    }
 }
 
