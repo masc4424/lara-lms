@@ -140,16 +140,16 @@ class LessonPlanModel extends Model
         $unitBTL = $lessonPlansUnitsBTL->where('lesson_plan_units_id', $unit->lesson_plan_units_id)->filter(fn($item) => !is_null($item->blooms_taxonomy_level_id));
   
         return [
-            'unitTitle' => $unit->unit_title,
-            'unitLearingOutcomes' => $unit->learning_outcome,
+            'unitTitle' => (string)$unit->unit_title,
+            'unitLearingOutcomes' => (string)$unit->learning_outcome,
             'classOutcomes' => $unitClassOutcomes->map(fn($item) => [
-                'id' => $item->co_id,
-                'title' => $item->co_name,
-                'description' => $item->description,
+                'id' => (int)$item->co_id,
+                'title' => (string)$item->co_name,
+                'description' => (string)$item->description,
             ])->values(),
             'bloomsTaxonomyLevels' => $unitBTL->map(fn($item) => [
-                'id' => $item->blooms_taxonomy_level_id,
-                'title' => $item->btl_name,
+                'id' => (int)$item->blooms_taxonomy_level_id,
+                'title' => (string)$item->btl_name,
             ])->values(),
         ];
       });
@@ -157,34 +157,34 @@ class LessonPlanModel extends Model
       // Fetch Exams and Assignments
       $taskGroup = $lessonPlansExams->where('lesson_plan_id', $first->lesson_plan_id);
       $popQuizzes = $taskGroup->where('exam_type', 'q')->map(fn($item) => [
-          'id' => $item->examination_id,
-          'title' => $item->exam_name,
+          'id' => (int)$item->examination_id,
+          'title' => (string)$item->exam_name,
       ])->values();
   
       $assignments = $taskGroup->where('exam_type', 'a')->map(fn($item) => [
-          'id' => $item->examination_id,
-          'title' => $item->exam_name,
+          'id' => (int)$item->examination_id,
+          'title' => (string)$item->exam_name,
       ])->values();
   
       return [
-          'lessonPlanId' => $first->lesson_plan_id,
-          'lessonPlanCourseSessionId' => $first->teacher_lesson_plan_course_session_id,
+          'lessonPlanId' => (int)$first->lesson_plan_id,
+          'lessonPlanCourseSessionId' => (int)$first->teacher_lesson_plan_course_session_id,
           'details' => [
-              'title' => $first->module_title ?? "",
-              'learningOutcomes' => $first->learning_outcome ?? "",
-              'resourses' => $first->resource ?? "",
+              'title' => (string)$first->module_title ?? "",
+              'learningOutcomes' => (string)$first->learning_outcome ?? "",
+              'resourses' => (string)$first->resource ?? "",
               'classOutcomes' => $coGroup
                   ->filter(fn($item) => !is_null($item->co_id))
                   ->map(fn($item) => [
-                      'id' => $item->co_id,
-                      'title' => $item->co_name,
-                      'description' => $item->description,
+                      'id' => (int)$item->co_id,
+                      'title' => (string)$item->co_name,
+                      'description' => (string)$item->description,
                   ])->values(),
               'bloomsTaxonomyLevels' => $btlGroup
                   ->filter(fn($item) => !is_null($item->blooms_taxonomy_level_id))
                   ->map(fn($item) => [
-                      'id' => $item->blooms_taxonomy_level_id,
-                      'title' => $item->btl_name,
+                      'id' => (int)$item->blooms_taxonomy_level_id,
+                      'title' => (string)$item->btl_name,
                   ])->values(),
               'units' => $unitGroup->values(),
           ],

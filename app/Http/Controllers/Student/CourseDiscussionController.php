@@ -204,9 +204,12 @@ class CourseDiscussionController extends Controller
        
           return \Response::json(['html' => 'Your HTML content here']);
       } else {
-      
-          $this->data['tab_content'] = view(view_student.'.course.tabs.discussion', $this->data)->render();
-          return view(view_student.'.course.form', $this->data);
+        if(!permissionCheck(['student_course_discussion','All Permission']))
+        {
+            return redirect()->back()->withErrors(trans('flash.NoPermission'));
+        }
+        $this->data['tab_content'] = view(view_student.'.course.tabs.discussion', $this->data)->render();
+        return view(view_student.'.course.form', $this->data);
       }
   }
 

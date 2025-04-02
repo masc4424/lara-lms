@@ -55,7 +55,7 @@ class LessonplanController extends BaseController
 		}
 		try {
 			$validator = Validator::make($request->all(), [
-				'lessonPlanId' => 'required',
+				'lessonPlanCourseSessionId' => 'required',
 				'classId' => 'required',
 			]);
 			if($validator->fails()) 
@@ -65,7 +65,7 @@ class LessonplanController extends BaseController
 			else
 			{
 				$existingLessonPlan = RoutineLessonPlanSession::where('routine_id', $request->classId)
-					->where('teacher_lesson_plan_course_session_id', $request->lessonPlanId)
+					->where('teacher_lesson_plan_course_session_id', $request->lessonPlanCourseSessionId)
 					->where('partial_status', 'c')
 					->first();
 
@@ -73,7 +73,7 @@ class LessonplanController extends BaseController
 						return $this->sendError('This lesson plan is already added to this routine', 400); 
 				} else {
 					$lessonplan = new RoutineLessonPlanSession();
-					$lessonplan->teacher_lesson_plan_course_session_id = $request->lessonPlanId;
+					$lessonplan->teacher_lesson_plan_course_session_id = $request->lessonPlanCourseSessionId;
 					$lessonplan->routine_id = $request->classId;
 					$lessonplan->client_id = Auth::user()->client_id;
 					$lessonplan->created_by = Auth::id();
@@ -105,7 +105,7 @@ class LessonplanController extends BaseController
 		}
 		try {
 			$validator = Validator::make($request->all(), [
-				'lessonPlanId' => 'required',
+				'lessonPlanCourseSessionId' => 'required',
 				'classId' => 'required',
 			]);
 			if($validator->fails()) 
@@ -114,7 +114,7 @@ class LessonplanController extends BaseController
 			}
 			else
 			{
-				$lessonplan = RoutineLessonPlanSession::where('teacher_lesson_plan_course_session_id', $request->lessonPlanId)
+				$lessonplan = RoutineLessonPlanSession::where('teacher_lesson_plan_course_session_id', $request->lessonPlanCourseSessionId)
             ->where('routine_id', $request->classId)
             ->first();
 
@@ -144,7 +144,7 @@ class LessonplanController extends BaseController
 		}
 		try {
 			$validator = Validator::make($request->all(), [
-				'lessonPlanId' => 'required',
+				'lessonPlanCourseSessionId' => 'required',
 				'classId' => 'required',
 			]);
 			if($validator->fails()) 
@@ -153,7 +153,7 @@ class LessonplanController extends BaseController
 			}
 			else
 			{
-				$lessonplan = RoutineLessonPlanSession::where('teacher_lesson_plan_course_session_id', $request->lessonPlanId)
+				$lessonplan = RoutineLessonPlanSession::where('teacher_lesson_plan_course_session_id', $request->lessonPlanCourseSessionId)
             ->where('routine_id', $request->classId)
             ->first();
 
@@ -190,7 +190,7 @@ class LessonplanController extends BaseController
 
     try {
 			$validator = Validator::make($request->all(), [
-					'lessonPlanId' => 'required',
+					'lessonPlanCourseSessionId' => 'required',
 					'classId' => 'required',
 					'incompleteReason' => 'required',
 			]);
@@ -199,7 +199,7 @@ class LessonplanController extends BaseController
 					return $this->sendError('Invalid Input', 403);
 			}
 
-			$lessonplan = RoutineLessonPlanSession::where('teacher_lesson_plan_course_session_id', $request->lessonPlanId)
+			$lessonplan = RoutineLessonPlanSession::where('teacher_lesson_plan_course_session_id', $request->lessonPlanCourseSessionId)
 					->where('routine_id', $request->classId)
 					->first();
 
