@@ -1915,6 +1915,10 @@ class ScheduleExamSetupController extends Controller
       $from_role_id = $request->from_role_id;
       $assign_role_id = $request->role_id;
 
+      if (empty($assign_role_id) || empty($examination_id)) {
+        return DataTables::of([])->make(true);
+      }
+
       $result = DB::table('users')
       ->select('users.id','users.fname','users.lname','users.email')
       ->selectRaw("users.id as user_id,concat(users.fname,' ',if(users.mname,users.mname,' '),' ',users.lname) as name,users.email")
