@@ -60,12 +60,12 @@
 <form action="{{ route('bulkimport.profileImageUpload') }}" name="user-form" method="POST" id="user-form" enctype="multipart/form-data">
   @csrf
   <div class="col-12">
-    <div class="card mb-4">
+    <div class="card">
       <div class="card-body">
         <div class="dropzone needsclick" id="dropzone-multi">
           <div class="dz-message needsclick">
             Drop files here or click to upload
-            <span class="note needsclick">(You can only upload one file at once. Make a .zip file if you want to upload multiple files.)</span>
+            <span class="note needsclick">(You can upload 100 file at once.)</span>
           </div>
           <div class="fallback">
             <!-- <input name="attachment" type="file" /> -->
@@ -77,7 +77,7 @@
   </div>
   <div class="col-12">    
     <div class="demo-inline-spacing"> 
-      <button type="submit" class="btn btn-primary mt-3 waves-effect waves-light float-end publish-button" id="submit"> {{ __('adminstaticword.Upload') }}</button>
+      <button type="submit" class="btn btn-primary waves-effect waves-light float-end publish-button" id="submit"> {{ __('adminstaticword.Upload') }}</button>
     </div>
   </div>
 </form>
