@@ -68,13 +68,15 @@
 
                           </select>
                       </div>
-                      <div class="col-md-6 mb-2">
+                      @if(permissionCheck(['under_development','All Permission']))
+                        <div class="col-md-6 mb-2">
                           <label for="section_id">Section </label>
                           <select id="section_id" name="section_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="All">
                             <option value="">All</option>
 
                           </select>
-                      </div>
+                        </div>
+                      @endif
                   </div>
                   <div class="justify-content-center mt-3 text-center">
                       <a href="{{route('grading-certificate.gradebook.index')}}" class="btn btn-label-primary waves-effect">Reset</a>

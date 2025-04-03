@@ -19,6 +19,7 @@
 
         <div class="d-flex justify-content-between">
             <!-- Section Dropdown -->
+            @if(permissionCheck(['under_development','All Permission']))
                 <div id = "sectionDropdown" class="col-md-3 mt-3 mb-3">
                     <label for="selectedSection">Section<span class="text-danger mt-1">*</span></label>
                     <select id="selectedSection" name="selectedSection" class="form-select select2">
@@ -28,6 +29,7 @@
                         @endforeach
                     </select>
                 </div>
+                @endif
                 <div class="card col-md-4 pl-1" style="height: 39px; margin-top: 36px; width: 350px;">
                     <div class="d-flex mt-2">
                         <div class="d-flex justify-content-between gap-2">
