@@ -41,6 +41,7 @@ class GradeBookController extends Controller
         } 
 
         $this->data['id'] = $id;
+        // dd($this->data['id']);
         $this->data['row'] = Course::find($id);
         $this->data['title'] = __('adminstaticword.Gradebook');
         $this->data['custom_js'] = 'course_marking_scheme.js';
@@ -49,7 +50,8 @@ class GradeBookController extends Controller
         $this->data['programs'] = ProgramModel::getClientProgram();
         $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
         $this->data['courses'] = Course::getClientCourse();
-        $this->data['sections'] = SectionModel::getClientSection();
+        $this->data['sections'] = SectionModel::courseSection($id, $user_id);
+        // dd($this->data['sections']);
 
         $this->data['header_indexes'] = [];
 

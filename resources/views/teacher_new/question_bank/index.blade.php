@@ -149,7 +149,7 @@
           <th><input type="checkbox" name=""></th>
           <th>{{ __('adminstaticword.Question') }}</th>
           <th>{{ __('adminstaticword.Question') }} {{ __('adminstaticword.Type') }}</th>
-          <!-- <th>{{ __('adminstaticword.Status') }}</th> -->
+          <th>{{ __('adminstaticword.Status') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>
