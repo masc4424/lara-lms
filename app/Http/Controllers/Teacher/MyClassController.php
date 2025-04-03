@@ -563,7 +563,7 @@ class MyClassController extends Controller
               } else {
 
                 
-                 $btn .= '<a href="javascript:void(0)" class="btn btn-sm btn-icon text-secondary" data-title="'.$row->title.'"><i class="fa-solid fa-circle-arrow-up fa-2x"></i></a>';
+                 $btn .= '<span title="Class Not Conducted"><a href="javascript:void(0)" class="border-0 btn btn-sm btn-icon text-secondary disabled" data-title="'.$row->title.'"><i class="fa-solid fa-circle-arrow-up fa-2x"></i></a></span>';
                  
                  if(permissionCheck(['under_development','All Permission'])) {
                   $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" 
