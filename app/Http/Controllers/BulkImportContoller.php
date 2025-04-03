@@ -4359,30 +4359,29 @@ class BulkImportContoller extends Controller
       return view(theme_admin.'.bulk_import.course_criteria_list',$this->data);
     }
 
-    public function profileImageUpload(Request $request,$upload_row_count = null)
-    {
-      if($request->isMethod('post'))
-      {
-        dd($request->all());
-      }
-      $this->data[] = '';
-      if($upload_row_count != "")
-      {
-        $this->data['upload_row_count'] = $upload_row_count;
-      }
-      else
-      {
-        $this->data['upload_row_count'] = 10;
-      }
-      return view(theme_admin.'.bulk_import.profile_image_upload',$this->data);
-    }
+    // public function profileImageUpload(Request $request,$upload_row_count = null)
+    // {
+    //   if($request->isMethod('post'))
+    //   {
+    //     dd($request->all());
+    //   }
+    //   $this->data[] = '';
+    //   if($upload_row_count != "")
+    //   {
+    //     $this->data['upload_row_count'] = $upload_row_count;
+    //   }
+    //   else
+    //   {
+    //     $this->data['upload_row_count'] = 10;
+    //   }
+    //   return view(theme_admin.'.bulk_import.profile_image_upload',$this->data);
+    // }
 
-    public function profileImageUpload1(Request $request)
+    public function profileImageUpload(Request $request)
     {
       if ($request->isMethod('post')) {
         $request->validate([
-          'file' => 'required',
-          'file.*' => 'file|mimes:jpg,jpeg,png',
+          'file' => 'required|file|mimes:jpg,jpeg,png',
         ]);
 
         $files = $request->file('file');

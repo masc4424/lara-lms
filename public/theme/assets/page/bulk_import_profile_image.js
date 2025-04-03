@@ -42,64 +42,124 @@ $(function () {
 
     // validation
     $.validator.setDefaults({
-      submitHandler: function(form, event){
+      submitHandler: function(form, event) {
         event.preventDefault();
-        for(var instanceName in CKEDITOR.instances) {
-          CKEDITOR.instances[ instanceName ].updateElement();
-        }
-        //var formData = new FormData(document.getElementById("notification-form"));
-        var formData = new FormData(form);
-        myDropzone.files.forEach((file, index) => {
-            formData.append('file[]', file);
-        });
-        $.ajax({
-          url: $(form).attr('action'),
-          data: formData,
-          processData: false,
-          contentType: false,
-          type: 'POST',
-          success: function(response) {
-            
-            if(response.errors) {
-              $('#publish-button').prop('disabled', false);
+      
+        // Use FormData to submit files one by one to ensure correct filename association
+        const formAction = $(form).attr('action');
+        const totalFiles = myDropzone.files.length;
+        let processedCount = 0;
+        let successCount = 0;
+        let errorMessages = [];
+        let fileResults = {};
+        
+        // Disable submit button to prevent multiple submissions
+        $('#publish-button, #submit').prop('disabled', true);
+        
+        // Process each file individually with delay between requests
+        function processNextFile(index) {
+          if (index >= totalFiles) {
+            // All files processed
+            $('#publish-button, #submit').prop('disabled', false);            
+            if (errorMessages.length > 0) {
               Swal.fire({
                 title: 'Warning',
-                html:  ajaxError(response.errors),
+                html: errorMessages.join('<br>'),
                 icon: 'warning',
                 customClass: {
                   confirmButton: 'btn btn-primary'
                 },
                 buttonsStyling: false
               });
-            } else {
-              $('#user-form')[0].reset();
-              for (var instance in CKEDITOR.instances) {
-                CKEDITOR.instances[instance].setData('');
-              }
-              myDropzone.removeAllFiles(true);
-              $('#publish-button').prop('disabled', false);
+            } 
+            
+            if (successCount > 0) {
               Swal.fire({
-                title: response.success,
-                text:  response.success_details,
+                title: 'Success',
+                text: successCount + ' images were processed successfully.',
                 icon: 'success',
                 customClass: {
                   confirmButton: 'btn btn-primary'
                 },
                 buttonsStyling: false
-              }).then(function() {
-                if(response.success)
-                {
-                  // window.location = notificationUrl;
+              }).then(() => {
+                // Reset form only after confirmation
+                myDropzone.removeAllFiles(true);
+                $('#user-form')[0].reset();
+              });
+            }
+            
+            return;
+          }
+          
+          const file = myDropzone.files[index];
+          const formData = new FormData();
+          formData.append('_token', $('input[name="_token"]').val());
+          
+          // Clean filename before sending
+          const cleanFileName = file.name.trim();
+          
+          // Create a new clean File object
+          const cleanFile = new File([file], cleanFileName, {
+            type: file.type,
+            lastModified: file.lastModified
+          });
+          
+          formData.append('file', cleanFile);
+          
+          setTimeout(() => {
+            $.ajax({
+              url: formAction,
+              data: formData,
+              processData: false,
+              contentType: false,
+              type: 'POST',
+              success: function(response) {
+                processedCount++;
+                
+                const fileId = cleanFileName.split('.')[0];
+                fileResults[fileId] = response.success ? 'Success' : 'Failed';
+                
+                if (response.success) {
+                  successCount++;
                 }
                 
-              });
-            } 
-          },
-          error: function(XMLHttpRequest, textStatus, errorThrown) {
-            toastr.error("Something went wrong! Please try again");
-            $('#publish-button').prop('disabled', false);
-          }
-        });
+                if (response.errors) {
+                  if (Array.isArray(response.errors)) {
+                    errorMessages = errorMessages.concat(response.errors);
+                  } else {
+                    errorMessages.push(response.errors);
+                  }
+                }
+                
+                // Process next file with delay
+                setTimeout(() => processNextFile(index + 1), 500);
+              },
+              error: function(XMLHttpRequest) {
+                processedCount++;
+                
+                const fileId = cleanFileName.split('.')[0];
+                fileResults[fileId] = 'Error';
+                                
+                if (XMLHttpRequest.responseJSON && XMLHttpRequest.responseJSON.errors) {
+                  errorMessages.push('Error with file ' + cleanFileName + ': ' + XMLHttpRequest.responseJSON.errors);
+                } else {
+                  errorMessages.push('Error uploading file: ' + cleanFileName);
+                }
+                
+                setTimeout(() => processNextFile(index + 1), 500);
+              }
+            });
+          }, 500);
+        }
+        
+        // Start processing if there are files
+        if (totalFiles > 0) {
+          processNextFile(0);
+        } else {
+          toastr.error("Please select files to upload.");
+          $('#publish-button, #submit').prop('disabled', false);
+        }
       }
     });
 
