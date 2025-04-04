@@ -843,10 +843,20 @@ class BulkImportContoller extends Controller
       {
         return view(theme_admin.'.bulk_import.showuploadedData_course_criteria',$this->data);
       }
-      else if($slug== 'student_profile_image')
+      else if($slug == 'student_profile_image')
       {
+        $sourcePath = storage_path('app/temp/');
+        $destinationPath = public_path('lms_media/profile_img/');
+
+        $files = \File::files($sourcePath);
+        
+        foreach($files as $file) {
+          $fileName = basename($file);
+          \File::copy($file, $destinationPath . $fileName);
+        }
+        
         $this->data['title'] = __('adminstaticword.ShowFilesstudent_profile_image');
-        return view(theme_admin.'.bulk_import.showuploadedData_student_profile_image',$this->data);
+        return view(theme_admin.'.bulk_import.showuploadedData_student_profile_image', $this->data);
       }
       else
       {
@@ -910,7 +920,7 @@ class BulkImportContoller extends Controller
           if($is_update)
           {
             DB::commit();
-           
+            
             $validation_exicution = DB::select('call bullkUploadDataInTable('.$rand_number.')');
             if(ucfirst($slug) == 'Staff' || ucfirst($slug) == 'Teacher' || ucfirst($slug) == 'Student')
             {
