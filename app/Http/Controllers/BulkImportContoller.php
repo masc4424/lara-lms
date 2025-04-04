@@ -4445,7 +4445,7 @@ class BulkImportContoller extends Controller
 
             if ($request->hasFile('file')) {
                 $image = $request->file('file');
-                $filename = $image->getClientOriginalName();
+                $filename = $user->c1;
                 $filenameWithoutExt = pathinfo($filename, PATHINFO_FILENAME);
                 $extension = $image->getClientOriginalExtension();
                 $storedFilename = $filenameWithoutExt . '.' . $extension;
@@ -4487,6 +4487,18 @@ class BulkImportContoller extends Controller
             ->select('*')
             ->where('atbid.bulk_import_details_id', $id)
             ->first();
+
+        
+        $this->data['profile_img'] = NULL; 
+        if(isset($this->data['row']->c2)) {
+          $filename = $this->data['row']->c2;
+          $path = storage_path("app/temp/{$filename}");
+          if(file_exists($path)) {
+            $file = file_get_contents($path);
+            $type = pathinfo($path, PATHINFO_EXTENSION);
+            $this->data['profile_img'] = 'data:image/' . $type . ';base64,' . base64_encode($file);
+          }
+        }
 
         $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
             ->select('*')
