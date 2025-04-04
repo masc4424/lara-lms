@@ -623,7 +623,7 @@ class MyClassController extends Controller
               } else {
 
                 
-                 $btn .= '<a href="javascript:void(0)" class="btn btn-sm btn-icon text-secondary" data-title="'.$row->title.'"><i class="fa-solid fa-circle-arrow-up fa-2x"></i></a>';
+                 $btn .= '<span title="Class Not Conducted"><a href="javascript:void(0)" class="border-0 btn btn-sm btn-icon text-secondary disabled" data-title="'.$row->title.'"><i class="fa-solid fa-circle-arrow-up fa-2x"></i></a></span>';
                  
                   if (permissionCheck(['under_development', 'All Permission'])) {
                     if ($hasLessonPlan) {
@@ -735,11 +735,11 @@ class MyClassController extends Controller
     }
   }
 
-  public function completed_form(Request $request)
-  {
-    $formHtml = view(view_teacher . '.myclass.completed_view_location_form')->render();
-    return response()->json(['html' => $formHtml, 'action' => route('teacher.myclass.completed.view_location')]);
-  }
+  // public function completed_form(Request $request)
+  // {
+  //   $formHtml = view(view_teacher . '.myclass.completed_view_location_form')->render();
+  //   return response()->json(['html' => $formHtml, 'action' => route('teacher.myclass.completed.view_location')]);
+  // }
 
   public function play_recording(Request $request, $routine_id = null, $omp_transaction_id = null)
   {
@@ -1059,7 +1059,8 @@ class MyClassController extends Controller
         if ($updated) {
           $routine_lesson_plan_session_id = $session->routine_lesson_plan_session_id;
           $exam_type = 'null';
-          $result = DB::select('CALL lessonplan_routine_assign_teacher_student(?, ?)', [$routine_lesson_plan_session_id, $exam_type]);
+          $exam_id = 0;
+          $result = DB::select('CALL lessonplan_routine_assign_teacher_student(?, ?, ?)', [$routine_lesson_plan_session_id, $exam_type, $exam_id]);
 
           if ($result) {
               return response()->json(['status' => 'success', 'message' => 'Routine marked as complete and teacher-student assigned.']);
@@ -1083,7 +1084,8 @@ class MyClassController extends Controller
     try {
       $routine_lesson_plan_session_id = $session->routine_lesson_plan_session_id;
       $exam_type = 'null';
-      $result = DB::select('CALL lessonplan_routine_assign_teacher_student(?, ?)', [$routine_lesson_plan_session_id, $exam_type]);
+      $exam_id = 0;
+      $result = DB::select('CALL lessonplan_routine_assign_teacher_student(?, ?, ?)', [$routine_lesson_plan_session_id, $exam_type, $exam_id]);
 
       if ($result) {
           return response()->json(['status' => 'success', 'message' => 'Assignment Allocation complete']);
@@ -1307,9 +1309,10 @@ class MyClassController extends Controller
     $session = RoutineLessonPlanSession::where('routine_id', $routine_id)->first();
     $routine_lesson_plan_session_id = $session->routine_lesson_plan_session_id;
     $exam_type = 'q';
+    $exam_id = 0;
 
     try {
-      $result = DB::select('CALL lessonplan_routine_assign_teacher_student(?, ?)', [$routine_lesson_plan_session_id, $exam_type]);
+      $result = DB::select('CALL lessonplan_routine_assign_teacher_student(?, ?, ?)', [$routine_lesson_plan_session_id, $exam_type, $exam_id]);
 
       if ($result) {
           return response()->json(['status' => 'success', 'message' => 'Quiz started']);
