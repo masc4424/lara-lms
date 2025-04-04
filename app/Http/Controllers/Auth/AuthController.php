@@ -271,24 +271,29 @@ class AuthController extends Controller
     public function googleSignin()
     {
         return Socialite::driver('google')->redirect();
-    }
+    }  
 
-    public function googleCallback(Request $request){
-        $googleUser = Socialite::driver('google')->user();
-        dd($googleUser);
-        // Find or create the user
-        $user = User::updateOrCreate(
-            ['email' => $googleUser->getEmail()],
-            [
-                'name' => $googleUser->getName(),
-                'google_id' => $googleUser->getId(),
-                'password' => bcrypt('password'), // Dummy password
-            ]
-        );
 
-        Auth::login($user);
-
-        return redirect('/dashboard');
+    public function googleCallback()
+    {
+        try 
+        {
+            // Get the user information from Google
+            $user = Socialite::driver('google')->user(); 
+            // Check if the user already exists in the database
+            $existingUser = User::where('email', $user->email)->first();
+            if ($existingUser) {
+                // Log the user in if they already exist
+                Auth::login($existingUser);
+                return redirect('/dashboard');
+            } else {
+                return redirect()->route('login')->with('error', 'Invalid auth state')
+                    ->with('errorDetail', 'Invalid login credentials');
+            }
+        } catch (Throwable $e) {
+            return redirect('/')->with('error', 'Google authentication failed.');
+        }
+        
     }
 
 

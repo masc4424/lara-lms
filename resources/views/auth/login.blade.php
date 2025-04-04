@@ -168,16 +168,18 @@ $met = App\Setting::first();
                     </div>
                   </form>
 
-                  <div class="mb-2 mt-2">
-                    <a href="{{route('microsoftSignin')}}" class="btn btn-outline-dark w-100  waves-effect font-sans">
-                      <img src="https://learn.microsoft.com/en-us/entra/identity-platform/media/howto-add-branding-in-apps/ms-symbollockup_mssymbol_19.png" class="me-2">Sign in with Microsoft 
-                    </a>
-                  </div>
+                  <div class="d-flex">
+                    <div class="mb-2 mt-2">
+                      <a href="{{route('microsoftSignin')}}" class="btn btn-outline-dark w-100  waves-effect font-sans">
+                        <img src="https://learn.microsoft.com/en-us/entra/identity-platform/media/howto-add-branding-in-apps/ms-symbollockup_mssymbol_19.png" class="me-2">Sign in with Microsoft 
+                      </a>
+                    </div>
 
-                  <div class="mb-2 mt-2">
-                    <a href="{{route('googleSignin')}}" class="btn btn-outline-dark w-100  waves-effect font-sans">
-                      <img src="https://learn.microsoft.com/en-us/entra/identity-platform/media/howto-add-branding-in-apps/ms-symbollockup_mssymbol_19.png" class="me-2">Sign in with Google 
-                    </a>
+                    <div class="mb-2">
+                      <a href="{{route('googleSignin')}}" class="btn waves-effect font-sans">
+                        <img src="{{ url('/images/google/g1.png') }}" class="me-2 w-100">
+                      </a>
+                    </div>
                   </div>
 
 
