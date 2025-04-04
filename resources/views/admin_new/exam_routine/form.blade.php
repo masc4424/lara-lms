@@ -52,7 +52,7 @@
 
                 
 
-                <select id="term_id" name="term_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Shedule') }}">
+                <select id="term_id" name="term_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Schedule') }}">
                   <option value="">{{ __('adminstaticword.Schedule') }}</option>
                   @foreach($term_list as $value)
                   <option @if(old('term_id') == $value->term_id) {{ 'selected' }} @endif value="{{$value->term_id}}">{{$value->term_name}}</option>
