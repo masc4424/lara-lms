@@ -33,14 +33,16 @@
       </div>
     </div>
     <div class="d-flex gap-3">
-      <div>
-        <select id="section_id" name="section_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select a section" data-next-url="{{route('ajax.getStudentBySection')}}" data-next-id="student_id">
-          <option value="">Select a section</option>
-          @foreach($sections as $section)
-            <option value="{{$section->section_id}}">{{$section->name}}</option>
-          @endforeach
-        </select>
-      </div>
+      @if(permissionCheck(['under_development','All Permission']))
+        <div>
+          <select id="section_id" name="section_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select a section" data-next-url="{{route('ajax.getStudentBySection')}}" data-next-id="student_id">
+            <option value="">Select a section</option>
+            @foreach($sections as $section)
+              <option value="{{$section->section_id}}">{{$section->name}}</option>
+            @endforeach
+          </select>
+        </div>
+      @endif
       @if(permissionCheck(['teacher_custom_marks_bulk_upload','All Permission']))
         <a href="javascript:(0)" class="btn btn-primary waves-effect waves-light h-75"><i class="ti ti-upload me-1"></i> {{ __('adminstaticword.Bulk') }} upload marks</a>
       @endif

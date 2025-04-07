@@ -51,6 +51,10 @@ class DiscussionController extends Controller
         $startDate = $request->input('start_on', '');
         $endDate = $request->input('end_at', '');
         $topics = $request->input('topics', ''); 
+        $isAdvancedSearch = !empty($request->input('creator')) || 
+                   !empty($request->input('start_on')) || 
+                   !empty($request->input('end_at')) || 
+                   !empty($request->input('topics'));
 
     
         $query = ForumPost::select('adm_forum_post.*', 'users.full_name as created_by_name', 'users.user_img')
@@ -178,7 +182,8 @@ class DiscussionController extends Controller
                 'selectedCreator' => $selectedCreator,
                 'startDate' => $startDate,
                 'endDate' => $endDate,
-                'topics' => $topics
+                'topics' => $topics,
+                'isAdvancedSearch' => $isAdvancedSearch
             ])->render();
         }
         return view(theme_admin . '.discussion_forum.index', [
@@ -188,7 +193,8 @@ class DiscussionController extends Controller
             'selectedCreator' => $selectedCreator,
             'startDate' => $startDate,
             'endDate' => $endDate,
-            'topics' => $topics
+            'topics' => $topics,
+            'isAdvancedSearch' => $isAdvancedSearch
     
     
         ]);
