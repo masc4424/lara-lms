@@ -56,26 +56,36 @@
     </ul>
 </div>
 @endif
-<div class="row mt-sm-n4">
-  <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">Student Profile Image</h5>
+<form action="{{ route('bulkimport.profileImageUpload', ['slug' => $slug]) }}" name="user-form" method="POST" id="user-form" enctype="multipart/form-data">
+  @csrf
+  <div class="row mt-sm-n4">
+    <div class="col-12">
+      <!-- <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-start flex-md-row flex-column gap-4 mb-3">
+        <a href="{{ route('bulkimport.index') }}" class="show-listView"><i class="fas fa-arrow-left text-muted"></i></a>
+        <h5 class="card-header">Student Profile Image</h5>
+          <div class="demo-inline-spacing d-flex justify-content-md-between"> 
+            <button type="submit" class="btn btn-primary waves-effect waves-light float-end publish-button" id="submit"> {{ __('adminstaticword.Upload') }}</button>
+          </div>
+      </div> -->
+      <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+        <div class="d-flex justify-content-start gap-2">
+          <a href="{{ route('bulkimport.index') }}" class="show-listView"><i class="fas fa-arrow-left text-muted"></i></a>
+          <h5 class="card-header">Student Profile Image</h5>
+        </div>
+      
         <div class="demo-inline-spacing"> 
           <button type="submit" class="btn btn-primary waves-effect waves-light float-end publish-button" id="submit"> {{ __('adminstaticword.Upload') }}</button>
         </div>
+      </div>
     </div>
   </div>
-</div>
-
-<form action="{{ route('bulkimport.profileImageUpload') }}" name="user-form" method="POST" id="user-form" enctype="multipart/form-data">
-  @csrf
   <div class="col-12">
     <div class="card">
       <div class="card-body">
         <div class="dropzone needsclick" id="dropzone-multi">
           <div class="dz-message needsclick">
             Drop files here or click to upload
-            <span class="note needsclick">(You can upload 100 file at once.)</span>
+            <span class="note needsclick">(You can upload only one zip file at once.)</span>
           </div>
           <div class="fallback">
             <!-- <input name="attachment" type="file" /> -->
