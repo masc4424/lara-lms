@@ -16,6 +16,7 @@ $(function () {
             language: {
                 searchPlaceholder: "Search " + page.toLowerCase() + " here",
             },
+            searching: false,
             columns: [
                 { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
                 { data: 'name', name: 'name' },

@@ -17,6 +17,7 @@ $(function () {
         searchPlaceholder: "Search here",
         search: ""
       },
+      searching: false,
       buttons: [
         {
           extend: 'collection',

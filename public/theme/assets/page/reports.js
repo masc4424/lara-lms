@@ -24,6 +24,7 @@ $(function () {
       language: {
         searchPlaceholder: "Search "+title.toLowerCase().replace('today&#039;s', "today's") +" here",
       },
+      searching: false,
       buttons: [
         {
           extend: 'collection',
