@@ -77,7 +77,7 @@ use App\AcademicStructModel;
 use App\CourseTypeModel;
 use App\Models\ActivityLog;
 
-
+use App\Helpers\ImageHelper;
  
 class BulkImportContoller extends Controller
 {
@@ -493,7 +493,7 @@ class BulkImportContoller extends Controller
       {
       
 
-        if($slug== 'course_master' || $slug == 'active_course' || $slug=='holiday' || $slug=='question' || $slug=='exam_attendance_upload' || $slug=='schedule_student' || $slug=='exam_attendance_upload' || $slug=='course_student' || $slug=='student_register' || $slug=='course_criteria')
+        if($slug== 'course_master' || $slug == 'active_course' || $slug=='holiday' || $slug=='question' || $slug=='exam_attendance_upload' || $slug=='schedule_student' || $slug=='exam_attendance_upload' || $slug=='course_student' || $slug=='student_register' || $slug=='course_criteria' || $slug=='student_profile_image')
         {
           $rs = DB::table('adm_tran_bulk_import_details as t1')
           ->join("adm_tran_bulk_import_header as t2",'t2.bulk_import_header_id','=','t1.bulk_import_header_id')
@@ -630,6 +630,10 @@ class BulkImportContoller extends Controller
             elseif($row->slug == 'course_criteria')
             {
               $btn.= '<a href="'.route('bulkimport.bulkEdit_course_criteria', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+            }
+            elseif($row->slug == 'student_profile_image')
+            {
+              $btn.= '<a href="" class="btn btn-sm btn-icon item-edit d-none"><i class="text-primary ti ti-pencil"></i></a>';
             }
             else
             {
@@ -834,6 +838,11 @@ class BulkImportContoller extends Controller
       else if($slug=='course_criteria')
       {
         return view(theme_admin.'.bulk_import.showuploadedData_course_criteria',$this->data);
+      }
+      else if($slug== 'student_profile_image')
+      {
+        $this->data['title'] = __('adminstaticword.ShowFilesstudent_profile_image');
+        return view(theme_admin.'.bulk_import.showuploadedData_student_profile_image',$this->data);
       }
       else
       {
@@ -1188,7 +1197,10 @@ class BulkImportContoller extends Controller
     {
       return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Course Criteria Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
     }
-
+    elseif($slug == 'student_profile_image' )
+    {
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Student Profile Image']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+    }
     
 
 
@@ -4359,23 +4371,140 @@ class BulkImportContoller extends Controller
       return view(theme_admin.'.bulk_import.course_criteria_list',$this->data);
     }
 
-    public function profileImageUpload(Request $request,$upload_row_count = null)
-    {
-      if($request->isMethod('post'))
-      {
-        dd($request->all());
-      }
-      $this->data[] = '';
-      if($upload_row_count != "")
-      {
-        $this->data['upload_row_count'] = $upload_row_count;
-      }
-      else
-      {
-        $this->data['upload_row_count'] = 10;
-      }
-      return view(theme_admin.'.bulk_import.profile_image_upload',$this->data);
-    }
+    // public function profileImageUpload(Request $request,$upload_row_count = null)
+    // {
+    //   if($request->isMethod('post'))
+    //   {
+    //     dd($request->all());
+    //   }
+    //   $this->data[] = '';
+    //   if($upload_row_count != "")
+    //   {
+    //     $this->data['upload_row_count'] = $upload_row_count;
+    //   }
+    //   else
+    //   {
+    //     $this->data['upload_row_count'] = 10;
+    //   }
+    //   return view(theme_admin.'.bulk_import.profile_image_upload',$this->data);
+    // }
 
+    // public function profileImageUpload(Request $request)
+    // {
+    //   if ($request->isMethod('post')) {
+    //     $request->validate([
+    //       'file' => 'required|file|mimes:jpg,jpeg,png',
+    //     ]);
+
+    //     $files = $request->file('file');
+
+    //     if (!is_array($files)) {
+    //       $files = [$files];
+    //     }
+
+    //     foreach ($files as $file) {
+    //       $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+    //       $user = User::where('identification_number', $originalFilename)->first();
+
+    //       if ($user) {
+    //         $filename = ImageHelper::file_upload($file, 'profile_img', $user->user_img);
+
+    //         if ($filename) {
+    //           $user->update(['user_img' => $filename]);
+    //         } else {
+    //             return response()->json(['error' => 'Failed to upload image.'], 500);
+    //         }
+    //       } else {
+    //           return response()->json(['error' => 'No user found with identification number: ' . $originalFilename], 400);
+    //       }
+    //     }
+
+    //     return response()->json(['success' => 'Profile images uploaded successfully.']);
+    //   }
+
+    //   return view(theme_admin . '.bulk_import.profile_image_upload1');
+    // }
+
+
+
+    // public function profileImageUpload(Request $request, $slug)
+    // {
+    //   $this->data['slug'] = $slug;
+
+    //   if ($request->isMethod('post')) {
+    //     $request->validate([
+    //         'file' => 'required|file|mimes:zip|max:51200', // ZIP file max 50MB
+    //     ]);
+
+    //     $file = $request->file('file');
+        
+    //     $filename = ImageHelper::extractImages($file, 'student_profile_image');
+
+    //     if (!$filename) {
+    //         return response()->json(['error' => 'Failed to extract images.'], 500);
+    //     }
+
+    //     DB::table('adm_tran_bulk_import_header')->insert([
+    //       'module_name' => $slug,
+    //       'file_name' => $filename,
+    //       'status' => 3,
+    //       'created_by' => Auth::user()->id,
+    //       'client_id' => Auth::user()->client_id,
+    //     ]);
+
+    //     return response()->json(['success' => 'ZIP file uploaded and images extracted successfully.']);
+    //   }
+
+    //   return view(theme_admin . '.bulk_import.profile_image_upload1', $this->data);
+    // }
+
+    public function profileImageUpload(Request $request, $slug)
+    {
+      $this->data['slug'] = $slug;
+
+      if ($request->isMethod('post')) {
+        $request->validate([
+          'file' => 'required|file|mimes:zip',
+        ]);
+
+        $file = $request->file('file');
+        
+        $result = ImageHelper::extractImages($file, 'student_profile_image');
+
+        if (!$result) {
+            return response()->json(['error' => 'Failed to extract images.'], 500);
+        }
+
+        // Insert bulk import header record
+        $headerID = DB::table('adm_tran_bulk_import_header')->insertGetId([
+            'module_name' => $slug,
+            'file_name' => $result['zip_filename'],
+            'status' => 3,
+            'created_by' => Auth::user()->id,
+            'client_id' => Auth::user()->client_id,
+        ]);
+
+        // Insert each extracted file into the bulk import header details
+        foreach ($result['extracted_files'] as $file) {
+          DB::table('adm_tran_bulk_import_details')->insert([
+            'bulk_import_header_id' => $headerID,
+            'c1' => $file['filename_without_ext'],
+            'c2' => $file['filename_with_ext'],
+            'created_by' => Auth::user()->id,
+          ]);
+        }
+
+        return response()->json([
+          'success' => 'ZIP file uploaded successfully.',
+          'redirect_url' => route('bulkimport.index')
+        ]);
+      
+      }
+      return view(theme_admin . '.bulk_import.profile_image_upload1', $this->data);
+    }
 }
+
+
+
+
 

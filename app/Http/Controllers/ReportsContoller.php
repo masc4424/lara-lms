@@ -1462,15 +1462,16 @@ ON
         JOIN (
             select
             c.examination_id,
-            COUNT(aes.student_id) AS espacted_student,
-            COUNT(aes.start_time) AS attending_student,
-            COUNT(aes.end_at) AS complted_student
+            COUNT(CASE WHEN u.user_type = 's' THEN aes.student_id END) AS espacted_student,
+            COUNT(CASE WHEN u.user_type = 's' AND aes.start_time IS NOT NULL THEN aes.start_time END) AS attending_student,
+            COUNT(CASE WHEN u.user_type = 's' AND aes.end_at IS NOT NULL THEN aes.end_at END) AS complted_student
             
             FROM
             adm_tran_examination AS c
         JOIN adm_tran_assign_exam_student AS aes
         ON
             aes.examination_id = c.examination_id
+            JOIN users AS u ON u.id = aes.student_id
         WHERE
             c.client_id = ".Auth::User()->client_id." AND now() >= c.end_at
         GROUP BY
