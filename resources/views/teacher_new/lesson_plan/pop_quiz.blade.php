@@ -19,7 +19,16 @@
         <div class="card border shadow-none">
           <div class="card-body">
             <div class="d-flex justify-content-between">
-              <span class="badge btn bg-label-info mb-2">{{ $val->pop_quiz_duration != null ? $val->pop_quiz_duration : 0 }} mins</span>
+              <span class="badge btn bg-label-info mb-2">
+                @php $duration_type = ""; @endphp
+                @if($val->validity_type == "m")
+                  @php $duration_type = "Min(s)"; @endphp
+                @elseif($val->validity_type == "d")
+                  @php $duration_type = "Day(s)"; @endphp
+                @elseif($val->validity_type == "h")
+                  @php $duration_type = "Hours(s)"; @endphp
+                @endif
+                {{ $val->validity != null ? $val->validity : 0 }} {{$duration_type}}</span>
               <div class="d-flex justify-content-end gap-2">
                   <a href="{{route('teacher.lesson_plan.assignQuestionSelection', [$mst_courses_id, $lesson_plan_id, $val->examination_id])}}" class="text-black"><i class="ti ti-pencil"></i></a>
                   <a href="javascript:void(0);" class="text-black"><i class="ti ti-trash"></i></a>

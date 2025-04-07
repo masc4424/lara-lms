@@ -434,6 +434,7 @@ class LessonPlanController extends Controller
     if($tab == "pop_quiz"){
 
       $this->data['getPopQuiz'] = ExamLessonPlan::getPopQuiz($lesson_plan_id);
+      //dd($this->data['getPopQuiz']);
 
       $this->data['tab_page'] = view(view_teacher.'.lesson_plan.pop_quiz', $this->data)->render();
     } else {
@@ -954,7 +955,7 @@ class LessonPlanController extends Controller
   public function assignQuestionSelection(Request $request, $mst_courses_id, $lesson_plan_id, $examination_id = null, $type = null)
   {
     //dd($examination_id);
-    $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id','ec.examination_configuration_id')->where('adm_tran_examination.examination_id', $examination_id)->first();
+    $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id','ec.examination_configuration_id')->join('adm_mst_examination_lesson_plan as elp', 'elp.examination_id','adm_tran_examination.examination_id')->where('adm_tran_examination.examination_id', $examination_id)->first();
 
     $examination_configuration_id = $this->data['per_info']->examination_configuration_id;
     $examination_configuration_details_id = $this->data['per_info']->examination_configuration_details_id;
@@ -1227,13 +1228,15 @@ class LessonPlanController extends Controller
       try {
         
           $courseSubject=[
-            'pop_quiz_status'=>'c',
-            'pop_quiz_duration' => $request->duration,
+            'status'=>'c',
+            'validity_type' => 'm',
+            'validity' => $request->duration,
+            'status' => 'y',
             'client_id'=>Auth::User()->client_id,
             'created_by'=>Auth::User()->id
           ];
        
-        $ExaminationQuestionId = ExaminationModel::where('examination_id',$examination_id)->update($courseSubject);
+        $ExaminationQuestionId = ExamLessonPlan::where('examination_id',$examination_id)->update($courseSubject);
 
         if($ExaminationQuestionId)
         {
@@ -2266,7 +2269,7 @@ class LessonPlanController extends Controller
     $client_id = Auth::user()->client_id;
     $user_id = Auth::user()->id;
     try { 
-      $pendingQuiz = ExaminationModel::join('adm_mst_examination_lesson_plan as elp','elp.examination_id','adm_tran_examination.examination_id')->where(['elp.lesson_plan_id' => $lesson_plan_id, 'adm_tran_examination.pop_quiz_status' => 'p','elp.client_id' => Auth::user()->client_id, 'elp.exam_type' => 'q'])->first();
+      $pendingQuiz = ExaminationModel::join('adm_mst_examination_lesson_plan as elp','elp.examination_id','adm_tran_examination.examination_id')->where(['elp.lesson_plan_id' => $lesson_plan_id, 'elp.status' => 'p','elp.client_id' => Auth::user()->client_id, 'elp.exam_type' => 'q'])->first();
       //dd($pendingQuiz);
       if(isset($pendingQuiz) && !empty($pendingQuiz)){
         return redirect()->route('teacher.lesson_plan.assignQuestionSelection', [$mst_course_id, $lesson_plan_id, $pendingQuiz->examination_id]);
@@ -2274,7 +2277,7 @@ class LessonPlanController extends Controller
       
       DB::beginTransaction();      
       // One configuration will be set predefined statically for POP Quiz.
-      $checkConfig = ExaminationConfigurationModel::where(['is_pop_quiz' => 'y', 'client_id' => 1])->first(); 
+      $checkConfig = ExaminationConfigurationModel::where(['is_pop_quiz' => 'y', 'client_id' => 1])->first();
       
       if(!empty($checkConfig)){
 
@@ -2292,7 +2295,8 @@ class LessonPlanController extends Controller
           'exam_type'=>'q',
           'name'=>'Quiz '.$name,
           'client_id'=>Auth::User()->client_id,
-          'created_by'=>Auth::User()->id
+          'created_by'=>Auth::User()->id,
+          'is_lesson_plan' => 'y'
         ];
 
     		//Insert exam data and return insert id

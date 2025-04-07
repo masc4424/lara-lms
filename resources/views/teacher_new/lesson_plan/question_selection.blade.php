@@ -30,7 +30,7 @@
           {{csrf_field()}}
           <div class="d-flex gap-2">
             <div class="form-group">              
-              <input type="number" name="duration" value="{{$per_info->pop_quiz_duration}}" class="form-control" placeholder="Duration (in mins)" min="1" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" required>
+              <input type="number" name="duration" value="{{$per_info->validity}}" class="form-control" placeholder="Duration (in mins)" min="1" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" required>
             </div> 
             <div class="form-group">
               <input type="hidden" name="examination_id" value="{{$per_info->examination_id}}">
