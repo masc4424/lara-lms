@@ -637,7 +637,7 @@ class MyClassController extends Controller
     $this->data['routine_id'] = $routine_id;
 
     $lesson_plan_id = $this->data['lesson_plans']->isNotEmpty() ? $this->data['lesson_plans']->first()->lesson_plan_id : null;
-
+    $pop_quizzes = ''; $assessments = '';
     if ($lesson_plan_id) {
       $client_id = Auth::user()->client_id;
 
@@ -649,7 +649,7 @@ class MyClassController extends Controller
             'adm_mst_examination_lesson_plan.client_id' => $client_id,
             'adm_mst_examination_lesson_plan.exam_type' => 'q'
         ])
-        ->select('e.name', 'e.examination_id', 'e.pop_quiz_status', 'e.pop_quiz_duration', 
+        ->select('e.name', 'e.examination_id', 'adm_mst_examination_lesson_plan.status', 'adm_mst_examination_lesson_plan.validity', 'adm_mst_examination_lesson_plan.validity_type',
             DB::raw('COUNT(eq.examination_question_id) as total_questions'))
         ->groupBy('e.examination_id')
         ->get();
