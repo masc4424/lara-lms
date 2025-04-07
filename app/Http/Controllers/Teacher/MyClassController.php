@@ -1058,7 +1058,7 @@ class MyClassController extends Controller
 
         if ($updated) {
           $routine_lesson_plan_session_id = $session->routine_lesson_plan_session_id;
-          $exam_type = 'null';
+          $exam_type = 0;
           $exam_id = 0;
           $result = DB::select('CALL lessonplan_routine_assign_teacher_student(?, ?, ?)', [$routine_lesson_plan_session_id, $exam_type, $exam_id]);
 
@@ -1083,7 +1083,7 @@ class MyClassController extends Controller
 
     try {
       $routine_lesson_plan_session_id = $session->routine_lesson_plan_session_id;
-      $exam_type = 'null';
+      $exam_type = 0;
       $exam_id = 0;
       $result = DB::select('CALL lessonplan_routine_assign_teacher_student(?, ?, ?)', [$routine_lesson_plan_session_id, $exam_type, $exam_id]);
 

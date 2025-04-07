@@ -18,5 +18,18 @@ INSERT INTO `adm_mst_examination_configuration_details` (`examination_configurat
 
 ALTER TABLE `adm_client_settings_value`
 ADD `activity_log_enable` enum('y','n') NOT NULL DEFAULT 'y' AFTER `enable_s3_configuration`,
+
 ADD `activity_log_enable_with_third_party_api_enable` enum('y','n') NOT NULL DEFAULT 'n' AFTER `activity_log_enable`,
+
 ADD `lesson_plan_assesment_quiz_assign_student_manually` enum('y','n') NOT NULL DEFAULT 'n' AFTER `activity_log_enable_with_third_party_api_enable`;
+
+ALTER TABLE `adm_mst_examination_lesson_plan` CHANGE `validity_type` `validity_type` ENUM('d','h','m') CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT 'd=day,h=hour,m=minute';
+
+ALTER TABLE `adm_tran_examination` ADD `is_lesson_plan` ENUM('y','n') NOT NULL DEFAULT 'n' AFTER `has_manual_submit`;
+
+ALTER TABLE adm_tran_examination
+DROP COLUMN pop_quiz_duration,
+DROP COLUMN pop_quiz_status;
+
+ALTER TABLE adm_mst_examination_configuration
+DROP COLUMN is_pop_quiz;
