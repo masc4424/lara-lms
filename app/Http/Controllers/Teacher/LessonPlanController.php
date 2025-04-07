@@ -562,7 +562,8 @@ class LessonPlanController extends Controller
 
           'publish_time' => $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null,
     			'client_id'=>Auth::User()->client_id,
-          'created_by'=>Auth::User()->id
+          'created_by'=>Auth::User()->id,
+          'is_lesson_plan' => 'y'
     		];
 
     		//Insert exam data and return insert id
@@ -782,7 +783,8 @@ class LessonPlanController extends Controller
 
           'publish_time' => $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null,
     			'client_id'=>Auth::User()->client_id,
-          'created_by'=>Auth::User()->id
+          'created_by'=>Auth::User()->id,
+          'is_lesson_plan' => 'y'
     		];
       
         //Insert exam data and return insert id

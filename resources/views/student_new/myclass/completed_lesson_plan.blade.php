@@ -59,7 +59,18 @@ use Carbon\Carbon;
               <div class="card shadow-none border">
                 <div class="card-body">
                   <div class="d-flex justify-content-between">
-                    <span class="badge btn bg-label-info mb-2">{{ $quiz->pop_quiz_duration != null ? $quiz->pop_quiz_duration : 0 }} mins</span>
+
+                    @php $duration_type = ""; @endphp
+                    @if($quiz->validity_type == "m")
+                      @php $duration_type = "Min(s)"; @endphp
+                    @elseif($quiz->validity_type == "d")
+                      @php $duration_type = "Day(s)"; @endphp
+                    @elseif($quiz->validity_type == "h")
+                      @php $duration_type = "Hours(s)"; @endphp
+                    @endif
+                    </span>
+
+                    <span class="badge btn bg-label-info mb-2">{{ $quiz->validity != null ? $quiz->validity : 0 }} {{$duration_type}}</span>
                   </div>
                   <h6 class="card-title">{{ $quiz->name}}</h6>
                   <span class="mb-1"><i class="text-primary ti ti-book mb-1"></i> {{ $quiz->total_questions }} questions</span>
