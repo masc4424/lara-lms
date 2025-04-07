@@ -186,7 +186,8 @@
           <td><div class="ms-4">Student Profile Image</div></td>
           <td class="text-center">
             <!-- <a type="button" class="btn btn-label-primary btn-sm waves-effect waves-light" href="{{route('bulkimport.profileImageUpload')}}" data-title="Bulk Import - Profile Image"><i class="ti ti-upload ti-sm"></i> Bulk Upload</a> -->
-            <a type="button" class="btn btn-label-primary btn-sm waves-effect waves-light" href="{{route('bulkimport.profileImageUpload')}}" data-title="Bulk Import - Profile Image"><i class="ti ti-upload ti-sm"></i> Bulk Upload</a>
+            <a type="button" class="btn btn-label-primary btn-sm waves-effect waves-light" href="{{route('bulkimport.profileImageUpload', 'student_profile_image')}}" data-title="Bulk Import - Profile Image"><i class="ti ti-upload ti-sm"></i> Bulk Upload</a>
+            <!-- <a href="{{route('bulkimport.showimportfiles','student_profile_image')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a> -->
           </td>
           <td><b>Users</b></td>
         </tr>

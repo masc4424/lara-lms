@@ -6,6 +6,8 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\URL;
 use App\Setting;
+use Illuminate\Http\Request;
+use ZipArchive;
 
 class ImageHelper
 {
@@ -245,6 +247,84 @@ class ImageHelper
     $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
     curl_close($ch);
     return $http_code == 200;
+  }
+
+  // public function extractImages(Request $request)
+  // {
+  //     $request->validate([
+  //         'zip_file' => 'required|mimes:zip',
+  //     ]);
+
+  //     $zipFile = $request->file('zip_file');
+  //     $zipPath = $zipFile->storeAs('temp', $zipFile->getClientOriginalName());
+
+  //     $zip = new ZipArchive;
+  //     $fullPath = storage_path('app/' . $zipPath);
+  //     $extractPath = storage_path('app/extracted_images/');
+
+  //     if ($zip->open($fullPath) === TRUE) {
+  //         // Extract only images
+  //         for ($i = 0; $i < $zip->numFiles; $i++) {
+  //             $filename = $zip->getNameIndex($i);
+  //             $ext = pathinfo($filename, PATHINFO_EXTENSION);
+              
+  //             if (in_array(strtolower($ext), ['jpg', 'jpeg', 'png', 'gif', 'webp'])) {
+  //                 $zip->extractTo($extractPath, $filename);
+  //             }
+  //         }
+  //         $zip->close();
+  //         return response()->json(['message' => 'Images extracted successfully!']);
+  //     } else {
+  //         return response()->json(['error' => 'Failed to open ZIP file'], 500);
+  //     }
+  // }
+
+  public static function extractImages($file)
+  {
+    // Get the original filename and create a timestamp for unique storage
+    $timestamp = time();
+    $storedFilename = $timestamp . '.zip';
+    
+    // Store the ZIP file temporarily
+    $zipPath = $file->storeAs('temp', $storedFilename);
+    $fullPath = storage_path('app/' . $zipPath);
+    
+    // Set exact extraction path
+    $extractPath = storage_path('app/temp/');
+    
+    $extractedFiles = [];
+    
+    $zip = new ZipArchive;
+    if ($zip->open($fullPath) === TRUE) {
+      for ($i = 0; $i < $zip->numFiles; $i++) {
+        $filename = $zip->getNameIndex($i);
+        $ext = pathinfo($filename, PATHINFO_EXTENSION);
+        
+        if (!empty($ext) && in_array(strtolower($ext), ['jpg', 'jpeg', 'png', 'gif', 'webp'])) {
+          $fileContent = $zip->getFromIndex($i);
+          $baseName = basename($filename);
+          
+          if (file_put_contents($extractPath . '/' . $baseName, $fileContent)) {
+            $filenameWithoutExtension = pathinfo($baseName, PATHINFO_FILENAME);
+            $extractedFiles[] = [
+                'filename_without_ext' => $filenameWithoutExtension,
+                'filename_with_ext' => $baseName
+            ];
+          }
+        }
+      }
+        
+      $zip->close(); 
+      
+      unlink($fullPath);
+
+      return [
+        'zip_filename' => $storedFilename,
+        'extracted_files' => $extractedFiles
+      ];
+    } else {
+        return false;
+    }
   }
     
 }

@@ -35,8 +35,17 @@ class GradeBookController extends Controller
         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
         $this->data['gd_scheme'] = MarkingSchemeHeader::where(['client_id' => Auth::User()->client_id])->count();
+        $course_id = $request->input('course_id');
+        // dd($course_id);
+        $this->data['instructors'] = DB::table('adm_trn_course_user')
+        ->join('users', 'adm_trn_course_user.user_id', '=', 'users.id')
+        ->where('adm_trn_course_user.course_id', $course_id)
+        ->select('users.full_name', 'users.id as user_id', 'adm_trn_course_user.*')
+        ->get();
+        $instructor_id = optional($this->data['instructors']->first())->user_id;
+        // dd($instructor_id);
         
-        $this->data['sections'] = SectionModel::getClientSection();
+        $this->data['sections'] = SectionModel::courseSection($course_id, $instructor_id);
 
         $this->data['header_indexes'] = [];
 
