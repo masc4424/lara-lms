@@ -29,7 +29,7 @@ $(function () {
       dom: '<"card-header flex-column flex-md-row py-2"<"head-label text-center">><"row align-items-baseline"<"col-sm-12 col-md-4 d-flex justify-content-start"f><"col-sm-12 col-md-4 d-flex justify-content-center"<"custom-span">><"col-sm-12 col-md-4 d-flex justify-content-end"<"dt-action-buttons text-end pt-3 pt-md-0"B>>>t<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
       displayLength: 25,  
       lengthMenu: [25, 50, 75, 100, 200],
-      searching:true,
+      searching:false,
       bLengthChange:true,
       language: {
         searchPlaceholder: "Search courses here"
