@@ -13,7 +13,7 @@ class ClientAppController extends Controller
     public function indexapplist()
     {
         $title = 'App List';
-        return view(view_admin . '.sso_login.index_sso', compact('title'));
+        return view(theme_admin . '.app_list.index_app_list', compact('title'));
     }
     public function fetchAppList(Request $request)
     {
@@ -33,7 +33,7 @@ class ClientAppController extends Controller
     public function create()
     {
         $title = 'Create App';
-        return view(view_admin . '.sso_login.create_app_sso', compact('title'));
+        return view(theme_admin . '.app_list.create_app', compact('title'));
     }
 
     public function registerClientApp(Request $request)
