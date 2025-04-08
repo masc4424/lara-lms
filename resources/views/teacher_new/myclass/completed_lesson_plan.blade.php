@@ -55,10 +55,10 @@ use Carbon\Carbon;
         @endif
         @if($session->partial_status !== 'c')
           <a href="javascript:void(0)" class="btn bg-label-primary waves-effect waves-light form-open" data-action="{{route('teacher.myclass.lesson_plan.routine_incomplete', ['routine_id' => $routine_id])}}" data-title="Routine Partially Complete">
-            Change Comment
+            {{ __('adminstaticword.Change') }} {{ __('adminstaticword.Comment') }}
           </a>
           <button class="btn btn-success mark-complete-btn" data-routine-id="{{ $routine_id }}">
-            Mark as complete
+            {{ __('adminstaticword.Markascomplete') }}
           </button>
         @endif
       </div>
@@ -202,7 +202,7 @@ use Carbon\Carbon;
                       <span class="text-black"><i class="ti ti-book mb-1 text-primary"></i> {{$val->total_marks}} marks</span>
                       <div class="mt-2 d-flex gap-2 align-items-center">
                         <a href="{{ route('myexams.questionPaperTemplate',[$val->examination_id,'woa']) }}" class="btn btn-label-primary flex-fill w-100">
-                          <small>Details</small>
+                          <small>{{ __('adminstaticword.Detail') }}</small>
                         </a>
                         <a href="{{ route('teacher.myclass.completed.assignment_result', ['id' => $val->examination_id, 'routine_id' => $routine_id]) }}" class="btn btn-primary flex-fill w-100">
                           <small>Results</small>
@@ -233,7 +233,7 @@ use Carbon\Carbon;
                   <span class="mb-1"><i class="text-primary ti ti-book mb-1"></i> {{ $quiz->total_questions }} questions</span>
                   <div class="mt-2 d-flex gap-2 align-items-center">
                     <a href="{{ route('myexams.questionPaperTemplate',[$quiz->examination_id,'woa']) }}" data-action="{{ route('teacher.lesson_plan.add_lesson_modal_view', ['routine_id' => $routine_id]) }}" class="btn btn-label-primary flex-fill w-100 side_modal_open"><i class="ti ti-eye"></i> 
-                      <small>Details</small>
+                      <small>{{ __('adminstaticword.Detail') }}</small>
                     </a>
                     <a href="javascript:void(0)" class="btn btn-primary w-100 flex-fill my_class_first_modal lesson_quiz" data-action="" data-title="Revision Quiz for Thermodynamics & Kinetic Energy">Start</a>
                   </div>

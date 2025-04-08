@@ -203,7 +203,7 @@ class LessonPlanController extends Controller
           }
         }
 
-        $lessonPlanCourse = LessonPlanCourse::where('mst_courses_id', $mst_courses_id)->where('client_id', Auth::User()->client_id)->first();
+        $lessonPlanCourse = LessonPlanCourse::where('mst_courses_id', $mst_courses_id)->where('client_id', Auth::User()->client_id)->where('created_by', Auth::User()->id)->first();
 
         if ($lessonPlanCourse) {
           $lessonPlanSession = [
