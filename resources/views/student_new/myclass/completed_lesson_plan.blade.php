@@ -102,7 +102,7 @@ use Carbon\Carbon;
                       <h6 class="card-title">{{$val->name}}</h6>
                       <span class="text-black"><i class="ti ti-book mb-1 text-primary"></i> {{$val->total_marks}} marks</span>
                       <div class="mt-2 gap-2 align-items-center">
-                        <form class="pre-process-examination" name="pre_process_examination" method="post" action="{{ route('myexams.preprocessing', ['slug' => str_slug($val->name), 'id' => $val->examination_id]) }}">
+                        <form class="pre-process-examination" name="pre_process_examination" method="post" action="{{ route('myexams.preprocessing', ['slug' => str_slug($val->name), 'id' => $val->examination_id,'custom_param' => $val->examination_lesson_plan_id]) }}">
                           @csrf
                           <div class="text-right mt-0">
                             <button type="submit" name="processed_examination" class="btn btn-primary flex-fill w-100">

@@ -649,7 +649,7 @@ class MyClassController extends Controller
             'adm_mst_examination_lesson_plan.client_id' => $client_id,
             'adm_mst_examination_lesson_plan.exam_type' => 'q'
         ])
-        ->select('e.name', 'e.examination_id', 'adm_mst_examination_lesson_plan.status', 'adm_mst_examination_lesson_plan.validity', 'adm_mst_examination_lesson_plan.validity_type',
+        ->select('e.name', 'e.examination_id', 'adm_mst_examination_lesson_plan.status', 'adm_mst_examination_lesson_plan.validity', 'adm_mst_examination_lesson_plan.validity_type','adm_mst_examination_lesson_plan.examination_lesson_plan_id',
             DB::raw('COUNT(eq.examination_question_id) as total_questions'))
         ->groupBy('e.examination_id')
         ->get();
@@ -667,7 +667,8 @@ class MyClassController extends Controller
           ->select(
               'e.name', 'e.examination_id', 
               'adm_mst_examination_lesson_plan.validity_type', 
-              'adm_mst_examination_lesson_plan.validity', 
+              'adm_mst_examination_lesson_plan.validity'
+              ,'adm_mst_examination_lesson_plan.examination_lesson_plan_id',
               DB::raw('COUNT(eq.examination_question_id) as total_questions'), 
               DB::raw('ROUND(ecd.total_marks) as total_marks')
           )
@@ -677,6 +678,8 @@ class MyClassController extends Controller
 
     $this->data['PopQuiz'] = $pop_quizzes;
     $this->data['assesment'] = $assessments;
+
+    //dd($this->data);
 
     return view(view_student.'.myclass.completed_lesson_plan',$this->data);  
   }
