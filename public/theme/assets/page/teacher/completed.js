@@ -19,13 +19,13 @@ $(function () {
               searchPlaceholder: "Search classes here",
           },
           columns: [
-              { data: 'class_name', name: 'class_name', width: '20%' },
-              { data: 'status', name: 'status', width: '20%' },
-              { data: 'class_type', name: 'class_type', width: '15%' },
-              { data: 'program', name: 'program', width: '15%' },
-              { data: 'schedule', name: 'schedule', width: '15%' },
-              { data: 'time', name: 'time', width: '15%' },
-              { data: 'action', name: 'action', width: '15%', orderable: false, searchable: false, className: "text-center" }
+            { data: 'class_name', name: 'class_name', width: '5%' },
+            { data: 'status', name: 'status', width: '5%' },
+            { data: 'class_type', name: 'class_type', width: '5%' },
+            { data: 'program', name: 'program', width: '5%' },
+            { data: 'schedule', name: 'schedule', width: '5%' },
+            { data: 'time', name: 'time', width: '5%' },
+            { data: 'action', name: 'action', width: '5%', orderable: false, searchable: false, className: "text-center"}
           ],
           columnDefs: [
             

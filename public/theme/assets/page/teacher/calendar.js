@@ -36,6 +36,7 @@ $( document ).ready(function() {
       btnDeleteEvent = document.querySelector('.btn-delete-event'),
       btnCancel = document.querySelector('.btn-cancel'),
       btnJoin = document.querySelector('.btn-join'),
+      btnLessonPlan = document.querySelector('.btn-lesson-plan'),
       eventTitleHtml = document.querySelector('#eventTitleHtml'),
       eventTitle = document.querySelector('#eventTitle'),
       eventStartDate = document.querySelector('#eventStartDate'),
@@ -188,6 +189,13 @@ $( document ).ready(function() {
           }
         }
       }
+
+      btnLessonPlan.innerHTML = '';
+      if(eventToUpdate) {
+        var lessonPlanUrl = lessonplan.replace(':routine_id', eventToUpdate.id);
+        btnLessonPlan.innerHTML = '<a href="' + lessonPlanUrl + '" class="btn btn-primary"> <i class="ti ti-subtask"></i> Lesson Plan</a>';
+      }
+
       if(moment(eventToUpdate.start).format('DD MMMM YYYY') == moment(eventToUpdate.end).format('DD MMMM YYYY')) {
         eventTime.innerHTML = moment(eventToUpdate.start).format('DD MMMM YYYY')+' ('+moment(eventToUpdate.start).format('h:mm a')+' - '+moment(eventToUpdate.end).format('h:mm a')+')'
       } else {

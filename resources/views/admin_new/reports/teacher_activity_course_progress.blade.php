@@ -30,7 +30,7 @@
   </div>
 </div>
 
-<form class="row g-2" id="validation-form" method="get" action="#" enctype="multipart/form-data">
+<!-- <form class="row g-2" id="validation-form" method="get" action="#" enctype="multipart/form-data">
   <div class="col-md-2 mb-3">
     <div class="form-group">
       <select id="term_id" name="term_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select Term">
@@ -54,104 +54,154 @@
       <i class="ti ti-eye me-1"></i> Show Report
     </button>
   </div>
-</form>
+</form> -->
+<ul class="nav nav-tabs mb-4" role="tablist">
+  <li class="nav-item">
+    <button
+      type="button"
+      class="nav-link active"
+      role="tab"
+      data-bs-toggle="tab"
+      data-bs-target="#navs-top-course"
+      aria-controls="navs-top-course"
+      aria-selected="true">
+      Course Progress
+    </button>
+  </li>
+  <li class="nav-item">
+    <a
+      href="{{route('reports.teacher_activity_attandance')}}{{$qparam}}"
+      class="nav-link"
+      role="tab"
+      data-bs-target="#navs-top-home"
+      aria-controls="navs-top-home"
+      aria-selected="true">
+      Attendance
+    </a>
+  </li>
+  <li class="nav-item">
+    <a
+      href="{{route('reports.teacher_activity_course_performance')}}{{$qparam}}"
+      class="nav-link"
+      role="tab"
+      aria-controls="navs-top-profile"
+      aria-selected="false">
+      Course Performance
+    </a>
+  </li>
+</ul>
+<div class="nav-align-top nav-tabs-shadow shadow-none mb-4">
+  <div class="row g-2 mb-3">
+    <div class="accordion mt-2" id="accordionExample">
+      <div class="card accordion-item">
+        <h2 class="accordion-header" id="headingTwo">
+          <button type="button"
+            class="accordion-button collapsed"
+            data-bs-toggle="collapse"
+            data-bs-target="#accordionTwo"
+            aria-expanded="true"
+            aria-controls="accordionTwo">
+            {{ __('adminstaticword.Advance') }} {{ __('adminstaticword.Search') }}
+          </button>
+        </h2>
+        <div id="accordionTwo"
+          class="accordion-collapse collapse"
+          aria-labelledby="headingTwo"
+          data-bs-parent="#accordionExample">
+          <div class="accordion-body">
+            <form class="row g-2" id="validation-form" method="get"
+              action="{{route('reports.teacher_activity_course_performance')}}" enctype="multipart/form-data">
+              
+              <div class="col-md-4 mb-3">
+              <label for="university_program_id">Programs <span class="text-danger">*</span></label>
+                <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.Programs')}}" data-next-id="program_id" data-next-url="{{route('ajax.getSemesterTypeSemListByProgram')}}">
+                  <option value="">{{__('adminstaticword.Programs')}}</option>
+                  @foreach($programs as $program)
+                  <option value="{{$program->university_program_id}}">{{$program->name}}</option>
+                  @endforeach
+                </select>
+              </div>
+             
+              <div class="col-md-4 mb-3">
+                <label for="program_id">Semesters <span class="text-danger">*</span></label>
+                <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select Semester">
+                  <option value="">Select Semester</option>
+                </select>
+              </div>
 
-<div class="nav-align-top nav-tabs-shadow mb-4">
-  <ul class="nav nav-tabs" role="tablist">
-    <li class="nav-item">
-      <button
-        type="button"
-        class="nav-link active"
-        role="tab"
-        data-bs-toggle="tab"
-        data-bs-target="#navs-top-course"
-        aria-controls="navs-top-course"
-        aria-selected="true">
-        Course Progress
-      </button>
-    </li>
-    <li class="nav-item">
-     <a
-        href="{{route('reports.teacher_activity_attandance')}}{{$qparam}}"
-        class="nav-link"
-        role="tab"
-        data-bs-target="#navs-top-home"
-        aria-controls="navs-top-home"
-        aria-selected="true">
-        Attendance
-      </a>
-    </li>
-    <li>
-      <a
-          href="{{route('reports.teacher_activity_course_performance')}}{{$qparam}}"
-          class="nav-link"
-          role="tab"
-          aria-controls="navs-top-profile"
-          aria-selected="false">
-          Course Performance
-        </a>
-    </li> 
-  </ul>
+                <div class="col-md-4 mb-3">
+                <label for="teacher_id">Teachers <span class="text-danger">*</span></label>
+                  <select id="teacher_id" name="teacher_id" class="form-select select2"
+                    data-allow-clear="true" data-placeholder="Select Teacher">
+                    <option value="">Teacher</option>
+                    @foreach($teachers as $teacher)
+                    <option value="{{$teacher->id}}" {{($teacher->id==$teacher_id) ? 'selected' : ''}}>
+                      {{$teacher->full_name}}</option>
+                    @endforeach
+                  </select>
+                </div>
+          
+              <div class="justify-content-center mt-3 text-center">
+                <a href="{{route('reports.teacher_activity_course_performance')}}" class="btn btn-label-primary waves-effect">
+                  Reset
+                </a>
+                <button type="submit" name="search" id="search showReport" class="btn btn-primary waves-effect waves-light m-1">
+                  {{ __('adminstaticword.Search') }}
+                </button>
+                <!-- <button class="btn btn-success waves-effect waves-light" type="submit" id="showReport">
+                  <i class="ti ti-eye me-1"></i>Show Report
+                </button> -->
+              </div>
+            </form> <!-- End Form -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
   <div class="tab-content">
-  <div class="tab-pane fade show active" id="navs-top-course" role="tabpanel">
-    <div class="card-datatable table-responsive">
-      <table class="datatables-basic table">
-        <thead>
-          <tr>
-            <th>Course</th>
-            <th>Lesson Plans</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>
-              <div class="d-flex flex-column">
-                <span class="emp_name text-truncate">Media and Communication</span>
-                <small class="emp_post text-truncate text-muted">23423</small>
-              </div>
-            </td>
-            <td>8</td>
-            <td>
-              <a href="{{ route('reports.teacher_activity_lession_plan') }}" class="btn btn-primary" data-bs-toggle="tooltip" data-bs-placement="top" title="Not added yet">
-                <small>Details</small>
-              </a>
-            </td>
-          </tr>
-          <tr>
-            <td>
-              <div class="d-flex flex-column">
-                <span class="emp_name text-truncate">Media and Communication</span>
-                <small class="emp_post text-truncate text-muted">23423</small>
-              </div>
-            </td>
-            <td>0</td>
-            <td>
-              <a href="{{ route('reports.teacher_activity_lession_plan') }}" class="btn btn-primary" data-bs-toggle="tooltip" data-bs-placement="top" title="Not added yet">
-                <small>Details</small>
-              </a>
-            </td>
-          </tr>
-          <tr>
-            <td>
-              <div class="d-flex flex-column">
-                <span class="emp_name text-truncate">Media and Communication</span>
-                <small class="emp_post text-truncate text-muted">23423</small>
-              </div>
-            </td>
-            <td>23</td>
-            <td>
-              <a href="{{ route('reports.teacher_activity_lession_plan') }}" class="btn btn-primary" data-bs-toggle="tooltip" data-bs-placement="top" title="Not added yet">
-                <small>Details</small>
-              </a>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+    <div class="tab-pane fade show active" id="navs-top-course" role="tabpanel">
+      @if(!empty($reports_result) && count($reports_result) > 0)
+        <div class="card-datatable table-responsive">
+          <table class="datatables-basic table">
+            <thead>
+              <tr>
+                <th>Course</th>
+                <th>Lesson Plans</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @foreach($reports_result as $value)
+              <tr>
+                <td>
+                  <div class="d-flex flex-column">
+                    <span class="emp_name text-truncate">{{ $value->title }}</span>
+                    <small class="emp_post text-truncate text-muted">{{ $value->course_code }}</small>
+                  </div>
+                </td>
+                <td>{{ $value->lesson_plans }}</td>
+                <td>
+                  <a href="{{ route('reports.teacher_activity_lession_plan') }}" class="btn btn-primary" data-bs-toggle="tooltip" data-bs-placement="top" title="Not added yet">
+                    <small>Details</small>
+                  </a>
+                </td>
+              </tr>
+              @endforeach
+            </tbody>
+          </table>
+        </div>
+      @else
+        <div class="mt-2 text-center">
+          <div class="card-body py-5">
+            <h5 class="card-title">No Teacher Activity Report Available!</h5>
+            <p class="card-text">Please select a Program, Semester & Teacher to view teacher's activity reports.</p>
+          </div>
+        </div>
+      @endif
     </div>
   </div>
 </div>
-</div>
+
 @endsection
 @section('scripts')
 <script>
