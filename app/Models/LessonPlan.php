@@ -72,7 +72,8 @@ class LessonPlan extends Model
             'cs.teacher_lesson_plan_course_session_id',
             'lu.unit_title',
             'lu.learning_outcome as unit_learning_outcome',
-            'btl.name as blooms_taxonomy_level_name'
+            'btl.name as blooms_taxonomy_level_name',
+            'rlps.routine_lesson_plan_session_id'
         )
         ->groupBy('lp.lesson_plan_id', 'lp.module_title', 'cs.teacher_lesson_plan_course_session_id')
         ->get();

@@ -31,7 +31,4 @@ ALTER TABLE adm_tran_examination
 DROP COLUMN pop_quiz_duration,
 DROP COLUMN pop_quiz_status;
 
---ALTER TABLE adm_mst_examination_configuration
---DROP COLUMN is_pop_quiz;
-
 ALTER TABLE `adm_mst_examination_lesson_plan` ADD `status` ENUM('y','n') NOT NULL DEFAULT 'n' COMMENT 'y => create complete, n=> create incomplete' AFTER `validity`;
