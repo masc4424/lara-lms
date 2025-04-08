@@ -782,7 +782,7 @@ class MyClassController extends Controller
     $this->data['route_list'] = route('routine.index');
     $this->data['routine_id'] = $routine_id;
     $this->data['routine_details'] = $routine_details;
-    $this->data['routine_lesson_plan'] = RoutineLessonPlanSession::where(['client_id' => Auth::User()->client_id])->count();
+    $this->data['routine_lesson_plan'] = RoutineLessonPlanSession::where(['client_id' => Auth::user()->client_id,'routine_id' => $routine_id])->count();
     $this->data['last_reason'] = DB::table('adm_mst_lesson_plan_reason')
       ->where('routine_lesson_plan_session_id', $this->data['session']->routine_lesson_plan_session_id ?? null)
       ->where('client_id', Auth::user()->client_id)
@@ -839,7 +839,8 @@ class MyClassController extends Controller
       })
       ->whereNull('rlp.teacher_lesson_plan_course_session_id')
       ->where('lp.client_id', Auth::user()->client_id)  
-      ->where('c.id', $routine_details->course_id) 
+      ->where('c.id', $routine_details->course_id)
+      ->where('lp.created_by', Auth::user()->id)
       ->select(
           'lp.lesson_plan_id',
           'lp.module_title',

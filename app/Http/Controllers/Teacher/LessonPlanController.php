@@ -381,7 +381,7 @@ class LessonPlanController extends Controller
         'atlp.lesson_plan_units_id',
         'atlp.unit_title as unit_name',
         'atlp.learning_outcome as description',
-        DB::raw('COALESCE(btl.name, "") as blooms_taxonomy_level_name') // Handle NULL values
+        DB::raw('COALESCE(btl.name, "") as blooms_taxonomy_level_name')
     )
     ->where('atlp.lesson_plan_id', $lesson_plan_id)
     ->get()
@@ -416,6 +416,7 @@ class LessonPlanController extends Controller
     $moduleTitle = DB::table('adm_tran_lesson_plan as lp')
       ->join('adm_tran_teacher_lesson_plan_course_session as ls', 'lp.lesson_plan_id', '=', 'ls.lesson_plan_id')
       ->join('adm_tran_teacher_lesson_plan_course as lc', 'ls.teacher_lesson_plan_course_id', '=', 'lc.teacher_lesson_plan_course_id')
+      ->where('lp.lesson_plan_id', $lesson_plan_id)
       ->where('lc.mst_courses_id', $mst_courses_id)
       ->where('lc.client_id', Auth::User()->client_id)
       ->where('lc.user_id', Auth::User()->id)

@@ -88,53 +88,56 @@
       </div>
     
       <!-- CLASS OUTCOMES start -->
-      <div class="mt-2 mb-4">
-        <small class="fw-bold">CLASS OUTCOMES</small>
-      </div>
+      @if($lesson->cos->isEmpty())
+        <div class="mt-2 mb-4">
+          <small class="fw-bold">CLASS OUTCOMES</small>
+        </div>
 
-      <div class="col-md mb-4 mb-md-2">
-        <div class="accordion mt-3" id="accordionExample">
-          @foreach($lesson->cos as $key => $co)
-          <div class="card accordion-item">
-            <h2 class="accordion-header" id="heading{{ $co->lesson_plan_cos_id }}">
-              <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordion{{ $co->lesson_plan_cos_id }}" aria-expanded="false" aria-controls="accordion{{ $co->lesson_plan_cos_id }}">    
-                <span>{{ $co->name }} - Analysing BT4, understanding BL2</span>
-              </button>
-            </h2>
+        <div class="col-md mb-4 mb-md-2">
+          <div class="accordion mt-3" id="accordionExample">
+            @foreach($lesson->cos as $key => $co)
+            <div class="card accordion-item">
+              <h2 class="accordion-header" id="heading{{ $co->lesson_plan_cos_id }}">
+                <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordion{{ $co->lesson_plan_cos_id }}" aria-expanded="false" aria-controls="accordion{{ $co->lesson_plan_cos_id }}">    
+                  <span>{{ $co->name }} - Analysing BT4, understanding BL2</span>
+                </button>
+              </h2>
 
-            <div
-              id="accordion{{ $co->lesson_plan_cos_id }}"
-              class="accordion-collapse collapse"
-              data-bs-parent="#accordionExample">
-              <div class="accordion-body">
-                <div class="row justify-content-center1">
-                  <div class="col-md-12 mb-3">
-                    <small class="text-muted">DESCRIPTION</small>
-                  </div>
-                  <div class="col-md-12 mb-3">
-                    <small class="text-muted">{{ $co->description }}</small>
+              <div
+                id="accordion{{ $co->lesson_plan_cos_id }}"
+                class="accordion-collapse collapse"
+                data-bs-parent="#accordionExample">
+                <div class="accordion-body">
+                  <div class="row justify-content-center1">
+                    <div class="col-md-12 mb-3">
+                      <small class="text-muted">DESCRIPTION</small>
+                    </div>
+                    <div class="col-md-12 mb-3">
+                      <small class="text-muted">{{ $co->description }}</small>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
+            @endforeach
           </div>
-          @endforeach
         </div>
-      </div>
-
+      @endif
       <!-- CLASS OUTCOMES end -->
 
       <!-- BLOOMS TAXONOMY LEVELS -->
-      <div class="mt-4 mb-4">
-        <small class="fw-bold"> BLOOMS TAXONOMY LEVELS</small>
-      </div>
-      <div class="d-flex flex-wrap gap-2 mb-4 mt-2">
-        @foreach($lesson->blooms_taxonomy_levels as $btl)
-          <span class="badge rounded-pill bg-label-secondary text-black">
-            {{ $btl->blooms_taxonomy_level_name }}
-          </span>
-        @endforeach
-      </div>
+      @if($lesson->blooms_taxonomy_levels->isEmpty())
+        <div class="mt-4 mb-4">
+          <small class="fw-bold"> BLOOMS TAXONOMY LEVELS</small>
+        </div>
+        <div class="d-flex flex-wrap gap-2 mb-4 mt-2">
+          @foreach($lesson->blooms_taxonomy_levels as $btl)
+            <span class="badge rounded-pill bg-label-secondary text-black">
+              {{ $btl->blooms_taxonomy_level_name }}
+            </span>
+          @endforeach
+        </div>
+      @endif
 
       <!-- BLOOMS TAXONOMY LEVELS end -->
 
