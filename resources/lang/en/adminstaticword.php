@@ -1511,4 +1511,5 @@ return [
     'gcorrectoption' => 'No. of given correct option',
     'gincorrectoption' => 'No. of given incorrect option',
     'ShowFilesstudent_profile_image' => 'Student Profile Image',
+    'Calculated' => 'Calculated',
 ];

@@ -62,6 +62,45 @@ $(function () {
     }   
   })
 
+  var dt_basic_table = $('.datatables-basic'),
+    dt_basic;
+
+  // DataTable with buttons
+  // --------------------------------------------------------------------
+
+  if (dt_basic_table.length) {
+    dt_basic = dt_basic_table.DataTable({
+      order: [[1, 'desc']],
+      scrollX: true,
+      dom:
+        '<"card-header row align-items-center mb-2"<"col-md-6 d-flex justify-content-start"f><"col-md-6 dt-action-buttons text-end"B>>' +
+        't<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+      displayLength: 10,
+      lengthMenu: [10, 25, 50, 75, 100, 200],
+      language: {
+        searchPlaceholder: "Search student here",
+      },
+      searching: true,
+      buttons: [
+        {
+          className: 'btn btn-label-primary btn-sm',
+          text: '<i class="ti ti-pencil me-sm-1"></i>',
+          action: function(e, dt, node, config) {
+            var id = window.location.pathname.split('/').pop();
+            window.location.href = '/teacher/assignments/edit_student_summary/' + id;
+          }
+        },
+      ],
+    });
+  }  
+
+  loadSelect2();
+
+  // Delete Record
+  $('.datatables-basic tbody').on('click', '.delete-record', function () {
+    dt_basic.row($(this).parents('tr')).remove().draw();
+  });
+
   // on key up from input field
   $('input.dt-input').on('keyup', function () {
     filterColumn($(this).attr('data-column'), $(this).val());
@@ -83,5 +122,41 @@ $(function () {
     };
     loadDT(dt_ajax_table, config);
   });
+
+  $(document).on('click', '.form-open', function() {
+    var title = $(this).data('title'),
+        ajaxFormUrl = $(this).data('action');
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: ajaxFormUrl,
+      dataType : "json",
+      beforeSend:function(){ 
+        $('.modal[data-id="commonModal"] .modal-title').html(title);
+        $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
+        $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="commonModal"]').modal('show');
+      },
+      success:function(data){
+        if(data.error) {
+          toastr.error(data.error);
+          $('.modal[data-id="commonModal"]').modal('hide');
+        } else {
+          $('.modal[data-id="commonModal"] form').attr('action',data.action)
+          $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
+          $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+          $('.modal[data-id="commonModal"]').modal('show');
+          loadModalSelect2();
+          loadDatePicker();
+        }
+
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });   
+  })
 
 });
