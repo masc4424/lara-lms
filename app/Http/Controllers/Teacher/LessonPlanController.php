@@ -147,6 +147,33 @@ class LessonPlanController extends Controller
         $unitLearningOutcomes = $request->input('unit_learning_outcome', []);
         $unitBloomsTaxonomyLevels = $request->input('unit_blooms_taxonomy_level_id', []);
 
+        // bloom taxonomy for each module
+        if ($request->has('blooms_taxonomy_level_id') && is_array($request->input('blooms_taxonomy_level_id'))) {
+          foreach ($request->input('blooms_taxonomy_level_id') as $bloomsId) {
+            $lessonPlanBloomsTaxonomy = [
+              'lesson_plan_id' => $lessonPlanId,
+              'blooms_taxonomy_level_id' => $bloomsId,
+              'client_id' => Auth::User()->client_id,
+              'created_by' => Auth::User()->id
+            ];
+            
+            LessonPlanBloomsTaxonomy::insert($lessonPlanBloomsTaxonomy);
+          }
+        }
+
+        if ($request->has('co_id') && is_array($request->input('co_id'))) {
+          foreach ($request->input('co_id') as $coId) {
+            $lessonPlanCO = [
+              'lesson_plan_id' => $lessonPlanId,
+              'co_id' => $coId,
+              'client_id' => Auth::User()->client_id,
+              'created_by' => Auth::User()->id
+            ];
+
+            LessonPlanCos::insert($lessonPlanCO);
+          }
+        }
+
         foreach ($unitTitles as $index => $unitTitle) {
           // unit
           $lessonPlanUnit = [
@@ -176,34 +203,9 @@ class LessonPlanController extends Controller
           }
         }
 
-        // bloom taxonomy for each module
-        if ($request->has('blooms_taxonomy_level_id') && is_array($request->input('blooms_taxonomy_level_id'))) {
-          foreach ($request->input('blooms_taxonomy_level_id') as $bloomsId) {
-            $lessonPlanBloomsTaxonomy = [
-              'lesson_plan_id' => $lessonPlanId,
-              'blooms_taxonomy_level_id' => $bloomsId,
-              'client_id' => Auth::User()->client_id,
-              'created_by' => Auth::User()->id
-            ];
-            
-            LessonPlanBloomsTaxonomy::insert($lessonPlanBloomsTaxonomy);
-          }
-        }
+        
 
-        if ($request->has('co_id') && is_array($request->input('co_id'))) {
-          foreach ($request->input('co_id') as $coId) {
-            $lessonPlanCO = [
-              'lesson_plan_id' => $lessonPlanId,
-              'co_id' => $coId,
-              'client_id' => Auth::User()->client_id,
-              'created_by' => Auth::User()->id
-            ];
-
-            LessonPlanCos::insert($lessonPlanCO);
-          }
-        }
-
-        $lessonPlanCourse = LessonPlanCourse::where('mst_courses_id', $mst_courses_id)->where('client_id', Auth::User()->client_id)->where('created_by', Auth::User()->id)->first();
+        $lessonPlanCourse = LessonPlanCourse::where('mst_courses_id', $mst_courses_id)->where('client_id', Auth::User()->client_id)->where('user_id', Auth::User()->id)->first();
 
         if ($lessonPlanCourse) {
           $lessonPlanSession = [

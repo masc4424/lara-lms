@@ -1280,7 +1280,7 @@ class MyClassController extends Controller
     if ($request->ajax()) {
       DB::beginTransaction();
       try {
-        $routineLessonPlan = DB::table('adm_mst_routine_lesson_plan_session')->where('teacher_lesson_plan_course_session_id', $id)->first();
+        $routineLessonPlan = DB::table('adm_mst_routine_lesson_plan_session')->where('routine_lesson_plan_session_id', $id)->first();
         DB::table('adm_mst_routine_lesson_plan_session')->where('routine_lesson_plan_session_id', $routineLessonPlan->routine_lesson_plan_session_id)->delete();
         ActivityLog::create_activity_log('delete', 'Routine Lesson Plan Mapping', $routineLessonPlan->routine_lesson_plan_session_id);
         DB::commit();

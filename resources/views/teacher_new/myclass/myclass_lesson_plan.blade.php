@@ -64,7 +64,7 @@
       @foreach($lesson_plans as $lesson)
         <div class="d-flex justify-content-between mb-xl-n3">
           <b><h5 class="mb-0">{{ $lesson->module_title }}</h5></b>
-          <form action="{{ route('teacher.lesson_plan.delete', $lesson->teacher_lesson_plan_course_session_id) }}" method="POST" class="form-delete">
+          <form action="{{ route('teacher.lesson_plan.delete', $lesson->routine_lesson_plan_session_id) }}" method="POST" class="form-delete">
             @csrf
             <button type="submit" class="btn btn-label-danger" data-title="{{ $lesson->module_title }}">
               <i class="ti ti-trash"></i> Remove
