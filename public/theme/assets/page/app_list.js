@@ -70,7 +70,7 @@ $(function () {
           title: 'App Registered!',
           html: `
             <div style="text-align:left;">
-              <strong>Client Secret:</strong> <code>${response.client_secret}</code>
+              <strong>API Key:</strong> <code>${response.client_secret}</code>
             </div>
           `,
           icon: 'success',

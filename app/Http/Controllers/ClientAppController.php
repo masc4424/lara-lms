@@ -6,7 +6,10 @@ use Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\URL;
 use Laravel\Passport\ClientRepository;
+
+use GuzzleHttp;
 
 class ClientAppController extends Controller
 {
@@ -98,6 +101,27 @@ class ClientAppController extends Controller
             'success' => 'App Deleted',
             'success_details' => 'The app has been successfully deleted.',
         ]);
-    }      
+    }
+    
+    public function checkApiConfiguration(Request $request)
+    {
+      if($request->ajax()) {
+        $api_key = $request->api_key ?? NULL; 
+        try {
+          $client = new GuzzleHttp\Client();
+          $response = $client->get(URL::to('/'). '/api/arivoo-app/checkAppConfiguration', [
+            'headers' => [
+              'Accept' => 'application/json',
+              'Content-Type' => 'application/json',
+              'x-api-key' => $api_key
+            ],
+          ]); 
+          return response()->json($response->getBody()->getContents()); 
+        } catch (\GuzzleHttp\Exception\RequestException $e) {
+          return response()->json(['Error Message: ' . $e->getMessage(),'Response: ' . ($e->getResponse() ? $e->getResponse()->getBody()->getContents() : 'No response')]);
+        }
+      }
+      
+    }
     
 }

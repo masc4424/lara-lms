@@ -21,7 +21,7 @@
         <tr>
           <th>Client Name</th>
           <th>App Name</th>
-          <th>Client Secret</th>
+          <th>API Key</th>
           <th>Callback URL</th>
           <th>Action</th>
         </tr>
