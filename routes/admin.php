@@ -28,6 +28,7 @@ Route::get('/app-list', 'ClientAppController@indexapplist')->name('app_list');
 Route::get('/get-app-list', 'ClientAppController@fetchAppList')->name('get_app_list');
 Route::get('/register-client-app', 'ClientAppController@create')->name('clientAppForm');
 Route::post('/generate-client', 'ClientAppController@registerClientApp')->name('registerClientApp');
+Route::post('/client-app/delete', 'ClientAppController@deleteApp')->name('deleteClientApp');
 
 Route::prefix('dashboard')->group(function (){
     Route::get('/', 'AdminController@index')->name('admin.index');

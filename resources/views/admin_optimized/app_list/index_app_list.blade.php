@@ -23,6 +23,7 @@
           <th>App Name</th>
           <th>Client Secret</th>
           <th>Callback URL</th>
+          <th>Action</th>
         </tr>
       </thead>
     </table>
@@ -31,19 +32,10 @@
 @endsection
 
 @section('scripts')
+<script src='{{asset(theme."assets/page/app_list.js?v=".time())}}'></script>
 <script>
-$(document).ready(function () {
-  $('#ssoAppsTable').DataTable({
-    processing: true,
-    serverSide: true,
-    ajax: "{{ route('get_app_list') }}",
-    columns: [
-      { data: 'client_name', name: 'client_name' },
-      { data: 'name', name: 'app_name' },
-      { data: 'secret', name: 'client_secret' },
-      { data: 'redirect', name: 'callback_url' }
-    ]
-  });
-});
+  applistajax = "{{ route('get_app_list') }}"
+  delete_app_route = "{{ route('deleteClientApp') }}";
+  app_list_route = "{{ route('app_list') }}";
 </script>
 @endsection

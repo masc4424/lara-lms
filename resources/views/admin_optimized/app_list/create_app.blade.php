@@ -17,77 +17,54 @@
     </ul>
 </div>
 @endif
-<div class="container">
-    <h2>Create Client App</h2>
 
-    @if(session('success'))
-        <div class="alert alert-success">
-            {{ session('success') }}
-        </div>
-    @endif
-<div class="card">
-    <div class="card-body">
-            <form id="clientAppForm">
-            @csrf
-            <div class="form-group">
-                <label for="app_name">App Name</label>
-                <input type="text" name="app_name" id="app_name" class="form-control" required>
-            </div>
-
-            <div class="form-group">
-                <label for="callback_url">Callback URL</label>
-                <input type="url" name="callback_url" id="callback_url" class="form-control" required>
-            </div>
-
-            <button type="submit" class="btn btn-primary mt-2">Register App</button>
-        </form>
-
-        <div id="result" class="mt-3"></div>
+<div class="row">
+  <div class="col-12">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-4">
+      <h5 class="card-header">{{$title}}</h5>
     </div>
+  </div>
 </div>
 
+<div class="row">
+  <div class="col-12">
+    <form id="clientAppForm" class="g-3" method="post" enctype="multipart/form-data">
+      {{ csrf_field() }}
+      <div class="card">
+        <div class="card-body">
+          <div class="row">
+            
+            <div class="col-md-12 col-sm-12 mb-3">
+              <div class="form-group">
+                <label for="app_name" class="form-label">App Name <span class="text-danger">*</span></label>
+                <input type="text" id="app_name" name="app_name" class="form-control" placeholder="" required>
+              </div>
+            </div>
+
+            <div class="col-md-12 col-sm-12 mb-3">
+              <div class="form-group">
+                <label for="callback_url" class="form-label">Callback URL</label>
+                <input type="url" id="callback_url" name="callback_url" class="form-control" placeholder="">
+              </div>
+            </div>
+            
+          </div>
+        </div>
+      </div>
+      <div class="col-12">
+        <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">Register App</button>
+        <a href="{{ route('app_list') }}" class="btn btn-label-primary waves-effect me-2 mt-3 float-end">Cancel</a>
+      </div>
+      <div id="result"></div>
+    </form>
+  </div>
 </div>
 @endsection
 
 @section('scripts')
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src='{{asset(theme."assets/page/app_list.js?v=".time())}}'></script>
 <script>
-    $('#clientAppForm').on('submit', function(e) {
-        e.preventDefault();
-
-        $.ajax({
-            url: "{{ route('registerClientApp') }}",
-            method: 'POST',
-            data: {
-                _token: '{{ csrf_token() }}',
-                app_name: $('#app_name').val(),
-                callback_url: $('#callback_url').val()
-            },
-            success: function(response) {
-                Swal.fire({
-                    title: 'App Registered!',
-                    html: `
-                        <div style="text-align:left;">
-                            <strong>Client ID:</strong> <code>${response.client_id}</code><br>
-                            <strong>Client Secret:</strong> <code>${response.client_secret}</code>
-                        </div>
-                    `,
-                    icon: 'success',
-                    confirmButtonText: 'OK'
-                }).then(() => {
-                    window.location.href = "{{ route('app_list') }}"; // redirect to list page
-                });
-            },
-            error: function(xhr) {
-                let errors = xhr.responseJSON.errors;
-                let errorHtml = '<div class="alert alert-danger"><ul>';
-                for (let key in errors) {
-                    errorHtml += `<li>${errors[key][0]}</li>`;
-                }
-                errorHtml += '</ul></div>';
-                $('#result').html(errorHtml);
-            }
-        });
-    });
+    create_app = "{{ route('registerClientApp') }}"
+    app_list_route = "{{ route('app_list') }}"
 </script>
 @endsection

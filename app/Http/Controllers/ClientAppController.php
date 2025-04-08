@@ -17,15 +17,19 @@ class ClientAppController extends Controller
     }
     public function fetchAppList(Request $request)
     {
+        $clientId = Auth::user()->client_id;
+    
         $apps = DB::table('oauth_clients as ca')
-            ->leftJoin('adm_mst_client as amc', 'ca.lms_client_id', '=', 'amc.client_id')
+            ->join('adm_mst_client as amc', 'ca.lms_client_id', '=', 'amc.client_id')
             ->select(
                 'amc.name as client_name',
+                'ca.id', 
                 'ca.name',
                 'ca.lms_client_id',
                 'ca.secret',
                 'ca.redirect'
-            );
+            )
+            ->where('ca.lms_client_id', $clientId); // fixed chaining
     
         return \DataTables::of($apps)->make(true);
     }
@@ -40,7 +44,7 @@ class ClientAppController extends Controller
     {
         $validated = $request->validate([
             'app_name' => 'required|string|max:255',
-            'callback_url' => 'url',
+            'callback_url' => 'nullable|url',
         ]);
     
         $lmsClientId = Auth::user()->client_id;
@@ -51,7 +55,7 @@ class ClientAppController extends Controller
         $client = $clientRepo->create(
             Auth::id(),                    // user_id (owner)
             $validated['app_name'],       // client name
-            $validated['callback_url'],   // redirect URI
+            $validated['callback_url'] ?? '',   // redirect URI
             null,                         // provider (null = default)
             false,                        // personal_access
             false                         // password_client
@@ -70,31 +74,30 @@ class ClientAppController extends Controller
         ]);
     }
 
-    public function authenticateFromClient(Request $request)
+    public function deleteApp(Request $request)
     {
-        $request->validate([
-            'client_id' => 'required',
-            'client_secret' => 'required',
-            'email' => 'required|email'
+        $validated = $request->validate([
+            'id' => 'required|integer',
         ]);
     
-        $app = ClientApp::where('client_id', $request->client_id)
-                        ->where('client_secret', $request->client_secret)
-                        ->first();
+        $id = $validated['id'];
     
-        if (!$app) return response()->json(['message' => 'Invalid client'], 401);
+        // Check if the app exists
+        $client = DB::table('oauth_clients')->where('id', $id)->first();
     
-        $user = User::where('email', $request->email)->first();
-        if (!$user) return response()->json(['message' => 'User not found'], 404);
+        if (!$client) {
+            return response()->json([
+                'error' => 'App not found.',
+            ], 404);
+        }
     
-        $token = Str::random(60); // OR JWT or signed URL
+        // Delete the app
+        DB::table('oauth_clients')->where('id', $id)->delete();
     
-        // Store temporary token in DB or cache (like Redis)
-        Cache::put("sso_token_{$token}", $user->id, now()->addMinutes(5));
-    
-        // Redirect back to UMS with token
         return response()->json([
-            'redirect_url' => $app->callback_url . '?token=' . $token
+            'success' => 'App Deleted',
+            'success_details' => 'The app has been successfully deleted.',
         ]);
-    }
+    }      
+    
 }
