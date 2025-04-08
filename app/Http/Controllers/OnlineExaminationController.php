@@ -34,17 +34,19 @@ class OnlineExaminationController extends Controller
 {
   protected $route_exam;
 
-  public function pre_processing_exam(Request $request,$slug,$id)
+  public function pre_processing_exam(Request $request,$slug,$id,$custom_param = null)
   {
     $this->route_exam = url()->previous();
     $current_datetime = date('Y-m-d H:i:s');
     $student_id = Auth::user()->id;
     $client_id = Auth::user()->client_id;
     $examination_id = $id;
+    $exam_lesson_plan_id = $custom_param;
+    //dd($routine_id);
     $exam_details = ExaminationModel::where('examination_id',$id)->first();
     if(Auth::user()->user_type == 's')
     {
-      $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id], $exam_details->exam_type)->first();
+      $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id], $exam_details->exam_type,$exam_lesson_plan_id)->first();
     }
     else
     {
@@ -98,7 +100,7 @@ class OnlineExaminationController extends Controller
     if($exam_session['exam_type']=='a') {
       $exam_config_details =  DB::table('adm_mst_examination_configuration_details as ecd')
                                   ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', 'ecd.examination_configuration_id')
-                                  ->join('courses as c', 'c.id','ecd.course_id')
+                                  ->leftjoin('courses as c', 'c.id','ecd.course_id')
                                   ->where('ecd.examination_configuration_id', '=', $exam_info->exam_configuration_id)
                                   ->first([
                                     'ec.total_marks',

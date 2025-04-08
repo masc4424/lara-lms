@@ -16,24 +16,43 @@ class StudentExaminationModel extends Model
 	protected $table = 'adm_tran_student_examination';
 	protected $primaryKey = 'student_examination_id';
 
-	public Static function get_student_examination($student_id,$search_param=array(),$exam_type=NULL)
+	public Static function get_student_examination($student_id,$search_param=array(),$exam_type=NULL, $exam_lesson_plan_id = null)
 	{
-
+		//dd($routine_id);
 		$current_datetime = date('Y-m-d H:i:s');
+		$exam_id = $search_param['examination_id'];
 
 		$sql_obj = 	ExaminationModel::join("adm_tran_assign_exam_student as asgn_exm", "asgn_exm.examination_id", "=", "adm_tran_examination.examination_id")
 								->join("adm_mst_examination_configuration as exm_config", "exm_config.examination_configuration_id", "=", "adm_tran_examination.exam_configuration_id")
 								 ->where('asgn_exm.student_id', '=', $student_id)
 								 ->leftJoin("adm_tran_course_content as acc", "acc.media_content", "=", "adm_tran_examination.examination_id")
 									->leftJoin("adm_tran_course_structure_content_session as cscs", "cscs.course_content_id", "=", "acc.course_content_id")
+
+
+
+									->leftjoin('adm_tran_examination_lesson_plan_schedule as elps', function($join) use($exam_lesson_plan_id){
+											$join->on('elps.routine_lesson_plan_session_id','asgn_exm.routine_lesson_plan_session_id')
+											->where('elps.examination_lesson_plan_id',$exam_lesson_plan_id);
+									})
+									
+
+									->leftjoin('adm_mst_examination_lesson_plan as elp', function($join) use($exam_id) {
+										$join->on('elp.examination_lesson_plan_id','elps.examination_lesson_plan_id')
+										->where('elp.examination_id', $exam_id);
+									})
+
+
+
+
 									->where('asgn_exm.student_id', '=', $student_id)
 									->where(function ($query) {
 										$query->where(function ($subQuery) {
 												$subQuery->whereIn('adm_tran_examination.exam_type', ['q', 'a'])
-																->where('cscs.is_active', 'y');
+																->where('cscs.is_active', 'y')->orWhereNotNull('asgn_exm.routine_lesson_plan_session_id');
 										})
 										->orWhere('adm_tran_examination.exam_type', 'e');
 									});
+
     $course_field = 'NULL as course_name,';
 		if(isset($search_param['program_id']) && !empty($search_param['program_id'])) {
 				$sql_obj = $sql_obj->join("adm_mst_examination_configuration_details as ecd", "ecd.examination_configuration_id", "=", "exm_config.examination_configuration_id");
@@ -97,8 +116,10 @@ class StudentExaminationModel extends Model
 
 
 		}
+
+		
 		// Exclude exams where start_time is null
-		$sql_obj = $sql_obj->whereNotNull('adm_tran_examination.start_time');
+		//$sql_obj = $sql_obj->whereNotNull('adm_tran_examination.start_time');
 		$sql_obj = $sql_obj->selectRaw("adm_tran_examination.examination_id, adm_tran_examination.exam_configuration_id, adm_tran_examination.name as exam_name, ".$course_field." adm_tran_examination.start_time, adm_tran_examination.have_grace_time, adm_tran_examination.grace_time, adm_tran_examination.end_at, adm_tran_examination.is_fixed_end_time, adm_tran_examination.instruction, adm_tran_examination.result_publish_type, adm_tran_examination.publish_time, asgn_exm.assign_exam_student_id,asgn_exm.start_time as exam_start_time, asgn_exm.is_paused, COALESCE(asgn_exm.time_elapsed,0), asgn_exm.attendence_status_in_centre, asgn_exm.end_at as exam_end_at,
 		IFNULL(adm_tran_examination.duration,TIMESTAMPDIFF(minute, adm_tran_examination.start_time, adm_tran_examination.end_at)) as duration,
 		IF(adm_tran_examination.duration, least(((adm_tran_examination.duration*60)-COALESCE(asgn_exm.time_elapsed,0)), TIMESTAMPDIFF(SECOND, '".$current_datetime."', adm_tran_examination.end_at)), (TIMESTAMPDIFF(SECOND, '".$current_datetime."', adm_tran_examination.end_at) - COALESCE(asgn_exm.time_elapsed,0))) as duration_pending,
@@ -115,6 +136,7 @@ class StudentExaminationModel extends Model
       $sql_obj->where('adm_tran_examination.exam_type',$exam_type);
     }
 		$sql_obj = $sql_obj->orderBy('exam_scheduled_status', 'DESC');
+		//dd($sql_obj->get());
 		return  $sql_obj->get();
 	}
 
