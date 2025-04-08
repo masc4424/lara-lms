@@ -203,7 +203,7 @@
                               aria-controls="offcanvasEnd" 
                               data-action="{{ route('teacher.lesson_plan.add_lesson_modal_view', ['routine_id' => $routine_id]) }}" 
                               class="btn bg-label-primary flex-fill w-100 side_modal_open">
-                              <i class="ti ti-eye"></i> Details
+                              <i class="ti ti-eye"></i> {{ __('adminstaticword.Detail') }}
                             </a>
                           </div>
                       </div>

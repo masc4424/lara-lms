@@ -147,9 +147,9 @@ class MyClassController extends Controller
                                             href="' . $lesson_plan_route . '" 
                                             style="float: right"><i class="ti ti-subtask"></i></a>';
                           } else {
-                              $output .= '<a class="btn btn-sm rounded-circle d-flex w-25 disabled bg-label-secondary" 
+                              $output .= '<a class="btn btn-sm rounded-circle d-flex w-25 bg-label-secondary" 
                                               href="javascript:void(0);" 
-                                              style="float: right; pointer-events: none; opacity: 0.6;">
+                                              style="float: right;" title="Details not available">
                                               <i class="ti ti-subtask"></i></a>';
                           }
                         }
@@ -165,9 +165,9 @@ class MyClassController extends Controller
                                   ? '<a class="align-items-center bg-label-primary btn btn-sm d-flex h-auto rounded-circle w-25 waves-effect" 
                                           href="' . $lesson_plan_route . '" 
                                           style="float: right"><i class="ti ti-subtask"></i></a>'
-                                  : '<a class="align-items-center bg-label-secondary btn btn-sm d-flex h-auto rounded-circle w-25 disabled" 
+                                  : '<a class="align-items-center bg-label-secondary btn btn-sm d-flex h-auto rounded-circle w-25" 
                                           href="javascript:void(0);" 
-                                          style="float: right; pointer-events: none; opacity: 0.6;"><i class="ti ti-subtask"></i></a>'
+                                          style="float: right;" title="Details not available"><i class="ti ti-subtask"></i></a>'
                               ) .
                           '</div>';
                         } 
@@ -181,9 +181,9 @@ class MyClassController extends Controller
                                   ? '<a class="align-items-center bg-label-primary btn btn-sm d-flex h-auto rounded-circle w-25 waves-effect" 
                                           href="' . $lesson_plan_route . '" 
                                           style="float: right"><i class="ti ti-subtask"></i></a>'
-                                  : '<a class="align-items-center bg-label-secondary btn btn-sm d-flex h-auto rounded-circle w-25 disabled" 
+                                  : '<a class="align-items-center bg-label-secondary btn btn-sm d-flex h-auto rounded-circle w-25" 
                                           href="javascript:void(0);" 
-                                          style="float: right; pointer-events: none; opacity: 0.6;"><i class="ti ti-subtask"></i></a>'
+                                          style="float: right;" title="Details not available"><i class="ti ti-subtask"></i></a>'
                               ) .
                           '</div>';
                         }
@@ -198,9 +198,9 @@ class MyClassController extends Controller
                                          href="' . $lesson_plan_route . '" 
                                          style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>';
                             } else {
-                                $btn .= '<a class="btn btn-sm rounded-circle d-flex disabled bg-label-secondary" 
+                                $btn .= '<a class="btn btn-sm rounded-circle d-flex bg-label-secondary" 
                                             href="javascript:void(0);" 
-                                            style="float: right; width: 40px; height: 40px; pointer-events: none; opacity: 0.6;">
+                                            style="float: right; width: 40px; height: 40px;" title="Details not available">
                                             <i class="ti ti-subtask"></i></a>';
                             }
                         }
@@ -353,10 +353,10 @@ class MyClassController extends Controller
                                          href="' . route('student.routine.completed_lesson_plan', $row->routine_id) . '" 
                                          style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>';
                             } else {
-                                $btn .= '<a class="btn btn-sm rounded-circle d-flex disabled bg-label-secondary" 
+                                $btn .= '<a class="btn btn-sm rounded-circle d-flex bg-label-secondary" 
                                           href="javascript:void(0);" 
                                           style="float: right; width: 40px; height: 40px;" 
-                                          title="Lesson Plan Not Available"><i class="ti ti-subtask"></i></a>';
+                                          title="Details not available"><i class="ti ti-subtask"></i></a>';
                             }
                           }
                        $btn .= '</div>';
@@ -376,10 +376,10 @@ class MyClassController extends Controller
                                          href="' . route('student.routine.completed_lesson_plan', $row->routine_id) . '" 
                                          style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>';
                             } else {
-                                $btn .= '<a class="btn btn-sm rounded-circle bg-label-secondary d-flex disabled" 
+                                $btn .= '<a class="btn btn-sm rounded-circle bg-label-secondary d-flex" 
                                           href="javascript:void(0);" 
                                           style="float: right; width: 40px; height: 40px;" 
-                                          title="Lesson Plan Not Available"><i class="ti ti-subtask"></i></a>';
+                                          title="Details not available"><i class="ti ti-subtask"></i></a>';
                             }
                           }
                       $btn .=  '</div>';
@@ -394,10 +394,10 @@ class MyClassController extends Controller
                                          href="' . route('student.routine.completed_lesson_plan', $row->routine_id) . '" 
                                          style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>';
                             } else {
-                                $btn .= '<a class="btn btn-sm rounded-circle bg-label-secondary d-flex disabled" 
+                                $btn .= '<a class="btn btn-sm rounded-circle bg-label-secondary d-flex" 
                                           href="javascript:void(0);" 
                                           style="float: right; width: 40px; height: 40px;" 
-                                          title="Lesson Plan Not Available"><i class="ti ti-subtask"></i></a>';
+                                          title="Details not available"><i class="ti ti-subtask"></i></a>';
                             }
                           }
                         $btn .='</div>';

@@ -1504,4 +1504,7 @@ return [
     'EnableActivityLog' => 'Enable Activity Log',
     'ThirdPartyApiEnable' => 'with Third Party Api Enable',
     'LessonplanManually' => 'Lesson Plan Assignment and Quiz Student Assign Manually',
+    'Incomplete' => 'Incomplete',
+    'Markascomplete' => 'Mark as complete',
+    'Comment' => 'Comment',
 ];

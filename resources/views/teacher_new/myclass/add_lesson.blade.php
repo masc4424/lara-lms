@@ -59,7 +59,7 @@
           <span class="text-black mb-1"> 2 Topics still left to be covered ...</span>
           <div class="mt-2 d-flex gap-2">
             <a href="javascript:void(0)" aria-controls="offcanvasEnd" data-action="{{ route('teacher.course.add_lesson_modal', ['mst_courses_id' => $routine_details->course_id, 'lesson_plan_id' => $lesson->lesson_plan_id]) }}" class="btn bg-label-primary flex-fill side_modal_open">
-              <small>View Details</small>
+              <small>{{ __('adminstaticword.View') }} {{ __('adminstaticword.Detail') }}</small>
             </a>
             <form action="{{ route('teacher.lesson_plan.add_lesson', $routine_id) }}" method="POST" class="flex-fill">
               @csrf

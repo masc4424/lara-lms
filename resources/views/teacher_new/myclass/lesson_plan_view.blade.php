@@ -171,7 +171,7 @@
                   <span class="text-black"><i class="ti ti-book mb-1 text-primary"></i> 30 marks</span>
                   <div class="mt-2 d-flex gap-2 align-items-center">
                     <a href="javascript:void(0)" aria-controls="offcanvasEnd" data-action="" class="btn btn-label-primary flex-fill w-100 side_modal_open"><i class="ti ti-eye"></i> 
-                      <small>Details</small>
+                      <small>{{ __('adminstaticword.Detail') }}</small>
                     </a>
                   </div>
               </div>
@@ -194,7 +194,7 @@
                   <span class="text-black mb-1"><i class="ti ti-book mb-1 text-primary"></i> 5 questions</span>
                   <div class="mt-2 d-flex gap-2 align-items-center">
                     <a href="javascript:void(0)" aria-controls="offcanvasEnd" data-action="" class="btn btn-label-primary flex-fill w-100 side_modal_open"><i class="ti ti-eye"></i> 
-                      <small>Details</small>
+                      <small>{{ __('adminstaticword.Detail') }}</small>
                     </a>
                   </div>
               </div>
@@ -211,7 +211,7 @@
                   <span class="text-black mb-1"><i class="ti ti-book mb-1 text-primary"></i> 5 questions</span>
                   <div class="mt-2 d-flex gap-2 align-items-center">
                     <a href="javascript:void(0)" aria-controls="offcanvasEnd" data-action="" class="btn btn-label-primary flex-fill w-100 side_modal_open"><i class="ti ti-eye"></i> 
-                      <small>Details</small>
+                      <small>{{ __('adminstaticword.Detail') }}</small>
                     </a>
                   </div>
               </div>

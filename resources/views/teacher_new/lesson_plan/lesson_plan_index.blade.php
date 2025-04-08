@@ -106,7 +106,7 @@
         <span class="mb-1"><i class="ti ti-clock mb-1"></i> {{ $lesson->unit_count }} Units</span>
         <div class="mt-3">
           <a href="javascript:void(0)" aria-controls="offcanvasEnd" data-action="{{route('teacher.course.add_lesson_modal', ['mst_courses_id' => $mst_courses_id, 'lesson_plan_id' => $lesson->lesson_plan_id])}}" class="btn bg-label-primary me-2 side_modal_open w-100">
-            View Details
+          {{ __('adminstaticword.View') }} {{ __('adminstaticword.Detail') }}
           </a>
         </div>
       </div>
