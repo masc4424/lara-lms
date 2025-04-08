@@ -20,6 +20,9 @@ use App\ProgramModel;
 use App\User;
 use App\Models\UniversityProgramCourseModel;
 use App\StudentAttendenceModel;
+use App\Models\ExamLessonPlan;
+use App\Models\LessonPlan;
+use App\Models\RoutineLessonPlanSession;
 
 use Illuminate\Http\Request;
 
@@ -117,52 +120,93 @@ class MyClassController extends Controller
                   $current_time = str_replace(':', '', date("H:i:s"));
                   $start_time = str_replace(':', '', $row->start_time);
                   $end_time = str_replace(':', '', $row->end_time);
+                  $hasLessonPlan = RoutineLessonPlanSession::where('routine_id', $row->routine_id)->exists();
+
+                  if ($current_time > $start_time && $current_time < $end_time) {
+                    $lesson_plan_route = route('student.routine.live_lesson_plan', $row->routine_id);
+                  } else {
+                      $lesson_plan_route = route('student.routine.pre_lesson_plan', $row->routine_id);
+                  }
 
                   if ($row->routine_type == 'on') {
 
                     if(Carbon::parse($row->date)->isToday())
                     {
-                      if(($current_time > $start_time)&&($current_time < $end_time) ){
-                        $disable_class=$row->is_conducted == 'y' ? "btn-danger" : "disabled btn-secondary";
-                          return '<button href="" class="btn '.$disable_class.'" id="joinZoom" data-routine_id="' . $row->routine_id . '">
+                      if (($current_time > $start_time) && ($current_time < $end_time)) {
+                        $disable_class = $row->is_conducted == 'y' ? "btn-danger" : "disabled btn-secondary";
+                        
+                        // Start with the Join button
+                        $output = '<button href="" class="btn ' . $disable_class . '" id="joinZoom" data-routine_id="' . $row->routine_id . '">
                                       Join
                                   </button>';
                         
-                                  if(permissionCheck(['under_development','All Permission'])) {
-
-                                      return '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-50" 
-                                      href="'.route('student.routine.live_lesson_plan',$row->routine_id).'" 
-                                      style="float: right"><i class="ti ti-subtask"></i></a>';
-                                  }
-                        return '</div>';
-                          
+                        // Append the <a> link if the permission check passes
+                        if (permissionCheck(['under_development', 'All Permission'])) {
+                          if ($hasLessonPlan) {
+                            $output .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" 
+                                            href="' . $lesson_plan_route . '" 
+                                            style="float: right"><i class="ti ti-subtask"></i></a>';
+                          } else {
+                              $output .= '<a class="btn btn-sm rounded-circle d-flex w-25 bg-label-secondary" 
+                                              href="javascript:void(0);" 
+                                              style="float: right;" title="Details not available">
+                                              <i class="ti ti-subtask"></i></a>';
+                          }
+                        }
+                    
+                        return $output; // Return the final concatenated string
                       } 
                       else {
-                        if(permissionCheck(['under_development','All Permission'])) {
+                        if (permissionCheck(['under_development', 'All Permission'])) {
                           return '<div class="d-flex">
-                            <span class="btn btn-secondary me-2 disabled">Join</span>
-                            <a class= "align-items-center bg-label-primary btn btn-sm d-flex h-auto rounded-circle w-75 waves-effect" href="'.route('student.routine.pre_lesson_plan',$row->routine_id).'" style="float: right"><i class="ti ti-subtask"></i></a>
-                          </div> ';
-                        }
+                              <span class="btn btn-secondary me-2 disabled">Join</span>' .
+                      
+                              ($hasLessonPlan
+                                  ? '<a class="align-items-center bg-label-primary btn btn-sm d-flex h-auto rounded-circle w-25 waves-effect" 
+                                          href="' . $lesson_plan_route . '" 
+                                          style="float: right"><i class="ti ti-subtask"></i></a>'
+                                  : '<a class="align-items-center bg-label-secondary btn btn-sm d-flex h-auto rounded-circle w-25" 
+                                          href="javascript:void(0);" 
+                                          style="float: right;" title="Details not available"><i class="ti ti-subtask"></i></a>'
+                              ) .
+                          '</div>';
+                        } 
                       }
                     } else {
-                      if(permissionCheck(['under_development','All Permission'])) {
-
-                     return '<div class="d-flex">
-                      <span class="btn btn-secondary me-2 disabled">Join</span>
-                      <a class= "align-items-center bg-label-primary btn btn-sm d-flex h-auto rounded-circle w-75 waves-effect" href="'.route('student.routine.pre_lesson_plan',$row->routine_id).'" style="float: right"><i class="ti ti-subtask"></i></a>
-                     </div>';
+                        if (permissionCheck(['under_development','All Permission'])) {
+                          return '<div class="d-flex">
+                              <span class="btn btn-secondary me-2 disabled">Join</span>' .
+                      
+                              ($hasLessonPlan
+                                  ? '<a class="align-items-center bg-label-primary btn btn-sm d-flex h-auto rounded-circle w-25 waves-effect" 
+                                          href="' . $lesson_plan_route . '" 
+                                          style="float: right"><i class="ti ti-subtask"></i></a>'
+                                  : '<a class="align-items-center bg-label-secondary btn btn-sm d-flex h-auto rounded-circle w-25" 
+                                          href="javascript:void(0);" 
+                                          style="float: right;" title="Details not available"><i class="ti ti-subtask"></i></a>'
+                              ) .
+                          '</div>';
+                        }
                       }
-                    }
 
                   } else {
-                      return $btn = '<div class="d-flex">
-                          <a href="javascript:void(0);" class="btn btn-primary form-open" data-action="'.route("student.myclass.completed.view_location", array($row->routine_header_id, $row->routine_id)).'?type=upcoming">Location</a>';
-                          if(permissionCheck(['under_development','All Permission'])) {
+                      $btn = '<div class="d-flex justify-content-between gap-1">
+                        <a href="javascript:void(0);" class="btn btn-primary form-open" data-action="'.route("student.myclass.completed.view_location", array($row->routine_header_id, $row->routine_id)).'?type=upcoming" >Location</a>';
+                        if (permissionCheck(['under_development','All Permission'])) {
+                          if ($hasLessonPlan) {
+                            $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex" 
+                                         href="' . $lesson_plan_route . '" 
+                                         style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>';
+                            } else {
+                                $btn .= '<a class="btn btn-sm rounded-circle d-flex bg-label-secondary" 
+                                            href="javascript:void(0);" 
+                                            style="float: right; width: 40px; height: 40px;" title="Details not available">
+                                            <i class="ti ti-subtask"></i></a>';
+                            }
+                        }
+                      $btn .= '</div>';
 
-                          $btn .= '<a class= "align-items-center bg-label-primary btn btn-sm d-flex h-auto rounded-circle w-75 waves-effect" href="'.route('student.routine.pre_lesson_plan',$row->routine_id).'" style="float: right"><i class="ti ti-subtask"></i></a>';
-                          }
-                        $btn .= '</div>';
+                      return $btn;
                   }
               })
             ->rawColumns(['class_name', 'status', 'action', 'time', 'schedule', 'class_type', 'program'])
@@ -297,47 +341,65 @@ class MyClassController extends Controller
                     <small class="text-muted">' . date("h:i A", strtotime($row->start_time)) .' - '. date("h:i A", strtotime($row->end_time)) . '</small>';
           })
           ->addColumn('action', function ($row) {
+              $hasLessonPlan = RoutineLessonPlanSession::where('routine_id', $row->routine_id)->exists();
 
               if ($row['routine_type'] === 'off') {
-                $btn = '<div class="d-flex">
-                          <a href="javascript:void(0);" class="btn btn-primary form-open" data-action="'.route("student.myclass.completed.view_location", array($row->routine_header_id, $row->routine_id)).'?type=completed">Location</a>';
+                $btn = '<div class="d-flex gap-2">
+                          <a href="javascript:void(0);" class="btn btn-primary form-open rounded-circle" data-action="'.route("student.myclass.completed.view_location", array($row->routine_header_id, $row->routine_id)).'?type=completed" style="width: 40px; height: 40px;"><i class="fa-solid fa-location-dot"></i></a>';
                           if(permissionCheck(['under_development','All Permission'])) {
 
-                            $btn .='<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" 
-                              href="'.route('student.routine.completed_lesson_plan',$row->routine_id).'" 
-                              style="float: right"><i class="ti ti-subtask"></i>
-                            </a>';
+                            if ($hasLessonPlan) {
+                              $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex" 
+                                         href="' . route('student.routine.completed_lesson_plan', $row->routine_id) . '" 
+                                         style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>';
+                            } else {
+                                $btn .= '<a class="btn btn-sm rounded-circle d-flex bg-label-secondary" 
+                                          href="javascript:void(0);" 
+                                          style="float: right; width: 40px; height: 40px;" 
+                                          title="Details not available"><i class="ti ti-subtask"></i></a>';
+                            }
                           }
                        $btn .= '</div>';
 
               } else {
 
                 if ($row->is_conducted == 'y' && $row->recording != null) {
-                  $btn = '<div class="d-inline-block">
+                  $btn = '<div class="d-flex gap-2">
                           <a href="'.route("student.myclass.completed.play_recording", $row->routine_id).'" data-bs-toggle="tooltip" title="">
                             <svg xmlns="http://www.w3.org/2000/svg" height="48" width="48" viewBox="0 0 24 24" fill="currentColor">
                               <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/>
                             </svg>
                           </a>';
                           if(permissionCheck(['under_development','All Permission'])) {
-                            $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" 
-                              href="'.route('student.routine.completed_lesson_plan',$row->routine_id).'" 
-                              style="float: right"><i class="ti ti-subtask"></i>
-                            </a>';
+                            if ($hasLessonPlan) {
+                              $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex" 
+                                         href="' . route('student.routine.completed_lesson_plan', $row->routine_id) . '" 
+                                         style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>';
+                            } else {
+                                $btn .= '<a class="btn btn-sm rounded-circle bg-label-secondary d-flex" 
+                                          href="javascript:void(0);" 
+                                          style="float: right; width: 40px; height: 40px;" 
+                                          title="Details not available"><i class="ti ti-subtask"></i></a>';
+                            }
                           }
                       $btn .=  '</div>';
                 } else {
-                  $btn = '<div class="d-inline-block">                          
+                  $btn = '<div class="d-flex gap-2">                          
                           <button type="button" class="btn rounded-pill btn-icon btn-secondary waves-effect waves-light" title="No Recording available for this class">
                             <span class="ti ti-player-play-filled"></span>
                           </button>';
                           if(permissionCheck(['under_development','All Permission'])) {
-
-                         $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" 
-                            href="'.route('student.routine.completed_lesson_plan',$row->routine_id).'" 
-                            style="float: right"><i class="ti ti-subtask"></i>
-                          </a>';
-                        }
+                            if ($hasLessonPlan) {
+                              $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex" 
+                                         href="' . route('student.routine.completed_lesson_plan', $row->routine_id) . '" 
+                                         style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>';
+                            } else {
+                                $btn .= '<a class="btn btn-sm rounded-circle bg-label-secondary d-flex" 
+                                          href="javascript:void(0);" 
+                                          style="float: right; width: 40px; height: 40px;" 
+                                          title="Details not available"><i class="ti ti-subtask"></i></a>';
+                            }
+                          }
                         $btn .='</div>';
                 }
                 
@@ -531,5 +593,103 @@ class MyClassController extends Controller
   {
       session()->forget(['success', 'sdkKey', 'sdkSecret', 'meetingId', 'passWord', 'userId', 'userName', 'role']);
       return response()->json(['success' => true]);
+  }
+
+  public function live_lesson_plan(Request $request, $routine_id)
+  {
+    $routine_details = LessonPlan::getLessonPlansByRoutine($routine_id);
+    $course_id = $routine_details->course_id;
+
+    $this->data['lesson_plans'] = LessonPlan::getLessonPlans($routine_id, $course_id);
+    $this->data['title'] = 'My Classes';
+    $this->data['parent_title'] = __('adminstaticword.Routine');
+    $this->data['route_list'] = route('routine.index');
+    $this->data['routine_details'] = $routine_details;
+    return view(view_student.'.myclass.live_lesson_plan',$this->data);
+    
+  }
+
+  public function pre_lesson_plan(Request $request, $routine_id)
+  {
+    $routine_details = LessonPlan::getLessonPlansByRoutine($routine_id);
+    $course_id = $routine_details->course_id;
+
+    $this->data['lesson_plans'] = LessonPlan::getLessonPlans($routine_id, $course_id);
+
+    $this->data['routine_details'] = $routine_details;
+    $this->data['title'] = 'My Classes';
+    $this->data['parent_title'] = __('adminstaticword.Routine');
+    $this->data['route_list'] = route('routine.index');
+    
+    return view(view_student.'.myclass.pre_lesson_plan',$this->data);
+  }
+
+  public function completed_lesson_plan(Request $request, $routine_id)
+  {
+    $routine_details = LessonPlan::getLessonPlansByRoutine($routine_id);
+    $course_id = $routine_details->course_id;
+
+    $this->data['lesson_plans'] = LessonPlan::getLessonPlans($routine_id, $course_id);
+    $this->data['routine_details'] = $routine_details;
+    $this->data['title'] = 'My Classes';
+    $this->data['parent_title'] = __('adminstaticword.Routine');
+    $this->data['route_list'] = route('routine.index');
+    $this->data['routine_id'] = $routine_id;
+
+    $lesson_plan_id = $this->data['lesson_plans']->isNotEmpty() ? $this->data['lesson_plans']->first()->lesson_plan_id : null;
+    $pop_quizzes = ''; $assessments = '';
+    if ($lesson_plan_id) {
+      $client_id = Auth::user()->client_id;
+
+      $pop_quizzes = DB::table('adm_mst_examination_lesson_plan')
+        ->join('adm_tran_examination as e', 'adm_mst_examination_lesson_plan.examination_id', '=', 'e.examination_id')
+        ->leftJoin('adm_tran_examination_question as eq', 'e.examination_id', '=', 'eq.examination_id')
+        ->where([
+            'adm_mst_examination_lesson_plan.lesson_plan_id' => $lesson_plan_id,
+            'adm_mst_examination_lesson_plan.client_id' => $client_id,
+            'adm_mst_examination_lesson_plan.exam_type' => 'q'
+        ])
+        ->select('e.name', 'e.examination_id', 'adm_mst_examination_lesson_plan.status', 'adm_mst_examination_lesson_plan.validity', 'adm_mst_examination_lesson_plan.validity_type','adm_mst_examination_lesson_plan.examination_lesson_plan_id',
+            DB::raw('COUNT(eq.examination_question_id) as total_questions'))
+        ->groupBy('e.examination_id')
+        ->get();
+
+        $assessments = DB::table('adm_mst_examination_lesson_plan')
+          ->join('adm_tran_examination as e', 'adm_mst_examination_lesson_plan.examination_id', '=', 'e.examination_id')
+          ->join('adm_mst_examination_configuration as ecd', 'e.exam_configuration_id', '=', 'ecd.examination_configuration_id')
+          ->leftJoin('adm_tran_examination_question as eq', 'e.examination_id', '=', 'eq.examination_id')
+          ->where([
+              'adm_mst_examination_lesson_plan.lesson_plan_id' => $lesson_plan_id,
+              'adm_mst_examination_lesson_plan.client_id' => $client_id,
+              'adm_mst_examination_lesson_plan.exam_type' => 'a',
+              'e.is_examination_paper_generate' => 'on'
+          ])
+          ->select(
+              'e.name', 'e.examination_id', 
+              'adm_mst_examination_lesson_plan.validity_type', 
+              'adm_mst_examination_lesson_plan.validity'
+              ,'adm_mst_examination_lesson_plan.examination_lesson_plan_id',
+              DB::raw('COUNT(eq.examination_question_id) as total_questions'), 
+              DB::raw('ROUND(ecd.total_marks) as total_marks')
+          )
+          ->groupBy('e.examination_id')
+          ->get();
+      }
+
+    $this->data['PopQuiz'] = $pop_quizzes;
+    $this->data['assesment'] = $assessments;
+
+    //dd($this->data);
+
+    return view(view_student.'.myclass.completed_lesson_plan',$this->data);  
+  }
+
+  public function view_leaderboard(Request $request)
+  {    
+    $this->data['title'] = 'My Classes';
+    $this->data['parent_title'] = __('adminstaticword.Routine');
+    $this->data['route_list'] = route('routine.index');
+    return view(view_student.'.myclass.view_leaderboard',$this->data);
+    
   }
 }

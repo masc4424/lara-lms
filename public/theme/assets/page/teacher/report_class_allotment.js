@@ -44,7 +44,7 @@ $(function () {
     }
     if(typeof config.data === "undefined") config.data = {datatable:true};
     if(typeof config.select === "undefined") config.select = [];
-    if(typeof config.searching === "undefined") config.searching = true;
+    if(typeof config.searching === "undefined") config.searching = false;
     if(typeof config.info === "undefined") config.info = true;
     if(typeof config.paging === "undefined") config.paging = true;
     if(typeof config.lengthChange === "undefined") config.lengthChange = true;
@@ -64,6 +64,7 @@ $(function () {
       serverSide    : true,
       columns       : config.columns,
       bDestroy      : true,
+      searching: false,
       drawCallback: function (settings) {
         mergeRows(2);
         mergeRows(1);

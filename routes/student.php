@@ -144,10 +144,6 @@ Route::middleware(['is_active', 'auth'])->group(function () {
       Route::any('/', 'RoutineContoller@index')->name('student.routine.index');
       Route::any('/fetch-events', 'RoutineContoller@fetch_events')->name('student.routine.fetch_events');
       Route::any('/join-online-class/{routine_id}', 'RoutineContoller@join_online_class')->name('student.routine.join_online_class');
-      Route::any('/live-lesson-plan/{routine_id}', 'RoutineContoller@live_lesson_plan')->name('student.routine.live_lesson_plan');
-      Route::any('/pre-lesson-plan/{routine_id}', 'RoutineContoller@pre_lesson_plan')->name('student.routine.pre_lesson_plan');
-      Route::any('/completed-lesson-plan/{routine_id}', 'RoutineContoller@completed_lesson_plan')->name('student.routine.completed_lesson_plan');
-      Route::any('/view-leaderboard', 'RoutineContoller@view_leaderboard')->name('student.routine.view_leaderboard');
     });
     /*//////////////////// Poll //////////////////////*/
     Route::prefix('poll')->group(function (){
@@ -187,6 +183,10 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::get('/get-meeting-details','MyClassController@getMeetingDetails')->name('student.myclass.getMeetingDetails');
     Route::get('/clear-zoom-session', 'MyClassController@clearZoomSession')->name('student.myclass.zoom.session');
 
+    Route::any('/live-lesson-plan/{routine_id}', 'MyClassController@live_lesson_plan')->name('student.routine.live_lesson_plan');
+    Route::any('/pre-lesson-plan/{routine_id}', 'MyClassController@pre_lesson_plan')->name('student.routine.pre_lesson_plan');
+    Route::any('/completed-lesson-plan/{routine_id}', 'MyClassController@completed_lesson_plan')->name('student.routine.completed_lesson_plan');
+    Route::any('/view-leaderboard', 'MyClassController@view_leaderboard')->name('student.routine.view_leaderboard');
 	});
 
   // ============== Marksheet =================

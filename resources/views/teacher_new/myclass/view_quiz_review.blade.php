@@ -26,10 +26,10 @@
   <div class="container mt-1">
     <div class="d-flex align-items-center justify-content-between mb-3">
       <div class="d-flex align-items-center">
-        <a href="{{route('teacher.myclass.lessonplan_live')}}" class="me-2 text-dark"><i class="fas fa-arrow-left"></i></a>
+        <a href="{{route('teacher.myclass.lessonplan_live', ['routine_id' => $routine_id])}}" class="me-2 text-dark"><i class="fas fa-arrow-left"></i></a>
         <h4 class="mb-0">Quiz Title A</h4>
       </div>
-      <a href="{{route('teacher.quiz_response')}}" class="btn btn-label-primary btn-sm">
+      <a href="{{route('teacher.quiz_response', ['routine_id' => $routine_id])}}" class="btn btn-label-primary btn-sm">
         <img src="{{ asset('images/default/Group_1.svg') }}" class="img-fluid">
           Student Responses
       </a>

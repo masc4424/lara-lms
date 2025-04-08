@@ -81,16 +81,16 @@
 
             <div class="col-md-2 mb-3">
               <div class="form-group">
-                <select id="program_id" name="program_id" class="form-select select2 filter_multi"  data-next-id="course_id" data-next-url="{{route('student.course.get_course_by_semester')}}" data-success-next-id="exam_id">
-                  <option value="">Select Semester</option>
+                <select id="program_id" name="program_id" class="form-select select2 filter_multi"  data-next-id="course_id" data-next-url="{{route('student.course.get_course_by_semester')}}" data-success-next-id="exam_id" data-placeholder="Select {{__('adminstaticword.Semester')}}">
+                  <option value="">Select {{ __('adminstaticword.Semester') }}</option>
                 </select>
               </div>
             </div>
 
             <div class="col-md-2 mb-3">
               <div class="form-group">
-                <select id="course_id" name="course_id" class="form-select select2 filter_multi"data-placeholder="{{__('adminstaticword.Course')}}">
-                  <option value="">All Courses</option>
+                <select id="course_id" name="course_id" class="form-select select2 filter_multi"data-placeholder="Select {{__('adminstaticword.Course')}}">
+                  <option value="">Select Courses</option>
                 </select>
               </div>
             </div>
@@ -112,8 +112,8 @@
 
             <div class="col-md-2 mb-3">
               <div class="form-group">
-                <select id="exam_type" name="exam_type" class="form-select select2 filter_multi" data-placeholder="{{ __('adminstaticword.category') }}">
-                  {{--<option value="">Category</option>!--}}
+                <select id="exam_type" name="exam_type" class="form-select select2 filter_multi" data-placeholder="Select {{ __('adminstaticword.category') }}">
+                  <option value="">Select Category</option>
                   <option value="e">{{ __('adminstaticword.Examination') }}</option>
                   <option value="q">{{ __('adminstaticword.Quiz') }}</option>
                   <option value="a">{{ __('adminstaticword.Assignment') }}</option>

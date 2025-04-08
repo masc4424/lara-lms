@@ -7,7 +7,7 @@ $(function () {
     if($(e.target).data("bs-target")=='#navs-top-profile') {
       $(dt_ajax_table).dataTable({
         paging        : false,
-        searching     : true, 
+        searching     : false, 
         lengthChange  : false,
         bInfo         : false,    
         order         : [],

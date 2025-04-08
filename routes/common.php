@@ -566,7 +566,7 @@ use App\Course;
 
    
 Route::middleware(['is_active', 'auth'])->group(function () {
-    Route::any('/pre-processing-exam/{slug}/{id}', 'OnlineExaminationController@pre_processing_exam')->name('myexams.preprocessing');
+    Route::any('/pre-processing-exam/{slug}/{id}/{custom_param?}', 'OnlineExaminationController@pre_processing_exam')->name('myexams.preprocessing');
     Route::get('/exam-instruction', 'OnlineExaminationController@instruction')->name('myexams.instruction');
     Route::post('/processing-exam', 'OnlineExaminationController@processing_exam')->name('myexams.processing');
     Route::any('/start-exam', 'OnlineExaminationController@start_exam')->name('myexams.start');

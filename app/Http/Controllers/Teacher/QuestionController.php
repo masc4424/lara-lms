@@ -178,7 +178,8 @@ class QuestionController extends Controller
                               $btn .= '<div class="dropdown-divider"></div>';
 
                               if (permissionCheck(['teacher_question_list_delete_button','All Permission'])) {
-                                 $btn .= '<form class="form-delete" id="form_delete_'.$row->question_id.'" data-title="'.str_replace(['<p>', '</p>'], '', $row->question_db).'" action="'.route("teacher.question.delete",$row->question_id).'" method="post">
+                                 $btn .= '<form class="form-delete" id="form_delete_'.$row->question_id.'" data-title="'.e(str_replace(['<p>', '</p>'], '', $row->question_db)).'"
+                                          action="'.route("teacher.question.delete",$row->question_id).'" method="post">
                                             '.csrf_field().'
                                             <button type="submit" class="dropdown-item text-danger">Delete</button>
                                           </form>';

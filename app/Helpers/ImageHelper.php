@@ -279,7 +279,7 @@ class ImageHelper
   //     }
   // }
 
-  public static function extractImages($file, $destinationPath)
+  public static function extractImages($file)
   {
     // Get the original filename and create a timestamp for unique storage
     $timestamp = time();
@@ -290,14 +290,7 @@ class ImageHelper
     $fullPath = storage_path('app/' . $zipPath);
     
     // Set exact extraction path
-    $extractPath = public_path('lms_media') . '/student_profile_image';
-  
-    // Create directory if it doesn't exist
-    if (!file_exists($extractPath)) {
-      if (!mkdir($extractPath, 0755, true)) {
-        return false;
-      }
-    }
+    $extractPath = storage_path('app/temp/');
     
     $extractedFiles = [];
     
@@ -321,7 +314,10 @@ class ImageHelper
         }
       }
         
-      $zip->close();     
+      $zip->close(); 
+      
+      unlink($fullPath);
+
       return [
         'zip_filename' => $storedFilename,
         'extracted_files' => $extractedFiles
