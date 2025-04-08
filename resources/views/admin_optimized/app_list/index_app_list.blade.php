@@ -34,8 +34,9 @@
 @section('scripts')
 <script src='{{asset(theme."assets/page/app_list.js?v=".time())}}'></script>
 <script>
-  applistajax = "{{ route('get_app_list') }}"
-  delete_app_route = "{{ route('deleteClientApp') }}";
-  app_list_route = "{{ route('app_list') }}";
+  var applistajax = "{{ route('get_app_list') }}"
+  var delete_app_route = "{{ route('deleteClientApp') }}";
+  var app_list_route = "{{ route('app_list') }}";
+  var test_api_route = "{{ route('oauth.checkApiConfiguration') }}";
 </script>
 @endsection

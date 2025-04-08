@@ -32,10 +32,31 @@ class ClientAppController extends Controller
                 'ca.secret',
                 'ca.redirect'
             )
-            ->where('ca.lms_client_id', $clientId); // fixed chaining
+            ->where('ca.lms_client_id', $clientId);
     
-        return \DataTables::of($apps)->make(true);
-    }
+        return \DataTables::of($apps)
+            ->addColumn('action', function($row) {
+                return '
+                    <div class="dropdown">
+                        <button type="button" class="btn btn-sm dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
+                            <i class="ti ti-dots-vertical"></i>
+                        </button>
+                        <div class="dropdown-menu">
+                            <a href="javascript:void(0)" class="dropdown-item text-danger delete-app"
+                               data-id="'.$row->id.'" data-title="'.$row->name.'">
+                               <i class="ti ti-trash me-1"></i> Delete
+                            </a>
+                            <a href="javascript:void(0)" class="dropdown-item test-api"
+                               data-id="'.$row->id.'" data-secret="'.$row->secret.'" data-name="'.$row->name.'">
+                               <i class="ti ti-api me-1"></i> Test API
+                            </a>
+                        </div>
+                    </div>
+                ';
+            })
+            ->rawColumns(['action']) // Important: tells DataTables not to escape HTML
+            ->make(true);
+    }    
     
     public function create()
     {

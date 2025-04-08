@@ -13,26 +13,7 @@ $(function () {
         { data: 'name', name: 'app_name' },
         { data: 'secret', name: 'client_secret' },
         { data: 'redirect', name: 'callback_url' },
-        { 
-          data: null,
-          orderable: false,
-          searchable: false,
-          render: function(data, type, row) {
-            return `
-              <div class="dropdown">
-                <button type="button" class="btn btn-sm dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
-                  <i class="ti ti-dots-vertical"></i>
-                </button>
-                <div class="dropdown-menu">
-                  <a href="javascript:void(0)" class="dropdown-item text-danger delete-app" 
-                    data-id="${row.id}" data-title="${row.name}">
-                    <i class="ti ti-trash me-1"></i> Delete
-                  </a>
-                </div>
-              </div>
-            `;
-          }
-        }
+        { data: 'action', name: 'action', orderable: false, searchable: false }
       ],
       language: {
         searchPlaceholder: "Search apps here",
@@ -150,4 +131,42 @@ $(function () {
       }
     });    
   });
+
+  //test api function
+  $(document).on('click', '.test-api', function () {
+    var id = $(this).data('id');
+    var api_key = $(this).data('secret')
+    var name = $(this).data('name');
+  
+    $.ajax({
+      url: test_api_route, // Make sure this is defined in the blade
+      method: 'GET',
+      data: { api_key: api_key },
+      success: function (response) {
+        Swal.fire({
+          title: 'API Test Success!',
+          text: response.message || `API is working for ${name}`,
+          icon: 'success',
+          confirmButtonText: 'OK',
+          customClass: {
+            confirmButton: 'btn btn-primary'
+          },
+          buttonsStyling: false
+        });
+      },
+      error: function () {
+        Swal.fire({
+          title: 'API Test Failed',
+          text: `Could not verify API for ${name}`,
+          icon: 'error',
+          confirmButtonText: 'Close',
+          customClass: {
+            confirmButton: 'btn btn-danger'
+          },
+          buttonsStyling: false
+        });
+      }
+    });
+  });
+  
 });
