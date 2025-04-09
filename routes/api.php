@@ -159,7 +159,7 @@ Route::prefix('arivoo-testguard')->group(function (){
 
 Route::prefix('arivoo-app')->group(function () {
   Route::group(['middleware' => ['check.client.secret:api']], function (){
-    Route::get('checkAppConfiguration', 'RestApi\HomeController@checkAppConfiguration');
+    Route::get('checkAppConfiguration', 'RestApi\BaseController@checkAppConfiguration');
   });
 });
 

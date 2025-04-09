@@ -45,4 +45,17 @@ class BaseController extends Controller
         ];
         return response()->json($response, $code);
     }
+
+    /**
+     * return API configuration status.
+     * @param  array  $request
+     * @return JsonResponse
+     */
+    public function checkAppConfiguration(Request $request)
+    {
+      return response()->json([
+        'status' => 200, 
+        'message' => 'API Key configured successfully'
+      ], 200);
+    }
 }

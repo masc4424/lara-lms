@@ -10,19 +10,16 @@ use Laravel\Passport\Client;
 use DB;
 use Validator;
 
-class HomeController extends BaseController
+class MasterDataController extends BaseController
 {
 	protected $data;
-	private $client;
+  protected $lms_client_id;
 
 	public function __construct()
 	{
 		$this->data = [];
-	}
-
-  public function checkAppConfiguration(Request $request)
-  {
-    return response()->json(['status' => 200, 'message' => 'API Key configured successfully'], 200);
-    //return $this->sendResponse($this->data,'API Key configured successfully', 'array');
-  }
+    $apiKey = $request->header('x-api-key');
+    $client = Client::where('secret', $apiKey)->first();
+    $this->lms_client_id = $client->lms_client_id;
+	} 
 }
