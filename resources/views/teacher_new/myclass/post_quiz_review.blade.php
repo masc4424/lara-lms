@@ -28,10 +28,10 @@ use Carbon\Carbon;
 <div class="container mt-1">
   <div class="d-flex align-items-center justify-content-between mb-3">
     <div class="d-flex align-items-center">
-      <a href="#" class="me-2 text-dark"><i class="fas fa-arrow-left"></i></a>
+      <a href="#" class="me-2 text-dark"><i class="ti ti-arrow-left text-black"></i></a>
       <h4 class="mb-0">Quiz Title A</h4>
     </div>
-    <a href="{{route('teacher.routine.view_results')}}" class="btn bg-label-primary btn-sm">
+    <a href="{{route('teacher.routine.view_results')}}" class="btn bg-label-primary">
       <img src="{{ asset('images/default/Group_1.svg') }}" class="img-fluid">
         Student Responses
      </a>

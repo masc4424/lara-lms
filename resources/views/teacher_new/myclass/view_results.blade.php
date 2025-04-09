@@ -27,9 +27,9 @@ use Carbon\Carbon;
 @endif
 <div class="row invoice-preview mb-0">
   <div class="d-flex justify-content-between">
-    <h4><a href="{{ route('teacher.myclass.completed.index') }}"><i class="fas fa-arrow-left"></i></a>  Understanding basics of physics and its potential </h4>
+    <h4><a href="{{ route('teacher.myclass.completed.index') }}"><i class="ti ti-arrow-left text-black"></i></a>  Understanding basics of physics and its potential </h4>
   </div>
-  <div class="d-flex justify-content-between mt-0">
+  <div class="d-flex justify-content-between mx-4 mt-xl-n2">
     <h6>12th Feb, 2025 &bull; Student Responses &bull; <span class="text-primary"><b>2 Sections</b></span></h6>
   </div>
   <div class="container">
