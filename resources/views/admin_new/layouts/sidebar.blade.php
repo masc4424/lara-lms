@@ -121,12 +121,21 @@
 
       <!-- Department -->
       @if(permissionCheck(['department_list','All Permission']))
-      <li class="menu-item {{ Nav::hasSegment('department', 2, 'active open') }}">
-        <a href="{{route('department.index')}}" class="menu-link">
-          <i class="menu-icon tf-icons ti ti-click"></i>
-          <div data-i18n="{{ __('adminstaticword.Department') }}">{{ __('adminstaticword.Department') }}</div>
-        </a>
-      </li>
+        @if(!Request::is('account-management/department/course/*'))
+          <li class="menu-item {{ Nav::hasSegment('department', 2, 'active open') }}">
+            <a href="{{route('department.index')}}" class="menu-link">
+              <i class="menu-icon tf-icons ti ti-click"></i>
+              <div data-i18n="{{ __('adminstaticword.Department') }}">{{ __('adminstaticword.Department') }}</div>
+            </a>
+          </li>
+          @else
+          <li class="menu-item">
+              <a href="{{ route('department.index') }}" class="menu-link">
+                  <i class="menu-icon tf-icons ti ti-click"></i>
+                  <div data-i18n="{{ __('adminstaticword.Department') }}">{{ __('adminstaticword.Department') }}</div>
+              </a>
+          </li>
+        @endif
       @endif
 
       
