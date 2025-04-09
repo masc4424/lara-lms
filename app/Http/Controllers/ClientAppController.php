@@ -24,14 +24,17 @@ class ClientAppController extends Controller
     
         $apps = DB::table('oauth_clients as ca')
             ->join('adm_mst_client as amc', 'ca.lms_client_id', '=', 'amc.client_id')
-            ->select(
-                'amc.name as client_name',
-                'ca.id', 
-                'ca.name',
-                'ca.lms_client_id',
-                'ca.secret',
-                'ca.redirect'
-            )
+            ->selectRaw("
+              amc.name as client_name,
+              ca.id,
+              ca.name,
+              ca.lms_client_id,
+              ca.secret,
+              CASE 
+                  WHEN ca.redirect IS NULL OR ca.redirect = '' THEN 'N/A' 
+                  ELSE ca.redirect 
+              END as redirect
+            ")
             ->where('ca.lms_client_id', $clientId);
     
         return \DataTables::of($apps)
