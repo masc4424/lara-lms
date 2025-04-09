@@ -76,7 +76,7 @@
           <div data-i18n="{{ __('adminstaticword.Routine') }}">{{ __('adminstaticword.Calendar') }}</div>
         </a>
       </li>
-      <li class="menu-item {{ Nav::isRoute(['student.myclass.scheduled.index', 'student.myclass.completed.index']) }}">
+      <li class="menu-item {{ Nav::isRoute(['student.myclass.scheduled.index', 'student.myclass.completed.index', 'student.routine.completed_lesson_plan', 'student.routine.view_leaderboard', 'student.routine.pre_lesson_plan', 'student.routine.live_lesson_plan']) }}">
         <a href="{{route('student.myclass.scheduled.index')}}" class="menu-link">
           <div data-i18n="{{ __('adminstaticword.myclass') }}">{{ __('adminstaticword.myclass') }}</div>
         </a>

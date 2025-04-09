@@ -30,7 +30,7 @@
     </div>
   </div>
 </div>
-<form class="row g-2" id="validation-form" method="get" action="{{route('reports.teacher_activity_course_performance')}}" enctype="multipart/form-data">
+<!-- <form class="row g-2" id="validation-form" method="get" action="{{route('reports.teacher_activity_course_performance')}}" enctype="multipart/form-data">
   <div class="col-md-2 mb-3">
     <div class="form-group">
       <select id="term_id" name="term_id" class="form-select select2" data-allow-clear="true" data-placeholder="Term">
@@ -56,11 +56,8 @@
       <i class="ti ti-eye me-1"></i>Show Report
     </button>
   </div>
-</form>
-@if(!empty($reports_result))
-<div class="nav-align-top nav-tabs-shadow mb-4">
-  <ul class="nav nav-tabs" role="tablist">
- 
+</form> -->
+  <ul class="nav nav-tabs mb-4" role="tablist">
     <li class="nav-item">
       <a
         href="{{route('reports.teacher_activity_course_progress')}}{{$qparam}}"
@@ -94,48 +91,108 @@
       </button>
     </li>
   </ul>
-  <div class="tab-content">
-    <div class="tab-pane fade show active" id="navs-top-home" role="tabpanel">
-      <div class="card-datatable table-responsive">
-        <table class="datatables-basic table">
-          <thead>
-            <tr>
-              <th>Course</th>
-              <th>Content Published</th>
-              <th>Content Unpublished</th>
-              <th>Last Updated</th>
-            </tr>
-          </thead>
-          <tbody>
+  <div class="nav-align-top nav-tabs-shadow shadow-none mb-4">
+    <div class="row g-2 mb-3">
+      <div class="accordion mt-2" id="accordionExample">
+        <div class="card accordion-item">
+          <h2 class="accordion-header" id="headingTwo">
+            <button type="button"
+              class="accordion-button collapsed"
+              data-bs-toggle="collapse"
+              data-bs-target="#accordionTwo"
+              aria-expanded="true"
+              aria-controls="accordionTwo">
+              {{ __('adminstaticword.Advance') }} {{ __('adminstaticword.Search') }}
+            </button>
+          </h2>
+          <div id="accordionTwo"
+            class="accordion-collapse collapse"
+            aria-labelledby="headingTwo"
+            data-bs-parent="#accordionExample">
+            <div class="accordion-body">
+              <form class="row g-2" id="validation-form" method="get"
+                action="{{route('reports.teacher_activity_course_performance')}}" enctype="multipart/form-data">
+                
+                  <div class="col-md-6 mb-3">
+                    <select id="term_id" name="term_id" class="form-select select2"
+                      data-allow-clear="true" data-placeholder="Select Term">
+                      <option value="">Term</option>
+                      @foreach($terms as $term)
+                      <option value="{{$term->term_id}}" {{($term->term_id==$term_id) ? 'selected' : ''}}>
+                        {{$term->term_name}}</option>
+                      @endforeach
+                    </select>
+                  </div>
 
-            @foreach($reports_result as $key=>$value)
-            <tr>
-              <td>
-                <div class="d-flex justify-content-start align-items-center user-name">
-                  <div class="d-flex flex-column"><span class="emp_name text-truncate">{{$value->title}}</span><small class="emp_post text-truncate text-muted">{{$value->course_code}}</small></div>
+                  <div class="col-md-6 mb-3">
+                    <select id="teacher_id" name="teacher_id" class="form-select select2"
+                      data-allow-clear="true" data-placeholder="Select Teacher">
+                      <option value="">Teacher</option>
+                      @foreach($teachers as $teacher)
+                      <option value="{{$teacher->id}}" {{($teacher->id==$teacher_id) ? 'selected' : ''}}>
+                        {{$teacher->full_name}}</option>
+                      @endforeach
+                    </select>
+                  </div>
+            
+                <div class="justify-content-center mt-3 text-center">
+                  <a href="{{route('reports.teacher_activity_course_performance')}}" class="btn btn-label-primary waves-effect">
+                    Reset
+                  </a>
+                  <button type="submit" name="search" id="search showReport" class="btn btn-primary waves-effect waves-light m-1">
+                    {{ __('adminstaticword.Search') }}
+                  </button>
+                  <!-- <button class="btn btn-success waves-effect waves-light" type="submit" id="showReport">
+                    <i class="ti ti-eye me-1"></i>Show Report
+                  </button> -->
                 </div>
-              </td>
-              <td><div class="d-flex justify-content-start align-items-center">{{$value->total_publish}} <sub>/{{$value->total_content}}</sub></div></td>
-              <td><div class="d-flex justify-content-start align-items-center">{{$value->total_unpublish}} <sub>/{{$value->total_content}}</sub></div></td>
-              <td><div class="d-flex justify-content-start align-items-center">{{ Carbon\Carbon::parse($value->last_updated)->diffForHumans() }}</div></td>
-            </tr>
-            @endforeach
-          
-          </tbody>
-        </table>
+              </form> <!-- End Form -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="tab-content">
+      <div class="tab-pane fade show active" id="navs-top-home" role="tabpanel">
+        @if(!empty($reports_result))
+          <div class="card-datatable table-responsive">
+            <table class="datatables-basic table">
+              <thead>
+                <tr>
+                  <th>Course</th>
+                  <th>Content Published</th>
+                  <th>Content Unpublished</th>
+                  <th>Last Updated</th>
+                </tr>
+              </thead>
+              <tbody>
+                @foreach($reports_result as $key=>$value)
+                <tr>
+                  <td>
+                    <div class="d-flex justify-content-start align-items-center user-name">
+                      <div class="d-flex flex-column"><span class="emp_name text-truncate">{{$value->title}}</span><small class="emp_post text-truncate text-muted">{{$value->course_code}}</small></div>
+                    </div>
+                  </td>
+                  <td><div class="d-flex justify-content-start align-items-center">{{$value->total_publish}} <sub>/{{$value->total_content}}</sub></div></td>
+                  <td><div class="d-flex justify-content-start align-items-center">{{$value->total_unpublish}} <sub>/{{$value->total_content}}</sub></div></td>
+                  <td><div class="d-flex justify-content-start align-items-center">{{Carbon\Carbon::parse('2023-10-12')->diffForHumans()}}</div></td>
+                </tr>
+                @endforeach
+              </tbody>
+            </table>
+          </div>
+        @else
+          <div class="mt-2 text-center">
+            <div class="card-body py-5">
+              <h5 class="card-title">No Teacher Activity Report lined up!</h5>
+              <p class="card-text">Please select a Term & Teacher to view teacher's activity reports!</p>
+            </div>
+          </div>
+        @endif
       </div>
     </div>
   </div>
-</div>
 
-@else
-<div class="card mt-2 text-center">
-  <div class="card-body py-5">
-    <h5 class="card-title">No Teacher Activity Report lined up!</h5>
-    <p class="card-text">Please select a Term & Teacher to view teacher's activity reports !</p>
-  </div>
-</div>
-@endif
 @endsection
 @section('scripts')
 <script>

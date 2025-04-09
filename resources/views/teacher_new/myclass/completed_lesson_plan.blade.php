@@ -25,215 +25,238 @@ use Carbon\Carbon;
 </div>
 @php Session::forget('success'); @endphp
 @endif
-<div class="d-flex justify-content-between align-items-center mb-2">
-  <div class="row invoice-preview mt-3 mb-0">
+<div class="">
+  <div class="row">
     <div class="d-flex justify-content-between">
-      <h5><a href="{{ route('teacher.lesson_plan.lesson_plan_index') }}"><i class="fas fa-arrow-left"></i></a>  12th Feb, 2025 at 2:30PM </h5>
-
+      <h5>
+        <a href="{{ route('teacher.myclass.completed.index') }}">
+          <i class="ti ti-arrow-left text-black"></i>
+        </a>  
+        {{ \Carbon\Carbon::parse($routine_details->date)->format('d M, Y') }} at 
+        {{ \Carbon\Carbon::parse($routine_details->start_time)->format('h:i A') }}
+      </h5>
     </div>
-    <div class="d-flex justify-content-between mt-0">
-      <h6>Concrete & Raw Materials &bull; Offline &bull; <span class="text-primary">\
-        <b>2 Sections<b></span>
+    <div class="d-flex justify-content-between">
+      <h6 class="mx-4 mt-xl-n3 text-muted">
+        {{ $routine_details->class_name }} &bull; 
+        {{ $routine_details->mode }} &bull; 
+        <span class="text-primary" 
+          data-bs-toggle="popover" data-bs-placement="right" data-bs-html="true" 
+          data-bs-content="<div style='display: flex; gap: 10px;'>{{ implode('</div><div>', explode(',', $routine_details->section_names)) }}</div>" 
+          data-bs-trigger="hover focus">
+          <b>{{ $routine_details->section_count }} Sections</b>
+        </span>
       </h6>
-    </div>
-  </div>
-  <div>
-    <button class="btn bg-label-primary">Change Comment</button>
-    <button class="btn btn-success ms-2">Mark as Complete</button>
+      <div class="d-flex gap-2 align-items-center flex-wrap mt-lg-n5">
+        @if($settings->lesson_plan_assesment_quiz_assign_student_manually == 'y' && $session->partial_status == 'c')
+          <button class="btn bg-label-primary allocate-assignment">
+            Allocate Assignment
+          </button>
+        @endif
+        @if($session->partial_status !== 'c')
+          <a href="javascript:void(0)" class="btn bg-label-primary waves-effect waves-light form-open" data-action="{{route('teacher.myclass.lesson_plan.routine_incomplete', ['routine_id' => $routine_id])}}" data-title="Routine Partially Complete">
+            {{ __('adminstaticword.Change') }} {{ __('adminstaticword.Comment') }}
+          </a>
+          <button class="btn btn-success mark-complete-btn" data-routine-id="{{ $routine_id }}">
+            {{ __('adminstaticword.Markascomplete') }}
+          </button>
+        @endif
+      </div>
+    </div>   
   </div>
 </div>
-
 
 <div class="card">
   <div class="card-body">
-    <div class="card border-1 mt-3 mb-3">
-      <div class="d-flex align-items-center mt-2">
-        <img 
-        src="{{ asset('images/default/user.png') }}" 
-        alt="You" 
-        class="rounded-circle me-2 m-2 mb-2" 
-        style="width: 20px; height: 20px; object-fit: cover;">
-        <div>
-        <div class="mt-3"><h6>2 topics are left to be covered. Thermo dynamics and advanced kinetic energy & advanced numericals.</h6></div>
-        </div>
+    @foreach($lesson_plans as $lesson)
+      <div class="d-flex justify-content-between">
+        <b><h5 class="mb-0">{{ $lesson->module_title }}</h5></b>
       </div>
-    </div>
-    <h5 class="mb-0">Understanding basics of physics and its potential</h5>
-    <small class="mt-0 text-muted">3 Topics & 2 quizzes</small>
-    <div class="d-flex flex-wrap gap-2 mb-4 mt-2">
-      <span class="badge rounded-pill bg-label-danger text-black">
-          Rotational Kinetic Energy
-      </span>
-      <span class="badge rounded-pill bg-label-danger text-black">
-          Meeting Learning Objectives
-      </span>
-      <span class="badge rounded-pill bg-label-danger text-black">
-          Enhanced Student Understanding
-      </span>   
-    </div>
-
-    <div class="mt-2 mb-4">
-      <small>GOALS</small>
-    </div>
-    
-    <div class="row mb-4">
-      <small class="text-muted">
-        Cover Zeroth Law: If two systems are each in thermal equilibrium with a third system, they are in thermal equilibrium with each other. This forms the basis for the definition of temperature.
-        First Law (Law of Energy Conservation): Energy cannot be created or destroyed, only transferred or converted from one form to another. Mathematically, it is expressed as:
-
-        ΔU=Q−W\Delta U = Q - WΔU=Q−W
-      </small>
-    </div>
-
-    <div class="mt-2 mb-4">
-      <small> ASSIGNMENTS</small>
-    </div>
-
-    <div class="row">
-      <div class="col-md-4 col-sm-12 mb-4">
-        <div class="border-1 card">
-            <div class="card-body">
-                <div class="d-flex justify-content-between">
-                  <span class="badge btn bg-label-info mb-2">2 days</span>
-                </div>
-                <h6 class="card-title">Assignment Title</h6>
-                <a href="#" class="text-muted mb-1"><i class="ti ti-book mb-1"></i> 30 marks</a>
-                <div class="mt-3 d-flex">
-                    <a href="javascript:void(0)" class="btn btn-label-primary btn-sm w-100 waves-effect waves-light me-1">Details</a>
-                    <a href="{{route('teacher.routine.view_submissions')}}" class="btn btn-primary btn-sm w-100 waves-effect waves-light">Submissions</a>
-                </div>
-            </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="mt-2 mb-4">
-      <small> POP QUIZZES</small>
-    </div>
-
-    <div class="row">
-      <div class="col-md-4 col-sm-12 mb-4">
-        <div class="border-1 card">
-            <div class="card-body">
-                <div class="d-flex justify-content-between">
-                    <span class="badge btn bg-label-info mb-2">2 mins</span>
-                </div>
-                <h6 class="card-title">Quiz Title A</h6>
-                <a href="#" class="text-muted mb-1"><i class="ti ti-book mb-1"></i> 5 questions</a>
-                <div class="mt-3 d-flex">
-                  <a href="{{route('teacher.routine.post_quiz_review')}}" class="btn btn-label-primary btn-sm w-100 waves-effect waves-light">View Results</a>
-                </div>
-            </div>
-        </div>
-      </div>
-
-      <div class="col-md-4 col-sm-12 mb-4">
-        <div class="border-1 card">
-            <div class="card-body">
-                <div class="d-flex justify-content-between">
-                    <span class="badge btn bg-label-info mb-2">2 mins</span>
-                </div>
-                <h6 class="card-title">Quiz Title A</h6>
-                <a href="#" class="text-muted mb-1"><i class="ti ti-book mb-1"></i> 5 questions</a>
-                <div class="mt-3 d-flex">
-                  <a href="{{route('teacher.routine.post_quiz_review')}}" class="btn btn-label-primary btn-sm w-100 waves-effect waves-light">View Results</a>
-                </div>
-            </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="mt-2 mb-4">
-      <small> COURSE OUTCOMES</small>
-    </div>
-    
-    <div class="col-md mb-4 mb-md-2">
-      <div class="accordion mt-3" id="accordionExample">
-        <div class="card accordion-item ">
-          <h2 class="accordion-header" id="headingOne">
-            <button
-              type="button"
-              class="accordion-button collapsed"
-              data-bs-toggle="collapse"
-              data-bs-target="#accordionOne"
-              aria-expanded="true"
-              aria-controls="accordionOne">
-              <span>CO2</span>
-            </button>
-          </h2>
-  
-          <div
-            id="accordionOne"
-            class="accordion-collapse collapse "
-            data-bs-parent="#accordionExample">
-            <div class="accordion-body">
-              <div class="row justify-content-center1">
-              <div class="col-md-12 mb-3">
-                <small class="text-muted">DESCRIPTION</small>
-              </div>
-              <div class="col-md-12 mb-3">
-                <small class="text-muted">Lemon drops chocolate cake gummies carrot cake chupa chups muffin topping. Sesame snaps icing marzipan gummi bears macaroon dragée danish caramels powder.</small>
-              </div>
-            </div>
-            
-            </div>
+      <p class="text-muted">
+        {{ $PopQuizCount }} {{ $PopQuizCount == 1 ? 'Pop Quiz' : 'Pop Quizzes' }} &  
+        {{ $assesmentCount }} {{ $assesmentCount == 1 ? 'Assignment' : 'Assignments' }}
+      </p>
+      @if($last_reason)
+        <div class="card mb-3">
+          <div class="card-body d-flex p-2 align-items-center gap-2">
+            <img src="{{ asset('images/default/user.png') }}" class="avatar avatar-sm rounded-circle img-fluid">
+            <b>{{ $last_reason->reason }}</b>
           </div>
         </div>
+      @endif
+      <div class="mt-2 mb-4">
+        <small class="fw-bold"> LEARNING OUTCOME</small>
       </div>
-    </div> 
+      <div class="mb-4">
+        <p>{{ $lesson->learning_outcome }}</p>
+      </div>
+    
+      <!-- CLASS OUTCOMES start -->
+      @if(!$lesson->cos->isEmpty())
+        <div class="mt-2 mb-4">
+          <small class="fw-bold">CLASS OUTCOMES</small>
+        </div>
 
-    <div class="col-md mb-4 mb-md-2">
-      <div class="accordion mt-3" id="accordionExample">
-        <div class="card accordion-item ">
-          <h2 class="accordion-header" id="headingOne">
-            <button
-              type="button"
-              class="accordion-button collapsed"
-              data-bs-toggle="collapse"
-              data-bs-target="#accordionOne"
-              aria-expanded="true"
-              aria-controls="accordionOne">
-              <span>CO4</span>
-            </button>
-          </h2>
-  
-          <div
-            id="accordionOne"
-            class="accordion-collapse collapse "
-            data-bs-parent="#accordionExample">
-            <div class="accordion-body">
-              <div class="row justify-content-center1">
-              <div class="col-md-12 mb-3">
-                <small class="text-muted">DESCRIPTION</small>
-              </div>
-              <div class="col-md-12 mb-3">
-                <small class="text-muted">Lemon drops chocolate cake gummies carrot cake chupa chups muffin topping. Sesame snaps icing marzipan gummi bears macaroon dragée danish caramels powder.</small>
+        <div class="col-md mb-4 mb-md-2">
+          <div class="accordion mt-3" id="accordionExample">
+            @foreach($lesson->cos as $key => $co)
+            <div class="card accordion-item">
+              <h2 class="accordion-header" id="heading{{ $co->lesson_plan_cos_id }}">
+                <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordion{{ $co->lesson_plan_cos_id }}" aria-expanded="false" aria-controls="accordion{{ $co->lesson_plan_cos_id }}">    
+                  <span>{{ $co->name }} - Analysing BT4, understanding BL2</span>
+                </button>
+              </h2>
+
+              <div
+                id="accordion{{ $co->lesson_plan_cos_id }}"
+                class="accordion-collapse collapse"
+                data-bs-parent="#accordionExample">
+                <div class="accordion-body">
+                  <div class="row justify-content-center1">
+                    <div class="col-md-12 mb-3">
+                      <small class="text-muted">DESCRIPTION</small>
+                    </div>
+                    <div class="col-md-12 mb-3">
+                      <small class="text-muted">{{ $co->description }}</small>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
-            
-            </div>
+            @endforeach
           </div>
         </div>
-      </div>
-    </div>
-    
-    <div class="mt-4 mb-4">
-      <small> BLOOMS TAXONOMY LEVELS</small>
-    </div>
+      @endif
 
-    <div class="d-flex flex-wrap gap-2 mb-4 mt-2">
-      <span class="badge rounded-pill bg-label-secondary text-black">
-        Analysing - BL1
-      </span>
-      <span class="badge rounded-pill bg-label-secondary text-black">
-        Learning - BL3
-      </span>
-    </div>
+      <!-- CLASS OUTCOMES end -->
+
+      <!-- BLOOMS TAXONOMY LEVELS -->
+      @if(!$lesson->blooms_taxonomy_levels->isEmpty())
+        <div class="mt-4 mb-4">
+          <small class="fw-bold"> BLOOMS TAXONOMY LEVELS</small>
+        </div>
+        <div class="d-flex flex-wrap gap-2 mb-4 mt-2">
+          @foreach($lesson->blooms_taxonomy_levels as $btl)
+            <span class="badge rounded-pill bg-label-secondary text-black">
+              {{ $btl->blooms_taxonomy_level_name }}
+            </span>
+          @endforeach
+        </div>
+      @endif
+
+      <!-- BLOOMS TAXONOMY LEVELS end -->
+
+      <!-- Units start -->
+      <div class="mt-2 mb-3">
+        <small class="fw-bold">UNITS</small>
+      </div>
+
+      <div class="col-md mb-4">
+        <div class="accordion mt-3" id="accordionExample">
+            @foreach($lesson->units as $unit)
+                <div class="card accordion-item">
+                    <h2 class="accordion-header" id="heading{{ $loop->index }}">
+                        <button
+                            type="button"
+                            class="accordion-button collapsed"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#accordion{{ $loop->index }}"
+                            aria-expanded="false"
+                            aria-controls="accordion{{ $loop->index }}">
+                            <span>{{ $unit->unit_title }}</span>
+                        </button>
+                    </h2>
+                    <div id="accordion{{ $loop->index }}" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
+                        <div class="accordion-body">
+                            <div class="d-flex flex-wrap gap-2 mb-4 mt-2">
+                                @foreach($unit->blooms_taxonomy_levels as $btl)
+                                    <span class="badge rounded-pill bg-label-secondary text-black">
+                                        {{ $btl->blooms_taxonomy_level_name }}
+                                    </span>
+                                @endforeach
+                            </div>
+                            <div class="col-md-12 mb-3">
+                                <small class="text-muted">DESCRIPTION</small>
+                            </div>
+                            <div class="col-md-12 mb-3">
+                                <small class="text-muted">{{ $unit->unit_learning_outcome }}</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+      </div>
+      <!-- Units end -->
+
+      @if(!$assesment->isEmpty())
+        <div class="mt-2 mb-2">
+          <small> ASSIGNMENTS</small>
+        </div>
+
+        <div class="row">
+          @foreach($assesment as $val)
+            <div class="col-md-4 col-sm-12 mb-2">
+              <div class="border-1 card shadow-none">
+                  <div class="card-body">
+                      <div class="d-flex justify-content-between">
+                        <span class="badge btn bg-label-info mb-2">{{ $val->validity_type == 'd' ? $val->validity. ' Days' : $val->validity. ' Hours' }}</span>
+                      </div>
+                      <h6 class="card-title">{{$val->name}}</h6>
+                      <span class="text-black"><i class="ti ti-book mb-1 text-primary"></i> {{$val->total_marks}} marks</span>
+                      <div class="mt-2 d-flex gap-2 align-items-center">
+                        <a href="{{ route('myexams.questionPaperTemplate',[$val->examination_id,'woa']) }}" class="btn btn-label-primary flex-fill w-100">
+                          <small>{{ __('adminstaticword.Detail') }}</small>
+                        </a>
+                        <a href="{{ route('teacher.myclass.completed.assignment_result', ['id' => $val->examination_id, 'routine_id' => $routine_id]) }}" class="btn btn-primary flex-fill w-100">
+                          <small>Results</small>
+                        </a>
+                      </div>
+                  </div>
+              </div>
+            </div>
+          @endforeach
+        </div>
+      @endif
+
+      @if(!$PopQuiz->isEmpty())
+        <!-- POP Quiz Start -->
+        <div class="">
+          <small>POP QUIZZES</small>
+        </div>
+
+        <div class="row mt-2">
+          @foreach($PopQuiz as $quiz)
+            <div class="col-md-4 col-sm-12 mb-2">
+              <div class="card shadow-none border">
+                <div class="card-body">
+                  <div class="d-flex justify-content-between">
+                    <span class="badge btn bg-label-info mb-2">{{ $quiz->pop_quiz_duration != null ? $quiz->pop_quiz_duration : 0 }} mins</span>
+                  </div>
+                  <h6 class="card-title">{{ $quiz->name}}</h6>
+                  <span class="mb-1"><i class="text-primary ti ti-book mb-1"></i> {{ $quiz->total_questions }} questions</span>
+                  <div class="mt-2 d-flex gap-2 align-items-center">
+                    <a href="{{ route('myexams.questionPaperTemplate',[$quiz->examination_id,'woa']) }}" data-action="{{ route('teacher.lesson_plan.add_lesson_modal_view', ['routine_id' => $routine_id]) }}" class="btn btn-label-primary flex-fill w-100 side_modal_open"><i class="ti ti-eye"></i> 
+                      <small>{{ __('adminstaticword.Detail') }}</small>
+                    </a>
+                    <a href="javascript:void(0)" class="btn btn-primary w-100 flex-fill my_class_first_modal lesson_quiz" data-action="" data-title="Revision Quiz for Thermodynamics & Kinetic Energy">Start</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          @endforeach
+        </div>
+        <!-- POP Quiz end -->
+      @endif
+    @endforeach
   </div>
 </div>
-
 @endsection
-
 @section('scripts')
-<script src='{{asset(theme."assets/page/teacher/myclass_lesson_plan_live.js")}}'></script>
+<script>
+  var markCompleteUrl = "{{ route('teacher.myclass.lesson_plan.mark_complete', ['routine_id' => $routine_id]) }}";
+      allocateassignmentUrl = "{{ route('teacher.myclass.lesson_plan.allocate_assignment', ['routine_id' => $routine_id]) }}";
+      startQuizUrl= "{{ route('teacher.myclass.lesson_plan.startQuiz', ['routine_id' => $routine_id]) }}";
+</script>
+<script src='{{asset(theme."assets/page/teacher/myclass_lesson_plan_completed.js")}}'></script>
 @endsection

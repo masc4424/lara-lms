@@ -2357,4 +2357,9 @@ WHERE
       return view(view_teacher.'.reports.class_allotment', $this->data);
     }
 
+    public function lesson_plan(Request $request)
+    {
+      return view(view_teacher.'.reports.lesson_plan');
+    }
+
 }
