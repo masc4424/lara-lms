@@ -123,7 +123,7 @@ $(function () {
     loadDT(dt_ajax_table, config);
   });
 
-  $(document).on('click', '.form-open', function() {
+  $(document).on('click', '.quesview-form-open', function() {
     var title = $(this).data('title'),
         ajaxFormUrl = $(this).data('action');
     $.ajax({
@@ -134,20 +134,20 @@ $(function () {
       url: ajaxFormUrl,
       dataType : "json",
       beforeSend:function(){ 
-        $('.modal[data-id="commonModal"] .modal-title').html(title);
-        $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
-        $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
-        $('.modal[data-id="commonModal"]').modal('show');
+        $('.modal[data-id="quesviewmodal"] .modal-title').html(title);
+        $('.modal[data-id="quesviewmodal"] .modal-footer button[type="submit"]').prop('disabled',true);
+        $('.modal[data-id="quesviewmodal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="quesviewmodal"]').modal('show');
       },
       success:function(data){
         if(data.error) {
           toastr.error(data.error);
-          $('.modal[data-id="commonModal"]').modal('hide');
+          $('.modal[data-id="quesviewmodal"]').modal('hide');
         } else {
-          $('.modal[data-id="commonModal"] form').attr('action',data.action)
-          $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
-          $('.modal[data-id="commonModal"] .modal-body').html(data.html);
-          $('.modal[data-id="commonModal"]').modal('show');
+          $('.modal[data-id="quesviewmodal"] form').attr('action',data.action)
+          $('.modal[data-id="quesviewmodal"] .modal-footer button[type="submit"]').prop('disabled',false);
+          $('.modal[data-id="quesviewmodal"] .modal-body').html(data.html);
+          $('.modal[data-id="quesviewmodal"]').modal('show');
           loadModalSelect2();
           loadDatePicker();
         }
@@ -159,22 +159,7 @@ $(function () {
     });   
   })
 
-  $('#list-view-btn').on('click', function () {
-    $('#list-view-section').show();
-    $('#image-view-section').hide();
-
-    $(this).removeClass('bg-label-primary').addClass('bg-primary text-white');
-    $('#image-view-btn').removeClass('bg-primary text-white').addClass('bg-label-primary');
-  });
-
-  $('#image-view-btn').on('click', function () {
-    $('#list-view-section').hide();
-    $('#image-view-section').show();
-
-    $(this).removeClass('bg-label-primary').addClass('bg-primary text-white');
-    $('#list-view-btn').removeClass('bg-primary text-white').addClass('bg-label-primary');
-  });
-
+  
   
 
   
