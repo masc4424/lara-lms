@@ -82,103 +82,59 @@
 </div>
 
 <div class="d-inline-flex bg-light rounded overflow-hidden mb-3">
-  <button type="button" class="btn-sm px-4 py-2 text-white border-none rounded-0 active" id="list-view">
+  <button type="button" class="btn-sm px-4 py-2 border-none rounded-0 bg-primary text-white" id="list-view-btn">
     <i class="tf-icons ti ti-list"></i>
   </button>
 
-  <button type="button" class="btn-sm px-4 py-2 text-primary bg-white border-none rounded-0" id="stack-view">
+  <button type="button" class="btn-sm px-4 py-2 border-none rounded-0" id="image-view-btn">
     <img src="{{ asset('images/icons/13.png') }}" alt="certificate" class="img-fluid w-100">
   </button>
 </div>
 
-<!-- <div class="card mb-4">
-  <div class="card-body">
-    <div class="card-datatable-list table-responsive">
-      <table id="studentTable" class="table border datatables-basic">
-        <thead>
-          <tr>
-            <th>STUDENT</th>
-            <th>TOTAL</th>
-            <th>
-              <a href="javascript:void(0);" class="form-open" data-action="{{route('teacher.assignments.question_view')}}" data-title="Question 1">
-                Q1
-            </th>
-            <th><a href="javascript:void(0)">Q2</a></th>
-            <th><a href="javascript:void(0)">Q3</a></th>
-            <th><a href="javascript:void(0)">Q4</a></th>
-            <th><a href="javascript:void(0)">Q5</a></th>
-            <th><a href="javascript:void(0)">Q6</a></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>
-              <div class="d-flex align-items-center">
-                <img src="{{ asset('images/default/user.png') }}" alt="Avatar" class="rounded-circle me-2" width="32" height="32">
-                <div>
-                  <strong>Aman Verma</strong><br>
-                  <small class="text-muted">ATC001</small>
-                </div>
-              </div>
-            </td>
-            <td>0/80</td>
-            <td>0/15</td>
-            <td>0/15</td>
-            <td>0/15</td>
-            <td>0/15</td>
-            <td>0/15</td>
-            <td>0/15</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</div> -->
-
-<div class="card mt-3">
+<div class="card mt-3" id="list-view-section">
   <div class="card-datatable table-responsive">
     <table class="datatables-basic table">
-    <thead>
-          <tr>
-            <th>STUDENT</th>
-            <th>TOTAL</th>
-            <th>
-              <a href="javascript:void(0);" class="form-open" data-action="{{route('teacher.assignments.question_view')}}" data-title="Question 1">
-                Q1
-              </a>
-            </th>
-            <th><a href="javascript:void(0)">Q2</a></th>
-            <th><a href="javascript:void(0)">Q3</a></th>
-            <th><a href="javascript:void(0)">Q4</a></th>
-            <th><a href="javascript:void(0)">Q5</a></th>
-            <th><a href="javascript:void(0)">Q6</a></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>
-              <div class="d-flex align-items-center">
-                <img src="{{ asset('images/default/user.png') }}" alt="Avatar" class="rounded-circle me-2" width="32" height="32">
-                <div>
-                  <strong>Aman Verma</strong><br>
-                  <small class="text-muted">ATC001</small>
-                </div>
+      <thead>
+        <tr>
+          <th>STUDENT</th>
+          <th>TOTAL</th>
+          <th>
+            <a href="javascript:void(0);" class="form-open" data-action="{{route('teacher.assignments.question_view')}}" data-title="Question 1">
+              Q1
+            </a>
+          </th>
+          <th><a href="javascript:void(0)">Q2</a></th>
+          <th><a href="javascript:void(0)">Q3</a></th>
+          <th><a href="javascript:void(0)">Q4</a></th>
+          <th><a href="javascript:void(0)">Q5</a></th>
+          <th><a href="javascript:void(0)">Q6</a></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <div class="d-flex align-items-center">
+              <img src="{{ asset('images/default/user.png') }}" alt="Avatar" class="rounded-circle me-2" width="32" height="32">
+              <div>
+                <strong>Aman Verma</strong><br>
+                <small class="text-muted">ATC001</small>
               </div>
-            </td>
-            <td>0/80</td>
-            <td>0/15</td>
-            <td>0/15</td>
-            <td>0/15</td>
-            <td>0/15</td>
-            <td>0/15</td>
-            <td>0/15</td>
-          </tr>
-        </tbody>
+            </div>
+          </td>
+          <td>0/80</td>
+          <td>0/15</td>
+          <td>0/15</td>
+          <td>0/15</td>
+          <td>0/15</td>
+          <td>0/15</td>
+          <td>0/15</td>
+        </tr>
+      </tbody>
     </table>
   </div>
 </div>
 
-<div class="card">
+<div class="card mt-3" id="image-view-section" style="display: none;">
   <div class="card-datatable table-responsive">
     <table class="datatables-ajax table">
       <thead>

@@ -159,4 +159,24 @@ $(function () {
     });   
   })
 
+  $('#list-view-btn').on('click', function () {
+    $('#list-view-section').show();
+    $('#image-view-section').hide();
+
+    $(this).removeClass('bg-label-primary').addClass('bg-primary text-white');
+    $('#image-view-btn').removeClass('bg-primary text-white').addClass('bg-label-primary');
+  });
+
+  $('#image-view-btn').on('click', function () {
+    $('#list-view-section').hide();
+    $('#image-view-section').show();
+
+    $(this).removeClass('bg-label-primary').addClass('bg-primary text-white');
+    $('#list-view-btn').removeClass('bg-primary text-white').addClass('bg-label-primary');
+  });
+
+  
+
+  
+
 });
