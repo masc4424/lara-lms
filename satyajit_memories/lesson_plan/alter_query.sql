@@ -6,9 +6,8 @@ ALTER TABLE `adm_mst_examination_configuration` ADD `is_pop_quiz` ENUM('y','n') 
 
 ALTER TABLE `adm_mst_examination_lesson_plan` ADD `exam_type` ENUM('q','a') NOT NULL DEFAULT 'q' COMMENT 'q=quiz,a=assessment' AFTER `pop_quiz_order_number`, ADD `validity_type` ENUM('d','h') NULL DEFAULT NULL COMMENT 'd=day,h=hour' AFTER `exam_type`, ADD `validity` INT NULL DEFAULT NULL AFTER `validity_type`;
 
-INSERT INTO `adm_mst_examination_configuration` (`examination_configuration_id`, `is_template`, `map_template_id`, `examination_name_id`, `examination_schedule_id`, `examination_schedule_details_id`, `rapa_schedule_id`, `rapa_schedule_details_id`, `break_between_pls_gd`, `exam_method`, `is_graded_exam`, `integrated_course_id`, `attachment_allow_for_subjective_exam`, `proctoring_type`, `no_student_per_invigilator`, `no_student_in_gd`, `exam_template_type`, `configuration_name`, `schedule_type`, `description`, `question_navigation`, `shuffle_question`, `shuffle_question_option`, `exam_review_by_student`, `total_marks`, `pass_marks`, `have_grace_time`, `grace_time`, `is_fixed_end_time`, `duration`, `is_end_time_alert`, `endtimealert_duration`, `all_question_one_file_upload`, `individual_question_file_upload`, `client_id`, `is_active`, `is_testgurad`, `is_pop_quiz`, `publish_date`, `end_date`, `submission_type`, `is_nat_exam_format`, `nat_number_of_q_p_set`, `number_of_set`, `number_of_suffle_set`, `number_of_selective_exam_paper`, `created_by`, `created_at`, `updated_by`, `updated_at`) VALUES (30, 'n', NULL, 1, NULL, NULL, NULL, NULL, NULL, 'on', 'n', NULL, 'n', 'cen', NULL, NULL, 'ns', 'POP QUIZ', 'npt', '<p>POP Quiz</p>', 'y', 'n', 'n', 'n', 100.00, NULL, 'off', NULL, 'off', 60, 'off', 0, 'y', 'n', 1, 'y', 'n', 'y', NULL, NULL, NULL, 'n', NULL, NULL, NULL, NULL, 250, '2025-03-20 15:14:14', NULL, NULL);
-
-INSERT INTO `adm_mst_examination_configuration_details` (`examination_configuration_details_id`, `examination_configuration_id`, `group_name`, `course_id`, `pass_marks`, `question_marks`, `negative_marks`, `partial_marks`, `total_marks`, `max_attempt_question`, `total_number_question`, `duration_in_minutes`, `note`, `publish_date`, `end_date`, `no_of_attempt`, `submission_type`, `client_id`, `status`, `created_by`, `created_at`, `updated_by`, `updated_at`) VALUES (36, 30, NULL, NULL, 20, NULL, NULL, NULL, NULL, 10, 10, 60, NULL, NULL, NULL, NULL, NULL, 1, 'on', 250, '2025-03-20 15:14:15', NULL, NULL);
+INSERT INTO `adm_mst_examination_configuration` (`is_template`, `map_template_id`, `examination_name_id`, `examination_schedule_id`, `examination_schedule_details_id`, `rapa_schedule_id`, `rapa_schedule_details_id`, `break_between_pls_gd`, `exam_method`, `is_graded_exam`, `integrated_course_id`, `attachment_allow_for_subjective_exam`, `proctoring_type`, `no_student_per_invigilator`, `no_student_in_gd`, `exam_template_type`, `configuration_name`, `schedule_type`, `description`, `question_navigation`, `shuffle_question`, `shuffle_question_option`, `exam_review_by_student`, `total_marks`, `pass_marks`, `have_grace_time`, `grace_time`, `is_fixed_end_time`, `duration`, `is_end_time_alert`, `endtimealert_duration`, `all_question_one_file_upload`, `individual_question_file_upload`, `client_id`, `is_active`, `is_testgurad`, `is_pop_quiz`, `publish_date`, `end_date`, `submission_type`, `is_nat_exam_format`, `nat_number_of_q_p_set`, `number_of_set`, `number_of_suffle_set`, `number_of_selective_exam_paper`, `created_by`, `created_at`, `updated_by`, `updated_at`) VALUES ('n', NULL, 1, NULL, NULL, NULL, NULL, NULL, 'on', 'n', NULL, 'n', 'cen', NULL, NULL, 'ns', 'POP QUIZ', 'npt', '<p>POP Quiz</p>', 'y', 'n', 'n', 'n', 100.00, NULL, 'off', NULL, 'off', 60, 'off', 0, 'y', 'n', 1, 'y', 'n', 'y', NULL, NULL, NULL, 'n', NULL, NULL, NULL, NULL, 250, '2025-03-20 15:14:14', NULL, NULL);
+INSERT INTO `adm_mst_examination_configuration_details` (`examination_configuration_id`, `group_name`, `course_id`, `pass_marks`, `question_marks`, `negative_marks`, `partial_marks`, `total_marks`, `max_attempt_question`, `total_number_question`, `duration_in_minutes`, `note`, `publish_date`, `end_date`, `no_of_attempt`, `submission_type`, `client_id`, `status`, `created_by`, `created_at`, `updated_by`, `updated_at`) VALUES (30, NULL, NULL, 20, NULL, NULL, NULL, NULL, 10, 10, 60, NULL, NULL, NULL, NULL, NULL, 1, 'on', 250, '2025-03-20 15:14:15', NULL, NULL);
 
 -- ALTER TABLE `adm_mst_routine_lesson_plan_session` ADD `course_id` INT NOT NULL COMMENT 'this is active course id' AFTER `teacher_lesson_plan_course_session_id`;
 
@@ -32,3 +31,17 @@ DROP COLUMN pop_quiz_duration,
 DROP COLUMN pop_quiz_status;
 
 ALTER TABLE `adm_mst_examination_lesson_plan` ADD `status` ENUM('y','n') NOT NULL DEFAULT 'n' COMMENT 'y => create complete, n=> create incomplete' AFTER `validity`;
+
+ALTER TABLE `adm_mst_routine_lesson_plan_session` ADD `partial_status` enum('i','p','c') COLLATE 'utf8mb4_general_ci' NOT NULL DEFAULT 'i' COMMENT '\'i\'=incomplete, \'p\'=partial, \'c\'=complete' AFTER `is_active`;
+
+ALTER TABLE `adm_tran_assign_exam_student` ADD `routine_lesson_plan_session_id` int(11) NULL;
+
+ALTER TABLE `adm_tran_examination_lesson_plan_schedule` CHANGE `created_by` `created_by` int(11) NOT NULL AFTER `end_time`;
+
+ALTER TABLE `adm_tran_examination_lesson_plan_schedule` CHANGE `created_at` `created_at` timestamp NOT NULL AFTER `created_by`;
+
+ALTER TABLE `adm_tran_examination_lesson_plan_schedule`CHANGE `created_at` `created_at` timestamp NOT NULL ON UPDATE CURRENT_TIMESTAMP AFTER `created_by`;
+
+ALTER TABLE `adm_tran_examination_lesson_plan_schedule`CHANGE `created_at` `created_at` timestamp NULL ON UPDATE CURRENT_TIMESTAMP AFTER `created_by`;
+
+ALTER TABLE `adm_tran_assign_exam_teacher` ADD `routine_lesson_plan_session_id` int(11) NULL AFTER `client_id`;
