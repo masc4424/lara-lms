@@ -88,7 +88,7 @@
       </div>
     
       <!-- CLASS OUTCOMES start -->
-      @if($lesson->cos->isEmpty())
+      @if(!$lesson->cos->isEmpty())
         <div class="mt-2 mb-4">
           <small class="fw-bold">CLASS OUTCOMES</small>
         </div>
@@ -126,7 +126,7 @@
       <!-- CLASS OUTCOMES end -->
 
       <!-- BLOOMS TAXONOMY LEVELS -->
-      @if($lesson->blooms_taxonomy_levels->isEmpty())
+      @if(!$lesson->blooms_taxonomy_levels->isEmpty())
         <div class="mt-4 mb-4">
           <small class="fw-bold"> BLOOMS TAXONOMY LEVELS</small>
         </div>
@@ -227,7 +227,17 @@
               <div class="card shadow-none border">
                 <div class="card-body">
                   <div class="d-flex justify-content-between">
-                    <span class="badge btn bg-label-info mb-2">{{ $quiz->pop_quiz_duration != null ? $quiz->pop_quiz_duration : 0 }} mins</span>
+                  <span class="badge btn bg-label-info mb-2">
+                    @php $duration_type = ""; @endphp
+                    @if($quiz->validity_type == "m")
+                      @php $duration_type = "Min(s)"; @endphp
+                    @elseif($quiz->validity_type == "d")
+                      @php $duration_type = "Day(s)"; @endphp
+                    @elseif($quiz->validity_type == "h")
+                      @php $duration_type = "Hours(s)"; @endphp
+                    @endif
+                    {{ $quiz->validity != null ? $quiz->validity : 0 }} {{$duration_type}}
+                  </span>
                   </div>
                   <h6 class="card-title">{{ $quiz->name}}</h6>
                   <span class="mb-1"><i class="text-primary ti ti-book mb-1"></i> {{ $quiz->total_questions }} questions</span>
@@ -235,7 +245,7 @@
                     <a href="{{ route('myexams.questionPaperTemplate',[$quiz->examination_id,'woa']) }}" class="btn btn-label-primary flex-fill w-100"><i class="ti ti-eye"></i> 
                       <small>{{ __('adminstaticword.Detail') }}</small>
                     </a>
-                    <a href="javascript:void(0)" class="btn btn-primary w-100 flex-fill my_class_first_modal lesson_quiz" data-action="{{route('teacher.myclass.lesson_plan.end_quiz', ['routine_id' => $routine_id])}}" data-title="Revision Quiz for Thermodynamics & Kinetic Energy">Start</a>
+                    <a href="javascript:void(0)" class="btn btn-primary w-100 flex-fill my_class_first_modal " data-action="{{route('teacher.myclass.lesson_plan.end_quiz', ['routine_id' => $routine_id])}}" data-title="Revision Quiz for Thermodynamics & Kinetic Energy">Start</a>
                   </div>
                 </div>
               </div>
