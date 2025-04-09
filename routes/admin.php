@@ -19,6 +19,12 @@ Route::any('custom_login','Auth\LoginController@custom_login')->name('custom_log
 Route::any('get-csrf-token','Auth\LoginController@getCsrfToken')->name('get-csrf-token');
 Route::get('arivoo-callback','Auth\AuthController@arivooCallback')->name('arivooCallback');
 
+Route::get('auth/google','Auth\AuthController@googleSignin')->name('googleSignin');
+Route::get('googlecallback','Auth\AuthController@googleCallback')->name('googleCallback');
+
+
+
+
 
 Route::post('custom_login', 'Auth\LoginController@custom_login')->name('custom_login');
 Route::any('user_details','Auth\LoginController@user_details')->name('user_details');
