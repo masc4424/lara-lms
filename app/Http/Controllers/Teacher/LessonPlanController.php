@@ -580,6 +580,7 @@ class LessonPlanController extends Controller
           'exam_type'=> 'a',
           'validity_type'=> $request->validity_type,
           'validity'=> $request->validity,
+          'status'=> 'y',
           'client_id'=>Auth::User()->client_id,
           'created_by'=>Auth::User()->id
         ];
@@ -681,12 +682,12 @@ class LessonPlanController extends Controller
         'exam_review_by_student' => 'required',
       ]);
 
-      if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('examination_configuration_id','!=',$this->data['per_info']->examination_configuration_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
-      {
-        $validator->after(function ($validator){
-          $validator->errors()->add('name', 'Name already exist');
-        });
-      }
+      // if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('examination_configuration_id','!=',$this->data['per_info']->examination_configuration_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
+      // {
+      //   $validator->after(function ($validator){
+      //     $validator->errors()->add('name', 'Name already exist');
+      //   });
+      // }
 
       // Add validation for pass_marks
       if ($request->has('pass_marks') && $request->has('total_marks')) {
@@ -802,8 +803,9 @@ class LessonPlanController extends Controller
           'exam_type'=> 'a',
           'validity_type'=> $request->validity_type,
           'validity'=> $request->validity,
+          'status'=> 'y',
           'client_id'=>Auth::User()->client_id,
-          'created_by'=>Auth::User()->id
+          'updated_by'=>Auth::User()->id
         ];
 
         $result = ExamLessonPlan::where('examination_id',$this->data['per_info']->examination_id)->update($AssesmentData);
@@ -875,7 +877,7 @@ class LessonPlanController extends Controller
           }
           else
           {
-            Session::flash('success',trans('flash.AddedSuccessfully'));
+            Session::flash('success',trans('flash.UpdatedSuccessfully'));
             return redirect(Route('teacher.lesson_plan.assignQuestionSelectionAssesment',['mst_course_id' => $mst_courses_id, 'lesson_plan_id' => $lesson_plan_id,'exam_id' => $examination_id, 'type' => 'assesment']));
           }
         }
