@@ -1064,11 +1064,8 @@ class MyClassController extends Controller
           $exam_id = 0;
           $result = DB::select('CALL lessonplan_routine_assign_teacher_student(?, ?, ?)', [$routine_lesson_plan_session_id, $exam_type, $exam_id]);
 
-          if ($result) {
-              return response()->json(['status' => 'success', 'message' => 'Routine marked as complete and teacher-student assigned.']);
-          } else {
-              return response()->json(['status' => 'error', 'message' => 'Stored procedure did not return any results.']);
-          }
+          return response()->json(['status' => 'success', 'message' => 'Routine marked as complete and teacher-student assigned.']);
+          
         } else {
             return response()->json(['status' => 'error', 'message' => 'Update failed.']);
         }
@@ -1089,11 +1086,7 @@ class MyClassController extends Controller
       $exam_id = 0;
       $result = DB::select('CALL lessonplan_routine_assign_teacher_student(?, ?, ?)', [$routine_lesson_plan_session_id, $exam_type, $exam_id]);
 
-      if ($result) {
-          return response()->json(['status' => 'success', 'message' => 'Assignment Allocation complete']);
-      } else {
-          return response()->json(['status' => 'error', 'message' => 'Stored procedure did not return any results.']);
-      }
+      return response()->json(['status' => 'success', 'message' => 'Assignment Allocation complete']);
         
     } catch (\Exception $e) {
         \Log::error("Error calling stored procedure: " . $e->getMessage());
