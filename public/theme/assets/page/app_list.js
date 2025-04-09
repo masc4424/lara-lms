@@ -134,19 +134,25 @@ $(function () {
 
   //test api function
   $(document).on('click', '.test-api', function () {
-    var id = $(this).data('id');
-    var api_key = $(this).data('secret')
-    var name = $(this).data('name');
-  
+    var api_key = $(this).data('secret'),
+        name = $(this).data('name');
     $.ajax({
+      headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
       url: test_api_route, // Make sure this is defined in the blade
-      method: 'GET',
+      type: 'post',
+      dataType : "json",
       data: { api_key: api_key },
       success: function (response) {
+        // Parse the JSON string to object
+        let parsed = JSON.parse(response);
+        // Format it as pretty-printed JSON
+        let formatted = JSON.stringify(parsed, null, 2); // 2-space indentation
         Swal.fire({
-          title: 'API Test Success!',
-          text: response.message || `API is working for ${name}`,
-          icon: 'success',
+          title: 'Test API Response',
+          html: `<pre style="text-align:left; background:#f4f4f4; padding:1em; border-radius:5px;"><code>${formatted}</code></pre>`,
+          icon: 'info',
           confirmButtonText: 'OK',
           customClass: {
             confirmButton: 'btn btn-primary'

@@ -29,7 +29,7 @@ Route::get('/get-app-list', 'ClientAppController@fetchAppList')->name('get_app_l
 Route::get('/register-client-app', 'ClientAppController@create')->name('clientAppForm');
 Route::post('/generate-client', 'ClientAppController@registerClientApp')->name('registerClientApp');
 Route::post('/client-app/delete', 'ClientAppController@deleteApp')->name('deleteClientApp');
-Route::get('/check-api-configuration', 'ClientAppController@checkApiConfiguration')->name('oauth.checkApiConfiguration');
+Route::any('/check-api-configuration', 'ClientAppController@checkApiConfiguration')->name('oauth.checkApiConfiguration');
 
 Route::prefix('dashboard')->group(function (){
     Route::get('/', 'AdminController@index')->name('admin.index');
