@@ -1292,13 +1292,16 @@ class MyClassController extends Controller
     
   }
 
-  public function view_results(Request $request)
+  public function view_results(Request $request, $routine_lesson_plan_session_id, $examination_lesson_plan_id)
   {
-    $userId = Auth::user()->id;
-    
+    $this->data['routine_lesson_plan_session_id'] = $routine_lesson_plan_session_id;
+    $this->data['examination_lesson_plan_id'] = $examination_lesson_plan_id; 
     $this->data['title'] = 'My Classes';
     $this->data['parent_title'] = __('adminstaticword.Routine');
     $this->data['route_list'] = route('routine.index');
+    $studentData = LessonPlan::view_results($routine_lesson_plan_session_id, $examination_lesson_plan_id);
+    $this->data['attempted_students'] = $studentData['attempted_students'];
+    $this->data['not_attempted_students'] = $studentData['not_attempted_students'];
     return view(view_teacher.'.myclass.view_results',$this->data);
     
   }
@@ -1310,6 +1313,9 @@ class MyClassController extends Controller
     $this->data['title'] = 'My Classes';
     $this->data['parent_title'] = __('adminstaticword.Routine');
     $this->data['route_list'] = route('routine.index');
+    $quizData = LessonPlan::post_quiz_review($routine_lesson_plan_session_id, $examination_lesson_plan_id);
+    $this->data['quiz_details'] = $quizData['details'];
+    $this->data['quiz_questions'] = $quizData['question'];
     return view(view_teacher.'.myclass.post_quiz_review',$this->data);
     
   }
