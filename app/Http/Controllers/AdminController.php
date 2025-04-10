@@ -26,6 +26,7 @@ use App\RoutineHeaderModel;
 use App\ExaminationModel;
 use App\AccountWiseDataFetchModel;
 use App\Models\ActivityLog;
+use App\Models\RoutineLessonPlanSession;
 
 
 
@@ -162,7 +163,11 @@ class AdminController extends Controller
 
             //    ->where('adm_tran_routine.date',date('Y-m-d'))
             ->groupBy('adm_tran_routine.routine_id')
-            ->get();
+            ->get()
+            ->map(function($row) {
+                $row->hasLessonPlan = RoutineLessonPlanSession::where('routine_id', $row->routine_id)->exists();
+                return $row;
+            });
 
             //dd($this->data['today_class']);
 
@@ -239,7 +244,6 @@ class AdminController extends Controller
             // dd($diff_minutes);
 
             //dd(date("H:i:s"));
-
 
             return view(view_teacher.'.index',$this->data);
         }

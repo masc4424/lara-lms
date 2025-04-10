@@ -129,7 +129,7 @@ use Carbon\Carbon;
                         </td>
                         @if(($current_time > $start_time)&&($current_time < $end_time))
                         <td>
-                            @if($value->routine_type == 'off')
+                            {{--@if($value->routine_type == 'off')
                                 @if($value->student_attendence_id)
                                   <div class="d-flex gap-1 align-items-center">
                                     <a class="btn btn-primary btn-sm waves-effect waves-light" href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Edit Attendance</span>
@@ -149,7 +149,37 @@ use Carbon\Carbon;
                                     <a class="align-items-center bg-label-primary btn d-flex rounded-circle waves-effect" href="{{route('teacher.myclass.lessonplan_live', $value->routine_id)}}" style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>
                                 </span>
                                 
-                            @endif
+                            @endif --}}
+                            @if($value->routine_type == 'off')
+                              @if($value->student_attendence_id)
+                                  <div class="d-flex gap-1 align-items-center">
+                                      <a class="btn btn-primary btn-sm waves-effect waves-light" href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Edit Attendance</span>
+                                      @if($value->hasLessonPlan)
+                                          <a class="align-items-center bg-label-primary btn d-flex rounded-circle waves-effect" href="{{route('teacher.myclass.lessonplan_live', $value->routine_id)}}" style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>
+                                      @else
+                                          <a class="align-items-center bg-label-secondary btn d-flex rounded-circle waves-effect disabled" style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>
+                                      @endif
+                                  </div>
+                              @else
+                                  <div class="d-flex gap-1 align-items-center">
+                                      <a class="btn btn-primary btn-sm waves-effect waves-light" href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Mark Attendance</a>
+                                      @if($value->hasLessonPlan)
+                                          <a class="align-items-center bg-label-primary btn d-flex rounded-circle waves-effect" href="{{route('teacher.myclass.lessonplan_live', $value->routine_id)}}" style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>
+                                      @else
+                                          <a class="align-items-center bg-label-secondary btn d-flex rounded-circle waves-effect disabled" style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>
+                                      @endif
+                                  </div>
+                              @endif
+                            @else
+                              <span class="d-flex gap-1 align-items-center">
+                                  <button class="btn btn-primary btn-sm waves-effect waves-light" href="" id="joinMeetZoom" data-routine_id = "{{ $value->routine_id }}" style="float: right">Join here</button>
+                                  @if($value->hasLessonPlan)
+                                      <a class="align-items-center bg-label-primary btn d-flex rounded-circle waves-effect" href="{{route('teacher.myclass.lessonplan_live', $value->routine_id)}}" style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>
+                                  @else
+                                      <a class="align-items-center bg-label-secondary btn d-flex rounded-circle waves-effect disabled" style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>
+                                  @endif
+                              </span>
+                          @endif
                         </td>
                         @elseif(($current_time > $end_time))
                         <td>

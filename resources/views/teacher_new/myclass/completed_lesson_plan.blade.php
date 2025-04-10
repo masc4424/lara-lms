@@ -249,7 +249,7 @@ use Carbon\Carbon;
                     <a href="{{ route('myexams.questionPaperTemplate',[$quiz->examination_id,'woa']) }}" data-action="{{ route('teacher.lesson_plan.add_lesson_modal_view', ['routine_id' => $routine_id]) }}" class="btn btn-label-primary flex-fill w-100 side_modal_open"> 
                       <small>{{ __('adminstaticword.Detail') }}</small>
                     </a>
-                    <a href="{{ route('teacher.routine.post_quiz_review') }}" class="btn btn-primary flex-fill w-100">
+                    <a href="{{ route('teacher.routine.post_quiz_review', ['routine_lesson_plan_session_id' => $session->routine_lesson_plan_session_id,'examination_lesson_plan_id' => $quiz->examination_lesson_plan_id]) }}" class="btn btn-primary flex-fill w-100">
                       <small>Results</small>
                     </a>
                   </div>
