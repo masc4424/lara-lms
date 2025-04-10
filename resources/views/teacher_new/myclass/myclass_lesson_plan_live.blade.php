@@ -245,7 +245,7 @@
                     <a href="{{ route('myexams.questionPaperTemplate',[$quiz->examination_id,'woa']) }}" class="btn btn-label-primary flex-fill w-100"><i class="ti ti-eye"></i> 
                       <small>{{ __('adminstaticword.Detail') }}</small>
                     </a>
-                    <a href="javascript:void(0)" class="btn btn-primary w-100 flex-fill my_class_first_modal " data-action="{{route('teacher.myclass.lesson_plan.end_quiz', ['routine_id' => $routine_id])}}" data-title="Revision Quiz for Thermodynamics & Kinetic Energy">Start</a>
+                    <a href="{{route('teacher.myclass.lesson_plan.startQuiz', ['routine_id' => $routine_id])}}" class="btn btn-primary w-100 flex-fill lesson_quiz">Start</a>
                   </div>
                 </div>
               </div>
@@ -255,7 +255,7 @@
         <!-- POP Quiz end -->
       @endif
 
-      <!-- <div class="row">
+      {{-- <div class="row">
         <div class="col-md-4 col-sm-12 mb-4">
           <div class="border-1 card shadow-none">
               <div class="card-body">
@@ -306,7 +306,7 @@
               </div>
           </div>
         </div>
-      </div> -->
+      </div> --}}
     @endforeach
   </div>
 </div>

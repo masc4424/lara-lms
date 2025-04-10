@@ -128,4 +128,14 @@ class LessonPlan extends Model
 
     return $lessonPlans;
   }
+
+    public static function post_quiz_review($routine_lesson_plan_session_id, $examination_lesson_plan_id)
+    {
+        
+    }
+
+    public static function view_results()
+    {
+        
+    }
 }

@@ -932,25 +932,55 @@ class MyClassController extends Controller
     return view(view_teacher.'.myclass.myclass_lesson_plan_live',$this->data);    
   }
 
-  public function endQuiz(Request $request, $routine_id)
+  // public function startQuiz(Request $request, $routine_id)
+  // {
+  //   $routine_id = $request->routine_id;
+  //   $session = RoutineLessonPlanSession::where('routine_id', $routine_id)->first();
+  //   $routine_lesson_plan_session_id = $session->routine_lesson_plan_session_id;
+  //   $exam_type = 'q';
+  //   $exam_id = $request->exam_id;
+
+  //   try {
+  //     $result = DB::select('CALL lessonplan_routine_assign_teacher_student(?, ?, ?)', [$routine_lesson_plan_session_id, $exam_type, $exam_id]);    
+  //     return view(view_teacher . '.myclass.start_quiz');
+  //   } catch (\Exception $e) {
+  //       \Log::error("Error calling stored procedure: " . $e->getMessage());
+  //       return response()->json(['status' => 'error', 'message' => 'Something went wrong.']);
+  //   }
+    
+  // }
+
+  public function startQuiz(Request $request, $routine_id)
   {
     $routine_id = $request->routine_id;
+    $exam_id = $request->exam_id;
+
     $session = RoutineLessonPlanSession::where('routine_id', $routine_id)->first();
     $routine_lesson_plan_session_id = $session->routine_lesson_plan_session_id;
     $exam_type = 'q';
-    $exam_id = 0;
 
     try {
-      $result = DB::select('CALL lessonplan_routine_assign_teacher_student(?, ?, ?)', [$routine_lesson_plan_session_id, $exam_type, $exam_id]);
+      DB::select('CALL lessonplan_routine_assign_teacher_student(?, ?, ?)', [$routine_lesson_plan_session_id, $exam_type, $exam_id]);
+
+      if ($request->ajax()) {
+        $students = User::where('client_id', Auth::user()->client_id)->get();
+
+        return DataTables::of($students)
+          ->addIndexColumn()
+          ->addColumn('name', function($row){
+              return $row->full_name;
+            })
           
-      $formHtml = view(view_teacher . '.myclass.end_quiz')->render();
-      return response()->json(['html' => $formHtml, 'action' => route('teacher.myclass.lesson_plan.end_quiz', ['routine_id' => $routine_id])]);
-      
+          ->rawColumns(['name'])
+          ->make(true);
+      }
+
+      return view(view_teacher . '.myclass.start_quiz', ['routine_id' => $routine_id]);
+
     } catch (\Exception $e) {
         \Log::error("Error calling stored procedure: " . $e->getMessage());
         return response()->json(['status' => 'error', 'message' => 'Something went wrong.']);
     }
-    
   }
 
   public function completed_lesson_plan(Request $request, $routine_id)
@@ -1273,10 +1303,10 @@ class MyClassController extends Controller
     
   }
 
-  public function post_quiz_review(Request $request)
+  public function post_quiz_review(Request $request, $routine_lesson_plan_session_id, $examination_lesson_plan_id)
   {
-    $userId = Auth::user()->id;
-    
+    $this->data['routine_lesson_plan_session_id'] = $routine_lesson_plan_session_id;
+    $this->data['examination_lesson_plan_id'] = $examination_lesson_plan_id;    
     $this->data['title'] = 'My Classes';
     $this->data['parent_title'] = __('adminstaticword.Routine');
     $this->data['route_list'] = route('routine.index');
@@ -1313,26 +1343,26 @@ class MyClassController extends Controller
     return view(view_teacher.'.myclass.lesson_plan_view',$this->data); 
   }
 
-  public function startQuiz(Request $request, $routine_id)
-  {
-    $routine_id = $request->routine_id;
-    $session = RoutineLessonPlanSession::where('routine_id', $routine_id)->first();
-    $routine_lesson_plan_session_id = $session->routine_lesson_plan_session_id;
-    $exam_type = 'q';
-    $exam_id = 0;
+  // public function startQuiz(Request $request, $routine_id)
+  // {
+  //   $routine_id = $request->routine_id;
+  //   $session = RoutineLessonPlanSession::where('routine_id', $routine_id)->first();
+  //   $routine_lesson_plan_session_id = $session->routine_lesson_plan_session_id;
+  //   $exam_type = 'q';
+  //   $exam_id = 0;
 
-    try {
-      $result = DB::select('CALL lessonplan_routine_assign_teacher_student(?, ?, ?)', [$routine_lesson_plan_session_id, $exam_type, $exam_id]);
+  //   try {
+  //     $result = DB::select('CALL lessonplan_routine_assign_teacher_student(?, ?, ?)', [$routine_lesson_plan_session_id, $exam_type, $exam_id]);
 
-      if ($result) {
-          return response()->json(['status' => 'success', 'message' => 'Quiz started']);
-      } else {
-          return response()->json(['status' => 'error', 'message' => 'Stored procedure did not return any results.']);
-      }
-    } catch (\Exception $e) {
-        \Log::error("Error calling stored procedure: " . $e->getMessage());
-        return response()->json(['status' => 'error', 'message' => 'Something went wrong.']);
-    }
-  }
+  //     if ($result) {
+  //         return response()->json(['status' => 'success', 'message' => 'Quiz started']);
+  //     } else {
+  //         return response()->json(['status' => 'error', 'message' => 'Stored procedure did not return any results.']);
+  //     }
+  //   } catch (\Exception $e) {
+  //       \Log::error("Error calling stored procedure: " . $e->getMessage());
+  //       return response()->json(['status' => 'error', 'message' => 'Something went wrong.']);
+  //   }
+  // }
 
 }
