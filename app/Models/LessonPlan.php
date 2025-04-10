@@ -131,6 +131,83 @@ class LessonPlan extends Model
 
     public static function post_quiz_review($routine_lesson_plan_session_id, $examination_lesson_plan_id)
     {
+
+        $result['details']=[
+            'title'=>'Quiz Title A',
+            'is_finished'=>'y',
+            'number_student'=>39,
+            'section'=>2,
+            'section_details'=>[
+                '0'=>[
+                    'section_name'=>'section-A'
+                    'section_id'=>'1'
+                ],
+                '2'=>[
+                    'section_name'=>'section-A'
+                    'section_id'=>'1'
+                ]
+
+            ]
+        ];
+
+        $result['question'][0]=[
+            'question_id'=1,
+            'question'=>'what is your name?',
+            'option'=>[
+                '0'=>[
+                    'option_id'=>'1234',
+                    'option'=>'option-1',
+                    'option_attemp_percentage'=>0,
+                ],
+                '1'=>[
+                    'option_id'=>'1232',
+                    'option'=>'option-2',
+                    'option_attemp_percentage'=>75,
+                ],
+                '2'=>[
+                    'option_id'=>'1234',
+                    'option'=>'option-3',
+                    'option_attemp_percentage'=>25,
+                ]
+
+
+
+            ]
+
+        ];
+
+
+        $result['question'][1]=[
+            'question_id'=2345,
+            'question'=>'what is your nick name?',
+            'option'=>[
+                '0'=>[
+                    'option_id'=>'12344',
+                    'option'=>'option-1',
+                    'option_attemp_percentage'=>20,
+                ],
+                '1'=>[
+                    'option_id'=>'12325',
+                    'option'=>'option-2',
+                    'option_attemp_percentage'=>75,
+                ],
+                '2'=>[
+                    'option_id'=>'1234',
+                    'option'=>'option-3',
+                    'option_attemp_percentage'=>25,
+                ]
+
+
+
+            ]
+
+        ];
+
+        
+
+
+
+        return $result;
         
     }
 
