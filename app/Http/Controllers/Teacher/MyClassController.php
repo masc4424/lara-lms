@@ -1139,11 +1139,11 @@ class MyClassController extends Controller
     }
   }
 
-  public function assignment_result(Request $request, $routine_id, $id)
+  public function assignment_result(Request $request, $id, $routine_id)
   {
     $routine_details = LessonPlan::getLessonPlansByRoutine($routine_id);
     $course_id = $routine_details->course_id;
-
+    
     $this->data['lesson_plans'] = DB::table('adm_tran_lesson_plan as lp')
       ->join('adm_tran_teacher_lesson_plan_course_session as cs', 'lp.lesson_plan_id', '=', 'cs.lesson_plan_id')
       ->join('adm_tran_teacher_lesson_plan_course as tlc', 'cs.teacher_lesson_plan_course_id', '=', 'tlc.teacher_lesson_plan_course_id')
@@ -1170,79 +1170,150 @@ class MyClassController extends Controller
       ->groupBy('lp.lesson_plan_id', 'lp.module_title', 'cs.teacher_lesson_plan_course_session_id')
       ->get();
       
-      $examinations = DB::select("
+      if ($request->ajax()) 
+      {
+        // Step 1: Subquery for t_s_status
+        $t_s_status = DB::table('adm_tran_examination')
+        ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
+        ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
+        ->join('adm_tran_assign_exam_teacher as et', function ($join) {
+            $join->on('et.examination_id', '=', 'adm_tran_examination.examination_id')
+                ->where('et.teacher_id', Auth::User()->id);
+        })
+        ->select(
+            'ec.examination_configuration_id',
+            'adm_tran_examination.examination_id',
+            'adm_tran_examination.name',
+            'adm_tran_examination.start_time as SCHEDULE',
+            'adm_tran_examination.result_process_status',
+            DB::raw('ec.total_marks as marks'),
+            DB::raw('SUM(ec.duration) as duration')
+        )
+        ->groupBy('adm_tran_examination.examination_id')
+        ->having('adm_tran_examination.examination_id', $id);
 
-          SELECT
-        tc_al.assign_exam_teacher_student_id
-        ,CONCAT(u.fname,' ',if(u.mname,CONCAT(u.mname,' '),''),u.lname) as name
-          ,u.email
-          ,tc_al.paper_checking_status as is_active
-          ,'-' as ranking
-          ,'-' as marks
-          ,aes.end_at
-          
-      FROM
-          adm_tran_assign_exam_teacher_student AS tc_al
-          JOIN adm_tran_assign_exam_student as aes on aes.assign_exam_student_id = tc_al.assign_exam_student_id
-          JOIN users as u on u.id = aes.student_id
-      JOIN(
-          SELECT
-              ec.examination_configuration_id,
-              adm_tran_examination.examination_id,
-              `adm_tran_examination`.`name`,
-              adm_tran_examination.start_time AS SCHEDULE,
-              SUM(ec.total_marks) AS marks,
-              SUM(ec.duration) AS duration
-          FROM
-              `adm_tran_examination`
-          JOIN adm_mst_examination_configuration AS ec
-          ON
-              ec.examination_configuration_id = adm_tran_examination.exam_configuration_id
-          JOIN adm_mst_examination_configuration_details AS ecd
-          ON
-              ecd.examination_configuration_id = ec.examination_configuration_id
-          JOIN adm_tran_assign_exam_teacher AS et
-          ON
-              et.examination_id = adm_tran_examination.examination_id AND et.teacher_id = ".Auth::User()->id." 
-          GROUP BY
-              adm_tran_examination.examination_id
-          HAVING
-              adm_tran_examination.examination_id = '".$id."' 
-      ) AS t_s_status
-      ON
-          t_s_status.examination_id = tc_al.examination_id
-      WHERE
-          tc_al.examination_id = '".$id."';"
+        // Step 2: Main Query
+        $examinations = DB::table('adm_tran_assign_exam_teacher_student as tc_al')
+        ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'tc_al.assign_exam_student_id')
+        ->join('users as u', 'u.id', '=', 'aes.student_id')
+        ->joinSub($t_s_status, 't_s_status', function ($join) {
+            $join->on('t_s_status.examination_id', '=', 'tc_al.examination_id');
+        })
+        ->leftJoin('adm_tran_result_details as rd', 'rd.assign_exam_student_id', '=', 'tc_al.assign_exam_student_id')
+        ->leftJoin('adm_tran_course_student as cs', function ($join) use ($id) {
+          $join->on('cs.user_id', '=', 'aes.student_id')
+            ->where('cs.course_id', $id);
+        })
+        ->select(
+            'tc_al.assign_exam_teacher_student_id',
+            'tc_al.assign_exam_student_id',
+            DB::raw("CONCAT(u.fname, ' ', IF(u.mname, CONCAT(u.mname, ' '), ''), u.lname) as name"),
+            'u.email',
+            'tc_al.paper_checking_status as is_active',
+            DB::raw("'-' as ranking"),
+            't_s_status.marks as total_marks',
+            'aes.end_at',
+            't_s_status.result_process_status',
+            DB::raw("SUM(rd.weightage) as student_marks"),
+            DB::raw("CONCAT(SUM(rd.weightage), '/', t_s_status.marks) as marks")
+        )
+        ->where('tc_al.examination_id', $id);
+        $examinations = $examinations->groupBy('tc_al.assign_exam_student_id');
+        $examinations = $examinations->get();
 
+        //dd($examinations);
 
-            
-    );
-
-    if ($request->ajax()) {
+    
         return DataTables::of($examinations)
             ->addIndexColumn()
-            ->addColumn('action', function($row) {
-                if ($row->is_active == 'n') {
-                    if ($row->end_at) {
-                        return '<a href="'.route("teacher.assessment", $row->assign_exam_teacher_student_id).'">
-                                    <button type="button" class="btn rounded-pill btn-warning waves-effect waves-light">View</button>
-                                </a>';
-                    } else {
-                        return '<span class="badge bg-label-danger">Not submitted</span>';
-                    }
-                } elseif ($row->is_active == 'p') {
-                    return '<a href="'.route("teacher.assessment", $row->assign_exam_teacher_student_id).'">
-                                <button type="button" class="btn rounded-pill btn-primary waves-effect waves-light">Check Now</button>
-                            </a>';
-                } else {
-                    return '<a href="'.route("teacher.assessment", $row->assign_exam_teacher_student_id).'">
-                                <button type="button" class="btn btn-primary waves-effect waves-light">View Result</button>
-                            </a>';
+            // ->addColumn('action', function($row) {
+            //     if ($row->is_active == 'n') {
+            //         if ($row->end_at) {
+            //             return '<a href="'.route("teacher.assessment", $row->assign_exam_teacher_student_id).'">
+            //                         <button type="button" class="btn rounded-pill btn-warning waves-effect waves-light">View</button>
+            //                     </a>';
+            //         } else {
+            //             return '<span class="badge bg-label-danger">Not submitted</span>';
+            //         }
+            //     } elseif ($row->is_active == 'p') {
+            //         return '<a href="'.route("teacher.assessment", $row->assign_exam_teacher_student_id).'">
+            //                     <button type="button" class="btn rounded-pill btn-primary waves-effect waves-light">Check Now</button>
+            //                 </a>';
+            //     } else {
+            //         return '<a href="'.route("teacher.assessment", $row->assign_exam_teacher_student_id).'">
+            //                     <button type="button" class="btn btn-primary waves-effect waves-light">View Result</button>
+            //                 </a>';
+            //     }
+            // })
+            ->addColumn('name', function($row) {
+                return '<div class="d-flex flex-column">
+                          <span class="emp_name text-truncate">'.$row->name.'</span>
+                          <small class="emp_post text-truncate text-muted">'.$row->email.'</small>
+                        </div>';
+              })
+
+            ->addColumn('is_active', function($row){
+                if($row->is_active == 'n')
+                {
+                  if($row->end_at)
+                  {
+                    $btn = '<span class="badge bg-label-warning">Unmarked</span>';
+                  }
+                  else
+                  {
+                    $btn = '<span class="badge bg-label-danger">Not Submitted</span>';
+                  }
                 }
-            })
-            ->rawColumns(['action'])
+                elseif($row->is_active == 'p')
+                {
+                  $btn = '<span class="badge bg-label-success">In Progress</span>';
+                }
+                else
+                {
+                  $btn = '<span class="badge bg-label-success">Marked</span>';
+                } 
+                return $btn;
+              })
+              ->addColumn('action', function($row){
+                if($row->is_active == 'n')
+                {
+                  if($row->end_at)
+                  {
+                    $btn = ' <a href="'.route("teacher.assessment",$row->assign_exam_teacher_student_id).'">
+                    <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Mark Now</button>
+                    </a>';
+                  }
+                  else
+                  {
+                    $btn = '<button type="button" class="btn btn-secondary btn-sm waves-effect waves-light">Mark Now</button>';
+                  }
+                }
+                elseif($row->is_active == 'p')
+                {
+                  $btn = ' <a href="'.route("teacher.assessment",$row->assign_exam_teacher_student_id).'">
+                  <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Mark Now</button>
+                  </a>';
+                }
+                elseif($row->result_process_status == 'c')
+                {
+                  $btn = ' <a href="'.route("teacher.assessment",$row->assign_exam_teacher_student_id).'">
+                  <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light">View Result</button>
+                </a>';
+                }
+                else
+                {
+                  $btn = ' <a href="'.route("teacher.assessment",$row->assign_exam_teacher_student_id).'">
+                    <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light">Check Again</button>
+                  </a>';
+                }
+                  
+                  return $btn;
+              })
+            ->rawColumns(['name','is_active','action'])
             ->make(true);
     }
+
+
 
     $this->data['routine_details'] = $routine_details;
     $this->data['title'] = 'Assignment Results';
