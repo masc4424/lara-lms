@@ -223,7 +223,9 @@ class LessonPlan extends Model
                     'section_id'=>'1'
                 ]
 
-            ]
+            ],
+            'attempted_students_count'=> 5,
+            'not_attempted_students_count'=> 2,
         ];
         
         $result['attempted_students'][0]=[

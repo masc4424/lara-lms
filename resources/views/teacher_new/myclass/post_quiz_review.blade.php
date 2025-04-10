@@ -33,7 +33,7 @@ use Carbon\Carbon;
       </a>
       <h4 class="mb-0">{{ $quiz_details['title'] }}</h4>
     </div>
-    <a href="" class="btn bg-label-primary d-flex align-items-center">
+    <a href="{{ route('teacher.routine.view_results', [$routine_lesson_plan_session_id, $examination_lesson_plan_id]) }}" class="btn bg-label-primary d-flex align-items-center">
       <img src="{{ asset('images/default/Group_1.svg') }}" class="img-fluid me-1" alt="icon" />
       Student Responses
     </a>
