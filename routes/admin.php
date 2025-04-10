@@ -156,6 +156,8 @@ Route::middleware(['ip_block'])->group(function () {
                     Route::any('/delete/{id}','ClientController@delete')->name('client.delete');
                     Route::post('/change-status','ClientController@change_status')->name('client.change_status');
                     Route::get('/view/{id}','ClientController@view')->name('client.view');
+
+                    Route::any('/settings_variable/{id}','ClientController@settings_variable')->name('client.settings_variable');
                 });
 
                 /*==== Setup ===*/
