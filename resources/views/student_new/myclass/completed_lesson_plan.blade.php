@@ -93,6 +93,7 @@ use Carbon\Carbon;
 
         <div class="row">
           @foreach($assesment as $val)
+         
             <div class="col-md-4 col-sm-12 mb-2">
               <div class="border-1 card shadow-none">
                   <div class="card-body">
