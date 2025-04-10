@@ -183,48 +183,64 @@ use Carbon\Carbon;
                         </td>
                         @elseif(($current_time > $end_time))
                         <td>
-                            @if($value->routine_type == 'off')
-                                @if($value->student_attendence_id)
+                          @if($value->routine_type == 'off')
+                              @if($value->student_attendence_id)
                                   <div class="d-flex gap-2">
-                                    <a class="btn btn-primary btn-sm waves-effect waves-light" href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Edit Attendance</span>
-                                    <a class="btn btn-sm waves-effect rounded-circle bg-label-primary" href="{{route('teacher.myclass.lessonplan', $value->routine_id)}}" style="float: right"><i class="ti ti-subtask"></i></a>
+                                      <a class="btn btn-primary btn-sm waves-effect waves-light" href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Edit Attendance</span>
+                                      @if($value->hasLessonPlan)
+                                          <a class="btn btn-sm waves-effect rounded-circle bg-label-primary" href="{{route('teacher.myclass.lessonplan', $value->routine_id)}}" style="float: right"><i class="ti ti-subtask"></i></a>
+                                      @else
+                                          <a class="btn btn-sm waves-effect rounded-circle bg-label-secondary disabled" style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>
+                                      @endif
                                   </div>
-                                  
-                                @else
-                                <div class="d-flex gap-2">
-                                  
-                                  <div class="d-flex gap-1 align-items-center">
-                                    <a class="btn btn-primary btn-sm waves-effect waves-light my-1" href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Edit Attendance</span>
-                                    <a class="align-items-center bg-label-primary btn d-flex rounded-circle waves-effect" href="{{route('teacher.routine.completed_lesson_plan', $value->routine_id)}}" style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>
+                              @else
+                                  <div class="d-flex gap-2">
+                                      <div class="d-flex gap-1 align-items-center">
+                                          <a class="btn btn-primary btn-sm waves-effect waves-light my-1" href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Edit Attendance</span>
+                                          @if($value->hasLessonPlan)
+                                              <a class="align-items-center bg-label-primary btn d-flex rounded-circle waves-effect" href="{{route('teacher.routine.completed_lesson_plan', $value->routine_id)}}" style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>
+                                          @else
+                                              <a class="align-items-center bg-label-secondary btn d-flex rounded-circle waves-effect disabled" style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>
+                                          @endif
+                                      </div>
                                   </div>
                                   
                                   <!--Conflicted  -->
-                                {{--  @else
-                                <div class="d-flex gap-1 align-items-center">
-                                  <a class="btn btn-primary btn-sm waves-effect waves-light" href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Mark Attendance</a>
-                                  <a class="align-items-center bg-label-primary btn d-flex rounded-circle waves-effect" href="{{route('teacher.routine.completed_lesson_plan', $value->routine_id)}}" style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>
-
-                                </div> --}}
-                                  
+                                  {{--  @else
+                                  <div class="d-flex gap-1 align-items-center">
+                                      <a class="btn btn-primary btn-sm waves-effect waves-light" href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Mark Attendance</a>
+                                      <a class="align-items-center bg-label-primary btn d-flex rounded-circle waves-effect" href="{{route('teacher.routine.completed_lesson_plan', $value->routine_id)}}" style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>
+                                  </div> --}}
                               @endif
-                            @else
+                          @else
                               @if($value->is_conducted == 'y')
                                 <div class="d-flex gap-2">
                                   <a class="btn btn-primary btn-sm waves-effect waves-light" href="{{ route('teacher.myclass.completed.play_recording', $value->routine_id) }}" style="float: right">View Recording</a>
-                                  <a class="btn btn-sm waves-effect rounded-circle bg-label-primary" href="{{route('teacher.myclass.lessonplan', $value->routine_id)}}" style="float: right"><i class="ti ti-subtask"></i></a>
+                                  @if($value->hasLessonPlan)
+                                      <a class="btn btn-sm waves-effect rounded-circle bg-label-primary" href="{{route('teacher.myclass.lessonplan', $value->routine_id)}}" style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>
+                                  @else
+                                      <a class="btn btn-sm waves-effect rounded-circle bg-label-secondary disabled" style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>
+                                  @endif
                                 </div>
-                                @else
-                                <div class="d-flex">
-                                  <span class="badge bg-label-secondary me-1">Not Conducted</span>
-                                  <a class="btn btn-sm waves-effect rounded-circle bg-label-primary" href="{{route('teacher.myclass.lessonplan', $value->routine_id)}}" style="float: right"><i class="ti ti-subtask"></i></a>
-                                </div>
-                                @endif
+                              @else
+                                  <div class="d-flex gap-1 align-items-center">
+                                    <span class="badge bg-label-secondary me-1">Not Conducted</span>
+                                    @if($value->hasLessonPlan)
+                                        <a class="btn btn-sm waves-effect rounded-circle bg-label-primary" href="{{route('teacher.myclass.lessonplan', $value->routine_id)}}" style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>
+                                    @else
+                                        <a class="align-items-center bg-label-secondary btn d-flex rounded-circle waves-effect border-0 disabled" style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>
+                                    @endif
+                                  </div>
+                              @endif
                               <div class="d-flex gap-1 align-items-center">
                                 <a class="badge bg-label-primary me-1" href="javascript::void(0)" style="float: right">View Recording</a>
-                                <a class="align-items-center bg-label-primary btn d-flex rounded-circle waves-effect" href="{{route('teacher.routine.completed_lesson_plan', $value->routine_id)}}" style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>
+                                @if($value->hasLessonPlan)
+                                  <a class="align-items-center bg-label-primary btn d-flex rounded-circle waves-effect" href="{{route('teacher.routine.completed_lesson_plan', $value->routine_id)}}" style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>
+                                @else
+                                  <a class="align-items-center bg-label-secondary btn d-flex rounded-circle waves-effect disabled" style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>
+                                @endif
                               </div>
-        
-                            @endif
+                          @endif
                         </td>
                         @elseif(($current_time < $start_time))
                         <td>
