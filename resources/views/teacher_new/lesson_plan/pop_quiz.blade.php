@@ -37,7 +37,15 @@
             <h6 class="card-title">{{$val->name}}</h6>
             <span class="mb-1"><i class="text-primary ti ti-book mb-1"></i> {{$val->total_questions}} questions</span>
             <div class="mt-3">
-              <a href="{{ route('myexams.questionPaperTemplate',[$val->examination_id,'woa']) }}" class="btn bg-label-primary btn-sm w-100 shadow-none">View <i class="ti ti-eye me-1"></i></a>
+              @if($val->total_questions > 0)
+                <a href="{{ route('myexams.questionPaperTemplate',[$val->examination_id,'woa']) }}" class="btn bg-label-primary btn-sm w-100 shadow-none">
+                  View <i class="ti ti-eye me-1"></i>
+                </a>
+              @else
+                <button class="bg-secondary border btn btn-sm shadow-none text-white w-100 waves-effect waves-light" disabled>
+                  View <i class="ti ti-eye me-1"></i>
+                </button>
+              @endif
             </div>
           </div>
         </div>

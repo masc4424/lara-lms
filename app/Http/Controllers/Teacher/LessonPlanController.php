@@ -231,7 +231,19 @@ class LessonPlanController extends Controller
           return redirect()->back()->with('error', 'Error creating lesson plan: ' . $e->getMessage());
       }
     } else {
-        $this->data['cos'] = CoModel::where('client_id', Auth::user()->client_id)->where('mst_courses_id', $mst_courses_id)->get(['co_id', 'name']);
+        // $this->data['cos'] = CoModel::where('client_id', Auth::user()->client_id)->where('mst_courses_id', $mst_courses_id)->get(['co_id', 'name']);
+        $this->data['cos'] = DB::table('adm_mst_co as co')
+          ->leftJoin('adm_mst_co_blooms_taxonomy as co_blooms','co_blooms.co_id','co.co_id')
+          ->leftJoin('adm_mst_blooms_taxonomy_level as blooms','blooms.blooms_taxonomy_level_id','co_blooms.blooms_taxonomy_level_id')
+          ->where('co.client_id',Auth::User()->client_id)
+          ->where('co.mst_courses_id',$mst_courses_id)
+          ->groupBy('co.co_id')
+          ->orderBy('co.co_order', 'asc')
+          ->selectRaw("
+            co.co_id,
+            CONCAT('CO', co.co_order) as name
+          ")
+          ->get();
         $this->data['blooms_taxonomy_levels'] = DB::table('adm_mst_blooms_taxonomy_level')->where('client_id', Auth::User()->client_id)->get(['blooms_taxonomy_level_id', 'name']);
         $this->data['mst_courses_id'] = $mst_courses_id;
         $this->data['course'] = MstCourse::where('mst_courses_id', $mst_courses_id)->first();
@@ -336,7 +348,19 @@ class LessonPlanController extends Controller
         $this->data['lesson_plan_units'] = LessonPlanUnits::where('lesson_plan_id', $id)->get();
         $this->data['lesson_plan_blooms_taxonomy'] = LessonPlanBloomsTaxonomy::where('lesson_plan_id', $id)->get();
         $this->data['lesson_plan_cos'] = LessonPlanCos::where('lesson_plan_id', $id)->get();
-        $this->data['cos'] = CoModel::where('client_id', Auth::user()->client_id)->where('mst_courses_id', $mst_courses_id)->get(['co_id', 'name']);
+        // $this->data['cos'] = CoModel::where('client_id', Auth::user()->client_id)->where('mst_courses_id', $mst_courses_id)->get(['co_id', 'name']);
+        $this->data['cos'] = DB::table('adm_mst_co as co')
+          ->leftJoin('adm_mst_co_blooms_taxonomy as co_blooms','co_blooms.co_id','co.co_id')
+          ->leftJoin('adm_mst_blooms_taxonomy_level as blooms','blooms.blooms_taxonomy_level_id','co_blooms.blooms_taxonomy_level_id')
+          ->where('co.client_id',Auth::User()->client_id)
+          ->where('co.mst_courses_id',$mst_courses_id)
+          ->groupBy('co.co_id')
+          ->orderBy('co.co_order', 'asc')
+          ->selectRaw("
+            co.co_id,
+            CONCAT('CO', co.co_order) as name
+          ")
+          ->get();
         $this->data['blooms_taxonomy_levels'] = DB::table('adm_mst_blooms_taxonomy_level')->where('client_id', Auth::User()->client_id)->get(['blooms_taxonomy_level_id', 'name']);
         $this->data['mst_courses_id'] = $mst_courses_id;
         $this->data['id'] = $id;
@@ -398,10 +422,34 @@ class LessonPlanController extends Controller
     ->whereNull('adm_tran_lesson_plan_blooms_taxonomy.lesson_plan_units_id')
     ->get();
 
-    $this->data['lesson_plan_cos'] = LessonPlanCos::join('adm_mst_co as amc', 'adm_tran_lesson_plan_cos.co_id', '=', 'amc.co_id')
+    // $this->data['lesson_plan_cos'] = LessonPlanCos::join('adm_mst_co as amc', 'adm_tran_lesson_plan_cos.co_id', '=', 'amc.co_id')
+    //   ->where('adm_tran_lesson_plan_cos.lesson_plan_id', $lesson_plan_id)
+    //   ->select('amc.*')
+    //   ->get();
+    $this->data['lesson_plan_cos'] = LessonPlanCos::join('adm_mst_co as co', 'adm_tran_lesson_plan_cos.co_id', '=', 'co.co_id')
+      ->leftJoin('adm_mst_co_blooms_taxonomy as co_blooms', 'co_blooms.co_id', '=', 'co.co_id')
+      ->leftJoin('adm_mst_blooms_taxonomy_level as blooms', 'blooms.blooms_taxonomy_level_id', '=', 'co_blooms.blooms_taxonomy_level_id')
       ->where('adm_tran_lesson_plan_cos.lesson_plan_id', $lesson_plan_id)
-      ->select('amc.*')
+      ->where('co.client_id', Auth::user()->client_id)
+      ->where('co.mst_courses_id', $mst_courses_id)
+      ->groupBy('co.co_id', 'co.co_order')
+      ->orderBy('co.co_order', 'asc')
+      ->selectRaw("
+          co.co_id,
+          CONCAT('CO', co.co_order) as name
+      ")
       ->get();
+
+    $this->data['lesson_plan_reason'] = DB::table('adm_tran_teacher_lesson_plan_course_session as atlpcs')
+      ->join('adm_mst_routine_lesson_plan_session as arlps', 'atlpcs.teacher_lesson_plan_course_session_id', '=', 'arlps.teacher_lesson_plan_course_session_id')
+      ->join('adm_mst_lesson_plan_reason as alpr', 'arlps.routine_lesson_plan_session_id', '=', 'alpr.routine_lesson_plan_session_id')
+      ->where('atlpcs.lesson_plan_id', $lesson_plan_id)
+      ->orderBy('alpr.created_at', 'desc')
+      ->select('alpr.reason', 'alpr.created_at')
+      ->first();
+
+      // dd($this->data['lesson_plan_reason']);
+
     $this->data['PopQuiz'] = ExamLessonPlan::getPopQuiz($lesson_plan_id);
     $this->data['PopQuizCount'] = $this->data['PopQuiz']->count();
     $this->data['assesment'] = ExamLessonPlan::getAssesment($lesson_plan_id);
@@ -1112,12 +1160,7 @@ class LessonPlanController extends Controller
 	                  $btn = '<div class="d-inline-block">
 	                            <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
 	                            <div class="dropdown-menu dropdown-menu-end m-0">
-	                              <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->question_id.'" </a>
-	                              <div class="dropdown-divider"></div>
-	                              <form class="form-delete" id="form_delete_'.$row->question_id.'" data-title="'.$row->name.'" action="'.route("courseprogram.delete",$row->question_id).'" method="post">
-	                              '.csrf_field().'
-	                              <button type="submit" class="dropdown-item text-danger">Delete</button>
-	                              </form>
+	                              <a href="javascript:void(0);" class="dropdown-item form-open_question_show" data-action="'.route("ajax.viewQuestion",$row->question_id).'" data-title="'.__('adminstaticword.View').' '.__('adminstaticword.Question').'"><i class="text-primary ti ti-eye"></i> view Question</a>
 	                            </div>
 	                          </div>';	                  
 	                  return $btn;
@@ -1182,18 +1225,19 @@ class LessonPlanController extends Controller
 	                    
 	                    return $btn;
 	                })
-          ->addColumn('action', function($row){
-              $btn = '<div class="d-inline-block">
-                        <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                        <div class="dropdown-menu dropdown-menu-end m-0">
-                          <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->question_id.'" </a>
-                          <div class="dropdown-divider"></div>
-                          <form class="form-delete" id="form_delete_'.$row->examination_question_id.'" data-title="'.$row->examination_question_id.'" action="'.route('teacher.lesson_plan.removeExamQuestion',$row->examination_question_id).'" method="post">
-                          '.csrf_field().'
-                          <button type="submit" class="dropdown-item text-danger">Delete</button>
-                          </form>
-                        </div>
-                      </div>';
+                  ->addColumn('action', function($row){
+                    $btn = '<div class="d-inline-block">
+                              <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                              <div class="dropdown-menu dropdown-menu-end m-0">
+                                <a href="javascript:void(0);" class="dropdown-item form-open_question_show" data-action="'.route("ajax.viewQuestion",$row->question_id).'" data-title="'.__('adminstaticword.view_question').'"><i class="text-primary ti ti-eye"></i> view Question</a>
+                                <div class="dropdown-divider"></div>
+
+                                <form class="form-delete" id="form_delete_'.$row->examination_question_id.'" data-title="'.$row->examination_question_id.'" action="'.route('exam_setup.removeExamQuestion',$row->examination_question_id).'" method="post">
+                                '.csrf_field().'
+                                <button type="submit" class="dropdown-item text-danger">Delete</button>
+                                </form>
+                              </div>
+                            </div>';
 
               
               return $btn;

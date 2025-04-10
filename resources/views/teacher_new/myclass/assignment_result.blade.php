@@ -59,10 +59,16 @@ use Carbon\Carbon;
     <table class="datatables-ajax table">
       <thead>
         <tr>
+          {{-- 
           <th>{{ __('adminstaticword.Student') }}</th>
           <th>{{ __('adminstaticword.Assignment') }}</th>
           <th>{{ __('adminstaticword.Score') }}</th>
-          <th>{{ __('adminstaticword.Action') }}</th>
+          <th>{{ __('adminstaticword.Action') }}</th>--}}
+
+          <th>{{ __('adminstaticword.Student') }}</th>
+          <th>{{ __('adminstaticword.Assignment') }}</th>
+          <th>{{ __('adminstaticword.Score') }}</th>
+          <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>
     </table>
@@ -73,7 +79,7 @@ use Carbon\Carbon;
 @section('scripts')
 <script>
 var page = "{{__('adminstaticword.Examination')}}",
-    ajaxUrl = "{{ route('teacher.myclass.completed.assignment_result', ['routine_id' => $routine_id, 'id' => $id]) }}";
+    ajaxUrl = "{{ route('teacher.myclass.completed.assignment_result', ['id' => $id, 'routine_id' => $routine_id]) }}";
     ajaxUpdateStatusUrl = "";
 </script>
 <script src='{{asset(theme."assets/page/teacher/assignment_result.js")}}'></script>
