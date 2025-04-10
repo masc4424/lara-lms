@@ -1,5 +1,8 @@
 @extends(view_teacher.'/layouts.master')
 @section('breadcrumbs')
+<li class="breadcrumb-item">
+	<a href="javascript:void(0);" class="text-black">{{__('adminstaticword.LessonPlan')}}</a>
+</li>
 
 @endsection
 
