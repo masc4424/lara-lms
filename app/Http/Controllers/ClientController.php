@@ -1280,5 +1280,123 @@ class ClientController extends Controller
 
     return view('admin_new.client.details',$this->data);
   }
+
+
+  public function settings_variable(Request $request,$client_id){
+
+    $this->data['client_per_info'] = ClientModel::find($client_id);
+
+    $this->data['user_info'] = \App\User::Where('client_id',$this->data['client_per_info']->client_id)->first();
+    if(is_null($this->data['user_info'])){
+      return redirect(Route('client.user',$id));
+    }
+
+    $settings = ClientSettingsValueModel::where('client_id',$this->data['client_per_info']->client_id)->first();
+
+    if($request->isMethod('post'))
+    {
+      $rules = [
+        'course_default_image' => 'image|mimes:jpeg,jpg,png,gif|max:2000',
+        'user_profile_default_image' => 'image|mimes:jpeg,jpg,png,gif|max:2000'
+      ];
+
+      $validator = Validator::make($request->all(), $rules);
+      if($validator->fails()) {
+        return back()->withErrors($validator)->withInput();
+      }
+
+      DB::beginTransaction();
+      try
+      {
+
+        $filename1 = '';
+        $filename2 = '';
+        if($request->file('course_default_image')){
+            $file1 = $request->file('course_default_image');
+            
+            //Upload image
+            $filename1 = ImageHelper::file_upload($file1,'course_default_image',$settings->course_default_image);
+        }
+        if($request->file('user_profile_default_image')){
+            $file2 = $request->file('user_profile_default_image');
+            
+            // File Name
+            $filename2 = ImageHelper::file_upload($file2,'user_profile_default_image',$settings->user_profile_default_image);
+            
+        }
+
+        $saveData = [
+          'single_user_onboarding_mail' => isset($request->single_user_onboarding_mail) ? 'y' : 'n',
+          'bulk_user_onboarding_mail' => isset($request->bulk_user_onboarding_mail) ? 'y' : 'n',
+          'course_activation_mail' => isset($request->course_activation_mail) ? 'y' : 'n',
+          'notification_mail' => isset($request->notification_mail) ? 'y' : 'n',
+          'user_img_sync_with_ai' => isset($request->user_img_sync_with_ai) ? 'y' : 'n',
+          'user_attendance_with_ai' => isset($request->user_attendance_with_ai) ? 'y' : 'n',
+          'ckeditor_image_upload_as_base64' => isset($request->ckeditor_image_upload_as_base64) ? 'y' : 'n',
+          'enable_s3_configuration' => isset($request->enable_s3_configuration) ? 'y' : 'n',
+          'activity_log_enable' => isset($request->activity_log_enable) ? 'y' : 'n',
+          'activity_log_enable_with_third_party_api_enable' => isset($request->activity_log_enable_with_third_party_api_enable) ? 'y' : 'n',
+          'lesson_plan_assesment_quiz_assign_student_manually' => isset($request->lesson_plan_assesment_quiz_assign_student_manually) ? 'y' : 'n',
+          'is_active'=>'y'
+        ];
+        if($filename1!=''){
+          $saveData['course_default_image']=$filename1;
+        }
+        if($filename2!=''){
+          $saveData['user_profile_default_image']=$filename2;
+        }
+        $checkolddata = ClientSettingsValueModel::where('client_id',$client_id)->count();
+        if(isset($checkolddata) && $checkolddata > 0)
+        {
+          $saveData['updated_by'] = Auth::User()->id;
+          $insertId = ClientSettingsValueModel::where('client_id',$client_id)->update($saveData);
+          $updateId = ClientSettingsValueModel::where('client_id',$client_id)->pluck('settings_value_id')->first();
+          ActivityLog::create_activity_log('update', 'Client Settings Value', $updateId);
+        }
+        else
+        {
+          $saveData['created_by'] = Auth::User()->id;
+          $saveData['client_id'] = $client_id;
+          $insertId = ClientSettingsValueModel::insertGetId($saveData);
+          ActivityLog::create_activity_log('create', 'Client Settings Value', $insertId);
+        }
+        
+        if($insertId)
+        {
+          DB::commit();
+          if($request->ajax())
+          {
+            return true;
+          }
+          else
+          {
+            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Settings')]));
+            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>__('adminstaticword.Settings').' '.__('adminstaticword.Variable')]));
+            return redirect(Route('client.settings_variable',$client_id));            
+          }
+        }
+        else
+        {
+          Session::flash('error',trans('flash.AddError'));
+          return redirect(Route('client.settings_variable',$client_id));
+        }
+
+      }
+      catch(\Throwable $e)
+      {
+        DB::rollback();
+        Session::flash('error',trans('flash.AddError'));
+        return redirect()->back();
+      }
+    }
+    else
+    {
+      $this->data['settings'] = ClientSettingsValueModel::where('client_id',$this->data['client_per_info']->client_id)->first();
+      $this->data['route_list'] = route('client.index');
+      $this->data['title'] = __('adminstaticword.Settings');
+      $this->data['active_tab'] = 5;
+      return view('admin_new.client.settings_variable', $this->data);
+    }
+  }
     
 }

@@ -26,134 +26,57 @@ use Carbon\Carbon;
 @php Session::forget('success'); @endphp
 @endif
 <div class="container mt-1">
-  <div class="d-flex align-items-center justify-content-between mb-3">
+  <div class="d-flex align-items-center justify-content-between">
     <div class="d-flex align-items-center">
-      <a href="#" class="me-2 text-dark"><i class="ti ti-arrow-left text-black"></i></a>
-      <h4 class="mb-0">Quiz Title A</h4>
+      <a href="#" class="me-2 text-dark">
+        <i class="ti ti-arrow-left text-black"></i>
+      </a>
+      <h4 class="mb-0">{{ $quiz_details['title'] }}</h4>
     </div>
-    <a href="{{route('teacher.routine.view_results')}}" class="btn bg-label-primary">
-      <img src="{{ asset('images/default/Group_1.svg') }}" class="img-fluid">
-        Student Responses
-     </a>
-  </div>
-  <div class="d-flex align-items-center mb-2">
-    <span class="badge bg-label-success me-2">Finished</span>
-    <small class="me-2">&bull; 39 Students</small>
-    <small class="text-primary">&bull;<b> 2 Sections </b></small>
+    <a href="" class="btn bg-label-primary d-flex align-items-center">
+      <img src="{{ asset('images/default/Group_1.svg') }}" class="img-fluid me-1" alt="icon" />
+      Student Responses
+    </a>
   </div>
 
-  <div class="card mb-4">
-    <div class="card-body">
-      <h6>Are you enjoying the course?</h6>
-      <div class="">
-        <span class="d-flex justify-content-between">
-          <span>Yes</span>
-          <span class="bg-label-primary p-1">0%</span>
-        </span>
-       
-        <div class="progress mt-2">
-          <div class="progress-bar bg-primary" role="progressbar" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></div>
-        </div>
-      </div>
-      <div class="mt-2">
-        <span class="d-flex justify-content-between">
-          <span>No</span>
-          <span class="bg-label-success p-1">75%</span>
-        </span>
-       
-        <div class="progress mt-2">
-          <div class="progress-bar bg-success w-75" role="progressbar" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></div>
-        </div>
-      </div>
-      <div class="mt-2">
-        <span class="d-flex justify-content-between">
-          <span>Yes</span>
-          <span class="bg-label-primary p-1">25%</span>
-        </span>
-       
-        <div class="progress mt-1">
-          <div class="progress-bar bg-primary w-25" role="progressbar" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></div>
-        </div>
-      </div>
-    </div>
+  <div class="d-flex align-items-center mb-2 mx-4">
+    @if($quiz_details['is_finished'] == 'y')
+      <span class="badge bg-label-success me-2">Finished</span>
+    @endif
+    <small class="me-2">&bull; {{ $quiz_details['number_student'] }} Students</small>
+    <small class="text-primary">&bull; <b>{{ $quiz_details['section'] }} Sections</b></small>
   </div>
 
-  <div class="card mb-4">
-    <div class="card-body">
-      <h6>Are you enjoying the course?</h6>
-      <div class="">
-        <span class="d-flex justify-content-between">
-          <span>Yes</span>
-          <span class="bg-label-primary p-1">0%</span>
-        </span>
-       
-        <div class="progress mt-2">
-          <div class="progress-bar bg-primary" role="progressbar" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></div>
-        </div>
-      </div>
-      <div class="mt-2">
-        <span class="d-flex justify-content-between">
-          <span>No</span>
-          <span class="bg-label-success p-1">75%</span>
-        </span>
-       
-        <div class="progress mt-2">
-          <div class="progress-bar bg-success w-75" role="progressbar" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></div>
-        </div>
-      </div>
-      <div class="mt-2">
-        <span class="d-flex justify-content-between">
-          <span>Yes</span>
-          <span class="bg-label-primary p-1">25%</span>
-        </span>
-       
-        <div class="progress mt-1">
-          <div class="progress-bar bg-primary w-25" role="progressbar" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></div>
-        </div>
-      </div>
-    </div>
-  </div>
+  @foreach($quiz_questions as $question)
+    <div class="card mb-4">
+      <div class="card-body">
+        <h6>{{ $question['question'] }}</h6>
+        @foreach($question['option'] as $option)
+          @php
+            $percentage = $option['option_attemp_percentage'];
+            $progressClass = 'bg-primary';
+            if ($percentage < 30) {
+                $progressClass = 'bg-danger';
+            } elseif ($percentage >= 50) {
+                $progressClass = 'bg-success';
+            }
+          @endphp
 
-  <div class="card mb-4">
-    <div class="card-body">
-      <h6>Are you enjoying the course?</h6>
-      <div class="">
-        <span class="d-flex justify-content-between">
-          <span>Yes</span>
-          <span class="bg-label-primary p-1">0%</span>
-        </span>
-       
-        <div class="progress mt-2">
-          <div class="progress-bar bg-primary" role="progressbar" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></div>
-        </div>
-      </div>
-      <div class="mt-2">
-        <span class="d-flex justify-content-between">
-          <span>No</span>
-          <span class="bg-label-success p-1">75%</span>
-        </span>
-       
-        <div class="progress mt-2">
-          <div class="progress-bar bg-success w-75" role="progressbar" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></div>
-        </div>
-      </div>
-      <div class="mt-2">
-        <span class="d-flex justify-content-between">
-          <span>Yes</span>
-          <span class="bg-label-primary p-1">25%</span>
-        </span>
-       
-        <div class="progress mt-1">
-          <div class="progress-bar bg-primary w-25" role="progressbar" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></div>
-        </div>
+          <div class="">
+            <span class="d-flex justify-content-between">
+              <span>{{ $option['option'] }}</span>
+              <span class="bg-label-primary p-1">{{ $percentage }}%</span>
+            </span>
+            <div class="progress mt-2 mb-2">
+              <div class="progress-bar {{ $progressClass }}" role="progressbar"
+                  style="width: {{ $percentage }}%;"
+                  aria-valuenow="{{ $percentage }}" aria-valuemin="0" aria-valuemax="100">
+              </div>
+            </div>
+          </div>
+        @endforeach
       </div>
     </div>
-  </div>
+  @endforeach
 </div>
-
-
-
-@endsection
-
-@section('scripts')
 @endsection

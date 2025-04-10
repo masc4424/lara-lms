@@ -35,6 +35,12 @@
         <div class="ms-2"><span class="align-middle text-dark">View Summary<br><small class="text-muted">Final Step</small></span></div>
       </a>   
     </li>
+    <li class="nav-item mb-1" role="presentation">     
+      <a class="py-1 d-flex align-items-cente" href="{{Route('client.settings_variable',$client_per_info->client_id)}}" {{-- role="tab" data-bs-toggle="tab" data-header="Settings_Variable" data-bs-target="#Settings_Variable" aria-controls="Settings_Variable" tabindex="-1" --}}>
+        <div class="avatar menu-item-client nav-link {{$active_tab == 5 ? 'active' : ''}} " ><i class="ti ti-settings me-3 "></i> </div>
+        <div class="ms-2"><span class="align-middle text-dark">Settings Variable<br><small class="text-muted"></small></span></div>
+      </a>   
+    </li>
     
 
   </ul>

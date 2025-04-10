@@ -10,12 +10,14 @@
     {{ $PopQuizCount }} {{ $PopQuizCount == 1 ? 'Pop Quiz' : 'Pop Quizzes' }} &  
     {{ $assesmentCount }} {{ $assesmentCount == 1 ? 'Assignment' : 'Assignments' }}
   </small>
-  <div class="card mb-3 mt-4">
-    <div class="card-body d-flex p-2 align-items-center gap-1">
-      <img src="{{ asset('images/default/user.png') }}" class="avatar avatar-sm rounded-circle img-fluid">
-      <b><small>2 topics are left to be covered. Thermo dynamics and advanced kinetic energy & advanced numericals.</small></b>
+  @if($lesson_plan_reason)
+    <div class="card mb-3 mt-4">
+      <div class="card-body d-flex p-2 align-items-center gap-1">
+        <img src="{{ asset('images/default/user.png') }}" class="avatar avatar-sm rounded-circle img-fluid">
+        <b><small>{{ $lesson_plan_reason->reason }}</small></b>
+      </div>
     </div>
-  </div>
+  @endif
   <div class="mt-2 mb-4">
     <small class="fw-bold"> LEARNING OUTCOME</small>
   </div>
@@ -179,10 +181,21 @@
               </div>
               <h6 class="card-title">{{ $quiz->name}}</h6>
               <span class="mb-1"><i class="text-primary ti ti-book mb-1"></i> {{ $quiz->total_questions }} questions</span>
-              <div class="mt-3">
+              <!-- <div class="mt-3">
                 <a href="{{ route('myexams.questionPaperTemplate',[$quiz->examination_id,'woa']) }}" class="btn bg-label-primary btn-sm w-100 shadow-none">
                 {{ __('adminstaticword.View') }} <i class="ti ti-eye"></i>
                 </a>
+              </div> -->
+              <div class="mt-3">
+                @if($quiz->total_questions > 0)
+                  <a href="{{ route('myexams.questionPaperTemplate',[$quiz->examination_id,'woa']) }}" class="btn bg-label-primary btn-sm w-100 shadow-none">
+                    {{ __('adminstaticword.View') }} <i class="ti ti-eye"></i>
+                  </a>
+                @else
+                  <button class="bg-secondary border btn btn-sm shadow-none text-white w-100 waves-effect waves-light" disabled>
+                    {{ __('adminstaticword.View') }} <i class="ti ti-eye"></i>
+                  </button>
+                @endif
               </div>
             </div>
           </div>

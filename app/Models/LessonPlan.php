@@ -128,4 +128,117 @@ class LessonPlan extends Model
 
     return $lessonPlans;
   }
+
+    public static function post_quiz_review($routine_lesson_plan_session_id, $examination_lesson_plan_id)
+    {
+
+        $result['details']=[
+            'title'=>'Quiz Title A',
+            'is_finished'=>'y',
+            'number_student'=>39,
+            'section'=>2,
+            'section_details'=>[
+                '0'=>[
+                    'section_name'=>'section-A',
+                    'section_id'=>'1'
+                ],
+                '1'=>[
+                    'section_name'=>'section-A',
+                    'section_id'=>'1'
+                ]
+
+            ]
+        ];
+
+        $result['question'][0]=[
+            'question_id'=>'1',
+            'question'=>'what is your name?',
+            'option'=>[
+                '0'=>[
+                    'option_id'=>'1234',
+                    'option'=>'option-1',
+                    'option_attemp_percentage'=>30,
+                ],
+                '1'=>[
+                    'option_id'=>'1232',
+                    'option'=>'option-2',
+                    'option_attemp_percentage'=>75,
+                ],
+                '2'=>[
+                    'option_id'=>'1234',
+                    'option'=>'option-3',
+                    'option_attemp_percentage'=>25,
+                ]
+
+
+
+            ]
+
+        ];
+
+
+        $result['question'][1]=[
+            'question_id'=>'2345',
+            'question'=>'what is your nick name?',
+            'option'=>[
+                '0'=>[
+                    'option_id'=>'12344',
+                    'option'=>'option-1',
+                    'option_attemp_percentage'=>20,
+                ],
+                '1'=>[
+                    'option_id'=>'12325',
+                    'option'=>'option-2',
+                    'option_attemp_percentage'=>75,
+                ],
+                '2'=>[
+                    'option_id'=>'1234',
+                    'option'=>'option-3',
+                    'option_attemp_percentage'=>25,
+                ]
+
+
+
+            ]
+
+        ];
+        return $result;
+        
+    }
+
+    public static function view_results($routine_lesson_plan_session_id, $examination_lesson_plan_id)
+    {
+
+        $result['details']=[
+            'title'=>'Understanding basics of physics and its potential',
+            'date'=>'12th, Feb 2025',
+            'section'=>2,
+            'section_details'=>[
+                '0'=>[
+                    'section_name'=>'section-A',
+                    'section_id'=>'1'
+                ],
+                '1'=>[
+                    'section_name'=>'section-A',
+                    'section_id'=>'1'
+                ]
+
+            ]
+        ];
+        
+        $result['attempted_students'][0]=[
+            'user_id'=>'1',
+            'user_name'=>'John Doe',
+            'total_marks'=>'5',
+            'obtained_marks'=>'4',
+        ];
+
+        $result['not_attempted_students'][0]=[
+            'user_id'=>'5',
+            'user_name'=>'Smith',
+            'obtained_marks'=>'NA',
+        ];
+
+        return $result;
+    }
 }

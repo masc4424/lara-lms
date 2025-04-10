@@ -1057,13 +1057,13 @@ function initCkeditor(editor,height)
     removeDialogTabs: 'image:Link;image:advanced',
     allowedContent:true,
     image_previewText:CKEDITOR.tools.repeat(' ',1),
-    on :
-    {
-        instanceReady : function( ev )
-        {
-            this.focus();
-        }
-    }
+    // on :
+    // {
+    //     instanceReady : function( ev )
+    //     {
+    //         this.focus();
+    //     }
+    // }
   });
   CKEDITOR.config.coreStyles_subscript = {
     element: 'sub',

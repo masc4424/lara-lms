@@ -23,7 +23,7 @@ class ExamLessonPlan extends Model
             'adm_mst_examination_lesson_plan.exam_type' => 'q',
             'e.created_by' => Auth::user()->id
         ])
-        ->select('e.name','e.examination_id','adm_mst_examination_lesson_plan.validity_type','adm_mst_examination_lesson_plan.validity','adm_mst_examination_lesson_plan.status', DB::raw('COUNT(eq.examination_question_id) as total_questions'))
+        ->select('e.name','e.examination_id','adm_mst_examination_lesson_plan.examination_lesson_plan_id','adm_mst_examination_lesson_plan.validity_type','adm_mst_examination_lesson_plan.validity','adm_mst_examination_lesson_plan.status', DB::raw('COUNT(eq.examination_question_id) as total_questions'))
         ->groupBy('e.examination_id');
         $result = $query->get();
 

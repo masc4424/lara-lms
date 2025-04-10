@@ -1,272 +1,186 @@
-SET GLOBAL group_concat_max_len = 1000000;
-INSERT INTO `adm_tran_result_details`(
-            `assign_exam_student_id`,
-            `examination_id`,
-            `exam_configuration_id`,
-            `examination_configuration_details_id`,
-            `student_id`,
-            `question_id`,
-            `question_type_id`,
-            `created_by`,
-            `answer_status`,
-            `weightage`,
-            `negative_marks`
-    )
-    SELECT
-        pre_result.*
-    FROM
-        (
-    SELECT
-        ae.assign_exam_student_id,
-        e.examination_id,
-        e.exam_configuration_id,
-        se.examination_configuration_details_id,
-        se.student_id,
-        q.question_id,
-        q.question_type_id,
-        q.created_by,    
-        CASE WHEN CONVERT(
-            CAST(ans1 AS BINARY) USING utf8mb4
-        ) IS NOT NULL THEN CASE WHEN(
-            q.question_type_id IN(5, 7) AND FIND_IN_SET(
-                CONVERT(
-                    CAST(ans1 AS BINARY) USING utf8mb4
-                ),
-                CONVERT(
-                    CAST(correct_option_value AS BINARY) USING utf8mb4
-                )
-            )
-        ) THEN 'c' WHEN(
-            q.question_type_id = 2 AND(
+BEGIN
 
-                CONVERT(
-                CAST(ans1 AS BINARY) USING utf8mb4
-                ) IS NOT NULL
-                OR 
-                CONVERT(
-                CAST(ans2 AS BINARY) USING utf8mb4
-                ) IS NOT NULL
-                OR
-                CONVERT(
-                CAST(ans3 AS BINARY) USING utf8mb4
-                ) IS NOT NULL
-                OR
-                CONVERT(
-                CAST(ans4 AS BINARY) USING utf8mb4
-                ) IS NOT NULL
-                OR
-                CONVERT(
-                CAST(ans5 AS BINARY) USING utf8mb4
-                ) IS NOT NULL
+drop table if exists temp_mc_info;
+CREATE TEMPORARY TABLE temp_mc_info
 
-             
-            )
-        ) THEN 'p' 
-         WHEN(
-            q.question_type_id = 1 AND FIND_IN_SET(
-                CONVERT(
-                    CAST(ans1 AS BINARY) USING utf8mb4
-                ),
-                CONVERT(
-                    CAST(correct_ans_id AS BINARY) USING utf8mb4
-                )
-            )
-        ) THEN 'c' WHEN(
-            q.question_type_id = 3 AND mtch_ans.is_correct = 1
-        ) THEN 'c' WHEN(
-            q.question_type_id = 6 AND aetsm.question_id IS NOT NULL
-        ) THEN 'c' ELSE 'i'
-END ELSE NULL
-END AS answer_status,
-CASE WHEN(
-    q.question_type_id IN(5, 7) AND FIND_IN_SET(
-        CONVERT(
-            CAST(ans1 AS BINARY) USING utf8mb4
-        ),
-        CONVERT(
-            CAST(correct_option_value AS BINARY) USING utf8mb4
-        )
-    )
-) THEN qpq.weightage WHEN(
-    q.question_type_id = 2 AND(
-        FIND_IN_SET(
-            CONVERT(
-                CAST(ans1 AS BINARY) USING utf8mb4
-            ),
-            CONVERT(
-                CAST(correct_ans_id AS BINARY) USING utf8mb4
-            )
-        ) OR FIND_IN_SET(
-            CONVERT(
-                CAST(ans2 AS BINARY) USING utf8mb4
-            ),
-            CONVERT(
-                CAST(correct_ans_id AS BINARY) USING utf8mb4
-            )
-        )
-    )
-) THEN IF(
-    FIND_IN_SET(
-        CONVERT(
-            CAST(ans1 AS BINARY) USING utf8mb4
-        ),
-        CONVERT(
-            CAST(correct_ans_id AS BINARY) USING utf8mb4
-        )
-    ) AND FIND_IN_SET(
-        CONVERT(
-            CAST(ans2 AS BINARY) USING utf8mb4
-        ),
-        CONVERT(
-            CAST(correct_ans_id AS BINARY) USING utf8mb4
-        )
-    ),
-    qpq.weightage,
-    IF(
-        ecd.partial_marks IS NOT NULL,
-        (
-            qpq.weightage *(ecd.partial_marks / 100)
-        ),
-        qpq.weightage
-    )
-) WHEN(
-    q.question_type_id = 1 AND FIND_IN_SET(
-        CONVERT(
-            CAST(ans1 AS BINARY) USING utf8mb4
-        ),
-        CONVERT(
-            CAST(correct_ans_id AS BINARY) USING utf8mb4
-        )
-    )
-) THEN qpq.weightage WHEN(
-    q.question_type_id = 3 AND mtch_ans.is_correct = 1
-) THEN qpq.weightage WHEN(
-    q.question_type_id = 6 AND aetsm.question_id IS NOT NULL
-) THEN aetsm.marks ELSE 0
-END AS weightage,
-CASE WHEN(
-    q.question_type_id IN(5, 7) AND NOT FIND_IN_SET(
-        CONVERT(
-            CAST(ans1 AS BINARY) USING utf8mb4
-        ),
-        CONVERT(
-            CAST(correct_option_value AS BINARY) USING utf8mb4
-        )
-    )
-) THEN IF(
-    ecd.negative_marks IS NOT NULL,
-    qpq.weightage *(ecd.negative_marks / 100),
-    0
-) WHEN(
-    q.question_type_id = 2 AND(
-        NOT FIND_IN_SET(
-            CONVERT(
-                CAST(ans1 AS BINARY) USING utf8mb4
-            ),
-            CONVERT(
-                CAST(correct_ans_id AS BINARY) USING utf8mb4
-            )
-        ) AND NOT FIND_IN_SET(
-            CONVERT(
-                CAST(ans2 AS BINARY) USING utf8mb4
-            ),
-            CONVERT(
-                CAST(correct_ans_id AS BINARY) USING utf8mb4
-            )
-        )
-    )
-) THEN IF(
-    ecd.negative_marks IS NOT NULL,
-    qpq.weightage *(ecd.negative_marks / 100),
-    0
-) WHEN(
-    q.question_type_id = 1 AND NOT FIND_IN_SET(
-        CONVERT(
-            CAST(ans1 AS BINARY) USING utf8mb4
-        ),
-        CONVERT(
-            CAST(correct_ans_id AS BINARY) USING utf8mb4
-        )
-    )
-) THEN IF(
-    ecd.negative_marks IS NOT NULL,
-    qpq.weightage *(ecd.negative_marks / 100),
-    0
-) WHEN(
-    q.question_type_id = 3 AND mtch_ans.is_correct = 0
-) THEN IF(
-    ecd.negative_marks IS NOT NULL,
-    qpq.weightage *(ecd.negative_marks / 100),
-    0
-) WHEN(q.question_type_id = 6) THEN 0 ELSE 0
-END AS negative_marks
+select 
+
+t1.*,
+t2.course_id,
+t2.teacher_id,
+t2.routine_header_section_id,
+t2.section_id,
+t2.id as student_user_id
+
+from
+(
+
+ 
+ 
+ /*Select exam liist*/
+ SELECT
+    rlps.routine_lesson_plan_session_id,
+    rlps.teacher_lesson_plan_course_session_id,
+    elp.examination_lesson_plan_id,
+    rlps.routine_id,
+    rlps.client_id,
+    rlps.created_by,
+    rlps.partial_status,
+    tlpcs.teacher_lesson_plan_course_id,
+    tlpcs.lesson_plan_id,
+    elp.examination_id,
+    elp.pop_quiz_order_number,
+    elp.exam_type,
+    elp.validity_type,
+    elp.validity as duration, 
+    NOW() AS start_time,
+    CASE 
+        WHEN elp.validity_type = 'd' THEN NOW() + INTERVAL elp.validity DAY
+        WHEN elp.validity_type = 'h' THEN NOW() + INTERVAL elp.validity HOUR
+        WHEN elp.validity_type = 'm' THEN NOW() + INTERVAL elp.validity MINUTE
+        ELSE NOW() + INTERVAL elp.validity SECOND
+    END AS end_time
+
 FROM
-    `adm_tran_student_examination` AS se
-JOIN adm_tran_question AS q
+    `adm_mst_routine_lesson_plan_session` AS rlps
+JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs
 ON
-    q.question_id = se.question_id
-LEFT JOIN(
-    SELECT
-        question_id,
-        GROUP_CONCAT(question_option_id) AS correct_ans_id,
-        GROUP_CONCAT(option_value) AS correct_option_value
-    FROM
-        `adm_tran_question_option`
-    WHERE
-        is_correct = 'on'
-    GROUP BY
-        question_id
-) AS qo
+    tlpcs.teacher_lesson_plan_course_session_id = rlps.teacher_lesson_plan_course_session_id AND tlpcs.is_active = 'y'
+JOIN adm_mst_examination_lesson_plan AS elp
 ON
-    se.question_id = qo.question_id
-JOIN adm_tran_assign_exam_student AS ae
-ON
-    ae.assign_exam_student_id = se.assign_exam_student_id
-JOIN adm_tran_examination AS e
-ON
-    e.examination_id = ae.examination_id
-JOIN adm_tran_examination_question AS qpq
-ON
-    qpq.examination_id = e.examination_id AND qpq.question_id = se.question_id
-LEFT JOIN(
-    SELECT
-        `question_id`,
-        `student_id`,
-        `assign_exam_student_id`,
-        IF(
-            MAX(
-                IF(
-                    left_ans_option_id != right_ans_option_id,
-                    1,
-                    0
-                )
-            ) = 1,
-            0,
-            1
-        ) AS is_correct
-    FROM
-        `adm_tran_student_examination_matching_option`
-    GROUP BY
-        `question_id`,
-        `student_id`,
-        `assign_exam_student_id`
-) AS mtch_ans
-ON
-    mtch_ans.`question_id` = se.question_id AND se.student_id = mtch_ans.student_id AND mtch_ans.assign_exam_student_id = se.assign_exam_student_id
-LEFT JOIN adm_mst_examination_configuration_details AS ecd
-ON
-    ecd.examination_configuration_details_id = se.examination_configuration_details_id
-LEFT JOIN adm_tran_assign_exam_teacher_student AS aets
-ON
-    aets.assign_exam_student_id = se.assign_exam_student_id
-LEFT JOIN adm_tran_assign_exam_teacher_student_marks AS aetsm
-ON
-    aetsm.assign_exam_teacher_student_id = aets.assign_exam_teacher_student_id AND aetsm.question_id = se.question_id
+    elp.lesson_plan_id = tlpcs.lesson_plan_id
+JOIN adm_tran_examination as e on e.examination_id = elp.examination_id 
+JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id = e.exam_configuration_id
 WHERE
-    ae.examination_id = 495
-) AS pre_result
-LEFT JOIN adm_tran_result_details AS rd
-ON
-    rd.examination_id = pre_result.examination_id AND rd.exam_configuration_id = pre_result.exam_configuration_id AND rd.examination_configuration_details_id = pre_result.examination_configuration_details_id AND rd.student_id = pre_result.student_id AND rd.question_id = pre_result.question_id
+    rlps.is_active = 'y' AND rlps.routine_lesson_plan_session_id = var_routine_lesson_plan_session_id and if(var_exam_type ='q',elp.exam_type = 'q',elp.exam_type = 'a')
+    and if(var_exam_id > 0 ,e.examination_id=var_exam_id,1=1)
+) as t1
+
+join(
+
+
+
+/*Select routine student data*/
+
+SELECT
+    rlps.routine_lesson_plan_session_id,
+    rlps.teacher_lesson_plan_course_session_id,
+    rlps.routine_id,
+    rlps.partial_status,
+    r.course_id,
+    r.user_id as teacher_id,
+    rhs.routine_header_section_id,
+    rhs.section_id,
+   u.id
+ 
+FROM
+    `adm_mst_routine_lesson_plan_session` AS rlps
+    JOIN adm_tran_routine as r on r.routine_id = rlps.routine_id
+    JOIN adm_tran_routine_header as rh on rh.routine_header_id = r.routine_header_id
+    JOIN adm_tran_routine_header_section as rhs ON rhs.routine_header_id= rh.routine_header_id
+   JOIN adm_tran_course_student as cs on cs.course_id = r.course_id and cs.section_id = rhs.section_id
+    JOIN users as u on u.id = cs.user_id and u.status = 1
+     and u.is_deleted = 'n'
 WHERE
-    rd.result_details_id IS NULL;
+    rlps.is_active = 'y' AND rlps.routine_lesson_plan_session_id = var_routine_lesson_plan_session_id
+
+
+
+) as t2 on 1=1;
+
+
+
+INSERT INTO `adm_tran_examination_lesson_plan_schedule`
+( `examination_lesson_plan_id`,
+    `routine_lesson_plan_session_id`,
+    `start_time`,
+    `duration`,
+    `end_time`,
+    `created_by`,
+    `client_id`)
+SELECT
+    ti.`examination_lesson_plan_id`,
+    ti.`routine_lesson_plan_session_id`,
+    ti.`start_time`,
+    ti.`duration`,
+    ti.`end_time`,
+    ti.`created_by`,
+    ti.`client_id`
+FROM
+    temp_mc_info as ti
+    left JOIN adm_tran_examination_lesson_plan_schedule as elps
+     on ti.examination_lesson_plan_id = elps.examination_lesson_plan_id
+     and  elps.routine_lesson_plan_session_id = ti.routine_lesson_plan_session_id 
+    where elps.examination_lesson_plan_schedule_id is null
+    GROUP BY
+    ti.routine_lesson_plan_session_id,ti.examination_lesson_plan_id;
+
+
+/*student map to exam adm_tran_assign_exam_student*/
+
+INSERT INTO `adm_tran_assign_exam_student`
+(examination_id,student_id,routine_lesson_plan_session_id
+,client_id,created_by)
+select 
+    ti.`examination_id`,
+    ti.student_user_id as student_id,
+    ti.`routine_lesson_plan_session_id`,
+    ti.client_id,
+    ti.created_by
+from temp_mc_info as ti
+left JOIN adm_tran_assign_exam_student as aes 
+ on ti.examination_id = aes.examination_id
+ and ti.student_user_id = aes.student_id
+ and ti.routine_lesson_plan_session_id = aes.routine_lesson_plan_session_id
+ where aes.assign_exam_student_id is null;
+
+
+
+ /*Assign exam teacher*/
+ INSERT into adm_tran_assign_exam_teacher(
+examination_id,
+teacher_id,
+routine_lesson_plan_session_id,
+client_id,
+created_by
+)
+select 
+    ti.`examination_id`,
+    ti.teacher_id as teacher_id,
+    ti.`routine_lesson_plan_session_id`,
+    ti.client_id,
+    ti.created_by
+from temp_mc_info as ti
+left JOIN adm_tran_assign_exam_teacher as aet 
+ on ti.examination_id = aet.examination_id
+ and ti.teacher_id = aet.teacher_id
+ and ti.routine_lesson_plan_session_id = aet.routine_lesson_plan_session_id
+ where aet.assign_exam_teacher_id is null
+ group by ti.routine_lesson_plan_session_id,ti.examination_id,ti.teacher_id;
+    
+
+ /*Assign teacher student map*/
+
+INSERT into adm_tran_assign_exam_teacher_student(
+    examination_id,
+    assign_exam_teacher__id,
+    assign_exam_student_id,
+    client_id,
+    created_by
+
+    )
+select 
+    ti.`examination_id`,
+    ti.teacher_id as teacher_id,
+    ti.`student_user_id` as assign_exam_student_id,
+    ti.client_id,
+    ti.created_by
+from temp_mc_info as ti
+left JOIN adm_tran_assign_exam_teacher_student as aets 
+ on ti.examination_id = aets.examination_id
+ and ti.teacher_id = aets.assign_exam_teacher__id
+ and ti.student_user_id = aets.assign_exam_student_id
+ where aets.assign_exam_teacher_student_id is null;
+ 
+ 
+END
