@@ -90,6 +90,9 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::post('/store','CourseController@store')->name('teacher.course.store');
 		Route::any('/settings/{id}','CourseController@edit')->name('teacher.course.edit');
 
+		// Route::post('/exit-survey','ExitSurveyController@exit_survey')->name('teacher.course.exit_survey');
+
+
 		Route::prefix('contents')->group(function (){
 				Route::any('/{id}','CourseContentController@content')->name('teacher.course.content')->where('id', '[0-9]+');
 				Route::any('/structure/{id}/{sid?}','CourseContentController@content_structure')->name('teacher.course.content_structure');
@@ -563,7 +566,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::any('/completed/lesson-plan/{routine_id}', 'MyClassController@completed_lesson_plan')->name('teacher.routine.completed_lesson_plan');
 		Route::any('/completed/view_submissions', 'MyClassController@view_submissions')->name('teacher.routine.view_submissions');
 		Route::any('/completed/view_results', 'MyClassController@view_results')->name('teacher.routine.view_results');
-		Route::any('/completed/post_quiz_review/{routine_lesson_plan_session_id}/{examination_lesson_plan_id}', 'MyClassController@post_quiz_review')->name('teacher.routine.post_quiz_review');
+		Route::any('/completed/post_quiz_review', 'MyClassController@post_quiz_review')->name('teacher.routine.post_quiz_review');
 		Route::any('/completed/assignment_result/{routine_id}/{id}', 'MyClassController@assignment_result')->name('teacher.myclass.completed.assignment_result');
 
 		//Lesson Plan
@@ -574,7 +577,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 			// Route::any('/view-lesson-plan', 'MyClassController@myclass_showModalLessonPlan')->name('teacher.course.add_lesson_modal');
 			Route::any('/view-lesson-plan-view/{routine_id}', 'MyClassController@myclass_showModalLessonPlan_view')->name('teacher.lesson_plan.add_lesson_modal_view');
 			Route::any('/lesson-plan-live/{routine_id}', 'MyClassController@myclass_lessonPlan_live')->name('teacher.myclass.lessonplan_live');
-			Route::any('/start-quiz/{routine_id}', 'MyClassController@startQuiz')->name('teacher.myclass.lesson_plan.startQuiz');
+			Route::any('/end-quiz/{routine_id}', 'MyClassController@endQuiz')->name('teacher.myclass.lesson_plan.end_quiz');
 			Route::any('/view-response', 'MyClassController@viewResponse')->name('teacher.course.view_response');
 			Route::any('/view-quiz-review/{routine_id}', 'MyClassController@view_quiz_review')->name('teacher.myclass.lesson_plan.view_quiz_review');
 			Route::any('/quiz-response/{routine_id}', 'MyClassController@quiz_response')->name('teacher.quiz_response');
@@ -582,7 +585,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 			Route::post('/mark-complete/{routine_id}', 'MyClassController@markComplete')->name('teacher.myclass.lesson_plan.mark_complete');
 			Route::any('/lesson-plan-view/{routine_id?}', 'MyClassController@lessonplan_view')->name('teacher.myclass.lessonplan_view');
 			Route::any('/allocate_assignment/{routine_id}', 'MyClassController@allocate_assignment')->name('teacher.myclass.lesson_plan.allocate_assignment');
-			// Route::any('/startQuiz/{routine_id}', 'MyClassController@startQuiz')->name('teacher.myclass.lesson_plan.startQuiz');
+			Route::any('/startQuiz/{routine_id}', 'MyClassController@startQuiz')->name('teacher.myclass.lesson_plan.startQuiz');
 		});
 		
 
