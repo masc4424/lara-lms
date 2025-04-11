@@ -1370,6 +1370,10 @@ class MyClassController extends Controller
     $this->data['title'] = 'My Classes';
     $this->data['parent_title'] = __('adminstaticword.Routine');
     $this->data['route_list'] = route('routine.index');
+
+    $routineSession = RoutineLessonPlanSession::find($routine_lesson_plan_session_id);
+    $this->data['routine_id'] = $routineSession->routine_id;
+
     $quizData = LessonPlan::post_quiz_review($routine_lesson_plan_session_id, $examination_lesson_plan_id);
     $this->data['quiz_details'] = $quizData['details'];
     $this->data['quiz_questions'] = $quizData['question'];
