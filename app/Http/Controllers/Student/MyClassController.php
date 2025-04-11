@@ -654,8 +654,26 @@ class MyClassController extends Controller
         ->groupBy('e.examination_id')
         ->get();
 
+        
         $assessments = DB::table('adm_mst_examination_lesson_plan')
+        // ->join('adm_tran_examination_lesson_plan_schedule as elps', 'elps.examination_lesson_plan_id', 'adm_mst_examination_lesson_plan.examination_lesson_plan_id')
+        // ->join('adm_mst_routine_lesson_plan_session as rlps', function($join){
+        //     $join->on('rlps.routine_lesson_plan_session_id','elps.routine_lesson_plan_session_id');
+        // })
           ->join('adm_tran_examination as e', 'adm_mst_examination_lesson_plan.examination_id', '=', 'e.examination_id')
+          ->join("adm_tran_assign_exam_student as asgn_exm", "asgn_exm.examination_id", "=", "e.examination_id")
+          ->leftjoin('adm_tran_examination_lesson_plan_schedule as elps', function($join){
+              $join->on('elps.routine_lesson_plan_session_id','asgn_exm.routine_lesson_plan_session_id');
+              
+          })
+            
+
+          //   ->leftjoin('adm_mst_examination_lesson_plan as elp', function($join) use($exam_id) {
+          //     $join->on('elp.examination_lesson_plan_id','elps.examination_lesson_plan_id')
+          //     ->where('elp.examination_id', $exam_id);
+          //   })
+
+          
           ->join('adm_mst_examination_configuration as ecd', 'e.exam_configuration_id', '=', 'ecd.examination_configuration_id')
           ->leftJoin('adm_tran_examination_question as eq', 'e.examination_id', '=', 'eq.examination_id')
           ->where([
@@ -670,11 +688,16 @@ class MyClassController extends Controller
               'adm_mst_examination_lesson_plan.validity'
               ,'adm_mst_examination_lesson_plan.examination_lesson_plan_id',
               DB::raw('COUNT(eq.examination_question_id) as total_questions'), 
-              DB::raw('ROUND(ecd.total_marks) as total_marks')
+              DB::raw('ROUND(ecd.total_marks) as total_marks'),
+              'elps.routine_lesson_plan_session_id'
           )
+          
           ->groupBy('e.examination_id')
           ->get();
+
       }
+
+     
 
     $this->data['PopQuiz'] = $pop_quizzes;
     $this->data['assesment'] = $assessments;
