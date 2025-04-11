@@ -20,7 +20,7 @@ class StudentExaminationModel extends Model
 	{
 		// Code updated by satyajit for lesson plan //
 		$current_datetime = date('Y-m-d H:i:s');
-		$exam_id = $search_param['examination_id'];
+		$exam_id = isset($search_param['examination_id']) && !empty($search_param['examination_id']) ? $search_param['examination_id'] : null;
 
 		$sql_obj = 	ExaminationModel::join("adm_tran_assign_exam_student as asgn_exm", "asgn_exm.examination_id", "=", "adm_tran_examination.examination_id")
 								->join("adm_mst_examination_configuration as exm_config", "exm_config.examination_configuration_id", "=", "adm_tran_examination.exam_configuration_id")
@@ -124,9 +124,10 @@ class StudentExaminationModel extends Model
 		adm_tran_examination.have_grace_time, adm_tran_examination.grace_time, 
 		if(adm_tran_examination.end_at,adm_tran_examination.end_at, elps.end_time) as end_at, 
 		adm_tran_examination.is_fixed_end_time, adm_tran_examination.instruction, 
-		adm_tran_examination.result_publish_type, adm_tran_examination.publish_time, asgn_exm.assign_exam_student_id,asgn_exm.start_time as exam_start_time, asgn_exm.is_paused, COALESCE(asgn_exm.time_elapsed,0), asgn_exm.attendence_status_in_centre, asgn_exm.end_at as exam_end_at,
+		adm_tran_examination.result_publish_type, adm_tran_examination.publish_time, asgn_exm.assign_exam_student_id,elps.start_time as exam_start_time, asgn_exm.is_paused, COALESCE(asgn_exm.time_elapsed,0), asgn_exm.attendence_status_in_centre, elps.end_time as exam_end_at,
 		IFNULL(adm_tran_examination.duration,
-		TIMESTAMPDIFF(minute,  if(adm_tran_examination.start_time, adm_tran_examination.start_time, elps.start_time), if(adm_tran_examination.end_at,adm_tran_examination.end_at, elps.end_time))) as duration,
+		TIMESTAMPDIFF(minute,  if(adm_tran_examination.start_time, adm_tran_examination.start_time,
+		 elps.start_time), if(adm_tran_examination.end_at,adm_tran_examination.end_at, elps.end_time))) as duration,
 
 
     case 
@@ -137,8 +138,22 @@ class StudentExaminationModel extends Model
 		when elps.end_time is not null then
 		
 		
-		IF(elps.duration, least(((elps.duration*60)-COALESCE(asgn_exm.time_elapsed,0)), TIMESTAMPDIFF(SECOND, '".$current_datetime."', elps.end_time)), (TIMESTAMPDIFF(SECOND, '".$current_datetime."', elps.end_time) - COALESCE(asgn_exm.time_elapsed,0)))
-
+		IF(elps.duration, 
+		
+		least(((
+		
+		case when elp.validity_type='h'
+		 then elps.duration*60*60
+		 when elp.validity_type='m'
+		 then elps.duration*60
+		 when elp.validity_type='d'
+		 then elps.duration*60*60*24
+		 else 0
+		 end
+		 
+		
+		)-COALESCE(asgn_exm.time_elapsed,0)), TIMESTAMPDIFF(SECOND, '".$current_datetime."', elps.end_time)), (TIMESTAMPDIFF(SECOND, '".$current_datetime."', elps.end_time) - COALESCE(asgn_exm.time_elapsed,0)))
+ 
 		else 0
 		 
 		end as duration_pending,
@@ -156,7 +171,7 @@ class StudentExaminationModel extends Model
       $sql_obj->where('adm_tran_examination.exam_type',$exam_type);
     }
 		$sql_obj = $sql_obj->orderBy('exam_scheduled_status', 'DESC');
-		// dd($sql_obj->get());
+		
 		return  $sql_obj->get();
 	}
 
