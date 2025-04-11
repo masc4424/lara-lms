@@ -1521,4 +1521,5 @@ return [
     'Incomplete' => 'Incomplete',
     'Markascomplete' => 'Mark as complete',
     'Comment' => 'Comment',
+    'LeaderBoard' => 'Leaderboard',
 ];
