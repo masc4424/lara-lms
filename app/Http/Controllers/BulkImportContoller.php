@@ -2607,7 +2607,6 @@ class BulkImportContoller extends Controller
         DB::beginTransaction();
         try {
           $input = $request->all();
-
           /*
           $insertData['c1'] = $request->c1;
           $insertData['c2'] = $request->option[0];
@@ -2629,6 +2628,8 @@ class BulkImportContoller extends Controller
                     $insertData['c3'] = $request->option[1];
                     $insertData['c4'] = $request->option[2];
                     $insertData['c5'] = $request->option[3];
+
+                    $insertData['c10'] = $request->c10;
 
                     $insertData['c6'] = $request->is_correct;
                     $insertData['c11'] = $request->marks;
