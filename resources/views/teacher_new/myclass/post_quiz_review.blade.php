@@ -28,7 +28,7 @@ use Carbon\Carbon;
 <div class="container mt-1">
   <div class="d-flex align-items-center justify-content-between">
     <div class="d-flex align-items-center">
-      <a href="#" class="me-2 text-dark">
+      <a href="{{ route('teacher.routine.completed_lesson_plan', $routine_id)}}" class="me-2 text-dark">
         <i class="ti ti-arrow-left text-black"></i>
       </a>
       <h4 class="mb-0">{{ $quiz_details['title'] }}</h4>
