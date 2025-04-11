@@ -816,6 +816,7 @@ class MyClassController extends Controller
           'c.id as course_id',
           'c.title as class_name',
           'rh.routine_type',
+          'c.mst_courses_id',
           DB::raw('(SELECT COUNT(DISTINCT section_id) FROM adm_tran_routine_header_section WHERE routine_header_id = rh.routine_header_id) as section_count'),
           DB::raw('(SELECT GROUP_CONCAT(DISTINCT s.name ORDER BY s.name ASC SEPARATOR ", ") 
                       FROM adm_tran_routine_header_section AS h
