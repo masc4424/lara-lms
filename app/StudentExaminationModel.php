@@ -20,7 +20,7 @@ class StudentExaminationModel extends Model
 	{
 		// Code updated by satyajit for lesson plan //
 		$current_datetime = date('Y-m-d H:i:s');
-		$exam_id = $search_param['examination_id'];
+		$exam_id = isset($search_param['examination_id']) && !empty($search_param['examination_id']) ? $search_param['examination_id'] : null;
 
 		$sql_obj = 	ExaminationModel::join("adm_tran_assign_exam_student as asgn_exm", "asgn_exm.examination_id", "=", "adm_tran_examination.examination_id")
 								->join("adm_mst_examination_configuration as exm_config", "exm_config.examination_configuration_id", "=", "adm_tran_examination.exam_configuration_id")
