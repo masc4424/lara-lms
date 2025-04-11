@@ -201,6 +201,7 @@ $(function () {
 
   $(".lesson_quiz").on("click", function(e) {
     var routine_id = $(this).data('routine-id');
+    var exam_id = $(this).data('exam-id'); 
 
     $.ajax({
       url: startQuizUrl,
@@ -209,21 +210,18 @@ $(function () {
         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
       },
       data: {
-        routine_id: routine_id
+        routine_id: routine_id,
+        exam_id: exam_id
       },
-      success: function(response) {
-        if (response.status === 'success') {
-          toastr.success(response.message, 'Success', { timeOut: 3000 });
-          setTimeout(function() {
-            location.reload();
-          });
-        } else {
-            toastr.error('Failed to update status.', 'Error', { timeOut: 3000 });
-        }
-      },
-      error: function(xhr) {
-        toastr.error('Something went wrong.', 'Error', { timeOut: 3000 });
-      }
+      // success: function(response) {
+      //   toastr.success(response.message, 'Success');
+      //   setTimeout(function() {
+      //       location.reload();
+      //   }, 3000);
+      // },
+      // error: function(xhr) {
+      //   toastr.error('Something went wrong.', 'Error');
+      // }
     });
   });
 

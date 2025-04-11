@@ -1,9 +1,12 @@
 @extends(view_teacher.'/layouts.master')
 @section('breadcrumbs')
+<li class="breadcrumb-item">
+	<a href="javascript:void(0);" class="text-black">{{__('adminstaticword.LessonPlan')}}</a>
+</li>
 
 @endsection
 
-@section('title', __('adminstaticword.Edit').' '. __('adminstaticword.Assignment_setting'))
+@section('title', __('adminstaticword.Edit').' '. __('adminstaticword.Assignment'))
 @section('stylesheets')
 <style>
 .btn-check:checked + .btn-outline-primary, .btn-check:active + .btn-outline-primary, .btn-outline-primary:active, .btn-outline-primary.active, .btn-outline-primary.dropdown-toggle.show {
@@ -39,7 +42,7 @@ $question_marks = isset($examination_configuration_details['question_marks']) ? 
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-4">
-      <h5 class="card-header">{{__('adminstaticword.Edit')}} {{__('adminstaticword.Assignment_setting')}}</h5>
+      <h5 class="card-header">{{__('adminstaticword.Edit')}} {{__('adminstaticword.Assignment')}}</h5>
     </div>
   </div>
 </div>
