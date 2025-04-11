@@ -3,6 +3,17 @@
 @section('title', $title)
 @section('body')
 
+<style>
+  div:where(.swal2-container) div:where(.swal2-popup) {
+    background:#000000;
+    opacity:0.7
+  }
+  .light-style .swal2-popup .swal2-title {
+    color:#fff;
+  }
+
+</style>
+
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
   <span class="alert-icon alert-icon-lg text-success me-2">
