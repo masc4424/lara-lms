@@ -1160,7 +1160,7 @@ class LessonPlanController extends Controller
 	                  $btn = '<div class="d-inline-block">
 	                            <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
 	                            <div class="dropdown-menu dropdown-menu-end m-0">
-	                              <a href="javascript:void(0);" class="dropdown-item form-open_question_show" data-action="'.route("ajax.viewQuestion",$row->question_id).'" data-title="'.__('adminstaticword.View').' '.__('adminstaticword.Question').'"><i class="text-primary ti ti-eye"></i> view Question</a>
+	                              <a href="javascript:void(0);" class="dropdown-item form-open_question_show" data-action="'.route("ajax.viewQuestion",$row->question_id).'" data-title="'.__('adminstaticword.View').' '.__('adminstaticword.Question').'"><i class="text-primary ti ti-eye"></i> View Question</a>
 	                            </div>
 	                          </div>';	                  
 	                  return $btn;
@@ -1229,7 +1229,7 @@ class LessonPlanController extends Controller
                     $btn = '<div class="d-inline-block">
                               <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                               <div class="dropdown-menu dropdown-menu-end m-0">
-                                <a href="javascript:void(0);" class="dropdown-item form-open_question_show" data-action="'.route("ajax.viewQuestion",$row->question_id).'" data-title="'.__('adminstaticword.view_question').'"><i class="text-primary ti ti-eye"></i> view Question</a>
+                                <a href="javascript:void(0);" class="dropdown-item form-open_question_show" data-action="'.route("ajax.viewQuestion",$row->question_id).'" data-title="'.__('adminstaticword.view_question').'"><i class="text-primary ti ti-eye"></i> View Question</a>
                                 <div class="dropdown-divider"></div>
 
                                 <form class="form-delete" id="form_delete_'.$row->examination_question_id.'" data-title="'.$row->examination_question_id.'" action="'.route('exam_setup.removeExamQuestion',$row->examination_question_id).'" method="post">

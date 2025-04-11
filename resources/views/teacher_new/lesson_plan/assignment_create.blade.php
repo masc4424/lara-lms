@@ -3,7 +3,7 @@
 
 @endsection
 
-@section('title', __('adminstaticword.New').' '. __('adminstaticword.Assignment_setting'))
+@section('title', __('adminstaticword.New').' '. __('adminstaticword.Assignment'))
 @section('stylesheets')
 <style>
 .btn-check:checked + .btn-outline-primary, .btn-check:active + .btn-outline-primary, .btn-outline-primary:active, .btn-outline-primary.active, .btn-outline-primary.dropdown-toggle.show {
@@ -31,7 +31,7 @@ $have_same_marks = isset($examination_configuration_details) ? ($examination_con
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-4">
-      <h5 class="card-header">{{__('adminstaticword.New')}} {{__('adminstaticword.Assignment_setting')}}</h5>
+      <h5 class="card-header">{{__('adminstaticword.New')}} {{__('adminstaticword.Assignment')}}</h5>
     </div>
   </div>
 </div>
