@@ -200,29 +200,57 @@ $(function () {
   });
 
   $(".lesson_quiz").on("click", function(e) {
-    var routine_id = $(this).data('routine-id');
+    var redirect_url = $(this).data('redirect-url');
     var exam_id = $(this).data('exam-id'); 
 
-    $.ajax({
-      url: startQuizUrl,
-      type: "POST",
-      headers: {
-        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+    let timerInterval;
+    let countdown = 5;
+  
+    Swal.fire({
+      title: 'Starting the quiz for',
+      html: `<p class="my-5 text-white"><b style="font-size: 72px">${countdown}</b></p>`,
+      timer: 5000,
+      confirmButtonText: 'Cancel Now',
+      customClass: {
+        confirmButton: 'btn btn-outline-dark'
       },
-      data: {
-        routine_id: routine_id,
-        exam_id: exam_id
+      timerProgressBar: true,
+      allowOutsideClick:false,
+      backgroud: '#fff',
+      backdrop:'rgba(0,0,0,0.3)',
+      didOpen: () => {
+        const b = Swal.getHtmlContainer().querySelector('b');
+        timerInterval = setInterval(() => {
+          countdown--;
+          b.textContent = countdown;
+        }, 1000);
       },
-      // success: function(response) {
-      //   toastr.success(response.message, 'Success');
-      //   setTimeout(function() {
-      //       location.reload();
-      //   }, 3000);
-      // },
-      // error: function(xhr) {
-      //   toastr.error('Something went wrong.', 'Error');
-      // }
+      willClose: () => {
+        clearInterval(timerInterval);
+        window.location.href = redirect_url;
+      },
     });
+
+    // $.ajax({
+    //   url: startQuizUrl,
+    //   type: "POST",
+    //   headers: {
+    //     'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+    //   },
+    //   data: {
+    //     routine_id: routine_id,
+    //     exam_id: exam_id
+    //   },
+    //   success: function(response) {
+    //     toastr.success(response.message, 'Success');
+    //     setTimeout(function() {
+    //         location.reload();
+    //     }, 3000);
+    //   },
+    //   error: function(xhr) {
+    //     toastr.error('Something went wrong.', 'Error');
+    //   }
+    // });
   });
 
 

@@ -921,6 +921,7 @@ class MyClassController extends Controller
     if ($this->data['lesson_plans']->count() > 0) {
       $lesson = $this->data['lesson_plans'][0];
       $this->data['PopQuiz'] = ExamLessonPlan::getPopQuiz($lesson->lesson_plan_id);
+      //dd($this->data['PopQuiz']);
       $this->data['assesment'] = ExamLessonPlan::getAssesment($lesson->lesson_plan_id);
       $this->data['PopQuizCount'] = $this->data['PopQuiz']->count();
       $this->data['assesmentCount'] = $this->data['assesment']->count();
@@ -950,32 +951,82 @@ class MyClassController extends Controller
     
   // }
 
-  public function startQuiz(Request $request, $routine_id)
+  public function startQuiz(Request $request, $examination_id)
   {
-    $routine_id = $request->routine_id;
-    $exam_id = $request->exam_id;
+    //$routine_id = $request->routine_id;
+    $id = $examination_id;
+    $this->data['exam_id'] = $examination_id;
 
-    $session = RoutineLessonPlanSession::where('routine_id', $routine_id)->first();
-    $routine_lesson_plan_session_id = $session->routine_lesson_plan_session_id;
-    $exam_type = 'q';
+    //$session = RoutineLessonPlanSession::where('routine_id', $routine_id)->first();
+    //$routine_lesson_plan_session_id = $session->routine_lesson_plan_session_id;
+    //$exam_type = 'q';
 
     try {
-      DB::select('CALL lessonplan_routine_assign_teacher_student(?, ?, ?)', [$routine_lesson_plan_session_id, $exam_type, $exam_id]);
+      //DB::select('CALL lessonplan_routine_assign_teacher_student(?, ?, ?)', [$routine_lesson_plan_session_id, $exam_type, $exam_id]);
 
       if ($request->ajax()) {
-        $students = User::where('client_id', Auth::user()->client_id)->get();
+       $t_s_status = DB::table('adm_tran_examination')
+        ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
+        ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
+        ->join('adm_tran_assign_exam_teacher as et', function ($join) {
+            $join->on('et.examination_id', '=', 'adm_tran_examination.examination_id')
+                ->where('et.teacher_id', Auth::User()->id);
+        })
+        ->select(
+            'ec.examination_configuration_id',
+            'adm_tran_examination.examination_id',
+            'adm_tran_examination.name',
+            'adm_tran_examination.start_time as SCHEDULE',
+            'adm_tran_examination.result_process_status',
+            DB::raw('ec.total_marks as marks'),
+            DB::raw('SUM(ec.duration) as duration')
+        )
+        ->groupBy('adm_tran_examination.examination_id')
+        ->having('adm_tran_examination.examination_id', $id);
+
+        // Step 2: Main Query
+        $examinations = DB::table('adm_tran_assign_exam_teacher_student as tc_al')
+          ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'tc_al.assign_exam_student_id')
+          ->join('users as u', 'u.id', '=', 'aes.student_id')
+          ->joinSub($t_s_status, 't_s_status', function ($join) {
+              $join->on('t_s_status.examination_id', '=', 'tc_al.examination_id');
+          })
+          ->leftJoin('adm_tran_result_details as rd', 'rd.assign_exam_student_id', '=', 'tc_al.assign_exam_student_id')
+          ->leftJoin('adm_tran_course_student as cs', function ($join) use ($id) {
+            $join->on('cs.user_id', '=', 'aes.student_id')
+              ->where('cs.course_id', $id);
+          })
+          ->select(
+              'tc_al.assign_exam_teacher_student_id',
+              'tc_al.assign_exam_student_id',
+              DB::raw("CONCAT(u.fname, ' ', IF(u.mname, CONCAT(u.mname, ' '), ''), u.lname) as name"),
+              'u.email',
+              'tc_al.paper_checking_status as is_active',
+              DB::raw("'-' as ranking"),
+              't_s_status.marks as total_marks',
+              'aes.end_at',
+              't_s_status.result_process_status',
+              DB::raw("SUM(rd.weightage) as student_marks"),
+              DB::raw("CONCAT(SUM(rd.weightage), '/', t_s_status.marks) as marks")
+          )
+          ->where('tc_al.examination_id', $id);
+          $students = $examinations->get();
+
+          //dd($students);
+
+         //$students = User::where('client_id', Auth::user()->client_id)->get();
 
         return DataTables::of($students)
           ->addIndexColumn()
           ->addColumn('name', function($row){
-              return $row->full_name;
+              return $row->name;
             })
           
           ->rawColumns(['name'])
           ->make(true);
       }
 
-      return view(view_teacher . '.myclass.start_quiz', ['routine_id' => $routine_id]);
+      return view(view_teacher . '.myclass.start_quiz', $this->data);
 
     } catch (\Exception $e) {
         \Log::error("Error calling stored procedure: " . $e->getMessage());
