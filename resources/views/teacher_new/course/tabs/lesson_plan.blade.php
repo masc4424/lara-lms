@@ -43,7 +43,7 @@
                                         <i class="text-black ti ti-trash ti-sm"></i>
                                     </button>
                                 </form> -->
-                                <a href="javascript:void(0);" class="text-black"><i class="ti ti-trash"></i></a>
+                                <!-- <a href="javascript:void(0);" class="text-black"><i class="ti ti-trash"></i></a> -->
                             </div>
                         </div>
                         <h6 class="card-title">{{ $lesson->module_title }}</h6>

@@ -7,6 +7,7 @@ select
 
 t1.*,
 t2.course_id,
+t2.teacher_id,
 t2.routine_header_section_id,
 t2.section_id,
 t2.id as student_user_id
@@ -67,6 +68,7 @@ SELECT
     rlps.routine_id,
     rlps.partial_status,
     r.course_id,
+    r.user_id as teacher_id,
     rhs.routine_header_section_id,
     rhs.section_id,
    u.id
@@ -111,8 +113,78 @@ FROM
      and  elps.routine_lesson_plan_session_id = ti.routine_lesson_plan_session_id 
     where elps.examination_lesson_plan_schedule_id is null
     GROUP BY
-    ti.routine_lesson_plan_session_id,ti.examination_lesson_plan_id; 
+    ti.routine_lesson_plan_session_id,ti.examination_lesson_plan_id;
 
+
+/*student map to exam adm_tran_assign_exam_student*/
+
+INSERT INTO `adm_tran_assign_exam_student`
+(examination_id,student_id,routine_lesson_plan_session_id
+,client_id,created_by)
+select 
+    ti.`examination_id`,
+    ti.student_user_id as student_id,
+    ti.`routine_lesson_plan_session_id`,
+    ti.client_id,
+    ti.created_by
+from temp_mc_info as ti
+left JOIN adm_tran_assign_exam_student as aes 
+ on ti.examination_id = aes.examination_id
+ and ti.student_user_id = aes.student_id
+ and ti.routine_lesson_plan_session_id = aes.routine_lesson_plan_session_id
+ where aes.assign_exam_student_id is null;
+
+
+
+ /*Assign exam teacher*/
+ INSERT into adm_tran_assign_exam_teacher(
+examination_id,
+teacher_id,
+routine_lesson_plan_session_id,
+client_id,
+created_by
+)
+select 
+    ti.`examination_id`,
+    ti.teacher_id as teacher_id,
+    ti.`routine_lesson_plan_session_id`,
+    ti.client_id,
+    ti.created_by
+from temp_mc_info as ti
+left JOIN adm_tran_assign_exam_teacher as aet 
+ on ti.examination_id = aet.examination_id
+ and ti.teacher_id = aet.teacher_id
+ and ti.routine_lesson_plan_session_id = aet.routine_lesson_plan_session_id
+ where aet.assign_exam_teacher_id is null
+ group by ti.routine_lesson_plan_session_id,ti.examination_id,ti.teacher_id;
+    
+
+ /*Assign teacher student map*/
+
+INSERT into adm_tran_assign_exam_teacher_student(
+    examination_id,
+    assign_exam_teacher__id,
+    assign_exam_student_id,
+    client_id,
+    created_by
+
+    )
+select 
+    ti.`examination_id`,
+    aet.assign_exam_teacher_id as teacher_id,
+    aes.`assign_exam_student_id` as assign_exam_student_id,
+    ti.client_id,
+    ti.created_by
+from temp_mc_info as ti
+join adm_tran_assign_exam_student as aes on aes.examination_id = ti.examination_id and ti.student_user_id = aes.student_id and aes.routine_lesson_plan_session_id = var_routine_lesson_plan_session_id
+
+join adm_tran_assign_exam_teacher as aet on aet.examination_id = ti.examination_id and ti.teacher_id = aet.teacher_id and aet.routine_lesson_plan_session_id = var_routine_lesson_plan_session_id
+
+left JOIN adm_tran_assign_exam_teacher_student as aets 
+ on ti.examination_id = aets.examination_id
+ and ti.teacher_id = aets.assign_exam_teacher__id
+ and ti.student_user_id = aets.assign_exam_student_id
+ where aets.assign_exam_teacher_student_id is null;
  
  
 END

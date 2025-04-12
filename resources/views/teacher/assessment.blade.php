@@ -1,4 +1,4 @@
-s@extends('admin.layouts.master')
+@extends('admin.layouts.master')
 @section('title', 'Assessment - Teacher')
 @section('body')
 

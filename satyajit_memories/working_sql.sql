@@ -171,15 +171,19 @@ INSERT into adm_tran_assign_exam_teacher_student(
     )
 select 
     ti.`examination_id`,
-    ti.teacher_id as teacher_id,
-    ti.`student_user_id` as assign_exam_student_id,
+    aet.assign_exam_teacher_id as teacher_id,
+    aes.`assign_exam_student_id` as assign_exam_student_id,
     ti.client_id,
     ti.created_by
 from temp_mc_info as ti
+join adm_tran_assign_exam_student as aes on aes.examination_id = ti.examination_id and ti.student_user_id = aes.student_id and aes.routine_lesson_plan_session_id = var_routine_lesson_plan_session_id
+
+join adm_tran_assign_exam_teacher as aet on aet.examination_id = ti.examination_id and ti.teacher_id = aet.teacher_id and aet.routine_lesson_plan_session_id = var_routine_lesson_plan_session_id
+
 left JOIN adm_tran_assign_exam_teacher_student as aets 
  on ti.examination_id = aets.examination_id
- and ti.teacher_id = aets.assign_exam_teacher__id
- and ti.student_user_id = aets.assign_exam_student_id
+ and aet.assign_exam_teacher_id = aets.assign_exam_teacher__id
+ and aes.assign_exam_student_id = aets.assign_exam_student_id
  where aets.assign_exam_teacher_student_id is null;
  
  

@@ -50,6 +50,7 @@ class LessonPlan extends Model
   public static function getLessonPlans($routine_id, $course_id)
   {
     $client_id = Auth::user()->client_id;
+    $mst_courses_id = DB::table('courses')->where('id', $course_id)->value('mst_courses_id');
 
     $lesson_plans = DB::table('adm_tran_lesson_plan as lp')
         ->join('adm_tran_teacher_lesson_plan_course_session as cs', 'lp.lesson_plan_id', '=', 'cs.lesson_plan_id')
@@ -78,17 +79,23 @@ class LessonPlan extends Model
         ->groupBy('lp.lesson_plan_id', 'lp.module_title', 'cs.teacher_lesson_plan_course_session_id')
         ->get();
 
-    $lessonPlans = $lesson_plans->map(function ($lesson) {
-        $lesson->cos = DB::table('adm_tran_lesson_plan_cos as cos')
-            ->join('adm_mst_co as amc', 'cos.co_id', '=', 'amc.co_id')
-            ->where('cos.lesson_plan_id', $lesson->lesson_plan_id)
-            ->select(
-                'cos.lesson_plan_cos_id',
-                'amc.name',
-                'amc.description',
-                'amc.co_id'
-            )
-            ->get();
+    $lessonPlans = $lesson_plans->map(function ($lesson) use ($mst_courses_id){
+        $lesson->cos = DB::table('adm_tran_lesson_plan_cos as lp_cos')
+        ->join('adm_mst_co as co', 'lp_cos.co_id', '=', 'co.co_id')
+        ->leftJoin('adm_mst_co_blooms_taxonomy as co_blooms', 'co_blooms.co_id', '=', 'co.co_id')
+        ->leftJoin('adm_mst_blooms_taxonomy_level as blooms', 'blooms.blooms_taxonomy_level_id', '=', 'co_blooms.blooms_taxonomy_level_id')
+        ->where('lp_cos.lesson_plan_id', $lesson->lesson_plan_id)
+        ->where('co.client_id', Auth::user()->client_id)
+        ->where('co.mst_courses_id', $mst_courses_id)
+        ->groupBy('co.co_id', 'co.co_order', 'co.description')
+        ->orderBy('co.co_order', 'asc')
+        ->selectRaw("
+            lp_cos.lesson_plan_cos_id,
+            co.co_id,
+            CONCAT('CO', co.co_order) as name,
+            co.description
+        ")
+        ->get();
 
         $lesson->blooms_taxonomy_levels = DB::table('adm_tran_lesson_plan_blooms_taxonomy as bl')
             ->join('adm_mst_blooms_taxonomy_level as btl', 'bl.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')
@@ -129,85 +136,9 @@ class LessonPlan extends Model
     return $lessonPlans;
   }
 
-    // public static function post_quiz_review($routine_lesson_plan_session_id, $examination_lesson_plan_id)
-    // {
-
-    //     $result['details']=[
-    //         'title'=>'Quiz Title A',
-    //         'is_finished'=>'y',
-    //         'number_student'=>39,
-    //         'section'=>2,
-    //         'section_details'=>[
-    //             '0'=>[
-    //                 'section_name'=>'section-A',
-    //                 'section_id'=>'1'
-    //             ],
-    //             '1'=>[
-    //                 'section_name'=>'section-A',
-    //                 'section_id'=>'1'
-    //             ]
-
-    //         ]
-    //     ];
-
-    //     $result['question'][0]=[
-    //         'question_id'=>'1',
-    //         'question'=>'what is your name?',
-    //         'option'=>[
-    //             '0'=>[
-    //                 'option_id'=>'1234',
-    //                 'option'=>'option-1',
-    //                 'option_attemp_percentage'=>30,
-    //             ],
-    //             '1'=>[
-    //                 'option_id'=>'1232',
-    //                 'option'=>'option-2',
-    //                 'option_attemp_percentage'=>75,
-    //             ],
-    //             '2'=>[
-    //                 'option_id'=>'1234',
-    //                 'option'=>'option-3',
-    //                 'option_attemp_percentage'=>25,
-    //             ]
-
-
-
-    //         ]
-
-    //     ];
-
-
-    //     $result['question'][1]=[
-    //         'question_id'=>'2345',
-    //         'question'=>'what is your nick name?',
-    //         'option'=>[
-    //             '0'=>[
-    //                 'option_id'=>'12344',
-    //                 'option'=>'option-1',
-    //                 'option_attemp_percentage'=>20,
-    //             ],
-    //             '1'=>[
-    //                 'option_id'=>'12325',
-    //                 'option'=>'option-2',
-    //                 'option_attemp_percentage'=>75,
-    //             ],
-    //             '2'=>[
-    //                 'option_id'=>'1234',
-    //                 'option'=>'option-3',
-    //                 'option_attemp_percentage'=>25,
-    //             ]
-
-
-
-    //         ]
-
-    //     ];
-    //     return $result;
-        
-    // }
-
     public static function post_quiz_review($routine_lesson_plan_session_id, $examination_lesson_plan_id)
     {
+        //dd($routine_lesson_plan_session_id, $examination_lesson_plan_id);
         $sectionDetails = DB::select("
             SELECT t1.*, rhs.*, s.name as section_name FROM (
                 SELECT
@@ -239,6 +170,8 @@ class LessonPlan extends Model
             $examination_lesson_plan_id,
             $routine_lesson_plan_session_id
         ]);
+
+        //dd($sectionDetails);
 
         $data = DB::select("
             SELECT
@@ -288,7 +221,7 @@ class LessonPlan extends Model
                 JOIN adm_tran_assign_exam_student AS aes
                     ON aes.examination_id = elp.examination_id
                     AND aes.routine_lesson_plan_session_id = rlps.routine_lesson_plan_session_id
-                LEFT JOIN adm_tran_student_examination AS se
+                LEFT JOIN adm_tran_student_examination_final AS se
                     ON se.assign_exam_student_id = aes.assign_exam_student_id
                 WHERE rlps.routine_lesson_plan_session_id = ?
             ) AS t1
@@ -310,6 +243,8 @@ class LessonPlan extends Model
 
         $questions = [];
         $questionMap = [];
+
+        //dd($data);
 
         foreach ($data as $row) {
             $questionId = $row->question_id;
@@ -404,7 +339,7 @@ class LessonPlan extends Model
                 ON aes.examination_id = elp.examination_id
                 AND aes.routine_lesson_plan_session_id = rlps.routine_lesson_plan_session_id
                 AND aes.start_time IS NOT NULL
-            JOIN adm_tran_student_examination AS se
+            JOIN adm_tran_student_examination_final AS se
                 ON se.assign_exam_student_id = aes.assign_exam_student_id
             JOIN users AS u
                 ON u.id = aes.student_id
@@ -423,7 +358,7 @@ class LessonPlan extends Model
                 'obtained_marks' => $student->num_of_give_ans
             ];
         }
-
+        //dd($examination_lesson_plan_id, $routine_lesson_plan_session_id);
         $not_attempted_students = DB::select("
             SELECT u.id AS user_id, u.full_name AS user_name, u.user_img AS profile_img,
             CONCAT(SUBSTRING(u.fname, 1, 1), SUBSTRING(u.lname, 1, 1)) AS student_short_name
@@ -440,7 +375,8 @@ class LessonPlan extends Model
                 ON u.id = aes.student_id
             WHERE rlps.routine_lesson_plan_session_id = ?
         ", [$examination_lesson_plan_id, $routine_lesson_plan_session_id]);
-
+        
+        //dd($not_attempted_students);
         $not_attempted = [];
         foreach ($not_attempted_students as $student) {
             $not_attempted[] = [
