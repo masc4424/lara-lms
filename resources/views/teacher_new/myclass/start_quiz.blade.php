@@ -56,7 +56,7 @@
 @php Session::forget('error'); @endphp
 @endif
 
-<div class="row">
+<!-- <div class="row">
   <div class="col-12">
     <div class="mb-3">
       <h5 class="card-header mb-2">Revision Quiz for Thermodynamics & Kinetic Energy</h5>
@@ -66,7 +66,7 @@
       </div>
     </div>
   </div>
-</div>
+</div> -->
 
 <div class="card">
   <div class="card-datatable table-responsive" data-ajax-url="{{route('teacher.myclass.lesson_plan.startQuiz', [ 'examination_id' => $exam_id, 'routine_id' => $routine_id])}}" data-page="{{__('adminstaticword.Student')}}">

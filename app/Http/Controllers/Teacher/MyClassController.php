@@ -971,6 +971,10 @@ class MyClassController extends Controller
         // Step 2: Main Query
         $examinations = DB::table('adm_tran_assign_exam_teacher_student as tc_al')
           ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'tc_al.assign_exam_student_id')
+          ->join('adm_mst_routine_lesson_plan_session as rlps','rlps.routine_lesson_plan_session_id','aes.routine_lesson_plan_session_id')
+          ->join('adm_tran_routine as r', function($join) use($routine_id){
+            $join->on('rlps.routine_id','r.routine_id')->where('r.routine_id', $routine_id);
+          })
           ->join('users as u', 'u.id', '=', 'aes.student_id')
           ->joinSub($t_s_status, 't_s_status', function ($join) {
               $join->on('t_s_status.examination_id', '=', 'tc_al.examination_id');
@@ -993,7 +997,7 @@ class MyClassController extends Controller
               DB::raw("SUM(rd.weightage) as student_marks"),
               DB::raw("CONCAT(SUM(rd.weightage), '/', t_s_status.marks) as marks")
           )
-          ->where('tc_al.examination_id', $id);
+          ->where('tc_al.examination_id', $id)->groupBy('aes.assign_exam_student_id');
 
           $students = $examinations->get();
 
@@ -1010,6 +1014,7 @@ class MyClassController extends Controller
       return view(view_teacher . '.myclass.start_quiz', $this->data);
 
     } catch (\Exception $e) {
+        
         \Log::error("Error calling stored procedure: " . $e->getMessage());
         return response()->json(['status' => 'error', 'message' => 'Something went wrong.']);
     }
@@ -1415,6 +1420,7 @@ class MyClassController extends Controller
 
   public function post_quiz_review(Request $request, $routine_lesson_plan_session_id, $examination_lesson_plan_id)
   {
+    
     $this->data['routine_lesson_plan_session_id'] = $routine_lesson_plan_session_id;
     $this->data['examination_lesson_plan_id'] = $examination_lesson_plan_id;    
     $this->data['title'] = 'My Classes';
