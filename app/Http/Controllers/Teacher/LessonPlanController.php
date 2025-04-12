@@ -436,7 +436,8 @@ class LessonPlanController extends Controller
       ->orderBy('co.co_order', 'asc')
       ->selectRaw("
           co.co_id,
-          CONCAT('CO', co.co_order) as name
+          CONCAT('CO', co.co_order) as name,
+          co.description
       ")
       ->get();
 

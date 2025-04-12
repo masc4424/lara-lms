@@ -50,6 +50,7 @@ class LessonPlan extends Model
   public static function getLessonPlans($routine_id, $course_id)
   {
     $client_id = Auth::user()->client_id;
+    $mst_courses_id = DB::table('courses')->where('id', $course_id)->value('mst_courses_id');
 
     $lesson_plans = DB::table('adm_tran_lesson_plan as lp')
         ->join('adm_tran_teacher_lesson_plan_course_session as cs', 'lp.lesson_plan_id', '=', 'cs.lesson_plan_id')
@@ -78,17 +79,23 @@ class LessonPlan extends Model
         ->groupBy('lp.lesson_plan_id', 'lp.module_title', 'cs.teacher_lesson_plan_course_session_id')
         ->get();
 
-    $lessonPlans = $lesson_plans->map(function ($lesson) {
-        $lesson->cos = DB::table('adm_tran_lesson_plan_cos as cos')
-            ->join('adm_mst_co as amc', 'cos.co_id', '=', 'amc.co_id')
-            ->where('cos.lesson_plan_id', $lesson->lesson_plan_id)
-            ->select(
-                'cos.lesson_plan_cos_id',
-                'amc.name',
-                'amc.description',
-                'amc.co_id'
-            )
-            ->get();
+    $lessonPlans = $lesson_plans->map(function ($lesson) use ($mst_courses_id){
+        $lesson->cos = DB::table('adm_tran_lesson_plan_cos as lp_cos')
+        ->join('adm_mst_co as co', 'lp_cos.co_id', '=', 'co.co_id')
+        ->leftJoin('adm_mst_co_blooms_taxonomy as co_blooms', 'co_blooms.co_id', '=', 'co.co_id')
+        ->leftJoin('adm_mst_blooms_taxonomy_level as blooms', 'blooms.blooms_taxonomy_level_id', '=', 'co_blooms.blooms_taxonomy_level_id')
+        ->where('lp_cos.lesson_plan_id', $lesson->lesson_plan_id)
+        ->where('co.client_id', Auth::user()->client_id)
+        ->where('co.mst_courses_id', $mst_courses_id)
+        ->groupBy('co.co_id', 'co.co_order', 'co.description')
+        ->orderBy('co.co_order', 'asc')
+        ->selectRaw("
+            lp_cos.lesson_plan_cos_id,
+            co.co_id,
+            CONCAT('CO', co.co_order) as name,
+            co.description
+        ")
+        ->get();
 
         $lesson->blooms_taxonomy_levels = DB::table('adm_tran_lesson_plan_blooms_taxonomy as bl')
             ->join('adm_mst_blooms_taxonomy_level as btl', 'bl.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')

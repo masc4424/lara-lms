@@ -231,26 +231,26 @@ $(function () {
       },
     });
 
-    // $.ajax({
-    //   url: startQuizUrl,
-    //   type: "POST",
-    //   headers: {
-    //     'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-    //   },
-    //   data: {
-    //     routine_id: routine_id,
-    //     exam_id: exam_id
-    //   },
-    //   success: function(response) {
-    //     toastr.success(response.message, 'Success');
-    //     setTimeout(function() {
-    //         location.reload();
-    //     }, 3000);
-    //   },
-    //   error: function(xhr) {
-    //     toastr.error('Something went wrong.', 'Error');
-    //   }
-    // });
+    $.ajax({
+      url: startQuizUrl,
+      type: "POST",
+      headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      data: {
+        routine_id: routine_id,
+        exam_id: exam_id
+      },
+      success: function(response) {
+        toastr.success(response.message, 'Success');
+        setTimeout(function() {
+            location.reload();
+        }, 3000);
+      },
+      error: function(xhr) {
+        toastr.error('Something went wrong.', 'Error');
+      }
+    });
   });
 
 

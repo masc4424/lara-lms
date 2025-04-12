@@ -257,7 +257,7 @@
                       <small>{{ __('adminstaticword.Detail') }}</small>
                     </a>
                     {{-- <a href="{{route('teacher.myclass.lesson_plan.startQuiz', [ 'examination_id' => $quiz->examination_id])}}" class="btn btn-primary w-100 flex-fill lesson_quiz">Start</a>--}} 
-                    <a href="javascript:void(0);" class="btn btn-primary w-100 flex-fill lesson_quiz" data-redirect-url="{{route('teacher.myclass.lesson_plan.startQuiz', [ 'examination_id' => $quiz->examination_id])}}">Start</a>
+                    <a href="javascript:void(0);" class="btn btn-primary w-100 flex-fill lesson_quiz" data-redirect-url="{{route('teacher.myclass.lesson_plan.startQuiz', [ 'examination_id' => $quiz->examination_id, $routine_id])}}">Start</a>
                   </div>
                 </div>
               </div>
