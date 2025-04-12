@@ -1041,5 +1041,12 @@
     </li>
   @endforeach
 
+  <li class="menu-item {{ Nav::hasSegment('iplog') }}">
+    <a href="{{ route('lmssso') }}" class="menu-link" target="_blank">
+      <i class="menu-icon tf-icons fa-solid fa-arrow-right-to-bracket" aria-hidden="true"></i>
+      <div data-i18n="User Logs">Login to UMS</div>
+    </a>
+  </li>
+
   
 </ul>

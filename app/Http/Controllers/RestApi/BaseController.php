@@ -58,4 +58,15 @@ class BaseController extends Controller
         'message' => 'API Key configured successfully'
       ], 200);
     }
+
+    /**
+     * return LMS Client ID.
+     * @param  array  $request
+     * @return int
+     */
+    public function getLmsClientId($apiKey)
+    {
+        $client = Client::where('secret', $apiKey)->first();
+        return $client->lms_client_id;
+    }
 }
