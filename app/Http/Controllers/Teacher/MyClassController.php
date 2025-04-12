@@ -773,6 +773,33 @@ class MyClassController extends Controller
 
   public function myclass_lessonPlan(Request $request, $routine_id)
   {
+
+    $routines = DB::table('adm_tran_routine')
+    ->select(
+        'routine_id',
+        'routine_header_id',
+        'date',
+        'start_time',
+        'end_time',
+        DB::raw("
+            CASE
+                WHEN NOW() < CONCAT(date, ' ', start_time) THEN 'upcoming'
+                WHEN NOW() BETWEEN CONCAT(date, ' ', start_time) AND CONCAT(date, ' ', end_time) THEN 'ongoing'
+                WHEN NOW() > CONCAT(date, ' ', end_time) THEN 'completed'
+                ELSE 'unknown'
+            END AS status
+        ")
+    )
+    ->where('routine_id',$routine_id)
+    ->first();
+
+    if($routines->status == "completed"){
+      return redirect()->route('teacher.routine.completed_lesson_plan', ['routine_id' => $routine_id]);
+    } else if($routines->status == "ongoing"){
+      return redirect()->route('teacher.myclass.lessonplan_live', ['routine_id' => $routine_id]);
+    } else {   
+
+
     $routine_details = LessonPlan::getLessonPlansByRoutine($routine_id);
     $course_id = $routine_details->course_id;
 
@@ -803,7 +830,10 @@ class MyClassController extends Controller
         $this->data['assesment'] = null;
     }
 
-    return view(view_teacher.'.myclass.myclass_lesson_plan',$this->data);    
+    return view(view_teacher.'.myclass.myclass_lesson_plan',$this->data);  
+
+    }
+  
   }
 
   public function myclass_addlessonPlan(Request $request, $routine_id)
