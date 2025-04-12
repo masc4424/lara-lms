@@ -4,7 +4,7 @@
   <a href="javascript:void(0);" class="text-black">{{__('adminstaticword.LessonPlan')}}</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">Pop Quiz</a>
+  <a href="javascript:void(0);" class="text-black">Pop Quizzes</a>
 </li>
 @endsection
 @section('title', $per_info->name)
@@ -24,8 +24,13 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-2">
-      <h5 class="card-header">Pop Quiz</h5>
-      <div class="float-end">
+      <h5 class="card-header">
+        <a href="{{ route('teacher.lesson_plan.pop_quiz', [$mst_courses_id, $lesson_plan_id]) }}">
+          <i class="ti ti-arrow-left text-black"></i>
+        </a>  
+        Pop Quizzes
+      </h5>
+      <div class="float-enteacher.myclass.scheduled.indexd">
         <form id="exam_configuration_form" method="post" action="{{ route('teacher.lesson_plan.assignQuestionSelection',[$mst_courses_id,$lesson_plan_id,$examination_id]) }}">
           {{csrf_field()}}
           <div class="d-flex gap-2">
@@ -36,7 +41,7 @@
               <input type="hidden" name="examination_id" value="{{$per_info->examination_id}}">
               <input type="hidden" name="cid" value="">
               <input type="hidden" name="lid" value="">
-              <button type="submit" name="submit" value="submit" class="btn btn-success"><i class="fa fa-info-circle me-2"></i> Generate {{$exam_type_text}}</button>
+              <button type="submit" name="submit" value="submit" class="btn btn-success"><i class="fa fa-info-circle me-2"></i> Generate Quiz</button>
             </div>
           </div>
         </form>

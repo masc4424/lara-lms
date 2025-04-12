@@ -36,6 +36,8 @@ class OnlineExaminationController extends Controller
 
   public function pre_processing_exam(Request $request,$slug,$id,$custom_param = null)
   {
+
+    
     $this->route_exam = url()->previous();
     $current_datetime = date('Y-m-d H:i:s');
     $student_id = Auth::user()->id;

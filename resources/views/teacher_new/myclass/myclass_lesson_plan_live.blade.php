@@ -3,6 +3,17 @@
 @section('title', $title)
 @section('body')
 
+<style>
+  div:where(.swal2-container) div:where(.swal2-popup) {
+    background:#000000;
+    opacity:0.7
+  }
+  .light-style .swal2-popup .swal2-title {
+    color:#fff;
+  }
+
+</style>
+
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
   <span class="alert-icon alert-icon-lg text-success me-2">
@@ -245,7 +256,8 @@
                     <a href="{{ route('myexams.questionPaperTemplate',[$quiz->examination_id,'woa']) }}" class="btn btn-label-primary flex-fill w-100"><i class="ti ti-eye"></i> 
                       <small>{{ __('adminstaticword.Detail') }}</small>
                     </a>
-                    <a href="{{route('teacher.myclass.lesson_plan.startQuiz', ['routine_id' => $routine_id])}}" class="btn btn-primary w-100 flex-fill lesson_quiz">Start</a>
+                    {{-- <a href="{{route('teacher.myclass.lesson_plan.startQuiz', [ 'examination_id' => $quiz->examination_id])}}" class="btn btn-primary w-100 flex-fill lesson_quiz">Start</a>--}} 
+                    <a href="javascript:void(0);" class="btn btn-primary w-100 flex-fill lesson_quiz" data-redirect-url="{{route('teacher.myclass.lesson_plan.startQuiz', [ 'examination_id' => $quiz->examination_id, $routine_id])}}">Start</a>
                   </div>
                 </div>
               </div>
@@ -317,7 +329,9 @@
 <script>
   var markCompleteUrl = "{{ route('teacher.myclass.lesson_plan.mark_complete', ['routine_id' => $routine_id]) }}";
       allocateassignmentUrl = "{{ route('teacher.myclass.lesson_plan.allocate_assignment', ['routine_id' => $routine_id]) }}";
-      startQuizUrl= "{{ route('teacher.myclass.lesson_plan.startQuiz', ['routine_id' => $routine_id]) }}";
+      
+
+      
 </script>
 <script src='{{asset(theme."assets/page/teacher/myclass_lesson_plan_live.js")}}'></script>
 @endsection

@@ -28,12 +28,12 @@ use Carbon\Carbon;
 <div class="container mt-1">
   <div class="d-flex align-items-center justify-content-between">
     <div class="d-flex align-items-center">
-      <a href="#" class="me-2 text-dark">
+      <a href="{{ route('teacher.routine.completed_lesson_plan', $routine_id)}}" class="me-2 text-dark">
         <i class="ti ti-arrow-left text-black"></i>
       </a>
       <h4 class="mb-0">{{ $quiz_details['title'] }}</h4>
     </div>
-    <a href="" class="btn bg-label-primary d-flex align-items-center">
+    <a href="{{ route('teacher.routine.view_results', [$routine_lesson_plan_session_id, $examination_lesson_plan_id]) }}" class="btn bg-label-primary d-flex align-items-center">
       <img src="{{ asset('images/default/Group_1.svg') }}" class="img-fluid me-1" alt="icon" />
       Student Responses
     </a>

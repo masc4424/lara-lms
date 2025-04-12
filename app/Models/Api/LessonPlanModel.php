@@ -23,7 +23,7 @@ class LessonPlanModel extends Model
         lpc.co_id, 
         co.name as co_name, 
         co.co_order, 
-        co.description 
+        co.description
       FROM adm_tran_teacher_lesson_plan_course AS tlpc
       JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs ON tlpc.teacher_lesson_plan_course_id = tlpcs.teacher_lesson_plan_course_id
       JOIN adm_tran_lesson_plan AS lp ON lp.lesson_plan_id = tlpcs.lesson_plan_id
@@ -115,16 +115,39 @@ class LessonPlanModel extends Model
         elp.pop_quiz_order_number,
         elp.exam_type,
         elp.validity,
-        e.name as exam_name
+        e.name as exam_name,
+        COUNT(eq.examination_question_id) as total_questions
       FROM `adm_tran_teacher_lesson_plan_course` AS tlpc
       JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs ON tlpc.teacher_lesson_plan_course_id = tlpcs.teacher_lesson_plan_course_id
       JOIN adm_tran_lesson_plan AS lp ON lp.lesson_plan_id = tlpcs.lesson_plan_id
       LEFT JOIN adm_mst_examination_lesson_plan as elp ON elp.lesson_plan_id = lp.lesson_plan_id AND elp.is_active = 'y'
       LEFT JOIN adm_tran_examination as e ON e.examination_id = elp.examination_id
-      WHERE tlpc.user_id = $userId AND tlpc.mst_courses_id = $mstCoursesId")
+      LEFT JOIN adm_tran_examination_question as eq ON eq.examination_id = elp.examination_id
+      WHERE tlpc.user_id = $userId AND tlpc.mst_courses_id = $mstCoursesId
+      GROUP BY elp.examination_id")
     );
 
-    $mergedData = $lessonPlansCO->groupBy('lesson_plan_id')->map(function ($coGroup) use ($lessonPlansBTL, $lessonPlansUnitsCO, $lessonPlansUnitsBTL, $lessonPlansExams) {
+    $lessonPlansReason = collect(DB::select("SELECT
+        tlpc.teacher_lesson_plan_course_id,
+        tlpc.user_id, 
+        tlpc.mst_courses_id, 
+        tlpcs.teacher_lesson_plan_course_session_id, 
+        tlpcs.lesson_plan_id, 
+        lp.module_title, 
+        lp.learning_outcome, 
+        lp.resource, 
+        lpr.reason,
+        lpr.created_at
+      FROM adm_tran_teacher_lesson_plan_course AS tlpc
+      JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs ON tlpc.teacher_lesson_plan_course_id = tlpcs.teacher_lesson_plan_course_id
+      JOIN adm_tran_lesson_plan AS lp ON lp.lesson_plan_id = tlpcs.lesson_plan_id
+      LEFT JOIN adm_tran_lesson_plan_cos AS lpc ON lpc.lesson_plan_id = lp.lesson_plan_id AND lpc.lesson_plan_units_id IS NULL
+      LEFT JOIN adm_mst_routine_lesson_plan_session AS rlps ON rlps.teacher_lesson_plan_course_session_id = tlpcs.teacher_lesson_plan_course_session_id
+      LEFT JOIN adm_mst_lesson_plan_reason AS lpr ON lpr.routine_lesson_plan_session_id = rlps.routine_lesson_plan_session_id
+      WHERE tlpc.user_id = $userId AND tlpc.mst_courses_id = $mstCoursesId ORDER BY lpr.created_at DESC")
+    );
+
+    $mergedData = $lessonPlansCO->groupBy('lesson_plan_id')->map(function ($coGroup) use ($lessonPlansBTL, $lessonPlansUnitsCO, $lessonPlansUnitsBTL, $lessonPlansExams, $lessonPlansReason) {
       $first = $coGroup->first();
   
       // Fetch Bloom's Taxonomy for this lesson plan
@@ -140,30 +163,39 @@ class LessonPlanModel extends Model
         $unitBTL = $lessonPlansUnitsBTL->where('lesson_plan_units_id', $unit->lesson_plan_units_id)->filter(fn($item) => !is_null($item->blooms_taxonomy_level_id));
   
         return [
-            'unitTitle' => (string)$unit->unit_title,
-            'unitLearingOutcomes' => (string)$unit->learning_outcome,
-            'classOutcomes' => $unitClassOutcomes->map(fn($item) => [
-                'id' => (int)$item->co_id,
-                'title' => (string)$item->co_name,
-                'description' => (string)$item->description,
-            ])->values(),
-            'bloomsTaxonomyLevels' => $unitBTL->map(fn($item) => [
-                'id' => (int)$item->blooms_taxonomy_level_id,
-                'title' => (string)$item->btl_name,
-            ])->values(),
+          'unitTitle' => (string)$unit->unit_title,
+          'unitLearingOutcomes' => (string)$unit->learning_outcome,
+          'classOutcomes' => $unitClassOutcomes->map(fn($item) => [
+              'id' => (int)$item->co_id,
+              'title' => (string)$item->co_name,
+              'description' => (string)$item->description,
+          ])->values(),
+          'bloomsTaxonomyLevels' => $unitBTL->map(fn($item) => [
+              'id' => (int)$item->blooms_taxonomy_level_id,
+              'title' => (string)$item->btl_name,
+          ])->values(),
         ];
       });
+
+      //Fetch Incomplete Reason
+      $reasonGroup = $lessonPlansReason->where('lesson_plan_id', $first->lesson_plan_id);
+      $topicLeft = $reasonGroup->map(fn($item) => [
+        'reason' => (string)$item->reason,
+        'reasonDate' => (string)$item->created_at
+      ])->values();
   
       // Fetch Exams and Assignments
       $taskGroup = $lessonPlansExams->where('lesson_plan_id', $first->lesson_plan_id);
       $popQuizzes = $taskGroup->where('exam_type', 'q')->map(fn($item) => [
           'id' => (int)$item->examination_id,
           'title' => (string)$item->exam_name,
+          'totalQuestions' => (int)$item->total_questions
       ])->values();
   
       $assignments = $taskGroup->where('exam_type', 'a')->map(fn($item) => [
           'id' => (int)$item->examination_id,
           'title' => (string)$item->exam_name,
+          'totalQuestions' => (int)$item->total_questions
       ])->values();
   
       return [
@@ -187,15 +219,16 @@ class LessonPlanModel extends Model
                       'title' => (string)$item->btl_name,
                   ])->values(),
               'units' => $unitGroup->values(),
+              'topicsLeft' => $topicLeft
           ],
           'tasks' => [
               'popQuizes' => $popQuizzes,
               'assignments' => $assignments
           ]
       ];
-  })->values();
+    })->values();
   
-  return $mergedData;
-  
+    return $mergedData;
   }
+
 }

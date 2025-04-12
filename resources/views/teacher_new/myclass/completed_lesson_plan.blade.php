@@ -60,6 +60,10 @@ use Carbon\Carbon;
           <button class="btn btn-success mark-complete-btn" data-routine-id="{{ $routine_id }}">
             {{ __('adminstaticword.Markascomplete') }}
           </button>
+        @else
+          <button class="btn btn-primary publish-leaderboard-btn" data-routine-id="{{ $routine_id }}">
+            {{ __('adminstaticword.Publish') }} {{ __('adminstaticword.LeaderBoard') }}
+          </button>
         @endif
       </div>
     </div>   
@@ -268,7 +272,8 @@ use Carbon\Carbon;
 <script>
   var markCompleteUrl = "{{ route('teacher.myclass.lesson_plan.mark_complete', ['routine_id' => $routine_id]) }}";
       allocateassignmentUrl = "{{ route('teacher.myclass.lesson_plan.allocate_assignment', ['routine_id' => $routine_id]) }}";
-      startQuizUrl= "{{ route('teacher.myclass.lesson_plan.startQuiz', ['routine_id' => $routine_id]) }}";
+      
+      publishLeaderboardUrl = "{{ route('teacher.myclass.lesson_plan.publish_leaderboard', ['routine_id' => $routine_id]) }}";
 </script>
 <script src='{{asset(theme."assets/page/teacher/myclass_lesson_plan_completed.js")}}'></script>
 @endsection
