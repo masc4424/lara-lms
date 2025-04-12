@@ -138,6 +138,7 @@ class LessonPlan extends Model
 
     public static function post_quiz_review($routine_lesson_plan_session_id, $examination_lesson_plan_id)
     {
+        //dd($routine_lesson_plan_session_id, $examination_lesson_plan_id);
         $sectionDetails = DB::select("
             SELECT t1.*, rhs.*, s.name as section_name FROM (
                 SELECT
@@ -169,6 +170,8 @@ class LessonPlan extends Model
             $examination_lesson_plan_id,
             $routine_lesson_plan_session_id
         ]);
+
+        //dd($sectionDetails);
 
         $data = DB::select("
             SELECT
@@ -218,7 +221,7 @@ class LessonPlan extends Model
                 JOIN adm_tran_assign_exam_student AS aes
                     ON aes.examination_id = elp.examination_id
                     AND aes.routine_lesson_plan_session_id = rlps.routine_lesson_plan_session_id
-                LEFT JOIN adm_tran_student_examination AS se
+                LEFT JOIN adm_tran_student_examination_final AS se
                     ON se.assign_exam_student_id = aes.assign_exam_student_id
                 WHERE rlps.routine_lesson_plan_session_id = ?
             ) AS t1
@@ -240,6 +243,8 @@ class LessonPlan extends Model
 
         $questions = [];
         $questionMap = [];
+
+        //dd($data);
 
         foreach ($data as $row) {
             $questionId = $row->question_id;
@@ -334,7 +339,7 @@ class LessonPlan extends Model
                 ON aes.examination_id = elp.examination_id
                 AND aes.routine_lesson_plan_session_id = rlps.routine_lesson_plan_session_id
                 AND aes.start_time IS NOT NULL
-            JOIN adm_tran_student_examination AS se
+            JOIN adm_tran_student_examination_final AS se
                 ON se.assign_exam_student_id = aes.assign_exam_student_id
             JOIN users AS u
                 ON u.id = aes.student_id
@@ -353,7 +358,7 @@ class LessonPlan extends Model
                 'obtained_marks' => $student->num_of_give_ans
             ];
         }
-
+        //dd($examination_lesson_plan_id, $routine_lesson_plan_session_id);
         $not_attempted_students = DB::select("
             SELECT u.id AS user_id, u.full_name AS user_name, u.user_img AS profile_img,
             CONCAT(SUBSTRING(u.fname, 1, 1), SUBSTRING(u.lname, 1, 1)) AS student_short_name
@@ -370,7 +375,8 @@ class LessonPlan extends Model
                 ON u.id = aes.student_id
             WHERE rlps.routine_lesson_plan_session_id = ?
         ", [$examination_lesson_plan_id, $routine_lesson_plan_session_id]);
-
+        
+        //dd($not_attempted_students);
         $not_attempted = [];
         foreach ($not_attempted_students as $student) {
             $not_attempted[] = [
