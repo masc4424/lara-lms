@@ -242,7 +242,7 @@ class StudentExaminationModel extends Model
 		WHERE
 			t2.student_examination_id IS NULL");
 
-
+	
 
 		/*Reandom option*/
 		DB::statement("INSERT INTO adm_tran_student_examination_option(

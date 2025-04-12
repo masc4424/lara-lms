@@ -29,6 +29,18 @@ Route::get('googlecallback','Auth\AuthController@googleCallback')->name('googleC
 Route::post('custom_login', 'Auth\LoginController@custom_login')->name('custom_login');
 Route::any('user_details','Auth\LoginController@user_details')->name('user_details');
 
+//sso login routes
+Route::any('/lmssso', 'SsoLoginController@lmssos')->name('lmssso');
+Route::get('/callbacklms', 'SsoLoginController@callbacklms')->name('rollbacklms');
+
+// app regestration flow api
+Route::get('/app-list', 'ClientAppController@indexapplist')->name('app_list');
+Route::get('/get-app-list', 'ClientAppController@fetchAppList')->name('get_app_list');
+Route::get('/register-client-app', 'ClientAppController@create')->name('clientAppForm');
+Route::post('/generate-client', 'ClientAppController@registerClientApp')->name('registerClientApp');
+Route::post('/client-app/delete', 'ClientAppController@deleteApp')->name('deleteClientApp');
+Route::any('/check-api-configuration', 'ClientAppController@checkApiConfiguration')->name('oauth.checkApiConfiguration');
+
 Route::prefix('dashboard')->group(function (){
     Route::get('/', 'AdminController@index')->name('admin.index');
     Route::get('/student-engagement', 'AdminController@student_engagement')->name('admin.student_engagement');

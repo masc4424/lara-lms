@@ -87,6 +87,7 @@ class Kernel extends HttpKernel
 
         'launch.page' => \App\Http\Middleware\LaunchPageMiddleware::class,
         'track.visits' => \App\Http\Middleware\TrackUserVisits::class,
+        'check.client.secret' => \App\Http\Middleware\CheckClientSecret::class,
     ];
 
     /**
