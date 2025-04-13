@@ -25,248 +25,260 @@ use Carbon\Carbon;
 </div>
 @php Session::forget('success'); @endphp
 @endif
-<div class="">
-  <div class="row">
-    <div class="d-flex justify-content-between">
-      <h5>
-        <a href="{{ route('teacher.myclass.completed.index') }}">
-          <i class="ti ti-arrow-left text-black"></i>
-        </a>  
-        {{ \Carbon\Carbon::parse($routine_details->date)->format('d M, Y') }} at 
-        {{ \Carbon\Carbon::parse($routine_details->start_time)->format('h:i A') }}
-      </h5>
+@if(!$routine_lesson_plan == 0)
+  <div class="card text-center mb-2">
+    <div class="card-body d-flex flex-column align-items-center justify-content-center">
+      <h5>No lesson plans found.</h5>
+      <img src="{{ asset('images/default/8961448_3973477 1.svg') }}" alt="No {{ __('adminstaticword.lessonplan') }} found" class="img-fluid mb-4" style="width: 100px;">
+      {{-- <a href="{{ route('teacher.lesson_plan.add_lesson', ['routine_id' => $routine_id]) }}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Lesson Plan
+      </a> --}}
     </div>
-    <div class="d-flex justify-content-between">
-      <h6 class="mx-4 mt-xl-n3 text-muted">
-        {{ $routine_details->class_name }} &bull; 
-        {{ $routine_details->mode }} &bull; 
-        <span class="text-primary" 
-          data-bs-toggle="popover" data-bs-placement="right" data-bs-html="true" 
-          data-bs-content="<div style='display: flex; gap: 10px;'>{{ implode('</div><div>', explode(',', $routine_details->section_names)) }}</div>" 
-          data-bs-trigger="hover focus">
-          <b>{{ $routine_details->section_count }} Sections</b>
-        </span>
-      </h6>
-      <div class="d-flex gap-2 align-items-center flex-wrap mt-lg-n5">
-        @if($settings->lesson_plan_assesment_quiz_assign_student_manually == 'y' && $session->partial_status == 'c')
-          <button class="btn bg-label-primary allocate-assignment">
-            Allocate Assignment
-          </button>
-        @endif
-        @if($session->partial_status !== 'c')
-          <a href="javascript:void(0)" class="btn bg-label-primary waves-effect waves-light form-open" data-action="{{route('teacher.myclass.lesson_plan.routine_incomplete', ['routine_id' => $routine_id])}}" data-title="Routine Partially Complete">
-            {{ __('adminstaticword.Change') }} {{ __('adminstaticword.Comment') }}
-          </a>
-          <button class="btn btn-success mark-complete-btn" data-routine-id="{{ $routine_id }}">
-            {{ __('adminstaticword.Markascomplete') }}
-          </button>
-        @else
-          <button class="btn btn-primary publish-leaderboard-btn" data-routine-id="{{ $routine_id }}">
-            {{ __('adminstaticword.Publish') }} {{ __('adminstaticword.LeaderBoard') }}
-          </button>
-        @endif
-      </div>
-    </div>   
   </div>
-</div>
-
-<div class="card">
-  <div class="card-body">
-    @foreach($lesson_plans as $lesson)
+@else
+  <div class="">
+    <div class="row">
       <div class="d-flex justify-content-between">
-        <b><h5 class="mb-0">{{ $lesson->module_title }}</h5></b>
+        <h5>
+          <a href="{{ route('teacher.myclass.completed.index') }}">
+            <i class="ti ti-arrow-left text-black"></i>
+          </a>  
+          {{ \Carbon\Carbon::parse($routine_details->date)->format('d M, Y') }} at 
+          {{ \Carbon\Carbon::parse($routine_details->start_time)->format('h:i A') }}
+        </h5>
       </div>
-      <p class="text-muted">
-        {{ $PopQuizCount }} {{ $PopQuizCount == 1 ? 'Pop Quiz' : 'Pop Quizzes' }} &  
-        {{ $assesmentCount }} {{ $assesmentCount == 1 ? 'Assignment' : 'Assignments' }}
-      </p>
-      @if($last_reason)
-        <div class="card mb-3">
-          <div class="card-body d-flex p-2 align-items-center gap-2">
-            <img src="{{ asset('images/default/user.png') }}" class="avatar avatar-sm rounded-circle img-fluid">
-            <b>{{ $last_reason->reason }}</b>
+      <div class="d-flex justify-content-between">
+        <h6 class="mx-4 mt-xl-n3 text-muted">
+          {{ $routine_details->class_name }} &bull; 
+          {{ $routine_details->mode }} &bull; 
+          <span class="text-primary" 
+            data-bs-toggle="popover" data-bs-placement="right" data-bs-html="true" 
+            data-bs-content="<div style='display: flex; gap: 10px;'>{{ implode('</div><div>', explode(',', $routine_details->section_names)) }}</div>" 
+            data-bs-trigger="hover focus">
+            <b>{{ $routine_details->section_count }} Sections</b>
+          </span>
+        </h6>
+        <div class="d-flex gap-2 align-items-center flex-wrap mt-lg-n5">
+          @if($settings->lesson_plan_assesment_quiz_assign_student_manually == 'y' && $session->partial_status == 'c')
+            <button class="btn bg-label-primary allocate-assignment">
+              Allocate Assignment
+            </button>
+          @endif
+          @if($session->partial_status !== 'c')
+            <a href="javascript:void(0)" class="btn bg-label-primary waves-effect waves-light form-open" data-action="{{route('teacher.myclass.lesson_plan.routine_incomplete', ['routine_id' => $routine_id])}}" data-title="Routine Partially Complete">
+              {{ __('adminstaticword.Change') }} {{ __('adminstaticword.Comment') }}
+            </a>
+            <button class="btn btn-success mark-complete-btn" data-routine-id="{{ $routine_id }}">
+              {{ __('adminstaticword.Markascomplete') }}
+            </button>
+          @else
+            <button class="btn btn-primary publish-leaderboard-btn" data-routine-id="{{ $routine_id }}">
+              {{ __('adminstaticword.Publish') }} {{ __('adminstaticword.LeaderBoard') }}
+            </button>
+          @endif
+        </div>
+      </div>   
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      @foreach($lesson_plans as $lesson)
+        <div class="d-flex justify-content-between">
+          <b><h5 class="mb-0">{{ $lesson->module_title }}</h5></b>
+        </div>
+        <p class="text-muted">
+          {{ $PopQuizCount }} {{ $PopQuizCount == 1 ? 'Pop Quiz' : 'Pop Quizzes' }} &  
+          {{ $assesmentCount }} {{ $assesmentCount == 1 ? 'Assignment' : 'Assignments' }}
+        </p>
+        @if($last_reason)
+          <div class="card mb-3">
+            <div class="card-body d-flex p-2 align-items-center gap-2">
+              <img src="{{ asset('images/default/user.png') }}" class="avatar avatar-sm rounded-circle img-fluid">
+              <b>{{ $last_reason->reason }}</b>
+            </div>
           </div>
-        </div>
-      @endif
-      <div class="mt-2 mb-4">
-        <small class="fw-bold"> LEARNING OUTCOME</small>
-      </div>
-      <div class="mb-4">
-        <p>{{ $lesson->learning_outcome }}</p>
-      </div>
-    
-      <!-- CLASS OUTCOMES start -->
-      @if(!$lesson->cos->isEmpty())
+        @endif
         <div class="mt-2 mb-4">
-          <small class="fw-bold">CLASS OUTCOMES</small>
+          <small class="fw-bold"> LEARNING OUTCOME</small>
         </div>
+        <div class="mb-4">
+          <p>{{ $lesson->learning_outcome }}</p>
+        </div>
+      
+        <!-- CLASS OUTCOMES start -->
+        @if(!$lesson->cos->isEmpty())
+          <div class="mt-2 mb-4">
+            <small class="fw-bold">CLASS OUTCOMES</small>
+          </div>
 
-        <div class="col-md mb-4 mb-md-2">
-          <div class="accordion mt-3" id="accordionExample">
-            @foreach($lesson->cos as $key => $co)
-            <div class="card accordion-item">
-              <h2 class="accordion-header" id="heading{{ $co->lesson_plan_cos_id }}">
-                <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordion{{ $co->lesson_plan_cos_id }}" aria-expanded="false" aria-controls="accordion{{ $co->lesson_plan_cos_id }}">    
-                  <span>{{ $co->name }} - Analysing BT4, understanding BL2</span>
-                </button>
-              </h2>
+          <div class="col-md mb-4 mb-md-2">
+            <div class="accordion mt-3" id="accordionExample">
+              @foreach($lesson->cos as $key => $co)
+              <div class="card accordion-item">
+                <h2 class="accordion-header" id="heading{{ $co->lesson_plan_cos_id }}">
+                  <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordion{{ $co->lesson_plan_cos_id }}" aria-expanded="false" aria-controls="accordion{{ $co->lesson_plan_cos_id }}">    
+                    <span>{{ $co->name }} - Analysing BT4, understanding BL2</span>
+                  </button>
+                </h2>
 
-              <div
-                id="accordion{{ $co->lesson_plan_cos_id }}"
-                class="accordion-collapse collapse"
-                data-bs-parent="#accordionExample">
-                <div class="accordion-body">
-                  <div class="row justify-content-center1">
-                    <div class="col-md-12 mb-3">
-                      <small class="text-muted">DESCRIPTION</small>
-                    </div>
-                    <div class="col-md-12 mb-3">
-                      <small class="text-muted">{{ $co->description }}</small>
+                <div
+                  id="accordion{{ $co->lesson_plan_cos_id }}"
+                  class="accordion-collapse collapse"
+                  data-bs-parent="#accordionExample">
+                  <div class="accordion-body">
+                    <div class="row justify-content-center1">
+                      <div class="col-md-12 mb-3">
+                        <small class="text-muted">DESCRIPTION</small>
+                      </div>
+                      <div class="col-md-12 mb-3">
+                        <small class="text-muted">{{ $co->description }}</small>
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
+              @endforeach
             </div>
+          </div>
+        @endif
+
+        <!-- CLASS OUTCOMES end -->
+
+        <!-- BLOOMS TAXONOMY LEVELS -->
+        @if(!$lesson->blooms_taxonomy_levels->isEmpty())
+          <div class="mt-4 mb-4">
+            <small class="fw-bold"> BLOOMS TAXONOMY LEVELS</small>
+          </div>
+          <div class="d-flex flex-wrap gap-2 mb-4 mt-2">
+            @foreach($lesson->blooms_taxonomy_levels as $btl)
+              <span class="badge rounded-pill bg-label-secondary text-black">
+                {{ $btl->blooms_taxonomy_level_name }}
+              </span>
             @endforeach
           </div>
+        @endif
+
+        <!-- BLOOMS TAXONOMY LEVELS end -->
+
+        <!-- Units start -->
+        <div class="mt-2 mb-3">
+          <small class="fw-bold">UNITS</small>
         </div>
-      @endif
 
-      <!-- CLASS OUTCOMES end -->
-
-      <!-- BLOOMS TAXONOMY LEVELS -->
-      @if(!$lesson->blooms_taxonomy_levels->isEmpty())
-        <div class="mt-4 mb-4">
-          <small class="fw-bold"> BLOOMS TAXONOMY LEVELS</small>
+        <div class="col-md mb-4">
+          <div class="accordion mt-3" id="accordionExample">
+              @foreach($lesson->units as $unit)
+                  <div class="card accordion-item">
+                      <h2 class="accordion-header" id="heading{{ $loop->index }}">
+                          <button
+                              type="button"
+                              class="accordion-button collapsed"
+                              data-bs-toggle="collapse"
+                              data-bs-target="#accordion{{ $loop->index }}"
+                              aria-expanded="false"
+                              aria-controls="accordion{{ $loop->index }}">
+                              <span>{{ $unit->unit_title }}</span>
+                          </button>
+                      </h2>
+                      <div id="accordion{{ $loop->index }}" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
+                          <div class="accordion-body">
+                              <div class="d-flex flex-wrap gap-2 mb-4 mt-2">
+                                  @foreach($unit->blooms_taxonomy_levels as $btl)
+                                      <span class="badge rounded-pill bg-label-secondary text-black">
+                                          {{ $btl->blooms_taxonomy_level_name }}
+                                      </span>
+                                  @endforeach
+                              </div>
+                              <div class="col-md-12 mb-3">
+                                  <small class="text-muted">DESCRIPTION</small>
+                              </div>
+                              <div class="col-md-12 mb-3">
+                                  <small class="text-muted">{{ $unit->unit_learning_outcome }}</small>
+                              </div>
+                          </div>
+                      </div>
+                  </div>
+              @endforeach
+          </div>
         </div>
-        <div class="d-flex flex-wrap gap-2 mb-4 mt-2">
-          @foreach($lesson->blooms_taxonomy_levels as $btl)
-            <span class="badge rounded-pill bg-label-secondary text-black">
-              {{ $btl->blooms_taxonomy_level_name }}
-            </span>
-          @endforeach
-        </div>
-      @endif
+        <!-- Units end -->
 
-      <!-- BLOOMS TAXONOMY LEVELS end -->
+        @if(!$assesment->isEmpty())
+          <div class="mt-2 mb-2">
+            <small> ASSIGNMENTS</small>
+          </div>
 
-      <!-- Units start -->
-      <div class="mt-2 mb-3">
-        <small class="fw-bold">UNITS</small>
-      </div>
-
-      <div class="col-md mb-4">
-        <div class="accordion mt-3" id="accordionExample">
-            @foreach($lesson->units as $unit)
-                <div class="card accordion-item">
-                    <h2 class="accordion-header" id="heading{{ $loop->index }}">
-                        <button
-                            type="button"
-                            class="accordion-button collapsed"
-                            data-bs-toggle="collapse"
-                            data-bs-target="#accordion{{ $loop->index }}"
-                            aria-expanded="false"
-                            aria-controls="accordion{{ $loop->index }}">
-                            <span>{{ $unit->unit_title }}</span>
-                        </button>
-                    </h2>
-                    <div id="accordion{{ $loop->index }}" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
-                        <div class="accordion-body">
-                            <div class="d-flex flex-wrap gap-2 mb-4 mt-2">
-                                @foreach($unit->blooms_taxonomy_levels as $btl)
-                                    <span class="badge rounded-pill bg-label-secondary text-black">
-                                        {{ $btl->blooms_taxonomy_level_name }}
-                                    </span>
-                                @endforeach
-                            </div>
-                            <div class="col-md-12 mb-3">
-                                <small class="text-muted">DESCRIPTION</small>
-                            </div>
-                            <div class="col-md-12 mb-3">
-                                <small class="text-muted">{{ $unit->unit_learning_outcome }}</small>
-                            </div>
+          <div class="row">
+            @foreach($assesment as $val)
+              <div class="col-md-4 col-sm-12 mb-2">
+                <div class="border-1 card shadow-none">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                          <span class="badge btn bg-label-info mb-2">{{ $val->validity_type == 'd' ? $val->validity. ' Days' : $val->validity. ' Hours' }}</span>
+                        </div>
+                        <h6 class="card-title">{{$val->name}}</h6>
+                        <span class="text-black"><i class="ti ti-book mb-1 text-primary"></i> {{$val->total_marks}} marks</span>
+                        <div class="mt-2 d-flex gap-2 align-items-center">
+                          <a href="{{ route('myexams.questionPaperTemplate',[$val->examination_id,'woa']) }}" class="btn btn-label-primary flex-fill w-100">
+                            <small>{{ __('adminstaticword.Detail') }}</small>
+                          </a>
+                          <a href="{{ route('teacher.myclass.completed.assignment_result', ['id' => $val->examination_id, 'routine_id' => $routine_id]) }}" class="btn btn-primary flex-fill w-100">
+                            <small>Results</small>
+                          </a>
                         </div>
                     </div>
                 </div>
-            @endforeach
-        </div>
-      </div>
-      <!-- Units end -->
-
-      @if(!$assesment->isEmpty())
-        <div class="mt-2 mb-2">
-          <small> ASSIGNMENTS</small>
-        </div>
-
-        <div class="row">
-          @foreach($assesment as $val)
-            <div class="col-md-4 col-sm-12 mb-2">
-              <div class="border-1 card shadow-none">
-                  <div class="card-body">
-                      <div class="d-flex justify-content-between">
-                        <span class="badge btn bg-label-info mb-2">{{ $val->validity_type == 'd' ? $val->validity. ' Days' : $val->validity. ' Hours' }}</span>
-                      </div>
-                      <h6 class="card-title">{{$val->name}}</h6>
-                      <span class="text-black"><i class="ti ti-book mb-1 text-primary"></i> {{$val->total_marks}} marks</span>
-                      <div class="mt-2 d-flex gap-2 align-items-center">
-                        <a href="{{ route('myexams.questionPaperTemplate',[$val->examination_id,'woa']) }}" class="btn btn-label-primary flex-fill w-100">
-                          <small>{{ __('adminstaticword.Detail') }}</small>
-                        </a>
-                        <a href="{{ route('teacher.myclass.completed.assignment_result', ['id' => $val->examination_id, 'routine_id' => $routine_id]) }}" class="btn btn-primary flex-fill w-100">
-                          <small>Results</small>
-                        </a>
-                      </div>
-                  </div>
               </div>
-            </div>
-          @endforeach
-        </div>
-      @endif
+            @endforeach
+          </div>
+        @endif
 
-      @if(!$PopQuiz->isEmpty())
-        <!-- POP Quiz Start -->
-        <div class="">
-          <small>POP QUIZZES</small>
-        </div>
+        @if(!$PopQuiz->isEmpty())
+          <!-- POP Quiz Start -->
+          <div class="">
+            <small>POP QUIZZES</small>
+          </div>
 
-        <div class="row mt-2">
-          @foreach($PopQuiz as $quiz)
-            <div class="col-md-4 col-sm-12 mb-2">
-              <div class="card shadow-none border">
-                <div class="card-body">
-                  <div class="d-flex justify-content-between">
-                    <span class="badge btn bg-label-info mb-2">
-                      @php $duration_type = ""; @endphp
-                      @if($quiz->validity_type == "m")
-                        @php $duration_type = "Min(s)"; @endphp
-                      @elseif($quiz->validity_type == "d")
-                        @php $duration_type = "Day(s)"; @endphp
-                      @elseif($quiz->validity_type == "h")
-                        @php $duration_type = "Hours(s)"; @endphp
-                      @endif
-                      {{ $quiz->validity != null ? $quiz->validity : 0 }} {{$duration_type}}
-                    </span>
-                  </div>
-                  <h6 class="card-title">{{ $quiz->name}}</h6>
-                  <span class="mb-1"><i class="text-primary ti ti-book mb-1"></i> {{ $quiz->total_questions }} questions</span>
-                  <div class="mt-2 d-flex gap-2 align-items-center">
-                    <a href="{{ route('myexams.questionPaperTemplate',[$quiz->examination_id,'woa']) }}" data-action="{{ route('teacher.lesson_plan.add_lesson_modal_view', ['routine_id' => $routine_id]) }}" class="btn btn-label-primary flex-fill w-100 side_modal_open"> 
-                      <small>{{ __('adminstaticword.Detail') }}</small>
-                    </a>
-                    <a href="{{ route('teacher.routine.post_quiz_review', ['routine_lesson_plan_session_id' => $session->routine_lesson_plan_session_id,'examination_lesson_plan_id' => $quiz->examination_lesson_plan_id]) }}" class="btn btn-primary flex-fill w-100">
-                      <small>Results</small>
-                    </a>
+          <div class="row mt-2">
+            @foreach($PopQuiz as $quiz)
+              <div class="col-md-4 col-sm-12 mb-2">
+                <div class="card shadow-none border">
+                  <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                      <span class="badge btn bg-label-info mb-2">
+                        @php $duration_type = ""; @endphp
+                        @if($quiz->validity_type == "m")
+                          @php $duration_type = "Min(s)"; @endphp
+                        @elseif($quiz->validity_type == "d")
+                          @php $duration_type = "Day(s)"; @endphp
+                        @elseif($quiz->validity_type == "h")
+                          @php $duration_type = "Hours(s)"; @endphp
+                        @endif
+                        {{ $quiz->validity != null ? $quiz->validity : 0 }} {{$duration_type}}
+                      </span>
+                    </div>
+                    <h6 class="card-title">{{ $quiz->name}}</h6>
+                    <span class="mb-1"><i class="text-primary ti ti-book mb-1"></i> {{ $quiz->total_questions }} questions</span>
+                    <div class="mt-2 d-flex gap-2 align-items-center">
+                      <a href="{{ route('myexams.questionPaperTemplate',[$quiz->examination_id,'woa']) }}" data-action="{{ route('teacher.lesson_plan.add_lesson_modal_view', ['routine_id' => $routine_id]) }}" class="btn btn-label-primary flex-fill w-100 side_modal_open"> 
+                        <small>{{ __('adminstaticword.Detail') }}</small>
+                      </a>
+                      <a href="{{ route('teacher.routine.post_quiz_review', ['routine_lesson_plan_session_id' => $session->routine_lesson_plan_session_id,'examination_lesson_plan_id' => $quiz->examination_lesson_plan_id]) }}" class="btn btn-primary flex-fill w-100">
+                        <small>Results</small>
+                      </a>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          @endforeach
-        </div>
-        <!-- POP Quiz end -->
-      @endif
-    @endforeach
+            @endforeach
+          </div>
+          <!-- POP Quiz end -->
+        @endif
+      @endforeach
+    </div>
   </div>
-</div>
+@endif
 @endsection
 @section('scripts')
 <script>

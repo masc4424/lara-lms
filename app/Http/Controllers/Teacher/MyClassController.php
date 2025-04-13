@@ -1060,7 +1060,7 @@ class MyClassController extends Controller
     $this->data['routine_id'] = $routine_id;
     $this->data['session'] = RoutineLessonPlanSession::where('client_id', Auth::user()->client_id)->where('routine_id', $routine_id)->first();
     $this->data['settings'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->first();
-
+    $this->data['routine_lesson_plan'] = RoutineLessonPlanSession::where(['client_id' => Auth::User()->client_id])->count();
     $this->data['last_reason'] = DB::table('adm_mst_lesson_plan_reason')
       ->where('routine_lesson_plan_session_id', $this->data['session']->routine_lesson_plan_session_id ?? null)
       ->where('client_id', Auth::user()->client_id)
