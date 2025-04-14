@@ -28,9 +28,9 @@ use Carbon\Carbon;
 <div class="container mt-1">
   <div class="d-flex align-items-center justify-content-between">
     <div class="d-flex align-items-center">
-      <a href="{{ route('teacher.routine.completed_lesson_plan', $routine_id)}}" class="me-2 text-dark">
+      {{-- <a href="{{ route('teacher.routine.completed_lesson_plan', $routine_id)}}" class="me-2 text-dark">
         <i class="ti ti-arrow-left text-black"></i>
-      </a>
+      </a> --}}
       <h4 class="mb-0">{{ $quiz_details['title'] }}</h4>
     </div>
     <a href="{{ route('teacher.routine.view_results', [$routine_lesson_plan_session_id, $examination_lesson_plan_id]) }}" class="btn bg-label-primary d-flex align-items-center">
@@ -39,7 +39,7 @@ use Carbon\Carbon;
     </a>
   </div>
 
-  <div class="d-flex align-items-center mb-2 mx-4">
+  <div class="d-flex align-items-center mb-2">
     @if($quiz_details['is_finished'] == 'y')
       <span class="badge bg-label-success me-2">Finished</span>
     @endif
