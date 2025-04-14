@@ -2592,14 +2592,28 @@ class BulkImportContoller extends Controller
   }
 
 
-  public function bulkEdit_question(Request $request ,$id )
+  public function bulkEdit_question(Request $request ,$id ,$qt_id = null)
   {
     if($request->isMethod('post')) {
         $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
      
         $data = [
-         // 'c1' => 'required'
+          'c10' => 'required'
         ];
+
+
+        $messages = [
+            'c10.required' => 'Question Type field is required.',
+        ];
+
+        foreach ($data as $field => $rule) {
+            if ($field !== 'c10') {
+                $messages["$field.required"] = 'Please select a question type.';
+            }
+        }
+
+        $request->validate($data, $messages);
+
         $validator = Validator::make($request->all(),$data, []);
         if($validator->fails()) {
           return back()->withErrors($validator)->withInput();
@@ -2644,6 +2658,8 @@ class BulkImportContoller extends Controller
                     $insertData['c4'] = $request->option[2];
                     $insertData['c5'] = $request->option[3];
 
+                    $insertData['c10'] = $request->c10;
+
                     $insertData['c6'] = isset($request->is_correct[0])?$request->is_correct[0]:'';
                     $insertData['c7'] = isset($request->is_correct[1])?$request->is_correct[1]:'';
                     $insertData['c8'] = isset($request->is_correct[2])?$request->is_correct[2]:'';
@@ -2655,6 +2671,8 @@ class BulkImportContoller extends Controller
                    
                     $insertData['c1'] = $request->c1;
 
+                    $insertData['c10'] = $request->c10;
+
                     $insertData['c2'] = $request->option[0];
                     $insertData['c3'] = $request->option[1];
                     $insertData['c4'] = $request->option[2];
@@ -2665,12 +2683,14 @@ class BulkImportContoller extends Controller
               case '6':
 
                     $insertData['c1'] = $request->c1;
+                    $insertData['c10'] = $request->c10;
                     $insertData['c11'] = $request->marks;
 
                   break;
               case '7':
 
-                    $insertData['c1'] = $request->c1;              
+                    $insertData['c1'] = $request->c1;
+                    $insertData['c10'] = $request->c10;              
 
                     $insertData['c2'] = preg_replace('/<\/?p>/', '', $request->option[0]);
                     $insertData['c11'] = $request->marks;
@@ -2679,6 +2699,7 @@ class BulkImportContoller extends Controller
               case '9':
                    
                     $insertData['c1'] = $request->c1;
+                    $insertData['c10'] = $request->c10;
 
                     $insertData['c2'] = $request->option[0];
                     $insertData['c3'] = $request->option[1];
@@ -2690,6 +2711,7 @@ class BulkImportContoller extends Controller
               case '10':
                    
                     $insertData['c1'] = $request->c1;
+                    $insertData['c10'] = $request->c10;
 
                     $insertData['c2'] = $request->option[0];
                     $insertData['c3'] = $request->option[1];
@@ -2701,6 +2723,7 @@ class BulkImportContoller extends Controller
               default:
 
                     $insertData['c1'] = $request->c1;
+                    $insertData['c10'] = $request->c10;
 
                     $insertData['c2'] = isset($request->is_correct[0])?$request->is_correct[0]:'';
                     $insertData['c3'] = isset($request->is_correct[1])?$request->is_correct[1]:'';
@@ -2764,10 +2787,14 @@ class BulkImportContoller extends Controller
         //dd($this->data['breadcrumbs']);
         // dd($this->data['employeeDetails']);
 
+        $this->data['id'] = $id;
         $this->data['title'] = $this->data['row']->c1;
         $this->data['parent_title'] = __('adminstaticword.Question');
-        $this->data['route_list'] = route('bulkimport.showimportdata', ['type' => 'question', 'id' => $this->data['row']->bulk_import_header_id]);        $this->data['is_student'] = false;
+        $this->data['route_list'] = route('bulkimport.showimportdata', ['type' => 'question', 'id' => $this->data['row']->bulk_import_header_id]);
+        $this->data['is_student'] = false;
         $this->data['required_role'] = false;
+
+        $this->data['qt_id'] = $qt_id;
 
 
         $this->data['question_type_option'] = QuestionTypeModel::getSelectOption();
