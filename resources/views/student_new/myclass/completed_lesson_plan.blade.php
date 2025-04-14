@@ -197,7 +197,7 @@ $exam_status = getLessonPlanexaminationStateForStudent($val->examination_id, $va
                         @else
                           <form class="pre-process-examination" name="pre_process_examination" method="post" action="{{ Route("myexams.preprocessing", ["slug" => str_slug($exam_status->name), "id" => $exam_status->examination_id,'custom_param' => $val->examination_lesson_plan_id]) }}">
                             {{ csrf_field() }}
-                            <button type="submit" name="processed_examination" class="btn btn-primary flex-fill w-100">{{ __('Start Exam') }}</button>
+                            <button type="submit" name="processed_examination" class="btn btn-primary flex-fill w-100">{{ __('Upload') }}</button>
                           </form>
                         @endif
                         
