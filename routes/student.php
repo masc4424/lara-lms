@@ -186,7 +186,7 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::any('/live-lesson-plan/{routine_id}', 'MyClassController@live_lesson_plan')->name('student.routine.live_lesson_plan');
     Route::any('/pre-lesson-plan/{routine_id}', 'MyClassController@pre_lesson_plan')->name('student.routine.pre_lesson_plan');
     Route::any('/completed-lesson-plan/{routine_id}', 'MyClassController@completed_lesson_plan')->name('student.routine.completed_lesson_plan');
-    Route::any('/view-leaderboard', 'MyClassController@view_leaderboard')->name('student.routine.view_leaderboard');
+    Route::any('/view-leaderboard/{routine_id}', 'MyClassController@view_leaderboard')->name('student.routine.view_leaderboard');
 	});
 
   // ============== Marksheet =================

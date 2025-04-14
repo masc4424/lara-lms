@@ -1,9 +1,9 @@
 @if($lesson_plan_count == 0)
     <div class="card text-center mt-3">
         <div class="card-body d-flex flex-column align-items-center justify-content-center">
-            <h5>Add your first lesson plan for this course</h5>
+            <h5>No lesson plans found.</h5>
             <img src="{{ asset('images/lesson_plan/Group.png') }}" alt="No {{ __('adminstaticword.Discussions') }} found" class="img-fluid mb-4" style="width: 100px;">
-            <p class="mt-2 mb-4">You can create lesson plans for</p>
+            <p class="mt-2 mb-4"> Lesson plans are created for </p>
             <div class="d-flex flex-wrap justify-content-center gap-2 mb-2">
                 <span class="badge rounded-pill bg-label-secondary text-body">
                 <img src="{{ asset('images/lesson_plan/fi_1271773.svg') }}" alt="Q&A" class="me-1">Structuring Learning
