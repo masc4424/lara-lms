@@ -9,9 +9,11 @@ use DB;
 
 class LessonPlanModel extends Model
 {
-  public Static function getAllLessonPlans($userId,$mstCoursesId)
+  public Static function getAllLessonPlans($userId,$mstCoursesId,$courseId)
   {
-    $lessonPlansCO = collect(DB::select("SELECT
+    $lessonPlansCO = collect(DB::select("SELECT t1.*
+      FROM
+      (SELECT
         tlpc.teacher_lesson_plan_course_id,
         tlpc.user_id, 
         tlpc.mst_courses_id, 
@@ -29,10 +31,20 @@ class LessonPlanModel extends Model
       JOIN adm_tran_lesson_plan AS lp ON lp.lesson_plan_id = tlpcs.lesson_plan_id
       LEFT JOIN adm_tran_lesson_plan_cos AS lpc ON lpc.lesson_plan_id = lp.lesson_plan_id AND lpc.lesson_plan_units_id IS NULL
       LEFT JOIN adm_mst_co as co on co.co_id = lpc.co_id
-      WHERE tlpc.user_id = $userId AND tlpc.mst_courses_id = $mstCoursesId")
-    );
+      WHERE tlpc.user_id = $userId AND tlpc.mst_courses_id = $mstCoursesId) as t1
+      LEFT JOIN (
+        SELECT
+          tlpcs.lesson_plan_id
+        FROM adm_mst_routine_lesson_plan_session AS rlps
+        JOIN adm_tran_routine AS r ON r.routine_id = rlps.routine_id AND r.course_id = $courseId
+        JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs ON tlpcs.teacher_lesson_plan_course_session_id = rlps.teacher_lesson_plan_course_session_id
+        WHERE rlps.partial_status = 'c'
+      ) as t2 ON t1.lesson_plan_id = t2.lesson_plan_id
+      WHERE t2.lesson_plan_id IS NULL"));
 
-    $lessonPlansBTL = collect(DB::select("SELECT 
+    $lessonPlansBTL = collect(DB::select("SELECT t1.*
+      FROM
+      (SELECT 
         tlpc.teacher_lesson_plan_course_id, 
         tlpc.user_id, 
         tlpc.mst_courses_id, 
@@ -48,10 +60,20 @@ class LessonPlanModel extends Model
       JOIN adm_tran_lesson_plan AS lp ON lp.lesson_plan_id = tlpcs.lesson_plan_id
       LEFT JOIN adm_tran_lesson_plan_blooms_taxonomy as lpbt on lpbt.lesson_plan_id =lp.lesson_plan_id and lpbt.lesson_plan_units_id is null
       LEFT JOIN adm_mst_blooms_taxonomy_level as btl on btl.blooms_taxonomy_level_id = lpbt.blooms_taxonomy_level_id
-      WHERE tlpc.user_id = $userId AND tlpc.mst_courses_id = $mstCoursesId")
-    );
+      WHERE tlpc.user_id = $userId AND tlpc.mst_courses_id = $mstCoursesId) as t1
+      LEFT JOIN (
+        SELECT
+          tlpcs.lesson_plan_id
+        FROM adm_mst_routine_lesson_plan_session AS rlps
+        JOIN adm_tran_routine AS r ON r.routine_id = rlps.routine_id AND r.course_id = $courseId
+        JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs ON tlpcs.teacher_lesson_plan_course_session_id = rlps.teacher_lesson_plan_course_session_id
+        WHERE rlps.partial_status = 'c'
+      ) as t2 ON t1.lesson_plan_id = t2.lesson_plan_id
+      WHERE t2.lesson_plan_id IS NULL"));
 
-    $lessonPlansUnitsCO = collect(DB::select("SELECT
+    $lessonPlansUnitsCO = collect(DB::select("SELECT t1.*
+      FROM
+      (SELECT
         tlpc.teacher_lesson_plan_course_id,
         tlpc.`user_id`,
         tlpc.mst_courses_id,
@@ -63,7 +85,7 @@ class LessonPlanModel extends Model
         lpu.lesson_plan_units_id,
         lpu.order_of_units,
         lpu.unit_title,
-        lpu.learning_outcome,
+        lpu.learning_outcome as unit_learning_outcome,
         lpc.co_id, 
         co.name as co_name,
         co.co_order,
@@ -74,10 +96,20 @@ class LessonPlanModel extends Model
       JOIN adm_tran_lesson_plan_units as lpu on lpu.lesson_plan_id = lp.lesson_plan_id
       LEFT JOIN adm_tran_lesson_plan_cos AS lpc ON lpc.lesson_plan_id = lp.lesson_plan_id AND lpc.lesson_plan_units_id = lpu.lesson_plan_units_id
       LEFT JOIN adm_mst_co as co on co.co_id = lpc.co_id
-      WHERE tlpc.user_id = $userId AND tlpc.mst_courses_id = $mstCoursesId")
-    );
+      WHERE tlpc.user_id = $userId AND tlpc.mst_courses_id = $mstCoursesId) as t1
+      LEFT JOIN (
+        SELECT
+          tlpcs.lesson_plan_id
+        FROM adm_mst_routine_lesson_plan_session AS rlps
+        JOIN adm_tran_routine AS r ON r.routine_id = rlps.routine_id AND r.course_id = $courseId
+        JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs ON tlpcs.teacher_lesson_plan_course_session_id = rlps.teacher_lesson_plan_course_session_id
+        WHERE rlps.partial_status = 'c'
+      ) as t2 ON t1.lesson_plan_id = t2.lesson_plan_id
+      WHERE t2.lesson_plan_id IS NULL"));
 
-    $lessonPlansUnitsBTL = collect(DB::select("SELECT
+    $lessonPlansUnitsBTL = collect(DB::select("SELECT t1.*
+      FROM
+      (SELECT
         tlpc.teacher_lesson_plan_course_id,
         tlpc.`user_id`,
         tlpc.mst_courses_id,
@@ -89,7 +121,7 @@ class LessonPlanModel extends Model
         lpu.lesson_plan_units_id,
         lpu.order_of_units,
         lpu.unit_title,
-        lpu.learning_outcome,
+        lpu.learning_outcome as unit_learning_outcome,
         lpbt.blooms_taxonomy_level_id,
         btl.name as btl_name,
         btl.description as btl_description
@@ -99,10 +131,20 @@ class LessonPlanModel extends Model
       JOIN adm_tran_lesson_plan_units as lpu on lpu.lesson_plan_id = lp.lesson_plan_id
       LEFT JOIN adm_tran_lesson_plan_blooms_taxonomy as lpbt on lpbt.lesson_plan_id =lp.lesson_plan_id and lpbt.lesson_plan_units_id = lpu.lesson_plan_units_id
       LEFT JOIN adm_mst_blooms_taxonomy_level as btl on btl.blooms_taxonomy_level_id = lpbt.blooms_taxonomy_level_id 
-      WHERE tlpc.user_id = $userId AND tlpc.mst_courses_id = $mstCoursesId")
-    );
+      WHERE tlpc.user_id = $userId AND tlpc.mst_courses_id = $mstCoursesId) as t1
+      LEFT JOIN (
+        SELECT
+          tlpcs.lesson_plan_id
+        FROM adm_mst_routine_lesson_plan_session AS rlps
+        JOIN adm_tran_routine AS r ON r.routine_id = rlps.routine_id AND r.course_id = $courseId
+        JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs ON tlpcs.teacher_lesson_plan_course_session_id = rlps.teacher_lesson_plan_course_session_id
+        WHERE rlps.partial_status = 'c'
+      ) as t2 ON t1.lesson_plan_id = t2.lesson_plan_id
+      WHERE t2.lesson_plan_id IS NULL"));
 
-    $lessonPlansExams = collect(DB::select("SELECT
+    $lessonPlansExams = collect(DB::select("SELECT t1.*
+      FROM
+      (SELECT
         tlpc.teacher_lesson_plan_course_id,
         tlpc.`user_id`,
         tlpc.mst_courses_id,
@@ -125,10 +167,20 @@ class LessonPlanModel extends Model
       LEFT JOIN adm_tran_examination as e ON e.examination_id = elp.examination_id
       LEFT JOIN adm_tran_examination_question as eq ON eq.examination_id = elp.examination_id
       WHERE tlpc.user_id = $userId AND tlpc.mst_courses_id = $mstCoursesId
-      GROUP BY elp.examination_id")
-    );
+      GROUP BY elp.examination_id) as t1
+      LEFT JOIN (
+        SELECT
+          tlpcs.lesson_plan_id
+        FROM adm_mst_routine_lesson_plan_session AS rlps
+        JOIN adm_tran_routine AS r ON r.routine_id = rlps.routine_id AND r.course_id = $courseId
+        JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs ON tlpcs.teacher_lesson_plan_course_session_id = rlps.teacher_lesson_plan_course_session_id
+        WHERE rlps.partial_status = 'c'
+      ) as t2 ON t1.lesson_plan_id = t2.lesson_plan_id
+      WHERE t2.lesson_plan_id IS NULL"));
 
-    $lessonPlansReason = collect(DB::select("SELECT
+    $lessonPlansReason = collect(DB::select("SELECT t1.*
+      FROM
+      (SELECT
         tlpc.teacher_lesson_plan_course_id,
         tlpc.user_id, 
         tlpc.mst_courses_id, 
@@ -145,8 +197,16 @@ class LessonPlanModel extends Model
       JOIN adm_tran_lesson_plan AS lp ON lp.lesson_plan_id = tlpcs.lesson_plan_id
       LEFT JOIN adm_mst_routine_lesson_plan_session AS rlps ON rlps.teacher_lesson_plan_course_session_id = tlpcs.teacher_lesson_plan_course_session_id
       LEFT JOIN adm_mst_lesson_plan_reason AS lpr ON lpr.routine_lesson_plan_session_id = rlps.routine_lesson_plan_session_id
-      WHERE tlpc.user_id = $userId AND tlpc.mst_courses_id = $mstCoursesId ORDER BY lpr.created_at DESC")
-    );
+      WHERE tlpc.user_id = $userId AND tlpc.mst_courses_id = $mstCoursesId ORDER BY lpr.created_at DESC) as t1
+      LEFT JOIN (
+        SELECT
+          tlpcs.lesson_plan_id
+        FROM adm_mst_routine_lesson_plan_session AS rlps
+        JOIN adm_tran_routine AS r ON r.routine_id = rlps.routine_id AND r.course_id = $courseId
+        JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs ON tlpcs.teacher_lesson_plan_course_session_id = rlps.teacher_lesson_plan_course_session_id
+        WHERE rlps.partial_status = 'c'
+      ) as t2 ON t1.lesson_plan_id = t2.lesson_plan_id
+      WHERE t2.lesson_plan_id IS NULL"));
 
     $mergedData = $lessonPlansCO->groupBy('lesson_plan_id')->map(function ($coGroup) use ($lessonPlansBTL, $lessonPlansUnitsCO, $lessonPlansUnitsBTL, $lessonPlansExams, $lessonPlansReason) {
       $first = $coGroup->first();
@@ -165,7 +225,7 @@ class LessonPlanModel extends Model
   
         return [
           'unitTitle' => (string)$unit->unit_title,
-          'unitLearingOutcomes' => (string)$unit->learning_outcome,
+          'unitLearingOutcomes' => (string)$unit->unit_learning_outcome,
           'classOutcomes' => $unitClassOutcomes->map(fn($item) => [
               'id' => (int)$item->co_id,
               'title' => (string)$item->co_name,

@@ -807,7 +807,7 @@ class MyClassController extends Controller
 
     $this->data['lesson_plans'] = LessonPlan::getLessonPlans($routine_id, $course_id);
 
-    $this->data['title'] = 'My Classes';
+    $this->data['title'] = 'Add Lesson Plan';
     $this->data['parent_title'] = __('adminstaticword.Routine');
     $this->data['route_list'] = route('routine.index');
     $this->data['routine_id'] = $routine_id;
@@ -878,6 +878,7 @@ class MyClassController extends Controller
       ->select(
           'lp.lesson_plan_id',
           'lp.module_title',
+          'lp.learning_outcome',
           'cs.teacher_lesson_plan_course_session_id',
           DB::raw('COUNT(DISTINCT cos.lesson_plan_cos_id) as cos_count'),
           DB::raw('COUNT(DISTINCT bl.lesson_plan_blooms_taxonomy_id) as blooms_count')

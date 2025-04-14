@@ -10,7 +10,7 @@ use Carbon\Carbon;
 <div class="row invoice-preview mt-3 mb-0">
     <div class="d-flex justify-content-between">
       <h4>
-        <a href="{{ route('student.routine.completed_lesson_plan','1') }}"><i class="ti ti-arrow-left text-black"></i></a>  
+        <a href="{{ route('student.routine.completed_lesson_plan', $routine_id) }}"><i class="ti ti-arrow-left text-black"></i></a>  
         Leaderboard 
       </h4>
     </div>

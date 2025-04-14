@@ -60,8 +60,8 @@ class LessonplanController extends BaseController
 			}
 			$courseId = $request->get('courseId');
       $course = CourseModel::find($courseId);
-      $getAllLessonPlan = LessonPlanModel::getAllLessonPlans(Auth::User()->id,$course->mst_courses_id);
-      return $this->sendResponse($getAllLessonPlan,'', 'array');
+      $getAllLessonPlan = LessonPlanModel::getAllLessonPlans(Auth::User()->id,$course->mst_courses_id,$courseId);
+      return $this->sendResponse($getAllLessonPlan,'','object');
     } catch (Exception $e) {
         return $this->sendError('Forbidden', 403);
     }

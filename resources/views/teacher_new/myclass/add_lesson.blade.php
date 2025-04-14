@@ -56,7 +56,7 @@
             <span class="badge btn bg-label-info mb-2">{{ $lesson->cos_count }} COs & {{ $lesson->blooms_count }} BLs</span>
           </div>
           <h6 class="card-title" style="font-size: 16px;">{{ $lesson->module_title }}</h6>
-          {{-- <span class="text-black mb-1"> 2 Topics still left to be covered ...</span> --}}
+          <span class="text-black mb-1"> {{ $lesson->learning_outcome }}</span>
           <div class="mt-2 d-flex gap-2">
             <a href="javascript:void(0)" aria-controls="offcanvasEnd" data-action="{{ route('teacher.course.add_lesson_modal', ['mst_courses_id' => $routine_details->mst_courses_id, 'lesson_plan_id' => $lesson->lesson_plan_id]) }}" class="btn bg-label-primary flex-fill side_modal_open">
               <small>{{ __('adminstaticword.View') }} {{ __('adminstaticword.Detail') }}</small>
