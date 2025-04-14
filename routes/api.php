@@ -64,11 +64,12 @@ Route::prefix('arivoo')->group(function (){
 
 		/* Lesson Plan */
 		Route::get('getAllLessonPlans','Api\LessonplanController@getAllLessonPlans');
+    Route::get('getLessonPlansByClass','Api\LessonplanController@getLessonPlansByClass');
 		Route::post('addLessonPlan','Api\LessonplanController@addLessonPlan');
 		Route::post('removeLessonPlan','Api\LessonplanController@removeLessonPlan');
 		Route::post('markCompleteLessonPlan','Api\LessonplanController@markCompleteLessonPlan');
 		Route::post('markIncompleteLessonPlan','Api\LessonplanController@markIncompleteLessonPlan');
-		Route::get('startLessonQuiz','Api\LessonplanController@startLessonQuiz');
+		Route::get('getLessonPlanExamDetails','Api\LessonplanController@getLessonPlanExamDetails');
 
     /* Poll & Servey */
     Route::get('getPoll','Api\PollController@getPoll');
