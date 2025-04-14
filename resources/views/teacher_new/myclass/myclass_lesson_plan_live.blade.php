@@ -33,7 +33,7 @@
 @php Session::forget('success'); @endphp
 @endif
 
-@if(!$routine_lesson_plan == 0)
+@if($routine_lesson_plan == 0)
   <div class="card text-center mb-2">
     <div class="card-body d-flex flex-column align-items-center justify-content-center">
       <h5>No lesson plans found.</h5>
