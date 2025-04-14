@@ -1,0 +1,169 @@
+@extends(view_teacher.'/layouts.master')
+{{-- @section('title', $title) --}}
+@section('parent_url', route('teacher.course.index'))
+@section('parent_title', __('adminstaticword.Course'))
+@section('body')
+
+@if(Session::has('success'))
+<div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
+  <span class="alert-icon alert-icon-lg text-success me-2">
+    <i class="ti ti-check ti-sm"></i>
+  </span>
+  <div class="d-flex flex-column ps-1">
+    <h5 class="alert-heading mb-2">{{Session::get('success')}}</h5>
+    @if(Session::has('success_details'))
+    <p class="mb-0 text-black-50">
+      {{Session::get('success_details')}}
+    </p>
+    @php Session::forget('success_details'); @endphp
+    @endif
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+</div>
+@php Session::forget('success'); @endphp
+@endif
+<div class="mb-3">
+    <span class="text-body d-flex justify-content-between">
+        <span class="d-flex gap-3">
+            <a href="{{ route('teacher.course.index') }}">
+                <img src="{{ asset('images/discussion/arrow-left.svg') }}" alt="arrow" class="me-1">
+            </a>
+            <h4 class="mb-0">Exit survey</h4>
+        </span>
+        <span class="mt-3">
+            <a href="{{ route('teacher.course.exit_survey_preview') }}" class="bg-label-primary p-2 rounded-2">
+                <i class="ti ti-eyeglass-2 me-1"></i><small>Switch to preview</small>
+            </a>
+        </span>
+        
+       
+    </span>  
+    <p class="px-3 ms-4">Media & Communication </p>
+</div>
+<div id="wizard-validation" class="bs-stepper linear">
+    <div class="bs-stepper-header">
+        <div class="step active" data-target="#account-details-validation">
+            <button type="button" class="step-trigger" aria-selected="true">
+                <span class="bs-stepper-circle">1</span>
+                <span class="bs-stepper-label mt-1">
+                    <span class="bs-stepper-title">{{ __('adminstaticword.answers') }}</span>
+                </span>
+            </button>
+        </div>
+        <div class="line">
+            <i class="ti ti-chevron-right"></i>
+        </div>
+        <div class="step" data-target="#personal-info-validation">
+            <button type="button" class="step-trigger" aria-selected="false" disabled="disabled">
+                <span class="bs-stepper-circle">2</span>
+                <span class="bs-stepper-label">
+                    <span class="bs-stepper-title">{{ __('adminstaticword.Questions') }}</span>
+                </span>
+            </button>
+        </div>
+        <div class="line">
+            <i class="ti ti-chevron-right"></i>
+        </div>
+        <div class="step" data-target="#personal-info-validation">
+            <button type="button" class="step-trigger" aria-selected="false" disabled="disabled">
+                <span class="bs-stepper-circle">3</span>
+                <span class="bs-stepper-label">
+                    <span class="bs-stepper-title">{{ __('adminstaticword.Setting') }}</span>
+                </span>
+            </button>
+        </div>
+    </div>
+    <div class="bs-stepper-content">
+        <div class="container py-4">
+            <div class="d-flex align-items-center mb-4">
+                <div class="rounded-circle d-flex justify-content-center align-items-center me-2" >
+                    <i class="ti ti-info-circle"></i>
+                </div>
+                <div>These set of answers will be visible for each question to the students.</div>
+            </div>
+            
+            <div class="answer-options"  id="answerOptions">
+                <!-- Option 1 -->
+                <div class="row mb-3 align-items-center">
+                    <div class="col-md-9 mb-3">
+                        <label for="option1" class="form-label">Option 1</label>
+                        <input type="text" class="form-control" id="option1" value="Unsure">
+                    </div>
+                    <div class="col-md-2 mb-3">
+                        <label for="marks1" class="form-label">Marks</label>
+                        <input type="number" class="form-control" id="marks1" value="1">
+                    </div>
+                    <div class="col-md-9 mb-3">
+                        <label for="option2" class="form-label">Option 2</label>
+                        <input type="text" class="form-control" id="option2" value="Very Weak">
+                    </div>
+                    <div class="col-md-2 mb-3">
+                        <label for="marks2" class="form-label">Marks</label>
+                        <input type="number" class="form-control" id="marks2" value="2">
+                    </div>
+                    <div class="col-md-9 mb-3">
+                        <label for="option3" class="form-label">Option 3</label>
+                        <input type="text" class="form-control" id="option3" value="Weak">
+                    </div>
+                    <div class="col-md-2 mb-3">
+                        <label for="marks3" class="form-label">Marks</label>
+                        <input type="number" class="form-control" id="marks3" value="3">
+                    </div>
+                    <div class="col-auto">
+                        <button type="button" class="btn btn-link border-0 bg-label-secondary rounded-circle p-2 text-black">
+                            <i class="ti ti-x"></i>
+                        </button>
+                    </div>
+                    <div class="col-md-9 mb-3">
+                        <label for="option4" class="form-label">Option 4</label>
+                        <input type="text" class="form-control" id="option4" value="Strong">
+                    </div>
+                    <div class="col-md-2 mb-3">
+                        <label for="marks4" class="form-label">Marks</label>
+                        <input type="number" class="form-control" id="marks4" value="4">
+                    </div>
+                    <div class="col-auto">
+                        <button type="button" class="btn btn-link border-0 bg-label-secondary rounded-circle p-2 text-black">
+                            <i class="ti ti-x"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="col-md-9 mb-3">
+                        <label for="option5" class="form-label">Option 5</label>
+                        <input type="text" class="form-control" id="option5" value="Very Strong">
+                    </div>
+                    <div class="col-md-2 mb-3">
+                        <label for="marks5" class="form-label">Marks</label>
+                        <input type="number" class="form-control" id="marks5" value="5">
+                    </div>
+                    <div class="col-auto">
+                        <button type="button" class="btn btn-link border-0 bg-label-secondary rounded-circle p-2 text-black">
+                            <i class="ti ti-x"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Add Option button -->
+                <a href="javascript:void(0);" class="btn text-primary p-0" id="addOptionBtn">
+                     Add Option
+                </a>
+            </div>
+        </div>
+    </div>
+    
+</div>
+ <div class="d-flex justify-content-end mt-4">
+    <button class="btn btn-outline-primary me-2">Cancel</button>
+    <a href="{{ route('teacher.course.exit_survey_add_question') }}" class="btn btn-primary">Proceed</a>
+</div>
+
+
+
+
+@endsection
+
+@section('scripts')
+<script src='{{asset(theme."assets/page/teacher/exit_survey_create.js")}}'></script>
+
+
+@endsection

@@ -135,7 +135,7 @@ class CourseController extends Controller
                             //   if(permissionCheck(['view_co_po','All Permission'])) {
                               $btn.= '<div class="dropdown-divider"></div><a href="'.route('teacher.course.copo', $row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">View CO-PO</a>';
                             //   }
-                              // $btn.= '<div class="dropdown-divider"></div><a href="'.route('teacher.course.exit_survey', $row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">Exit survey</a>';
+                              $btn.= '<div class="dropdown-divider"></div><a href="'.route('teacher.course.exit_survey_create', $row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">Exit survey</a>';
 
 
                             if(Gate::check('under_develpment')){

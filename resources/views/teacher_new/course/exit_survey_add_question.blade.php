@@ -1,0 +1,122 @@
+@extends(view_teacher.'/layouts.master')
+{{-- @section('title', $title) --}}
+@section('parent_url', route('teacher.course.index'))
+@section('parent_title', __('adminstaticword.Course'))
+@section('body')
+
+@if(Session::has('success'))
+<div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
+  <span class="alert-icon alert-icon-lg text-success me-2">
+    <i class="ti ti-check ti-sm"></i>
+  </span>
+  <div class="d-flex flex-column ps-1">
+    <h5 class="alert-heading mb-2">{{Session::get('success')}}</h5>
+    @if(Session::has('success_details'))
+    <p class="mb-0 text-black-50">
+      {{Session::get('success_details')}}
+    </p>
+    @php Session::forget('success_details'); @endphp
+    @endif
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+</div>
+@php Session::forget('success'); @endphp
+@endif
+<div class="mb-3">
+    <span class="text-body d-flex justify-content-between">
+        <span class="d-flex gap-3">
+            <a href="{{ route('teacher.course.index') }}">
+                <img src="{{ asset('images/discussion/arrow-left.svg') }}" alt="arrow" class="me-1">
+            </a>
+            <h4 class="mb-0">Exit survey</h4>
+        </span>
+        <span class="mt-3">
+            <a href="{{ route('teacher.course.exit_survey_preview') }}" class="bg-label-primary p-2 rounded-2">
+                <i class="ti ti-eyeglass-2 me-1"></i><small>Switch to preview</small>
+            </a>
+        </span>
+        
+       
+    </span>  
+    <p class="px-3 ms-4">Media & Communication </p>
+</div>
+<div id="wizard-validation" class="bs-stepper linear">
+    <div class="bs-stepper-header">
+        <!-- Steps -->
+        <div class="step" data-target="#account-details-validation">
+            <button type="button" class="step-trigger" aria-selected="true">
+                <span class="bs-stepper-circle">1</span>
+                <span class="bs-stepper-label mt-1">
+                    <span class="bs-stepper-title">{{ __('adminstaticword.answers') }}</span>
+                </span>
+            </button>
+        </div>
+        <div class="line"><i class="ti ti-chevron-right"></i></div>
+
+        <div class="step active" data-target="#personal-info-validation">
+            <button type="button" class="step-trigger" aria-selected="false" disabled>
+                <span class="bs-stepper-circle">2</span>
+                <span class="bs-stepper-label">
+                    <span class="bs-stepper-title">{{ __('adminstaticword.Questions') }}</span>
+                </span>
+            </button>
+        </div>
+        <div class="line"><i class="ti ti-chevron-right"></i></div>
+
+        <div class="step" data-target="#personal-info-validation">
+            <button type="button" class="step-trigger" aria-selected="false" disabled>
+                <span class="bs-stepper-circle">3</span>
+                <span class="bs-stepper-label">
+                    <span class="bs-stepper-title">{{ __('adminstaticword.Setting') }}</span>
+                </span>
+            </button>
+        </div>
+    </div>
+
+    <div class="bs-stepper-content">
+        <div id="questions-wrapper" data-count="{{ count(range(1, 4)) }}">
+            @foreach(range(1, 4) as $i)
+            <div class="question-item">
+                <div class="row align-items-start">
+                    <!-- Question input -->
+                    <div class="col-md-6 mb-3">
+                        <label for="question_{{ $i }}" class="form-label">Q{{ $i }}</label>
+                        <input type="text" id="question_{{ $i }}" name="questions[]" class="form-control" placeholder="Enter your question" value="Q{{ $i }} sample question text">
+                    </div>
+
+                    <!-- COs and Remove button -->
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">COs</label>
+                        <div class="d-flex gap-2">
+                            <select name="cos_{{ $i }}[]" class="form-select select2 co-select flex-grow-1" multiple>
+                                <option value="CO1" selected>CO1</option>
+                                <option value="CO2">CO2</option>
+                                <option value="CO3" selected>CO3</option>
+                                <option value="CO4" selected>CO4</option>
+                                <option value="CO5" selected>CO5</option>
+                            </select>
+                            <button type="button" class="btn bg-label-secondary rounded-circle p-2 text-black remove-question">
+                                <i class="ti ti-x"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @endforeach
+        </div>
+
+        <a type="button" class="btn text-primary mt-2" id="add-question-btn">Add Question</a>
+    </div>
+   
+</div>
+<div class="d-flex justify-content-end mt-4">
+    <button class="btn btn-outline-primary me-2">Cancel</button>
+    <a href="{{ route('teacher.course.exit_survey_settings') }}" class="btn btn-primary">Save</a>
+</div>
+@endsection
+
+@section('scripts')
+<script src='{{asset(theme."assets/page/teacher/exit_survey_add_question.js")}}'></script>
+
+
+@endsection

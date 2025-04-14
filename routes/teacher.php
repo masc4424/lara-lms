@@ -90,7 +90,14 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::post('/store','CourseController@store')->name('teacher.course.store');
 		Route::any('/settings/{id}','CourseController@edit')->name('teacher.course.edit');
 
-		// Route::post('/exit-survey','ExitSurveyController@exit_survey')->name('teacher.course.exit_survey');
+		Route::any('/exit-survey','ExitSurveyController@create')->name('teacher.course.exit_survey_create');
+		Route::any('/exit-survey-question','ExitSurveyController@addQuestion')->name('teacher.course.exit_survey_add_question');
+		Route::any('/exit-survey-settings','ExitSurveyController@settings')->name('teacher.course.exit_survey_settings');
+		Route::any('/hide-response','ExitSurveyController@hide_response')->name('teacher.course.exit_survey_hide_response');
+		Route::any('/view-response','ExitSurveyController@view_response')->name('teacher.course.exit_survey_view_response');
+		Route::any('/preview','ExitSurveyController@preview')->name('teacher.course.exit_survey_preview');
+
+
 
 
 		Route::prefix('contents')->group(function (){
