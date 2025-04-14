@@ -38,9 +38,9 @@
     <div class="card-body d-flex flex-column align-items-center justify-content-center">
       <h5>No lesson plans found.</h5>
       <img src="{{ asset('images/default/8961448_3973477 1.svg') }}" alt="No {{ __('adminstaticword.lessonplan') }} found" class="img-fluid mb-4" style="width: 100px;">
-      {{-- <a href="{{ route('teacher.lesson_plan.add_lesson', ['routine_id' => $routine_id]) }}" class="btn btn-primary">
+      <a href="{{ route('teacher.lesson_plan.add_lesson', ['routine_id' => $routine_id]) }}" class="btn btn-primary">
         <i class="fas fa-plus"></i> Lesson Plan
-      </a> --}}
+      </a>
     </div>
   </div>
 @else
@@ -269,7 +269,13 @@
                         <small>{{ __('adminstaticword.Detail') }}</small>
                       </a>
                       {{-- <a href="{{route('teacher.myclass.lesson_plan.startQuiz', [ 'examination_id' => $quiz->examination_id])}}" class="btn btn-primary w-100 flex-fill lesson_quiz">Start</a>--}} 
-                      <a href="javascript:void(0);" class="btn btn-primary w-100 flex-fill lesson_quiz" data-redirect-url="{{route('teacher.myclass.lesson_plan.startQuiz', [ 'examination_id' => $quiz->examination_id, $routine_id])}}">Start</a>
+                      @if($quiz->start_time == null)
+                        <a href="javascript:void(0);" class="btn btn-primary w-100 flex-fill lesson_quiz" data-redirect-url="{{route('teacher.myclass.lesson_plan.startQuiz', [ 'examination_id' => $quiz->examination_id, $routine_id])}}">Start</a>
+                      @else
+                        <a href="{{ route('teacher.routine.post_quiz_review', ['routine_lesson_plan_session_id' => $session->routine_lesson_plan_session_id,'examination_lesson_plan_id' => $quiz->examination_lesson_plan_id]) }}" class="btn btn-primary flex-fill w-100">
+                          <small>View Response</small>
+                        </a>
+                      @endif
                     </div>
                   </div>
                 </div>
