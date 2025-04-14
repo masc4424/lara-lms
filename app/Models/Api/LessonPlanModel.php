@@ -112,6 +112,7 @@ class LessonPlanModel extends Model
         lp.learning_outcome,
         lp.resource,
         elp.examination_id,
+        elp.examination_lesson_plan_id,
         elp.pop_quiz_order_number,
         elp.exam_type,
         elp.validity,
@@ -135,13 +136,13 @@ class LessonPlanModel extends Model
         tlpcs.lesson_plan_id, 
         lp.module_title, 
         lp.learning_outcome, 
-        lp.resource, 
+        lp.resource,
+        lpr.lesson_plan_reason_id, 
         lpr.reason,
         lpr.created_at
       FROM adm_tran_teacher_lesson_plan_course AS tlpc
       JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs ON tlpc.teacher_lesson_plan_course_id = tlpcs.teacher_lesson_plan_course_id
       JOIN adm_tran_lesson_plan AS lp ON lp.lesson_plan_id = tlpcs.lesson_plan_id
-      LEFT JOIN adm_tran_lesson_plan_cos AS lpc ON lpc.lesson_plan_id = lp.lesson_plan_id AND lpc.lesson_plan_units_id IS NULL
       LEFT JOIN adm_mst_routine_lesson_plan_session AS rlps ON rlps.teacher_lesson_plan_course_session_id = tlpcs.teacher_lesson_plan_course_session_id
       LEFT JOIN adm_mst_lesson_plan_reason AS lpr ON lpr.routine_lesson_plan_session_id = rlps.routine_lesson_plan_session_id
       WHERE tlpc.user_id = $userId AND tlpc.mst_courses_id = $mstCoursesId ORDER BY lpr.created_at DESC")
@@ -178,7 +179,7 @@ class LessonPlanModel extends Model
       });
 
       //Fetch Incomplete Reason
-      $reasonGroup = $lessonPlansReason->where('lesson_plan_id', $first->lesson_plan_id);
+      $reasonGroup = $lessonPlansReason->where('lesson_plan_id', $first->lesson_plan_id)->filter(fn($item) => !is_null($item->lesson_plan_reason_id));
       $topicLeft = $reasonGroup->map(fn($item) => [
         'reason' => (string)$item->reason,
         'reasonDate' => (string)$item->created_at
@@ -187,13 +188,13 @@ class LessonPlanModel extends Model
       // Fetch Exams and Assignments
       $taskGroup = $lessonPlansExams->where('lesson_plan_id', $first->lesson_plan_id);
       $popQuizzes = $taskGroup->where('exam_type', 'q')->map(fn($item) => [
-          'id' => (int)$item->examination_id,
+          'examinationLessonPlanId' => (int)$item->examination_lesson_plan_id,
           'title' => (string)$item->exam_name,
           'totalQuestions' => (int)$item->total_questions
       ])->values();
   
       $assignments = $taskGroup->where('exam_type', 'a')->map(fn($item) => [
-          'id' => (int)$item->examination_id,
+          'examinationLessonPlanId' => (int)$item->examination_lesson_plan_id,
           'title' => (string)$item->exam_name,
           'totalQuestions' => (int)$item->total_questions
       ])->values();
@@ -229,6 +230,207 @@ class LessonPlanModel extends Model
     })->values();
   
     return $mergedData;
+  }
+
+  public static function getSingleLessonPlanByRoutineId($userId,$classId)
+  {
+    // Get basic lesson plan & session info
+    $lessonPlan = collect(DB::select("
+        SELECT
+            tlpc.teacher_lesson_plan_course_id,
+            tlpc.user_id, 
+            tlpcs.teacher_lesson_plan_course_session_id, 
+            tlpcs.lesson_plan_id, 
+            lp.module_title, 
+            lp.learning_outcome, 
+            lp.resource
+        FROM adm_mst_routine_lesson_plan_session AS rlps
+        JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs ON tlpcs.teacher_lesson_plan_course_session_id = rlps.teacher_lesson_plan_course_session_id
+        JOIN adm_tran_teacher_lesson_plan_course AS tlpc ON tlpc.teacher_lesson_plan_course_id = tlpcs.teacher_lesson_plan_course_id
+        JOIN adm_tran_lesson_plan AS lp ON lp.lesson_plan_id = tlpcs.lesson_plan_id
+        WHERE tlpc.user_id = $userId AND rlps.routine_id = $classId"))->first();
+
+    if (!$lessonPlan) {
+        return null;
+    }
+
+    $lessonPlanId = $lessonPlan->lesson_plan_id;
+
+    // Class Outcomes (without units)
+    $coList = collect(DB::select("
+        SELECT 
+            lpc.co_id, co.name as co_name, co.co_order, co.description
+        FROM adm_tran_lesson_plan_cos AS lpc
+        LEFT JOIN adm_mst_co AS co ON co.co_id = lpc.co_id
+        WHERE lpc.lesson_plan_id = ? AND lpc.lesson_plan_units_id IS NULL
+    ", [$lessonPlanId]));
+
+    // Bloom's Taxonomy (without units)
+    $btlList = collect(DB::select("
+        SELECT 
+            lpbt.blooms_taxonomy_level_id, btl.name as btl_name
+        FROM adm_tran_lesson_plan_blooms_taxonomy AS lpbt
+        LEFT JOIN adm_mst_blooms_taxonomy_level AS btl ON btl.blooms_taxonomy_level_id = lpbt.blooms_taxonomy_level_id
+        WHERE lpbt.lesson_plan_id = ? AND lpbt.lesson_plan_units_id IS NULL
+    ", [$lessonPlanId]));
+
+    // Units
+    $units = collect(DB::select("
+        SELECT 
+            lpu.lesson_plan_units_id, lpu.order_of_units, lpu.unit_title, lpu.learning_outcome
+        FROM adm_tran_lesson_plan_units AS lpu
+        WHERE lpu.lesson_plan_id = ?
+    ", [$lessonPlanId]));
+
+    // Units COs
+    $unitsCO = collect(DB::select("
+        SELECT 
+            lpc.lesson_plan_units_id, lpc.co_id, co.name as co_name, co.description
+        FROM adm_tran_lesson_plan_cos AS lpc
+        LEFT JOIN adm_mst_co AS co ON co.co_id = lpc.co_id
+        WHERE lpc.lesson_plan_id = ? AND lpc.lesson_plan_units_id IS NOT NULL
+    ", [$lessonPlanId]));
+
+    // Units Bloom's
+    $unitsBTL = collect(DB::select("
+        SELECT 
+            lpbt.lesson_plan_units_id, lpbt.blooms_taxonomy_level_id, btl.name as btl_name
+        FROM adm_tran_lesson_plan_blooms_taxonomy AS lpbt
+        LEFT JOIN adm_mst_blooms_taxonomy_level AS btl ON btl.blooms_taxonomy_level_id = lpbt.blooms_taxonomy_level_id
+        WHERE lpbt.lesson_plan_id = ? AND lpbt.lesson_plan_units_id IS NOT NULL
+    ", [$lessonPlanId]));
+
+    $lessonPlansExams = collect(DB::select("
+        SELECT
+            elp.examination_id, elp.examination_lesson_plan_id, elp.pop_quiz_order_number, elp.exam_type, elp.validity, e.name as exam_name, COUNT(eq.examination_question_id) as total_questions
+        FROM `adm_mst_examination_lesson_plan` AS elp
+        JOIN adm_tran_examination as e ON e.examination_id = elp.examination_id
+        LEFT JOIN adm_tran_examination_question as eq ON eq.examination_id = elp.examination_id
+        WHERE elp.lesson_plan_id = ?
+        GROUP BY elp.examination_id
+      ", [$lessonPlanId]));
+
+    $lessonPlansReason = collect(DB::select("
+      SELECT
+          lpr.lesson_plan_reason_id, lpr.reason, lpr.created_at
+      FROM adm_mst_lesson_plan_reason AS lpr
+      JOIN adm_mst_routine_lesson_plan_session AS rlps ON rlps.routine_lesson_plan_session_id = lpr.routine_lesson_plan_session_id
+      JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs ON rlps.teacher_lesson_plan_course_session_id = tlpcs.teacher_lesson_plan_course_session_id
+      WHERE tlpcs.lesson_plan_id = ?
+      ", [$lessonPlanId]));
+
+    $unitData = $units->map(function ($unit) use ($unitsCO, $unitsBTL) {
+        $unitCOs = $unitsCO->where('lesson_plan_units_id', $unit->lesson_plan_units_id)->filter(fn($c) => !is_null($c->co_id));
+        $unitBTLs = $unitsBTL->where('lesson_plan_units_id', $unit->lesson_plan_units_id)->filter(fn($b) => !is_null($b->blooms_taxonomy_level_id));
+        return [
+            'unitTitle' => (string) $unit->unit_title,
+            'unitLearingOutcomes' => (string) $unit->learning_outcome,
+            'classOutcomes' => $unitCOs->map(fn($c) => [
+                'id' => (int)$c->co_id,
+                'title' => (string)$c->co_name,
+                'description' => (string)$c->description,
+            ])->values(),
+            'bloomsTaxonomyLevels' => $unitBTLs->map(fn($b) => [
+                'id' => (int)$b->blooms_taxonomy_level_id,
+                'title' => (string)$b->btl_name,
+            ])->values(),
+        ];
+    });
+
+    //Fetch Incomplete Reason
+    $reasonGroup = $lessonPlansReason->filter(fn($item) => !is_null($item->lesson_plan_reason_id));
+    $topicLeft = $reasonGroup->map(fn($item) => [
+      'reason' => (string)$item->reason,
+      'reasonDate' => (string)$item->created_at
+    ])->values();
+
+    // Fetch Exams and Assignments
+    $popQuizzes = $lessonPlansExams->where('exam_type', 'q')->map(fn($item) => [
+        'examinationLessonPlanId' => (int)$item->examination_lesson_plan_id,
+        'title' => (string)$item->exam_name,
+        'totalQuestions' => (int)$item->total_questions
+    ])->values();
+
+    $assignments = $lessonPlansExams->where('exam_type', 'a')->map(fn($item) => [
+        'examinationLessonPlanId' => (int)$item->examination_lesson_plan_id,
+        'title' => (string)$item->exam_name,
+        'totalQuestions' => (int)$item->total_questions
+    ])->values();
+
+    return [
+        'lessonPlanId' => (int)$lessonPlanId,
+        'lessonPlanCourseSessionId' => (int)$lessonPlan->teacher_lesson_plan_course_session_id,
+        'details' => [
+            'title' => (string)$lessonPlan->module_title,
+            'learningOutcomes' => (string)$lessonPlan->learning_outcome,
+            'resources' => (string)$lessonPlan->resource,
+            'classOutcomes' => $coList->map(fn($c) => [
+                'id' => (int)$c->co_id,
+                'title' => (string)$c->co_name,
+                'description' => (string)$c->description,
+            ])->values(),
+            'bloomsTaxonomyLevels' => $btlList->map(fn($b) => [
+                'id' => (int)$b->blooms_taxonomy_level_id,
+                'title' => (string)$b->btl_name,
+            ])->values(),
+            'units' => $unitData->values(),
+            'topicsLeft' => $topicLeft
+        ],
+        'tasks' => [
+            'popQuizes' => $popQuizzes,
+            'assignments' => $assignments
+        ]
+    ];
+  }
+
+
+  public Static function getLessonPlanExamDetails($examinationLessonPlanId,$routineLessonPlanSessionId)
+  {
+    return $lessonPlanExamQuestions = collect(DB::select("SELECT
+        elp.examination_id,
+        eq.question_id,
+        q.question_txt,
+        qo.question_option_id,
+        qo.option_value,
+        t.num_student,
+        count(t1.assign_exam_student_id) num_ans_ind_opt_student,
+        (count(t1.assign_exam_student_id)*100/ t.num_student) as give_opt_percentage
+      FROM `adm_mst_routine_lesson_plan_session` AS rlps
+      JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs ON tlpcs.teacher_lesson_plan_course_session_id = rlps.teacher_lesson_plan_course_session_id
+      JOIN adm_mst_examination_lesson_plan AS elp ON elp.lesson_plan_id = tlpcs.lesson_plan_id AND elp.examination_lesson_plan_id = 8
+      JOIN adm_tran_examination_question AS eq ON eq.examination_id = elp.examination_id 
+      JOIN adm_tran_question_option AS qo ON qo.question_id = eq.question_id
+      JOIN adm_tran_question AS q ON q.question_id = eq.question_id
+      JOIN(
+        SELECT 
+          elp.examination_id,
+          COUNT(DISTINCT aes.assign_exam_student_id) as num_student 
+        FROM
+          `adm_mst_routine_lesson_plan_session` AS rlps
+          JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs ON tlpcs.teacher_lesson_plan_course_session_id = rlps.teacher_lesson_plan_course_session_id
+          JOIN adm_mst_examination_lesson_plan AS elp ON elp.lesson_plan_id = tlpcs.lesson_plan_id AND elp.examination_lesson_plan_id = 8
+          JOIN adm_tran_assign_exam_student AS aes ON aes.examination_id = elp.examination_id AND aes.routine_lesson_plan_session_id = rlps.`routine_lesson_plan_session_id`
+          WHERE rlps.`routine_lesson_plan_session_id` = 3
+      ) as t on t.examination_id = eq.examination_id
+      LEFT JOIN (
+        SELECT 
+          elp.examination_id,
+          aes.assign_exam_student_id,
+          se.question_id,
+          se.ans1,
+          se.ans2,
+          se.ans3,
+          se.ans4,
+          se.ans5
+        FROM `adm_mst_routine_lesson_plan_session` AS rlps
+        JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs ON tlpcs.teacher_lesson_plan_course_session_id = rlps.teacher_lesson_plan_course_session_id
+        JOIN adm_mst_examination_lesson_plan AS elp ON elp.lesson_plan_id = tlpcs.lesson_plan_id AND elp.examination_lesson_plan_id = 1
+        JOIN adm_tran_assign_exam_student AS aes ON aes.examination_id = elp.examination_id AND aes.routine_lesson_plan_session_id = rlps.`routine_lesson_plan_session_id`
+        LEFT JOIN adm_tran_student_examination AS se ON se.assign_exam_student_id = aes.assign_exam_student_id
+        WHERE rlps.`routine_lesson_plan_session_id` = 3
+      ) AS t1 ON t1.question_id = eq.question_id AND (qo.question_option_id = t1.ans1 OR qo.question_option_id = t1.ans2 or qo.question_option_id = t1.ans3 or qo.question_option_id = t1.ans4)
+      WHERE rlps.`routine_lesson_plan_session_id` = 3
+      GROUP BY eq.question_id,qo.question_option_id"));
   }
 
 }
