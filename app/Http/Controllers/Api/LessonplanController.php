@@ -29,6 +29,24 @@ class LessonplanController extends BaseController
 		$this->client = Client::find(2);
 	}
 
+  public function getLessonPlansByClass(Request $request)
+  {
+    try {
+			$validator = Validator::make($request->all(), [
+				'classId' => 'required'
+			]);
+
+			if ($validator->fails()) {
+				return $this->sendError('Invalid Input', 403);
+			}
+			$classId = $request->get('classId');
+      $getAllLessonPlan = LessonPlanModel::getSingleLessonPlanByRoutineId(Auth::User()->id,$classId);
+      return $this->sendResponse($getAllLessonPlan,'', 'array');
+    } catch (Exception $e) {
+        return $this->sendError('Forbidden', 403);
+    }
+  }
+
 
 	public function getAllLessonPlans(Request $request)
 	{

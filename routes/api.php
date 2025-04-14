@@ -64,6 +64,7 @@ Route::prefix('arivoo')->group(function (){
 
 		/* Lesson Plan */
 		Route::get('getAllLessonPlans','Api\LessonplanController@getAllLessonPlans');
+    Route::get('getLessonPlansByClass','Api\LessonplanController@getLessonPlansByClass');
 		Route::post('addLessonPlan','Api\LessonplanController@addLessonPlan');
 		Route::post('removeLessonPlan','Api\LessonplanController@removeLessonPlan');
 		Route::post('markCompleteLessonPlan','Api\LessonplanController@markCompleteLessonPlan');
