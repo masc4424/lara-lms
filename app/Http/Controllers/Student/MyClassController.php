@@ -724,12 +724,17 @@ class MyClassController extends Controller
     return view(view_student.'.myclass.completed_lesson_plan',$this->data);  
   }
 
-  public function view_leaderboard(Request $request)
-  {    
+  public function view_leaderboard(Request $request, $routine_id)
+  {
+    
+    $this->data['session'] = RoutineLessonPlanSession::where('client_id', Auth::user()->client_id)->where('routine_id', $routine_id)->first();
     $this->data['title'] = 'My Classes';
     $this->data['parent_title'] = __('adminstaticword.Routine');
     $this->data['route_list'] = route('routine.index');
-    return view(view_student.'.myclass.view_leaderboard',$this->data);
-    
+    $this->data['routine_id'] = $routine_id;
+
+    //dd($this->data);
+
+    return view(view_student.'.myclass.view_leaderboard',$this->data);  
   }
 }

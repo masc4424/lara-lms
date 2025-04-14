@@ -30,7 +30,7 @@ use Carbon\Carbon;
   </div>
   <div>
     @if($session->is_leaderboard_publish == 'y')
-      <a href="{{route('student.routine.view_leaderboard')}}" class="btn bg-label-primary">
+      <a href="{{route('student.routine.view_leaderboard', $routine_id)}}" class="btn bg-label-primary">
         <img src="{{ asset('images/default/G2.svg') }}" class="img-fluid">
           View Leaderboard
       </a>
