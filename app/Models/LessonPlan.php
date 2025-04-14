@@ -266,24 +266,29 @@ class LessonPlan extends Model
         }
 
         $num_students = $data[0]->num_student ?? 0;
-
-        $result = [
-            'details' => [
-                'title' => $sectionDetails[0]->name,
-                'is_finished' => 'y',
-                'number_student' => $num_students,
-                'section' => $sectionDetails[0]->number_section,
-                'section_details' => collect($sectionDetails)->map(function ($s) {
-                    return [
-                        'section_id' => $s->section_id,
-                        'section_name' => $s->section_name
-                    ];
-                })->unique('section_id')->values()->all()
-            ],
-            'question' => $questions
-        ];
-
+        $result =[];
+        
+        if ($sectionDetails){
+            $result = [
+                'details' => [
+                    'title' => $sectionDetails[0]->name,
+                    'is_finished' => 'y',
+                    'number_student' => $num_students,
+                    'section' => $sectionDetails[0]->number_section,
+                    'section_details' => collect($sectionDetails)->map(function ($s) {
+                        return [
+                            'section_id' => $s->section_id,
+                            'section_name' => $s->section_name
+                        ];
+                    })->unique('section_id')->values()->all()
+                ],
+                'question' => $questions
+            ];
+            
+        }
         return $result;
+
+
     }
 
     public static function view_results($routine_lesson_plan_session_id, $examination_lesson_plan_id)
