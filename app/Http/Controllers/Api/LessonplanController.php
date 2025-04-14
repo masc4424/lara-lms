@@ -236,6 +236,28 @@ class LessonplanController extends BaseController
     }
 	}
 
+  public function getLessonPlanExamDetails(Request $request)
+  {
+    if(!$this->validateClient($this->client))
+		{
+			return $this->sendError('Invalid Client ID or Secret', 401);
+		}
+    $validator = Validator::make($request->all(), [
+      'examinationLessonPlanId' => 'required',
+      'classId' => 'required',
+    ]);
+    if($validator->fails()) 
+    {
+      return $this->sendError('Invalid Input', 403);
+    }
+    else
+    {
+      $examinationLessonPlanId = $request->get('examinationLessonPlanId');
+      $getAllLessonPlan = LessonPlanModel::getLessonPlanExamDetails($examinationLessonPlanId,1);
+      return $this->sendResponse($getAllLessonPlan,'', 'array');
+    }
+  }
+
 	public function startLessonQuiz(Request $request)
 	{
 		if(!$this->validateClient($this->client))
