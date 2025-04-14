@@ -41,7 +41,7 @@ class LessonplanController extends BaseController
 			}
 			$classId = $request->get('classId');
       $getAllLessonPlan = LessonPlanModel::getSingleLessonPlanByRoutineId(Auth::User()->id,$classId);
-      return $this->sendResponse($getAllLessonPlan,'', 'array');
+      return $this->sendResponse($getAllLessonPlan,'');
     } catch (Exception $e) {
         return $this->sendError('Forbidden', 403);
     }

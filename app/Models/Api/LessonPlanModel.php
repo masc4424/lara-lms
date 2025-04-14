@@ -243,7 +243,8 @@ class LessonPlanModel extends Model
             tlpcs.lesson_plan_id, 
             lp.module_title, 
             lp.learning_outcome, 
-            lp.resource
+            lp.resource,
+            rlps.partial_status as status
         FROM adm_mst_routine_lesson_plan_session AS rlps
         JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs ON tlpcs.teacher_lesson_plan_course_session_id = rlps.teacher_lesson_plan_course_session_id
         JOIN adm_tran_teacher_lesson_plan_course AS tlpc ON tlpc.teacher_lesson_plan_course_id = tlpcs.teacher_lesson_plan_course_id
@@ -360,6 +361,7 @@ class LessonPlanModel extends Model
     return [
         'lessonPlanId' => (int)$lessonPlanId,
         'lessonPlanCourseSessionId' => (int)$lessonPlan->teacher_lesson_plan_course_session_id,
+        'status' => (string)$lessonPlan->status,
         'details' => [
             'title' => (string)$lessonPlan->module_title,
             'learningOutcomes' => (string)$lessonPlan->learning_outcome,
