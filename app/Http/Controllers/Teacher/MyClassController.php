@@ -101,15 +101,15 @@ class MyClassController extends Controller
                 if (($current_time > $start_time) && ($current_time < $end_time) && $row->date == date('Y-m-d')) {
                     $btn .= '<button href="" class="btn btn-danger p-2 me-2" id="joinMeetingzoom" data-routine_id="' . $row->routine_id . '">Join</button>';
                     if (permissionCheck(['under_development', 'All Permission'])) {
-                      if ($hasLessonPlan) {
+                      // if ($hasLessonPlan) {
                         $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-20" href="'.route('teacher.myclass.lessonplan_live', $row->routine_id).'">
                                   <i class="ti ti-subtask me-1"></i>
                                 </a>';
-                      } else {
-                          $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-20 disable" href="'.route('teacher.myclass.lessonplan_live', $row->routine_id).'">
-                                    <i class="ti ti-subtask me-1"></i>
-                                  </a>';
-                      }
+                      // } else {
+                      //     $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-20 disable" href="'.route('teacher.myclass.lessonplan_live', $row->routine_id).'">
+                      //               <i class="ti ti-subtask me-1"></i>
+                      //             </a>';
+                      // }
                     }
                       
                       
@@ -211,15 +211,15 @@ class MyClassController extends Controller
                           // }
                           if(permissionCheck(['under_development', 'All Permission'])) {                        
                             if (($current_time > $start_time) && ($current_time < $end_time) && Carbon::parse($row->date)->isToday()) {
-                              if ($hasLessonPlan) {
+                              // if ($hasLessonPlan) {
                                   $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-20" href="' . route('teacher.myclass.lessonplan_live', $row->routine_id) . '">
                                               <i class="ti ti-subtask me-1"></i>
                                           </a>';
-                              } else {
-                                  $btn .= '<button class="btn btn-sm waves-effect rounded-circle bg-label-secondary d-flex w-20" disabled>
-                                              <i class="ti ti-subtask me-1"></i>
-                                          </button>';
-                              }
+                              // } else {
+                              //     $btn .= '<button class="btn btn-sm waves-effect rounded-circle bg-label-secondary d-flex w-20" disabled>
+                              //                 <i class="ti ti-subtask me-1"></i>
+                              //             </button>';
+                              // }
                             } else {
                               $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-20" href="'.route('teacher.myclass.lessonplan', $row->routine_id).'">
                                         <i class="ti ti-subtask me-1"></i>
@@ -953,9 +953,8 @@ class MyClassController extends Controller
 
     if ($this->data['lesson_plans']->count() > 0) {
       $lesson = $this->data['lesson_plans'][0];
-      $this->data['PopQuiz'] = ExamLessonPlan::getPopQuiz($lesson->lesson_plan_id);
-      //dd($this->data['PopQuiz']);
-      $this->data['assesment'] = ExamLessonPlan::getAssesment($lesson->lesson_plan_id);
+      $this->data['PopQuiz'] = ExamLessonPlan::getroutinePopQuiz($lesson->lesson_plan_id, $routine_id);
+      $this->data['assesment'] = ExamLessonPlan::getroutineAssesment($lesson->lesson_plan_id, $routine_id);
       $this->data['PopQuizCount'] = $this->data['PopQuiz']->count();
       $this->data['assesmentCount'] = $this->data['assesment']->count();
     } else {
@@ -1071,8 +1070,9 @@ class MyClassController extends Controller
 
     if ($this->data['lesson_plans']->count() > 0) {
       $lesson = $this->data['lesson_plans'][0];
-      $this->data['PopQuiz'] = ExamLessonPlan::getPopQuiz($lesson->lesson_plan_id);
-      $this->data['assesment'] = ExamLessonPlan::getAssesment($lesson->lesson_plan_id);
+      $this->data['PopQuiz'] = ExamLessonPlan::getroutinePopQuiz($lesson->lesson_plan_id, $routine_id);
+      // dd($this->data['PopQuiz']);
+      $this->data['assesment'] = ExamLessonPlan::getroutineAssesment($lesson->lesson_plan_id, $routine_id);
       $this->data['PopQuizCount'] = $this->data['PopQuiz']->count();
       $this->data['assesmentCount'] = $this->data['assesment']->count();
     } else {
@@ -1499,8 +1499,16 @@ class MyClassController extends Controller
     $this->data['routine_id'] = $routineSession->routine_id;
 
     $quizData = LessonPlan::post_quiz_review($routine_lesson_plan_session_id, $examination_lesson_plan_id);
+    // dd($quizData);
+    if(empty($quizData)){
+      return back()->with('error', 'No quiz found for this lesson plan!');
+    }
+
     $this->data['quiz_details'] = $quizData['details'];
+    // dd($this->data['quiz_details']);
+
     $this->data['quiz_questions'] = $quizData['question'];
+
     return view(view_teacher.'.myclass.post_quiz_review', $this->data);
   }
 
@@ -1545,38 +1553,5 @@ class MyClassController extends Controller
     $this->data['parent_title'] = __('adminstaticword.Routine');
     $this->data['route_list'] = route('routine.index');
     return view(view_teacher.'.myclass.lesson_plan_view',$this->data); 
-  }
-
-  public function publishResult(Request $request)
-  {
-    DB::beginTransaction();
-    try {
-       $examination_id = $request->examination_id;
-       $examination_details = DB::table('adm_tran_examination')->where('examination_id',$examination_id)->first();
-         /*$update_inputs = [
-          'result_process_status' => 'c',
-          'updated_by' => Auth::User()->id
-        ];
-        DB::table('adm_tran_examination')->where('examination_id',$examination_id)->update($update_inputs);*/
-        // For result process //
-        ExaminationResultDetailsModel::prepare_exam_result($examination_id);
-        
-        ActivityLog::create_activity_log('publish result', 'Examination Result Details', $examination_id);
-        DB::commit();
-        if($request->ajax()) 
-        {
-          return \Response::json(['status' => 'true', 'success'=> 'Result Published', 'success_details'=> 'Result Published for '.$examination_details->name]);
-        }
-        else
-        {
-          Session::flash('success','Result Published');
-          Session::flash('success_details','Result Published for '.$examination_details->name);
-          return redirect()->route('teacher.assignments');
-        }
-    }   
-    catch(Exception $e) {   
-        DB::rollback(); 
-        return back();
-    }
   }
 }
