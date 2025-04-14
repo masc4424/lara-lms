@@ -36,6 +36,15 @@ use Carbon\Carbon;
       @endif
     </h5>
   </div>
+  {{-- @if($exam_details->result_process_status != 'c' && now() > $exam_details->end_at && $exam_details->total_student_give_exam > 0 && $result_details->total_student_result_publish == $exam_details->total_student_give_exam)
+    <form method="post" action="{{route('teacher.assignments.publish_result')}}">
+      {{csrf_field()}}
+      <input type="hidden" name="examination_id" value=""/>
+      <button type="submit" class="btn btn-success">Publish Marks</button>
+    </form>
+  @elseif($exam_details->result_process_status != 'c')
+    <button class="btn btn-secondary"><i class="ti ti-info-circle ti-sm me-1" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Ummarked assignments found" data-bs-original-title="Ummarked assignments found"></i> Publish result</button>
+  @endif --}}
   <!-- <button class="btn btn-primary" id="send-reminders-btn">
     Send reminders
   </button> -->
@@ -52,26 +61,6 @@ use Carbon\Carbon;
     data-bs-trigger="hover focus">
     <b>{{ $routine_details->section_count }} Sections</b>
   </span>
-</div>
-
-<div class="row">
-  <div class="col-12">
-    <div class="d-flex align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-2">
-      
-      @if($exam_details->result_process_status != 'c' && now() > $exam_details->end_at && $exam_details->total_student_give_exam > 0 && $result_details->total_student_result_publish == $exam_details->total_student_give_exam)
-      <div>
-        <form method="post" action="{{route('teacher.assignments.publish_result')}}">
-          {{csrf_field()}}
-          <input type="hidden" name="examination_id" value="{{$exam_details->examination_id}}"/>
-          <button type="submit" class="btn btn-success">Publish result</button>
-        </form>
-      </div>
-      @elseif($exam_details->result_process_status != 'c')
-      
-      <div><button class="btn btn-secondary"><i class="ti ti-info-circle ti-sm me-1" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Ummarked assignments found" data-bs-original-title="Ummarked assignments found"></i> Publish result</button></div>
-      @endif
-    </div>
-  </div>
 </div>
 
 <div class="card mt-2">

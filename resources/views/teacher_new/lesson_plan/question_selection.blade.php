@@ -4,7 +4,7 @@
   <a href="javascript:void(0);" class="text-black">{{__('adminstaticword.LessonPlan')}}</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">Pop Quiz</a>
+  <a href="javascript:void(0);" class="text-black">Pop Quizzes</a>
 </li>
 @endsection
 @section('title', $per_info->name)
@@ -21,11 +21,35 @@
 </div>
 @endif
 
+@if(Session::has('success'))
+<div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
+  <span class="alert-icon alert-icon-lg text-success me-2">
+    <i class="ti ti-check ti-sm"></i>
+  </span>
+  <div class="d-flex flex-column ps-1">
+    <h5 class="alert-heading mb-2">{{Session::get('success')}}</h5>
+    @if(Session::has('success_details'))
+    <p class="mb-0 text-black-50">
+      {{Session::get('success_details')}}
+    </p>
+    @php Session::forget('success_details'); @endphp
+    @endif
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+</div>
+@php Session::forget('success'); @endphp
+@endif
+
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-2">
-      <h5 class="card-header">Pop Quiz</h5>
-      <div class="float-end">
+      <h5 class="card-header">
+        <a href="{{ route('teacher.lesson_plan.pop_quiz', [$mst_courses_id, $lesson_plan_id]) }}">
+          <i class="ti ti-arrow-left text-black"></i>
+        </a>  
+        Pop Quizzes
+      </h5>
+      <div class="float-enteacher.myclass.scheduled.indexd">
         <form id="exam_configuration_form" method="post" action="{{ route('teacher.lesson_plan.assignQuestionSelection',[$mst_courses_id,$lesson_plan_id,$examination_id]) }}">
           {{csrf_field()}}
           <div class="d-flex gap-2">
@@ -36,7 +60,7 @@
               <input type="hidden" name="examination_id" value="{{$per_info->examination_id}}">
               <input type="hidden" name="cid" value="">
               <input type="hidden" name="lid" value="">
-              <button type="submit" name="submit" value="submit" class="btn btn-success"><i class="fa fa-info-circle me-2"></i> Generate {{$exam_type_text}}</button>
+              <button type="submit" name="submit" value="submit" class="btn btn-success"><i class="fa fa-info-circle me-2"></i> Generate Quiz</button>
             </div>
           </div>
         </form>
@@ -47,48 +71,39 @@
 
 <div id="wizard-validation" class="bs-stepper linear">
   <div class="bs-stepper-content" id="exam_configuration_tab">
-    <!-- <div class="mb-4">
-      <ul class="nav nav-pills mb-4" role="tablist"> 
-        <li class="nav-item" role="presentation">  
-          <div class="form-group mb-3">
-            <label class="form-label" for="name">Duration (in mins)</label>
-            <input type="number" name="duration" value="" class="form-control">
-          </div>    
-        </li>
-      </ul>
-    </div> -->
     <div class="row">
       <div class="col-xl-12">
         <div class="nav-align-top  mb-4">
-        <ul class="nav nav-tabs nav-fill" role="tablist">
-          <li class="nav-item">
-            <button
-              type="button"
-              class="nav-link {{$active != 'new' ?  'active' : ''}}"
-              role="tab"
-              data-bs-toggle="tab"
-              data-bs-target="#navs-justified-home"
-              data-table="1"
-              aria-controls="navs-justified-home"
-              aria-selected="true">
-              Assigned Question
+          <ul class="nav nav-tabs nav-fill" role="tablist">
+            <li class="nav-item">
+              <button
+                type="button"
+                class="nav-link {{$active != 'new' ?  'active' : ''}}"
+                role="tab"
+                data-bs-toggle="tab"
+                data-bs-target="#navs-justified-home"
+                data-table="1"
+                aria-controls="navs-justified-home"
+                aria-selected="true">
+                Assigned Question
 
-            </button>
-          </li>
-          <li class="nav-item">
-            <button
-              type="button"
-              class="nav-link {{$active == 'new' ?  'active' : ''}}"
-              role="tab"
-              data-bs-toggle="tab"
-              data-bs-target="#navs-justified-profile"
-              data-table="2"
-              aria-controls="navs-justified-profile"
-              aria-selected="false">
-              Add New Question 
-            </button> 
-          </li>
-        </ul>
+              </button>
+            </li>
+            <li class="nav-item">
+              <button
+                type="button"
+                class="nav-link {{$active == 'new' ?  'active' : ''}}"
+                role="tab"
+                data-bs-toggle="tab"
+                data-bs-target="#navs-justified-profile"
+                data-table="2"
+                aria-controls="navs-justified-profile"
+                aria-selected="false">
+                Add New Question 
+              </button> 
+            </li>
+          </ul>
+        </div>
         <div class="tab-content px-0">
           <div class="tab-pane fade  {{$active != 'new' ?  'show active' : ''}}" id="navs-justified-home" role="tabpanel">
             <div class="card-datatable table-responsive border">
