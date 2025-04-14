@@ -25,17 +25,17 @@ use Carbon\Carbon;
 </div>
 @php Session::forget('success'); @endphp
 @endif
-{{-- @if($routine_lesson_plan == 0)
+@if($routine_lesson_plan == 0)
   <div class="card text-center mb-2">
     <div class="card-body d-flex flex-column align-items-center justify-content-center">
       <h5>No lesson plans found.</h5>
       <img src="{{ asset('images/default/8961448_3973477 1.svg') }}" alt="No {{ __('adminstaticword.lessonplan') }} found" class="img-fluid mb-4" style="width: 100px;">
-         <a href="{{ route('teacher.lesson_plan.add_lesson', ['routine_id' => $routine_id]) }}" class="btn btn-primary">
+      {{-- <a href="{{ route('teacher.lesson_plan.add_lesson', ['routine_id' => $routine_id]) }}" class="btn btn-primary">
         <i class="fas fa-plus"></i> Lesson Plan
-      </a>
+      </a> --}}
     </div>
   </div>
-@else --}}
+@else 
   <div class="">
     <div class="row">
       <div class="d-flex justify-content-between">
@@ -223,9 +223,11 @@ use Carbon\Carbon;
                           <a href="{{ route('myexams.questionPaperTemplate',[$val->examination_id,'woa']) }}" class="btn btn-label-primary flex-fill w-100">
                             <small>{{ __('adminstaticword.Detail') }}</small>
                           </a>
+                          @if($val->start_time)
                           <a href="{{ route('teacher.myclass.completed.assignment_result', ['id' => $val->examination_id, 'routine_id' => $routine_id]) }}" class="btn btn-primary flex-fill w-100">
                             <small>Results</small>
                           </a>
+                          @endif
                         </div>
                     </div>
                 </div>
@@ -264,9 +266,11 @@ use Carbon\Carbon;
                       <a href="{{ route('myexams.questionPaperTemplate',[$quiz->examination_id,'woa']) }}" data-action="{{ route('teacher.lesson_plan.add_lesson_modal_view', ['routine_id' => $routine_id]) }}" class="btn btn-label-primary flex-fill w-100 side_modal_open"> 
                         <small>{{ __('adminstaticword.Detail') }}</small>
                       </a>
-                      <a href="{{ route('teacher.routine.post_quiz_review', ['routine_lesson_plan_session_id' => $session->routine_lesson_plan_session_id,'examination_lesson_plan_id' => $quiz->examination_lesson_plan_id]) }}" class="btn btn-primary flex-fill w-100">
-                        <small>Results</small>
-                      </a>
+                      @if($quiz->start_time)
+                        <a href="{{ route('teacher.routine.post_quiz_review', ['routine_lesson_plan_session_id' => $session->routine_lesson_plan_session_id,'examination_lesson_plan_id' => $quiz->examination_lesson_plan_id]) }}" class="btn btn-primary flex-fill w-100">
+                          <small>Results</small>
+                        </a>
+                      @endif
                     </div>
                   </div>
                 </div>
@@ -278,7 +282,7 @@ use Carbon\Carbon;
       @endforeach
     </div>
   </div>
-{{-- @endif --}}
+@endif
 @endsection
 @section('scripts')
 <script>

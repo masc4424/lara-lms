@@ -1,6 +1,11 @@
 @extends(view_teacher.'/layouts.master')
 @section('parent_url', $route_list)
 @section('parent_title', $parent_title)
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="{{route('teacher.assignments')}}" class="text-black">{{ __('adminstaticword.Assignment')}}</a>
+</li>
+@endsection
 @section('title', $title)
 @section('body')
 
