@@ -25,17 +25,17 @@ use Carbon\Carbon;
 </div>
 @php Session::forget('success'); @endphp
 @endif
-@if(!$routine_lesson_plan == 0)
+{{-- @if($routine_lesson_plan == 0)
   <div class="card text-center mb-2">
     <div class="card-body d-flex flex-column align-items-center justify-content-center">
       <h5>No lesson plans found.</h5>
       <img src="{{ asset('images/default/8961448_3973477 1.svg') }}" alt="No {{ __('adminstaticword.lessonplan') }} found" class="img-fluid mb-4" style="width: 100px;">
-      {{-- <a href="{{ route('teacher.lesson_plan.add_lesson', ['routine_id' => $routine_id]) }}" class="btn btn-primary">
+         <a href="{{ route('teacher.lesson_plan.add_lesson', ['routine_id' => $routine_id]) }}" class="btn btn-primary">
         <i class="fas fa-plus"></i> Lesson Plan
-      </a> --}}
+      </a>
     </div>
   </div>
-@else
+@else --}}
   <div class="">
     <div class="row">
       <div class="d-flex justify-content-between">
@@ -64,7 +64,7 @@ use Carbon\Carbon;
               Allocate Assignment
             </button>
           @endif
-          @if($session->partial_status !== 'c')
+          @if(!$session || $session->partial_status !== 'c')
             <a href="javascript:void(0)" class="btn bg-label-primary waves-effect waves-light form-open" data-action="{{route('teacher.myclass.lesson_plan.routine_incomplete', ['routine_id' => $routine_id])}}" data-title="Routine Partially Complete">
               {{ __('adminstaticword.Change') }} {{ __('adminstaticword.Comment') }}
             </a>
@@ -278,7 +278,7 @@ use Carbon\Carbon;
       @endforeach
     </div>
   </div>
-@endif
+{{-- @endif --}}
 @endsection
 @section('scripts')
 <script>
