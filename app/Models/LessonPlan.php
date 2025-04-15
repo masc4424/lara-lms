@@ -171,7 +171,7 @@ class LessonPlan extends Model
             $routine_lesson_plan_session_id
         ]);
 
-        //dd($sectionDetails);
+        // dd($sectionDetails);
 
         $data = DB::select("
             SELECT
@@ -280,7 +280,16 @@ class LessonPlan extends Model
                             'section_id' => $s->section_id,
                             'section_name' => $s->section_name
                         ];
-                    })->unique('section_id')->values()->all()
+                    })->unique('section_id')->values()->all(),
+                    'section_name' => implode(', ', array_column(
+                        collect($sectionDetails)->map(function ($s) {
+                            return [
+                                'section_id' => $s->section_id,
+                                'section_name' => $s->section_name
+                            ];
+                        })->unique('section_id')->values()->all(),
+                        'section_name'
+                    )),
                 ],
                 'question' => $questions
             ];
@@ -403,6 +412,15 @@ class LessonPlan extends Model
                     'section_name' => $s->section_name
                 ];
             })->unique('section_id')->values()->all(),
+            'section_name' => implode(', ', array_column(
+                collect($sectionDetails)->map(function ($s) {
+                    return [
+                        'section_id' => $s->section_id,
+                        'section_name' => $s->section_name
+                    ];
+                })->unique('section_id')->values()->all(),
+                'section_name'
+            )),
             'attempted_students_count' => count($attempted),
             'not_attempted_students_count' => count($not_attempted)
         ];

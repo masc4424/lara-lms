@@ -35,7 +35,11 @@ use Carbon\Carbon;
     </h4>
   </div>
   <div class="d-flex justify-content-between mx-4 mt-xl-n2">
-    <h6>{{ $details['date'] }} &bull; Student Responses &bull; <span class="text-primary"><b>{{ $details['section'] }} Sections</b></span></h6>
+    <h6>{{ $details['date'] }} &bull; Student Responses &bull; 
+      <span class="text-primary" data-bs-toggle="popover" data-bs-placement="right" data-bs-html="true" data-bs-content="<div style='display: flex; gap: 10px;'>{{ implode('</div><div>', explode(',', $details['section_name'])) }}</div>" data-bs-trigger="hover focus">
+        <b>{{ $details['section'] }} Sections</b>
+      </span>
+    </h6>
   </div>
   <div class="container">
     <ul class="nav nav-tabs" id="quizTabs">
