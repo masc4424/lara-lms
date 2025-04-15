@@ -896,9 +896,14 @@ class MyClassController extends Controller
       return view(view_teacher . '.myclass.add_lesson', $this->data);
   }
 
-  public function myclass_showModalLessonPlan_view(Request $request)
+  public function myclass_showModalLessonPlan_view(Request $request, $routine_id, $examination_id)
   {
-    $returnHTML = view(view_teacher.'.myclass.add_lesson_view_details')->render();
+    $this->data['routine_id'] = $routine_id;
+    $this->data['examination_id'] = $examination_id;
+
+    $this->data['lesson_details'] = LessonPlan::view_lesson_plan($routine_id, $examination_id);
+
+    $returnHTML = view(view_teacher.'.myclass.add_lesson_view_details', $this->data)->render();
     return response()->json(array('success' => true, 'html'=>$returnHTML) );        
   }
 

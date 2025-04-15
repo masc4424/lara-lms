@@ -263,7 +263,7 @@ use Carbon\Carbon;
                     <h6 class="card-title">{{ $quiz->name}}</h6>
                     <span class="mb-1"><i class="text-primary ti ti-book mb-1"></i> {{ $quiz->total_questions }} questions</span>
                     <div class="mt-2 d-flex gap-2 align-items-center">
-                      <a href="{{ route('myexams.questionPaperTemplate',[$quiz->examination_id,'woa']) }}" data-action="{{ route('teacher.lesson_plan.add_lesson_modal_view', ['routine_id' => $routine_id]) }}" class="btn btn-label-primary flex-fill w-100 side_modal_open"> 
+                      <a href="{{ route('myexams.questionPaperTemplate',[$quiz->examination_id,'woa']) }}" data-action="" class="btn btn-label-primary flex-fill w-100"> 
                         <small>{{ __('adminstaticword.Detail') }}</small>
                       </a>
                       @if($quiz->start_time)

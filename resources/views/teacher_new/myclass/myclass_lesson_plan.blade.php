@@ -208,8 +208,8 @@
                           <span class="mb-1"><i class="text-primary ti ti-book mb-1"></i> {{$val->total_marks}} marks</span>
                           <div class="mt-3">
                             <a href="javascript:void(0)" 
+                              data-action="{{ route('teacher.lesson_plan.add_lesson_modal_view', ['routine_id' => $routine_id, 'examination_id' => $val->examination_id]) }}" 
                               aria-controls="offcanvasEnd" 
-                              data-action="{{ route('teacher.lesson_plan.add_lesson_modal_view', ['routine_id' => $routine_id]) }}" 
                               class="btn bg-label-primary flex-fill w-100 side_modal_open">
                               <i class="ti ti-eye"></i> {{ __('adminstaticword.Detail') }}
                             </a>
@@ -250,7 +250,7 @@
                     <div class="mt-3">
                       <a href="javascript:void(0)" 
                         aria-controls="offcanvasEnd" 
-                        data-action="{{ route('teacher.lesson_plan.add_lesson_modal_view', ['routine_id' => $routine_id]) }}" 
+                        data-action="{{ route('teacher.lesson_plan.add_lesson_modal_view', ['routine_id' => $routine_id, 'examination_id' => $quiz->examination_id]) }}" 
                         class="btn bg-label-primary flex-fill w-100 side_modal_open">
                           View <i class="ti ti-eye"></i>
                       </a>
