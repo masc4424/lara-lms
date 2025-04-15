@@ -510,7 +510,7 @@ class LessonPlanController extends Controller
       $validator = Validator::make($request->all(), [
         'name' => 'required',
         'total_marks' => 'required',
-        'exam_review_by_student' => 'required',
+        // 'exam_review_by_student' => 'required',
       ]);
 
       // if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
@@ -571,7 +571,7 @@ class LessonPlanController extends Controller
     			'question_navigation'=>$request->input('question_navigation'),
     			
           'shuffle_question'=>'n',
-    			'exam_review_by_student'=>'n',
+    			// 'exam_review_by_student'=>'n',
 
           'have_grace_time'=>!empty($request->input('have_grace_time'))?$request->input('have_grace_time'):'off',
           'grace_time'=>(!empty($request->input('have_grace_time')) && $request->input('have_grace_time')=='on')?$request->input('grace_time'):null,
@@ -728,7 +728,7 @@ class LessonPlanController extends Controller
       $validator = Validator::make($request->all(), [
         'name' => 'required',
         'total_marks' => 'required',
-        'exam_review_by_student' => 'required',
+        // 'exam_review_by_student' => 'required',
       ]);
 
       // if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('examination_configuration_id','!=',$this->data['per_info']->examination_configuration_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
@@ -789,7 +789,7 @@ class LessonPlanController extends Controller
     			'question_navigation'=>$request->input('question_navigation'),
     			
           'shuffle_question'=>'n',
-    			'exam_review_by_student'=>'n',
+    			// 'exam_review_by_student'=>'n',
 
           'have_grace_time'=>!empty($request->input('have_grace_time'))?$request->input('have_grace_time'):'off',
           'grace_time'=>(!empty($request->input('have_grace_time')) && $request->input('have_grace_time')=='on')?$request->input('grace_time'):null,
