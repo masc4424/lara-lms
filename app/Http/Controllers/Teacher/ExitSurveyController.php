@@ -7,68 +7,25 @@ use Illuminate\Support\Facades\Gate;
 use App\Helpers\CourseStructureHelper;
 
 use App\Course;
+use App\Models\CourseSurvey;
+use App\Models\CourseSurveyAnswer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use DB;
 use Image;
-use App\CourseInclude;
-use App\WhatLearn;
-use App\CourseChapter;
-use App\RelatedCourse;
-use App\CourseClass;
-use App\Categories;
 use App\User;
-use App\Wishlist;
-use App\ReviewRating;
-use App\Question;
-use App\Announcement;
-use App\Order;
-use App\Answer;
 use App\Cart;
 use App\ReportReview;
-use App\SubCategory;
-use Session;
-use App\QuizTopic;
-use App\Quiz;
 use Auth;
-use Redirect;
-use App\BundleCourse;
-use App\CourseProgress;
-use App\Adsense;
-use App\Assignment;
-use App\Appointment;
-use App\BBL;
-use App\Meeting;
-use App\Currency;
 use Cookie;
 use Artesaos\SEOTools\Facades\SEOTools;
 use Artesaos\SEOTools\Facades\SEOMeta;
 use Artesaos\SEOTools\Facades\OpenGraph;
-use App\PlanSubscribe;
-use App\Setting;
-use App\Googlemeet;
-use App\JitsiMeeting;
-use App\RefundPolicy;
-use App\AcademicGroupModel;
-use App\AcademicStructModel;
-use App\CourseTemplateHeaderModel;
-use App\CourseTemplateModel;
-use App\CourseStructureModel;
-use App\CourseContentModel;
-use App\CourseStructureContentSessionModel;
-use App\SectionModel;
-use App\CourseUser;
-use App\CoursePageModel;
-use App\MediaTypeModel;
 use App\CourseStudentModel;
 use App\Models\PollSettingsModel;
 use App\Models\PollContentModel;
 use DataTables;
 use Validator;
-use App\UniversityProgramModel;
-use App\Terms;
-use App\Models\UniversityProgramCourseModel;
-use App\CommonModel;
 use App\Models\ActivityLog;
 
 use App\Helpers\ImageHelper;
@@ -76,11 +33,62 @@ use App\Helpers\ImageHelper;
 class ExitSurveyController extends Controller
 {
     
-  public function create(Request $request)
-  {
+//   public function create(Request $request, $id)
+//   {
 
-  	return view(view_teacher.'.course.exit_survey_create');
-  }
+//   	return view(view_teacher.'.course.exit_survey_create');
+//   }
+    public function create(Request $request, $id)
+    {
+        $survey = CourseSurvey::where('course_id', $id)->first();
+        if (!$survey) {
+            $survey = new CourseSurvey();
+            $survey->course_id = $id;
+            $survey->client_id = Auth::user()->client_id;
+            $survey->is_active = 1;
+            $survey->created_by = Auth::user()->id;
+            $survey->save();
+        }
+        
+        if ($request->isMethod('post')) {
+            $request->validate([
+                'options' => 'required|array|min:1',
+                'options.*' => 'required|string',
+                'marks' => 'required|array|min:1',
+                'marks.*' => 'required|numeric'
+            ]);
+            
+            CourseSurveyAnswer::where('course_survey_id', $survey->course_survey_id)->delete();
+            
+            $options = $request->input('options');
+            $marks = $request->input('marks');
+            
+            foreach ($options as $key => $option) {
+                $answer = new CourseSurveyAnswer();
+                $answer->course_survey_id = $survey->course_survey_id;
+                $answer->answer = $option;
+                $answer->weightage = $marks[$key];
+                $answer->ordering = $key + 1;
+                $answer->client_id = Auth::user()->client_id;
+                $answer->is_active = 1;
+                $answer->created_by = Auth::user()->id;
+                $answer->save();
+            }
+           
+            
+            return redirect()->route('teacher.course.exit_survey_add_question', $survey->course_survey_id)
+                ->with('success', 'Answer options saved successfully!');
+        }
+        
+        $answers = CourseSurveyAnswer::where('course_survey_id', $survey->course_survey_id)
+                    ->orderBy('ordering', 'asc')
+                    ->get();
+        
+        $this->data['survey'] = $survey;
+        $this->data['answers'] = $answers;
+        
+        return view(view_teacher.'.course.exit_survey_create', $this->data);
+    }
   public function addQuestion(Request $request)
   {
 
