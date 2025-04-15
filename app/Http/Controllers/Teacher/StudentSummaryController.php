@@ -144,7 +144,7 @@ class StudentSummaryController extends Controller
                 {
                   if($row->end_at)
                   {
-                    $btn = ' <a href="'.route("teacher.assessment",$row->assign_exam_teacher_student_id).'">
+                    $btn = '<a href="'.route('examination.evaluation_marking',$row->assign_exam_student_id).'">
                     <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Mark Now</button>
                     </a>';
                   }
@@ -155,19 +155,19 @@ class StudentSummaryController extends Controller
                 }
                 elseif($row->is_active == 'p')
                 {
-                  $btn = ' <a href="'.route("teacher.assessment",$row->assign_exam_teacher_student_id).'">
+                  $btn = ' <a href="'.route('examination.evaluation_marking',$row->assign_exam_student_id).'">
                   <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Mark Now</button>
                   </a>';
                 }
                 elseif($row->result_process_status == 'c')
                 {
-                  $btn = ' <a href="'.route("teacher.assessment",$row->assign_exam_teacher_student_id).'">
+                  $btn = ' <a href="'.route('examination.evaluation_marking',$row->assign_exam_student_id).'">
                   <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light">View Result</button>
                 </a>';
                 }
                 else
                 {
-                  $btn = ' <a href="'.route("teacher.assessment",$row->assign_exam_teacher_student_id).'">
+                  $btn = ' <a href="'.route('examination.evaluation_marking',$row->assign_exam_student_id).'">
                     <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light">Check Again</button>
                   </a>';
                 }

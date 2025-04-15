@@ -29,9 +29,7 @@ class ExaminationMarkingController extends Controller
     }
     $teacherId = Auth::User()->id;
     $assignExamStudentId = $id;
-
     ExaminationModel::checkGrammer($assignExamStudentId);
-
     $exam_method = AssignExamStudentModel::join('adm_tran_examination as e', 'e.examination_id', '=', 'adm_tran_assign_exam_student.examination_id')->where('adm_tran_assign_exam_student.assign_exam_student_id',$assignExamStudentId)->first('e.exam_method')->exam_method;
     if($exam_method == 'on') {
       $exam_summary = DB::table(function ($query) use($assignExamStudentId) {
@@ -328,21 +326,27 @@ class ExaminationMarkingController extends Controller
     $this->data['question_groups'] = $question_groups;
     $this->data['questions'] = $serial_questions;
     $this->data['assignExamStudentId'] = $assignExamStudentId; 
-    if (Auth::user()->user_type == 't') {
-      $data = DB::table('adm_tran_assign_exam_teacher_student')
-          ->where('assign_exam_teacher_student_id', $exam_summary->examination_id)
-          ->first();
-      if ($data) {
-        $exam_type_ = ($exam_summary->exam_type=='a') ? 'teacher.assignments.student_summary' : 'teacher.examination.student_summary';
-        $this->data['back_route'] = route($exam_type_, ['id' => $data->assign_exam_teacher_student_id]);
-      } else {
-        $exam_type_ = ($exam_summary->exam_type=='a') ? 'teacher.assignments' : 'teacher.examination.index';
-        $this->data['back_route'] = route($exam_type_);
+    if(url()->current() == url()->previous()) {
+      if (Auth::user()->user_type == 't') {
+        $data = DB::table('adm_tran_assign_exam_teacher_student')
+            ->where('assign_exam_teacher_student_id', $exam_summary->examination_id)
+            ->first();
+        if ($data) {
+          $exam_type_ = ($exam_summary->exam_type=='a') ? 'teacher.assignments.student_summary' : 'teacher.examination.student_summary';
+          $this->data['back_route'] = route($exam_type_, ['id' => $data->assign_exam_teacher_student_id]);
+        } else {
+          $exam_type_ = ($exam_summary->exam_type=='a') ? 'teacher.assignments' : 'teacher.examination.index';
+          $this->data['back_route'] = route($exam_type_);
+        }
       }
+      else {
+        $this->data['back_route'] = route('admin.index');
+      }
+    } else {
+      $this->data['back_route'] = url()->previous();
     }
-    else {
-      $this->data['back_route'] = route('admin.index');
-    }
+
+    
     if($request->ajax()) 
     {
       $formHtml = view('evaluation.marking_popup',$this->data)->render();
