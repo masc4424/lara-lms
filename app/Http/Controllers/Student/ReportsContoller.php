@@ -734,7 +734,12 @@ class ReportsContoller extends Controller
 
         // dd($result_my);
 
-        $this->data['result_my'] = $result_my[0];       
+        if (isset($result_my[0])) {
+            $this->data['result_my'] = $result_my[0];
+        } else {
+            $this->data['result_my'] = null;
+        }
+             
 
         if(count($result) > 0)
         {
