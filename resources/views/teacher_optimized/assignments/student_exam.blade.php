@@ -81,7 +81,17 @@
   </div>
 </div>
 
-<div class="card">
+<div class="d-inline-flex bg-light rounded overflow-hidden mb-3">
+  <a href="{{ route('teacher.assignments.student_summary', $id) }}" type="button" class="btn-sm px-4 py-2 border-none rounded-0 bg-label-primary text-white">
+    <i class="tf-icons ti ti-list"></i>
+  </a>
+
+  <button type="button" class="btn-sm px-4 py-2 border-none rounded-0 bg-primary text-white">
+    <img src="{{ asset('images/icons/12.png') }}" alt="certificate" class="img-fluid w-100">
+  </button>
+</div>
+
+<div class="card mt-3" id="image-view-section">
   <div class="card-datatable table-responsive">
     <table class="datatables-ajax table">
       <thead>
