@@ -666,11 +666,11 @@ class MyClassController extends Controller
       ->select(
           'e.name', 'e.examination_id', 
           'adm_mst_examination_lesson_plan.validity_type', 
-          'adm_mst_examination_lesson_plan.validity'
-          ,'adm_mst_examination_lesson_plan.examination_lesson_plan_id',
-          DB::raw('COUNT(eq.examination_question_id) as total_questions'), 
-          DB::raw('ROUND(ecd.total_marks) as total_marks'),
-          'elps.routine_lesson_plan_session_id'
+          'adm_mst_examination_lesson_plan.validity',
+          'adm_mst_examination_lesson_plan.examination_lesson_plan_id',
+          'elps.routine_lesson_plan_session_id',
+          DB::raw('COUNT(DISTINCT eq.examination_question_id) as total_questions'),  
+          DB::raw('ROUND(ecd.total_marks) as total_marks')
       )
       
       ->groupBy('e.examination_id')

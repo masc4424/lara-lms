@@ -78,7 +78,7 @@ use App\CourseTypeModel;
 use App\Models\ActivityLog;
 
 use App\Helpers\ImageHelper;
- 
+use ZipArchive;
 class BulkImportContoller extends Controller
 {
   public function index(Request $request) {
@@ -4422,16 +4422,50 @@ class BulkImportContoller extends Controller
       $this->data['slug'] = $slug;
 
       if ($request->isMethod('post')) {
-        $request->validate([
-          'file' => 'required|file|mimes:zip',
+        $validator = Validator::make($request->all(), [
+          'file' => 'required|file|mimes:zip|max:51200', // 50MB max
         ]);
+
+        $validator->after(function ($validator) use ($request) {
+          if ($request->hasFile('file')) {
+              $file = $request->file('file');
+              $zip = new ZipArchive;
+
+              if ($zip->open($file) === TRUE) {
+                  for ($i = 0; $i < $zip->numFiles; $i++) {
+                      $stat = $zip->statIndex($i);
+                      $sizeInMB = $stat['size'] / 1024 / 1024;
+                      if ($sizeInMB > 2) {
+                          $validator->errors()->add('file', 'Each file inside the ZIP must be less than 2MB.');
+                          break;
+                      }
+                  }
+                  $zip->close();
+              } else {
+                  $validator->errors()->add('file', 'Invalid ZIP file.');
+              }
+          }
+        });
+
+        if ($validator->fails()) {
+          if($request->ajax())
+          {
+            return response()->json([
+              'errors' => $validator->errors()->all()
+            ]);
+          }
+          else
+          {
+            return redirect()->back()->withErrors($validator)->withInput();
+          }
+        }
 
         $file = $request->file('file');
         
         $result = ImageHelper::extractImages($file);
 
         if (!$result) {
-            return response()->json(['error' => 'Failed to extract images.'], 500);
+          return response()->json(['error' => 'Failed to extract images.'], 500);
         }
 
         // Insert bulk import header record

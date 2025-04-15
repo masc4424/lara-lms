@@ -28,14 +28,22 @@ $(function () {
       // Add other Dropzone configurations as needed
       previewTemplate: previewTemplate,
       parallelUploads: 100,
-      maxFilesize: 5,
+      maxFilesize: 50,
       maxFiles: 1,
       addRemoveLinks: true,
       init: function() {
+        this.on("addedfile", function(file) {
+          if (file.type !== "application/zip" && file.name.slice(-4).toLowerCase() !== ".zip") {
+            this.removeFile(file);
+            toastr.error("Only ZIP files are allowed.");
+          }
+        });
+
         this.on("maxfilesexceeded", function(file) {
           this.removeFile(file);
           toastr.error("You can only upload one file.");          
         });
+        
       }
 
     });

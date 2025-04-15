@@ -85,7 +85,7 @@
     </li>
   @endif
 
-  <li class="menu-item {{ Nav::hasSegment('assignments', 2, 'active open') }}">
+  <li class="menu-item {{ Nav::hasSegment('assignments', 2, 'active open') }} {{ Nav::isResource('check-individual-paper/a') }}  {{ Nav::isResource('check-bulk-papers/a') }}">
     <a href="{{route('teacher.assignments')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-writing" aria-hidden="true"></i>
       <div data-i18n="{{__('adminstaticword.Assignments') }}">{{__('adminstaticword.Assignments') }}</div>

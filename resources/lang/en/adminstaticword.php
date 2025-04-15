@@ -1522,4 +1522,5 @@ return [
     'Markascomplete' => 'Mark as complete',
     'Comment' => 'Comment',
     'LeaderBoard' => 'Leaderboard',
+    'Calculated' => 'Calculated',
 ];

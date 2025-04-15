@@ -67,7 +67,17 @@ $exam_status = getLessonPlanexaminationStateForStudent($val->examination_id, $va
   <div class="border-1 card shadow-none">
       <div class="card-body">
           <div class="d-flex justify-content-between">
-            <span class="badge btn bg-label-info mb-2">{{ $val->validity_type == 'd' ? $val->validity. ' Days' : $val->validity. ' Hours' }}</span>
+            <span class="badge btn bg-label-info mb-2">
+              @php $duration_type = ""; @endphp
+              @if($val->validity_type == "m")
+                @php $duration_type = "Min(s)"; @endphp
+              @elseif($val->validity_type == "d")
+                @php $duration_type = "Day(s)"; @endphp
+              @elseif($val->validity_type == "h")
+                @php $duration_type = "Hours(s)"; @endphp
+              @endif
+              {{ $val->validity != null ? $val->validity : 0 }} {{$duration_type}}
+            </span>
           </div>
           <h6 class="card-title">{{$val->name}}</h6>
           <span class="text-black"><i class="ti ti-book mb-1 text-primary"></i> {{$val->total_questions}} questions</span>
