@@ -12,6 +12,7 @@ use DB;
 use Auth;
 use Redirect;
 use Session;
+use QuestionModel;
 use App\ExaminationResultDetailsModel;
 use App\AssignExamTeacherStudentModel;
 use App\Models\ActivityLog;
@@ -513,6 +514,4 @@ class StudentSummaryController extends Controller
       }
     }
   }
-  
-
 }

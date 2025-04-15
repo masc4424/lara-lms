@@ -101,9 +101,29 @@ $(function () {
     });   
   })
 
-  
-  
-
-  
-
+  $('.view-question').on('click', function() {
+    var title = $(this).data('title'),
+      ajaxFormUrl = $(this).data('route');
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: ajaxFormUrl,
+      dataType : "json",
+      beforeSend:function(){ 
+        $('.modal[data-id="commonModal"] .modal-title').html(title);
+        $('.modal[data-id="commonModal"] .modal-footer button').addClass('d-none');
+        $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="commonModal"]').modal('show');
+      },
+      success:function(data){
+        $('.modal[data-id="commonModal"] form').attr('action',data.action)
+        $('.modal[data-id="commonModal"] .modal-body').html(data.question_txt);
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });
+  });
 });

@@ -64,6 +64,32 @@ $(function () {
     $('.dataTables_length .form-select').removeClass('form-select-sm');
   }, 200);
 
+  $('.view-question').on('click', function() {
+    var title = $(this).data('title'),
+      ajaxFormUrl = $(this).data('route');
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: ajaxFormUrl,
+      dataType : "json",
+      beforeSend:function(){ 
+        $('.modal[data-id="commonModal"] .modal-title').html(title);
+        $('.modal[data-id="commonModal"] .modal-footer button').addClass('d-none');
+        $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="commonModal"]').modal('show');
+      },
+      success:function(data){
+        $('.modal[data-id="commonModal"] form').attr('action',data.action)
+        $('.modal[data-id="commonModal"] .modal-body').html(data.question_txt);
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });
+  });
+
   $(document).on('keyup change', '.marks-input', function () {
     let targetId = $(this).data('id'); // or use $(this).data('id') to make it dynamic per field
     let sum = 0;
