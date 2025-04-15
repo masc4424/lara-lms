@@ -51,7 +51,7 @@
 
 <div class="row justify-content-center1">
   <div class="col-md-2 mb-4">
-    <select id="sort_by" name="sort_by" class="form-select select2 search-data" data-allow-clear="true" data-placeholder="Sort By">
+    <select id="sort_by" name="sort_by" class="form-select select2 search-data" data-allow-clear="true" data-placeholder="Sort By" disabled="disabled">
       <option value="">Sort By</option>
       <option value="name_asc">Name -- A to Z</option>
       <option value="name_desc">Name -- Z to A</option>
@@ -60,7 +60,7 @@
     </select>
   </div>
   <div class="col-md-2 mb-4">
-    <select id="section" name="section" class="form-select select2 search-data" data-allow-clear="true" data-placeholder="Section (All)">
+    <select id="section" name="section" class="form-select select2 search-data" data-allow-clear="true" data-placeholder="Section (All)" disabled="disabled">
       <option value="">Section (All)</option>
       @foreach($sections as $section)
       <option value="{{$section->section_id}}">{{$section->name}}</option>
@@ -68,7 +68,7 @@
     </select>
   </div>
   <div class="col-md-2 mb-4">
-    <select id="status" name="status" class="form-select select2 search-data" data-allow-clear="true" data-placeholder="Status">
+    <select id="status" name="status" class="form-select select2 search-data" data-allow-clear="true" data-placeholder="Status" disabled="disabled">
       <option value="">Status</option>
       <option value="m">Marked</option>
       <option value="um">Unmarked</option>
@@ -85,9 +85,9 @@
 
 <div class="card mt-3">
   <div class="card-datatable table-responsive">
-    <table class="datatables-basic table">
+    <table class="datatables-basic table" data-edit-button="{{route('teacher.checkEditBulkPapers',[$exam_details->exam_type,$id])}}">
       <thead>
-        <tr>
+        <tr>  
           <th>STUDENT</th>
           <th>TOTAL</th>
           @foreach($questions as $key => $question)
@@ -98,20 +98,28 @@
         </tr>
       </thead>
       <tbody>
+        @foreach($students_given_exam as $key => $value)
         <tr>
           <td>
             <div class="d-flex align-items-center">
-              <img src="{{ asset('images/default/user.png') }}" alt="Avatar" class="rounded-circle me-2" width="32" height="32">
+              @if(!empty($value['student_image']) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$value['student_image']))
+                <img src="{{AWS_PATH_SHOW}}/profile_img/{{$value->student_image}}" alt="user-avatar" class="rounded-circle me-2"  width="32" height="32">
+              @else
+              <img src="{{ Avatar::create($value['student_name'])->toBase64() }}" alt="user-avatar" class="rounded-circle me-2"  width="32" height="32">
+              @endif
               <div>
-                <strong>Aman Verma</strong><br>
-                <small class="text-muted">ATC001</small>
+                <strong>{{$value['student_name']}}</strong><br>
+                <small class="text-muted">{{$value['student_id']}}</small>
               </div>
             </div>
           </td>
-          <td>0/80</td>
-          <td>0/15</td>
-          <td>0/15</td>
+          <td>{{formatNumber($value['total_marks_obtain'])}}/{{formatNumber($value['total_question_weightage'])}}</td>
+          @foreach($questions as $key => $question)
+          @php $marks_obtain = 'marks_obtain_'.$question->question_id; $question_weightage = 'question_weightage_'.$question->question_id; @endphp
+          <td>{{formatNumber($value[$marks_obtain])}}/{{formatNumber($value[$question_weightage])}}</td>
+          @endforeach
         </tr>
+        @endforeach
       </tbody>
     </table>
   </div>
@@ -125,5 +133,5 @@ var page = "{{__('adminstaticword.Examination')}}",
     ajaxUrl = "{{route('teacher.assignments.student_summary',$id)}}",
     ajaxUpdateStatusUrl = "";
 </script>
-<script src='{{asset(theme."assets/page/teacher/assignment_student.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/teacher/check_bulk_papers.js?v=".time())}}'></script>
 @endsection

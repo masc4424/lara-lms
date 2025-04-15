@@ -3,16 +3,18 @@
 $(function () {
   var dt_basic_table = $('.datatables-basic'),
     dt_basic;
+    
 
   // DataTable with buttons
   // --------------------------------------------------------------------
 
-  if (dt_basic_table.length) {
+  if ($(dt_basic_table).length) {
+    var btnEditUrl = $(dt_basic_table).data('edit-button');
     dt_basic = dt_basic_table.DataTable({
       order: [[1, 'desc']],
       scrollX: true,
       dom:
-        '<"card-header row align-items-center mb-2"<"col-md-6 d-flex justify-content-start"f><"col-md-6 dt-action-buttons text-end"B>>' +
+        '<"mb-2 mt-3 mx-2 row"<"col-md-6 d-flex justify-content-start"f><"col-md-6 dt-action-buttons text-end"B>>' +
         't<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
       displayLength: 10,
       lengthMenu: [10, 25, 50, 75, 100, 200],
@@ -20,13 +22,14 @@ $(function () {
         searchPlaceholder: "Search student here",
       },
       searching: true,
+      paging:false,
+      ordering:false,
       buttons: [
         {
           className: 'btn btn-label-primary btn-sm',
           text: '<i class="ti ti-pencil me-sm-1"></i>',
           action: function(e, dt, node, config) {
-            var id = window.location.pathname.split('/').pop();
-            window.location.href = '/teacher/assignments/edit_student_summary/' + id;
+            window.location.href = btnEditUrl
           }
         },
       ],
