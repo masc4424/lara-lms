@@ -100,6 +100,16 @@ $(function () {
     $('.calculated-marks-input[data-id="' + targetId + '"]').html(sum);
   });
 
+  $('#validation-form-1').validate({
+    errorPlacement: function(error, element) {
+      if (element.closest('.input-group').length) {
+        error.insertAfter(element.closest('.input-group'));
+      } else {
+        error.insertAfter(element);
+      }
+    }
+  });
+
   $('#validation-form-1').on('submit', function(e) {
     e.preventDefault(); // Prevent default first
     let isValid = true;
