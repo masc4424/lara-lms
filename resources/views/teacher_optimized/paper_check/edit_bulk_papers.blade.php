@@ -121,8 +121,8 @@
               </div>
             </td>
             <td>
-              <div class="input-group w-px-150">
-                <input type="number" class="form-control form-control-sm border-end-0 total-marks-input" data-id="{{$value['assign_exam_student_id']}}" value="{{formatNumber($value['total_marks_obtain'])}}" placeholder="0">
+              <div class="input-group" style="width:125px">
+                <input type="number" class="form-control form-control-sm border-end-0 total-marks-input w-px-75" data-id="{{$value['assign_exam_student_id']}}" value="{{formatNumber($value['total_marks_obtain'])}}"  step="any" min="0" max="{{formatNumber($value['total_question_weightage'])}}" placeholder="0">
                 <span class="input-group-text text-black total-marks-input-txt"  data-id="{{$value['assign_exam_student_id']}}">/{{formatNumber($value['total_question_weightage'])}}</span>
               </div>
             </td>
@@ -134,8 +134,8 @@
               <input type="hidden" name="student_marks[{{$key}}][questions][{{$key2}}][question_id]" value="{{$question->question_id}}" />
               <input type="hidden" name="student_marks[{{$key}}][questions][{{$key2}}][question_type]" value="{{$question->question_type_id}}" />
               <input type="hidden" name="student_marks[{{$key}}][questions][{{$key2}}][question_weightage]" value="{{$value[$question_weightage]}}" />
-              <div class="input-group w-px-150">
-                <input type="number" class="form-control form-control-sm border-end-0 marks-input" name="student_marks[{{$key}}][questions][{{$key2}}][question_marks]" data-id="{{$value['assign_exam_student_id']}}" value="{{formatNumber($value[$marks_obtain])}}" step="any" min="0" max="{{formatNumber($value[$question_weightage])}}" placeholder="0">
+              <div class="input-group" style="width:125px">
+                <input type="number" class="form-control form-control-sm border-end-0 marks-input w-px-75" name="student_marks[{{$key}}][questions][{{$key2}}][question_marks]" data-id="{{$value['assign_exam_student_id']}}" value="{{formatNumber($value[$marks_obtain])}}" step="any" min="0" max="{{formatNumber($value[$question_weightage])}}" placeholder="0">
                 <span class="input-group-text">/{{formatNumber($value[$question_weightage])}}</span>
               </div>
             </td>
