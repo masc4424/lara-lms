@@ -325,26 +325,37 @@ class ExaminationMarkingController extends Controller
       //dd($serial_questions);
     $this->data['question_groups'] = $question_groups;
     $this->data['questions'] = $serial_questions;
-    $this->data['assignExamStudentId'] = $assignExamStudentId; 
-    if(url()->current() == url()->previous()) {
-      if (Auth::user()->user_type == 't') {
-        $data = DB::table('adm_tran_assign_exam_teacher_student')
-            ->where('assign_exam_teacher_student_id', $exam_summary->examination_id)
-            ->first();
-        if ($data) {
-          $exam_type_ = ($exam_summary->exam_type=='a') ? 'teacher.assignments.student_summary' : 'teacher.examination.student_summary';
-          $this->data['back_route'] = route($exam_type_, ['id' => $data->assign_exam_teacher_student_id]);
-        } else {
-          $exam_type_ = ($exam_summary->exam_type=='a') ? 'teacher.assignments' : 'teacher.examination.index';
-          $this->data['back_route'] = route($exam_type_);
-        }
-      }
-      else {
-        $this->data['back_route'] = route('admin.index');
-      }
-    } else {
-      $this->data['back_route'] = url()->previous();
+    $this->data['assignExamStudentId'] = $assignExamStudentId;
+    if(url()->current() != url()->previous())
+    {
+      Session::put('exam_marking_back_url',url()->previous());
     }
+    $exam_marking_back_url = Session::get('exam_marking_back_url');
+    if(!empty($exam_marking_back_url)) {
+      $this->data['back_route'] = $exam_marking_back_url;
+    } else {
+      $this->data['back_route'] = route('admin.index');
+    }
+    
+    // if(url()->current() == url()->previous()) {
+    //   if (Auth::user()->user_type == 't') {
+    //     $data = DB::table('adm_tran_assign_exam_teacher_student')
+    //         ->where('assign_exam_teacher_student_id', $exam_summary->examination_id)
+    //         ->first();
+    //     if ($data) {
+    //       $exam_type_ = ($exam_summary->exam_type=='a') ? 'teacher.assignments.student_summary' : 'teacher.examination.student_summary';
+    //       $this->data['back_route'] = route($exam_type_, ['id' => $data->assign_exam_teacher_student_id]);
+    //     } else {
+    //       $exam_type_ = ($exam_summary->exam_type=='a') ? 'teacher.assignments' : 'teacher.examination.index';
+    //       $this->data['back_route'] = route($exam_type_);
+    //     }
+    //   }
+    //   else {
+    //     $this->data['back_route'] = route('admin.index');
+    //   }
+    // } else {
+    //   $this->data['back_route'] = url()->previous();
+    // }
 
     
     if($request->ajax()) 
