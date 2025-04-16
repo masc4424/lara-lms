@@ -719,21 +719,34 @@ class MyClassController extends Controller
     $this->data['PopQuiz'] = $pop_quizzes;
     $this->data['assesment'] = $assessments;
 
+    $this->data['teacher_lesson_plan_course_session_id'] = DB::table('adm_mst_routine_lesson_plan_session')
+      ->where('routine_id', $routine_id)
+      ->value('teacher_lesson_plan_course_session_id');
+
+    $this->data['course_id'] = DB::table('adm_tran_routine')
+      ->where('routine_id', $routine_id)
+      ->value('course_id');
+
     //dd($this->data);
 
     return view(view_student.'.myclass.completed_lesson_plan',$this->data);  
   }
 
-  public function view_leaderboard(Request $request, $routine_id)
+  public function view_leaderboard(Request $request, $course_id, $tlpcs_id)
   {
+    $this->data['course_id'] = $course_id;
     
-    $this->data['session'] = RoutineLessonPlanSession::where('client_id', Auth::user()->client_id)->where('routine_id', $routine_id)->first();
+    $this->data['teacher_lesson_plan_course_session_id'] = $tlpcs_id;
+
+    $this->data['routine_id'] = DB::table('adm_mst_routine_lesson_plan_session')->where('teacher_lesson_plan_course_session_id', $tlpcs_id)->value('routine_id');
+    
+    $this->data['course_title'] = DB::table('courses')->where('id', $course_id)->value('title');
+
+    $this->data['lesson_details'] = LessonPlan::view_leaderboard($course_id, $tlpcs_id);
+
     $this->data['title'] = 'My Classes';
     $this->data['parent_title'] = __('adminstaticword.Routine');
     $this->data['route_list'] = route('routine.index');
-    $this->data['routine_id'] = $routine_id;
-
-    //dd($this->data);
 
     return view(view_student.'.myclass.view_leaderboard',$this->data);  
   }
