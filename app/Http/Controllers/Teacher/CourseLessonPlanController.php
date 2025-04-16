@@ -37,6 +37,10 @@ class CourseLessonPlanController extends Controller
 {
   public function lessonPlan(Request $request, $id)
   {
+    if(!permissionCheck(['teacher_course_lesson_plan','All Permission']))
+    {
+      return redirect()->back()->withErrors(trans('flash.NoPermission'));
+    }
     $this->data['lesson_plans'] = DB::table('adm_tran_teacher_lesson_plan_course as tlpc')
       ->join('adm_mst_courses as mst_courses', 'mst_courses.mst_courses_id', '=', 'tlpc.mst_courses_id') 
       ->join('courses', 'courses.mst_courses_id', '=', 'mst_courses.mst_courses_id')

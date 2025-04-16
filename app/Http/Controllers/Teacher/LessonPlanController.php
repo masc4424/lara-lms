@@ -47,6 +47,10 @@ class LessonPlanController extends Controller
 {
   public function index(Request $request)
   {
+    if(!permissionCheck(['lesson_plan_list','All Permission']))
+    {
+      return redirect()->back()->withErrors(trans('flash.NoPermission'));
+    }
     $this->data['courses'] = DB::table('adm_tran_teacher_lesson_plan_course as lp')
         ->join('adm_mst_courses as mc', 'lp.mst_courses_id', '=', 'mc.mst_courses_id')
         ->leftJoin('adm_tran_teacher_lesson_plan_course_session as ls', 'lp.teacher_lesson_plan_course_id', '=', 'ls.teacher_lesson_plan_course_id')
@@ -68,6 +72,7 @@ class LessonPlanController extends Controller
   
   public function course_select(Request $request)
   {
+    
     if ($request->isMethod('post')) {
       $request->validate([
         'mst_courses_id' => 'required',
@@ -88,13 +93,20 @@ class LessonPlanController extends Controller
       
       return redirect()->route('teacher.lesson_plan.lesson_plan_index', ['mst_courses_id' => $request->mst_courses_id]);
     }
-    
+    if(!permissionCheck(['lesson_plan_choose_course','All Permission']))
+    {
+      return redirect()->back()->withErrors(trans('flash.NoPermission'));
+    }
     $this->data['course_list'] = MstCourse::all();
     return view(view_teacher.'.lesson_plan.course_selection', $this->data);
   }
 
   public function lesson_plan_index(Request $request, $mst_courses_id)
   {
+    if(!permissionCheck(['lesson_plan_view_plan','All Permission']))
+    {
+      return redirect()->back()->withErrors(trans('flash.NoPermission'));
+    }
     $this->data['course'] = MstCourse::where('mst_courses_id', $mst_courses_id)->first();
 
     $this->data['lesson_plans'] = DB::table('adm_tran_teacher_lesson_plan_course as tlc')
@@ -231,6 +243,10 @@ class LessonPlanController extends Controller
           return redirect()->back()->with('error', 'Error creating lesson plan: ' . $e->getMessage());
       }
     } else {
+        if(!permissionCheck(['lesson_plan_create','All Permission']))
+        {
+          return redirect()->back()->withErrors(trans('flash.NoPermission'));
+        }
         // $this->data['cos'] = CoModel::where('client_id', Auth::user()->client_id)->where('mst_courses_id', $mst_courses_id)->get(['co_id', 'name']);
         $this->data['cos'] = DB::table('adm_mst_co as co')
           ->leftJoin('adm_mst_co_blooms_taxonomy as co_blooms','co_blooms.co_id','co.co_id')
@@ -344,6 +360,10 @@ class LessonPlanController extends Controller
           return redirect()->back()->with('error', 'Error updating lesson plan: ' . $e->getMessage());
       }
     } else {
+        if(!permissionCheck(['lesson_plan_edit','All Permission']))
+        {
+          return redirect()->back()->withErrors(trans('flash.NoPermission'));
+        }
         $this->data['lesson_plan'] = LessonPlan::where('lesson_plan_id', $id)->first();
         $this->data['lesson_plan_units'] = LessonPlanUnits::where('lesson_plan_id', $id)->get();
         $this->data['lesson_plan_blooms_taxonomy'] = LessonPlanBloomsTaxonomy::where('lesson_plan_id', $id)->get();
@@ -398,6 +418,10 @@ class LessonPlanController extends Controller
 
   public function viewdetailsLessonPlan(Request $request, $mst_courses_id, $lesson_plan_id)
   {
+    if(!permissionCheck(['lesson_plan_view_details','All Permission']))
+    {
+      return redirect()->back()->withErrors(trans('flash.NoPermission'));
+    }
     $this->data['course'] = MstCourse::where('mst_courses_id', $mst_courses_id)->first();
     $this->data['lesson_plan'] = LessonPlan::find($lesson_plan_id);
     $this->data['lesson_plan_units_blooms'] = DB::table('adm_tran_lesson_plan_units as atlp')
