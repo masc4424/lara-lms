@@ -42,7 +42,6 @@
 </div>
 <div id="wizard-validation" class="bs-stepper linear">
     <div class="bs-stepper-header">
-        <!-- Steps -->
         <div class="step" data-target="#account-details-validation">
             <button type="button" class="step-trigger" aria-selected="true">
                 <span class="bs-stepper-circle">1</span>
@@ -74,44 +73,80 @@
     </div>
 
     <div class="bs-stepper-content">
-        <div id="questions-wrapper" data-count="{{ count(range(1, 4)) }}">
-            @foreach(range(1, 4) as $i)
-            <div class="question-item">
-                <div class="row align-items-start">
-                    <!-- Question input -->
-                    <div class="col-md-6 mb-3">
-                        <label for="question_{{ $i }}" class="form-label">Q{{ $i }}</label>
-                        <input type="text" id="question_{{ $i }}" name="questions[]" class="form-control" placeholder="Enter your question" value="Q{{ $i }} sample question text">
-                    </div>
+        <div class="container py-4">
+            <form action="{{ route('teacher.course.exit_survey_add_question', $survey->course_survey_id) }}" method="POST" id="questionForm">
+                @csrf
+                <input type="hidden" name="survey_id" value="{{ $survey->course_survey_id }}">
+                
+                <div id="questions-wrapper" data-count="{{ count($questions) > 0 ? count($questions) : 4 }}">
+                    @if(count($questions) > 0)
+                        @foreach($questions as $index => $question)
+                            <div class="question-item">
+                                <div class="row align-items-start">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="question_{{ $index + 1 }}" class="form-label">Q{{ $index + 1 }}</label>
+                                        <input type="text" id="question_{{ $index + 1 }}" name="questions[]" class="form-control" placeholder="Enter your question" value="{{ $question->question }}">
+                                    </div>
 
-                    <!-- COs and Remove button -->
-                    <div class="col-md-6 mb-3">
-                        <label class="form-label">COs</label>
-                        <div class="d-flex gap-2">
-                            <select name="cos_{{ $i }}[]" class="form-select select2 co-select flex-grow-1" multiple>
-                                <option value="CO1" selected>CO1</option>
-                                <option value="CO2">CO2</option>
-                                <option value="CO3" selected>CO3</option>
-                                <option value="CO4" selected>CO4</option>
-                                <option value="CO5" selected>CO5</option>
-                            </select>
-                            <button type="button" class="btn bg-label-secondary rounded-circle p-2 text-black remove-question">
-                                <i class="ti ti-x"></i>
-                            </button>
-                        </div>
-                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">COs</label>
+                                        <div class="d-flex gap-2">
+                                            <select name="cos_{{ $index + 1 }}[]" multiple class="form-control co-select select2">
+                                                @foreach ($co_list as $co)
+                                                    <option value="{{ $co->co_id }}"
+                                                        @if(isset($question->cos) && in_array($co->co_id, $question->cos)) selected @endif>
+                                                        {{ $co->co_name }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
+
+                                            <button type="button" class="btn bg-label-secondary rounded-circle p-2 text-black remove-question">
+                                                <i class="ti ti-x"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    @else
+                        @foreach(range(1, 4) as $i)
+                            <div class="question-item">
+                                <div class="row align-items-start">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="question_{{ $i }}" class="form-label">Q{{ $i }}</label>
+                                        <input type="text" id="question_{{ $i }}" name="questions[]" class="form-control" placeholder="Enter your question" value="">
+                                    </div>
+
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">COs</label>
+                                        <div class="d-flex gap-2">
+                                            <select name="cos_{{ $i }}[]" class="form-select select2 co-select flex-grow-1" multiple>
+                                                @foreach($co_list as $co)
+                                                    <option value="{{ $co->co_id }}">{{ $co->co_name }}</option>
+                                                @endforeach
+                                            </select>
+                                            <button type="button" class="btn bg-label-secondary rounded-circle p-2 text-black remove-question">
+                                                <i class="ti ti-x"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    @endif
                 </div>
-            </div>
-            @endforeach
-        </div>
 
-        <a type="button" class="btn text-primary mt-2" id="add-question-btn">Add Question</a>
+                <a href="javascript:void(0);" class="btn text-primary p-0 mt-3" id="add-question-btn">
+                    Add Question
+                </a>
+                
+                <div class="d-flex justify-content-end mt-4">
+                    <button type="button" class="btn btn-outline-primary me-2" onclick="window.history.back()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
     </div>
-   
-</div>
-<div class="d-flex justify-content-end mt-4">
-    <button class="btn btn-outline-primary me-2">Cancel</button>
-    <a href="{{ route('teacher.course.exit_survey_settings') }}" class="btn btn-primary">Save</a>
 </div>
 @endsection
 

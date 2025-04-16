@@ -9,6 +9,10 @@ use App\Helpers\CourseStructureHelper;
 use App\Course;
 use App\Models\CourseSurvey;
 use App\Models\CourseSurveyAnswer;
+use App\Models\CourseSurveySettings;
+use App\Models\CourseSurveyQuestion;
+use App\Models\CourseSurveyQuestionCos;
+use App\QuestionTaggingModel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use DB;
@@ -32,12 +36,7 @@ use App\Helpers\ImageHelper;
 
 class ExitSurveyController extends Controller
 {
-    
-//   public function create(Request $request, $id)
-//   {
 
-//   	return view(view_teacher.'.course.exit_survey_create');
-//   }
     public function create(Request $request, $id)
     {
         $survey = CourseSurvey::where('course_id', $id)->first();
@@ -49,56 +48,222 @@ class ExitSurveyController extends Controller
             $survey->created_by = Auth::user()->id;
             $survey->save();
         }
-        
+
         if ($request->isMethod('post')) {
-            $request->validate([
+            $validator = Validator::make($request->all(), [
                 'options' => 'required|array|min:1',
                 'options.*' => 'required|string',
                 'marks' => 'required|array|min:1',
                 'marks.*' => 'required|numeric'
             ]);
-            
-            CourseSurveyAnswer::where('course_survey_id', $survey->course_survey_id)->delete();
-            
-            $options = $request->input('options');
-            $marks = $request->input('marks');
-            
-            foreach ($options as $key => $option) {
-                $answer = new CourseSurveyAnswer();
-                $answer->course_survey_id = $survey->course_survey_id;
-                $answer->answer = $option;
-                $answer->weightage = $marks[$key];
-                $answer->ordering = $key + 1;
-                $answer->client_id = Auth::user()->client_id;
-                $answer->is_active = 1;
-                $answer->created_by = Auth::user()->id;
-                $answer->save();
+
+            if ($validator->fails()) {
+                return response()->json([
+                    'errors' => $validator->errors()->all()
+                ], 422);
             }
-           
-            
-            return redirect()->route('teacher.course.exit_survey_add_question', $survey->course_survey_id)
+
+            DB::beginTransaction();
+
+            try {
+                CourseSurveyAnswer::where('course_survey_id', $survey->course_survey_id)->delete();
+
+                $options = $request->input('options');
+                $marks = $request->input('marks');
+
+                foreach ($options as $key => $option) {
+                    CourseSurveyAnswer::create([
+                        'course_survey_id' => $survey->course_survey_id,
+                        'answer' => $option,
+                        'weightage' => $marks[$key],
+                        'ordering' => $key + 1,
+                        'client_id' => Auth::user()->client_id,
+                        'is_active' => 1,
+                        'created_by' => Auth::user()->id
+                    ]);
+                }
+
+                ActivityLog::create_activity_log('create', 'course exit survey answers', $survey->course_survey_id);
+
+                DB::commit();
+
+                return redirect()->route('teacher.course.exit_survey_add_question', $survey->course_survey_id)
                 ->with('success', 'Answer options saved successfully!');
+            } catch (\Throwable $e) {
+                DB::rollBack();
+        
+                return redirect()->back()
+                    ->withErrors(['An error occurred while saving survey answers.', $e->getMessage()]);
+            }
         }
-        
+
         $answers = CourseSurveyAnswer::where('course_survey_id', $survey->course_survey_id)
-                    ->orderBy('ordering', 'asc')
-                    ->get();
-        
+            ->orderBy('ordering', 'asc')
+            ->get();
+
         $this->data['survey'] = $survey;
         $this->data['answers'] = $answers;
-        
-        return view(view_teacher.'.course.exit_survey_create', $this->data);
+
+        return view(view_teacher . '.course.exit_survey_create', $this->data);
     }
-  public function addQuestion(Request $request)
-  {
 
-  	return view(view_teacher.'.course.exit_survey_add_question');
-  }
-  public function settings(Request $request)
-  {
+    public function addQuestion(Request $request, $id)
+    {
+        $survey = CourseSurvey::findOrFail($id);
 
-  	return view(view_teacher.'.course.exit_survey_settings');
-  }
+        if ($request->isMethod('post')) {
+            $validator = Validator::make($request->all(), [
+                'questions' => 'required|array|min:1',
+                'questions.*' => 'required|string',
+            ]);
+
+            if ($validator->fails()) {
+                return response()->json([
+                    'errors' => $validator->errors()->all()
+                ], 422);
+            }
+
+            DB::beginTransaction();
+
+            try {
+                CourseSurveyQuestion::where('course_survey_id', $survey->course_survey_id)->delete();
+
+                $questions = $request->input('questions');
+
+                foreach ($questions as $key => $questionText) {
+                    $ordering = $key + 1;
+
+                    $question = CourseSurveyQuestion::create([
+                        'course_survey_id' => $survey->course_survey_id,
+                        'question' => $questionText,
+                        'ordering' => $ordering,
+                        'client_id' => Auth::user()->client_id,
+                        'is_active' => 1,
+                        'created_by' => Auth::user()->id
+                    ]);
+
+                    $cosKey = "cos_" . $ordering;
+
+                    if ($request->has($cosKey)) {
+                        $cos = $request->input($cosKey);
+
+                        foreach ($cos as $coIndex => $coId) {
+                            CourseSurveyQuestionCos::create([
+                                'course_survey_question_id' => $question->course_survey_question_id,
+                                'co_id' => $coId,
+                                'ordering' => $coIndex + 1,
+                                'client_id' => Auth::user()->client_id,
+                                'is_active' => 1,
+                                'created_by' => Auth::user()->id
+                            ]);
+                        }
+                    }
+                }
+
+                ActivityLog::create_activity_log('create', 'course survey questions', $survey->course_survey_id);
+
+                DB::commit();
+
+                return redirect()->route('teacher.course.exit_survey_settings', $survey->course_survey_id)
+                ->with('success', 'Survey questions saved successfully!');
+            }
+            catch (\Throwable $e) {
+                DB::rollBack();
+        
+                return redirect()->back()
+                    ->withErrors(['An error occurred while saving survey answers.', $e->getMessage()]);
+            }
+        }
+        
+
+        // GET method handling
+        $questions = CourseSurveyQuestion::where('course_survey_id', $survey->course_survey_id)
+            ->orderBy('ordering', 'asc')
+            ->get();
+
+        foreach ($questions as $question) {
+            $question->cos = DB::table('adm_tran_course_survey_question_cos')
+                ->where('course_survey_question_id', $question->course_survey_question_id)
+                ->pluck('co_id')
+                ->toArray();
+        }
+
+        $this->data['co_list'] = QuestionTaggingModel::getQuestionCoTagging();
+        $this->data['survey'] = $survey;
+        $this->data['questions'] = $questions;
+
+        return view(view_teacher . '.course.exit_survey_add_question', $this->data);
+    }
+    public function settings(Request $request, $id = null)
+    {
+        if ($id) {
+            $survey = CourseSurvey::findOrFail($id);
+        } else {
+            $course_id = session('course_id');
+            if (!$course_id) {
+                return redirect()->route('teacher.dashboard')->with('error', 'Course ID not found in session.');
+            }
+            $survey = CourseSurvey::where('course_id', $course_id)->firstOrFail();
+        }
+        
+        if ($request->isMethod('post')) {
+            $validator = Validator::make($request->all(), [
+                'start_time' => 'required|date_format:d-m-Y H:i',
+                'end_at' => 'nullable|date_format:d-m-Y H:i|after:start_time',
+            ]);
+    
+            if ($validator->fails()) {
+                return redirect()->back()
+                    ->withErrors($validator)
+                    ->withInput();
+            }
+    
+            DB::beginTransaction();
+    
+            try {
+                CourseSurveySettings::where('course_survey_id', $survey->course_survey_id)->delete();
+                
+                $startTime = \Carbon\Carbon::createFromFormat('d-m-Y H:i', $request->input('start_time'))->format('Y-m-d H:i:s');
+                $endTime = null;
+                if ($request->filled('end_at')) {
+                    $endTime = \Carbon\Carbon::createFromFormat('d-m-Y H:i', $request->input('end_at'))->format('Y-m-d H:i:s');
+                }
+                
+                CourseSurveySettings::create([
+                    'course_survey_id' => $survey->course_survey_id,
+                    'start_time' => $startTime,
+                    'end_time' => $endTime,
+                    'is_downloaded' => $request->has('is_downloaded') ? 1 : 0,
+                    'client_id' => Auth::user()->client_id,
+                    'is_active' => 1,
+                    'created_by' => Auth::user()->id
+                ]);
+    
+                DB::select('CALL prepare_exam_through_course_survey(?)', [$survey->course_survey_id]);
+    
+                ActivityLog::create_activity_log('create', 'course survey settings', $survey->course_survey_id);
+                
+                DB::commit();
+                
+                return redirect()->route('teacher.course.exit_survey_settings', $survey->course_survey_id)
+                    ->with('success', 'Survey settings saved successfully!');
+                    
+            } catch (\Throwable $e) {
+                DB::rollBack();
+                
+                return redirect()->back()
+                    ->withErrors(['An error occurred while saving survey settings.', $e->getMessage()])
+                    ->withInput();
+            }
+        }
+        
+        $settings = CourseSurveySettings::where('course_survey_id', $survey->course_survey_id)->first();
+        
+        $this->data['survey'] = $survey;
+        $this->data['row'] = $settings;
+        
+        return view(view_teacher . '.course.exit_survey_settings', $this->data);
+    }
   public function hide_response(Request $request)
   {
 
