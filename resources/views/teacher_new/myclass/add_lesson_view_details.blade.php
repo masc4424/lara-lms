@@ -6,7 +6,8 @@
 </div>
 <h6 class="mx-4 mt-xl-n3 fw-light">
   {{ $lesson_details->total_questions }} Questions &bull;
-  Valid for {{ $lesson_details->validity }} {{ $lesson_details->validity_type }} &bull;
+  {{-- Valid for --}}
+  {{ $lesson_details->validity }} {{ $lesson_details->validity_type }} &bull;
   {{ $lesson_details->marks }} marks
 </h6>
 
