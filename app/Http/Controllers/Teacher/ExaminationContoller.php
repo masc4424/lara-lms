@@ -193,7 +193,7 @@ class ExaminationContoller extends Controller
         {
           if (permissionCheck(['teacher_examinaton_list_resume_button','All Permission'])) {
 
-            $btn = '<a href="'.route("teacher.examination.student_summary",$row->examination_id).'">
+            $btn = '<a href="'.route('teacher.checkIndividualPaper',['e',$row->examination_id]).'">
 
             <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Check Now</button>
 
@@ -205,7 +205,7 @@ class ExaminationContoller extends Controller
         {
           if (permissionCheck(['teacher_examinaton_list_checknow_button','All Permission'])) {
 
-            $btn .= '<a href="'.route("teacher.examination.student_summary",$row->examination_id).'">
+            $btn .= '<a href="'.route('teacher.checkIndividualPaper',['e',$row->examination_id]).'">
 
             <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Check Now</button>
 
@@ -216,7 +216,7 @@ class ExaminationContoller extends Controller
         {
           if (permissionCheck(['teacher_examinaton_list_viewresult_button','All Permission'])) {
 
-            $btn .= '<a href="'.route("teacher.examination.student_summary",$row->examination_id).'">
+            $btn .= '<a href="'.route('teacher.checkIndividualPaper',['e',$row->examination_id]).'">
 
             <button type="button" class="btn btn-info btn-sm waves-effect waves-light">View Result</button>
 

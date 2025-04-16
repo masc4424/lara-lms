@@ -43,7 +43,11 @@
                 data-bs-target="#accordion{{ $co->co_id }}"
                 aria-expanded="false"
                 aria-controls="accordion{{ $co->co_id }}">
-                <span>{{ $co->name }} - Analysing BT4, understanding BL2</span>
+                <span>{{ $co->name }}  
+                  @if(!empty($co->blooms_levels) && $co->blooms_levels->isNotEmpty())
+                    - {{ $co->blooms_levels->pluck('name')->implode(', ') }}
+                  @endif
+                </span>
               </button>
             </h2>
             <div
