@@ -6,6 +6,10 @@
 <li class="breadcrumb-item">
   <a href="javascript:void(0);" class="text-black">Pop Quizzes</a>
 </li>
+
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);" class="text-black">{{ $active == "New" ? "New" : "Edit" }}</a>
+</li>
 @endsection
 @section('title', $per_info->name)
 @section('body')
