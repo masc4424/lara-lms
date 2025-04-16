@@ -122,7 +122,11 @@
               <div class="card accordion-item">
                 <h2 class="accordion-header" id="heading{{ $co->lesson_plan_cos_id }}">
                   <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordion{{ $co->lesson_plan_cos_id }}" aria-expanded="false" aria-controls="accordion{{ $co->lesson_plan_cos_id }}">    
-                    <span>{{ $co->name }} - Analysing BT4, understanding BL2</span>
+                    <span>{{ $co->name }}
+                      @if(!empty($co->blooms_levels) && $co->blooms_levels->isNotEmpty())
+                        - {{ $co->blooms_levels->pluck('name')->implode(', ') }}
+                      @endif
+                    </span>
                   </button>
                 </h2>
 

@@ -362,6 +362,11 @@ class LessonPlanController extends Controller
           ")
           ->get();
         $this->data['blooms_taxonomy_levels'] = DB::table('adm_mst_blooms_taxonomy_level')->where('client_id', Auth::User()->client_id)->get(['blooms_taxonomy_level_id', 'name']);
+        // In your edit_lesson_plan method, add this line:
+        $this->data['module_blooms_taxonomy'] = LessonPlanBloomsTaxonomy::where('lesson_plan_id', $id)
+            ->whereNull('lesson_plan_units_id')
+            ->pluck('blooms_taxonomy_level_id')
+            ->toArray();
         $this->data['mst_courses_id'] = $mst_courses_id;
         $this->data['id'] = $id;
         $this->data['course'] = MstCourse::where('mst_courses_id', $mst_courses_id)->first();
