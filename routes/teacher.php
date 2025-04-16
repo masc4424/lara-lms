@@ -580,7 +580,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 			Route::any('/add/{routine_id}', 'MyClassController@myclass_addlessonPlan')->name('teacher.lesson_plan.add_lesson');
 			Route::post('/delete/{id}', 'MyClassController@deleteroutinelessonplan')->name('teacher.lesson_plan.delete');
 			// Route::any('/view-lesson-plan', 'MyClassController@myclass_showModalLessonPlan')->name('teacher.course.add_lesson_modal');
-			Route::any('/view-lesson-plan-view/{routine_id}', 'MyClassController@myclass_showModalLessonPlan_view')->name('teacher.lesson_plan.add_lesson_modal_view');
+			Route::any('/view-lesson-plan/{routine_id}/{examination_id}', 'MyClassController@myclass_showModalLessonPlan_view')->name('teacher.lesson_plan.add_lesson_modal_view');
 			Route::any('/lesson-plan-live/{routine_id}', 'MyClassController@myclass_lessonPlan_live')->name('teacher.myclass.lessonplan_live');
 			Route::any('/start-quiz/{examination_id}/{routine_id}', 'MyClassController@startQuiz')->name('teacher.myclass.lesson_plan.startQuiz');
 			Route::any('/view-response', 'MyClassController@viewResponse')->name('teacher.course.view_response');

@@ -430,4 +430,78 @@ class LessonPlan extends Model
 
         return $result;
     }
+
+    public static function view_lesson_plan($routine_id, $examination_id)
+    {
+        $lesson_plan = DB::table('adm_mst_routine_lesson_plan_session as rlps')
+            ->join('adm_tran_teacher_lesson_plan_course_session as tlpcs', 'tlpcs.teacher_lesson_plan_course_session_id', '=', 'rlps.teacher_lesson_plan_course_session_id')
+            ->join('adm_mst_examination_lesson_plan as elp', 'elp.lesson_plan_id', '=', 'tlpcs.lesson_plan_id')
+            ->join('adm_tran_examination as e', 'e.examination_id', '=', 'elp.examination_id')
+            ->where('rlps.routine_id', $routine_id)
+            ->where('elp.examination_id', $examination_id)
+            ->select(
+                'e.name as examination_name',
+                'e.examination_id'
+            )
+            ->first();
+    
+        if ($lesson_plan) {
+            $lesson_plan->total_questions = 3;
+            $lesson_plan->validity = 1;
+            $lesson_plan->validity_type = 'days';
+            $lesson_plan->marks = 30;
+            $lesson_plan->questions = [
+                [
+                    'question_id' => 1,
+                    'question_text' => 'Lemon drops chocolate cake gummies carrot cake chupa chups muffin topping. Sesame snaps icing marzipan gummi bears macaroon dragée danish caramels powder.',
+                    'blooms_levels' => [
+                        [
+                            'blooms_id' => 1,
+                            'blooms_level_name' => 'Understanding',
+                            'blooms_level_code' => 'BL1'
+                        ],
+                        [
+                            'blooms_id' => 1,
+                            'blooms_level_name' => 'Analyze',
+                            'blooms_level_code' => 'BL2'
+                        ]
+                    ],
+                    'cos' => [
+                        [
+                            'co_id' => 1,
+                            'co_code' => 'CO1',
+                            'description' => 'Lemon drops chocolate cake gummies carrot cake chupa chups muffin topping. Sesame snaps icing marzipan gummi bears macaroon dragée danish caramels powder.'
+                        ],
+                        [
+                            'co_id' => 2,
+                            'co_code' => 'CO2',
+                            'description' => 'Lemon drops chocolate cake gummies carrot cake chupa chups muffin topping. Sesame snaps icing marzipan gummi bears macaroon dragée danish caramels powder.'
+                        ]
+                    ]
+                ],
+                [
+                    'question_id' => 1,
+                    'question_text' => 'Lemon drops chocolate cake gummies carrot cake chupa chups muffin topping. Sesame snaps icing marzipan gummi bears macaroon dragée danish caramels powder.',
+                    'blooms_levels' => [
+                        ['blooms_level_name' => 'Analysing', 'blooms_level_code' => 'BL1'],
+                        ['blooms_level_name' => 'Learning', 'blooms_level_code' => 'BL3']
+                    ],
+                    'cos' => [
+                        [
+                            'co_code' => 'CO3',
+                            'description' => 'Lemon drops chocolate cake gummies carrot cake chupa chups muffin topping. Sesame snaps icing marzipan gummi bears macaroon dragée danish caramels powder.'
+                        ],
+                        [
+                            'co_code' => 'CO4',
+                            'description' => 'Lemon drops chocolate cake gummies carrot cake chupa chups muffin topping. Sesame snaps icing marzipan gummi bears macaroon dragée danish caramels powder.'
+                        ]
+                    ]
+                ]
+            ];
+            
+        }
+    
+        return $lesson_plan;
+    }
+    
 }

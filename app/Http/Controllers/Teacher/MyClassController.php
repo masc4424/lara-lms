@@ -30,6 +30,9 @@ use App\Models\ExamLessonPlan;
 use App\ClientSettingsValueModel;
 use App\ExaminationResultDetailsModel;
 use Session;
+
+use App\Models\Api\LessonPlanModel;
+
 class MyClassController extends Controller
 {
   public function schedule_index(Request $request)
@@ -861,30 +864,9 @@ class MyClassController extends Controller
       $routine_details->mode = $routine_details->routine_type == "on" ? 'Online' : 'Offline';
     }
 
-    $this->data['lesson_plans'] = DB::table('adm_tran_lesson_plan as lp')
-      ->join('adm_tran_teacher_lesson_plan_course_session as cs', 'lp.lesson_plan_id', '=', 'cs.lesson_plan_id')
-      ->join('adm_tran_teacher_lesson_plan_course as tlc', 'cs.teacher_lesson_plan_course_id', '=', 'tlc.teacher_lesson_plan_course_id')
-      ->join('courses as c', 'c.mst_courses_id', '=', 'tlc.mst_courses_id')
-      ->leftJoin('adm_tran_lesson_plan_cos as cos', 'lp.lesson_plan_id', '=', 'cos.lesson_plan_id')
-      ->leftJoin('adm_tran_lesson_plan_blooms_taxonomy as bl', 'lp.lesson_plan_id', '=', 'bl.lesson_plan_id')
-      ->leftJoin('adm_mst_routine_lesson_plan_session as rlp', function ($join) use ($routine_id) {
-          $join->on('cs.teacher_lesson_plan_course_session_id', '=', 'rlp.teacher_lesson_plan_course_session_id')
-              ->where('rlp.routine_id', '=', $routine_id);
-      })
-      ->whereNull('rlp.teacher_lesson_plan_course_session_id')
-      ->where('lp.client_id', Auth::user()->client_id)  
-      ->where('c.id', $routine_details->course_id)
-      ->where('lp.created_by', Auth::user()->id)
-      ->select(
-          'lp.lesson_plan_id',
-          'lp.module_title',
-          'lp.learning_outcome',
-          'cs.teacher_lesson_plan_course_session_id',
-          DB::raw('COUNT(DISTINCT cos.lesson_plan_cos_id) as cos_count'),
-          DB::raw('COUNT(DISTINCT bl.lesson_plan_blooms_taxonomy_id) as blooms_count')
-      )
-      ->groupBy('lp.lesson_plan_id', 'lp.module_title', 'cs.teacher_lesson_plan_course_session_id')
-      ->get();
+    $this->data['lesson_plans'] = LessonPlanModel::getAllLessonPlans(Auth::user()->id, $routine_details->mst_courses_id, $routine_details->course_id);
+
+      // dd($this->data['lesson_plans']);
 
       if ($request->isMethod('post')) {
         $request->validate([
@@ -914,9 +896,14 @@ class MyClassController extends Controller
       return view(view_teacher . '.myclass.add_lesson', $this->data);
   }
 
-  public function myclass_showModalLessonPlan_view(Request $request)
+  public function myclass_showModalLessonPlan_view(Request $request, $routine_id, $examination_id)
   {
-    $returnHTML = view(view_teacher.'.myclass.add_lesson_view_details')->render();
+    $this->data['routine_id'] = $routine_id;
+    $this->data['examination_id'] = $examination_id;
+
+    $this->data['lesson_details'] = LessonPlan::view_lesson_plan($routine_id, $examination_id);
+
+    $returnHTML = view(view_teacher.'.myclass.add_lesson_view_details', $this->data)->render();
     return response()->json(array('success' => true, 'html'=>$returnHTML) );        
   }
 
