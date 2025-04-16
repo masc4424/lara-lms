@@ -29,7 +29,7 @@
     <div class="d-flex align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-2">
       <div>
         <h5 class="card-header">{{$exam_details->name}}</h5>
-        <p class="text-muted mt-1">{{$exam_details->title}} <i class="ti ti-point-filled fs-6"></i> {{(int)$exam_details->total_marks}} Marks <i class="ti ti-point-filled fs-6"></i> Published {{ \Carbon\Carbon::parse($exam_details->start_time)->diffForHumans() }}</p>
+        <p class="text-muted mt-1">{{$exam_details->title}} <i class="ti ti-point-filled fs-tiny"></i> {{(int)$exam_details->total_marks}} Marks <i class="ti ti-point-filled fs-tiny"></i> Published {{ \Carbon\Carbon::parse($exam_details->start_time)->diffForHumans() }}</p>
       </div>
       
       <div><span class="badge bg-label-warning">{{$result_details->total_student_result_publish}}/{{$exam_details->total_student}} Marked</span></div>

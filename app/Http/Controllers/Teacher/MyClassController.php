@@ -1042,6 +1042,7 @@ class MyClassController extends Controller
   public function completed_lesson_plan(Request $request, $routine_id)
   {
     $routine_details = LessonPlan::getLessonPlansByRoutine($routine_id);
+    
     $course_id = $routine_details->course_id;
 
     $this->data['lesson_plans'] = LessonPlan::getLessonPlans($routine_id, $course_id);

@@ -4,7 +4,6 @@
 @endsection
 @section('title',$exam_details->name)
 @section('body')
-
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
   <span class="alert-icon alert-icon-lg text-success me-2">
@@ -29,7 +28,7 @@
     <div class="d-flex align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-2">
       <div>
         <h5 class="card-header">{{$exam_details->name}}</h5>
-        <p class="text-muted mt-1">{{$exam_details->title}} <i class="ti ti-point-filled fs-6"></i> {{(int)$exam_details->total_marks}} Marks <i class="ti ti-point-filled fs-6"></i> Published {{ \Carbon\Carbon::parse($exam_details->start_time)->diffForHumans() }}</p>
+        <p class="text-muted mt-1">{{$exam_details->title}} <i class="ti ti-point-filled fs-tiny"></i> {{(int)$exam_details->total_marks}} Marks <i class="ti ti-point-filled fs-tiny"></i> Published {{ \Carbon\Carbon::parse($exam_details->start_time)->diffForHumans() }}</p>
       </div>
       
       <div><span class="badge bg-label-warning">{{$result_details->total_student_result_publish}}/{{$exam_details->total_student}} Marked</span></div>
@@ -86,8 +85,8 @@
 <form id="validation-form-1" class="g-3" method="post" enctype="multipart/form-data" action="{{route('teacher.saveBulkPapers',[$exam_details->exam_type,$id])}}">
   {{ csrf_field() }}
   <div class="card mt-3">
-    <div class="card-datatable table-responsive">
-      <table class="datatables-basic table"  data-cancel-button="{{route('teacher.checkBulkPapers',[$exam_details->exam_type,$id])}}">
+    <div class="card-datatable">
+      <table class="datatables-basic table table-responsive text-nowrap"  data-cancel-button="{{route('teacher.checkBulkPapers',[$exam_details->exam_type,$id])}}">
         <thead>
           <tr>  
             <th>STUDENT</th>
@@ -122,7 +121,7 @@
             </td>
             <td>
               <div class="input-group w-px-150">
-                <input type="number" class="form-control form-control-sm border-end-0 total-marks-input" data-id="{{$value['assign_exam_student_id']}}" value="{{formatNumber($value['total_marks_obtain'])}}" placeholder="0">
+                <input type="number" class="form-control form-control-sm border-end-0 total-marks-input w-px-75" data-id="{{$value['assign_exam_student_id']}}" value="{{formatNumber($value['total_marks_obtain'])}}"  step="any" min="0" max="{{formatNumber($value['total_question_weightage'])}}" placeholder="0">
                 <span class="input-group-text text-black total-marks-input-txt"  data-id="{{$value['assign_exam_student_id']}}">/{{formatNumber($value['total_question_weightage'])}}</span>
               </div>
             </td>
@@ -135,7 +134,7 @@
               <input type="hidden" name="student_marks[{{$key}}][questions][{{$key2}}][question_type]" value="{{$question->question_type_id}}" />
               <input type="hidden" name="student_marks[{{$key}}][questions][{{$key2}}][question_weightage]" value="{{$value[$question_weightage]}}" />
               <div class="input-group w-px-150">
-                <input type="number" class="form-control form-control-sm border-end-0 marks-input" name="student_marks[{{$key}}][questions][{{$key2}}][question_marks]" data-id="{{$value['assign_exam_student_id']}}" value="{{formatNumber($value[$marks_obtain])}}" step="any" min="0" max="{{formatNumber($value[$question_weightage])}}" placeholder="0">
+                <input type="number" class="form-control form-control-sm border-end-0 marks-input w-px-75" name="student_marks[{{$key}}][questions][{{$key2}}][question_marks]" data-id="{{$value['assign_exam_student_id']}}" value="{{formatNumber($value[$marks_obtain])}}" step="any" min="0" max="{{formatNumber($value[$question_weightage])}}" placeholder="0">
                 <span class="input-group-text">/{{formatNumber($value[$question_weightage])}}</span>
               </div>
             </td>
