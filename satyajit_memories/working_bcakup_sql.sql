@@ -1,190 +1,671 @@
 BEGIN
-
-drop table if exists temp_mc_info;
-CREATE TEMPORARY TABLE temp_mc_info
-
-select 
-
-t1.*,
-t2.course_id,
-t2.teacher_id,
-t2.routine_header_section_id,
-t2.section_id,
-t2.id as student_user_id
-
-from
-(
-
  
+DROP TEMPORARY TABLE IF EXISTS temp_op_table;
  
- /*Select exam liist*/
- SELECT
-    rlps.routine_lesson_plan_session_id,
-    rlps.teacher_lesson_plan_course_session_id,
-    elp.examination_lesson_plan_id,
-    rlps.routine_id,
-    rlps.client_id,
-    rlps.created_by,
-    rlps.partial_status,
-    tlpcs.teacher_lesson_plan_course_id,
-    tlpcs.lesson_plan_id,
-    elp.examination_id,
-    elp.pop_quiz_order_number,
-    elp.exam_type,
-    elp.validity_type,
-    elp.validity as duration, 
-    NOW() AS start_time,
-    CASE 
-        WHEN elp.validity_type = 'd' THEN NOW() + INTERVAL elp.validity DAY
-        WHEN elp.validity_type = 'h' THEN NOW() + INTERVAL elp.validity HOUR
-        WHEN elp.validity_type = 'm' THEN NOW() + INTERVAL elp.validity MINUTE
-        ELSE NOW() + INTERVAL elp.validity SECOND
-    END AS end_time
-
-FROM
-    `adm_mst_routine_lesson_plan_session` AS rlps
-JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs
-ON
-    tlpcs.teacher_lesson_plan_course_session_id = rlps.teacher_lesson_plan_course_session_id AND tlpcs.is_active = 'y'
-JOIN adm_mst_examination_lesson_plan AS elp
-ON
-    elp.lesson_plan_id = tlpcs.lesson_plan_id
-JOIN adm_tran_examination as e on e.examination_id = elp.examination_id 
-JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id = e.exam_configuration_id
-WHERE
-    rlps.is_active = 'y' AND rlps.routine_lesson_plan_session_id = var_routine_lesson_plan_session_id and if(var_exam_type ='q',elp.exam_type = 'q',elp.exam_type = 'a')
-    and if(var_exam_id > 0 ,e.examination_id=var_exam_id,1=1)
-) as t1
-
-join(
-
-
-
-/*Select routine student data*/
-
+CREATE TEMPORARY TABLE temp_op_table
+ 
 SELECT
-    rlps.routine_lesson_plan_session_id,
-    rlps.teacher_lesson_plan_course_session_id,
-    rlps.routine_id,
-    rlps.partial_status,
-    r.course_id,
-    r.user_id as teacher_id,
-    rhs.routine_header_section_id,
-    rhs.section_id,
-   u.id
+ 
+    bid.bulk_import_details_id,bih.bulk_import_header_id,bih.module_name
  
 FROM
-    `adm_mst_routine_lesson_plan_session` AS rlps
-    JOIN adm_tran_routine as r on r.routine_id = rlps.routine_id
-    JOIN adm_tran_routine_header as rh on rh.routine_header_id = r.routine_header_id
-    JOIN adm_tran_routine_header_section as rhs ON rhs.routine_header_id= rh.routine_header_id
-   JOIN adm_tran_course_student as cs on cs.course_id = r.course_id and cs.section_id = rhs.section_id
-    JOIN users as u on u.id = cs.user_id and u.status = 1
-     and u.is_deleted = 'n'
+ 
+    `adm_tran_bulk_import_details` as bid
+ 
+    JOIN adm_tran_bulk_import_header as bih on bih.bulk_import_header_id = bid.bulk_import_header_id
+ 
 WHERE
-    rlps.is_active = 'y' AND rlps.routine_lesson_plan_session_id = var_routine_lesson_plan_session_id
+ 
+   CASE
+ 
+    WHEN var_bulk_import_header_id = 0 THEN bid.bulk_import_details_id = var_bulk_import_details_id
+ 
+    WHEN var_bulk_import_details_id = 0 THEN bid.bulk_import_header_id = var_bulk_import_header_id
+ 
+    ELSE
+ 
+    bid.bulk_import_header_id = var_bulk_import_header_id
+ 
+    AND bid.bulk_import_details_id = var_bulk_import_details_id
+ 
+    END
+ 
+    ;
+ 
+    
+    select module_name,bulk_import_header_id INTO @staff,@bulk_import_header_id from temp_op_table LIMIT 1;
+    
+    
+    
+    
+    UPDATE
+    adm_tran_bulk_import_details
+SET
+ c1 = IF(c1 = '', NULL, c1),
+c2 = IF(c2 = '', NULL, c2),
+c3 = IF(c3 = '', NULL, c3),
+c4 = IF(c4 = '', NULL, c4),
+c5 = IF(c5 = '', NULL, c5),
+c6 = IF(c6 = '', NULL, c6),
+c7 = IF(c7 = '', NULL, c7),
+c8 = IF(c8 = '', NULL, c8),
+c9 = IF(c9 = '', NULL, c9),
+c10 = IF(c10 = '', NULL, c10),
+c11 = IF(c11 = '', NULL, c11),
+c12 = IF(c12 = '', NULL, c12),
+c13 = IF(c13 = '', NULL, c13),
+c14 = IF(c14 = '', NULL, c14),
+c15 = IF(c15 = '', NULL, c15),
+c16 = IF(c16 = '', NULL, c16),
+c17 = IF(c17 = '', NULL, c17),
+c18 = IF(c18 = '', NULL, c18),
+c19 = IF(c19 = '', NULL, c19),
+c20 = IF(c20 = '', NULL, c20)
+    
+    
+WHERE
+    `bulk_import_header_id` = @bulk_import_header_id;
+ 
+DELETE t1.* FROM adm_trn_bulk_import_validation_ind_status as t1
+ 
+      JOIN temp_op_table on temp_op_table.bulk_import_details_id = t1.bulk_import_details_id;
+
+
+ 
+    DROP TEMPORARY TABLE IF EXISTS temp_validation;
+ 
+    CREATE TEMPORARY TABLE temp_validation
+ 
+    SELECT t1.field_name, t2.validation_query
+ 
+    FROM `adm_trn_bulk_import_validation` AS t1
+ 
+    JOIN `adm_mst_bulk_import_validation_rule` AS t2
+
+    
+    ON t1.rule_id = t2.rule_id 
+
+    JOIN `adm_tran_bulk_import_header` as bih 
+    ON bih.client_id = t1.client_id 
+    AND bih.`bulk_import_header_id` = @bulk_import_header_id
+
+    WHERE t1.module_name = @staff
+    ;
 
 
 
-) as t2 on 1=1;
+
+
+    SELECT COUNT(*) into @have_check_validation FROM temp_validation;
+
+    IF @have_check_validation != 0 THEN
+
+
+        set @case_state := ' ,case ';
+     
+        set @sub_sql := '';
+        while (SELECT COUNT(*) FROM temp_validation) do
+     
+        begin
+     
+       SELECT field_name,validation_query INTO @field_name,@validation_query FROM temp_validation LIMIT 1;
+     
+     
+        set @sub_sql := CONCAT(@sub_sql,@case_state,"WHEN t3.field_name = '",@field_name,"' then bid.",@field_name);
+     
+        set @case_state := ' ';
+     
+        DELETE FROM temp_validation WHERE field_name = @field_name
+     
+        and validation_query = @validation_query;
+     
+        end;
+     
+        end while;
+
+     
+     
+        set @sub_sql := CONCAT(@sub_sql,' ELSE null end as col_val');
+
+
+     
+        
+     
+     
+        
+     
 
 
 
-INSERT INTO `adm_tran_examination_lesson_plan_schedule`
-( `examination_lesson_plan_id`,
-    `routine_lesson_plan_session_id`,
-    `start_time`,
-    `duration`,
-    `end_time`,
-    `created_by`,
-    `client_id`)
-SELECT
-    ti.`examination_lesson_plan_id`,
-    ti.`routine_lesson_plan_session_id`,
-    ti.`start_time`,
-    ti.`duration`,
-    ti.`end_time`,
-    ti.`created_by`,
-    ti.`client_id`
-FROM
-    temp_mc_info as ti
-    left JOIN adm_tran_examination_lesson_plan_schedule as elps
-     on ti.examination_lesson_plan_id = elps.examination_lesson_plan_id
-     and  elps.routine_lesson_plan_session_id = ti.routine_lesson_plan_session_id 
-    where elps.examination_lesson_plan_schedule_id is null
-    GROUP BY
-    ti.routine_lesson_plan_session_id,ti.examination_lesson_plan_id;
 
+    DROP TEMPORARY TABLE IF EXISTS temp_validation_result;  
+     
+    set @tst = CONCAT("
+     
+    CREATE TEMPORARY TABLE temp_validation_result
+     
+    select
+     
+    t5.*
+    ,CASE
+     
+        WHEN  (t5.validation_query = 'IS NULL' AND t5.col_val is not null)   THEN 'Valid'
+     
+           WHEN  t5.col_val  REGEXP t5.validation_query THEN 'Valid'
+     
+          ELSE 'Invalid'
+     
+        END AS result_status
+     
+        FROM(
+     
+    SELECT
+     
+        bid.bulk_import_details_id ,bid.bulk_import_header_id,record_status,t3.*",@sub_sql,"
+     
+        from(
+     
+          select t1.field_name,t1.rule_id,t1.fieldvalidation_id,t2.validation_query
+     
+    FROM `adm_trn_bulk_import_validation` AS t1
+    JOIN adm_tran_bulk_import_header as bih on bih.client_id = t1.client_id and bih.`bulk_import_header_id` = '",@bulk_import_header_id,"'
 
-/*student map to exam adm_tran_assign_exam_student*/
-
-INSERT INTO `adm_tran_assign_exam_student`
-(examination_id,student_id,routine_lesson_plan_session_id
-,client_id,created_by)
-select 
-    ti.`examination_id`,
-    ti.student_user_id as student_id,
-    ti.`routine_lesson_plan_session_id`,
-    ti.client_id,
-    ti.created_by
-from temp_mc_info as ti
-left JOIN adm_tran_assign_exam_student as aes 
- on ti.examination_id = aes.examination_id
- and ti.student_user_id = aes.student_id
- and ti.routine_lesson_plan_session_id = aes.routine_lesson_plan_session_id
- where aes.assign_exam_student_id is null;
-
-
-
- /*Assign exam teacher*/
- INSERT into adm_tran_assign_exam_teacher(
-examination_id,
-teacher_id,
-routine_lesson_plan_session_id,
-client_id,
-created_by
-)
-select 
-    ti.`examination_id`,
-    ti.teacher_id as teacher_id,
-    ti.`routine_lesson_plan_session_id`,
-    ti.client_id,
-    ti.created_by
-from temp_mc_info as ti
-left JOIN adm_tran_assign_exam_teacher as aet 
- on ti.examination_id = aet.examination_id
- and ti.teacher_id = aet.teacher_id
- and ti.routine_lesson_plan_session_id = aet.routine_lesson_plan_session_id
- where aet.assign_exam_teacher_id is null
- group by ti.routine_lesson_plan_session_id,ti.examination_id,ti.teacher_id;
+     
+    JOIN `adm_mst_bulk_import_validation_rule` AS t2
+     
+    ON t1.rule_id = t2.rule_id WHERE t1.module_name = '",@staff,"'
+     
+      ) as t3
+    JOIN  adm_tran_bulk_import_details  as bid on 1=1
+     
+    JOIN temp_op_table on bid.bulk_import_details_id = temp_op_table.bulk_import_details_id) as t5");
+    
+     
+    UPDATE `adm_tran_bulk_import_header` SET `process_status` = 'vf' WHERE bulk_import_header_id = @bulk_import_header_id;
+     
+    PREPARE stmt FROM @tst;
+     
+    EXECUTE stmt;
     
 
- /*Assign teacher student map*/
+    INSERT INTO adm_trn_bulk_import_validation_ind_status (`field_name`, `status`, `bulk_import_details_id`, `fieldvalidation_id`)
+     
+    SELECT
+     
+    
+     
+    vr.field_name as field_name
+     
+    ,'y' as status
+     
+    ,vr.bulk_import_details_id as bulk_import_details_id
+     
+    ,vr.  fieldvalidation_id as fieldvalidation_id
+    from  temp_validation_result as vr
+     
+    where vr.result_status = 'Invalid';
 
-INSERT into adm_tran_assign_exam_teacher_student(
-    examination_id,
-    assign_exam_teacher__id,
-    assign_exam_student_id,
-    client_id,
-    created_by
+END IF;
 
-    )
-select 
-    ti.`examination_id`,
-    aet.assign_exam_teacher_id as teacher_id,
-    aes.`assign_exam_student_id` as assign_exam_student_id,
-    ti.client_id,
-    ti.created_by
-from temp_mc_info as ti
-join adm_tran_assign_exam_student as aes on aes.examination_id = ti.examination_id and ti.student_user_id = aes.student_id and aes.routine_lesson_plan_session_id = var_routine_lesson_plan_session_id
 
-join adm_tran_assign_exam_teacher as aet on aet.examination_id = ti.examination_id and ti.teacher_id = aet.teacher_id and aet.routine_lesson_plan_session_id = var_routine_lesson_plan_session_id
 
-left JOIN adm_tran_assign_exam_teacher_student as aets 
- on ti.examination_id = aets.examination_id
- and ti.teacher_id = aets.assign_exam_teacher__id
- and ti.student_user_id = aets.assign_exam_student_id
- where aets.assign_exam_teacher_student_id is null;
+
+
+
+/*List value  validation*/
+
+CASE(@staff)
+WHEN 'staff' THEN
+
+/*Gender Check*/
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_bulk_import_details` AS bid
+LEFT JOIN adm_mst_gender AS cr
+ON
+    cr.name = bid.c4
+LEFT JOIN adm_trn_bulk_import_validation_ind_status AS ivis
+ON
+    ivis.bulk_import_details_id = bid.bulk_import_details_id AND ivis.field_name = 'c4'
+WHERE
+    `bulk_import_header_id` = @bulk_import_header_id AND cr.gender_id IS NOT NULL AND ivis.status IS NOT NULL;
+
+/*Role Check*/
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_bulk_import_details` AS bid
+LEFT JOIN adm_trn_client_role AS cr
+ON
+    cr.role_name = bid.c8
+LEFT JOIN adm_trn_bulk_import_validation_ind_status AS ivis
+ON
+    ivis.bulk_import_details_id = bid.bulk_import_details_id AND ivis.field_name = 'c8'
+WHERE
+    `bulk_import_header_id` = @bulk_import_header_id AND cr.client_role_id IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+/*Account Check*/
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_bulk_import_details` AS bid
+LEFT JOIN adm_tran_academic_struct AS cr
+ON
+    cr.name = bid.c10
+LEFT JOIN adm_trn_bulk_import_validation_ind_status AS ivis
+ON
+    ivis.bulk_import_details_id = bid.bulk_import_details_id AND ivis.field_name = 'c10'
+WHERE
+    `bulk_import_header_id` = @bulk_import_header_id AND cr.name IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+
+WHEN 'teacher' THEN
+
+
+/*Gender Check*/
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_bulk_import_details` AS bid
+LEFT JOIN adm_mst_gender AS cr
+ON
+    cr.name = bid.c4
+LEFT JOIN adm_trn_bulk_import_validation_ind_status AS ivis
+ON
+    ivis.bulk_import_details_id = bid.bulk_import_details_id AND ivis.field_name = 'c4'
+WHERE
+    `bulk_import_header_id` = @bulk_import_header_id AND cr.gender_id IS NOT NULL AND ivis.status IS NOT NULL;
+
+/*Role Check*/
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_bulk_import_details` AS bid
+LEFT JOIN adm_trn_client_role AS cr
+ON
+    cr.role_name = bid.c9
+LEFT JOIN adm_trn_bulk_import_validation_ind_status AS ivis
+ON
+    ivis.bulk_import_details_id = bid.bulk_import_details_id AND ivis.field_name = 'c9'
+WHERE
+    `bulk_import_header_id` = @bulk_import_header_id AND cr.client_role_id IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+/*Account Check*/
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_bulk_import_details` AS bid
+LEFT JOIN adm_tran_academic_struct AS cr
+ON
+    cr.name = bid.c10
+LEFT JOIN adm_trn_bulk_import_validation_ind_status AS ivis
+ON
+    ivis.bulk_import_details_id = bid.bulk_import_details_id AND ivis.field_name = 'c10'
+WHERE
+    `bulk_import_header_id` = @bulk_import_header_id AND cr.name IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+
+WHEN 'student' THEN
+
+
+
+/*Gender Check*/
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_bulk_import_details` AS bid
+LEFT JOIN adm_mst_gender AS cr
+ON
+    cr.name = bid.c4
+LEFT JOIN adm_trn_bulk_import_validation_ind_status AS ivis
+ON
+    ivis.bulk_import_details_id = bid.bulk_import_details_id AND ivis.field_name = 'c4'
+WHERE
+    `bulk_import_header_id` = @bulk_import_header_id AND cr.gender_id IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+/*Un Program*/
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_bulk_import_details` AS bid
+LEFT JOIN adm_mst_university_program AS cr
+ON
+    cr.name = bid.c8
+LEFT JOIN adm_trn_bulk_import_validation_ind_status AS ivis
+ON
+    ivis.bulk_import_details_id = bid.bulk_import_details_id AND ivis.field_name = 'c8'
+WHERE
+    `bulk_import_header_id` = @bulk_import_header_id AND cr.name IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+
+/*Admission Term*/
+
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_bulk_import_details` AS bid
+LEFT JOIN adm_trn_term AS cr
+ON
+    cr.term_name = bid.c9
+LEFT JOIN adm_trn_bulk_import_validation_ind_status AS ivis
+ON
+    ivis.bulk_import_details_id = bid.bulk_import_details_id AND ivis.field_name = 'c9'
+WHERE
+    `bulk_import_header_id` = @bulk_import_header_id AND cr.term_name IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+
+/*Semester*/
+
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_bulk_import_details` AS bid
+LEFT JOIN adm_mst_program AS cr
+ON
+    cr.name = bid.c10
+LEFT JOIN adm_trn_bulk_import_validation_ind_status AS ivis
+ON
+    ivis.bulk_import_details_id = bid.bulk_import_details_id AND ivis.field_name = 'c10'
+WHERE
+    `bulk_import_header_id` = @bulk_import_header_id AND cr.name IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+
+
+/*Section*/
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_bulk_import_details` AS bid
+LEFT JOIN adm_mst_section AS cr
+ON
+    cr.name = bid.c11
+LEFT JOIN adm_trn_bulk_import_validation_ind_status AS ivis
+ON
+    ivis.bulk_import_details_id = bid.bulk_import_details_id AND ivis.field_name = 'c11'
+WHERE
+    `bulk_import_header_id` = @bulk_import_header_id AND cr.name IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+
+WHEN 'program' THEN
+
+
+
+/*Department*/
+
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_bulk_import_details` AS bid
+LEFT JOIN adm_tran_academic_struct AS cr
+ON
+    cr.name = bid.c7
+LEFT JOIN adm_trn_bulk_import_validation_ind_status AS ivis
+ON
+    ivis.bulk_import_details_id = bid.bulk_import_details_id AND ivis.field_name = 'c7'
+WHERE
+    `bulk_import_header_id` = @bulk_import_header_id AND cr.name IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+
+/*Level Of Study*/
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_bulk_import_details` AS bid
+LEFT JOIN adm_mst_award AS cr
+ON
+    cr.name = bid.c2
+LEFT JOIN adm_trn_bulk_import_validation_ind_status AS ivis
+ON
+    ivis.bulk_import_details_id = bid.bulk_import_details_id AND ivis.field_name = 'c2'
+WHERE
+    `bulk_import_header_id` = @bulk_import_header_id AND cr.name IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+/*Degree Type*/
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_bulk_import_details` AS bid
+LEFT JOIN adm_mst_degree_type AS cr
+ON
+    cr.name = bid.c3
+LEFT JOIN adm_trn_bulk_import_validation_ind_status AS ivis
+ON
+    ivis.bulk_import_details_id = bid.bulk_import_details_id AND ivis.field_name = 'c3'
+WHERE
+    `bulk_import_header_id` = @bulk_import_header_id AND cr.name IS NOT NULL AND ivis.status IS NOT NULL;
+
+/*Duration*/
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_bulk_import_details` AS bid
+LEFT JOIN adm_mst_program AS cr
+ON
+    cr.name = bid.c5
+LEFT JOIN adm_trn_bulk_import_validation_ind_status AS ivis
+ON
+    ivis.bulk_import_details_id = bid.bulk_import_details_id AND ivis.field_name = 'c5'
+WHERE
+    `bulk_import_header_id` = @bulk_import_header_id AND cr.name IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+/* program End */
+
+WHEN 'course_master' THEN
+
+
+/* Template */
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_bulk_import_details` AS bid
+LEFT JOIN adm_tran_course_template_header AS cr
+ON
+    cr.name = bid.c4
+LEFT JOIN adm_trn_bulk_import_validation_ind_status AS ivis
+ON
+    ivis.bulk_import_details_id = bid.bulk_import_details_id AND ivis.field_name = 'c4'
+WHERE
+    `bulk_import_header_id` = @bulk_import_header_id AND cr.name IS NOT NULL AND ivis.status IS NOT NULL;
+
+/* Level Of Study */
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_bulk_import_details` AS bid
+LEFT JOIN adm_mst_award AS cr
+ON
+    cr.name = bid.c5
+LEFT JOIN adm_trn_bulk_import_validation_ind_status AS ivis
+ON
+    ivis.bulk_import_details_id = bid.bulk_import_details_id AND ivis.field_name = 'c5'
+WHERE
+    `bulk_import_header_id` = @bulk_import_header_id AND cr.name IS NOT NULL AND ivis.status IS NOT NULL;
+
+/* Course Type */
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_bulk_import_details` AS bid
+LEFT JOIN adm_mst_course_type AS cr
+ON
+    cr.name = bid.c6
+LEFT JOIN adm_trn_bulk_import_validation_ind_status AS ivis
+ON
+    ivis.bulk_import_details_id = bid.bulk_import_details_id AND ivis.field_name = 'c6'
+WHERE
+    `bulk_import_header_id` = @bulk_import_header_id AND cr.name IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+/* Account */
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_bulk_import_details` AS bid
+LEFT JOIN adm_tran_academic_struct AS cr
+ON
+    cr.name = bid.c15
+LEFT JOIN adm_trn_bulk_import_validation_ind_status AS ivis
+ON
+    ivis.bulk_import_details_id = bid.bulk_import_details_id AND ivis.field_name = 'c15'
+WHERE
+    `bulk_import_header_id` = @bulk_import_header_id AND cr.name IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+
+WHEN 'student_profile_image' THEN
+/* student_profile_image */
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_bulk_import_details` AS bid
+
+JOIN adm_trn_bulk_import_validation_ind_status AS ivis
+ON
+    ivis.bulk_import_details_id = bid.bulk_import_details_id AND ivis.field_name = 'c1'
+JOIN adm_trn_bulk_import_validation as biv 
+   on 
+   biv.fieldvalidation_id = ivis.fieldvalidation_id and biv.rule_id = 8  
+LEFT JOIN users AS cr
+ON
+    cr.identification_number = bid.c1
+WHERE
+    `bulk_import_header_id` = @bulk_import_header_id AND cr.identification_number IS NOT NULL AND ivis.status IS NOT NULL;
+
+/* profile image Exist */
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_bulk_import_details` AS bid
+
+JOIN adm_trn_bulk_import_validation_ind_status AS ivis
+ON
+    ivis.bulk_import_details_id = bid.bulk_import_details_id AND ivis.field_name = 'c1'
+JOIN adm_trn_bulk_import_validation as biv 
+   on 
+   biv.fieldvalidation_id = ivis.fieldvalidation_id and biv.rule_id = 9  
+left JOIN users AS cr
+ON
+    cr.identification_number = bid.c1
+WHERE
+    `bulk_import_header_id` = @bulk_import_header_id AND cr.identification_number IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_bulk_import_details` AS bid
+
+JOIN adm_trn_bulk_import_validation_ind_status AS ivis
+ON
+    ivis.bulk_import_details_id = bid.bulk_import_details_id AND ivis.field_name = 'c1'
+JOIN adm_trn_bulk_import_validation as biv 
+   on 
+   biv.fieldvalidation_id = ivis.fieldvalidation_id and biv.rule_id = 9  
+JOIN users AS cr
+ON
+    cr.identification_number = bid.c1 and cr.user_img is null
+WHERE
+    `bulk_import_header_id` = @bulk_import_header_id AND cr.identification_number IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+
+
+
+
+else
+select 'satyajit' as name;
+end CASE;
+
+
+
+
+/*List value  validation End*/
+
+
+update adm_tran_bulk_import_details
+
+    set record_status = 'n'
+    where bulk_import_details_id = var_bulk_import_details_id;
+
+update adm_tran_bulk_import_details as bid
  
+LEFT JOIN(
+ 
+SELECT
+ 
+    ivis.*
+ 
+FROM
+ 
+    `adm_trn_bulk_import_validation_ind_status` AS ivis
+ 
+JOIN adm_trn_bulk_import_validation AS biv
+ 
+ON
+ 
+    biv.fieldvalidation_id = ivis.fieldvalidation_id AND biv.status = 'y'
+
+    JOIN adm_tran_bulk_import_header as bih on bih.client_id = biv.client_id and bih.`bulk_import_header_id` = @bulk_import_header_id
+
+
+    ) as t1 on t1.bulk_import_details_id = bid.bulk_import_details_id
+ 
+    set bid.record_status = 'y'
+ 
+    WHERE bid.bulk_import_header_id = @bulk_import_header_id and t1.bulk_import_details_id is null;
+
+update adm_tran_bulk_import_header as bih
+ 
+left JOIN(
+ 
+SELECT
+ 
+    *
+ 
+FROM
+ 
+    `adm_tran_bulk_import_details`
+ 
+WHERE
+ 
+    `bulk_import_header_id` = @bulk_import_header_id and `record_status` = 'n') as t1 on t1.`bulk_import_header_id` = bih.bulk_import_header_id
+ 
+    set bih.process_status = 'vs'
+ 
+    WHERE t1.bulk_import_header_id is null and bih.bulk_import_header_id = @bulk_import_header_id;    
  
 END

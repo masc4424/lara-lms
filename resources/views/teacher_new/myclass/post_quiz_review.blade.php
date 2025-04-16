@@ -44,7 +44,11 @@ use Carbon\Carbon;
       <span class="badge bg-label-success me-2">Finished</span>
     @endif
     <small class="me-2">&bull; {{ $quiz_details['number_student'] }} Students</small>
-    <small class="text-primary">&bull; <b>{{ $quiz_details['section'] }} Sections</b></small>
+    <small class="text-primary">&bull; 
+      <span class="text-primary" data-bs-toggle="popover" data-bs-placement="right" data-bs-html="true" data-bs-content="<div style='display: flex; gap: 10px;'>{{ implode('</div><div>', explode(',', $quiz_details['section_name'])) }}</div>" data-bs-trigger="hover focus">
+        <b>{{ $quiz_details['section'] }} Sections</b>
+      </span>
+    </small>
   </div>
 
   @foreach($quiz_questions as $question)

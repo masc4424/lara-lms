@@ -413,6 +413,22 @@ function formatTimeDifference($startDateTime, $endDateTime) {
   if (!function_exists('formatNumber')) {
     function formatNumber($number)
     {
+        // Check if the string contains a "/" (fraction)
+        if (strpos($number, '/') !== false) {
+            // Split the numerator and denominator
+            $parts = explode('/', $number);
+            $formatted = [];
+
+            foreach ($parts as $part) {
+                $formatted[] = strpos($part, '.') !== false
+                    ? rtrim(rtrim($part, '0'), '.')
+                    : $part;
+            }
+
+            return implode('/', $formatted);
+        }
+
+        // Normal number formatting
         return strpos($number, '.') !== false ? rtrim(rtrim($number, '0'), '.') : $number;
     }
   }

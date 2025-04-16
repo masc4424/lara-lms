@@ -53,17 +53,29 @@
       <div class="card">
         <div class="card-body">
           <div class="d-flex justify-content-between">
-            <span class="badge btn bg-label-info mb-2">{{ $lesson->cos_count }} COs & {{ $lesson->blooms_count }} BLs</span>
+            <span class="badge btn bg-label-info mb-2">
+              {{ count($lesson['details']['classOutcomes']) }} COs & {{ count($lesson['details']['bloomsTaxonomyLevels']) }} BLs</span>
           </div>
-          <h6 class="card-title" style="font-size: 16px;">{{ $lesson->module_title }}</h6>
-          {{-- <span class="text-black mb-1"> 2 Topics still left to be covered ...</span> --}}
+          <h6 class="card-title" style="font-size: 16px;">{{ $lesson['details']['title'] }}</h6>
+          <span class="text-black mb-1"> 
+            @if($lesson['details']['partial_status'] == 'p' && isset($lesson['details']['topicsLeft'][0]['reason']))
+              {{ $lesson['details']['topicsLeft'][0]['reason'] }}
+            @else
+              {{ $lesson['details']['learningOutcomes'] }}
+            @endif
+          </span>
+
           <div class="mt-2 d-flex gap-2">
-            <a href="javascript:void(0)" aria-controls="offcanvasEnd" data-action="{{ route('teacher.course.add_lesson_modal', ['mst_courses_id' => $routine_details->mst_courses_id, 'lesson_plan_id' => $lesson->lesson_plan_id]) }}" class="btn bg-label-primary flex-fill side_modal_open">
+            @php
+              $status = $lesson['details']['partial_status'] ?? '';
+              $btnClass = in_array($status, ['p']) ? 'bg-label-warning' : 'bg-label-primary';
+            @endphp
+            <a href="javascript:void(0)" aria-controls="offcanvasEnd" data-action="{{ route('teacher.course.add_lesson_modal', ['mst_courses_id' => $routine_details->mst_courses_id, 'lesson_plan_id' => $lesson['lessonPlanId']]) }}" class="btn {{ $btnClass }} flex-fill side_modal_open">
               <small>{{ __('adminstaticword.View') }} {{ __('adminstaticword.Detail') }}</small>
             </a>
             <form action="{{ route('teacher.lesson_plan.add_lesson', $routine_id) }}" method="POST" class="flex-fill">
               @csrf
-              <input type="hidden" name="teacher_lesson_plan_course_session_id" value="{{ $lesson->teacher_lesson_plan_course_session_id }}">
+              <input type="hidden" name="teacher_lesson_plan_course_session_id" value="{{ $lesson['lessonPlanCourseSessionId'] }}">
               <button type="submit" class="btn btn-primary w-100">
                 <small>Add this lesson</small>
               </button>

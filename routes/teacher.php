@@ -262,12 +262,20 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		
 	});
 
+  Route::get('check-individual-paper/{exam_type}/{id}','StudentSummaryController@checkIndividualPaper')->name('teacher.checkIndividualPaper');
+  Route::get('check-bulk-papers/{exam_type}/{id}','StudentSummaryController@checkBulkPapers')->name('teacher.checkBulkPapers');
+  Route::get('check-edit-bulk-papers/{exam_type}/{id}','StudentSummaryController@checkEditBulkPapers')->name('teacher.checkEditBulkPapers');
+  Route::post('save-bulk-papers/{exam_type}/{id}','StudentSummaryController@saveBulkPapers')->name('teacher.saveBulkPapers');
+
   /* Assignment */
   Route::prefix('assignments')->group(function () {
     Route::get('/','AssignmentExamController@index')->name('teacher.assignments');
 	  Route::get('/student_summary/{id}','AssignmentExamController@studentSummary')->name('teacher.assignments.student_summary');
-	
+		Route::get('/student_summary_list/{id}','AssignmentExamController@studentSummarylist')->name('teacher.assignments.student_summary_list');
+		Route::any('/question_view','AssignmentExamController@question_view')->name('teacher.assignments.question_view');
     Route::post('/publish-result','AssignmentExamController@publishResult')->name('teacher.assignments.publish_result');
+		Route::get('/edit_student_summary/{id}','AssignmentExamController@edit_studentSummary')->name('teacher.assignments.edit_student_summary');
+		Route::get('/edit_student_summary_list/{id}','AssignmentExamController@editstudentSummarylist')->name('teacher.assignments.editstudentSummarylist');
   });
 
 	Route::any('/settings_get_course_by_terms_id','CourseController@settings_get_course_by_terms_id')->name('teacher.settings_get_course_by_terms_id');
@@ -572,7 +580,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 			Route::any('/add/{routine_id}', 'MyClassController@myclass_addlessonPlan')->name('teacher.lesson_plan.add_lesson');
 			Route::post('/delete/{id}', 'MyClassController@deleteroutinelessonplan')->name('teacher.lesson_plan.delete');
 			// Route::any('/view-lesson-plan', 'MyClassController@myclass_showModalLessonPlan')->name('teacher.course.add_lesson_modal');
-			Route::any('/view-lesson-plan-view/{routine_id}', 'MyClassController@myclass_showModalLessonPlan_view')->name('teacher.lesson_plan.add_lesson_modal_view');
+			Route::any('/view-lesson-plan/{routine_id}/{examination_id}', 'MyClassController@myclass_showModalLessonPlan_view')->name('teacher.lesson_plan.add_lesson_modal_view');
 			Route::any('/lesson-plan-live/{routine_id}', 'MyClassController@myclass_lessonPlan_live')->name('teacher.myclass.lessonplan_live');
 			Route::any('/start-quiz/{examination_id}/{routine_id}', 'MyClassController@startQuiz')->name('teacher.myclass.lesson_plan.startQuiz');
 			Route::any('/view-response', 'MyClassController@viewResponse')->name('teacher.course.view_response');

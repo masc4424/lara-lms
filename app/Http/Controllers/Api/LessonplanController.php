@@ -41,7 +41,7 @@ class LessonplanController extends BaseController
 			}
 			$classId = $request->get('classId');
       $getAllLessonPlan = LessonPlanModel::getSingleLessonPlanByRoutineId(Auth::User()->id,$classId);
-      return $this->sendResponse($getAllLessonPlan,'', 'array');
+      return $this->sendResponse($getAllLessonPlan,'');
     } catch (Exception $e) {
         return $this->sendError('Forbidden', 403);
     }
@@ -60,8 +60,8 @@ class LessonplanController extends BaseController
 			}
 			$courseId = $request->get('courseId');
       $course = CourseModel::find($courseId);
-      $getAllLessonPlan = LessonPlanModel::getAllLessonPlans(Auth::User()->id,$course->mst_courses_id);
-      return $this->sendResponse($getAllLessonPlan,'', 'array');
+      $getAllLessonPlan = LessonPlanModel::getAllLessonPlans(Auth::User()->id,$course->mst_courses_id,$courseId);
+      return $this->sendResponse($getAllLessonPlan,'','object');
     } catch (Exception $e) {
         return $this->sendError('Forbidden', 403);
     }

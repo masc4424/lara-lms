@@ -30,7 +30,8 @@ use Carbon\Carbon;
   </div>
   <div>
     @if($session->is_leaderboard_publish == 'y')
-      <a href="{{route('student.routine.view_leaderboard')}}" class="btn bg-label-primary">
+      <a href="{{ route('student.routine.view_leaderboard', ['course_id' => $course_id, 'tlpcs_id' => $teacher_lesson_plan_course_session_id]) }}" class="btn bg-label-primary">
+
         <img src="{{ asset('images/default/G2.svg') }}" class="img-fluid">
           View Leaderboard
       </a>
@@ -67,7 +68,17 @@ $exam_status = getLessonPlanexaminationStateForStudent($val->examination_id, $va
   <div class="border-1 card shadow-none">
       <div class="card-body">
           <div class="d-flex justify-content-between">
-            <span class="badge btn bg-label-info mb-2">{{ $val->validity_type == 'd' ? $val->validity. ' Days' : $val->validity. ' Hours' }}</span>
+            <span class="badge btn bg-label-info mb-2">
+              @php $duration_type = ""; @endphp
+              @if($val->validity_type == "m")
+                @php $duration_type = "Min(s)"; @endphp
+              @elseif($val->validity_type == "d")
+                @php $duration_type = "Day(s)"; @endphp
+              @elseif($val->validity_type == "h")
+                @php $duration_type = "Hours(s)"; @endphp
+              @endif
+              {{ $val->validity != null ? $val->validity : 0 }} {{$duration_type}}
+            </span>
           </div>
           <h6 class="card-title">{{$val->name}}</h6>
           <span class="text-black"><i class="ti ti-book mb-1 text-primary"></i> {{$val->total_questions}} questions</span>
@@ -197,7 +208,7 @@ $exam_status = getLessonPlanexaminationStateForStudent($val->examination_id, $va
                         @else
                           <form class="pre-process-examination" name="pre_process_examination" method="post" action="{{ Route("myexams.preprocessing", ["slug" => str_slug($exam_status->name), "id" => $exam_status->examination_id,'custom_param' => $val->examination_lesson_plan_id]) }}">
                             {{ csrf_field() }}
-                            <button type="submit" name="processed_examination" class="btn btn-primary flex-fill w-100">{{ __('Start Exam') }}</button>
+                            <button type="submit" name="processed_examination" class="btn btn-primary flex-fill w-100">{{ __('Upload') }}</button>
                           </form>
                         @endif
                         

@@ -118,7 +118,11 @@ use Carbon\Carbon;
               <div class="card accordion-item">
                 <h2 class="accordion-header" id="heading{{ $co->lesson_plan_cos_id }}">
                   <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordion{{ $co->lesson_plan_cos_id }}" aria-expanded="false" aria-controls="accordion{{ $co->lesson_plan_cos_id }}">    
-                    <span>{{ $co->name }} - Analysing BT4, understanding BL2</span>
+                    <span>{{ $co->name }} 
+                      @if(!empty($co->blooms_levels) && $co->blooms_levels->isNotEmpty())
+                        - {{ $co->blooms_levels->pluck('name')->implode(', ') }}
+                      @endif
+                    </span>
                   </button>
                 </h2>
 
@@ -263,7 +267,7 @@ use Carbon\Carbon;
                     <h6 class="card-title">{{ $quiz->name}}</h6>
                     <span class="mb-1"><i class="text-primary ti ti-book mb-1"></i> {{ $quiz->total_questions }} questions</span>
                     <div class="mt-2 d-flex gap-2 align-items-center">
-                      <a href="{{ route('myexams.questionPaperTemplate',[$quiz->examination_id,'woa']) }}" data-action="{{ route('teacher.lesson_plan.add_lesson_modal_view', ['routine_id' => $routine_id]) }}" class="btn btn-label-primary flex-fill w-100 side_modal_open"> 
+                      <a href="{{ route('myexams.questionPaperTemplate',[$quiz->examination_id,'woa']) }}" data-action="" class="btn btn-label-primary flex-fill w-100"> 
                         <small>{{ __('adminstaticword.Detail') }}</small>
                       </a>
                       @if($quiz->start_time)
