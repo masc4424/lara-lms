@@ -246,6 +246,9 @@ class StudentSummaryController extends Controller
   public function checkBulkPapers(Request $request, $exam_type, $id)
   {
       $this->data['id'] = $id;
+      if(!DB::table('adm_tran_examination')->where('examination_id',$id)->exists()) {
+        return redirect()->route('admin.index')->withErrors('No examination found from this id');
+      }
       $exam_method = DB::table('adm_tran_examination')->where('examination_id',$id)->first('exam_method')->exam_method;
       if($exam_method == 'on')
       {
