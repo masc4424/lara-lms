@@ -54,12 +54,12 @@ class GradeBookController extends Controller
         $this->data['sections'] = SectionModel::courseSection($id, $user_id);
         //dd($this->data['sections'][0]->section_id);
         if(isset($request->section_id)){
-            $this->data['section_id'] = $request->section_id;
+            $this->data['section_id'] = $section_id = $request->section_id;
         } else {
             if(isset($this->data['sections']) && !empty($this->data['sections'])){
-                $this->data['section_id'] = $this->data['sections'][0]->section_id;
+                $this->data['section_id']= $section_id = $this->data['sections'][0]->section_id;
             } else {
-                $this->data['section_id'] = null;
+                $this->data['section_id']= $section_id = null;
             }
         }
 
@@ -67,12 +67,12 @@ class GradeBookController extends Controller
 
         $this->data['msh_details'] = MarkingSchemeHeader::join('adm_gc_marking_scheme_course as msc','msc.gc_marking_scheme_header_id','adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')->where('msc.course_id', $id)->first();
 
-        $this->data['header_data'] = DB::select('call active_course_grade_book_info('.$id.')');
+        $this->data['header_data'] = DB::select('call active_course_grade_book_info('.$id.','.$section_id.')');
         //dd($this->data['header_data']);
         $hdata = collect($this->data['header_data']);
         $this->data['header_indexes'] = $hdata->keys()->toArray();
         //dd($indexes);
-        $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$id.',0)');
+        $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$id.','.$section_id.',0)');
         $groupedData = array();
         if(isset($grade_student_data) && !empty($grade_student_data)){
             $dataCollection = collect($grade_student_data);
@@ -105,22 +105,22 @@ class GradeBookController extends Controller
 
         $this->data['sections'] = SectionModel::courseSection($cid, $user_id);
         if(isset($request->section_id)){
-            $this->data['section_id'] = $request->section_id;
+            $this->data['section_id'] = $section_id = $request->section_id;
         } else {
             if(isset($this->data['sections']) && !empty($this->data['sections'])){
-                $this->data['section_id'] = $this->data['sections'][0]->section_id;
+                $this->data['section_id'] = $section_id = $this->data['sections'][0]->section_id;
             } else {
-                $this->data['section_id'] = null;
+                $this->data['section_id'] = $section_id = null;
             }
         }
 
         $this->data['msh_details'] = MarkingSchemeHeader::join('adm_gc_marking_scheme_course as msc','msc.gc_marking_scheme_header_id','adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')->where('msc.course_id', $cid)->first();
 
-        $this->data['header_data'] = DB::select('call active_course_grade_book_info('.$cid.')');
+        $this->data['header_data'] = DB::select('call active_course_grade_book_info('.$cid.','.$section_id.')');
         //dd($this->data['header_data']);
         //$grade_student_data = DB::select('call active_course_indi_grade_book_info('.$cid.')');
 
-        $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$cid.',0)');
+        $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$cid.','.$section_id.',0)');
         $groupedData = array();
         if(isset($grade_student_data) && !empty($grade_student_data)){
             $dataCollection = collect($grade_student_data);

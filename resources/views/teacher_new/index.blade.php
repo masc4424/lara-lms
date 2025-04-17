@@ -154,30 +154,30 @@ use Carbon\Carbon;
                               @if($value->student_attendence_id)
                                   <div class="d-flex gap-1 align-items-center">
                                       <a class="btn btn-primary btn-sm waves-effect waves-light" href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Edit Attendance</span>
-                                      @if($value->hasLessonPlan)
+                                      {{-- @if($value->hasLessonPlan) --}}
                                           <a class="align-items-center bg-label-primary btn d-flex rounded-circle waves-effect" href="{{route('teacher.myclass.lessonplan_live', $value->routine_id)}}" style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>
-                                      @else
+                                      {{-- @else
                                           <a class="align-items-center bg-label-secondary btn d-flex rounded-circle waves-effect disabled" style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>
-                                      @endif
+                                      @endif --}}
                                   </div>
                               @else
                                   <div class="d-flex gap-1 align-items-center">
                                       <a class="btn btn-primary btn-sm waves-effect waves-light" href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Mark Attendance</a>
-                                      @if($value->hasLessonPlan)
+                                      {{-- @if($value->hasLessonPlan) --}}
                                           <a class="align-items-center bg-label-primary btn d-flex rounded-circle waves-effect" href="{{route('teacher.myclass.lessonplan_live', $value->routine_id)}}" style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>
-                                      @else
+                                      {{-- @else
                                           <a class="align-items-center bg-label-secondary btn d-flex rounded-circle waves-effect disabled" style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>
-                                      @endif
+                                      @endif --}}
                                   </div>
                               @endif
                             @else
                               <span class="d-flex gap-1 align-items-center">
                                   <button class="btn btn-primary btn-sm waves-effect waves-light" href="" id="joinMeetZoom" data-routine_id = "{{ $value->routine_id }}" style="float: right">Join here</button>
-                                  @if($value->hasLessonPlan)
+                                  {{-- @if($value->hasLessonPlan) --}}
                                       <a class="align-items-center bg-label-primary btn d-flex rounded-circle waves-effect" href="{{route('teacher.myclass.lessonplan_live', $value->routine_id)}}" style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>
-                                  @else
+                                  {{-- @else
                                       <a class="align-items-center bg-label-secondary btn d-flex rounded-circle waves-effect disabled" style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>
-                                  @endif
+                                  @endif --}}
                               </span>
                           @endif
                         </td>
