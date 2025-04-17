@@ -369,21 +369,26 @@ class LessonPlanModel extends Model
     ", [$lessonPlanId]));
 
     $lessonPlansExams = collect(DB::select("
-        SELECT t1.*, COUNT(rd.result_details_id) as total_answer, SUM(IF(rd.answer_status = 'c', 1, 0)) AS total_correct_answer
+        SELECT t2.*, COUNT(aes1.assign_exam_student_id) as total_assigned_count
         FROM
         (
-          SELECT
-              elp.examination_id, elp.examination_lesson_plan_id, elp.pop_quiz_order_number, elp.exam_type, elp.validity, e.name as exam_name, COUNT(eq.examination_question_id) as total_questions
-          FROM `adm_mst_examination_lesson_plan` AS elp
-          JOIN adm_tran_examination as e ON e.examination_id = elp.examination_id
-          LEFT JOIN adm_tran_examination_question as eq ON eq.examination_id = elp.examination_id
-          WHERE elp.lesson_plan_id = $lessonPlanId
-          GROUP BY elp.examination_id
-        ) AS t1 
-        LEFT JOIN adm_tran_assign_exam_student as aes ON aes.examination_id = t1.examination_id AND aes.routine_lesson_plan_session_id = $routineLessonPlanSessionId AND aes.student_id = $userId
-        LEFT JOIN adm_tran_result_details as rd ON rd.assign_exam_student_id = aes.assign_exam_student_id AND rd.student_id = $userId
-        GROUP BY t1.examination_id
-        "));
+          SELECT t1.*, COUNT(aes.assign_exam_student_id) as assigned_count, SUM(IF(rd.answer_status = 'c', 1, 0)) AS total_correct_answer
+          FROM
+          (
+            SELECT
+                elp.examination_id, elp.examination_lesson_plan_id, elp.pop_quiz_order_number, elp.exam_type, elp.validity, e.name as exam_name, COUNT(eq.examination_question_id) as total_questions
+            FROM `adm_mst_examination_lesson_plan` AS elp
+            JOIN adm_tran_examination as e ON e.examination_id = elp.examination_id
+            LEFT JOIN adm_tran_examination_question as eq ON eq.examination_id = elp.examination_id
+            WHERE elp.lesson_plan_id = $lessonPlanId
+            GROUP BY elp.examination_id
+          ) AS t1 
+          LEFT JOIN adm_tran_assign_exam_student as aes ON aes.examination_id = t1.examination_id AND aes.routine_lesson_plan_session_id = $routineLessonPlanSessionId AND aes.student_id = $userId
+          LEFT JOIN adm_tran_result_details as rd ON rd.assign_exam_student_id = aes.assign_exam_student_id AND rd.student_id = $userId
+          GROUP BY t1.examination_id
+        ) AS t2
+        LEFT JOIN adm_tran_assign_exam_student as aes1 ON aes1.examination_id = t2.examination_id AND aes1.routine_lesson_plan_session_id = $routineLessonPlanSessionId
+        GROUP BY t2.examination_id"));
 
     $lessonPlansReason = collect(DB::select("
       SELECT
@@ -424,7 +429,8 @@ class LessonPlanModel extends Model
         'examinationLessonPlanId' => (int)$item->examination_lesson_plan_id,
         'title' => (string)$item->exam_name,
         'totalQuestions' => (int)$item->total_questions,
-        'totalAnswers' => (int)$item->total_answer,
+        'examInitiated' => (int)$item->total_assigned_count ? 'true' : 'false',
+        'examGiven' => (int)$item->assigned_count ? 'true' : 'false',
         'totalCorrectAnswers' => (int)$item->total_correct_answer,
     ])->values();
 
@@ -432,7 +438,8 @@ class LessonPlanModel extends Model
         'examinationLessonPlanId' => (int)$item->examination_lesson_plan_id,
         'title' => (string)$item->exam_name,
         'totalQuestions' => (int)$item->total_questions,
-        'totalAnswers' => (int)$item->total_answer,
+        'examInitiated' => (int)$item->total_assigned_count ? 'true' : 'false',
+        'examGiven' => (int)$item->assigned_count ? 'true' : 'false',
         'totalCorrectAnswers' => (int)$item->total_correct_answer
     ])->values();
 
