@@ -30,11 +30,13 @@ use Carbon\Carbon;
   </div>
   <div>
     @if($session->is_leaderboard_publish == 'y')
-      <a href="{{ route('student.routine.view_leaderboard', ['course_id' => $course_id, 'tlpcs_id' => $teacher_lesson_plan_course_session_id]) }}" class="btn bg-label-primary">
+      @if(permissionCheck(['student_view_leaderboard','All Permission'])) 
+        <a href="{{ route('student.routine.view_leaderboard', ['course_id' => $course_id, 'tlpcs_id' => $teacher_lesson_plan_course_session_id]) }}" class="btn bg-label-primary">
 
-        <img src="{{ asset('images/default/G2.svg') }}" class="img-fluid">
-          View Leaderboard
-      </a>
+          <img src="{{ asset('images/default/G2.svg') }}" class="img-fluid">
+            View Leaderboard
+        </a>
+      @endif
     @endif
   </div>
 </div>
