@@ -4,6 +4,11 @@
 @endsection
 @section('title',$exam_details->name)
 @section('body')
+<style>
+  label.error {
+    white-space: normal !important;
+  }
+</style>
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
   <span class="alert-icon alert-icon-lg text-success me-2">

@@ -27,12 +27,10 @@ class LessonPlanModel extends Model
         co.co_order, 
         co.description,
         IF(rlps.partial_status, 'p', 'i') as partial_status
-
       FROM adm_tran_teacher_lesson_plan_course AS tlpc
       JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs ON tlpc.teacher_lesson_plan_course_id = tlpcs.teacher_lesson_plan_course_id
       JOIN adm_tran_lesson_plan AS lp ON lp.lesson_plan_id = tlpcs.lesson_plan_id
       LEFT JOIN adm_mst_routine_lesson_plan_session AS rlps ON rlps.teacher_lesson_plan_course_session_id = tlpcs.teacher_lesson_plan_course_session_id
-
       LEFT JOIN adm_tran_lesson_plan_cos AS lpc ON lpc.lesson_plan_id = lp.lesson_plan_id AND lpc.lesson_plan_units_id IS NULL
       LEFT JOIN adm_mst_co as co on co.co_id = lpc.co_id
       WHERE tlpc.user_id = $userId AND tlpc.mst_courses_id = $mstCoursesId GROUP BY lp.lesson_plan_id) as t1
@@ -45,8 +43,6 @@ class LessonPlanModel extends Model
         WHERE rlps.partial_status = 'c'
       ) as t2 ON t1.lesson_plan_id = t2.lesson_plan_id
       WHERE t2.lesson_plan_id IS NULL"));
-
-      // dd(123);
 
     $lessonPlansBTL = collect(DB::select("SELECT t1.*
       FROM
@@ -77,7 +73,6 @@ class LessonPlanModel extends Model
       ) as t2 ON t1.lesson_plan_id = t2.lesson_plan_id
       WHERE t2.lesson_plan_id IS NULL"));
 
-// dd(123);
     $lessonPlansUnitsCO = collect(DB::select("SELECT t1.*
       FROM
       (SELECT
@@ -100,13 +95,6 @@ class LessonPlanModel extends Model
       FROM `adm_tran_teacher_lesson_plan_course` AS tlpc
       JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs ON tlpc.teacher_lesson_plan_course_id = tlpcs.teacher_lesson_plan_course_id
       JOIN adm_tran_lesson_plan AS lp ON lp.lesson_plan_id = tlpcs.lesson_plan_id
-
-
-
-      
-     
-
-
       JOIN adm_tran_lesson_plan_units as lpu on lpu.lesson_plan_id = lp.lesson_plan_id
       LEFT JOIN adm_tran_lesson_plan_cos AS lpc ON lpc.lesson_plan_id = lp.lesson_plan_id AND lpc.lesson_plan_units_id = lpu.lesson_plan_units_id
       LEFT JOIN adm_mst_co as co on co.co_id = lpc.co_id
@@ -121,7 +109,6 @@ class LessonPlanModel extends Model
       ) as t2 ON t1.lesson_plan_id = t2.lesson_plan_id
       WHERE t2.lesson_plan_id IS NULL"));
 
-// dd(123);
     $lessonPlansUnitsBTL = collect(DB::select("SELECT t1.*
       FROM
       (SELECT
@@ -320,18 +307,22 @@ class LessonPlanModel extends Model
             lp.module_title, 
             lp.learning_outcome, 
             lp.resource,
+            rlps.routine_lesson_plan_session_id,
+            rlps.teacher_lesson_plan_course_session_id,
             rlps.partial_status as status
         FROM adm_mst_routine_lesson_plan_session AS rlps
         JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs ON tlpcs.teacher_lesson_plan_course_session_id = rlps.teacher_lesson_plan_course_session_id
         JOIN adm_tran_teacher_lesson_plan_course AS tlpc ON tlpc.teacher_lesson_plan_course_id = tlpcs.teacher_lesson_plan_course_id
         JOIN adm_tran_lesson_plan AS lp ON lp.lesson_plan_id = tlpcs.lesson_plan_id
-        WHERE tlpc.user_id = $userId AND rlps.routine_id = $classId"))->first();
+        WHERE rlps.routine_id = $classId"))->first();
 
     if (!$lessonPlan) {
         return null;
     }
 
     $lessonPlanId = $lessonPlan->lesson_plan_id;
+    $routineLessonPlanSessionId = $lessonPlan->routine_lesson_plan_session_id;
+    $teacherLessonPlanCourseSessionId = $lessonPlan->teacher_lesson_plan_course_session_id;
 
     // Class Outcomes (without units)
     $coList = collect(DB::select("
@@ -378,14 +369,26 @@ class LessonPlanModel extends Model
     ", [$lessonPlanId]));
 
     $lessonPlansExams = collect(DB::select("
-        SELECT
-            elp.examination_id, elp.examination_lesson_plan_id, elp.pop_quiz_order_number, elp.exam_type, elp.validity, e.name as exam_name, COUNT(eq.examination_question_id) as total_questions
-        FROM `adm_mst_examination_lesson_plan` AS elp
-        JOIN adm_tran_examination as e ON e.examination_id = elp.examination_id
-        LEFT JOIN adm_tran_examination_question as eq ON eq.examination_id = elp.examination_id
-        WHERE elp.lesson_plan_id = ?
-        GROUP BY elp.examination_id
-      ", [$lessonPlanId]));
+        SELECT t2.*, COUNT(aes1.assign_exam_student_id) as total_assigned_count
+        FROM
+        (
+          SELECT t1.*, COUNT(aes.assign_exam_student_id) as assigned_count, SUM(IF(rd.answer_status = 'c', 1, 0)) AS total_correct_answer
+          FROM
+          (
+            SELECT
+                elp.examination_id, elp.examination_lesson_plan_id, elp.pop_quiz_order_number, elp.exam_type, elp.validity, e.name as exam_name, COUNT(eq.examination_question_id) as total_questions
+            FROM `adm_mst_examination_lesson_plan` AS elp
+            JOIN adm_tran_examination as e ON e.examination_id = elp.examination_id
+            LEFT JOIN adm_tran_examination_question as eq ON eq.examination_id = elp.examination_id
+            WHERE elp.lesson_plan_id = $lessonPlanId
+            GROUP BY elp.examination_id
+          ) AS t1 
+          LEFT JOIN adm_tran_assign_exam_student as aes ON aes.examination_id = t1.examination_id AND aes.routine_lesson_plan_session_id = $routineLessonPlanSessionId AND aes.student_id = $userId
+          LEFT JOIN adm_tran_result_details as rd ON rd.assign_exam_student_id = aes.assign_exam_student_id AND rd.student_id = $userId
+          GROUP BY t1.examination_id
+        ) AS t2
+        LEFT JOIN adm_tran_assign_exam_student as aes1 ON aes1.examination_id = t2.examination_id AND aes1.routine_lesson_plan_session_id = $routineLessonPlanSessionId
+        GROUP BY t2.examination_id"));
 
     $lessonPlansReason = collect(DB::select("
       SELECT
@@ -425,13 +428,19 @@ class LessonPlanModel extends Model
     $popQuizzes = $lessonPlansExams->where('exam_type', 'q')->map(fn($item) => [
         'examinationLessonPlanId' => (int)$item->examination_lesson_plan_id,
         'title' => (string)$item->exam_name,
-        'totalQuestions' => (int)$item->total_questions
+        'totalQuestions' => (int)$item->total_questions,
+        'examInitiated' => (int)$item->total_assigned_count ? 'true' : 'false',
+        'examGiven' => (int)$item->assigned_count ? 'true' : 'false',
+        'totalCorrectAnswers' => (int)$item->total_correct_answer,
     ])->values();
 
     $assignments = $lessonPlansExams->where('exam_type', 'a')->map(fn($item) => [
         'examinationLessonPlanId' => (int)$item->examination_lesson_plan_id,
         'title' => (string)$item->exam_name,
-        'totalQuestions' => (int)$item->total_questions
+        'totalQuestions' => (int)$item->total_questions,
+        'examInitiated' => (int)$item->total_assigned_count ? 'true' : 'false',
+        'examGiven' => (int)$item->assigned_count ? 'true' : 'false',
+        'totalCorrectAnswers' => (int)$item->total_correct_answer
     ])->values();
 
     return [
