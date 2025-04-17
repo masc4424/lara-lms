@@ -101,8 +101,28 @@ class ExitSurveyController extends Controller
             ->orderBy('ordering', 'asc')
             ->get();
 
+        $hasAnswers = $answers->count() > 0;
+        $hasQuestions = CourseSurveyQuestion::where('course_survey_id', $survey->course_survey_id)->count() > 0;
+        
         $this->data['survey'] = $survey;
         $this->data['answers'] = $answers;
+        $this->data['wizardSteps'] = [
+            'answers' => [
+                'active' => true,
+                'enabled' => true,
+                'route' => route('teacher.course.exit_survey_create', $id)
+            ],
+            'questions' => [
+                'active' => false,
+                'enabled' => $hasAnswers,
+                'route' => $hasAnswers ? route('teacher.course.exit_survey_add_question', $survey->course_survey_id) : '#'
+            ],
+            'settings' => [
+                'active' => false,
+                'enabled' => $hasQuestions,
+                'route' => $hasQuestions ? route('teacher.course.exit_survey_settings', $survey->course_survey_id) : '#'
+            ]
+        ];
 
         return view(view_teacher . '.course.exit_survey_create', $this->data);
     }
@@ -110,6 +130,12 @@ class ExitSurveyController extends Controller
     public function addQuestion(Request $request, $id)
     {
         $survey = CourseSurvey::findOrFail($id);
+        
+        $hasAnswers = CourseSurveyAnswer::where('course_survey_id', $survey->course_survey_id)->count() > 0;
+        if (!$hasAnswers) {
+            return redirect()->route('teacher.course.exit_survey_create', $survey->course_id)
+                ->with('error', 'Please create answer options first before adding questions.');
+        }
 
         if ($request->isMethod('post')) {
             $validator = Validator::make($request->all(), [
@@ -175,8 +201,6 @@ class ExitSurveyController extends Controller
             }
         }
         
-
-        // GET method handling
         $questions = CourseSurveyQuestion::where('course_survey_id', $survey->course_survey_id)
             ->orderBy('ordering', 'asc')
             ->get();
@@ -188,13 +212,33 @@ class ExitSurveyController extends Controller
                 ->toArray();
         }
 
+        $hasQuestions = $questions->count() > 0;
+        
         $this->data['co_list'] = QuestionTaggingModel::getQuestionCoTagging();
         $this->data['survey'] = $survey;
         $this->data['questions'] = $questions;
+        $this->data['wizardSteps'] = [
+            'answers' => [
+                'active' => false,
+                'enabled' => true,
+                'route' => route('teacher.course.exit_survey_create', $survey->course_id)
+            ],
+            'questions' => [
+                'active' => true,
+                'enabled' => true,
+                'route' => route('teacher.course.exit_survey_add_question', $survey->course_survey_id)
+            ],
+            'settings' => [
+                'active' => false,
+                'enabled' => $hasQuestions,
+                'route' => $hasQuestions ? route('teacher.course.exit_survey_settings', $survey->course_survey_id) : '#'
+            ]
+        ];
 
         return view(view_teacher . '.course.exit_survey_add_question', $this->data);
     }
-    public function settings(Request $request, $id = null)
+
+    public function settings(Request $request, $id)
     {
         if ($id) {
             $survey = CourseSurvey::findOrFail($id);
@@ -206,20 +250,26 @@ class ExitSurveyController extends Controller
             $survey = CourseSurvey::where('course_id', $course_id)->firstOrFail();
         }
         
+        $hasQuestions = CourseSurveyQuestion::where('course_survey_id', $survey->course_survey_id)->count() > 0;
+        if (!$hasQuestions) {
+            return redirect()->route('teacher.course.exit_survey_add_question', $survey->course_survey_id)
+                ->with('error', 'Please create questions first before configuring settings.');
+        }
+        
         if ($request->isMethod('post')) {
             $validator = Validator::make($request->all(), [
                 'start_time' => 'required|date_format:d-m-Y H:i',
                 'end_at' => 'nullable|date_format:d-m-Y H:i|after:start_time',
             ]);
-    
+
             if ($validator->fails()) {
                 return redirect()->back()
                     ->withErrors($validator)
                     ->withInput();
             }
-    
+
             DB::beginTransaction();
-    
+
             try {
                 CourseSurveySettings::where('course_survey_id', $survey->course_survey_id)->delete();
                 
@@ -238,9 +288,9 @@ class ExitSurveyController extends Controller
                     'is_active' => 1,
                     'created_by' => Auth::user()->id
                 ]);
-    
+
                 DB::select('CALL prepare_exam_through_course_survey(?)', [$survey->course_survey_id]);
-    
+
                 ActivityLog::create_activity_log('create', 'course survey settings', $survey->course_survey_id);
                 
                 DB::commit();
@@ -259,8 +309,27 @@ class ExitSurveyController extends Controller
         
         $settings = CourseSurveySettings::where('course_survey_id', $survey->course_survey_id)->first();
         
+        $hasAnswers = CourseSurveyAnswer::where('course_survey_id', $survey->course_survey_id)->count() > 0;
+        
         $this->data['survey'] = $survey;
         $this->data['row'] = $settings;
+        $this->data['wizardSteps'] = [
+            'answers' => [
+                'active' => false,
+                'enabled' => true,
+                'route' => route('teacher.course.exit_survey_create', $survey->course_id)
+            ],
+            'questions' => [
+                'active' => false,
+                'enabled' => $hasAnswers,
+                'route' => $hasAnswers ? route('teacher.course.exit_survey_add_question', $survey->course_survey_id) : '#'
+            ],
+            'settings' => [
+                'active' => true,
+                'enabled' => true,
+                'route' => route('teacher.course.exit_survey_settings', $survey->course_survey_id)
+            ]
+        ];
         
         return view(view_teacher . '.course.exit_survey_settings', $this->data);
     }

@@ -3,7 +3,7 @@ $(document).ready(function() {
         const optionCount = $('.option-row').length + 1;
         
         const newOption = `
-            <div class="row mb-3 align-items-center option-row">
+            <div class="row align-items-center option-row">
                 <div class="col-md-9 mb-3">
                     <label for="option${optionCount}" class="form-label">Option ${optionCount}</label>
                     <input type="text" class="form-control" name="options[]" id="option${optionCount}" value="">

@@ -40,61 +40,110 @@
     </span>  
     <p class="px-3 ms-4">Media & Communication </p>
 </div>
-<div id="wizard-validation" class="bs-stepper linear">
-    <div class="bs-stepper-header">
-        <div class="step active" data-target="#account-details-validation">
-            <button type="button" class="step-trigger" aria-selected="true">
-                <span class="bs-stepper-circle">1</span>
-                <span class="bs-stepper-label mt-1">
-                    <span class="bs-stepper-title">{{ __('adminstaticword.answers') }}</span>
-                </span>
-            </button>
-        </div>
-        <div class="line">
-            <i class="ti ti-chevron-right"></i>
-        </div>
-        <div class="step" data-target="#personal-info-validation">
-            <button type="button" class="step-trigger" aria-selected="false" disabled="disabled">
-                <span class="bs-stepper-circle">2</span>
-                <span class="bs-stepper-label">
-                    <span class="bs-stepper-title">{{ __('adminstaticword.Questions') }}</span>
-                </span>
-            </button>
-        </div>
-        <div class="line">
-            <i class="ti ti-chevron-right"></i>
-        </div>
-        <div class="step" data-target="#personal-info-validation">
-            <button type="button" class="step-trigger" aria-selected="false" disabled="disabled">
-                <span class="bs-stepper-circle">3</span>
-                <span class="bs-stepper-label">
-                    <span class="bs-stepper-title">{{ __('adminstaticword.Setting') }}</span>
-                </span>
-            </button>
-        </div>
-    </div>
-    <div class="bs-stepper-content">
-        <div class="container py-4">
-            <div class="d-flex align-items-center mb-4">
-                <div class="rounded-circle d-flex justify-content-center align-items-center me-2" >
-                    <i class="ti ti-info-circle"></i>
-                </div>
-                <div>These set of answers will be visible for each question to the students.</div>
+<form action="{{ route('teacher.course.exit_survey_create', $survey->course_id) }}" method="POST" id="answerForm">
+    @csrf
+    <div id="wizard-validation" class="bs-stepper linear">
+        <div class="bs-stepper-header">
+            <div class="step {{ $wizardSteps['answers']['active'] ? 'active' : '' }}" data-target="#account-details-validation">
+                @if($wizardSteps['answers']['enabled'])
+                    <a href="{{ $wizardSteps['answers']['route'] }}" class="step-trigger">
+                        <span class="bs-stepper-circle">1</span>
+                        <span class="bs-stepper-label mt-1">
+                            <span class="bs-stepper-title">{{ __('adminstaticword.answers') }}</span>
+                        </span>
+                    </a>
+                @else
+                    <button type="button" class="step-trigger" disabled="disabled">
+                        <span class="bs-stepper-circle">1</span>
+                        <span class="bs-stepper-label mt-1">
+                            <span class="bs-stepper-title">{{ __('adminstaticword.answers') }}</span>
+                        </span>
+                    </button>
+                @endif
+            </div>
+            <div class="line">
+                <i class="ti ti-chevron-right"></i>
             </div>
             
-            <form action="{{ route('teacher.course.exit_survey_create', $survey->course_id) }}" method="POST" id="answerForm">
-                @csrf
-                <div class="answer-options" id="answerOptions">
-                    @if(count($answers) > 0)
-                        @foreach($answers as $index => $answer)
-                            <div class="row mb-3 align-items-center option-row">
+            <div class="step {{ $wizardSteps['questions']['active'] ? 'active' : '' }}" data-target="#personal-info-validation">
+                @if($wizardSteps['questions']['enabled'])
+                    <a href="{{ $wizardSteps['questions']['route'] }}" class="step-trigger">
+                        <span class="bs-stepper-circle">2</span>
+                        <span class="bs-stepper-label">
+                            <span class="bs-stepper-title">{{ __('adminstaticword.Questions') }}</span>
+                        </span>
+                    </a>
+                @else
+                    <button type="button" class="step-trigger" disabled="disabled">
+                        <span class="bs-stepper-circle">2</span>
+                        <span class="bs-stepper-label">
+                            <span class="bs-stepper-title">{{ __('adminstaticword.Questions') }}</span>
+                        </span>
+                    </button>
+                @endif
+            </div>
+            <div class="line">
+                <i class="ti ti-chevron-right"></i>
+            </div>
+            
+            <div class="step {{ $wizardSteps['settings']['active'] ? 'active' : '' }}" data-target="#personal-info-validation">
+                @if($wizardSteps['settings']['enabled'])
+                    <a href="{{ $wizardSteps['settings']['route'] }}" class="step-trigger">
+                        <span class="bs-stepper-circle">3</span>
+                        <span class="bs-stepper-label">
+                            <span class="bs-stepper-title">{{ __('adminstaticword.Setting') }}</span>
+                        </span>
+                    </a>
+                @else
+                    <button type="button" class="step-trigger" disabled="disabled">
+                        <span class="bs-stepper-circle">3</span>
+                        <span class="bs-stepper-label">
+                            <span class="bs-stepper-title">{{ __('adminstaticword.Setting') }}</span>
+                        </span>
+                    </button>
+                @endif
+            </div>
+        </div>
+        
+        <div class="bs-stepper-content p-1">
+            <div class="container py-4">
+                <div class="d-flex align-items-center mb-4">
+                    <div class="rounded-circle d-flex justify-content-center align-items-center me-2" >
+                        <i class="ti ti-info-circle"></i>
+                    </div>
+                    <div>These set of answers will be visible for each question to the students.</div>
+                </div>
+                
+                
+                    <div class="answer-options" id="answerOptions">
+                        @if(count($answers) > 0)
+                            @foreach($answers as $index => $answer)
+                                <div class="row align-items-center option-row">
+                                    <div class="col-md-9 mb-3">
+                                        <label for="option{{ $index + 1 }}" class="form-label">Option {{ $index + 1 }}</label>
+                                        <input type="text" class="form-control" name="options[]" id="option{{ $index + 1 }}" value="{{ $answer->answer }}">
+                                    </div>
+                                    <div class="col-md-2 mb-3">
+                                        <label for="marks{{ $index + 1 }}" class="form-label">Marks</label>
+                                        <input type="number" class="form-control" name="marks[]" id="marks{{ $index + 1 }}" value="{{ $answer->weightage }}">
+                                    </div>
+                                    <div class="col-auto">
+                                        <button type="button" class="btn btn-link border-0 bg-label-secondary rounded-circle p-2 text-black remove-option">
+                                            <i class="ti ti-x"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            @endforeach
+                        @else
+                            <!-- Default options if no existing answers -->
+                            <div class="row align-items-center option-row">
                                 <div class="col-md-9 mb-3">
-                                    <label for="option{{ $index + 1 }}" class="form-label">Option {{ $index + 1 }}</label>
-                                    <input type="text" class="form-control" name="options[]" id="option{{ $index + 1 }}" value="{{ $answer->answer }}">
+                                    <label for="option1" class="form-label">Option 1</label>
+                                    <input type="text" class="form-control" name="options[]" id="option1" value="Unsure">
                                 </div>
                                 <div class="col-md-2 mb-3">
-                                    <label for="marks{{ $index + 1 }}" class="form-label">Marks</label>
-                                    <input type="number" class="form-control" name="marks[]" id="marks{{ $index + 1 }}" value="{{ $answer->weightage }}">
+                                    <label for="marks1" class="form-label">Marks</label>
+                                    <input type="number" class="form-control" name="marks[]" id="marks1" value="1">
                                 </div>
                                 <div class="col-auto">
                                     <button type="button" class="btn btn-link border-0 bg-label-secondary rounded-circle p-2 text-black remove-option">
@@ -102,102 +151,82 @@
                                     </button>
                                 </div>
                             </div>
-                        @endforeach
-                    @else
-                        <!-- Default options if no existing answers -->
-                        <div class="row mb-3 align-items-center option-row">
-                            <div class="col-md-9 mb-3">
-                                <label for="option1" class="form-label">Option 1</label>
-                                <input type="text" class="form-control" name="options[]" id="option1" value="Unsure">
+                            <div class="row align-items-center option-row">
+                                <div class="col-md-9 mb-3">
+                                    <label for="option2" class="form-label">Option 2</label>
+                                    <input type="text" class="form-control" name="options[]" id="option2" value="Very Weak">
+                                </div>
+                                <div class="col-md-2 mb-3">
+                                    <label for="marks2" class="form-label">Marks</label>
+                                    <input type="number" class="form-control" name="marks[]" id="marks2" value="2">
+                                </div>
+                                <div class="col-auto">
+                                    <button type="button" class="btn btn-link border-0 bg-label-secondary rounded-circle p-2 text-black remove-option">
+                                        <i class="ti ti-x"></i>
+                                    </button>
+                                </div>
                             </div>
-                            <div class="col-md-2 mb-3">
-                                <label for="marks1" class="form-label">Marks</label>
-                                <input type="number" class="form-control" name="marks[]" id="marks1" value="1">
+                            <div class="row align-items-center option-row">
+                                <div class="col-md-9 mb-3">
+                                    <label for="option3" class="form-label">Option 3</label>
+                                    <input type="text" class="form-control" name="options[]" id="option3" value="Weak">
+                                </div>
+                                <div class="col-md-2 mb-3">
+                                    <label for="marks3" class="form-label">Marks</label>
+                                    <input type="number" class="form-control" name="marks[]" id="marks3" value="3">
+                                </div>
+                                <div class="col-auto">
+                                    <button type="button" class="btn btn-link border-0 bg-label-secondary rounded-circle p-2 text-black remove-option">
+                                        <i class="ti ti-x"></i>
+                                    </button>
+                                </div>
                             </div>
-                            <div class="col-auto">
-                                <button type="button" class="btn btn-link border-0 bg-label-secondary rounded-circle p-2 text-black remove-option">
-                                    <i class="ti ti-x"></i>
-                                </button>
+                            <div class="row align-items-center option-row">
+                                <div class="col-md-9 mb-3">
+                                    <label for="option4" class="form-label">Option 4</label>
+                                    <input type="text" class="form-control" name="options[]" id="option4" value="Strong">
+                                </div>
+                                <div class="col-md-2 mb-3">
+                                    <label for="marks4" class="form-label">Marks</label>
+                                    <input type="number" class="form-control" name="marks[]" id="marks4" value="4">
+                                </div>
+                                <div class="col-auto">
+                                    <button type="button" class="btn btn-link border-0 bg-label-secondary rounded-circle p-2 text-black remove-option">
+                                        <i class="ti ti-x"></i>
+                                    </button>
+                                </div>
                             </div>
-                        </div>
-                        <div class="row mb-3 align-items-center option-row">
-                            <div class="col-md-9 mb-3">
-                                <label for="option2" class="form-label">Option 2</label>
-                                <input type="text" class="form-control" name="options[]" id="option2" value="Very Weak">
+                            <div class="row align-items-center option-row">
+                                <div class="col-md-9 mb-3">
+                                    <label for="option5" class="form-label">Option 5</label>
+                                    <input type="text" class="form-control" name="options[]" id="option5" value="Very Strong">
+                                </div>
+                                <div class="col-md-2 mb-3">
+                                    <label for="marks5" class="form-label">Marks</label>
+                                    <input type="number" class="form-control" name="marks[]" id="marks5" value="5">
+                                </div>
+                                <div class="col-auto">
+                                    <button type="button" class="btn btn-link border-0 bg-label-secondary rounded-circle p-2 text-black remove-option">
+                                        <i class="ti ti-x"></i>
+                                    </button>
+                                </div>
                             </div>
-                            <div class="col-md-2 mb-3">
-                                <label for="marks2" class="form-label">Marks</label>
-                                <input type="number" class="form-control" name="marks[]" id="marks2" value="2">
-                            </div>
-                            <div class="col-auto">
-                                <button type="button" class="btn btn-link border-0 bg-label-secondary rounded-circle p-2 text-black remove-option">
-                                    <i class="ti ti-x"></i>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="row mb-3 align-items-center option-row">
-                            <div class="col-md-9 mb-3">
-                                <label for="option3" class="form-label">Option 3</label>
-                                <input type="text" class="form-control" name="options[]" id="option3" value="Weak">
-                            </div>
-                            <div class="col-md-2 mb-3">
-                                <label for="marks3" class="form-label">Marks</label>
-                                <input type="number" class="form-control" name="marks[]" id="marks3" value="3">
-                            </div>
-                            <div class="col-auto">
-                                <button type="button" class="btn btn-link border-0 bg-label-secondary rounded-circle p-2 text-black remove-option">
-                                    <i class="ti ti-x"></i>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="row mb-3 align-items-center option-row">
-                            <div class="col-md-9 mb-3">
-                                <label for="option4" class="form-label">Option 4</label>
-                                <input type="text" class="form-control" name="options[]" id="option4" value="Strong">
-                            </div>
-                            <div class="col-md-2 mb-3">
-                                <label for="marks4" class="form-label">Marks</label>
-                                <input type="number" class="form-control" name="marks[]" id="marks4" value="4">
-                            </div>
-                            <div class="col-auto">
-                                <button type="button" class="btn btn-link border-0 bg-label-secondary rounded-circle p-2 text-black remove-option">
-                                    <i class="ti ti-x"></i>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="row mb-3 align-items-center option-row">
-                            <div class="col-md-9 mb-3">
-                                <label for="option5" class="form-label">Option 5</label>
-                                <input type="text" class="form-control" name="options[]" id="option5" value="Very Strong">
-                            </div>
-                            <div class="col-md-2 mb-3">
-                                <label for="marks5" class="form-label">Marks</label>
-                                <input type="number" class="form-control" name="marks[]" id="marks5" value="5">
-                            </div>
-                            <div class="col-auto">
-                                <button type="button" class="btn btn-link border-0 bg-label-secondary rounded-circle p-2 text-black remove-option">
-                                    <i class="ti ti-x"></i>
-                                </button>
-                            </div>
-                        </div>
-                    @endif
-                </div>
+                        @endif
+                    </div>
+                    
+                    <a href="javascript:void(0);" class="btn text-primary p-0" id="addOptionBtn">
+                        Add Option
+                    </a>
+                    
                 
-                <a href="javascript:void(0);" class="btn text-primary p-0" id="addOptionBtn">
-                    Add Option
-                </a>
-                
-                <div class="d-flex justify-content-end mt-4">
-                    <button type="button" class="btn btn-outline-primary me-2" onclick="window.history.back()">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Proceed</button>
-                </div>
-            </form>
-        </div>
+            </div>
+        </div>  
     </div>
-</div>
-
-
-
+    <div class="d-flex justify-content-end mt-4">
+        <button type="button" class="btn btn-outline-primary me-2" onclick="window.history.back()">Cancel</button>
+        <button type="submit" class="btn btn-primary">Proceed</button>
+    </div>
+</form>
 
 @endsection
 

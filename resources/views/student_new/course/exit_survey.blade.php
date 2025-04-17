@@ -49,39 +49,20 @@
             </tr>
         </thead>
         <tbody>
-            <tr>
-                <td class="text-start">Did you enjoy the course ?</td>
-                @for ($i = 1; $i <= 5; $i++)
-                    <td><input type="radio" name="q1" value="{{ $i }}"></td>
-                @endfor
-            </tr>
-            <tr>
-                <td class="text-start">Did this course impact your understanding of the subject overall ?</td>
-                @for ($i = 1; $i <= 5; $i++)
-                    <td><input type="radio" name="q2" value="{{ $i }}"></td>
-                @endfor
-            </tr>
-            <tr>
-                <td class="text-start">Did the course content connect with your goals, interests, or prior knowledge?</td>
-                @for ($i = 1; $i <= 5; $i++)
-                    <td><input type="radio" name="q3" value="{{ $i }}"></td>
-                @endfor
-            </tr>
-            <tr>
-                <td class="text-start">Will you recommend this course to a friend ?</td>
-                @for ($i = 1; $i <= 5; $i++)
-                    <td><input type="radio" name="q4" value="{{ $i }}"></td>
-                @endfor
-            </tr>
+            @foreach($questions as $index => $question)
+                <tr>
+                    <td class="text-start">{!! strip_tags($question->question_txt) !!}</td>
+                    @for ($i = 1; $i <= 5; $i++)
+                        <td><input type="radio" name="q{{ $question->question_id }}" value="{{ $i }}"></td>
+                    @endfor
+                </tr>
+            @endforeach
         </tbody>
     </table>
 </div>
 
-
-
-
 @endsection
 
 @section('scripts')
-<script src='{{asset(theme."assets/page/student/exit_survey_hide_response.js")}}'></script>
+<script src='{{asset(theme."assets/page/student/exit_survey.js")}}'></script>
 @endsection

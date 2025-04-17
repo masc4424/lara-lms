@@ -46,29 +46,8 @@ use Artesaos\SEOTools\Facades\SEOMeta;
 use Artesaos\SEOTools\Facades\OpenGraph;
 use App\PlanSubscribe;
 use App\Setting;
-use App\Googlemeet;
-use App\JitsiMeeting;
-use App\RefundPolicy;
-use App\AcademicGroupModel;
-use App\AcademicStructModel;
-use App\CourseTemplateHeaderModel;
-use App\CourseTemplateModel;
-use App\CourseStructureModel;
-use App\CourseContentModel;
-use App\CourseStructureContentSessionModel;
-use App\SectionModel;
-use App\CourseUser;
-use App\CoursePageModel;
-use App\MediaTypeModel;
-use App\CourseStudentModel;
-use App\Models\PollSettingsModel;
-use App\Models\PollContentModel;
 use DataTables;
 use Validator;
-use App\UniversityProgramModel;
-use App\Terms;
-use App\Models\UniversityProgramCourseModel;
-use App\CommonModel;
 use App\Models\ActivityLog;
 
 use App\Helpers\ImageHelper;
@@ -76,10 +55,23 @@ use App\Helpers\ImageHelper;
 class ExitSurveyController extends Controller
 {
  
-  public function hide_response(Request $request)
+  public function exit_survey(Request $request, $id)
   {
+    $examination_id = $request->input('examination_id', 1);
 
-  	return view(view_student.'.course.exit_survey_hide_response');
+    $questions = DB::table('adm_tran_question as q')
+      ->leftJoin('adm_tran_examination_question as eq', 'eq.question_id', '=', 'q.question_id')
+      ->where('eq.examination_id', $examination_id)
+      ->select(
+          'q.question_id',
+          'q.question_txt',
+          'q.marks',
+          'eq.weightage'
+      )
+      ->get();
+    // dd($questions);
+        
+      return view(view_student.'.course.exit_survey', ['questions' => $questions]);
   }
 
   public function preview(Request $request)
