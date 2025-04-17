@@ -163,36 +163,38 @@ $met = App\Setting::first();
                             </a>
                         </div>  
                     </div>
-                    <div class="mb-4 mt-4">
+                    <div class="mt-4">
                       <button class="btn btn-primary d-grid w-100 font-sans" type="submit">{{__('adminstaticword.Login')}}</button>
                     </div>
                   </form>
 
                   @if(isset($met) && $met->microsoft_login == 1 && $met->google_login_enable == 1)
-                  <div class="d-flex">
-                    <div class="mb-2 mt-2">
+                  <div class="fs mb-2 text-center">or sign in with</div>
+                  <div class="d-flex gap-3 justify-content-between">
+                    <div class="mb-2 mt-2 w-50">
                       <a href="{{route('microsoftSignin')}}" class="btn btn-outline-dark w-100  waves-effect font-sans">
-                        <img src="https://learn.microsoft.com/en-us/entra/identity-platform/media/howto-add-branding-in-apps/ms-symbollockup_mssymbol_19.png" class="me-2">Sign in with Microsoft 
+                        <img src="https://learn.microsoft.com/en-us/entra/identity-platform/media/howto-add-branding-in-apps/ms-symbollockup_mssymbol_19.png" class="me-2">Microsoft 
                       </a>
-                    </div> 
-                    &nbsp;                   
-                    <div class="mb-2 mt-2">
+                    </div>                   
+                    <div class="mb-2 mt-2 w-50">
                       <a href="{{route('googleSignin')}}" class="btn btn-outline-dark w-100  waves-effect font-sans">
-                        <img src="{{ url('/images/google/g5.png') }}" class="me-2" style="width: 21px;">Sign in with Google 
+                        <img src="{{ url('/images/google/g5.png') }}" class="me-2" style="width: 21px;">Google 
                       </a>
                     </div> 
                   </div>
 
                   @elseif(isset($met) && $met->microsoft_login == 1)
-                    <div class="mb-2 mt-2">
+                  <div class="fs text-center">or sign in with</div>
+                    <div class="mb-2 mt-3">
                       <a href="{{route('microsoftSignin')}}" class="btn btn-outline-dark w-100  waves-effect font-sans">
-                        <img src="https://learn.microsoft.com/en-us/entra/identity-platform/media/howto-add-branding-in-apps/ms-symbollockup_mssymbol_19.png" class="me-2">Sign in with Microsoft 
+                        <img src="https://learn.microsoft.com/en-us/entra/identity-platform/media/howto-add-branding-in-apps/ms-symbollockup_mssymbol_19.png" class="me-2">Microsoft 
                       </a>
                     </div>
-                  @elseif(isset($met) && $met->google_login_enable == 1)   
-                    <div class="mb-2">
+                  @elseif(isset($met) && $met->google_login_enable == 1)
+                  <div class="fs text-center">or sign in with</div>   
+                    <div class="mt-3 mb-2">
                       <a href="{{route('googleSignin')}}" class="btn btn-outline-dark w-100  waves-effect font-sans">
-                        <img src="{{ url('/images/google/g5.png') }}" class="me-2" style="width: 21px;">Sign in with Google 
+                        <img src="{{ url('/images/google/g5.png') }}" class="me-2" style="width: 21px;">Google 
                       </a>
                     </div> 
                   @endif
