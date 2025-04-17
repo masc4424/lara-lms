@@ -340,7 +340,7 @@ class ImageHelper
         if (!empty($unlink_filename)) {
             if ($use_s3 == 'y') {
                 if (Storage::disk('s3')->exists($aws_sub_bucket.'/'.$folder.'/'.$unlink_filename)) {
-                    Storage::disk('s3')->delete($aws_sub_bucket.'/'.$folder.'/'.$unlink_filename);
+                    //Storage::disk('s3')->delete($aws_sub_bucket.'/'.$folder.'/'.$unlink_filename);
                 }
             } else {
                 $old_path = public_path('lms_media').'/'.$folder.'/'.$unlink_filename;
