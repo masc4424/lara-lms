@@ -1523,4 +1523,6 @@ return [
     'Comment' => 'Comment',
     'LeaderBoard' => 'Leaderboard',
     'Calculated' => 'Calculated',
+    'Current' => 'Current',
+    'Attach' => 'Attach',
 ];

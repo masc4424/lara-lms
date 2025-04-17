@@ -847,13 +847,16 @@ class BulkImportContoller extends Controller
       else if($slug == 'student_profile_image')
       {
         $sourcePath = storage_path('app/temp/');
-        $destinationPath = public_path('lms_media/profile_img/');
+        $files = [];
 
-        $files = \File::files($sourcePath);
-        
-        foreach($files as $file) {
-          $fileName = basename($file);
-          \File::copy($file, $destinationPath . $fileName);
+        foreach (glob($sourcePath . '*') as $filePath) {
+            $files[] = new \Illuminate\Http\File($filePath);
+        }
+
+        if (!empty($files)) {
+            $uploadedFiles = ImageHelper::multiple_file_upload($files, 'profile_img');
+        } else {
+            $uploadedFiles = [];
         }
         
         $this->data['title'] = __('adminstaticword.ShowFilesstudent_profile_image');
@@ -4595,6 +4598,25 @@ class BulkImportContoller extends Controller
 
             DB::select('CALL bulkUploadFromValidation(?, ?)', [$id, 0]);
 
+            $rand_number_is_unique = rand();
+
+            $update_id = BulkImportDetailsModel::where('bulk_import_header_id',$headerID)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
+
+            $is_unique_check = BulkImportDetailsModel::isUniqueCheck($slug,$rand_number_is_unique);
+
+            $relevent_data_check = BulkImportDetailsModel::releventDataCheck($slug,$rand_number_is_unique);
+
+            
+            $details_data = BulkImportDetailsModel::where('bulk_import_header_id', $headerID)->first();
+
+            if(is_null($details_data)){
+
+
+              return response()->json([
+                      'error' => "Your Excel file did not upload successfully. Please review the file to ensure compatibility with our system. It's possible that the data format or content within the Excel file is not supported"
+                    ]);
+            }
+
             return redirect()->route('bulkimport.showimportdata', ['student_profile_image', $user->bulk_import_header_id]);
 
         } catch (\Exception $e) {
@@ -4617,6 +4639,17 @@ class BulkImportContoller extends Controller
             $file = file_get_contents($path);
             $type = pathinfo($path, PATHINFO_EXTENSION);
             $this->data['profile_img'] = 'data:image/' . $type . ';base64,' . base64_encode($file);
+          }
+        }
+
+        $this->data['attach_profile_img'] = NULL; 
+        if (isset($this->data['row']->user_img)) {
+          $filename = $this->data['row']->user_img;
+          $path = storage_path("app/lms_media/profile_img/{$filename}"); // Adjust folder if needed
+          if (file_exists($path)) {
+              $file = file_get_contents($path);
+              $type = pathinfo($path, PATHINFO_EXTENSION);
+              $this->data['attach_profile_img'] = 'data:image/' . $type . ';base64,' . base64_encode($file);
           }
         }
 
