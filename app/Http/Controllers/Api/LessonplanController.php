@@ -47,7 +47,6 @@ class LessonplanController extends BaseController
     }
   }
 
-
 	public function getAllLessonPlans(Request $request)
 	{
     try {
