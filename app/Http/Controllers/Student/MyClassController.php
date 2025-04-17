@@ -141,7 +141,7 @@ class MyClassController extends Controller
                                   </button>';
                         
                         // Append the <a> link if the permission check passes
-                        if (permissionCheck(['under_development', 'All Permission'])) {
+                        if (permissionCheck(['student_view_lesson_plan', 'All Permission'])) {
                           if ($hasLessonPlan) {
                             $output .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" 
                                             href="' . $lesson_plan_route . '" 
@@ -157,42 +157,49 @@ class MyClassController extends Controller
                         return $output; // Return the final concatenated string
                       } 
                       else {
-                        if (permissionCheck(['under_development', 'All Permission'])) {
-                          return '<div class="d-flex">
-                              <span class="btn btn-secondary me-2 disabled">Join</span>' .
-                      
-                              ($hasLessonPlan
-                                  ? '<a class="align-items-center bg-label-primary btn btn-sm d-flex h-auto rounded-circle w-25 waves-effect" 
-                                          href="' . $lesson_plan_route . '" 
-                                          style="float: right"><i class="ti ti-subtask"></i></a>'
-                                  : '<a class="align-items-center bg-label-secondary btn btn-sm d-flex h-auto rounded-circle w-25" 
-                                          href="javascript:void(0);" 
-                                          style="float: right;" title="Details not available"><i class="ti ti-subtask"></i></a>'
-                              ) .
-                          '</div>';
-                        } 
-                      }
-                    } else {
-                        if (permissionCheck(['under_development','All Permission'])) {
-                          return '<div class="d-flex">
-                              <span class="btn btn-secondary me-2 disabled">Join</span>' .
-                      
-                              ($hasLessonPlan
-                                  ? '<a class="align-items-center bg-label-primary btn btn-sm d-flex h-auto rounded-circle w-25 waves-effect" 
-                                          href="' . $lesson_plan_route . '" 
-                                          style="float: right"><i class="ti ti-subtask"></i></a>'
-                                  : '<a class="align-items-center bg-label-secondary btn btn-sm d-flex h-auto rounded-circle w-25" 
-                                          href="javascript:void(0);" 
-                                          style="float: right;" title="Details not available"><i class="ti ti-subtask"></i></a>'
-                              ) .
-                          '</div>';
+                        $btn = '<div class="d-flex">
+                                    <span class="btn btn-secondary me-2 disabled">Join</span>';
+                    
+                        if (permissionCheck(['student_view_lesson_plan', 'All Permission'])) {
+                            $btn .= $hasLessonPlan
+                                ? '<a class="align-items-center bg-label-primary btn btn-sm d-flex h-auto rounded-circle w-25 waves-effect" 
+                                        href="' . $lesson_plan_route . '" 
+                                        style="float: right"><i class="ti ti-subtask"></i></a>'
+                                : '<a class="align-items-center bg-label-secondary btn btn-sm d-flex h-auto rounded-circle w-25" 
+                                        href="javascript:void(0);" 
+                                        style="float: right;" title="Details not available"><i class="ti ti-subtask"></i></a>';
                         }
+                    
+                        $btn .= '</div>';
+                    
+                        return $btn;
                       }
+                    
+                    } 
+                    else {
+                      $html = '<div class="d-flex">
+                                  <span class="btn btn-secondary me-2 disabled">Join</span>';
+                  
+                      if (permissionCheck(['under_development', 'All Permission'])) {
+                          $html .= $hasLessonPlan
+                              ? '<a class="align-items-center bg-label-primary btn btn-sm d-flex h-auto rounded-circle w-25 waves-effect" 
+                                      href="' . $lesson_plan_route . '" 
+                                      style="float: right"><i class="ti ti-subtask"></i></a>'
+                              : '<a class="align-items-center bg-label-secondary btn btn-sm d-flex h-auto rounded-circle w-25" 
+                                      href="javascript:void(0);" 
+                                      style="float: right;" title="Details not available"><i class="ti ti-subtask"></i></a>';
+                      }
+                  
+                      $html .= '</div>';
+                  
+                      return $html;
+                    }
+                  
 
                   } else {
                       $btn = '<div class="d-flex justify-content-between gap-1">
                         <a href="javascript:void(0);" class="btn btn-primary form-open" data-action="'.route("student.myclass.completed.view_location", array($row->routine_header_id, $row->routine_id)).'?type=upcoming" >Location</a>';
-                        if (permissionCheck(['under_development','All Permission'])) {
+                        if (permissionCheck(['student_view_lesson_plan','All Permission'])) {
                           if ($hasLessonPlan) {
                             $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex" 
                                          href="' . $lesson_plan_route . '" 
@@ -346,7 +353,7 @@ class MyClassController extends Controller
               if ($row['routine_type'] === 'off') {
                 $btn = '<div class="d-flex gap-2">
                           <a href="javascript:void(0);" class="btn btn-primary form-open rounded-circle" data-action="'.route("student.myclass.completed.view_location", array($row->routine_header_id, $row->routine_id)).'?type=completed" style="width: 40px; height: 40px;"><i class="fa-solid fa-location-dot"></i></a>';
-                          if(permissionCheck(['under_development','All Permission'])) {
+                          if(permissionCheck(['student_view_lesson_plan','All Permission'])) {
 
                             if ($hasLessonPlan) {
                               $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex" 
@@ -370,7 +377,7 @@ class MyClassController extends Controller
                               <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/>
                             </svg>
                           </a>';
-                          if(permissionCheck(['under_development','All Permission'])) {
+                          if(permissionCheck(['student_view_lesson_plan','All Permission'])) {
                             if ($hasLessonPlan) {
                               $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex" 
                                          href="' . route('student.routine.completed_lesson_plan', $row->routine_id) . '" 
@@ -388,7 +395,7 @@ class MyClassController extends Controller
                           <button type="button" class="btn rounded-pill btn-icon btn-secondary waves-effect waves-light" title="No Recording available for this class">
                             <span class="ti ti-player-play-filled"></span>
                           </button>';
-                          if(permissionCheck(['under_development','All Permission'])) {
+                          if(permissionCheck(['student_view_lesson_plan','All Permission'])) {
                             if ($hasLessonPlan) {
                               $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex" 
                                          href="' . route('student.routine.completed_lesson_plan', $row->routine_id) . '" 
@@ -597,6 +604,10 @@ class MyClassController extends Controller
 
   public function live_lesson_plan(Request $request, $routine_id)
   {
+    if(!permissionCheck(['student_view_lesson_plan','All Permission']))
+    {
+      return redirect()->back()->withErrors(trans('flash.NoPermission'));
+    }
     $routine_details = LessonPlan::getLessonPlansByRoutine($routine_id);
     $course_id = $routine_details->course_id;
 
@@ -611,6 +622,10 @@ class MyClassController extends Controller
 
   public function pre_lesson_plan(Request $request, $routine_id)
   {
+    if(!permissionCheck(['student_view_lesson_plan','All Permission']))
+    {
+      return redirect()->back()->withErrors(trans('flash.NoPermission'));
+    }
     $routine_details = LessonPlan::getLessonPlansByRoutine($routine_id);
     $course_id = $routine_details->course_id;
 
@@ -626,6 +641,10 @@ class MyClassController extends Controller
 
   public function completed_lesson_plan(Request $request, $routine_id)
   {
+    if(!permissionCheck(['student_view_lesson_plan','All Permission']))
+    {
+      return redirect()->back()->withErrors(trans('flash.NoPermission'));
+    }
     $routine_details = LessonPlan::getLessonPlansByRoutine($routine_id);
     $course_id = $routine_details->course_id;
     $this->data['session'] = RoutineLessonPlanSession::where('client_id', Auth::user()->client_id)->where('routine_id', $routine_id)->first();
@@ -719,21 +738,38 @@ class MyClassController extends Controller
     $this->data['PopQuiz'] = $pop_quizzes;
     $this->data['assesment'] = $assessments;
 
+    $this->data['teacher_lesson_plan_course_session_id'] = DB::table('adm_mst_routine_lesson_plan_session')
+      ->where('routine_id', $routine_id)
+      ->value('teacher_lesson_plan_course_session_id');
+
+    $this->data['course_id'] = DB::table('adm_tran_routine')
+      ->where('routine_id', $routine_id)
+      ->value('course_id');
+
     //dd($this->data);
 
     return view(view_student.'.myclass.completed_lesson_plan',$this->data);  
   }
 
-  public function view_leaderboard(Request $request, $routine_id)
+  public function view_leaderboard(Request $request, $course_id, $tlpcs_id)
   {
+    if(!permissionCheck(['student_view_leaderboard','All Permission']))
+    {
+      return redirect()->back()->withErrors(trans('flash.NoPermission'));
+    }
+    $this->data['course_id'] = $course_id;
     
-    $this->data['session'] = RoutineLessonPlanSession::where('client_id', Auth::user()->client_id)->where('routine_id', $routine_id)->first();
+    $this->data['teacher_lesson_plan_course_session_id'] = $tlpcs_id;
+
+    $this->data['routine_id'] = DB::table('adm_mst_routine_lesson_plan_session')->where('teacher_lesson_plan_course_session_id', $tlpcs_id)->value('routine_id');
+    
+    $this->data['course_title'] = DB::table('courses')->where('id', $course_id)->value('title');
+
+    $this->data['lesson_details'] = LessonPlan::view_leaderboard($course_id, $tlpcs_id);
+
     $this->data['title'] = 'My Classes';
     $this->data['parent_title'] = __('adminstaticword.Routine');
     $this->data['route_list'] = route('routine.index');
-    $this->data['routine_id'] = $routine_id;
-
-    //dd($this->data);
 
     return view(view_student.'.myclass.view_leaderboard',$this->data);  
   }

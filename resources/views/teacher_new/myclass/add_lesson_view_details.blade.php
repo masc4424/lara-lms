@@ -6,7 +6,8 @@
 </div>
 <h6 class="mx-4 mt-xl-n3 fw-light">
   {{ $lesson_details->total_questions }} Questions &bull;
-  Valid for {{ $lesson_details->validity }} {{ $lesson_details->validity_type }} &bull;
+  {{-- Valid for --}}
+  {{ $lesson_details->validity }} {{ $lesson_details->validity_type }} &bull;
   {{ $lesson_details->marks }} marks
 </h6>
 
@@ -24,7 +25,7 @@
       <div class="d-flex flex-wrap gap-2 mb-4 mt-2">
         @foreach($question['blooms_levels'] as $level)
           <span class="badge rounded-pill bg-label-secondary text-black">
-            {{ $level['blooms_level_name'] }} - {{ $level['blooms_level_code'] }}
+            {{ $level['blooms_level_name'] }}
           </span>
         @endforeach
       </div>
