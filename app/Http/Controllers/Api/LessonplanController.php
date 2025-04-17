@@ -10,6 +10,7 @@ use Laravel\Passport\Client;
 use DB;
 use Validator;
 use Hash;
+use App\StudentExaminationModel;
 use App\Models\ActivityLog;
 use App\Models\Api\LessonPlanModel;
 use App\Models\Api\RoutineLessonPlanSession;
@@ -260,6 +261,7 @@ class LessonplanController extends BaseController
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
     $validator = Validator::make($request->all(), [
+      'examId' => 'required',
       'examinationLessonPlanId' => 'required',
       'classId' => 'required',
     ]);
@@ -269,189 +271,53 @@ class LessonplanController extends BaseController
     }
     else
     {
+      $examId = $request->get('examId');
       $examinationLessonPlanId = $request->get('examinationLessonPlanId');
-      $getAllLessonPlan = LessonPlanModel::getLessonPlanExamDetails($examinationLessonPlanId,1);
-      return $this->sendResponse($getAllLessonPlan,'', 'array');
+      $classId = $request->get('classId');
+      $routineLessonPlanSession = RoutineLessonPlanSession::join('adm_tran_routine as r', 'r.routine_id','adm_mst_routine_lesson_plan_session.routine_id')->where('adm_mst_routine_lesson_plan_session.routine_id',$classId)->whereNotNull('r.course_id')->first(['adm_mst_routine_lesson_plan_session.*','r.course_id']);
+      if(!$routineLessonPlanSession) {
+        return $this->sendResponse($this->data,'', 'object');
+      }
+      $routineLessonPlanSessionId = $routineLessonPlanSession->routine_lesson_plan_session_id;
+      $teacherLessonPlanCourseSessionId = $routineLessonPlanSession->teacher_lesson_plan_course_session_id;
+      $courseId = $routineLessonPlanSession->course_id;
+      $getAllLessonPlan = LessonPlanModel::getLessonPlanReviewDetails($examinationLessonPlanId,$routineLessonPlanSessionId,$teacherLessonPlanCourseSessionId,$courseId);
+      return $this->sendResponse($getAllLessonPlan,'', 'object');
     }
   }
 
-	public function startLessonQuiz(Request $request)
+	public function startLessonQuizOrAssignment(Request $request)
 	{
 		if(!$this->validateClient($this->client))
 		{
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
-		try {
-			$clientId = Auth::User()->client_id;
-			$studentId = Auth::User()->id;
-			$examId = $request->examId;
-			ExaminationModel::reinitialize_exam($clientId,$studentId,$examId);
-			ExaminationModel::init_student_exam($studentId,$examId);
-			$examDetails = ExaminationModel::get_student_examination($studentId,$examId);
-			if(!empty($examDetails))
-			{
-				$questionGroups = ExaminationModel::get_examination_question_group($examDetails->assign_exam_student_id);
-				$questions = ExaminationModel::prepare_examination_questions($studentId,$examDetails->assign_exam_student_id);
-				//return $this->sendResponse($questions,'', 'array');
-				$current_datetime = date('Y-m-d H:i:s');
-				// DB::table('adm_tran_assign_exam_student')->where('examination_id',$examId)->where('student_id',$studentId)->update(['start_time'=>$current_datetime]);
-				$questionGroupLists = [];
-				foreach($questionGroups as $questionGroup)
-				{
-					$questionLists = [];
-					$totalQuestions = 0;
-					foreach($questions as $question)
-					{
-						if($questionGroup->examination_configuration_details_id == $question->examination_configuration_details_id)
-						{
-							$questionOptions = [];
-							$questionTotalOptions = 0;
-							$questionMatchingOptions = [];
-							$questionTotalMatchingOptions = 0;
-							$correctAnswers = "";
-							switch($question->question_type_id)
-							{
-								case 1:
-								case 2:
-									$correctOptions = []; 
-									for($i=1;$i<=$question->maxoption;$i++)
-									{
-										$option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $is_correct = 'is_correct_'.$i; 
-										if($question->$is_correct == 'on')
-										{
-											$correctOptions[] = $question->$option_id;
-										}
-										$questionOptions[] = array(
-											'optionId' => (int)$question->$option_id,
-											'optionValue' => $question->$option_value,
-											'isCorrect' => ($question->$is_correct == 'on' ? 'true' : 'false')
-										);
-									}
-									$questionTotalOptions = $question->maxoption; 
-									$correctAnswers = implode(",",$correctOptions);
-									break;
-								case 3:
-									for($i=1;$i<=$question->maxmatching;$i++)
-									{
-										$left_matching = 'left_matching_'.$i; $right_matching = 'right_matching_'.$i;
-										$questionMatchingOptions[] = array(
-											'leftMatching' => $question->$left_matching,
-											'rightMatching' => $question->$right_matching,
-										);
-									}
-									$correctOptions = [];
-									for($i=1;$i<=$question->maxoption;$i++)
-									{
-										$option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $is_correct = 'is_correct_'.$i;
-										if($question->$is_correct == 'on')
-										{
-											$correctOptions[] = $question->$option_id;
-										}
-										$questionOptions[] = array(
-											'optionId' => (int)$question->$option_id,
-											'optionValue' => $question->$option_value,
-											'isCorrect' => ($question->$is_correct == 'on' ? 'true' : 'false')
-										);
-									}
-									$questionTotalMatchingOptions = $question->maxmatching; 
-									$questionTotalOptions = $question->maxoption;
-									$correctAnswers = implode(",",$correctOptions); 
-									break;
-								case 5:
-									$correctOptions = [];
-									for($i=1;$i<=$question->maxoption;$i++)
-									{
-										$option_value = 'option_'.$i; $is_correct = 'is_correct_'.$i;
-										if($question->$is_correct == 'on')
-										{
-											$correctOptions[] = strip_tags($question->$option_value);
-										}
-									}
-									$correctAnswers = implode(",",$correctOptions); 
-									break;
-								case 9:
-								case 10:
-									$correctOptions = [];
-									for($i=1;$i<=$question->maxoption;$i++)
-									{
-										$option_value = 'option_'.$i; $is_correct = 'is_correct_'.$i;
-										if($question->$is_correct == 'on')
-										{
-											$correctOptions[] = $question->$option_value;
-										}
-									}
-									$correctAnswers = implode(",",$correctOptions); 
-									break;
-								case 7:
-									$option_value = 'option_1';
-									$correctAnswers = $question->$option_value;
-									break;	
-							}
-							$questionLists[] = array(
-								'studentExaminationId' => (int)$question->student_examination_id,
-								'sequenceNumber' => (int)$question->sequence_number,
-								'questionTypeId' => (int)$question->question_type_id,
-								'questionType' => $question->question_type_name,
-								'isGroupQuestion' =>  $question->is_group_question,
-								'questionTitle' => $question->question_txt,
-								'questionHint' => $question->question_hint_txt,
-								'questionPositiveMarks' => $question->weightage,
-								'questionNegetiveMarks' => $question->negative_marks,
-								'questionTotalMatchingOptions' => (int)$questionTotalMatchingOptions,
-								'questionMatchingOptions' => $questionMatchingOptions,
-								'questionTotalOptions' => (int)$questionTotalOptions,
-								'questionOptions' => $questionOptions,
-								'correctAnswers' => $correctAnswers
-							);
-							$totalQuestions++;
-						}
-					}
-					$questionGroupLists[] = array(
-						'questionGroupId' => (int)$questionGroup->examination_configuration_details_id,
-						'groupName' => $questionGroup->group_name,
-						'groupDuration' => ($examDetails->exam_template_type=='st') ? $questionGroup->duration_in_minutes : NULL,
-						'totalMarks' => $questionGroup->total_marks,
-						'maxQuestionAttempt' => (int)$questionGroup->max_attempt_question,
-						'totalQuestions'=> $totalQuestions,
-						'questionLists' => $questionLists
-					);
-				}				
-				if($examDetails->exam_type=='q') $examTypeName = 'Quiz';
-				else if($examDetails->exam_type=='a') $examTypeName = 'Assignment';
-				else $examTypeName = 'Exam';
-				$this->data = [
-					'examId' => (int)$examDetails->examination_id,
-					'examStudentAssignedId' => (int)$examDetails->assign_exam_student_id,
-					'examName' => $examDetails->exam_name,
-					'examType' => $examDetails->exam_type,
-					'examTypeName' => $examTypeName,
-					'examMethod' => ($examDetails->exam_method == 'on' ? 'Online' : 'Offline'),
-					'examStartTime' => $examDetails->start_time,
-					'examEndTime' => $examDetails->end_at,
-					'examTemplateType' => $examDetails->exam_template_type,
-					'scheduleType' => $examDetails->schedule_type,
-					'duration' => $examDetails->duration,
-					'durationPending' => $examDetails->duration_pending,
-					'examInstruction' => $examDetails->instruction,
-					'totalMarks' => $examDetails->total_marks,
-					'timeElapsed' => $examDetails->time_elapsed,
-					'totalTimeElapsed' => $examDetails->total_time_elapsed,
-					'resultPublishType' => $examDetails->result_publish_type,
-					'resultProcessStatus' => $examDetails->result_process_status,
-					'questionGroups' => $questionGroupLists
-				];
-			}
-			/*Activity Log Start*/
-			$logInfo['referral_id'] = Auth::user()->id;
-			$logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
-			$logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
-			ActivityLog::create_activity_logAPI('Examination initialization', 'Exam', $logInfo);
-			/*Activity Log End*/
-			return $this->sendResponse($this->data,'', 'array');
-		}
-		catch(Exception $e) {   
-			return $this->sendError('Forbidden', 403);
-		}
+    $validator = Validator::make($request->all(), [
+      'examId' => 'required',
+      'examinationLessonPlanId' => 'required',
+      'classId' => 'required',
+    ]);
+    if($validator->fails()) 
+    {
+      return $this->sendError('Invalid Input', 403);
+    }
+    else
+    {
+      $examId = $request->get('examId');
+      $examinationLessonPlanId = $request->get('examinationLessonPlanId');
+      $classId = $request->get('classId');
+      $examinationLessonPlan = DB::table('adm_mst_examination_lesson_plan')->where('examination_lesson_plan_id',$examinationLessonPlanId)->where('examination_id',$examId)->first();
+      $routineLessonPlanSession = RoutineLessonPlanSession::join('adm_tran_routine as r', 'r.routine_id','adm_mst_routine_lesson_plan_session.routine_id')->where('adm_mst_routine_lesson_plan_session.routine_id',$classId)->whereNotNull('r.course_id')->first(['adm_mst_routine_lesson_plan_session.*','r.course_id']);
+      if (!$routineLessonPlanSession || !$examinationLessonPlan) {
+        return $this->sendError('Invalid Input', 403);
+      }
+      $routineLessonPlanSessionId = $routineLessonPlanSession->routine_lesson_plan_session_id;
+      $examType = $examinationLessonPlan->exam_type;
+      $examTypeName = $examType=='q' ? 'Quiz' : 'Assignment';
+      $responseMsg = $examTypeName.' assigned to all students successfully';
+      DB::select('CALL lessonplan_routine_assign_teacher_student(?, ?, ?)', [$routineLessonPlanSessionId, $examType, $examId]);
+      return $this->sendResponse($this->data, $responseMsg, 'object');
+    }
 	}
 
 }
