@@ -69,7 +69,7 @@ Route::prefix('arivoo')->group(function (){
 		Route::post('removeLessonPlan','Api\LessonplanController@removeLessonPlan');
 		Route::post('markCompleteLessonPlan','Api\LessonplanController@markCompleteLessonPlan');
 		Route::post('markIncompleteLessonPlan','Api\LessonplanController@markIncompleteLessonPlan');
-		Route::get('getLessonPlanExamDetails','Api\LessonplanController@getLessonPlanExamDetails');
+		Route::get('getLessonPlanReviewDetails','Api\LessonplanController@getLessonPlanReviewDetails');
 
     /* Poll & Servey */
     Route::get('getPoll','Api\PollController@getPoll');
