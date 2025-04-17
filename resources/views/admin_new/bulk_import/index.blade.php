@@ -188,6 +188,9 @@
             <!-- <a type="button" class="btn btn-label-primary btn-sm waves-effect waves-light" href="{{route('bulkimport.profileImageUpload')}}" data-title="Bulk Import - Profile Image"><i class="ti ti-upload ti-sm"></i> Bulk Upload</a> -->
             <a type="button" class="btn btn-label-primary btn-sm waves-effect waves-light" href="{{route('bulkimport.profileImageUpload', 'student_profile_image')}}" data-title="Bulk Import - Profile Image"><i class="ti ti-upload ti-sm"></i> Bulk Upload</a>
             <!-- <a href="{{route('bulkimport.showimportfiles','student_profile_image')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a> -->
+            @if(permissionCheck(['bulkimport_configatation']))
+              <a href="{{route('bulkimport.blukImportConfiguration','student_profile_image')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+            @endif
           </td>
           <td><b>Users</b></td>
         </tr>

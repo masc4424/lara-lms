@@ -549,7 +549,7 @@ class LessonPlan extends Model
                     $lesson_plan->questions[]=
                         [
                             'question_id' => $value->question_id,
-                            'question_text' => $value->question_txt,
+                            'question_text' => trim(strip_tags(html_entity_decode($value->question_txt))),
                             'blooms_levels'=>$blooms_arra,
                             'cos'=>$cos_array
                             
