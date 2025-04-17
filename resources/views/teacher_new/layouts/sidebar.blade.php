@@ -24,8 +24,8 @@
     </a>
   </li>
   @endif
-  @if(permissionCheck(['under_development','All Permission'])) 
 
+  @if(permissionCheck(['lesson_plan_list','All Permission'])) 
   <li class="menu-item {{ Nav::hasSegment(['lesson-plan'], 2, 'active open') }}">
     <a href="{{route('teacher.lesson_plan.index')}}" class="menu-link">
         <i class="menu-icon tf-icons ti ti-subtask" aria-hidden="true"></i>
@@ -43,7 +43,7 @@
 
   @if(permissionCheck(['question.index','exam_management','All Permission']))
   <!-- User -->
-  <li class="menu-item {{ Nav::hasSegment(['question','exam_template','examination','exam_setup'], 2, 'active open') }}">
+  <li class="menu-item {{ Nav::hasSegment(['question','exam_template','examination','exam_setup'], 2, 'active open') }}  {{ Nav::isResource('check-individual-paper/e') ? 'active open' : '' }}  {{ Nav::isResource('check-bulk-papers/e') ? 'active open' : '' }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-clipboard-list"></i>
       <div data-i18n="{{ __('adminstaticword.Examinations') }}">{{ __('adminstaticword.Examinations') }}</div>
@@ -59,7 +59,7 @@
 
     {{-- @if(permissionCheck(['exam_management','All Permission'])) --}}
     @if(permissionCheck(['question.index','exam_management','All Permission']))
-      <li class="menu-item {{ Nav::isRoute('teacher.examination.index') }} {{ Nav::isRoute('teacher.examination.student_summary') }} {{ Nav::isRoute('teacher.assessment') }}">
+      <li class="menu-item {{ Nav::isRoute('teacher.examination.index') }} {{ Nav::isRoute('teacher.examination.student_summary') }} {{ Nav::isRoute('teacher.assessment') }}  {{ Nav::isResource('check-individual-paper/e') }} {{ Nav::isResource('check-bulk-papers/e') }}">
         <a href="{{route('teacher.examination.index')}}" class="menu-link">
           <i class="menu-icon tf-icons ti ti-clipboard-check" aria-hidden="true"></i>
           <div data-i18n="{{ __('adminstaticword.Examination') }}">{{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }}</div>

@@ -25,7 +25,7 @@
       <div class="d-flex flex-wrap gap-2 mb-4 mt-2">
         @foreach($question['blooms_levels'] as $level)
           <span class="badge rounded-pill bg-label-secondary text-black">
-            {{ $level['blooms_level_name'] }} - {{ $level['blooms_level_code'] }}
+            {{ $level['blooms_level_name'] }}
           </span>
         @endforeach
       </div>
