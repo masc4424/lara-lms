@@ -39,6 +39,7 @@ class GradeBookController extends Controller
         if(isset($request->percent)){
             $this->data['percent'] = $request->percent;
         } 
+        
 
         $this->data['id'] = $id;
         // dd($this->data['id']);
@@ -51,7 +52,16 @@ class GradeBookController extends Controller
         $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
         $this->data['courses'] = Course::getClientCourse();
         $this->data['sections'] = SectionModel::courseSection($id, $user_id);
-        // dd($this->data['sections']);
+        //dd($this->data['sections'][0]->section_id);
+        if(isset($request->section_id)){
+            $this->data['section_id'] = $request->section_id;
+        } else {
+            if(isset($this->data['sections']) && !empty($this->data['sections'])){
+                $this->data['section_id'] = $this->data['sections'][0]->section_id;
+            } else {
+                $this->data['section_id'] = null;
+            }
+        }
 
         $this->data['header_indexes'] = [];
 
@@ -89,6 +99,20 @@ class GradeBookController extends Controller
         if(isset($request->percent)){
             $this->data['percent'] = $request->percent;
         } 
+        if(isset($request->section_id)){
+            $this->data['section_id'] = $request->section_id;
+        } 
+
+        $this->data['sections'] = SectionModel::courseSection($cid, $user_id);
+        if(isset($request->section_id)){
+            $this->data['section_id'] = $request->section_id;
+        } else {
+            if(isset($this->data['sections']) && !empty($this->data['sections'])){
+                $this->data['section_id'] = $this->data['sections'][0]->section_id;
+            } else {
+                $this->data['section_id'] = null;
+            }
+        }
 
         $this->data['msh_details'] = MarkingSchemeHeader::join('adm_gc_marking_scheme_course as msc','msc.gc_marking_scheme_header_id','adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')->where('msc.course_id', $cid)->first();
 
@@ -121,8 +145,7 @@ class GradeBookController extends Controller
         $this->data['programs'] = ProgramModel::getClientProgram();
         $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
         $this->data['courses'] = Course::getClientCourse();
-        $this->data['sections'] = SectionModel::getClientSection();
-        //return view(view_teacher.'.gradebook.index', $this->data);
+        
 
         $this->data['tab_content'] = view(view_teacher.'.course.tabs.edit_gradebook', $this->data)->render();
         return view(view_teacher.'.course.form', $this->data); 
