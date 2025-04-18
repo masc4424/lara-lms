@@ -243,6 +243,7 @@ class LoginController extends Controller
         
         // ✅ If the domain matches, redirect to the dashboard
         if ($request->getSchemeAndHttpHost() == $client_domain) {
+            Auth::login($auth);
             return response()->json([
                 'success' => 'Login Successful',
                 'redirect_url' => $client_domain . '/dashboard'
