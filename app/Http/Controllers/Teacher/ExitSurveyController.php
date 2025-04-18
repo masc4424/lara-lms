@@ -338,10 +338,10 @@ class ExitSurveyController extends Controller
 
   	return view(view_teacher.'.course.exit_survey_hide_response');
   }
-  public function view_response(Request $request)
+  public function view_response(Request $request, $id)
   {
-
-  	return view(view_teacher.'.course.exit_survey_view_response');
+    $this->data['survey'] = $survey_result = CourseSurvey::survey_result($id);
+  	return view(view_teacher.'.course.exit_survey_view_response', $this->data);
   }
   public function preview(Request $request)
   {
