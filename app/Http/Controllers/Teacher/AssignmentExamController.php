@@ -1271,6 +1271,7 @@ class AssignmentExamController extends Controller
 
   public function publishResult(Request $request)
   {
+
     DB::beginTransaction();
     try {
        $examination_id = $request->examination_id;
@@ -1293,7 +1294,8 @@ class AssignmentExamController extends Controller
         {
           Session::flash('success','Result Published');
           Session::flash('success_details','Result Published for '.$examination_details->name);
-          return redirect()->route('teacher.assignments');
+          return back();
+          //return redirect()->route('teacher.assignments');
         }
     }   
     catch(Exception $e) {   

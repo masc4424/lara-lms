@@ -72,7 +72,9 @@ class GradeBookController extends Controller
         $hdata = collect($this->data['header_data']);
         $this->data['header_indexes'] = $hdata->keys()->toArray();
         //dd($indexes);
-        $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$id.','.$section_id.',0)');
+        $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$id.',0,'.$section_id.')');
+
+        //dd($grade_student_data);
         $groupedData = array();
         if(isset($grade_student_data) && !empty($grade_student_data)){
             $dataCollection = collect($grade_student_data);

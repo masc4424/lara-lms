@@ -254,7 +254,7 @@ class LessonplanController extends BaseController
     }
 	}
 
-  public function getLessonPlanReviewDetails(Request $request)
+  public function getLessonPlanExamDetails(Request $request)
   {
     if(!$this->validateClient($this->client))
 		{
@@ -276,7 +276,7 @@ class LessonplanController extends BaseController
       $classId = $request->get('classId');
       $routineLessonPlanSession = RoutineLessonPlanSession::join('adm_tran_routine as r', 'r.routine_id','adm_mst_routine_lesson_plan_session.routine_id')->where('adm_mst_routine_lesson_plan_session.routine_id',$classId)->whereNotNull('r.course_id')->first(['adm_mst_routine_lesson_plan_session.*','r.course_id']);
       if(!$routineLessonPlanSession) {
-        return $this->sendResponse([],'', 'object');
+        return $this->sendResponse($this->data,'', 'object');
       }
       $routineLessonPlanSessionId = $routineLessonPlanSession->routine_lesson_plan_session_id;
       $teacherLessonPlanCourseSessionId = $routineLessonPlanSession->teacher_lesson_plan_course_session_id;
@@ -286,20 +286,38 @@ class LessonplanController extends BaseController
     }
   }
 
-	public function startLessonQuiz(Request $request)
+	public function startLessonQuizOrAssignment(Request $request)
 	{
 		if(!$this->validateClient($this->client))
 		{
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
-		try {
-			
-			/*Activity Log End*/
-			return $this->sendResponse($this->data,'', 'array');
-		}
-		catch(Exception $e) {   
-			return $this->sendError('Forbidden', 403);
-		}
+    $validator = Validator::make($request->all(), [
+      'examId' => 'required',
+      'examinationLessonPlanId' => 'required',
+      'classId' => 'required',
+    ]);
+    if($validator->fails()) 
+    {
+      return $this->sendError('Invalid Input', 403);
+    }
+    else
+    {
+      $examId = $request->get('examId');
+      $examinationLessonPlanId = $request->get('examinationLessonPlanId');
+      $classId = $request->get('classId');
+      $examinationLessonPlan = DB::table('adm_mst_examination_lesson_plan')->where('examination_lesson_plan_id',$examinationLessonPlanId)->where('examination_id',$examId)->first();
+      $routineLessonPlanSession = RoutineLessonPlanSession::join('adm_tran_routine as r', 'r.routine_id','adm_mst_routine_lesson_plan_session.routine_id')->where('adm_mst_routine_lesson_plan_session.routine_id',$classId)->whereNotNull('r.course_id')->first(['adm_mst_routine_lesson_plan_session.*','r.course_id']);
+      if (!$routineLessonPlanSession || !$examinationLessonPlan) {
+        return $this->sendError('Invalid Input', 403);
+      }
+      $routineLessonPlanSessionId = $routineLessonPlanSession->routine_lesson_plan_session_id;
+      $examType = $examinationLessonPlan->exam_type;
+      $examTypeName = $examType=='q' ? 'Quiz' : 'Assignment';
+      $responseMsg = $examTypeName.' assigned to all students successfully';
+      DB::select('CALL lessonplan_routine_assign_teacher_student(?, ?, ?)', [$routineLessonPlanSessionId, $examType, $examId]);
+      return $this->sendResponse($this->data, $responseMsg, 'object');
+    }
 	}
 
 }

@@ -487,7 +487,10 @@ class LessonPlanModel extends Model
         COUNT(t1.assign_exam_student_id) num_ans_ind_opt_student,
         (
             COUNT(t1.assign_exam_student_id) * 100 / t.num_student
-        ) AS give_opt_percentage
+        ) AS give_opt_percentage,
+        elps.start_time,
+        elps.end_time,
+        elps.duration
     FROM
         `adm_mst_routine_lesson_plan_session` AS rlps
     JOIN adm_tran_routine AS r
@@ -499,6 +502,9 @@ class LessonPlanModel extends Model
     JOIN adm_mst_examination_lesson_plan AS elp
     ON
         elp.lesson_plan_id = tlpcs.lesson_plan_id AND elp.examination_lesson_plan_id = $examinationLessonPlanId
+    JOIN adm_tran_examination_lesson_plan_schedule AS elps
+        ON
+            elps.routine_lesson_plan_session_id = rlps.routine_lesson_plan_session_id AND elps.examination_lesson_plan_id = $examinationLessonPlanId
     JOIN adm_tran_examination_question AS eq
     ON
         eq.examination_id = elp.examination_id
@@ -574,20 +580,25 @@ class LessonPlanModel extends Model
   $grouped = $lessonPlanExamReviewDetails->groupBy('question_id')->map(function ($items, $questionId) {
     $first = $items->first();
     return [
-        'question_id' => $first->question_id,
-        'question_txt' => $first->question_txt,
-        'question_options' => $items->map(function ($item) {
+        'questionId' => (int)$first->question_id,
+        'questionTitle' => (string)$first->question_txt,
+        'questionOptions' => $items->map(function ($item) {
             return [
-                'question_option_id' => $item->question_option_id,
-                'option_value' => $item->option_value,
-                'num_ans_ind_opt_student' => $item->num_ans_ind_opt_student,
-                'give_opt_percentage' => round($item->give_opt_percentage, 2),
+                'optionId' => (int)$item->question_option_id,
+                'optionValue' => (string)$item->option_value,
+                'totalStudentChecked' => (int)$item->num_ans_ind_opt_student,
+                'percentage' => round($item->give_opt_percentage, 2),
             ];
         })->values(),
     ];
     })->values();
-    return [
-      'examination_id' => $lessonPlanExamReviewDetails->first()->examination_id ?? null,
+    return $lessonPlanExamReviewDetails->isEmpty() ? [] :
+    [
+      'examId' => (int)$lessonPlanExamReviewDetails->first()->examination_id ?? null,
+      'examTitle' => (string)$lessonPlanExamReviewDetails->first()->name,
+      'examStartTime' => (string)$lessonPlanExamReviewDetails->first()->start_time,
+      'examEndTime' => (string)$lessonPlanExamReviewDetails->first()->end_time,
+      'duration' => (string)$lessonPlanExamReviewDetails->first()->duration,
       'questions' => $grouped,
     ];
   }
