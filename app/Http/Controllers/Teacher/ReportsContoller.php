@@ -2359,7 +2359,20 @@ WHERE
 
     public function lesson_plan(Request $request)
     {
-      return view(view_teacher.'.reports.lesson_plan');
+
+        $this->data['lesson_plans_list'] = DB::table('adm_tran_teacher_lesson_plan_course_session as tlpcs')
+            ->join('adm_tran_teacher_lesson_plan_course as tlpc', 'tlpcs.teacher_lesson_plan_course_id', '=', 'tlpc.teacher_lesson_plan_course_id')
+            ->join('adm_tran_lesson_plan as lp', 'tlpcs.lesson_plan_id', '=', 'lp.lesson_plan_id')
+            ->where('tlpc.user_id', Auth::user()->id)
+            ->select(
+                'tlpcs.lesson_plan_id',
+                'lp.module_title'
+            )
+            ->get();
+
+            // dd($this->data['lesson_plans_list']);
+
+        return view(view_teacher.'.reports.lesson_plan', $this->data);
     }
 
 }

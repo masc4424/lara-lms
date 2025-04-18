@@ -1547,6 +1547,7 @@ Route::middleware(['ip_block'])->group(function () {
                     // Route::any('/profileImageUpload/{upload_row_count?}','BulkImportContoller@profileImageUpload')->name('bulkimport.profileImageUpload');
                     Route::any('/profileImageUpload/{slug?}','BulkImportContoller@profileImageUpload')->name('bulkimport.profileImageUpload');
                     Route::any('/bulkEdit_student_profile_image/{id}', 'BulkImportContoller@bulkEdit_student_profile_image')->name('bulkimport.bulkEdit_student_profile_image');
+                    Route::post('/student_profile_image_delete/{bulk_import_details_id}', 'BulkImportContoller@student_profile_image_delete')->name('bulkimport.student_profile_image_delete');
 
 
                 });

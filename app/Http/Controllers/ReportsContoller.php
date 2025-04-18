@@ -27,6 +27,8 @@ use App\CommonModel;
 use App\ProgramStudentModel;
 use App\ExaminationModel;
 
+use App\Models\LessonPlan;
+
 class ReportsContoller extends Controller
 {
     public function examinations(Request $request)
@@ -2937,101 +2939,43 @@ ON
 
     public function teacher_activity_course_progress(Request $request)
     {
-        $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
-        $this->data['teacher_id'] = isset($request->teacher_id) ? $request->teacher_id : NULL;
+        $university_program_id = $request->university_program_id ?? 1;
+        $program_id = $request->program_id ?? 1;
+        $teacher_id = $request->teacher_id ?? 1;
+
+        $this->data['university_program_id'] = $university_program_id;
+        $this->data['program_id'] = $program_id;
+        $this->data['teacher_id'] = $teacher_id;
+
         $this->data['qparam'] = '';
-        if(isset($request->term_id) && isset($request->teacher_id)) {
-            $this->data['qparam'] = '?term_id='.$request->term_id.'&teacher_id='.$request->teacher_id;
+        if ($university_program_id && $program_id && $teacher_id) {
+            $this->data['qparam'] = '?university_program_id=' . $university_program_id . '&program_id=' . $program_id . '&teacher_id=' . $teacher_id;
         }
-        $this->data['class_taken'] = 0;
-        $this->data['low_attendance'] = 'N/A';
-        $this->data['report_data'] = array();
-        $this->data['terms'] = Terms::getClientTerms(Auth::User()->user_type);
+
+        $this->data['report_data'] = [];
         $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
         $this->data['programs'] = UniversityProgramModel::getClientProgram();
+        $this->data['lesson_details'] = [];
 
-        $this->data['reports_result'] = array();
-        if($request->term_id && $request->teacher_id)
-        {
-            $sql = DB::select("
-
-
-                select t1.*
-                ,sum(if(t2.id,1,0)) as total_get_class
-                FROM
-                (
-                SELECT
-                r.routine_id
-                ,COUNT(r.routine_id) as total_class
-                ,c.title
-                ,c.course_code
-                ,c.id   
-                ,r.date
-                ,trhs.section_id 
-                ,se.name as section_name
-                FROM
-                `adm_tran_routine` as r
-                JOIN courses as c on c.id=r.course_id
-
-
-                LEFT JOIN `adm_tran_routine_header` AS trh
-ON
-    trh.routine_header_id = r.routine_header_id
-LEFT JOIN `adm_tran_routine_header_section` AS trhs
-ON
-    trhs.routine_header_id = trh.routine_header_id
-
-
-
-                JOIN adm_mst_section as se on se.section_id = trhs.section_id    
-                WHERE
-                NOW() >= r.`date` and c.term_id=".$request->term_id." and r.user_id=".$request->teacher_id."
-
-                GROUP by c.id) as t1
-                LEFT JOIN(
-                SELECT
-
-                c.id
-
-
-                FROM
-                `adm_tran_routine` as r
-                JOIN courses as c on c.id=r.course_id
-
-
-LEFT JOIN `adm_tran_routine_header` AS trh
-ON
-    trh.routine_header_id = r.routine_header_id
-LEFT JOIN `adm_tran_routine_header_section` AS trhs
-ON
-    trhs.routine_header_id = trh.routine_header_id
-
-
-
-                JOIN adm_trn_student_attendence as sa on sa.routine_id = r.routine_id
-
-                WHERE
-                NOW() >= r.`date` and  c.term_id =".$request->term_id." and r.user_id =".$request->teacher_id."
-
-                GROUP by c.id,r.date) as t2 on t1.id = t2.id
-                GROUP by t1.id,t1.section_id;
-
-
-
-                ");
-
-            $this->data['reports_result'] = $sql;
-
+        if ($university_program_id && $program_id && $teacher_id) {
+            $this->data['lesson_details'] = LessonPlan::course_progress($university_program_id, $program_id, $teacher_id);
         }
 
-        return view(view_admin.'.reports.teacher_activity_course_progress', $this->data);
+        return view(view_admin . '.reports.teacher_activity_course_progress', $this->data);
     }
 
     public function teacher_activity_lession_plan(Request $request)
     {
-        
+        $university_program_id = $request->university_program_id;
+        $program_id = $request->program_id;
+        $teacher_id = $request->teacher_id;
 
-        return view(view_admin.'.reports.teacher_activity_lession_plan');
+        $this->data['lesson_plan_details'] = LessonPlan::teacher_activity_lession_plan($university_program_id, $program_id, $teacher_id);
+
+        $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
+        $this->data['teacher_id'] = $teacher_id;
+
+        return view(view_admin . '.reports.teacher_activity_lession_plan', $this->data);
     }
 
 }

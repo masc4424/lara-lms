@@ -11,6 +11,7 @@ use Laravel\Passport\Client;
 use DB;
 use Validator;
 use App\Models\Api\ExaminationModel;
+use App\StudentExaminationModel;
 
 use App\Helpers\ImageHelper;
 use App\Models\ActivityLog;
@@ -119,15 +120,19 @@ class ExaminationController extends BaseController
 			$clientId = Auth::User()->client_id;
 			$studentId = Auth::User()->id;
 			$examId = $request->examId;
-			$reAttempt = $request->reAttempt;
+      $reAttempt = $request->has('reAttempt') ? $request->get('reAttempt') : 'false';
+      $examinationLessonPlanId = $request->has('examinationLessonPlanId') ? $request->get('examinationLessonPlanId') : NULL;
 			if($reAttempt=='true')
 			{
 				$this->data = ExaminationModel::clear_exam_records($clientId,$studentId,$examId);
 			}
+      $preExamDetails = ExaminationModel::find($examId);
 			ExaminationModel::init_student_exam($studentId,$examId);
-			$examDetails = ExaminationModel::get_student_examination($studentId,$examId);
+      //$examDetails = ExaminationModel::get_student_examination($studentId,$examId);
+			$examDetails = StudentExaminationModel::get_student_examination($studentId,['examination_id'=>$examId],$preExamDetails->exam_type,$examinationLessonPlanId);
 			if(!empty($examDetails))
 			{
+        return $this->sendResponse($examDetails,'', 'array');
 				$questionGroups = ExaminationModel::get_examination_question_group($examDetails->assign_exam_student_id);
 				$questions = ExaminationModel::prepare_examination_questions($studentId,$examDetails->assign_exam_student_id);
 				//return $this->sendResponse($questions,'', 'array');

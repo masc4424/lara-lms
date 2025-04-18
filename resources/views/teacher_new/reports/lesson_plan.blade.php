@@ -68,7 +68,7 @@
                 <th>{{__('adminstaticword.Action')}}</th>
               </tr>
             </thead>
-            <tbody>
+            <!-- <tbody>
               <tr>
                 <td>Understanding of Physics and its potential</td>
                 <td>12th Feb 2025 at 2:30PM</td>
@@ -105,6 +105,23 @@
                   </a>
                 </td>
               </tr>
+            </tbody> -->
+
+            <tbody>
+              @forelse ($lesson_plans_list as $lesson)
+                <tr>
+                  <td>{{ $lesson->module_title }}</td>
+                  <td>12th Feb 2025 at 2:30PM</td>
+                  <td>12th Feb 2025 at 2:30PM</td>
+                  <td><span class="badge bg-label-warning">Pending</span></td>
+                  <td>
+                    <a href="{{ route('teacher.myclass.lessonplan', ['routine_id' => '201']) }}" class="btn btn-primary">
+                      View
+                    </a>
+                  </td>
+                </tr>
+              @empty
+              @endforelse
             </tbody>
           </table>
         </div>
