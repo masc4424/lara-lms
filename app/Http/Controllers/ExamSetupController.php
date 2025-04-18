@@ -72,6 +72,7 @@ use Illuminate\Support\Facades\Mail;
 use App\ClientModel;
 use App\Models\ActivityLog;
 use App\PartialMarkRulesModel;
+use App\Models\ExamLessonPlanSchedule;
 
 
 
@@ -1443,11 +1444,19 @@ class ExamSetupController extends Controller
       DB::beginTransaction();
       try {
     		//Update Schedule Data
+        
         // $data = ExaminationModel::findOrFail($request->examination_id);
         // $data->start_time = date('Y-m-d H:i:s', strtotime($request->start_time));
         // $data->end_at = date('Y-m-d H:i:s', strtotime($request->end_at));
         // $data->save();
-        
+        $ins_data = array(
+          'examination_id' => $request->examination_id,
+          'start_time' => date('Y-m-d H:i:s', strtotime($request->start_time)),
+          'end_time' => date('Y-m-d H:i:s', strtotime($request->end_at)),
+          'client_id' => Auth::user()->client_id
+        );
+
+        $addSchedule = ExamLessonPlanSchedule::insertGetId($ins_data);
 
 				$examinations = ExaminationModel::leftJoin('adm_tran_examination_question as eq','eq.examination_id','adm_tran_examination.examination_id')
 				->leftJoin('adm_tran_question as q',function($join){

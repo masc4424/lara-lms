@@ -119,13 +119,13 @@ class ExaminationContoller extends Controller
       ec.examination_configuration_id,
       adm_tran_examination.examination_id,
       `adm_tran_examination`.`name`,
-      adm_tran_examination.start_time AS schedule,
+      elps.start_time AS schedule,
       CASE 
       when t_s_status._status='n' THEN 'n'
       when t_s_status._status='c' THEN 'c'
       ELSE 'p' END AS is_active,
       ROUND(SUM(ec.total_marks)) AS marks,
-      IFNULL(ec.duration,TIMESTAMPDIFF(minute, adm_tran_examination.start_time, adm_tran_examination.end_at)) as duration
+      IFNULL(ec.duration,TIMESTAMPDIFF(minute, elps.start_time, elps.end_time)) as duration
       FROM
           `adm_tran_examination`
       JOIN adm_mst_examination_configuration AS ec
@@ -149,6 +149,9 @@ class ExaminationContoller extends Controller
           ) AS t_s_status
       ON
           t_s_status.examination_id = adm_tran_examination.examination_id
+
+      LEFT JOIN adm_tran_examination_lesson_plan_schedule as elps ON adm_tran_examination.examination_id = elps.examination_id
+
       WHERE adm_tran_examination.exam_type = 'e'
       GROUP BY
           adm_tran_examination.examination_id;

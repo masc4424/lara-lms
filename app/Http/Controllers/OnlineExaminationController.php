@@ -69,6 +69,7 @@ class OnlineExaminationController extends Controller
     if($duration_in_minutes<=0 && Auth::user()->user_type != 's') {
       $duration_in_minutes = 60;
     }
+    //dd($current_exam);
     $duration_in_seconds = (int)($current_exam->duration_pending%60);
     $duration_in_seconds = ($duration_in_seconds<10) ? '0'.$duration_in_seconds : $duration_in_seconds;
     Session::put('exam_session', [
@@ -114,53 +115,53 @@ class OnlineExaminationController extends Controller
     
                   ->where('adm_tran_examination.examination_id', $exam_session['examination_id'])
                   ->select(
-                     'adm_tran_examination.examination_id',
-   'adm_tran_examination.examination_name_id',
-   'adm_tran_examination.exam_configuration_id',
-   'adm_tran_examination.exam_type',
-   'adm_tran_examination.exam_method',
-   'adm_tran_examination.require_attendance_in_centre',
-   'adm_tran_examination.name',
-   'adm_tran_examination.set_name_id',
-   //'adm_tran_examination.start_time',
-   'adm_tran_examination.have_grace_time',
-   'adm_tran_examination.grace_time',
-   //'adm_tran_examination.end_at',
-   'adm_tran_examination.is_fixed_end_time',
-   //'adm_tran_examination.duration',
-   'adm_tran_examination.is_end_time_alert',
-   'adm_tran_examination.endtimealert_duration',
-   'adm_tran_examination.is_publish',
-   'adm_tran_examination.is_examination_paper_generate',
-   'adm_tran_examination.examination_step_complete',
-   'adm_tran_examination.schedule_id',
-   'adm_tran_examination.remark',
-   'adm_tran_examination.instruction',
-   'adm_tran_examination.question_paper_uploaded_file',
-   'adm_tran_examination.result_publish_type',
-   'adm_tran_examination.result_process_status',
-   'adm_tran_examination.publish_time',
-   'adm_tran_examination.client_id',
-   'adm_tran_examination.status',
-   'adm_tran_examination.off_line_examination_paper_status',
-   'adm_tran_examination.approver_id',
-   'adm_tran_examination.approver_status',
-   'adm_tran_examination.sms_gate_data_approve_status',
-   'adm_tran_examination.is_active',
-   'adm_tran_examination.is_scheduled_selective_exam_paper',
-   'adm_tran_examination.is_proctoring_exam',
-   'adm_tran_examination.has_manual_submit',
-   'adm_tran_examination.is_lesson_plan',
-   'adm_tran_examination.created_by',
-   'adm_tran_examination.created_at',
-   'adm_tran_examination.updated_by',
-   'adm_tran_examination.updated_at'
-    )
+                    'adm_tran_examination.examination_id',
+                    'adm_tran_examination.examination_name_id',
+                    'adm_tran_examination.exam_configuration_id',
+                    'adm_tran_examination.exam_type',
+                    'adm_tran_examination.exam_method',
+                    'adm_tran_examination.require_attendance_in_centre',
+                    'adm_tran_examination.name',
+                    'adm_tran_examination.set_name_id',
+                    //'adm_tran_examination.start_time',
+                    'adm_tran_examination.have_grace_time',
+                    'adm_tran_examination.grace_time',
+                    //'adm_tran_examination.end_at',
+                    'adm_tran_examination.is_fixed_end_time',
+                    //'adm_tran_examination.duration',
+                    'adm_tran_examination.is_end_time_alert',
+                    'adm_tran_examination.endtimealert_duration',
+                    'adm_tran_examination.is_publish',
+                    'adm_tran_examination.is_examination_paper_generate',
+                    'adm_tran_examination.examination_step_complete',
+                    'adm_tran_examination.schedule_id',
+                    'adm_tran_examination.remark',
+                    'adm_tran_examination.instruction',
+                    'adm_tran_examination.question_paper_uploaded_file',
+                    'adm_tran_examination.result_publish_type',
+                    'adm_tran_examination.result_process_status',
+                    'adm_tran_examination.publish_time',
+                    'adm_tran_examination.client_id',
+                    'adm_tran_examination.status',
+                    'adm_tran_examination.off_line_examination_paper_status',
+                    'adm_tran_examination.approver_id',
+                    'adm_tran_examination.approver_status',
+                    'adm_tran_examination.sms_gate_data_approve_status',
+                    'adm_tran_examination.is_active',
+                    'adm_tran_examination.is_scheduled_selective_exam_paper',
+                    'adm_tran_examination.is_proctoring_exam',
+                    'adm_tran_examination.has_manual_submit',
+                    'adm_tran_examination.is_lesson_plan',
+                    'adm_tran_examination.created_by',
+                    'adm_tran_examination.created_at',
+                    'adm_tran_examination.updated_by',
+                    'adm_tran_examination.updated_at'
+                      )
     //->selectRaw("DB::raw(if('adm_tran_examination.start_time','adm_tran_examination.start_time', 'elps.start_time') as start_time)")
-    ->selectRaw("IFNULL(adm_tran_examination.start_time, elps.start_time) as start_time, IFNULL(adm_tran_examination.end_at, elps.end_time) as end_at, IFNULL(adm_tran_examination.duration, elps.duration) as duration")
+    ->selectRaw("elps.start_time, elps.end_time as end_at, IFNULL(adm_tran_examination.duration, elps.duration) as duration")
 
     ->first();
-    //dd($exam_info);
+    //dd($exam_session);
     $general_instruction = $exam_info->instruction;
     if($exam_session['exam_type']=='a') {
       $exam_config_details =  DB::table('adm_mst_examination_configuration_details as ecd')
@@ -230,7 +231,7 @@ class OnlineExaminationController extends Controller
     $student_id = Auth::user()->id;
     $exam_session = Session::get('exam_session');
     $this->route_exam = $exam_session['route_exam'];
-    $exam_lesson_plan_id = $exam_session['exam_lesson_plan_id'];
+    $exam_lesson_plan_id = isset($exam_session['exam_lesson_plan_id']) ? $exam_session['exam_lesson_plan_id'] : null;
     $exam_type = $exam_session['exam_type'];
     //dd($exam_lesson_plan_id);
     $assign_exam_data = AssignExamStudentModel::where('assign_exam_student_id', $exam_session['assign_exam_student_id'])->first();
