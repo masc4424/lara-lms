@@ -481,8 +481,10 @@ class LessonPlanModel extends Model
         e.name,
         eq.question_id,
         q.question_txt,
+        q.question_type_id,
         qo.question_option_id,
         qo.option_value,
+        qo.is_correct,
         t.num_student,
         COUNT(t1.assign_exam_student_id) num_ans_ind_opt_student,
         (
@@ -491,116 +493,121 @@ class LessonPlanModel extends Model
         elps.start_time,
         elps.end_time,
         elps.duration
-    FROM
-        `adm_mst_routine_lesson_plan_session` AS rlps
-    JOIN adm_tran_routine AS r
-    ON
-        r.routine_id = rlps.routine_id AND r.course_id = $courseId
-    JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs
-    ON
-        tlpcs.teacher_lesson_plan_course_session_id = rlps.teacher_lesson_plan_course_session_id
-    JOIN adm_mst_examination_lesson_plan AS elp
-    ON
-        elp.lesson_plan_id = tlpcs.lesson_plan_id AND elp.examination_lesson_plan_id = $examinationLessonPlanId
-    JOIN adm_tran_examination_lesson_plan_schedule AS elps
-        ON
-            elps.routine_lesson_plan_session_id = rlps.routine_lesson_plan_session_id AND elps.examination_lesson_plan_id = $examinationLessonPlanId
-    JOIN adm_tran_examination_question AS eq
-    ON
-        eq.examination_id = elp.examination_id
-    JOIN adm_tran_examination AS e
-    ON
-        e.examination_id = elp.examination_id
-    JOIN adm_tran_question_option AS qo
-    ON
-        qo.question_id = eq.question_id
-    JOIN adm_tran_question AS q
-    ON
-        q.question_id = eq.question_id
-    JOIN(
-        SELECT
-            elp.examination_id,
-            COUNT(
-                DISTINCT aes.assign_exam_student_id
-            ) AS num_student
-        FROM
-            `adm_mst_routine_lesson_plan_session` AS rlps
-        JOIN adm_tran_routine AS r
-        ON
-            r.routine_id = rlps.routine_id AND r.course_id = $courseId
-        JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs
-        ON
-            tlpcs.teacher_lesson_plan_course_session_id = rlps.teacher_lesson_plan_course_session_id
-        JOIN adm_mst_examination_lesson_plan AS elp
-        ON
-            elp.lesson_plan_id = tlpcs.lesson_plan_id AND elp.examination_lesson_plan_id = $examinationLessonPlanId
-        JOIN adm_tran_assign_exam_student AS aes
-        ON
-            aes.examination_id = elp.examination_id AND aes.routine_lesson_plan_session_id = rlps.`routine_lesson_plan_session_id`
-        WHERE
-            tlpcs.teacher_lesson_plan_course_session_id = $teacherLessonPlanCourseSessionId
-    ) AS t
-    ON
-        t.examination_id = eq.examination_id
-    LEFT JOIN(
-        SELECT elp.examination_id,
-            aes.assign_exam_student_id,
-            se.question_id,
-            se.ans1,
-            se.ans2,
-            se.ans3,
-            se.ans4,
-            se.ans5
-        FROM
-            `adm_mst_routine_lesson_plan_session` AS rlps
-        JOIN adm_tran_routine AS r
-        ON
-            r.routine_id = rlps.routine_id AND r.course_id = $courseId
-        JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs
-        ON
-            tlpcs.teacher_lesson_plan_course_session_id = rlps.teacher_lesson_plan_course_session_id
-        JOIN adm_mst_examination_lesson_plan AS elp
-        ON
-            elp.lesson_plan_id = tlpcs.lesson_plan_id AND elp.examination_lesson_plan_id = $examinationLessonPlanId
-        JOIN adm_tran_assign_exam_student AS aes
-        ON
-            aes.examination_id = elp.examination_id AND aes.routine_lesson_plan_session_id = rlps.`routine_lesson_plan_session_id`
-        LEFT JOIN adm_tran_student_examination AS se
-        ON
-            se.assign_exam_student_id = aes.assign_exam_student_id
-        WHERE
-            tlpcs.teacher_lesson_plan_course_session_id = $teacherLessonPlanCourseSessionId
-    ) AS t1
-    ON
-        t1.question_id = eq.question_id
-    GROUP BY
-        eq.question_id,
-        qo.question_option_id"));
+      FROM
+          `adm_mst_routine_lesson_plan_session` AS rlps
+      JOIN adm_tran_routine AS r
+      ON
+          r.routine_id = rlps.routine_id AND r.course_id = $courseId
+      JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs
+      ON
+          tlpcs.teacher_lesson_plan_course_session_id = rlps.teacher_lesson_plan_course_session_id
+      JOIN adm_mst_examination_lesson_plan AS elp
+      ON
+          elp.lesson_plan_id = tlpcs.lesson_plan_id AND elp.examination_lesson_plan_id = $examinationLessonPlanId
+      JOIN adm_tran_examination_lesson_plan_schedule AS elps
+          ON
+              elps.routine_lesson_plan_session_id = rlps.routine_lesson_plan_session_id AND elps.examination_lesson_plan_id = $examinationLessonPlanId
+      JOIN adm_tran_examination_question AS eq
+      ON
+          eq.examination_id = elp.examination_id
+      JOIN adm_tran_examination AS e
+      ON
+          e.examination_id = elp.examination_id
+      JOIN adm_tran_question_option AS qo
+      ON
+          qo.question_id = eq.question_id
+      JOIN adm_tran_question AS q
+      ON
+          q.question_id = eq.question_id
+      JOIN(
+          SELECT
+              elp.examination_id,
+              COUNT(
+                  DISTINCT aes.assign_exam_student_id
+              ) AS num_student
+          FROM
+              `adm_mst_routine_lesson_plan_session` AS rlps
+          JOIN adm_tran_routine AS r
+          ON
+              r.routine_id = rlps.routine_id AND r.course_id = $courseId
+          JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs
+          ON
+              tlpcs.teacher_lesson_plan_course_session_id = rlps.teacher_lesson_plan_course_session_id
+          JOIN adm_mst_examination_lesson_plan AS elp
+          ON
+              elp.lesson_plan_id = tlpcs.lesson_plan_id AND elp.examination_lesson_plan_id = $examinationLessonPlanId
+          JOIN adm_tran_assign_exam_student AS aes
+          ON
+              aes.examination_id = elp.examination_id AND aes.routine_lesson_plan_session_id = rlps.`routine_lesson_plan_session_id`
+          WHERE
+              tlpcs.teacher_lesson_plan_course_session_id = $teacherLessonPlanCourseSessionId
+      ) AS t
+      ON
+          t.examination_id = eq.examination_id
+      LEFT JOIN(
+          SELECT elp.examination_id,
+              aes.assign_exam_student_id,
+              se.question_id,
+              se.ans1,
+              se.ans2,
+              se.ans3,
+              se.ans4,
+              se.ans5
+          FROM
+              `adm_mst_routine_lesson_plan_session` AS rlps
+          JOIN adm_tran_routine AS r
+          ON
+              r.routine_id = rlps.routine_id AND r.course_id = $courseId
+          JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs
+          ON
+              tlpcs.teacher_lesson_plan_course_session_id = rlps.teacher_lesson_plan_course_session_id
+          JOIN adm_mst_examination_lesson_plan AS elp
+          ON
+              elp.lesson_plan_id = tlpcs.lesson_plan_id AND elp.examination_lesson_plan_id = $examinationLessonPlanId
+          JOIN adm_tran_assign_exam_student AS aes
+          ON
+              aes.examination_id = elp.examination_id AND aes.routine_lesson_plan_session_id = rlps.`routine_lesson_plan_session_id`
+          LEFT JOIN adm_tran_student_examination AS se
+          ON
+              se.assign_exam_student_id = aes.assign_exam_student_id
+          WHERE
+              tlpcs.teacher_lesson_plan_course_session_id = $teacherLessonPlanCourseSessionId
+      ) AS t1
+      ON
+          t1.question_id = eq.question_id
+      GROUP BY
+          eq.question_id,
+          qo.question_option_id"));
 
-  $grouped = $lessonPlanExamReviewDetails->groupBy('question_id')->map(function ($items, $questionId) {
-    $first = $items->first();
-    return [
-        'questionId' => (int)$first->question_id,
-        'questionTitle' => (string)$first->question_txt,
-        'questionOptions' => $items->map(function ($item) {
+    $grouped = $lessonPlanExamReviewDetails->groupBy('question_id')->map(function ($items, $questionId) {
+      $first = $items->first();
+      return [
+          'questionId' => (int)$first->question_id,
+          'questionTitle' => (string)$first->question_txt,
+          'questionOptions' => $items->map(function ($item) {
+            switch($item->question_type_id)
+            {
+              case 1:
+              case 2:
+            }
             return [
                 'optionId' => (int)$item->question_option_id,
                 'optionValue' => (string)$item->option_value,
                 'totalStudentChecked' => (int)$item->num_ans_ind_opt_student,
                 'percentage' => round($item->give_opt_percentage, 2),
             ];
-        })->values(),
-    ];
-    })->values();
-    return $lessonPlanExamReviewDetails->isEmpty() ? [] :
-    [
-      'examId' => (int)$lessonPlanExamReviewDetails->first()->examination_id ?? null,
-      'examTitle' => (string)$lessonPlanExamReviewDetails->first()->name,
-      'examStartTime' => (string)$lessonPlanExamReviewDetails->first()->start_time,
-      'examEndTime' => (string)$lessonPlanExamReviewDetails->first()->end_time,
-      'duration' => (string)$lessonPlanExamReviewDetails->first()->duration,
-      'questions' => $grouped,
-    ];
+          })->values(),
+      ];
+      })->values();
+      return $lessonPlanExamReviewDetails->isEmpty() ? [] :
+      [
+        'examId' => (int)$lessonPlanExamReviewDetails->first()->examination_id ?? null,
+        'examTitle' => (string)$lessonPlanExamReviewDetails->first()->name,
+        'examStartTime' => (string)$lessonPlanExamReviewDetails->first()->start_time,
+        'examEndTime' => (string)$lessonPlanExamReviewDetails->first()->end_time,
+        'duration' => (string)$lessonPlanExamReviewDetails->first()->duration,
+        'questions' => $grouped,
+      ];
   }
 
 }
