@@ -672,5 +672,58 @@ class LessonPlan extends Model
         return $result;
     }
 
-    
+    public static function course_progress($university_program_id, $program_id, $teacher_id)
+    {
+        $result['details'] = [
+            'course_name' => 'Media and Communication',
+            'lesson_plans_count' => '8'
+            
+        ];
+
+        return $result;
+    }
+
+    public static function teacher_activity_lession_plan($university_program_id, $program_id, $teacher_id)
+    {
+        return [
+            'course_details' => [
+                'course_name' => 'Media and Communication',
+                'course_code' => '23492',
+                'lesson_plans_count' => '8',
+                'teacher_name' => 'Abhishek Singh',
+            ],
+            'details' => [
+                [
+                    'lessonplan_name' => 'Understanding of Physics and its potential',
+                    'routine_date' => '12th Feb 2025',
+                    'routine_time' => '2:30PM',
+                    'status' => 'Pending',
+                ],
+                [
+                    'lessonplan_name' => 'Understanding of Physics and its potential',
+                    'routine_date' => '-',
+                    'routine_time' => '-',
+                    'status' => 'Not Mapped',
+                ],
+                [
+                    'lessonplan_name' => 'Understanding of Physics and its potential',
+                    'routine_date' => '-',
+                    'routine_time' => '-',
+                    'status' => 'Not Mapped',
+                ],
+                [
+                    'lessonplan_name' => 'Understanding of Physics and its potential',
+                    'routine_date' => '12th Feb 2025',
+                    'routine_time' => '2:30PM',
+                    'status' => 'Completed',
+                ],
+                [
+                    'lessonplan_name' => 'Understanding of Physics and its potential',
+                    'routine_date' => '-',
+                    'routine_time' => '-',
+                    'status' => 'Not Mapped',
+                ]
+            ]
+        ];
+    } 
 }

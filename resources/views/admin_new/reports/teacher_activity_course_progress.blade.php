@@ -129,18 +129,18 @@
                 </select>
               </div>
 
-                <div class="col-md-4 mb-3">
+              <div class="col-md-4 mb-3">
                 <label for="teacher_id">Teachers <span class="text-danger">*</span></label>
-                  <select id="teacher_id" name="teacher_id" class="form-select select2"
-                    data-allow-clear="true" data-placeholder="Select Teacher">
-                    <option value="">Teacher</option>
-                    @foreach($teachers as $teacher)
-                    <option value="{{$teacher->id}}" {{($teacher->id==$teacher_id) ? 'selected' : ''}}>
-                      {{$teacher->full_name}}</option>
-                    @endforeach
-                  </select>
-                </div>
-          
+                <select id="teacher_id" name="teacher_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select Teacher">
+                  <option value="">Select Teacher</option>
+                  @foreach($teachers as $teacher)
+                    <option value="{{ $teacher->id }}" {{ request('teacher_id') == $teacher->id ? 'selected' : '' }}>
+                      {{ $teacher->full_name }}
+                    </option>
+                  @endforeach
+                </select>
+              </div>
+
               <div class="justify-content-center mt-3 text-center">
                 <a href="{{route('reports.teacher_activity_course_performance')}}" class="btn btn-label-primary waves-effect">
                   Reset
@@ -171,21 +171,16 @@
               </tr>
             </thead>
             <tbody>
-              @foreach($reports_result as $value)
-              <tr>
-                <td>
-                  <div class="d-flex flex-column">
-                    <span class="emp_name text-truncate">{{ $value->title }}</span>
-                    <small class="emp_post text-truncate text-muted">{{ $value->course_code }}</small>
-                  </div>
-                </td>
-                <td>{{ $value->lesson_plans }}</td>
-                <td>
-                  <a href="{{ route('reports.teacher_activity_lession_plan') }}" class="btn btn-primary" data-bs-toggle="tooltip" data-bs-placement="top" title="Not added yet">
-                    <small>Details</small>
-                  </a>
-                </td>
-              </tr>
+              @foreach($lesson_details as $course)
+                <tr>
+                  <td>{{ $course['course_name'] }}</td>
+                  <td>{{ $course['lesson_plans_count'] }}</td>
+                  <td>
+                    <a href="{{ route('reports.teacher_activity_lession_plan') }}" class="btn btn-primary" data-bs-toggle="tooltip" data-bs-placement="top" title="View Lesson Plan">
+                      <small>Details</small>
+                    </a>
+                  </td>
+                </tr>
               @endforeach
             </tbody>
           </table>

@@ -17,6 +17,7 @@ use Illuminate\Http\Request;
 use App\ClientModel;
 
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Hash;
 
 
 class LoginController extends Controller
@@ -230,7 +231,6 @@ class LoginController extends Controller
     
         // ✅ Fetch client domain only after authentication
         $getClientDomain = DB::table('adm_mst_client')->where('client_id', $auth->client_id)->first();
-        // dd($getClientDomain);
     
         if (!$getClientDomain || $getClientDomain->domain == null) {
             return response()->json([
