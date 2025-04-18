@@ -36,6 +36,7 @@ use App\RoleModel;
 
 use App\Helpers\ImageHelper;
 use App\Models\ActivityLog;
+use App\Models\ExamLessonPlan;
 class StudentExaminationController extends Controller
 {
     /**
@@ -1049,7 +1050,8 @@ class StudentExaminationController extends Controller
             $examination_info = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
             ->join('adm_mst_examination_name as en','en.examination_name_id','ec.examination_name_id')
             ->where('examination_id',$examination_id)
-            ->select('adm_tran_examination.*','en.name as examinamtion_name','ec.total_marks','ec.is_nat_exam_format')->first();
+            ->select('adm_tran_examination.*','en.name as examinamtion_name','ec.total_marks','ec.is_nat_exam_format')
+            ->first();
 
          
 
@@ -1098,8 +1100,14 @@ class StudentExaminationController extends Controller
                 Session::flash('error', "Question Not found");
                 return redirect()->route('exam_setup');
             }
-        
-            return view('front.question_paper_template.t1',compact('exam_session','examination_question_groups','examination_info','type'));
+
+            $checkIsLessonPlanExam = ExamLessonPlan::where('examination_id', $examination_id)->count();
+            if($checkIsLessonPlanExam >= 1){
+                return view('front.question_paper_template.lesson_plan_question',compact('exam_session','examination_question_groups','examination_info','type'));
+            } else {
+                return view('front.question_paper_template.t1',compact('exam_session','examination_question_groups','examination_info','type'));
+            }        
+            
         }        
     }
 
