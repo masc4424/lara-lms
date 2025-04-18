@@ -1,190 +1,184 @@
 BEGIN
 
+
 drop table if exists temp_mc_info;
 CREATE TEMPORARY TABLE temp_mc_info
 
-select 
-
-t1.*,
-t2.course_id,
-t2.teacher_id,
-t2.routine_header_section_id,
-t2.section_id,
-t2.id as student_user_id
-
-from
-(
-
- 
- 
- /*Select exam liist*/
- SELECT
-    rlps.routine_lesson_plan_session_id,
-    rlps.teacher_lesson_plan_course_session_id,
-    elp.examination_lesson_plan_id,
-    rlps.routine_id,
-    rlps.client_id,
-    rlps.created_by,
-    rlps.partial_status,
-    tlpcs.teacher_lesson_plan_course_id,
-    tlpcs.lesson_plan_id,
-    elp.examination_id,
-    elp.pop_quiz_order_number,
-    elp.exam_type,
-    elp.validity_type,
-    elp.validity as duration, 
-    NOW() AS start_time,
-    CASE 
-        WHEN elp.validity_type = 'd' THEN NOW() + INTERVAL elp.validity DAY
-        WHEN elp.validity_type = 'h' THEN NOW() + INTERVAL elp.validity HOUR
-        WHEN elp.validity_type = 'm' THEN NOW() + INTERVAL elp.validity MINUTE
-        ELSE NOW() + INTERVAL elp.validity SECOND
-    END AS end_time
-
-FROM
-    `adm_mst_routine_lesson_plan_session` AS rlps
-JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs
-ON
-    tlpcs.teacher_lesson_plan_course_session_id = rlps.teacher_lesson_plan_course_session_id AND tlpcs.is_active = 'y'
-JOIN adm_mst_examination_lesson_plan AS elp
-ON
-    elp.lesson_plan_id = tlpcs.lesson_plan_id
-JOIN adm_tran_examination as e on e.examination_id = elp.examination_id 
-JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id = e.exam_configuration_id
-WHERE
-    rlps.is_active = 'y' AND rlps.routine_lesson_plan_session_id = var_routine_lesson_plan_session_id and if(var_exam_type ='q',elp.exam_type = 'q',elp.exam_type = 'a')
-    and if(var_exam_id > 0 ,e.examination_id=var_exam_id,1=1)
-) as t1
-
-join(
-
-
-
-/*Select routine student data*/
-
 SELECT
-    rlps.routine_lesson_plan_session_id,
-    rlps.teacher_lesson_plan_course_session_id,
-    rlps.routine_id,
-    rlps.partial_status,
-    r.course_id,
-    r.user_id as teacher_id,
-    rhs.routine_header_section_id,
-    rhs.section_id,
-   u.id
- 
+    
+    msc.gc_marking_scheme_header_id,
+    msc.course_id,
+    mc.tran_gc_marking_scheme_id,
+    mc.nevigate_type,
+    mc.examination_name_id,
+    mc.custom_name,
+    mc.custom_nevigate_id,
+    mc.weightage
+    
 FROM
-    `adm_mst_routine_lesson_plan_session` AS rlps
-    JOIN adm_tran_routine as r on r.routine_id = rlps.routine_id
-    JOIN adm_tran_routine_header as rh on rh.routine_header_id = r.routine_header_id
-    JOIN adm_tran_routine_header_section as rhs ON rhs.routine_header_id= rh.routine_header_id
-   JOIN adm_tran_course_student as cs on cs.course_id = r.course_id and cs.section_id = rhs.section_id
-    JOIN users as u on u.id = cs.user_id and u.status = 1
-     and u.is_deleted = 'n'
+    `adm_gc_marking_scheme_course` AS msc
+    JOIN adm_tran_gc_marking_scheme as mc on mc.gc_marking_scheme_header_id = msc.gc_marking_scheme_header_id
+    
 WHERE
-    rlps.is_active = 'y' AND rlps.routine_lesson_plan_session_id = var_routine_lesson_plan_session_id
+    msc.course_id = var_active_course_id
 
+union
 
-
-) as t2 on 1=1;
-
-
-
-INSERT INTO `adm_tran_examination_lesson_plan_schedule`
-( `examination_lesson_plan_id`,
-    `routine_lesson_plan_session_id`,
-    `start_time`,
-    `duration`,
-    `end_time`,
-    `created_by`,
-    `client_id`)
-SELECT
-    ti.`examination_lesson_plan_id`,
-    ti.`routine_lesson_plan_session_id`,
-    ti.`start_time`,
-    ti.`duration`,
-    ti.`end_time`,
-    ti.`created_by`,
-    ti.`client_id`
-FROM
-    temp_mc_info as ti
-    left JOIN adm_tran_examination_lesson_plan_schedule as elps
-     on ti.examination_lesson_plan_id = elps.examination_lesson_plan_id
-     and  elps.routine_lesson_plan_session_id = ti.routine_lesson_plan_session_id 
-    where elps.examination_lesson_plan_schedule_id is null
-    GROUP BY
-    ti.routine_lesson_plan_session_id,ti.examination_lesson_plan_id;
-
-
-/*student map to exam adm_tran_assign_exam_student*/
-
-INSERT INTO `adm_tran_assign_exam_student`
-(examination_id,student_id,routine_lesson_plan_session_id
-,client_id,created_by)
 select 
-    ti.`examination_id`,
-    ti.student_user_id as student_id,
-    ti.`routine_lesson_plan_session_id`,
-    ti.client_id,
-    ti.created_by
-from temp_mc_info as ti
-left JOIN adm_tran_assign_exam_student as aes 
- on ti.examination_id = aes.examination_id
- and ti.student_user_id = aes.student_id
- and ti.routine_lesson_plan_session_id = aes.routine_lesson_plan_session_id
- where aes.assign_exam_student_id is null;
+    '0' as gc_marking_scheme_header_id,
+    t1. courses_id as course_id,
+    -1*id as tran_gc_marking_scheme_id,
+    case id 
+    WHEN 1 THEN 'stu'
+    WHEN 2 THEN 'tot'
+    WHEN 3 THEN 'gre'
+    END AS nevigate_type,
+    null as examination_name_id,
+    case id 
+    WHEN 1 THEN 'Student'
+    WHEN 2 THEN 'Total Marks'
+    WHEN 3 THEN 'Grade'
+    END AS custom_name,
+    null as custom_nevigate_id,
+    0 as weightage
 
+    from adm_incr 
+    join( select var_active_course_id as courses_id) as t1 on  1=1
+    
+    
+    where adm_incr.id < 4;    
 
-
- /*Assign exam teacher*/
- INSERT into adm_tran_assign_exam_teacher(
-examination_id,
-teacher_id,
-routine_lesson_plan_session_id,
-client_id,
-created_by
-)
-select 
-    ti.`examination_id`,
-    ti.teacher_id as teacher_id,
-    ti.`routine_lesson_plan_session_id`,
-    ti.client_id,
-    ti.created_by
-from temp_mc_info as ti
-left JOIN adm_tran_assign_exam_teacher as aet 
- on ti.examination_id = aet.examination_id
- and ti.teacher_id = aet.teacher_id
- and ti.routine_lesson_plan_session_id = aet.routine_lesson_plan_session_id
- where aet.assign_exam_teacher_id is null
- group by ti.routine_lesson_plan_session_id,ti.examination_id,ti.teacher_id;
+ 
     
 
- /*Assign teacher student map*/
 
-INSERT into adm_tran_assign_exam_teacher_student(
-    examination_id,
-    assign_exam_teacher__id,
-    assign_exam_student_id,
-    client_id,
-    created_by
 
-    )
+
+
+drop table if exists temp_exam_list;
+CREATE TEMPORARY TABLE temp_exam_list
+
+SELECT
+    c.id,
+    cc.media_title as exam_name,
+    ec.total_marks,
+    e.exam_type,
+    e.examination_id,
+    e.examination_name_id
+FROM
+    `courses` AS c
+JOIN adm_tran_course_structure AS cs
+ON
+    cs.course_id = c.id
+JOIN adm_tran_course_structure_content_session AS cscs
+ON
+    cscs.course_structure_id = cs.course_structure_id
+JOIN adm_tran_course_content AS cc
+ON
+    cc.course_content_id = cscs.course_content_id
+JOIN adm_tran_examination AS e
+ON
+    e.examination_id = cc.media_content and e.is_examination_paper_generate = 'on'
+    and e.exam_type != 'e'
+JOIN adm_mst_examination_configuration AS ec
+ON
+    ec.examination_configuration_id = e.exam_configuration_id 
+    AND ec.is_graded_exam ='y'
+WHERE
+    c.id = var_active_course_id
+
+
+
+
+union
+
+SELECT
+    ec.integrated_course_id as id,
+    e.name as exam_name, 
+    ec.total_marks,
+    e.exam_type,
+    e.examination_id,
+    e.examination_name_id
+FROM
+    `adm_tran_examination` as e
+    JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id =e.exam_configuration_id
+ WHERE 
+    ec.is_graded_exam = 'y' 
+    and ec.integrated_course_id = var_active_course_id
+    and e.exam_type = 'e'
+    and e.is_examination_paper_generate = 'on'
+    group by e.examination_id
+
+
+
+union
+
+SELECT
+    esd.courses_id AS id,
+    en.name as exam_name,
+    ec.total_marks,
+    e.exam_type,
+    e.examination_id,
+    e.examination_name_id
+FROM
+    `adm_tran_examination` AS e
+JOIN adm_mst_examination_configuration AS ec
+ON
+    ec.examination_configuration_id = e.exam_configuration_id
+JOIN adm_tran_examination_schedule_details AS esd
+ON
+    esd.examination_schedule_details_id = ec.examination_schedule_details_id
+JOIN adm_mst_examination_name AS en
+ON
+    en.examination_name_id = ec.examination_name_id
+WHERE
+    ec.is_graded_exam = 'y'
+    and e.is_examination_paper_generate = 'on' 
+    AND esd.courses_id = var_active_course_id;
+
+  
+
+
+
+
+
 select 
-    ti.`examination_id`,
-    aet.assign_exam_teacher_id as teacher_id,
-    aes.`assign_exam_student_id` as assign_exam_student_id,
-    ti.client_id,
-    ti.created_by
-from temp_mc_info as ti
-join adm_tran_assign_exam_student as aes on aes.examination_id = ti.examination_id and ti.student_user_id = aes.student_id and aes.routine_lesson_plan_session_id = var_routine_lesson_plan_session_id
+temp_mc_info.tran_gc_marking_scheme_id,
+temp_mc_info.gc_marking_scheme_header_id,
+temp_mc_info.course_id,
+temp_mc_info.nevigate_type, 
+temp_mc_info.examination_name_id,
+temp_mc_info.custom_nevigate_id,
+temp_mc_info.weightage, 
+if(temp_mc_info.nevigate_type='c',temp_mc_info.custom_name,temp_exam_list.exam_name) as hader_name,
+if(temp_mc_info.nevigate_type='c',temp_mc_info.custom_name,
+    CASE temp_mc_info.nevigate_type
+    WHEN 'q' THEN 'Quiz'
+    WHEN 'a' THEN 'Assessment'
+    WHEN 'e' THEN 'Examination'
+    WHEN 'stu' THEN 'Student'
+    WHEN 'tot' THEN 'Total Marks'
+    WHEN 'gre' THEN 'Grade'
+    else '' end ) as mc_hader_name,
 
-join adm_tran_assign_exam_teacher as aet on aet.examination_id = ti.examination_id and ti.teacher_id = aet.teacher_id and aet.routine_lesson_plan_session_id = var_routine_lesson_plan_session_id
 
-left JOIN adm_tran_assign_exam_teacher_student as aets 
- on ti.examination_id = aets.examination_id
- and ti.teacher_id = aets.assign_exam_teacher__id
- and ti.student_user_id = aets.assign_exam_student_id
- where aets.assign_exam_teacher_student_id is null;
- 
- 
+temp_exam_list.examination_id,
+temp_exam_list.total_marks
+
+from temp_mc_info
+left JOIN temp_exam_list on temp_exam_list.exam_type = temp_mc_info.nevigate_type
+and
+case 
+
+
+
+ WHEN temp_exam_list.exam_type = 'e' THEN 
+ temp_mc_info.examination_name_id = temp_exam_list.examination_name_id 
+ else
+  temp_mc_info.examination_name_id is null
+  end
+
+ORDER BY FIELD(temp_mc_info.nevigate_type, 'stu','q', 'a', 'e', 'c','tot','gre');
+
+
 END

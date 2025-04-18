@@ -25,68 +25,71 @@
   <div class="d-flex">
     <span>
       <a href='javascript:history.back();' class='me-2'>
-        <i class='ti ti-arrow-left'></i>
+        <i class='ti ti-arrow-left my-2 text-black'></i>
       </a>
     </span>
-   <span>
-    <h4 class="mb-0">Media and Communication</h4>
-    <small>23492 &bull; Course Progress</small>
-   </span>
-    
+    <span>
+      <h4 class="mb-0">{{ $lesson_plan_details['course_details']['course_name'] }}</h4>
+      <small>{{ $lesson_plan_details['course_details']['course_code'] }} &bull; Course Progress</small>
+    </span>
   </div>
-  <div>
-    <select class="form-select">
-      <option selected>Abhishek Singh</option>
+  <div class="mb-3">
+    <label for="teacher_id">Teachers <span class="text-danger">*</span></label>
+    <select id="teacher_id" name="teacher_id" class="form-select select2"
+      data-allow-clear="true" data-placeholder="Select Teacher">
+      <option value="">Teacher</option>
+      @foreach($teachers as $teacher)
+      <option value="{{$teacher->id}}" {{($teacher->id==$teacher_id) ? 'selected' : ''}}>
+        {{$teacher->full_name}}</option>
+      @endforeach
     </select>
   </div>
 </div>
 
-
 <div class="card" role="tabpanel">
-  <div class="align-items-center d-flex ms-4 mt-3 position-absolute">
-      <div class="me-3">
-          <input type="text" class="form-control" placeholder="Search course here" aria-label="Search">
-      </div>
-  </div>
   <div class="card-datatable table-responsive">
     <table class="datatables-basic table">
       <thead>
         <tr>
-            <th>Lesson Plan</th>
-            <th>Routine</th>
-            <th>Status</th>
+          <th>Lesson Plan</th>
+          <th>Routine</th>
+          <th>Status</th>
         </tr>
       </thead>
       <tbody>
+        @forelse ($lesson_plan_details['details'] as $lesson)
           <tr>
-            <td>Understanding of Physics and its potential</td>
-            <td>12th Feb 2025 at 2:30PM</td>
-            <td><span class="badge bg-label-warning">Pending</span></td>
+            <td>{{ $lesson['lessonplan_name'] }}</td>
+            <td>
+              @if($lesson['routine_date'] !== '-' && $lesson['routine_time'] !== '-')
+                {{ $lesson['routine_date'] }} at {{ $lesson['routine_time'] }}
+              @else
+                -
+              @endif
+            </td>
+            <td>
+              @php
+                $status = strtolower($lesson['status']);
+                $badgeClass = match($status) {
+                  'completed' => 'bg-label-success',
+                  'pending' => 'bg-label-warning',
+                  'not mapped' => 'bg-label-danger',
+                  default => 'bg-label-secondary'
+                };
+              @endphp
+              <span class="badge {{ $badgeClass }}">{{ $lesson['status'] }}</span>
+            </td>
           </tr>
+        @empty
           <tr>
-            <td>Understanding of Physics and its potential</td>
-            <td>-</td>
-            <td><span class="badge bg-label-danger">Not Mapped</span></td>
+            <td colspan="3">No lesson plans found.</td>
           </tr>
-          <tr>
-            <td>Understanding of Physics and its potential</td>
-            <td>-</td>
-            <td><span class="badge bg-label-danger">Not Mapped</span></td>
-          </tr>
-          <tr>
-            <td>Understanding of Physics and its potential</td>
-            <td>12th Feb 2025 at 2:30PM</td>
-            <td><span class="badge bg-label-success">Completed</span></td>
-          </tr>
-          <tr>
-            <td>Understanding of Physics and its potential</td>
-            <td>-</td>
-            <td><span class="badge bg-label-danger">Not Mapped</span></td>
-          </tr>
-        </tbody>
+        @endforelse
+      </tbody>
     </table>
   </div>
 </div>
+
 
 
 @endsection
