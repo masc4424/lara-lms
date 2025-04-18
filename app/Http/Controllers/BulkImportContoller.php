@@ -79,6 +79,9 @@ use App\Models\ActivityLog;
 
 use App\Helpers\ImageHelper;
 use ZipArchive;
+
+use Log;
+
 class BulkImportContoller extends Controller
 {
   public function index(Request $request) {
@@ -584,10 +587,26 @@ class BulkImportContoller extends Controller
 
           ->addColumn('action', function($row){
 
-            $btn = '<div class="d-inline-block">
-                      <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+            // $btn = '<div class="d-inline-block">
+            //           <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                    
-                    </div>';
+            //         </div>';
+
+          $btn = '<div class="d-inline-block">
+                    <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
+                      <i class="text-primary ti ti-dots-vertical"></i>
+                    </a>
+                    <div class="dropdown-menu">';
+                    if ($row->slug == 'student_profile_image') {
+                        $btn .= '
+                                <form class="form-delete" id="formdelete'.$row->bulk_import_details_id.'" data-title="'.$row->c1.'" action="'.route("bulkimport.student_profile_image_delete", $row->bulk_import_details_id).'" method="POST">
+                                  '.csrf_field().'
+                                  <button type="submit" class="dropdown-item text-danger">Delete</button>
+                                </form>';
+                    }
+                    $btn .= '</div></div>';
+
+
                   
             
             if($row->slug == 'program')
@@ -4631,27 +4650,21 @@ class BulkImportContoller extends Controller
             ->first();
 
         
-        $this->data['profile_img'] = NULL; 
-        if(isset($this->data['row']->c2)) {
-          $filename = $this->data['row']->c2;
-          $path = storage_path("app/temp/{$filename}");
-          if(file_exists($path)) {
-            $file = file_get_contents($path);
-            $type = pathinfo($path, PATHINFO_EXTENSION);
-            $this->data['profile_img'] = 'data:image/' . $type . ';base64,' . base64_encode($file);
-          }
-        }
+        // $this->data['profile_img'] = NULL; 
+        // if(isset($this->data['row']->c2)) {
+        //   $filename = $this->data['row']->c2;
+        //   $path = storage_path("app/temp/{$filename}");
+        //   if(file_exists($path)) {
+        //     $file = file_get_contents($path);
+        //     $type = pathinfo($path, PATHINFO_EXTENSION);
+        //     $this->data['profile_img'] = 'data:image/' . $type . ';base64,' . base64_encode($file);
+        //   }
+        // }
+        // $this->data['$user_image'] = DB::table('users')->select('user_img')->where('identification_number', $this->data['row']->c1)->first();
 
-        $this->data['attach_profile_img'] = NULL; 
-        if (isset($this->data['row']->user_img)) {
-          $filename = $this->data['row']->user_img;
-          $path = storage_path("app/lms_media/profile_img/{$filename}"); // Adjust folder if needed
-          if (file_exists($path)) {
-              $file = file_get_contents($path);
-              $type = pathinfo($path, PATHINFO_EXTENSION);
-              $this->data['attach_profile_img'] = 'data:image/' . $type . ';base64,' . base64_encode($file);
-          }
-        }
+        // dd($this->data['$user_image']);
+
+        $this->data['attach_profile_img'] = !empty($this->data['row']->c2);
 
         $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
             ->select('*')
@@ -4669,6 +4682,37 @@ class BulkImportContoller extends Controller
       }
     }
 
+    public function student_profile_image_delete(Request $request, $bulk_import_details_id)
+    {
+      if ($request->ajax()) {
+        DB::beginTransaction();
+        try {
+          $data = Bulkimportdetail::findOrFail($bulk_import_details_id);
+
+          $data->delete();
+          DB::commit();
+
+          $response = [
+              'status' => 'true',
+              'success' => trans('flash.Deleted', ['module' => __('adminstaticword.Image')]),
+              'success_details' => trans('flash.DeletedSuccessfully', ['title'=>'image'])
+          ];
+
+          return response()->json($response);
+        } catch (Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'status' => false,
+                'error' => 'Something went wrong. Please try again.'
+            ], 500);
+        }
+    } else {
+        return response()->json([
+            'status' => false,
+            'error' => 'Invalid request type.'
+        ], 400);
+    }
+  }
 }
 
 

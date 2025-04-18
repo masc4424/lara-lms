@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 use Spatie\Translatable\HasTranslations;
 
 use Auth;
+use App\CommonModel;
+use App\AcademicStructModel;
 
 class MstCourse extends Model
 {
@@ -137,6 +139,29 @@ class MstCourse extends Model
         ->select(['courses.id', 'course_code', 'title', 'courses.is_active'])
         ->groupBy('courses.id')->get();
         return $result;
+    }
+
+    public static function teacherSpacificCoursemaste(){
+
+        
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+
+   
+        $courses = MstCourse::join('adm_tran_academic_struct as atas','atas.academic_struct_id','adm_mst_courses.academic_struct_id')->where('adm_mst_courses.client_id', '=' , Auth::User()->client_id)
+
+          ->where('adm_mst_courses.is_deleted', '!=', 'y');
+
+          if(!empty($parentChildAccount))
+          {
+            $courses = $courses->whereIn('adm_mst_courses.academic_struct_id',$parentChildAccount);
+          }
+
+  
+
+        $courses = $courses->select(['adm_mst_courses.mst_courses_id', 'adm_mst_courses.course_code', 'adm_mst_courses.title', 'adm_mst_courses.is_active','adm_mst_courses.academic_struct_id','atas.name as account_name']);
+
+        return MstCourse::all();
     }
     
 

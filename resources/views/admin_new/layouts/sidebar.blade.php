@@ -750,7 +750,7 @@
       @if(permissionCheck(['reports.teacher_activity_attandance','All Permission']))
 
       <li class="menu-item {{ Nav::isResource('report/teacher-activity') }}">
-          <a href="{{route('reports.teacher_activity_attandance')}}" class="menu-link">
+          <a href="{{route('reports.teacher_activity_course_progress')}}" class="menu-link">
             <div data-i18n="Teacher Activity">Teacher Activity</div>
           </a>
       </li>
