@@ -224,12 +224,13 @@ class LoginController extends Controller
         $auth = User::where('email', $request->input('email'))->first();
     
         // ✅ User must exist and password must be valid
-        if (!$auth || !Auth::attempt($credentials)) {
-            return response()->json(['error' => 'Unauthorized'], 401);
+        if (!$auth || !Hash::check($request->input('password'), $auth->password)) {
+            return response()->json(['error' => 'Incorrect password. Please try again.'], 401);
         }
     
         // ✅ Fetch client domain only after authentication
         $getClientDomain = DB::table('adm_mst_client')->where('client_id', $auth->client_id)->first();
+        // dd($getClientDomain);
     
         if (!$getClientDomain || $getClientDomain->domain == null) {
             return response()->json([
