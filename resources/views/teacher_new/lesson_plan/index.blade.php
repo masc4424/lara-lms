@@ -49,18 +49,22 @@
                     Measurable Learning Progress
                 </span>  
             </div>
-            <a href="{{route('teacher.lesson_plan.course_selection')}}" class="btn btn-primary mt-xxl-n4">
-                <i class="fas fa-plus"></i> Create
-            </a>
+            @if(permissionCheck(['lesson_plan_choose_course','All Permission'])) 
+                <a href="{{route('teacher.lesson_plan.course_selection')}}" class="btn btn-primary mt-xxl-n4">
+                    <i class="fas fa-plus"></i> Create
+                </a>
+            @endif
         </div>
     </div>
 @else
     <div class="row mb-2">
         <div class="col-md-6"><h4 class="mb-2">Lesson Plan</h4></div>
         <div class="col-md-6 text-end mb-2">
-        <a href="{{route('teacher.lesson_plan.course_selection')}}" class="btn btn-primary">
-            <i class="fas fa-plus"></i> Create
-        </a>
+        @if(permissionCheck(['lesson_plan_choose_course','All Permission'])) 
+            <a href="{{route('teacher.lesson_plan.course_selection')}}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Create
+            </a>
+        @endif
         </div>
     </div>
     <div class="row">
@@ -78,13 +82,17 @@
                         <span class="mb-1"><i class="ti ti-book mb-1 text-primary"></i> {{ $course->course_code }}</span>
                         <div class="mt-3">
                             @if($course->session_count > 0)
-                                <a href="{{ route('teacher.lesson_plan.lesson_plan_index', $course->mst_courses_id) }}" class="btn bg-label-primary btn-sm w-100">
-                                    View Plans <i class="ti ti-eye me-1"></i>
-                                </a>
+                                @if(permissionCheck(['lesson_plan_view_plan','All Permission'])) 
+                                    <a href="{{ route('teacher.lesson_plan.lesson_plan_index', $course->mst_courses_id) }}" class="btn bg-label-primary btn-sm w-100">
+                                        View Plans <i class="ti ti-eye me-1"></i>
+                                    </a>
+                                @endif
                             @else
-                                <a href="{{ route('teacher.lesson_plan.create_lesson_plan', $course->mst_courses_id) }}" class="btn btn-primary btn-sm w-100">
-                                    <i class="ti ti-plus me-1 mb-1"></i> Plan
-                                </a>
+                                @if(permissionCheck(['lesson_plan_create','All Permission'])) 
+                                    <a href="{{ route('teacher.lesson_plan.create_lesson_plan', $course->mst_courses_id) }}" class="btn btn-primary btn-sm w-100">
+                                        <i class="ti ti-plus me-1 mb-1"></i> Plan
+                                    </a>
+                                @endif
                             @endif
                         </div>
                     </div>

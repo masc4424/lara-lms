@@ -47,3 +47,6 @@ ALTER TABLE `adm_tran_examination_lesson_plan_schedule`CHANGE `created_at` `crea
 ALTER TABLE `adm_tran_assign_exam_teacher` ADD `routine_lesson_plan_session_id` int(11) NULL AFTER `client_id`;
 
 ALTER TABLE `adm_mst_routine_lesson_plan_session` ADD `is_leaderboard_publish` enum('y','n') COLLATE 'utf8mb4_general_ci' NOT NULL DEFAULT 'n' AFTER `is_active`;
+
+-- Amit 17/07/2025
+ALTER TABLE `adm_tran_examination_lesson_plan_schedule` CHANGE `examination_lesson_plan_id` `examination_lesson_plan_id` INT NULL DEFAULT NULL, CHANGE `routine_lesson_plan_session_id` `routine_lesson_plan_session_id` INT NULL DEFAULT NULL;

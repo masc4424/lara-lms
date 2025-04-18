@@ -34,9 +34,11 @@
                         <div class="d-flex justify-content-between">
                             <span class="badge btn bg-label-info mb-2">{{ $lesson->cos_count }} COs & {{ $lesson->blooms_count }} BLs</span>
                             <div class="d-flex justify-content-end">
-                                <a href="{{ route('teacher.lesson_plan.edit_lesson_plan', ['mst_courses_id' => $row->mst_courses_id, 'id' => $lesson->lesson_plan_id]) }}">
-                                    <i class="ti ti-pencil text-black"></i>
-                                </a>
+                                @if(permissionCheck(['lesson_plan_edit','All Permission'])) 
+                                    <a href="{{ route('teacher.lesson_plan.edit_lesson_plan', ['mst_courses_id' => $row->mst_courses_id, 'id' => $lesson->lesson_plan_id]) }}">
+                                        <i class="ti ti-pencil text-black"></i>
+                                    </a>
+                                @endif
                                 <!-- <form class="form-delete" action="" method="POST" data-title="Lesson Plan" style="display: inline;">
                                     @csrf
                                     <button type="submit" class="text-black border-0 bg-transparent">
@@ -49,11 +51,13 @@
                         <h6 class="card-title">{{ $lesson->module_title }}</h6>
                         <span class="mb-1"><i class="ti ti-clock mb-1"></i> {{ $lesson->unit_count }} Units</span>
                         <div class="mt-3">
-                            <a href="javascript:void(0)" aria-controls="offcanvasEnd" 
-                                data-action="{{ route('teacher.course.add_lesson_modal', ['mst_courses_id' => $row->mst_courses_id, 'lesson_plan_id' => $lesson->lesson_plan_id]) }}"
-                                class="btn bg-label-primary me-2 side_modal_open w-100">
+                            @if(permissionCheck(['lesson_plan_view_details','All Permission'])) 
+                                <a href="javascript:void(0)" aria-controls="offcanvasEnd" 
+                                    data-action="{{ route('teacher.course.add_lesson_modal', ['mst_courses_id' => $row->mst_courses_id, 'lesson_plan_id' => $lesson->lesson_plan_id]) }}"
+                                    class="btn bg-label-primary me-2 side_modal_open w-100">
                                     {{ __('adminstaticword.View') }} {{ __('adminstaticword.Detail') }}
-                            </a>
+                                </a>
+                            @endif
                         </div>
                     </div>
                 </div>

@@ -60,7 +60,9 @@
   </div>
   <div class="d-flex justify-content-end mt-3">
     <a href="{{ route('teacher.lesson_plan.index') }}" class="btn bg-label-danger me-2">Cancel</a>
-    <button type="submit" class="btn btn-primary">Next</button>
+    @if(permissionCheck(['lesson_plan_view_plan','All Permission'])) 
+      <button type="submit" class="btn btn-primary">Next</button>
+    @endif
   </div>
 </form>
 
