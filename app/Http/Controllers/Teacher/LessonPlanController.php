@@ -72,7 +72,6 @@ class LessonPlanController extends Controller
   
   public function course_select(Request $request)
   {
-    
     if ($request->isMethod('post')) {
       $request->validate([
         'mst_courses_id' => 'required',
@@ -97,7 +96,7 @@ class LessonPlanController extends Controller
     {
       return redirect()->back()->withErrors(trans('flash.NoPermission'));
     }
-    $this->data['course_list'] = MstCourse::all();
+    $this->data['course_list'] = MstCourse::teacherSpacificCoursemaste();
     return view(view_teacher.'.lesson_plan.course_selection', $this->data);
   }
 
