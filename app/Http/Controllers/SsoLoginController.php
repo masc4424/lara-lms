@@ -7,48 +7,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
+use App\Models\SsoLogin;
 
 class SsoLoginController extends Controller
 {
-    // public function lmssos()
-    // {
-    //     // dd(123);
-    //     if (Auth::check()) {
-    //         $user = Auth::user();
-
-    //         // Generate new auth key and timestamp
-    //         $authKey = Str::random(40);
-    //         $authKeyTime = now();
-
-    //         // Save to user
-    //         $user->lms_sso_authkey = $authKey;
-    //         $user->lms_sso_authkey_created = $authKeyTime;
-    //         $user->save();
-
-    //         // Prepare data
-    //         $userData = [
-    //             'id'    => $user->id,
-    //             'name'  => $user->fullname,
-    //             'email' => $user->email,
-    //             'lms_auth_key' => $user->lms_sso_authkey,
-    //             'auth_key_time' => $user->lms_sso_authkey_created,
-    //         ];
-
-    //         // Encrypt the data to keep it safe
-    //         $encryptedData = Crypt::encrypt($userData);
-
-    //         // Redirect to the second server with encrypted data
-    //         $redirectUrl = 'http://127.0.0.1:8001/callbacklms?data=' . urlencode($encryptedData);
-
-    //         return redirect()->away($redirectUrl);
-    //     } else {
-    //         return response()->json([
-    //             'success' => false,
-    //             'msg' => 'User not logged in',
-    //         ]);
-    //     }
-    // }
-
     public function lmssos()
     {
         if (Auth::check()) {

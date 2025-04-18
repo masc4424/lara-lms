@@ -31,7 +31,7 @@ class SsoLogin extends Model
     
         try {
             // Make the POST request using Guzzle
-            $response = $client->request('GET', 'http://arivoo-local-prod.adamastech.in/api/arivoo-app/lmsssoTokenValidation', $options);
+            $response = $client->request('GET', 'https://lms.arivoo.in/api/arivoo-app/lmsssoTokenValidation', $options);
             // dd($response);  
             
             // Get response body and decode JSON
