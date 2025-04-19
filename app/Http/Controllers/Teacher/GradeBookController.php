@@ -30,6 +30,7 @@ class GradeBookController extends Controller
 {
     public function index(Request $request,$id)
     {
+        
         $client_id = Auth::user()->client_id;
         $user_id = Auth::user()->id;
         $this->data['lest_term_id']=$lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->count() ? Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id : -1;

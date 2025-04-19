@@ -54,12 +54,13 @@
         ->select('roles.*','ac.name as ac_name','sur.academic_structure_user_role_id','cr.role_name','sur.academic_struct_id');
         
 
-        //dd($programs->get());
+        // dd($programs->get());
+        // dd($lastLoginRole);
         if($lastLoginRole == NULL){
             return $programs->count()  > 1 ? $programs->get() : [] ;
         }
         else{
-            return $programs->where('roles.name',$lastLoginRole)->count() ?  $programs->where('roles.name',$lastLoginRole)->first()->role_name : '';
+            return $programs->where('roles.name',$lastLoginRole)->count() ?  $programs->where('roles.name',$lastLoginRole)->first()->role_name : 'Client';
         }
     }
 
