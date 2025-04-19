@@ -9,41 +9,83 @@ use Illuminate\Support\Facades\URL;
 use Laravel\Passport\Client;
 use DB;
 use Validator;
+use Carbon\Carbon;
+use App\User;
 
 class UserController extends BaseController
 {
 	protected $data;
   protected $lms_client_id;
 
-	public function __construct()
-	{
-		$this->data = [];
-    $apiKey = $request->header('x-api-key');
-    $client = Client::where('secret', $apiKey)->first();
-    $this->lms_client_id = $client->lms_client_id;
-	} 
+	// public function __construct()
+	// {
+	// 	$this->data = [];
+  //   $apiKey = $request->header('x-api-key');
+  //   $client = Client::where('secret', $apiKey)->first();
+  //   $this->lms_client_id = $client->lms_client_id;
+	// } 
 
   public function syncUserDataToCentralDomain(Request $request)
-  {
-    try {
+	{
+		$lmsClientId = $this->getLmsClientId($request->header('x-api-key'));
+
+		try {
 			$validator = Validator::make($request->all(), [
 				'fname' => 'required',
 				'lname' => 'required',
-        'email' => 'required|email',
-        'mobile' => 'required|regex:/[0-9]{9}/',
-        'dob'=>'required',
+				'email' => 'required|email|unique:users',
+				'mobile' => 'required|regex:/^[0-9]{10}$/',
+				'user_type' => 'required|in:s,t,op'
 			]);
-			if($validator->fails()) 
-			{
+
+			if ($validator->fails()) {
 				return $this->sendError('Invalid Input', 403);
 			}
-			else
-			{
-				
+
+			$insertData = [
+				'fname' => $request->fname,
+				'mname' => $request->mname,
+				'lname' => $request->lname,
+				'full_name' => trim($request->fname . ($request->mname ? ' ' . $request->mname : '') . ($request->lname ? ' ' . $request->lname : '')),
+				'email' => $request->email,
+				'mobile' => $request->mobile,
+				'dob' => Carbon::createFromFormat('d-m-Y', $request->dob)->format('Y-m-d'),
+				'gender_id' => $request->gender_id,
+				'address' => $request->address,
+				'country_id' => $request->country_id,
+				'state_id' => $request->state_id,
+				'city_id' => $request->city_id,
+				'pin_code' => $request->pin_code,
+				'raddress' => $request->raddress,
+				'rcountry_id' => $request->rcountry_id,
+				'rstate_id' => $request->rstate_id,
+				'rcity_id' => $request->rcity_id,
+				'rpin_code' => $request->rpin_code,
+				'client_id' => $lmsClientId,
+				'status' => $request->has('status') ? 1 : 0,
+				'verified' => $request->has('verified') ? 1 : 0,
+				'detail' => $request->detail,
+				'user_type' => $request->user_type,
+			];
+
+			if ($request->user_type == 's') {
+				$insertData['identification_number'] = $request->identification_number;
+				$insertData['employee_id'] = null;
+			} else {
+				$insertData['employee_id'] = $request->employee_id;
+				$insertData['identification_number'] = null;
 			}
-		}   
-		catch(Exception $e) {
-			return $this->sendError('Forbidden', 403);
+
+			$user = User::create($insertData);
+
+			return response()->json([
+			    'success' => true,
+			    'message' => 'User created successfully'			
+			], 200);
+
+		} catch (Exception $e) {
+			return $this->sendError('Something went wrong', 403);
 		}
-  }
+	}
+
 }
