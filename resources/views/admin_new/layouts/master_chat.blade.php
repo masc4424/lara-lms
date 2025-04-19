@@ -447,7 +447,7 @@ use Carbon\Carbon;
                             </div>
                             <div class="flex-grow-1">
                               <span class="fw-medium d-block">{{Auth::User()['full_name']}}</span>
-                              <small class="text-muted">{{session('current_role')}}</small>
+                              <small class="text-muted">{{$lastRoleName}}</small>
                             </div>
                           </div>
                         </a>

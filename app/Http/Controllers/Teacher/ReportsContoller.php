@@ -21,6 +21,8 @@ use App\UniversityProgramModel;
 use App\CommonModel;
 use DataTables;
 
+use App\Models\LessonPlan;
+
 class ReportsContoller extends Controller
 {
     
@@ -2359,17 +2361,15 @@ WHERE
 
     public function lesson_plan(Request $request)
     {
+        $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+        $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
+        
+        if ($request->course_id && $request->term_id) {
+            $this->data['lesson_plans_list'] = LessonPlan::teacher_report_lesson_plan($request->term_id, $request->course_id);
+        }
 
-        $this->data['lesson_plans_list'] = DB::table('adm_tran_teacher_lesson_plan_course_session as tlpcs')
-            ->join('adm_tran_teacher_lesson_plan_course as tlpc', 'tlpcs.teacher_lesson_plan_course_id', '=', 'tlpc.teacher_lesson_plan_course_id')
-            ->join('adm_tran_lesson_plan as lp', 'tlpcs.lesson_plan_id', '=', 'lp.lesson_plan_id')
-            ->where('tlpc.user_id', Auth::user()->id)
-            ->select(
-                'tlpcs.lesson_plan_id',
-                'lp.module_title'
-            )
-            ->get();
 
+        $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
             // dd($this->data['lesson_plans_list']);
 
         return view(view_teacher.'.reports.lesson_plan', $this->data);
