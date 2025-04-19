@@ -672,15 +672,60 @@ class LessonPlan extends Model
         return $result;
     }
 
-    public static function course_progress($university_program_id, $program_id, $teacher_id)
+    public static function course_progress($term_id, $university_program_id, $program_id, $teacher_id)
     {
-        $result['details'] = [
-            'course_name' => 'Media and Communication',
-            'lesson_plans_count' => '8'
-            
-        ];
+        $sql = "SELECT
+            cu.course_id,
+            cu.term_id,
+            t.term_name,
+            c.title,
+            COUNT(
+                DISTINCT rlps.teacher_lesson_plan_course_session_id
+            ) AS num_lesson_plan
+        FROM
+            `adm_trn_course_user` AS cu
+        JOIN courses AS c
+        ON
+            c.id = cu.course_id
+        JOIN adm_mst_university_program_course AS upc
+        ON
+            upc.mst_courses_id = c.mst_courses_id
+        JOIN adm_mst_university_program_course_semester AS upcs
+        ON
+            upcs.university_program_course_id = upc.university_program_course_id
+        JOIN adm_trn_term AS t
+        ON
+            t.term_id = cu.term_id
+        LEFT JOIN adm_tran_routine AS r
+        ON
+            r.course_id = cu.course_id AND r.user_id = cu.user_id
+        LEFT JOIN adm_mst_routine_lesson_plan_session AS rlps
+        ON
+            rlps.routine_id = r.routine_id
+        WHERE
+            cu.user_id = ?
+            AND t.term_id = ?
+            AND upc.university_program_id = ?
+            AND upcs.program_id = ?
+        GROUP BY
+            cu.course_id,
+            cu.term_id;
 
-        return $result;
+        ";
+
+        $result_raw = DB::select($sql, [$teacher_id, $term_id, $university_program_id, $program_id]);
+
+        $details = collect($result_raw)->map(function ($row) {
+
+            return [
+                'course_name' => $row->title,
+                'lesson_plans_count' => $row->num_lesson_plan,
+            ];
+        })->toArray();
+
+        return [
+            'details' => $details,
+        ];
     }
 
     public static function teacher_activity_lession_plan($university_program_id, $program_id, $teacher_id)
