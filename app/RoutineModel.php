@@ -72,7 +72,8 @@ class RoutineModel extends Model
         }
         
 
-        $result = $result->where('adm_tran_routine.user_id', '=', $user_id) // Replace 4347 with the dynamic user ID if needed
+        $result = $result->where('adm_tran_routine.user_id', '=', $user_id)
+                         ->where('rh.is_deleted','n') // Replace 4347 with the dynamic user ID if needed
         ->select(
             'adm_tran_routine.*',
             'c.title',
@@ -178,7 +179,7 @@ class RoutineModel extends Model
             {
                $result = $result->whereRaw("NOW() > STR_TO_DATE(CONCAT(adm_tran_routine.date, ' ', adm_tran_routine.end_time), '%Y-%m-%d %H:%i:%s')");                
             }
-
+            $result = $result->where('rh.is_deleted','n');
             $result = $result->select(
                 'adm_tran_routine.*',
                 'c.title',
