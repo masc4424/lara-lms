@@ -725,5 +725,90 @@ class LessonPlan extends Model
                 ]
             ]
         ];
-    } 
+    }
+
+    public static function teacher_report_lesson_plan($termId, $courseId)
+    {
+
+        $sql = "SELECT
+                c.title as course_name,
+                t.term_name as term_name,
+                `tlpcs`.`lesson_plan_id`,
+                `lp`.`module_title`,
+                tlpcs.teacher_lesson_plan_course_session_id,
+                rlps.routine_lesson_plan_session_id,
+                rlps.partial_status,
+                r.routine_id,
+                
+
+                MAX(
+                    STR_TO_DATE(
+                        CONCAT(r.date, ' ', r.start_time),
+                        '%Y-%m-%d %H:%i:%s'
+                    )
+                ) as planned_on,
+                MIN(
+                    STR_TO_DATE(
+                        CONCAT(r.date, ' ', r.start_time),
+                        '%Y-%m-%d %H:%i:%s'
+                    )
+                ) as completed_on
+                
+            FROM
+                `adm_tran_teacher_lesson_plan_course_session` AS `tlpcs`
+            INNER JOIN `adm_tran_teacher_lesson_plan_course` AS `tlpc`
+            ON
+                `tlpcs`.`teacher_lesson_plan_course_id` = `tlpc`.`teacher_lesson_plan_course_id`
+
+            INNER JOIN `adm_tran_lesson_plan` AS `lp`
+            ON
+                `tlpcs`.`lesson_plan_id` = `lp`.`lesson_plan_id`
+
+            LEFT JOIN adm_mst_routine_lesson_plan_session AS rlps
+            ON
+                rlps.teacher_lesson_plan_course_session_id = tlpcs.teacher_lesson_plan_course_session_id
+            LEFT JOIN adm_tran_routine AS r
+            ON
+                r.routine_id = rlps.routine_id
+            left JOIN courses as c on c.id = r.course_id
+            LEFT JOIN adm_trn_term as t on t.term_id = c.term_id
+            WHERE
+                `tlpc`.`user_id` = ?
+                AND r.course_id = ?
+                AND t.term_id = ?
+                GROUP BY tlpcs.teacher_lesson_plan_course_session_id,r.course_id,rlps.partial_status;";
+
+                $result_raw = DB::select($sql, [Auth::user()->id, $courseId, $termId]);
+
+
+        $details = collect($result_raw)->map(function ($row) {
+
+            $status = 'Not Added';
+            $btnClass = 'btn-sm btn-label-danger';
+
+            if ($row->partial_status === 'c') {
+                $status = 'Completed';
+                $btnClass = 'btn-sm btn-label-success';
+            } elseif ($row->partial_status === 'p') {
+                $status = 'Pending';
+                $btnClass = 'btn-sm btn-label-warning';
+            }
+
+            return [
+                'lesson_plan_id' => $row->lesson_plan_id,
+                'lessonplan_name' => $row->module_title,
+                'planned_on' => $row->planned_on ? date('jS M Y \a\t g:iA', strtotime($row->planned_on)) : '-',
+                'completed_on' => $row->completed_on ? date('jS M Y \a\t g:iA', strtotime($row->completed_on)) : '-',
+                'status' => $status,
+                'btn_class' => $btnClass,
+                'routine_id' => $row->routine_id,
+            ];
+        })->toArray();
+
+        // dd($details);
+
+        return [
+            'details' => $details,
+        ]; 
+    }
 }
