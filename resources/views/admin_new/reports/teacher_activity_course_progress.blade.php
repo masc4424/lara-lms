@@ -165,7 +165,7 @@
   </div>
   <div class="tab-content">
     <div class="tab-pane fade show active" id="navs-top-course" role="tabpanel">
-      @if($teacher_id)
+      @if($user_id)
         <div class="card-datatable table-responsive">
           <table class="datatables-basic table">
             <thead>
@@ -176,12 +176,12 @@
               </tr>
             </thead>
             <tbody>
-              @foreach($lesson_plans_list['details'] as $course)
+              @foreach($lesson_plans_list['details'] as $plan)
                 <tr>
-                  <td>{{ $course['course_name'] }}</td>
-                  <td>{{ $course['lesson_plans_count'] }}</td>
+                  <td>{{ $plan['course_name'] }}</td>
+                  <td>{{ $plan['lesson_plans_count'] }}</td>
                   <td>
-                    <a href="{{ route('reports.teacher_activity_lession_plan') }}" class="btn btn-primary" data-bs-toggle="tooltip" data-bs-placement="top" title="View Lesson Plan">
+                    <a href="{{ route('reports.teacher_activity_lession_plan', [$user_id, $term_id, $plan['course_id']]) }}" class="btn btn-primary" data-bs-toggle="tooltip" data-bs-placement="top" title="View Lesson Plan">
                       <small>Details</small>
                     </a>
                   </td>

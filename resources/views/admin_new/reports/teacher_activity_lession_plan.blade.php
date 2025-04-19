@@ -29,8 +29,8 @@
       </a>
     </span>
     <span>
-      <h4 class="mb-0">{{ $lesson_plan_details['course_details']['course_name'] }}</h4>
-      <small>{{ $lesson_plan_details['course_details']['course_code'] }} &bull; Course Progress</small>
+      <h4 class="mb-0">{{ $lesson_plans_list['course_name'] }}</h4>
+      <small>Course Progress</small>
     </span>
   </div>
   <div class="mb-3">
@@ -39,7 +39,7 @@
       data-allow-clear="true" data-placeholder="Select Teacher">
       <option value="">Teacher</option>
       @foreach($teachers as $teacher)
-      <option value="{{$teacher->id}}" {{($teacher->id==$teacher_id) ? 'selected' : ''}}>
+      <option value="{{$teacher->id}}">
         {{$teacher->full_name}}</option>
       @endforeach
     </select>
@@ -51,40 +51,22 @@
     <table class="datatables-basic table">
       <thead>
         <tr>
-          <th>Lesson Plan</th>
-          <th>Routine</th>
-          <th>Status</th>
+          <th>{{__('adminstaticword.LessonPlan')}}</th>
+          <th>{{__('adminstaticword.Plannedon')}}</th>
+          <th>{{__('adminstaticword.Completed')}} {{__('adminstaticword.ON')}}</th>
+          <th>{{__('adminstaticword.Status')}}</th>
         </tr>
       </thead>
-      <tbody>
-        @forelse ($lesson_plan_details['details'] as $lesson)
+      
+      <tbody>     
+        @foreach($lesson_plans_list['details'] as $plan)
           <tr>
-            <td>{{ $lesson['lessonplan_name'] }}</td>
-            <td>
-              @if($lesson['routine_date'] !== '-' && $lesson['routine_time'] !== '-')
-                {{ $lesson['routine_date'] }} at {{ $lesson['routine_time'] }}
-              @else
-                -
-              @endif
-            </td>
-            <td>
-              @php
-                $status = strtolower($lesson['status']);
-                $badgeClass = match($status) {
-                  'completed' => 'bg-label-success',
-                  'pending' => 'bg-label-warning',
-                  'not mapped' => 'bg-label-danger',
-                  default => 'bg-label-secondary'
-                };
-              @endphp
-              <span class="badge {{ $badgeClass }}">{{ $lesson['status'] }}</span>
-            </td>
+            <td>{{ $plan['lessonplan_name'] }}</td>
+            <td>{{ $plan['planned_on'] }}</td>
+            <td>{{ $plan['completed_on'] }}</td>
+            <td><span class="btn {{ $plan['btn_class'] }}">{{ $plan['status'] }}</span></td>
           </tr>
-        @empty
-          <tr>
-            <td colspan="3">No lesson plans found.</td>
-          </tr>
-        @endforelse
+        @endforeach
       </tbody>
     </table>
   </div>

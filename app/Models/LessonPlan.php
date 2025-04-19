@@ -720,6 +720,7 @@ class LessonPlan extends Model
             return [
                 'course_name' => $row->title,
                 'lesson_plans_count' => $row->num_lesson_plan,
+                'course_id' => $row->course_id
             ];
         })->toArray();
 
@@ -772,7 +773,7 @@ class LessonPlan extends Model
         ];
     }
 
-    public static function teacher_report_lesson_plan($termId, $courseId)
+    public static function teacher_report_lesson_plan($userId, $termId, $courseId)
     {
 
         $sql = "SELECT
@@ -819,13 +820,14 @@ class LessonPlan extends Model
             LEFT JOIN adm_trn_term as t on t.term_id = c.term_id
             WHERE
                 `tlpc`.`user_id` = ?
-                AND r.course_id = ?
                 AND t.term_id = ?
+                AND r.course_id = ?
                 GROUP BY tlpcs.teacher_lesson_plan_course_session_id,r.course_id,rlps.partial_status;";
 
-                $result_raw = DB::select($sql, [Auth::user()->id, $courseId, $termId]);
+                $result_raw = DB::select($sql, [$userId, $termId, $courseId]);
 
 
+        $courseName = $result_raw[0]->course_name;
         $details = collect($result_raw)->map(function ($row) {
 
             $status = 'Not Added';
@@ -847,12 +849,14 @@ class LessonPlan extends Model
                 'status' => $status,
                 'btn_class' => $btnClass,
                 'routine_id' => $row->routine_id,
+                'course_name' => $row->course_name,
             ];
         })->toArray();
 
         // dd($details);
 
         return [
+            'course_name' => $courseName,
             'details' => $details,
         ]; 
     }

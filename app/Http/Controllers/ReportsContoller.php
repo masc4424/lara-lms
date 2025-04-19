@@ -2947,7 +2947,7 @@ ON
         $this->data['term_id'] = $term_id;
         $this->data['university_program_id'] = $university_program_id;
         $this->data['program_id'] = $program_id;
-        $this->data['teacher_id'] = $teacher_id;
+        $this->data['user_id'] = $teacher_id;
 
         $this->data['qparam'] = '';
         if ($term_id && $university_program_id && $program_id && $teacher_id) {
@@ -2973,16 +2973,27 @@ ON
     }
 
 
-    public function teacher_activity_lession_plan(Request $request)
+    public function teacher_activity_lession_plan(Request $request, $user_id, $term_id, $course_id)
     {
-        $university_program_id = $request->university_program_id;
-        $program_id = $request->program_id;
-        $teacher_id = $request->teacher_id;
+        // $university_program_id = $request->university_program_id;
+        // $program_id = $request->program_id;
+        // $teacher_id = $request->teacher_id;
 
-        $this->data['lesson_plan_details'] = LessonPlan::teacher_activity_lession_plan($university_program_id, $program_id, $teacher_id);
+        // $this->data['lesson_plan_details'] = LessonPlan::teacher_activity_lession_plan($university_program_id, $program_id, $teacher_id);
 
         $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
-        $this->data['teacher_id'] = $teacher_id;
+        $this->data['user_id'] = $user_id;
+        $this->data['term_id'] = $term_id;
+        $this->data['course_id'] = $course_id;
+
+
+        if ($user_id && $term_id && $course_id) {
+
+            // dd($user_id, $term_id, $course_id);
+            $this->data['lesson_plans_list'] = LessonPlan::teacher_report_lesson_plan($user_id, $term_id, $course_id);
+
+            // dd($this->data['lesson_plans_list']);
+        }
 
         return view(view_admin . '.reports.teacher_activity_lession_plan', $this->data);
     }
