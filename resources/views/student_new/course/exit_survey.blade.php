@@ -35,32 +35,40 @@
     </span>  
     <p class="px-3 ms-4">Media & Communication  &bull;  <small class="text-danger">Expiring in 23:59:10</small> </p>
 </div>
-
-<div class="card border-1 rounded-3">
-    <table class="table text-center align-middle">
-        <thead>
-            <tr>
-                <th class="text-start">QUESTION</th>
-                <th>UNSURE (1)</th>
-                <th>VERY WEAK (2)</th>
-                <th>WEAK (3)</th>
-                <th>STRONG (4)</th>
-                <th>VERY STRONG (5)</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach($questions as $index => $question)
+<form method="POST" action="{{ route('student.course.exit_survey', [$assign_exam_student_id]) }}">
+    @csrf
+    <div class="card border-1 rounded-3">
+        <table class="table text-center align-middle">
+            <thead>
                 <tr>
-                    <td class="text-start">{!! strip_tags($question->question_txt) !!}</td>
-                    @for ($i = 1; $i <= 5; $i++)
-                        <td><input type="radio" name="q{{ $question->question_id }}" value="{{ $i }}"></td>
-                    @endfor
+                    <th class="text-start">QUESTION</th>
+                    @foreach($options as $option)
+                        <th>{{ $option->option_value }} ({{ $option->option_sequence }})</th>
+                    @endforeach
                 </tr>
-            @endforeach
-        </tbody>
-    </table>
-</div>
-
+            </thead>
+            <tbody>
+                @foreach($questions as $index => $question)
+                    <tr>
+                        <td class="text-start">{!! strip_tags($question->question_txt) !!}</td>
+                        @foreach($options as $option)
+                        <td>
+                            <input type="radio"
+                                name="answers[{{ $question->student_examination_id }}]"
+                                value="{{ $option->course_survey_answer_id }}"
+                            >
+                        </td>
+                        @endforeach
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+    <div class="d-flex justify-content-end mt-4">
+        <a href="" type="button" class="btn btn-outline-primary me-2">Reset</a>
+        <button type="submit" class="btn btn-primary">Save</button>
+    </div>
+</form>
 @endsection
 
 @section('scripts')
