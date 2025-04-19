@@ -3,7 +3,14 @@
 @section('parent_url', route('teacher.course.index'))
 @section('parent_title', __('adminstaticword.Course'))
 @section('body')
-
+@php
+    use Illuminate\Support\Str;
+@endphp
+<style type="text/css">
+.no-response {
+  width: -webkit-fill-available;
+}
+</style>
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
   <span class="alert-icon alert-icon-lg text-success me-2">
@@ -50,162 +57,70 @@
 <!-- Doughnut Chart -->
 
 <div class="row">
-    <div class="col-lg-4 col-12 mb-4">
+  @if($survey)
+    @foreach($survey as $key => $survey_value)
+    <div class="col-lg-3 col-12 mb-3">
         <div class="card">
-        <h5 class="card-header">Q1</h5>
+        <h5 class="card-header">{{$survey_value['id']}}</h5>
         <div class="card-body pt-0">
-            <h6>Did you enjoy the course?</h6>
-            <div class="position-relative" style="height: 300px;">
-                <canvas id="doughnutChart" class="chartjs mb-4" data-height="300"></canvas>
-                <div class="position-absolute top-50 start-50 translate-middle text-center">
-                    <div>Yes</div>
-                    <div style="font-size: 2rem; font-weight: bold;">72%</div>
-                </div>
-            </div>
-            <div class="d-flex flex-wrap gap-3 justify-content-start">
-            <div class="d-flex align-items-center">
-                    <span class="badge badge-dot me-2 cursor-pointer rounded-pill" 
-                        style="background-color: #ffed00; width: 12px; height: 12px"></span>
-                    <span class="text-muted">Unsure</span>
-                </div>
-                <div class="d-flex align-items-center">
-                    <span class="badge badge-dot me-2 cursor-pointer rounded-pill" 
-                        style="background-color: #38e3d4; width: 12px; height: 12px"></span>
-                    <span class="text-muted">Very Weak</span>
-                </div>
-                <div class="d-flex align-items-center">
-                    <span class="badge badge-dot me-2 cursor-pointer rounded-pill" 
-                        style="background-color: #9875fa; width: 12px; height: 12px"></span>
-                    <span class="text-muted">Weak</span>
-                </div>
-                <div class="d-flex align-items-center">
-                    <span class="badge badge-dot me-2 cursor-pointer rounded-pill" 
-                        style="background-color: #eeeeee; width: 12px; height: 12px"></span>
-                    <span class="text-muted">Strong</span>
-                </div>
+            <h6>{{ Str::limit($survey_value['title'], 30, '...') }}</h6>
+            <div class="position-relative" >
+              @if(count($survey_value["values"]) > 0)
+                <div id="donutChart{{$key}}" class="chartjs mb-4 donut-chart" data-height="300" data-labels='@json($survey_value["labels"])' data-series='@json($survey_value["values"])'></div>
+              @else
+                  <div id="donutChart{{$key}}" class="chartjs mb-4 text-center">
+                    <img src="{{ asset('images/survey_image/no_response.jpeg') }}" class="no-response mb-5">
+                  </div>
+              @endif  
             </div>
         </div>
         </div>
     </div>
-    <div class="col-lg-4 col-12 mb-4">
+    @endforeach
+  @else
+    <div class="col-lg-12 col-12 mb-12">
         <div class="card">
-        <h5 class="card-header">Q2</h5>
-        <div class="card-body pt-0">
-            <h6>Did this course impact your understanding of the subject overall ?</h6>
-            <div class="position-relative" style="height: 300px;">
-                <canvas id="doughnutChart_2" class="chartjs mb-4" data-height="300"></canvas>
-                <div class="position-absolute top-50 start-50 translate-middle text-center">
-                    <div>Yes</div>
-                    <div style="font-size: 2rem; font-weight: bold;">72%</div>
-                </div>
+          <div class="card-body d-flex flex-column align-items-center justify-content-center">
+            
+            <img src="{{ asset('images/lesson_plan/Group.png') }}" alt="No survey found" class="img-fluid mb-5 mt-5 h-px-250">
+            <h5>No survey found.</h5>
             </div>
-            <div class="d-flex flex-wrap gap-3 justify-content-start">
-                <div class="d-flex align-items-center">
-                    <span class="badge badge-dot me-2 cursor-pointer rounded-pill" 
-                        style="background-color: #ffed00; width: 12px; height: 12px"></span>
-                    <span class="text-muted">Unsure</span>
-                </div>
-                <div class="d-flex align-items-center">
-                    <span class="badge badge-dot me-2 cursor-pointer rounded-pill" 
-                        style="background-color: #38e3d4; width: 12px; height: 12px"></span>
-                    <span class="text-muted">Very Weak</span>
-                </div>
-                <div class="d-flex align-items-center">
-                    <span class="badge badge-dot me-2 cursor-pointer rounded-pill" 
-                        style="background-color: #9875fa; width: 12px; height: 12px"></span>
-                    <span class="text-muted">Weak</span>
-                </div>
-                <div class="d-flex align-items-center">
-                    <span class="badge badge-dot me-2 cursor-pointer rounded-pill" 
-                        style="background-color: #eeeeee; width: 12px; height: 12px"></span>
-                    <span class="text-muted">Strong</span>
-                </div>
-            </div>
-        </div>
         </div>
     </div>
+  @endif
 </div>
-
-<!--
-<div class="col-lg-4 col-12 mb-4">
-    <div class="card">
-    <h5 class="card-header">Q3</h5>
-    <div class="card-body pt-0">
-        <h6>Did the course content connect with your goals, interests, or prior knowledge?</h6>
-        <div class="position-relative" style="height: 300px;">
-            <canvas id="doughnutChart" class="chartjs mb-4" data-height="300"></canvas>
-            <div class="position-absolute top-50 start-50 translate-middle text-center">
-                <div>Yes</div>
-                <div style="font-size: 2rem; font-weight: bold;">72%</div>
-            </div>
-        </div>
-        <div class="d-flex flex-wrap gap-3 justify-content-start">
-            <div class="d-flex align-items-center">
-                <span class="badge badge-dot me-2 cursor-pointer rounded-pill" 
-                     style="background-color: #ffed00; width: 12px; height: 12px"></span>
-                <span class="text-muted">Unsure</span>
-            </div>
-            <div class="d-flex align-items-center">
-                <span class="badge badge-dot me-2 cursor-pointer rounded-pill" 
-                     style="background-color: #38e3d4; width: 12px; height: 12px"></span>
-                <span class="text-muted">Very Weak</span>
-            </div>
-            <div class="d-flex align-items-center">
-                <span class="badge badge-dot me-2 cursor-pointer rounded-pill" 
-                     style="background-color: #9875fa; width: 12px; height: 12px"></span>
-                <span class="text-muted">Weak</span>
-            </div>
-            <div class="d-flex align-items-center">
-                <span class="badge badge-dot me-2 cursor-pointer rounded-pill" 
-                     style="background-color: #eeeeee; width: 12px; height: 12px"></span>
-                <span class="text-muted">Strong</span>
-            </div>
-        </div>
-    </div>
-    </div>
-</div>
-
-<div class="col-lg-4 col-12 mb-4">
-    <div class="card">
-    <h5 class="card-header">Q1</h5>
-    <div class="card-body pt-0">
-        <h6>Did you enjoy the course?</h6>
-        <div class="position-relative" style="height: 300px;">
-            <canvas id="doughnutChart" class="chartjs mb-4" data-height="300"></canvas>
-            <div class="position-absolute top-50 start-50 translate-middle text-center">
-                <div>Yes</div>
-                <div style="font-size: 2rem; font-weight: bold;">72%</div>
-            </div>
-        </div>
-        <div class="d-flex flex-wrap gap-3 justify-content-start">
-            <div class="d-flex align-items-center">
-                <span class="badge badge-dot me-2 cursor-pointer rounded-pill" 
-                     style="background-color: #ffed00; width: 12px; height: 12px"></span>
-                <span class="text-muted">Unsure</span>
-            </div>
-            <div class="d-flex align-items-center">
-                <span class="badge badge-dot me-2 cursor-pointer rounded-pill" 
-                     style="background-color: #38e3d4; width: 12px; height: 12px"></span>
-                <span class="text-muted">Very Weak</span>
-            </div>
-            <div class="d-flex align-items-center">
-                <span class="badge badge-dot me-2 cursor-pointer rounded-pill" 
-                     style="background-color: #9875fa; width: 12px; height: 12px"></span>
-                <span class="text-muted">Weak</span>
-            </div>
-            <div class="d-flex align-items-center">
-                <span class="badge badge-dot me-2 cursor-pointer rounded-pill" 
-                     style="background-color: #eeeeee; width: 12px; height: 12px"></span>
-                <span class="text-muted">Strong</span>
-            </div>
-        </div>
-    </div>
-    </div>
-</div> -->
 
 @endsection
 
 @section('scripts')
-<script src='{{asset(theme."assets/vendor/libs/chartjs/chartjs.js?v=".time())}}'></script>
-<script src='{{asset(theme."assets/page/teacher/exit_survey_view_response.js")}}'></script>
+
+<script src='{{asset(theme."assets/js/charts-apex-survay.js")}}'></script>
+
+
+<script>
+ document.addEventListener('DOMContentLoaded', function () {
+  const chartColors = {
+    donut: {
+      series1: '#fee802',
+      series2: '#3fd0bd',
+      series3: '#826bf8',
+      series4: '#2b9bf4'
+    }
+  };
+
+  const legendColor = '#333';
+  const headingColor = '#000';
+
+  // Loop through all donut chart elements
+  document.querySelectorAll('.donut-chart').forEach(function (el) {
+    const labels = JSON.parse(el.getAttribute('data-labels'));
+    const series = JSON.parse(el.getAttribute('data-series'));
+
+    const options = getDonutChartOptions(labels, series, legendColor, headingColor, chartColors);
+
+    const chart = new ApexCharts(el, options);
+    chart.render();
+  });
+});
+</script>
 @endsection
