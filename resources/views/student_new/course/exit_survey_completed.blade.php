@@ -40,9 +40,35 @@
         
         <img src="{{ asset('images/discussion/survey_complete.svg') }}" alt="survey_complete" class="img-fluid mb-4" >
         <h6><img src="{{ asset('images/discussion/done.svg') }}" alt="survey_complete" class="img-fluid me-1" >Your response has been recorded on 14th of April, 2025</h6>
+        <table class="table table-bordered text-center align-middle mt-4 mb-4">
+            <thead>
+                <tr>
+                    <th class="text-start">QUESTION</th>
+                    @foreach($options as $option)
+                        <th>{{ $option->option_value }} ({{ $option->option_sequence }})</th>
+                    @endforeach
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($questions as $index => $question)
+                    <tr>
+                        <td class="text-start">{!! strip_tags($question->question_txt) !!}</td>
+                        @foreach($options as $option)
+                        <td>
+                            <input type="radio"
+                                name="answers[{{ $question->student_examination_id }}]"
+                                value="{{ $option->course_survey_answer_id }}"
+                            >
+                        </td>
+                        @endforeach
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
         
     </div>
 </div>
+
 
 @endsection
 
