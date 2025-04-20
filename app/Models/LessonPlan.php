@@ -672,62 +672,64 @@ class LessonPlan extends Model
         return $result;
     }
 
-    public static function course_progress($university_program_id, $program_id, $teacher_id)
+    public static function course_progress($term_id, $university_program_id, $program_id, $teacher_id)
     {
-        $result['details'] = [
-            'course_name' => 'Media and Communication',
-            'lesson_plans_count' => '8'
-            
-        ];
+        $sql = "SELECT
+            cu.course_id,
+            cu.term_id,
+            t.term_name,
+            c.title,
+            COUNT(
+                DISTINCT rlps.teacher_lesson_plan_course_session_id
+            ) AS num_lesson_plan
+        FROM
+            `adm_trn_course_user` AS cu
+        JOIN courses AS c
+        ON
+            c.id = cu.course_id
+        JOIN adm_mst_university_program_course AS upc
+        ON
+            upc.mst_courses_id = c.mst_courses_id
+        JOIN adm_mst_university_program_course_semester AS upcs
+        ON
+            upcs.university_program_course_id = upc.university_program_course_id
+        JOIN adm_trn_term AS t
+        ON
+            t.term_id = cu.term_id
+        LEFT JOIN adm_tran_routine AS r
+        ON
+            r.course_id = cu.course_id AND r.user_id = cu.user_id
+        LEFT JOIN adm_mst_routine_lesson_plan_session AS rlps
+        ON
+            rlps.routine_id = r.routine_id
+        WHERE
+            cu.user_id = ?
+            AND t.term_id = ?
+            AND upc.university_program_id = ?
+            AND upcs.program_id = ?
+        GROUP BY
+            cu.course_id,
+            cu.term_id;
 
-        return $result;
-    }
+        ";
 
-    public static function teacher_activity_lession_plan($university_program_id, $program_id, $teacher_id)
-    {
+        $result_raw = DB::select($sql, [$teacher_id, $term_id, $university_program_id, $program_id]);
+
+        $details = collect($result_raw)->map(function ($row) {
+
+            return [
+                'course_name' => $row->title,
+                'lesson_plans_count' => $row->num_lesson_plan,
+                'course_id' => $row->course_id
+            ];
+        })->toArray();
+
         return [
-            'course_details' => [
-                'course_name' => 'Media and Communication',
-                'course_code' => '23492',
-                'lesson_plans_count' => '8',
-                'teacher_name' => 'Abhishek Singh',
-            ],
-            'details' => [
-                [
-                    'lessonplan_name' => 'Understanding of Physics and its potential',
-                    'routine_date' => '12th Feb 2025',
-                    'routine_time' => '2:30PM',
-                    'status' => 'Pending',
-                ],
-                [
-                    'lessonplan_name' => 'Understanding of Physics and its potential',
-                    'routine_date' => '-',
-                    'routine_time' => '-',
-                    'status' => 'Not Mapped',
-                ],
-                [
-                    'lessonplan_name' => 'Understanding of Physics and its potential',
-                    'routine_date' => '-',
-                    'routine_time' => '-',
-                    'status' => 'Not Mapped',
-                ],
-                [
-                    'lessonplan_name' => 'Understanding of Physics and its potential',
-                    'routine_date' => '12th Feb 2025',
-                    'routine_time' => '2:30PM',
-                    'status' => 'Completed',
-                ],
-                [
-                    'lessonplan_name' => 'Understanding of Physics and its potential',
-                    'routine_date' => '-',
-                    'routine_time' => '-',
-                    'status' => 'Not Mapped',
-                ]
-            ]
+            'details' => $details,
         ];
     }
 
-    public static function teacher_report_lesson_plan($termId, $courseId)
+    public static function teacher_report_lesson_plan($userId, $termId, $courseId)
     {
 
         $sql = "SELECT
@@ -774,13 +776,14 @@ class LessonPlan extends Model
             LEFT JOIN adm_trn_term as t on t.term_id = c.term_id
             WHERE
                 `tlpc`.`user_id` = ?
-                AND r.course_id = ?
                 AND t.term_id = ?
+                AND r.course_id = ?
                 GROUP BY tlpcs.teacher_lesson_plan_course_session_id,r.course_id,rlps.partial_status;";
 
-                $result_raw = DB::select($sql, [Auth::user()->id, $courseId, $termId]);
+                $result_raw = DB::select($sql, [$userId, $termId, $courseId]);
 
 
+        $courseName = $result_raw[0]->course_name;
         $details = collect($result_raw)->map(function ($row) {
 
             $status = 'Not Added';
@@ -802,12 +805,14 @@ class LessonPlan extends Model
                 'status' => $status,
                 'btn_class' => $btnClass,
                 'routine_id' => $row->routine_id,
+                'course_name' => $row->course_name,
             ];
         })->toArray();
 
         // dd($details);
 
         return [
+            'course_name' => $courseName,
             'details' => $details,
         ]; 
     }

@@ -110,31 +110,39 @@
           data-bs-parent="#accordionExample">
           <div class="accordion-body">
             <form class="row g-2" id="validation-form" method="get"
-              action="{{route('reports.teacher_activity_course_performance')}}" enctype="multipart/form-data">
+              action="{{route('reports.teacher_activity_course_progress')}}" enctype="multipart/form-data">
               
-              <div class="col-md-4 mb-3">
-              <label for="university_program_id">Programs <span class="text-danger">*</span></label>
-                <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.Programs')}}" data-next-id="program_id" data-next-url="{{route('ajax.getSemesterTypeSemListByProgram')}}">
-                  <option value="">{{__('adminstaticword.Programs')}}</option>
-                  @foreach($programs as $program)
-                  <option value="{{$program->university_program_id}}">{{$program->name}}</option>
-                  @endforeach
-                </select>
-              </div>
+                <div class="col-md-3 mb-2">
+                  <label for="term_id">Term <span class="text-danger">*</span></label>
+                  <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Term" data-next-id="university_program_id" data-next-url="{{route('ajax.getUniversityProgramByTerm')}}" data-next-value="{{$university_program_id}}" required>
+                      @foreach($terms as $term)
+                      <option value="{{$term->term_id}}" @if($term->term_id == $term_id) selected  @endif >{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
+                      @endforeach
+                  </select>
+                </div>
+                <div class="col-md-3 mb-2">
+                  <label for="university_program_id">Program <span class="text-danger">*</span></label>
+                  <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select" data-next-id="program_id" data-next-url="{{route('ajax.getSemesterTypeSemListByProgram')}}" required data-next-value="{{$program_id}}">
+                      <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Programs')}}</option>
+
+                  </select>
+                </div>
+              
              
-              <div class="col-md-4 mb-3">
+              <div class="col-md-3 mb-3">
                 <label for="program_id">Semesters <span class="text-danger">*</span></label>
                 <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select Semester">
                   <option value="">Select Semester</option>
                 </select>
               </div>
 
-              <div class="col-md-4 mb-3">
+              <div class="col-md-3 mb-3">
                 <label for="teacher_id">Teachers <span class="text-danger">*</span></label>
                 <select id="teacher_id" name="teacher_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select Teacher">
                   <option value="">Select Teacher</option>
                   @foreach($teachers as $teacher)
-                    <option value="{{ $teacher->id }}" {{ request('teacher_id') == $teacher->id ? 'selected' : '' }}>
+                    <option value="{{ $teacher->id }}" 
+                      @if(request()->get('teacher_id') == $teacher->id) selected @endif>
                       {{ $teacher->full_name }}
                     </option>
                   @endforeach
@@ -142,17 +150,14 @@
               </div>
 
               <div class="justify-content-center mt-3 text-center">
-                <a href="{{route('reports.teacher_activity_course_performance')}}" class="btn btn-label-primary waves-effect">
+                <a href="{{route('reports.teacher_activity_course_progress')}}" class="btn btn-label-primary waves-effect">
                   Reset
                 </a>
                 <button type="submit" name="search" id="search showReport" class="btn btn-primary waves-effect waves-light m-1">
                   {{ __('adminstaticword.Search') }}
                 </button>
-                <!-- <button class="btn btn-success waves-effect waves-light" type="submit" id="showReport">
-                  <i class="ti ti-eye me-1"></i>Show Report
-                </button> -->
               </div>
-            </form> <!-- End Form -->
+            </form>
           </div>
         </div>
       </div>
@@ -160,7 +165,7 @@
   </div>
   <div class="tab-content">
     <div class="tab-pane fade show active" id="navs-top-course" role="tabpanel">
-      @if(!empty($reports_result) && count($reports_result) > 0)
+      @if($user_id)
         <div class="card-datatable table-responsive">
           <table class="datatables-basic table">
             <thead>
@@ -171,12 +176,12 @@
               </tr>
             </thead>
             <tbody>
-              @foreach($lesson_details as $course)
+              @foreach($lesson_plans_list['details'] as $plan)
                 <tr>
-                  <td>{{ $course['course_name'] }}</td>
-                  <td>{{ $course['lesson_plans_count'] }}</td>
+                  <td>{{ $plan['course_name'] }}</td>
+                  <td>{{ $plan['lesson_plans_count'] }}</td>
                   <td>
-                    <a href="{{ route('reports.teacher_activity_lession_plan') }}" class="btn btn-primary" data-bs-toggle="tooltip" data-bs-placement="top" title="View Lesson Plan">
+                    <a href="{{ route('reports.teacher_activity_lession_plan', [$user_id, $term_id, $plan['course_id']]) }}" class="btn btn-primary" data-bs-toggle="tooltip" data-bs-placement="top" title="View Lesson Plan">
                       <small>Details</small>
                     </a>
                   </td>

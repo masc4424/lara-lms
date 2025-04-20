@@ -2363,9 +2363,13 @@ WHERE
     {
         $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
         $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
+        $this->data['user_id'] = Auth::User()->id;
         
-        if ($request->course_id && $request->term_id) {
-            $this->data['lesson_plans_list'] = LessonPlan::teacher_report_lesson_plan($request->term_id, $request->course_id);
+        if ($request->term_id && $request->course_id) {
+            // dd($this->data['user_id'], $request->term_id, $request->course_id);
+            $this->data['lesson_plans_list'] = LessonPlan::teacher_report_lesson_plan(
+                $this->data['user_id'], $request->term_id, $request->course_id
+            );
         }
 
 

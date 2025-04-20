@@ -4660,9 +4660,12 @@ class BulkImportContoller extends Controller
         //     $this->data['profile_img'] = 'data:image/' . $type . ';base64,' . base64_encode($file);
         //   }
         // }
-        // $this->data['$user_image'] = DB::table('users')->select('user_img')->where('identification_number', $this->data['row']->c1)->first();
 
-        // dd($this->data['$user_image']);
+        $this->data['user_image'] = DB::table('users')
+          ->select('user_img')
+          ->where('identification_number', $this->data['row']->c1)
+          ->first();
+
 
         $this->data['attach_profile_img'] = !empty($this->data['row']->c2);
 
