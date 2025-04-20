@@ -39,7 +39,11 @@
               @endif
           </div>  
           <div class="d-flex mt-4 justify-content-center">
-            @php $exam_status = getexaminationState($course_structure_content_session->media_content); @endphp
+            @php 
+            //dd($course_structure_content_session->media_content);
+            $exam_status = getexaminationState($course_structure_content_session->media_content,Auth::User()->id,$course_structure_content_session_id); 
+            //dd($exam_status);
+            @endphp
             @if(isset($exam_status) && $exam_status)
               @if($exam_status->exam_scheduled_status=='completed')
 

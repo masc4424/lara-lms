@@ -1740,6 +1740,7 @@ class AjaxController extends Controller
         $search_data = [
         "content" => $content_array 
         ];
+        
         return response()->json($search_data);
     }
 

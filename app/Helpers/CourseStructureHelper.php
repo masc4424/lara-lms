@@ -74,7 +74,7 @@ class CourseStructureHelper
         if($is_leaf_node=='y')
         {
           foreach($contents as $content) {
-            if(in_array($user_type,['s','sv']) && ($content['code'] =='quiz' || $content['code'] == 'assignment') && !getexaminationStateForStudent($content['media_content'])){
+            if(in_array($user_type,['s','sv']) && ($content['code'] =='quiz' || $content['code'] == 'assignment') && !getexaminationStateForStudent($content['media_content'],null,$content['course_structure_content_session_id'])){
               continue;
             }
             if($content['course_structure_id'] == $parentId)
@@ -163,6 +163,7 @@ class CourseStructureHelper
 
   public static function get_structure_hierarchy($course_id, $templateHeaderId, array $structures, array $branch, array $contents, $user_type, $parentId=0, $templateId=0, $is_leaf_node='n') 
   {
+    //dd($contents);
     if($user_type == 't') {
       $me_class = '';
       $route_view_content = 'teacher.course.view_content';
@@ -237,11 +238,12 @@ class CourseStructureHelper
         {
             CourseStructureHelper::$html .= '<div class="accordion my-2 accordion-without-arrow">';
             foreach($contents as $content) {
-              if(in_array($user_type,['s','sv']) && ($content['code'] =='quiz' || $content['code'] == 'assignment') && !getexaminationStateForStudent($content['media_content'])){
+              if(in_array($user_type,['s','sv']) && ($content['code'] =='quiz' || $content['code'] == 'assignment') && !getexaminationStateForStudent($content['media_content'],null, $content['course_structure_content_session_id'])){
                 continue;
               }
               if($content['course_structure_id'] == $parentId)
               {
+               
                 $content_route = route($route_view_content,[$course_id,$content['course_structure_content_session_id']]);
                 CourseStructureHelper::$html .= '<div class="card accordion-item border" data-course-id="' . $course_id . '" data-sorting-type="content" data-parent-id="' . $content['course_structure_id'] . '" data-session-id="' . $content['course_structure_content_session_id'] . '">
                                                   <div class="accordion-header d-flex align-items-center justify-content-between text-truncate">
@@ -302,7 +304,7 @@ class CourseStructureHelper
                                                     }
                                                     if($content['code'] =='quiz' || $content['code'] == 'assignment') {
                                                       if(in_array($user_type,['s','sv'])) {
-                                                        $exam_status = getexaminationStateForStudent($content['media_content']);
+                                                        $exam_status = getexaminationStateForStudent($content['media_content'], null, $content['course_structure_content_session_id']);
                                                         // dd($exam_status);
                                                         if($exam_status && $exam_status->exam_scheduled_status == 'yet_to_start'){
                                                           CourseStructureHelper::$html .= '';
@@ -352,8 +354,9 @@ class CourseStructureHelper
                                                                 Edit
                                                             </a>
                                                             <div class="dropdown-divider"></div>';
-                                                            $general_exam_status = getexaminationState($content['media_content']);
-                                                            $own_exam_status = getexaminationState($content['media_content'],Auth::User()->id);
+                                                            //$general_exam_status = getexaminationState($content['media_content']);
+                                                            $general_exam_status = getexaminationState($content['media_content'], null, $content['course_structure_content_session_id']);
+                                                            $own_exam_status = getexaminationState($content['media_content'],Auth::User()->id, $content['course_structure_content_session_id']);
                                                             $exam_status = 'start_exam';
                                                             if($own_exam_status && $own_exam_status->exam_scheduled_status == 'resume_exam') {
                                                               $exam_status = 'resume_exam';
@@ -362,7 +365,7 @@ class CourseStructureHelper
                                                             {
                                                               if($user_type == 't') 
                                                               {
-                                                                $teacher_exam_status = getexaminationStateForTeacher($content['media_content']);
+                                                                $teacher_exam_status = getexaminationStateForTeacher($content['media_content'], $content['course_structure_content_session_id']);
                                                                 if(isset($teacher_exam_status[0])) {
                                                                   if($teacher_exam_status[0]->is_active == 'c') {
                                                                     $exam_status = 'view_result';
@@ -384,10 +387,10 @@ class CourseStructureHelper
                                                               CourseStructureHelper::$html .= '<a href="'.route($route_check_paper,$content['media_content']).'" class="dropdown-item"><i class="ti ti-eye ti-sm me-1"></i> Check Paper</a><div class="dropdown-divider"></div>';
                                                             }
                                                             else if($exam_status == 'resume_exam') {
-                                                              CourseStructureHelper::$html .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($content['media_title']),"id" => $content['media_content']]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="dropdown-item">Resume '.ucfirst($content['code']).'</button></form><div class="dropdown-divider"></div>';
+                                                              CourseStructureHelper::$html .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($content['media_title']),"id" => $content['media_content'],'custom_param' => $content['course_structure_content_session_id']]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="dropdown-item">Resume '.ucfirst($content['code']).'</button></form><div class="dropdown-divider"></div>';
                                                             }
                                                             else if($exam_status == 'start_exam') {
-                                                              CourseStructureHelper::$html .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($content['media_title']),"id" => $content['media_content']]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="dropdown-item">Start '.ucfirst($content['code']).'</button></form><div class="dropdown-divider"></div>';
+                                                              CourseStructureHelper::$html .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($content['media_title']),"id" => $content['media_content'],'custom_param' => $content['course_structure_content_session_id'] ]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="dropdown-item">Start '.ucfirst($content['code']).'</button></form><div class="dropdown-divider"></div>';
                                                             }
                                                           } else if($content['code'] =='poll') {
                                                               $edit_url = route($route_poll_edit,[$content['media_content'], $course_id, $parentId, $content['course_structure_content_session_id']]);
@@ -418,6 +421,7 @@ class CourseStructureHelper
                                                     }
                                                     else
                                                     {
+                                                      //echo($content['course_structure_content_session_id']);
                                                       CourseStructureHelper::$html .= '<div class="d-inline-block me-3">
                                                                                         <a href="javascript:void(0);" class="dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots"></i></a>
                                                                                         <div class="dropdown-menu dropdown-menu-end m-0">';
@@ -428,12 +432,14 @@ class CourseStructureHelper
                                                                                         </a>
                                                                                         <div class="dropdown-divider"></div>';
                                                                                         if($content['code'] =='quiz' || $content['code'] == 'assignment') {
-                                                                                          $exam_status = getexaminationStateForStudent($content['media_content']);
+                                                                                          //  $exam_status12 = getexaminationStateForStudent(67, null, 57);
+                                                                                          //  dd($exam_status12);
+                                                                                           $exam_status = getexaminationStateForStudent($content['media_content'], null, $content['course_structure_content_session_id']);
                                                                                           if($exam_status && $exam_status->exam_scheduled_status == 'yet_to_start'){
-                                                                                            CourseStructureHelper::$html .= '<form class="pre-process-examination me-1" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($content['media_title']),"id" => $content['media_content']]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="dropdown-item">Start '.ucfirst($content['code']).'</button></form><div class="dropdown-divider"></div>';
+                                                                                            CourseStructureHelper::$html .= '<form class="pre-process-examination me-1" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($content['media_title']),"id" => $content['media_content'],'custom_param' => $content['course_structure_content_session_id']]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="dropdown-item">Start '.ucfirst($content['code']).'</button></form><div class="dropdown-divider"></div>';
                                                                                           }
                                                                                           else if($exam_status && $exam_status->exam_scheduled_status == 'resume_exam'){
-                                                                                            CourseStructureHelper::$html .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($content['media_title']),"id" => $content['media_content']]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="dropdown-item">Resume '.ucfirst($content['code']).'</button></form><div class="dropdown-divider"></div>';
+                                                                                            CourseStructureHelper::$html .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($content['media_title']),"id" => $content['media_content'], 'custom_param' => $content['course_structure_content_session_id'] ]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="dropdown-item">Resume '.ucfirst($content['code']).'</button></form><div class="dropdown-divider"></div>';
                                                                                           }
                                                                                           else if($exam_status && $exam_status->exam_scheduled_status == 'expired'){
                                                                                             CourseStructureHelper::$html .= '';
@@ -449,7 +455,7 @@ class CourseStructureHelper
                                                                                                 CourseStructureHelper::$html .= '<a href="'.route("myexams.view_exam_paper",$exam_status->assign_exam_student_id).'" class="dropdown-item" title="View Solution">View Exam Paper</a><div class="dropdown-divider"></div>';
                                                                                               }
                                                                                               CourseStructureHelper::$html .= '<a href="'.route("myexams.result",$exam_status->assign_exam_student_id).'" class="dropdown-item" title="Show Result">Show Result</a><div class="dropdown-divider"></div>';
-                                                                                              CourseStructureHelper::$html .= '<form class="pre-process-examination" name="pre_process_examination me-1" method="post" action="'.Route("myexams.reattempt_exam",["slug" => str_slug($exam_status->name),"id" => $exam_status->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="dropdown-item">Reattempt '.ucfirst($content['code']).'</button></form><div class="dropdown-divider"></div>';
+                                                                                              CourseStructureHelper::$html .= '<form class="pre-process-examination" name="pre_process_examination me-1" method="post" action="'.Route("myexams.reattempt_exam",["slug" => str_slug($exam_status->name),"id" => $exam_status->examination_id,'custom_param' => $content['course_structure_content_session_id']]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="dropdown-item">Reattempt '.ucfirst($content['code']).'</button></form><div class="dropdown-divider"></div>';
                                                                                             }
                                                                                             else
                                                                                             {

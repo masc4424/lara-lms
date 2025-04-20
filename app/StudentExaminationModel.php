@@ -16,7 +16,7 @@ class StudentExaminationModel extends Model
 	protected $table = 'adm_tran_student_examination';
 	protected $primaryKey = 'student_examination_id';
 
-	public Static function get_student_examination($student_id,$search_param=array(),$exam_type=NULL, $exam_lesson_plan_id = null)
+	public Static function get_student_examination($student_id,$search_param=array(),$exam_type=NULL, $custom_param = null)
 	{
 		// Code updated by satyajit for lesson plan //
 		$current_datetime = date('Y-m-d H:i:s');
@@ -46,16 +46,31 @@ class StudentExaminationModel extends Model
 									// })
 
 
-									->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function($join) use($exam_lesson_plan_id, $exam_id) {
-									$join->on(function($on) {
-									$on->whereRaw('elps.routine_lesson_plan_session_id = asgn_exm.routine_lesson_plan_session_id')
-									->orWhereRaw('elps.examination_id = adm_tran_examination.examination_id');
+									// ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function($join) use($custom_param, $exam_id) {
+									// $join->on(function($on) {
+									// $on->whereRaw('elps.routine_lesson_plan_session_id = asgn_exm.routine_lesson_plan_session_id')
+									// ->orWhereRaw('elps.examination_id = adm_tran_examination.examination_id');
+									// })
+									
+									// ->where(function($where) use($custom_param, $exam_id) {
+									// $where->where('elps.examination_lesson_plan_id', $custom_param)
+									// ->orWhere('elps.examination_id', $exam_id);
+									// });
+									// })
+
+									->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function($join) use($custom_param, $exam_id) {
+										$join->on(function($on) {
+										$on->whereRaw('elps.routine_lesson_plan_session_id = asgn_exm.routine_lesson_plan_session_id')
+										->orWhereRaw('elps.course_structure_content_session_id = asgn_exm.course_structure_content_session_id')
+										->orWhereRaw('elps.examination_id = adm_tran_examination.examination_id');
 									})
-									->where(function($where) use($exam_lesson_plan_id, $exam_id) {
-									$where->where('elps.examination_lesson_plan_id', $exam_lesson_plan_id)
-									->orWhere('elps.examination_id', $exam_id);
-									});
-									})
+									
+								->where(function($where) use($custom_param, $exam_id) {
+										$where->where('elps.examination_lesson_plan_id', $custom_param)
+										->orWhere('elps.course_structure_content_session_id', $custom_param)
+										->orWhere('elps.examination_id', $exam_id);
+										});
+								})
 
 									
 

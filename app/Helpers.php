@@ -63,7 +63,7 @@
         }
     }
 
-    function getexaminationState($examination_id,$user_id=NULL)
+    function getexaminationState($examination_id,$user_id=NULL,$custom_param = null) // $custom_param = exam_lesson_plan_sesson_id or course_structure_content_session_id
     {
       $current_datetime = date('Y-m-d H:i:s');
       $sql_obj = 	ExaminationModel::leftJoin("adm_tran_assign_exam_student as asgn_exm", "asgn_exm.examination_id", "=", "adm_tran_examination.examination_id")
@@ -71,24 +71,48 @@
                                     $join->on("u.id", "=", "asgn_exm.student_id")
                                     ->where('u.user_type','s');
                                   })
-                                  ->where('adm_tran_examination.examination_id', '=', $examination_id)
+
+                                ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function($join) use($custom_param, $examination_id) {
+									$join->on(function($on) {
+									$on->whereRaw('elps.routine_lesson_plan_session_id = asgn_exm.routine_lesson_plan_session_id')
+                                    ->orWhereRaw('elps.course_structure_content_session_id = asgn_exm.course_structure_content_session_id')
+									->orWhereRaw('elps.examination_id = adm_tran_examination.examination_id');
+								})
+									
+                                ->where(function($where) use($custom_param, $examination_id) {
+                                    $where->where('elps.examination_lesson_plan_id', $custom_param)
+                                    ->orWhere('elps.course_structure_content_session_id', $custom_param)
+                                    ->orWhere('elps.examination_id', $examination_id);
+                                    });
+                                })
+
+                                ->where('elps.course_structure_content_session_id', $custom_param) 
+                                ->Orwhere('adm_tran_examination.examination_id', $examination_id) 
+                                ->Orwhere('elps.examination_lesson_plan_id', $custom_param) 
+                                ->Orwhere('elps.examination_id', $examination_id) 
+
+                                  //->where('adm_tran_examination.examination_id', '=', $examination_id)
                                   ->selectRaw("
+                                    adm_tran_examination.examination_id,
+                                    elps.course_structure_content_session_id,
                                     adm_tran_examination.exam_type,
                                     adm_tran_examination.result_publish_type,
                                     adm_tran_examination.result_process_status,
-                                    CASE WHEN (adm_tran_examination.start_time > '".$current_datetime."') THEN 'upcoming'
-                                    WHEN('".$current_datetime."' BETWEEN adm_tran_examination.start_time AND adm_tran_examination.end_at) THEN 'yet_to_start'
-                                    WHEN(adm_tran_examination.start_time < '".$current_datetime."' AND COUNT(asgn_exm.assign_exam_student_id) > 0) THEN 'completed'
-                                    WHEN adm_tran_examination.grace_time IS NULL AND adm_tran_examination.end_at < '".$current_datetime."' AND COUNT(asgn_exm.assign_exam_student_id) = 0 THEN 'expired'
-                                    WHEN(adm_tran_examination.grace_time IS NOT NULL AND DATE_ADD(adm_tran_examination.start_time,INTERVAL adm_tran_examination.grace_time MINUTE) < '".$current_datetime."') AND COUNT(asgn_exm.assign_exam_student_id) = 0 THEN 'expired'
+                                    CASE WHEN (elps.start_time > '".$current_datetime."') THEN 'upcoming'
+                                    WHEN('".$current_datetime."' BETWEEN elps.start_time AND elps.end_time) THEN 'yet_to_start'
+                                    WHEN(elps.start_time < '".$current_datetime."' AND COUNT(asgn_exm.assign_exam_student_id) > 0) THEN 'completed'
+                                    WHEN adm_tran_examination.grace_time IS NULL AND elps.end_time < '".$current_datetime."' AND COUNT(asgn_exm.assign_exam_student_id) = 0 THEN 'expired'
+                                    WHEN(adm_tran_examination.grace_time IS NOT NULL AND DATE_ADD(elps.start_time,INTERVAL adm_tran_examination.grace_time MINUTE) < '".$current_datetime."') AND COUNT(asgn_exm.assign_exam_student_id) = 0 THEN 'expired'
                                     END AS exam_scheduled_status");
-      $sql_obj = $sql_obj->orderBy('adm_tran_examination.start_time', 'ASC');
+      $sql_obj = $sql_obj->orderBy('elps.start_time', 'ASC');
       return  $sql_obj->first();
     }
 
-    function getexaminationStateForStudent($examination_id,$rand_student_id=null)
+    function getexaminationStateForStudent($examination_id,$rand_student_id=null, $custom_param = null)
 	{
-
+        //echo $custom_param."|".$examination_id."<br>";
+        $custom_param = $custom_param;
+        //dd($custom_param);
         $rand_student_id = $rand_student_id ? $rand_student_id : Auth::User()->id;
 
 
@@ -99,27 +123,64 @@
 		$sql_obj = 	ExaminationModel::join("adm_tran_assign_exam_student as asgn_exm", "asgn_exm.examination_id", "=", "adm_tran_examination.examination_id")
 								->join("adm_mst_examination_name", "adm_mst_examination_name.examination_name_id", "=", "adm_tran_examination.examination_name_id")
 								->join("adm_mst_examination_configuration as exm_config", "exm_config.examination_configuration_id", "=", "adm_tran_examination.exam_configuration_id")
-								 ->where('adm_tran_examination.examination_id', '=', $examination_id)
-                                 ->where('asgn_exm.student_id', '=',$rand_student_id);
+
+                                ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function($join) use($custom_param, $examination_id) {
+									$join->on(function($on) {
+									$on->whereRaw('elps.routine_lesson_plan_session_id = asgn_exm.routine_lesson_plan_session_id')
+                                    ->orWhereRaw('elps.course_structure_content_session_id = asgn_exm.course_structure_content_session_id')
+									->orWhereRaw('elps.examination_id = adm_tran_examination.examination_id');
+								})
+									
+                                ->where(function($where) use($custom_param, $examination_id) {
+                                    //dd($custom_param);
+                                    $where->where('elps.examination_lesson_plan_id', $custom_param)
+                                    ->orWhere('elps.course_structure_content_session_id', $custom_param)
+                                    ->orWhere('elps.examination_id', $examination_id);
+                                    });
+                                })
+
+                               
+
+                                
+                                ->where('asgn_exm.student_id', $rand_student_id, function($where) use($custom_param, $examination_id){
+                                    $where->where('elps.course_structure_content_session_id', $custom_param) 
+                                    ->Orwhere('adm_tran_examination.examination_id', $examination_id) 
+                                    ->Orwhere('elps.examination_lesson_plan_id', $custom_param) 
+                                    ->Orwhere('elps.examination_id', $examination_id);
+                                });
+                                
+
+								//->where('adm_tran_examination.examination_id', '=', $examination_id)
+                                 
 
 
-		$sql_obj = $sql_obj->selectRaw("adm_tran_examination.examination_id, adm_tran_examination.exam_configuration_id, adm_tran_examination.name as exam_name, adm_tran_examination.start_time, adm_tran_examination.have_grace_time, adm_tran_examination.grace_time, adm_tran_examination.end_at, adm_tran_examination.is_fixed_end_time, adm_tran_examination.instruction, adm_tran_examination.result_publish_type, adm_tran_examination.publish_time, asgn_exm.assign_exam_student_id,asgn_exm.start_time as exam_start_time, asgn_exm.is_paused, COALESCE(asgn_exm.time_elapsed,0), asgn_exm.end_at as exam_end_at,
-		IFNULL(adm_tran_examination.duration,TIMESTAMPDIFF(minute, adm_tran_examination.start_time, adm_tran_examination.end_at)) as duration,
-		IF(adm_tran_examination.duration, least((adm_tran_examination.duration-COALESCE(asgn_exm.total_time_elapsed,0)), TIMESTAMPDIFF(minute, '".$current_datetime."', adm_tran_examination.end_at)), (TIMESTAMPDIFF(minute, '".$current_datetime."', adm_tran_examination.end_at) - COALESCE(asgn_exm.total_time_elapsed,0))) as duration_pending,
+		$sql_obj = $sql_obj->selectRaw("adm_tran_examination.examination_id, adm_tran_examination.exam_configuration_id, adm_tran_examination.name as exam_name, elps.start_time, adm_tran_examination.have_grace_time, adm_tran_examination.grace_time, elps.end_time, adm_tran_examination.is_fixed_end_time, adm_tran_examination.instruction, adm_tran_examination.result_publish_type, adm_tran_examination.publish_time, asgn_exm.assign_exam_student_id,asgn_exm.start_time as exam_start_time, asgn_exm.is_paused, COALESCE(asgn_exm.time_elapsed,0), asgn_exm.end_at as exam_end_at,
+		IFNULL(adm_tran_examination.duration,TIMESTAMPDIFF(minute, elps.start_time, elps.end_time)) as duration,
+		IF(adm_tran_examination.duration, least((adm_tran_examination.duration-COALESCE(asgn_exm.total_time_elapsed,0)), TIMESTAMPDIFF(minute, '".$current_datetime."', elps.end_time)), (TIMESTAMPDIFF(minute, '".$current_datetime."', elps.end_time) - COALESCE(asgn_exm.total_time_elapsed,0))) as duration_pending,
 		adm_mst_examination_name.name,adm_tran_examination.exam_type,exm_config.total_marks,adm_tran_examination.result_process_status,exm_config.exam_review_by_student");
 
-		$sql_obj = $sql_obj->selectRaw("CASE WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND adm_tran_examination.grace_time IS NULL AND '".$current_datetime."' BETWEEN adm_tran_examination.start_time AND adm_tran_examination.end_at) THEN 'yet_to_start'
-		WHEN(asgn_exm.start_time IS NOT NULL AND asgn_exm.end_at IS NULL AND adm_tran_examination.grace_time IS NULL AND '".$current_datetime."' BETWEEN adm_tran_examination.start_time AND adm_tran_examination.end_at) THEN 'resume_exam'
-				WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND adm_tran_examination.grace_time IS NOT NULL AND '".$current_datetime."' BETWEEN adm_tran_examination.start_time AND DATE_ADD(adm_tran_examination.start_time,INTERVAL adm_tran_examination.grace_time MINUTE)) THEN 'yet_to_start' 
-				WHEN(adm_tran_examination.start_time > '".$current_datetime."') THEN 'upcoming' 
-				WHEN(adm_tran_examination.start_time < '".$current_datetime."' AND asgn_exm.end_at IS NOT NULL) THEN 'completed' 
-				WHEN(asgn_exm.start_time IS NULL AND adm_tran_examination.grace_time IS NULL AND adm_tran_examination.end_at < '".$current_datetime."') THEN 'expired' 
-				WHEN(asgn_exm.start_time IS NULL AND adm_tran_examination.grace_time IS NOT NULL AND DATE_ADD(adm_tran_examination.start_time,INTERVAL adm_tran_examination.grace_time MINUTE) < '".$current_datetime."') THEN 'expired'
+		$sql_obj = $sql_obj->selectRaw(
+        "CASE 
+
+        WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND adm_tran_examination.grace_time IS NULL AND '".$current_datetime."' BETWEEN elps.start_time AND elps.end_time) THEN 'yet_to_start'
+
+		WHEN(asgn_exm.start_time IS NOT NULL AND asgn_exm.end_at IS NULL AND adm_tran_examination.grace_time IS NULL AND '".$current_datetime."' BETWEEN elps.start_time AND elps.end_time) THEN 'resume_exam'
+
+		WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND adm_tran_examination.grace_time IS NOT NULL AND '".$current_datetime."' BETWEEN elps.start_time AND DATE_ADD(elps.start_time,INTERVAL adm_tran_examination.grace_time MINUTE)) THEN 'yet_to_start' 
+
+		WHEN(elps.start_time > '".$current_datetime."') THEN 'upcoming' 
+
+		WHEN(elps.start_time < '".$current_datetime."' AND asgn_exm.end_at IS NOT NULL) THEN 'completed' 
+
+		WHEN(asgn_exm.start_time IS NULL AND adm_tran_examination.grace_time IS NULL AND elps.end_time < '".$current_datetime."') THEN 'expired' 
+
+		WHEN(asgn_exm.start_time IS NULL AND adm_tran_examination.grace_time IS NOT NULL AND DATE_ADD(elps.start_time,INTERVAL adm_tran_examination.grace_time MINUTE) < '".$current_datetime."') THEN 'expired'
+        
 		END AS exam_scheduled_status");
 		
 		//$sql_obj->where('exam_scheduled_status',1);
 
-		$sql_obj = $sql_obj->orderBy('adm_tran_examination.start_time', 'ASC');
+		$sql_obj = $sql_obj->orderBy('elps.start_time', 'ASC');
 
         // Print the query and bindings
         // dd($sql_obj->toSql(), $sql_obj->getBindings());
@@ -128,14 +189,14 @@
 	}
 
 
-    function getexaminationStateForTeacher($examination_id)
+    function getexaminationStateForTeacher($examination_id, $custom_param = null)
     {
         $examinations = DB::select("
         SELECT
         ec.examination_configuration_id,
         adm_tran_examination.examination_id,
         `adm_tran_examination`.`name`,
-        adm_tran_examination.start_time AS schedule,
+        elps.start_time AS schedule,
         CASE 
         when t_s_status._status='n' THEN 'n'
         when t_s_status._status='c' THEN 'c'
@@ -165,11 +226,31 @@
             ) AS t_s_status
         ON
             t_s_status.examination_id = adm_tran_examination.examination_id
-            WHERE adm_tran_examination.examination_id = ".$examination_id."
+
+
+            
+            LEFT JOIN adm_tran_examination_lesson_plan_schedule AS elps
+            ON (
+                elps.routine_lesson_plan_session_id = et.routine_lesson_plan_session_id
+                OR elps.course_structure_content_session_id = et.course_structure_content_session_id
+                OR elps.examination_id = adm_tran_examination.examination_id
+            )
+            AND (
+                elps.examination_lesson_plan_id = ".$custom_param."
+                OR elps.course_structure_content_session_id = ".$custom_param."
+                OR elps.examination_id = ".$examination_id."
+            )
+
+           WHERE 
+           elps.course_structure_content_session_id = ".$custom_param." OR 
+           adm_tran_examination.examination_id = ".$examination_id."  OR 
+           elps.examination_lesson_plan_id = ".$custom_param." OR 
+           elps.examination_id = ".$examination_id." 
+
         GROUP BY
             adm_tran_examination.examination_id;
                 
-        ");
+        "); // WHERE adm_tran_examination.examination_id = ".$examination_id." (remove this line above groupby)
 
         
 

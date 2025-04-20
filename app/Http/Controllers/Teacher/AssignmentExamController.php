@@ -31,8 +31,8 @@ class AssignmentExamController extends Controller
         ->selectRaw("
           e.examination_id,
           e.name,
-          e.start_time,
-          e.end_at,
+          elps.start_time,
+          elps.end_time as end_at,
           e.status,
           e.result_publish_type,
           e.result_process_status,
@@ -57,6 +57,8 @@ class AssignmentExamController extends Controller
           $join->on('q.question_id', '=', 'eq.question_id')
               ->where('q.question_type_id', '=', 6);
       })
+      ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps','e.examination_id','elps.examination_id')
+      
       ->where('e.exam_type', '=', 'a')
       ->where('aet.teacher_id', '=', Auth::User()->id)
       ->where('e.client_id', '=', Auth::User()->client_id);

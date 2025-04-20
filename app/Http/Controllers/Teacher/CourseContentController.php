@@ -26,6 +26,7 @@ use App\Models\ActivityLog;
 use Carbon\Carbon;
 
 use App\Helpers\ImageHelper;
+use App\Models\ExamLessonPlanSchedule;
 
 class CourseContentController extends Controller
 {
@@ -139,6 +140,8 @@ class CourseContentController extends Controller
   {
     $userId = Auth::user()->id;
     $clientId = Auth::user()->client_id;
+    $this->data['course_structure_content_session_id'] = $cid;
+    $course_structure_content_session_id = $cid;
     $course = Course::find($id);
     $sections_list = SectionModel::courseSection($id,Auth::user()->id);
     $section_ids = [];
@@ -220,7 +223,12 @@ class CourseContentController extends Controller
 
       $this->data['exam_config'] = ExaminationConfigurationModel::where('examination_configuration_id',$exam_config_id)->first();
       $expirationDate = Carbon::parse($this->data['exam_config']->end_date);
-      $isExpired = Carbon::parse($this->data['exam_config']->end_date)->lessThanOrEqualTo(Carbon::now());
+
+      $content_exam_details = ExamLessonPlanSchedule::where(['course_structure_content_session_id' => $course_structure_content_session_id, 'client_id' => Auth::user()->client_id])->first();
+       $expirationDate = Carbon::parse($content_exam_details->end_time);
+
+      $isExpired = Carbon::parse($content_exam_details->end_time)->lessThanOrEqualTo(Carbon::now());
+
       $this->data['isExpired'] = $isExpired;
 
       if (!$isExpired) {

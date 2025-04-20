@@ -21,6 +21,7 @@ use App\Models\PollContentModel;
 use Carbon\Carbon;
 use App\ExaminationModel;
 use App\ExaminationConfigurationModel;
+use App\Models\ExamLessonPlanSchedule;
 
 class CourseContentController extends Controller
 {
@@ -40,11 +41,12 @@ class CourseContentController extends Controller
 
     //Get All Course Structure By Course ID and Section ID (When course.contain_seperation = 'n')
     $structures = CourseStructureModel::getCourseStructures('s', $id, $section_id);
-
+    
     //Get All Course Content By Course ID and Section ID (When course.contain_seperation = 'n')
     $contents = CourseStructureContentSessionModel::getCourseContents('s', $id, $section_id, $userId);
     
     $this->data['structure_hierarchy'] = CourseStructureHelper::get_structure_hierarchy($id, $course->course_template_header_id, $structures->toArray(), array(), $contents->toArray(), 's', 0);
+    //dd($this->data['structure_hierarchy']);
     $templates = CourseTemplateModel::where('course_template_header_id',$this->data['row']->course_template_header_id)->orderBy("parent_course_template_id");
     $this->data['template_names'] = '';
     if($templates->count()>0)
@@ -310,11 +312,14 @@ class CourseContentController extends Controller
     $clientId = Auth::user()->client_id;
     $course = Course::where('id', $id)->where('client_id', $clientId)->firstOrFail();
     $section_id = NULL;
+    $course_structure_content_session_id = $cid;
+    $this->data['course_structure_content_session_id'] = $cid;
     if($course->contain_seperation == 'n' && DB::table('adm_tran_course_student')->where('course_id', $id)->where('user_id', $userId)->exists())
     {
       $section_id = DB::table('adm_tran_course_student')->where('course_id', $id)->where('user_id', $userId)->first()->section_id;
     }
-    $course_structure_content_session_id = $cid;
+    
+    //dd($this->data['course_structure_content_session_id']);
     $get_media_title = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
                         ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
                         ->where('course_structure_content_session_id', '=' ,$course_structure_content_session_id)
@@ -328,10 +333,11 @@ class CourseContentController extends Controller
     ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
     ->where('course_structure_content_session_id', '=' ,$cid)
     ->first(['course_structure_content_session_id','course_structure_id','media_title','media_content','media_path','code']);
-
-    if(($course_structure_content_session->code=='quiz' || $course_structure_content_session->code=='assignment') && !getexaminationStateForStudent($course_structure_content_session->media_content,Auth::User()->id)) {
+    
+    if(($course_structure_content_session->code=='quiz' || $course_structure_content_session->code=='assignment') && !getexaminationStateForStudent($course_structure_content_session->media_content,Auth::User()->id, $course_structure_content_session_id)) {
       return redirect()->route('admin.index')->withErrors(trans('flash.NoPermission'));
     }
+    //dd($course_structure_content_session_id);
 
     $structure = CourseStructureModel::find($course_structure_content_session->course_structure_id);
 
@@ -393,6 +399,8 @@ class CourseContentController extends Controller
     }
     else if($get_media_title->code == 'quiz' || $get_media_title->code == 'assignment')
     {
+      
+      //dd($course_structure_content_session_id);
       $examination_id = (int) $get_media_title->media_content;
       $exam_config_id = ExaminationModel::where('examination_id', $examination_id)
                                   ->value('exam_configuration_id'); 
@@ -400,8 +408,15 @@ class CourseContentController extends Controller
       //dd($exam_config_id);
 
       $this->data['exam_config'] = ExaminationConfigurationModel::where('examination_configuration_id',$exam_config_id)->first();
-      $expirationDate = Carbon::parse($this->data['exam_config']->end_date);
-      $isExpired = Carbon::parse($this->data['exam_config']->end_date)->lessThanOrEqualTo(Carbon::now());
+      //$expirationDate = Carbon::parse($this->data['exam_config']->end_date);
+
+      $content_exam_details = ExamLessonPlanSchedule::where(['course_structure_content_session_id' => $course_structure_content_session_id, 'client_id' => Auth::user()->client_id])->first();
+      $expirationDate = Carbon::parse($content_exam_details->end_time);
+
+      //dd($content_exam_details);
+
+      $isExpired = Carbon::parse($content_exam_details->end_time)->lessThanOrEqualTo(Carbon::now());
+      //dd($isExpired);
       $this->data['isExpired'] = $isExpired;
 
       if (!$isExpired) {
