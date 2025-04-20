@@ -36,7 +36,8 @@ $(function () {
           data: data,
           type: 'POST',
           success: function(response) {
-            if(response.status == 'true') {
+            if(response.status == 'true')
+            {
               Swal.fire({
                 title: response.success,
                 text:  response.success_details,
@@ -50,6 +51,11 @@ $(function () {
                   location.reload(); // This reloads the current page
                 }
               }); 
+            }
+            else if(response.status == 'countfalse')
+            {
+              $('.course-lesson-form-delete button').prop('disabled', false);
+              toastr.error(response.error);
             }
           },
           error: function(XMLHttpRequest, textStatus, errorThrown) {
