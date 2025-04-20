@@ -20,7 +20,8 @@ use App\Helpers\ImageHelper;
 
 class ExaminationModel extends Model
 {
-  protected $table = 'adm_tran_student_examination';
+  protected $table = 'adm_tran_examination';
+  protected $primaryKey = 'examination_id';
 
   public Static function getExaminations($user_id, $user_type='s', $programId, $semesterId, $termId, $courseId=NULL, $examTypes, $page, $limit)
   {

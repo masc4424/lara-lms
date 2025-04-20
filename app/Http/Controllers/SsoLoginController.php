@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use App\Models\SsoLogin;
+use App\Models\User;
 
 class SsoLoginController extends Controller
 {
