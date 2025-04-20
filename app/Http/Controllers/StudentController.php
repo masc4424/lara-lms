@@ -408,6 +408,27 @@ class StudentController extends Controller
               'email'     => $insertData['email'],
               'user_type' => 'student',
             ];
+
+            // API call to sync user data to central domain start
+          $client = new GuzzleHttp\Client();
+          //$auth_client = Client::find(2);
+          $response = $client->post(CENTRAL_DOMAIN . 'api/arivoo-app/syncUserDataToCentralDomain', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+                'x-api-key' => 'IINc63bHVq0Jpp7VIMNcntsdb1SjWZQQPWwHlvFG',
+            ],
+            'json' => [
+              'fname' => $insertData['fname'],
+              'lname' => $insertData['lname'],
+              'dob' => $request->dob, // Send base64 string
+              'email' => $insertData['email'],
+              'mobile' => $insertData['mobile'],            
+              'user_type' => $insertData['user_type']
+            ],
+          ]);  
+          // API call to sync user data to central domain end
+
             User::sendSingleOnboardEmail($mail_data);
             Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Student')]));
             Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->full_name]));
@@ -716,6 +737,26 @@ class StudentController extends Controller
           }
           if($isUpdate)
           {
+            // API call to sync user data to central domain start
+            $client = new GuzzleHttp\Client();
+            //$auth_client = Client::find(2);
+            $response = $client->post(CENTRAL_DOMAIN . 'api/arivoo-app/syncUserDataToCentralDomain', [
+              'headers' => [
+                  'Accept' => 'application/json',
+                  'Content-Type' => 'application/json',
+                  'x-api-key' => 'IINc63bHVq0Jpp7VIMNcntsdb1SjWZQQPWwHlvFG',
+              ],
+              'json' => [
+                'fname' => $insertData['fname'],
+                'lname' => $insertData['lname'],
+                'dob' => $request->dob, // Send base64 string
+                'email' => $insertData['email'],
+                'mobile' => $insertData['mobile'],            
+                'user_type' => $insertData['user_type']
+              ],
+            ]);  
+            // API call to sync user data to central domain end
+
             ActivityLog::create_activity_log('update', 'User', $insertId);          
             DB::commit();
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Student')]));

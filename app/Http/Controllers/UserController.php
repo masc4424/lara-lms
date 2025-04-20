@@ -54,6 +54,8 @@ use App\Helpers\ImageHelper;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\StaffReportExport;
 use App\Models\ActivityLog;
+use GuzzleHttp;
+
 class UserController extends Controller
 {
   public function __construct()
@@ -453,47 +455,27 @@ class UserController extends Controller
           ActivityLog::create_activity_log('create', 'Academic Structure User Role', $academicStructureUserRoleId);          
           DB::select('call parent_to_child_account_structure('.$insertId.')');
 
-          try {
-            $client = new GuzzleHttp\Client();
-            //$auth_client = Client::find(2);
-            $response = $client->post(CENTRAL_DOMAIN . 'api/arivoo-app/syncUserDataToCentralDomain', [
-              'headers' => [
-                  'Accept' => 'application/json',
-                  'Content-Type' => 'application/json',
-                  'x-api-key' => '',
-              ],
-              'json' => [
-                'fname' => 'Avik',
-                'lname' => 'Basak',
-                'dob' => '01-01-2000', // Send base64 string
-                'email' => "john.dooe@example.com",
-                'mobile' => "9876543201",
-                'employee_id' => "EMP12345",
-                'identification_number' => "ID56789",
-                'gender_id' => 1,
-                'address' => "123 Street",
-                'country_id' => 1,
-                'state_id' => 10,
-                'city_id' => 100,
-                'pin_code' => "123456",
-                'raddress' => "456 Another Street",
-                'rcountry_id' => 1,
-                'rstate_id' => 11,
-                'rcity_id' => 101,
-                'rpin_code' => "654321",
-                'status' => 1,
-                'verified' => 1,
-                'role' => "237",
-                'user_type' => "s",
-                'detail' => "Some additional details here"
-              ],
-            ]);  
-          } catch (\GuzzleHttp\Exception\RequestException $e) {
-              dd(
-                  'Error Message: ' . $e->getMessage(),
-                  'Response: ' . ($e->getResponse() ? $e->getResponse()->getBody()->getContents() : 'No response')
-              );
-          }
+
+          // API call to sync user data to central domain start
+          $client = new GuzzleHttp\Client();
+          //$auth_client = Client::find(2);
+          $response = $client->post(CENTRAL_DOMAIN . 'api/arivoo-app/syncUserDataToCentralDomain', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+                'x-api-key' => 'IINc63bHVq0Jpp7VIMNcntsdb1SjWZQQPWwHlvFG',
+            ],
+            'json' => [
+              'fname' => $insertData['fname'],
+              'lname' => $insertData['lname'],
+              'dob' => $request->dob, // Send base64 string
+              'email' => $insertData['email'],
+              'mobile' => $insertData['mobile'],            
+              'user_type' => $insertData['user_type']
+            ],
+          ]);  
+          // API call to sync user data to central domain end
+          
 
           User::sendSingleOnboardEmail($mail_data);
           Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Staff')]));
@@ -644,6 +626,26 @@ class UserController extends Controller
         }
         if($isUpdate)
         {
+          // API call to sync user data to central domain start
+          $client = new GuzzleHttp\Client();
+          //$auth_client = Client::find(2);
+          $response = $client->post(CENTRAL_DOMAIN . 'api/arivoo-app/syncUserDataToCentralDomain', [
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+                'x-api-key' => 'IINc63bHVq0Jpp7VIMNcntsdb1SjWZQQPWwHlvFG',
+            ],
+            'json' => [
+              'fname' => $insertData['fname'],
+              'lname' => $insertData['lname'],
+              'dob' => $request->dob, // Send base64 string
+              'email' => $insertData['email'],
+              'mobile' => $insertData['mobile'],            
+              'user_type' => $insertData['user_type']
+            ],
+          ]);  
+          // API call to sync user data to central domain end
+          
           ActivityLog::create_activity_log('update', 'User', $insertId);          
           DB::commit(); 
           Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Staff')]));
