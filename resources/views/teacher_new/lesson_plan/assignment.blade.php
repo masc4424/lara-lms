@@ -8,7 +8,7 @@
         <h6 class="mb-0">Assignment</h6>
       </div>
       <div class="col-md-6 text-end">
-        <a href="{{route('teacher.lesson_plan.assignment_create', ['mst_courses_id' => $mst_courses_id, 'lesson_plan_id' => $lesson_plan_id])}}" class="btn btn-primary">
+        <a href="{{route('teacher.lesson_plan.assignment_create', ['mst_courses_id' => $mst_courses_id, 'lesson_plan_id' => $lesson_plan_id])}}" class="btn btn-primary mb-2">
           <i class="fas fa-plus"></i> Create
         </a>
       </div>
@@ -20,7 +20,13 @@
               <span class="badge btn bg-label-info mb-2">Valid for {{ $val->validity_type == 'd' ? $val->validity. ' Days' : $val->validity. ' Hours' }}</span>
               <div class="d-flex justify-content-end gap-2">
                 <a href="{{ route('teacher.lesson_plan.assignment_edit', ['mst_courses_id' => $mst_courses_id, 'lesson_plan_id' => $lesson_plan_id,'examination_id' => $val->examination_id]) }}" class="text-black"><i class="ti ti-pencil"></i></a>
-                <a href="javascript:void(0);" class="text-black"><i class="ti ti-trash"></i></a>
+                
+
+                <form class="assignment-lesson-form-delete mt-md-n1" id="form_delete_{{$val->examination_lesson_plan_id}}" data-title="{{ $val->name }}" action="{{ route('teacher.lesson_plan.delete_assignment_lesson_plan',$val->examination_lesson_plan_id) }}" method="post">
+                   @csrf
+                    <button type="submit" class="dropdown-item"><i class="ti ti-trash"></i></button>
+                  </form>
+
               </div>
             </div>
             <h6 class="card-title">{{$val->name}}</h6>

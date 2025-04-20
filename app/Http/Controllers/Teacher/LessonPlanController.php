@@ -42,6 +42,7 @@ use App\MstCourse;
 use App\CoModel;
 use Illuminate\Support\Facades\Log;
 use App\Models\ExamLessonPlan;
+use App\Models\RoutineLessonPlanSession;
 
 class LessonPlanController extends Controller
 {
@@ -57,6 +58,7 @@ class LessonPlanController extends Controller
         ->where('lp.client_id', Auth::user()->client_id)
         ->where('lp.user_id', Auth::user()->id)
         ->select(
+            'lp.teacher_lesson_plan_course_id',
             'mc.mst_courses_id',
             'mc.course_name',
             'mc.course_code',
@@ -119,6 +121,7 @@ class LessonPlanController extends Controller
       ->where('tlc.user_id', Auth::user()->id)
       ->select(
           'lp.lesson_plan_id',
+          'cs.teacher_lesson_plan_course_session_id',
           'lp.module_title',
           DB::raw('COUNT(DISTINCT lu.lesson_plan_units_id) as unit_count'),
           DB::raw('COUNT(DISTINCT cos.lesson_plan_cos_id) as cos_count'),
@@ -394,22 +397,96 @@ class LessonPlanController extends Controller
     }
   }
 
-  public function delete_lesson_plan(Request $request, $id)
+  public function delete_lesson_plan(Request $request, $teacher_lesson_plan_course_session_id)
   {
     if($request->ajax()) {
       DB::beginTransaction();
 			try {
-        $data = Terms::findOrFail($id);
+
+        $count = RoutineLessonPlanSession::join('adm_tran_teacher_lesson_plan_course_session as tlpcs','tlpcs.teacher_lesson_plan_course_session_id','adm_mst_routine_lesson_plan_session.teacher_lesson_plan_course_session_id')->where('adm_mst_routine_lesson_plan_session.teacher_lesson_plan_course_session_id')->count();
+
+        if($count > 0)
+        {
+          return response()->json(['status' => 'countfalse','error' => 'Please remove the associated plans before deleting this Lesson Plan.']);
+        }
+
+        $data = LessonPlanCourseSession::findOrFail($teacher_lesson_plan_course_session_id);
         $old_data = $data;
         $data->delete();
-        ActivityLog::create_activity_log('delete', 'Lesson Plan', $id);
+        ActivityLog::create_activity_log('delete', 'Lesson Plan', $teacher_lesson_plan_course_session_id);
         DB::commit();
-        return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Term')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>''])]);
+        return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.LessonPlan')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>''])]);
 			}   
 			catch(Exception $e) {   
 					DB::rollback(); 
 					return back();
 			}
+    }
+  }
+
+  public function delete_course_lesson_plan(Request $request, $teacher_lesson_plan_course_id)
+  {
+    if($request->ajax()) {
+      DB::beginTransaction();
+      try {
+
+
+        $count = LessonPlanCourse::join('adm_tran_teacher_lesson_plan_course_session as tlpcs','tlpcs.teacher_lesson_plan_course_id','adm_tran_teacher_lesson_plan_course.teacher_lesson_plan_course_id')->where('adm_tran_teacher_lesson_plan_course.teacher_lesson_plan_course_id',$teacher_lesson_plan_course_id)->count();
+
+        if($count > 0)
+        {
+          return response()->json(['status' => 'countfalse','error' => 'Please remove the associated plans before deleting this Course Lesson Plan.']);
+        }
+
+        $data = LessonPlanCourse::findOrFail($teacher_lesson_plan_course_id);
+        $old_data = $data;
+        $data->delete();
+        ActivityLog::create_activity_log('delete', 'Course Lesson Plan', $teacher_lesson_plan_course_id);
+        DB::commit();
+        return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.LessonPlan').' Course']), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>''])]);
+      }   
+      catch(Exception $e) {   
+          DB::rollback(); 
+          return back();
+      }
+    }
+  }
+
+  public function delete_pop_quiz_lesson_plan(Request $request, $examination_lesson_plan_id)
+  {
+    if($request->ajax()) {
+      DB::beginTransaction();
+      try {
+        $data = ExamLessonPlan::findOrFail($examination_lesson_plan_id);
+        $old_data = $data;
+        $data->delete();
+        ActivityLog::create_activity_log('delete', 'Pop Quizzes Lesson Plan', $examination_lesson_plan_id);
+        DB::commit();
+        return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>'Pop Quizzes']), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>''])]);
+      }   
+      catch(Exception $e) {   
+          DB::rollback(); 
+          return back();
+      }
+    }
+  }
+
+  public function delete_assignment_lesson_plan(Request $request, $examination_lesson_plan_id)
+  {
+    if($request->ajax()) {
+      DB::beginTransaction();
+      try {
+        $data = ExamLessonPlan::findOrFail($examination_lesson_plan_id);
+        $old_data = $data;
+        $data->delete();
+        ActivityLog::create_activity_log('delete', 'Assignment Lesson Plan', $examination_lesson_plan_id);
+        DB::commit();
+        return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>'Assignment Lesson Plan']), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>''])]);
+      }   
+      catch(Exception $e) {   
+          DB::rollback(); 
+          return back();
+      }
     }
   }
 
