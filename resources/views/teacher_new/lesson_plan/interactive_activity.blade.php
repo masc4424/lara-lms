@@ -67,4 +67,5 @@
 @endsection
 @section('scripts')
 <script src='{{asset(theme."assets/page/teacher/interactive_activity.js")}}'></script>
+<script src='{{asset(theme."assets/page/teacher/pop_quiz_and_assignment_lesson_plan.js")}}'></script>
 @endsection

@@ -57,6 +57,7 @@ class LessonPlanController extends Controller
         ->where('lp.client_id', Auth::user()->client_id)
         ->where('lp.user_id', Auth::user()->id)
         ->select(
+            'lp.teacher_lesson_plan_course_id',
             'mc.mst_courses_id',
             'mc.course_name',
             'mc.course_code',
@@ -399,17 +400,74 @@ class LessonPlanController extends Controller
     if($request->ajax()) {
       DB::beginTransaction();
 			try {
-        $data = Terms::findOrFail($id);
+        $data = LessonPlan::findOrFail($id);
         $old_data = $data;
         $data->delete();
         ActivityLog::create_activity_log('delete', 'Lesson Plan', $id);
         DB::commit();
-        return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Term')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>''])]);
+        return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.LessonPlan')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>''])]);
 			}   
 			catch(Exception $e) {   
 					DB::rollback(); 
 					return back();
 			}
+    }
+  }
+
+  public function delete_course_lesson_plan(Request $request, $teacher_lesson_plan_course_id)
+  {
+    if($request->ajax()) {
+      DB::beginTransaction();
+      try {
+        $data = LessonPlanCourse::findOrFail($teacher_lesson_plan_course_id);
+        $old_data = $data;
+        $data->delete();
+        ActivityLog::create_activity_log('delete', 'Course Lesson Plan', $teacher_lesson_plan_course_id);
+        DB::commit();
+        return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.LessonPlan').' Course']), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>''])]);
+      }   
+      catch(Exception $e) {   
+          DB::rollback(); 
+          return back();
+      }
+    }
+  }
+
+  public function delete_pop_quiz_lesson_plan(Request $request, $examination_lesson_plan_id)
+  {
+    if($request->ajax()) {
+      DB::beginTransaction();
+      try {
+        $data = ExamLessonPlan::findOrFail($examination_lesson_plan_id);
+        $old_data = $data;
+        $data->delete();
+        ActivityLog::create_activity_log('delete', 'Pop Quizzes Lesson Plan', $examination_lesson_plan_id);
+        DB::commit();
+        return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>'Pop Quizzes']), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>''])]);
+      }   
+      catch(Exception $e) {   
+          DB::rollback(); 
+          return back();
+      }
+    }
+  }
+
+  public function delete_assignment_lesson_plan(Request $request, $examination_lesson_plan_id)
+  {
+    if($request->ajax()) {
+      DB::beginTransaction();
+      try {
+        $data = ExamLessonPlan::findOrFail($examination_lesson_plan_id);
+        $old_data = $data;
+        $data->delete();
+        ActivityLog::create_activity_log('delete', 'Assignment Lesson Plan', $examination_lesson_plan_id);
+        DB::commit();
+        return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>'Assignment Lesson Plan']), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>''])]);
+      }   
+      catch(Exception $e) {   
+          DB::rollback(); 
+          return back();
+      }
     }
   }
 
