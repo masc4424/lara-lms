@@ -60,7 +60,7 @@
   <ul class="nav nav-tabs mb-4" role="tablist">
     <li class="nav-item">
       <a
-        href="{{route('reports.teacher_activity_course_progress')}}{{$qparam}}"
+        href="{{route('reports.teacher_activity_course_progress')}}"
         class="nav-link"
         role="tab"
         data-bs-target="#navs-top-course"
