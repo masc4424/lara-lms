@@ -58,6 +58,8 @@
                             <input type="radio"
                                 name="answers[{{ $question->student_examination_id }}]"
                                 value="{{ $option->course_survey_answer_id }}"
+                                {{ $question->course_survey_answer_id == $option->course_survey_answer_id ? 'checked' : '' }}
+                                disabled
                             >
                         </td>
                         @endforeach

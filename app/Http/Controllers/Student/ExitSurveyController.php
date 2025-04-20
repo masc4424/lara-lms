@@ -128,30 +128,30 @@ class ExitSurveyController extends Controller
 
                     DB::commit();
 
-                      $questions = DB::table('adm_tran_assign_exam_student as aes')
-                          ->leftJoin('adm_tran_student_examination as eq', 'eq.assign_exam_student_id', '=', 'aes.assign_exam_student_id')
-                          ->leftJoin('adm_tran_question as q','q.question_id','eq.question_id')
-                          ->where('aes.assign_exam_student_id', $assign_exam_student_id)
-                          ->select(
-                              'eq.student_examination_id',
-                              'q.question_txt',
-                          
-                          )
-                          ->get();
+                       $questions = AssignExamStudentModel::where('assign_exam_student_id', 
+                            $assign_exam_student_id)
+                            ->leftJoin('adm_tran_student_examination as eq', 'eq.assign_exam_student_id', '=', 'adm_tran_assign_exam_student.assign_exam_student_id')
+                            ->leftJoin('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
+                            ->select(
+                                'eq.student_examination_id',
+                                'q.question_txt'
+                            )
+                            ->get();
                               
                         
-                        $options =DB::table('adm_tran_assign_exam_student as aes')
-                            ->leftJoin('adm_tran_student_examination as eq', 'eq.assign_exam_student_id', '=', 'aes.assign_exam_student_id')
-                            ->leftJoin('adm_tran_question as q','q.question_id','eq.question_id')
-                            ->leftJoin('adm_tran_question_option as qo','qo.question_id','q.question_id')
-                            ->where('aes.assign_exam_student_id', $assign_exam_student_id)
+
+                        $options = AssignExamStudentModel::where('assign_exam_student_id', 
+                            $assign_exam_student_id)
+                            ->leftJoin('adm_tran_student_examination as eq', 'eq.assign_exam_student_id', '=', 'adm_tran_assign_exam_student.assign_exam_student_id')
+                            ->leftJoin('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
+                            ->leftJoin('adm_tran_question_option as qo', 'qo.question_id', '=', 'q.question_id')
                             ->select(
-                            'qo.course_survey_answer_id',
-                            'qo.option_value',
-                            'qo.option_sequence'
-                        )
-                        ->groupBy('qo.course_survey_answer_id')
-                        ->get();
+                                'qo.course_survey_answer_id',
+                                'qo.option_value',
+                                'qo.option_sequence'
+                            )
+                            ->groupBy('qo.course_survey_answer_id')
+                            ->get();
                               
                         $this->data['options'] = $options;
                         $this->data['questions'] = $questions;
@@ -178,33 +178,32 @@ class ExitSurveyController extends Controller
             //     return view(view_student.'.course.exit_survey_completed', $this->data);
             // }
 
-            $questions = DB::table('adm_tran_assign_exam_student as aes')
-            ->leftJoin('adm_tran_student_examination as eq', 'eq.assign_exam_student_id', '=', 'aes.assign_exam_student_id')
-            ->leftJoin('adm_tran_question as q','q.question_id','eq.question_id')
-            ->where('aes.assign_exam_student_id', $assign_exam_student_id)
-            ->select(
-                'eq.student_examination_id',
-                'q.question_txt',
+        
             
-            )
-            ->get();
-                
+            $questions = AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)
+                ->leftJoin('adm_tran_student_examination as eq', 'eq.assign_exam_student_id', '=', 'adm_tran_assign_exam_student.assign_exam_student_id')
+                ->leftJoin('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
+                ->select(
+                    'eq.student_examination_id',
+                    'q.question_txt'
+                )
+                ->get();
             $this->data['questions'] = $questions;
             $this->data['assign_exam_student_id'] = $assign_exam_student_id;
             
-            $options =DB::table('adm_tran_assign_exam_student as aes')
-                ->leftJoin('adm_tran_student_examination as eq', 'eq.assign_exam_student_id', '=', 'aes.assign_exam_student_id')
-                ->leftJoin('adm_tran_question as q','q.question_id','eq.question_id')
-                ->leftJoin('adm_tran_question_option as qo','qo.question_id','q.question_id')
-                ->where('aes.assign_exam_student_id', $assign_exam_student_id)
+           $options = AssignExamStudentModel::where('assign_exam_student_id', 
+                $assign_exam_student_id)
+                ->leftJoin('adm_tran_student_examination as eq', 'eq.assign_exam_student_id', '=', 'adm_tran_assign_exam_student.assign_exam_student_id')
+                ->leftJoin('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
+                ->leftJoin('adm_tran_question_option as qo', 'qo.question_id', '=', 'q.question_id')
                 ->select(
-                'qo.course_survey_answer_id',
-                'qo.option_value',
-                'qo.option_sequence'
-            )
-            ->groupBy('qo.course_survey_answer_id')
-            ->get();
-                
+                    'qo.course_survey_answer_id',
+                    'qo.option_value',
+                    'qo.option_sequence'
+                )
+                ->groupBy('qo.course_survey_answer_id')
+                ->get();
+
             $this->data['options'] = $options;
             
             return view(view_student.'.course.exit_survey', $this->data);
@@ -218,10 +217,12 @@ class ExitSurveyController extends Controller
       $questions = DB::table('adm_tran_assign_exam_student as aes')
             ->leftJoin('adm_tran_student_examination as eq', 'eq.assign_exam_student_id', '=', 'aes.assign_exam_student_id')
             ->leftJoin('adm_tran_question as q','q.question_id','eq.question_id')
+            ->leftJoin('adm_tran_question_option as qo', 'qo.question_option_id', 'eq.ans1')
             ->where('aes.assign_exam_student_id', $assign_exam_student_id)
             ->select(
                 'eq.student_examination_id',
                 'q.question_txt',
+                'qo.course_survey_answer_id'
             
             )
             ->get();

@@ -38,28 +38,31 @@
             </a>
             <h4 class="mb-0">Exit survey</h4>
         </span>
-        <span class="mt-3">
-            <a href="{{ route('teacher.course.exit_survey_hide_response') }}" class="bg-label-danger p-2 rounded-2 me-3">
+        <span class="">
+            <a href="javascript:void(0)" id="toggleViewBtn" class="bg-label-success p-2 rounded-2 me-3" onclick="toggleView('view')">
+                <i class="ti ti-hand-move me-1"></i><small>View Responses</small>
+            </a>
+            <a href="javascript:void(0)" id="toggleHideBtn" class="bg-label-danger p-2 rounded-2 me-3" onclick="toggleView('hide')">
                 <i class="ti ti-eye-off me-1"></i><small>Hide Responses</small>
             </a>
-            <a href="" class="bg-label-primary p-2 rounded-2 me-3">
-                <i class="ti ti-download me-1"></i><small>Download</small>
-            </a>
+             @if($isDownloadAllowed)
+              <a href="" class="bg-label-primary p-2 rounded-2 me-3">
+                  <i class="ti ti-download me-1"></i><small>Download</small>
+              </a>
+            @endif
             <a href="" class="bg-label-primary p-2 rounded-2">
                 <i class="ti ti-pencil me-1"></i><small>Edit</small>
             </a>
         </span>
-        
-       
     </span>  
     <p class="px-3 ms-4">Media & Communication  &bull;  <small>Expiring in 3 days</small> </p>
 </div>
-<!-- Doughnut Chart -->
 
-<div class="row">
+<!-- Doughnut Chart View (Initially shown) -->
+<div id="viewResponseSection" class="row">
   @if($survey)
     @foreach($survey as $key => $survey_value)
-    <div class="col-lg-3 col-12 mb-3">
+    <div class="col-lg-4 col-12 mb-3">
         <div class="card">
         <h5 class="card-header">{{$survey_value['id']}}</h5>
         <div class="card-body pt-0">
@@ -81,14 +84,45 @@
     <div class="col-lg-12 col-12 mb-12">
         <div class="card">
           <div class="card-body d-flex flex-column align-items-center justify-content-center">
-            
             <img src="{{ asset('images/lesson_plan/Group.png') }}" alt="No survey found" class="img-fluid mb-5 mt-5 h-px-250">
             <h5>No survey found.</h5>
-            </div>
+          </div>
         </div>
     </div>
   @endif
 </div>
+
+<div id="hideResponseSection" class="card border-1 rounded-3" style="display: none;">
+    @if(isset($questions) && count($questions) > 0 && isset($possibleAnswers) && count($possibleAnswers) > 0)
+        <table class="table text-center align-middle">
+            <thead>
+                <tr>
+                    <th class="text-start">QUESTION</th>
+                    @foreach($possibleAnswers as $answer)
+                        <th>{{ $answer->answer }} ({{ $answer->weightage }})</th>
+                    @endforeach
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($questions as $index => $question)
+                    <tr>
+                        <td class="text-start">{{ $question->question }}</td>
+                        @foreach($possibleAnswers as $answerIndex => $answer)
+                            <td>
+                                <input type="radio" name="q{{ $question->course_survey_question_id }}" value="{{ $answer->weightage }}">
+                            </td>
+                        @endforeach
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    @else
+        <div class="card-body text-center p-5">
+            <p>No question or answer data available for this survey.</p>
+        </div>
+    @endif
+</div>
+
 
 @endsection
 
@@ -123,4 +157,6 @@
   });
 });
 </script>
+<script src='{{asset(theme."assets/page/teacher/exit_survey_view_response.js")}}'></script>
+
 @endsection

@@ -333,22 +333,92 @@ class ExitSurveyController extends Controller
         
         return view(view_teacher . '.course.exit_survey_settings', $this->data);
     }
+
   public function hide_response(Request $request)
   {
 
   	return view(view_teacher.'.course.exit_survey_hide_response');
   }
-  public function view_response(Request $request, $id)
-  {
-    $this->data['survey'] = $survey_result = CourseSurvey::survey_result($id);
-  	return view(view_teacher.'.course.exit_survey_view_response', $this->data);
-  }
-  public function preview(Request $request)
-  {
 
-  	return view(view_teacher.'.course.exit_survey_preview');
-  }
+  // public function view_response(Request $request, $id)
+  // {
+  //   $this->data['survey'] = $survey_result = CourseSurvey::survey_result($id);
+  // 	return view(view_teacher.'.course.exit_survey_view_response', $this->data);
+  // }
+      public function view_response(Request $request, $id)
+    {
+        // Get the survey results from the existing method
+        $surveyResults = CourseSurvey::survey_result($id);
+        
+        // Get the survey
+        $survey = CourseSurvey::find($id);
+        
+        // Get survey settings to check if download is allowed
+        $surveySettings = CourseSurveySettings::where('course_survey_id', $id)
+            ->where('is_active', 1)
+            ->first();
+            
+        // Set download permission flag
+        $isDownloadAllowed = false;
+        if ($surveySettings && $surveySettings->is_downloaded == 'y') {
+            $isDownloadAllowed = true;
+        }
+        
+        if (!$survey) {
+            $this->data['survey'] = $surveyResults; // Keep the existing behavior
+            $this->data['questions'] = [];  // Empty array to avoid errors
+            $this->data['possibleAnswers'] = []; // Empty array to avoid errors
+            $this->data['isDownloadAllowed'] = $isDownloadAllowed;
+            return view(view_teacher.'.course.exit_survey_view_response', $this->data);
+        }
+        
+        // Get questions for this survey
+        $questions = CourseSurveyQuestion::where('course_survey_id', $id)
+            ->where('is_active', 1)
+            ->orderBy('ordering')
+            ->get();
+        
+        // Get possible answers for the survey
+        $possibleAnswers = CourseSurveyAnswer::where('course_survey_id', $id)
+            ->where('is_active', 1)
+            ->orderBy('ordering')
+            ->get();
+        
+        $this->data['survey'] = $surveyResults; // Keep the existing behavior
+        $this->data['questions'] = $questions;
+        $this->data['possibleAnswers'] = $possibleAnswers;
+        $this->data['isDownloadAllowed'] = $isDownloadAllowed;
+        
+        return view(view_teacher.'.course.exit_survey_view_response', $this->data);
+    }
 
+  public function preview(Request $request, $id)
+{
+    $survey = CourseSurvey::findOrFail($id);
+
+    // Get answers
+    $answers = CourseSurveyAnswer::where('course_survey_id', $id)
+        ->orderBy('ordering', 'asc')
+        ->get();
+
+    // Get questions
+    $questions = CourseSurveyQuestion::where('course_survey_id', $id)
+        ->orderBy('ordering', 'asc')
+        ->get();
+
+    // Get COs for each question
+    foreach ($questions as $question) {
+        $question->cos = CourseSurveyQuestionCos::where('course_survey_question_id', $question->course_survey_question_id)
+            ->pluck('co_id')
+            ->toArray();
+    }
+
+    $this->data['survey'] = $survey;
+    $this->data['answers'] = $answers;
+    $this->data['questions'] = $questions;
+
+    return view(view_teacher . '.course.exit_survey_preview', $this->data);
+}
 
    
 }
