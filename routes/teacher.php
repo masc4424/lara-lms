@@ -625,10 +625,23 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::any('/lesson-plan-create/{mst_courses_id}', 'LessonPlanController@create_lesson_plan')->name('teacher.lesson_plan.create_lesson_plan');
 		Route::any('/lesson-plan-edit/{mst_courses_id}/{id}', 'LessonPlanController@edit_lesson_plan')->name('teacher.lesson_plan.edit_lesson_plan');
 		Route::post('/lesson-plan-delete/{id}', 'LessonPlanController@delete_lesson_plan')->name('teacher.lesson_plan.delete_lesson_plan');
+
+		Route::post('/course-lesson-plan-delete/{teacher_lesson_plan_course_id}', 'LessonPlanController@delete_course_lesson_plan')->name('teacher.lesson_plan.delete_course_lesson_plan');
+
 		Route::get('/get-unit-box', 'LessonPlanController@getUnitBox')->name('teacher.lesson_plan.get_unit_box');
 		Route::any('/interactive_activity/{mst_courses_id}/{lesson_plan_id}/{tab?}', 'LessonPlanController@interactive_activity')->name('teacher.lesson_plan.interactive_activity');
     Route::any('/pop-quiz/{mst_courses_id}/{lesson_plan_id}', 'LessonPlanController@interactive_activity')->name('teacher.lesson_plan.pop_quiz');
+
+    	Route::post('/pop-quiz-lesson-plan-delete/{examination_lesson_plan_id}', 'LessonPlanController@delete_pop_quiz_lesson_plan')->name('teacher.lesson_plan.delete_pop_quiz_lesson_plan');	
+
+
     Route::any('/assignment/{mst_courses_id}/{lesson_plan_id}', 'LessonPlanController@interactive_activity')->name('teacher.lesson_plan.assignment');
+
+
+    	Route::post('/assignment-lesson-plan-delete/{examination_lesson_plan_id}', 'LessonPlanController@delete_assignment_lesson_plan')->name('teacher.lesson_plan.delete_assignment_lesson_plan');
+
+
+
 		Route::any('/assignQuestionSelection/{mst_course_id}/{lesson_plan_id}/{exam_id?}/{type?}','LessonPlanController@assignQuestionSelection')->name('teacher.lesson_plan.assignQuestionSelection');
 		Route::any('/add-questionSelection/{id}','LessonPlanController@addQuestionSelection')->name('teacher.lesson_plan.addQuestionSelection');
 		Route::get('/getAjaxQuestion/{id}','LessonPlanController@getAjaxQuestion')->name('teacher.lesson_plan.getAjaxQuestion');
