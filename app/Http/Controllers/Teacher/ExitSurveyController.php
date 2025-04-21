@@ -347,18 +347,14 @@ class ExitSurveyController extends Controller
   // }
       public function view_response(Request $request, $id)
     {
-        // Get the survey results from the existing method
         $surveyResults = CourseSurvey::survey_result($id);
         
-        // Get the survey
         $survey = CourseSurvey::find($id);
         
-        // Get survey settings to check if download is allowed
         $surveySettings = CourseSurveySettings::where('course_survey_id', $id)
             ->where('is_active', 1)
             ->first();
             
-        // Set download permission flag
         $isDownloadAllowed = false;
         if ($surveySettings && $surveySettings->is_downloaded == 'y') {
             $isDownloadAllowed = true;
@@ -372,13 +368,11 @@ class ExitSurveyController extends Controller
             return view(view_teacher.'.course.exit_survey_view_response', $this->data);
         }
         
-        // Get questions for this survey
         $questions = CourseSurveyQuestion::where('course_survey_id', $id)
             ->where('is_active', 1)
             ->orderBy('ordering')
             ->get();
         
-        // Get possible answers for the survey
         $possibleAnswers = CourseSurveyAnswer::where('course_survey_id', $id)
             ->where('is_active', 1)
             ->orderBy('ordering')
