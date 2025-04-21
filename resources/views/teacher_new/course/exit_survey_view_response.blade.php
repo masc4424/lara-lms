@@ -9,6 +9,14 @@
 <style type="text/css">
 .no-response {
   width: -webkit-fill-available;
+  width: -moz-available; /* For Firefox */
+  width: -webkit-fill-available; /* For Safari and older Chrome */
+  width: fill-available; /* Standard (experimental) */
+
+}
+.custom-mb
+{
+  margin-bottom: -13px;
 }
 </style>
 @if(Session::has('success'))
@@ -69,10 +77,10 @@
             <h6>{{ Str::limit($survey_value['title'], 30, '...') }}</h6>
             <div class="position-relative" >
               @if(count($survey_value["values"]) > 0)
-                <div id="donutChart{{$key}}" class="chartjs mb-4 donut-chart" data-height="300" data-labels='@json($survey_value["labels"])' data-series='@json($survey_value["values"])'></div>
+                <div id="donutChart{{$key}}" class="chartjs donut-chart" data-labels='@json($survey_value["labels"])' data-series='@json($survey_value["values"])'></div>
               @else
-                  <div id="donutChart{{$key}}" class="chartjs mb-4 text-center">
-                    <img src="{{ asset('images/survey_image/no_response.jpeg') }}" class="no-response mb-5">
+                  <div id="donutChart{{$key}}" class="chartjs custom-mb text-center">
+                    <img src="{{ asset('images/survey_image/no_response.jpeg') }}" class="no-response ">
                   </div>
               @endif  
             </div>
