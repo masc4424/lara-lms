@@ -12,7 +12,7 @@ class SsoLogin extends Model
 {
     use HasFactory;
 
-    public static function sso2ndstepvalidation($userDetails, $clientSecret, $clientId)
+    public static function sso2ndstepvalidation($userDetails, $clientSecret, $clientId, $domain)
     {
         // Create a new Guzzle client
         $client = new Client();
@@ -31,7 +31,7 @@ class SsoLogin extends Model
     
         try {
             // Make the POST request using Guzzle
-            $response = $client->request('GET', 'https://lms.arivoo.in/api/arivoo-app/lmsssoTokenValidation', $options);
+            $response = $client->request('GET', $domain . '/api/arivoo-app/lmsssoTokenValidation', $options);
             // dd($response);  
             
             // Get response body and decode JSON

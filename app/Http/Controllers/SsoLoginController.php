@@ -25,6 +25,11 @@ class SsoLoginController extends Controller
             $user->lms_sso_authkey = $authKey;
             $user->lms_sso_authkey_created = $authKeyTime;
             $user->save();
+
+            // Get domain from adm_mst_client table
+            $clientDomain = DB::table('adm_mst_client')
+            ->where('id', $user->client_id)
+            ->value('domain');
     
             // Prepare user data for encryption
             $userData = [
@@ -33,6 +38,8 @@ class SsoLoginController extends Controller
                 'email'         => $user->email,
                 'lms_auth_key'  => $user->lms_sso_authkey,
                 'auth_key_time' => $user->lms_sso_authkey_created,
+                'client_id'     => $user->client_id,
+                'domain'        => $clientDomain,
             ];
     
             // Encrypt the user data
@@ -75,9 +82,25 @@ class SsoLoginController extends Controller
     
         $userDetails = Crypt::decrypt($encryptedData);
     
-        // Get credentials from .env
-        $clientId = env('LMS_SSO_CLIENT_ID');
-        $clientSecret = env('LMS_SSO_CLIENT_SECRET');
+        // Get client_id from userDetails
+        $clientId = $userDetails['client_id'] ?? null;
+        $domain = $userDetails['domain'] ?? null;
+
+        // Fetch client secret from the database using client_id
+        $client = DB::table('oauth_clients')
+            ->where('lms_client_id', $clientId)
+            ->where('type', 'r')
+            ->where('app_type', 'sso')
+            ->first();
+
+        if (!$client) {
+            return response()->json([
+                'success' => false,
+                'msg' => 'OAuth client not found for client_id: ' . $clientId,
+            ]);
+        }
+
+        $clientSecret = $client->reciver_secret;
 
         // Dump everything
         // dd([
@@ -87,7 +110,7 @@ class SsoLoginController extends Controller
         // ]);
     
         // Validate the request using the sso2ndstepvalidation method
-        $validation = SsoLogin::sso2ndstepvalidation($userDetails, $clientSecret, $clientId);
+        $validation = SsoLogin::sso2ndstepvalidation($userDetails, $clientSecret, $clientId, $domain);
         // dd($validation);
     
         if ($validation['status']) {
