@@ -25,7 +25,7 @@
 <div class="mb-3">
     <span class="text-body d-flex justify-content-between">
         <span class="d-flex gap-3">
-            <a href="{{ route('teacher.course.index') }}">
+            <a href="{{ route('teacher.course.content', ['id' => $cid]) }}">
                 <img src="{{ asset('images/discussion/arrow-left.svg') }}" alt="arrow" class="me-1">
             </a>
             <h4 class="mb-0">Exit survey</h4>
@@ -40,7 +40,7 @@
     </span>  
     <p class="px-3 ms-4">Media & Communication </p>
 </div>
-<form action="{{ route('teacher.course.exit_survey_create', $survey->course_id) }}" method="POST" id="answerForm">
+<form action="{{ route('teacher.survey.survey_create', [$cid, $sid]) }}" method="POST" id="answerForm">
     @csrf
     <div id="wizard-validation" class="bs-stepper linear">
         <div class="bs-stepper-header">
@@ -233,7 +233,7 @@
 @endsection
 
 @section('scripts')
-<script src='{{asset(theme."assets/page/teacher/exit_survey_create.js")}}'></script>
+<script src='{{asset(theme."assets/page/teacher/survey_create.js")}}'></script>
 
 
 @endsection

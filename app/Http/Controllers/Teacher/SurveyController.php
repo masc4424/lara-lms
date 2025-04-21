@@ -182,7 +182,6 @@ class SurveyController extends Controller
                 ActivityLog::create_activity_log('create', 'course exit survey answers', $survey->course_survey_id);
                 DB::commit();
                 
-                // Redirect with cid and sid if they exist
                 if ($cid && $sid) {
                     return redirect()->route('teacher.survey.survey_add_question', [$survey->course_survey_id, $cid, $sid])
                         ->with('success', 'Answer options saved successfully!');
@@ -239,19 +238,25 @@ class SurveyController extends Controller
         // Add course title to view data if course ID exists
         if ($cid) {
             $this->data['course_title'] = Course::find($cid)->title;
+            $this->data['id'] = $cid;
         }
         
         return view(view_teacher . '.survey.survey_create', $this->data);
     }
 
-    public function addQuestion(Request $request, $id)
+    public function addQuestion(Request $request, $id, $cid = null, $sid = null)
     {
         $survey = CourseSurvey::findOrFail($id);
         
         $hasAnswers = CourseSurveyAnswer::where('course_survey_id', $survey->course_survey_id)->count() > 0;
         if (!$hasAnswers) {
-            return redirect()->route('teacher.course.exit_survey_create', $survey->course_id)
-                ->with('error', 'Please create answer options first before adding questions.');
+            if ($cid && $sid) {
+                return redirect()->route('teacher.survey.survey_create', [$cid, $sid])
+                    ->with('error', 'Please create answer options first before adding questions.');
+            } else {
+                return redirect()->route('teacher.survey.survey_create', $survey->course_id)
+                    ->with('error', 'Please create answer options first before adding questions.');
+            }
         }
 
         if ($request->isMethod('post')) {
@@ -307,8 +312,13 @@ class SurveyController extends Controller
 
                 DB::commit();
 
-                return redirect()->route('teacher.course.exit_survey_settings', $survey->course_survey_id)
-                ->with('success', 'Survey questions saved successfully!');
+                if ($cid && $sid) {
+                    return redirect()->route('teacher.survey.survey_settings', [$survey->course_survey_id, $cid, $sid])
+                        ->with('success', 'Survey questions saved successfully!');
+                } else {
+                    return redirect()->route('teacher.survey.survey_settings', $survey->course_survey_id)
+                        ->with('success', 'Survey questions saved successfully!');
+                }
             }
             catch (\Throwable $e) {
                 DB::rollBack();
@@ -334,28 +344,45 @@ class SurveyController extends Controller
         $this->data['co_list'] = QuestionTaggingModel::getQuestionCoTagging();
         $this->data['survey'] = $survey;
         $this->data['questions'] = $questions;
+        $this->data['cid'] = $cid;
+        $this->data['sid'] = $sid;
+        
+        // Set wizard steps with appropriate routes including cid and sid when available
         $this->data['wizardSteps'] = [
             'answers' => [
                 'active' => false,
                 'enabled' => true,
-                'route' => route('teacher.course.exit_survey_create', $survey->course_id)
+                'route' => $cid && $sid 
+                    ? route('teacher.survey.survey_create', [$cid, $sid])
+                    : route('teacher.survey.survey_create', $survey->course_id)
             ],
             'questions' => [
                 'active' => true,
                 'enabled' => true,
-                'route' => route('teacher.course.exit_survey_add_question', $survey->course_survey_id)
+                'route' => $cid && $sid
+                    ? route('teacher.survey.survey_add_question', [$survey->course_survey_id, $cid, $sid])
+                    : route('teacher.survey.survey_add_question', $survey->course_survey_id)
             ],
             'settings' => [
                 'active' => false,
                 'enabled' => $hasQuestions,
-                'route' => $hasQuestions ? route('teacher.course.exit_survey_settings', $survey->course_survey_id) : '#'
+                'route' => $hasQuestions 
+                    ? ($cid && $sid
+                        ? route('teacher.survey.survey_settings', [$survey->course_survey_id, $cid, $sid])
+                        : route('teacher.survey.survey_settings', $survey->course_survey_id))
+                    : '#'
             ]
         ];
 
-        return view(view_teacher . '.course.exit_survey_add_question', $this->data);
+        // Add course title to view data if course ID exists
+        if ($cid) {
+            $this->data['course_title'] = Course::find($cid)->title;
+        }
+
+        return view(view_teacher . '.survey.survey_add_question', $this->data);
     }
 
-    public function settings(Request $request, $id)
+    public function settings(Request $request, $id, $cid = null, $sid = null)
     {
         if ($id) {
             $survey = CourseSurvey::findOrFail($id);
@@ -369,8 +396,13 @@ class SurveyController extends Controller
         
         $hasQuestions = CourseSurveyQuestion::where('course_survey_id', $survey->course_survey_id)->count() > 0;
         if (!$hasQuestions) {
-            return redirect()->route('teacher.course.exit_survey_add_question', $survey->course_survey_id)
-                ->with('error', 'Please create questions first before configuring settings.');
+            if ($cid && $sid) {
+                return redirect()->route('teacher.survey.survey_add_question', [$survey->course_survey_id, $cid, $sid])
+                    ->with('error', 'Please create questions first before configuring settings.');
+            } else {
+                return redirect()->route('teacher.survey.survey_add_question', $survey->course_survey_id)
+                    ->with('error', 'Please create questions first before configuring settings.');
+            }
         }
         
         if ($request->isMethod('post')) {
@@ -412,8 +444,13 @@ class SurveyController extends Controller
                 
                 DB::commit();
                 
-                return redirect()->route('teacher.course.exit_survey_settings', $survey->course_survey_id)
-                    ->with('success', 'Survey settings saved successfully!');
+                if ($cid && $sid) {
+                    return redirect()->route('teacher.survey.survey_settings', [$survey->course_survey_id, $cid, $sid])
+                        ->with('success', 'Survey settings saved successfully!');
+                } else {
+                    return redirect()->route('teacher.survey.survey_settings', $survey->course_survey_id)
+                        ->with('success', 'Survey settings saved successfully!');
+                }
                     
             } catch (\Throwable $e) {
                 DB::rollBack();
@@ -430,25 +467,42 @@ class SurveyController extends Controller
         
         $this->data['survey'] = $survey;
         $this->data['row'] = $settings;
+        $this->data['cid'] = $cid;
+        $this->data['sid'] = $sid;
+        
+        // Set wizard steps with appropriate routes including cid and sid when available
         $this->data['wizardSteps'] = [
             'answers' => [
                 'active' => false,
                 'enabled' => true,
-                'route' => route('teacher.course.exit_survey_create', $survey->course_id)
+                'route' => $cid && $sid 
+                    ? route('teacher.survey.survey_create', [$cid, $sid])
+                    : route('teacher.survey.survey_create', $survey->course_id)
             ],
             'questions' => [
                 'active' => false,
                 'enabled' => $hasAnswers,
-                'route' => $hasAnswers ? route('teacher.course.exit_survey_add_question', $survey->course_survey_id) : '#'
+                'route' => $hasAnswers 
+                    ? ($cid && $sid
+                        ? route('teacher.survey.survey_add_question', [$survey->course_survey_id, $cid, $sid])
+                        : route('teacher.survey.survey_add_question', $survey->course_survey_id))
+                    : '#'
             ],
             'settings' => [
                 'active' => true,
                 'enabled' => true,
-                'route' => route('teacher.course.exit_survey_settings', $survey->course_survey_id)
+                'route' => $cid && $sid
+                    ? route('teacher.survey.survey_settings', [$survey->course_survey_id, $cid, $sid])
+                    : route('teacher.survey.survey_settings', $survey->course_survey_id)
             ]
         ];
         
-        return view(view_teacher . '.course.exit_survey_settings', $this->data);
+        // Add course title to view data if course ID exists
+        if ($cid) {
+            $this->data['course_title'] = Course::find($cid)->title;
+        }
+        
+        return view(view_teacher . '.survey.survey_settings', $this->data);
     }
 
   public function hide_response(Request $request)

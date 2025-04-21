@@ -466,7 +466,9 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 	/*//////////////////// Poll //////////////////////*/
 	Route::prefix('survey')->group(function (){
 			Route::any('/create/{cid?}/{sid?}', 'SurveyController@create')->name('teacher.survey.survey_create');
-			
+			Route::any('/add-question/{id}/{cid?}/{sid?}', 'SurveyController@addQuestion')->name('teacher.survey.survey_add_question');
+			Route::any('/settings/{id}/{cid?}/{sid?}', 'SurveyController@settings')->name('teacher.survey.survey_settings');
+						
 	});
 
 	/* Bulk import */
