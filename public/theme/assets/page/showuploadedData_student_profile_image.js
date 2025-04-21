@@ -76,41 +76,6 @@ $(function () {
       //$.fn.dataTable.ext.errMode = 'throw';
     }
 
-    // $(document).on('click', '.discard-form-open', function() {
-
-    //   var title = $(this).data('title'),
-    //       ajaxFormUrl = $(this).data('action');
-    //   $.ajax({
-    //     headers: {
-    //     'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-    //     },
-    //     type:"get",
-    //     url: ajaxFormUrl,
-    //     dataType : "json",
-    //     beforeSend:function(){ 
-    //       $('.modal[data-id="discardModal"] .modal-title').html(title);
-    //       $('.modal[data-id="discardModal"] .modal-footer button[type="submit"]').prop('disabled',true);
-    //       $('.modal[data-id="discardModal"] .modal-body').html(modal_ajax_loader);
-    //       $('.modal[data-id="discardModal"]').modal('show');
-    //     },
-    //     success:function(data){
-    //       if(data.error) {
-    //         toastr.error(data.error);
-    //         $('.modal[data-id="discardModal"]').modal('hide');
-    //       } else {
-    //         $('.modal[data-id="discardModal"] form').attr('action',data.action);
-    //         $('.modal[data-id="discardModal"] .modal-footer button[type="submit"]').prop('disabled',false);
-    //         $('.modal[data-id="discardModal"] .modal-body').html(data.html);
-    //         $('.modal[data-id="discardModal"]').modal('show');
-    //       }
-
-    //     },
-    //     error: function(XMLHttpRequest, textStatus, errorThrown) {
-    //       toastr.error("Something went wrong! Please try again");
-    //     }
-    //   });   
-    // });
-
     $(document).on('click', '.form-open', function() {
     var title = $(this).data('title'),
         ajaxFormUrl = $(this).data('action');

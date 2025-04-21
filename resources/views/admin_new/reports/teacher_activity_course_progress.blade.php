@@ -181,7 +181,12 @@
                   <td>{{ $plan['course_name'] }}</td>
                   <td>{{ $plan['lesson_plans_count'] }}</td>
                   <td>
-                    <a href="{{ route('reports.teacher_activity_lession_plan', [$user_id, $term_id, $plan['course_id']]) }}" class="btn btn-primary" data-bs-toggle="tooltip" data-bs-placement="top" title="View Lesson Plan">
+                    <a 
+                      href="{{ $plan['lesson_plans_count'] > 0 ? route('reports.teacher_activity_lession_plan', [$user_id, $term_id, $plan['course_id']]) : 'javascript:void(0);' }}" 
+                      class="btn btn-primary {{ $plan['lesson_plans_count'] == 0 ? 'disabled' : '' }}" 
+                      data-bs-toggle="tooltip" 
+                      data-bs-placement="top" 
+                      title="{{ $plan['lesson_plans_count'] == 0 ? 'No lesson plans available' : 'View Lesson Plan' }}">
                       <small>Details</small>
                     </a>
                   </td>

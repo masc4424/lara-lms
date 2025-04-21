@@ -1,4 +1,5 @@
 BEGIN
+<<<<<<< HEAD
 
 SET @var_gc_marking_scheme_header_id = (
     SELECT gc_marking_scheme_header_id
@@ -234,4 +235,8 @@ ORDER BY cs.user_id,FIELD(temp_header_info.nevigate_type, 'stu','q', 'a', 'e', '
 
 
 
+=======
+ 
+ 
+>>>>>>> bugfix_20250327
 END

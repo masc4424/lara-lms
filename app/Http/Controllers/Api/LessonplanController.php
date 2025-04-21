@@ -278,10 +278,9 @@ class LessonplanController extends BaseController
       if(!$routineLessonPlanSession) {
         return $this->sendResponse($this->data,'', 'object');
       }
-      $routineLessonPlanSessionId = $routineLessonPlanSession->routine_lesson_plan_session_id;
       $teacherLessonPlanCourseSessionId = $routineLessonPlanSession->teacher_lesson_plan_course_session_id;
       $courseId = $routineLessonPlanSession->course_id;
-      $getAllLessonPlan = LessonPlanModel::getLessonPlanReviewDetails($examinationLessonPlanId,$routineLessonPlanSessionId,$teacherLessonPlanCourseSessionId,$courseId);
+      $getAllLessonPlan = LessonPlanModel::getLessonPlanReviewDetails($examinationLessonPlanId,$teacherLessonPlanCourseSessionId,$courseId);
       return $this->sendResponse($getAllLessonPlan,'', 'object');
     }
   }
