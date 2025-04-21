@@ -585,14 +585,10 @@ class LessonPlanModel extends Model
           'questionId' => (int)$first->question_id,
           'questionTitle' => (string)$first->question_txt,
           'questionOptions' => $items->map(function ($item) {
-            switch($item->question_type_id)
-            {
-              case 1:
-              case 2:
-            }
             return [
                 'optionId' => (int)$item->question_option_id,
                 'optionValue' => (string)$item->option_value,
+                'isCorrect' => ($item->is_correct == 'on' ? 'true' : 'false'),
                 'totalStudentChecked' => (int)$item->num_ans_ind_opt_student,
                 'percentage' => round($item->give_opt_percentage, 2),
             ];
@@ -606,6 +602,7 @@ class LessonPlanModel extends Model
         'examStartTime' => (string)$lessonPlanExamReviewDetails->first()->start_time,
         'examEndTime' => (string)$lessonPlanExamReviewDetails->first()->end_time,
         'duration' => (string)$lessonPlanExamReviewDetails->first()->duration,
+        'totalStudents' => (int)$lessonPlanExamReviewDetails->first()->num_student,
         'questions' => $grouped,
       ];
   }
