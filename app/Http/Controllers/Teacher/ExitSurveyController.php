@@ -396,17 +396,14 @@ class ExitSurveyController extends Controller
 {
     $survey = CourseSurvey::findOrFail($id);
 
-    // Get answers
     $answers = CourseSurveyAnswer::where('course_survey_id', $id)
         ->orderBy('ordering', 'asc')
         ->get();
 
-    // Get questions
     $questions = CourseSurveyQuestion::where('course_survey_id', $id)
         ->orderBy('ordering', 'asc')
         ->get();
 
-    // Get COs for each question
     foreach ($questions as $question) {
         $question->cos = CourseSurveyQuestionCos::where('course_survey_question_id', $question->course_survey_question_id)
             ->pluck('co_id')

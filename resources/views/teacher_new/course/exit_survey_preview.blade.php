@@ -31,7 +31,7 @@
             </a>
             <h4 class="mb-0">Preview</h4>
         </span>
-        <span>
+        <span class="mt-2">
             <a href="" class="bg-label-success p-2 rounded-2 me-3">
                 <i class="ti ti-hand-move me-1"></i><small>View Responses</small>
             </a>
@@ -42,32 +42,38 @@
             @endif
         </span>
     </span>  
-    <p class="px-3 ms-4"><small>Exit Survey ({{ $survey->title ?? 'Survey Title' }})</small></p>
+    <p class="px-3 ms-4"><small>Exit Survey ( Media and Communication )</small></p>
 </div>
-
-<div class="card border-1 rounded-3">
-    <table class="table text-center align-middle">
-        <thead>
-            <tr>
-                <th class="text-start">QUESTION</th>
-                @foreach($answers as $answer)
-                    <th>{{ strtoupper($answer->answer ?? $answer->label ?? '') }} ({{ $answer->weightage ?? $answer->value ?? '' }})</th>
-                @endforeach
-            </tr>
-        </thead>
-        <tbody>
-            @foreach($questions as $index => $question)
-                <tr>
-                    <td class="text-start">{{ $question->question }}</td>
-                    @foreach($answers as $answer)
-                        <td><input type="radio" name="q{{ $index + 1 }}" value="{{ $answer->weightage ?? $answer->value ?? '' }}"></td>
+@if(count($questions) > 0)
+    <div class="card border-1">
+            <table class="table text-center align-middle">
+                <thead>
+                    <tr>
+                        <th class="text-start">QUESTION</th>
+                        @foreach($answers as $answer)
+                            <th>{{ strtoupper($answer->answer ?? $answer->label ?? '') }} ({{ $answer->weightage ?? $answer->value ?? '' }})</th>
+                        @endforeach
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($questions as $index => $question)
+                        <tr>
+                            <td class="text-start">{{ $question->question }}</td>
+                            @foreach($answers as $answer)
+                                <td><input type="radio" name="q{{ $index + 1 }}" value="{{ $answer->weightage ?? $answer->value ?? '' }}"></td>
+                            @endforeach
+                        </tr>
                     @endforeach
-                </tr>
-            @endforeach
-        </tbody>
-    </table>
-</div>
-
+                </tbody>
+            </table>
+    </div>
+@else
+     <div class="card rounded-3">
+        <div class="p-4 text-danger">
+            <p class="mb-0"><b>No questions added yet</b></p>
+        </div>
+     </div>
+@endif
 
 @endsection
 
