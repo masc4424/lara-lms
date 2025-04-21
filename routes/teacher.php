@@ -464,6 +464,10 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 			Route::post('/delete-question-option', 'PollController@delete_question_option')->name('teacher.poll.delete_question_option');
 	});
 	/*//////////////////// Poll //////////////////////*/
+	Route::prefix('survey')->group(function (){
+			Route::any('/create/{cid?}/{sid?}', 'SurveyController@create')->name('teacher.survey.survey_create');
+			
+	});
 
 	/* Bulk import */
 	Route::prefix('bulk-import')->group(function (){
