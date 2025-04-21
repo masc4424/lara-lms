@@ -45,7 +45,7 @@ class ExamLessonPlan extends Model
             'e.is_examination_paper_generate' => 'on',
             'e.created_by' => Auth::user()->id
         ])
-        ->select('e.name','e.examination_id','adm_mst_examination_lesson_plan.validity_type','adm_mst_examination_lesson_plan.validity', DB::raw('COUNT(eq.examination_question_id) as total_questions'), DB::raw('ROUND(ecd.total_marks) as total_marks'))
+        ->select('e.name','e.examination_id','adm_mst_examination_lesson_plan.examination_lesson_plan_id','adm_mst_examination_lesson_plan.validity_type','adm_mst_examination_lesson_plan.validity', DB::raw('COUNT(eq.examination_question_id) as total_questions'), DB::raw('ROUND(ecd.total_marks) as total_marks'))
         ->groupBy('e.examination_id');
         $result = $query->get();
 

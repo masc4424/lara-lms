@@ -31,7 +31,7 @@ $(function () {
     });   
   })
   
-  $(document).on('submit', '.form-delete', function(event) {
+  $(document).on('submit', '.lesson-form-delete', function(event) {
     event.preventDefault();
     console.log('Form submission detected');
     event.preventDefault();
@@ -52,16 +52,19 @@ $(function () {
       },
       buttonsStyling: false
     }).then(function (result) {
+
+      if (result.dismiss === Swal.DismissReason.cancel) {
+    //alert('Cancelled!');
+      $('.lesson-form-delete button').prop('disabled', false);
+    }
+
       if (result.value) {
         $.ajax({
           url: action,
           data: data,
           type: 'POST',
           success: function(response) {
-            if(response.error) {
-              toastr.error(response.error);
-            } else {
-              loadDT(dt_ajax_table, config);
+            if(response.status == 'true') {
               Swal.fire({
                 title: response.success,
                 text:  response.success_details,
@@ -70,6 +73,10 @@ $(function () {
                   confirmButton: 'btn btn-primary'
                 },
                 buttonsStyling: false
+              }).then((result) => {
+                if (result.isConfirmed) {
+                  location.reload(); // This reloads the current page
+                }
               }); 
             }
           },
@@ -80,4 +87,5 @@ $(function () {
       }
     });    
   });
+
 });
