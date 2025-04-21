@@ -15,17 +15,11 @@ class UserController extends BaseController
 	protected $data;
   protected $lms_client_id;
 
-	public function __construct()
-	{
-		$this->data = [];
-    $apiKey = $request->header('x-api-key');
-    $client = Client::where('secret', $apiKey)->first();
-    $this->lms_client_id = $client->lms_client_id;
-	} 
-
   public function syncUserDataToCentralDomain(Request $request)
   {
     try {
+      $lmsClientId = $this->getLmsClientId($request->header('x-api-key'));
+
 			$validator = Validator::make($request->all(), [
 				'fname' => 'required',
 				'lname' => 'required',
