@@ -121,15 +121,12 @@ class ExaminationController extends BaseController
 			$studentId = Auth::User()->id;
 			$examId = $request->examId;
       $reAttempt = $request->has('reAttempt') ? $request->get('reAttempt') : 'false';
-      $examinationLessonPlanId = $request->has('examinationLessonPlanId') ? $request->get('examinationLessonPlanId') : NULL;
 			if($reAttempt=='true')
 			{
 				$this->data = ExaminationModel::clear_exam_records($clientId,$studentId,$examId);
 			}
-      $preExamDetails = ExaminationModel::find($examId);
 			ExaminationModel::init_student_exam($studentId,$examId);
-      //$examDetails = ExaminationModel::get_student_examination($studentId,$examId);
-			$examDetails = StudentExaminationModel::get_student_examination($studentId,['examination_id'=>$examId],$preExamDetails->exam_type,$examinationLessonPlanId);
+      $examDetails = ExaminationModel::get_student_examination($studentId,$examId);
 			if(!empty($examDetails))
 			{
         return $this->sendResponse($examDetails,'', 'array');
