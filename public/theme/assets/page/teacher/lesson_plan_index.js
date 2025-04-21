@@ -79,6 +79,11 @@ $(function () {
                 }
               }); 
             }
+            else if(response.status == 'countfalse')
+            {
+              $('.lesson-form-delete button').prop('disabled', false);
+              toastr.error(response.error);
+            }
           },
           error: function(XMLHttpRequest, textStatus, errorThrown) {
             toastr.error("Something went wrong! Please try again");

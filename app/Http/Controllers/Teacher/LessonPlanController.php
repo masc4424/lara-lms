@@ -403,11 +403,10 @@ class LessonPlanController extends Controller
       DB::beginTransaction();
 			try {
 
-        $count = RoutineLessonPlanSession::join('adm_tran_teacher_lesson_plan_course_session as tlpcs','tlpcs.teacher_lesson_plan_course_session_id','adm_mst_routine_lesson_plan_session.teacher_lesson_plan_course_session_id')->where('adm_mst_routine_lesson_plan_session.teacher_lesson_plan_course_session_id')->count();
-
+        $count = RoutineLessonPlanSession::join('adm_tran_teacher_lesson_plan_course_session as tlpcs','tlpcs.teacher_lesson_plan_course_session_id','adm_mst_routine_lesson_plan_session.teacher_lesson_plan_course_session_id')->where('adm_mst_routine_lesson_plan_session.teacher_lesson_plan_course_session_id',$teacher_lesson_plan_course_session_id)->count();
         if($count > 0)
         {
-          return response()->json(['status' => 'countfalse','error' => 'Please remove the associated plans before deleting this Lesson Plan.']);
+          return response()->json(['status' => 'countfalse','error' => 'This plan can be removed because routines are attache with this plan.']);
         }
 
         $data = LessonPlanCourseSession::findOrFail($teacher_lesson_plan_course_session_id);
