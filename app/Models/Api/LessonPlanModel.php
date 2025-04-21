@@ -474,7 +474,7 @@ class LessonPlanModel extends Model
     ];
   }
 
-  public Static function getLessonPlanReviewDetails($examinationLessonPlanId,$routineLessonPlanSessionId,$teacherLessonPlanCourseSessionId,$courseId)
+  public Static function getLessonPlanReviewDetails($examinationLessonPlanId,$teacherLessonPlanCourseSessionId,$courseId)
   {
     $lessonPlanExamReviewDetails = collect(DB::select("SELECT
         elp.examination_id,
