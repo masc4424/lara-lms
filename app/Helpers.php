@@ -142,15 +142,17 @@
                                
 
                                 
-                                ->where('asgn_exm.student_id', $rand_student_id, function($where) use($custom_param, $examination_id){
-                                    $where->where('elps.course_structure_content_session_id', $custom_param) 
-                                    //->Orwhere('adm_tran_examination.examination_id', $examination_id) 
-                                    ->Orwhere('elps.examination_lesson_plan_id', $custom_param) 
-                                    ->Orwhere('elps.examination_id', $examination_id);
+                                ->where('asgn_exm.student_id', $rand_student_id)
+                                ->where(function($query) use($custom_param, $examination_id) {
+                                    $query->where('elps.course_structure_content_session_id', $custom_param)
+                                        //->orWhere('adm_tran_examination.examination_id', $examination_id)
+                                        ->orWhere('elps.examination_lesson_plan_id', $custom_param)
+                                        ->orWhere('elps.examination_id', $examination_id);
                                 });
+
                                 
 
-								//->where('adm_tran_examination.examination_id', '=', $examination_id)
+								//->where('adm_tran_examination.examination_id', '=', $examination_id);
                                  
 
 
