@@ -75,7 +75,13 @@
                         <div class="d-flex justify-content-between">
                             <span class="badge btn bg-label-info mb-2">{{ $course->lesson_plan_count }} Plans</span>
                             <div class="d-flex justify-content-end gap-2">   
-                                <a href="javascript:void(0);" class="text-black"><i class="ti ti-trash"></i></a>
+
+                                <form class="course-lesson-form-delete mt-md-n1" id="form_delete_{{$course->teacher_lesson_plan_course_id}}" data-title="{{ $course->course_name }}" action="{{ route('teacher.lesson_plan.delete_course_lesson_plan',$course->teacher_lesson_plan_course_id) }}" method="post">
+                                 @csrf
+                                  <button type="submit" class="dropdown-item"><i class="ti ti-trash"></i></button>
+                                </form>
+
+
                             </div>
                         </div>
                         <h6 class="card-title">{{ $course->course_name }}</h6>
@@ -101,4 +107,8 @@
         @endforeach
     </div>
 @endif
+@endsection
+
+@section('scripts')
+  <script src='{{asset(theme."assets/page/teacher/course_lesson_plan_index.js")}}'></script>
 @endsection

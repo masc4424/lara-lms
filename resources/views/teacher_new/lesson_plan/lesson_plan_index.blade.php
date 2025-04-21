@@ -110,7 +110,13 @@
               </button>
             </form> -->
             @if(permissionCheck(['lesson_plan_delete','All Permission'])) 
-              <a href="javascript:void(0);" class="text-black"><i class="ti ti-trash"></i></a>
+
+                <form class="lesson-form-delete mt-md-n1" id="form_delete_{{$lesson->teacher_lesson_plan_course_session_id}}" data-title="{{ $lesson->module_title }}" action="{{ route('teacher.lesson_plan.delete_lesson_plan',$lesson->teacher_lesson_plan_course_session_id) }}" method="post">
+                 @csrf
+                  <button type="submit" class="dropdown-item"><i class="ti ti-trash"></i></button>
+                </form>
+
+
             @endif
           </div>
         </div>

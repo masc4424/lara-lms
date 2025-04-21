@@ -15,7 +15,7 @@
       <label for="c2" class="form-label">
         {{ __('adminstaticword.Upload') }} {{ __('adminstaticword.Image') }} <span class="text-danger">*</span>
       </label>
-      <input type="file" id="c2" class="form-control" name="file" required />
+      <input type="file" id="c2" class="form-control" name="file" accept=".jpg,.jpeg,.png" required />
     </div>
   </div>
 
