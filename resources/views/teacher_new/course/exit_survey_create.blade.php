@@ -128,9 +128,11 @@
                                         <input type="number" class="form-control" name="marks[]" id="marks{{ $index + 1 }}" value="{{ $answer->weightage }}">
                                     </div>
                                     <div class="col-auto">
+                                        @if($index >= 2)
                                         <button type="button" class="btn btn-link border-0 bg-label-secondary rounded-circle p-2 text-black remove-option">
                                             <i class="ti ti-x"></i>
                                         </button>
+                                        @endif
                                     </div>
                                 </div>
                             @endforeach

@@ -13,9 +13,11 @@ $(document).ready(function() {
                     <input type="number" class="form-control" name="marks[]" id="marks${optionCount}" value="${optionCount}" data-auto-value="true">
                 </div>
                 <div class="col-auto">
+                    ${optionCount > 2 ? `
                     <button type="button" class="btn btn-link border-0 bg-label-secondary rounded-circle p-2 text-black remove-option">
                         <i class="ti ti-x"></i>
                     </button>
+                    ` : ''}
                 </div>
             </div>
         `;
@@ -25,11 +27,11 @@ $(document).ready(function() {
     });
     
     $(document).on('click', '.remove-option', function() {
-        if ($('.option-row').length > 1) {
+        if ($('.option-row').length > 2) {
             $(this).closest('.option-row').remove();
             updateOptionNumbers();
         } else {
-            alert('You must have at least one answer option!');
+            alert('You must have at least two answer options!');
         }
     });
     
@@ -47,6 +49,17 @@ $(document).ready(function() {
             if (marksInput.data('auto-value') !== false) {
                 marksInput.val(optionNum);
             }
+            
+            const removeButtonContainer = $(this).find('.col-auto');
+            if (optionNum <= 2) {
+                removeButtonContainer.empty(); // Remove the button for first two options
+            } else if (removeButtonContainer.find('.remove-option').length === 0) {
+                removeButtonContainer.html(`
+                    <button type="button" class="btn btn-link border-0 bg-label-secondary rounded-circle p-2 text-black remove-option">
+                        <i class="ti ti-x"></i>
+                    </button>
+                `);
+            }
         });
     }
     
@@ -59,6 +72,13 @@ $(document).ready(function() {
             $(this).data('auto-value', true);
         } else {
             $(this).data('auto-value', false);
+        }
+    });
+    
+    $('.option-row').each(function(index) {
+        const removeButtonContainer = $(this).find('.col-auto');
+        if (index < 2) {
+            removeButtonContainer.empty(); // Remove buttons for first two options
         }
     });
     
