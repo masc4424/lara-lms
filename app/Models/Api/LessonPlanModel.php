@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 use Auth;
 use DB;
 
+use App\Helpers\ImageHelper;
+
 class LessonPlanModel extends Model
 {
   public Static function getAllLessonPlans($userId,$mstCoursesId,$courseId)
@@ -480,10 +482,15 @@ class LessonPlanModel extends Model
     {
       $lessonPlanExamReviewDetails = collect(DB::select("SELECT
         elp.examination_id,
+        elp.exam_type,
         e.name,
         eq.question_id,
         q.question_txt,
+        q.question_img,
+        q.question_hint_txt,
         q.question_type_id,
+        qt.name as question_type_name,
+        eq.weightage,
         qo.question_option_id,
         qo.option_value,
         qo.is_correct,
@@ -521,6 +528,9 @@ class LessonPlanModel extends Model
       JOIN adm_tran_question AS q
       ON
           q.question_id = eq.question_id
+      JOIN adm_mst_question_type AS qt 
+      ON 
+        q.question_type_id = qt.question_type_id
       JOIN(
           SELECT
               elp.examination_id,
@@ -585,10 +595,15 @@ class LessonPlanModel extends Model
     {
       $lessonPlanExamReviewDetails = collect(DB::select("SELECT
         elp.examination_id,
+        elp.exam_type,
         e.name,
         eq.question_id,
         q.question_txt,
+        q.question_img,
+        q.question_hint_txt,
         q.question_type_id,
+        qt.name as question_type_name,
+        eq.weightage,
         qo.question_option_id,
         qo.option_value,
         qo.is_correct,
@@ -620,6 +635,9 @@ class LessonPlanModel extends Model
       JOIN adm_tran_question AS q
       ON
           q.question_id = eq.question_id
+      JOIN adm_mst_question_type AS qt 
+      ON 
+        q.question_type_id = qt.question_type_id
       LEFT JOIN adm_tran_question_option AS qo
       ON
           qo.question_id = eq.question_id
@@ -691,30 +709,44 @@ class LessonPlanModel extends Model
 
     $grouped = $lessonPlanExamReviewDetails->groupBy('question_id')->map(function ($items, $questionId) {
       $first = $items->first();
-      return [
-          'questionId' => (int)$first->question_id,
-          'questionTitle' => (string)$first->question_txt,
-          'questionOptions' => $items->map(function ($item) {
-            return [
-                'optionId' => (int)$item->question_option_id,
-                'optionValue' => (string)$item->option_value,
-                'isCorrect' => ($item->is_correct == 'on' ? 'true' : 'false'),
-                'totalStudentChecked' => (int)$item->num_ans_ind_opt_student,
-                'percentage' => round($item->give_opt_percentage, 2),
-            ];
-          })->values(),
+      $examType = (string)$first->exam_type;
+
+      $question = [
+        'questionId' => (int)$first->question_id,
+        'questionTypeId' => (int)$first->question_type_id,
+        'questionType' => (string)$first->question_type_name,
+        'questionTitle' => (string)$first->question_txt,
+        'questionAudio' => ((!empty($first->question_img) && ImageHelper::file_exists_check('question_file/'.$first->question_img)) ? AWS_PATH_SHOW.'/question_file/'.$first->question_img : NULL),
+        'questionHint' => (string)$first->question_hint_txt,
+        'questionMarks' => $first->weightage
       ];
-      })->values();
-      return $lessonPlanExamReviewDetails->isEmpty() ? [] :
-      [
-        'examId' => (int)$lessonPlanExamReviewDetails->first()->examination_id ?? null,
-        'examTitle' => (string)$lessonPlanExamReviewDetails->first()->name,
-        'examStartTime' => (string)$lessonPlanExamReviewDetails->first()->start_time,
-        'examEndTime' => (string)$lessonPlanExamReviewDetails->first()->end_time,
-        'duration' => (string)$lessonPlanExamReviewDetails->first()->duration,
-        'totalStudents' => (int)$lessonPlanExamReviewDetails->first()->num_student,
-        'questions' => $grouped,
-      ];
+
+      if ($examType === 'q') {
+          $question['questionOptions'] = $items->map(function ($item) {
+              return [
+                  'optionId' => (int)$item->question_option_id,
+                  'optionValue' => (string)$item->option_value,
+                  'isCorrect' => ($item->is_correct === 'on' ? 'true' : 'false'),
+                  'totalStudentChecked' => (int)$item->num_ans_ind_opt_student,
+                  'percentage' => round($item->give_opt_percentage, 2),
+              ];
+          })->values();
+      }
+
+      return $question;
+
+    })->values();
+    return $lessonPlanExamReviewDetails->isEmpty() ? [] :
+    [
+      'examId' => (int)$lessonPlanExamReviewDetails->first()->examination_id ?? null,
+      'examType' => (string)$lessonPlanExamReviewDetails->first()->exam_type,
+      'examTitle' => (string)$lessonPlanExamReviewDetails->first()->name,
+      'examStartTime' => (string)$lessonPlanExamReviewDetails->first()->start_time,
+      'examEndTime' => (string)$lessonPlanExamReviewDetails->first()->end_time,
+      'duration' => (string)$lessonPlanExamReviewDetails->first()->duration,
+      'totalStudents' => (int)$lessonPlanExamReviewDetails->first()->num_student,
+      'questions' => $grouped,
+    ];
   }
 
 }
