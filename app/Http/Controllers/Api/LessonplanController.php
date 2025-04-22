@@ -271,6 +271,9 @@ class LessonplanController extends BaseController
     }
     else
     {
+      $clientId = Auth::User()->client_id;
+      $userId = Auth::User()->id;
+      $userType = Auth::user()->user_type;
       $examId = $request->get('examId');
       $examinationLessonPlanId = $request->get('examinationLessonPlanId');
       $classId = $request->get('classId');
@@ -280,7 +283,7 @@ class LessonplanController extends BaseController
       }
       $teacherLessonPlanCourseSessionId = $routineLessonPlanSession->teacher_lesson_plan_course_session_id;
       $courseId = $routineLessonPlanSession->course_id;
-      $getAllLessonPlan = LessonPlanModel::getLessonPlanReviewDetails($examinationLessonPlanId,$teacherLessonPlanCourseSessionId,$courseId);
+      $getAllLessonPlan = LessonPlanModel::getLessonPlanReviewDetails($userType,$examinationLessonPlanId,$teacherLessonPlanCourseSessionId,$courseId);
       return $this->sendResponse($getAllLessonPlan,'', 'object');
     }
   }
