@@ -412,55 +412,11 @@ class StudentController extends Controller
               'user_type' => 'student',
             ];
 
-           // API call to sync user data to central domain start
-            $lmsClientId = Auth::user()->client_id;
-
-            //dd($lmsClientId);
-
-            $client = new GuzzleHttp\Client();
-            $auth_client = Client::where('lms_client_id', $lmsClientId)
-                            ->where('type', 'r')
-                            ->where('reciever', 'central')
-                            ->where('app_type', 'rest_api')
-                            ->first();
-
-            // dd($auth_client);
-
-            $response = $client->post(CENTRAL_DOMAIN . '/api/arivoo-app/syncUserDataToCentralDomain', [
-              'headers' => [
-                  'Accept' => 'application/json',
-                  'Content-Type' => 'application/json',
-                  'x-api-key' => $auth_client->reciver_secret,
-              ],
-              'json' => [
-                'fname' => $insertData['fname'],
-                'mname' => $insertData['mname'],
-                'lname' => $insertData['lname'],
-                'dob' => $request->dob, // Send base64 string
-                'email' => $insertData['email'],
-                'mobile' => $insertData['mobile'],            
-                'user_type' => $insertData['user_type'],
-                'identification_number' => $insertData['identification_number'],
-                'gender_id' => $insertData['gender_id'],
-                'address' => $insertData['address'],
-                'country_id' => $insertData['country_id'],
-                'state_id' => $insertData['state_id'],
-                'city_id' => $insertData['city_id'],
-                'pin_code' => $insertData['pin_code'],
-                'raddress' => $insertData['raddress'],
-                'rcountry_id' => $insertData['rcountry_id'],
-                'rstate_id' => $insertData['rstate_id'],
-                'rcity_id' => $insertData['rcity_id'],
-                'rpin_code' => $insertData['rpin_code'],
-                'status' => $insertData['status'],
-                'verified' => $insertData['verified'],
-                'detail' => $insertData['detail'],
-              ],
-            ]);  
-
-            // dd($responseJson = json_decode($response->getBody()->getContents(), true));
-
-            // dd(json_decode($response->getBody(), true));
+            // API call to sync user data to central domain start
+            $response = User::syncUser($insertData); 
+            if ($response) {
+              User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
+            }
             // API call to sync user data to central domain end
 
             User::sendSingleOnboardEmail($mail_data);
@@ -745,6 +701,10 @@ class StudentController extends Controller
           $isUpdate = $user->where('id',$id)->update($insertData);
           $insertId = $id;
           
+          $insertData['email'] = $user->email;
+
+
+          
           $file_upload = ['status' => 1, 'msg'=> ''];
           if($request->file('user_img')) {
             $file = $request->file('user_img');
@@ -772,49 +732,14 @@ class StudentController extends Controller
           if($isUpdate)
           {
             
-          // API call to sync user data to central domain start
-          $lmsClientId = Auth::user()->client_id;
+            // API call to sync user data to central domain start
+            $insertData['user_type'] = 's';
 
-          //dd($lmsClientId);
+            $response = User::syncUser($insertData);
 
-          $client = new GuzzleHttp\Client();
-          $auth_client = Client::where('lms_client_id', $lmsClientId)
-                          ->where('type', 'r')
-                          ->where('reciever', 'central')
-                          ->where('app_type', 'rest_api')
-                          ->first();
-            //$auth_client = Client::find(2);
-            $response = $client->post(CENTRAL_DOMAIN . '/api/arivoo-app/syncUserDataToCentralDomain', [
-              'headers' => [
-                  'Accept' => 'application/json',
-                  'Content-Type' => 'application/json',
-                  'x-api-key' => $auth_client->reciver_secret,
-              ],
-              'json' => [
-                'fname' => $insertData['fname'],
-                'mname' => $insertData['mname'],
-                'lname' => $insertData['lname'],
-                'dob' => $request->dob, // Send base64 string
-                'mobile' => $insertData['mobile'] , 
-                'email' => $user->email,
-                'user_type' => $user->user_type,
-                'identification_number' => $insertData['identification_number'],
-                'gender_id' => $insertData['gender_id'],
-                'address' => $insertData['address'],
-                'country_id' => $insertData['country_id'],
-                'state_id' => $insertData['state_id'],
-                'city_id' => $insertData['city_id'],
-                'pin_code' => $insertData['pin_code'],
-                'raddress' => $insertData['raddress'],
-                'rcountry_id' => $insertData['rcountry_id'],
-                'rstate_id' => $insertData['rstate_id'],
-                'rcity_id' => $insertData['rcity_id'],
-                'rpin_code' => $insertData['rpin_code'],
-                'status' => $insertData['status'],
-                'verified' => $insertData['verified'],
-                'detail' => $insertData['detail'], 
-              ],
-            ]);  
+            if ($response) {
+              User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
+            }
             // API call to sync user data to central domain end
 
             ActivityLog::create_activity_log('update', 'User', $insertId);          

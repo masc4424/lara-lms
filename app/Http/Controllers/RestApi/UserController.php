@@ -65,8 +65,8 @@ class UserController extends BaseController
 	            'rcity_id' => $request->rcity_id,
 	            'rpin_code' => $request->rpin_code,
 	            'client_id' => $lmsClientId,
-	            'status' => $request->has('status') ? 1 : 0,
-	            'verified' => $request->has('verified') ? 1 : 0,
+	            'status' => $request->status,
+	            'verified' => $request->verified,
 	            'detail' => $request->detail,
 	            'user_type' => $request->user_type,
 	        ];
