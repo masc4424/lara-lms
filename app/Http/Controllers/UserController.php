@@ -2000,6 +2000,85 @@ class UserController extends Controller
     }
   }
 
+  public function student_academic_details(Request $request)
+  {
+    if($request->ajax())
+      {
+        try
+        {
+          $program_details = ProgramStudentModel::Join('users as u','u.id','adm_tran_program_student.user_id')
+          ->leftJoin('adm_mst_university_program as program','program.university_program_id','=','adm_tran_program_student.university_program_id')
+
+          ->leftJoin('adm_mst_section as school','school.section_id','=','adm_tran_program_student.section_id')
+
+          ->leftJoin('adm_mst_section as section','section.section_id','=','adm_tran_program_student.section_id_2')
+
+          ->leftJoin('adm_mst_section as stream','stream.section_id','=','adm_tran_program_student.section_id_3')
+
+          ->select('adm_tran_program_student.program_student_id','adm_tran_program_student.roll_no','program.name as program_name','school.name as school_type','section.name as section_name','stream.name as stream_name')
+          ->where('adm_tran_program_student.user_id', '=' , Auth::user()->id)
+          ->where('adm_tran_program_student.client_id', '=' , Auth::User()->client_id)
+          ->get();
+
+          return DataTables::of($program_details)
+          ->addIndexColumn()
+          ->addColumn('action', function($row){
+            $btn = '';
+                  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('student.program_details_update',$row->program_student_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Details').'"><i class="text-primary ti ti-pencil"></i></a>';
+            return $btn;
+          })
+          ->rawColumns(['action'])
+          ->make(true);
+          
+        }
+        catch(Exception $e)
+        {
+          return null;
+        }
+      }
+      else
+      {
+      $id = Auth::user()->id;
+      $this->data['user_type'] = Auth::User()->user_type;
+      $user = User::leftJoin('allcountry as conloc','conloc.id','users.country_id')
+                  ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
+                  ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
+                  ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
+                  ->leftJoin('adm_mst_program as p','p.program_id','ps.program_id')
+                  ->leftJoin('adm_trn_term as t',function($join){
+                      $join->on('t.term_id','=','ps.term_id')
+                          ->where('t.is_active','y');
+                  })
+                  ->where('users.id',$id);
+      if(Auth::User()->user_type=='s' && Auth::User()->suppot_user_type!='c')
+      {
+        $user = $user->where('ps.is_active','y');
+      }  
+      $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name')
+                    ->first();
+
+      $account_role = AcademicStructureUserRoleModel::join('roles','roles.id','adm_trn_academic_structure_user_role.role_id')
+                                                  ->leftJoin('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'roles.client_role_id')
+                                                  ->where('adm_trn_academic_structure_user_role.user_id', $id)
+                                                  ->pluck('cr.role_name');
+      $this->data['roles'] = 'N/A';
+      if($account_role) {
+        $this->data['roles'] = implode(', ', $account_role->toArray());
+      }
+      
+      $this->data['row'] = $user;
+      $this->data['title'] = $user->full_name;
+      $this->data['is_student'] = ($this->data['row']->user_type == 's') ? true : false;
+      $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
+      if($this->data['row']->user_type=='s') {
+        $this->data['route_list'] = route('user.my_profile');
+        $this->data['parent_title'] = __('adminstaticword.Student');
+        $this->data['profile_leftbar'] = view(view_student.'.user.profile_leftbar', $this->data)->render();
+        return view(view_student.'.user.student_academic_details',$this->data);
+      }
+    }
+  }
+
   public function export_criteria(Request $request)
   {
     $this->data['columns'] = [
