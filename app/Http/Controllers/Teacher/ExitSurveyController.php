@@ -367,7 +367,8 @@ public function settings(Request $request, $id)
   // }
     
     public function view_response(Request $request, $id)
-{
+    {
+
     $course_survey_headerModel = CourseSurveyHeaderModel::findOrFail($id);
     
     $surveyResults = CourseSurvey::survey_result($course_survey_headerModel->course_survey_id);
