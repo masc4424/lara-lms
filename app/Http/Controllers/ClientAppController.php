@@ -93,6 +93,9 @@ class ClientAppController extends Controller
         // Update the client record to include your custom LMS client ID
         $client->update([
             'lms_client_id' => $lmsClientId,
+            'app_type' => 'sso',
+            'type' => 's',
+            'user_type' => 'd',
         ]);
     
         return response()->json([
