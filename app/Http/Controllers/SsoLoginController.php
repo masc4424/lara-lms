@@ -28,7 +28,7 @@ class SsoLoginController extends Controller
 
             // Get domain from adm_mst_client table
             $clientDomain = DB::table('adm_mst_client')
-            ->where('id', $user->client_id)
+            ->where('client_id', $user->client_id)
             ->value('domain');
     
             // Prepare user data for encryption
