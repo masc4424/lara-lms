@@ -1,186 +1,240 @@
 BEGIN
-
-drop table if exists temp_mc_info;
-CREATE TEMPORARY TABLE temp_mc_info
-
-select 
-
-t1.*,
-t2.course_id,
-t2.teacher_id,
-t2.routine_header_section_id,
-t2.section_id,
-t2.id as student_user_id
-
-from
-(
-
  
  
- /*Select exam liist*/
- SELECT
-    rlps.routine_lesson_plan_session_id,
-    rlps.teacher_lesson_plan_course_session_id,
-    elp.examination_lesson_plan_id,
-    rlps.routine_id,
-    rlps.client_id,
-    rlps.created_by,
-    rlps.partial_status,
-    tlpcs.teacher_lesson_plan_course_id,
-    tlpcs.lesson_plan_id,
-    elp.examination_id,
-    elp.pop_quiz_order_number,
-    elp.exam_type,
-    elp.validity_type,
-    elp.validity as duration, 
-    NOW() AS start_time,
-    CASE 
-        WHEN elp.validity_type = 'd' THEN NOW() + INTERVAL elp.validity DAY
-        WHEN elp.validity_type = 'h' THEN NOW() + INTERVAL elp.validity HOUR
-        WHEN elp.validity_type = 'm' THEN NOW() + INTERVAL elp.validity MINUTE
-        ELSE NOW() + INTERVAL elp.validity SECOND
-    END AS end_time
 
+/*create question*/
+
+INSERT INTO `adm_tran_question`(
+    `question_type_id`,
+    `question_type_label_id`,
+    `question_txt`,
+    `client_id`,
+    `created_by`,
+    `course_survey_question_id`
+)
+SELECT
+    13 as question_type_id
+    ,0 as question_type_label_id
+    ,csq.question
+    ,cs.client_id
+    ,cs.created_by
+    ,csq.course_survey_question_id
+    
 FROM
-    `adm_mst_routine_lesson_plan_session` AS rlps
-JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs
-ON
-    tlpcs.teacher_lesson_plan_course_session_id = rlps.teacher_lesson_plan_course_session_id AND tlpcs.is_active = 'y'
-JOIN adm_mst_examination_lesson_plan AS elp
-ON
-    elp.lesson_plan_id = tlpcs.lesson_plan_id
-JOIN adm_tran_examination as e on e.examination_id = elp.examination_id 
-JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id = e.exam_configuration_id
+    adm_tran_course_survey_header as csh
+    join `adm_tran_course_survey` AS cs on cs.course_survey_id = csh.course_survey_id
+    JOIN adm_tran_course_survey_question as csq on csq.course_survey_id = cs.course_survey_id
+    left join adm_tran_question as q on q.course_survey_question_id = csq.course_survey_question_id
+     
 WHERE
-    rlps.is_active = 'y' AND rlps.routine_lesson_plan_session_id = var_routine_lesson_plan_session_id and if(var_exam_type ='q',elp.exam_type = 'q',elp.exam_type = 'a')
-    and if(var_exam_id > 0 ,e.examination_id=var_exam_id,1=1)
-) as t1
-
-join(
+    q.question_id is null and csh.course_survey_header_id = var_course_survey_header_id;
 
 
 
-/*Select routine student data*/
+/*create question option*/
+INSERT INTO `adm_tran_question_option`(
+    `option_sequence`,
+    `question_id`,
+    `course_survey_answer_id`,
+    `option_value`,
+    `is_correct`,
+    `created_by`
+)
 
 SELECT
-    rlps.routine_lesson_plan_session_id,
-    rlps.teacher_lesson_plan_course_session_id,
-    rlps.routine_id,
-    rlps.partial_status,
-    r.course_id,
-    r.user_id as teacher_id,
-    rhs.routine_header_section_id,
-    rhs.section_id,
-   u.id
- 
+    csa.ordering as option_sequence 
+    ,q.question_id
+    ,csa.course_survey_answer_id
+    ,csa.answer as option_value
+    ,'on' as is_correct
+    ,cs.created_by     
 FROM
-    `adm_mst_routine_lesson_plan_session` AS rlps
-    JOIN adm_tran_routine as r on r.routine_id = rlps.routine_id
-    JOIN adm_tran_routine_header as rh on rh.routine_header_id = r.routine_header_id
-    JOIN adm_tran_routine_header_section as rhs ON rhs.routine_header_id= rh.routine_header_id
-   JOIN adm_tran_course_student as cs on cs.course_id = r.course_id and cs.section_id = rhs.section_id
-    JOIN users as u on u.id = cs.user_id and u.status = 1
-     and u.is_deleted = 'n'
+    adm_tran_course_survey_header as csh
+    join `adm_tran_course_survey` AS cs on cs.course_survey_id = csh.course_survey_id
+    JOIN adm_tran_course_survey_question as csq on csq.course_survey_id = cs.course_survey_id
+    JOIN adm_tran_question as q on q.course_survey_question_id = csq.course_survey_question_id
+    JOIN adm_tran_course_survey_answer as csa on csa.course_survey_id = csq.course_survey_id
+    left JOIN adm_tran_question_option qo on qo.question_id = q.question_id and qo.course_survey_answer_id = csa.course_survey_answer_id
+     
 WHERE
-    rlps.is_active = 'y' AND rlps.routine_lesson_plan_session_id = var_routine_lesson_plan_session_id
+    csh.course_survey_header_id = var_course_survey_header_id and qo.question_option_id is null ORDER BY q.question_id,csa.ordering ASC;    
 
 
 
-) as t2 on 1=1;
+
+/*Intert tagging table data*/
+INSERT INTO `adm_tran_question_tagging`(
+    `courses_id`,
+    `question_difficulty_id`,
+    `question_id`,
+    `created_by`
+)
+SELECT
+    csh.course_id,
+    1 AS question_difficulty_id,
+    q.question_id,
+    cs.created_by
+FROM
+    adm_tran_course_survey_header as csh
+join `adm_tran_course_survey` AS cs on cs.course_survey_id = csh.course_survey_id
+JOIN adm_tran_course_survey_question AS csq
+ON
+    csq.course_survey_id = cs.course_survey_id
+JOIN adm_tran_question AS q
+ON
+    q.course_survey_question_id = csq.course_survey_question_id
+LEFT JOIN adm_tran_question_tagging as qt on qt.question_id = q.question_id    
+WHERE
+    csh.course_survey_header_id = var_course_survey_header_id and qt.question_tagging_id is null;
 
 
 
-INSERT INTO `adm_tran_examination_lesson_plan_schedule`
-( `examination_lesson_plan_id`,
-    `routine_lesson_plan_session_id`,
+
+/*create exam*/
+
+ INSERT INTO `adm_tran_examination`(
+    `examination_name_id`,
+    `exam_configuration_id`,
+    `exam_type`,
+    `exam_method`,
+    `set_name_id`,
+    `name`,
+    `course_survey_id`,
+    `client_id`,
+    `created_by`
+)
+
+select t1.* FROM(
+SELECT
+    1 as examination_name_id,
+    ec.examination_configuration_id as exam_configuration_id,
+    'q' as 'exam_type',
+    'on' as exam_method,
+    0 as set_name_id,
+    CONCAT(
+        'survey-',
+        (COUNT(cs.`course_survey_id`) +1)
+    ) AS exam_name,
+    cs.course_survey_id,
+     cs.client_id,
+     cs.created_by
+FROM
+    adm_tran_course_survey_header as csh
+    join `adm_tran_course_survey` AS cs on cs.course_survey_id = csh.course_survey_id
+    JOIN adm_mst_examination_configuration as ec on 1=1 and ec.is_default = 'y' AND ec.client_id = 1
+WHERE
+    csh.course_survey_header_id = var_course_survey_header_id
+    ) as t1
+     LEFT JOIN adm_tran_examination as e on e.course_survey_id = t1.course_survey_id
+     WHERE e.course_survey_id is null; 
+
+
+/*create exam question*/
+
+
+INSERT INTO `adm_tran_examination_question`(
+    `examination_configuration_details_id`,
+    `examination_id`,
+    `question_id`,
+    weightage,
+    `client_id`,
+    `created_by`
+)
+SELECT
+    ecd.examination_configuration_details_id
+    ,e.examination_id
+    ,q.question_id
+    ,0 as weightage
+    ,e.client_id
+    ,e.created_by
+FROM
+    adm_tran_course_survey_header as csh
+join `adm_tran_course_survey` AS cs on cs.course_survey_id = csh.course_survey_id
+JOIN adm_tran_examination AS e
+ON
+    e.course_survey_id = cs.course_survey_id
+JOIN adm_mst_examination_configuration_details as ecd on ecd.examination_configuration_id = e.exam_configuration_id
+JOIN adm_tran_course_survey_question as csq on csq.course_survey_id = cs.course_survey_id
+JOIN adm_tran_question as q on q.course_survey_question_id= csq.course_survey_question_id
+
+LEFT JOIN adm_tran_examination_question as eq on eq.examination_id= e.examination_id and eq.question_id=q.question_id
+WHERE
+    csh.course_survey_header_id = var_course_survey_header_id 
+    and eq.examination_question_id is null;     
+
+
+/*map exam survey*/
+
+INSERT INTO `adm_mst_survey_exam`(
+    `examination_id`,
+    `course_survey_id`,
+    `client_id`,
+    `created_by`
+)
+SELECT
+    e.examination_id,
+    cs.course_survey_id,
+    cs.client_id,
+    cs.created_by
+FROM
+    adm_tran_course_survey_header as csh
+join `adm_tran_course_survey` AS cs on cs.course_survey_id = csh.course_survey_id
+JOIN adm_tran_examination AS e
+ON
+    cs.course_survey_id = e.course_survey_id
+LEFT JOIN adm_mst_survey_exam AS se
+ON
+    se.course_survey_id = cs.course_survey_id AND se.examination_id = e.examination_id
+WHERE
+    csh.course_survey_header_id = var_course_survey_header_id AND se.survey_exam_id IS NULL;
+
+/*shedule create*/
+
+
+INSERT INTO `adm_tran_examination_lesson_plan_schedule`(
+    `course_survey_header_id`,
     `start_time`,
-    `duration`,
     `end_time`,
     `created_by`,
-    `client_id`)
-SELECT
-    ti.`examination_lesson_plan_id`,
-    ti.`routine_lesson_plan_session_id`,
-    ti.`start_time`,
-    ti.`duration`,
-    ti.`end_time`,
-    ti.`created_by`,
-    ti.`client_id`
-FROM
-    temp_mc_info as ti
-    left JOIN adm_tran_examination_lesson_plan_schedule as elps
-     on ti.examination_lesson_plan_id = elps.examination_lesson_plan_id
-     and  elps.routine_lesson_plan_session_id = ti.routine_lesson_plan_session_id 
-    where elps.examination_lesson_plan_schedule_id is null
-    GROUP BY
-    ti.routine_lesson_plan_session_id,ti.examination_lesson_plan_id;
-
-
-/*student map to exam adm_tran_assign_exam_student*/
-
-INSERT INTO `adm_tran_assign_exam_student`
-(examination_id,student_id,routine_lesson_plan_session_id
-,client_id,created_by)
-select 
-    ti.`examination_id`,
-    ti.student_user_id as student_id,
-    ti.`routine_lesson_plan_session_id`,
-    ti.client_id,
-    ti.created_by
-from temp_mc_info as ti
-left JOIN adm_tran_assign_exam_student as aes 
- on ti.examination_id = aes.examination_id
- and ti.student_user_id = aes.student_id
- and ti.routine_lesson_plan_session_id = aes.routine_lesson_plan_session_id
- where aes.assign_exam_student_id is null;
-
-
-
- /*Assign exam teacher*/
- INSERT into adm_tran_assign_exam_teacher(
-examination_id,
-teacher_id,
-routine_lesson_plan_session_id,
-client_id,
-created_by
+    `client_id`
 )
-select 
-    ti.`examination_id`,
-    ti.teacher_id as teacher_id,
-    ti.`routine_lesson_plan_session_id`,
-    ti.client_id,
-    ti.created_by
-from temp_mc_info as ti
-left JOIN adm_tran_assign_exam_teacher as aet 
- on ti.examination_id = aet.examination_id
- and ti.teacher_id = aet.teacher_id
- and ti.routine_lesson_plan_session_id = aet.routine_lesson_plan_session_id
- where aet.assign_exam_teacher_id is null
- group by ti.routine_lesson_plan_session_id,ti.examination_id,ti.teacher_id;
+
+SELECT
+    csh.course_survey_header_id
+    ,css.start_time
+    ,css.end_time
+    ,csh.created_by
+    ,csh.client_id
     
+FROM
+    `adm_tran_course_survey_header` as csh
+    JOIN adm_tran_course_survey_settings as css on csh.course_survey_header_id = css.course_survey_header_id
+    LEFT JOIN adm_tran_examination_lesson_plan_schedule as elps on elps.course_survey_header_id =csh.course_survey_header_id
+   where csh.course_survey_header_id = var_course_survey_header_id and elps.examination_lesson_plan_schedule_id is null;
 
- /*Assign teacher student map*/
+/*assign exam to student*/
+INSERT INTO `adm_tran_assign_exam_student`(
+  
+    `examination_id`,
+    `student_id`,
+    `client_id`,
+    `created_by`,
+    `course_survey_header_id`
+)
 
-INSERT into adm_tran_assign_exam_teacher_student(
-    examination_id,
-    assign_exam_teacher__id,
-    assign_exam_student_id,
-    client_id,
-    created_by
+SELECT
+    se.examination_id
+    ,cs.user_id
+    ,csh.client_id
+    ,csh.created_by
+    ,csh.course_survey_header_id
+FROM
+    `adm_tran_course_survey_header` as csh
+    JOIN adm_mst_survey_exam as se on se.course_survey_id =csh.course_survey_id
+    JOIN adm_tran_course_student as cs on cs.course_id = csh.course_id
+    LEFT JOIN adm_tran_assign_exam_student as aes on aes.course_survey_header_id = csh.course_survey_header_id and aes.student_id = cs.user_id
+WHERE
+    csh.course_survey_header_id = var_course_survey_header_id and aes.assign_exam_student_id is null;
 
-    )
-select 
-    ti.`examination_id`,
-    ti.teacher_id as teacher_id,
-    ti.`student_user_id` as assign_exam_student_id,
-    ti.client_id,
-    ti.created_by
-from temp_mc_info as ti
-left JOIN adm_tran_assign_exam_teacher_student as aets 
- on ti.examination_id = aets.examination_id
- and ti.teacher_id = aets.assign_exam_teacher__id
- and ti.student_user_id = aets.assign_exam_student_id
- where aets.assign_exam_teacher_student_id is null;
- 
- 
+
 END

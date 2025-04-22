@@ -31,6 +31,7 @@ use App\Models\PollContentModel;
 use DataTables;
 use Validator;
 use App\Models\ActivityLog;
+use APP\Models\CourseSurveyHeaderModel;
 
 use App\Helpers\ImageHelper;
 
@@ -39,15 +40,27 @@ class ExitSurveyController extends Controller
 
     public function create(Request $request, $id)
     {
-        $survey = CourseSurvey::where('course_id', $id)->first();
-        if (!$survey) {
+        $course_survey_headerModel = CourseSurveyHeaderModel::where('course_id', $id)->('is_contain_specific','n')->first();
+        if (!$course_survey_headerModel) 
+        {
+
+            /*Insert survey data*/
             $survey = new CourseSurvey();
-            $survey->course_id = $id;
             $survey->client_id = Auth::user()->client_id;
             $survey->is_active = 1;
             $survey->created_by = Auth::user()->id;
             $survey->save();
+
+            $course_survey_headerModel = new CourseSurveyHeaderModel();
+
+            $course_survey_headerModel->course_id = $id;
+            $course_survey_headerModel->course_survey_id = $survey->course_survey_id;
+            $course_survey_headerModel->client_id = Auth::user()->client_id;
+            $course_survey_headerModel->is_active = 1;
+            $course_survey_headerModel->created_by = Auth::user()->id;
+            $course_survey_headerModel->save();
         }
+
 
         if ($request->isMethod('post')) {
             $validator = Validator::make($request->all(), [
