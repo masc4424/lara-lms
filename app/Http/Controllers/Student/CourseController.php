@@ -168,6 +168,8 @@ class CourseController extends Controller
         $join->on('cu.course_id', '=', 'courses.id')
              ->on('course_students.section_id', '=', 'cu.section_id');
     })
+    ->leftJoin('adm_tran_course_survey_header as chs', 'chs.course_id','courses.id')
+    ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', 'elps.course_survey_header_id','chs.course_survey_header_id')
     ->leftJoin('adm_mst_program as p', 'p.program_id', '=', 'ps.program_id')
 
     ->leftJoin('users as u', 'cu.user_id', '=', 'u.id')
@@ -179,6 +181,8 @@ class CourseController extends Controller
         'adm_trn_term.term_name',
         'p.name as semester_name',
         'up.name as program_name',
+        'elps.start_time',
+        'elps.end_time',
         DB::raw("GROUP_CONCAT(DISTINCT CONCAT(u.id, '-', u.full_name, '-', IF(u.user_img, u.user_img, 'df.png'))) AS instructors"),
        
         

@@ -118,9 +118,13 @@ class ExitSurveyController extends Controller
         $hasAnswers = $answers->count() > 0;
         $hasQuestions = CourseSurveyQuestion::where('course_survey_id', $course_survey_headerModel->course_survey_id)->count() > 0;
         
+        $course = Course::find($id);
+        $courseName = $course->title;
         $this->data['survey'] = $survey;
         $this->data['answers'] = $answers;
         $this->data['course_survey_headerModel'] = $course_survey_headerModel;
+        $this->data['courseName'] = $courseName;
+        // dd($this->data['courseName']);
 
         $this->data['wizardSteps'] = [
             'answers' => [
@@ -231,11 +235,13 @@ class ExitSurveyController extends Controller
     }
 
     $hasQuestions = $questions->count() > 0;
-    
+    $course = Course::findOrFail($course_survey_headerModel->course_id);
+    $this->data['course'] = $course;
     $this->data['co_list'] = QuestionTaggingModel::getQuestionCoTagging();
     $this->data['survey'] = $survey;
     $this->data['questions'] = $questions;
     $this->data['course_survey_headerModel'] = $course_survey_headerModel;
+   
     $this->data['wizardSteps'] = [
         'answers' => [
             'active' => false,
@@ -314,7 +320,7 @@ public function settings(Request $request, $id)
             DB::commit();
             DB::select('CALL prepare_exam_through_course_survey(?,?)', [$course_survey_headerModel->course_survey_header_id,0]);
             
-            return redirect()->route('teacher.course.exit_survey_settings', $course_survey_headerModel->course_survey_header_id)
+            return redirect()->route('teacher.course.index')
                 ->with('success', 'Survey settings saved successfully!');
                 
         } catch (\Throwable $e) {
@@ -331,11 +337,14 @@ public function settings(Request $request, $id)
 
     
     $hasAnswers = CourseSurveyAnswer::where('course_survey_id', $course_survey_headerModel->course_survey_id)->count() > 0;
+
+    $course = Course::findOrFail($course_survey_headerModel->course_id);
+    $this->data['course'] = $course;
     
     $this->data['survey'] = $survey;
     $this->data['row'] = $settings;
     $this->data['course_survey_headerModel'] = $course_survey_headerModel;
-
+   
     $this->data['wizardSteps'] = [
         'answers' => [
             'active' => false,
@@ -363,11 +372,6 @@ public function settings(Request $request, $id)
   	return view(view_teacher.'.course.exit_survey_hide_response');
   }
 
-  // public function view_response(Request $request, $id)
-  // {
-  //   $this->data['survey'] = $survey_result = CourseSurvey::survey_result($id);
-  // 	return view(view_teacher.'.course.exit_survey_view_response', $this->data);
-  // }
     
     public function view_response(Request $request, $id)
 {
@@ -403,7 +407,10 @@ public function settings(Request $request, $id)
         ->where('is_active', 1)
         ->orderBy('ordering')
         ->get();
-    
+
+    $course = Course::findOrFail($course_survey_headerModel->course_id);
+    $this->data['course'] = $course;
+ 
     $this->data['survey'] = $surveyResults; // Keep the existing behavior
     $this->data['questions'] = $questions;
     $this->data['possibleAnswers'] = $possibleAnswers;
@@ -432,7 +439,8 @@ public function preview(Request $request, $id)
             ->pluck('co_id')
             ->toArray();
     }
-
+    $course = Course::findOrFail($course_survey_headerModel->course_id);
+    $this->data['course'] = $course;
     $this->data['survey'] = $survey;
     $this->data['answers'] = $answers;
     $this->data['questions'] = $questions;

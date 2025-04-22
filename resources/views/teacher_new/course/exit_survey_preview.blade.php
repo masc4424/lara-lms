@@ -42,7 +42,7 @@
             @endif
         </span>
     </span>  
-    <p class="px-3 ms-4"><small>Exit Survey ( Media and Communication )</small></p>
+    <p class="px-3 ms-4"><small>Exit Survey ( {{ $course->title }}  )</small></p>
 </div>
 @if(count($questions) > 0)
     <div class="card border-1">

@@ -33,7 +33,7 @@
         </span>
  
     </span>  
-    <p class="px-3 ms-4">Media & Communication  &bull;  <small class="text-success"><b>Submitted</b></small> </p>
+    <p class="px-3 ms-4">{{ $course_title }}  &bull;  <small class="text-success"><b>Submitted</b></small> </p>
 </div>
 <div class="card text-center mt-3">
     <div class="card-body d-flex flex-column align-items-center justify-content-center pb-2">

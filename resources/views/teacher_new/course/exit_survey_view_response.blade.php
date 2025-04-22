@@ -63,7 +63,7 @@
             </a>
         </span>
     </span>  
-    <p class="px-3 ms-4">Media & Communication  &bull;  <small>Expiring in 3 days</small> </p>
+    <p class="px-3 ms-4">{{ $course->title }}   &bull;  <small>Expiring in 3 days</small> </p>
 </div>
 
 <!-- Doughnut Chart View (Initially shown) -->
