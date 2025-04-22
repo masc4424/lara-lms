@@ -9,7 +9,6 @@ use Illuminate\Support\Facades\URL;
 use Laravel\Passport\Client;
 use DB;
 use Validator;
-use Carbon\Carbon;
 use App\User;
 use Hash;
 
@@ -52,7 +51,7 @@ class UserController extends BaseController
 	            'lname' => $request->lname,
 	            'full_name' => trim($request->fname . ($request->mname ? ' ' . $request->mname : '') . ($request->lname ? ' ' . $request->lname : '')),
 	            'mobile' => $request->mobile,
-	            'dob' => Carbon::createFromFormat('d-m-Y', $request->dob)->format('Y-m-d'),
+	            'dob' => $request->dob,
 	            'gender_id' => $request->gender_id,
 	            'address' => $request->address,
 	            'country_id' => $request->country_id,

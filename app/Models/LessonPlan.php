@@ -277,7 +277,7 @@ class LessonPlan extends Model
             $questions[$questionMap[$questionId]]['option'][] = [
                 'option_id' => $row->question_option_id,
                 'option' => strip_tags( $row->option_value),
-                'option_attemp_percentage' => (float) $row->give_opt_percentage
+                'option_attemp_percentage' => round((float) $row->give_opt_percentage, 2),
             ];
         }
 
