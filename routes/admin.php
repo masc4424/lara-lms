@@ -860,10 +860,10 @@ Route::middleware(['ip_block'])->group(function () {
                         Route::any('/update','ExamSetupController@schedule_exam_update')->name('exam_setup.schedule_exam.update');
                     });
 
-                    Route::any('/result-process/{examination_id}','ExamSetupController@resultProcess')->name('exam_setup.resultProcess');
+                    Route::any('/result-process/{examination_id}/{elp_schedule_id?}','ExamSetupController@resultProcess')->name('exam_setup.resultProcess');
 
 
-                    Route::any('/result-re-process/{examination_id}','ExamSetupController@resultReProcess')->name('exam_setup.resultReProcess');
+                    Route::any('/result-re-process/{examination_id}/{elp_schedule_id?}','ExamSetupController@resultReProcess')->name('exam_setup.resultReProcess');
                     
                     //Route::any('/publish-exam','ExamSetupController@publishExamAjax')->name('exam_setup.publishExam');
                     Route::prefix('publish-exam')->group(function (){

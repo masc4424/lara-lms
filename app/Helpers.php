@@ -97,7 +97,7 @@
                                     elps.course_structure_content_session_id,
                                     adm_tran_examination.exam_type,
                                     adm_tran_examination.result_publish_type,
-                                    adm_tran_examination.result_process_status,
+                                    elps.result_process_status,
                                     CASE WHEN (elps.start_time > '".$current_datetime."') THEN 'upcoming'
                                     WHEN('".$current_datetime."' BETWEEN elps.start_time AND elps.end_time) THEN 'yet_to_start'
                                     WHEN(elps.start_time < '".$current_datetime."' AND COUNT(asgn_exm.assign_exam_student_id) > 0) THEN 'completed'
@@ -159,7 +159,7 @@
 		$sql_obj = $sql_obj->selectRaw("adm_tran_examination.examination_id, adm_tran_examination.exam_configuration_id, adm_tran_examination.name as exam_name, elps.start_time, adm_tran_examination.have_grace_time, adm_tran_examination.grace_time, elps.end_time, adm_tran_examination.is_fixed_end_time, adm_tran_examination.instruction, adm_tran_examination.result_publish_type, adm_tran_examination.publish_time, asgn_exm.assign_exam_student_id,asgn_exm.start_time as exam_start_time, asgn_exm.is_paused, COALESCE(asgn_exm.time_elapsed,0), asgn_exm.end_at as exam_end_at,
 		IFNULL(adm_tran_examination.duration,TIMESTAMPDIFF(minute, elps.start_time, elps.end_time)) as duration,
 		IF(adm_tran_examination.duration, least((adm_tran_examination.duration-COALESCE(asgn_exm.total_time_elapsed,0)), TIMESTAMPDIFF(minute, '".$current_datetime."', elps.end_time)), (TIMESTAMPDIFF(minute, '".$current_datetime."', elps.end_time) - COALESCE(asgn_exm.total_time_elapsed,0))) as duration_pending,
-		adm_mst_examination_name.name,adm_tran_examination.exam_type,exm_config.total_marks,adm_tran_examination.result_process_status,exm_config.exam_review_by_student");
+		adm_mst_examination_name.name,adm_tran_examination.exam_type,exm_config.total_marks,elps.result_process_status,exm_config.exam_review_by_student");
 
 		$sql_obj = $sql_obj->selectRaw(
         "CASE 
@@ -549,7 +549,7 @@ function getLessonPlanexaminationStateForStudent($examination_id, $examination_l
     $sql_obj = $sql_obj->selectRaw("adm_tran_examination.examination_id, adm_tran_examination.exam_configuration_id, adm_tran_examination.name as exam_name, elps.start_time, adm_tran_examination.have_grace_time, adm_tran_examination.grace_time, elps.end_time, adm_tran_examination.is_fixed_end_time, adm_tran_examination.instruction, adm_tran_examination.result_publish_type, adm_tran_examination.publish_time, asgn_exm.assign_exam_student_id,asgn_exm.start_time as exam_start_time, asgn_exm.is_paused, COALESCE(asgn_exm.time_elapsed,0), asgn_exm.end_at as exam_end_at,
     IFNULL(adm_tran_examination.duration,TIMESTAMPDIFF(minute, elps.start_time, elps.end_time)) as duration,
     IF(adm_tran_examination.duration, least((adm_tran_examination.duration-COALESCE(asgn_exm.total_time_elapsed,0)), TIMESTAMPDIFF(minute, '".$current_datetime."', elps.end_time)), (TIMESTAMPDIFF(minute, '".$current_datetime."', elps.end_time) - COALESCE(asgn_exm.total_time_elapsed,0))) as duration_pending,
-    adm_mst_examination_name.name,adm_tran_examination.exam_type,exm_config.total_marks,adm_tran_examination.result_process_status,exm_config.exam_review_by_student");
+    adm_mst_examination_name.name,adm_tran_examination.exam_type,exm_config.total_marks,elps.result_process_status,exm_config.exam_review_by_student");
 
     $sql_obj = $sql_obj->selectRaw("CASE WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND adm_tran_examination.grace_time IS NULL AND '".$current_datetime."' BETWEEN elps.start_time AND elps.end_time) THEN 'yet_to_start'
     WHEN(asgn_exm.start_time IS NOT NULL AND asgn_exm.end_at IS NULL AND adm_tran_examination.grace_time IS NULL AND '".$current_datetime."' BETWEEN elps.start_time AND elps.end_time) THEN 'resume_exam'
