@@ -19,8 +19,10 @@ use App\Mail\WelcomeOnboard;
 use App\Setting;
 use Carbon\Carbon;
 use DB;
-
-
+use Hash;
+use GuzzleHttp;
+use Laravel\Passport\Client;
+use Illuminate\Support\Facades\Log;
 
 
 
@@ -438,8 +440,45 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     
+    public static function syncUser(array $data)
+    {
+      $lmsClientId = Auth::user()->client_id;
 
+      $client = new GuzzleHttp\Client();
 
-     
+      $auth_client = Client::where('lms_client_id', $lmsClientId)
+                      ->where('type', 'r')
+                      ->where('reciever', 'central')
+                      ->where('app_type', 'rest_api')
+                      ->first();
+
+      $response = $client->post(CENTRAL_DOMAIN . '/api/arivoo-app/syncUserDataToCentralDomain', [
+        'headers' => [
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+          'x-api-key' => $auth_client->reciver_secret,
+        ],
+        'json' => [
+          'fname' => $data['fname'],
+          'mname' => $data['mname'],
+          'lname' => $data['lname'],
+          'full_name' => $data['full_name'],
+          'dob' => $data['dob'],
+          'email' => $data['email'],
+          'mobile' => $data['mobile'],
+          'user_type' => $data['user_type'],
+          'academic_struct_id' => $data['academic_struct_id'] ?? null,
+          'gender_id' => $data['gender_id'],
+          'status' => $data['status'],
+          'verified' => $data['verified'],
+          'detail' => $data['detail'],
+          'availability' => $data['availability'] ?? null,
+          'identification_number' => $data['identification_number'] ?? null,
+          'employee_id' => $data['employee_id'] ?? null,
+        ],
+      ]);
+
+      return json_decode((string) $response->getBody(), true);
+    } 
+
 }
-
