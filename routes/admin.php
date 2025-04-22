@@ -1690,7 +1690,7 @@ Route::middleware(['ip_block'])->group(function () {
                     Route::any('/update','CourseContainExamSetupController@schedule_exam_update')->name('course_contain_exam_setup.schedule_exam.update');
                 });
 
-                Route::any('/result-process/{examination_id}','CourseContainExamSetupController@resultProcess')->name('course_contain_exam_setup.resultProcess');
+                Route::any('/result-process/{examination_id}/{elp_schedule_id?}','CourseContainExamSetupController@resultProcess')->name('course_contain_exam_setup.resultProcess');
                 
                 //Route::any('/publish-exam','CourseContainExamSetupController@publishExamAjax')->name('course_contain_exam_setup.publishExam');
                 Route::prefix('publish-exam')->group(function (){

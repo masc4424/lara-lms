@@ -448,7 +448,7 @@ FROM
 
 	// Note: result process status will be update examination_lesson_plan_schedule table - (Satyajit)
 
-	public Static function prepare_exam_result($examination_id, $examination_lesson_plan_schedule_id)
+	public Static function prepare_exam_result($examination_id, $examination_lesson_plan_schedule_id = null)
 	{
 		
 
@@ -856,7 +856,8 @@ FROM
 							    rd.assign_exam_student_id");
 	}
 
-	public Static function re_process_prepare_exam_result($examination_id)
+	// Note: result process status will be update examination_lesson_plan_schedule table - (Satyajit)
+	public Static function re_process_prepare_exam_result($examination_id,$examination_lesson_plan_schedule_id = null)
 	{
 
 		

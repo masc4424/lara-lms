@@ -6641,7 +6641,7 @@ ON
       // Render the view and return it as a response
       return response($mailable->render());
   }
-  public function resultReProcess(Request $request,$examination_id)
+  public function resultReProcess(Request $request,$examination_id,$examination_lesson_plan_schedule_id = null)
   {
     if($request->ajax()) {
       DB::beginTransaction();
@@ -6653,7 +6653,7 @@ ON
 
          // DB::statement("update  adm_tran_examination  set result_process_status = 'p' WHERE  examination_id ='".$examination_id."'");
 
-          ExaminationResultDetailsModel::re_process_prepare_exam_result($examination_id);
+          ExaminationResultDetailsModel::re_process_prepare_exam_result($examination_id,$examination_lesson_plan_schedule_id);
           ActivityLog::create_activity_log('update', 'Exam Result Details', '-100');          
 
           DB::commit();

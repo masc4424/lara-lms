@@ -867,12 +867,12 @@ class ExaminationContoller extends Controller
     return \Response::json(['countExaminationPaperCheck'=>$countExaminationPaperCheck, 'countStudentExamGiven' => $countStudentExamGiven]);
   }
 
-  public function result_process(Request $request,$examination_id)
+  public function result_process(Request $request,$examination_id,$examination_lesson_plan_schedule_id = null)
   {
     if($request->ajax()) {
       DB::beginTransaction();
 			try {
-        ExaminationResultDetailsModel::prepare_exam_result($examination_id);
+        ExaminationResultDetailsModel::prepare_exam_result($examination_id,$examination_lesson_plan_schedule_id);
         return \Response::json(['status' => 'true', 'success'=> 'Examination Result', 'success_details'=> 'Result has been published successfully']);
 			}   
 			catch(Exception $e) {   
