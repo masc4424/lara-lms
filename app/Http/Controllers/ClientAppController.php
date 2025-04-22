@@ -96,7 +96,7 @@ class ClientAppController extends Controller
         ]);
     
         return response()->json([
-            'client_id' => $client->id,              // Passport internal ID
+            'client_id' => $client->id,
             'lms_client_id' => $client->lms_client_id,
             'client_secret' => $client->secret,
             'redirect_uri' => $client->redirect,
