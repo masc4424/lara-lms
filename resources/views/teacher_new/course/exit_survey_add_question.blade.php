@@ -41,8 +41,7 @@
     </span>  
     <p class="px-3 ms-4">Media & Communication </p>
 </div>
-<form action="{{ route('teacher.course.exit_survey_add_question', $survey->course_survey_id) }}" method="POST" id="questionForm">
-    @csrf
+<form action="{{ route('teacher.course.exit_survey_add_question', $course_survey_headerModel->course_survey_header_id) }}" method="POST" id="questionForm">    @csrf
     <div id="wizard-validation" class="bs-stepper linear">
         <div class="bs-stepper-header">
             <div class="step {{ $wizardSteps['answers']['active'] ? 'active' : '' }}" data-target="#account-details-validation">
@@ -179,7 +178,7 @@
         </div>
     </div>
     <div class="d-flex justify-content-end mt-4">
-        <a href="{{ route('teacher.course.exit_survey_create', $survey->course_id) }}" type="button" class="btn btn-outline-primary me-2">Cancel</a>
+        <a href="{{ route('teacher.course.exit_survey_create', $course_survey_headerModel->course_id) }}" type="button" class="btn btn-outline-primary me-2">Cancel</a>
         <button type="submit" class="btn btn-primary">Proceed</button>
     </div>
 </form>

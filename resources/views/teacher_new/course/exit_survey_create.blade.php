@@ -40,7 +40,7 @@
     </span>  
     <p class="px-3 ms-4">Media & Communication </p>
 </div>
-<form action="{{ route('teacher.course.exit_survey_create', $survey->course_id) }}" method="POST" id="answerForm">
+<form action="{{ route('teacher.course.exit_survey_create', $course_survey_headerModel->course_id) }}" method="POST" id="answerForm">
     @csrf
     <div id="wizard-validation" class="bs-stepper linear">
         <div class="bs-stepper-header">
