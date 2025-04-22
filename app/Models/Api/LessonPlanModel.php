@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 use Auth;
 use DB;
 
+use App\Helpers\ImageHelper;
+
 class LessonPlanModel extends Model
 {
   public Static function getAllLessonPlans($userId,$mstCoursesId,$courseId)
@@ -484,7 +486,11 @@ class LessonPlanModel extends Model
         e.name,
         eq.question_id,
         q.question_txt,
+        q.question_img,
+        q.question_hint_txt,
         q.question_type_id,
+        qt.name as question_type_name,
+        eq.weightage,
         qo.question_option_id,
         qo.option_value,
         qo.is_correct,
@@ -522,6 +528,9 @@ class LessonPlanModel extends Model
       JOIN adm_tran_question AS q
       ON
           q.question_id = eq.question_id
+      JOIN adm_mst_question_type AS qt 
+      ON 
+        q.question_type_id = qt.question_type_id
       JOIN(
           SELECT
               elp.examination_id,
@@ -590,7 +599,11 @@ class LessonPlanModel extends Model
         e.name,
         eq.question_id,
         q.question_txt,
+        q.question_img,
+        q.question_hint_txt,
         q.question_type_id,
+        qt.name as question_type_name,
+        eq.weightage,
         qo.question_option_id,
         qo.option_value,
         qo.is_correct,
@@ -622,6 +635,9 @@ class LessonPlanModel extends Model
       JOIN adm_tran_question AS q
       ON
           q.question_id = eq.question_id
+      JOIN adm_mst_question_type AS qt 
+      ON 
+        q.question_type_id = qt.question_type_id
       LEFT JOIN adm_tran_question_option AS qo
       ON
           qo.question_id = eq.question_id
@@ -697,7 +713,12 @@ class LessonPlanModel extends Model
 
       $question = [
         'questionId' => (int)$first->question_id,
+        'questionTypeId' => (int)$first->question_type_id,
+        'questionType' => (string)$first->question_type_name,
         'questionTitle' => (string)$first->question_txt,
+        'questionAudio' => ((!empty($first->question_img) && ImageHelper::file_exists_check('question_file/'.$first->question_img)) ? AWS_PATH_SHOW.'/question_file/'.$first->question_img : NULL),
+        'questionHint' => (string)$first->question_hint_txt,
+        'questionMarks' => $first->weightage
       ];
 
       if ($examType === 'q') {

@@ -13,7 +13,7 @@ $(function () {
     console.log('Action URL:', action);
     console.log('Form data:', data);
     Swal.fire({
-      title: 'Are you sure you want to delete plan under '+termText+' course ?',
+      title: 'Are you sure ? All the lesson plans will be removed from the routines. You again have to map it from the start.',
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: 'Yes',
