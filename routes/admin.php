@@ -39,6 +39,23 @@ Route::get('/get-app-list', 'ClientAppController@fetchAppList')->name('get_app_l
 Route::get('/register-client-app', 'ClientAppController@create')->name('clientAppForm');
 Route::post('/generate-client', 'ClientAppController@registerClientApp')->name('registerClientApp');
 Route::post('/client-app/delete', 'ClientAppController@deleteApp')->name('deleteClientApp');
+Route::get('/receiver_key_view', 'ClientAppController@indexreciverlist')->name('indexreciverlist');
+Route::get('/receiver-keys/list', 'ClientAppController@fetchReceiverKeys')->name('receiverkeyajax');
+Route::get('/add-receiver-key_view', 'ClientAppController@registerreciverkey')->name('registerreciverkey');
+Route::post('/receiver-key/register', 'ClientAppController@registerReceiverKey')->name('receiverkey.register');
+Route::post('/receiver-key/delete', 'ClientAppController@deleteReceiverKey')->name('receiverkey.delete');
+
+Route::get('/rest_api_view', 'ClientAppController@restapiview')->name('restapiview');
+Route::get('/rest_api_key/list', 'ClientAppController@fetchRestApiKeys')->name('fetchRestApiKeys');
+Route::get('/add_rest_api_view', 'ClientAppController@addRestApiView')->name('addRestApiView');
+Route::post('/generate-rest-api', 'ClientAppController@generateRestApiKey')->name('generateRestApiKey');
+
+Route::get('/rest_api_receiver_key_view', 'ClientAppController@restapiindexreciverlist')->name('restapiindexreciverlist');
+Route::get('/rest_api_receiver-keys/list', 'ClientAppController@restapifetchReceiverKeys')->name('restapifetchReceiverKeys');
+Route::get('/rest_api_add-receiver-key_view', 'ClientAppController@restapiregisterreciverkey')->name('restapiregisterreciverkey');
+Route::post('/rest_api_receiver-key/register', 'ClientAppController@restapiregisterReceiverKey')->name('restapiregisterReceiverKey');
+Route::post('/rest_api_receiver-key/delete', 'ClientAppController@restapideleteReceiverKey')->name('restapideleteReceiverKey');
+
 Route::any('/check-api-configuration', 'ClientAppController@checkApiConfiguration')->name('oauth.checkApiConfiguration');
 
 Route::prefix('dashboard')->group(function (){

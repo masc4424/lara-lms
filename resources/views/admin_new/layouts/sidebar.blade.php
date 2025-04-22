@@ -1048,10 +1048,42 @@
       <div data-i18n="Development Mode">Development Mode</div>
     </a>
     <ul class="menu-sub">
-        <li class="menu-item {{ Nav::hasSegment('app-list') }}">
-          <a href="{{route('app_list')}}" class="menu-link">
-            <div data-i18n="Create App">Create App</div>
+        <li class="menu-item {{ Nav::hasSegment(['app-list']), 2, 'active open' }}">
+          <a href="" class="menu-link menu-toggle">
+            <div data-i18n="Create App">SSO App</div>
           </a>
+
+          <ul class="menu-sub">
+            <li class="menu-item {{ Nav::hasSegment('app-list') }}">
+              <a href="{{route('app_list')}}" class="menu-link">
+                <div data-i18n="Create App">Sender</div>
+              </a>
+            </li>
+            <li class="menu-item {{ Nav::hasSegment('receiver_key_view') }}">
+              <a href="{{route('indexreciverlist')}}" class="menu-link">
+                <div data-i18n="Create App">Receiver</div>
+              </a>
+            </li>
+          </ul>
+        </li>
+    </ul>
+    <ul class="menu-sub">
+        <li class="menu-item {{ Nav::hasSegment('rest_api_view') }}">
+          <a href="" class="menu-link menu-toggle">
+            <div data-i18n="Create App">REST Api</div>
+          </a>
+          <ul class="menu-sub">
+            <li class="menu-item {{ Nav::hasSegment('rest_api_view') }}">
+              <a href="{{route('restapiview')}}" class="menu-link">
+                <div data-i18n="Create App">Sender</div>
+              </a>
+            </li>
+            <li class="menu-item {{ Nav::hasSegment('rest_api_receiver_key_view') }}">
+              <a href="{{route('restapiindexreciverlist')}}" class="menu-link">
+                <div data-i18n="Create App">Receiver</div>
+              </a>
+            </li>
+          </ul>
         </li>
     </ul>
   </li>

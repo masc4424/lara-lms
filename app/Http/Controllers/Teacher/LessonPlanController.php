@@ -406,7 +406,7 @@ class LessonPlanController extends Controller
         $count = RoutineLessonPlanSession::join('adm_tran_teacher_lesson_plan_course_session as tlpcs','tlpcs.teacher_lesson_plan_course_session_id','adm_mst_routine_lesson_plan_session.teacher_lesson_plan_course_session_id')->where('adm_mst_routine_lesson_plan_session.teacher_lesson_plan_course_session_id',$teacher_lesson_plan_course_session_id)->count();
         if($count > 0)
         {
-          return response()->json(['status' => 'countfalse','error' => 'This plan can be removed because routines are attache with this plan.']);
+          return response()->json(['status' => 'countfalse','error' => 'This lesson plan is already attached with a routine.']);
         }
 
         $data = LessonPlanCourseSession::findOrFail($teacher_lesson_plan_course_session_id);

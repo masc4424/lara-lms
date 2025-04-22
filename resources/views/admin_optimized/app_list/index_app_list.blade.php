@@ -13,7 +13,7 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex justify-content-between align-items-center mb-3 mt-4">
-      <h5 class="card-header mb-0"> App Credentials</h5>
+      <h5 class="card-header mb-0"> {{$title}}</h5>
       <a href="{{ route('clientAppForm') }}" class="btn btn-primary">
         <i class="ti ti-plus me-1"></i> Add New App
       </a>
