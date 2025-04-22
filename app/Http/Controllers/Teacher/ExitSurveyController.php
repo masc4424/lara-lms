@@ -59,6 +59,9 @@ class ExitSurveyController extends Controller
             $course_survey_headerModel->created_by = Auth::user()->id;
             $course_survey_headerModel->save();
         } 
+        else {
+            $survey = CourseSurvey::where('course_survey_id', $course_survey_headerModel->course_survey_id)->first();
+        }
 
         if ($request->isMethod('post')) {
             $validator = Validator::make($request->all(), [
