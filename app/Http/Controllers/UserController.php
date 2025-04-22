@@ -54,6 +54,9 @@ use App\Helpers\ImageHelper;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\StaffReportExport;
 use App\Models\ActivityLog;
+use GuzzleHttp;
+use Laravel\Passport\Client;
+
 class UserController extends Controller
 {
   public function __construct()
@@ -452,6 +455,15 @@ class UserController extends Controller
           $academicStructureUserRoleId = $academic_stc_user_role->academic_structure_user_role_id;
           ActivityLog::create_activity_log('create', 'Academic Structure User Role', $academicStructureUserRoleId);          
           DB::select('call parent_to_child_account_structure('.$insertId.')');
+
+          // API call to sync user data to central domain start
+          $response = User::syncUser($insertData); 
+          if ($response) {
+            User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
+          }
+          // API call to sync user data to central domain end
+          
+
           User::sendSingleOnboardEmail($mail_data);
           Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Staff')]));
           Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->full_name]));
@@ -558,8 +570,13 @@ class UserController extends Controller
         $insertData['detail'] = $request->detail;
         $insertData['updated_at'] = date('Y-m-d H:i:s');
         $insertData['availability'] = $request->availability;
+
+        // dd($insertData);
+
         $isUpdate = $user->where('id',$id)->update($insertData);
         $insertId = $id;
+        //dd($user->toArray());
+        $insertData['email'] = $user->email;
         /* Employee Details */
         // $employeeData['employee_id']=$request->employee_id;
         // $employeeData['availability']=$request->availability;
@@ -601,6 +618,16 @@ class UserController extends Controller
         }
         if($isUpdate)
         {
+          // API call to sync user data to central domain start
+          $insertData['user_type'] = 'op';
+
+          $response = User::syncUser($insertData);
+
+          if ($response) {
+            User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
+          }
+          // API call to sync user data to central domain end
+          
           ActivityLog::create_activity_log('update', 'User', $insertId);          
           DB::commit(); 
           Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Staff')]));
