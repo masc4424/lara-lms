@@ -480,6 +480,7 @@ class LessonPlanModel extends Model
     {
       $lessonPlanExamReviewDetails = collect(DB::select("SELECT
         elp.examination_id,
+        elp.exam_type,
         e.name,
         eq.question_id,
         q.question_txt,
@@ -585,6 +586,7 @@ class LessonPlanModel extends Model
     {
       $lessonPlanExamReviewDetails = collect(DB::select("SELECT
         elp.examination_id,
+        elp.exam_type,
         e.name,
         eq.question_id,
         q.question_txt,
@@ -691,30 +693,39 @@ class LessonPlanModel extends Model
 
     $grouped = $lessonPlanExamReviewDetails->groupBy('question_id')->map(function ($items, $questionId) {
       $first = $items->first();
-      return [
-          'questionId' => (int)$first->question_id,
-          'questionTitle' => (string)$first->question_txt,
-          'questionOptions' => $items->map(function ($item) {
-            return [
-                'optionId' => (int)$item->question_option_id,
-                'optionValue' => (string)$item->option_value,
-                'isCorrect' => ($item->is_correct == 'on' ? 'true' : 'false'),
-                'totalStudentChecked' => (int)$item->num_ans_ind_opt_student,
-                'percentage' => round($item->give_opt_percentage, 2),
-            ];
-          })->values(),
+      $examType = (string)$first->exam_type;
+
+      $question = [
+        'questionId' => (int)$first->question_id,
+        'questionTitle' => (string)$first->question_txt,
       ];
-      })->values();
-      return $lessonPlanExamReviewDetails->isEmpty() ? [] :
-      [
-        'examId' => (int)$lessonPlanExamReviewDetails->first()->examination_id ?? null,
-        'examTitle' => (string)$lessonPlanExamReviewDetails->first()->name,
-        'examStartTime' => (string)$lessonPlanExamReviewDetails->first()->start_time,
-        'examEndTime' => (string)$lessonPlanExamReviewDetails->first()->end_time,
-        'duration' => (string)$lessonPlanExamReviewDetails->first()->duration,
-        'totalStudents' => (int)$lessonPlanExamReviewDetails->first()->num_student,
-        'questions' => $grouped,
-      ];
+
+      if ($examType === 'q') {
+          $question['questionOptions'] = $items->map(function ($item) {
+              return [
+                  'optionId' => (int)$item->question_option_id,
+                  'optionValue' => (string)$item->option_value,
+                  'isCorrect' => ($item->is_correct === 'on' ? 'true' : 'false'),
+                  'totalStudentChecked' => (int)$item->num_ans_ind_opt_student,
+                  'percentage' => round($item->give_opt_percentage, 2),
+              ];
+          })->values();
+      }
+
+      return $question;
+
+    })->values();
+    return $lessonPlanExamReviewDetails->isEmpty() ? [] :
+    [
+      'examId' => (int)$lessonPlanExamReviewDetails->first()->examination_id ?? null,
+      'examType' => (string)$lessonPlanExamReviewDetails->first()->exam_type,
+      'examTitle' => (string)$lessonPlanExamReviewDetails->first()->name,
+      'examStartTime' => (string)$lessonPlanExamReviewDetails->first()->start_time,
+      'examEndTime' => (string)$lessonPlanExamReviewDetails->first()->end_time,
+      'duration' => (string)$lessonPlanExamReviewDetails->first()->duration,
+      'totalStudents' => (int)$lessonPlanExamReviewDetails->first()->num_student,
+      'questions' => $grouped,
+    ];
   }
 
 }
