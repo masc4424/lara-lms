@@ -273,7 +273,7 @@ class ExaminationController extends BaseController
 					'examTemplateType' => $examDetails->exam_template_type,
 					'scheduleType' => $examDetails->schedule_type,
 					'duration' => $examDetails->duration,
-					'durationPending' => ($examDetails->duration_pending>0 ? (int)$examDetails->duration_pending/60 : 0),
+					'durationPending' => ($examDetails->duration_pending>0 ? (string)$examDetails->duration_pending/60 : '0'),
 					'examInstruction' => $examDetails->instruction,
 					'totalMarks' => $examDetails->total_marks,
 					'timeElapsed' => $examDetails->time_elapsed,
