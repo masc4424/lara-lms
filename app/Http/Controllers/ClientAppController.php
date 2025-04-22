@@ -15,7 +15,7 @@ class ClientAppController extends Controller
 {
     public function indexapplist()
     {
-        $title = 'App List';
+        $title = 'SSO App Credientials';
         return view(theme_admin . '.app_list.index_app_list', compact('title'));
     }
     public function fetchAppList(Request $request)
@@ -35,7 +35,9 @@ class ClientAppController extends Controller
                   ELSE ca.redirect 
               END as redirect
             ")
-            ->where('ca.lms_client_id', $clientId);
+            ->where('ca.lms_client_id', $clientId)
+            ->where('ca.app_type', 'sso')
+            ->where('ca.type', 's');
     
         return \DataTables::of($apps)
             ->addColumn('action', function($row) {
@@ -63,7 +65,7 @@ class ClientAppController extends Controller
     
     public function create()
     {
-        $title = 'Create App';
+        $title = 'Create SSO App';
         return view(theme_admin . '.app_list.create_app', compact('title'));
     }
 
@@ -91,10 +93,13 @@ class ClientAppController extends Controller
         // Update the client record to include your custom LMS client ID
         $client->update([
             'lms_client_id' => $lmsClientId,
+            'app_type' => 'sso',
+            'type' => 's',
+            'user_type' => 'd',
         ]);
     
         return response()->json([
-            'client_id' => $client->id,              // Passport internal ID
+            'client_id' => $client->id,
             'lms_client_id' => $client->lms_client_id,
             'client_secret' => $client->secret,
             'redirect_uri' => $client->redirect,
@@ -125,6 +130,289 @@ class ClientAppController extends Controller
             'success' => 'App Deleted',
             'success_details' => 'The app has been successfully deleted.',
         ]);
+    }
+
+    public function indexreciverlist()
+    {
+        $title = 'Receiver SSO Key List';
+        return view(theme_admin . '.app_list.index_reciver_secret', compact('title'));
+    }
+
+    public function fetchReceiverKeys(Request $request)
+    {
+        $clientId = Auth::user()->client_id;
+
+        $receiverKeys = DB::table('oauth_clients as ca')
+            ->join('adm_mst_client as amc', 'ca.lms_client_id', '=', 'amc.client_id')
+            ->selectRaw("
+                amc.name as client_name,
+                ca.id,
+                ca.name,
+                ca.reciver_secret
+            ")
+            ->where('ca.lms_client_id', $clientId)
+            ->where('ca.app_type', 'sso')
+            ->where('ca.type', 'r');
+
+        return \DataTables::of($receiverKeys)
+            ->addColumn('action', function ($row) {
+                return '
+                    <button class="btn btn-sm btn-danger delete-reciver-key" data-id="' . $row->id . '" data-title="' . $row->name . '">
+                        <i class="ti ti-trash"></i> Delete
+                    </button>';
+            })
+            ->rawColumns(['action'])
+            ->make(true);
+    }
+
+    public function registerreciverkey()
+    {
+        $title = 'Register SSO Receiver Key';
+        return view(theme_admin . '.app_list.add_reciver_secret', compact('title'));
+    }
+
+    public function registerReceiverKey(Request $request)
+    {
+        $validated = $request->validate([
+            'app_name' => 'required|string|max:255',
+            'register_key' => 'required|string|max:255',
+        ]);
+
+        $lmsClientId = Auth::user()->client_id;
+
+        $clientRepo = new ClientRepository();
+
+        // Create the client
+        $client = $clientRepo->create(
+            Auth::id(),
+            $validated['app_name'],
+            '', // redirect URI will be empty
+            null,
+            false,
+            false
+        );
+
+        // Generate a new secret (override the default one)
+        $newSecret = Str::random(40);
+
+        // Update the client with LMS client ID and generated secret
+        $client->update([
+            'lms_client_id' => $lmsClientId,
+            'secret' => $newSecret,
+            'app_type' => 'sso',
+            'type' => 'r',
+            'reciver_secret' => $validated['register_key'],
+        ]);
+
+        return response()->json([
+            'client_id' => $client->id,
+            'lms_client_id' => $client->lms_client_id,
+            'client_secret' => $newSecret,
+            'redirect_uri' => 'N/A'
+        ]);
+    }
+
+    public function deleteReceiverKey(Request $request)
+    {
+        $id = $request->input('id');
+        $clientId = Auth::user()->client_id;
+
+        $client = DB::table('oauth_clients')
+            ->where('id', $id)
+            ->where('lms_client_id', $clientId)
+            ->where('app_type', 'sso')
+            ->where('type', 'r')
+            ->first();
+
+        if (!$client) {
+            return response()->json(['success' => false, 'message' => 'Receiver key not found or unauthorized.'], 404);
+        }
+
+        DB::table('oauth_clients')->where('id', $id)->delete();
+
+        return response()->json(['success' => true, 'message' => 'Receiver key deleted successfully.']);
+    }
+
+    public function restapiview()
+    {
+        $title = 'REST API Keys';
+        return view(theme_admin . '.app_list.rest_api_index', compact('title'));
+    }
+
+    public function fetchRestApiKeys(Request $request)
+    {
+        $clientId = Auth::user()->client_id;
+
+        $receiverKeys = DB::table('oauth_clients as ca')
+            ->join('adm_mst_client as amc', 'ca.lms_client_id', '=', 'amc.client_id')
+            ->selectRaw("
+                amc.name as client_name,
+                ca.id,
+                ca.name,
+                ca.secret
+            ")
+            ->where('ca.lms_client_id', $clientId)
+            ->where('ca.app_type', 'rest_api')
+            ->where('ca.type', 's');
+
+        return \DataTables::of($receiverKeys)
+            ->addColumn('action', function ($row) {
+                return '
+                    <button class="btn btn-sm btn-danger delete-reciver-key" data-id="' . $row->id . '" data-title="' . $row->name . '">
+                        <i class="ti ti-trash"></i> Delete
+                    </button>';
+            })
+            ->rawColumns(['action'])
+            ->make(true);
+    }
+
+    public function addRestApiView()
+    {
+        $title = 'Add REST API Key';
+        return view(theme_admin . '.app_list.add_rest_api', compact('title'));
+    }
+
+    public function generateRestApiKey(Request $request)
+    {
+        $validated = $request->validate([
+            'app_name' => 'required|string|max:255',
+            // 'reciver' => 'nullable|in:central,other',
+        ]);
+    
+        $lmsClientId = Auth::user()->client_id;
+        $userId = Auth::id();
+    
+        $clientRepo = new ClientRepository();
+    
+        // Create the base client using Passport
+        $client = $clientRepo->create(
+            $userId,
+            $validated['app_name'],
+            '',    // No callback URL
+            null,
+            false,
+            false
+        );
+    
+        // Update with additional fields
+        $client->update([
+            'lms_client_id' => $lmsClientId,
+            'app_type' => 'rest_api',
+            'type' => 's',
+            'user_type' => 'd',
+            // 'reciever' => $validated['reciver'] ?? null,
+        ]);
+    
+        return response()->json([
+            'client_id' => $client->id,
+            'lms_client_id' => $client->lms_client_id,
+            'client_secret' => $client->secret,
+            'app_type' => $client->app_type,
+            'type' => $client->type,
+            'user_type' => $client->user_type,
+            'reciver' => $client->reciver,
+        ]);
+    }
+
+    public function restapiindexreciverlist()
+    {
+        $title = 'Receiver Rest Api Key List';
+        return view(theme_admin . '.app_list.index_rest_api_reciver_secret', compact('title'));
+    }
+
+    public function restapifetchReceiverKeys(Request $request)
+    {
+        $clientId = Auth::user()->client_id;
+
+        $receiverKeys = DB::table('oauth_clients as ca')
+            ->join('adm_mst_client as amc', 'ca.lms_client_id', '=', 'amc.client_id')
+            ->selectRaw("
+                amc.name as client_name,
+                ca.id,
+                ca.name,
+                ca.reciver_secret
+            ")
+            ->where('ca.lms_client_id', $clientId)
+            ->where('ca.app_type', 'rest_api')
+            ->where('ca.type', 'r');
+
+        return \DataTables::of($receiverKeys)
+            ->addColumn('action', function ($row) {
+                return '
+                    <button class="btn btn-sm btn-danger delete-reciver-key" data-id="' . $row->id . '" data-title="' . $row->name . '">
+                        <i class="ti ti-trash"></i> Delete
+                    </button>';
+            })
+            ->rawColumns(['action'])
+            ->make(true);
+    }
+
+    public function restapiregisterreciverkey()
+    {
+        $title = 'Register Rest Api Receiver Key';
+        return view(theme_admin . '.app_list.add_rest_api_reciver_secret', compact('title'));
+    }
+
+    public function restapiregisterReceiverKey(Request $request)
+    {
+        $validated = $request->validate([
+            'app_name' => 'required|string|max:255',
+            'register_key' => 'required|string|max:255',
+            'receiver' => 'nullable|string|in:central,others'
+        ]);
+    
+        $lmsClientId = Auth::user()->client_id;
+    
+        $clientRepo = new ClientRepository();
+    
+        $client = $clientRepo->create(
+            Auth::id(),
+            $validated['app_name'],
+            '',
+            null,
+            false,
+            false
+        );
+    
+        $newSecret = Str::random(40);
+    
+        $client->update([
+            'lms_client_id' => $lmsClientId,
+            'secret' => $newSecret,
+            'app_type' => 'rest_api',
+            'type' => 'r',
+            'user_type' => 'd',
+            'reciver_secret' => $validated['register_key'],
+            'reciever' => $validated['receiver'] ?? null,
+        ]);
+    
+        return response()->json([
+            'client_id' => $client->id,
+            'lms_client_id' => $client->lms_client_id,
+            'client_secret' => $newSecret,
+            'redirect_uri' => 'N/A'
+        ]);
+    }    
+
+    public function restapideleteReceiverKey(Request $request)
+    {
+        $id = $request->input('id');
+        $clientId = Auth::user()->client_id;
+
+        $client = DB::table('oauth_clients')
+            ->where('id', $id)
+            ->where('lms_client_id', $clientId)
+            ->where('app_type', 'sso')
+            ->where('type', 'r')
+            ->first();
+
+        if (!$client) {
+            return response()->json(['success' => false, 'message' => 'Receiver key not found or unauthorized.'], 404);
+        }
+
+        DB::table('oauth_clients')->where('id', $id)->delete();
+
+        return response()->json(['success' => true, 'message' => 'Receiver key deleted successfully.']);
     }
     
     public function checkApiConfiguration(Request $request)
