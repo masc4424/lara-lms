@@ -101,15 +101,7 @@
         </div>
     </div>
     @endforeach
-  @else
-    <div class="col-lg-12 col-12 mb-12">
-        <div class="card">
-          <div class="card-body d-flex flex-column align-items-center justify-content-center">
-            <img src="{{ asset('images/lesson_plan/Group.png') }}" alt="No survey found" class="img-fluid mb-5 mt-5 h-px-250">
-            <h5>No survey found.</h5>
-          </div>
-        </div>
-    </div>
+
   @endif
 </div>
 
