@@ -571,7 +571,8 @@ class LessonPlan extends Model
             SELECT
                 t1.*,
                 (t2.total_marks + t3.total_marks) AS total_marks,
-                t1.get_marks * 100 / (t2.total_marks + t3.total_marks) AS percentage_marks
+                ROUND(t1.get_marks * 100 / (t2.total_marks + t3.total_marks), 2) AS percentage_marks
+
             FROM (
                 SELECT
                     tlpcs.teacher_lesson_plan_course_session_id,
@@ -611,7 +612,7 @@ class LessonPlan extends Model
                 JOIN adm_mst_examination_configuration AS ec
                     ON ec.examination_configuration_id = e.exam_configuration_id
                 WHERE
-                    tlpcs.teacher_lesson_plan_course_session_id = 9 AND e.exam_type = 'a'
+                    tlpcs.teacher_lesson_plan_course_session_id = $tlpcs_id AND e.exam_type = 'a'
                 GROUP BY
                     tlpcs.teacher_lesson_plan_course_session_id
             ) AS t2
@@ -633,7 +634,7 @@ class LessonPlan extends Model
                 JOIN adm_tran_examination_question AS eq
                     ON eq.examination_id = e.examination_id
                 WHERE
-                    tlpcs.teacher_lesson_plan_course_session_id = 9 AND e.exam_type = 'q'
+                    tlpcs.teacher_lesson_plan_course_session_id = $tlpcs_id AND e.exam_type = 'q'
                 GROUP BY
                     tlpcs.teacher_lesson_plan_course_session_id
             ) AS t3
@@ -643,12 +644,10 @@ class LessonPlan extends Model
 
         $result_raw = DB::select($sql);
 
-
         $result = [
             'leaderboard' => [],
             'your_rank' => null
         ];
-        // dd($result_raw);
 
                 
         $leaderboard = array();
