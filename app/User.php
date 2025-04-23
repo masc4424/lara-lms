@@ -452,6 +452,10 @@ class User extends Authenticatable implements MustVerifyEmail
                       ->where('app_type', 'rest_api')
                       ->first();
 
+        if (!$auth_client || empty($auth_client->reciver_secret)) {
+            return null;
+        }
+
       $response = $client->post(CENTRAL_DOMAIN . '/api/arivoo-app/syncUserDataToCentralDomain', [
         'headers' => [
           'Accept' => 'application/json',
