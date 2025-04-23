@@ -262,7 +262,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		
 	});
 
-  Route::get('check-individual-paper/{exam_type}/{id}','StudentSummaryController@checkIndividualPaper')->name('teacher.checkIndividualPaper');
+  Route::get('check-individual-paper/{exam_type}/{id}/{elps_id?}','StudentSummaryController@checkIndividualPaper')->name('teacher.checkIndividualPaper');
   Route::get('check-bulk-papers/{exam_type}/{id}','StudentSummaryController@checkBulkPapers')->name('teacher.checkBulkPapers');
   Route::get('check-edit-bulk-papers/{exam_type}/{id}','StudentSummaryController@checkEditBulkPapers')->name('teacher.checkEditBulkPapers');
   Route::post('save-bulk-papers/{exam_type}/{id}','StudentSummaryController@saveBulkPapers')->name('teacher.saveBulkPapers');

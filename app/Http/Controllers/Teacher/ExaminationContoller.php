@@ -120,6 +120,7 @@ class ExaminationContoller extends Controller
       adm_tran_examination.examination_id,
       `adm_tran_examination`.`name`,
       elps.start_time AS schedule,
+      elps.examination_lesson_plan_schedule_id,
       CASE 
       when t_s_status._status='n' THEN 'n'
       when t_s_status._status='c' THEN 'c'
@@ -131,9 +132,7 @@ class ExaminationContoller extends Controller
       JOIN adm_mst_examination_configuration AS ec
       ON
           ec.examination_configuration_id = adm_tran_examination.exam_configuration_id
-      JOIN adm_mst_examination_configuration_details AS ecd
-      ON
-          ecd.examination_configuration_id = ec.examination_configuration_id
+      
       JOIN adm_tran_assign_exam_teacher AS et
       ON
           et.examination_id = adm_tran_examination.examination_id AND et.teacher_id = ".Auth::User()->id."
@@ -150,16 +149,22 @@ class ExaminationContoller extends Controller
       ON
           t_s_status.examination_id = adm_tran_examination.examination_id
 
-      LEFT JOIN adm_tran_examination_lesson_plan_schedule as elps ON adm_tran_examination.examination_id = elps.examination_id
+      JOIN adm_tran_examination_lesson_plan_schedule AS elps
+            ON (
+                elps.routine_lesson_plan_session_id = et.routine_lesson_plan_session_id
+                OR elps.course_structure_content_session_id = et.course_structure_content_session_id
+                OR elps.examination_id = adm_tran_examination.examination_id
+            )
+           
 
       WHERE adm_tran_examination.exam_type = 'e'
-      GROUP BY
-          adm_tran_examination.examination_id;
-
+     
               
       ");
               
       $examinations = collect($rawExaminations);
+
+      //dd($examinations);
 
       if($request->exam_name) {
         $search = strtolower($request->exam_name);
@@ -196,7 +201,7 @@ class ExaminationContoller extends Controller
         {
           if (permissionCheck(['teacher_examinaton_list_resume_button','All Permission'])) {
 
-            $btn = '<a href="'.route('teacher.checkIndividualPaper',['e',$row->examination_id]).'">
+            $btn = '<a href="'.route('teacher.checkIndividualPaper',['e',$row->examination_id, $row->examination_lesson_plan_schedule_id]).'">
 
             <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Check Now</button>
 
@@ -208,7 +213,7 @@ class ExaminationContoller extends Controller
         {
           if (permissionCheck(['teacher_examinaton_list_checknow_button','All Permission'])) {
 
-            $btn .= '<a href="'.route('teacher.checkIndividualPaper',['e',$row->examination_id]).'">
+            $btn .= '<a href="'.route('teacher.checkIndividualPaper',['e',$row->examination_id,$row->examination_lesson_plan_schedule_id]).'">
 
             <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Check Now</button>
 
@@ -219,7 +224,7 @@ class ExaminationContoller extends Controller
         {
           if (permissionCheck(['teacher_examinaton_list_viewresult_button','All Permission'])) {
 
-            $btn .= '<a href="'.route('teacher.checkIndividualPaper',['e',$row->examination_id]).'">
+            $btn .= '<a href="'.route('teacher.checkIndividualPaper',['e',$row->examination_id,$row->examination_lesson_plan_schedule_id]).'">
 
             <button type="button" class="btn btn-info btn-sm waves-effect waves-light">View Result</button>
 

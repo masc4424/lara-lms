@@ -19,7 +19,7 @@ use App\Models\ActivityLog;
 
 class StudentSummaryController extends Controller
 {
-  public function checkIndividualPaper(Request $request, $exam_type, $id)
+  public function checkIndividualPaper(Request $request, $exam_type, $id, $elps_id = null)
   {
     if ($request->ajax()) 
     {
