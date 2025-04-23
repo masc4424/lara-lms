@@ -1066,6 +1066,11 @@ Route::middleware(['ip_block'])->group(function () {
 
                         Route::any('/edit_co/{co_id}','CourseMasterController@edit_co')->name('course.co.edit_co');
 
+                        Route::any('/active_course_copo_add/{id}','CourseMasterController@active_course_copo_add')->name('course.co.active_course_copo_add')->where('id', '[0-9]+');
+
+                        Route::any('/active_course_copo_edit/{id}/{course_id}','CourseMasterController@active_course_copo_edit')->name('course.co.active_course_copo_edit')->where('id', '[0-9]+');
+
+
                     });
 
                     Route::any('/student-auto-assign/{module?}/{id?}/{id2?}/{id3?}','CourseMasterController@autoStudentCourseAssign')->name('course.autoStudentCourseAssign');
