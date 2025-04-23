@@ -32,15 +32,21 @@
             <h4 class="mb-0">Exit survey</h4>
         </span>
         <span class="mt-3">
-            <a href="" class="bg-label-success p-2 rounded-2 me-3">
-                <i class="ti ti-hand-move me-1"></i><small>View Responses</small>
-            </a>
-            <a href="" class="bg-label-primary p-2 rounded-2 me-3">
-                <i class="ti ti-download me-1"></i><small>Download</small>
-            </a>
-            <a href="" class="bg-label-primary p-2 rounded-2">
-                <i class="ti ti-pencil me-1"></i><small>Edit</small>
-            </a>
+            @if(permissionCheck(['teacher_view_exit_survey_response','All Permission'])) 
+                <a href="" class="bg-label-success p-2 rounded-2 me-3">
+                    <i class="ti ti-hand-move me-1"></i><small>View Responses</small>
+                </a>
+            @endif
+            @if(permissionCheck(['teacher_view_exit_survey_download_response','All Permission'])) 
+                <a href="" class="bg-label-primary p-2 rounded-2 me-3">
+                    <i class="ti ti-download me-1"></i><small>Download</small>
+                </a>
+            @endif
+            @if(permissionCheck(['teacher_create_exit_survey','All Permission'])) 
+                <a href="" class="bg-label-primary p-2 rounded-2">
+                    <i class="ti ti-pencil me-1"></i><small>Edit</small>
+                </a>
+            @endif
         </span>
         
        
