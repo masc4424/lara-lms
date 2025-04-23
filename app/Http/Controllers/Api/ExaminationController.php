@@ -121,18 +121,19 @@ class ExaminationController extends BaseController
 			$studentId = Auth::User()->id;
 			$examId = $request->examId;
       $reAttempt = $request->has('reAttempt') ? $request->get('reAttempt') : 'false';
+      $examinationLessonPlanId = $request->has('examinationLessonPlanId') ? $request->get('examinationLessonPlanId') : NULL;
 			if($reAttempt=='true')
 			{
 				$this->data = ExaminationModel::clear_exam_records($clientId,$studentId,$examId);
 			}
-			ExaminationModel::init_student_exam($studentId,$examId);
-      $examDetails = ExaminationModel::get_student_examination($studentId,$examId);
+			StudentExaminationModel::init_student_exam($studentId,$examId);
+      $examShortDetails = ExaminationModel::where('examination_id',$examId)->first();
+      $examDetails = StudentExaminationModel::get_student_examination($studentId, ['examination_id'=>$examId], $examShortDetails->exam_type,$examinationLessonPlanId)->first();
+      //$examDetails = ExaminationModel::get_student_examination($studentId,$examId);
 			if(!empty($examDetails))
 			{
-        return $this->sendResponse($examDetails,'', 'array');
 				$questionGroups = ExaminationModel::get_examination_question_group($examDetails->assign_exam_student_id);
 				$questions = ExaminationModel::prepare_examination_questions($studentId,$examDetails->assign_exam_student_id);
-				//return $this->sendResponse($questions,'', 'array');
 				$current_datetime = date('Y-m-d H:i:s');
 				DB::table('adm_tran_assign_exam_student')->where('examination_id',$examId)->where('student_id',$studentId)->update(['start_time'=>$current_datetime]);
 				$questionGroupLists = [];
@@ -272,7 +273,7 @@ class ExaminationController extends BaseController
 					'examTemplateType' => $examDetails->exam_template_type,
 					'scheduleType' => $examDetails->schedule_type,
 					'duration' => $examDetails->duration,
-					'durationPending' => $examDetails->duration_pending,
+					'durationPending' => $examDetails->duration_pending>0 ? (string)($examDetails->duration_pending/60) : '0',
 					'examInstruction' => $examDetails->instruction,
 					'totalMarks' => $examDetails->total_marks,
 					'timeElapsed' => $examDetails->time_elapsed,

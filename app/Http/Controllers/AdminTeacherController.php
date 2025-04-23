@@ -50,6 +50,8 @@ use App\Helpers\ImageHelper;
 
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\TeacherReportExport;
+use GuzzleHttp;
+use Laravel\Passport\Client;
 
 class AdminTeacherController extends Controller
 {
@@ -369,6 +371,14 @@ class AdminTeacherController extends Controller
           'email'     => $insertData['email'],
           'user_type' => 'teacher',
         ];
+
+        // API call to sync user data to central domain start
+        $response = User::syncUser($insertData); 
+        if ($response) {
+          User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
+        }
+        // API call to sync user data to central domain end
+
         User::sendSingleOnboardEmail($mail_data);
         Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Teacher')]));
         Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->full_name]));
@@ -477,6 +487,8 @@ class AdminTeacherController extends Controller
          
           $isUpdate = $user->where('id',$id)->update($insertData);
           $insertId = $id;
+
+          $insertData['email'] = $user->email;
  
           ActivityLog::create_activity_log('update', 'Users', $id);
 
@@ -521,6 +533,14 @@ class AdminTeacherController extends Controller
         }
         if($isUpdate)
         {
+          // API call to sync user data to central domain start
+          $insertData['user_type'] = 't';
+          $response = User::syncUser($insertData); 
+          if ($response) {
+            User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
+          }
+          // API call to sync user data to central domain end
+          
           DB::commit();
           Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Teacher')]));
           Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->fname.' '.$request->lname]));
