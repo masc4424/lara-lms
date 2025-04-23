@@ -35,11 +35,17 @@
     <div class="d-flex gap-3">
       @if(permissionCheck(['under_development','All Permission']))
         <div>
-          <select id="section_id" name="section_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select a section" data-next-url="{{route('ajax.getStudentBySection')}}" data-next-id="student_id">
-            <option value="">Select a section</option>
-            @foreach($sections as $section)
-              <option value="{{$section->section_id}}">{{$section->name}}</option>
-            @endforeach
+          <select id="section_id" name="section_id" class="form-select select2 filter_data" 
+                  data-allow-clear="true" 
+                  data-placeholder="Select a section" 
+                  data-next-url="{{route('ajax.getStudentBySection')}}" 
+                  data-next-id="student_id">
+              <option value="">Select a section</option>
+              @foreach($sections as $section)
+                  <option value="{{$section->section_id}}" {{ $selectedSectionId == $section->section_id ? 'selected' : '' }}>
+                      {{$section->name}}
+                  </option>
+              @endforeach
           </select>
         </div>
       @endif

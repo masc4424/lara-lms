@@ -32,12 +32,16 @@
             <h4 class="mb-0">Exit survey</h4>
         </span>
         <span class="mt-3">
-            <a href="{{ route('teacher.course.exit_survey_view_response', $course_survey_headerModel->course_survey_header_id) }}" class="bg-label-success p-2 rounded-2 me-3">
-                <i class="ti ti-hand-move me-1"></i><small>View Responses</small>
-            </a>
-            <a href="{{ route('teacher.course.exit_survey_preview', $course_survey_headerModel->course_survey_header_id) }}"  class="bg-label-primary p-2 rounded-2">
-                <i class="ti ti-eyeglass-2 me-1"></i><small>Switch to preview</small>
-            </a>
+            @if(permissionCheck(['teacher_view_exit_survey_response','All Permission'])) 
+                <a href="{{ route('teacher.course.exit_survey_view_response', $course_survey_headerModel->course_survey_header_id) }}" class="bg-label-success p-2 rounded-2 me-3">
+                    <i class="ti ti-hand-move me-1"></i><small>View Responses</small>
+                </a>
+            @endif
+            @if(permissionCheck(['teacher_exit_survey_preview','All Permission']))
+                <a href="{{ route('teacher.course.exit_survey_preview', $course_survey_headerModel->course_survey_header_id) }}"  class="bg-label-primary p-2 rounded-2">
+                    <i class="ti ti-eyeglass-2 me-1"></i><small>Switch to preview</small>
+                </a>
+            @endif
         </span>
         
        
