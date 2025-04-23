@@ -4591,27 +4591,25 @@ class BulkImportContoller extends Controller
         try {
           $user->c1 = $request->c1;
 
-          if ($request->hasFile('c2')) {
-            $image = $request->file('c2');
-            $originalFilename = $image->getClientOriginalName();
+          if ($request->hasFile('file')) {
+            $image = $request->file('file');
+            $filename = $user->c1;
+            $filenameWithoutExt = pathinfo($filename, PATHINFO_FILENAME);
+            $extension = $image->getClientOriginalExtension();
+            $storedFilename = $filenameWithoutExt . '.' . $extension;
 
             $destinationPath = storage_path('app/temp/');
 
-            if (!file_exists($destinationPath)) {
-              mkdir($destinationPath, 0775, true);
-            }
-
+            // Remove old file if it exists
             if (!empty($user->c2)) {
-              $oldFilePath = $destinationPath . $user->c2;
-              if (file_exists($oldFilePath)) {
-                unlink($oldFilePath);
-              }
+                $oldFilePath = $destinationPath . $user->c2;
+                if (file_exists($oldFilePath)) {
+                    unlink($oldFilePath);
+                }
             }
 
-            $image->move($destinationPath, $originalFilename);
-            Log::info('Image moved', ['path' => $destinationPath . $originalFilename]);
-
-            $user->c2 = $originalFilename;
+            $image->move($destinationPath, $storedFilename);
+            $user->c2 = $storedFilename;
           }
 
           $user->updated_at = now();
@@ -4660,10 +4658,22 @@ class BulkImportContoller extends Controller
           }
 
       } else {
+
           $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
             ->select('*')
             ->where('atbid.bulk_import_details_id', $id)
             ->first();
+
+          $this->data['profile_img'] = NULL; 
+          if(isset($this->data['row']->c2)) {
+            $filename = $this->data['row']->c2;
+            $path = storage_path("app/temp/{$filename}");
+            if(file_exists($path)) {
+              $file = file_get_contents($path);
+              $type = pathinfo($path, PATHINFO_EXTENSION);
+              $this->data['profile_img'] = 'data:image/' . $type . ';base64,' . base64_encode($file);
+            }
+          }
 
         if (!$this->data['row']) {
           return response()->json(['error' => 'Data not found.']);

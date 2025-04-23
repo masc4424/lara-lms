@@ -1,408 +1,114 @@
-'use strict';
+$(document).ready(function() {
 
-$(function () {
-  var dt_ajax_table = '#ssoAppsTable';
-
-  if ($(dt_ajax_table).length > 0) {
-    var config = {
-      url: applistajax,
-      processing: true,
-      serverSide: true,
-      columns: [
-        { data: 'client_name', name: 'client_name' },
-        { data: 'name', name: 'app_name' },
-        { data: 'secret', name: 'client_secret' },
-        { data: 'redirect', name: 'callback_url' },
-        { data: 'action', name: 'action', orderable: false, searchable: false }
-      ],
-      language: {
-        searchPlaceholder: "Search apps here",
-      },
-      order: [],
-      columnDefs: []
-    };
-
-    loadDT(dt_ajax_table, config);
+  // Check if 'hasSenderApp' is true or false and hide/show the button
+  if (hasSenderApp) {
+    $('#addNewApp').hide();  // Hide the button if 'hasSenderApp' is true
+  } else {
+    $('#addNewApp').show();  // Show the button if 'hasSenderApp' is false
   }
 
-  var receiverTable = '#ssorecieverkeyTable';
+  $('#newAppButton').on('click', function () {
+    var appType = $(this).attr('data-apptype');  // Retrieve the data-appType value
+    var type = $(this).attr('data-type');        // Retrieve the data-type value
 
-  if ($(receiverTable).length > 0) {
-    var receiverConfig = {
-      url: receiverkeyajax,
-      processing: true,
-      serverSide: true,
-      columns: [
-        { data: 'client_name', name: 'client_name' },
-        { data: 'name', name: 'app_name' },
-        { data: 'reciver_secret', name: 'receiver_key' },
-        { data: 'action', name: 'action', orderable: false, searchable: false }
-      ],
-      language: {
-        searchPlaceholder: "Search receiver keys",
-      },
-      order: [],
-      columnDefs: []
-    };
+    console.log('appType', appType);
+    console.log('type', type);
 
-    loadDT(receiverTable, receiverConfig);
-  }
 
-  var receiverTable = '#restrecieverkeyTable';
+    openAppRegistrationModal(appType, type);  // Pass the values to the function
+  });
 
-  if ($(receiverTable).length > 0) {
-    var receiverConfig = {
-      url: restreceiverkeyajax,
-      processing: true,
-      serverSide: true,
-      columns: [
-        { data: 'client_name', name: 'client_name' },
-        { data: 'name', name: 'app_name' },
-        { data: 'reciver_secret', name: 'receiver_key' },
-        { data: 'action', name: 'action', orderable: false, searchable: false }
-      ],
-      language: {
-        searchPlaceholder: "Search receiver keys",
-      },
-      order: [],
-      columnDefs: []
-    };
-
-    loadDT(receiverTable, receiverConfig);
-  }
-
-  var restapitable = '#restapitable';
-  if ($(restapitable).length > 0) {
-    var receiverConfig = {
-      url: restapikey,
-      processing: true,
-      serverSide: true,
-      columns: [
-        { data: 'client_name', name: 'client_name' },
-        { data: 'name', name: 'app_name' },
-        { data: 'secret', name: 'receiver_key' },
-        { data: 'action', name: 'action', orderable: false, searchable: false }
-      ],
-      language: {
-        searchPlaceholder: "Search receiver keys",
-      },
-      order: [],
-      columnDefs: []
-    };
-
-    loadDT(restapitable, receiverConfig);
-  }
+  // App type tab click
+  $(document).on('click', '#appTypeTabs .nav-link', function() {
+    $('#appTypeTabs .nav-link').removeClass('active');
+    $(this).addClass('active');
+    
+    currentAppType = $(this).data('app-type');
+    loadFilteredApps(currentAppType, currentType);
+  });
   
-  $('#clientAppForm').on('submit', function(e) {
-    e.preventDefault();
+  // Sender/Receiver filter click
+  $(document).on('click', '.type-filter', function() {
+    $('.type-filter').removeClass('btn-primary').addClass('btn-outline-primary');
+    $(this).removeClass('btn-outline-primary').addClass('btn-primary');
     
-    // Get the CSRF token from the meta tag
-    var token = $('meta[name="csrf-token"]').attr('content');
-    
-    // Create form data
-    var formData = {
-      _token: token,
-      app_name: $('#app_name').val()
-    };
-    
-    // Only add callback_url if it has a value
-    if ($('#callback_url').val()) {
-      formData.callback_url = $('#callback_url').val();
+    currentType = $(this).data('type');
+    loadFilteredApps(currentAppType, currentType);
+  });
+  
+  // Function to load filtered apps
+  function loadFilteredApps(appType, type) {
+    // Show the loader
+    $('#arivooLoader').show();
+  
+    // Optionally clear container while loading
+    $('#appsContainer').empty();
+
+    // Set dynamic title based on appType
+    const title = appType === 'sso' ? 'SSO App Credentials' : 'REST API App Credentials';
+    $('#dynamicTitle').text(title);
+  
+    $.ajax({
+      url: fetchFilteredApps,
+      type: 'GET',
+      data: { 
+        app_type: appType,
+        type: type
+      },
+      success: function(response) {
+        // Hide the loader
+        $('#arivooLoader').hide();
+  
+        // Load the content
+        $('#appsContainer').html(response);
+  
+        // Set the "New" button visibility and its dynamic content
+        updateNewButton(appType, type);
+      },
+      error: function() {
+        // Hide the loader
+        $('#arivooLoader').hide();
+  
+        // Show error message
+        $('#appsContainer').html('<div class="col-12 text-center"><p class="text-danger">Failed to load apps. Please try again.</p></div>');
+      }
+    });
+  }   
+
+  // Function to dynamically update the "New" button based on appType and type
+  function updateNewButton(appType, type) {
+    // Hide or show the "New" button
+    if (type === 's' && appType === 'sso') {
+        $('#addNewApp').hide();  // Example: hide the button for specific conditions
+    } else {
+        $('#addNewApp').show();  // Show the button otherwise
     }
-  
-    $.ajax({
-      url: create_app,
-      method: 'POST',
-      data: formData,
-      success: function(response) {
-        Swal.fire({
-          title: 'App Registered!',
-          html: `
-            <div style="text-align:left;">
-              <strong>API Key:</strong> <code>${response.client_secret}</code>
-            </div>
-          `,
-          icon: 'success',
-          customClass: {
-            confirmButton: 'btn btn-primary'
-          },
-          buttonsStyling: false,
-          confirmButtonText: 'OK'
-        }).then(() => {
-          window.location.href = app_list_route; // Make sure this variable is defined in your view
-        });
-      },
-      error: function(xhr) {
-        if (xhr.status === 419) {
-          // CSRF token mismatch
-          $('#result').html('<div class="alert alert-danger">Session expired. Please refresh the page and try again.</div>');
-        } else if (xhr.responseJSON && xhr.responseJSON.errors) {
-          let errors = xhr.responseJSON.errors;
-          let errorHtml = '<div class="alert alert-danger"><ul>';
-          for (let key in errors) {
-            errorHtml += `<li>${errors[key][0]}</li>`;
-          }
-          errorHtml += '</ul></div>';
-          $('#result').html(errorHtml);
-        } else {
-          $('#result').html('<div class="alert alert-danger">Something went wrong. Please try again.</div>');
-        }
-      }
-    });
-  });
 
-  $('#addRegisterKey').on('submit', function(e) {
-    e.preventDefault();
+    // Update the button's text and data attributes dynamically based on type and appType
+    if (type === 's' && appType === 'sso') {
+        $('#newAppButton').text('New');
+        $('#newAppButton').attr('data-type', 's');
+        $('#newAppButton').attr('data-appType', 'sso');
+    } else if (type === 'r' && appType === 'sso') {
+        $('#newAppButton').text('New');
+        $('#newAppButton').attr('data-type', 'r');
+        $('#newAppButton').attr('data-appType', 'sso');
+    } else if (type === 's' && appType === 'rest_api') {
+        $('#newAppButton').text('New');
+        $('#newAppButton').attr('data-type', 's');
+        $('#newAppButton').attr('data-appType', 'rest_api');
+    } else if (type === 'r' && appType === 'rest_api') {
+        $('#newAppButton').text('New');
+        $('#newAppButton').attr('data-type', 'r');
+        $('#newAppButton').attr('data-appType', 'rest_api');
+    } else {
+        $('#newAppButton').text('New');
+        $('#newAppButton').attr('data-type', 'd');
+        $('#newAppButton').attr('data-appType', '');
+    }
+}
     
-    // Get the CSRF token from the meta tag
-    var token = $('meta[name="csrf-token"]').attr('content');
-    
-    // Create form data
-    var formData = {
-      _token: token,
-      app_name: $('#app_name').val(),
-      register_key: $('#register_key').val()
-    };
-  
-    $.ajax({
-      url: register_app_key,
-      method: 'POST',
-      data: formData,
-      success: function(response) {
-        Swal.fire({
-          title: 'App Registered!',
-          html: `
-            <div style="text-align:left;">
-              <strong>API Key:</strong> <code>${response.client_secret}</code>
-            </div>
-          `,
-          icon: 'success',
-          customClass: {
-            confirmButton: 'btn btn-primary'
-          },
-          buttonsStyling: false,
-          confirmButtonText: 'OK'
-        }).then(() => {
-          window.location.href = receiver_key_list_route; // Make sure this variable is defined in your view
-        });
-      },
-      error: function(xhr) {
-        if (xhr.status === 419) {
-          // CSRF token mismatch
-          $('#result').html('<div class="alert alert-danger">Session expired. Please refresh the page and try again.</div>');
-        } else if (xhr.responseJSON && xhr.responseJSON.errors) {
-          let errors = xhr.responseJSON.errors;
-          let errorHtml = '<div class="alert alert-danger"><ul>';
-          for (let key in errors) {
-            errorHtml += `<li>${errors[key][0]}</li>`;
-          }
-          errorHtml += '</ul></div>';
-          $('#result').html(errorHtml);
-        } else {
-          $('#result').html('<div class="alert alert-danger">Something went wrong. Please try again.</div>');
-        }
-      }
-    });
-  });
-
-  $('#generateRestApiKey').on('submit', function(e) {
-    e.preventDefault();
-  
-    var token = $('meta[name="csrf-token"]').attr('content');
-  
-    // Create form data
-    var formData = {
-      _token: token,
-      app_name: $('#app_name').val(),
-      reciver: $('#reciver').val()
-    };
-  
-    $.ajax({
-      url: generate_rest_app_key, // Make sure this is defined globally in your Blade view
-      method: 'POST',
-      data: formData,
-      success: function(response) {
-        Swal.fire({
-          title: 'App Registered!',
-          icon: 'success',
-          customClass: {
-            confirmButton: 'btn btn-primary'
-          },
-          buttonsStyling: false,
-          confirmButtonText: 'OK'
-        }).then(() => {
-          window.location.href = rest_api_key_list;
-        });
-      },
-      error: function(xhr) {
-        if (xhr.status === 419) {
-          $('#result').html('<div class="alert alert-danger">Session expired. Please refresh the page and try again.</div>');
-        } else if (xhr.responseJSON && xhr.responseJSON.errors) {
-          let errors = xhr.responseJSON.errors;
-          let errorHtml = '<div class="alert alert-danger"><ul>';
-          for (let key in errors) {
-            errorHtml += `<li>${errors[key][0]}</li>`;
-          }
-          errorHtml += '</ul></div>';
-          $('#result').html(errorHtml);
-        } else {
-          $('#result').html('<div class="alert alert-danger">Something went wrong. Please try again.</div>');
-        }
-      }
-    });
-  });
-
-  $('#addRestApiRegisterKey').on('submit', function(e) {
-    e.preventDefault();
-  
-    var token = $('meta[name="csrf-token"]').attr('content');
-  
-    var formData = {
-      _token: token,
-      app_name: $('#app_name').val(),
-      register_key: $('#register_key').val(),
-      receiver: $('#receiver').val() || null
-    };
-  
-    $.ajax({
-      url: register_rest_api_app_key,
-      method: 'POST',
-      data: formData,
-      success: function(response) {
-        Swal.fire({
-          title: 'App Registered!',
-          html: `
-            <div style="text-align:left;">
-              <strong>API Key:</strong> <code>${response.client_secret}</code>
-            </div>
-          `,
-          icon: 'success',
-          customClass: {
-            confirmButton: 'btn btn-primary'
-          },
-          buttonsStyling: false,
-          confirmButtonText: 'OK'
-        }).then(() => {
-          window.location.href = receiver_rest_api_key_list_route;
-        });
-      },
-      error: function(xhr) {
-        if (xhr.status === 419) {
-          $('#result').html('<div class="alert alert-danger">Session expired. Please refresh the page and try again.</div>');
-        } else if (xhr.responseJSON && xhr.responseJSON.errors) {
-          let errors = xhr.responseJSON.errors;
-          let errorHtml = '<div class="alert alert-danger"><ul>';
-          for (let key in errors) {
-            errorHtml += `<li>${errors[key][0]}</li>`;
-          }
-          errorHtml += '</ul></div>';
-          $('#result').html(errorHtml);
-        } else {
-          $('#result').html('<div class="alert alert-danger">Something went wrong. Please try again.</div>');
-        }
-      }
-    });
-  });  
-  
-  
-  // Delete app functionality
-  $(document).on('click', '.delete-app', function(event) {
-    var id = $(this).data('id'),
-        termText = $(this).data('title');
-    
-    Swal.fire({
-      title: 'Are you sure you want to delete '+termText+' ?',
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonText: 'Yes',
-      cancelButtonText: 'No',
-      customClass: {
-        confirmButton: 'btn btn-primary me-3',
-        cancelButton: 'btn btn-label-secondary'
-      },
-      buttonsStyling: false
-    }).then(function (result) {
-      if (result.value) {
-        $.ajax({
-          url: delete_app_route,
-          data: {
-            _token: $('meta[name="csrf-token"]').attr('content'),
-            id: id
-          },
-          type: 'POST',
-          success: function(response) {
-            if(response.error) {
-              toastr.error(response.error);
-            } else {
-              loadDT(dt_ajax_table, config);
-              Swal.fire({
-                title: response.success,
-                text: response.success_details,
-                icon: 'success',
-                customClass: {
-                  confirmButton: 'btn btn-primary'
-                },
-                buttonsStyling: false
-              }); 
-            }
-          },
-          error: function(XMLHttpRequest, textStatus, errorThrown) {
-            toastr.error("Something went wrong! Please try again");
-          }
-        });
-      }
-    });    
-  });
-
-  $(document).on('click', '.delete-reciver-key', function(event) {
-    var id = $(this).data('id');
-    var title = $(this).data('title');
-  
-    Swal.fire({
-      title: 'Are you sure you want to delete "' + title + '"?',
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonText: 'Yes',
-      cancelButtonText: 'No',
-      customClass: {
-        confirmButton: 'btn btn-primary me-3',
-        cancelButton: 'btn btn-label-secondary'
-      },
-      buttonsStyling: false
-    }).then(function (result) {
-      if (result.value) {
-        $.ajax({
-          url: delete_reciver_key,
-          data: {
-            _token: $('meta[name="csrf-token"]').attr('content'),
-            id: id
-          },
-          type: 'POST',
-          success: function(response) {
-            if (response.error) {
-              toastr.error(response.error);
-            } else {
-              $('#ssorecieverkeyTable').DataTable().ajax.reload();
-              Swal.fire({
-                title: response.success,
-                text: '"' + title + '" key is deleted successfully.',
-                icon: 'success',
-                customClass: {
-                  confirmButton: 'btn btn-primary'
-                },
-                buttonsStyling: false
-              });
-            }
-          },
-          error: function() {
-            toastr.error("Something went wrong! Please try again");
-          }
-        });
-      }
-    });
-  });
-
-  //test api function
+  // Handle Test API click
   $(document).on('click', '.test-api', function () {
     var api_key = $(this).data('secret'),
         name = $(this).data('name');
@@ -445,4 +151,333 @@ $(function () {
     });
   });
   
+  // Handle Delete App click
+  $(document).on('click', '.delete-app', function() {
+    const appId = $(this).data('id');
+    const appName = $(this).data('title');
+    const csrfToken = $('meta[name="csrf-token"]').attr('content');  // Get CSRF token
+  
+    Swal.fire({
+      title: 'Are you sure?',
+      text: `Do you want to delete ${appName}?`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Yes, delete it!'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        $.ajax({
+          url: deleteApp,
+          type: 'POST',
+          headers: {
+            'X-CSRF-TOKEN': csrfToken  // Set token in headers
+          },
+          data: {
+            id: appId
+          },
+          success: function(response) {
+            if (response.success) {
+              Swal.fire('Deleted!', `${appName} has been deleted.`, 'success').then(() => {
+                loadFilteredApps(currentAppType, currentType);
+              });
+            } else {
+              Swal.fire('Error!', response.message || 'Failed to delete app.', 'error');
+            }
+          },
+          error: function() {
+            Swal.fire('Error!', 'Failed to delete app. Please try again.', 'error');
+          }
+        });
+      }
+    });
+  });  
+
+  // Function to open the modal dynamically based on appType and type
+  function openAppRegistrationModal(appType, type) {
+    $.ajax({
+        headers: {
+            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type: "get",
+        url: getAppFormRoute,
+        data: {
+            app_type: appType,
+            type: type
+        },
+        dataType: "json",
+        beforeSend: function() {
+            $('.modal[data-id="commonModal"] .modal-title').html('Register App');
+            $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled', true);
+            $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader); // You should define this loader
+            $('.modal[data-id="commonModal"]').modal('show');
+        },
+        success: function(data) {
+            if (data.error) {
+                toastr.error(data.error);
+                $('.modal[data-id="commonModal"]').modal('hide');
+            } else {
+                $('.modal[data-id="commonModal"] form').attr('action', data.action);
+                $('.modal[data-id="commonModal"] form').attr('id', 'registerAppForm');
+                $('.modal[data-id="commonModal"] .modal-title').html(data.title);
+                $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled', false);
+                $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+                
+                // Initialize any plugins if needed
+                if (typeof loadModalSelect2 === 'function') {
+                    loadModalSelect2();
+                }
+
+                // Show/hide receiver_code based on receiverType value
+                $(document).off('change', '#receiverType').on('change', '#receiverType', function () {
+                  const receiverType = $(this).val();
+                  const receiverCodeField = $(this).closest('form').find('input[name="receiver_code"]').closest('.mb-3');
+                  
+                  if (receiverType === 'others') {
+                      receiverCodeField.show();
+                  } else {
+                      receiverCodeField.hide();
+                  }
+              });
+
+              // Trigger change once to apply logic on modal open
+              setTimeout(() => {
+                  $('#receiverType').trigger('change');
+              }, 100);
+            }
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+            toastr.error("Something went wrong! Please try again");
+        }
+    });
+
+    // Remove any previous form submit handler
+    $(document).off('submit', '.modal[data-id="commonModal"] form#registerAppForm');
+
+    $(document).on('submit', '.modal[data-id="commonModal"] form#registerAppForm', function(e) {
+      e.preventDefault();
+      
+      // Get current app type and type from form inputs
+      const appType = $(this).find('input[name="app_type"]').val();
+      const type = $(this).find('input[name="type"]').val();
+      
+      // Ensure no duplicate CSRF input is added
+      $(this).find('input[name="_token"]').remove();
+      
+      // Append CSRF token manually
+      const csrfToken = $('meta[name="csrf-token"]').attr('content');
+      $(this).append(`<input type="hidden" name="_token" value="${csrfToken}">`);
+      
+      // Serialize and send form data
+      const formData = $(this).serialize();
+      
+      $.ajax({
+          url: registerApp,
+          type: 'POST',
+          data: formData,
+          success: function(response) {
+              // Close modal
+              $('.modal[data-id="commonModal"]').modal('hide');
+              
+              // Show success message
+              Swal.fire('Success!', 'App registered successfully!', 'success').then(() => {
+                  loadFilteredApps(appType, type);
+              });
+          },
+          error: function(xhr) {
+              // Extract the error message from the response
+              let errorMessage = 'Something went wrong. Please try again.';
+              
+              if (xhr.responseJSON && xhr.responseJSON.error) {
+                  errorMessage = xhr.responseJSON.error;
+              } else if (xhr.responseJSON && xhr.responseJSON.message) {
+                  errorMessage = xhr.responseJSON.message;
+              }
+              
+              Swal.fire('Error!', errorMessage, 'error');
+          }
+      });
+    });
+  }
+
+  $(document).on('click', '.dropdown-item:has(.ti-edit)', function () {
+    const appId = $(this).data('id');
+    const appType = $(this).data('app_type');  // make sure this is present in your HTML
+    const type = $(this).data('type');         // make sure this is present in your HTML
+
+    openEditModal({
+        id: appId,
+        app_type: appType,
+        type: type
+    });
+  });
+
+  // Function to open the edit modal with app details
+  function openEditModal(app) {
+    $.ajax({
+        headers: {
+            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type: "get",
+        url: getEditFormRoute, // You need to define this route in Laravel
+        data: {
+            app_id: app.id,
+            app_type: app.app_type,
+            type: app.type
+        },
+        dataType: "json",
+        beforeSend: function () {
+            $('.modal[data-id="commonModal"] .modal-title').html('Edit App');
+            $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled', true);
+            $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+            $('.modal[data-id="commonModal"]').modal('show');
+        },
+        success: function (data) {
+          if (data.error) {
+              toastr.error(data.error);
+              $('.modal[data-id="commonModal"]').modal('hide');
+          } else {
+              $('.modal[data-id="commonModal"] form').attr('action', data.action);
+              $('.modal[data-id="commonModal"] form').attr('id', 'editAppForm');
+              $('.modal[data-id="commonModal"] .modal-title').html(data.title);
+              $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled', false);
+              $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+      
+              if (typeof loadModalSelect2 === 'function') {
+                  loadModalSelect2();
+              }
+      
+              // Handle conditional receiver_code logic - make sure to use proper event delegation
+              $(document).off('change', '#receiverType').on('change', '#receiverType', function () {
+                  const receiverType = $(this).val();
+                  const receiverCodeField = $(this).closest('form').find('input[name="receiver_code"]').closest('.mb-3');
+                  receiverType === 'others' ? receiverCodeField.show() : receiverCodeField.hide();
+              });
+      
+              // Increase timeout to ensure DOM is fully loaded
+              setTimeout(() => {
+                  // Check if element exists before triggering
+                  if ($('#receiverType').length) {
+                      $('#receiverType').trigger('change');
+                  }
+              }, 300);
+          }
+        },
+        error: function () {
+            toastr.error("Something went wrong! Please try again");
+        }
+    });
+
+    // Remove any previous handler
+    $(document).off('submit', '.modal[data-id="commonModal"] form#editAppForm');
+
+    // Add submit logic
+    $(document).on('submit', '.modal[data-id="commonModal"] form#editAppForm', function (e) {
+        e.preventDefault();
+
+        const form = $(this);
+        const appType = form.find('input[name="app_type"]').val();
+        const type = form.find('input[name="type"]').val();
+
+        // Ensure CSRF token is appended
+        form.find('input[name="_token"]').remove();
+        const csrfToken = $('meta[name="csrf-token"]').attr('content');
+        form.append(`<input type="hidden" name="_token" value="${csrfToken}">`);
+
+        const formData = form.serialize();
+
+        $.ajax({
+            url: updateAppRoute, // You must define this
+            type: 'POST',
+            data: formData,
+            success: function (response) {
+                $('.modal[data-id="commonModal"]').modal('hide');
+                Swal.fire('Success!', 'App updated successfully!', 'success').then(() => {
+                    loadFilteredApps(appType, type);
+                });
+            },
+            error: function (xhr) {
+                let errorMessage = 'Something went wrong. Please try again.';
+                if (xhr.responseJSON?.message) {
+                    errorMessage = xhr.responseJSON.message;
+                }
+                Swal.fire('Error!', errorMessage, 'error');
+            }
+        });
+    });
+  }
 });
+
+function copyToClipboard(elementId) {
+    // Get the text content from the element
+    const element = document.getElementById(elementId);
+    const textToCopy = element.textContent.trim();
+    
+    // Use the clipboard API if available
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(textToCopy)
+            .then(() => {
+                // Show feedback to the user
+                showCopyNotification('Copied to clipboard!');
+            })
+            .catch((error) => {
+                console.error('Failed to copy text: ', error);
+                showCopyNotification('Failed to copy text');
+            });
+    } else {
+        // Fallback for older browsers
+        const textarea = document.createElement('textarea');
+        textarea.value = textToCopy;
+        textarea.style.position = 'fixed';  // Prevent scrolling to bottom
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        
+        try {
+            const successful = document.execCommand('copy');
+            document.body.removeChild(textarea);
+            if (successful) {
+                showCopyNotification('Copied to clipboard!');
+            } else {
+                showCopyNotification('Failed to copy text');
+            }
+        } catch (err) {
+            console.error('Failed to copy text: ', err);
+            document.body.removeChild(textarea);
+            showCopyNotification('Failed to copy text');
+        }
+    }
+}
+
+// Function to show a temporary notification
+function showCopyNotification(message) {
+    // Create notification element
+    const notification = document.createElement('div');
+    notification.textContent = message;
+    notification.style.position = 'fixed';
+    notification.style.bottom = '20px';
+    notification.style.right = '20px';
+    notification.style.padding = '10px 15px';
+    notification.style.backgroundColor = '#4caf50';
+    notification.style.color = 'white';
+    notification.style.borderRadius = '4px';
+    notification.style.zIndex = '9999';
+    notification.style.opacity = '0';
+    notification.style.transition = 'opacity 0.3s';
+    
+    // Add to document
+    document.body.appendChild(notification);
+    
+    // Fade in
+    setTimeout(() => {
+        notification.style.opacity = '1';
+    }, 10);
+    
+    // Remove after 2 seconds
+    setTimeout(() => {
+        notification.style.opacity = '0';
+        setTimeout(() => {
+            document.body.removeChild(notification);
+        }, 300);
+    }, 2000);
+}

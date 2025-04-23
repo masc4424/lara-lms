@@ -168,6 +168,8 @@ class CourseController extends Controller
         $join->on('cu.course_id', '=', 'courses.id')
              ->on('course_students.section_id', '=', 'cu.section_id');
     })
+    ->leftJoin('adm_tran_course_survey_header as chs', 'chs.course_id','courses.id')
+    ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', 'elps.course_survey_header_id','chs.course_survey_header_id')
     ->leftJoin('adm_mst_program as p', 'p.program_id', '=', 'ps.program_id')
 
     ->leftJoin('users as u', 'cu.user_id', '=', 'u.id')
@@ -179,6 +181,8 @@ class CourseController extends Controller
         'adm_trn_term.term_name',
         'p.name as semester_name',
         'up.name as program_name',
+        'elps.start_time',
+        'elps.end_time',
         DB::raw("GROUP_CONCAT(DISTINCT CONCAT(u.id, '-', u.full_name, '-', IF(u.user_img, u.user_img, 'df.png'))) AS instructors"),
        
         
@@ -295,6 +299,12 @@ class CourseController extends Controller
               $btn = '';
               if (permissionCheck(['student_course_content_action_button','All Permission'])) {
                 $btn = '<a href="'.route("student.course.content",$row->id).'" class="btn btn-sm btn-primary btn-icon item-edit"><i class="ti ti-chevron-right"></i></a>';
+              }
+              if (permissionCheck(['student_exit_survey','All Permission'])) {
+
+                $btn .= ' <a href="'.route("student.course.survey_exam",$row->id).'" class="btn btn-sm  btn-icon bg-label-danger"> 
+                <img src="' . asset('images/discussion/course_survey.svg') . '" alt="survey" class="img-fluid" style="width: 100px;">
+                </a>';              
               }
                 return $btn;
             })

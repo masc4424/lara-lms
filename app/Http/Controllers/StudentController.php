@@ -57,6 +57,9 @@ use App\Exports\StudentReportExport;
 
 use App\Helpers\ImageHelper;
 use App\Models\ActivityLog;
+use GuzzleHttp;
+use Laravel\Passport\Client;
+
 class StudentController extends Controller
 {
   public function __construct()
@@ -408,6 +411,14 @@ class StudentController extends Controller
               'email'     => $insertData['email'],
               'user_type' => 'student',
             ];
+
+            // API call to sync user data to central domain start
+            $response = User::syncUser($insertData); 
+            if ($response) {
+              User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
+            }
+            // API call to sync user data to central domain end
+
             User::sendSingleOnboardEmail($mail_data);
             Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Student')]));
             Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->full_name]));
@@ -690,6 +701,10 @@ class StudentController extends Controller
           $isUpdate = $user->where('id',$id)->update($insertData);
           $insertId = $id;
           
+          $insertData['email'] = $user->email;
+
+
+          
           $file_upload = ['status' => 1, 'msg'=> ''];
           if($request->file('user_img')) {
             $file = $request->file('user_img');
@@ -716,6 +731,17 @@ class StudentController extends Controller
           }
           if($isUpdate)
           {
+            
+            // API call to sync user data to central domain start
+            $insertData['user_type'] = 's';
+
+            $response = User::syncUser($insertData);
+
+            if ($response) {
+              User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
+            }
+            // API call to sync user data to central domain end
+
             ActivityLog::create_activity_log('update', 'User', $insertId);          
             DB::commit();
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Student')]));
