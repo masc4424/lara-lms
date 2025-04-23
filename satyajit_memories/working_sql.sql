@@ -1,6 +1,11 @@
 BEGIN
  
  
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+=======
+>>>>>>> bugfix_20250327
 
 /*create question*/
 
@@ -237,4 +242,8 @@ WHERE
     csh.course_survey_header_id = var_course_survey_header_id and aes.assign_exam_student_id is null;
 
 
+<<<<<<< HEAD
+=======
+>>>>>>> sk_course_serve20250411
+>>>>>>> bugfix_20250327
 END

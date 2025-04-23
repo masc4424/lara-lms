@@ -165,7 +165,7 @@ Route::prefix('arivoo-app')->group(function () {
 		//SSO Login
 		Route::get('lmsssoTokenValidation', 'RestApi\SsoLoginRestController@lmsssoTokenValidation');
     //Internal Calling API
-    Route::get('syncUserDataToCentralDomain', 'RestApi\UserController@syncUserDataToCentralDomain');
+    Route::post('syncUserDataToCentralDomain', 'RestApi\UserController@syncUserDataToCentralDomain');
   });
 });
 
