@@ -587,8 +587,6 @@ class StudentExaminationController extends Controller
     public function questionPaperTemplate(Request $request,$examination_id,$type,$question_set=null)
     {
 
-
-
         if($type == 'off')
         {
 
@@ -1097,8 +1095,8 @@ class StudentExaminationController extends Controller
             
             
             if ($examination_question_groups->isEmpty()) {
-                Session::flash('error', "Question Not found");
-                return redirect()->route('exam_setup');
+                // Session::flash('error', "Question Not found");
+                return redirect()->back()->with('error', 'Question Not found');
             }
 
             $checkIsLessonPlanExam = ExamLessonPlan::where('examination_id', $examination_id)->count();
