@@ -58,12 +58,16 @@
                   <i class="ti ti-download me-1"></i><small>Download</small>
               </a>
             @endif
-            <a href="" class="bg-label-primary p-2 rounded-2">
+            <a href="{{ route('teacher.course.exit_survey_create', $course_survey_headerModel->course_id) }}" class="bg-label-primary p-2 rounded-2">
                 <i class="ti ti-pencil me-1"></i><small>Edit</small>
             </a>
         </span>
     </span>  
-    <p class="px-3 ms-4">{{ $course->title }}   &bull;  <small>Expiring in 3 days</small> </p>
+    <p class="px-3 ms-4">{{ $course->title }}   &bull;  
+         @if($show_exit_survey)
+            <small class="">Expires on {{ date('M d, Y', strtotime($course->end_time)) }}</small>
+        @endif 
+    </p>
 </div>
 
 <!-- Doughnut Chart View (Initially shown) -->

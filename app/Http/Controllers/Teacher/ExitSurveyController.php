@@ -29,6 +29,8 @@ use App\CourseStudentModel;
 use App\Models\PollSettingsModel;
 use App\Models\PollContentModel;
 use DataTables;
+use Carbon\Carbon;
+
 use Validator;
 use App\Models\ActivityLog;
 use App\Models\CourseSurveyHeaderModel;
@@ -58,9 +60,15 @@ class ExitSurveyController extends Controller
             $course_survey_headerModel->is_active = 1;
             $course_survey_headerModel->created_by = Auth::user()->id;
             $course_survey_headerModel->save();
+
+            $surveyTitle = 'Exit Survey';
         } 
         else {
             $survey = CourseSurvey::where('course_survey_id', $course_survey_headerModel->course_survey_id)->first();
+
+            $answersExist = CourseSurveyAnswer::where('course_survey_id', $course_survey_headerModel->course_survey_id)->count() > 0;
+
+            $surveyTitle = $answersExist ? 'Edit Exit Survey' : 'Exit Survey';
         }
 
         if ($request->isMethod('post')) {
@@ -124,7 +132,7 @@ class ExitSurveyController extends Controller
         $this->data['answers'] = $answers;
         $this->data['course_survey_headerModel'] = $course_survey_headerModel;
         $this->data['courseName'] = $courseName;
-        // dd($this->data['courseName']);
+        $this->data['surveyTitle'] = $surveyTitle;
 
         $this->data['wizardSteps'] = [
             'answers' => [
@@ -408,7 +416,24 @@ public function settings(Request $request, $id)
         ->orderBy('ordering')
         ->get();
 
-    $course = Course::findOrFail($course_survey_headerModel->course_id);
+    $course = Course::select('courses.*', 'elps.start_time', 'elps.end_time')
+        ->leftJoin('adm_tran_course_survey_header as chs', 'chs.course_id', '=', 'courses.id')
+        ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', 'elps.course_survey_header_id', '=', 'chs.course_survey_header_id')
+        ->where('courses.id', $course_survey_headerModel->course_id)
+        ->first();
+
+    $this->data['show_exit_survey'] = false;
+    $this->data['days_remaining'] = 0;
+    
+    if (!empty($course->end_time)) {
+        $endDate = Carbon::parse($course->end_time);
+        $now = Carbon::now();
+        
+        if ($now->lt($endDate)) {
+            $this->data['show_exit_survey'] = true;
+            $this->data['days_remaining'] = $now->diffInDays($endDate);
+        }
+    }
     $this->data['course'] = $course;
  
     $this->data['survey'] = $surveyResults; // Keep the existing behavior
