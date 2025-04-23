@@ -1,5 +1,3 @@
-
-
 <?php
 
 namespace App\Http\Controllers\Student;
@@ -45,7 +43,9 @@ class ExitSurveyController extends Controller
 {
     public function survey_exam(Request $request, $course_id)
     {
-
+        if(!permissionCheck(['student_exit_survey','All Permission'])){
+            return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+        }
 
         try {
             $student_id = Auth::user()->id;
@@ -104,7 +104,10 @@ class ExitSurveyController extends Controller
     public function exit_survey(Request $request, $assign_exam_student_id)
     {
         
-        
+        if(!permissionCheck(['student_exit_survey','All Permission'])){
+            return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+        }
+
        if (AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)
               ->whereNotNull('end_at')
               ->count())
@@ -259,6 +262,9 @@ class ExitSurveyController extends Controller
   
      public function exit_survey_complete(Request $request, $assign_exam_student_id)
     {
+        if(!permissionCheck(['student_exit_survey','All Permission'])){
+            return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+        }
       $questions = DB::table('adm_tran_assign_exam_student as aes')
             ->leftJoin('adm_tran_student_examination as eq', 'eq.assign_exam_student_id', '=', 'aes.assign_exam_student_id')
             ->leftJoin('adm_tran_question as q','q.question_id','eq.question_id')
