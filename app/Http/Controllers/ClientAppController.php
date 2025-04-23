@@ -56,7 +56,7 @@ class ClientAppController extends Controller
 
     /**
      * Fetch apps filtered by app_type and request type (AJAX)
-     */
+    */
     public function fetchFilteredApps(Request $request)
     {
         $appType = $request->app_type;

@@ -24,7 +24,7 @@
 @if($appType == 'rest_api' && $type == 'r')
     <div class="mb-3">
         <label class="form-label">Receiver Type</label>
-        <select class="form-select" name="receiver" id="receiverType" required>
+        <select class="form-select" name="reciever" id="receiverType" required>
             <option value="">Select Receiver Type</option>
             <option value="central" {{ isset($app) && $app->reciever == 'central' ? 'selected' : '' }}>Central</option>
             <option value="others" {{ isset($app) && $app->reciever == 'others' ? 'selected' : '' }}>Others</option>

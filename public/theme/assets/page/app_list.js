@@ -333,31 +333,35 @@ $(document).ready(function() {
             $('.modal[data-id="commonModal"]').modal('show');
         },
         success: function (data) {
-            if (data.error) {
-                toastr.error(data.error);
-                $('.modal[data-id="commonModal"]').modal('hide');
-            } else {
-                $('.modal[data-id="commonModal"] form').attr('action', data.action);
-                $('.modal[data-id="commonModal"] form').attr('id', 'editAppForm');
-                $('.modal[data-id="commonModal"] .modal-title').html(data.title);
-                $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled', false);
-                $('.modal[data-id="commonModal"] .modal-body').html(data.html);
-
-                if (typeof loadModalSelect2 === 'function') {
-                    loadModalSelect2();
-                }
-
-                // Handle conditional receiver_code logic
-                $(document).off('change', '#receiverType').on('change', '#receiverType', function () {
-                    const receiverType = $(this).val();
-                    const receiverCodeField = $(this).closest('form').find('input[name="receiver_code"]').closest('.mb-3');
-                    receiverType === 'others' ? receiverCodeField.show() : receiverCodeField.hide();
-                });
-
-                setTimeout(() => {
-                    $('#receiverType').trigger('change');
-                }, 100);
-            }
+          if (data.error) {
+              toastr.error(data.error);
+              $('.modal[data-id="commonModal"]').modal('hide');
+          } else {
+              $('.modal[data-id="commonModal"] form').attr('action', data.action);
+              $('.modal[data-id="commonModal"] form').attr('id', 'editAppForm');
+              $('.modal[data-id="commonModal"] .modal-title').html(data.title);
+              $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled', false);
+              $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+      
+              if (typeof loadModalSelect2 === 'function') {
+                  loadModalSelect2();
+              }
+      
+              // Handle conditional receiver_code logic - make sure to use proper event delegation
+              $(document).off('change', '#receiverType').on('change', '#receiverType', function () {
+                  const receiverType = $(this).val();
+                  const receiverCodeField = $(this).closest('form').find('input[name="receiver_code"]').closest('.mb-3');
+                  receiverType === 'others' ? receiverCodeField.show() : receiverCodeField.hide();
+              });
+      
+              // Increase timeout to ensure DOM is fully loaded
+              setTimeout(() => {
+                  // Check if element exists before triggering
+                  if ($('#receiverType').length) {
+                      $('#receiverType').trigger('change');
+                  }
+              }, 300);
+          }
         },
         error: function () {
             toastr.error("Something went wrong! Please try again");
