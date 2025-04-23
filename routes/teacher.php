@@ -90,6 +90,16 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::post('/store','CourseController@store')->name('teacher.course.store');
 		Route::any('/settings/{id}','CourseController@edit')->name('teacher.course.edit');
 
+		Route::any('/{id}','ExitSurveyController@create')->name('teacher.course.exit_survey_create')->where('id', '[0-9]+');
+		Route::any('/exit-survey-question/{id}','ExitSurveyController@addQuestion')->name('teacher.course.exit_survey_add_question')->where('id', '[0-9]+');
+		Route::any('/exit-survey-settings/{id}', 'ExitSurveyController@settings')->name('teacher.course.exit_survey_settings')->where('id', '[0-9]+');	
+		Route::any('/hide-response','ExitSurveyController@hide_response')->name('teacher.course.exit_survey_hide_response');
+		Route::any('/view_response/{id}','ExitSurveyController@view_response')->name('teacher.course.exit_survey_view_response');
+		Route::any('/preview/{id}', 'ExitSurveyController@preview')->name('teacher.course.exit_survey_preview')->where('id', '[0-9]+');
+
+
+
+
 		Route::prefix('contents')->group(function (){
 				Route::any('/{id}','CourseContentController@content')->name('teacher.course.content')->where('id', '[0-9]+');
 				Route::any('/structure/{id}/{sid?}','CourseContentController@content_structure')->name('teacher.course.content_structure');
@@ -462,6 +472,12 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 			Route::post('/delete-question-option', 'PollController@delete_question_option')->name('teacher.poll.delete_question_option');
 	});
 	/*//////////////////// Poll //////////////////////*/
+	Route::prefix('survey')->group(function (){
+			Route::any('/create/{cid?}/{sid?}', 'SurveyController@create')->name('teacher.survey.survey_create');
+			Route::any('/add-question/{id}/{cid?}/{sid?}', 'SurveyController@addQuestion')->name('teacher.survey.survey_add_question');
+			Route::any('/settings/{id}/{cid?}/{sid?}', 'SurveyController@settings')->name('teacher.survey.survey_settings');
+						
+	});
 
 	/* Bulk import */
 	Route::prefix('bulk-import')->group(function (){
@@ -583,6 +599,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 			Route::any('/view-lesson-plan/{routine_id}/{examination_id}', 'MyClassController@myclass_showModalLessonPlan_view')->name('teacher.lesson_plan.add_lesson_modal_view');
 			Route::any('/lesson-plan-live/{routine_id}', 'MyClassController@myclass_lessonPlan_live')->name('teacher.myclass.lessonplan_live');
 			Route::any('/start-quiz/{examination_id}/{routine_id}', 'MyClassController@startQuiz')->name('teacher.myclass.lesson_plan.startQuiz');
+			Route::any('/end-quiz/{routine_id}', 'MyClassController@endQuiz')->name('teacher.myclass.lesson_plan.end_quiz');
 			Route::any('/view-response', 'MyClassController@viewResponse')->name('teacher.course.view_response');
 			Route::any('/view-quiz-review/{routine_id}', 'MyClassController@view_quiz_review')->name('teacher.myclass.lesson_plan.view_quiz_review');
 			Route::any('/quiz-response/{routine_id}', 'MyClassController@quiz_response')->name('teacher.quiz_response');
@@ -592,6 +609,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 			Route::any('/allocate_assignment/{routine_id}', 'MyClassController@allocate_assignment')->name('teacher.myclass.lesson_plan.allocate_assignment');
 			Route::post('/publish-leaderboard/{routine_id}', 'MyClassController@publish_leaderboard')->name('teacher.myclass.lesson_plan.publish_leaderboard');
 			// Route::any('/startQuiz/{routine_id}', 'MyClassController@startQuiz')->name('teacher.myclass.lesson_plan.startQuiz');
+			Route::any('/startQuiz/{routine_id}', 'MyClassController@startQuiz')->name('teacher.myclass.lesson_plan.startQuiz');
 		});
 		
 

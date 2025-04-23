@@ -1334,4 +1334,5 @@ return [
 
     'continue'=>'continue',
     'Continue'=>'Continue',
+    'ExitSurvey' => 'ExitSurvey',
 ];
