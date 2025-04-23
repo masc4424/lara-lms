@@ -43,6 +43,10 @@ class ExitSurveyController extends Controller
    
     public function create(Request $request, $id)
     {
+        if(!permissionCheck(['teacher_create_exit_survey','All Permission'])){
+            return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+        }
+        
         $course_survey_headerModel = CourseSurveyHeaderModel::where('course_id', $id)->where('is_contain_specific', 'n')->first();
         
         if (!$course_survey_headerModel) 
@@ -157,6 +161,10 @@ class ExitSurveyController extends Controller
 
     public function addQuestion(Request $request, $id)
 {
+    if(!permissionCheck(['teacher_create_exit_survey','All Permission'])){
+        return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+    }
+
     $course_survey_headerModel = CourseSurveyHeaderModel::findOrFail($id);
     
     $survey = CourseSurvey::where('course_survey_id', $course_survey_headerModel->course_survey_id)->firstOrFail();
@@ -273,6 +281,10 @@ class ExitSurveyController extends Controller
 
 public function settings(Request $request, $id)
 {
+    if(!permissionCheck(['teacher_create_exit_survey','All Permission'])){
+        return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+    }
+
     $course_survey_headerModel = CourseSurveyHeaderModel::findOrFail($id);
     
     $survey = CourseSurvey::where('course_survey_id', $course_survey_headerModel->course_survey_id)->firstOrFail();
@@ -376,14 +388,18 @@ public function settings(Request $request, $id)
 
   public function hide_response(Request $request)
   {
-
+    if(!permissionCheck(['teacher_hide_exit_survey_response','All Permission'])){
+        return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+    }
   	return view(view_teacher.'.course.exit_survey_hide_response');
   }
 
     
     public function view_response(Request $request, $id)
     {
-
+        if(!permissionCheck(['teacher_view_exit_survey_response','All Permission'])){
+            return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+        }
     $course_survey_headerModel = CourseSurveyHeaderModel::findOrFail($id);
     
     $surveyResults = CourseSurvey::survey_result($course_survey_headerModel->course_survey_header_id);
@@ -448,6 +464,9 @@ public function settings(Request $request, $id)
 
 public function preview(Request $request, $id)
 {
+    if(!permissionCheck(['teacher_exit_survey_preview','All Permission'])){
+        return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+    }
     $course_survey_headerModel = CourseSurveyHeaderModel::findOrFail($id);
     
     $survey = CourseSurvey::where('course_survey_id', $course_survey_headerModel->course_survey_id)->firstOrFail();

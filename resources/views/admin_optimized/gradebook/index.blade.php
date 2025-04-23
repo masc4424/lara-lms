@@ -90,12 +90,12 @@
     @if(isset($header_data) && !empty($header_data) && isset($msh_details) && !empty($msh_details))
       <div class="d-flex align-items-center mt-3 mb-3 gap-3">
         <div class="col-md-3">
-          <select id="selectedSection" name="selectedSection" class="form-select select2">
+          {{-- <select id="selectedSection" name="selectedSection" class="form-select select2">
             <option value="">Select Section</option>
             @foreach($sections as $key=>$value)
             <option value="{{$value->section_id}}">{{$value->name}}</option>
             @endforeach
-          </select>
+          </select> --}}
         </div>
 
         @foreach($instructors as $instructor)

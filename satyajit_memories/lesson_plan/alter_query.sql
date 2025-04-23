@@ -50,3 +50,27 @@ ALTER TABLE `adm_mst_routine_lesson_plan_session` ADD `is_leaderboard_publish` e
 
 -- Amit 17/07/2025
 ALTER TABLE `adm_tran_examination_lesson_plan_schedule` CHANGE `examination_lesson_plan_id` `examination_lesson_plan_id` INT NULL DEFAULT NULL, CHANGE `routine_lesson_plan_session_id` `routine_lesson_plan_session_id` INT NULL DEFAULT NULL;
+
+
+
+
+INSERT INTO `adm_mst_question_type` (`question_type_id`, `menual_order`, `name`, `description`, `hint_text`, `is_active`, `client_id`, `created_at`, `created_by`, `updated_at`, `updated_by`) VALUES (NULL, '1', 'Survey', 'Survey', 'Survey', 'n', '1', '2022-12-27 00:00:43', '0', '2024-02-12 07:09:15', NULL);
+
+ALTER TABLE `adm_tran_question` ADD `course_survey_question_id` INT NULL DEFAULT NULL AFTER `marge_by_db_question_id`;
+
+ALTER TABLE `adm_mst_examination_configuration` ADD `is_default` ENUM('y','n') NOT NULL DEFAULT 'n' AFTER `client_id`;
+
+ALTER TABLE `adm_tran_examination` ADD `course_survey_id` INT NULL DEFAULT NULL AFTER `is_lesson_plan`;
+
+ALTER TABLE `adm_tran_examination_lesson_plan_schedule` CHANGE `examination_lesson_plan_id` `examination_lesson_plan_id` INT NULL DEFAULT NULL, CHANGE `routine_lesson_plan_session_id` `routine_lesson_plan_session_id` INT NULL DEFAULT NULL;
+
+ALTER TABLE `adm_tran_examination_lesson_plan_schedule` ADD `examination_id` INT NULL DEFAULT NULL AFTER `examination_lesson_plan_schedule_id`;
+
+ALTER TABLE `adm_tran_examination_lesson_plan_schedule` ADD `course_survey_header_id` INT NULL DEFAULT NULL AFTER `routine_lesson_plan_session_id`;
+
+ALTER TABLE `adm_tran_assign_exam_student` ADD `course_survey_header_id` INT NULL DEFAULT NULL AFTER `routine_lesson_plan_session_id`;
+
+ALTER TABLE `adm_mst_examination_configuration` ADD `course_survey_id` INT NULL DEFAULT NULL AFTER `examination_schedule_details_id`;
+
+
+ALTER TABLE `adm_tran_question_option` ADD `course_survey_answer_id` INT NULL DEFAULT NULL AFTER `question_id`;
