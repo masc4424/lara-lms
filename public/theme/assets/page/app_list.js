@@ -38,8 +38,16 @@ $(document).ready(function() {
   
   // Function to load filtered apps
   function loadFilteredApps(appType, type) {
-    $('#appsContainer').html('<div class="col-12 text-center"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></div>');
-    
+    // Show the loader
+    $('#arivooLoader').show();
+  
+    // Optionally clear container while loading
+    $('#appsContainer').empty();
+
+    // Set dynamic title based on appType
+    const title = appType === 'sso' ? 'SSO App Credentials' : 'REST API App Credentials';
+    $('#dynamicTitle').text(title);
+  
     $.ajax({
       url: fetchFilteredApps,
       type: 'GET',
@@ -48,16 +56,24 @@ $(document).ready(function() {
         type: type
       },
       success: function(response) {
+        // Hide the loader
+        $('#arivooLoader').hide();
+  
+        // Load the content
         $('#appsContainer').html(response);
-
+  
         // Set the "New" button visibility and its dynamic content
         updateNewButton(appType, type);
       },
       error: function() {
+        // Hide the loader
+        $('#arivooLoader').hide();
+  
+        // Show error message
         $('#appsContainer').html('<div class="col-12 text-center"><p class="text-danger">Failed to load apps. Please try again.</p></div>');
       }
     });
-  }  
+  }   
 
   // Function to dynamically update the "New" button based on appType and type
   function updateNewButton(appType, type) {
@@ -179,235 +195,206 @@ $(document).ready(function() {
 
   // Function to open the modal dynamically based on appType and type
   function openAppRegistrationModal(appType, type) {
-    let modalContent = '';
+    $.ajax({
+        headers: {
+            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type: "get",
+        url: getAppFormRoute,
+        data: {
+            app_type: appType,
+            type: type
+        },
+        dataType: "json",
+        beforeSend: function() {
+            $('.modal[data-id="commonModal"] .modal-title').html('Register App');
+            $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled', true);
+            $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader); // You should define this loader
+            $('.modal[data-id="commonModal"]').modal('show');
+        },
+        success: function(data) {
+            if (data.error) {
+                toastr.error(data.error);
+                $('.modal[data-id="commonModal"]').modal('hide');
+            } else {
+                $('.modal[data-id="commonModal"] form').attr('action', data.action);
+                $('.modal[data-id="commonModal"] form').attr('id', 'registerAppForm');
+                $('.modal[data-id="commonModal"] .modal-title').html(data.title);
+                $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled', false);
+                $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+                
+                // Initialize any plugins if needed
+                if (typeof loadModalSelect2 === 'function') {
+                    loadModalSelect2();
+                }
 
-    // Generate form content based on appType and type
-    if (appType === 'sso' && type === 's') {
-        modalContent = `
-            <form id="registerAppForm"> 
-                <input type="hidden" name="app_type" value="${appType}">
-                <input type="hidden" name="type" value="${type}">
-                <div class="mb-3">
-                    <label class="form-label">App Name</label>
-                    <input type="text" class="form-control" name="app_name" placeholder="Enter App Name" required>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Callback URL (Optional)</label>
-                    <input type="url" class="form-control" name="callback_url" placeholder="Enter Callback URL">
-                </div>
-            </form>
-        `;
-    } else if (appType === 'sso' && type === 'r') {
-        modalContent = `
-            <form id="registerAppForm">
-                <input type="hidden" name="app_type" value="${appType}">
-                <input type="hidden" name="type" value="${type}">
-                <div class="mb-3">
-                    <label class="form-label">App Name</label>
-                    <input type="text" class="form-control" name="app_name" placeholder="Enter App Name" required>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Receiver Secret</label>
-                    <input type="text" class="form-control" name="register_key" placeholder="Enter Receiver Secret" required>
-                </div>
-            </form>
-        `;
-    } else if (appType === 'rest_api' && type === 's') {
-        modalContent = `
-            <form id="registerAppForm">
-                <input type="hidden" name="app_type" value="${appType}">
-                <input type="hidden" name="type" value="${type}">
-                <div class="mb-3">
-                    <label class="form-label">App Name</label>
-                    <input type="text" class="form-control" name="app_name" placeholder="Enter App Name" required>
-                </div>
-            </form>
-        `;
-    } else if (appType === 'rest_api' && type === 'r') {
-        modalContent = `
-            <form id="registerAppForm">
-                <input type="hidden" name="app_type" value="${appType}">
-                <input type="hidden" name="type" value="${type}">
-                <div class="mb-3">
-                    <label class="form-label">App Name</label>
-                    <input type="text" class="form-control" name="app_name" placeholder="Enter App Name" required>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Receiver Secret</label>
-                    <input type="text" class="form-control" name="register_key" placeholder="Enter Receiver Secret" required>
-                </div>
-            </form>
-        `;
-    }
+                // Show/hide receiver_code based on receiverType value
+                $(document).off('change', '#receiverType').on('change', '#receiverType', function () {
+                  const receiverType = $(this).val();
+                  const receiverCodeField = $(this).closest('form').find('input[name="receiver_code"]').closest('.mb-3');
+                  
+                  if (receiverType === 'others') {
+                      receiverCodeField.show();
+                  } else {
+                      receiverCodeField.hide();
+                  }
+              });
 
-    // Show the modal
-    Swal.fire({
-        title: 'Register App',
-        html: modalContent + `
-            <button id="registerAppBtn" class="btn btn-primary mt-3">Register</button>
-        `,
-        showConfirmButton: false,
-        showCloseButton: true
+              // Trigger change once to apply logic on modal open
+              setTimeout(() => {
+                  $('#receiverType').trigger('change');
+              }, 100);
+            }
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+            toastr.error("Something went wrong! Please try again");
+        }
     });
 
-    // Remove any previous click handler
-    $(document).off('click', '#registerAppBtn');
+    // Remove any previous form submit handler
+    $(document).off('submit', '.modal[data-id="commonModal"] form#registerAppForm');
 
-    // Handle form submit
-    $(document).on('click', '#registerAppBtn', function () {
-        const form = $('#registerAppForm');
-
-        // Ensure no duplicate CSRF input is added
-        form.find('input[name="_token"]').remove();
-
-        // Append CSRF token manually
-        const csrfToken = $('meta[name="csrf-token"]').attr('content');
-        form.append(`<input type="hidden" name="_token" value="${csrfToken}">`);
-
-        // Serialize and send form data
-        const formData = form.serialize();
-
-        $.ajax({
-            url: registerApp, // Replace with your actual route
-            type: 'POST',
-            data: formData,
-            success: function (response) {
-                Swal.fire('Success!', 'App registered successfully!', 'success').then(() => {
-                    loadFilteredApps(appType, type);
-                });
-            },
-            error: function () {
-                Swal.fire('Error!', 'Something went wrong. Please try again.', 'error');
-            }
-        });
+    $(document).on('submit', '.modal[data-id="commonModal"] form#registerAppForm', function(e) {
+      e.preventDefault();
+      
+      // Get current app type and type from form inputs
+      const appType = $(this).find('input[name="app_type"]').val();
+      const type = $(this).find('input[name="type"]').val();
+      
+      // Ensure no duplicate CSRF input is added
+      $(this).find('input[name="_token"]').remove();
+      
+      // Append CSRF token manually
+      const csrfToken = $('meta[name="csrf-token"]').attr('content');
+      $(this).append(`<input type="hidden" name="_token" value="${csrfToken}">`);
+      
+      // Serialize and send form data
+      const formData = $(this).serialize();
+      
+      $.ajax({
+          url: registerApp,
+          type: 'POST',
+          data: formData,
+          success: function(response) {
+              // Close modal
+              $('.modal[data-id="commonModal"]').modal('hide');
+              
+              // Show success message
+              Swal.fire('Success!', 'App registered successfully!', 'success').then(() => {
+                  loadFilteredApps(appType, type);
+              });
+          },
+          error: function(xhr) {
+              // Extract the error message from the response
+              let errorMessage = 'Something went wrong. Please try again.';
+              
+              if (xhr.responseJSON && xhr.responseJSON.error) {
+                  errorMessage = xhr.responseJSON.error;
+              } else if (xhr.responseJSON && xhr.responseJSON.message) {
+                  errorMessage = xhr.responseJSON.message;
+              }
+              
+              Swal.fire('Error!', errorMessage, 'error');
+          }
+      });
     });
   }
 
-  $(document).on('click', '.dropdown-item:has(.ti-edit)', function() {
+  $(document).on('click', '.dropdown-item:has(.ti-edit)', function () {
     const appId = $(this).data('id');
-    const appName = $(this).data('title');
-    
-    // Fetch app details to populate the edit form
-    $.ajax({
-        url: getAppDetailsRoute, // You'll need to define this route in your Laravel app
-        type: 'GET',
-        data: { id: appId },
-        success: function(app) {
-            openEditModal(app);
-        },
-        error: function() {
-            Swal.fire('Error!', 'Failed to fetch app details.', 'error');
-        }
+    const appType = $(this).data('app_type');  // make sure this is present in your HTML
+    const type = $(this).data('type');         // make sure this is present in your HTML
+
+    openEditModal({
+        id: appId,
+        app_type: appType,
+        type: type
     });
   });
 
   // Function to open the edit modal with app details
   function openEditModal(app) {
-    let modalContent = '';
-    
-    // Generate form content based on app type and type
-    if (app.app_type === 'sso' && app.type === 's') {
-        modalContent = `
-            <form id="editAppForm"> 
-                <input type="hidden" name="app_id" value="${app.id}">
-                <input type="hidden" name="app_type" value="${app.app_type}">
-                <input type="hidden" name="type" value="${app.type}">
-                <div class="mb-3">
-                    <label class="form-label">App Name</label>
-                    <input type="text" class="form-control" name="app_name" value="${app.name}" required>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Callback URL</label>
-                    <input type="url" class="form-control" name="callback_url" value="${app.redirect === 'N/A' ? '' : app.redirect}">
-                </div>
-            </form>
-        `;
-    } else if (app.app_type === 'sso' && app.type === 'r') {
-        modalContent = `
-            <form id="editAppForm">
-                <input type="hidden" name="app_id" value="${app.id}">
-                <input type="hidden" name="app_type" value="${app.app_type}">
-                <input type="hidden" name="type" value="${app.type}">
-                <div class="mb-3">
-                    <label class="form-label">App Name</label>
-                    <input type="text" class="form-control" name="app_name" value="${app.name}" required>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Receiver Secret</label>
-                    <input type="text" class="form-control" name="register_key" value="${app.reciver_secret}" required>
-                </div>
-            </form>
-        `;
-    } else if (app.app_type === 'rest_api' && app.type === 's') {
-        modalContent = `
-            <form id="editAppForm">
-                <input type="hidden" name="app_id" value="${app.id}">
-                <input type="hidden" name="app_type" value="${app.app_type}">
-                <input type="hidden" name="type" value="${app.type}">
-                <div class="mb-3">
-                    <label class="form-label">App Name</label>
-                    <input type="text" class="form-control" name="app_name" value="${app.name}" required>
-                </div>
-            </form>
-        `;
-    } else if (app.app_type === 'rest_api' && app.type === 'r') {
-        modalContent = `
-            <form id="editAppForm">
-                <input type="hidden" name="app_id" value="${app.id}">
-                <input type="hidden" name="app_type" value="${app.app_type}">
-                <input type="hidden" name="type" value="${app.type}">
-                <div class="mb-3">
-                    <label class="form-label">App Name</label>
-                    <input type="text" class="form-control" name="app_name" value="${app.name}" required>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Receiver Secret</label>
-                    <input type="text" class="form-control" name="register_key" value="${app.reciver_secret}" required>
-                </div>
-            </form>
-        `;
-    }
+    $.ajax({
+        headers: {
+            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type: "get",
+        url: getEditFormRoute, // You need to define this route in Laravel
+        data: {
+            app_id: app.id,
+            app_type: app.app_type,
+            type: app.type
+        },
+        dataType: "json",
+        beforeSend: function () {
+            $('.modal[data-id="commonModal"] .modal-title').html('Edit App');
+            $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled', true);
+            $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+            $('.modal[data-id="commonModal"]').modal('show');
+        },
+        success: function (data) {
+            if (data.error) {
+                toastr.error(data.error);
+                $('.modal[data-id="commonModal"]').modal('hide');
+            } else {
+                $('.modal[data-id="commonModal"] form').attr('action', data.action);
+                $('.modal[data-id="commonModal"] form').attr('id', 'editAppForm');
+                $('.modal[data-id="commonModal"] .modal-title').html(data.title);
+                $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled', false);
+                $('.modal[data-id="commonModal"] .modal-body').html(data.html);
 
-    // Show the modal
-    Swal.fire({
-        title: 'Edit App',
-        html: modalContent + `
-            <button id="updateAppBtn" class="btn btn-primary mt-3">Update</button>
-        `,
-        showConfirmButton: false,
-        showCloseButton: true
+                if (typeof loadModalSelect2 === 'function') {
+                    loadModalSelect2();
+                }
+
+                // Handle conditional receiver_code logic
+                $(document).off('change', '#receiverType').on('change', '#receiverType', function () {
+                    const receiverType = $(this).val();
+                    const receiverCodeField = $(this).closest('form').find('input[name="receiver_code"]').closest('.mb-3');
+                    receiverType === 'others' ? receiverCodeField.show() : receiverCodeField.hide();
+                });
+
+                setTimeout(() => {
+                    $('#receiverType').trigger('change');
+                }, 100);
+            }
+        },
+        error: function () {
+            toastr.error("Something went wrong! Please try again");
+        }
     });
 
-    // Remove any previous click handler
-    $(document).off('click', '#updateAppBtn');
+    // Remove any previous handler
+    $(document).off('submit', '.modal[data-id="commonModal"] form#editAppForm');
 
-    // Handle form submit
-    $(document).on('click', '#updateAppBtn', function () {
-        const form = $('#editAppForm');
-        
-        // Ensure no duplicate CSRF input is added
+    // Add submit logic
+    $(document).on('submit', '.modal[data-id="commonModal"] form#editAppForm', function (e) {
+        e.preventDefault();
+
+        const form = $(this);
+        const appType = form.find('input[name="app_type"]').val();
+        const type = form.find('input[name="type"]').val();
+
+        // Ensure CSRF token is appended
         form.find('input[name="_token"]').remove();
-
-        // Append CSRF token manually
         const csrfToken = $('meta[name="csrf-token"]').attr('content');
         form.append(`<input type="hidden" name="_token" value="${csrfToken}">`);
 
-        // Serialize and send form data
         const formData = form.serialize();
 
         $.ajax({
-            url: updateAppRoute, // You'll need to define this route in your Laravel app
+            url: updateAppRoute, // You must define this
             type: 'POST',
             data: formData,
             success: function (response) {
+                $('.modal[data-id="commonModal"]').modal('hide');
                 Swal.fire('Success!', 'App updated successfully!', 'success').then(() => {
-                    // Reload the apps list with current filters
-                    loadFilteredApps(app.app_type, app.type);
+                    loadFilteredApps(appType, type);
                 });
             },
             error: function (xhr) {
                 let errorMessage = 'Something went wrong. Please try again.';
-                if (xhr.responseJSON && xhr.responseJSON.message) {
+                if (xhr.responseJSON?.message) {
                     errorMessage = xhr.responseJSON.message;
                 }
                 Swal.fire('Error!', errorMessage, 'error');

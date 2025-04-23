@@ -38,8 +38,9 @@ Route::get('/development_mode', 'ClientAppController@developmentAppList')->name(
 Route::get('/fetch-filtered-apps', 'ClientAppController@fetchFilteredApps')->name('fetchFilteredApps');
 Route::post('/register-app', 'ClientAppController@registerApp')->name('registerApp');
 Route::post('/delete-app', 'ClientAppController@deleteApp')->name('deleteApp');
-Route::get('/app_details', 'ClientAppController@getAppDetails')->name('app.details');
+Route::get('/apps/edit-form', 'ClientAppController@getAppDetails')->name('apps.getEditForm');
 Route::post('/app_update', 'ClientAppController@updateApp')->name('app.update');
+Route::get('app/form', 'ClientAppController@getAppForm')->name('getAppForm');
 Route::any('/check-api-configuration', 'ClientAppController@checkApiConfiguration')->name('oauth.checkApiConfiguration');
 
 Route::prefix('dashboard')->group(function (){
