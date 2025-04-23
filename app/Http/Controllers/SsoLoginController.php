@@ -45,17 +45,19 @@ class SsoLoginController extends Controller
             // Encrypt the user data
             $encryptedData = Crypt::encrypt($userData);
     
-            // Query the oauth_clients table directly using query builder
-            $oauthClient = DB::table('oauth_clients')
-                ->where('lms_client_id', $user->client_id)
-                ->first();
-    
-            if (!$oauthClient || empty($oauthClient->redirect)) {
-                return response()->json([
-                    'success' => false,
-                    'msg' => 'Redirect URL not found for the client.',
-                ]);
-            }
+                // Query the oauth_clients table directly using query builder
+                $oauthClient = DB::table('oauth_clients')
+                    ->where('lms_client_id', $user->client_id)
+                    ->where('type', 's')
+                    ->where('app_type', 'sso')
+                    ->first();
+        
+                if (!$oauthClient || empty($oauthClient->redirect)) {
+                    return response()->json([
+                        'success' => false,
+                        'msg' => 'Redirect URL not found for the client.',
+                    ]);
+                }
     
             // Build the redirect URL
             $redirectUrl = rtrim($oauthClient->redirect, '/') . '?data=' . urlencode($encryptedData);
