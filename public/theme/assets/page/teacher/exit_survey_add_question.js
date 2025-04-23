@@ -1,7 +1,6 @@
 $(document).ready(function() {
     $('.select2').select2();
     
-    // Get CO list data upfront to use in dynamic HTML
     var coOptions = [];
     $('.co-select').first().find('option').each(function() {
         coOptions.push({
@@ -10,12 +9,31 @@ $(document).ready(function() {
         });
     });
     
+    function updateQuestionDisplay() {
+        var questionItems = $('.question-item');
+        
+        questionItems.first().find('.remove-question').hide();
+        
+        // For all other questions, show the remove button
+        if (questionItems.length > 1) {
+            questionItems.not(':first').find('.remove-question').show();
+        }
+        
+        questionItems.each(function(index) {
+            var i = index + 1;
+            $(this).find('label:first').text('Q' + i);
+            $(this).find('input:first').attr('id', 'question_' + i);
+            $(this).find('select').attr('name', 'cos_' + i + '[]');
+        });
+    }
+    
+    updateQuestionDisplay();
+    
     $('#add-question-btn').on('click', function() {
         var wrapper = $('#questions-wrapper');
         var count = parseInt(wrapper.data('count')) + 1;
         wrapper.data('count', count);
         
-        // Build select options HTML
         var optionsHtml = '';
         coOptions.forEach(function(co) {
             optionsHtml += `<option value="${co.id}">${co.name}</option>`;
@@ -47,6 +65,7 @@ $(document).ready(function() {
         
         wrapper.append(html);
         $('.select2').select2();
+        updateQuestionDisplay();
     });
     
     $(document).on('click', '.remove-question', function() {
@@ -54,12 +73,7 @@ $(document).ready(function() {
         var questionCount = wrapper.find('.question-item').length;
         if (questionCount > 1) {
             $(this).closest('.question-item').remove();
-            wrapper.find('.question-item').each(function(index) {
-                var i = index + 1;
-                $(this).find('label:first').text('Q' + i);
-                $(this).find('input:first').attr('id', 'question_' + i);
-                $(this).find('select').attr('name', 'cos_' + i + '[]');
-            });
+            updateQuestionDisplay();
         } else {
             alert('You must have at least one question.');
         }
