@@ -13,6 +13,42 @@ $(function () {
 
   loadSelect2();
 
+  $(document).on('change', '#section_id', function() {
+    const sectionId = $(this).val();
+    const currentUrl = window.location.href;
+    
+    const url = new URL(currentUrl);
+    
+    url.searchParams.delete('section_id');
+    
+    if (sectionId) {
+        url.searchParams.append('section_id', sectionId);
+    }
+    
+    window.location.href = url.toString();
+  });
+  
+  function selectFirstSection() {
+    const sectionSelect = $('#section_id');
+    
+    if (!sectionSelect.val()) {
+      const firstOptionWithValue = sectionSelect.find('option[value!=""]').first();
+      
+      if (firstOptionWithValue.length) {
+        sectionSelect.val(firstOptionWithValue.val());
+        
+        if ($.fn.select2) {
+          sectionSelect.trigger('change.select2');
+        }
+        
+        sectionSelect.trigger('change');
+      }
+    }
+  }
+  
+  setTimeout(selectFirstSection, 300);
+
+
     $.validator.setDefaults({
     submitHandler: function(form){
       var data = $(form).serialize();
