@@ -14,23 +14,6 @@
     </ul>
 </div>
 @endif
-
-<style type="text/css">
-  .text-truncate
-  {
-    vertical-align: top;
-  }
-  .remov_buttom_line {
-      border-bottom: 1px;
-  }
-  .readonly-prog {
-      background-color: #f6f6f6;
-  }
-  .readonly-prog:focus, .readonly-prog:focus {
-      background-color: #f6f6f6 !important;
-  }
-  </style>
-
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
   <span class="alert-icon alert-icon-lg text-success me-2">
@@ -113,84 +96,474 @@
         </ul>
       </div>
     </div>
-    <div class="accordion" id="academicDetailsAccordion">
 
-    <div class="accordion" id="personalInfoAccordion">
+    <!-- Personal Information -->
+    <div class="accordion mb-3" id="personalInfoAccordion">
+      <div class="accordion" id="personalInfoAccordion">
         <div class="accordion-item">
-            <h2 class="accordion-header" id="headingPersonalInfo">
+          <h2 class="accordion-header" id="headingPersonalInfo">
             <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapsePersonalInfo" aria-expanded="true" aria-controls="collapsePersonalInfo">
-                Personal Information
+              <h5>Personal Information</h5>
             </button>
-            </h2>
-            <div id="collapsePersonalInfo" class="accordion-collapse collapse show" aria-labelledby="headingPersonalInfo" data-bs-parent="#personalInfoAccordion">
+          </h2>
+          <div id="collapsePersonalInfo" class="accordion-collapse collapse show" aria-labelledby="headingPersonalInfo" data-bs-parent="  #personalInfoAccordion">
             <div class="accordion-body">
+              <!-- Basic Identity -->
+              <h5 class="ms-4 mb-3">Basic Identity</h5>
+              <div class="row mb-3 ms-2">
+                <div class="col-md-4">
+                  <div class="text-secondary">NAME</div>
+                  <div class="fw-bold">{{ $profileData->name }}</div>
+                </div>
+                <div class="col-md-4">
+                  <div class="text-secondary">DATE OF BIRTH</div>
+                  <div class="fw-bold">{{ \Carbon\Carbon::parse($profileData->dob)->format('jS \of F, Y') ?? '-' }}</div>
+                </div>
+                <div class="col-md-4">
+                  <div class="text-secondary">GENDER</div>
+                  <div class="fw-bold">{{ $profileData->gender_name }}</div>
+                </div>
+              </div>
 
-                <!-- Basic Identity -->
-                <h6 class="ms-4 mb-3">Basic Identity</h6>
-                <div class="row mb-3">
+              <div class="row mb-3 ms-2">
                 <div class="col-md-4">
-                    <div class="text-secondary">NAME</div>
-                    <div class="fw-bold">Priyanka Chakraborty</div>
+                  <div class="text-secondary">NATIONALITY</div>
+                  <div class="fw-bold">{{ $profileData->nationality_name }}</div>
                 </div>
                 <div class="col-md-4">
-                    <div class="text-secondary">DATE OF BIRTH</div>
-                    <div class="fw-bold">25th of June, 1999</div>
+                  <div class="text-secondary">RELIGION</div>
+                  <div class="fw-bold">{{ $profileData->religion_name }}</div>
                 </div>
                 <div class="col-md-4">
-                    <div class="text-secondary">GENDER</div>
-                    <div class="fw-bold">Male</div>
+                  <div class="text-secondary">BLOOD GROUP</div>
+                  <div class="fw-bold">{{ $profileData->blood_group }}</div>
                 </div>
-                </div>
+              </div>
 
-                <div class="row mb-3">
+              <div class="row mb-3 ms-2">
                 <div class="col-md-4">
-                    <div class="text-secondary">NATIONALITY</div>
-                    <div class="fw-bold">Indian</div>
+                  <div class="text-secondary">AADHAR CARD</div>
+                  <div class="fw-bold">{{ $profileData->aadhar_card_no }}</div>
                 </div>
-                <div class="col-md-4">
-                    <div class="text-secondary">RELIGION</div>
-                    <div class="fw-bold">Hindu</div>
-                </div>
-                <div class="col-md-4">
-                    <div class="text-secondary">BLOOD GROUP</div>
-                    <div class="fw-bold">B+</div>
-                </div>
-                </div>
+              </div>
 
-                <div class="row mb-3">
-                <div class="col-md-4">
-                    <div class="text-secondary">AADHAR CARD</div>
-                    <div class="fw-bold">0000 0000 0000</div>
-                </div>
-                </div>
+              <hr>
 
-                <hr>
-
-                <!-- Caste & Reservation -->
-                <h6 class="fw-bold mb-3">Caste & Reservation</h6>
-                <div class="row mb-3">
+              <!-- Caste & Reservation -->
+              <h5 class="ms-3 mb-3">Caste & Reservation</h5>
+              <div class="row mb-3 ms-2">
                 <div class="col-md-4">
-                    <div class="text-secondary">CASTE</div>
-                    <div class="fw-bold">General</div>
+                  <div class="text-secondary">CASTE</div>
+                  <div class="fw-bold">{{ $profileData->caste_name }}</div>
                 </div>
                 <div class="col-md-4">
-                    <div class="text-secondary">PWD</div>
-                    <div class="fw-bold">Yes (Disability name here)</div>
+                  <div class="text-secondary">PWD</div>
+                  <div class="fw-bold">{{ $profileData->pwd_status == 'y' ? 'Yes ('.($profileData->disability_name ?? '').')' : 'No' }}</div>
                 </div>
                 <div class="col-md-4">
-                    <div class="text-secondary">LATERAL ENTRY</div>
-                    <div class="fw-bold">No</div>
+                  <div class="text-secondary">LATERAL ENTRY</div>
+                  <div class="fw-bold">{{ $profileData->lateral_entry == 'y' ? 'Yes' : 'No' }}</div>
                 </div>
-                </div>
-
+              </div>
             </div>
-            </div>
+          </div>
         </div>
+      </div>
     </div>
 
+    <!-- Contact & Personal Details -->
+    <div class="accordion mb-3" id="contactDetailsAccordion">
+      <div class="accordion-item">
+        <h2 class="accordion-header" id="headingcontactDetails">
+          <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapsecontactDetails" aria-expanded="true" aria-controls="collapsecontactDetails">
+            <h5>Contact & Personal Details</h5>
+          </button>
+        </h2>
+        <div id="collapsecontactDetails" class="accordion-collapse collapse show" aria-labelledby="headingcontactDetails" data-bs-parent="#contactDetailsAccordion">
+          <div class="accordion-body">
 
+            <!-- Contact Info -->
+            <h5 class="ms-3 mb-3">Contact</h5>
+            <div class="row mb-4 ms-2">
+              <div class="col-md-4">
+                <div class="text-secondary">MOBILE</div>
+                <div class="fw-bold">{{ $profileData->mobile }}</div>
+              </div>
+              <div class="col-md-4">
+                <div class="text-secondary">EMAIL</div>
+                <div class="fw-bold">{{ $profileData->email }}</div>
+              </div>
+            </div>
 
-</div>
+            <hr>
+            <!-- Guardian Info -->
+            <h5 class="ms-3 mb-3">Guardian Details</h5>
+            <div class="row mb-3 ms-2">
+              <div class="col-md-4">
+                <div class="text-secondary">FATHER'S NAME</div>
+                <div class="fw-bold">{{ $profileData->fathers_name }}</div>
+              </div>
+              <div class="col-md-4">
+                <div class="text-secondary">FATHER'S OCCUPATION</div>
+                <div class="fw-bold">{{ $profileData->fathers_occupation }}</div>
+              </div>
+            </div>
+
+            <div class="row mb-3 ms-2">
+              <div class="col-md-4">
+                <div class="text-secondary">MOTHER'S NAME</div>
+                <div class="fw-bold">{{ $profileData->mothers_name }}</div>
+              </div>
+              <div class="col-md-4">
+                <div class="text-secondary">MOTHER'S OCCUPATION</div>
+                <div class="fw-bold">{{ $profileData->mothers_occupation }}</div>
+              </div>
+            </div>
+
+            <div class="row mb-3 ms-2">
+              <div class="col-md-4">
+                <div class="text-secondary">PARENT'S NAME</div>
+                <div class="fw-bold">{{ $profileData->parents_name }}</div>
+              </div>
+              <div class="col-md-4">
+                <div class="text-secondary">PARENT'S MOBILE</div>
+                <div class="fw-bold">{{ $profileData->parents_mobile }}</div>
+              </div>
+              <div class="col-md-4">
+                <div class="text-secondary">PARENT'S EMAIL</div>
+                <div class="fw-bold">{{ $profileData->parents_email }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Address -->
+    <div class="accordion mb-3" id="addressDetailsAccordion">
+      <div class="accordion-item">
+        <h2 class="accordion-header" id="headingaddressDetails">
+          <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseaddressDetails" aria-expanded="true" aria-controls="collapsecontactDetails">
+            <h5>Address</h5>
+          </button>
+        </h2>
+        <div id="collapseaddressDetails" class="accordion-collapse collapse show" aria-labelledby="headingaddressDetails" data-bs-parent="#addressDetailsAccordion">
+          <div class="accordion-body">
+            <!-- Permanent Address -->
+            <h5 class="mb-3 ms-3">Permanent</h5>
+            <div class="row mb-4 ms-2">
+              <div class="col-md-12">
+                <div class="text-secondary">FULL ADDRESS</div>
+                <div class="fw-bold">{{ $profileData->perm_address }}</div>
+              </div>
+            </div>
+            <div class="row mb-4 ms-2">
+              <div class="col-md-4">
+                <div class="text-secondary">DISTRICT</div>
+                <div class="fw-bold">{{ $profileData->perm_district }}</div>
+              </div>
+              <div class="col-md-4">
+                <div class="text-secondary">PO</div>
+                <div class="fw-bold">{{ $profileData->perm_po }}</div>
+              </div>
+              <div class="col-md-4">
+                <div class="text-secondary">PS</div>
+                <div class="fw-bold">{{ $profileData->perm_ps }}</div>
+              </div>
+            </div>
+            <div class="row mb-4 ms-2">
+              <div class="col-md-4">
+                <div class="text-secondary">PINCODE</div>
+                <div class="fw-bold">{{ $profileData->perm_pincode }}</div>
+              </div>
+              <div class="col-md-4">
+                <div class="text-secondary">COUNTRY</div>
+                <div class="fw-bold">{{ $profileData->perm_country_name }}</div>
+              </div>
+              <div class="col-md-4">
+                <div class="text-secondary">STATE</div>
+                <div class="fw-bold">{{ $profileData->perm_state }}</div>
+              </div>
+            </div>
+
+            <hr>
+            <!-- Mailing Address -->
+            <h5 class="mb-3 ms-3">Mailing</h5>
+             <div class="row mb-4 ms-2">
+              <div class="col-md-12">
+                <div class="text-secondary">FULL ADDRESS</div>
+                <div class="fw-bold">{{ $profileData->mail_address }}</div>
+              </div>
+            </div>
+            <div class="row mb-4 ms-2">
+              <div class="col-md-4">
+                <div class="text-secondary">DISTRICT</div>
+                <div class="fw-bold">{{ $profileData->mail_district }}</div>
+              </div>
+              <div class="col-md-4">
+                <div class="text-secondary">PO</div>
+                <div class="fw-bold">{{ $profileData->mail_po }}</div>
+              </div>
+              <div class="col-md-4">
+                <div class="text-secondary">PS</div>
+                <div class="fw-bold">{{ $profileData->mail_ps }}</div>
+              </div>
+            </div>
+            <div class="row mb-4 ms-2">
+              <div class="col-md-4">
+                <div class="text-secondary">PINCODE</div>
+                <div class="fw-bold">{{ $profileData->mail_pincode }}</div>
+              </div>
+              <div class="col-md-4">
+                <div class="text-secondary">COUNTRY</div>
+                <div class="fw-bold">{{ $profileData->mail_country_name }}</div>
+              </div>
+              <div class="col-md-4">
+                <div class="text-secondary">STATE</div>
+                <div class="fw-bold">{{ $profileData->mail_state }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Academic Information -->
+    <div class="accordion mb-3" id="academicDetailsAccordion">
+      <div class="accordion-item">
+        <h2 class="accordion-header" id="headingaddressDetails">
+          <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseacademicDetails" aria-expanded="true" aria-controls="collapsecontactDetails">
+            <h5>Academic Information</h5>
+          </button>
+        </h2>
+        <div id="collapseacademicDetails" class="accordion-collapse collapse show" aria-labelledby="headingacademicDetails" data-bs-parent="#academicDetailsAccordion">
+          <div class="accordion-body">
+            <!-- Course & University Details -->
+            <h5 class="mb-3 ms-3">Course & University Details</h5>
+            <div class="row mb-4 ms-2">
+              <div class="col-md-4">
+                <div class="text-secondary">COURSE NAME</div>
+                <div class="fw-bold">{{ $profileData->course_name }}</div>
+              </div>
+              <div class="col-md-4">
+                <div class="text-secondary">CORE SUBJECT</div>
+                <div class="fw-bold">{{ $profileData->core_subject_name }}</div>
+              </div>
+              <div class="col-md-4">
+                <div class="text-secondary">SEMESTER</div>
+                <div class="fw-bold">Semester {{ $profileData->semester }}</div>
+              </div>
+            </div>
+
+            <div class="row mb-4 ms-2">
+              <div class="col-md-4">
+                <div class="text-secondary">ALLOTTED BRANCH</div>
+                <div class="fw-bold">{{ $profileData->allotted_branch }}</div>
+              </div>
+              <div class="col-md-4">
+                <div class="text-secondary">MAKAUT REGISTERED</div>
+                <div class="fw-bold">{{ $profileData->makaut_registered }}</div>
+              </div>
+              <div class="col-md-4">
+                <div class="text-secondary">REGISTRATION NO</div>
+                <div class="fw-bold">{{ $profileData->registratio_no }}</div>
+              </div>
+            </div>
+
+            <div class="row mb-4 ms-2">
+              <div class="col-md-4">
+                <div class="text-secondary">OTHER UNIVERSITY NAME</div>
+                <div class="fw-bold">{{ $profileData->other_university_name }}</div>
+              </div>
+              <div class="col-md-4">
+                <div class="text-secondary">UNIVERSITY ROLL NO.</div>
+                <div class="fw-bold">{{ $profileData->university_roll_no }}</div>
+              </div>
+              <div class="col-md-4">
+                <div class="text-secondary">CLASS ROLL NO.</div>
+                <div class="fw-bold">{{ $profileData->class_roll_no }}</div>
+              </div>
+            </div>
+
+            <div class="row mb-4 ms-2">
+              <div class="col-md-4">
+                <div class="text-secondary">ENROLEMENT NO.</div>
+                <div class="fw-bold">{{ $profileData->enrollment_no }}</div>
+              </div>
+              <div class="col-md-4">
+                <div class="text-secondary">CLASS ROLL YEAR</div>
+                <div class="fw-bold">{{ $profileData->class_roll_year }}</div>
+              </div>
+            </div>
+
+            <hr>
+
+            <!-- Application Details -->
+            <h5 class="mb-3 ms-3">Application Details</h5>
+            <div class="row mb-4 ms-2">
+              <div class="col-md-4">
+                <div class="text-secondary">APPLICATION ID</div>
+                <div class="fw-bold">{{ $profileData->application_id }}</div>
+              </div>
+              <div class="col-md-4">
+                <div class="text-secondary">APPROVED ?</div>
+                <div class="fw-bold">{{ $profileData->is_approved == 'y' ? 'Yes' : 'No' }}</div>
+              </div>
+              <div class="col-md-4">
+                <div class="text-secondary">FORM SUBMITTED</div>
+                <div class="fw-bold">{{ $profileData->is_form_submitted == 'y' ? 'Yes' : 'No' }}</div>
+              </div>
+            </div>
+
+            <div class="row mb-4 ms-2">
+              <div class="col-md-4">
+                <div class="text-secondary">ENTRANCE EXAM</div>
+                <div class="fw-bold">{{ $profileData->entrance_exam }}</div>
+              </div>
+              <div class="col-md-4">
+                <div class="text-secondary">RANK</div>
+                <div class="fw-bold">{{ $profileData->rank }}</div>
+              </div>
+              <div class="col-md-4">
+                <div class="text-secondary">HS REGN NO.</div>
+                <div class="fw-bold">{{ $profileData->hs_regn_no }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Academic Performance -->
+    <div class="accordion mb-3" id="academicperDetailsAccordion">
+      <div class="accordion-item">
+        <h2 class="accordion-header" id="headingperDetails">
+          <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseacademicperDetails" aria-expanded="true" aria-controls="collapsecontactDetails">
+            <h5>Academic Performance</h5>
+          </button>
+        </h2>
+        <div id="collapseacademicperDetails" class="accordion-collapse collapse show" aria-labelledby="headingacademicperDetails" data-bs-parent="#academicDetailsAccordion">
+          <div class="accordion-body">
+            <!-- Academic Performance -->
+            <h5 class="mb-3 ms-3">Class 10</h5>
+            <div class="row mb-4 ms-2">
+              <div class="col-md-4">
+                <div class="text-secondary">TOTAL MARKS</div>
+                <div class="fw-bold">{{ $profileData->total_marks_class_10 }}</div>
+              </div>
+              <div class="col-md-4">
+                <div class="text-secondary">MARKS OBTAINED</div>
+                <div class="fw-bold">{{ $profileData->marks_obtained_class_10 }}</div>
+              </div>
+              <div class="col-md-4">
+                <div class="text-secondary">PERCENTAGE</div>
+                <div class="fw-bold">{{ $profileData->percentage_class_10 }}%</div>
+              </div>
+            </div>
+
+            <hr>
+            
+            <h5 class="mb-3 ms-3">Class 10+2</h5>
+            <div class="row mb-4 ms-2">
+              <div class="col-md-4">
+                <div class="text-secondary">TOTAL MARKS</div>
+                <div class="fw-bold">{{ $profileData->total_marks_class_12 }}</div>
+              </div>
+              <div class="col-md-4">
+                <div class="text-secondary">MARKS OBTAINED</div>
+                <div class="fw-bold">{{ $profileData->marks_obtained_class_12 }}</div>
+              </div>
+              <div class="col-md-4">
+                <div class="text-secondary">PERCENTAGE</div>
+                <div class="fw-bold">{{ $profileData->percentage_class_12 }}%</div>
+              </div>
+            </div>
+
+            <hr>
+
+            <h5 class="mb-3 ms-3">Diploma</h5>
+            <div class="row mb-4 ms-2">
+              <div class="col-md-4">
+                <div class="text-secondary">TOTAL MARKS</div>
+                <div class="fw-bold">{{ $profileData->total_marks_diploma }}</div>
+              </div>
+              <div class="col-md-4">
+                <div class="text-secondary">MARKS OBTAINED</div>
+                <div class="fw-bold">{{ $profileData->marks_obtained_diploma }}</div>
+              </div>
+              <div class="col-md-4">
+                <div class="text-secondary">PERCENTAGE</div>
+                <div class="fw-bold">{{ $profileData->percentage_diploma }}%</div>
+              </div>
+            </div>
+
+            <hr>
+
+            <h5 class="mb-3 ms-3">Undergraduate</h5>
+            <div class="row mb-4 ms-2">
+              <div class="col-md-4">
+                <div class="text-secondary">TOTAL MARKS</div>
+                <div class="fw-bold">{{ $profileData->total_marks_ug }}</div>
+              </div>
+              <div class="col-md-4">
+                <div class="text-secondary">MARKS OBTAINED</div>
+                <div class="fw-bold">{{ $profileData->marks_obtained_ug }}</div>
+              </div>
+              <div class="col-md-4">
+                <div class="text-secondary">PERCENTAGE</div>
+                <div class="fw-bold">{{ $profileData->percentage_ug }}%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Family Income -->
+    <div class="accordion mb-3" id="familyincDetailsAccordion">
+      <div class="accordion-item">
+        <h2 class="accordion-header" id="headingfamilyincDetails">
+          <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapsefamilyincDetails" aria-expanded="true" aria-controls="collapsefamilyincDetails">
+            <h5>Family Income</h5>
+          </button>
+        </h2>
+        <div id="collapsefamilyincDetails" class="accordion-collapse collapse show" aria-labelledby="headingfamilyincDetails" data-bs-parent="#familyincDetailsAccordion">
+          <div class="accordion-body">
+            <div class="row mb-4 ms-2">
+              <div class="col-md-4">
+                <div class="text-secondary">FAMILY INCOME</div>
+                <div class="fw-bold">{{ $profileData->family_income }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Education Gaps -->
+    <div class="accordion mb-3" id="edugapDetailsAccordion">
+      <div class="accordion-item">
+        <h2 class="accordion-header" id="headingedugapDetails">
+          <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseedugapDetails" aria-expanded="true" aria-controls="collapseedugapDetails">
+            <h5 class="mb-0">Education Gaps</h5>
+          </button>
+        </h2>
+        <div id="collapseedugapDetails" class="accordion-collapse collapse show" aria-labelledby="headingedugapDetails" data-bs-parent="#edugapDetailsAccordion">
+          <div class="accordion-body">
+            <div class="row mb-4 ms-2">
+              <div class="col-md-4">
+                <div class="text-secondary">BREAK IN STUDIES</div>
+                <div class="fw-bold">{{ $profileData->breakIn_studies }}</div>
+              </div>
+              <div class="col-md-4">
+                <div class="text-secondary">REASON</div>
+                <div class="fw-bold">{{ $profileData->breakIn_studies_reason }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
 
   </div>
   <!--/ User Content -->
