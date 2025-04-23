@@ -54,6 +54,9 @@ use App\Helpers\ImageHelper;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\StaffReportExport;
 use App\Models\ActivityLog;
+
+use App\Models\StudentProfileModel;
+
 class UserController extends Controller
 {
   public function __construct()
@@ -2006,29 +2009,7 @@ class UserController extends Controller
       {
         try
         {
-          $program_details = ProgramStudentModel::Join('users as u','u.id','adm_tran_program_student.user_id')
-          ->leftJoin('adm_mst_university_program as program','program.university_program_id','=','adm_tran_program_student.university_program_id')
-
-          ->leftJoin('adm_mst_section as school','school.section_id','=','adm_tran_program_student.section_id')
-
-          ->leftJoin('adm_mst_section as section','section.section_id','=','adm_tran_program_student.section_id_2')
-
-          ->leftJoin('adm_mst_section as stream','stream.section_id','=','adm_tran_program_student.section_id_3')
-
-          ->select('adm_tran_program_student.program_student_id','adm_tran_program_student.roll_no','program.name as program_name','school.name as school_type','section.name as section_name','stream.name as stream_name')
-          ->where('adm_tran_program_student.user_id', '=' , Auth::user()->id)
-          ->where('adm_tran_program_student.client_id', '=' , Auth::User()->client_id)
-          ->get();
-
-          return DataTables::of($program_details)
-          ->addIndexColumn()
-          ->addColumn('action', function($row){
-            $btn = '';
-                  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('student.program_details_update',$row->program_student_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Details').'"><i class="text-primary ti ti-pencil"></i></a>';
-            return $btn;
-          })
-          ->rawColumns(['action'])
-          ->make(true);
+          
           
         }
         catch(Exception $e)
@@ -2039,6 +2020,12 @@ class UserController extends Controller
       else
       {
       $id = Auth::user()->id;
+      
+      // if(Auth::User()->user_type=='s' && Auth::User()->suppot_user_type!='c')
+      // {
+      //   $user = $user->where('ps.is_active','y');
+      // }  
+
       $this->data['user_type'] = Auth::User()->user_type;
       $user = User::leftJoin('allcountry as conloc','conloc.id','users.country_id')
                   ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
@@ -2066,7 +2053,9 @@ class UserController extends Controller
         $this->data['roles'] = implode(', ', $account_role->toArray());
       }
       
+      $profileData = StudentProfileModel::where('student_profile_data_id', 1)->first();
       $this->data['row'] = $user;
+      $this->data['profileData'] = $profileData;
       $this->data['title'] = $user->full_name;
       $this->data['is_student'] = ($this->data['row']->user_type == 's') ? true : false;
       $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
