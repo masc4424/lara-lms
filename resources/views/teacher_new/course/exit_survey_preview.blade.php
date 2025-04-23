@@ -33,14 +33,18 @@
         </span>
         <span class="mt-2">
             @if(count($questions) > 0)
-                <a href="" class="bg-label-success p-2 rounded-2 me-3">
-                    <i class="ti ti-hand-move me-1"></i><small>View Responses</small>
-                </a>
+                @if(permissionCheck(['teacher_view_exit_survey_response','All Permission'])) 
+                    <a href="" class="bg-label-success p-2 rounded-2 me-3">
+                        <i class="ti ti-hand-move me-1"></i><small>View Responses</small>
+                    </a>
+                @endif
             @endif
             @if(isset($survey) && isset($survey->course_survey_id))
-            <a href="{{ route('teacher.course.exit_survey_add_question', $survey->course_survey_id) }}" class="bg-label-primary p-2 rounded-2">
-                <i class="ti ti-eyeglass-2 me-1"></i><small>Switch to Preview</small>
-            </a>
+                @if(permissionCheck(['teacher_exit_survey_preview','All Permission'])) 
+                    <a href="{{ route('teacher.course.exit_survey_add_question', $survey->course_survey_id) }}" class="bg-label-primary p-2 rounded-2">
+                        <i class="ti ti-eyeglass-2 me-1"></i><small>Switch to Preview</small>
+                    </a>
+                @endif
             @endif
         </span>
     </span>  

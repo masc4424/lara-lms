@@ -39,7 +39,7 @@
     <div class="card-body d-flex flex-column align-items-center justify-content-center pb-2">
         
         <img src="{{ asset('images/discussion/survey_complete.svg') }}" alt="survey_complete" class="img-fluid mb-4" >
-        <h6><img src="{{ asset('images/discussion/done.svg') }}" alt="survey_complete" class="img-fluid me-1" >Your response has been recorded on 14th of April, 2025</h6>
+        <h6><img src="{{ asset('images/discussion/done.svg') }}" alt="survey_complete" class="img-fluid me-1" >Your response has been recorded on {{ date('M d, Y', strtotime($exam_end_time)) }}</h6>
         <table class="table table-bordered text-center align-middle mt-4 mb-4">
             <thead>
                 <tr>

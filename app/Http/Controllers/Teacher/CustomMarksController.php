@@ -139,8 +139,18 @@ class CustomMarksController extends Controller
     $this->data['msid'] = $msid;
     $this->data['marking_scheme'] = $marking_scheme;
 
-    $grade_student_data = DB::select('call active_course_indi_grade_book_info(?, 0)', [$cid]);
+    $sections = SectionModel::courseSection($cid);
     
+    $selectedSectionId = $request->input('section_id', 0);
+    
+    if (!$selectedSectionId && !empty($sections) && count($sections) > 0) {
+        $selectedSectionId = $sections[0]->section_id ?? 0;
+    }
+    
+    $this->data['selectedSectionId'] = $selectedSectionId;
+
+    $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$cid  .',0,'.$selectedSectionId.')');
+         
     $groupedData = array();
     if (isset($grade_student_data) && !empty($grade_student_data)) {
         $dataCollection = collect($grade_student_data);
