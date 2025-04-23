@@ -644,7 +644,11 @@ class LessonPlan extends Model
         $result_raw = DB::select($sql);
 
 
-        // dd($result_raw);
+        $result = [
+            'leaderboard' => [],
+            'your_rank' => null
+        ];
+        dd($result_raw);
 
                 
         $leaderboard = array();
@@ -668,7 +672,7 @@ class LessonPlan extends Model
             ] ;
         }
                     
-        //dd($result);
+        // dd($result);
         return $result;
     }
 
