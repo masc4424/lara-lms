@@ -1525,4 +1525,6 @@ return [
     'Calculated' => 'Calculated',
     'Current' => 'Current',
     'Attach' => 'Attach',
+    'student_profile_data' => 'Student Profile Data',
+    'ShowFilesstudent_profile_data' => 'Show Files Student Profile Data',
 ];

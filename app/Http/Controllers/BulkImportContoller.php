@@ -53,6 +53,7 @@ use App\Exports\AnswerSheetUploadExport;
 use App\Exports\QuestionPaperUploadExport;
 use App\Exports\StudentRegisterExport;
 use App\Exports\RaScheduleDetailsStudent;
+use App\Exports\StudentProfileDataExport;
 
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -362,6 +363,16 @@ class BulkImportContoller extends Controller
       $formHtml = view(theme_admin.'.bulk_import.bulk-import-student-register-form', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','student_register')]);
     }
+    elseif($slug == 'student_profile_data')
+    {
+      $this->data['required_role'] = true;
+      //$this->data['roles'] = RoleModel::getClientRole(Auth::User()->client_id);
+      $this->data['programs'] = UniversityProgramModel::getClientProgram();   
+
+
+      $formHtml = view(theme_admin.'.bulk_import.import-form-student-profile-data', $this->data)->render();
+      return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','student_profile_data')]);
+    }
   }
 
   public function showimportfiles(Request $request, $slug)
@@ -496,7 +507,7 @@ class BulkImportContoller extends Controller
       {
       
 
-        if($slug== 'course_master' || $slug == 'active_course' || $slug=='holiday' || $slug=='question' || $slug=='exam_attendance_upload' || $slug=='schedule_student' || $slug=='exam_attendance_upload' || $slug=='course_student' || $slug=='student_register' || $slug=='course_criteria' || $slug=='student_profile_image')
+        if($slug== 'course_master' || $slug == 'active_course' || $slug=='holiday' || $slug=='question' || $slug=='exam_attendance_upload' || $slug=='schedule_student' || $slug=='exam_attendance_upload' || $slug=='course_student' || $slug=='student_register' || $slug=='course_criteria' || $slug=='student_profile_image' || $slug=='student_profile_data')
         {
           $rs = DB::table('adm_tran_bulk_import_details as t1')
           ->join("adm_tran_bulk_import_header as t2",'t2.bulk_import_header_id','=','t1.bulk_import_header_id')
@@ -621,7 +632,7 @@ class BulkImportContoller extends Controller
 
             else if($row->slug == 'active_course')
             {
-              $btn.= '<a href="'.route('bulkimport.bulkEdit_active_course', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="'.route('bulkimport.bulkEdit_student_profile_data', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
             else if($row->slug == 'question')
             {
@@ -654,6 +665,10 @@ class BulkImportContoller extends Controller
             elseif($row->slug == 'student_profile_image')
             {
               $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("bulkimport.bulkEdit_student_profile_image", $row->bulk_import_details_id).'" data-title="'.__('adminstaticword.ShowFilesstudent_profile_image').'"><i class="text-primary ti ti-pencil"></i></a>';
+            }
+            else if($row->slug == 'student_profile_data')
+            {
+              $btn.= '<a href="'.route('bulkimport.bulkEdit_student_profile_data', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
             else
             {
@@ -880,6 +895,11 @@ class BulkImportContoller extends Controller
         
         $this->data['title'] = __('adminstaticword.ShowFilesstudent_profile_image');
         return view(theme_admin.'.bulk_import.showuploadedData_student_profile_image', $this->data);
+      }
+      else if($slug== 'student_profile_data')
+      {
+        $this->data['title'] = __('adminstaticword.student_profile_data');
+        return view(theme_admin.'.bulk_import.showuploadedData_student_profile_data',$this->data);
       }
       else
       {
@@ -1237,6 +1257,10 @@ class BulkImportContoller extends Controller
     elseif($slug == 'student_profile_image' )
     {
       return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Student Profile Image']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+    }
+    elseif($slug == 'student_profile_data')
+    {
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Student Profile Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
     }
     
 
@@ -1787,6 +1811,82 @@ class BulkImportContoller extends Controller
          Session::flash('error', "Configuration not required");
         return redirect(Route('bulkimport.index'));
       }
+      elseif(($slug == 'student_profile_data'))
+      {
+          $field_name = array(
+            'c1' => 'ClassRollNo',
+            'c2' => 'Name',
+            'c3' => 'EnrollmentNo',
+            'c4' => 'Rank',
+            'c5' => 'EntranceExam',
+            'c6' => 'Registration No',          
+            'c7' => 'University Roll',
+            'c8' => 'LateralEntry',
+            'c9' => 'CasteName',
+            'c10' => 'PWD',
+            'c11' => 'CourseName',
+            'c12' => 'CoreSubjectName',
+            'c13' => 'Semester',
+            'c14' => 'Mobile',
+            'c15' => 'Email',
+            'c16' => 'ClassRollYear',
+            'c17' => 'DOB',
+            'c18' => 'FathersName',
+            'c19' => 'FathersOccupation',
+            'c20' => 'MothersName',
+            'c21' => 'MothersOccupation',
+            'c22' => 'ParentsName',
+            'c23' => 'ParentsMobile',
+            'c24' => 'ParentsEmail',
+            'c25' => 'FamilyIncome',
+            'c26' => 'Gender',
+            'c27' => 'GenderName',
+            'c28' => 'NationalityName',
+            'c29' => 'AadharCardNo',
+            'c30' => 'ReligionName',
+            'c31' => 'BloodGroup',
+            'c32' => 'DomicleStateName',
+            'c33' => 'PermAddress',
+            'c34' => 'PermCountryName',
+            'c35' => 'PermState',
+            'c36' => 'PermDistrict',
+            'c37' => 'PermPS',
+            'c38' => 'PermPO',
+            'c39' => 'PermPincode',
+            'c40' => 'MailAsPermanent',
+            'c41' => 'MailAddress',
+            'c42' => 'MailCountryName',
+            'c43' => 'MailState',
+            'c44' => 'MailDistrict',
+            'c45' => 'MailPO',
+            'c46' => 'MailPS',
+            'c47' => 'MailPincode',
+            'c48' => 'BreakInStudies',
+            'c49' => 'BreakInStudiesReason',
+            'c50' => 'MakautRegistered',
+            'c51' => 'RegistratioNo',
+            'c52' => 'OtherUniversityName',
+            'c53' => 'CourseType',
+            'c54' => 'AllottedBranch',
+            'c55' => 'AllottedCategory',
+            'c56' => 'IsApproved',
+            'c57' => 'IsFormSubmitted',
+            'c58' => 'HSRegnNo',
+            'c59' => 'ApplicationID1',
+            'c60' => 'Total Marks UG',
+            'c61' => 'Total Marks Class 10',
+            'c62' => 'Total Marks Class 12',
+            'c63' => 'Total Marks Diploma',
+            'c64' => 'Marks Obtained UG',
+            'c65' => 'Marks Obtained Class 10',
+            'c66' => 'Marks Obtained Class 12',
+            'c67' => 'Marks Obtained Diploma',
+            'c68' => 'Percentage UG',
+            'c69' => 'Percentage Class 10',
+            'c70' => 'Percentage Class 12',
+            'c71' => 'Percentage Diploma'
+          );
+      }
       
 
      
@@ -2006,6 +2106,82 @@ class BulkImportContoller extends Controller
           $field_name = array(
             'c1' => 'Image',
             'c2' => 'Identification Number',
+          );
+      }
+      elseif(($slug == 'student_profile_data'))
+      {
+          $field_name = array(
+            'c1' => 'ClassRollNo',
+            'c2' => 'Name',
+            'c3' => 'EnrollmentNo',
+            'c4' => 'Rank',
+            'c5' => 'EntranceExam',
+            'c6' => 'Registration No',          
+            'c7' => 'University Roll',
+            'c8' => 'LateralEntry',
+            'c9' => 'CasteName',
+            'c10' => 'PWD',
+            'c11' => 'CourseName',
+            'c12' => 'CoreSubjectName',
+            'c13' => 'Semester',
+            'c14' => 'Mobile',
+            'c15' => 'Email',
+            'c16' => 'ClassRollYear',
+            'c17' => 'DOB',
+            'c18' => 'FathersName',
+            'c19' => 'FathersOccupation',
+            'c20' => 'MothersName',
+            'c21' => 'MothersOccupation',
+            'c22' => 'ParentsName',
+            'c23' => 'ParentsMobile',
+            'c24' => 'ParentsEmail',
+            'c25' => 'FamilyIncome',
+            'c26' => 'Gender',
+            'c27' => 'GenderName',
+            'c28' => 'NationalityName',
+            'c29' => 'AadharCardNo',
+            'c30' => 'ReligionName',
+            'c31' => 'BloodGroup',
+            'c32' => 'DomicleStateName',
+            'c33' => 'PermAddress',
+            'c34' => 'PermCountryName',
+            'c35' => 'PermState',
+            'c36' => 'PermDistrict',
+            'c37' => 'PermPS',
+            'c38' => 'PermPO',
+            'c39' => 'PermPincode',
+            'c40' => 'MailAsPermanent',
+            'c41' => 'MailAddress',
+            'c42' => 'MailCountryName',
+            'c43' => 'MailState',
+            'c44' => 'MailDistrict',
+            'c45' => 'MailPO',
+            'c46' => 'MailPS',
+            'c47' => 'MailPincode',
+            'c48' => 'BreakInStudies',
+            'c49' => 'BreakInStudiesReason',
+            'c50' => 'MakautRegistered',
+            'c51' => 'RegistratioNo',
+            'c52' => 'OtherUniversityName',
+            'c53' => 'CourseType',
+            'c54' => 'AllottedBranch',
+            'c55' => 'AllottedCategory',
+            'c56' => 'IsApproved',
+            'c57' => 'IsFormSubmitted',
+            'c58' => 'HSRegnNo',
+            'c59' => 'ApplicationID1',
+            'c60' => 'Total Marks UG',
+            'c61' => 'Total Marks Class 10',
+            'c62' => 'Total Marks Class 12',
+            'c63' => 'Total Marks Diploma',
+            'c64' => 'Marks Obtained UG',
+            'c65' => 'Marks Obtained Class 10',
+            'c66' => 'Marks Obtained Class 12',
+            'c67' => 'Marks Obtained Diploma',
+            'c68' => 'Percentage UG',
+            'c69' => 'Percentage Class 10',
+            'c70' => 'Percentage Class 12',
+            'c71' => 'Percentage Diploma'
           );
       }
       
@@ -2444,6 +2620,12 @@ class BulkImportContoller extends Controller
         $file_name="course_criteria_".rand()."--.xlsx";
         DB::table('adm_mst_system_dowload_gn_file')->insert(['name'=>$file_name,'parm_1'=>$role]);
         return Excel::download(new CourseCriteriaExport($role), $file_name);
+      }
+      else if($slug=='student_profile_data')
+      {
+        $file_name="student_profile_data_".rand()."--.xlsx";
+        DB::table('adm_mst_system_dowload_gn_file')->insert(['name'=>$file_name,'parm_1'=>$role]);
+        return Excel::download(new StudentProfileDataExport($role), $file_name);
       }
   }
 
@@ -3329,6 +3511,112 @@ class BulkImportContoller extends Controller
       }
   }
 
+   public function bulkEdit_student_profile_data(Request $request ,$id )
+  {
+    if($request->isMethod('post')) {
+        $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
+     
+        $data = [
+         // 'c1' => 'required'
+        ];
+        $validator = Validator::make($request->all(),$data, []);
+        if($validator->fails()) {
+          return back()->withErrors($validator)->withInput();
+        }
+        DB::beginTransaction();
+        try {
+          $input = $request->all();
+          $insertData['c1'] = $request->c1;
+          $insertData['c2'] = $request->c2;
+          $insertData['c3'] = $request->c3;            
+          $insertData['c4'] = $request->c4;
+          $insertData['c5'] = $request->c5;
+          $insertData['c6'] = $request->c6;
+          $insertData['c7'] = $request->c7;
+          $insertData['c8'] = $request->c8;
+          $insertData['c9'] = $request->c9;
+          $insertData['c10'] = $request->c10;
+
+          $insertData['c11'] = $request->c11;
+          $insertData['c12'] = $request->c12;
+
+       
+          $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
+
+          if($isUpdate)
+          {
+            DB::commit();
+            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.student') . ' ' . __('adminstaticword.Profile') . ' Data']));
+            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1]));
+            $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
+            return redirect()->route('bulkimport.showimportdata', ['student_profile_data', $user->bulk_import_header_id]);
+          }
+          else
+          {
+            Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+            DB::rollback();
+            return back()->withInput();
+          }
+
+        }
+        catch(Exception $e) {
+        
+          DB::rollback(); 
+          return back();
+        }
+      } 
+      else 
+      {
+        $this->data['term_list'] = Terms::getClientTerms('client_id',Auth::User()->client_id);
+       
+        $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
+        ->select('*')
+        ->where('atbid.bulk_import_details_id',$id)
+        ->first();
+       
+
+         $course_code = DB::table('adm_mst_courses as t1')
+        ->select('t1.course_code')
+        ->where('t1.client_id',Auth::User()->client_id)
+        ->where('t1.is_active','y')
+        ->get();
+
+        $this->data['course_code'] = $course_code;
+
+        $term_name = DB::table('adm_trn_term as t1')
+        ->select('t1.term_name')
+        ->where('t1.client_id',Auth::User()->client_id)
+       
+        ->where('t1.is_active','y')
+        ->get();
+
+        $this->data['term_name'] = $term_name;
+
+
+        $program_name = DB::table('adm_mst_program as t1')
+        ->select('t1.name')
+        ->where('t1.client_id',Auth::User()->client_id)
+        
+        ->where('t1.is_active','y')
+        ->get();
+
+        $this->data['program_name'] = $program_name;
+
+        $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
+        ->select('*')
+        ->where('header.bulk_import_header_id',$this->data['row']->bulk_import_header_id)
+        ->first();
+
+        $this->data['title'] = $this->data['row']->c1;
+        $this->data['parent_title'] = __('adminstaticword.Active') . ' ' . __('adminstaticword.Course');
+        $this->data['route_list'] = route('bulkimport.index');
+        $this->data['is_student'] = false;
+        $this->data['required_role'] = false;
+        return view(theme_admin.'.bulk_import.bulkEdit_student_profile_data',$this->data);
+      }
+  }
+
   public function bulk_level_list(Request $request ,$id)
   {
     $academic_structure = DB::table('adm_tran_academic_struct as t1')
@@ -3940,6 +4228,82 @@ class BulkImportContoller extends Controller
           $field_name = array(
             'c1' => 'Image',
             'c2' => 'Identification Number',
+          );
+      }
+      elseif(($slug == 'student_profile_data'))
+      {
+          $field_name = array(
+            'c1' => 'ClassRollNo',
+            'c2' => 'Name',
+            'c3' => 'EnrollmentNo',
+            'c4' => 'Rank',
+            'c5' => 'EntranceExam',
+            'c6' => 'Registration No',          
+            'c7' => 'University Roll',
+            'c8' => 'LateralEntry',
+            'c9' => 'CasteName',
+            'c10' => 'PWD',
+            'c11' => 'CourseName',
+            'c12' => 'CoreSubjectName',
+            'c13' => 'Semester',
+            'c14' => 'Mobile',
+            'c15' => 'Email',
+            'c16' => 'ClassRollYear',
+            'c17' => 'DOB',
+            'c18' => 'FathersName',
+            'c19' => 'FathersOccupation',
+            'c20' => 'MothersName',
+            'c21' => 'MothersOccupation',
+            'c22' => 'ParentsName',
+            'c23' => 'ParentsMobile',
+            'c24' => 'ParentsEmail',
+            'c25' => 'FamilyIncome',
+            'c26' => 'Gender',
+            'c27' => 'GenderName',
+            'c28' => 'NationalityName',
+            'c29' => 'AadharCardNo',
+            'c30' => 'ReligionName',
+            'c31' => 'BloodGroup',
+            'c32' => 'DomicleStateName',
+            'c33' => 'PermAddress',
+            'c34' => 'PermCountryName',
+            'c35' => 'PermState',
+            'c36' => 'PermDistrict',
+            'c37' => 'PermPS',
+            'c38' => 'PermPO',
+            'c39' => 'PermPincode',
+            'c40' => 'MailAsPermanent',
+            'c41' => 'MailAddress',
+            'c42' => 'MailCountryName',
+            'c43' => 'MailState',
+            'c44' => 'MailDistrict',
+            'c45' => 'MailPO',
+            'c46' => 'MailPS',
+            'c47' => 'MailPincode',
+            'c48' => 'BreakInStudies',
+            'c49' => 'BreakInStudiesReason',
+            'c50' => 'MakautRegistered',
+            'c51' => 'RegistratioNo',
+            'c52' => 'OtherUniversityName',
+            'c53' => 'CourseType',
+            'c54' => 'AllottedBranch',
+            'c55' => 'AllottedCategory',
+            'c56' => 'IsApproved',
+            'c57' => 'IsFormSubmitted',
+            'c58' => 'HSRegnNo',
+            'c59' => 'ApplicationID1',
+            'c60' => 'Total Marks UG',
+            'c61' => 'Total Marks Class 10',
+            'c62' => 'Total Marks Class 12',
+            'c63' => 'Total Marks Diploma',
+            'c64' => 'Marks Obtained UG',
+            'c65' => 'Marks Obtained Class 10',
+            'c66' => 'Marks Obtained Class 12',
+            'c67' => 'Marks Obtained Diploma',
+            'c68' => 'Percentage UG',
+            'c69' => 'Percentage Class 10',
+            'c70' => 'Percentage Class 12',
+            'c71' => 'Percentage Diploma'
           );
       }
       
