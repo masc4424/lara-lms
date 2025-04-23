@@ -13,7 +13,7 @@
   <div class="col-md-12">
     <div class="form-group mb-3">
       <label class="form-label" for="detail">Description <span class="text-danger">*</span></label>
-      <textarea rows="2" class="form-control" id="description" placeholder="Start writing here..." name="description">{{isset($course_co) ? $course_co->description : ''}}</textarea>
+      <textarea rows="2" class="form-control" id="description" placeholder="Start writing here..." name="description" required>{{isset($course_co) ? $course_co->description : ''}}</textarea>
     </div>
     <div class="form-group mb-3">
       <label class="form-label" for="detail">Blooms Taxonomy for this CO</label>
