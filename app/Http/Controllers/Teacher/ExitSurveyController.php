@@ -374,7 +374,7 @@ public function settings(Request $request, $id)
 
     $course_survey_headerModel = CourseSurveyHeaderModel::findOrFail($id);
     
-    $surveyResults = CourseSurvey::survey_result($course_survey_headerModel->course_survey_id);
+    $surveyResults = CourseSurvey::survey_result($course_survey_headerModel->course_survey_header_id);
     
     $survey = CourseSurvey::where('course_survey_id', $course_survey_headerModel->course_survey_id)->firstOrFail();
     

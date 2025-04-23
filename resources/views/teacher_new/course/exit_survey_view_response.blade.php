@@ -76,7 +76,8 @@
         <div class="card-body pt-0">
             <h6>{{ Str::limit($survey_value['title'], 30, '...') }}</h6>
             <div class="position-relative" >
-              @if(count($survey_value["values"]) > 0)
+               
+              @if($survey_value['total'])
                 <div id="donutChart{{$key}}" class="chartjs donut-chart" data-labels='@json($survey_value["labels"])' data-series='@json($survey_value["values"])'></div>
               @else
                   <div id="donutChart{{$key}}" class="chartjs custom-mb text-center">
