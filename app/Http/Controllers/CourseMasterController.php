@@ -124,7 +124,7 @@ class CourseMasterController extends Controller
                       
                       }
                       if(permissionCheck(['co_view','All Permission'])) {
-                   //   $btn.= '<a href="'.route('course.co',$row->mst_courses_id).'" class="dropdown-item" data-id="'.$row->id.'">Course Outcomes</a><div class="dropdown-divider"></div>';
+                      $btn.= '<a href="'.route('course.co',$row->mst_courses_id).'" class="dropdown-item" data-id="'.$row->id.'">Course Outcomes</a><div class="dropdown-divider"></div>';
                       }
                       if(permissionCheck(['course_master_delete','All Permission'])) {
                       $btn.= '<form class="form-delete" id="form_delete_'.$row->mst_courses_id.'" data-title="'.$row->title.'" action="'.route("course-mst.destroy",$row->mst_courses_id).'" method="post">

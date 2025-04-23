@@ -3536,9 +3536,33 @@ class BulkImportContoller extends Controller
           $insertData['c8'] = $request->c8;
           $insertData['c9'] = $request->c9;
           $insertData['c10'] = $request->c10;
-
           $insertData['c11'] = $request->c11;
           $insertData['c12'] = $request->c12;
+          $insertData['c13'] = $request->c13;
+          $insertData['c14'] = $request->c14;
+          $insertData['c15'] = $request->c15;
+          $insertData['c16'] = $request->c16;
+          $insertData['c17'] = $request->c17;
+          $insertData['c18'] = $request->c18;
+          $insertData['c19'] = $request->c19;
+          $insertData['c20'] = $request->c20;
+          $insertData['c21'] = $request->c21;
+          $insertData['c22'] = $request->c22;
+          $insertData['c23'] = $request->c23;
+          $insertData['c24'] = $request->c24;
+          $insertData['c25'] = $request->c25;
+          $insertData['c26'] = $request->c26;
+          $insertData['c27'] = $request->c27;
+          $insertData['c28'] = $request->c28;
+          $insertData['c29'] = $request->c29;
+          $insertData['c30'] = $request->c30;
+          $insertData['c31'] = $request->c31;
+          $insertData['c32'] = $request->c32;
+          $insertData['c33'] = $request->c33;
+          $insertData['c34'] = $request->c34;
+
+          $insertData['c35'] = $request->c35;
+          $insertData['c36'] = $request->c36;
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
