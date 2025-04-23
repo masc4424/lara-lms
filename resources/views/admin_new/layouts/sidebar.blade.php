@@ -1044,14 +1044,14 @@
   <!-- sso login -->
   <li class="menu-item {{ Nav::hasSegment(['app-list'], 1, 'active open') }}">
     <a href="{{ route('developmentAppList') }}" class="menu-link">
-      <i class="menu-icon tf-icons ti ti-users"></i>
+      <i class="menu-icon tf-icons ti ti-code"></i>
       <div data-i18n="Development Mode">Development Mode</div>
     </a>
   </li>
   <li class="menu-item">
     <a href="{{ route('lmssso') }}" class="menu-link" target="_blank">
       <i class="menu-icon tf-icons fa-solid fa-arrow-right-to-bracket" aria-hidden="true"></i>
-      <div data-i18n="UMS Login">Login to UMS</div>
+      <div data-i18n="UMS Login">Go to {{$client_info->name}}</div>
     </a>
   </li>
 
