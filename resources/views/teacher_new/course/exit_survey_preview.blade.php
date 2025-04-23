@@ -32,9 +32,11 @@
             <h4 class="mb-0">Preview</h4>
         </span>
         <span class="mt-2">
-            <a href="" class="bg-label-success p-2 rounded-2 me-3">
-                <i class="ti ti-hand-move me-1"></i><small>View Responses</small>
-            </a>
+            @if(count($questions) > 0)
+                <a href="" class="bg-label-success p-2 rounded-2 me-3">
+                    <i class="ti ti-hand-move me-1"></i><small>View Responses</small>
+                </a>
+            @endif
             @if(isset($survey) && isset($survey->course_survey_id))
             <a href="{{ route('teacher.course.exit_survey_add_question', $survey->course_survey_id) }}" class="bg-label-primary p-2 rounded-2">
                 <i class="ti ti-eyeglass-2 me-1"></i><small>Switch to Preview</small>
@@ -42,7 +44,7 @@
             @endif
         </span>
     </span>  
-    <p class="px-3 ms-4"><small>Exit Survey ( Media and Communication )</small></p>
+    <p class="px-3 ms-4"><small>Exit Survey ( {{ $course->title }}  )</small></p>
 </div>
 @if(count($questions) > 0)
     <div class="card border-1">

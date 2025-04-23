@@ -33,7 +33,12 @@
         </span>
  
     </span>  
-    <p class="px-3 ms-4">Media & Communication  &bull;  <small class="text-danger">Expiring in 23:59:10</small> </p>
+    <p class="px-3 ms-4">{{ $course_title }} &bull;  
+        @if($show_exit_survey)
+            <small class="text-danger">Expires on {{ date('M d, Y', strtotime($end_time)) }}</small>
+        @endif
+    </p>
+
 </div>
 <form method="POST" action="{{ route('student.course.exit_survey', [$assign_exam_student_id]) }}">
     @csrf

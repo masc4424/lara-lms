@@ -23,6 +23,7 @@ use App\Order;
 use App\Answer;
 use Session;
 use App\QuizTopic;
+use Carbon\Carbon;
 use App\Quiz;
 use Auth;
 use Redirect;
@@ -89,11 +90,11 @@ class ExitSurveyController extends Controller
             else
             {
 
-              StudentExaminationModel::init_student_exam($student_id,$examination_id);  
+               StudentExaminationModel::init_student_exam($student_id,$examination_id);  
 
-              return redirect()->route('student.course.exit_survey', $assign_exam_student_id);
+               return redirect()->route('student.course.exit_survey', $assign_exam_student_id);
 
-            }
+             }
             
         } catch(Exception $e) {
             return back()->with('error', $e->getMessage());
@@ -104,12 +105,26 @@ class ExitSurveyController extends Controller
     {
         
         
-        if (AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)
+       if (AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)
               ->whereNotNull('end_at')
               ->count())
         {
           return redirect()->route('student.course.index');
 
+        }
+         $examData = DB::table('adm_tran_assign_exam_student as aes')
+            ->leftJoin('adm_tran_course_survey_header as csh', 'csh.course_survey_header_id', '=', 'aes.course_survey_header_id')
+            ->leftJoin('courses', 'courses.id', '=', 'csh.course_id')
+            ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', 'elps.course_survey_header_id', '=', 'csh.course_survey_header_id')
+            ->where('aes.assign_exam_student_id', $assign_exam_student_id)
+            ->select('csh.course_id', 'courses.title as course_title', 'elps.start_time', 'elps.end_time')
+            ->first();
+        
+        if ($examData) {
+            $this->data['course_id'] = $examData->course_id;
+            $this->data['course_title'] = $examData->course_title;
+            $this->data['start_time'] = $examData->start_time;
+            $this->data['end_time'] = $examData->end_time;
         }
 
         if($request->isMethod('post')) {
@@ -206,6 +221,18 @@ class ExitSurveyController extends Controller
                 )
                 ->get();
 
+            $this->data['show_exit_survey'] = false;
+            $this->data['days_remaining'] = 0;
+            
+            if (!empty($this->data['end_time'])) {
+                $endDate = Carbon::parse($this->data['end_time']);
+                $now = Carbon::now();
+                
+                if ($now->lt($endDate)) {
+                    $this->data['show_exit_survey'] = true;
+                    $this->data['days_remaining'] = $now->diffInDays($endDate);
+                }
+            }
             $this->data['questions'] = $questions;
             $this->data['assign_exam_student_id'] = $assign_exam_student_id;
             
@@ -257,6 +284,22 @@ class ExitSurveyController extends Controller
       )
       ->groupBy('qo.course_survey_answer_id')
       ->get();
+
+       $examData = DB::table('adm_tran_assign_exam_student as aes')
+            ->leftJoin('adm_tran_course_survey_header as csh', 'csh.course_survey_header_id', '=', 'aes.course_survey_header_id')
+            ->leftJoin('courses', 'courses.id', '=', 'csh.course_id')
+            ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', 'elps.course_survey_header_id', '=', 'csh.course_survey_header_id')
+            ->where('aes.assign_exam_student_id', $assign_exam_student_id)
+            ->select('csh.course_id', 'courses.title as course_title', 'elps.start_time', 'elps.end_time')
+            ->first();
+        
+        if ($examData) {
+            $this->data['course_id'] = $examData->course_id;
+            $this->data['course_title'] = $examData->course_title;
+            $this->data['start_time'] = $examData->start_time;
+            $this->data['end_time'] = $examData->end_time;
+        }
+
         $this->data['options'] = $options;
         $this->data['questions'] = $questions;
         $this->data['assign_exam_student_id'] = $assign_exam_student_id;
