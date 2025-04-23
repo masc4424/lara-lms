@@ -84,6 +84,8 @@ class CourseController extends Controller
 
     public function index(Request $request)
     {
+
+
  
       if ($request->ajax()) {
 
@@ -135,14 +137,16 @@ class CourseController extends Controller
                             //   if(permissionCheck(['view_co_po','All Permission'])) {
                               $btn.= '<div class="dropdown-divider"></div><a href="'.route('teacher.course.copo', $row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">View CO-PO</a>';
                             //   }
+                            if (permissionCheck(['teacher_create_exit_survey','All Permission'])) {
+                              $btn.= '<div class="dropdown-divider"></div><a href="'.route('teacher.course.exit_survey_create', $row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">Exit survey</a>';
+                            }
 
-                            if(Gate::check('under_develpment')){
                               $btn.= '<div class="dropdown-divider"></div>
                               <form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->title.'" action="'.route("teacher.course.destroy",$row->id).'" method="post">
                               '.csrf_field().'
                               <button type="submit" class="dropdown-item text-danger">Delete</button>
                               </form>';
-                            }
+                     
                           $btn.= '</div>
                           </div>';
                 if (permissionCheck(['teacher_course_list_view_button','All Permission'])) {

@@ -1521,8 +1521,12 @@ return [
     'Incomplete' => 'Incomplete',
     'Markascomplete' => 'Mark as complete',
     'Comment' => 'Comment',
+
     'LeaderBoard' => 'Leaderboard',
     'Calculated' => 'Calculated',
     'Current' => 'Current',
     'Attach' => 'Attach',
+
+    'ExitSurvey' => 'ExitSurvey'
+
 ];

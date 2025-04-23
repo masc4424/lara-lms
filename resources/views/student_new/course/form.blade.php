@@ -33,6 +33,16 @@
     }
 </style>
 
+
+@if($show_exit_survey)
+    <a href="{{ route('student.course.survey_exam', $row->id) }}" class="btn btn-primary mb-3 w-100 text-start">
+        Course Exit Survey &bull; Expires on {{ date('M d, Y', strtotime($row->end_time)) }}
+        <small class="bg-white border float-end p-1 rounded-circle text-secondary">
+            <i class="ti ti-chevron-right"></i>
+        </small>
+    </a>
+@endif
+
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
