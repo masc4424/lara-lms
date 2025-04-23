@@ -648,7 +648,7 @@ class LessonPlan extends Model
             'leaderboard' => [],
             'your_rank' => null
         ];
-        dd($result_raw);
+        // dd($result_raw);
 
                 
         $leaderboard = array();
