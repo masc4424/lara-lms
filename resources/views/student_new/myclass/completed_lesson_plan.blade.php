@@ -84,7 +84,7 @@ $exam_status = getLessonPlanexaminationStateForStudent($val->examination_id, $va
           </div>
           <h6 class="card-title">{{$val->name}}</h6>
           <span class="text-black"><i class="ti ti-book mb-1 text-primary"></i> {{$val->total_questions}} questions</span>
-          <div class="mt-2 gap-2 align-items-center">
+          <div class="mt-2 gap-2 align-items-center d-flex">
 
 
 
@@ -107,11 +107,11 @@ $exam_status = getLessonPlanexaminationStateForStudent($val->examination_id, $va
             @elseif($exam_status->exam_scheduled_status == 'completed')
               @if ($exam_status->result_publish_type == 'i' || $exam_status->result_process_status == 'c')
                 @if ($exam_status->exam_review_by_student == 'y')
-                  <a href="{{ route("myexams.view_exam_paper", $exam_status->assign_exam_student_id) }}" class="btn btn-sm me-1 btn-label-success" title="{{ __('View Solution') }}">
+                  <a href="{{ route("myexams.view_exam_paper", $exam_status->assign_exam_student_id) }}" class="btn btn-sm me-1 btn-label-success w-100" title="{{ __('View Solution') }}">
                     <i class="fa fa-id-card-o"></i> {{ __('View Exam Paper') }}
                   </a>
                 @endif
-                <a href="{{ route("myexams.result", $exam_status->assign_exam_student_id) }}" class="btn btn-sm me-1 btn-label-success" title="{{ __('Show Result') }}">
+                <a href="{{ route("myexams.result", $exam_status->assign_exam_student_id) }}" class="btn btn-sm me-1 btn-label-success w-100" title="{{ __('Show Result') }}">
                   <i class="fa fa-id-card-o"></i> {{ __('Show Result') }}
                 </a>
                 {{-- <form class="pre-process-examination" name="pre_process_examination" method="post" action="{{ Route("myexams.reattempt_exam", ["slug" => str_slug($exam_status->name), "id" => $exam_status->examination_id]) }}">
