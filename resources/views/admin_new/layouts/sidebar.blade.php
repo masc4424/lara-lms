@@ -1042,6 +1042,7 @@
   @endforeach
 
   <!-- sso login -->
+  @if(permissionCheck(['under_development','All Permission']))
   <li class="menu-item {{ Nav::hasSegment(['app-list'], 1, 'active open') }}">
     <a href="{{ route('developmentAppList') }}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-code"></i>
@@ -1050,10 +1051,12 @@
   </li>
   <li class="menu-item">
     <a href="{{ route('lmssso') }}" class="menu-link" target="_blank">
-      <i class="menu-icon tf-icons fa-solid fa-arrow-right-to-bracket" aria-hidden="true"></i>
-      <div data-i18n="UMS Login">Go to {{$client_info->name}}</div>
+      <i class="menu-icon tf-icons ti ti-arrow-up-right"></i>
+      <!-- <div data-i18n="UMS Login">{{$client_info->name}}</div> -->
+      <div data-i18n="UMS Login">Portal</div>
     </a>
   </li>
+  @endif
 
   
 </ul>
