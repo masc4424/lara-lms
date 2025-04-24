@@ -1070,6 +1070,8 @@ Route::middleware(['ip_block'])->group(function () {
 
                         Route::any('/active_course_copo_edit/{id}/{course_id}','CourseMasterController@active_course_copo_edit')->name('course.co.active_course_copo_edit')->where('id', '[0-9]+');
 
+                        Route::any('/delete_co/{id}/{mst_courses_id}','CourseMasterController@delete_co')->name('course.co.delete_co');
+
 
                     });
 
