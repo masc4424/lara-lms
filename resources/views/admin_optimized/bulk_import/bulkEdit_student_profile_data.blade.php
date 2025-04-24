@@ -337,6 +337,289 @@
             </div>         
           </div>
 
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Perm PS</label>
+                <input type="text" id="c37" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Perm PS" name="c37"  maxlength="32" @if(!empty($row->c37)) value="{{$row->c37}}" @else value="{{old('c37')}}" @endif />
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Perm PO</label>
+                <input type="text" id="c38" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Perm PO" name="c38"  maxlength="32" @if(!empty($row->c38)) value="{{$row->c38}}" @else value="{{old('c38')}}" @endif />
+              </div>
+            </div>         
+          </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Perm Pincode</label>
+                <input type="text" id="c39" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Perm Pincode" name="c39"  maxlength="32" @if(!empty($row->c39)) value="{{$row->c39}}" @else value="{{old('c39')}}" @endif />
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Mail As Permanent</label>
+                <input type="text" id="c40" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Mail As Permanent" name="c40"  maxlength="32" @if(!empty($row->c40)) value="{{$row->c40}}" @else value="{{old('c40')}}" @endif />
+              </div>
+            </div>         
+          </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Mail Address</label>
+                <input type="text" id="c41" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Mail Address" name="c41"  maxlength="32" @if(!empty($row->c41)) value="{{$row->c41}}" @else value="{{old('c41')}}" @endif />
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Mail Country Name</label>
+                <input type="text" id="c42" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Mail Country Name" name="c42"  maxlength="32" @if(!empty($row->c42)) value="{{$row->c42}}" @else value="{{old('c42')}}" @endif />
+              </div>
+            </div>         
+          </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Mail State</label>
+                <input type="text" id="c43" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Mail State" name="c43"  maxlength="32" @if(!empty($row->c43)) value="{{$row->c43}}" @else value="{{old('c43')}}" @endif />
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Mail District</label>
+                <input type="text" id="c44" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Mail District" name="c44"  maxlength="32" @if(!empty($row->c44)) value="{{$row->c44}}" @else value="{{old('c44')}}" @endif />
+              </div>
+            </div>         
+          </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Mail PO</label>
+                <input type="text" id="c45" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Mail PO" name="c45"  maxlength="32" @if(!empty($row->c45)) value="{{$row->c45}}" @else value="{{old('c45')}}" @endif />
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Mail PS</label>
+                <input type="text" id="c46" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Mail PS" name="c46"  maxlength="32" @if(!empty($row->c46)) value="{{$row->c46}}" @else value="{{old('c46')}}" @endif />
+              </div>
+            </div>         
+          </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Mail Pincode</label>
+                <input type="text" id="c47" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Mail Pincode" name="c47"  maxlength="32" @if(!empty($row->c47)) value="{{$row->c47}}" @else value="{{old('c47')}}" @endif />
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Break In Studies</label>
+                <input type="text" id="c48" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Break In Studies" name="c48"  maxlength="32" @if(!empty($row->c48)) value="{{$row->c48}}" @else value="{{old('c48')}}" @endif />
+              </div>
+            </div>         
+          </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Break In Studies Reason</label>
+                <input type="text" id="c49" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Break In Studies Reason" name="c49"  maxlength="32" @if(!empty($row->c49)) value="{{$row->c49}}" @else value="{{old('c49')}}" @endif />
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Makaut Registered</label>
+                <input type="text" id="c50" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Makaut Registered" name="c50"  maxlength="32" @if(!empty($row->c50)) value="{{$row->c50}}" @else value="{{old('c50')}}" @endif />
+              </div>
+            </div>         
+          </div>
+
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Registratio No</label>
+                <input type="text" id="c51" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Registratio No" name="c51"  maxlength="32" @if(!empty($row->c51)) value="{{$row->c51}}" @else value="{{old('c51')}}" @endif />
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Other University Name</label>
+                <input type="text" id="c52" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Other University Name" name="c52"  maxlength="32" @if(!empty($row->c52)) value="{{$row->c52}}" @else value="{{old('c52')}}" @endif />
+              </div>
+            </div>         
+          </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Course Type</label>
+                <input type="text" id="c53" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Course Type" name="c53"  maxlength="32" @if(!empty($row->c53)) value="{{$row->c53}}" @else value="{{old('c53')}}" @endif />
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Allotted Branch</label>
+                <input type="text" id="c54" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Allotted Branch" name="c54"  maxlength="32" @if(!empty($row->c54)) value="{{$row->c54}}" @else value="{{old('c54')}}" @endif />
+              </div>
+            </div>         
+          </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Allotted Category</label>
+                <input type="text" id="c55" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Allotted Category" name="c55"  maxlength="32" @if(!empty($row->c55)) value="{{$row->c55}}" @else value="{{old('c55')}}" @endif />
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Is Approved</label>
+                <input type="text" id="c56" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Is Approved" name="c56"  maxlength="32" @if(!empty($row->c56)) value="{{$row->c56}}" @else value="{{old('c56')}}" @endif />
+              </div>
+            </div>         
+          </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Is Form Submitted</label>
+                <input type="text" id="c57" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Is Form Submitted" name="c57"  maxlength="32" @if(!empty($row->c57)) value="{{$row->c57}}" @else value="{{old('c57')}}" @endif />
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">HS Regn No</label>
+                <input type="text" id="c58" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} HS Regn No" name="c58"  maxlength="32" @if(!empty($row->c58)) value="{{$row->c58}}" @else value="{{old('c58')}}" @endif />
+              </div>
+            </div>         
+          </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Application ID 1</label>
+                <input type="text" id="c59" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Application ID 1" name="c59"  maxlength="32" @if(!empty($row->c59)) value="{{$row->c59}}" @else value="{{old('c59')}}" @endif />
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Total Marks UG</label>
+                <input type="text" id="c60" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Total Marks UG" name="c60"  maxlength="32" @if(!empty($row->c60)) value="{{$row->c60}}" @else value="{{old('c60')}}" @endif />
+              </div>
+            </div>         
+          </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Total Marks Class 10</label>
+                <input type="text" id="c61" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Total Marks Class 10" name="c61"  maxlength="32" @if(!empty($row->c61)) value="{{$row->c61}}" @else value="{{old('c61')}}" @endif />
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Total Marks Class 12</label>
+                <input type="text" id="c62" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Total Marks UG" name="c62"  maxlength="32" @if(!empty($row->c62)) value="{{$row->c62}}" @else value="{{old('c62')}}" @endif />
+              </div>
+            </div>         
+          </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Total Marks Diploma</label>
+                <input type="text" id="c63" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Total Marks Diploma" name="c63"  maxlength="32" @if(!empty($row->c63)) value="{{$row->c63}}" @else value="{{old('c63')}}" @endif />
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Marks Obtained UG</label>
+                <input type="text" id="c64" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Marks Obtained UG" name="c64"  maxlength="32" @if(!empty($row->c64)) value="{{$row->c64}}" @else value="{{old('c64')}}" @endif />
+              </div>
+            </div>         
+          </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Marks Obtained Class 10</label>
+                <input type="text" id="c65" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Marks Obtained Class 10" name="c65"  maxlength="32" @if(!empty($row->c65)) value="{{$row->c65}}" @else value="{{old('c65')}}" @endif />
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Marks Obtained Class 12</label>
+                <input type="text" id="c66" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Marks Obtained Class 12" name="c66"  maxlength="32" @if(!empty($row->c66)) value="{{$row->c66}}" @else value="{{old('c66')}}" @endif />
+              </div>
+            </div>         
+          </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Marks Obtained Diploma</label>
+                <input type="text" id="c67" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Marks Obtained Diploma" name="c67"  maxlength="32" @if(!empty($row->c67)) value="{{$row->c67}}" @else value="{{old('c67')}}" @endif />
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Percentage UG</label>
+                <input type="text" id="c68" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Percentage UG" name="c68"  maxlength="32" @if(!empty($row->c68)) value="{{$row->c68}}" @else value="{{old('c68')}}" @endif />
+              </div>
+            </div>         
+          </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Percentage Class 10</label>
+                <input type="text" id="c69" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Percentage Class 10" name="c69"  maxlength="32" @if(!empty($row->c69)) value="{{$row->c69}}" @else value="{{old('c69')}}" @endif />
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Percentage Class 12</label>
+                <input type="text" id="c70" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Percentage Class 12" name="c70"  maxlength="32" @if(!empty($row->c70)) value="{{$row->c70}}" @else value="{{old('c70')}}" @endif />
+              </div>
+            </div>         
+          </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Percentage Diploma</label>
+                <input type="text" id="c71" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Percentage Diploma" name="c71"  maxlength="32" @if(!empty($row->c71)) value="{{$row->c71}}" @else value="{{old('c71')}}" @endif />
+              </div>
+            </div>
+        
+          </div>
+
 
 
           

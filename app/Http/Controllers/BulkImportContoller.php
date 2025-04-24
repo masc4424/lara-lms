@@ -3560,9 +3560,44 @@ class BulkImportContoller extends Controller
           $insertData['c32'] = $request->c32;
           $insertData['c33'] = $request->c33;
           $insertData['c34'] = $request->c34;
-
           $insertData['c35'] = $request->c35;
           $insertData['c36'] = $request->c36;
+          $insertData['c37'] = $request->c37;
+          $insertData['c38'] = $request->c38;
+          $insertData['c39'] = $request->c39;
+          $insertData['c40'] = $request->c40;
+          $insertData['c41'] = $request->c41;
+          $insertData['c42'] = $request->c42;
+          $insertData['c43'] = $request->c43;
+          $insertData['c44'] = $request->c44;
+          $insertData['c45'] = $request->c45;
+          $insertData['c46'] = $request->c46;
+          $insertData['c47'] = $request->c47;
+          $insertData['c48'] = $request->c48;
+          $insertData['c49'] = $request->c49;
+          $insertData['c50'] = $request->c50;
+          $insertData['c51'] = $request->c51;
+          $insertData['c52'] = $request->c52;
+          $insertData['c53'] = $request->c53;
+          $insertData['c54'] = $request->c54;
+          $insertData['c55'] = $request->c55;
+          $insertData['c56'] = $request->c56;
+          $insertData['c57'] = $request->c57;
+          $insertData['c58'] = $request->c58;
+          $insertData['c59'] = $request->c59;
+          $insertData['c60'] = $request->c60;
+          $insertData['c61'] = $request->c61;
+          $insertData['c62'] = $request->c62;
+          $insertData['c63'] = $request->c63;
+          $insertData['c64'] = $request->c64;
+          $insertData['c65'] = $request->c65;
+          $insertData['c66'] = $request->c66;
+          $insertData['c67'] = $request->c67;
+          $insertData['c68'] = $request->c68;
+          $insertData['c69'] = $request->c69;
+          $insertData['c70'] = $request->c70;
+          $insertData['c71'] = $request->c71;
+          $insertData['c72'] = $request->c72;
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
@@ -3632,7 +3667,7 @@ class BulkImportContoller extends Controller
         ->where('header.bulk_import_header_id',$this->data['row']->bulk_import_header_id)
         ->first();
 
-        $this->data['title'] = $this->data['row']->c1;
+        $this->data['title'] = $this->data['row']->c2;
         $this->data['parent_title'] = __('adminstaticword.Active') . ' ' . __('adminstaticword.Course');
         $this->data['route_list'] = route('bulkimport.index');
         $this->data['is_student'] = false;
