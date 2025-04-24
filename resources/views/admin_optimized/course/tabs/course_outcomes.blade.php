@@ -86,5 +86,5 @@
 <script>
 var ajaxUpdateStatusUrl = "{{route('course.co.change_status_co')}}";
 </script>
-<script src='{{asset(theme."assets/page/course_outcomes.js?v=".RELEASE_VERSION)}}'></script>
+<script src='{{asset(theme."assets/page/course_outcomes.js")}}'></script>
 @endsection

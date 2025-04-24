@@ -692,15 +692,20 @@ class CourseMasterController extends Controller
                 
                 ->addColumn('action', function($row) use ($course_id) {
                   $btn = '<div class="d-inline-block">';
-             //     $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>';
-                      //     $btn .='<div class="dropdown-menu dropdown-menu-end m-0">';
+                  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>';
+                           $btn .='<div class="dropdown-menu dropdown-menu-end m-0">';
 
                         //  $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->co_id.'" data-action="'.route('course.co.change_status_co').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
 
                      //     $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->co_id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Publish" : "Unpublish").'</a>';
 
+                           $btn.= '<form class="co-form-delete" id="form_delete_'.$course_id.'" data-title="CO'.$row->co_order.'" action="'.route("course.co.delete_co",[$course_id,$row->co_id]).'" method="post">
+                      '.csrf_field().'
+                      <button type="submit" class="dropdown-item text-danger">Delete</button>
+                      </form>';
 
-                    //    $btn .='</div>';
+
+                        $btn .='</div>';
 
                 if(permissionCheck(['co_update','All Permission'])) {
                   $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('course.co.active_course_copo_edit',[$course_id,$row->co_id]).'" ><i class="text-primary ti ti-pencil"></i></a>';
@@ -1067,5 +1072,55 @@ class CourseMasterController extends Controller
     
     return response()->json(['error' => 'Course type not found'], 404);
 }
+
+  public function delete_co(Request $request, $mst_courses_id, $co_id)
+  {
+    if($request->ajax()) {
+      DB::beginTransaction();
+      try {
+
+        //dd($request);
+
+
+        $data = DB::table('adm_mst_co as c')->where('c.co_id',$co_id)->first();
+        $old_data = $data;
+        DB::table('adm_mst_co_blooms_taxonomy')->where('co_id', $co_id)->delete();
+        DB::table('adm_mst_co')->where('co_id', $co_id)->delete();
+        $deleteId = $old_data->co_id;
+        ActivityLog::create_activity_log('delete', 'CO', $deleteId);
+        DB::commit();
+        DB::beginTransaction();
+        $result = DB::table('adm_mst_co as co')          
+        ->join('courses as c','c.mst_courses_id','co.mst_courses_id')
+        ->where('co.mst_courses_id',$mst_courses_id)
+        ->select('co.co_order','co.co_id','co.mst_courses_id')
+        ->orderBy('co.co_id','asc')
+        ->get();
+        //dd($result);
+        if(isset($result) && (count($result)>0))
+        {
+          foreach($result as $ind => $co_val)
+          {
+              if(isset($co_val->co_id))
+              {
+                  $newind = $ind + 1;
+                  $re = DB::table('adm_mst_co as co')
+                    ->where('co.co_id', $co_val->co_id)
+                    ->where('co.client_id', Auth::User()->client_id)
+                    ->where('co.mst_courses_id', $co_val->mst_courses_id)
+                    ->update(['co_order' => $newind]);
+              }
+          }
+        }
+        DB::commit();
+
+        return \Response::json(['status' => 'true', 'redirect_url' => route('course.co',$mst_courses_id), 'success'=> trans('flash.Deleted',['module'=>'CO']), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>'COs'])]);
+            }   
+            catch(Exception $e) {   
+                    DB::rollback(); 
+                    return back();
+            }
+    }
+  }
 
 }
