@@ -31,7 +31,11 @@
              class="nav-link {{ $appType == $selectedAppType ? 'active' : '' }}" 
              data-app-type="{{ $appType }}" 
              role="tab">
-            {{ strtoupper($appType) }} App
+            @if($appType == 'rest_api')
+              REST API App
+            @else
+              {{ strtoupper($appType) }} App
+            @endif
           </a>
         </li>
         @endforeach

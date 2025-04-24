@@ -201,7 +201,9 @@ $(function () {
       // Show loading state
       const submitBtn = $form.find('button[type="submit"]');
       const originalBtnText = submitBtn.html();
-      submitBtn.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Processing...');
+      const originalBtnClasses = submitBtn.attr('class');
+      const originalBtnStyles = submitBtn.attr('style') || '';
+      submitBtn.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>');
       submitBtn.prop('disabled', true);
       
       // Serialize and send form data
@@ -216,6 +218,8 @@ $(function () {
           // Reset button
           submitBtn.html(originalBtnText);
           submitBtn.prop('disabled', false);
+          submitBtn.attr('class', originalBtnClasses);
+          submitBtn.attr('style', originalBtnStyles);
           
           // Close modal
           $('.modal[data-id="commonModal"]').modal('hide');
@@ -313,10 +317,13 @@ $(function () {
         //   maxlength: 50
         // }
         receiver_code: {
-          required: true,
+          required: function() {
+            const receiverTypeValue = $('#receiverType').val();
+            return receiverTypeValue && receiverTypeValue === 'others';
+          },
           minlength: 3,
           maxlength: 50
-        }
+        },
       },
       messages: {
         app_name: {
@@ -338,7 +345,15 @@ $(function () {
           required: "Please select a receiver type"
         },
         receiver_code: {
-          required: "Receiver code is required when 'Others' is selected",
+          required: function() {
+            const receiverTypeValue = $('#receiverType').val();
+            if (!receiverTypeValue) {
+              return "Receiver code is required";
+            } else if (receiverTypeValue === 'others') {
+              return "Receiver code is required when 'Others' is selected";
+            }
+            return "Receiver code is required";
+          },
           minlength: "Receiver code should be at least 3 characters long",
           maxlength: "Receiver code cannot exceed 50 characters"
         }
