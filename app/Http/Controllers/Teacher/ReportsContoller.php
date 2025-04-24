@@ -1972,7 +1972,7 @@ public function todays_course(Request $request)
     ,c.title
     -- ,se.name as section
     ,p.name as program
-    ,count(cs.user_id) as student
+    ,COUNT(DISTINCT cs.user_id) as student
 
     FROM
     `courses` as c
