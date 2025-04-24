@@ -193,9 +193,9 @@ class ExitSurveyController extends Controller
                         $this->data['assign_exam_student_id'] = $assign_exam_student_id;
                     
                     
-                    return view(view_student.'.course.exit_survey_completed', $this->data);
+                    // return view(view_student.'.course.exit_survey_completed', $this->data);
 
-                    // return redirect()->back()->with('success', trans('flash.Added', ['module' => __('adminstaticword.ExitSurvey')]));
+                   return redirect()->route('student.course.exit_survey_complete', $assign_exam_student_id)->with('success', trans('flash.Added', ['module' => __('adminstaticword.ExitSurvey')]));
                 }
                 catch(Exception $e) {
                     DB::rollback();
@@ -296,7 +296,7 @@ class ExitSurveyController extends Controller
             ->leftJoin('courses', 'courses.id', '=', 'csh.course_id')
             ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', 'elps.course_survey_header_id', '=', 'csh.course_survey_header_id')
             ->where('aes.assign_exam_student_id', $assign_exam_student_id)
-            ->select('csh.course_id', 'courses.title as course_title', 'elps.start_time', 'elps.end_time')
+            ->select('csh.course_id', 'courses.title as course_title', 'elps.start_time', 'elps.end_time','aes.end_at')
             ->first();
         
         if ($examData) {
@@ -304,6 +304,7 @@ class ExitSurveyController extends Controller
             $this->data['course_title'] = $examData->course_title;
             $this->data['start_time'] = $examData->start_time;
             $this->data['end_time'] = $examData->end_time;
+            $this->data['end_at'] = $examData->end_at;
         }
 
         $this->data['options'] = $options;

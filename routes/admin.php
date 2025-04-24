@@ -38,8 +38,9 @@ Route::get('/development_mode', 'ClientAppController@developmentAppList')->name(
 Route::get('/fetch-filtered-apps', 'ClientAppController@fetchFilteredApps')->name('fetchFilteredApps');
 Route::post('/register-app', 'ClientAppController@registerApp')->name('registerApp');
 Route::post('/delete-app', 'ClientAppController@deleteApp')->name('deleteApp');
-Route::get('/app_details', 'ClientAppController@getAppDetails')->name('app.details');
+Route::get('/apps/edit-form', 'ClientAppController@getAppDetails')->name('apps.getEditForm');
 Route::post('/app_update', 'ClientAppController@updateApp')->name('app.update');
+Route::get('app/form', 'ClientAppController@getAppForm')->name('getAppForm');
 Route::any('/check-api-configuration', 'ClientAppController@checkApiConfiguration')->name('oauth.checkApiConfiguration');
 
 Route::prefix('dashboard')->group(function (){
@@ -1064,6 +1065,13 @@ Route::middleware(['ip_block'])->group(function () {
                         Route::post('/change_status_co','CourseMasterController@change_status_co')->name('course.co.change_status_co');
 
                         Route::any('/edit_co/{co_id}','CourseMasterController@edit_co')->name('course.co.edit_co');
+
+                        Route::any('/active_course_copo_add/{id}','CourseMasterController@active_course_copo_add')->name('course.co.active_course_copo_add')->where('id', '[0-9]+');
+
+                        Route::any('/active_course_copo_edit/{id}/{course_id}','CourseMasterController@active_course_copo_edit')->name('course.co.active_course_copo_edit')->where('id', '[0-9]+');
+
+                        Route::any('/delete_co/{id}/{mst_courses_id}','CourseMasterController@delete_co')->name('course.co.delete_co');
+
 
                     });
 

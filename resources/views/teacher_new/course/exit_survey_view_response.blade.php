@@ -12,11 +12,77 @@
   width: -moz-available; /* For Firefox */
   width: -webkit-fill-available; /* For Safari and older Chrome */
   width: fill-available; /* Standard (experimental) */
-
 }
 .custom-mb
 {
-  margin-bottom: -13px;
+ /* margin-bottom: -13px;*/
+}
+.round-ball-1
+{
+    background: rgb(254, 232, 2) !important;
+    color: rgb(254, 232, 2);
+    height: 12px;
+    width: 12px;
+    left: -3px;
+    top: 0px;
+    border-width: 0px;
+    border-color: rgb(255, 255, 255);
+    border-radius: 12px;
+}
+.round-ball-2
+{
+    background: rgb(43, 155, 244) !important;
+    color: rgb(43, 155, 244);
+    height: 12px;
+    width: 12px;
+    left: -3px;
+    top: 0px;
+    border-width: 0px;
+    border-color: rgb(255, 255, 255);
+    border-radius: 12px;
+}
+.round-ball-3
+{
+    background: rgb(130, 107, 248) !important;
+    color: rgb(130, 107, 248);
+    height: 12px;
+    width: 12px;
+    left: -3px;
+    top: 0px;
+    border-width: 0px;
+    border-color: rgb(255, 255, 255);
+    border-radius: 12px;
+}
+.round-ball-4
+{
+    background: rgb(63, 208, 189) !important;
+    color: rgb(63, 208, 189);
+    height: 12px;
+    width: 12px;
+    left: -3px;
+    top: 0px;
+    border-width: 0px;
+    border-color: rgb(255, 255, 255);
+    border-radius: 12px;
+}
+.round-ball-5
+{
+    background: rgb(208 199 100) !important;
+    color: rgb(254, 232, 2);
+    height: 12px;
+    width: 12px;
+    left: -3px;
+    top: 0px;
+    border-width: 0px;
+    border-color: rgb(255, 255, 255);
+    border-radius: 12px;
+}
+.round-text
+{
+  color: rgb(51, 51, 51); 
+  font-size: 12px !important; 
+  font-weight: 400; 
+  font-family: Helvetica, Arial, sans-serif;
 }
 </style>
 @if(Session::has('success'))
@@ -82,8 +148,8 @@
 <div id="viewResponseSection" class="row">
   @if($survey)
     @foreach($survey as $key => $survey_value)
-    <div class="col-lg-4 col-12 mb-3">
-        <div class="card">
+    <div class="col-lg-4 col-12 mb-3 content-source">
+        <div class="card" style="height: 100% !important;">
         <h5 class="card-header">{{$survey_value['id']}}</h5>
         <div class="card-body pt-0">
             <h6>{{ Str::limit($survey_value['title'], 30, '...') }}</h6>
@@ -95,21 +161,23 @@
                   <div id="donutChart{{$key}}" class="chartjs custom-mb text-center">
                     <img src="{{ asset('images/survey_image/no_response.jpeg') }}" class="no-response ">
                   </div>
+                  @if($survey_value['labels'])
+                  <div class="apexcharts-legend apexcharts-align-center apx-legend-position-bottom">
+                    @foreach($survey_value['labels'] as $key_lab => $labels_val)
+                      <div class="apexcharts-legend-series" style="margin: 3px 10px;">
+                        <span class="apexcharts-legend-marker round-ball-{{rand(1, 5)}}"></span>
+                        <span class="apexcharts-legend-text round-text">{{$labels_val}}</span>
+                      </div>                      
+                    @endforeach
+                  </div>
+                  @endif
               @endif  
             </div>
         </div>
         </div>
     </div>
     @endforeach
-  @else
-    <div class="col-lg-12 col-12 mb-12">
-        <div class="card">
-          <div class="card-body d-flex flex-column align-items-center justify-content-center">
-            <img src="{{ asset('images/lesson_plan/Group.png') }}" alt="No survey found" class="img-fluid mb-5 mt-5 h-px-250">
-            <h5>No survey found.</h5>
-          </div>
-        </div>
-    </div>
+
   @endif
 </div>
 
@@ -177,6 +245,27 @@
     chart.render();
   });
 });
+
+
+
+
+ function equalizeHeights() {
+  const elements = document.querySelectorAll('.content-source');
+  elements.forEach(el => el.style.height = 'auto');
+
+  let maxHeight = 0;
+  elements.forEach(el => {
+    const height = el.scrollHeight;
+    if (height > maxHeight) maxHeight = height;
+  });
+
+  elements.forEach(el => el.style.height = maxHeight + 'px');
+}
+
+
+window.addEventListener('DOMContentLoaded', equalizeHeights);
+
+window.addEventListener('resize', equalizeHeights);
 </script>
 <script src='{{asset(theme."assets/page/teacher/exit_survey_view_response.js")}}'></script>
 

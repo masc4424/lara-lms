@@ -610,6 +610,90 @@ class MyClassController extends Controller
     }
     $routine_details = LessonPlan::getLessonPlansByRoutine($routine_id);
     $course_id = $routine_details->course_id;
+    $this->data['session'] = RoutineLessonPlanSession::where('client_id', Auth::user()->client_id)->where('routine_id', $routine_id)->first();
+    $this->data['lesson_plans'] = LessonPlan::getLessonPlans($routine_id, $course_id);
+    
+    $lesson_plan_id = $this->data['lesson_plans']->isNotEmpty() ? $this->data['lesson_plans']->first()->lesson_plan_id : null;
+
+    $pop_quizzes = ''; $assessments = '';
+    if ($lesson_plan_id) {
+      $client_id = Auth::user()->client_id;
+
+      $pop_quizzes = DB::table('adm_mst_examination_lesson_plan')
+      ->join('adm_tran_examination as e', 'adm_mst_examination_lesson_plan.examination_id', '=', 'e.examination_id')
+      ->join("adm_tran_assign_exam_student as asgn_exm", "asgn_exm.examination_id", "=", "e.examination_id")
+      ->join('adm_tran_examination_lesson_plan_schedule as elps', function($join){
+          $join->on('elps.routine_lesson_plan_session_id','asgn_exm.routine_lesson_plan_session_id');
+          
+      })
+      ->join('adm_mst_routine_lesson_plan_session as rlps', function($join) use($routine_id){
+          $join->on('rlps.routine_lesson_plan_session_id','elps.routine_lesson_plan_session_id')
+          ->where('rlps.routine_id', $routine_id);
+          
+      })
+      
+      ->join('adm_mst_examination_configuration as ecd', 'e.exam_configuration_id', '=', 'ecd.examination_configuration_id')
+      ->leftJoin('adm_tran_examination_question as eq', 'e.examination_id', '=', 'eq.examination_id')
+      ->where([
+          'adm_mst_examination_lesson_plan.lesson_plan_id' => $lesson_plan_id,
+          'adm_mst_examination_lesson_plan.client_id' => $client_id,
+          'adm_mst_examination_lesson_plan.exam_type' => 'q',
+          // 'e.is_examination_paper_generate' => 'on',
+          'asgn_exm.student_id' => Auth::user()->id
+      ])
+      ->select(
+          'e.name', 'e.examination_id', 
+          'adm_mst_examination_lesson_plan.validity_type', 
+          'adm_mst_examination_lesson_plan.validity',
+          'adm_mst_examination_lesson_plan.examination_lesson_plan_id',
+          'elps.routine_lesson_plan_session_id',
+          DB::raw('COUNT(DISTINCT eq.examination_question_id) as total_questions'),  
+          DB::raw('ROUND(ecd.total_marks) as total_marks')
+      )
+      
+      ->groupBy('e.examination_id')
+      ->get();
+
+        
+        $assessments = DB::table('adm_mst_examination_lesson_plan')
+          ->join('adm_tran_examination as e', 'adm_mst_examination_lesson_plan.examination_id', '=', 'e.examination_id')
+          ->join("adm_tran_assign_exam_student as asgn_exm", "asgn_exm.examination_id", "=", "e.examination_id")
+          ->join('adm_tran_examination_lesson_plan_schedule as elps', function($join){
+              $join->on('elps.routine_lesson_plan_session_id','asgn_exm.routine_lesson_plan_session_id');
+              
+          })
+          ->join('adm_mst_routine_lesson_plan_session as rlps', function($join) use($routine_id){
+              $join->on('rlps.routine_lesson_plan_session_id','elps.routine_lesson_plan_session_id')
+              ->where('rlps.routine_id', $routine_id);
+              
+          })
+          
+          ->join('adm_mst_examination_configuration as ecd', 'e.exam_configuration_id', '=', 'ecd.examination_configuration_id')
+          ->leftJoin('adm_tran_examination_question as eq', 'e.examination_id', '=', 'eq.examination_id')
+          ->where([
+              'adm_mst_examination_lesson_plan.lesson_plan_id' => $lesson_plan_id,
+              'adm_mst_examination_lesson_plan.client_id' => $client_id,
+              'adm_mst_examination_lesson_plan.exam_type' => 'a',
+              'e.is_examination_paper_generate' => 'on',
+              'asgn_exm.student_id' => Auth::user()->id
+          ])
+          ->select(
+              'e.name', 'e.examination_id', 
+              'adm_mst_examination_lesson_plan.validity_type', 
+              'adm_mst_examination_lesson_plan.validity'
+              ,'adm_mst_examination_lesson_plan.examination_lesson_plan_id',
+              DB::raw('COUNT(eq.examination_question_id) as total_questions'), 
+              DB::raw('ROUND(ecd.total_marks) as total_marks'),
+              'elps.routine_lesson_plan_session_id'
+          )
+          
+          ->groupBy('e.examination_id')
+          ->get();
+
+      }
+
+    $this->data['PopQuiz'] = $pop_quizzes;
+    $this->data['assesment'] = $assessments;
 
     $this->data['lesson_plans'] = LessonPlan::getLessonPlans($routine_id, $course_id);
     $this->data['title'] = 'My Classes';

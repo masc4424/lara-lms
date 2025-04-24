@@ -2,13 +2,20 @@
 @section('title', $title)
 @section('stylesheets')
 <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-select-bs5/select.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
 @endsection
 
 @section('body')
 <div class="row">
   <div class="col-12">
     <div class="d-flex justify-content-between align-items-center mb-3 mt-4">
-      <h5 class="card-header mb-0"> {{$title}}</h5>
+      <h5 class="card-header mb-0" id="dynamicTitle"> {{$defaultTitle}}</h5>
     </div>
   </div>
 </div>
@@ -24,7 +31,11 @@
              class="nav-link {{ $appType == $selectedAppType ? 'active' : '' }}" 
              data-app-type="{{ $appType }}" 
              role="tab">
-            {{ strtoupper($appType) }} App
+            @if($appType == 'rest_api')
+              REST API App
+            @else
+              {{ strtoupper($appType) }} App
+            @endif
           </a>
         </li>
         @endforeach
@@ -67,20 +78,26 @@
 @endsection
 
 @section('scriptsLib')
-<script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables-bootstrap5.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/jquery-timepicker/jquery-timepicker.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/pickr/pickr.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
 @endsection
 
 @section('scripts')
 <script src='{{asset(theme."assets/page/app_list.js?v=".time())}}'></script>
 <script>
   var fetchFilteredApps = '{{ route("fetchFilteredApps") }}';
-  var currentAppType = '{{ $selectedAppType }}';
-  var currentType = '{{ $selectedType }}';
   var registerApp = '{{ route("registerApp") }}';
   var deleteApp = "{{ route('deleteApp') }}";
   var test_api_route = "{{ route('oauth.checkApiConfiguration') }}";
-  var getAppDetailsRoute = "{{ route('app.details') }}";
+  var getEditFormRoute = "{{ route('apps.getEditForm') }}";
   var updateAppRoute = "{{ route('app.update') }}";
+  var getAppFormRoute = "{{ route('getAppForm') }}";
+  var initialTitle = '{{ $title }}';
   var hasSenderApp = @json($hasSenderApp);
 </script>
 @endsection

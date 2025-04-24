@@ -6,7 +6,7 @@
   <div class="col-md-12">
     <div class="d-flex align-items-md-start align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <div class="wrapper-counter-status">
-        <span class="badge bg-label-primary counter-de">@if(isset($course_co)) {{$course_co->name}} @else CO{{$last_co_index+1}} @endif</span>
+        <span class="badge bg-label-primary counter-de">@if(isset($course_co)) CO{{$course_co->co_order}} @else CO{{$last_co_index+1}} @endif</span>
       </div>
     </div>
   </div>

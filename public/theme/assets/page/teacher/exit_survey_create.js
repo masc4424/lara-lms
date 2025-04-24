@@ -10,7 +10,7 @@ $(document).ready(function() {
                 </div>
                 <div class="col-md-2 mb-3">
                     <label for="marks${optionCount}" class="form-label">Marks</label>
-                    <input type="number" class="form-control" name="marks[]" id="marks${optionCount}" value="${optionCount}" data-auto-value="true">
+                    <input type="number" class="form-control" name="marks[]" id="marks${optionCount}" min="0" value="${optionCount}" data-auto-value="true">
                 </div>
                 <div class="col-auto">
                     ${optionCount > 2 ? `
