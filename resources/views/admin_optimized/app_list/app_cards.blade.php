@@ -14,7 +14,9 @@
                                 </small>
                                 <div class="fw-semibold">
                                     @if($app->type === 'r')
-                                        @if($app->receiver_client_name === 'NA')
+                                        @if($app->reciever === 'central')
+                                            <span>Central</span>
+                                        @elseif($app->receiver_client_name === 'NA')
                                             <span class="text-danger">{{ $app->receiver_client_name }}</span>
                                         @else
                                             {{ $app->receiver_client_name }}

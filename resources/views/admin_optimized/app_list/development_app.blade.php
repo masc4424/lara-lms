@@ -31,7 +31,11 @@
              class="nav-link {{ $appType == $selectedAppType ? 'active' : '' }}" 
              data-app-type="{{ $appType }}" 
              role="tab">
-            {{ strtoupper($appType) }} App
+            @if($appType == 'rest_api')
+              REST API App
+            @else
+              {{ strtoupper($appType) }} App
+            @endif
           </a>
         </li>
         @endforeach
@@ -87,8 +91,6 @@
 <script src='{{asset(theme."assets/page/app_list.js?v=".time())}}'></script>
 <script>
   var fetchFilteredApps = '{{ route("fetchFilteredApps") }}';
-  var currentAppType = '{{ $selectedAppType }}';
-  var currentType = '{{ $selectedType }}';
   var registerApp = '{{ route("registerApp") }}';
   var deleteApp = "{{ route('deleteApp') }}";
   var test_api_route = "{{ route('oauth.checkApiConfiguration') }}";

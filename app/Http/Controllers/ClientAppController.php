@@ -19,40 +19,31 @@ class ClientAppController extends Controller
     public function developmentAppList()
     {
         $title = 'Development Mode';
-        
-        // Set the fixed app types (since they're enum values)
+    
+        // Fixed app types
         $appTypes = ['sso', 'rest_api'];
-        
-        // Check if these app types exist for the current client
-        $existingAppTypes = DB::table('oauth_clients')
-            ->where('lms_client_id', Auth::user()->client_id)
-            ->whereIn('app_type', $appTypes)
-            ->whereIn('type', ['s', 'r'])
-            ->select('app_type')
-            ->groupBy('app_type')
-            ->pluck('app_type')
-            ->toArray();
-        
-        // Default to the first existing app type, or 'sso' if available
-        $selectedAppType = in_array('sso', $existingAppTypes) ? 'sso' : ($existingAppTypes[0] ?? $appTypes[0]);
-
-        // Change title based on selected app type
-        $defaultTitle = $selectedAppType === 'sso' ? 'SSO App Credentials' : 'REST API App Credentials';
-        
-        // Default type (sender)
+    
+        // Always default to 'sso' and 's'
+        $selectedAppType = 'sso';
         $selectedType = 's';
-        
-        // Get apps for the selected app type and type
+    
+        // Title for display
+        $defaultTitle = 'SSO App Credentials';
+    
+        // Fetch apps for default selection
         $apps = $this->getApps($selectedAppType, $selectedType);
-
+    
+        // Check if sender app exists (optional, used in the view)
         $hasSenderApp = DB::table('oauth_clients')
             ->where('lms_client_id', Auth::user()->client_id)
             ->where('app_type', $selectedAppType)
             ->where('type', 's')
             ->exists();
-        
-        return view(theme_admin . '.app_list.development_app', compact('title', 'appTypes', 'selectedAppType', 'selectedType', 'apps', 'hasSenderApp', 'defaultTitle'));
-    }
+    
+        return view(theme_admin . '.app_list.development_app', compact(
+            'title', 'appTypes', 'selectedAppType', 'selectedType', 'apps', 'hasSenderApp', 'defaultTitle'
+        ));
+    }    
 
     /**
      * Fetch apps filtered by app_type and request type (AJAX)
@@ -66,9 +57,17 @@ class ClientAppController extends Controller
 
         $title = $appType === 'sso' ? 'SSO App Credentials' : 'REST API App Credentials';
         // dd($title);
-        
-        // Return HTML view partial
-        return view(theme_admin . '.app_list.app_cards', compact('apps', 'title'))->render();
+
+        $hasSenderApps = DB::table('oauth_clients')
+            ->where('lms_client_id', Auth::user()->client_id)
+            ->where('app_type', $appType)
+            ->where('type', 's')
+            ->exists();
+            
+        return response()->json([
+            'html' => view(theme_admin . '.app_list.app_cards', compact('apps', 'title', 'hasSenderApps'))->render(),
+            'hasSenderApps' => $hasSenderApps
+        ]);
     }
 
     /**
@@ -91,6 +90,7 @@ class ClientAppController extends Controller
                 ca.app_type,
                 ca.type,
                 ca.reciver_secret,
+                ca.reciever,
                 CASE 
                     WHEN ca.redirect IS NULL OR ca.redirect = '' THEN 'N/A' 
                     ELSE ca.redirect 
@@ -151,18 +151,56 @@ class ClientAppController extends Controller
     {
         $validated = $request->validate([
             'app_name' => 'required|string|max:255',
-            'callback_url' => 'nullable|url',
+            'callback_url' => 'nullable',
             'register_key' => 'nullable|string|max:255', // For receiver key when type = r
-            'receiver' => 'nullable|string|in:central,others',
+            'reciever' => 'nullable|string|in:central,others',
             'receiver_code' => 'nullable|string|max:255',
         ]);
+
+        // Check for any required fields based on conditions
+        $errors = [];
+
+        // If app_type is missing or invalid
+        if (!$request->has('app_type') || !in_array($request->input('app_type'), ['sso', 'rest_api'])) {
+            $errors[] = 'The app type is required and must be either "sso" or "rest_api".';
+        }
+
+        // If type is missing or invalid
+        if (!$request->has('type') || !in_array($request->input('type'), ['s', 'r'])) {
+            $errors[] = 'The type is required and must be either "s" (sender) or "r" (receiver).';
+        }
+
+        // If receiver is required for certain app types
+        if (
+            $request->input('app_type') === 'rest_api' &&
+            $request->input('type') === 'r' &&
+            !$request->has('reciever')
+        ) {
+            $errors[] = 'The receiver field is required for REST API receiver apps.';
+        }
+
+        if ($request->input('type') == 'r' && $request->input('reciever') && !in_array($request->input('reciever'), ['central', 'others'])) {
+            $errors[] = 'The receiver field must be either "central" or "others" when type is "r".';
+        }
+
+        if ($request->input('reciever') == 'others' && !$request->has('register_key')) {
+            $errors[] = 'The register_key field is required when receiver is "others".';
+        }
+
+        if ($request->input('reciever') == 'others' && !$request->has('receiver_code')) {
+            $errors[] = 'The receiver_code field is required when receiver is "others".';
+        }
+
+        if (count($errors) > 0) {
+            return response()->json(['errors' => $errors], 422);
+        }
 
         $lmsClientId = Auth::user()->client_id;
         $clientRepo = new ClientRepository();
 
         $appType = $request->input('app_type');  // Either 'sso' or 'rest-api'
         $type = $request->input('type');  // Either 's' for sender or 'r' for receiver
-        $receiverType = $request->input('receiver');
+        $receiverType = $request->input('reciever');
         $receiverCode = $request->input('receiver_code');
 
         if ($appType == 'sso' && $type == 's') {
@@ -247,8 +285,54 @@ class ClientAppController extends Controller
                 'client_secret' => $newSecret,
                 'redirect_uri' => 'N/A', // No redirect URI for REST API sender
             ]);
+            
+        } elseif ($appType == 'rest_api' && $type == 'r' && $receiverType == 'central') {
+            // Check if a receiver with the same receiver_code or register_key already exists for central
+            $existingCentralReceiver = DB::table('oauth_clients')
+                ->where('app_type', 'rest_api')
+                ->where('type', 'r')
+                ->where('reciever', 'central')
+                ->where('receiver_code', $receiverCode)
+                ->orWhere('reciver_secret', $validated['register_key'])
+                ->first();
 
-        } else if ($receiverType == 'others') {
+            // If such a receiver exists, return an error response
+            if ($existingCentralReceiver) {
+                return response()->json([
+                    'error' => 'A central receiver with the same receiver code or register key already exists.'
+                ], 422);
+            }
+
+            // Receiver (REST API - central) - Generate secret and register with receiver key
+            $client = $clientRepo->create(
+                Auth::id(),
+                $validated['app_name'],
+                '',
+                null,
+                false,
+                false
+            );
+    
+            $newSecret = Str::random(40); // Generate a new secret for the receiver
+    
+            $client->update([
+                'lms_client_id' => $lmsClientId,
+                'secret' => $newSecret,
+                'app_type' => 'rest_api',
+                'type' => 'r',
+                'reciever' => 'central',
+                'reciver_secret' => $validated['register_key'],
+                'receiver_code' => $receiverCode,
+            ]);
+    
+            return response()->json([
+                'client_id' => $client->id,
+                'lms_client_id' => $client->lms_client_id,
+                'client_secret' => $newSecret,
+                'redirect_uri' => 'N/A', // No redirect URI for receiver
+            ]);
+
+        } else if ($appType == 'rest_api' && $type == 'r' && $receiverType == 'others') {
             // Check if register_key is unique among Others
             $existingWithSameKey = DB::table('oauth_clients')
                 ->where('app_type', 'rest_api')
@@ -276,11 +360,40 @@ class ClientAppController extends Controller
                     'error' => 'Receiver code must be unique among Others receivers.'
                 ], 422);
             }
+        
+            // ✅ This part was missing: Now create the client
+            $client = $clientRepo->create(
+                Auth::id(),
+                $validated['app_name'],
+                '',
+                null,
+                false,
+                false
+            );
+        
+            $newSecret = Str::random(40);
+        
+            $client->update([
+                'lms_client_id' => $lmsClientId,
+                'secret' => $newSecret,
+                'app_type' => 'rest_api',
+                'type' => 'r',
+                'reciever' => 'others',
+                'reciver_secret' => $validated['register_key'],
+                'receiver_code' => $receiverCode,
+            ]);
+        
+            return response()->json([
+                'client_id' => $client->id,
+                'lms_client_id' => $client->lms_client_id,
+                'client_secret' => $newSecret,
+                'redirect_uri' => 'N/A',
+            ]);
         }
 
         // If none of the conditions are met, return a bad request response
         return response()->json([
-            'error' => 'Invalid app_type or type specified.'
+            'error' => 'Something went Wrong Invalid Credentials. Please check the data properly'
         ], 400);
     }
 
@@ -339,22 +452,48 @@ class ClientAppController extends Controller
             'reciever' => 'nullable|string|in:central,others',
             'receiver_code' => 'nullable|string|max:255',
         ]);
-    
+        
         $appId = $validated['app_id'];
         $appName = $validated['app_name'];
-    
+        
         // Get the app to check its type
         $app = DB::table('oauth_clients')->where('id', $appId)->first();
-    
+        
         if (!$app) {
             return response()->json(['error' => 'App not found'], 404);
         }
     
+        // Validation for 'central' and 'others'
+        if ($request->input('reciever') === 'central') {
+            // Ensure only one app with 'central' receiver exists
+            $existingCentral = DB::table('oauth_clients')
+                ->where('reciever', 'central')
+                ->first();
+            
+            if ($existingCentral && $existingCentral->id !== $appId) {
+                return response()->json(['error' => 'Only one app with receiver type "central" is allowed.'], 400);
+            }
+        }
+    
+        if ($request->input('reciever') === 'others') {
+            // Ensure unique receiver_code for "others"
+            $receiverCode = $request->input('receiver_code');
+            $existingReceiverCode = DB::table('oauth_clients')
+                ->where('receiver_code', $receiverCode)
+                ->where('reciever', 'others')
+                ->where('id', '!=', $appId)
+                ->exists();
+    
+            if ($existingReceiverCode) {
+                return response()->json(['error' => 'Receiver code must be unique for "others".'], 400);
+            }
+        }
+        
         // Prepare base update data
         $updateData = [
             'name' => $appName
         ];
-    
+        
         // Add specific fields based on app_type and type
         if ($app->app_type === 'sso' && $app->type === 's') {
             $updateData['redirect'] = $request->input('callback_url') ?? '';
@@ -368,13 +507,13 @@ class ClientAppController extends Controller
         $updated = DB::table('oauth_clients')
             ->where('id', $appId)
             ->update($updateData);
-    
+        
         if ($updated) {
             return response()->json(['success' => true]);
         } else {
             return response()->json(['success' => false, 'message' => 'No changes made or update failed.']);
         }
-    }
+    }    
 
     
     public function checkApiConfiguration(Request $request)
