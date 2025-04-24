@@ -609,7 +609,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 			Route::any('/allocate_assignment/{routine_id}', 'MyClassController@allocate_assignment')->name('teacher.myclass.lesson_plan.allocate_assignment');
 			Route::post('/publish-leaderboard/{routine_id}', 'MyClassController@publish_leaderboard')->name('teacher.myclass.lesson_plan.publish_leaderboard');
 			// Route::any('/startQuiz/{routine_id}', 'MyClassController@startQuiz')->name('teacher.myclass.lesson_plan.startQuiz');
-			Route::any('/startQuiz/{routine_id}', 'MyClassController@startQuiz')->name('teacher.myclass.lesson_plan.startQuiz');
+			// Route::any('/startQuiz/{routine_id}', 'MyClassController@startQuiz')->name('teacher.myclass.lesson_plan.startQuiz');
 		});
 		
 

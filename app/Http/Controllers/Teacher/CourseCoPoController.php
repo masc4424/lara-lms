@@ -418,7 +418,7 @@ class CourseCoPoController extends Controller
               try {
                 $co_input = [
                   'mst_courses_id' => $course->mst_courses_id,
-                  'name'  => 'CO'.($this->data['last_co_index']+1),
+                //  'name'  => 'CO'.($this->data['last_co_index']+1),
                   'co_order' => ($this->data['last_co_index']+1),
                   'description' => $request->description,
                   'client_id' => Auth::User()->client_id,

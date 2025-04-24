@@ -11,9 +11,8 @@ $(function () {
     var btnCancelUrl = $(dt_basic_table).data('cancel-button');
     dt_basic = dt_basic_table.DataTable({
       order: [[1, 'desc']],
-      scrollY: 300,
+      scrollY: false,
       scrollX: true,
-      scrollCollapse: true,
       dom:
         '<"mb-2 mt-3 mx-2 row"<"col-md-6 d-flex justify-content-start"f><"col-md-6 dt-action-buttons text-end"B>>' +
         't<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',

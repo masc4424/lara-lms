@@ -179,8 +179,8 @@
             <div class="card-body">
               <div class="d-flex justify-content-between">
                 <span class="badge btn bg-label-info mb-2">
-                  {{ $quiz->pop_quiz_duration ?? 0 }} 
-                  {{ $quiz->pop_quiz_duration == 1 ? 'min' : 'mins' }}
+                  {{ $quiz->validity ?? 0 }} 
+                  {{ $quiz->validity == 1 ? 'min' : 'mins' }}
                 </span>
               </div>
               <h6 class="card-title">{{ $quiz->name}}</h6>
