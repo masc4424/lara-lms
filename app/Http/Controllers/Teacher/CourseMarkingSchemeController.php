@@ -25,7 +25,9 @@ class CourseMarkingSchemeController extends Controller
 {
   public function evaluation_marking(Request $request, $id)
   {
+
     $this->data['scheme'] = MarkingSchemeHeader::where(['client_id' => Auth::User()->client_id, 'is_active' => 'y'])->get();
+
     $this->data['row'] = Course::find($id);
     $this->data['selected_marking_scheme'] = MarkingSchemeCourse::select(
       'adm_gc_marking_scheme_course.*',
@@ -34,7 +36,7 @@ class CourseMarkingSchemeController extends Controller
     ->join('adm_mst_gc_marking_scheme_header', 'adm_gc_marking_scheme_course.gc_marking_scheme_header_id', '=', 'adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')
     ->where('course_id', $id)
     ->first();
-
+   
     if ($this->data['selected_marking_scheme']) {
       $marking_scheme_data = MarkingScheme::getMarschemeDetails($this->data['selected_marking_scheme']->gc_marking_scheme_header_id, $id);
       $this->data['initial_marking_scheme'] = view(view_teacher.'.course.tabs.course_marking_scheme_ajax', [
@@ -42,10 +44,12 @@ class CourseMarkingSchemeController extends Controller
           'course_id' => $id,
       ])->render();
     }
+
     $this->data['marking_scheme_count'] = MarkingSchemeHeader::where(['client_id' => Auth::User()->client_id])->count();
     $this->data['title'] = __('adminstaticword.MarkingScheme');
     $this->data['custom_js'] = 'course_marking_scheme.js';
     $this->data['tab_content'] = view(view_teacher.'.course.tabs.course_marking_scheme', $this->data)->render();
+
     return view(view_teacher.'.course.form', $this->data); 
   }
 
