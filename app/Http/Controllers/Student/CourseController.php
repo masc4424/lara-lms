@@ -312,7 +312,7 @@ class CourseController extends Controller
               $btn = '';
                 if (permissionCheck(['student_course_content_action_button','All Permission'])) {
                 $btn= '<a href="'.route("student.course.content",$row->id).'"> '.$row->title.' </a>';
-                }
+                  }
           
                 return $btn;
             })
