@@ -253,7 +253,17 @@ class ExitSurveyController extends Controller
     $hasQuestions = $questions->count() > 0;
     $course = Course::findOrFail($course_survey_headerModel->course_id);
     $this->data['course'] = $course;
-    $this->data['co_list'] = QuestionTaggingModel::getQuestionCoTagging();
+    $this->data['co_list'] = DB::table('adm_mst_co as co')
+    ->where('co.is_active', 'y')
+    ->where('co.mst_courses_id', $course->mst_courses_id)
+    ->orderBy('co.co_order', 'asc')
+    ->selectRaw("
+        co.co_id,
+        co.name,
+        co.co_order,
+        CONCAT('CO', co.co_order) as co_name
+    ")
+    ->get();
     $this->data['survey'] = $survey;
     $this->data['questions'] = $questions;
     $this->data['course_survey_headerModel'] = $course_survey_headerModel;
