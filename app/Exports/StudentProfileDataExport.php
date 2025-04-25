@@ -109,7 +109,6 @@ class StudentProfileDataExport implements FromCollection,WithHeadings,WithEvents
             'BreakInStudies',
             'BreakInStudiesReason',
             'MakautRegistered',
-            'RegistratioNo',
             'OtherUniversityName',
             'CourseType',
             'AllottedBranch',
