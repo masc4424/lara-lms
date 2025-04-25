@@ -536,7 +536,8 @@ class OnlineExaminationController extends Controller
       'route_exam'   => $this->route_exam,
       'require_attendance_in_centre' => $current_exam->require_attendance_in_centre,
       'is_proctoring_exam' => $current_exam->is_proctoring_exam,
-      'has_manual_submit' => $current_exam->has_manual_submit
+      'has_manual_submit' => $current_exam->has_manual_submit,
+      'exam_lesson_plan_id' => $current_exam->exam_lesson_plan_id
     ]);
     return redirect()->route('myexams.start');
   }
