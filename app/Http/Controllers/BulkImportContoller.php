@@ -4379,7 +4379,7 @@ class BulkImportContoller extends Controller
       {
       
 
-        if($slug== 'course_master' || $slug == 'active_course' || $slug=='holiday' || $slug=='question' || $slug=='program' || $slug=='exam_attendance_upload' || $slug=='schedule_student' || $slug=='exam_attendance_upload' || $slug=='course_student' || $slug=='student_register' || $slug=='course_criteria')
+        if($slug== 'course_master' || $slug == 'active_course' || $slug=='holiday' || $slug=='question' || $slug=='program' || $slug=='exam_attendance_upload' || $slug=='schedule_student' || $slug=='exam_attendance_upload' || $slug=='course_student' || $slug=='student_register' || $slug=='course_criteria' || $slug=='student_profile_data')
         {
           $rs = DB::table('adm_tran_bulk_import_details as t1')
           ->join("adm_tran_bulk_import_header as t2",'t2.bulk_import_header_id','=','t1.bulk_import_header_id')
@@ -4726,6 +4726,10 @@ class BulkImportContoller extends Controller
       elseif($slug=='course_criteria')
       {
         return view(theme_admin.'.bulk_import.log.showuploadedData_log_course_criteria',$this->data);
+      }
+      elseif($slug=='student_profile_data')
+      {
+        return view(theme_admin.'.bulk_import.log.showuploadedData_log_student_profile_data',$this->data);
       }
       else
       {
