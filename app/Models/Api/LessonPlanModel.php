@@ -391,7 +391,7 @@ class LessonPlanModel extends Model
           LEFT JOIN adm_tran_result_details as rd ON rd.assign_exam_student_id = aes.assign_exam_student_id AND rd.student_id = $userId
           GROUP BY t1.examination_id
         ) AS t2
-        LEFT JOIN adm_tran_assign_exam_student as aes1 ON aes1.examination_id = t2.examination_id AND aes1.routine_lesson_plan_session_id = $routineLessonPlanSessionId
+        LEFT JOIN adm_tran_assign_exam_student as aes1 ON aes1.examination_id = t2.examination_id AND aes1.start_time IS NOT NULL AND aes1.routine_lesson_plan_session_id = $routineLessonPlanSessionId
         GROUP BY t2.examination_id"));
 
     $lessonPlansReason = collect(DB::select("

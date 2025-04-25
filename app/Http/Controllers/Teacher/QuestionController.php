@@ -720,6 +720,25 @@ class QuestionController extends Controller
 
               $this->data['course_structure_opt'][$key][$key1] = $lavel_option;
           }
+          $courses_id = $value->courses_id;
+          $this->data['btl_array'][$key] = DB::table('adm_mst_blooms_taxonomy_level as btl')
+                          ->leftJoin('adm_tran_question_btl_tagging as qbt',function($join) use ($question_id,$courses_id){
+                            $join->on('btl.blooms_taxonomy_level_id','qbt.blooms_taxonomy_level_id')
+                              ->where('qbt.courses_id',$courses_id)
+                              ->where('qbt.question_id',$question_id);
+                          })
+                          ->orderBy('btl.blooms_taxonomy_level_id')
+                          ->select(['qbt.question_btl_tagging_id','btl.blooms_taxonomy_level_id','btl.name'])->get();
+
+          $this->data['co_array'][$key] = DB::table('adm_mst_co as co')
+                          ->leftJoin('adm_tran_question_co_tagging as qct',function($join) use ($question_id,$courses_id){
+                            $join->on('qct.co_id','co.co_id')
+                              ->where('qct.courses_id',$courses_id)
+                              ->where('qct.question_id',$question_id);
+                          })
+                          ->where('co.mst_courses_id',$course->mst_courses_id)
+                          ->orderBy('co.co_id')
+                          ->select(['qct.question_co_tagging_id','co.co_id','co.co_order'])->get();
       }
 
 
@@ -984,6 +1003,10 @@ class QuestionController extends Controller
        
         //dd($examination_array);
         $saveoptData = array();
+
+        $saveBtlData = array();
+        $saveCOData = array();
+
         $is_difficalty_level = 0;
         foreach ($courses_id_array as $key => $value) {
 
@@ -1013,11 +1036,50 @@ class QuestionController extends Controller
           'question_id'=>$question_id,
           'created_by'=>Auth::User()->id,
           ];
+
+          /* Trancate all previous entered question blooms_taxonomy_level */
+          DB::table('adm_tran_question_btl_tagging')->where('question_id',$question_id)->delete();
+          ActivityLog::create_activity_log('delete', 'Question Btl Tagging', '-100');
+          /* Trancate all previous entered Co */
+          DB::table('adm_tran_question_co_tagging')->where('question_id',$question_id)->delete();
+          ActivityLog::create_activity_log('delete', 'Question CO Tagging', '-100');
+
+          $btl_array = isset($request->input('btl')[$key]) ? $request->input('btl')[$key] : [];
+          $co_array = isset($request->input('co')[$key]) ? $request->input('co')[$key] : [];
+          foreach($btl_array as $btl)
+          {
+            $saveBtlData[] = array(
+              'blooms_taxonomy_level_id' => $btl,
+              'courses_id' => $value,
+              'question_id' => $question_id,
+              'created_by'=>Auth::User()->id
+            );
+          }
+          foreach($co_array as $co)
+          {
+            $saveCOData[] = array(
+              'co_id' => $co,
+              'courses_id' => $value,
+              'question_id' => $question_id,
+              'created_by'=>Auth::User()->id
+            );
+          }
+
         }
         if(!empty($saveoptData))
         {
           $is_difficalty_level = QuestionTaggingModel::insert($saveoptData);
           ActivityLog::create_activity_log('create', 'Question Tagging', '-100');
+        }
+        if(!empty($saveBtlData))
+        {
+          $is_btl_data = DB::table('adm_tran_question_btl_tagging')->insert($saveBtlData);
+          ActivityLog::create_activity_log('create', 'Question Btl Tagging', '-100');
+        }
+        if(!empty($saveCOData))
+        {
+          $is_co_data = DB::table('adm_tran_question_co_tagging')->insert($saveCOData);
+          ActivityLog::create_activity_log('create', 'Question CO Tagging', '-100');
         }
         if($request->input('library_id'))
         {
@@ -1031,7 +1093,9 @@ class QuestionController extends Controller
           ActivityLog::create_activity_log('create', 'Library Integrate Question', $libraryIntegrateInsertId);
         }
         DB::commit();
-
+        if(checkMailConfiguration('ckeditor_image_upload_as_base64') == 'n') {
+          Utils::question_base64_imageconvert($question_id);
+        }
         // if($question_id)
         // {
         //   return response()->json([

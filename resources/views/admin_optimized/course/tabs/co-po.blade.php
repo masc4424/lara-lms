@@ -13,7 +13,7 @@
         </button>  
       </div>
       <div id="accordionStyle-inner-{{$key}}" class="accordion-collapse collapse accordion-inner-show @if($i == 1) show @else  @endif" data-bs-parent="#accordionStyle{{$key}}" style="">
-        <div class="accordion-body">
+        <div class="accordion-body overflow-x-scroll">
           @php
           $width = 90;
           $po_count = count($value['po']);
