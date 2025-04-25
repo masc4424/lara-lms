@@ -308,7 +308,15 @@ class CourseController extends Controller
               }
                 return $btn;
             })
-            ->rawColumns(['instructors','action','progress'])
+            ->addColumn('title_link', function($row){
+              $btn = '';
+                if (permissionCheck(['student_course_content_action_button','All Permission'])) {
+                $btn= '<a href="'.route("student.course.content",$row->id).'"> '.$row->title.' </a>';
+                  }
+          
+                return $btn;
+            })
+            ->rawColumns(['instructors','action','progress','title_link'])
             ->make(true);
     } else {
 

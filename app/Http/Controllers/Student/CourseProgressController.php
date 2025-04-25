@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Hash;
 use Artesaos\SEOTools\Facades\SEOTools;
 use Artesaos\SEOTools\Facades\SEOMeta;
 use Artesaos\SEOTools\Facades\OpenGraph;
+use App\CourseStudentModel;
 
 use DataTables;
 use Validator;
@@ -34,6 +35,7 @@ class CourseProgressController extends Controller
 
   public function index(Request $request, $id)
   {
+
     $this->data['row'] = Course::find($id);
     $this->data['student_id'] = Auth::user()->id;
     $this->data['cid'] = $id;
@@ -59,9 +61,11 @@ class CourseProgressController extends Controller
     $student_id = $request->student_id;
     $course_id = $request->course_id;
 
+    $section_id = CourseStudentModel::where('course_id',$course_id)->where('user_id',$student_id)->first()->section_id;
+
     $result = array();
 
-    $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$course_id.','.$student_id.')');
+    $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$course_id.','.$student_id.','.$section_id.')');
     //dd($grade_student_data);
     if(isset($grade_student_data) && !empty($grade_student_data)){
 
