@@ -15,7 +15,7 @@
       </div>
 
       <div id="accordionStyle-inner-{{$key}}" class="accordion-collapse collapse accordion-inner-show @if($i == 1) show @else  @endif" data-bs-parent="#accordionStyle{{$key}}" style="">
-        <div class="accordion-body">
+        <div class="accordion-body overflow-x-scroll">
 
           <table class="table table-bordered mb-2" border="0" cellpadding="0" cellspacing="0">
             <thead>

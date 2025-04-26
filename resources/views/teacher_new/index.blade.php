@@ -188,7 +188,7 @@ use Carbon\Carbon;
                                   <div class="d-flex gap-2">
                                       <a class="btn btn-primary btn-sm waves-effect waves-light" href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Edit Attendance</span>
                                       @if($value->hasLessonPlan)
-                                          <a class="btn btn-sm waves-effect rounded-circle bg-label-primary" href="{{route('teacher.myclass.lessonplan', $value->routine_id)}}" style="float: right"><i class="ti ti-subtask"></i></a>
+                                          <a class="btn btn-sm waves-effect rounded-circle bg-label-primary" href="{{route('teacher.myclass.lessonplan', $value->routine_id)}}" style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>
                                       @else
                                           <a class="btn btn-sm waves-effect rounded-circle bg-label-secondary disabled" style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>
                                       @endif

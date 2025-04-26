@@ -432,6 +432,9 @@ class BulkImportContoller extends Controller
                 })
 
                 ->addColumn('action', function($row) use ($slug) {
+                    if (strtolower($slug) === 'student_profile_image') {
+                      return '';
+                    }
 
                     $btn = '<div class="d-inline-block">
                               <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
@@ -513,6 +516,7 @@ class BulkImportContoller extends Controller
           ->where('t1.is_active','y')
           
           ->groupBy('t1.bulk_import_details_id');
+
           
 
           return DataTables::of($rs)
@@ -865,19 +869,6 @@ class BulkImportContoller extends Controller
       }
       else if($slug == 'student_profile_image')
       {
-        $sourcePath = storage_path('app/temp/');
-        $files = [];
-
-        foreach (glob($sourcePath . '*') as $filePath) {
-            $files[] = new \Illuminate\Http\File($filePath);
-        }
-
-        if (!empty($files)) {
-            $uploadedFiles = ImageHelper::multiple_file_upload($files, 'profile_img');
-        } else {
-            $uploadedFiles = [];
-        }
-        
         $this->data['title'] = __('adminstaticword.ShowFilesstudent_profile_image');
         return view(theme_admin.'.bulk_import.showuploadedData_student_profile_image', $this->data);
       }
@@ -892,8 +883,6 @@ class BulkImportContoller extends Controller
 
   public function blukImportIndividualData(Request $request)
   {
-    
-
 
     if($request->post()) 
     {
@@ -904,6 +893,7 @@ class BulkImportContoller extends Controller
       try {
         $rand_number = rand();
         $slug = $request->input('slug');
+        $student_slug = strtolower(str_replace(' ', '_', $request->input('slug')));
 
         $bulk_import_header_id = $request->input('bulk_import_header_id');
 
@@ -942,6 +932,25 @@ class BulkImportContoller extends Controller
 
           if($is_update)
           {
+            if ($student_slug === 'student_profile_image') {
+              $sourcePath = storage_path('app/temp/');
+              $files = [];
+
+              \Log::info("Starting file move for slug = student_profile_image from: $sourcePath");
+
+              foreach (glob($sourcePath . '*') as $filePath) {
+                  \Log::info("File found: $filePath");
+                  $files[] = new \Symfony\Component\HttpFoundation\File\File($filePath);
+              }
+
+              if (!empty($files)) {
+                  $uploadedFiles = ImageHelper::multiple_file_upload($files, 'profile_img');
+                  \Log::info('Files successfully moved to public/lms_media/profile_image', ['files' => $uploadedFiles]);
+              } else {
+                  \Log::warning('No files found in temp folder to move.');
+              }
+            }
+
             DB::commit();
             
             $validation_exicution = DB::select('call bullkUploadDataInTable('.$rand_number.')');
@@ -984,6 +993,128 @@ class BulkImportContoller extends Controller
 
 
   }
+
+  // public function blukImportIndividualData(Request $request)
+  // {
+  //     if ($request->post()) {
+
+  //         DB::beginTransaction();
+  //         try {
+  //             $rand_number = rand();
+  //             $slug = strtolower(str_replace(' ', '_', $request->input('slug')));
+  //             $bulk_import_header_id = $request->input('bulk_import_header_id');
+
+  //             \Log::info('Bulk import process started', [
+  //                 'slug' => $slug,
+  //                 'bulk_import_header_id' => $bulk_import_header_id,
+  //                 'user_id' => Auth::id(),
+  //                 'rand_number' => $rand_number
+  //             ]);
+
+  //             $import_header_data = DB::table('adm_tran_bulk_import_header as header')
+  //                 ->select('*')
+  //                 ->where('header.bulk_import_header_id', $bulk_import_header_id)
+  //                 ->first();
+
+  //             $datacount = BulkImportDetailsModel::where('bulk_import_header_id', $bulk_import_header_id)
+  //                 ->where('is_active', 'y')
+  //                 ->count();
+
+  //             $is_update = 0;
+
+  //             if (isset($datacount) && $datacount > 0) {
+
+  //                 $rand_number_is_unique = rand();
+
+  //                 BulkImportDetailsModel::where('bulk_import_header_id', $bulk_import_header_id)
+  //                     ->update([
+  //                         'updated_by' => Auth::id(),
+  //                         'rand_upload_lock' => $rand_number_is_unique
+  //                     ]);
+
+  //                 DB::commit();
+
+  //                 $is_unique_check = BulkImportDetailsModel::isUniqueCheck($slug, $rand_number_is_unique);
+
+  //                 if ($is_unique_check) {
+  //                     Session::flash('success_details', trans('flash.UpdatedSuccessfully', ['title' => 'all ' . ucfirst($slug) . ' List']));
+  //                     \Log::info('Unique check passed. No update needed.');
+  //                     return back();
+  //                 }
+
+  //                 $update_id = BulkImportDetailsModel::where('bulk_import_header_id', $bulk_import_header_id)
+  //                     ->where('is_active', 'y')
+  //                     ->where('record_status', 'y')
+  //                     ->update([
+  //                         'updated_by' => Auth::id(),
+  //                         'rand_upload_lock' => $rand_number
+  //                     ]);
+
+  //                 if ($update_id) {
+  //                     $is_update = 1;
+  //                 }
+
+  //                 if ($is_update) {
+
+  //                     if ($slug === 'student_profile_image') {
+  //                         $sourcePath = storage_path('app/temp/');
+  //                         $files = [];
+
+  //                         \Log::info("Starting file move for slug = student_profile_image from: $sourcePath");
+
+  //                         foreach (glob($sourcePath . '*') as $filePath) {
+  //                             \Log::info("File found: $filePath");
+  //                             $files[] = new \Symfony\Component\HttpFoundation\File\File($filePath);
+  //                         }
+
+  //                         if (!empty($files)) {
+  //                             $uploadedFiles = ImageHelper::multiple_file_upload($files, 'profile_img');
+  //                             \Log::info('Files successfully moved to public/lms_media/profile_image', ['files' => $uploadedFiles]);
+  //                         } else {
+  //                             \Log::warning('No files found in temp folder to move.');
+  //                         }
+  //                     }
+
+  //                     DB::commit();
+
+  //                     $validation_exicution = DB::select('call bullkUploadDataInTable(' . $rand_number . ')');
+
+  //                     if (in_array($slug, ['staff', 'teacher', 'student'])) {
+  //                         $bcc_recipients = DB::table('adm_tran_bulk_import_details as bid')
+  //                             ->join('users as u', 'u.email', 'bid.c5')
+  //                             ->where('bid.bulk_import_header_id', $bulk_import_header_id)
+  //                             ->pluck('bid.c5')
+  //                             ->toArray();
+
+  //                         User::sendBulkOnboardEmail($bcc_recipients, $slug);
+  //                         \Log::info('Bulk onboarding emails sent', ['recipients' => $bcc_recipients]);
+  //                     }
+
+  //                     Session::flash('success', trans('flash.Updated', ['module' => ucfirst($slug) . ' List']));
+  //                     Session::flash('success_details', trans('flash.UpdatedSuccessfully', ['title' => 'all ' . ucfirst($slug) . ' List']));
+
+  //                     return redirect()->route('bulkimport.showimportfiles', [$import_header_data->module_name]);
+  //                 } else {
+  //                     \Log::error("Data update failed - errors exist.");
+  //                     Session::flash('error', "The data can't be moved until the error is resolved.");
+  //                     return back();
+  //                 }
+  //             } else {
+  //                 \Log::warning("No active records found for bulk_import_header_id: $bulk_import_header_id");
+  //                 return back();
+  //             }
+  //         } catch (Exception $e) {
+  //             DB::rollback();
+  //             \Log::error("Bulk import failed", [
+  //                 'message' => $e->getMessage(),
+  //                 'line' => $e->getLine(),
+  //                 'file' => $e->getFile()
+  //             ]);
+  //             return back();
+  //         }
+  //     }
+  // }
+
 
  
 
@@ -4576,8 +4707,7 @@ class BulkImportContoller extends Controller
         }
 
         $rules = [
-          'c1' => 'required|string',
-          'c2' => 'required|file|mimes:jpg,jpeg,png',
+          'c1' => 'required',
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -4593,10 +4723,7 @@ class BulkImportContoller extends Controller
 
           if ($request->hasFile('file')) {
             $image = $request->file('file');
-            $filename = $user->c1;
-            $filenameWithoutExt = pathinfo($filename, PATHINFO_FILENAME);
-            $extension = $image->getClientOriginalExtension();
-            $storedFilename = $filenameWithoutExt . '.' . $extension;
+            $originalFilename = $image->getClientOriginalName();
 
             $destinationPath = storage_path('app/temp/');
 
@@ -4608,8 +4735,8 @@ class BulkImportContoller extends Controller
                 }
             }
 
-            $image->move($destinationPath, $storedFilename);
-            $user->c2 = $storedFilename;
+            $image->move($destinationPath, $originalFilename);
+            $user->c2 = $originalFilename;
           }
 
           $user->updated_at = now();
@@ -4641,7 +4768,7 @@ class BulkImportContoller extends Controller
 
           if (is_null($details_data)) {
             return response()->json([
-              'error' => "Your Excel file did not upload successfully. Please review the file to ensure compatibility with our system.",
+              'error' => "Your file did not upload successfully. Please review the file to ensure compatibility with our system.",
             ]);
           }
 
@@ -4681,8 +4808,6 @@ class BulkImportContoller extends Controller
 
         $this->data['user_image'] = DB::table('users')->select('user_img')->where('identification_number', $this->data['row']->c1)->first();
 
-        $this->data['attach_profile_img'] = !empty($this->data['row']->c2);
-
         $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')->select('*')->where('header.bulk_import_header_id', $this->data['row']->bulk_import_header_id)->first();
 
         $this->data['title'] = $this->data['row']->c1;
@@ -4698,6 +4823,7 @@ class BulkImportContoller extends Controller
         ]);
       }
     }
+
     
     public function student_profile_image_delete(Request $request, $bulk_import_details_id)
     {

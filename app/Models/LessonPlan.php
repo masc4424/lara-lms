@@ -819,4 +819,27 @@ class LessonPlan extends Model
             'details' => $details,
         ]; 
     }
+
+    public static function markStatusComplete($routine_id)
+    {
+        return DB::update("
+            UPDATE adm_mst_routine_lesson_plan_session AS rlps
+            JOIN adm_mst_routine_lesson_plan_session AS rlps_ 
+                ON rlps_.teacher_lesson_plan_course_session_id = rlps.teacher_lesson_plan_course_session_id
+            JOIN adm_tran_routine AS r 
+                ON rlps.routine_id = r.routine_id
+            JOIN adm_tran_routine_header_section AS rhs 
+                ON rhs.routine_header_id = r.routine_header_id
+            JOIN (
+                SELECT rhs.*
+                FROM adm_tran_routine AS r
+                JOIN adm_tran_routine_header_section AS rhs 
+                    ON rhs.routine_header_id = r.routine_header_id
+                WHERE r.routine_id = ?
+            ) AS t1 
+                ON rhs.section_id = t1.section_id
+            SET rlps_.partial_status = 'c'
+            WHERE rlps.routine_id = ?        ", [$routine_id, $routine_id]);
+    }
+
 }

@@ -1158,8 +1158,8 @@ class MyClassController extends Controller
     $session = RoutineLessonPlanSession::where('routine_id', $routine_id)->first();
 
     try {
-        $session->partial_status = 'c';
-        $updated = $session->save();
+        $updated = LessonPlan::markStatusComplete($routine_id);
+
 
         if ($updated) {
           $routine_lesson_plan_session_id = $session->routine_lesson_plan_session_id;

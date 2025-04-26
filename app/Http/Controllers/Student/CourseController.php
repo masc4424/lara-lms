@@ -300,19 +300,19 @@ class CourseController extends Controller
               if (permissionCheck(['student_course_content_action_button','All Permission'])) {
                 $btn = '<a href="'.route("student.course.content",$row->id).'" class="btn btn-sm btn-primary btn-icon item-edit"><i class="ti ti-chevron-right"></i></a>';
               }
-              // if (permissionCheck(['student_exit_survey','All Permission'])) {
+              if (permissionCheck(['student_exit_survey','All Permission'])) {
 
-              //   $btn .= ' <a href="'.route("student.course.survey_exam",$row->id).'" class="btn btn-sm  btn-icon bg-label-danger"> 
-              //   <img src="' . asset('images/discussion/course_survey.svg') . '" alt="survey" class="img-fluid" style="width: 100px;">
-              //   </a>';              
-              // }
+                $btn .= ' <a href="'.route("student.course.survey_exam",$row->id).'" class="btn btn-sm  btn-icon bg-label-danger"> 
+                <img src="' . asset('images/discussion/course_survey.svg') . '" alt="survey" class="img-fluid" style="width: 100px;">
+                </a>';              
+              }
                 return $btn;
             })
             ->addColumn('title_link', function($row){
               $btn = '';
                 if (permissionCheck(['student_course_content_action_button','All Permission'])) {
                 $btn= '<a href="'.route("student.course.content",$row->id).'"> '.$row->title.' </a>';
-                }
+                  }
           
                 return $btn;
             })
