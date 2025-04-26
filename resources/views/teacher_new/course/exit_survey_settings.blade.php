@@ -27,7 +27,7 @@
     <span class="text-body d-flex justify-content-between">
         <span class="d-flex gap-3">
             <a href="{{ route('teacher.course.index') }}">
-                <img src="{{ asset('images/discussion/arrow-left.svg') }}" alt="arrow" class="me-1">
+                <img src="{{ asset('images/discussion/arrow-left.svg') }}" alt="arrow" class="">
             </a>
             <h4 class="mb-0">Exit survey</h4>
         </span>
@@ -46,7 +46,7 @@
         
        
     </span>  
-    <p class="px-3 ms-4">{{ $course->title }}  </p>
+    <p class="px-4 ms-3">{{ $course->title }}  </p>
 </div>
 <form action="{{ route('teacher.course.exit_survey_settings', $course_survey_headerModel->course_survey_header_id) }}" method="POST">
     @csrf
