@@ -96,7 +96,7 @@
         </ul>
       </div>
     </div>
-
+    @if(isset($profileData))
     <!-- Personal Information -->
     <div class="accordion mb-3" id="personalInfoAccordion">
       <div class="accordion" id="personalInfoAccordion">
@@ -117,7 +117,9 @@
                 </div>
                 <div class="col-md-4">
                   <div class="text-secondary">DATE OF BIRTH</div>
-                  <div class="fw-bold">{{ \Carbon\Carbon::parse($profileData->dob)->format('jS \of F, Y') ?? '-' }}</div>
+                  <div class="fw-bold">
+                    {{$profileData->dob}}
+                  {{--!  {{ \Carbon\Carbon::parse($profileData->dob)->format('jS \of F, Y') ?? '-' }} !--}}</div>
                 </div>
                 <div class="col-md-4">
                   <div class="text-secondary">GENDER</div>
@@ -158,11 +160,11 @@
                 </div>
                 <div class="col-md-4">
                   <div class="text-secondary">PWD</div>
-                  <div class="fw-bold">{{ $profileData->pwd_status == 'y' ? 'Yes ('.($profileData->disability_name ?? '').')' : 'No' }}</div>
+                  <div class="fw-bold">{{$profileData->pwd}} {{--! {{ $profileData->pwd_status == 'y' ? 'Yes ('.($profileData->disability_name ?? '').')' : 'No' }} --}}</div>
                 </div>
                 <div class="col-md-4">
                   <div class="text-secondary">LATERAL ENTRY</div>
-                  <div class="fw-bold">{{ $profileData->lateral_entry == 'y' ? 'Yes' : 'No' }}</div>
+                  <div class="fw-bold">{{ $profileData->lateral_entry }}{{--!{{ $profileData->lateral_entry == 'y' ? 'Yes' : 'No' }} --}}</div>
                 </div>
               </div>
             </div>
@@ -407,11 +409,11 @@
               </div>
               <div class="col-md-4">
                 <div class="text-secondary">APPROVED ?</div>
-                <div class="fw-bold">{{ $profileData->is_approved == 'y' ? 'Yes' : 'No' }}</div>
+                <div class="fw-bold">{{$profileData->is_approved}}{{--! {{ $profileData->is_approved == 'y' ? 'Yes' : 'No' }} !--}}</div>
               </div>
               <div class="col-md-4">
                 <div class="text-secondary">FORM SUBMITTED</div>
-                <div class="fw-bold">{{ $profileData->is_form_submitted == 'y' ? 'Yes' : 'No' }}</div>
+                <div class="fw-bold">{{ $profileData->is_form_submitted}}{{--!{{ $profileData->is_form_submitted == 'y' ? 'Yes' : 'No' }} !--}}</div>
               </div>
             </div>
 
@@ -564,7 +566,15 @@
         </div>
       </div>
     </div>
-
+    @else
+    <div class="row">
+      <div class="col-md-12 col-xs-12">
+        <p class="text-center mt-5">
+          No data available
+        </p>
+      </div>
+    </div>
+    @endif
   </div>
   <!--/ User Content -->
 </div>

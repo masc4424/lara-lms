@@ -2053,7 +2053,7 @@ class UserController extends Controller
         $this->data['roles'] = implode(', ', $account_role->toArray());
       }
       
-      $profileData = StudentProfileModel::where('student_profile_data_id', 1)->first();
+      $profileData = StudentProfileModel::join('users as u','u.identification_number','adm_sync_student_profile_data.class_roll_no')->select('adm_sync_student_profile_data.*')->first();
       $this->data['row'] = $user;
       $this->data['profileData'] = $profileData;
       $this->data['title'] = $user->full_name;
