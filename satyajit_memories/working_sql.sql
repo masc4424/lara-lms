@@ -1,11 +1,6 @@
 BEGIN
  
  
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
->>>>>>> bugfix_20250327
 
 /*create question*/
 
@@ -129,6 +124,7 @@ FROM
     JOIN adm_mst_examination_configuration as ec on 1=1 and ec.is_default = 'y' AND ec.client_id = 1
 WHERE
     csh.course_survey_header_id = var_course_survey_header_id
+having cs.`course_survey_id` is not null
     ) as t1
      LEFT JOIN adm_tran_examination as e on e.course_survey_id = t1.course_survey_id
      WHERE e.course_survey_id is null; 
@@ -242,8 +238,4 @@ WHERE
     csh.course_survey_header_id = var_course_survey_header_id and aes.assign_exam_student_id is null;
 
 
-<<<<<<< HEAD
-=======
->>>>>>> sk_course_serve20250411
->>>>>>> bugfix_20250327
 END
