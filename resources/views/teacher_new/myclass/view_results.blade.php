@@ -68,7 +68,7 @@ use Carbon\Carbon;
                   <span class="avatar rounded-circle img-fluid bg-label-success align-content-center">{{ strtoupper($student['student_short_name']) }}</span>
                 @endif
               </div>
-              <p class="fw-semibold mb-1">{{ $student['user_name'] }}</p>
+              <p class="fw-semibold mb-1 student_name">{{ $student['user_name'] }}</p>
               <p class="text-muted mb-1">SCORE</p>
               <p class="fw-bold mb-2 text-primary">
                 <span class="display-6">{{ $student['obtained_marks'] }}</span><span class="fs-5">/{{ $student['total_marks'] }}</span>
@@ -95,7 +95,7 @@ use Carbon\Carbon;
                   <span class="avatar rounded-circle img-fluid bg-label-success align-content-center">{{ strtoupper($student['student_short_name']) }}</span>
                 @endif
               </div>
-              <p class="fw-semibold mb-1">{{ $student['user_name'] }}</p>
+              <p class="fw-semibold mb-1 student_name">{{ $student['user_name'] }}</p>
               <p class="text-muted mb-1">STATUS</p>
               <p class="fw-bold mb-2 text-warning">
                 <span class="fs-3">{{ $student['obtained_marks'] }}</span>
@@ -108,4 +108,8 @@ use Carbon\Carbon;
     </div>
   </div>
 </div>
+@endsection
+
+@section('scripts')   
+<script src='{{asset(theme."assets/page/teacher/lesson_plan_view_results.js")}}'></script>
 @endsection
