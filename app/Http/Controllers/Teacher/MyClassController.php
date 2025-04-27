@@ -1510,8 +1510,22 @@ class MyClassController extends Controller
     $this->data['route_list'] = route('routine.index');
     $studentData = LessonPlan::view_results($routine_lesson_plan_session_id, $examination_lesson_plan_id);
     $this->data['details'] = $studentData['details'];
-    $this->data['attempted_students'] = $studentData['attempted_students'];
-    $this->data['not_attempted_students'] = $studentData['not_attempted_students'];
+
+    $search = $request->input('search', '');
+
+    if (!empty($search)) {
+      $this->data['attempted_students'] = array_filter($studentData['attempted_students'], function($student) use ($search) {
+        return stripos($student['user_name'], $search) !== false;
+      });
+        
+      $this->data['not_attempted_students'] = array_filter($studentData['not_attempted_students'], function($student) use ($search) {
+        return stripos($student['user_name'], $search) !== false;
+      });
+    } else {
+        $this->data['attempted_students'] = $studentData['attempted_students'];
+        $this->data['not_attempted_students'] = $studentData['not_attempted_students'];
+    }
+
     return view(view_teacher.'.myclass.view_results', $this->data);   
   }
 

@@ -409,8 +409,8 @@ class QuestionController extends Controller
       'question_type_id'=>'required',
       'question_txt'=>'required',
 
-      ]);
-      if ($validator->fails()) {
+      ],['question_txt.required'=>'Please Enter question']);
+    if ($validator->fails()) {
         if($request->ajax())
         {
           return response()->json([
@@ -566,6 +566,8 @@ class QuestionController extends Controller
         $examination_array = $request->input('examination');
         $question_categories_array = $request->input('question_categories');
         $saveoptData = array();
+        $saveBtlData = array();
+        $saveCOData = array();
         $is_difficalty_level = 0;
         foreach ($courses_id_array as $key => $value) {
 
@@ -595,11 +597,41 @@ class QuestionController extends Controller
           'question_id'=>$insertId,
           'created_by'=>Auth::User()->id,
           ];
+          $btl_array = isset($request->input('btl')[$key]) ? $request->input('btl')[$key] : [];
+          $co_array = isset($request->input('co')[$key]) ? $request->input('co')[$key] : [];
+          foreach($btl_array as $btl)
+          {
+            $saveBtlData[] = array(
+              'blooms_taxonomy_level_id' => $btl,
+              'courses_id' => $value,
+              'question_id' => $insertId,
+              'created_by'=>Auth::User()->id
+            );
+          }
+          foreach($co_array as $co)
+          {
+            $saveCOData[] = array(
+              'co_id' => $co,
+              'courses_id' => $value,
+              'question_id' => $insertId,
+              'created_by'=>Auth::User()->id
+            );
+          } 
         }
         if(!empty($saveoptData))
         {
           $is_difficalty_level = QuestionTaggingModel::insert($saveoptData);
           ActivityLog::create_activity_log('create', 'Question Tagging', '-100');
+        }
+        if(!empty($saveBtlData))
+        {
+          $is_btl_data = DB::table('adm_tran_question_btl_tagging')->insert($saveBtlData);
+          ActivityLog::create_activity_log('create', 'Question Btl Tagging', '-100');
+        }
+        if(!empty($saveCOData))
+        {
+          $is_co_data = DB::table('adm_tran_question_co_tagging')->insert($saveCOData);
+          ActivityLog::create_activity_log('create', 'Question CO Tagging', '-100');
         }
         if($request->input('library_id'))
         {
@@ -613,7 +645,9 @@ class QuestionController extends Controller
           ActivityLog::create_activity_log('create', 'Library Integrate Question', $libraryIntegrateInsertId);
         }
         DB::commit();
-
+        if(checkMailConfiguration('ckeditor_image_upload_as_base64') == 'n') {
+          Utils::question_base64_imageconvert($insertId);
+        }
 
         
         if($request->categories == 'gq')
