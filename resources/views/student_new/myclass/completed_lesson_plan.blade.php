@@ -22,7 +22,10 @@ use Carbon\Carbon;
       <h6 class="mx-4 mt-xl-n3 text-muted">
         {{ $routine_details->class_name }} &bull; 
         {{ $routine_details->mode }} &bull; 
-        <span class="text-primary">
+        <span class="text-primary" 
+          data-bs-toggle="popover" data-bs-placement="right" data-bs-html="true" 
+          data-bs-content="<div style='display: flex; gap: 10px;'>{{ implode('</div><div>', explode(',', $routine_details->section_names)) }}</div>" 
+          data-bs-trigger="hover focus">
           <b>{{ $routine_details->section_count }} Sections</b>
         </span>
       </h6>
