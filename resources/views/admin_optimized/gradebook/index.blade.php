@@ -68,7 +68,7 @@
 
                           </select>
                       </div>
-                      @if(permissionCheck(['under_development','All Permission']))
+                      {{-- @if(permissionCheck(['under_development','All Permission'])) --}}
                         <div class="col-md-6 mb-2">
                           <label for="section_id">Section </label>
                           <select id="section_id" name="section_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="All">
@@ -76,7 +76,7 @@
 
                           </select>
                         </div>
-                      @endif
+                      {{-- @endif --}}
                   </div>
                   <div class="justify-content-center mt-3 text-center">
                       <a href="{{route('grading-certificate.gradebook.index')}}" class="btn btn-label-primary waves-effect">Reset</a>
@@ -89,14 +89,14 @@
     </form>
     @if(isset($header_data) && !empty($header_data) && isset($msh_details) && !empty($msh_details))
       <div class="d-flex align-items-center mt-3 mb-3 gap-3">
-        <div class="col-md-3">
-          {{-- <select id="selectedSection" name="selectedSection" class="form-select select2">
+        {{-- <div class="col-md-3">
+          <select id="selectedSection" name="selectedSection" class="form-select select2">
             <option value="">Select Section</option>
             @foreach($sections as $key=>$value)
             <option value="{{$value->section_id}}">{{$value->name}}</option>
             @endforeach
-          </select> --}}
-        </div>
+          </select>
+        </div> --}}
 
         @foreach($instructors as $instructor)
         <div class="d-flex align-items-center rounded-3 bg-white px-3 py-2">

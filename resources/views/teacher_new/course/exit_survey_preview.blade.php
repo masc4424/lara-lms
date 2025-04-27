@@ -27,14 +27,14 @@
     <span class="text-body d-flex justify-content-between">
         <span class="d-flex gap-3">
             <a href="{{ route('teacher.course.index') }}">
-                <img src="{{ asset('images/discussion/arrow-left.svg') }}" alt="arrow" class="me-1">
+                <img src="{{ asset('images/discussion/arrow-left.svg') }}" alt="arrow" class="">
             </a>
             <h4 class="mb-0">Preview</h4>
         </span>
         <span class="mt-2">
             @if(count($questions) > 0)
                 @if(permissionCheck(['teacher_view_exit_survey_response','All Permission'])) 
-                    <a href="" class="bg-label-success p-2 rounded-2 me-3">
+                    <a href="{{ route('teacher.course.exit_survey_view_response', $course_survey_headerModel->course_survey_header_id) }}" class="bg-label-success p-2 rounded-2 me-3">
                         <i class="ti ti-hand-move me-1"></i><small>View Responses</small>
                     </a>
                 @endif
@@ -48,7 +48,7 @@
             @endif
         </span>
     </span>  
-    <p class="px-3 ms-4"><small>Exit Survey ( {{ $course->title }}  )</small></p>
+    <p class="px-4 ms-3"><small>Exit Survey ( {{ $course->title }}  )</small></p>
 </div>
 @if(count($questions) > 0)
     <div class="card border-1">
