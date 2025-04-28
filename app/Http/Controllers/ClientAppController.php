@@ -214,9 +214,15 @@ class ClientAppController extends Controller
                 false
             );
 
+            // Fetch lms_client_code
+            $lmsClientCode = DB::table('adm_mst_client')
+            ->where('client_id', $lmsClientId)
+            ->value('code');
+
             // Update the client record with specific fields
             $client->update([
                 'lms_client_id' => $lmsClientId,
+                'lms_client_code' => $lmsClientCode,
                 'app_type' => 'sso',
                 'type' => 's',
                 'user_type' => 'd',  // assuming 'd' means the default user type for sender
@@ -225,6 +231,7 @@ class ClientAppController extends Controller
             return response()->json([
                 'client_id' => $client->id,
                 'lms_client_id' => $client->lms_client_id,
+                'lms_client_code' => $client->lms_client_code,
                 'client_secret' => $client->secret,
                 'redirect_uri' => $client->redirect,
             ]);
@@ -270,10 +277,16 @@ class ClientAppController extends Controller
                 false
             );
 
+            // Fetch lms_client_code
+            $lmsClientCode = DB::table('adm_mst_client')
+            ->where('client_id', $lmsClientId)
+            ->value('code');
+
             $newSecret = Str::random(40); // Generate a new secret for the sender
 
             $client->update([
                 'lms_client_id' => $lmsClientId,
+                'lms_client_code' => $lmsClientCode,
                 'secret' => $newSecret,
                 'app_type' => 'rest_api',
                 'type' => 's',
@@ -282,6 +295,7 @@ class ClientAppController extends Controller
             return response()->json([
                 'client_id' => $client->id,
                 'lms_client_id' => $client->lms_client_id,
+                'lms_client_code' => $client->lms_client_code,
                 'client_secret' => $newSecret,
                 'redirect_uri' => 'N/A', // No redirect URI for REST API sender
             ]);
