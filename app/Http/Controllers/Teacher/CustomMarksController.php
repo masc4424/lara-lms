@@ -129,6 +129,8 @@ class CustomMarksController extends Controller
 
   public function assessment_student(Request $request, $cid=Null, $mshid=Null, $msid=Null)
   {
+    $teacherid = Auth::user()->id;
+    // dd($teacherid);
     $course = Course::find($cid);
     $marking_scheme = DB::table('adm_tran_gc_marking_scheme')
       ->where('tran_gc_marking_scheme_id', $msid)
@@ -163,7 +165,7 @@ class CustomMarksController extends Controller
     $this->data['gd_student_list'] = $groupedData;
     $this->data['course_title'] = $course->title;
     $this->data['custom_name'] = $marking_scheme->custom_name;
-    $this->data['sections'] = SectionModel::courseSection($cid);
+    $this->data['sections'] = SectionModel::courseSection($cid, $teacherid);
 
     return view(view_teacher.'.custom_marks.assessment_student', $this->data);
   }
