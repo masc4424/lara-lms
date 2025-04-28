@@ -2041,7 +2041,7 @@ class UserController extends Controller
       {
         $user = $user->where('ps.is_active','y');
       }  
-      $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name')->where('users.id',$id)->first();
+      $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name')->first();
 
       $account_role = AcademicStructureUserRoleModel::join('roles','roles.id','adm_trn_academic_structure_user_role.role_id')
                                                   ->leftJoin('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'roles.client_role_id')
@@ -2052,7 +2052,7 @@ class UserController extends Controller
         $this->data['roles'] = implode(', ', $account_role->toArray());
       }
       
-      $profileData = StudentProfileModel::join('users as u','u.identification_number','adm_sync_student_profile_data.class_roll_no')->select('adm_sync_student_profile_data.*')->first();
+      $profileData = StudentProfileModel::join('users as u','u.identification_number','adm_sync_student_profile_data.enrollment_no')->where('u.id',$id)->select('adm_sync_student_profile_data.*')->first();
       $this->data['row'] = $user;
       $this->data['profileData'] = $profileData;
       $this->data['title'] = $user->full_name;
