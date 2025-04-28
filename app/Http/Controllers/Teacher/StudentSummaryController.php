@@ -461,50 +461,52 @@ class StudentSummaryController extends Controller
       DB::beginTransaction();
       try {
         $teacherId = Auth::User()->id;
-        foreach($request->student_marks as $student_marks)
-        {
-          foreach($student_marks['questions'] as $question)
+        if (!empty($request->student_marks)) {
+          foreach($request->student_marks as $student_marks)
           {
-            if((int)$question['question_marks']<=0) {
-              $answer_status = 'i';
-            } else if($question['question_marks']<$question['question_weightage']) {
-              $answer_status = 'p';
-            } else {
-              $answer_status = 'c';
-            }
-            $insert_inputs = [
-              'assign_exam_student_id' => $student_marks['assign_exam_student_id'],
-              'examination_id' => $student_marks['examination_id'],
-              'exam_configuration_id' => $student_marks['exam_configuration_id'],
-              'examination_configuration_details_id' => $question['examination_configuration_details_id'],
-              'student_id' => $student_marks['student_id'],
-              'question_id' => $question['question_id'],
-              'question_type_id' => $question['question_type'],
-              'answer_status' => $answer_status,
-              'weightage' => $question['question_marks'],
-              'created_by' => $teacherId
-            ];
-            $update_inputs = [
-              'weightage' => $question['question_marks'],
-              'answer_status' => $answer_status,
-              'updated_by' => $teacherId
-            ];
-            $result_object = DB::table('adm_tran_result_details')->where('assign_exam_student_id',$student_marks['assign_exam_student_id'])->where('question_id',$question['question_id']);
-            if($result_object->exists())
+            foreach($student_marks['questions'] as $question)
             {
-              //dd($update_inputs);
-              $updateId = $result_object->first()->result_details_id;
-              $result_object->update($update_inputs);
-              //ActivityLog::create_activity_log('update', 'Result Details', $updateId);
+              if((int)$question['question_marks']<=0) {
+                $answer_status = 'i';
+              } else if($question['question_marks']<$question['question_weightage']) {
+                $answer_status = 'p';
+              } else {
+                $answer_status = 'c';
+              }
+              $insert_inputs = [
+                'assign_exam_student_id' => $student_marks['assign_exam_student_id'],
+                'examination_id' => $student_marks['examination_id'],
+                'exam_configuration_id' => $student_marks['exam_configuration_id'],
+                'examination_configuration_details_id' => $question['examination_configuration_details_id'],
+                'student_id' => $student_marks['student_id'],
+                'question_id' => $question['question_id'],
+                'question_type_id' => $question['question_type'],
+                'answer_status' => $answer_status,
+                'weightage' => $question['question_marks'],
+                'created_by' => $teacherId
+              ];
+              $update_inputs = [
+                'weightage' => $question['question_marks'],
+                'answer_status' => $answer_status,
+                'updated_by' => $teacherId
+              ];
+              $result_object = DB::table('adm_tran_result_details')->where('assign_exam_student_id',$student_marks['assign_exam_student_id'])->where('question_id',$question['question_id']);
+              if($result_object->exists())
+              {
+                //dd($update_inputs);
+                $updateId = $result_object->first()->result_details_id;
+                $result_object->update($update_inputs);
+                //ActivityLog::create_activity_log('update', 'Result Details', $updateId);
+              }
+              else
+              {
+                $insertId = DB::table('adm_tran_result_details')->insertGetId($insert_inputs);
+                //ActivityLog::create_activity_log('create', 'Result Details', $insertId); 
+              }
             }
-            else
-            {
-              $insertId = DB::table('adm_tran_result_details')->insertGetId($insert_inputs);
-              //ActivityLog::create_activity_log('create', 'Result Details', $insertId); 
-            }
+            /*update status :  p = Partial Complete, c = Complete*/
+            AssignExamTeacherStudentModel::where('assign_exam_student_id',$student_marks['assign_exam_student_id'])->where('examination_id',$student_marks['examination_id'])->update(['paper_checking_status'=>'c']);
           }
-          /*update status :  p = Partial Complete, c = Complete*/
-          AssignExamTeacherStudentModel::where('assign_exam_student_id',$student_marks['assign_exam_student_id'])->where('examination_id',$student_marks['examination_id'])->update(['paper_checking_status'=>'c']);
         }
         DB::commit();
         Session::flash('success',trans('flash.Updated',['module'=>'Bulk Marks Entry']));
