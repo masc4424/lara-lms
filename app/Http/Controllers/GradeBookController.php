@@ -75,8 +75,12 @@ class GradeBookController extends Controller
             $this->data['instructors'] = DB::table('adm_trn_course_user')
                 ->join('users', 'adm_trn_course_user.user_id', '=', 'users.id')
                 ->where('adm_trn_course_user.course_id', $course_id)
+                ->where('adm_trn_course_user.section_id', $section_id)
                 ->select('users.full_name', 'users.id as user_id', 'adm_trn_course_user.*')
+                ->groupBy('adm_trn_course_user.user_id')
                 ->get();
+
+                //dd($this->data['instructors']);
                 
             if ($course_id) {
                 // $this->data['header_data'] = DB::select('call active_course_grade_book_info(?)', [$course_id]);

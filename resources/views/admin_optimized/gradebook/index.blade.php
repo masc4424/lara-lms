@@ -71,7 +71,7 @@
                       {{-- @if(permissionCheck(['under_development','All Permission'])) --}}
                         <div class="col-md-6 mb-2">
                           <label for="section_id">Section </label>
-                          <select id="section_id" name="section_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="All">
+                          <select id="section_id" name="section_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="All" required>
                             <option value="">All</option>
 
                           </select>
