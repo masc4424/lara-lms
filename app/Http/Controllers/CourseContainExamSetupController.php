@@ -324,17 +324,19 @@ class CourseContainExamSetupController extends Controller
     return redirect(Route('course_contain_exam_setup'));
   }
 
-  public function create(Request $request)
+  public function create(Request $request, $type=NULL, $cid=NULL, $lid=NULL)
   {
+    // dd($cid);
     
     $slug = $request->segments();
+    // dd($request->all());
     
     //$this->data['QuestionPaperMaster'] = QuestionPaperMasterModel::getInfo();
     $this->data['template_list']=ExaminationConfigurationModel::getSelectOption();
     $this->data['exam_name'] = ExaminationNameModel::getClientExaminationName();
     if($request->isMethod('post')) {
 
-
+      // dd($request->all());
       
       $validator = Validator::make($request->all(), [
         'course_id' => 'required',
@@ -422,6 +424,7 @@ class CourseContainExamSetupController extends Controller
         //dd($publish_time);
 
         $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
+        $integratedCourseId = $request->input('is_graded_exam') === 'y' ? $cid : NULL;
 
     		$examConfigurationData = [
     			'examination_name_id'=>$request->input('examination_name_id'),
@@ -443,7 +446,8 @@ class CourseContainExamSetupController extends Controller
           'map_template_id'=>$request->input('template_name'),
 
           'total_marks'=>$request->input('total_marks'),
-          'integrated_course_id'=>NULL,
+          // 'integrated_course_id'=>NULL,
+          'integrated_course_id' => $integratedCourseId,
 
           'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_date'))) : null,
           'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d H:i:s', strtotime($request->input('end_date'))) : null,
@@ -597,10 +601,11 @@ class CourseContainExamSetupController extends Controller
   	//return view(theme_admin.'.course_quiz.create',$this->data);
   }
 
-  public function createAssignment(Request $request){
+  public function createAssignment(Request $request, $type=NULL, $cid=NULL, $lid=NULL){
+    // dd($cid);
     $slug = $request->segments();
     if($request->isMethod('post')) {
-      //dd($request->all());
+      // dd($request->all());
       $validator = Validator::make($request->all(), [
         'course_id' => 'required',
         'exam_template_type' => 'required',
@@ -611,6 +616,7 @@ class CourseContainExamSetupController extends Controller
         'publish_date' => 'required',
         'end_date' => 'required',
       ]);
+      // dd($request->all());
       
       $publishDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('publish_date'));
       $endDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('end_date'));
@@ -683,6 +689,7 @@ class CourseContainExamSetupController extends Controller
         //dd($publish_time);
 
         $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
+        $integratedCourseId = $request->input('is_graded_exam') === 'y' ? $cid : NULL;
 
     		$examConfigurationData = [
     			'examination_name_id'=>$request->input('examination_name_id'),
@@ -705,7 +712,7 @@ class CourseContainExamSetupController extends Controller
 
           'total_marks'=>$request->input('total_marks'),
           // 'integrated_course_id'=>NULL,
-          'integrated_course_id' => (in_array($request->input('exam_type'), ['q', 'a'])), //as discussed with satyajit da, Amit da this will be nullable in future. and need to modify grading scheme SP
+          'integrated_course_id' => $integratedCourseId, //as discussed with satyajit da, Amit da this will be nullable in future. and need to modify grading scheme SP
 
           'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_date'))) : null,
           'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d H:i:s', strtotime($request->input('end_date'))) : null,
@@ -873,6 +880,7 @@ class CourseContainExamSetupController extends Controller
  
   public function edit(Request $request,$examination_id = null,$cid = null,$lid = null)
   {
+    // dd($cid);
     $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.publish_date','ec.end_date','ec.submission_type','ec.attachment_allow_for_subjective_exam','ec.is_graded_exam')->find($examination_id);
 
     //dd($this->data['per_info']);
@@ -964,7 +972,8 @@ class CourseContainExamSetupController extends Controller
       DB::beginTransaction();
       try {
 
-
+        $integratedCourseId = $request->input('is_graded_exam') === 'y' ? $cid : NULL;
+        // dd('integratedCourseId =', $integratedCourseId);
         //Set exam configuration data
         $examConfigurationData = [
           'examination_name_id'=>$request->input('examination_name_id'),
@@ -987,7 +996,8 @@ class CourseContainExamSetupController extends Controller
           //'is_template'=>'y',
           'is_graded_exam' => $request->input('is_graded_exam'),
 
-          'total_marks'=>$request->input('total_marks'),          
+          'total_marks'=>$request->input('total_marks'),
+          'integrated_course_id' => $integratedCourseId,          
           //'map_template_id'=>$request->input('template_name'),
           'duration' =>$sum_of_duration,
           'client_id'=>Auth::User()->client_id,
@@ -1153,6 +1163,7 @@ class CourseContainExamSetupController extends Controller
     }
 
     if($this->data['per_info']->exam_type == 'q') {
+      // dd(123);
       $this->data['exam_type_text'] = __('adminstaticword.Quiz');
       return view(theme_admin.'.course_quiz.edit',$this->data);
     } else if($this->data['per_info']->exam_type == 'a') {
@@ -1178,6 +1189,7 @@ class CourseContainExamSetupController extends Controller
         }
       }
       //dd($this->data['examination_configuration_details']);
+      $this->data['cid'] = $cid;
       return view(theme_admin.'.course_quiz.edit-assignment',$this->data);
     }
     
@@ -1185,6 +1197,7 @@ class CourseContainExamSetupController extends Controller
 
 
   public function assignmentEdit(Request $request,$examination_id = null,$cid = null,$lid = null){
+    // dd($cid);
     
     $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.publish_date','ec.end_date','ec.submission_type')->find($examination_id);
 
@@ -1268,7 +1281,7 @@ class CourseContainExamSetupController extends Controller
       DB::beginTransaction();
       try {
 
-
+        $integratedCourseId = $request->input('is_graded_exam') === 'y' ? $cid : NULL;
         //Set exam configuration data
         $examConfigurationData = [
           'examination_name_id'=>$request->input('examination_name_id'),
@@ -1291,6 +1304,7 @@ class CourseContainExamSetupController extends Controller
 
 
           'total_marks'=>$request->input('total_marks'),
+          'integrated_course_id' => $integratedCourseId,
           
           //'map_template_id'=>$request->input('template_name'),
           'duration' =>$sum_of_duration,

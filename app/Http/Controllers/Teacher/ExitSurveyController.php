@@ -406,7 +406,7 @@ public function settings(Request $request, $id)
 
     
     public function view_response(Request $request, $id)
-    {
+{
         if(!permissionCheck(['teacher_view_exit_survey_response','All Permission'])){
             return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
         }

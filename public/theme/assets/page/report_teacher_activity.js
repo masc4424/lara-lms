@@ -175,4 +175,44 @@ $(function () {
   } else if($('#term_id').val()) {
     $('#term_id').change()
   }
+
+  $(document).ready(function () {
+    $('#teacher_id').change(function () {
+      var teacher_id = $(this).val();
+
+      if (teacher_id) {
+          $.ajax({
+            url: lessonPlanVars.fetchUrl,
+            type: "GET",
+            data: {
+              teacher_id: teacher_id,
+              term_id: lessonPlanVars.term_id,
+              course_id: lessonPlanVars.course_id
+            },
+            success: function(response) {
+              if (response.success) {
+                  var table = $('.datatables-basic').DataTable();
+                  table.clear();
+                  var newData = [];
+                  $.each(response.lesson_plans_list.details, function(index, plan) {
+                      newData.push([
+                          plan.lessonplan_name,
+                          plan.planned_on,
+                          plan.completed_on,
+                          `<span class="btn ${plan.btn_class}">${plan.status}</span>`
+                      ]);
+                  });
+                  table.rows.add(newData).draw();
+              } else {
+                  alert('Failed to fetch lesson plan');
+              }
+          },
+          error: function() {
+              alert('An error occurred while fetching lesson plan.');
+          }
+        });
+      }
+    });
+  });
+
 });
