@@ -180,7 +180,7 @@ class MyClassController extends Controller
                       $html = '<div class="d-flex">
                                   <span class="btn btn-secondary me-2 disabled">Join</span>';
                   
-                      if (permissionCheck(['under_development', 'All Permission'])) {
+                      if (permissionCheck(['student_view_lesson_plan', 'All Permission'])) {
                           $html .= $hasLessonPlan
                               ? '<a class="align-items-center bg-label-primary btn btn-sm d-flex h-auto rounded-circle w-25 waves-effect" 
                                       href="' . $lesson_plan_route . '" 
