@@ -1,9 +1,7 @@
 -- Exam Modification:
--- Note: Exam old need to be migrated.
+-- Note: Exam old data need to be migrated.
 /*
 Exam resctucture:
-Online Examination - (Admin, Teacher, Student) - done
-
 */
 
 
