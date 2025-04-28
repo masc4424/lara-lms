@@ -56,7 +56,7 @@
           @if(isset($row->user_type) && $row->user_type=='s')
           <li class="nav-item me-2" role="presentation">
             <a class="nav-link" 
-              href="javascript:void(0);" 
+              href="{{route('user.student_program_details')}}" 
               aria-selected="true" 
               tabindex="-1">
               <i class="tf-icons ti ti-stack-2 ti-xs me-1"></i>
