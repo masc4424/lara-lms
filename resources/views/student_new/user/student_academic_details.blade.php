@@ -569,11 +569,12 @@
       </div>
     </div>
     @else
-    <div class="row">
-      <div class="col-md-12 col-xs-12">
-        <p class="text-center mt-5">
-          No data available
-        </p>
+    <div class="row card">
+      <div class="col-md-12 col-xs-12">        
+        <div class="text-center mb-1 mt-5">      
+          <img src="{{ asset('images/default/no_slot.png') }}" alt="">
+        </div>
+        <h5 class="text-center mb-5 mt-4">No data available</h5>
       </div>
     </div>
     @endif
