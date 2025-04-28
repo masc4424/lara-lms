@@ -444,7 +444,7 @@ class CourseContainExamSetupController extends Controller
 
           'total_marks'=>$request->input('total_marks'),
           // 'integrated_course_id'=>NULL,
-          'integrated_course_id' => (in_array($request->input('exam_type'), ['q', 'a'])), //as discussed with satyajit da, Amit da this will be nullable in future. and need to modify grading scheme SP
+          'integrated_course_id' => (in_array($request->input('exam_type'), ['q', 'a'])),
 
           'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_date'))) : null,
           'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d H:i:s', strtotime($request->input('end_date'))) : null,
