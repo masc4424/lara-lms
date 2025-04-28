@@ -9,6 +9,31 @@ $(function () {
 
   if ($(dt_basic_table).length) {
     var btnCancelUrl = $(dt_basic_table).data('cancel-button');
+    
+    var buttonConfig = [];
+    
+    if ($(dt_basic_table).find('tbody tr').length > 0) {
+      buttonConfig = [
+        {
+          className: 'btn btn-label-danger me-2',
+          text: 'Cancel',
+          action: function () {
+            window.location.href = btnCancelUrl;
+          }
+        },
+        {
+          className: 'btn btn-primary',
+          text: 'Save',
+          attr: {
+            type: 'submit'
+          },
+          action: function () {
+            $('#validation-form-1').submit();
+          }
+        }
+      ];
+    }
+    
     dt_basic = dt_basic_table.DataTable({
       order: [[1, 'desc']],
       scrollY: false,
@@ -22,32 +47,11 @@ $(function () {
         searchPlaceholder: "Search student here",
       },
       searching: true,
-      paging:false,
-      ordering:false,
-      // fixedColumns: {
-      //   leftColumns: 3
-      // },
-      buttons: [
-        {
-          className: 'btn btn-label-danger me-2',
-          text: 'Cancel',
-          action: function () {
-            window.location.href = btnCancelUrl;
-          }
-        },
-        {
-          className: 'btn btn-primary',
-          text: 'Save',
-          attr: {
-            type: 'submit' // Optional — more for semantics if form is present
-          },
-          action: function () {
-            $('#validation-form-1').submit(); // This submits the form
-          }
-        }
-      ]
+      paging: false,
+      ordering: false,
+      buttons: buttonConfig  
     });
-  }  
+  } 
 
   loadSelect2();
 
