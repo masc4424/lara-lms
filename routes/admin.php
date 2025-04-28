@@ -1388,6 +1388,9 @@ Route::middleware(['ip_block'])->group(function () {
                     Route::any('/teacher-activity/course-performance','ReportsContoller@teacher_activity_course_performance')->name('reports.teacher_activity_course_performance');
                     Route::any('/teacher-activity/course-progress','ReportsContoller@teacher_activity_course_progress')->name('reports.teacher_activity_course_progress');
                     Route::any('/teacher-activity/lession-plan/{user_id}/{term_id}/{course_id}','ReportsContoller@teacher_activity_lession_plan')->name('reports.teacher_activity_lession_plan');
+                    Route::get('/ajax/teacher-lesson-plan', 'ReportsContoller@ajaxTeacherLessonPlan')->name('ajax.teacher.lessonplan');
+
+
 
 
                     Route::any('/course-students','ReportsContoller@course_students')->name('reports.course_students');
