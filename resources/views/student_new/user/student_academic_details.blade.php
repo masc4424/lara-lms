@@ -459,7 +459,7 @@
               </div>
               <div class="col-md-4">
                <div class="text-secondary" style="font-size:9px;">PERCENTAGE</div>
-                <div class="fs-tiny fw-bold">{{ $profileData->percentage_class_10 ?? '-' }}%</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->percentage_class_10 != '' ? $profileData->percentage_class_10.'%' : '--' }}</div>
               </div>
             </div>
 
@@ -477,7 +477,7 @@
               </div>
               <div class="col-md-4">
                <div class="text-secondary" style="font-size:9px;">PERCENTAGE</div>
-                <div class="fs-tiny fw-bold">{{ $profileData->percentage_class_12 ?? '-' }}%</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->percentage_class_12 != '' ? $profileData->percentage_class_12.'%' : '--' }}</div>
               </div>
             </div>
 
@@ -495,7 +495,7 @@
               </div>
               <div class="col-md-4">
                <div class="text-secondary" style="font-size:9px;">PERCENTAGE</div>
-                <div class="fs-tiny fw-bold">{{ $profileData->percentage_diploma ?? '-' }}%</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->percentage_diploma != '' ? $profileData->percentage_diploma.'%' : '--' }}</div>
               </div>
             </div>
 
@@ -513,7 +513,7 @@
               </div>
               <div class="col-md-4">
                <div class="text-secondary" style="font-size:9px;">PERCENTAGE</div>
-                <div class="fs-tiny fw-bold">{{ $profileData->percentage_ug ?? '-' }}%</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->percentage_ug != '' ? $profileData->percentage_ug.'%' : '--' }}</div>
               </div>
             </div>
           </div>
