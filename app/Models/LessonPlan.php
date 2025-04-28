@@ -785,9 +785,16 @@ class LessonPlan extends Model
 
                 $result_raw = DB::select($sql, [$userId, $termId, $courseId]);
 
+                if (empty($result_raw)) {
+                    return [
+                        'course_name' => '',
+                        'details' => [],
+                    ];
+                }
 
-        $courseName = $result_raw[0]->course_name;
-        $details = collect($result_raw)->map(function ($row) {
+
+            $courseName = $result_raw[0]->course_name;
+            $details = collect($result_raw)->map(function ($row) {
 
             $status = 'Not Added';
             $btnClass = 'btn-sm btn-label-danger';

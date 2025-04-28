@@ -2998,4 +2998,26 @@ ON
         return view(view_admin . '.reports.teacher_activity_lession_plan', $this->data);
     }
 
+    public function ajaxTeacherLessonPlan(Request $request)
+    {
+        $teacher_id = $request->teacher_id;
+        $term_id = $request->term_id;
+        $course_id = $request->course_id;
+
+        if ($teacher_id && $term_id && $course_id) {
+            $lessonPlans = LessonPlan::teacher_report_lesson_plan($teacher_id, $term_id, $course_id);
+
+            return response()->json([
+                'success' => true,
+                'lesson_plans_list' => $lessonPlans,
+            ]);
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Invalid Data'
+        ]);
+    }
+
+
 }
