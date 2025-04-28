@@ -97,7 +97,7 @@
               aria-selected="true" 
               tabindex="-1">
               <i class="tf-icons me-1"></i>
-              {{ __('adminstaticword.Academic') }} {{ __('adminstaticword.Details') }}
+              {{ __('adminstaticword.Basic') }} {{ __('adminstaticword.Information') }}
             </a>
           </li>
           @endif

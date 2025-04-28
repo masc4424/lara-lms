@@ -408,6 +408,10 @@ Route::middleware(['ip_block'])->group(function () {
 
                 Route::post('delete_course/{id}','StudentController@delete_course')->name('student.course_details.delete');
 
+
+                Route::any('basic_information/{id}','StudentController@basic_information')->name('student.basic_information');
+                
+
                 });
 
 
