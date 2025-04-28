@@ -109,43 +109,43 @@
           <div id="collapsePersonalInfo" class="accordion-collapse collapse show" aria-labelledby="headingPersonalInfo" data-bs-parent="  #personalInfoAccordion">
             <div class="accordion-body">
               <!-- Basic Identity -->
-              <h5 class="ms-4 mb-3">Basic Identity</h5>
+              <h5 class="ms-3 mb-3">Basic Identity</h5>
               <div class="row mb-3 ms-2">
                 <div class="col-md-4">
-                  <div class="text-secondary">NAME</div>
-                  <div class="fw-bold">{{ $profileData->name }}</div>
+                 <div class="text-secondary" style="font-size:9px;">NAME</div>
+                  <div class="fs-tiny fw-bold">{{ $profileData->name ?? '-' }}</div>
                 </div>
                 <div class="col-md-4">
-                  <div class="text-secondary">DATE OF BIRTH</div>
-                  <div class="fw-bold">
-                    {{$profileData->dob}}
+                 <div class="text-secondary" style="font-size:9px;">DATE OF BIRTH</div>
+                  <div class="fs-tiny fw-bold">
+                    {{$profileData->dob ?? '-' }}
                   {{--!  {{ \Carbon\Carbon::parse($profileData->dob)->format('jS \of F, Y') ?? '-' }} !--}}</div>
                 </div>
                 <div class="col-md-4">
-                  <div class="text-secondary">GENDER</div>
-                  <div class="fw-bold">{{ $profileData->gender_name }}</div>
+                 <div class="text-secondary" style="font-size:9px;">GENDER</div>
+                  <div class="fs-tiny fw-bold">{{ $profileData->gender_name ?? '-' }}</div>
                 </div>
               </div>
 
               <div class="row mb-3 ms-2">
                 <div class="col-md-4">
-                  <div class="text-secondary">NATIONALITY</div>
-                  <div class="fw-bold">{{ $profileData->nationality_name }}</div>
+                 <div class="text-secondary" style="font-size:9px;">NATIONALITY</div>
+                  <div class="fs-tiny fw-bold">{{ $profileData->nationality_name ?? '-' }}</div>
                 </div>
                 <div class="col-md-4">
-                  <div class="text-secondary">RELIGION</div>
-                  <div class="fw-bold">{{ $profileData->religion_name }}</div>
+                 <div class="text-secondary" style="font-size:9px;">RELIGION</div>
+                  <div class="fs-tiny fw-bold">{{ $profileData->religion_name ?? '-' }}</div>
                 </div>
                 <div class="col-md-4">
-                  <div class="text-secondary">BLOOD GROUP</div>
-                  <div class="fw-bold">{{ $profileData->blood_group }}</div>
+                 <div class="text-secondary" style="font-size:9px;">BLOOD GROUP</div>
+                  <div class="fs-tiny fw-bold">{{ $profileData->blood_group ?? '-' }}</div>
                 </div>
               </div>
 
               <div class="row mb-3 ms-2">
                 <div class="col-md-4">
-                  <div class="text-secondary">AADHAR CARD</div>
-                  <div class="fw-bold">{{ $profileData->aadhar_card_no }}</div>
+                 <div class="text-secondary" style="font-size:9px;">AADHAR CARD</div>
+                  <div class="fs-tiny fw-bold">{{ $profileData->aadhar_card_no ?? '-' }}</div>
                 </div>
               </div>
 
@@ -155,16 +155,16 @@
               <h5 class="ms-3 mb-3">Caste & Reservation</h5>
               <div class="row mb-3 ms-2">
                 <div class="col-md-4">
-                  <div class="text-secondary">CASTE</div>
-                  <div class="fw-bold">{{ $profileData->caste_name }}</div>
+                 <div class="text-secondary" style="font-size:9px;">CASTE</div>
+                  <div class="fs-tiny fw-bold">{{ $profileData->caste_name ?? '-' }}</div>
                 </div>
                 <div class="col-md-4">
-                  <div class="text-secondary">PWD</div>
-                  <div class="fw-bold">{{$profileData->pwd}} {{--! {{ $profileData->pwd_status == 'y' ? 'Yes ('.($profileData->disability_name ?? '').')' : 'No' }} --}}</div>
+                 <div class="text-secondary" style="font-size:9px;">PWD</div>
+                  <div class="fs-tiny fw-bold">{{$profileData->pwd ?? '-' }} {{--! {{ $profileData->pwd_status == 'y' ? 'Yes ('.($profileData->disability_name ?? '').')' : 'No' }} --}}</div>
                 </div>
                 <div class="col-md-4">
-                  <div class="text-secondary">LATERAL ENTRY</div>
-                  <div class="fw-bold">{{ $profileData->lateral_entry }}{{--!{{ $profileData->lateral_entry == 'y' ? 'Yes' : 'No' }} --}}</div>
+                 <div class="text-secondary" style="font-size:9px;">LATERAL ENTRY</div>
+                  <div class="fs-tiny fw-bold">{{ $profileData->lateral_entry ?? '-' }}{{--!{{ $profileData->lateral_entry == 'y' ? 'Yes' : 'No' }} --}}</div>
                 </div>
               </div>
             </div>
@@ -188,12 +188,12 @@
             <h5 class="ms-3 mb-3">Contact</h5>
             <div class="row mb-4 ms-2">
               <div class="col-md-4">
-                <div class="text-secondary">MOBILE</div>
-                <div class="fw-bold">{{ $profileData->mobile }}</div>
+               <div class="text-secondary" style="font-size:9px;">MOBILE</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->mobile ?? '-' }}</div>
               </div>
               <div class="col-md-4">
-                <div class="text-secondary">EMAIL</div>
-                <div class="fw-bold">{{ $profileData->email }}</div>
+               <div class="text-secondary" style="font-size:9px;">EMAIL</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->email ?? '-' }}</div>
               </div>
             </div>
 
@@ -202,38 +202,38 @@
             <h5 class="ms-3 mb-3">Guardian Details</h5>
             <div class="row mb-3 ms-2">
               <div class="col-md-4">
-                <div class="text-secondary">FATHER'S NAME</div>
-                <div class="fw-bold">{{ $profileData->fathers_name }}</div>
+               <div class="text-secondary" style="font-size:9px;">FATHER'S NAME</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->fathers_name ?? '-' }}</div>
               </div>
               <div class="col-md-4">
-                <div class="text-secondary">FATHER'S OCCUPATION</div>
-                <div class="fw-bold">{{ $profileData->fathers_occupation }}</div>
-              </div>
-            </div>
-
-            <div class="row mb-3 ms-2">
-              <div class="col-md-4">
-                <div class="text-secondary">MOTHER'S NAME</div>
-                <div class="fw-bold">{{ $profileData->mothers_name }}</div>
-              </div>
-              <div class="col-md-4">
-                <div class="text-secondary">MOTHER'S OCCUPATION</div>
-                <div class="fw-bold">{{ $profileData->mothers_occupation }}</div>
+               <div class="text-secondary" style="font-size:9px;">FATHER'S OCCUPATION</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->fathers_occupation ?? '-' }}</div>
               </div>
             </div>
 
             <div class="row mb-3 ms-2">
               <div class="col-md-4">
-                <div class="text-secondary">PARENT'S NAME</div>
-                <div class="fw-bold">{{ $profileData->parents_name }}</div>
+               <div class="text-secondary" style="font-size:9px;">MOTHER'S NAME</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->mothers_name ?? '-' }}</div>
               </div>
               <div class="col-md-4">
-                <div class="text-secondary">PARENT'S MOBILE</div>
-                <div class="fw-bold">{{ $profileData->parents_mobile }}</div>
+               <div class="text-secondary" style="font-size:9px;">MOTHER'S OCCUPATION</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->mothers_occupation ?? '-' }}</div>
+              </div>
+            </div>
+
+            <div class="row mb-3 ms-2">
+              <div class="col-md-4">
+               <div class="text-secondary" style="font-size:9px;">PARENT'S NAME</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->parents_name ?? '-' }}</div>
               </div>
               <div class="col-md-4">
-                <div class="text-secondary">PARENT'S EMAIL</div>
-                <div class="fw-bold">{{ $profileData->parents_email }}</div>
+               <div class="text-secondary" style="font-size:9px;">PARENT'S MOBILE</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->parents_mobile ?? '-' }}</div>
+              </div>
+              <div class="col-md-3">
+               <div class="text-secondary" style="font-size:9px;">PARENT'S EMAIL</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->parents_email ?? '-' }}</div>
               </div>
             </div>
           </div>
@@ -255,36 +255,36 @@
             <h5 class="mb-3 ms-3">Permanent</h5>
             <div class="row mb-4 ms-2">
               <div class="col-md-12">
-                <div class="text-secondary">FULL ADDRESS</div>
-                <div class="fw-bold">{{ $profileData->perm_address }}</div>
+               <div class="text-secondary" style="font-size:9px;">FULL ADDRESS</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->perm_address ?? '-' }}</div>
               </div>
             </div>
             <div class="row mb-4 ms-2">
               <div class="col-md-4">
-                <div class="text-secondary">DISTRICT</div>
-                <div class="fw-bold">{{ $profileData->perm_district }}</div>
+               <div class="text-secondary" style="font-size:9px;">DISTRICT</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->perm_district ?? '-' }}</div>
               </div>
               <div class="col-md-4">
-                <div class="text-secondary">PO</div>
-                <div class="fw-bold">{{ $profileData->perm_po }}</div>
+               <div class="text-secondary" style="font-size:9px;">PO</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->perm_po ?? '-' }}</div>
               </div>
               <div class="col-md-4">
-                <div class="text-secondary">PS</div>
-                <div class="fw-bold">{{ $profileData->perm_ps }}</div>
+               <div class="text-secondary" style="font-size:9px;">PS</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->perm_ps ?? '-' }}</div>
               </div>
             </div>
             <div class="row mb-4 ms-2">
               <div class="col-md-4">
-                <div class="text-secondary">PINCODE</div>
-                <div class="fw-bold">{{ $profileData->perm_pincode }}</div>
+               <div class="text-secondary" style="font-size:9px;">PINCODE</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->perm_pincode ?? '-' }}</div>
               </div>
               <div class="col-md-4">
-                <div class="text-secondary">COUNTRY</div>
-                <div class="fw-bold">{{ $profileData->perm_country_name }}</div>
+               <div class="text-secondary" style="font-size:9px;">COUNTRY</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->perm_country_name ?? '-' }}</div>
               </div>
               <div class="col-md-4">
-                <div class="text-secondary">STATE</div>
-                <div class="fw-bold">{{ $profileData->perm_state }}</div>
+               <div class="text-secondary" style="font-size:9px;">STATE</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->perm_state ?? '-' }}</div>
               </div>
             </div>
 
@@ -293,36 +293,36 @@
             <h5 class="mb-3 ms-3">Mailing</h5>
              <div class="row mb-4 ms-2">
               <div class="col-md-12">
-                <div class="text-secondary">FULL ADDRESS</div>
-                <div class="fw-bold">{{ $profileData->mail_address }}</div>
+               <div class="text-secondary" style="font-size:9px;">FULL ADDRESS</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->mail_address ?? '-' }}</div>
               </div>
             </div>
             <div class="row mb-4 ms-2">
               <div class="col-md-4">
-                <div class="text-secondary">DISTRICT</div>
-                <div class="fw-bold">{{ $profileData->mail_district }}</div>
+               <div class="text-secondary" style="font-size:9px;">DISTRICT</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->mail_district ?? '-' }}</div>
               </div>
               <div class="col-md-4">
-                <div class="text-secondary">PO</div>
-                <div class="fw-bold">{{ $profileData->mail_po }}</div>
+               <div class="text-secondary" style="font-size:9px;">PO</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->mail_po ?? '-' }}</div>
               </div>
               <div class="col-md-4">
-                <div class="text-secondary">PS</div>
-                <div class="fw-bold">{{ $profileData->mail_ps }}</div>
+               <div class="text-secondary" style="font-size:9px;">PS</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->mail_ps ?? '-' }}</div>
               </div>
             </div>
             <div class="row mb-4 ms-2">
               <div class="col-md-4">
-                <div class="text-secondary">PINCODE</div>
-                <div class="fw-bold">{{ $profileData->mail_pincode }}</div>
+               <div class="text-secondary" style="font-size:9px;">PINCODE</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->mail_pincode ?? '-' }}</div>
               </div>
               <div class="col-md-4">
-                <div class="text-secondary">COUNTRY</div>
-                <div class="fw-bold">{{ $profileData->mail_country_name }}</div>
+               <div class="text-secondary" style="font-size:9px;">COUNTRY</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->mail_country_name ?? '-' }}</div>
               </div>
               <div class="col-md-4">
-                <div class="text-secondary">STATE</div>
-                <div class="fw-bold">{{ $profileData->mail_state }}</div>
+               <div class="text-secondary" style="font-size:9px;">STATE</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->mail_state ?? '-' }}</div>
               </div>
             </div>
           </div>
@@ -344,57 +344,57 @@
             <h5 class="mb-3 ms-3">Course & University Details</h5>
             <div class="row mb-4 ms-2">
               <div class="col-md-4">
-                <div class="text-secondary">COURSE NAME</div>
-                <div class="fw-bold">{{ $profileData->course_name }}</div>
+               <div class="text-secondary" style="font-size:9px;">COURSE NAME</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->course_name ?? '-' }}</div>
               </div>
               <div class="col-md-4">
-                <div class="text-secondary">CORE SUBJECT</div>
-                <div class="fw-bold">{{ $profileData->core_subject_name }}</div>
+               <div class="text-secondary" style="font-size:9px;">CORE SUBJECT</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->core_subject_name ?? '-' }}</div>
               </div>
               <div class="col-md-4">
-                <div class="text-secondary">SEMESTER</div>
-                <div class="fw-bold">Semester {{ $profileData->semester }}</div>
-              </div>
-            </div>
-
-            <div class="row mb-4 ms-2">
-              <div class="col-md-4">
-                <div class="text-secondary">ALLOTTED BRANCH</div>
-                <div class="fw-bold">{{ $profileData->allotted_branch }}</div>
-              </div>
-              <div class="col-md-4">
-                <div class="text-secondary">MAKAUT REGISTERED</div>
-                <div class="fw-bold">{{ $profileData->makaut_registered }}</div>
-              </div>
-              <div class="col-md-4">
-                <div class="text-secondary">REGISTRATION NO</div>
-                <div class="fw-bold">{{ $profileData->registratio_no }}</div>
+               <div class="text-secondary" style="font-size:9px;">SEMESTER</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->semester ?? '-' }}</div>
               </div>
             </div>
 
             <div class="row mb-4 ms-2">
               <div class="col-md-4">
-                <div class="text-secondary">OTHER UNIVERSITY NAME</div>
-                <div class="fw-bold">{{ $profileData->other_university_name }}</div>
+               <div class="text-secondary" style="font-size:9px;">ALLOTTED BRANCH</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->allotted_branch ?? '-' }}</div>
               </div>
               <div class="col-md-4">
-                <div class="text-secondary">UNIVERSITY ROLL NO.</div>
-                <div class="fw-bold">{{ $profileData->university_roll_no }}</div>
+               <div class="text-secondary" style="font-size:9px;">MAKAUT REGISTERED</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->makaut_registered ?? '-' }}</div>
               </div>
               <div class="col-md-4">
-                <div class="text-secondary">CLASS ROLL NO.</div>
-                <div class="fw-bold">{{ $profileData->class_roll_no }}</div>
+               <div class="text-secondary" style="font-size:9px;">REGISTRATION NO</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->registratio_no ?? '-' }}</div>
               </div>
             </div>
 
             <div class="row mb-4 ms-2">
               <div class="col-md-4">
-                <div class="text-secondary">ENROLEMENT NO.</div>
-                <div class="fw-bold">{{ $profileData->enrollment_no }}</div>
+               <div class="text-secondary" style="font-size:9px;">OTHER UNIVERSITY NAME</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->other_university_name ?? '-' }}</div>
               </div>
               <div class="col-md-4">
-                <div class="text-secondary">CLASS ROLL YEAR</div>
-                <div class="fw-bold">{{ $profileData->class_roll_year }}</div>
+               <div class="text-secondary" style="font-size:9px;">UNIVERSITY ROLL NO.</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->university_roll_no ?? '-' }}</div>
+              </div>
+              <div class="col-md-4">
+               <div class="text-secondary" style="font-size:9px;">CLASS ROLL NO.</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->class_roll_no ?? '-' }}</div>
+              </div>
+            </div>
+
+            <div class="row mb-4 ms-2">
+              <div class="col-md-4">
+               <div class="text-secondary" style="font-size:9px;">ENROLEMENT NO.</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->enrollment_no ?? '-' }}</div>
+              </div>
+              <div class="col-md-4">
+               <div class="text-secondary" style="font-size:9px;">CLASS ROLL YEAR</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->class_roll_year ?? '-' }}</div>
               </div>
             </div>
 
@@ -404,31 +404,31 @@
             <h5 class="mb-3 ms-3">Application Details</h5>
             <div class="row mb-4 ms-2">
               <div class="col-md-4">
-                <div class="text-secondary">APPLICATION ID</div>
-                <div class="fw-bold">{{ $profileData->application_id }}</div>
+               <div class="text-secondary" style="font-size:9px;">APPLICATION ID</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->application_id ?? '-' }}</div>
               </div>
               <div class="col-md-4">
-                <div class="text-secondary">APPROVED ?</div>
-                <div class="fw-bold">{{$profileData->is_approved}}{{--! {{ $profileData->is_approved == 'y' ? 'Yes' : 'No' }} !--}}</div>
+               <div class="text-secondary" style="font-size:9px;">APPROVED ?</div>
+                <div class="fs-tiny fw-bold">{{$profileData->is_approved ?? '-' }}{{--! {{ $profileData->is_approved == 'y' ? 'Yes' : 'No' }} !--}}</div>
               </div>
               <div class="col-md-4">
-                <div class="text-secondary">FORM SUBMITTED</div>
-                <div class="fw-bold">{{ $profileData->is_form_submitted}}{{--!{{ $profileData->is_form_submitted == 'y' ? 'Yes' : 'No' }} !--}}</div>
+               <div class="text-secondary" style="font-size:9px;">FORM SUBMITTED</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->is_form_submitted?? '-' }}{{--!{{ $profileData->is_form_submitted == 'y' ? 'Yes' : 'No' }} !--}}</div>
               </div>
             </div>
 
             <div class="row mb-4 ms-2">
               <div class="col-md-4">
-                <div class="text-secondary">ENTRANCE EXAM</div>
-                <div class="fw-bold">{{ $profileData->entrance_exam }}</div>
+               <div class="text-secondary" style="font-size:9px;">ENTRANCE EXAM</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->entrance_exam ?? '-' }}</div>
               </div>
               <div class="col-md-4">
-                <div class="text-secondary">RANK</div>
-                <div class="fw-bold">{{ $profileData->rank }}</div>
+               <div class="text-secondary" style="font-size:9px;">RANK</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->rank ?? '-' }}</div>
               </div>
               <div class="col-md-4">
-                <div class="text-secondary">HS REGN NO.</div>
-                <div class="fw-bold">{{ $profileData->hs_regn_no }}</div>
+               <div class="text-secondary" style="font-size:9px;">HS REGN NO.</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->hs_regn_no ?? '-' }}</div>
               </div>
             </div>
           </div>
@@ -450,16 +450,16 @@
             <h5 class="mb-3 ms-3">Class 10</h5>
             <div class="row mb-4 ms-2">
               <div class="col-md-4">
-                <div class="text-secondary">TOTAL MARKS</div>
-                <div class="fw-bold">{{ $profileData->total_marks_class_10 }}</div>
+               <div class="text-secondary" style="font-size:9px;">TOTAL MARKS</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->total_marks_class_10 ?? '-' }}</div>
               </div>
               <div class="col-md-4">
-                <div class="text-secondary">MARKS OBTAINED</div>
-                <div class="fw-bold">{{ $profileData->marks_obtained_class_10 }}</div>
+               <div class="text-secondary" style="font-size:9px;">MARKS OBTAINED</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->marks_obtained_class_10 ?? '-' }}</div>
               </div>
               <div class="col-md-4">
-                <div class="text-secondary">PERCENTAGE</div>
-                <div class="fw-bold">{{ $profileData->percentage_class_10 }}%</div>
+               <div class="text-secondary" style="font-size:9px;">PERCENTAGE</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->percentage_class_10 ?? '-' }}%</div>
               </div>
             </div>
 
@@ -468,16 +468,16 @@
             <h5 class="mb-3 ms-3">Class 10+2</h5>
             <div class="row mb-4 ms-2">
               <div class="col-md-4">
-                <div class="text-secondary">TOTAL MARKS</div>
-                <div class="fw-bold">{{ $profileData->total_marks_class_12 }}</div>
+               <div class="text-secondary" style="font-size:9px;">TOTAL MARKS</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->total_marks_class_12 ?? '-' }}</div>
               </div>
               <div class="col-md-4">
-                <div class="text-secondary">MARKS OBTAINED</div>
-                <div class="fw-bold">{{ $profileData->marks_obtained_class_12 }}</div>
+               <div class="text-secondary" style="font-size:9px;">MARKS OBTAINED</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->marks_obtained_class_12 ?? '-' }}</div>
               </div>
               <div class="col-md-4">
-                <div class="text-secondary">PERCENTAGE</div>
-                <div class="fw-bold">{{ $profileData->percentage_class_12 }}%</div>
+               <div class="text-secondary" style="font-size:9px;">PERCENTAGE</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->percentage_class_12 ?? '-' }}%</div>
               </div>
             </div>
 
@@ -486,16 +486,16 @@
             <h5 class="mb-3 ms-3">Diploma</h5>
             <div class="row mb-4 ms-2">
               <div class="col-md-4">
-                <div class="text-secondary">TOTAL MARKS</div>
-                <div class="fw-bold">{{ $profileData->total_marks_diploma }}</div>
+               <div class="text-secondary" style="font-size:9px;">TOTAL MARKS</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->total_marks_diploma ?? '-' }}</div>
               </div>
               <div class="col-md-4">
-                <div class="text-secondary">MARKS OBTAINED</div>
-                <div class="fw-bold">{{ $profileData->marks_obtained_diploma }}</div>
+               <div class="text-secondary" style="font-size:9px;">MARKS OBTAINED</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->marks_obtained_diploma ?? '-' }}</div>
               </div>
               <div class="col-md-4">
-                <div class="text-secondary">PERCENTAGE</div>
-                <div class="fw-bold">{{ $profileData->percentage_diploma }}%</div>
+               <div class="text-secondary" style="font-size:9px;">PERCENTAGE</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->percentage_diploma ?? '-' }}%</div>
               </div>
             </div>
 
@@ -504,16 +504,16 @@
             <h5 class="mb-3 ms-3">Undergraduate</h5>
             <div class="row mb-4 ms-2">
               <div class="col-md-4">
-                <div class="text-secondary">TOTAL MARKS</div>
-                <div class="fw-bold">{{ $profileData->total_marks_ug }}</div>
+               <div class="text-secondary" style="font-size:9px;">TOTAL MARKS</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->total_marks_ug ?? '-' }}</div>
               </div>
               <div class="col-md-4">
-                <div class="text-secondary">MARKS OBTAINED</div>
-                <div class="fw-bold">{{ $profileData->marks_obtained_ug }}</div>
+               <div class="text-secondary" style="font-size:9px;">MARKS OBTAINED</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->marks_obtained_ug ?? '-' }}</div>
               </div>
               <div class="col-md-4">
-                <div class="text-secondary">PERCENTAGE</div>
-                <div class="fw-bold">{{ $profileData->percentage_ug }}%</div>
+               <div class="text-secondary" style="font-size:9px;">PERCENTAGE</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->percentage_ug ?? '-' }}%</div>
               </div>
             </div>
           </div>
@@ -533,8 +533,8 @@
           <div class="accordion-body">
             <div class="row mb-4 ms-2">
               <div class="col-md-4">
-                <div class="text-secondary">FAMILY INCOME</div>
-                <div class="fw-bold">{{ $profileData->family_income }}</div>
+               <div class="text-secondary" style="font-size:9px;">FAMILY INCOME</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->family_income ?? '-' }}</div>
               </div>
             </div>
           </div>
@@ -554,12 +554,12 @@
           <div class="accordion-body">
             <div class="row mb-4 ms-2">
               <div class="col-md-4">
-                <div class="text-secondary">BREAK IN STUDIES</div>
-                <div class="fw-bold">{{ $profileData->breakIn_studies }}</div>
+               <div class="text-secondary" style="font-size:9px;">BREAK IN STUDIES</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->breakIn_studies ?? '-' }}</div>
               </div>
               <div class="col-md-4">
-                <div class="text-secondary">REASON</div>
-                <div class="fw-bold">{{ $profileData->breakIn_studies_reason }}</div>
+               <div class="text-secondary" style="font-size:9px;">REASON</div>
+                <div class="fs-tiny fw-bold">{{ $profileData->breakIn_studies_reason ?? '-' }}</div>
               </div>
             </div>
           </div>
