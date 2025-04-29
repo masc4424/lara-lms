@@ -74,3 +74,17 @@ ALTER TABLE `adm_mst_examination_configuration` ADD `course_survey_id` INT NULL 
 
 
 ALTER TABLE `adm_tran_question_option` ADD `course_survey_answer_id` INT NULL DEFAULT NULL AFTER `question_id`;
+
+
+
+ALTER TABLE `adm_mst_gender` ADD `erp_id` VARCHAR(60) NULL DEFAULT NULL AFTER `updated_at`;
+ALTER TABLE `adm_mst_university_program` ADD `erp_id` VARCHAR(60) NULL DEFAULT NULL AFTER `updated_at`;
+
+ALTER TABLE `adm_trn_term` ADD `erp_id` VARCHAR(60) NULL DEFAULT NULL AFTER 
+
+`updated_at`;ALTER TABLE `adm_mst_program` ADD `erp_id` VARCHAR(60) NULL DEFAULT NULL AFTER `updated_at`;
+
+ALTER TABLE `adm_mst_courses` ADD `erp_id` VARCHAR(60) NULL DEFAULT NULL AFTER `is_deleted`;
+
+
+ALTER TABLE `adm_mst_routine_categories` ADD `erp_id` VARCHAR(60) NULL DEFAULT NULL AFTER `updated_at`;
