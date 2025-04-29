@@ -21,6 +21,11 @@ $(function () {
     };
     loadDT(dt_ajax_table, config);
   }
+  if($('#program_id').val()) {
+    $('#program_id').change()
+  } else if($('#term_id').val()) {
+    $('#term_id').change()
+  }
 
   $(document).on('click', '#search', function() {
     config.data = {

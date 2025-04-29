@@ -322,7 +322,7 @@ class GradeBookController extends Controller
                     'credit' => round($item->credit),
                     'description' => $item->description,
                 ];
-            });
+            })->sortByDesc('credit')->values();
             
             $this->data['gradingData'] = $gradingData;
 
