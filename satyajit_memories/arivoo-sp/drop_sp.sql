@@ -72,3 +72,5 @@ DROP PROCEDURE auto_course_student_grade;
 
 DROP PROCEDURE prepare_exam_through_course_survey;
 
+DROP PROCEDURE lessonplan_routine_assign_teacher_student;
+
