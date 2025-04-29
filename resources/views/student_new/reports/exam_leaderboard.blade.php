@@ -33,7 +33,20 @@
 <form class="row g-2" id="validation-form" method="get" action="{{route('student.reports.exam_leaderboard')}}" enctype="multipart/form-data">
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Select {{__('adminstaticword.Semester')}}">
+      <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="program_id" data-next-url="{{route('ajax.getProgramListByTerm')}}" data-next-value="{{$program_id}}" data-success-next-id="course_id" data-success-next-url="{{route('ajax.course_by_programterm_user')}}" data-success-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Select {{__('adminstaticword.Term')}}">
+        <option value="">{{__('adminstaticword.Term')}}</option>
+        @foreach($terms as $key => $term)
+          <option value="{{$term->term_id}}"
+            @if($term->term_id == $term_id || (!isset($term_id) && $key == 0)) selected @endif>
+            {{$term->term_name}}
+          </option>
+        @endforeach
+      </select>
+    </div>
+  </div>
+  <div class="col-md-2 mb-3">
+    <div class="form-group">
+      <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm_user')}}"  data-allow-clear="true" data-placeholder="Select {{__('adminstaticword.Semester')}}">
         <option value="">{{__('adminstaticword.Programme')}}</option>
         @foreach($programs as $program)
         <option value="{{$program->program_id}}" {{($program->program_id==$program_id) ? 'selected' : ''}}>{{$program->name}}</option>
@@ -41,16 +54,7 @@
       </select>
     </div>
   </div>
-  <div class="col-md-2 mb-3">
-    <div class="form-group">
-      <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Select {{__('adminstaticword.Term')}}">
-        <option value="">{{__('adminstaticword.Term')}}</option>
-        @foreach($terms as $term)
-        <option value="{{$term->term_id}}" {{($term->term_id==$term_id) ? 'selected' : ''}}>{{$term->term_name}}</option>
-        @endforeach
-      </select>
-    </div>
-  </div>
+ 
   <div class="col-md-2 mb-3">
     <div class="form-group">
       <select id="course_id" name="course_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{__('adminstaticword.Course')}}">

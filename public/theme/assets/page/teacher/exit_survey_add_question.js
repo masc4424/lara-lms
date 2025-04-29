@@ -11,14 +11,10 @@ $(document).ready(function() {
     
     function updateQuestionDisplay() {
         var questionItems = $('.question-item');
-        
         questionItems.first().find('.remove-question').hide();
-        
-        // For all other questions, show the remove button
         if (questionItems.length > 1) {
             questionItems.not(':first').find('.remove-question').show();
         }
-        
         questionItems.each(function(index) {
             var i = index + 1;
             $(this).find('label:first').text('Q' + i);
@@ -66,6 +62,7 @@ $(document).ready(function() {
         wrapper.append(html);
         $('.select2').select2();
         updateQuestionDisplay();
+        addSelectValidation();
     });
     
     $(document).on('click', '.remove-question', function() {
@@ -79,19 +76,61 @@ $(document).ready(function() {
         }
     });
     
-    $('#questionForm').on('submit', function(e) {
-        var valid = true;
-        $(this).find('input[name="questions[]"]').each(function() {
-            if ($(this).val().trim() === '') {
-                valid = false;
-                $(this).addClass('is-invalid');
-            } else {
-                $(this).removeClass('is-invalid');
-            }
+    $.validator.addMethod("selectRequired", function(value, element) {
+        return $(element).val() && $(element).val().length > 0;
+    }, "Please select at least one option");
+    
+    function addSelectValidation() {
+        $('select.co-select').each(function(index) {
+            $(this).rules('add', {
+                selectRequired: true,
+                messages: {
+                    selectRequired: "Please select at least one CO"
+                }
+            });
         });
-        if (!valid) {
-            e.preventDefault();
-            alert('Please fill in all questions.');
+    }
+   
+    $('#questionForm').validate({
+        ignore: [], 
+        rules: {
+            'questions[]': {
+                required: true
+            }
+        },
+        messages: {
+            'questions[]': {
+                required: "Please enter question"
+            }
+        },
+        errorElement: 'span',
+        errorPlacement: function(error, element) {
+            error.addClass('invalid-feedback');
+            if (element.hasClass('select2') || element.hasClass('co-select')) {
+                // Place error below the Select2 container
+                var parent = element.closest('.mb-3');
+                error.appendTo(parent);
+            } else {
+                element.closest('.mb-3').append(error);
+            }
+        },
+        highlight: function(element, errorClass, validClass) {
+            $(element).addClass('is-invalid');
+            if ($(element).hasClass('select2') || $(element).hasClass('co-select')) {
+                $(element).next('.select2-container').addClass('is-invalid');
+            }
+        },
+        unhighlight: function(element, errorClass, validClass) {
+            $(element).removeClass('is-invalid');
+            if ($(element).hasClass('select2') || $(element).hasClass('co-select')) {
+                $(element).next('.select2-container').removeClass('is-invalid');
+            }
         }
+    });
+    
+    addSelectValidation();
+    
+    $('select.co-select').on('change', function() {
+        $(this).valid(); 
     });
 });
