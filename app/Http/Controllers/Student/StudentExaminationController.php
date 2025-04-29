@@ -109,12 +109,31 @@ class StudentExaminationController extends Controller
                     return $exam_type;
                 })
                 ->addColumn('schedule', function($row){
+                    if (empty($row->start_time) || empty($row->end_at)) {
+                        return '<span style="font-size: 13px;">Not Scheduled Yet</span>';
+                    }
                     $schedule = '<span style="font-size: 13px;">'.date('d M Y h:iA', strtotime($row->start_time)) ."<br>". date('d M Y h:iA', strtotime($row->end_at)).'</span>';                    
 
                     return $schedule;
                 })
+                // ->addColumn('duration', function($row){               
+                //     $duration = number_format($row->duration).' Min';
+                //     return $duration;
+                // })
                 ->addColumn('duration', function($row){               
-                    $duration = number_format($row->duration).' Min';
+                    $minutes = (int) $row->duration;
+                
+                    if ($minutes >= 60) {
+                        $hours = floor($minutes / 60);
+                        $remainingMinutes = $minutes % 60;
+                        $duration = $hours . ' hr';
+                        if ($remainingMinutes > 0) {
+                            $duration .= ' ' . $remainingMinutes . ' min';
+                        }
+                    } else {
+                        $duration = $minutes . ' min';
+                    }
+                
                     return $duration;
                 })
                 ->addColumn('total_marks', function($row){               

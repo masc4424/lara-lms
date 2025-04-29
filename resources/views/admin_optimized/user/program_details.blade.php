@@ -103,6 +103,14 @@
               {{ __('adminstaticword.Security') }}
             </a>
           </li>
+           <li class="nav-item" role="presentation">
+            <a class="nav-link" 
+              href="{{$route_basic_information}}" 
+              aria-selected="true" 
+              tabindex="-1">
+              {{ __('adminstaticword.Basic') }} {{ __('adminstaticword.Information') }}
+            </a>
+          </li>
         </ul>
       </div>
     </div>

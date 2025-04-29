@@ -343,6 +343,30 @@ class QuestionModel extends Model
 	}
 
 
+	public static function getInfoforevaluation($question_id=null)
+	{
+		$sqlobj = DB::table('adm_tran_question as qtm')
+				
+
+					->leftJoin('adm_mst_question_type as qutype','qutype.question_type_id','qtm.question_type_id')
+					//->leftJoin('adm_mst_question_difficulty as qudiff','qudiff.question_difficulty_id','qtm.question_difficulty_id')
+
+					->select('qtm.*','qutype.name as qutype_name');
+		if($question_id)
+		{
+			$sqlobj = $sqlobj->where('qtm.question_id',$question_id);
+
+			$result =$sqlobj->first();
+		}	
+		else{
+			$result =$sqlobj->orderBy('qtm.question_id','DESC')->get();
+		}
+		
+		
+		return $result;			
+	}
+
+
 
 
 
