@@ -444,6 +444,10 @@ use App\Course;
 
         Route::any('/todayAddQuestion', 'AjaxController@todayAddQuestion')->name('ajax.todayAddQuestion');
         Route::any('/get-Question/{id}', 'AjaxController@getQuestion')->name('ajax.getQuestion');
+
+        Route::any('/get-Question-for-evaluation/{id}', 'AjaxController@getQuestionforevaluation')->name('ajax.getQuestionforevaluation');
+
+
         Route::any('/viewQuestion/{id}', 'AjaxController@viewQuestion')->name('ajax.viewQuestion');
 
         Route::any('/passageView', 'AjaxController@passageView')->name('ajax.passageView');
