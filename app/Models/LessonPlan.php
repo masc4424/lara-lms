@@ -785,9 +785,16 @@ class LessonPlan extends Model
 
                 $result_raw = DB::select($sql, [$userId, $termId, $courseId]);
 
+                if (empty($result_raw)) {
+                    return [
+                        'course_name' => '',
+                        'details' => [],
+                    ];
+                }
 
-        $courseName = $result_raw[0]->course_name;
-        $details = collect($result_raw)->map(function ($row) {
+
+            $courseName = $result_raw[0]->course_name;
+            $details = collect($result_raw)->map(function ($row) {
 
             $status = 'Not Added';
             $btnClass = 'btn-sm btn-label-danger';
@@ -820,9 +827,32 @@ class LessonPlan extends Model
         ]; 
     }
 
+    // public static function markStatusComplete($routine_id)
+    // {
+    //     return DB::update("
+    //         UPDATE adm_mst_routine_lesson_plan_session AS rlps
+    //         JOIN adm_mst_routine_lesson_plan_session AS rlps_ 
+    //             ON rlps_.teacher_lesson_plan_course_session_id = rlps.teacher_lesson_plan_course_session_id
+    //         JOIN adm_tran_routine AS r 
+    //             ON rlps.routine_id = r.routine_id
+    //         JOIN adm_tran_routine_header_section AS rhs 
+    //             ON rhs.routine_header_id = r.routine_header_id
+    //         JOIN (
+    //             SELECT rhs.*
+    //             FROM adm_tran_routine AS r
+    //             JOIN adm_tran_routine_header_section AS rhs 
+    //                 ON rhs.routine_header_id = r.routine_header_id
+    //             WHERE r.routine_id = ?
+    //         ) AS t1 
+    //             ON rhs.section_id = t1.section_id
+    //         SET rlps_.partial_status = 'c'
+    //         WHERE rlps.routine_id = ?        ", [$routine_id, $routine_id]);
+    // }
+
     public static function markStatusComplete($routine_id)
     {
-        return DB::update("
+        // Update partial_status = 'c'
+        DB::update("
             UPDATE adm_mst_routine_lesson_plan_session AS rlps
             JOIN adm_mst_routine_lesson_plan_session AS rlps_ 
                 ON rlps_.teacher_lesson_plan_course_session_id = rlps.teacher_lesson_plan_course_session_id
@@ -839,7 +869,31 @@ class LessonPlan extends Model
             ) AS t1 
                 ON rhs.section_id = t1.section_id
             SET rlps_.partial_status = 'c'
-            WHERE rlps.routine_id = ?        ", [$routine_id, $routine_id]);
+            WHERE rlps.routine_id = ?
+        ", [$routine_id, $routine_id]);
+
+        // Delete the future sessions
+        return DB::delete("
+            DELETE rlps_
+            FROM adm_mst_routine_lesson_plan_session AS rlps
+            JOIN adm_mst_routine_lesson_plan_session AS rlps_ 
+                ON rlps_.teacher_lesson_plan_course_session_id = rlps.teacher_lesson_plan_course_session_id
+            JOIN adm_tran_routine AS r 
+                ON rlps_.routine_id = r.routine_id
+            JOIN adm_tran_routine_header_section AS rhs 
+                ON rhs.routine_header_id = r.routine_header_id
+            JOIN (
+                SELECT rhs.*
+                FROM adm_tran_routine AS r
+                JOIN adm_tran_routine_header_section AS rhs 
+                    ON rhs.routine_header_id = r.routine_header_id
+                WHERE r.routine_id = ?
+            ) AS t1 
+                ON rhs.section_id = t1.section_id
+            WHERE rlps.routine_id = ? 
+            AND r.date > NOW()
+        ", [$routine_id, $routine_id]);
     }
+
 
 }

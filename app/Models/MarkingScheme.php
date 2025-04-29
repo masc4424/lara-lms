@@ -36,7 +36,8 @@ class MarkingScheme extends Model
         $result = $query->get();
 
         if($course_id != null){
-            $marking_scheme_header = DB::select('call active_course_grade_book_info('.$course_id.',0,0)');
+            //$marking_scheme_header = DB::select('call active_course_grade_book_info('.$course_id.',0,0)'); //commented to fix sp bug
+            $marking_scheme_header = DB::select('call active_course_grade_book_info('.$course_id.',0)');
             //dd($marking_scheme_header);
         }
         $assesment = 0; $examCount = 0; $quiz = 0; $rubric = 0;

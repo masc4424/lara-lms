@@ -63,6 +63,7 @@ use App\MediaTypeModel;
 use App\CourseStudentModel;
 use App\Models\PollSettingsModel;
 use App\Models\PollContentModel;
+use App\Models\CourseSurveyHeaderModel;
 use DataTables;
 use Validator;
 use App\UniversityProgramModel;
@@ -137,8 +138,18 @@ class CourseController extends Controller
                             //   if(permissionCheck(['view_co_po','All Permission'])) {
                               $btn.= '<div class="dropdown-divider"></div><a href="'.route('teacher.course.copo', $row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">View CO-PO</a>';
                             //   }
+                           
                             if (permissionCheck(['teacher_create_exit_survey','All Permission'])) {
-                              $btn.= '<div class="dropdown-divider"></div><a href="'.route('teacher.course.exit_survey_create', $row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">Exit survey</a>';
+                                $surveyHeader = CourseSurveyHeaderModel::where('course_id', $row->id)
+                                    ->where('client_id', Auth::User()->client_id)
+                                    ->where('is_active', 'y')
+                                    ->first();
+                                
+                                if ($surveyHeader) {
+                                    $btn .= '<div class="dropdown-divider"></div><a href="'.route('teacher.course.exit_survey_view_response', $surveyHeader->course_survey_header_id).'" class="dropdown-item change-status" data-id="'.$row->id.'">Exit Survey</a>';
+                                } else {
+                                    $btn .= '<div class="dropdown-divider"></div><a href="'.route('teacher.course.exit_survey_create', $row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">Exit Survey</a>';
+                                }
                             }
 
                               $btn.= '<div class="dropdown-divider"></div>
