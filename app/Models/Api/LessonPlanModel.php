@@ -25,7 +25,6 @@ class LessonPlanModel extends Model
         lp.learning_outcome, 
         lp.resource, 
         lpc.co_id, 
-        co.name as co_name, 
         co.co_order, 
         co.description,
         IF(rlps.partial_status, 'p', 'i') as partial_status
@@ -90,8 +89,7 @@ class LessonPlanModel extends Model
         lpu.order_of_units,
         lpu.unit_title,
         lpu.learning_outcome as unit_learning_outcome,
-        lpc.co_id, 
-        co.name as co_name,
+        lpc.co_id,
         co.co_order,
         co.description
       FROM `adm_tran_teacher_lesson_plan_course` AS tlpc
@@ -232,7 +230,7 @@ class LessonPlanModel extends Model
           'unitLearingOutcomes' => (string)$unit->unit_learning_outcome,
           'classOutcomes' => $unitClassOutcomes->map(fn($item) => [
               'id' => (int)$item->co_id,
-              'title' => (string)$item->co_name,
+              'title' => (string)'CO'.$item->co_order,
               'description' => (string)$item->description,
           ])->values(),
           'bloomsTaxonomyLevels' => $unitBTL->map(fn($item) => [
@@ -277,7 +275,7 @@ class LessonPlanModel extends Model
                   ->filter(fn($item) => !is_null($item->co_id))
                   ->map(fn($item) => [
                       'id' => (int)$item->co_id,
-                      'title' => (string)$item->co_name,
+                      'title' => (string)'CO'.$item->co_order,
                       'description' => (string)$item->description,
                   ])->values(),
               'bloomsTaxonomyLevels' => $btlGroup
@@ -331,7 +329,7 @@ class LessonPlanModel extends Model
     // Class Outcomes (without units)
     $coList = collect(DB::select("
         SELECT 
-            lpc.co_id, co.name as co_name, co.co_order, co.description
+            lpc.co_id, co.co_order, co.description
         FROM adm_tran_lesson_plan_cos AS lpc
         LEFT JOIN adm_mst_co AS co ON co.co_id = lpc.co_id
         WHERE lpc.lesson_plan_id = ? AND lpc.lesson_plan_units_id IS NULL
@@ -357,7 +355,7 @@ class LessonPlanModel extends Model
     // Units COs
     $unitsCO = collect(DB::select("
         SELECT 
-            lpc.lesson_plan_units_id, lpc.co_id, co.name as co_name, co.description
+            lpc.lesson_plan_units_id, lpc.co_id, co.co_order, co.description
         FROM adm_tran_lesson_plan_cos AS lpc
         LEFT JOIN adm_mst_co AS co ON co.co_id = lpc.co_id
         WHERE lpc.lesson_plan_id = ? AND lpc.lesson_plan_units_id IS NOT NULL
@@ -411,7 +409,7 @@ class LessonPlanModel extends Model
             'unitLearingOutcomes' => (string) $unit->learning_outcome,
             'classOutcomes' => $unitCOs->map(fn($c) => [
                 'id' => (int)$c->co_id,
-                'title' => (string)$c->co_name,
+                'title' => (string)'CO'.$c->co_order,
                 'description' => (string)$c->description,
             ])->values(),
             'bloomsTaxonomyLevels' => $unitBTLs->map(fn($b) => [
@@ -459,7 +457,7 @@ class LessonPlanModel extends Model
             'resources' => (string)$lessonPlan->resource,
             'classOutcomes' => $coList->map(fn($c) => [
                 'id' => (int)$c->co_id,
-                'title' => (string)$c->co_name,
+                'title' => (string)'CO'.$c->co_order,
                 'description' => (string)$c->description,
             ])->values(),
             'bloomsTaxonomyLevels' => $btlList->map(fn($b) => [

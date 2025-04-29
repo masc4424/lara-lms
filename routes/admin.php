@@ -362,6 +362,7 @@ Route::middleware(['ip_block'])->group(function () {
                 Route::any('edit-profile','UserController@edit_profile')->name('user.edit_profile');
                 Route::any('my-profile','UserController@my_profile')->name('user.my_profile');
                 Route::any('my-security','UserController@my_security')->name('user.my_security');
+                Route::any('student_academic_details','UserController@student_academic_details')->name('user.student_academic_details');
                 Route::any('check-unique-email/{id?}','UserController@check_unique_email')->name('user.check_unique_email');
 
                 Route::any('user-pending-request/{user_type}','UserController@pending_request')->name('user.user-pending-request');
@@ -408,6 +409,10 @@ Route::middleware(['ip_block'])->group(function () {
                 Route::any('/export','StudentController@export')->name('student.export');
 
                 Route::post('delete_course/{id}','StudentController@delete_course')->name('student.course_details.delete');
+
+
+                Route::any('basic_information/{id}','StudentController@basic_information')->name('student.basic_information');
+                
 
                 });
 
@@ -1507,6 +1512,8 @@ Route::middleware(['ip_block'])->group(function () {
                     Route::any('/bulkEdit_student_register/{id}', 'BulkImportContoller@bulkEdit_student_register')->name('bulkimport.bulkEdit_student_register');
 
                     Route::any('/bulkEdit_active_course/{id}', 'BulkImportContoller@bulkEdit_active_course')->name('bulkimport.bulkEdit_active_course');
+
+                    Route::any('/bulkEdit_student_profile_data/{id}', 'BulkImportContoller@bulkEdit_student_profile_data')->name('bulkimport.bulkEdit_student_profile_data');
 
                     Route::any('/blukImporTeacher','BulkImportContoller@blukImporTeacher')->name('bulkimport.blukImporTeacher');
 
