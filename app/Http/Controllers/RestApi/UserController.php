@@ -10,11 +10,19 @@ use Laravel\Passport\Client;
 use DB;
 use Validator;
 use App\User;
+use App\GenderModel;
 use Hash;
 use Carbon\Carbon;
 use App\ModelHasRolesModel;
+use App\Country;
+use App\State;
+use App\City;
 use App\Models\ActivityLog;
 use App\AcademicStructureUserRoleModel;
+use App\Models\Api\UniversityProgramModel;
+use App\Terms;
+use App\ProgramModel;
+use App\ProgramStudentModel;
 
 class UserController extends BaseController
 {
@@ -127,10 +135,10 @@ class UserController extends BaseController
     $modelHasRolesData = $Reuestdata['model_has_roles'];
 
     // Access "academic_structure_user_role" data
-    $academicStructureUserRoleData = $Reuestdata['academic_structure_user_role'];    
+    $academicStructureUserRoleData = $Reuestdata['academic_structure_user_role'];  
     
 		try {
-			// Example: Create User
+			
 			$user = [
 					'fname' => $userData['fname'],
 					'mname' => $userData['mname'],
@@ -168,14 +176,20 @@ class UserController extends BaseController
 			$data->save();
 			$insertId = $data->id;
 
+			$mail_data = [
+				'fname'     => $userData['fname'],
+				'email'     => $userData['email'],
+				'user_type' => 'staff',
+			];
+
 
 
 			// Save role in model_has_roles
 
-			if($request->input('role'))
+			if($modelHasRolesData['role_id'])
 			{
 				/*Assign role*/
-				ModelHasRolesModel::insert(['role_id'=>$userData['role'],'model_type'=>'App\User','model_id'=>$insertId]);
+				ModelHasRolesModel::insert(['role_id'=>$modelHasRolesData['role_id'],'model_type'=>'App\User','model_id'=>$insertId]);
 				ActivityLog::create_activity_log('create', 'Model Has Roles', '-100');          
 			}
 			
@@ -183,27 +197,50 @@ class UserController extends BaseController
 			// Save in adm_trn_academic_structure_user_role
 			if($insertId)
       {
-
-				ActivityLog::create_activity_log('create', 'User', $insertId);          
+				
+				//ActivityLog::create_activity_log('create', 'User', $insertId);          
 				DB::commit();
 				$role_id = ModelHasRolesModel::where('model_id',$insertId)->first()->role_id;
 				DB::select("update users set role=".$role_id." where id=".$data->id);
 				DB::select("update `users` JOIN roles on users.role = roles.id set users.last_login_role = roles.name where users.id = ".$data->id);
 
-				AcademicStructureUserRoleModel::insert([
-						'academic_struct_id' => $academicStructureUserRoleData['academic_struct_id'],
-						'academic_group_id' => !empty($academicStructureUserRoleData['academic_group_id']) ? $academicStructureUserRoleData['academic_group_id'] : null,
-						'user_id' => $user->id,
-						'role_id' => $academicStructureUserRoleData['role_id'],
-						'client_id' => $academicStructureUserRoleData['client_id'],
-						'created_by' => $academicStructureUserRoleData['created_by'],
-				]);
+				$academicStructureUserData = [
+					'academic_struct_id' => $academicStructureUserRoleData['academic_struct_id'],
+					'academic_group_id' => !empty($academicStructureUserRoleData['academic_group_id']) ? $academicStructureUserRoleData['academic_group_id'] : null,
+					'user_id' => $insertId,
+					'role_id' => $role_id,
+					'client_id' => $academicStructureUserRoleData['client_id'],
+					'created_by' => $insertId // for testing data
+				];
+
+				//dd($academicStructureUserData);
+				$academic_stc_user_role = AcademicStructureUserRoleModel::create($academicStructureUserData);
+        $academic_stc_user_role->save();
+				$academicStructureUserRoleId = $academic_stc_user_role->academic_structure_user_role_id;
+
+				//ActivityLog::create_activity_log('create', 'Academic Structure User Role', $academicStructureUserRoleId);          
+        DB::select('call parent_to_child_account_structure('.$insertId.')');
+
+				 // API call to sync user data to central domain start
+				 /*$response = User::syncUser($insertData); 
+				 if ($response) {
+					 User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
+				 }*/
+				 // API call to sync user data to central domain end
+
+
+				 //User::sendSingleOnboardEmail($mail_data);
+
+				 return response()->json([
+					'success' => true,
+					'message' => 'User created successfully'
+				], 200);
+			} else {
+				DB::rollback(); 
+				return $this->sendError('Something went wrong: ', 403);
 			}
 
-			return response()->json([
-				'success' => true,
-				'message' => 'User created successfully'
-		], 200);
+			
 
 		}
 		catch(Exception $e) {
@@ -216,4 +253,151 @@ class UserController extends BaseController
 
 
 	}
+
+
+	public function createStudent(Request $request){
+
+		DB::beginTransaction();
+    try {
+			$request_data = $request->all();
+			//dd($request_data);
+			$lms_client_id = $this->getLmsClientId($request->header('x-api-key'));
+
+			$getGender = GenderModel::where(['client_id' => $lms_client_id, 'erp_id' => $request_data['gender']])->first();
+			$country = DB::table('countries')->where('name', trim($request_data['country']))->first();
+			$state = DB::table('allstates')->where('name', trim($request_data['state']))->first();
+			$city = DB::table('cities')->where('name', trim($request_data['city']))->first();
+
+
+			//dd($getGender);
+
+
+			//dd($request_data);
+			$insertData['fname'] = $request_data['fname'];
+			$insertData['mname'] = $request_data['mname'];
+			$insertData['lname'] = $request_data['lname'];
+			$insertData['full_name'] =  trim($request_data['fname'].($request_data['mname'] ? ' '.$request_data['mname'] : '').($request_data['lname'] ? ' '.$request_data['lname'] : ''));
+			$insertData['email'] = $request_data['email'];
+			$insertData['mobile'] = $request_data['mobile'];
+			$insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request_data['dob'])->format('Y-m-d');
+			$insertData['identification_number'] = $request_data['identification_number'];
+			$insertData['gender_id'] = isset($getGender) && !empty($getGender) ? $getGender->gender_id : null;
+			$insertData['address'] = $request_data['address'];
+			$insertData['country_id'] = isset($country) && !empty($country) ? $country->country_id : null;
+			$insertData['state_id'] = isset($state) && !empty($state) ? $state->id : null;
+			$insertData['city_id'] = isset($city) && !empty($city) ? $city->id : null;
+			$insertData['pin_code'] = $request_data['pin_code'];
+			$insertData['raddress'] = $request_data['raddress'];
+			$insertData['rcountry_id'] = isset($country) && !empty($country) ? $country->country_id : null;
+			$insertData['rstate_id'] = isset($state) && !empty($state) ? $state->id : null;
+			$insertData['rcity_id'] = isset($city) && !empty($city) ? $city->id : null;
+			$insertData['rpin_code'] = $request_data['rpin_code'];
+			$insertData['password'] = Hash::make($request_data['password']);
+			$insertData['client_id'] = $lms_client_id;
+			$insertData['user_type'] = 's'; 
+			$insertData['user_type_mobile'] = 's';
+			$insertData['role']= DB::table('roles')->where('client_id',$lms_client_id)->where('student_specific','y')->orderBy('id','asc')->first()->id;
+			$insertData['status'] = 1; 
+			$insertData['verified'] = 0;
+			$insertData['detail'] = $request_data['detail'];
+			$data = User::create($insertData);
+			$data->save();
+
+			//==========Role=======================//
+
+			$lastStudentId = DB::table('adm_user_generate_id')->where('is_active','y')->first();
+			$system_generte_id = $lastStudentId->student_id_prefix.''.str_pad($lastStudentId->last_student_id, 4, '0', STR_PAD_LEFT);
+			DB::table('adm_user_generate_id')->where('is_active','y')->update(['last_student_id'=>$lastStudentId->last_student_id+1]);
+			DB::table('adm_student')->insert(['system_generte_id'=>$system_generte_id,'user_id'=>$data->id]);
+			$insertId = $data->id;
+
+			/*Assign role*/
+			ModelHasRolesModel::insert(['role_id'=>$insertData['role'],'model_type'=>'App\User','model_id'=>$insertId]);
+			//ActivityLog::create_activity_log('create', 'Model Has Roles', '-100');
+
+
+			$getUniversityProgram = UniversityProgramModel::where(['erp_id' => $request_data['program'], 'client_id' => $lms_client_id])->first();
+			$getTerm = Terms::where(['erp_id' => $request_data['term'], 'client_id' => $lms_client_id])->first();
+			$semester = ProgramModel::where(['erp_id' => $request_data['term_category'], 'client_id' => $lms_client_id])->first();
+
+			$subinput = array(
+				'university_program_id' =>  $getUniversityProgram->university_program_id,
+				'user_id'               =>  $data->id,
+				'term_id'               =>  $getTerm->term_id,
+				'program_id'            =>  $semester->program_id,
+				'roll_no'               =>  $request_data['roll_no'],
+				'academic_struct_id'    =>  $getUniversityProgram->academic_struct_id,
+				'client_id'             =>  $lms_client_id,
+				'is_active'             =>  'y',
+				'created_by'            =>  $lms_client_id
+			);
+			$insertProgramId = ProgramStudentModel::insertGetId($subinput);
+			//ActivityLog::create_activity_log('create', 'Program Student', $insertProgramId); 
+			
+			if($insertId)
+			{
+				//ActivityLog::create_activity_log('create', 'User', $insertId);          
+				DB::commit();
+				
+
+				$role_id = ModelHasRolesModel::where('model_id',$insertId)->first()->role_id;
+				DB::select("update users set role=".$role_id." where id=".$data->id);
+
+				DB::select("update `users` JOIN roles on users.role = roles.id set users.last_login_role = roles.name where users.id = ".$data->id);
+
+				/*Insert into academic_structure_user_role*/
+		
+				$academic_stc_user_role_data['academic_struct_id'] = $getUniversityProgram->academic_struct_id;
+				$academic_stc_user_role_data['academic_group_id'] = !empty($getUniversityProgram->academic_group_id) ? $getUniversityProgram->academic_group_id : NULL;
+				$academic_stc_user_role_data['user_id'] = $insertId;
+				$academic_stc_user_role_data['role_id'] = $role_id;
+				$academic_stc_user_role_data['client_id'] = 0;
+				$academic_stc_user_role_data['created_by'] = $lms_client_id;
+
+				$academic_stc_user_role = AcademicStructureUserRoleModel::create($academic_stc_user_role_data);
+				$academic_stc_user_role->save();
+				$academicStructureUserRoleId = $academic_stc_user_role->academic_structure_user_role_id;
+				//ActivityLog::create_activity_logAPI('create', 'Academic Structure User Role', $academicStructureUserRoleId);          
+				DB::select('call parent_to_child_account_structure('.$insertId.')');
+				$mail_data = [
+					'fname'     => $insertData['fname'],
+					'email'     => $insertData['email'],
+					'user_type' => 'student',
+				];
+
+				// API call to sync user data to central domain start
+				// $response = User::syncUser($insertData); 
+				// if ($response) {
+				// 	User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
+				// }
+				// API call to sync user data to central domain end
+
+				// User::sendSingleOnboardEmail($mail_data);
+
+				return response()->json([
+					'success' => true,
+					'message' => 'User created successfully'
+				], 200);
+				
+			}
+			else
+			{
+				DB::rollback();
+				return $this->sendError('Something went wrong: ' . $e->getMessage(), 403);
+			}
+
+		}
+		catch(Exception $e) {
+		
+			DB::rollback(); 
+			return back();
+		}
+
+
+
+
+	}
+
+
+
 }
