@@ -114,3 +114,41 @@ ALTER TABLE `adm_mst_courses` ADD `erp_id` VARCHAR(60) NULL DEFAULT NULL AFTER `
 
 
 ALTER TABLE `adm_mst_routine_categories` ADD `erp_id` VARCHAR(60) NULL DEFAULT NULL AFTER `updated_at`;
+
+
+
+
+
+==========================  ERP-id data set ==============================
+
+
+UPDATE `adm_mst_gender` SET `erp_id`=`gender_id`+1 WHERE `client_id` =89;
+
+UPDATE `adm_mst_university_program` SET `erp_id`=`university_program_id`+1 WHERE `client_id` =89;
+
+UPDATE `adm_trn_term` SET `erp_id`=`term_id`+1 WHERE `client_id` =89;
+
+UPDATE `adm_mst_program` SET `erp_id`=`program_id`+1 WHERE `client_id` =89;
+
+UPDATE `adm_mst_courses` SET `erp_id`=`mst_courses_id`+1 WHERE `client_id` =89;
+
+UPDATE `adm_mst_routine_categories` SET `erp_id`=`category_id`+1 WHERE `client_id` =89;
+
+
+
+
+
+
+
+========================== Replace Table =================
+
+
+DROP TABLE `master_setup_header` ;
+DROP TABLE `master_setup_header_group`;
+DROP TABLE `permissions` ;
+
+DROP TABLE `adm_mst_bulk_import_validation_rule` ;
+DROP TABLE `adm_tran_bulk_import_details` ;
+DROP TABLE `adm_tran_bulk_import_header` ;
+DROP TABLE `adm_trn_bulk_import_validation` ;
+DROP TABLE `adm_trn_bulk_import_validation_ind_status`;
