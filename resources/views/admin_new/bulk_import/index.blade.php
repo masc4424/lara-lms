@@ -196,6 +196,32 @@
         </tr>
        @endif
 
+       @if(permissionCheck(['under_development','All Permission']))
+        <tr>
+          <td><div class="ms-4">Student Profile Data</div></td>
+          <td class="text-center">
+            @if(permissionCheck(['under_development']))
+            <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','student_profile_data')}}" data-title="Bulk Import - Student Profile Data"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
+            @endif
+
+            @if(permissionCheck(['under_development']))
+
+            <a href="{{route('bulkimport.showimportfiles','student_profile_data')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
+
+            @endif
+
+            @if(permissionCheck(['under_development']))
+
+            <a href="{{route('bulkimport.blukImportConfiguration','student_profile_data')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+
+            @endif
+
+
+          </td>
+          <td><b>Users</b></td>
+        </tr>
+        @endif
+
         {{--@if(permissionCheck(['bulkimport_Student_Paper_Allocation','All Permission']))
         <tr>
           <td><div class="ms-4">Student Paper Allocation</div></td>

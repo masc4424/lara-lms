@@ -478,6 +478,89 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
 
 
         }
+        else if($per_info->module_name == 'student_profile_data')
+        {
+           // dd($row);
+            return new Bulkimportdetail([
+            'bulk_import_header_id'=>$bulk_import_header_id,
+            'c1' => trim($row['classrollno']),
+            'c2' => trim($row['name']),
+            'c3' => trim($row['enrollmentno']),
+            'c4' => trim($row['rank']),
+            'c5' => trim($row['entranceexam']),
+            'c6' => trim($row['registration_no']),
+            'c7' => trim($row['university_roll']),            
+            'c8' => trim($row['lateralentry']),
+            'c9' => trim($row['castename']),
+            'c10' => trim($row['pwd']),
+            'c11' => trim($row['coursename']),
+            'c12'=> trim($row['coresubjectname']),
+
+            'c13'=> trim($row['semester']),
+            'c14'=> trim($row['mobile']),
+            'c15'=> trim($row['email']),
+            'c16'=> trim($row['classrollyear']),
+            'c17'=> trim($row['dob']),
+            'c18'=> trim($row['fathersname']),
+            'c19'=> trim($row['fathersoccupation']),
+            'c20'=> trim($row['mothersname']),
+
+            'c21'=> trim($row['mothersoccupation']),
+            'c22'=> trim($row['parentsname']),
+            'c23'=> trim($row['parentsmobile']),
+            'c24'=> trim($row['parentsemail']),
+            'c25'=> trim($row['familyincome']),
+            'c26'=> trim($row['gender']),
+            'c27'=> trim($row['gendername']),
+            'c28'=> trim($row['nationalityname']),
+            'c29'=> trim($row['aadharcardno']),
+            'c30'=> trim($row['religionname']),
+            'c31'=> trim($row['bloodgroup']),
+            'c32'=> trim($row['domiclestatename']),
+            'c33'=> trim($row['permaddress']),
+            'c34'=> trim($row['permcountryname']),
+            'c35'=> trim($row['permstate']),
+            'c36'=> trim($row['permdistrict']),
+            'c37'=> trim($row['permps']),
+            'c38'=> trim($row['permpo']),
+            'c39'=> trim($row['permpincode']),
+            'c40'=> trim($row['mailaspermanent']),
+            'c41'=> trim($row['mailaddress']),
+            'c42'=> trim($row['mailcountryname']),
+            'c43'=> trim($row['mailstate']),
+            'c44'=> trim($row['maildistrict']),
+            'c45'=> trim($row['mailpo']),
+            'c46'=> trim($row['mailps']),
+            'c47'=> trim($row['mailpincode']),
+            'c48'=> trim($row['breakinstudies']),
+            'c49'=> trim($row['breakinstudiesreason']),
+
+            'c50'=> trim($row['makautregistered']),
+         //   'c51'=> trim($row['registrationo']),
+            'c51'=> trim($row['otheruniversityname']),
+            'c52'=> trim($row['coursetype']),
+            'c53'=> trim($row['allottedbranch']),
+            'c54'=> trim($row['allottedcategory']),
+            'c55'=> trim($row['isapproved']),
+            'c56'=> trim($row['isformsubmitted']),
+            'c57'=> trim($row['hsregnno']),
+            'c58'=> trim($row['applicationid1']),
+            'c59'=> trim($row['total_marks_ug']),
+            'c60'=> trim($row['total_marks_class_10']),
+            'c61'=> trim($row['total_marks_class_12']),
+            'c62'=> trim($row['total_marks_diploma']),
+            'c63'=> trim($row['marks_obtained_ug']),
+            'c64'=> trim($row['marks_obtained_class_10']),
+            'c65'=> trim($row['marks_obtained_class_12']),
+            'c66'=> trim($row['marks_obtained_diploma']),
+            'c67'=> trim($row['percentage_ug']),
+            'c68'=> trim($row['percentage_class_10']),
+            'c69'=> trim($row['percentage_class_12']),
+            'c70'=> trim($row['percentage_diploma'])
+            ]);
+
+
+        }
 
     }
 

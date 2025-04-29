@@ -57,6 +57,8 @@ use App\Models\ActivityLog;
 use GuzzleHttp;
 use Laravel\Passport\Client;
 
+use App\Models\StudentProfileModel;
+
 class UserController extends Controller
 {
   public function __construct()
@@ -2023,6 +2025,70 @@ class UserController extends Controller
         $this->data['parent_title'] = __('adminstaticword.Student');
         $this->data['profile_leftbar'] = view(view_student.'.user.profile_leftbar', $this->data)->render();
         return view(view_student.'.user.student_program_details',$this->data);
+      }
+    }
+  }
+
+  public function student_academic_details(Request $request)
+  {
+    if($request->ajax())
+      {
+        try
+        {
+          
+          
+        }
+        catch(Exception $e)
+        {
+          return null;
+        }
+      }
+      else
+      {
+      $id = Auth::user()->id;
+      
+      // if(Auth::User()->user_type=='s' && Auth::User()->suppot_user_type!='c')
+      // {
+      //   $user = $user->where('ps.is_active','y');
+      // }  
+
+      $this->data['user_type'] = Auth::User()->user_type;
+      $user = User::leftJoin('allcountry as conloc','conloc.id','users.country_id')
+                  ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
+                  ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
+                  ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
+                  ->leftJoin('adm_mst_program as p','p.program_id','ps.program_id')
+                  ->leftJoin('adm_trn_term as t',function($join){
+                      $join->on('t.term_id','=','ps.term_id')
+                          ->where('t.is_active','y');
+                  })
+                  ->where('users.id',$id);
+      if(Auth::User()->user_type=='s' && Auth::User()->suppot_user_type!='c')
+      {
+        $user = $user->where('ps.is_active','y');
+      }  
+      $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name')->first();
+
+      $account_role = AcademicStructureUserRoleModel::join('roles','roles.id','adm_trn_academic_structure_user_role.role_id')
+                                                  ->leftJoin('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'roles.client_role_id')
+                                                  ->where('adm_trn_academic_structure_user_role.user_id', $id)
+                                                  ->pluck('cr.role_name');
+      $this->data['roles'] = 'N/A';
+      if($account_role) {
+        $this->data['roles'] = implode(', ', $account_role->toArray());
+      }
+      
+      $profileData = StudentProfileModel::join('users as u','u.identification_number','adm_sync_student_profile_data.enrollment_no')->where('u.id',$id)->select('adm_sync_student_profile_data.*')->first();
+      $this->data['row'] = $user;
+      $this->data['profileData'] = $profileData;
+      $this->data['title'] = $user->full_name;
+      $this->data['is_student'] = ($this->data['row']->user_type == 's') ? true : false;
+      $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
+      if($this->data['row']->user_type=='s') {
+        $this->data['route_list'] = route('user.my_profile');
+        $this->data['parent_title'] = __('adminstaticword.Student');
+        $this->data['profile_leftbar'] = view(view_student.'.user.profile_leftbar', $this->data)->render();
+        return view(view_student.'.user.student_academic_details',$this->data);
       }
     }
   }
