@@ -77,6 +77,32 @@ ALTER TABLE `adm_tran_question_option` ADD `course_survey_answer_id` INT NULL DE
 
 
 
+
+
+
+
+ALTER TABLE `oauth_clients`
+ADD COLUMN reciver_secret VARCHAR(255) AFTER secret,
+ADD COLUMN type ENUM('d', 's', 'r') NOT NULL DEFAULT 'd' COMMENT 'd = default, s = sender, r = receiver' AFTER revoked,
+ADD COLUMN user_type ENUM('s', 't', 'e', 'a', 'd') NOT NULL DEFAULT 'd' COMMENT 's=student, t=teacher, e=employee, a=admin, d=default' AFTER type,
+ADD COLUMN app_type ENUM('sso', 'rest_api') NULL COMMENT 'Type of application' AFTER user_type,
+ADD COLUMN reciever ENUM('central', 'others') NULL COMMENT 'Domain Type' AFTER reciver_secret,
+ADD COLUMN receiver_code VARCHAR(255) NULL AFTER reciever,
+ADD COLUMN lms_client_code VARCHAR(255) NULL DEFAULT NULL AFTER `lms_client_id`;
+
+ALTER TABLE `adm_tran_examination`
+ADD COLUMN `pop_quiz_duration` INT(11) NULL AFTER `duration`;
+
+ALTER TABLE `settings`
+ADD `microsoft_login` INT NULL DEFAULT NULL COMMENT '1=enable' AFTER `google_login_enable`;
+
+ALTER TABLE `users`
+ADD COLUMN `sync_to_parent` ENUM('y','n') NOT NULL DEFAULT 'n' AFTER `user_img_sync_with_ai`,
+ADD COLUMN `lms_sso_authkey` VARCHAR(255) NULL AFTER `secret_key`,
+ADD COLUMN `lms_sso_authkey_created` DATETIME NULL AFTER `lms_sso_authkey`;
+
+
+
 ALTER TABLE `adm_mst_gender` ADD `erp_id` VARCHAR(60) NULL DEFAULT NULL AFTER `updated_at`;
 ALTER TABLE `adm_mst_university_program` ADD `erp_id` VARCHAR(60) NULL DEFAULT NULL AFTER `updated_at`;
 
