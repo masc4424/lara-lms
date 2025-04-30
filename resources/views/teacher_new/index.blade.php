@@ -232,14 +232,14 @@ use Carbon\Carbon;
                                     @endif
                                   </div>
                               @endif
-                              <div class="d-flex gap-1 align-items-center">
+                              <!-- <div class="d-flex gap-1 align-items-center">
                                 <a class="badge bg-label-primary me-1" href="javascript::void(0)" style="float: right">View Recording</a>
                                 @if($value->hasLessonPlan)
                                   <a class="align-items-center bg-label-primary btn d-flex rounded-circle waves-effect" href="{{route('teacher.routine.completed_lesson_plan', $value->routine_id)}}" style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>
                                 @else
                                   <a class="align-items-center bg-label-secondary btn d-flex rounded-circle waves-effect disabled" style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>
                                 @endif
-                              </div>
+                              </div> -->
                           @endif
                         </td>
                         @elseif(($current_time < $start_time))

@@ -703,8 +703,6 @@ class LessonPlanModel extends Model
           qo.question_option_id"));
     }
 
-    
-
     $grouped = $lessonPlanExamReviewDetails->groupBy('question_id')->map(function ($items, $questionId) {
       $first = $items->first();
       $examType = (string)$first->exam_type;
@@ -745,6 +743,50 @@ class LessonPlanModel extends Model
       'totalStudents' => (int)$lessonPlanExamReviewDetails->first()->num_student,
       'questions' => $grouped,
     ];
+  }
+
+  public Static function getLessonPlanExamStudents($examinationLessonPlanId,$routineLessonPlanSessionId)
+  {
+    $lessonPlanExamStudents = collect(DB::select("
+      SELECT
+        aes.assign_exam_student_id,
+        aes.student_id,
+        u.full_name,
+        CONCAT(SUBSTRING(u.fname, 1, 1), SUBSTRING(u.lname, 1, 1)) AS student_short_name,
+        u.user_img,
+        COALESCE(SUM(eq.weightage),0) AS total_marks,
+        COALESCE(SUM(rd.weightage),0) AS student_marks,
+        CASE WHEN aes.start_time IS NULL THEN 'not_given'
+            WHEN aes.end_at IS NULL THEN 'not_submitted'
+            WHEN aes.end_at IS NOT NULL AND aes.is_result_publish = 'n' THEN 'result_not_yet_published'
+            WHEN aes.end_at IS NOT NULL AND aes.is_result_publish = 'y' THEN 'result_published'
+            END as exam_status
+        FROM
+            `adm_mst_examination_lesson_plan` AS elp
+        JOIN `adm_tran_examination` AS e ON e.examination_id = elp.examination_id
+        JOIN `adm_tran_examination_question` AS eq ON eq.examination_id = elp.examination_id
+        JOIN `adm_tran_assign_exam_student` AS aes ON aes.examination_id = elp.examination_id AND aes.routine_lesson_plan_session_id = $routineLessonPlanSessionId
+        JOIN `users` AS u ON u.id = aes.student_id
+        LEFT JOIN `adm_tran_result_details` AS rd ON rd.assign_exam_student_id = aes.assign_exam_student_id
+        WHERE elp.examination_lesson_plan_id = $examinationLessonPlanId
+        GROUP BY aes.assign_exam_student_id;
+    "));
+    $results = $lessonPlanExamStudents->map(function ($item) {
+      $studentProfile = NULL;
+      if(!empty($item->user_img) && ImageHelper::file_exists_check('profile_img/'.$item->user_img)) 
+      {
+        $studentProfile = AWS_PATH_SHOW.'/profile_img/'.$item->user_img;
+      }
+      return [
+        'studentId'     => (int)$item->student_id,
+        'studentName'   => (string)$item->full_name,
+        'studentProfile'=> ($studentProfile ? (string)$studentProfile : NULL),
+        'studentMarks'  => (string)$item->student_marks,
+        'totalMarks'    => (string)$item->total_marks,
+        'examStatus'    => (string)$item->exam_status
+      ];
+    });
+    return $results;
   }
 
 }

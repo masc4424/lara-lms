@@ -57,7 +57,7 @@ use Carbon\Carbon;
           </div>
         </div>
       </div> --}}
-    @if($session->partial_status == 'c')
+    
       @if(!$PopQuiz->isEmpty())
         <div class="mb-2">
           <small>POP QUIZZES</small>
@@ -129,7 +129,7 @@ use Carbon\Carbon;
           @endforeach
         </div>
       @endif
-
+    @if($session->partial_status == 'c')
       @if(!$assesment->isEmpty())
         <div class="mb-2">
           <small> ASSIGNMENTS</small>
