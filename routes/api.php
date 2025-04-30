@@ -86,6 +86,7 @@ Route::prefix('arivoo')->group(function (){
 		Route::post('saveExamAnswered','Api\ExaminationController@saveExamAnswered');
 		Route::post('saveExamAnsweredFile','Api\ExaminationController@saveExamAnsweredFile');
 		Route::get('getExaminationResult','Api\ExaminationController@getExaminationResult');
+    Route::get('getQuizQuestionAnswer','Api\ExaminationController@getQuizQuestionAnswer');
 
 		/* Report API */
 		Route::post('getExaminationReport','Api\ReportController@getExaminationReport');
