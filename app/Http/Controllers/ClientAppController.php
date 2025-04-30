@@ -550,5 +550,12 @@ class ClientAppController extends Controller
       }
       
     }
-    
+
+    public function api_configuration(Request $request)
+    {    
+        
+        $this->data['title'] = 'Development Mode';
+        
+        return view(theme_admin .'.api_configuration.index', $this->data); 
+    }
 }

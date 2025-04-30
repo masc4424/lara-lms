@@ -42,6 +42,8 @@ Route::get('/apps/edit-form', 'ClientAppController@getAppDetails')->name('apps.g
 Route::post('/app_update', 'ClientAppController@updateApp')->name('app.update');
 Route::get('app/form', 'ClientAppController@getAppForm')->name('getAppForm');
 Route::any('/check-api-configuration', 'ClientAppController@checkApiConfiguration')->name('oauth.checkApiConfiguration');
+Route::get('/api_configuration', 'ClientAppController@api_configuration')->name('development_mode.api_configuration');
+
 
 Route::prefix('dashboard')->group(function (){
     Route::get('/', 'AdminController@index')->name('admin.index');
