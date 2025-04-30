@@ -89,7 +89,7 @@
             @endif
 
             @if(permissionCheck(['bulkimport_configatation']))
-            <a href="{{route('bulkimport.blukImportConfiguration','staff')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+            <a href="{{route('development_mode.configuration','staff')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
             @endif
 
 
@@ -109,7 +109,7 @@
 
             @if(permissionCheck(['bulkimport_configatation']))
 
-            <a href="{{route('bulkimport.blukImportConfiguration','teacher')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+            <a href="{{route('development_mode.configuration','teacher')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
 
             @endif
 
@@ -137,7 +137,7 @@
 
             @if(permissionCheck(['bulkimport_configatation']))
 
-            <a href="{{route('bulkimport.blukImportConfiguration','student')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+            <a href="{{route('development_mode.configuration','student')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
 
             @endif
 
@@ -159,7 +159,7 @@
 
             @if(permissionCheck(['bulkimport_configatation']))
 
-            <a href="{{route('bulkimport.blukImportConfiguration','student_register')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+            <a href="{{route('development_mode.configuration','student_register')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
 
             @endif
 
@@ -176,7 +176,7 @@
             <!-- <a type="button" class="btn btn-label-primary btn-sm waves-effect waves-light" href="{{route('bulkimport.profileImageUpload')}}" data-title="Bulk Import - Profile Image"><i class="ti ti-upload ti-sm"></i> Bulk Upload</a> -->
             <!-- <a href="{{route('bulkimport.showimportfiles','student_profile_image')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a> -->
             @if(permissionCheck(['bulkimport_configatation']))
-              <a href="{{route('bulkimport.blukImportConfiguration','student_profile_image')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+              <a href="{{route('development_mode.configuration','student_profile_image')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
             @endif
           </td>
           <td><b>Users</b></td>
@@ -196,7 +196,7 @@
 
             @if(permissionCheck(['bulkimport_configatation']))
 
-            <a href="{{route('bulkimport.blukImportConfiguration','student_profile_data')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+            <a href="{{route('development_mode.configuration','student_profile_data')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
 
             @endif
 
@@ -219,7 +219,7 @@
 
             @if(permissionCheck(['bulkimport_configatation']))
 
-            <a href="{{route('bulkimport.blukImportConfiguration','student_paper_allocation')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+            <a href="{{route('development_mode.configuration','student_paper_allocation')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
 
             @endif
 
@@ -239,7 +239,7 @@
 
             @if(permissionCheck(['bulkimport_configatation']))
 
-            <a href="{{route('bulkimport.blukImportConfiguration','program')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+            <a href="{{route('development_mode.configuration','program')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
 
             @endif
           </td>
@@ -261,7 +261,7 @@
             @endif
 
             @if(permissionCheck(['bulkimport_configatation']))
-            <a href="{{route('bulkimport.blukImportConfiguration','course_master')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+            <a href="{{route('development_mode.configuration','course_master')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
             @endif
 
           </td>
@@ -282,7 +282,7 @@
             @endif
 
             @if(permissionCheck(['bulkimport_configatation']))
-            <a href="{{route('bulkimport.blukImportConfiguration','course_student')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+            <a href="{{route('development_mode.configuration','course_student')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
             @endif
 
           </td>
@@ -297,7 +297,7 @@
         <tr>
           <td><div class="ms-4">Course Criteria</div></td>
           <td class="text-center">
-        <a type="button" class="btn btn-label-primary btn-sm waves-effect waves-light" href="{{route('bulkimport.CourseCriteriaList')}}" data-title="Bulk Import - Course Criteria"><i class="ti ti-upload ti-sm"></i> Bulk Assign</a>
+        {{-- <a type="button" class="btn btn-label-primary btn-sm waves-effect waves-light" href="{{route('bulkimport.CourseCriteriaList')}}" data-title="Bulk Import - Course Criteria"><i class="ti ti-upload ti-sm"></i> Bulk Assign</a> --}}
 
          
 
@@ -307,7 +307,7 @@
             @endif
 
             @if(permissionCheck(['bulkimport_configatation']))
-          {{--   <a href="{{route('bulkimport.blukImportConfiguration','course_criteria')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a> !--}}
+          {{--   <a href="{{route('development_mode.configuration','course_criteria')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a> !--}}
             @endif
 
           </td>
@@ -336,7 +336,7 @@
 
               @if(permissionCheck(['bulkimport_configatation']))
 
-              <a href="{{route('bulkimport.blukImportConfiguration','active_course')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+              <a href="{{route('development_mode.configuration','active_course')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
               @endif
           </td>
           <td><b>Course</b></td>
@@ -361,7 +361,7 @@
 
               @if(permissionCheck(['bulkimport_configatation']))
 
-              <a href="{{route('bulkimport.blukImportConfiguration','active_course')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+              <a href="{{route('development_mode.configuration','active_course')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
               @endif
           </td>
           <td><b>Course</b></td>
@@ -383,7 +383,7 @@
             @endif
 
             @if(permissionCheck(['bulkimport_configatation']))
-            <a href="{{route('bulkimport.blukImportConfiguration','question')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+            <a href="{{route('development_mode.configuration','question')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
 
             @endif
           </td>
@@ -398,9 +398,9 @@
           <td><div class="ms-4">Data Migration Out side</div></td>
           <td class="text-center">
             
-            @if(permissionCheck(['bulkimport_bulk_upload']))
+            {{-- @if(permissionCheck(['bulkimport_bulk_upload']))
               <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','out_side_data')}}" data-title="Bulk Import - out_side_data"><i class="ti ti-upload ti-sm"></i> Out Side Data Migration</button>
-            @endif
+            @endif --}}
 
             @if(permissionCheck(['bulkimport_view_data']))
 
@@ -408,7 +408,7 @@
             @endif
 
             @if(permissionCheck(['bulkimport_configatation']))
-              <a href="{{route('bulkimport.blukImportConfiguration','question')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+              <a href="{{route('development_mode.configuration','question')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
             @endif
           </td>
           <td><b>Question Bank</b></td>
@@ -433,7 +433,7 @@
             @endif
 
             @if(permissionCheck(['bulkimport_configatation']))
-            <a href="{{route('bulkimport.blukImportConfiguration','schedule_student')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+            <a href="{{route('development_mode.configuration','schedule_student')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
 
             @endif
           </td>
@@ -455,7 +455,7 @@
 
             @if(permissionCheck(['bulkimport_configatation']))
 
-            <a href="{{route('bulkimport.blukImportConfiguration','exam_application')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+            <a href="{{route('development_mode.configuration','exam_application')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
 
             @endif
           </td>
@@ -476,7 +476,7 @@
 
             @if(permissionCheck(['bulkimport_configatation']))
 
-            <a href="{{route('bulkimport.blukImportConfiguration','exam_attendance_upload')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+            <a href="{{route('development_mode.configuration','exam_attendance_upload')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
 
             @endif
           </td>
@@ -497,7 +497,7 @@
 
             @if(permissionCheck(['bulkimport_configatation']))
 
-            <a href="{{route('bulkimport.blukImportConfiguration','answer_sheet_upload')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+            <a href="{{route('development_mode.configuration','answer_sheet_upload')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
 
             @endif
           </td>
@@ -519,7 +519,7 @@
 
             @if(permissionCheck(['bulkimport_configatation']))
 
-            <a href="{{route('bulkimport.blukImportConfiguration','question_paper_upload')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+            <a href="{{route('development_mode.configuration','question_paper_upload')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
 
             @endif
           </td>
@@ -540,7 +540,7 @@
 
             @if(permissionCheck(['bulkimport_configatation']))
 
-            <a href="{{route('bulkimport.blukImportConfiguration','holiday')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+            <a href="{{route('development_mode.configuration','holiday')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
 
             @endif
           </td>
@@ -561,7 +561,7 @@
 
             @if(permissionCheck(['bulkimport_configatation']))
 
-            <a href="{{route('bulkimport.blukImportConfiguration','question_wise_marks_entry')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+            <a href="{{route('development_mode.configuration','question_wise_marks_entry')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
 
             @endif
           </td>
@@ -582,7 +582,7 @@
 
             @if(permissionCheck(['bulkimport_configatation']))
 
-            <a href="{{route('bulkimport.blukImportConfiguration','overall_marks_entry')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+            <a href="{{route('development_mode.configuration','overall_marks_entry')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
 
             @endif
           </td>
