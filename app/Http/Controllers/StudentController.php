@@ -441,9 +441,9 @@ class StudentController extends Controller
           return back();
         }
       } else {
-        $this->data['cities'] = City::all();
-        $this->data['states'] = State::all();
-        $this->data['countries'] = Country::all();
+        $this->data['cities'] = AllCity::getAll();
+        $this->data['states'] = AllState::getAll();
+        $this->data['countries'] = Allcountry::getAll();
         $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id,null,'y');
         //dd($this->data['role']->toArray());
         $this->data['programs'] = UniversityProgramModel::join('adm_mst_university_program_course as upc','upc.university_program_id','adm_mst_university_program.university_program_id')
@@ -629,8 +629,8 @@ class StudentController extends Controller
               return back();
             }
         } else {
-          $this->data['cities'] = City::all();
-          $this->data['states'] = State::all();
+          $this->data['cities'] = AllCity::all();
+          $this->data['states'] = AllState::all();
           $this->data['countries'] = Country::all();
           $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id,null,'y');
           $this->data['programs'] = UniversityProgramModel::where('client_id', '=' , Auth::User()->client_id)->orderBy("name")->get();
