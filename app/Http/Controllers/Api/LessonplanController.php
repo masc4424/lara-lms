@@ -322,4 +322,34 @@ class LessonplanController extends BaseController
     }
 	}
 
+  public function getLessonPlanExamStudents(Request $request)
+  {
+    if(!$this->validateClient($this->client))
+		{
+			return $this->sendError('Invalid Client ID or Secret', 401);
+		}
+    $validator = Validator::make($request->all(), [
+      'examId' => 'required',
+      'examinationLessonPlanId' => 'required',
+      'classId' => 'required',
+    ]);
+    if($validator->fails()) 
+    {
+      return $this->sendError('Invalid Input', 403);
+    }
+    else
+    {
+      $examId = $request->get('examId');
+      $examinationLessonPlanId = $request->get('examinationLessonPlanId');
+      $classId = $request->get('classId');
+      $routineLessonPlanSession = RoutineLessonPlanSession::join('adm_tran_routine as r', 'r.routine_id','adm_mst_routine_lesson_plan_session.routine_id')->where('adm_mst_routine_lesson_plan_session.routine_id',$classId)->whereNotNull('r.course_id')->first(['adm_mst_routine_lesson_plan_session.*','r.course_id']);
+      if(!$routineLessonPlanSession) {
+        return $this->sendResponse($this->data,'', 'object');
+      }
+      $routineLessonPlanSessionId = $routineLessonPlanSession->routine_lesson_plan_session_id;
+      $lessonPlanExamStudents = LessonPlanModel::getLessonPlanExamStudents($examinationLessonPlanId,$routineLessonPlanSessionId);
+      return $this->sendResponse($lessonPlanExamStudents,'', 'object');
+    }
+  }
+
 }
