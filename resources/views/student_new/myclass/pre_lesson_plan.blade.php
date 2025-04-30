@@ -25,6 +25,11 @@ use Carbon\Carbon;
       </h6>
     </div>
   </div>
+  <div>
+    <span class="badge bg-label-primary">
+      <div id="rev_counter" data-end-time="{{ \Carbon\Carbon::parse($routine_details->end_time)->format('Y-m-d H:i:s') }}"></div>
+    </span>
+  </div>
 </div>
 <div class="card">
   <div class="card-body">
@@ -42,5 +47,6 @@ use Carbon\Carbon;
   </div>
 </div>
 @endsection
-@section('scripts')   
+@section('scripts') 
+<script src='{{asset(theme."assets/page/student/stu_reverse_count.js?v=".time())}}'></script>  
 @endsection
