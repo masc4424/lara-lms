@@ -136,6 +136,37 @@ class BulkImportContoller extends Controller
 			$formHtml = view(theme_admin.'.bulk_import.import-form', $this->data)->render();
 			return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','staff')]);
     }
+    elseif($slug == 'staff_bulk_data_modify') 
+    {
+
+
+      
+      $this->data['required_role'] = true;
+      $this->data['slug'] = 'staff_bulk_data_modify';
+
+      /*ROLE DROP DOWN*/
+      $client_id = Auth::User()->client_id;      
+      $roles = RoleModel::leftJoin('adm_trn_client_role as cr','cr.client_role_id','roles.client_role_id')
+      ->where(function($join) use($client_id){
+      $join->where('roles.client_id', '=' , Auth::User()->client_id);
+      
+      })
+      ->where('roles.name','!=',$client_id)
+      ->where('roles.student_specific','n')
+      ->where('roles.student_specific','n')
+      ->select('roles.id','roles.is_active','roles.system_create')
+      ->selectRaw("cr.role_name as role_name")
+      ->orderBy('roles.system_create','asc')->orderBy('cr.client_role_id','desc')
+      ->get();      
+      
+      $this->data['roles'] = $roles;
+
+
+      $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+
+      $formHtml = view(theme_admin.'.bulk_import.import-staff_bulk_data_modify', $this->data)->render();
+      return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','staff_bulk_data_modify')]);
+    }
     elseif($slug == 'teacher')
     {
       $client_id = Auth::User()->client_id; 
