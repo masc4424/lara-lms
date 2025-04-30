@@ -1,10 +1,14 @@
 'use strict';
 
 $(function () {
-    // Function to calculate time remaining and update the counter
-    function updateCounter() {
+    // Function to calculate time remaining and update the main class counter
+    function updateMainCounter() {
         // Get end time from the data attribute
         const endTimeStr = $('#rev_counter').data('end-time');
+        
+        if (!endTimeStr) {
+            return; // Exit if no end time is provided
+        }
         
         // Parse the end time
         // First convert to a format JavaScript understands reliably
@@ -19,9 +23,9 @@ $(function () {
         // Calculate time difference in milliseconds
         let diff = endTime - now;
         
-        // If countdown is finished
+        // If countdown is finished routine counter
         if (diff <= 0) {
-            $('#rev_counter').html('<span class="badge bg-danger">Class Ended</span>');
+            $('#rev_counter').html('<p class="text-danger m-0 p-0">Class Ended</p>');
             clearInterval(counterInterval);
             return;
         }
@@ -48,7 +52,84 @@ $(function () {
         `);
     }
     
-    // Update immediately and then every second
-    updateCounter();
-    const counterInterval = setInterval(updateCounter, 1000);
+    // Function to update all quiz countdowns
+    function updateQuizCountdowns() {
+        // Get all quiz countdown elements
+        $('.quiz-countdown').each(function() {
+            const $this = $(this);
+            const quizId = $this.data('quiz-id');
+            const endTimeStr = $this.data('end-time');
+            
+            if (!endTimeStr || endTimeStr === '') {
+                $this.html('<span class="text-warning">No deadline</span>');
+                return; // Skip this element if no end time
+            }
+            
+            // Parse the end time
+            const [datePart, timePart] = endTimeStr.split(' ');
+            const [year, month, day] = datePart.split('-');
+            const [hours, minutes, seconds] = timePart.split(':');
+            
+            // JavaScript months are 0-indexed (0 = January, 11 = December)
+            const endTime = new Date(year, month - 1, day, hours, minutes, seconds);
+            const now = new Date();
+            
+            // Calculate time difference in milliseconds
+            let diff = endTime - now;
+            
+            // If countdown is finished for pop quiz
+            if (diff <= 0) {
+                $this.html('<span class="text-danger">Expired</span>');
+                
+                // Store expired status in data attribute to avoid repeated reloads
+                if (!$this.data('expired')) {
+                    $this.data('expired', true);
+                }
+                
+                return;
+            }
+            
+            // Calculate days, hours, minutes, seconds
+            const daysRemaining = Math.floor(diff / (1000 * 60 * 60 * 24));
+            diff -= daysRemaining * (1000 * 60 * 60 * 24);
+            
+            const hoursRemaining = Math.floor(diff / (1000 * 60 * 60));
+            diff -= hoursRemaining * (1000 * 60 * 60);
+            
+            const minutesRemaining = Math.floor(diff / (1000 * 60));
+            diff -= minutesRemaining * (1000 * 60);
+            
+            const secondsRemaining = Math.floor(diff / 1000);
+            
+            // Format the time components to have leading zeros if needed
+            const daysStr = daysRemaining.toString();
+            const hoursStr = hoursRemaining.toString().padStart(2, '0');
+            const minutesStr = minutesRemaining.toString().padStart(2, '0');
+            const secondsStr = secondsRemaining.toString().padStart(2, '0');
+            
+            // Update the counter display with a format appropriate to time remaining
+            if (daysRemaining > 0) {
+                $this.html(`${daysStr}d ${hoursStr}h ${minutesStr}m`);
+            } else if (hoursRemaining > 0) {
+                $this.html(`${hoursStr}h ${minutesStr}m ${secondsStr}s`);
+            } else {
+                $this.html(`${minutesStr}m ${secondsStr}s`);
+            }
+        });
+    }
+    
+    // Initialize counters if elements exist
+    let counterInterval;
+    if ($('#rev_counter').length > 0) {
+        // Update main counter immediately and then every second
+        updateMainCounter();
+        counterInterval = setInterval(updateMainCounter, 1000);
+    }
+    
+    // Only start quiz countdowns if any exist
+    if ($('.quiz-countdown').length > 0) {
+        // Update quiz countdowns immediately and then every second
+        updateQuizCountdowns();
+        const quizCountdownInterval = setInterval(updateQuizCountdowns, 1000);
+    }
 });
