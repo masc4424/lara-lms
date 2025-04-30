@@ -77,6 +77,32 @@ ALTER TABLE `adm_tran_question_option` ADD `course_survey_answer_id` INT NULL DE
 
 
 
+
+
+
+
+ALTER TABLE `oauth_clients`
+ADD COLUMN reciver_secret VARCHAR(255) AFTER secret,
+ADD COLUMN type ENUM('d', 's', 'r') NOT NULL DEFAULT 'd' COMMENT 'd = default, s = sender, r = receiver' AFTER revoked,
+ADD COLUMN user_type ENUM('s', 't', 'e', 'a', 'd') NOT NULL DEFAULT 'd' COMMENT 's=student, t=teacher, e=employee, a=admin, d=default' AFTER type,
+ADD COLUMN app_type ENUM('sso', 'rest_api') NULL COMMENT 'Type of application' AFTER user_type,
+ADD COLUMN reciever ENUM('central', 'others') NULL COMMENT 'Domain Type' AFTER reciver_secret,
+ADD COLUMN receiver_code VARCHAR(255) NULL AFTER reciever,
+ADD COLUMN lms_client_code VARCHAR(255) NULL DEFAULT NULL AFTER `lms_client_id`;
+
+ALTER TABLE `adm_tran_examination`
+ADD COLUMN `pop_quiz_duration` INT(11) NULL AFTER `duration`;
+
+ALTER TABLE `settings`
+ADD `microsoft_login` INT NULL DEFAULT NULL COMMENT '1=enable' AFTER `google_login_enable`;
+
+ALTER TABLE `users`
+ADD COLUMN `sync_to_parent` ENUM('y','n') NOT NULL DEFAULT 'n' AFTER `user_img_sync_with_ai`,
+ADD COLUMN `lms_sso_authkey` VARCHAR(255) NULL AFTER `secret_key`,
+ADD COLUMN `lms_sso_authkey_created` DATETIME NULL AFTER `lms_sso_authkey`;
+
+
+
 ALTER TABLE `adm_mst_gender` ADD `erp_id` VARCHAR(60) NULL DEFAULT NULL AFTER `updated_at`;
 ALTER TABLE `adm_mst_university_program` ADD `erp_id` VARCHAR(60) NULL DEFAULT NULL AFTER `updated_at`;
 
@@ -88,3 +114,41 @@ ALTER TABLE `adm_mst_courses` ADD `erp_id` VARCHAR(60) NULL DEFAULT NULL AFTER `
 
 
 ALTER TABLE `adm_mst_routine_categories` ADD `erp_id` VARCHAR(60) NULL DEFAULT NULL AFTER `updated_at`;
+
+
+
+
+
+==========================  ERP-id data set ==============================
+
+
+UPDATE `adm_mst_gender` SET `erp_id`=`gender_id`+1 WHERE `client_id` =89;
+
+UPDATE `adm_mst_university_program` SET `erp_id`=`university_program_id`+1 WHERE `client_id` =89;
+
+UPDATE `adm_trn_term` SET `erp_id`=`term_id`+1 WHERE `client_id` =89;
+
+UPDATE `adm_mst_program` SET `erp_id`=`program_id`+1 WHERE `client_id` =89;
+
+UPDATE `adm_mst_courses` SET `erp_id`=`mst_courses_id`+1 WHERE `client_id` =89;
+
+UPDATE `adm_mst_routine_categories` SET `erp_id`=`category_id`+1 WHERE `client_id` =89;
+
+
+
+
+
+
+
+========================== Replace Table =================
+
+
+DROP TABLE `master_setup_header` ;
+DROP TABLE `master_setup_header_group`;
+DROP TABLE `permissions` ;
+
+DROP TABLE `adm_mst_bulk_import_validation_rule` ;
+DROP TABLE `adm_tran_bulk_import_details` ;
+DROP TABLE `adm_tran_bulk_import_header` ;
+DROP TABLE `adm_trn_bulk_import_validation` ;
+DROP TABLE `adm_trn_bulk_import_validation_ind_status`;

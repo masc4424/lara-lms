@@ -737,6 +737,27 @@ class AjaxController extends Controller
         return \Response::json($this->data);
     }
 
+    public function getQuestionforevaluation(Request $request,$question_id)
+    {
+        $this->data['getquestion'] = QuestionModel::getInfoforevaluation($question_id);
+        $this->data['co_array'] = DB::table('adm_mst_co as co')
+                          ->leftJoin('adm_tran_question_co_tagging as qct','qct.co_id','co.co_id')
+                          ->where('qct.question_id',$question_id)
+                          ->orderBy('co.co_order')
+                          ->select(['qct.question_co_tagging_id','co.co_id','co.co_order'])->groupBy('co.co_order')->get();
+
+        $this->data['btl_array'] = DB::table('adm_mst_blooms_taxonomy_level as btl')
+                          ->leftJoin('adm_tran_question_btl_tagging as qbt','btl.blooms_taxonomy_level_id','qbt.blooms_taxonomy_level_id')
+                          ->where('qbt.question_id',$question_id)
+                          ->orderBy('btl.blooms_taxonomy_level_id')
+                          ->select(['qbt.question_btl_tagging_id','btl.blooms_taxonomy_level_id','btl.name'])->groupBy('btl.blooms_taxonomy_level_id')->get();
+
+
+        $formHtml = view('admin.question.view_question_for_evaluation',$this->data)->render();
+        return \Response::json(['question_txt'=>$formHtml, 'action'=>'']);
+        
+    }
+
     public function viewQuestion(Request $request,$question_id=null)
     {
 

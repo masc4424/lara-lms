@@ -1530,4 +1530,6 @@ return [
     'ExitSurvey' => 'ExitSurvey',
     'StudentIdentificationNumber' => 'Student Identification Number',
 
+    'student_profile_data' => 'Student Profile Data',
+    'ShowFilesstudent_profile_data' => 'Show Files Student Profile Data',
 ];

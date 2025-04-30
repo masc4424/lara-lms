@@ -92,11 +92,13 @@ class QuestionController extends Controller
           $questions = $questions->leftJoin('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id');
           $questions = $questions->leftJoin('courses as c','c.id','tqt.courses_id');
           $questions = $questions->leftJoin('adm_mst_question_type_label as qutype','qutype.question_type_label_id','adm_tran_question.question_type_label_id');
+          $questions = $questions->leftJoin('adm_mst_question_type as qtype', 'qtype.question_type_id', 'adm_tran_question.question_type_id');
           $questions = $questions->leftJoin('adm_tran_paragraph_contain as pc','pc.paragraph_contain_id','adm_tran_question.paragraph_contain_id');
 
 
           $questions = $questions->joinSub('select paragraph_contain_id,min(question_id) as min_question_id
           from adm_tran_question where paragraph_contain_id is not null group by paragraph_contain_id','minpgqt','minpgqt.paragraph_contain_id','=','adm_tran_question.paragraph_contain_id','left');
+          $questions = $questions->where('qtype.name','!=','Survey');
           if($request->examination_name_id)
           {
             $questions =$questions->where('tqt.examination_name_id',$request->examination_name_id);

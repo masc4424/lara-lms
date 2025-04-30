@@ -152,6 +152,7 @@ $exam_status = getLessonPlanexaminationStateForStudent($val->examination_id, $va
         </div>
       @endif
 
+    @if($session->partial_status == 'c')
       @if(!$assesment->isEmpty())
         <div class="mb-2">
           <small> ASSIGNMENTS</small>
@@ -237,6 +238,7 @@ $exam_status = getLessonPlanexaminationStateForStudent($val->examination_id, $va
           @endforeach
         </div> 
       @endif  
+    @endif
     @endforeach
   </div>
 </div>
