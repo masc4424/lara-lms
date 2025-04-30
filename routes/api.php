@@ -71,6 +71,7 @@ Route::prefix('arivoo')->group(function (){
 		Route::post('markIncompleteLessonPlan','Api\LessonplanController@markIncompleteLessonPlan');
 		Route::get('getLessonPlanExamDetails','Api\LessonplanController@getLessonPlanExamDetails');
     Route::post('startLessonQuizOrAssignment','Api\LessonplanController@startLessonQuizOrAssignment');
+    Route::get('getLessonPlanExamStudents','Api\LessonplanController@getLessonPlanExamStudents');
 
     /* Poll & Servey */
     Route::get('getPoll','Api\PollController@getPoll');
