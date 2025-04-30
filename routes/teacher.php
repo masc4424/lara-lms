@@ -595,7 +595,6 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 			Route::any('/{routine_id}', 'MyClassController@myclass_lessonPlan')->name('teacher.myclass.lessonplan');
 			Route::any('/add/{routine_id}', 'MyClassController@myclass_addlessonPlan')->name('teacher.lesson_plan.add_lesson');
 			Route::post('/delete/{id}', 'MyClassController@deleteroutinelessonplan')->name('teacher.lesson_plan.delete');
-			// Route::any('/view-lesson-plan', 'MyClassController@myclass_showModalLessonPlan')->name('teacher.course.add_lesson_modal');
 			Route::any('/view-lesson-plan/{routine_id}/{examination_id}', 'MyClassController@myclass_showModalLessonPlan_view')->name('teacher.lesson_plan.add_lesson_modal_view');
 			Route::any('/lesson-plan-live/{routine_id}', 'MyClassController@myclass_lessonPlan_live')->name('teacher.myclass.lessonplan_live');
 			Route::any('/start-quiz/{examination_id}/{routine_id}', 'MyClassController@startQuiz')->name('teacher.myclass.lesson_plan.startQuiz');
@@ -639,43 +638,43 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 	Route::prefix('lesson-plan')->group(function () {
 		Route::any('/', 'LessonPlanController@index')->name('teacher.lesson_plan.index');
 		Route::any('/course', 'LessonPlanController@course_select')->name('teacher.lesson_plan.course_selection');
-		Route::any('/index/{mst_courses_id}', 'LessonPlanController@lesson_plan_index')->name('teacher.lesson_plan.lesson_plan_index');
-		Route::any('/lesson-plan-create/{mst_courses_id}', 'LessonPlanController@create_lesson_plan')->name('teacher.lesson_plan.create_lesson_plan');
-		Route::any('/lesson-plan-edit/{mst_courses_id}/{id}', 'LessonPlanController@edit_lesson_plan')->name('teacher.lesson_plan.edit_lesson_plan');
+		Route::any('/index/{tlpc_id}', 'LessonPlanController@lesson_plan_index')->name('teacher.lesson_plan.lesson_plan_index');
+		Route::any('/lesson-plan-create/{tlpc_id}', 'LessonPlanController@create_lesson_plan')->name('teacher.lesson_plan.create_lesson_plan');
+		Route::any('/lesson-plan-edit/{tlpc_id}/{id}', 'LessonPlanController@edit_lesson_plan')->name('teacher.lesson_plan.edit_lesson_plan');
 		Route::post('/lesson-plan-delete/{id}', 'LessonPlanController@delete_lesson_plan')->name('teacher.lesson_plan.delete_lesson_plan');
 
 		Route::post('/course-lesson-plan-delete/{teacher_lesson_plan_course_id}', 'LessonPlanController@delete_course_lesson_plan')->name('teacher.lesson_plan.delete_course_lesson_plan');
 
 		Route::get('/get-unit-box', 'LessonPlanController@getUnitBox')->name('teacher.lesson_plan.get_unit_box');
-		Route::any('/interactive_activity/{mst_courses_id}/{lesson_plan_id}/{tab?}', 'LessonPlanController@interactive_activity')->name('teacher.lesson_plan.interactive_activity');
-    Route::any('/pop-quiz/{mst_courses_id}/{lesson_plan_id}', 'LessonPlanController@interactive_activity')->name('teacher.lesson_plan.pop_quiz');
+		Route::any('/interactive_activity/{tlpc_id}/{lesson_plan_id}/{tab?}', 'LessonPlanController@interactive_activity')->name('teacher.lesson_plan.interactive_activity');
+    	Route::any('/pop-quiz/{tlpc_id}/{lesson_plan_id}', 'LessonPlanController@interactive_activity')->name('teacher.lesson_plan.pop_quiz');
 
     	Route::post('/pop-quiz-lesson-plan-delete/{examination_lesson_plan_id}', 'LessonPlanController@delete_pop_quiz_lesson_plan')->name('teacher.lesson_plan.delete_pop_quiz_lesson_plan');	
 
 
-    Route::any('/assignment/{mst_courses_id}/{lesson_plan_id}', 'LessonPlanController@interactive_activity')->name('teacher.lesson_plan.assignment');
+    	Route::any('/assignment/{tlpc_id}/{lesson_plan_id}', 'LessonPlanController@interactive_activity')->name('teacher.lesson_plan.assignment');
 
 
     	Route::post('/assignment-lesson-plan-delete/{examination_lesson_plan_id}', 'LessonPlanController@delete_assignment_lesson_plan')->name('teacher.lesson_plan.delete_assignment_lesson_plan');
 
 
 
-		Route::any('/assignQuestionSelection/{mst_course_id}/{lesson_plan_id}/{exam_id?}/{type?}','LessonPlanController@assignQuestionSelection')->name('teacher.lesson_plan.assignQuestionSelection');
+		Route::any('/assignQuestionSelection/{tlpc_id}/{lesson_plan_id}/{exam_id?}/{type?}','LessonPlanController@assignQuestionSelection')->name('teacher.lesson_plan.assignQuestionSelection');
 		Route::any('/add-questionSelection/{id}','LessonPlanController@addQuestionSelection')->name('teacher.lesson_plan.addQuestionSelection');
 		Route::get('/getAjaxQuestion/{id}','LessonPlanController@getAjaxQuestion')->name('teacher.lesson_plan.getAjaxQuestion');
 		Route::any('/remove_exam_question/{id}','LessonPlanController@removeExamQuestion')->name('teacher.lesson_plan.removeExamQuestion');
-		Route::any('/view-lesson-plan/{mst_courses_id}/{lesson_plan_id}', 'LessonPlanController@viewdetailsLessonPlan')->name('teacher.course.add_lesson_modal');
+		Route::any('/view-lesson-plan/{tlpc_id}/{lesson_plan_id}', 'LessonPlanController@viewdetailsLessonPlan')->name('teacher.course.add_lesson_modal');
 
-		Route::any('/assignment-edit/{mst_courses_id}/{lesson_plan_id}/{examination_id}','LessonPlanController@assignment_edit')->name('teacher.lesson_plan.assignment_edit');
+		Route::any('/assignment-edit/{tlpc_id}/{lesson_plan_id}/{examination_id}','LessonPlanController@assignment_edit')->name('teacher.lesson_plan.assignment_edit');
 
-		Route::any('/assignment-create/{mst_courses_id}/{lesson_plan_id}','LessonPlanController@assignment_create')->name('teacher.lesson_plan.assignment_create');
+		Route::any('/assignment-create/{tlpc_id}/{lesson_plan_id}','LessonPlanController@assignment_create')->name('teacher.lesson_plan.assignment_create');
 
 
 		Route::get('/exam-configuration','LessonPlanController@examConfiguationAjax')->name('teacher.lesson_plan.examConfiguationAjax');
 
-		Route::get('/createPOPQuiz/{mst_courses_id}/{lesson_plan_id}','LessonPlanController@createPOPQuiz')->name('teacher.lesson_plan.createPOPQuiz');
+		Route::get('/createPOPQuiz/{tlpc_id}/{lesson_plan_id}','LessonPlanController@createPOPQuiz')->name('teacher.lesson_plan.createPOPQuiz');
 
-		Route::any('/assignQuestionSelectionAssesment/{mst_course_id}/{lesson_plan_id}/{exam_id?}/{type?}','LessonPlanController@assignQuestionSelectionAssesment')->name('teacher.lesson_plan.assignQuestionSelectionAssesment');
+		Route::any('/assignQuestionSelectionAssesment/{tlpc_id}/{lesson_plan_id}/{exam_id?}/{type?}','LessonPlanController@assignQuestionSelectionAssesment')->name('teacher.lesson_plan.assignQuestionSelectionAssesment');
 		Route::any('/add-questionSelection-assesment/{id}','LessonPlanController@addQuestionSelectionAssesment')->name('teacher.lesson_plan.addQuestionSelectionAssesment');
 
 	});

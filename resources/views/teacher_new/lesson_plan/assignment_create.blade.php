@@ -37,7 +37,7 @@ $have_same_marks = isset($examination_configuration_details) ? ($examination_con
     </div>
   </div>
 </div>
-<form id="exam_configuration_form" method="post" action="{{ route('teacher.lesson_plan.assignment_create', ['mst_courses_id' => $mst_courses_id, 'lesson_plan_id' => $lesson_plan_id]) }}">
+<form id="exam_configuration_form" method="post" action="{{ route('teacher.lesson_plan.assignment_create', ['tlpc_id' => $tlpc_id, 'lesson_plan_id' => $lesson_plan_id]) }}">
 	{{csrf_field()}} 
 	
 	<div id="wizard-validation" class="bs-stepper linear">

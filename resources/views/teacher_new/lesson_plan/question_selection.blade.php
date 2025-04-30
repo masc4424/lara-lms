@@ -48,13 +48,13 @@
   <div class="col-12">
     <div class="d-flex align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-2">
       <h5 class="card-header">
-        <a href="{{ route('teacher.lesson_plan.pop_quiz', [$mst_courses_id, $lesson_plan_id]) }}">
+        <a href="{{ route('teacher.lesson_plan.pop_quiz', [$tlpc_id, $lesson_plan_id]) }}">
           <i class="ti ti-arrow-left text-black"></i>
         </a>  
         Pop Quizzes
       </h5>
       <div class="float-enteacher.myclass.scheduled.indexd">
-        <form id="exam_configuration_form" method="post" action="{{ route('teacher.lesson_plan.assignQuestionSelection',[$mst_courses_id,$lesson_plan_id,$examination_id]) }}">
+        <form id="exam_configuration_form" method="post" action="{{ route('teacher.lesson_plan.assignQuestionSelection',[$tlpc_id,$lesson_plan_id,$examination_id]) }}">
           {{csrf_field()}}
           <div class="d-flex gap-2">
             <div class="form-group">              

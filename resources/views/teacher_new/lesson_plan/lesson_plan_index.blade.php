@@ -28,7 +28,7 @@
   <div class="d-flex justify-content-start align-items-center">
     <h4>
       @if(permissionCheck(['lesson_plan_choose_course','All Permission'])) 
-        <a href="{{route('teacher.lesson_plan.course_selection', $course->mst_courses_id)}}" class="text-dark">
+        <a href="{{route('teacher.lesson_plan.course_selection')}}" class="text-dark">
           <i class="ti ti-arrow-left mt-xxl-n1"></i>
         </a>
       @endif
@@ -60,7 +60,7 @@
         </span>
       </div>
       @if(permissionCheck(['lesson_plan_create','All Permission'])) 
-        <a href="{{route('teacher.lesson_plan.create_lesson_plan', $course->mst_courses_id)}}" class="btn btn-primary">
+        <a href="{{route('teacher.lesson_plan.create_lesson_plan', $tlpc_id)}}" class="btn btn-primary">
           <i class="fas fa-plus"></i> Lesson Plan
         </a>
       @endif
@@ -82,7 +82,7 @@
       </div>
       <div>
         @if(permissionCheck(['lesson_plan_create','All Permission'])) 
-          <a href="{{route('teacher.lesson_plan.create_lesson_plan', $course->mst_courses_id)}}" class="btn btn-primary">
+          <a href="{{route('teacher.lesson_plan.create_lesson_plan', $tlpc_id)}}" class="btn btn-primary">
             <i class="ti ti-plus me-1"></i> Lesson Plan
           </a>
         @endif
@@ -99,7 +99,7 @@
           <span class="badge btn bg-label-info mb-2">{{ $lesson->cos_count }} COs & {{ $lesson->blooms_count }} BLs</span>
           <div class="d-flex justify-content-end">
             @if(permissionCheck(['lesson_plan_edit','All Permission'])) 
-              <a href="{{ route('teacher.lesson_plan.edit_lesson_plan', ['mst_courses_id' => $course->mst_courses_id, 'id' => $lesson->lesson_plan_id]) }}" class="text-black">
+              <a href="{{ route('teacher.lesson_plan.edit_lesson_plan', ['tlpc_id' => $tlpc_id, 'id' => $lesson->lesson_plan_id]) }}" class="text-black">
                 <i class="ti ti-pencil"></i>
               </a>
             @endif
@@ -124,7 +124,7 @@
         <span class="mb-1"><i class="ti ti-clock mb-1"></i> {{ $lesson->unit_count }} Units</span>
         <div class="mt-3">
           @if(permissionCheck(['lesson_plan_view_details','All Permission'])) 
-            <a href="javascript:void(0)" aria-controls="offcanvasEnd" data-action="{{route('teacher.course.add_lesson_modal', ['mst_courses_id' => $mst_courses_id, 'lesson_plan_id' => $lesson->lesson_plan_id])}}" class="btn bg-label-primary me-2 side_modal_open w-100">
+            <a href="javascript:void(0)" aria-controls="offcanvasEnd" data-action="{{route('teacher.course.add_lesson_modal', ['tlpc_id' => $tlpc_id, 'lesson_plan_id' => $lesson->lesson_plan_id])}}" class="btn bg-label-primary me-2 side_modal_open w-100">
             {{ __('adminstaticword.View') }} {{ __('adminstaticword.Detail') }}
             </a>
           @endif
