@@ -77,16 +77,23 @@ $(function () {
             // Calculate time difference in milliseconds
             let diff = endTime - now;
             
-            // If countdown is finished for pop quiz
+            // If countdown is finished for quiz
             if (diff <= 0) {
-                $this.html('<span class="text-danger">Expired</span>');
-                
-                // Store expired status in data attribute to avoid repeated reloads
+                // Only reload if we haven't marked this quiz as expired yet
                 if (!$this.data('expired')) {
                     $this.data('expired', true);
+                    $this.html('<span class="text-danger">Expired</span>');
+                    
+                    // Reload the page once
+                    location.reload();
+                    
+                    // Return early to prevent multiple reloads
+                    return;
+                } else {
+                    // Just update the UI if we've already marked it as expired
+                    $this.html('<span class="text-danger">Expired</span>');
+                    return;
                 }
-                
-                return;
             }
             
             // Calculate days, hours, minutes, seconds
@@ -131,5 +138,8 @@ $(function () {
         // Update quiz countdowns immediately and then every second
         updateQuizCountdowns();
         const quizCountdownInterval = setInterval(updateQuizCountdowns, 1000);
+        
+        // Track if we've already reloaded the page
+        $(document).data('page-reloaded', false);
     }
 });

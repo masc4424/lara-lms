@@ -137,10 +137,16 @@
             @endif
         </span>
     </span>  
-    <p class="px-4 ms-3">{{ $course->title }}   &bull;  
+   {{-- <p class="px-4 ms-3">{{ $course->title }}   &bull;  
          @if($show_exit_survey)
             <small class="">Expires on {{ date('M d, Y', strtotime($course->end_time)) }}</small>
         @endif 
+    </p> --}}
+    <p class="px-3 ms-4" data-end_time="{{ \Carbon\Carbon::parse($course->end_time)->timezone(config('app.timezone'))->format('Y-m-d H:i:s') }}">
+        {{ $course->title }} &bull;  
+        @if($show_exit_survey)
+            <small class="countdown-text">Expires soon</small>
+        @endif
     </p>
 </div>
 
@@ -268,5 +274,5 @@ window.addEventListener('DOMContentLoaded', equalizeHeights);
 window.addEventListener('resize', equalizeHeights);
 </script>
 <script src='{{asset(theme."assets/page/teacher/exit_survey_view_response.js")}}'></script>
-
+<script src='{{asset(theme."assets/page/teacher/teacher_exit_survey_reverse_countdown.js")}}'></script>
 @endsection
