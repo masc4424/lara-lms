@@ -26,7 +26,7 @@
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-2">
       <h5 class="card-header">{{__('adminstaticword.Assign')}} {{__('Question')}}</h5>
       <div class="float-end">
-        <form id="exam_configuration_form" method="post" action="{{ route('teacher.lesson_plan.assignQuestionSelectionAssesment',[$mst_courses_id,$lesson_plan_id,$examination_id]) }}">
+        <form id="exam_configuration_form" method="post" action="{{ route('teacher.lesson_plan.assignQuestionSelectionAssesment',[$tlpc_id,$lesson_plan_id,$examination_id]) }}">
 
           {{csrf_field()}}
             <div class="form-group">

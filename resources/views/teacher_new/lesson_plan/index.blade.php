@@ -89,13 +89,13 @@
                         <div class="mt-3">
                             @if($course->session_count > 0)
                                 @if(permissionCheck(['lesson_plan_view_plan','All Permission'])) 
-                                    <a href="{{ route('teacher.lesson_plan.lesson_plan_index', $course->mst_courses_id) }}" class="btn bg-label-primary btn-sm w-100">
+                                    <a href="{{ route('teacher.lesson_plan.lesson_plan_index', $course->teacher_lesson_plan_course_id) }}" class="btn bg-label-primary btn-sm w-100">
                                         View Plans <i class="ti ti-eye me-1"></i>
                                     </a>
                                 @endif
                             @else
                                 @if(permissionCheck(['lesson_plan_create','All Permission'])) 
-                                    <a href="{{ route('teacher.lesson_plan.create_lesson_plan', $course->mst_courses_id) }}" class="btn btn-primary btn-sm w-100">
+                                    <a href="{{ route('teacher.lesson_plan.create_lesson_plan', $course->teacher_lesson_plan_course_id) }}" class="btn btn-primary btn-sm w-100">
                                         <i class="ti ti-plus me-1 mb-1"></i> Plan
                                     </a>
                                 @endif

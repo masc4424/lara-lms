@@ -29,14 +29,14 @@
 @endif
 <div class="d-flex align-items-center">
     <h4>
-        <a href="{{ route('teacher.lesson_plan.lesson_plan_index', $mst_courses_id) }}" class="text-dark">
+        <a href="{{ route('teacher.lesson_plan.lesson_plan_index', $tlpc_id) }}" class="text-dark">
             <i class="ti ti-arrow-left"></i>
         </a>
         New Lesson Plan
     </h4>
 </div>
 <p class="mt-xl-n3 mx-4">{{ $course->course_name }}</p>
-<form method="POST" id="validation-form" action="{{ route('teacher.lesson_plan.create_lesson_plan', $mst_courses_id) }}">
+<form method="POST" id="validation-form" action="{{ route('teacher.lesson_plan.create_lesson_plan', $tlpc_id) }}">
     @csrf
     <div class="card mb-3">
         <div class="card-body">

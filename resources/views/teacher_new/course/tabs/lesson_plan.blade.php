@@ -35,7 +35,7 @@
                             <span class="badge btn bg-label-info mb-2">{{ $lesson->cos_count }} COs & {{ $lesson->blooms_count }} BLs</span>
                             <div class="d-flex justify-content-end">
                                 @if(permissionCheck(['lesson_plan_edit','All Permission'])) 
-                                    <a href="{{ route('teacher.lesson_plan.edit_lesson_plan', ['mst_courses_id' => $row->mst_courses_id, 'id' => $lesson->lesson_plan_id]) }}">
+                                    <a href="{{ route('teacher.lesson_plan.edit_lesson_plan', ['tlpc_id' => $lesson->tlpc_id, 'id' => $lesson->lesson_plan_id]) }}">
                                         <i class="ti ti-pencil text-black"></i>
                                     </a>
                                 @endif
@@ -53,7 +53,7 @@
                         <div class="mt-3">
                             @if(permissionCheck(['lesson_plan_view_details','All Permission'])) 
                                 <a href="javascript:void(0)" aria-controls="offcanvasEnd" 
-                                    data-action="{{ route('teacher.course.add_lesson_modal', ['mst_courses_id' => $row->mst_courses_id, 'lesson_plan_id' => $lesson->lesson_plan_id]) }}"
+                                    data-action="{{ route('teacher.course.add_lesson_modal', ['tlpc_id' => $lesson->tlpc_id, 'lesson_plan_id' => $lesson->lesson_plan_id]) }}"
                                     class="btn bg-label-primary me-2 side_modal_open w-100">
                                     {{ __('adminstaticword.View') }} {{ __('adminstaticword.Detail') }}
                                 </a>

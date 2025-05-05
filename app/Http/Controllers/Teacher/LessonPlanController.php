@@ -65,7 +65,7 @@ class LessonPlanController extends Controller
             DB::raw('COUNT(DISTINCT ls.lesson_plan_id) as lesson_plan_count'),
             DB::raw('COUNT(ls.teacher_lesson_plan_course_id) as session_count')
         )
-        ->groupBy('mc.mst_courses_id', 'mc.course_name', 'mc.course_code')
+        ->groupBy('mc.mst_courses_id', 'mc.course_name', 'mc.course_code', 'lp.teacher_lesson_plan_course_id')
         ->get();
 
     $this->data['lesson_plan'] = LessonPlanCourse::where(['client_id' => Auth::User()->client_id,'user_id' => Auth::User()->id])->count();
@@ -85,14 +85,14 @@ class LessonPlanController extends Controller
         return redirect()->back()->withInput()->with('error', 'Lesson plan for this course has already been created.');
       }
       
-      LessonPlanCourse::create([
+      $lessonPlanCourse = lessonPlanCourse::create([
         'user_id' => Auth::id(),
         'mst_courses_id' => $request->mst_courses_id,
         'client_id' => Auth::user()->client_id,
         'created_by' => Auth::id(),
       ]);
       
-      return redirect()->route('teacher.lesson_plan.lesson_plan_index', ['mst_courses_id' => $request->mst_courses_id]);
+      return redirect()->route('teacher.lesson_plan.lesson_plan_index', ['tlpc_id' => $lessonPlanCourse->teacher_lesson_plan_course_id]);
     }
     if(!permissionCheck(['lesson_plan_choose_course','All Permission']))
     {
@@ -102,13 +102,27 @@ class LessonPlanController extends Controller
     return view(view_teacher.'.lesson_plan.course_selection', $this->data);
   }
 
-  public function lesson_plan_index(Request $request, $mst_courses_id)
+  public function lesson_plan_index(Request $request, $tlpc_id)
   {
     if(!permissionCheck(['lesson_plan_view_plan','All Permission']))
     {
       return redirect()->back()->withErrors(trans('flash.NoPermission'));
     }
-    $this->data['course'] = MstCourse::where('mst_courses_id', $mst_courses_id)->first();
+
+     $lessonPlanCourse = DB::table('adm_tran_teacher_lesson_plan_course')
+        ->where('teacher_lesson_plan_course_id', $tlpc_id)
+        ->where('user_id', Auth::id())
+        ->where('client_id', Auth::user()->client_id)
+        ->first();
+
+    if (!$lessonPlanCourse) {
+        return redirect()->back()->with('error', 'Lesson plan course not found.');
+    }
+
+    // Then, get the course details from mst_courses
+    $this->data['course'] = MstCourse::where('mst_courses_id', $lessonPlanCourse->mst_courses_id)->first();
+
+    // $this->data['course'] = MstCourse::where('mst_courses_id', $mst_courses_id)->first();
 
     $this->data['lesson_plans'] = DB::table('adm_tran_teacher_lesson_plan_course as tlc')
       ->join('adm_tran_teacher_lesson_plan_course_session as cs', 'tlc.teacher_lesson_plan_course_id', '=', 'cs.teacher_lesson_plan_course_id')
@@ -117,7 +131,7 @@ class LessonPlanController extends Controller
       ->leftJoin('adm_tran_lesson_plan_cos as cos', 'lp.lesson_plan_id', '=', 'cos.lesson_plan_id')
       ->leftJoin('adm_tran_lesson_plan_blooms_taxonomy as bl', 'lp.lesson_plan_id', '=', 'bl.lesson_plan_id')
       ->where('lp.client_id', Auth::user()->client_id)
-      ->where('tlc.mst_courses_id', $mst_courses_id)
+      ->where('tlc.teacher_lesson_plan_course_id', $tlpc_id)
       ->where('tlc.user_id', Auth::user()->id)
       ->select(
           'lp.lesson_plan_id',
@@ -130,13 +144,18 @@ class LessonPlanController extends Controller
       ->groupBy('lp.lesson_plan_id', 'lp.module_title')
       ->get();
       
-    $this->data['mst_courses_id'] = $mst_courses_id;
+    // $this->data['mst_courses_id'] = $mst_courses_id;
+    $this->data['tlpc_id'] = $tlpc_id;
+
+
+    // dd($this->data['lessonPlanCourse']);
+
     $this->data['lesson_plan_count'] = $this->data['lesson_plans']->count();
 
     return view(view_teacher . '.lesson_plan.lesson_plan_index', $this->data);
   }
 
-  public function create_lesson_plan(Request $request, $mst_courses_id)
+  public function create_lesson_plan(Request $request, $tlpc_id)
   {
     if ($request->isMethod('post')) {
       $request->validate([
@@ -219,7 +238,7 @@ class LessonPlanController extends Controller
 
         
 
-        $lessonPlanCourse = LessonPlanCourse::where('mst_courses_id', $mst_courses_id)->where('client_id', Auth::User()->client_id)->where('user_id', Auth::User()->id)->first();
+        $lessonPlanCourse = LessonPlanCourse::where('teacher_lesson_plan_course_id', $tlpc_id)->where('client_id', Auth::User()->client_id)->where('user_id', Auth::User()->id)->first();
 
         if ($lessonPlanCourse) {
           $lessonPlanSession = [
@@ -233,12 +252,12 @@ class LessonPlanController extends Controller
 
         if ($request->input('action_type') == 'interactive') {
           return redirect()->route('teacher.lesson_plan.interactive_activity', [
-            'mst_courses_id' => $mst_courses_id,
+            'tlpc_id' => $tlpc_id,
             'lesson_plan_id' => $lessonPlanId
           ]);
         }
 
-        return redirect()->route('teacher.lesson_plan.lesson_plan_index', $mst_courses_id)->with('success', 'Lesson Plan Created Successfully!');
+        return redirect()->route('teacher.lesson_plan.lesson_plan_index', $tlpc_id)->with('success', 'Lesson Plan Created Successfully!');
 
       } catch (\Exception $e) {
           \Log::error('Error saving lesson plan: ' . $e->getMessage());
@@ -250,6 +269,17 @@ class LessonPlanController extends Controller
           return redirect()->back()->withErrors(trans('flash.NoPermission'));
         }
         // $this->data['cos'] = CoModel::where('client_id', Auth::user()->client_id)->where('mst_courses_id', $mst_courses_id)->get(['co_id', 'name']);
+
+        $lessonPlanCourse = LessonPlanCourse::where('teacher_lesson_plan_course_id', $tlpc_id)
+            ->where('client_id', Auth::user()->client_id)
+            ->where('user_id', Auth::user()->id)
+            ->first();
+
+        $mst_courses_id = $lessonPlanCourse->mst_courses_id;
+
+        $this->data['course'] = MstCourse::find($mst_courses_id);
+        $this->data['tlpc_id'] = $tlpc_id;
+
         $this->data['cos'] = DB::table('adm_mst_co as co')
           ->leftJoin('adm_mst_co_blooms_taxonomy as co_blooms','co_blooms.co_id','co.co_id')
           ->leftJoin('adm_mst_blooms_taxonomy_level as blooms','blooms.blooms_taxonomy_level_id','co_blooms.blooms_taxonomy_level_id')
@@ -263,14 +293,15 @@ class LessonPlanController extends Controller
           ")
           ->get();
         $this->data['blooms_taxonomy_levels'] = DB::table('adm_mst_blooms_taxonomy_level')->where('client_id', Auth::User()->client_id)->get(['blooms_taxonomy_level_id', 'name']);
-        $this->data['mst_courses_id'] = $mst_courses_id;
-        $this->data['course'] = MstCourse::where('mst_courses_id', $mst_courses_id)->first();
+        // $this->data['mst_courses_id'] = $mst_courses_id;
+        // $this->data['course'] = MstCourse::where('mst_courses_id', $mst_courses_id)->first();
         
         return view(view_teacher . '.lesson_plan.create_lesson_plan', $this->data);
     }
   }
 
-  public function edit_lesson_plan(Request $request, $mst_courses_id, $id)
+
+  public function edit_lesson_plan(Request $request, $tlpc_id, $id)
   {
     if ($request->isMethod('post')) {
       $request->validate([
@@ -349,13 +380,13 @@ class LessonPlanController extends Controller
 
         if ($request->input('action_type') == 'interactive') {
           return redirect()->route('teacher.lesson_plan.interactive_activity', [
-            'mst_courses_id' => $mst_courses_id,
+            'tlpc_id' => $tlpc_id,
             'lesson_plan_id' => $id,
             'tab' => $tab
           ]);
         }
 
-        return redirect()->route('teacher.lesson_plan.lesson_plan_index', $mst_courses_id)->with('success', 'Lesson Plan Updated Successfully!');
+        return redirect()->route('teacher.lesson_plan.lesson_plan_index', $tlpc_id)->with('success', 'Lesson Plan Updated Successfully!');
 
       } catch (\Exception $e) {
           \Log::error('Error saving lesson plan: ' . $e->getMessage());
@@ -371,6 +402,17 @@ class LessonPlanController extends Controller
         $this->data['lesson_plan_blooms_taxonomy'] = LessonPlanBloomsTaxonomy::where('lesson_plan_id', $id)->get();
         $this->data['lesson_plan_cos'] = LessonPlanCos::where('lesson_plan_id', $id)->get();
         // $this->data['cos'] = CoModel::where('client_id', Auth::user()->client_id)->where('mst_courses_id', $mst_courses_id)->get(['co_id', 'name']);
+
+        $lessonPlanCourse = LessonPlanCourse::where('teacher_lesson_plan_course_id', $tlpc_id)
+            ->where('client_id', Auth::user()->client_id)
+            ->where('user_id', Auth::user()->id)
+            ->first();
+
+        $mst_courses_id = $lessonPlanCourse->mst_courses_id;
+
+        $this->data['course'] = MstCourse::find($mst_courses_id);
+        $this->data['tlpc_id'] = $tlpc_id;
+
         $this->data['cos'] = DB::table('adm_mst_co as co')
           ->leftJoin('adm_mst_co_blooms_taxonomy as co_blooms','co_blooms.co_id','co.co_id')
           ->leftJoin('adm_mst_blooms_taxonomy_level as blooms','blooms.blooms_taxonomy_level_id','co_blooms.blooms_taxonomy_level_id')
@@ -502,6 +544,8 @@ class LessonPlanController extends Controller
     {
       return redirect()->back()->withErrors(trans('flash.NoPermission'));
     }
+    // $this->data['tlpc_id'] = $tlpc_id;
+
     $this->data['course'] = MstCourse::where('mst_courses_id', $mst_courses_id)->first();
     $this->data['lesson_plan'] = LessonPlan::find($lesson_plan_id);
     $this->data['lesson_plan_units_blooms'] = DB::table('adm_tran_lesson_plan_units as atlp')
@@ -564,22 +608,33 @@ class LessonPlanController extends Controller
     return response()->json(array('success' => true, 'html'=>$returnHTML) );        
   }
 
-  public function interactive_activity(Request $request, $mst_courses_id, $lesson_plan_id, $tab=null)
+  public function interactive_activity(Request $request, $tlpc_id, $lesson_plan_id, $tab=null)
   {
+    $lessonPlanCourse = LessonPlanCourse::where('teacher_lesson_plan_course_id', $tlpc_id)->where('client_id', Auth::user()->client_id)->where('user_id', Auth::user()->id)->first();
+
+    $mst_courses_id = $lessonPlanCourse->mst_courses_id;
+
     $this->data['course'] = MstCourse::where('mst_courses_id', $mst_courses_id)->first();
+
+    // dd($this->data['course']);
 
     $moduleTitle = DB::table('adm_tran_lesson_plan as lp')
       ->join('adm_tran_teacher_lesson_plan_course_session as ls', 'lp.lesson_plan_id', '=', 'ls.lesson_plan_id')
       ->join('adm_tran_teacher_lesson_plan_course as lc', 'ls.teacher_lesson_plan_course_id', '=', 'lc.teacher_lesson_plan_course_id')
       ->where('lp.lesson_plan_id', $lesson_plan_id)
       ->where('lc.mst_courses_id', $mst_courses_id)
+      ->where('lc.teacher_lesson_plan_course_id', $tlpc_id)
       ->where('lc.client_id', Auth::User()->client_id)
       ->where('lc.user_id', Auth::User()->id)
       ->select('lp.module_title')
       ->first();
 
-    $this->data['module_title'] = $moduleTitle->module_title;
+      // dd($moduleTitle);
+
+    $this->data['module_title'] = $moduleTitle ? $moduleTitle->module_title : '';
     $this->data['lesson_plan_id'] = $lesson_plan_id;
+    $this->data['tlpc_id'] = $tlpc_id;
+
 
     if ($tab === null) {
       $currentRoute = request()->route()->getName();
@@ -599,12 +654,11 @@ class LessonPlanController extends Controller
     }
 
     $this->data['tab'] = $tab;
-    $this->data['lesson_plan_id'] = $lesson_plan_id;
- 
+
     return view(view_teacher.'.lesson_plan.interactive_activity', $this->data);
   }
 
-  public function assignment_create(Request $request, $mst_courses_id, $lesson_plan_id){
+  public function assignment_create(Request $request, $tlpc_id, $lesson_plan_id){
     $slug = $request->segments();
 
     //$this->data['course'] = MstCourse::where('mst_courses_id', $mst_courses_id)->first();
@@ -792,26 +846,27 @@ class LessonPlanController extends Controller
           else
           {
             Session::flash('success',trans('flash.AddedSuccessfully'));
-            return redirect(Route('teacher.lesson_plan.assignQuestionSelectionAssesment',['mst_course_id' => $mst_courses_id, 'lesson_plan_id' => $lesson_plan_id,'exam_id' => $examId, 'type' => 'assesment']));
+            return redirect(Route('teacher.lesson_plan.assignQuestionSelectionAssesment',['tlpc_id' => $tlpc_id, 'lesson_plan_id' => $lesson_plan_id,'exam_id' => $examId, 'type' => 'assesment']));
           }
         }
         else
         {
           DB::rollback(); 
           Session::flash('error',trans('flash.AddErorr'));
-          return redirect(Route('teacher.lesson_plan.assignment',['mst_courses_id' => $mst_courses_id, 'lesson_plan_id' => $lesson_plan_id]));
+          return redirect(Route('teacher.lesson_plan.assignment',['tlpc_id' => $tlpc_id, 'lesson_plan_id' => $lesson_plan_id]));
         }
       }
       catch(\Throwable  $e){ 
         //dd($e);
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
-        return redirect(Route('teacher.lesson_plan.assignment',['mst_courses_id' => $mst_courses_id, 'lesson_plan_id' => $lesson_plan_id]));
+        return redirect(Route('teacher.lesson_plan.assignment',['tlpc_id' => $tlpc_id, 'lesson_plan_id' => $lesson_plan_id]));
       }
     }
   	
   	$this->data['exam_config_ajax_url'] = route('teacher.lesson_plan.examConfiguationAjax');
-    $this->data['mst_courses_id'] = $mst_courses_id;
+    // $this->data['mst_courses_id'] = $mst_courses_id;
+    $this->data['tlpc_id'] = $tlpc_id;
     $this->data['lesson_plan_id'] = $lesson_plan_id;
     return view(view_teacher.'.lesson_plan.assignment_create',$this->data);
   }
@@ -1037,14 +1092,14 @@ class LessonPlanController extends Controller
         else
         {
           Session::flash('error',trans('flash.AddErorr'));
-           return redirect(Route('teacher.lesson_plan.assignment',['mst_courses_id' => $mst_courses_id, 'lesson_plan_id' => $lesson_plan_id]));
+           return redirect(Route('teacher.lesson_plan.assignment',['tlpc_id' => $tlpc_id, 'lesson_plan_id' => $lesson_plan_id]));
         }
       }
       catch(\Throwable  $e){ 
        //dd($e);
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
-         return redirect(Route('teacher.lesson_plan.assignment',['mst_courses_id' => $mst_courses_id, 'lesson_plan_id' => $lesson_plan_id]));
+         return redirect(Route('teacher.lesson_plan.assignment',['tlpc_id' => $tlpc_id, 'lesson_plan_id' => $lesson_plan_id]));
       }
     }
 
@@ -1112,7 +1167,7 @@ class LessonPlanController extends Controller
   
 
   // POP Quiz //
-  public function assignQuestionSelection(Request $request, $mst_courses_id, $lesson_plan_id, $examination_id = null, $type = null)
+  public function assignQuestionSelection(Request $request, $tlpc_id, $lesson_plan_id, $examination_id = null, $type = null)
   {
     //dd($examination_id);
     $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id','ec.examination_configuration_id')->join('adm_mst_examination_lesson_plan as elp', 'elp.examination_id','adm_tran_examination.examination_id')->where('adm_tran_examination.examination_id', $examination_id)->first();
@@ -1420,7 +1475,7 @@ class LessonPlanController extends Controller
           else
           {
             Session::flash('success',"You have successfuly added a quiz");
-            return redirect(Route('teacher.lesson_plan.pop_quiz', [$mst_courses_id,$lesson_plan_id]));
+            return redirect(Route('teacher.lesson_plan.pop_quiz', [$tlpc_id,$lesson_plan_id]));
           }
 
         }
@@ -1449,8 +1504,10 @@ class LessonPlanController extends Controller
     $this->data['library_list']=LibraryModel::getSelectOption();
     $this->data['title']="Create new question paper";
     $this->data['examination_id'] = $examination_id;
-    $this->data['mst_courses_id'] = $mst_courses_id;
+    // $this->data['mst_courses_id'] = $mst_courses_id;
     $this->data['lesson_plan_id'] = $lesson_plan_id;
+    $this->data['tlpc_id'] = $tlpc_id;
+
     
     //$this->data['exam_type'] = $this->data['per_info']->exam_type;
     //$this->data['exam_type_arr'] = ['e'=>'e','q'=>'q','a'=>'a'];
@@ -1472,9 +1529,9 @@ class LessonPlanController extends Controller
 
     $this->data['active'] = count($this->data['group_question'][$this->data['examination_configuration_details_id']]) ? 'assing' : 'new';
     //dd($this->data['active']);
-    $this->data['dt_ajax_url'] = route('teacher.lesson_plan.assignQuestionSelection',[$mst_courses_id, $lesson_plan_id, $examination_id,'assing']);
+    $this->data['dt_ajax_url'] = route('teacher.lesson_plan.assignQuestionSelection',[$tlpc_id, $lesson_plan_id, $examination_id,'assing']);
 
-    $this->data['dt_ajax_url_new'] = route('teacher.lesson_plan.assignQuestionSelection',[$mst_courses_id, $lesson_plan_id, $examination_id,'new']);
+    $this->data['dt_ajax_url_new'] = route('teacher.lesson_plan.assignQuestionSelection',[$tlpc_id, $lesson_plan_id, $examination_id,'new']);
 
     $this->data['terms'] = Terms::getUserTerms('t');
 
@@ -1591,7 +1648,7 @@ class LessonPlanController extends Controller
   // End POP Quiz //
 
   // Assesment //
-  public function assignQuestionSelectionAssesment(Request $request, $mst_courses_id, $lesson_plan_id, $examination_id = null, $type = null)
+  public function assignQuestionSelectionAssesment(Request $request, $tlpc_id, $lesson_plan_id, $examination_id = null, $type = null)
   {
     //dd($examination_id);
     $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id','ec.examination_configuration_id')->where('adm_tran_examination.examination_id', $examination_id)->first();
@@ -1919,7 +1976,7 @@ class LessonPlanController extends Controller
           else
           {
             Session::flash('success',"You have successfuly added a assesment");
-            return redirect(Route('teacher.lesson_plan.assignment', [$mst_courses_id,$lesson_plan_id]));
+            return redirect(Route('teacher.lesson_plan.assignment', [$tlpc_id,$lesson_plan_id]));
           }
 
         }
@@ -1948,7 +2005,8 @@ class LessonPlanController extends Controller
     $this->data['library_list']=LibraryModel::getSelectOption();
     $this->data['title']="Create new question paper";
     $this->data['examination_id'] = $examination_id;
-    $this->data['mst_courses_id'] = $mst_courses_id;
+    // $this->data['mst_courses_id'] = $mst_courses_id;
+    $this->data['tlpc_id'] = $tlpc_id;
     $this->data['lesson_plan_id'] = $lesson_plan_id;
     
     //$this->data['exam_type'] = $this->data['per_info']->exam_type;
@@ -1978,9 +2036,9 @@ class LessonPlanController extends Controller
 
     $this->data['active'] = count($this->data['group_question'][$this->data['examination_configuration_details_id']]) ? 'assing' : 'new';
     //dd($this->data['active']);
-    $this->data['dt_ajax_url'] = route('teacher.lesson_plan.assignQuestionSelection',[$mst_courses_id, $lesson_plan_id, $examination_id,'assing']);
+    $this->data['dt_ajax_url'] = route('teacher.lesson_plan.assignQuestionSelection',[$tlpc_id, $lesson_plan_id, $examination_id,'assing']);
 
-    $this->data['dt_ajax_url_new'] = route('teacher.lesson_plan.assignQuestionSelection',[$mst_courses_id, $lesson_plan_id, $examination_id,'new']);
+    $this->data['dt_ajax_url_new'] = route('teacher.lesson_plan.assignQuestionSelection',[$tlpc_id, $lesson_plan_id, $examination_id,'new']);
 
     $this->data['terms'] = Terms::getUserTerms('t');
 
@@ -2419,7 +2477,7 @@ class LessonPlanController extends Controller
 
 
 
-  public function createPOPQuiz(Request $request, $mst_course_id, $lesson_plan_id)
+  public function createPOPQuiz(Request $request, $tlpc_id, $lesson_plan_id)
   {
     
     $client_id = Auth::user()->client_id;
@@ -2428,7 +2486,7 @@ class LessonPlanController extends Controller
       $pendingQuiz = ExaminationModel::join('adm_mst_examination_lesson_plan as elp','elp.examination_id','adm_tran_examination.examination_id')->where(['elp.lesson_plan_id' => $lesson_plan_id, 'elp.status' => 'p','elp.client_id' => Auth::user()->client_id, 'elp.exam_type' => 'q'])->first();
       //dd($pendingQuiz);
       if(isset($pendingQuiz) && !empty($pendingQuiz)){
-        return redirect()->route('teacher.lesson_plan.assignQuestionSelection', [$mst_course_id, $lesson_plan_id, $pendingQuiz->examination_id]);
+        return redirect()->route('teacher.lesson_plan.assignQuestionSelection', [$tlpc_id, $lesson_plan_id, $pendingQuiz->examination_id]);
       }
       
       DB::beginTransaction();      
@@ -2474,7 +2532,7 @@ class LessonPlanController extends Controller
 
         if($result){
           DB::commit();
-          return redirect()->route('teacher.lesson_plan.assignQuestionSelection', [$mst_course_id, $lesson_plan_id, $examId]);
+          return redirect()->route('teacher.lesson_plan.assignQuestionSelection', [$tlpc_id, $lesson_plan_id, $examId]);
         } else {
           Session::flash('error',"MIssing Configuration");
           return redirect()->back()->with('error', 'MIssing Configuration!');

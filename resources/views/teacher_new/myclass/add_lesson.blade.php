@@ -70,7 +70,7 @@
               $status = $lesson['details']['partial_status'] ?? '';
               $btnClass = in_array($status, ['p']) ? 'bg-label-warning' : 'bg-label-primary';
             @endphp
-            <a href="javascript:void(0)" aria-controls="offcanvasEnd" data-action="{{ route('teacher.course.add_lesson_modal', ['mst_courses_id' => $routine_details->mst_courses_id, 'lesson_plan_id' => $lesson['lessonPlanId']]) }}" class="btn {{ $btnClass }} flex-fill side_modal_open">
+            <a href="javascript:void(0)" aria-controls="offcanvasEnd" data-action="{{ route('teacher.course.add_lesson_modal', ['tlpc_id' => $lesson['lessonPlanCourseSessionId'], 'lesson_plan_id' => $lesson['lessonPlanId']]) }}" class="btn {{ $btnClass }} flex-fill side_modal_open">
               <small>{{ __('adminstaticword.View') }} {{ __('adminstaticword.Detail') }}</small>
             </a>
             <form action="{{ route('teacher.lesson_plan.add_lesson', $routine_id) }}" method="POST" class="flex-fill">
