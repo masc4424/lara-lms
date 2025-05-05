@@ -647,12 +647,15 @@ class MyClassController extends Controller
           'adm_mst_examination_lesson_plan.validity',
           'adm_mst_examination_lesson_plan.examination_lesson_plan_id',
           'elps.routine_lesson_plan_session_id',
+          'elps.end_time',
+          'elps.start_time',
           DB::raw('COUNT(DISTINCT eq.examination_question_id) as total_questions'),  
           DB::raw('ROUND(ecd.total_marks) as total_marks')
       )
       
       ->groupBy('e.examination_id')
       ->get();
+      // dd($pop_quizzes);
 
         
         $assessments = DB::table('adm_mst_examination_lesson_plan')
