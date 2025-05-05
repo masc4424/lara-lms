@@ -54,6 +54,8 @@ use App\Exports\QuestionPaperUploadExport;
 use App\Exports\StudentRegisterExport;
 use App\Exports\RaScheduleDetailsStudent;
 use App\Exports\StudentProfileDataExport;
+use App\Exports\StaffBulkDataModifyExport;
+use App\Exports\TeacherBulkDataModifyExport;
 
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -146,21 +148,9 @@ class BulkImportContoller extends Controller
 
       /*ROLE DROP DOWN*/
       $client_id = Auth::User()->client_id;      
-      $roles = RoleModel::leftJoin('adm_trn_client_role as cr','cr.client_role_id','roles.client_role_id')
-      ->where(function($join) use($client_id){
-      $join->where('roles.client_id', '=' , Auth::User()->client_id);
       
-      })
-      ->where('roles.name','!=',$client_id)
-      ->where('roles.student_specific','n')
-      ->where('roles.student_specific','n')
-      ->select('roles.id','roles.is_active','roles.system_create')
-      ->selectRaw("cr.role_name as role_name")
-      ->orderBy('roles.system_create','asc')->orderBy('cr.client_role_id','desc')
-      ->get();      
-      
-      $this->data['roles'] = $roles;
 
+      $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
 
       $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
 
@@ -180,6 +170,22 @@ class BulkImportContoller extends Controller
       $formHtml = view(theme_admin.'.bulk_import.import-form', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','teacher')]);
     }
+    elseif($slug == 'teacher_bulk_data_modify') 
+    {
+      $this->data['required_role'] = true;
+      $this->data['slug'] = 'teacher_bulk_data_modify';
+
+      /*ROLE DROP DOWN*/
+      $client_id = Auth::User()->client_id;      
+      
+
+      $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
+
+      $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+
+      $formHtml = view(theme_admin.'.bulk_import.import-teacher_bulk_data_modify', $this->data)->render();
+      return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','teacher_bulk_data_modify')]);
+    }
     elseif($slug == 'student')
     {
       $this->data['required_role'] = true;
@@ -189,6 +195,29 @@ class BulkImportContoller extends Controller
 
       $formHtml = view(theme_admin.'.bulk_import.import-form-student', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','student')]);
+    }
+    elseif($slug == 'student_bulk_data_modify') 
+    {
+      $this->data['required_role'] = true;
+      $this->data['slug'] = 'student_bulk_data_modify';
+
+      /*ROLE DROP DOWN*/
+      $client_id = Auth::User()->client_id; 
+
+       $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);     
+      
+
+      $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
+
+      $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+
+      $this->data['terms'] = Terms::getClientTerms();
+      $program_id = ProgramModel::getClientProgram();
+      $this->data['program_id'] = $program_id;
+      $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
+
+      $formHtml = view(theme_admin.'.bulk_import.import-student_bulk_data_modify', $this->data)->render();
+      return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','student_bulk_data_modify')]);
     }
     elseif($slug == 'program')
     {
@@ -1248,6 +1277,19 @@ class BulkImportContoller extends Controller
       "academic_group_id"=>Auth::User()->academic_group_id,
       "academic_struct_id"=>Auth::User()->last_login_auth_struct ? Auth::User()->last_login_auth_struct :Auth::User()->academic_struct_id,
       "term_id"=>$request->term_id,
+      "created_by"=>$created_by,
+      "updated_by"=>$updated_by,
+      'client_id'=>$client_id);
+
+    }
+    else if($slug == "staff_bulk_data_modify"){
+      
+      $header_data=array("module_name"=>$module_name,
+      "file_name"=>$uploaded_file_name,
+      "status"=>$status,
+      "academic_group_id"=>Auth::User()->academic_group_id,
+      "academic_struct_id"=>Auth::User()->last_login_auth_struct ? Auth::User()->last_login_auth_struct :Auth::User()->academic_struct_id,
+     // "term_id"=>$request->term_id,
       "created_by"=>$created_by,
       "updated_by"=>$updated_by,
       'client_id'=>$client_id);
@@ -2483,6 +2525,18 @@ class BulkImportContoller extends Controller
       $blukexport=route('blukexport.export',[$slug,$program_id]);
 
     }
+    else if($slug== 'staff_bulk_data_modify')
+    {
+      $academic_struct_id=$_REQUEST['academic_struct_id'];
+      $blukexport=route('blukexport.export',[$slug,$academic_struct_id]);
+
+    }
+    else if($slug== 'teacher_bulk_data_modify')
+    {
+      $academic_struct_id=$_REQUEST['academic_struct_id'];
+      $blukexport=route('blukexport.export',[$slug,$academic_struct_id]);
+
+    }
     else if($slug== 'course_criteria')
     {
       $term_id=$_REQUEST['term_id'];
@@ -2566,7 +2620,7 @@ class BulkImportContoller extends Controller
       ob_end_clean(); 
       ob_start();
   
-
+      //dd($_REQUEST);
       if($slug=='staff')
       {
 
@@ -2788,6 +2842,40 @@ class BulkImportContoller extends Controller
         $file_name="student_profile_data_".rand()."--.xlsx";
         DB::table('adm_mst_system_dowload_gn_file')->insert(['name'=>$file_name,'parm_1'=>$role]);
         return Excel::download(new StudentProfileDataExport($role), $file_name);
+      }
+      else if($slug=='staff_bulk_data_modify')
+      {
+        
+        //dd($role);
+        $academic_struct_id = $role;
+        $file_name="staff_bulk_data_modify_".rand()."--.xlsx";
+        DB::table('adm_mst_system_dowload_gn_file')->insert(
+          [
+            'name'=>$file_name,
+            'parm_1'=>$slug,
+            'parm_2'=>$academic_struct_id
+
+          ]);
+
+
+        return Excel::download(new StaffBulkDataModifyExport($academic_struct_id), $file_name);
+      }
+      else if($slug=='teacher_bulk_data_modify')
+      {
+        
+        //dd($role);
+        $academic_struct_id = $role;
+        $file_name="teacher_bulk_data_modify_".rand()."--.xlsx";
+        DB::table('adm_mst_system_dowload_gn_file')->insert(
+          [
+            'name'=>$file_name,
+            'parm_1'=>$slug,
+            'parm_2'=>$academic_struct_id
+
+          ]);
+
+
+        return Excel::download(new TeacherBulkDataModifyExport($academic_struct_id), $file_name);
       }
   }
 

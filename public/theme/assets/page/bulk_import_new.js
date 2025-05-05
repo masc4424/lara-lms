@@ -342,7 +342,6 @@ $(function () {
   });
 
   $(document).on('change','#program_id',function(){
-
     //var role=$(this).val();
     var program_id=$(this).find(":selected").val();
     var ajaxurl=$("#exporttemplate").data('ajax-url');

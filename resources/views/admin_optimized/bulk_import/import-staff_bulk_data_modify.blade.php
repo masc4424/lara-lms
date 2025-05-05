@@ -9,44 +9,7 @@
       <li class="list-group-item d-flex justify-content-between flex-column">
         <div class="row">
 
-          {{--
-          @if(($slug == 'teacher'))
-          <div class="col-md-12 mb-3">
-            <label for="account" class="form-label">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}</label>
-            <ul class="list-group">
-              <li class="list-group-item d-flex justify-content-between flex-column">
-                <div class="row">
-                  <div class="col-md-6 mb-2">
-                    <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Acadamic') }} {{ __('adminstaticword.Structure') }}<span class="text-danger">*</span></label>
-                    <div class="form-group">
-                      <select id="academic_group_id" name="academic_group_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Acadamic') }} {{ __('adminstaticword.Structure') }}">
-                        <option value="">Select a {{ __('adminstaticword.Acadamic') }} {{ __('adminstaticword.Structure') }} </option>
-                        @foreach($academic_structure_group as $group)
-                        <option value="{{$group->academic_group_id}}" {{(isset($row) && ($group->academic_group_id==$row->academic_group_id)) ? 'selected="selected"' : ''}}>{{$group->name}}</option>
-                        @endforeach
-                      </select>
-                    </div>
-                  </div>
-                  <div class="col-md-6 mb-2">
-                    <label for="dobBackdrop" class="form-label">{{ __('adminstaticword.Level') }} <span class="text-danger">*</span></label>
-                    <div class="form-group">
-                      <select id="academic_struct_id" name="academic_struct_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a level">
-                        <option value="">Select a level</option>
-                        @if(isset($row) && $row->academic_struct_id)
-                        @foreach($academic_structure as $struct)
-                          <option value="{{$struct->academic_struct_id}}" {{($row->academic_struct_id == $struct->academic_struct_id) ? 'selected="selected"' : ''}}>{{$struct->struct_name}}</option>
-                        @endforeach
-                        @endif
-                      </select>
-                    </div>
-                  </div>
-                </div>
-              </li>
-            </ul>
-          </div>
-          @endif
-
-          !--}}
+     
           @if($slug == 'staff_bulk_data_modify')
 
 
@@ -56,28 +19,20 @@
               <li class="list-group-item d-flex justify-content-between flex-column">
                 <div class="row">
                   <div class="col-md-6 mb-2">
-                    <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Acadamic') }} {{ __('adminstaticword.Structure') }}<span class="text-danger">*</span></label>
+                    <label for="dobBackdrop" class="form-label">{{ __('adminstaticword.Account') }} <span class="text-danger">*</span></label>
                     <div class="form-group">
-                      <select id="academic_group_id" name="academic_group_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Acadamic') }} {{ __('adminstaticword.Structure') }}">
-                        <option value="">Select a {{ __('adminstaticword.Acadamic') }} {{ __('adminstaticword.Structure') }} </option>
-                        @foreach($academic_structure_group as $group)
-                        <option value="{{$group->academic_group_id}}" {{(isset($row) && ($group->academic_group_id==$row->academic_group_id)) ? 'selected="selected"' : ''}}>{{$group->name}}</option>
-                        @endforeach
+                      <select id="academic_struct_id" name="academic_struct_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}">
+                        <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}</option>
+                        @if(isset($academic_structure) && !empty($academic_structure))
+                          @foreach($academic_structure as $strc)
+                          <option value="{{$strc->academic_struct_id}}" {{(isset($row) && ($strc->academic_struct_id==$row->academic_struct_id)) ? 'selected="selected"' : ''}}>{{$strc->name}}</option>
+                          @endforeach
+                        @endif
                       </select>
                     </div>
                   </div>
                   <div class="col-md-6 mb-2">
-                    <label for="dobBackdrop" class="form-label">{{ __('adminstaticword.Level') }} <span class="text-danger">*</span></label>
-                    <div class="form-group">
-                      <select id="academic_struct_id" name="academic_struct_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a level">
-                        <option value="">Select a level</option>
-                        @if(isset($row) && $row->academic_struct_id)
-                        @foreach($academic_structure as $struct)
-                          <option value="{{$struct->academic_struct_id}}" {{($row->academic_struct_id == $struct->academic_struct_id) ? 'selected="selected"' : ''}}>{{$struct->struct_name}}</option>
-                        @endforeach
-                        @endif
-                      </select>
-                    </div>
+                   
                   </div>
                 </div>
               </li>
@@ -89,7 +44,7 @@
               <div class="col-md-12 mb-2">             
                  <div class="mb-3">
                     <label class="form-label">{{ __('adminstaticword.DownloadTemplate') }}</label>
-                    <a id="exporttemplate" class="form-control btn btn-outline-success waves-effect " data-ajax-url="{{route('blukexport.getexporturl')}}" href="{{route('blukexport.export',['staff_bulk_data_modify'])}}"><i class="fa-solid fa-download"></i>&nbsp;&nbsp; {{ __('adminstaticword.DownloadTemplate') }}</a>
+                    <a id="exporttemplate" class="form-control btn btn-outline-success waves-effect disablehref" data-ajax-url="{{route('blukexport.getexporturl')}}" href="{{route('blukexport.export',['staff_bulk_data_modify'])}}"><i class="fa-solid fa-download"></i>&nbsp;&nbsp; {{ __('adminstaticword.DownloadTemplate') }}</a>
                 </div>
               </div>
             </div>
@@ -178,4 +133,37 @@
 // });
 
  
+</script>
+
+<script>
+
+
+$(document).on('change','#academic_struct_id',function(){
+
+    //var role=$(this).val();
+    var academic_struct_id=$(this).find(":selected").val();
+    var ajaxurl=$("#exporttemplate").data('ajax-url');
+    
+    if (academic_struct_id) {
+      $.ajax({
+        url: ajaxurl,
+        data: {
+          academic_struct_id: academic_struct_id,
+          slug:'staff_bulk_data_modify'
+        },
+        type: 'get',
+        success: function(response) {
+          $("#exporttemplate").removeClass('disablehref');
+          $("#exporttemplate").attr('href', response);
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    } else {
+      $("#exporttemplate").addClass('disablehref');
+      $("#exporttemplate").removeAttr('href');
+  }
+
+  });
 </script>
