@@ -55,6 +55,7 @@ class CourseLessonPlanController extends Controller
       ->select(
           'lp.lesson_plan_id',
           'lp.module_title',
+          'tlpc.teacher_lesson_plan_course_id as tlpc_id',
           DB::raw('COUNT(DISTINCT lu.lesson_plan_units_id) as unit_count'),
           DB::raw('COUNT(DISTINCT cos.lesson_plan_cos_id) as cos_count'),
           DB::raw('COUNT(DISTINCT bl.lesson_plan_blooms_taxonomy_id) as blooms_count')

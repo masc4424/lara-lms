@@ -40,12 +40,12 @@
   <div class="card-body px-5">    
     <ul class="nav nav-tabs" id="lessonTab" role="tablist">
       <li class="nav-item" role="presentation">
-        <a href="{{ route('teacher.lesson_plan.pop_quiz', ['mst_courses_id' => $mst_courses_id, 'lesson_plan_id' => $lesson_plan_id]) }}" class="nav-link {{ $tab == 'pop_quiz' ? 'active' : '' }}" role="tab">
+        <a href="{{ route('teacher.lesson_plan.pop_quiz', ['tlpc_id' => $tlpc_id, 'lesson_plan_id' => $lesson_plan_id]) }}" class="nav-link {{ $tab == 'pop_quiz' ? 'active' : '' }}" role="tab">
           Pop Quiz
         </a>
       </li>
       <li class="nav-item">
-        <a href="{{ route('teacher.lesson_plan.assignment', ['mst_courses_id' => $mst_courses_id, 'lesson_plan_id' => $lesson_plan_id]) }}" class="nav-link {{ $tab == 'assignment' ? 'active' : '' }}" role="tab">
+        <a href="{{ route('teacher.lesson_plan.assignment', ['tlpc_id' => $tlpc_id, 'lesson_plan_id' => $lesson_plan_id]) }}" class="nav-link {{ $tab == 'assignment' ? 'active' : '' }}" role="tab">
           Assignment
         </a>
       </li>
