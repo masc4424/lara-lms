@@ -29,6 +29,7 @@ Route::prefix('arivoo')->group(function (){
 	Route::post('getAppVersion','Api\Auth\LoginController@getAppVersion');
 
 	/* Microsoft Authendication */
+  Route::post('preMSLoginInfo', 'Api\Auth\MicrosoftAuthController@preMSLoginInfo');
 	Route::post('mslogin', 'Api\Auth\MicrosoftAuthController@mslogin');
 
 	Route::group(['middleware' => ['oauth:api']], function (){
