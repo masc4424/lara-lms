@@ -1910,6 +1910,7 @@ public function todays_course(Request $request)
             r.end_time,
             r.routine_type,
             r.location,
+            v.name AS venue_name,
             c.title,
             u.fname,
             u.mname,
@@ -1923,6 +1924,7 @@ public function todays_course(Request $request)
             LEFT JOIN `adm_tran_routine_header` AS trh ON trh.routine_header_id = r.routine_header_id
             LEFT JOIN `adm_tran_routine_header_section` AS trhs ON trhs.routine_header_id = trh.routine_header_id
             JOIN adm_mst_section AS se ON se.section_id = trhs.section_id
+            LEFT JOIN adm_tran_venue AS v ON v.venue_id = r.location
             WHERE r.date = CURDATE() 
             $costom_condition
             AND r.client_id = " . Auth::user()->client_id

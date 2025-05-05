@@ -93,6 +93,7 @@
               {{ __('adminstaticword.Security') }}
             </a>
           </li>
+          @if($is_student)
           <li class="nav-item" role="presentation">
             <a class="nav-link active" 
               href="{{$route_basic_information}}" 
@@ -101,6 +102,7 @@
               {{ __('adminstaticword.Basic') }} {{ __('adminstaticword.Information') }}
             </a>
           </li>
+          @endif
         </ul>
       </div>
     </div>
