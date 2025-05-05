@@ -555,5 +555,5 @@ class ClientAppController extends Controller
       }
       
     }
-    
+
 }
