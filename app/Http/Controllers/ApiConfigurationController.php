@@ -555,9 +555,9 @@ class ApiConfigurationController extends Controller
                               <div class="dropdown-menu dropdown-menu-end m-0">';
                       if(($row->total_recode > 0) && ($row->total_upload > 0) && ($row->total_upload == $row->total_recode))
                       {
-                        $btn .= '<a href="'.route('development_mode.viewLogdata',[$slug,$row->bulk_import_header_id]).'" class="dropdown-item change-status" data-id="'.$row->bulk_import_header_id.'">View logs</a>';
+                        $btn .= '<a href="'.route('development_mode.showimportlogdata',[$slug,$row->bulk_import_header_id]).'" class="dropdown-item change-status" data-id="'.$row->bulk_import_header_id.'">View logs</a>';
                       }else{    
-                      $btn .= '<a href="'.route('development_mode.showimportdata',[$slug,$row->bulk_import_header_id]).'" class="dropdown-item change-status" data-id="'.$row->bulk_import_header_id.'">View logs</a>';
+                      $btn .= '<a href="'.route('development_mode.viewLogdata',[$slug,$row->bulk_import_header_id]).'" class="dropdown-item change-status" data-id="'.$row->bulk_import_header_id.'">View logs</a>';
                     }
                                                               
                       $btn .= '</div>
@@ -711,39 +711,39 @@ class ApiConfigurationController extends Controller
             }
             else if($row->slug == 'question')
             {
-              $btn.= '<a href="'.route('bulkimport.bulkEdit_question', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="'.route('development_mode.edit_question', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
             else if($row->slug == 'holiday')
             {
-              $btn.= '<a href="'.route('bulkimport.bulkEdit_holiday', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="'.route('development_mode.edit_holiday', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
             else if($row->slug == 'exam_attendance_upload')
             {
-              $btn.= '<a href="'.route('bulkimport.bulkEdit_exam_attendance_upload', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="'.route('development_mode.edit_exam_attendance_upload', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
             else if($row->slug == 'schedule_student')
             {
-              $btn.= '<a href="'.route('bulkimport.bulkEdit_schedule_student', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="'.route('development_mode.edit_schedule_student', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
             elseif($row->slug == 'course_student')
             {
-              $btn.= '<a href="'.route('bulkimport.bulkEdit_course_student', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="'.route('development_mode.edit_course_student', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
             elseif($row->slug == 'student_register')
             {
-              $btn.= '<a href="'.route('bulkimport.bulkEdit_student_register', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="'.route('development_mode.edit_student_register', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
             elseif($row->slug == 'course_criteria')
             {
-              $btn.= '<a href="'.route('bulkimport.bulkEdit_course_criteria', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="'.route('development_mode.edit_course_criteria', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
             elseif($row->slug == 'student_profile_image')
             {
-              $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("bulkimport.bulkEdit_student_profile_image", $row->bulk_import_details_id).'" data-title="'.__('adminstaticword.ShowFilesstudent_profile_image').'"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("development_mode.edit_student_profile_image", $row->bulk_import_details_id).'" data-title="'.__('adminstaticword.ShowFilesstudent_profile_image').'"><i class="text-primary ti ti-pencil"></i></a>';
             }
             else
             {
-              $btn.= '<a href="'.route('bulkimport.bulkEdit_course_master', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="'.route('development_mode.edit_course_master', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
             
             
@@ -913,7 +913,7 @@ class ApiConfigurationController extends Controller
       }
       else if($slug== 'active_course')
       {
-        return view(theme_admin.'.api_configuration.log.uploaded_data_log_active_course',$this->data);
+        return view(theme_admin.'.api_configuration.uploaded_data_log_active_course',$this->data);
       } 
       else if($slug== 'holiday')
       {
@@ -1691,7 +1691,7 @@ class ApiConfigurationController extends Controller
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Active') . ' ' . __('adminstaticword.Course')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1]));
             $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
-            return redirect()->route('development_mode.viewLogdata(', ['active_course', $user->bulk_import_header_id]);
+            return redirect()->route('development_mode.viewLogdata', ['active_course', $user->bulk_import_header_id]);
           }
           else
           {
@@ -1807,6 +1807,1247 @@ class ApiConfigurationController extends Controller
         return view(theme_admin.'.bulk_import.form_active_course',$this->data);
       }
   }
+  public function edit_question(Request $request ,$id ,$qt_id = null)
+  {
+    if($request->isMethod('post')) {
+        $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
+     
+        $data = [
+          'c10' => 'required'
+        ];
 
 
+        $messages = [
+            'c10.required' => 'Question Type field is required.',
+        ];
+
+        foreach ($data as $field => $rule) {
+            if ($field !== 'c10') {
+                $messages["$field.required"] = 'Please select a question type.';
+            }
+        }
+
+        $request->validate($data, $messages);
+
+        $validator = Validator::make($request->all(),$data, []);
+        if($validator->fails()) {
+          return back()->withErrors($validator)->withInput();
+        }
+        DB::beginTransaction();
+        try {
+          $input = $request->all();
+          /*
+          $insertData['c1'] = $request->c1;
+          $insertData['c2'] = $request->option[0];
+          $insertData['c3'] = $request->option[1];
+          $insertData['c4'] = $request->option[2];
+          $insertData['c5'] = $request->option[3];
+          $insertData['c6'] = $request->is_correct[0];
+          $insertData['c7'] = $request->is_correct[1];
+          $insertData['c8'] = isset($request->is_correct[2])?$request->is_correct[2]:'';
+          $insertData['c9'] = isset($request->is_correct[3])?$request->is_correct[3]:'';
+          */
+
+          switch ($request->question_type_id) {
+              case '1':
+
+                    $insertData['c1'] = $request->c1;
+
+                    $insertData['c2'] = $request->option[0];
+                    $insertData['c3'] = $request->option[1];
+                    $insertData['c4'] = $request->option[2];
+                    $insertData['c5'] = $request->option[3];
+
+                    $insertData['c10'] = $request->c10;
+
+                    $insertData['c6'] = $request->is_correct;
+                    $insertData['c11'] = $request->marks;
+                    
+                  break;
+              case '2':
+
+                    $insertData['c1'] = $request->c1;
+
+                    $insertData['c2'] = $request->option[0];
+                    $insertData['c3'] = $request->option[1];
+                    $insertData['c4'] = $request->option[2];
+                    $insertData['c5'] = $request->option[3];
+
+                    $insertData['c10'] = $request->c10;
+
+                    $insertData['c6'] = isset($request->is_correct[0])?$request->is_correct[0]:'';
+                    $insertData['c7'] = isset($request->is_correct[1])?$request->is_correct[1]:'';
+                    $insertData['c8'] = isset($request->is_correct[2])?$request->is_correct[2]:'';
+                    $insertData['c9'] = isset($request->is_correct[3])?$request->is_correct[3]:'';
+                    $insertData['c11'] = $request->marks;
+
+                  break;
+              case '5':
+                   
+                    $insertData['c1'] = $request->c1;
+
+                    $insertData['c10'] = $request->c10;
+
+                    $insertData['c2'] = $request->option[0];
+                    $insertData['c3'] = $request->option[1];
+                    $insertData['c4'] = $request->option[2];
+                    $insertData['c5'] = $request->option[3];
+                    $insertData['c11'] = $request->marks;
+
+                  break;
+              case '6':
+
+                    $insertData['c1'] = $request->c1;
+                    $insertData['c10'] = $request->c10;
+                    $insertData['c11'] = $request->marks;
+
+                  break;
+              case '7':
+
+                    $insertData['c1'] = $request->c1;
+                    $insertData['c10'] = $request->c10;              
+
+                    $insertData['c2'] = preg_replace('/<\/?p>/', '', $request->option[0]);
+                    $insertData['c11'] = $request->marks;
+
+                  break;
+              case '9':
+                   
+                    $insertData['c1'] = $request->c1;
+                    $insertData['c10'] = $request->c10;
+
+                    $insertData['c2'] = $request->option[0];
+                    $insertData['c3'] = $request->option[1];
+                    $insertData['c4'] = $request->option[2];
+                    $insertData['c5'] = $request->option[3];
+                    $insertData['c11'] = $request->marks;
+
+                  break;
+              case '10':
+                   
+                    $insertData['c1'] = $request->c1;
+                    $insertData['c10'] = $request->c10;
+
+                    $insertData['c2'] = $request->option[0];
+                    $insertData['c3'] = $request->option[1];
+                    $insertData['c4'] = $request->option[2];
+                    $insertData['c5'] = $request->option[3];
+                    $insertData['c11'] = $request->marks;
+
+                  break;
+              default:
+
+                    $insertData['c1'] = $request->c1;
+                    $insertData['c10'] = $request->c10;
+
+                    $insertData['c2'] = isset($request->is_correct[0])?$request->is_correct[0]:'';
+                    $insertData['c3'] = isset($request->is_correct[1])?$request->is_correct[1]:'';
+                    $insertData['c4'] = isset($request->is_correct[2])?$request->is_correct[2]:'';
+                    $insertData['c5'] = isset($request->is_correct[3])?$request->is_correct[3]:'';
+                    $insertData['c11'] = $request->marks;
+
+          }
+
+      
+
+
+
+          $insertData['updated_at'] = date('Y-m-d H:i:s');
+
+          //dd($insertData);
+
+          
+          $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
+
+          if($isUpdate)
+          {
+            DB::commit();
+            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Question')]));
+            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1]));
+            $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
+            return redirect()->route('development_mode.viewLogdata',['question', $user->bulk_import_header_id]);
+          }
+          else
+          {
+            Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+            DB::rollback();
+            return back()->withInput();
+          }
+
+        }
+        catch(Exception $e) {
+        
+          DB::rollback(); 
+          return back();
+        }
+      } 
+      else 
+      {
+       
+        $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
+
+        ->join('adm_tran_bulk_question_tagging as tag','tag.bulk_import_header_id','atbid.bulk_import_header_id')
+        ->join('adm_mst_question_type_label as qtl','tag.question_type_id','qtl.question_type_label_id')
+
+
+        ->select('atbid.*','qtl.question_type_id  as question_type_id')
+        ->where('atbid.bulk_import_details_id',$id)
+        ->first();
+
+        $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
+        ->select('*')
+        ->where('header.bulk_import_header_id',$this->data['row']->bulk_import_header_id)
+        ->first();
+
+        //dd($this->data['breadcrumbs']);
+        // dd($this->data['employeeDetails']);
+
+        $this->data['id'] = $id;
+        $this->data['title'] = $this->data['row']->c1;
+        $this->data['parent_title'] = __('adminstaticword.Question');
+        $this->data['route_list'] = route('development_mode.viewLogdata', ['type' => 'question', 'id' => $this->data['row']->bulk_import_header_id]);
+        $this->data['is_student'] = false;
+        $this->data['required_role'] = false;
+
+        $this->data['qt_id'] = $qt_id;
+
+
+        $this->data['question_type_option'] = QuestionTypeModel::getSelectOption();
+        return view(theme_admin.'.api_configuration.form_question',$this->data);
+      }
+  }
+  public function edit_holiday(Request $request ,$id )
+  {
+    if($request->isMethod('post')) {
+        $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
+     
+        $data = [
+         // 'c1' => 'required'
+        ];
+        $validator = Validator::make($request->all(),$data, []);
+        if($validator->fails()) {
+          return back()->withErrors($validator)->withInput();
+        }
+        DB::beginTransaction();
+        try {
+          $input = $request->all();
+          $insertData['c1'] = $request->c1;
+          $insertData['c2'] = $request->c2;
+          $insertData['c3'] = date('Y-m-d', strtotime($request->c3));
+          $insertData['c4'] = date('Y-m-d', strtotime($request->c4));
+          $insertData['c5'] = $request->c5;
+          $insertData['c6'] = $request->c6;
+         /* $insertData['c7'] = $request->c7;
+          $insertData['c8'] = $request->c8;*/
+
+       
+          $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
+
+          if($isUpdate)
+          {
+            DB::commit();
+            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Holiday')]));
+            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1]));
+            $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
+            return redirect()->route('development_mode.viewLogdata', ['holiday', $user->bulk_import_header_id]);
+          }
+          else
+          {
+            Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+            DB::rollback();
+            return back()->withInput();
+          }
+
+        }
+        catch(Exception $e) {
+        
+          DB::rollback(); 
+          return back();
+        }
+      } 
+      else 
+      {
+        $this->data['term_list'] = Terms::getClientTerms('client_id',Auth::User()->client_id);
+       
+        $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
+        ->select('*')
+        ->where('atbid.bulk_import_details_id',$id)
+        ->first();
+
+        $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
+        ->select('*')
+        ->where('header.bulk_import_header_id',$this->data['row']->bulk_import_header_id)
+        ->first();
+       
+
+         $holy_day_type = DB::table('adm_mst_holy_day_type as t1')
+        ->select('t1.name')
+        ->where('t1.client_id',Auth::User()->client_id)
+        ->where('t1.is_active','y')
+        ->get();
+
+        $this->data['holy_day_type'] = $holy_day_type;
+
+
+        $this->data['title'] = $this->data['row']->c1;
+        $this->data['parent_title'] = __('adminstaticword.Holiday');
+        $this->data['route_list'] = route('development_mode.api_configuration');
+        $this->data['is_student'] = false;
+        $this->data['required_role'] = false;
+        return view(theme_admin.'.api_configuration.form_holiday',$this->data);
+      }
+  }
+
+  public function edit_exam_attendance_upload(Request $request ,$id )
+  {
+    if($request->isMethod('post')) {
+        $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
+     
+        $data = [
+         // 'c1' => 'required'
+        ];
+        $validator = Validator::make($request->all(),$data, []);
+        if($validator->fails()) {
+          return back()->withErrors($validator)->withInput();
+        }
+        DB::beginTransaction();
+        try {
+          $input = $request->all();
+          $insertData['c1'] = $request->c1;
+          $insertData['c2'] = $request->c2;
+
+       
+          $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
+
+          if($isUpdate)
+          {
+            DB::commit();
+            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Exam'). ' ' .__('adminstaticword.Attendance'). ' ' .__('adminstaticword.Upload')]));
+            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1]));
+            $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
+            return redirect()->route('development_mode.viewLogdata', ['exam_attendance_upload', $user->bulk_import_header_id]);
+          }
+          else
+          {
+            Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+            DB::rollback();
+            return back()->withInput();
+          }
+
+        }
+        catch(Exception $e) {
+        
+          DB::rollback(); 
+          return back();
+        }
+      } 
+      else 
+      {
+        $this->data['term_list'] = Terms::getClientTerms('client_id',Auth::User()->client_id);
+       
+        $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
+        ->select('*')
+        ->where('atbid.bulk_import_details_id',$id)
+        ->first();
+
+        $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
+        ->select('*')
+        ->where('header.bulk_import_header_id',$this->data['row']->bulk_import_header_id)
+        ->first();       
+
+         
+
+        $this->data['title'] = $this->data['row']->c1;
+        $this->data['parent_title'] = __('adminstaticword.Exam'). ' ' .__('adminstaticword.Attendance').' '.__('adminstaticword.Upload');
+        $this->data['route_list'] = route('development_mode.api_configuration');
+        $this->data['is_student'] = false;
+        $this->data['required_role'] = false;
+        return view(theme_admin.'.api_configuration.form_exam_attendance_upload',$this->data);
+      }
+  }
+
+  public function edit_schedule_student(Request $request ,$id )
+  {
+    if($request->isMethod('post')) {
+        $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
+     
+        $data = [
+         // 'c1' => 'required'
+        ];
+        $validator = Validator::make($request->all(),$data, []);
+        if($validator->fails()) {
+          return back()->withErrors($validator)->withInput();
+        }
+        DB::beginTransaction();
+        try {
+          $input = $request->all();
+          $insertData['c1'] = $request->c1;
+          $insertData['c2'] = $request->c2;
+          $insertData['c3'] = $request->c3;
+          $insertData['c4'] = $request->c4;
+          $insertData['c5'] = $request->c5;
+          $insertData['c6'] = $request->c6;
+          $insertData['c7'] = $request->c7;
+          $insertData['c8'] = $request->c8;
+          $insertData['c9'] = $request->c9;
+          $insertData['c10'] = $request->c10;
+          $insertData['c11'] = $request->c11;
+          $insertData['c12'] = $request->c12;
+          $insertData['c13'] = $request->c13;
+          $insertData['c14'] = $request->c14;
+          $insertData['c15'] = $request->c15;
+          $insertData['c16'] = $request->c16;
+          $insertData['c17'] = $request->c17;
+          $insertData['c18'] = $request->c18;
+         
+
+       
+          $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
+
+          if($isUpdate)
+          {
+            DB::commit();
+            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Schedule').' '.__('adminstaticword.Student')]));
+            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1]));
+            $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
+            return redirect()->route('development_mode.viewLogdata', ['schedule_student', $user->bulk_import_header_id]);
+          }
+          else
+          {
+            Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+            DB::rollback();
+            return back()->withInput();
+          }
+
+        }
+        catch(Exception $e) {
+        
+          DB::rollback(); 
+          return back();
+        }
+      } 
+      else 
+      {
+
+
+        $this->data['semester_details'] = DB::table('adm_tran_examination_schedule_details as esd')
+        ->select('p.program_id', 'p.name as semester')
+        ->join('courses as c', 'c.id', '=', 'esd.courses_id')
+        ->join('adm_mst_program as p', 'p.program_id', '=', 'c.program_id')
+        //->where('esd.examination_schedule_id', $schedule_id)
+        ->groupBy('p.program_id')
+        ->get();
+
+        $this->data['program_details'] = DB::table('adm_tran_examination_schedule_details as esd')
+        ->select('up.university_program_id', 'up.name as program')
+        ->join('courses as c', 'c.id', '=', 'esd.courses_id')
+        ->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', '=', 'c.mst_courses_id')
+        ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'upc.university_program_id')
+        //->where('esd.examination_schedule_id', $schedule_id)
+        ->groupBy('up.university_program_id')
+        ->get();
+
+
+        $this->data['term_list'] = Terms::getClientTerms('client_id',Auth::User()->client_id);
+       
+        $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
+        ->select('*')
+        ->where('atbid.bulk_import_details_id',$id)
+        ->first();
+
+        $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
+        ->select('*')
+        ->where('header.bulk_import_header_id',$this->data['row']->bulk_import_header_id)
+        ->first();
+       
+
+        //  $holy_day_type = DB::table('adm_mst_holy_day_type as t1')
+        // ->select('t1.name')
+        // ->where('t1.client_id',Auth::User()->client_id)
+        // ->where('t1.is_active','y')
+        // ->get();
+
+        // $this->data['holy_day_type'] = $holy_day_type;
+
+
+        $this->data['title'] = $this->data['row']->c2;
+        $this->data['parent_title'] = __('adminstaticword.Schedule'). ' ' . __('adminstaticword.Student');
+        $this->data['route_list'] = route('development_mode.api_configuration');
+        $this->data['is_student'] = false;
+        $this->data['required_role'] = false;
+        return view(theme_admin.'.api_configuration.form_schedule_student',$this->data);
+      }
+  }
+
+  public function edit_course_student(Request $request ,$id )
+  {
+    if($request->isMethod('post')) {
+      $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
+    
+      $data = [
+        // 'c1' => 'required'
+      ];
+      $validator = Validator::make($request->all(),$data, []);
+      if($validator->fails()) {
+        return back()->withErrors($validator)->withInput();
+      }
+      DB::beginTransaction();
+      try {
+        $input = $request->all();
+        $insertData['c1'] = $request->c1;
+        $insertData['c2'] = $request->c2;
+        $insertData['c3'] = $request->c3;
+        $insertData['c4'] = $request->c4;
+        $insertData['c5'] = $request->c5;
+        $insertData['c6'] = $request->c6;
+        $insertData['c7'] = $request->c7;
+      
+      
+        $insertData['updated_at'] = date('Y-m-d H:i:s');
+        $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
+
+        if($isUpdate)
+        {
+          DB::commit();
+          Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.course_student')]));
+          Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1]));
+          $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
+          return redirect()->route('development_mode.viewLogdata', ['course_student', $user->bulk_import_header_id]);
+        }
+        else
+        {
+          Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+          DB::rollback();
+          return back()->withInput();
+        }
+
+      }
+      catch(Exception $e) {
+      
+        DB::rollback(); 
+        return back();
+      }
+    } 
+    else 
+    {
+      
+      $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
+      ->select('*')
+      ->where('atbid.bulk_import_details_id',$id)
+      ->first();
+      // dd($this->data['employeeDetails']);
+
+      // $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+
+      /*Acadamic Structure*/
+
+      $academic_structure_group = DB::table('adm_tran_academic_group as t1')
+      ->select('t1.name','t1.academic_group_id')
+      ->where('t1.client_id',Auth::User()->client_id)
+      
+      ->where('t1.is_active','y')
+      ->get();
+
+      $this->data['academic_structure_group'] = $academic_structure_group;
+
+
+      //$this->data['templates'] = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
+
+      /*Template*/
+
+      $this->data['templates'] = DB::table('adm_tran_course_template_header as t1')
+      ->select('t1.name')
+      ->where('t1.client_id',Auth::User()->client_id)
+      ->where('t1.is_active','y')
+      ->get();
+
+      /*Level*/
+
+      $academic_structure_g = DB::table('adm_tran_academic_group as t1')
+      ->select('t1.name','t1.academic_group_id')
+      ->where('t1.client_id',Auth::User()->client_id)
+      ->where('t1.name',$this->data['row']->c4)
+      ->where('t1.is_active','y')
+      ->first();
+
+    
+
+      $academic_structure = DB::table('adm_tran_academic_struct as t1')
+      ->select('t1.name')
+      ->where('t1.client_id',Auth::User()->client_id)
+      // ->where('t1.academic_group_id',$academic_structure_g->academic_group_id)
+      ->where('t1.is_active','y')
+      ->get();
+
+      $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
+      ->select('*')
+      ->where('header.bulk_import_header_id',$this->data['row']->bulk_import_header_id)
+      ->first();
+
+      $this->data['academic_structure'] = $academic_structure;
+
+      $this->data['title'] = $this->data['row']->c1;
+      $this->data['parent_title'] = __('adminstaticword.ShowFilescourse_student');
+      $this->data['route_list'] = route('development_mode.api_configuration');
+      $this->data['is_student'] = false;
+      $this->data['required_role'] = false;
+      return view(theme_admin.'.api_configuration.form_course_student',$this->data);
+    }
+  }
+  public function edit_student_register(Request $request ,$id )
+  {
+     if($request->isMethod('post')) {
+      $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
+    
+      $data = [
+        // 'c1' => 'required'
+      ];
+      $validator = Validator::make($request->all(),$data, []);
+      if($validator->fails()) {
+        return back()->withErrors($validator)->withInput();
+      }
+      DB::beginTransaction();
+      try {
+        $input = $request->all();
+        $insertData['c1'] = $request->c1;
+        $insertData['c2'] = $request->c2;
+        $insertData['c3'] = $request->c3;
+        $insertData['c4'] = $request->c4;
+        $insertData['c5'] = $request->c5;
+      
+      
+        $insertData['updated_at'] = date('Y-m-d H:i:s');
+        $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
+
+        if($isUpdate)
+        {
+          DB::commit();
+          Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.student') .' ' .__('adminstaticword.register')]));
+          Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1]));
+          $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
+          return redirect()->route('development_mode.viewLogdata', ['student_register', $user->bulk_import_header_id]);
+        }
+        else
+        {
+          Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+          DB::rollback();
+          return back()->withInput();
+        }
+
+      }
+      catch(Exception $e) {
+      
+        DB::rollback(); 
+        return back();
+      }
+    } 
+    else 
+    {
+      
+      $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
+      ->select('*')
+      ->where('atbid.bulk_import_details_id',$id)
+      ->first();
+
+      $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
+      ->select('*')
+      ->where('header.bulk_import_header_id',$this->data['row']->bulk_import_header_id)
+      ->first();
+
+      $this->data['uinversity_program'] = DB::table('adm_mst_university_program')->where('is_active','y')->where('client_id',Auth::User()->client_id)->get();
+      $this->data['semester'] = DB::table('adm_mst_program')->where('is_active','y')->where('client_id',Auth::User()->client_id)->get();
+
+      
+
+      $this->data['title'] = $this->data['row']->c1;
+      $this->data['parent_title'] = __('adminstaticword.ShowFilesstudent_register');
+      $this->data['route_list'] = route('development_mode.api_configuration');
+      $this->data['is_student'] = false;
+      $this->data['required_role'] = false;
+      return view(theme_admin.'.api_configuration.form_student_register',$this->data);
+    }
+  }
+
+  public function edit_course_criteria(Request $request ,$id )
+  {
+    if($request->isMethod('post')) {
+        $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
+     
+        $data = [
+         // 'c1' => 'required'
+        ];
+        $validator = Validator::make($request->all(),$data, []);
+        if($validator->fails()) {
+          return back()->withErrors($validator)->withInput();
+        }
+        DB::beginTransaction();
+        try {
+          $input = $request->all();
+          $insertData['c1'] = $request->c1;
+          $insertData['c2'] = $request->c2;
+          $insertData['c3'] = $request->c3;
+          $insertData['c4'] = $request->c4;
+         // $insertData['c5'] = $request->c5;
+         // $insertData['c6'] = $request->c6;
+
+       
+          $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
+
+          if($isUpdate)
+          {
+            DB::commit();
+            Session::flash('success',trans('flash.Updated',['module'=>'Course Criteria']));
+            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1]));
+            $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
+            return redirect()->route('development_mode.viewLogdata', ['course_criteria', $user->bulk_import_header_id]);
+          }
+          else
+          {
+            Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+            DB::rollback();
+            return back()->withInput();
+          }
+
+        }
+        catch(Exception $e) {
+        
+          DB::rollback(); 
+          return back();
+        }
+      } 
+      else 
+      {
+       
+        $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
+        ->select('*')
+        ->where('atbid.bulk_import_details_id',$id)
+        ->first();
+        // dd($this->data['employeeDetails']);
+
+        $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
+        ->select('*')
+        ->where('header.bulk_import_header_id',$this->data['row']->bulk_import_header_id)
+        ->first();
+
+        $this->data['programs'] = UniversityProgramModel::getClientProgram(); 
+        $this->data['semester'] = DB::table('adm_mst_program')->where('client_id', Auth::User()->client_id)->get();
+
+
+        $dynamicArray = array();
+
+        for ($i = 1; $i <= 50; $i++) {
+            $dynamicArray[] = $i;
+        }
+        $this->data['core'] = $dynamicArray;
+
+        $this->data['title'] = $this->data['row']->c1;
+        $this->data['parent_title'] = __('adminstaticword.Course_criteria');
+        $this->data['route_list'] = route('development_mode.viewLogdata', ['type' => 'course_criteria', 'id' => $this->data['row']->bulk_import_header_id]);
+        // $this->data['route_list'] = route('bulkimport.index');
+        $this->data['is_student'] = false;
+        $this->data['required_role'] = false;
+        return view(theme_admin.'.api_configuration.form_course_criteria',$this->data);
+      }
+  }
+
+  public function edit_student_profile_image(Request $request, $id)
+  {
+    if ($request->isMethod('post')) {
+      $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
+
+      if (!$user) {
+        return back()->with('error', 'User record not found.');
+      }
+
+      $rules = [
+        'c1' => 'required',
+      ];
+
+      $validator = Validator::make($request->all(), $rules);
+
+      if ($validator->fails()) {
+        return back()->withErrors($validator)->withInput();
+      }
+
+      DB::beginTransaction();
+
+      try {
+        $user->c1 = $request->c1;
+
+        if ($request->hasFile('file')) {
+          $image = $request->file('file');
+          $originalFilename = $image->getClientOriginalName();
+
+          $destinationPath = storage_path('app/temp/');
+
+          // Remove old file if it exists
+          if (!empty($user->c2)) {
+              $oldFilePath = $destinationPath . $user->c2;
+              if (file_exists($oldFilePath)) {
+                  unlink($oldFilePath);
+              }
+          }
+
+          $image->move($destinationPath, $originalFilename);
+          $user->c2 = $originalFilename;
+        }
+
+        $user->updated_at = now();
+        $user->updated_by = Auth::id();
+        $user->save();
+
+        DB::commit();
+
+        DB::select('CALL bulkUploadFromValidation(?, ?)', [$id, 0]);
+
+        Session::flash('success', trans('flash.Updated', ['module' => __('adminstaticword.ShowFilesstudent_profile_image')]));
+        Session::flash('success_details', trans('flash.UpdatedSuccessfully', ['title' => $request->c1]));
+
+        $headerID = $user->bulk_import_header_id ?? null;
+        $slug = 'student_profile_image';
+
+        if (!$headerID) {
+          return back()->with('error', 'Missing header ID.');
+        }
+
+        $rand_number_is_unique = rand();
+
+        BulkImportDetailsModel::where('bulk_import_header_id', $headerID)->update(['updated_by' => Auth::id(), 'rand_upload_lock' => $rand_number_is_unique]);
+
+        $is_unique_check = BulkImportDetailsModel::isUniqueCheck($slug, $rand_number_is_unique);
+        $relevent_data_check = BulkImportDetailsModel::releventDataCheck($slug, $rand_number_is_unique);
+
+        $details_data = BulkImportDetailsModel::where('bulk_import_header_id', $headerID)->first();
+
+        if (is_null($details_data)) {
+          return response()->json([
+            'error' => "Your file did not upload successfully. Please review the file to ensure compatibility with our system.",
+          ]);
+        }
+
+        return redirect()->route('development_mode.viewLogdata', [$slug, $user->bulk_import_header_id]);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Error in bulkEdit_student_profile_image: ' . $e->getMessage(), [
+                'line' => $e->getLine(),
+                'file' => $e->getFile(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            return back()->with('error', 'An error occurred: ' . $e->getMessage())->withInput();
+        }
+
+    } else {
+
+        $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
+          ->select('*')
+          ->where('atbid.bulk_import_details_id', $id)
+          ->first();
+
+        $this->data['profile_img'] = NULL; 
+        if(isset($this->data['row']->c2)) {
+          $filename = $this->data['row']->c2;
+          $path = storage_path("app/temp/{$filename}");
+          if(file_exists($path)) {
+            $file = file_get_contents($path);
+            $type = pathinfo($path, PATHINFO_EXTENSION);
+            $this->data['profile_img'] = 'data:image/' . $type . ';base64,' . base64_encode($file);
+          }
+        }
+
+      if (!$this->data['row']) {
+        return response()->json(['error' => 'Data not found.']);
+      }
+
+      $this->data['user_image'] = DB::table('users')->select('user_img')->where('identification_number', $this->data['row']->c1)->first();
+
+      $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')->select('*')->where('header.bulk_import_header_id', $this->data['row']->bulk_import_header_id)->first();
+
+      $this->data['title'] = $this->data['row']->c1;
+      $this->data['parent_title'] = __('adminstaticword.ShowFilesstudent_profile_image');
+      $this->data['route_list'] = route('development_mode.api_configuration');
+      $this->data['is_student'] = false;
+      $this->data['required_role'] = false;
+
+      $formHtml = view(theme_admin . '.api_configuration.form_student_profile_image', $this->data)->render();
+      return \Response::json([
+        'html' => $formHtml,
+        'action' => route('development_mode.edit_student_profile_image', $id)
+      ]);
+    }
+  }
+  public function showimportlogdata(Request $request,$slug, $id)
+  {
+  
+    if($request->ajax()) 
+    {
+        
+      try 
+      {
+      
+
+        if($slug== 'course_master' || $slug == 'active_course' || $slug=='holiday' || $slug=='question' || $slug=='program' || $slug=='exam_attendance_upload' || $slug=='schedule_student' || $slug=='exam_attendance_upload' || $slug=='course_student' || $slug=='student_register' || $slug=='course_criteria' || $slug=='student_profile_data')
+        {
+          $rs = DB::table('adm_tran_bulk_import_details as t1')
+          ->join("adm_tran_bulk_import_header as t2",'t2.bulk_import_header_id','=','t1.bulk_import_header_id')
+          ->leftJoin('adm_trn_bulk_import_validation_ind_status as t3',function($join ) use ($slug) {
+            $join->on('t1.bulk_import_details_id','t3.bulk_import_details_id')
+            ->where('t3.status','y');
+          })
+          ->leftjoin("adm_trn_bulk_import_validation as biv",'biv.fieldvalidation_id','=','t3.fieldvalidation_id')
+          ->leftjoin("adm_mst_bulk_import_validation_rule as bivr",'bivr.rule_id','=','biv.rule_id')
+
+          ->select('t1.bulk_import_details_id','t1.c1','t1.c2','t1.c3','t1.c4','t1.c5','t1.c6','t1.c7','t1.c8','t1.c10',DB::raw("count(t3.bulk_import_details_id) as cntstatus"),'t2.module_name as slug',DB::raw("GROUP_CONCAT(bivr.err_msg, ' | ',biv.field_name) AS rule_name"))       
+          ->where('t2.module_name',$slug)
+          ->where('t1.bulk_import_header_id',$id)
+          ->where('t1.is_active','n')
+          
+          ->groupBy('t1.bulk_import_details_id')
+          ->get();
+
+          return DataTables::of($rs)
+          
+          ->addColumn('errors', function($row){
+         
+            if($row->cntstatus < 1)
+            {
+              return '<span class="badge bg-success rounded-pill badge-notifications" style="display: inline-block;width: 20px;height: 20px;
+              line-height: 18px;">'.$row->cntstatus.'</span>';
+            }
+            else
+            {
+              $field_name = $this->BulkImportConfigurationArray($row->slug);
+              //dd($return_config_array);
+              $error = '<ul class="bulk-errors-show">';
+              if(isset($row->rule_name))
+              {
+                $rule = explode(',',$row->rule_name);
+                $total_count = count($rule);
+
+                $selected_field = null;
+                
+                foreach($rule as $key => $val)
+                {
+                  $key ++;
+
+                  $new_val = explode('|',$val);
+
+             /*     
+                  $field_name_key = $new_val[1];
+
+
+                  foreach ($field_name as $key_new => $value) {
+                    
+                      if ($key_new === trim($field_name_key)) {
+                          $selected_field = $value;
+                          break; // Exit the loop once the key is found
+                      }
+                  }
+                  
+                  if ($selected_field !== null) {
+                      $selected_field = $selected_field;
+                  } else {
+                      $selected_field = '';
+                  }
+
+                  $error .=  '<li>'. $key . ') ' . ucfirst(strtolower($selected_field)) . ' ' . $new_val[0] .'.</li>';
+
+                  */
+
+                  if(isset($field_name[trim($new_val[1])]))
+                  {
+                    $error .=  '<li>'. $key . ') ' . ucfirst(strtolower($field_name[trim($new_val[1])])) . ' ' . $new_val[0] .'.</li>';
+                  }
+                }
+              }
+              $error .= '</ul>';
+              return '<span class="badge bg-danger rounded-pill badge-notifications"  style="display: inline-block;width: 20px;height: 20px;
+              line-height: 18px;" id="dropdownLabelOne'.$row->bulk_import_details_id.'"
+                                data-bs-toggle="dropdown"
+                                aria-haspopup="true"
+                                aria-expanded="false" title="Click on the button">'.$row->cntstatus.'</span>
+
+                                <div  style="z-index: 10000;" class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownLabelOne'.$row->bulk_import_details_id.'">'.$error.'
+                                </div>
+
+                                ';
+            }
+         
+          })
+
+          ->addColumn('action', function($row){
+
+            $btn = '<div class="d-inline-block">
+                      <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                   
+                    </div>';
+                  
+            
+            if($row->slug == 'program')
+            {
+              $btn.= '<a href="'.route('development_mode.editProgram', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+            }
+
+            else if($row->slug == 'course_master')
+            {
+              $btn.= '<a href="'.route('development_mode.edit_course_master', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+            }
+
+            else if($row->slug == 'active_course')
+            {
+              $btn.= '<a href="'.route('development_mode.edit_active_course', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+            }
+            else if($row->slug == 'question')
+            {
+              $btn.= '<a href="'.route('development_mode.edit_question', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+            }
+            else if($row->slug == 'holiday')
+            {
+              $btn.= '<a href="'.route('development_mode.edit_holiday', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+            }
+            else if($row->slug == 'exam_attendance_upload')
+            {
+              $btn.= '<a href="'.route('development_mode.edit_exam_attendance_upload', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+            }
+            else if($row->slug == 'schedule_student')
+            {
+              $btn.= '<a href="'.route('development_mode.edit_schedule_student', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+            }
+            elseif($row->slug == 'course_student')
+            {
+              $btn.= '<a href="'.route('development_mode.edit_course_student', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+            }
+            elseif($row->slug == 'student_register')
+            {
+              $btn.= '<a href="'.route('development_mode.edit_student_register', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+            }
+            elseif($row->slug == 'course_criteria')
+            {
+              $btn.= '<a href="'.route('development_mode.edit_course_criteria', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+            }
+            elseif($row->slug == 'student_profile_image')
+            {
+              $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("development_mode.edit_student_profile_image", $row->bulk_import_details_id).'" data-title="'.__('adminstaticword.ShowFilesstudent_profile_image').'"><i class="text-primary ti ti-pencil"></i></a>';
+            }
+            else
+            {
+              $btn.= '<a href="'.route('development_mode.edit_course_master', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+            }
+            
+            
+              return $btn;
+          })
+          ->rawColumns(['errors','action'])
+          ->make(true); 
+
+
+        }
+
+        else
+        {
+
+
+          $rs = DB::table('adm_tran_bulk_import_details as t1')
+          ->join("adm_tran_bulk_import_header as t2",'t2.bulk_import_header_id','=','t1.bulk_import_header_id')
+          ->leftJoin('adm_trn_bulk_import_validation_ind_status as t3',function($join ) use ($slug) {
+            $join->on('t1.bulk_import_details_id','t3.bulk_import_details_id')
+            ->where('t3.status','y');
+          }) 
+
+
+          ->leftjoin("adm_trn_bulk_import_validation as biv",'biv.fieldvalidation_id','=','t3.fieldvalidation_id')
+          ->leftjoin("adm_mst_bulk_import_validation_rule as bivr",'bivr.rule_id','=','biv.rule_id')
+
+
+
+          ->select('t1.bulk_import_details_id',DB::raw("CONCAT(COALESCE(t1.c1,' '),' ',COALESCE(t1.c2,' '),' ',COALESCE(t1.c3,'')) as userName,count(t3.bulk_import_details_id) as cntstatus"),'t1.c5','t1.c6','t1.c7','t1.c8','t1.c4','t2.module_name as slug',DB::raw("GROUP_CONCAT(bivr.err_msg, ' | ',biv.field_name) AS rule_name"))       
+          ->where('t2.module_name',$slug)
+          ->where('t1.bulk_import_header_id',$id)
+          ->where('t1.is_active','n')
+          
+          ->groupBy('t1.bulk_import_details_id')
+          ->get();
+
+
+          return DataTables::of($rs)
+          
+          ->addColumn('errors', function($row){
+         
+            if($row->cntstatus < 1)
+            {
+              return '<span class="badge bg-success rounded-pill badge-notifications" style="display: inline-block;width: 20px;height: 20px;
+              line-height: 18px;">'.$row->cntstatus.'</span>';
+            }
+            else
+            {
+              $field_name = $this->BulkImportConfigurationArray($row->slug);
+           
+              $error = '<ul class="bulk-errors-show">';
+              if(isset($row->rule_name))
+              {
+                $rule = explode(',',$row->rule_name);
+                $total_count = count($rule);
+
+                $selected_field = null;
+                
+                foreach($rule as $key => $val)
+                {
+                  $key ++;
+
+                  $new_val = explode('|',$val);
+                  
+                  /*
+
+                  $field_name_key = $new_val[1];
+
+
+                  foreach ($field_name as $key_new => $value) {
+                    
+                      if ($key_new === trim($field_name_key)) {
+                          $selected_field = $value;
+                          break; // Exit the loop once the key is found
+                      }
+                  }
+                  
+                  if ($selected_field !== null) {
+                      $selected_field = $selected_field;
+                  } else {
+                      $selected_field = '';
+                  }
+                  */
+
+                  if(isset($field_name[trim($new_val[1])]))
+                  {
+                    $error .=  '<li>'. $key . ') ' . ucfirst(strtolower($field_name[trim($new_val[1])])) . ' ' . $new_val[0] .'.</li>';
+                  }
+
+                  
+                }
+              }
+              $error .= '</ul>';
+              return '<span class="badge bg-danger rounded-pill badge-notifications"  style="display: inline-block;width: 20px;height: 20px;
+              line-height: 18px;" id="dropdownLabelOne'.$row->bulk_import_details_id.'"
+                                data-bs-toggle="dropdown"
+                                aria-haspopup="true"
+                                aria-expanded="false" title="Click on the button">'.$row->cntstatus.'</span>
+
+                                <div  style="z-index: 10000;" class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownLabelOne'.$row->bulk_import_details_id.'">'.$error.'
+                                </div>
+
+                                ';
+            }
+         
+          })
+
+          ->addColumn('action', function($row){
+
+            $btn = '<div class="d-inline-block">
+                      <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                   
+                    </div>';
+                  
+            if($row->slug == 'staff')
+            {
+              $btn.= '<a href="'.route('development_mode.editStaff', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+            }
+            elseif($row->slug == 'teacher')
+            {
+              $btn.= '<a href="'.route('development_mode.editTeacher', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+            }
+            elseif($row->slug == 'student')
+            {
+              $btn.= '<a href="'.route('development_mode.editStudent', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+            }
+            elseif($row->slug == 'program')
+            {
+              $btn.= '<a href="'.route('development_mode.editProgram', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+            }
+
+            
+            
+              return $btn;
+          })
+          ->rawColumns(['errors','action'])
+          ->make(true); 
+
+        }
+          
+          
+
+
+      }
+      catch(Exception $e)
+      {
+        return null;
+      }   
+    }
+    else
+    {
+
+      
+      $this->data['title'] = ucfirst($slug);
+      $this->data['route_list'] = route('development_mode.showimportlogdata',[$slug,$id]);
+      $this->data['bulk_action_url'] = route('development_mode.api_configuration');
+      $this->data['bulk_import_header_id'] = $id;
+      $this->data['slug'] = $slug;
+      if($slug=='program')
+      {
+        return view(theme_admin.'.api_configuration.uploaded_data_log_program',$this->data);
+      }
+      else if($slug== 'course_master')
+      {
+        $this->data['title'] = __('adminstaticword.course_master');
+        return view(theme_admin.'.api_configuration.uploaded_data_log_course_master',$this->data);
+      }
+      else if($slug== 'active_course')
+      {
+        return view(theme_admin.'.api_configuration.uploaded_data_log_active_course',$this->data);
+      } 
+      else if($slug== 'holiday')
+      {
+        return view(theme_admin.'.api_configuration.uploaded_data_log_holiday',$this->data);
+      } 
+      else if($slug== 'question')
+      {
+        return view(theme_admin.'.api_configuration.uploaded_data_log_question',$this->data);
+      }
+      else if($slug== 'exam_attendance_upload')
+      {
+        return view(theme_admin.'.api_configuration.uploaded_data_log_exam_attendance_upload',$this->data);
+      }
+      else if($slug== 'schedule_student')
+      {
+        return view(theme_admin.'.api_configuration.uploaded_data_schedule_student_upload',$this->data);
+      }
+      else if($slug== 'course_student')
+      {
+        $this->data['title'] = __('adminstaticword.course_student');
+        return view(theme_admin.'.api_configuration.uploaded_data_log_course_student_upload',$this->data);
+      }
+
+      else if($slug== 'student_register')
+      {
+        $this->data['title'] = __('adminstaticword.register').' '.__('adminstaticword.student');;
+        return view(theme_admin.'.api_configuration.uploaded_data_log_register_student_upload',$this->data);
+      }
+      elseif($slug=='course_criteria')
+      {
+        return view(theme_admin.'.api_configuration.uploaded_data_log_course_criteria',$this->data);
+      }
+      elseif($slug=='student_profile_data')
+      {
+        return view(theme_admin.'.api_configuration.uploaded_data_log_student_profile_data',$this->data);
+      }
+      else
+      {
+        return view(theme_admin.'.api_configuration.uploaded_data_log',$this->data);
+      } 
+      
+    }
+    
+  }
 }
