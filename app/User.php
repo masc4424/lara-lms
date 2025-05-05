@@ -461,6 +461,7 @@ class User extends Authenticatable implements MustVerifyEmail
           'Accept' => 'application/json',
           'Content-Type' => 'application/json',
           'x-api-key' => $auth_client->reciver_secret,
+          'receiver-code' => CENTRAL_DOMAIN_CODE
         ],
         'json' => [
           'fname' => $data['fname'],
