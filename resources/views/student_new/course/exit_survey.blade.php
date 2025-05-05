@@ -41,8 +41,10 @@
 
     <p class="px-3 ms-4" data-end_time="{{ \Carbon\Carbon::parse($end_time)->timezone(config('app.timezone'))->format('Y-m-d H:i:s') }}">
         {{ $course_title }} &bull;  
-        @if($show_exit_survey)
-            <small class="text-danger countdown-text">Expires soon</small>
+        @if(\Carbon\Carbon::parse($end_time)->isPast())
+            <small class="text-danger countdown-text">Expired</small>
+        @elseif($show_exit_survey)
+            <small class="text-danger countdown-text"></small>
         @endif
     </p>
 
