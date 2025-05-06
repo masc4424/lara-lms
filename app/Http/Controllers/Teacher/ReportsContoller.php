@@ -2266,7 +2266,7 @@ WHERE
             u.email,
             IF(
                 sa.student_attendence_id,
-                if(sa.attendence_type,'p','a'),
+                if(sa.attendence_type='1','p','a'),
                 'N_start'
             ) AS status
         FROM
