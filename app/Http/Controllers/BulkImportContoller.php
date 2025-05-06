@@ -56,6 +56,7 @@ use App\Exports\RaScheduleDetailsStudent;
 use App\Exports\StudentProfileDataExport;
 use App\Exports\StaffBulkDataModifyExport;
 use App\Exports\TeacherBulkDataModifyExport;
+use App\Exports\ProgramBulkDataModifyExport;
 
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -2905,7 +2906,7 @@ class BulkImportContoller extends Controller
             'parm_1'=>$slug
           ]);
 
-        return Excel::download(new StaffBulkDataModifyExport($file_name), $file_name);
+        return Excel::download(new ProgramBulkDataModifyExport($slug), $file_name);
       }
   }
 
