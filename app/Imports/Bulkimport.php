@@ -41,6 +41,27 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
             ]);
 
         }
+        else if($per_info->module_name == 'staff_bulk_data_modify')
+        {
+
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['first_name']),
+                'c2' => trim($row['middle_name']),
+                'c3' => trim($row['last_name']),
+                'c4' => trim($row['gender']),
+                'c5' => trim($row['email']),
+                'c6' => trim($row['mobile']),
+                'c7' => is_numeric($row['date_of_birth_dd_mm_yyyy']) ? date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['date_of_birth_dd_mm_yyyy']),'Y-m-d') : ($row['date_of_birth_dd_mm_yyyy'] ? Carbon::createFromFormat('d-m-Y',trim($row['date_of_birth_dd_mm_yyyy']))->format('Y-m-d') : ''),
+                
+                'c8' => trim($row['role']),
+                'c9' => trim($row['employee_id']),
+                'c10' => trim($row['account'])
+                //'rand_upload_lock'=> rand()
+                // Add more columns as needed
+            ]);
+
+        }
         else if($per_info->module_name == 'teacher')
         {
 
