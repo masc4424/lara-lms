@@ -30,10 +30,6 @@ class GenderExport implements FromCollection, WithHeadings, WithEvents
     {
         $client_id = Auth::user()->client_id;
 
-       
-
-        
-
         $this->selects = [];
 
         $this->row_count = 100;
