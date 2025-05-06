@@ -590,6 +590,27 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
 
 
         }
+        else if($per_info->module_name == 'course_master_bulk_data_modify')
+        {
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['course_master_id']),
+                'c2' => trim($row['course_title']),
+                'c3' => trim($row['course_code']),
+                'c4' => trim($row['course_credits']),
+                'c5' => trim($row['template']),
+                'c6' => trim($row['level_of_study']),
+                'c7' => trim($row['course_type']),                
+                'c8' => trim($row['is_elective_course']),
+                'c9' => trim($row['l']),
+                'c10' => trim($row['t']),
+                'c11' => trim($row['p']),
+                'c12' => trim($row['account']),
+                'c13' => trim($row['department']),
+                'c14' => trim($row['erp_id'])
+            ]);
+
+        }
 
     }
 
