@@ -44,10 +44,12 @@ class CourseMasterBulkDataModifyExport implements FromCollection,WithHeadings,Wi
         $courses = MstCourse::join('adm_tran_academic_struct as atas','atas.academic_struct_id','adm_mst_courses.academic_struct_id')->where('adm_mst_courses.client_id', '=' , Auth::User()->client_id)
             ->leftJoin('adm_mst_award as ama', 'ama.award_id', 'adm_mst_courses.award_id')
             ->leftJoin('adm_mst_course_type as ct', 'ct.course_type_id', 'adm_mst_courses.course_type_id')
+            ->leftJoin('adm_tran_academic_struct as atas_','atas_.academic_struct_id','adm_mst_courses.department_id')->where('adm_mst_courses.client_id', '=' , Auth::User()->client_id)
+
             ->leftJoin('adm_tran_course_template_header as cth', 'cth.course_template_header_id', 'adm_mst_courses.course_template_header_id')
             ->where('adm_mst_courses.is_deleted', '!=', 'y');
 
-        $courses = $courses->select(['adm_mst_courses.*','atas.name as account_name', 'ama.name as level_of_study', 'ct.course_type_id as course_type_name', 'cth.name as course_temp_name']);
+        $courses = $courses->select(['adm_mst_courses.*','atas.name as account_name', 'ama.name as level_of_study', 'ct.name as course_type_name', 'cth.name as course_temp_name','atas_.name as department_name']);
 
         $courses = $courses->get();
         $this->courses=$courses;
@@ -64,6 +66,7 @@ class CourseMasterBulkDataModifyExport implements FromCollection,WithHeadings,Wi
         $formatted = [];
         foreach ($this->courses as $row){
             $formatted[] = [
+                $row->mst_courses_id ?? '',
                 $row->title ?? '',
                 $row->course_code ?? '',
                 $row->course_credits ?? '',
@@ -75,7 +78,7 @@ class CourseMasterBulkDataModifyExport implements FromCollection,WithHeadings,Wi
                 $row->p ?? '',
                 $row->t ?? '',
                 $row->account_name ?? '',
-                $row->department_id ?? '',
+                $row->department_name ?? '',
                 $row->erp_id ?? '',
             ];
         }
@@ -86,6 +89,7 @@ class CourseMasterBulkDataModifyExport implements FromCollection,WithHeadings,Wi
     public function headings(): array
     {
         return [
+            'Course Master Id',
             'Course Title',
             'Course Code',
             'Course Credits',
