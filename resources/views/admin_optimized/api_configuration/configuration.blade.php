@@ -137,7 +137,7 @@ $(document).on('click','#add_qua',function(){
   var slug = $('#slug').val();
   $('#i').val(i);
   $("#rem_qua").prop("disabled",false);
-  var urlLike = "{{route('bulkimport.getBulkImportRow')}}";
+  var urlLike = "{{route('bulkimportapi.getBulkImportRow')}}";
   $.ajax({
     headers: {
     'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')

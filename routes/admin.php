@@ -67,6 +67,8 @@ Route::any('/api-configuration/edit-active-course/{id}', 'ApiConfigurationContro
 Route::any('/api-configuration/edit-student_profile_image/{id}', 'ApiConfigurationController@edit_student_profile_image')->name('development_mode.edit_student_profile_image');
 Route::any('/api-configuration/showimportlogdata/{type}/{id}','ApiConfigurationController@showimportlogdata')->name('development_mode.showimportlogdata');
 
+Route::any('/api-configuration/getBulkImportRow','ApiConfigurationController@getBulkImportRow')->name('bulkimportapi.getBulkImportRow');
+
 // Route::any('/bulkEdit_student_profile_data/{id}', 'BulkImportContoller@bulkEdit_student_profile_data')->name('bulkimport.bulkEdit_student_profile_data');
 
 

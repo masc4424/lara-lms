@@ -87,16 +87,16 @@ use GuzzleHttp;
 class ApiConfigurationController extends Controller
 {
   
-    public function api_configuration(Request $request)
-    {    
-        if(!permissionCheck(['bulkimport','All Permission'])) {
-            return response()->json(['error' => trans('flash.NoPermission')]);
-        }
-        $this->data['title'] = 'Api Configuration';
-        
-        return view(theme_admin .'.api_configuration.index', $this->data); 
-    }
-    public function configuration(Request $request, $slug)
+  public function api_configuration(Request $request)
+  {    
+      if(!permissionCheck(['bulkimport','All Permission'])) {
+          return response()->json(['error' => trans('flash.NoPermission')]);
+      }
+      $this->data['title'] = 'Api Configuration';
+      
+      return view(theme_admin .'.api_configuration.index', $this->data); 
+  }
+  public function configuration(Request $request, $slug)
   {
 
       /*Start Filed defifination for users also create field name*/
@@ -131,7 +131,7 @@ class ApiConfigurationController extends Controller
             'c10' => 'Account'
           );
       }
-      elseif(($slug == 'student'))
+      elseif(($slug == 'student_api'))
       {
           $field_name = array(
             'c1' => 'First Name',
@@ -144,7 +144,7 @@ class ApiConfigurationController extends Controller
             'c8' => 'Program',
             'c9' => 'Admission Term',
             'c10' => 'Semester',
-            'c11' => 'Section'
+            'c11' => 'Identification Number'
           );
       }
       elseif($slug == 'program')
@@ -383,6 +383,7 @@ class ApiConfigurationController extends Controller
       $select_type = DB::table('adm_mst_bulk_import_validation_rule as ambivr')
             ->select('ambivr.*')
             ->get();
+            
       /*End Fetch validation rule */
 
       /*Start Fetch validation rule selected for particular field */
@@ -396,35 +397,36 @@ class ApiConfigurationController extends Controller
       /*End Fetch validation rule selected for particular field */
 
 
-       $this->data['select_type'] = $select_type;
-       $this->data['slug'] = $slug;
-       $this->data['select_validation'] = $select_validation;
+      $this->data['select_type'] = $select_type;
+      $this->data['slug'] = $slug;
+      $this->data['select_validation'] = $select_validation;
 
-       if ($slug == 'course_master') {
+      if ($slug == 'course_master') {
         $this->data['title'] = 'Course Master Configuration'; //Sampurna //9/8/24 because title for course master was coming as course_master configuration
-        } 
-        else if($slug == 'course_student'){
-          $this->data['title'] = 'Course Student Configuration';
-        }
-        else if($slug == 'course_criteria'){
-          $this->data['title'] = 'Course Criteria  Configuration';
-        }
-        else if($slug == 'student_profile_image'){
-          $this->data['title'] = 'Student Profile Image  Configuration';
-        }
-        else {
-            $this->data['title'] = ucfirst(trans($slug)) . ' Configuration';
-        }
-        $this->data['route_list'] = route('development_mode.api_configuration');
-        $this->data['is_student'] = true;
-        $this->data['required_role'] = false;
-        return view(theme_admin.'.api_configuration.configuration',$this->data);
+      } 
+      else if($slug == 'course_student'){
+        $this->data['title'] = 'Course Student Configuration';
+      }
+      else if($slug == 'course_criteria'){
+        $this->data['title'] = 'Course Criteria  Configuration';
+      }
+      else if($slug == 'student_profile_image'){
+        $this->data['title'] = 'Student Profile Image  Configuration';
+      }
+      else {
+          $this->data['title'] = ucfirst(trans($slug)) . ' Configuration';
+      }
+      $this->data['route_list'] = route('development_mode.api_configuration');
+      $this->data['is_student'] = true;
+      $this->data['required_role'] = false;
+      return view(theme_admin.'.api_configuration.configuration',$this->data);
   }
   public function configurationSave(Request $request)
   {
     if($request->isMethod('post'))
     {      
       $request_data = $request->All();
+      //dd($request_data);
       $slug = $request->slug;
       if(isset($request_data))
       {
@@ -470,8 +472,8 @@ class ApiConfigurationController extends Controller
 
 
         Session::flash('success',trans('flash.Updated',['module'=>$slug . ' configuration']));
-            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$slug . ' configuration']));
-            return redirect(Route('development_mode.api_configuration'));
+        Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$slug . ' configuration']));
+        return redirect(Route('development_mode.api_configuration'));
 
         //return back()->with('success', 'Bulk Import Configuration update successfully..');
       }
@@ -3049,5 +3051,300 @@ class ApiConfigurationController extends Controller
       
     }
     
+  }
+
+
+  public function getBulkImportRow(Request $request)
+  {
+    $slug = $request->input('slug');
+      if(($slug == 'staff'))
+      {
+          $field_name = array(
+            'c1' => 'First Name',
+            'c2' => 'Middle Name',
+            'c3' => 'Last Name',
+            'c4' => 'Gender',
+            'c5' => 'Email',
+            'c6' => 'Mobile No',
+            'c7' => 'Date of Birth',
+            'c8' => 'Role',
+            'c9' => 'Employee id',
+            'c10' => 'Account'
+          );
+      }
+      elseif(($slug == 'teacher'))
+      {
+          $field_name = array(
+            'c1' => 'First Name',
+            'c2' => 'Middle Name',
+            'c3' => 'Last Name',
+            'c4' => 'Gender',
+            'c5' => 'Email',
+            'c6' => 'Mobile No',
+            'c7' => 'Date of Birth',
+            'c8' => 'Employee id',
+            'c9' => 'Role',
+            'c10' => 'Account'
+          );
+      }
+      elseif(($slug == 'student_api'))
+      {
+          $field_name = array(
+            'c1' => 'First Name',
+            'c2' => 'Middle Name',
+            'c3' => 'Last Name',
+            'c4' => 'Gender',
+            'c5' => 'Email',
+            'c6' => 'Mobile No',
+            'c7' => 'Date of Birth',
+            'c8' => 'Program',
+            'c9' => 'Admission Term',
+            'c10' => 'Semester',
+            'c11' => 'Identification Number'
+          );
+      }
+      elseif($slug == 'program')
+      {
+          $field_name = array(
+            'c1' => 'Program Name',
+            'c2' => 'Level of Study',
+            'c3' => 'Degree Type',
+            'c4' => 'Code',
+            'c5' => 'Duration',
+            'c6' => 'Description',
+            'c7' => 'Department'
+          );
+      }
+      elseif($slug == 'active_course')
+      {
+           $field_name = array(
+            'c1' => 'Terms',            
+            'c2' => 'Program',
+            'c3' => 'Course Name'
+          );
+      }
+      elseif($slug == 'course_master')
+      {
+          $field_name = array(
+            'c1' => 'Course Title',
+            'c2' => 'Course Code',
+            'c3' => 'Course Credits',
+            'c4' => 'Template',
+            'c5' => 'Level of Study',
+            'c6' => 'Course Type',
+            'c7' => 'Is Elective Course',
+            'c8' => 'L',
+            'c9' => 'T',
+            'c10' => 'P',
+            'c11' => 'Account',
+            'c12' => 'Department',
+          );
+      }
+      elseif($slug == 'question')
+      {
+          $field_name = array(            
+            'c1' => 'Question',
+            'c2' => 'Option one',
+            'c3' => 'Option two',
+            'c4' => 'Option three',
+            'c5' => 'Option four',
+            'c6' => 'Answer',
+            'c10' => 'Question Type'
+          );
+      }
+      elseif($slug == 'holiday')
+      {
+          $field_name = array(
+            'c1' => 'Holiday Title',
+            'c2' => 'Holiday Type',
+            'c3' => 'Starts Date',
+            'c4' => 'End Date',
+            'c5' => 'Is Multiple Days'
+          );
+      }
+      elseif($slug == 'exam_attendance_upload')
+      {
+          $field_name = array(
+            'c1' => 'Student Roll Number',
+            'c2' => 'Student Mail ID',
+            'c3' => 'Student Name',
+            'c4' => 'Absent status'
+          );
+      }
+      elseif($slug == 'question_wise_marks_entry')
+      {
+          $field_name = array(
+            'c1' => 'Student Roll Number',
+            'c2' => 'Student Mail ID',
+            'c3' => 'Student Name',
+            'c4' => 'Marks'
+          );
+      }
+      elseif($slug == 'overall_marks_entry')
+      {
+          $field_name = array(
+            'c1' => 'Student Roll Number',
+            'c2' => 'Student Mail ID',
+            'c3' => 'Student Name',
+            'c4' => 'Marks'
+          );
+      }
+      elseif($slug == 'section_wise_marks_entry')
+      {
+          $field_name = array(
+            'c1' => 'Student Roll Number',
+            'c2' => 'Student Mail ID',
+            'c3' => 'Student Name',
+            'c4' => 'Marks'
+          );
+      }
+      elseif($slug == 'exam_application')
+      {
+          $field_name = array(
+            'c1' => 'Student Roll Number',
+            'c2' => 'Student Mail ID',
+            'c3' => 'Student Name',
+            'c4' => 'Marks'
+          );
+      }
+      elseif($slug == 'course_criteria')
+      {
+          $field_name = array(
+            'c1' => 'Program',
+            'c2' => 'Semester'                
+          );
+      }
+
+      elseif($slug == 'student_profile_image')
+      {
+          $field_name = array(
+            'c1' => 'Image',
+            'c2' => 'Identification Number',
+          );
+      }
+      elseif(($slug == 'student_profile_data'))
+      {
+          $field_name = array(
+            'c1' => 'ClassRollNo',
+            'c2' => 'Name',
+            'c3' => 'EnrollmentNo',
+            'c4' => 'Rank',
+            'c5' => 'EntranceExam',
+            'c6' => 'Registration No',          
+            'c7' => 'University Roll',
+            'c8' => 'LateralEntry',
+            'c9' => 'CasteName',
+            'c10' => 'PWD',
+            'c11' => 'CourseName',
+            'c12' => 'CoreSubjectName',
+            'c13' => 'Semester',
+            'c14' => 'Mobile',
+            'c15' => 'Email',
+            'c16' => 'ClassRollYear',
+            'c17' => 'DOB',
+            'c18' => 'FathersName',
+            'c19' => 'FathersOccupation',
+            'c20' => 'MothersName',
+            'c21' => 'MothersOccupation',
+            'c22' => 'ParentsName',
+            'c23' => 'ParentsMobile',
+            'c24' => 'ParentsEmail',
+            'c25' => 'FamilyIncome',
+            'c26' => 'Gender',
+            'c27' => 'GenderName',
+            'c28' => 'NationalityName',
+            'c29' => 'AadharCardNo',
+            'c30' => 'ReligionName',
+            'c31' => 'BloodGroup',
+            'c32' => 'DomicleStateName',
+            'c33' => 'PermAddress',
+            'c34' => 'PermCountryName',
+            'c35' => 'PermState',
+            'c36' => 'PermDistrict',
+            'c37' => 'PermPS',
+            'c38' => 'PermPO',
+            'c39' => 'PermPincode',
+            'c40' => 'MailAsPermanent',
+            'c41' => 'MailAddress',
+            'c42' => 'MailCountryName',
+            'c43' => 'MailState',
+            'c44' => 'MailDistrict',
+            'c45' => 'MailPO',
+            'c46' => 'MailPS',
+            'c47' => 'MailPincode',
+            'c48' => 'BreakInStudies',
+            'c49' => 'BreakInStudiesReason',
+            'c50' => 'MakautRegistered',
+           // 'c51' => 'RegistratioNo',
+            'c51' => 'OtherUniversityName',
+            'c52' => 'CourseType',
+            'c53' => 'AllottedBranch',
+            'c54' => 'AllottedCategory',
+            'c55' => 'IsApproved',
+            'c56' => 'IsFormSubmitted',
+            'c57' => 'HSRegnNo',
+            'c58' => 'ApplicationID1',
+            'c59' => 'Total Marks UG',
+            'c60' => 'Total Marks Class 10',
+            'c61' => 'Total Marks Class 12',
+            'c62' => 'Total Marks Diploma',
+            'c63' => 'Marks Obtained UG',
+            'c64' => 'Marks Obtained Class 10',
+            'c65' => 'Marks Obtained Class 12',
+            'c66' => 'Marks Obtained Diploma',
+            'c67' => 'Percentage UG',
+            'c68' => 'Percentage Class 10',
+            'c69' => 'Percentage Class 12',
+            'c70' => 'Percentage Diploma'
+          );
+      }
+      
+
+      
+
+      $select_type = DB::table('adm_mst_bulk_import_validation_rule as ambivr')
+            ->select('ambivr.*')
+            ->get();
+
+        $i = $request->input('i');
+        $new_qua = '';
+        
+
+        $new_qua .='<tr>';
+                $new_qua .='<td>'.$i.'.<input type="text" id="validation_id" name="validation_id[]" value="new" hidden></td>';
+             //   $new_qua .='<td><textarea required name="option[]" id="editor'.($i+2).'" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></td>';
+             //   $new_qua .='<td><input class="form-check-input" type="radio" name="is_correct" id="inlineRadio1" value="'.$i.'"/></td>';
+
+                $new_qua .='<td>
+                                <select id="field_name_'.($i).'" name="field_name[]" class="form-select select2 field_name validate-same" data-row="'.($i).'"  data-placeholder="Select" required>
+                                <option value="">Select</option>';
+                foreach($field_name as $key => $val)
+                {
+                  $new_qua .='<option value='.$key.'>'.$val.'</option>';
+                }
+                $new_qua .='</select>
+                            </td>';
+
+                $new_qua .='<td><select id="field_type_'.($i).'" name="field_type[]" class="form-select select2 field_type validate-same" data-row="'.($i).'" data-placeholder="Select" required>';
+
+                $new_qua .='<option value="">Select</option>';
+                foreach($select_type as $type_key => $type_val)
+                {
+                  $new_qua .='<option value='.$type_val->rule_id.'>'.$type_val->rule_name.'</option>';
+                }
+                $new_qua .='</select></td>';
+
+                $new_qua .='<td class="text-center"><select id="decidetorecord_1" name="decidetorecord[]" class="form-select"  data-placeholder="Select">
+                  <option value="n">No</option>                  
+                  <option value="y">Yes</option>                  
+              </select></td> <td class="text-center">
+                <button type="button" name="btn_rem" id="rem_qua" class="btn btn-error waves-effect waves-light mt-2 btn_rem_del" data-repeater-create=""><i class="ti ti-x ti-xs"></i></button>
+            </td>';
+
+
+                $new_qua .='</tr>';
+
+        echo $new_qua;
+
   }
 }

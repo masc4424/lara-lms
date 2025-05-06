@@ -70,7 +70,7 @@
     <table class="dt-row-grouping table">
       <thead>
         <tr>
-          <th>Bulk Upload Modules</th>
+          <th>API Modules</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
           <th></th>
         </tr>
@@ -131,13 +131,13 @@
 
             @if(permissionCheck(['bulkimport_view_data']))
 
-            <a href="{{route('development_mode.view_log','student')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
+            <a href="{{route('development_mode.view_log','student_api')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
 
             @endif
 
             @if(permissionCheck(['bulkimport_configatation']))
 
-            <a href="{{route('development_mode.configuration','student')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+            <a href="{{route('development_mode.configuration','student_api')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
 
             @endif
 
