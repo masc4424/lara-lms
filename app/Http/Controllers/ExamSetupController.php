@@ -978,7 +978,7 @@ class ExamSetupController extends Controller
         'exam_template_type' => 'required',
         'name' => 'required',
         'schedule_type' => 'required',
-        'question_navigation' => ''exam_review_by_student' => 'y',required',
+        'question_navigation' => 'required',
         'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
       ]);
