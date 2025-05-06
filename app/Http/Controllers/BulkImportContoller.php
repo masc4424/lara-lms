@@ -2553,7 +2553,7 @@ class BulkImportContoller extends Controller
     }
     else if($slug== 'programs_bulk_data_modify')
     {
-      $blukexport=route('blukexport.export');
+      $blukexport=route('blukexport.export',[$slug]);
 
     }
     else if($slug== 'course_criteria')
