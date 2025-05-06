@@ -59,6 +59,7 @@ use App\Exports\TeacherBulkDataModifyExport;
 use App\Exports\ProgramBulkDataModifyExport;
 use App\Exports\GenderExport;
 use App\Exports\CourseMasterBulkDataModifyExport;
+use App\Exports\GenderBulkDataModifyExport;
 
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -235,6 +236,12 @@ class BulkImportContoller extends Controller
       $this->data['slug'] = 'gender';
       $formHtml = view(theme_admin.'.bulk_import.import-gender', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','gender')]);
+    }
+    elseif($slug == 'gender_bulk_data_modify')
+    {
+      $this->data['slug'] = 'gender_bulk_data_modify';
+      $formHtml = view(theme_admin.'.bulk_import.import-gender-bulk-data-modify', $this->data)->render();
+      return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','gender_bulk_data_modify')]);
     }
     elseif($slug == 'programs_bulk_data_modify')
     {
@@ -2606,6 +2613,11 @@ class BulkImportContoller extends Controller
       $blukexport=route('blukexport.export',[$slug]);
 
     }
+    else if($slug== 'gender_bulk_data_modify')
+    {
+      $blukexport=route('blukexport.export',[$slug]);
+
+    }
     else if($slug== 'course_criteria')
     {
       $term_id=$_REQUEST['term_id'];
@@ -2788,6 +2800,17 @@ class BulkImportContoller extends Controller
 
           ]);
         return Excel::download(new GenderExport($slug), $file_name);
+      }
+      else if($slug=='gender_bulk_data_modify')
+      {
+        $file_name="gender_bulk_data_modify_".rand()."--.xlsx";
+        DB::table('adm_mst_system_dowload_gn_file')->insert(
+          [
+            'name'=>$file_name,
+            'parm_1'=>$slug,
+
+          ]);
+        return Excel::download(new GenderBulkDataModifyExport($slug), $file_name);
       }
 
       else if($slug=='active_course')
