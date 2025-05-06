@@ -58,6 +58,7 @@ use App\Exports\StaffBulkDataModifyExport;
 use App\Exports\TeacherBulkDataModifyExport;
 use App\Exports\ProgramBulkDataModifyExport;
 use App\Exports\GenderExport;
+use App\Exports\CourseMasterBulkDataModifyExport;
 
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -241,7 +242,7 @@ class BulkImportContoller extends Controller
       
       $this->data['slug'] = 'programs_bulk_data_modify';
       $formHtml = view(theme_admin.'.bulk_import.import-programs-bulk-data-modify', $this->data)->render();
-      return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','program')]);
+      return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','programs_bulk_data_modify')]);
     }
 
     elseif($slug == 'semester')
@@ -262,6 +263,17 @@ class BulkImportContoller extends Controller
 
       $formHtml = view(theme_admin.'.bulk_import.import-course_master', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','course_master')]);
+    }
+    elseif($slug == 'course_master_bulk_data_modify')
+    {
+      $client_id = Auth::User()->client_id; 
+      
+      $this->data['slug'] = 'course_master_bulk_data_modify';
+
+      $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+
+      $formHtml = view(theme_admin.'.bulk_import.import-course-master-bulk-data-modify', $this->data)->render();
+      return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','course_master_bulk_data_modify')]);
     }
     elseif($slug == 'active_course')
     {
@@ -2562,6 +2574,11 @@ class BulkImportContoller extends Controller
       $blukexport=route('blukexport.export',[$slug]);
 
     }
+    else if($slug== 'course_master_bulk_data_modify')
+    {
+      $blukexport=route('blukexport.export',[$slug]);
+
+    }
     else if($slug== 'course_criteria')
     {
       $term_id=$_REQUEST['term_id'];
@@ -2923,6 +2940,17 @@ class BulkImportContoller extends Controller
           ]);
 
         return Excel::download(new ProgramBulkDataModifyExport($slug), $file_name);
+      }
+      else if($slug=='course_master_bulk_data_modify')
+      {
+        $file_name="course_master_bulk_data_modify_".rand()."--.xlsx";
+        DB::table('adm_mst_system_dowload_gn_file')->insert(
+          [
+            'name'=>$file_name,
+            'parm_1'=>$slug
+          ]);
+
+        return Excel::download(new CourseMasterBulkDataModifyExport($slug), $file_name);
       }
   }
 
