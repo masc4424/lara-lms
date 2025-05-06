@@ -56,6 +56,7 @@ use App\Exports\RaScheduleDetailsStudent;
 use App\Exports\StudentProfileDataExport;
 use App\Exports\StaffBulkDataModifyExport;
 use App\Exports\TeacherBulkDataModifyExport;
+use App\Exports\GenderExport;
 
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -2539,6 +2540,10 @@ class BulkImportContoller extends Controller
       $blukexport=route('blukexport.export',[$slug,$program_id]);
 
     }
+    else if($slug== 'gender')
+    {
+      $blukexport=route('blukexport.export',[$slug]);
+    }
     else if($slug== 'staff_bulk_data_modify')
     {
       $academic_struct_id=$_REQUEST['academic_struct_id'];
@@ -2727,6 +2732,17 @@ class BulkImportContoller extends Controller
 
 
         return Excel::download(new courseMasterExport($role), $file_name);
+      }
+      else if($slug=='gender')
+      {
+        $file_name="gender_".rand()."--.xlsx";
+        DB::table('adm_mst_system_dowload_gn_file')->insert(
+          [
+            'name'=>$file_name,
+            'parm_1'=>$slug,
+
+          ]);
+        return Excel::download(new GenderExport($slug), $file_name);
       }
 
       else if($slug=='active_course')
