@@ -77,6 +77,29 @@
       </thead>
       <tbody>
 
+        <tr>
+          <td><div class="ms-4">Gender</div></td>
+          <td class="text-center">
+
+            @if(permissionCheck(['bulkimport_bulk_upload']))
+            <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','gender')}}" data-title="Bulk Import - Gender"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
+            @endif
+
+
+
+            @if(permissionCheck(['bulkimport_view_data']))
+            <a href="{{route('bulkimport.showimportfiles','gender')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
+            @endif
+
+            @if(permissionCheck(['bulkimport_configatation']))
+            <a href="{{route('bulkimport.blukImportConfiguration','gender')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+            @endif
+
+
+          </td>
+          <td><b>Master Information</b></td>
+        </tr>
+
         @if(permissionCheck(['bulkimport_Staff','All Permission']))
         <tr>
           <td><div class="ms-4">Staff</div></td>

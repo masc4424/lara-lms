@@ -227,6 +227,12 @@ class BulkImportContoller extends Controller
       $formHtml = view(theme_admin.'.bulk_import.import-program', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','program')]);
     }
+    elseif($slug == 'gender')
+    {
+      $this->data['slug'] = 'gender';
+      $formHtml = view(theme_admin.'.bulk_import.import-gender', $this->data)->render();
+      return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','gender')]);
+    }
     elseif($slug == 'programs_bulk_data_modify')
     {
       $client_id = Auth::User()->client_id; 
