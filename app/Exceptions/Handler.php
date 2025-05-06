@@ -52,21 +52,21 @@ class Handler extends ExceptionHandler
       {
         if ($exception instanceof MethodNotAllowedHttpException) {
             return response()->json([
-                'status' => 405,
+                'status' => (string)405,
                 'message' => 'HTTP method not allowed.'
             ], 200);
         }
 
         if ($exception instanceof NotFoundHttpException || $exception instanceof ModelNotFoundException) {
             return response()->json([
-                'status' => 404,
+                'status' => (string)404,
                 'message' => 'Resource not found.'
             ], 200);
         }
 
         if ($exception instanceof ValidationException) {
             return response()->json([
-                'status' => 422,
+                'status' => (string)422,
                 'message' => 'Validation failed.',
                 'errors' => $exception->errors()
             ], 200);
@@ -74,7 +74,7 @@ class Handler extends ExceptionHandler
 
         // Default catch-all
         return response()->json([
-            'status' => 500,
+            'status' => (string)500,
             'message' => 'Something went wrong.',
             'error' => $exception->getMessage()
         ], 200);
