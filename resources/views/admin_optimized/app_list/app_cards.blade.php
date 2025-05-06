@@ -11,6 +11,7 @@
                                 @else
                                     Receiver Name
                                 @endif
+                                @if($app->client_code != 'N/A') <i class="ti ti-copy cursor-pointer text-primary" onclick="copyToClipboard('client-code-{{ $app->id }}')"></i> @endif
                                 </small>
                                 <div class="fw-semibold">
                                     @if($app->type === 'r')
@@ -30,6 +31,7 @@
                                     @else
                                         <span class="text-danger">NA</span>
                                     @endif
+                                    @if($app->client_code != 'N/A') (<span id="client-code-{{ $app->id }}">{{$app->client_code}}</span>) @endif
                                 </div>
                             </div>
                             <div>

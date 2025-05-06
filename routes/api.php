@@ -29,6 +29,7 @@ Route::prefix('arivoo')->group(function (){
 	Route::post('getAppVersion','Api\Auth\LoginController@getAppVersion');
 
 	/* Microsoft Authendication */
+  Route::post('preMSLoginInfo', 'Api\Auth\MicrosoftAuthController@preMSLoginInfo');
 	Route::post('mslogin', 'Api\Auth\MicrosoftAuthController@mslogin');
 
 	Route::group(['middleware' => ['oauth:api']], function (){
@@ -86,6 +87,7 @@ Route::prefix('arivoo')->group(function (){
 		Route::post('saveExamAnswered','Api\ExaminationController@saveExamAnswered');
 		Route::post('saveExamAnsweredFile','Api\ExaminationController@saveExamAnsweredFile');
 		Route::get('getExaminationResult','Api\ExaminationController@getExaminationResult');
+    Route::get('getQuizQuestionAnswer','Api\ExaminationController@getQuizQuestionAnswer');
 
 		/* Report API */
 		Route::post('getExaminationReport','Api\ReportController@getExaminationReport');
@@ -169,6 +171,7 @@ Route::prefix('arivoo-app')->group(function () {
     Route::post('syncUserDataToCentralDomain', 'RestApi\UserController@syncUserDataToCentralDomain');
 		Route::post('user/createStaff', 'RestApi\UserController@createStaff');
 		Route::post('user/createStudent', 'RestApi\UserController@createStudent');
+		Route::post('user/updateStudent', 'RestApi\UserController@updateStudent');
 
     /*Routine*/
     Route::post('createRoutine', 'RestApi\RoutineController@createRoutine');

@@ -25,6 +25,11 @@ use Carbon\Carbon;
       </h6>
     </div>
   </div>
+  <div>
+    <span class="badge bg-label-primary">
+      <div id="rev_counter" data-end-time="{{ \Carbon\Carbon::parse($routine_details->end_time)->format('Y-m-d H:i:s') }}"></div>
+    </span>
+  </div>
 </div>
 <div class="card">
   <div class="card-body">
@@ -85,6 +90,14 @@ use Carbon\Carbon;
                       @endif
                       {{ $val->validity != null ? $val->validity : 0 }} {{$duration_type}}
                     </span>
+                    @if($exam_status->exam_scheduled_status == 'resume_exam' || $exam_status->exam_scheduled_status == 'yet_to_start')
+                      <span class="badge btn bg-label-primary mb-2">
+                      <div class="quiz-countdown" 
+                          data-quiz-id="{{ $val->examination_id }}" 
+                          data-end-time="{{ $val->end_time ? \Carbon\Carbon::parse($val->end_time)->timezone(config('app.timezone'))->format('Y-m-d H:i:s') : '' }}">
+                      </div>
+                      </span>
+                    @endif
                   </div>
                   <h6 class="card-title">{{$val->name}}</h6>
                   <span class="text-black"><i class="ti ti-book mb-1 text-primary"></i> {{$val->total_questions}} questions</span>
@@ -193,4 +206,7 @@ use Carbon\Carbon;
     @endif
   </div>
 </div>
+@endsection
+@section('scripts') 
+<script src='{{asset(theme."assets/page/student/stu_reverse_count.js?v=".time())}}'></script>  
 @endsection

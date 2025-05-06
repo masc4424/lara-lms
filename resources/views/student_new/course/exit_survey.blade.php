@@ -33,9 +33,18 @@
         </span>
  
     </span>  
-    <p class="px-3 ms-4">{{ $course_title }} &bull;  
+    {{-- <p class="px-3 ms-4">{{ $course_title }} &bull;  
         @if($show_exit_survey)
             <small class="text-danger">Expires on {{ date('M d, Y', strtotime($end_time)) }}</small>
+        @endif
+    </p> --}}
+
+    <p class="px-3 ms-4" data-end_time="{{ \Carbon\Carbon::parse($end_time)->timezone(config('app.timezone'))->format('Y-m-d H:i:s') }}">
+        {{ $course_title }} &bull;  
+        @if(\Carbon\Carbon::parse($end_time)->isPast())
+            <small class="text-danger countdown-text">Expired</small>
+        @elseif($show_exit_survey)
+            <small class="text-danger countdown-text"></small>
         @endif
     </p>
 
@@ -78,4 +87,5 @@
 
 @section('scripts')
 <script src='{{asset(theme."assets/page/student/exit_survey.js")}}'></script>
+<script src='{{asset(theme."assets/page/student/exit_survey_reverse_countdown.js")}}'></script>
 @endsection

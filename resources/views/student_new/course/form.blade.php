@@ -35,11 +35,23 @@
 
 
 @if(isset($show_exit_survey) && $show_exit_survey)
-    <a href="{{ route('student.course.survey_exam', $row->id) }}" class="btn btn-primary mb-3 w-100 text-start">
+    {{-- <a href="{{ route('student.course.survey_exam', $row->id) }}" class="btn btn-primary mb-3 w-100 text-start">
         Course Exit Survey &bull; Expires on {{ date('M d, Y', strtotime($row->end_time)) }}
         <small class="bg-white border float-end p-1 rounded-circle text-secondary">
             <i class="ti ti-chevron-right"></i>
         </small>
+    </a> --}}
+    <a href="{{ route('student.course.survey_exam', $row->id) }}" 
+      class="btn btn-primary mb-3 w-100 text-start d-flex justify-content-between align-items-center"
+      data-end_time="{{ \Carbon\Carbon::parse($row->end_time)->timezone(config('app.timezone'))->format('Y-m-d H:i:s') }}"
+      id="survey-link-{{ $row->id }}">
+      <div>
+          Course Exit Survey &bull;
+          <small class="countdown-text"></small>
+      </div>
+      <small class="bg-white border p-1 rounded-circle text-secondary">
+          <i class="ti ti-chevron-right"></i>
+      </small>
     </a>
 @endif
 
@@ -153,4 +165,5 @@ var AWS_PATH_SHOW = "{{ AWS_PATH_SHOW }}/profile_img/";
 var sectionRow = {!!isset($course_users) ? count($course_users) : 0!!};
 </script>
 <script src='{{asset(theme."assets/page/student/".$custom_js."?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/student/exit_survey_reverse_countdown.js")}}'></script>
 @endsection

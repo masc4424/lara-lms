@@ -54,6 +54,10 @@ class CourseMasterController extends Controller
     $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();   
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
+    // Fetch all course types from CourseTypeModel
+    $courseTypes = DB::table('adm_mst_course_type')->select('course_type_id', 'name')->get();
+    $this->data['course_types'] = $courseTypes;
+    // dd($courseTypes);
 
     if ($request->ajax()) {
       try {

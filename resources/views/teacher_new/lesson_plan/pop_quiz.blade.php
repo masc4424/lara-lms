@@ -8,7 +8,7 @@
       <h6 class="mb-0">Pop Quizzes</h6>
     </div>
     <div class="col-md-6 mb-2 text-end">
-      <a href="{{route('teacher.lesson_plan.createPOPQuiz',[$mst_courses_id, $lesson_plan_id])}}" class="btn btn-primary pop_quiz" >
+      <a href="{{route('teacher.lesson_plan.createPOPQuiz',[$tlpc_id, $lesson_plan_id])}}" class="btn btn-primary pop_quiz" >
         <i class="fas fa-plus"></i> Create
       </a>
     </div>
@@ -19,28 +19,24 @@
         <div class="card border shadow-none">
           <div class="card-body">
             <div class="d-flex justify-content-between">
-              <span class="badge btn bg-label-info mb-2">
-                @php $duration_type = ""; @endphp
-                @if($val->validity_type == "m")
-                  @php $duration_type = "Min(s)"; @endphp
-                @elseif($val->validity_type == "d")
-                  @php $duration_type = "Day(s)"; @endphp
-                @elseif($val->validity_type == "h")
-                  @php $duration_type = "Hours(s)"; @endphp
-                @endif
-                {{ $val->validity != null ? $val->validity : 0 }} {{$duration_type}}</span>
-              <div class="d-flex justify-content-end gap-2">
-                  <a href="{{route('teacher.lesson_plan.assignQuestionSelection', [$mst_courses_id, $lesson_plan_id, $val->examination_id])}}" class="text-black"><i class="ti ti-pencil"></i></a>
-                 
-
-                  <form class="pop-quiz-lesson-form-delete mt-md-n1" id="form_delete_{{$val->examination_lesson_plan_id}}" data-title="{{ $val->name }}" action="{{ route('teacher.lesson_plan.delete_pop_quiz_lesson_plan',$val->examination_lesson_plan_id) }}" method="post">
-                   @csrf
-                    <button type="submit" class="dropdown-item"><i class="ti ti-trash"></i></button>
-                  </form>
-
-
-
-              </div>
+            <span class="badge btn bg-label-info mb-2">
+              @php $duration_type = ""; @endphp
+              @if($val->validity_type == "m")
+                @php $duration_type = "Min(s)"; @endphp
+              @elseif($val->validity_type == "d")
+                @php $duration_type = "Day(s)"; @endphp
+              @elseif($val->validity_type == "h")
+                @php $duration_type = "Hours(s)"; @endphp
+              @endif
+              {{ $val->validity != null ? $val->validity : 0 }} {{$duration_type}}
+            </span>
+            <div class="d-flex justify-content-end gap-2">
+              <a href="{{route('teacher.lesson_plan.assignQuestionSelection', [$tlpc_id, $lesson_plan_id, $val->examination_id])}}" class="text-black"><i class="ti ti-pencil"></i></a>
+              <form class="pop-quiz-lesson-form-delete mt-md-n1" id="form_delete_{{$val->examination_lesson_plan_id}}" data-title="{{ $val->name }}" action="{{ route('teacher.lesson_plan.delete_pop_quiz_lesson_plan',$val->examination_lesson_plan_id) }}" method="post">
+                @csrf
+                <button type="submit" class="dropdown-item"><i class="ti ti-trash"></i></button>
+              </form>
+            </div>
             </div>
             <h6 class="card-title">{{$val->name}}</h6>
             <span class="mb-1"><i class="text-primary ti ti-book mb-1"></i> {{$val->total_questions}} questions</span>
@@ -78,7 +74,7 @@
             <img src="{{ asset('images/lesson_plan/fi_10433945.svg') }}" alt="Q&A" class="me-1"> Boost Student Focus
           </span>
         </div>
-        <a href="{{route('teacher.lesson_plan.createPOPQuiz',[$mst_courses_id, $lesson_plan_id])}}" class="btn btn-primary pop_quiz" >
+        <a href="{{route('teacher.lesson_plan.createPOPQuiz',[$tlpc_id, $lesson_plan_id])}}" class="btn btn-primary pop_quiz" >
           <i class="fas fa-plus"></i> Create
         </a>
       </div>

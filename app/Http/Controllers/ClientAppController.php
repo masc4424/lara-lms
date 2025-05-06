@@ -91,9 +91,14 @@ class ClientAppController extends Controller
                 ca.type,
                 ca.reciver_secret,
                 ca.reciever,
+                CASE
+                  WHEN ca.type = 's' THEN amc.code
+                  WHEN ca.type = 'r' THEN COALESCE(ca.receiver_code, 'N/A')
+                  ELSE 'N/A'
+                END as client_code,
                 CASE 
-                    WHEN ca.redirect IS NULL OR ca.redirect = '' THEN 'N/A' 
-                    ELSE ca.redirect 
+                  WHEN ca.redirect IS NULL OR ca.redirect = '' THEN 'N/A' 
+                  ELSE ca.redirect 
                 END as redirect
             ")
             ->where('ca.lms_client_id', $clientId)
@@ -201,7 +206,7 @@ class ClientAppController extends Controller
         $appType = $request->input('app_type');  // Either 'sso' or 'rest-api'
         $type = $request->input('type');  // Either 's' for sender or 'r' for receiver
         $receiverType = $request->input('reciever');
-        $receiverCode = $request->input('receiver_code');
+        $receiverCode = ($type == 'r' && $receiverType == 'central') ? CENTRAL_DOMAIN_CODE : $request->input('receiver_code'); 
 
         if ($appType == 'sso' && $type == 's') {
             // Sender (SSO) - Generate secret and register with callback_url
