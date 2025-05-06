@@ -133,7 +133,7 @@ class MicrosoftAuthController extends BaseController
 					if ($response->failed()) {
 						return $this->sendError('Invalid access token', 401);
 					} else {
-						$authUser = User::where('email', $microsoftUser['mail'])->where('is_deleted', 'n')->first(['id','fname','mname','lname','mobile','dob','email','user_img','created_at','status','email_verified_at']);
+						$authUser = User::where('email', $microsoftUser['mail'])->where('is_deleted', 'n')->first(['id','fname','mname','lname','mobile','dob','email','password','user_img','created_at','status','user_type_mobile','email_verified_at','client_id']);
 						//dd($authUser);
 						if(isset($authUser) && $authUser->status == 0)
 						{
@@ -143,18 +143,48 @@ class MicrosoftAuthController extends BaseController
 						{
 							if(isset($authUser))
 							{
+                DB::select('call parent_to_child_account_structure_mobile('.$authUser->id.')');
 								if($authUser->email_verified_at != NULL)
 								{
-									$request->request->add(['user' => $authUser->toArray()]);
+                  $client_info = ClientModel::where('client_id',$authUser->client_id)->first();
+                  $ai_attendance = DB::table('adm_client_settings_value')->where('client_id', $authUser->client_id)->first('user_attendance_with_ai');
+                  if(isset($ai_attendance) && !empty($ai_attendance) && $ai_attendance->user_attendance_with_ai == 'y'){
+                    $ai_attendance_status = 'y';
+                  } else {
+                    $ai_attendance_status = 'n';
+                  }
+
+                  $role = null;
+                  $userRole = User::select('users.last_login_role_mobile', 'cr.role_name','r.id as role_id','users.last_login_auth_struct_mobile')
+                                ->join('roles as r', DB::raw('BINARY r.name'), '=', DB::raw('BINARY users.last_login_role_mobile'))
+                                ->join('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'r.client_role_id')
+                                ->where('users.id', $authUser->id);
+                  if($userRole->exists()) {
+                    $userRole = $userRole->first();
+                    $role = array(
+                      'academic_struct_id' => (string)$userRole->last_login_auth_struct_mobile,
+                      'role_id' => (string)$userRole->role_id,
+                      'role_name' => $userRole->role_name
+                    );
+                  }
 									Token::where('user_id', $authUser->id)->delete();
 									RefreshToken::whereNotIn('access_token_id',function($query) {
 											$query->select('id as access_token_id')->from('oauth_access_tokens');
 									})->delete();
 									$access_token = $authUser->createToken('API Token')->accessToken;
+                  $user_type_mobile = $authUser->user_type_mobile != NULL ? $authUser->user_type_mobile : 's';
 									$this->data = [
 										'token_type' => 'Bearer',
 										'expires_in' => null,
-										'access_token' => $access_token
+										'access_token' => $access_token,
+                    'lmsClientId' => $authUser->client_id,
+                    'domain' => $client_info->domain,
+                    'ums_domain' => $client_info->ums_domain,
+                    'webSecretKey' => $client_info->web_secret_key,
+                    'userType' => USER_TYPE[$user_type_mobile],
+                    'passwordHash' => $authUser->password,
+                    'role' => $role,
+                    'AIFaceAttendance' => $ai_attendance_status
 									];
 									/*Activity Log Start*/
 									$logInfo['referral_id'] = $authUser->id;
