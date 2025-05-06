@@ -256,6 +256,31 @@ class UserController extends BaseController
 
 
 	public function createStudent(Request $request){
+		
+		
+
+		$rules = [
+			'fname' => 'required',
+			'lname' => 'required',
+			'gender'=> 'required',
+			'email'=> 'required|email|unique:users',
+			'mobile' => 'required|regex:/[0-9]{9}/',
+			'dob'=>'required',
+			'identification_number' => 'required',
+			'program' => 'required',
+			'term_category'=>'required',
+			'term'=>'required'
+		];
+		$validator = Validator::make($request->all(), $rules);
+		if ($validator->fails()) {
+			return response()->json([
+					'status' => false,
+					'message' => 'Validation failed',
+					'errors' => $validator->errors()
+			], 422);
+		}
+
+
 
 		DB::beginTransaction();
     try {
@@ -269,7 +294,42 @@ class UserController extends BaseController
 			$city = DB::table('cities')->where('name', trim($request_data['city']))->first();
 
 
-			//dd($getGender);
+			if(is_null($getGender)){
+				return response()->json([
+					'status' => true,
+					'message' => 'Gender Not Found'
+				], 200);
+			}
+
+			$checkDuplicateIdentificationNo = User::where('identification_number', $request_data['identification_number'])->count();
+			if($checkDuplicateIdentificationNo > 0){
+				return response()->json([
+					'status' => false,
+					'message' => 'Identification No. Already exist!'
+				], 200);
+			}
+
+			$getUniversityProgram = UniversityProgramModel::where(['erp_id' => $request_data['program'], 'client_id' => $lms_client_id])->first();
+			$getTerm = Terms::where(['erp_id' => $request_data['term'], 'client_id' => $lms_client_id])->first();
+			$semester = ProgramModel::where(['erp_id' => $request_data['term_category'], 'client_id' => $lms_client_id])->first();
+
+			if(is_null($getUniversityProgram)){
+				return response()->json([
+					'status' => false,
+					'message' => 'Program Not Found'
+				], 200);
+			} elseif(is_null($getTerm)){
+				return response()->json([
+					'status' => false,
+					'message' => 'Term Not Found'
+				], 200);
+			} elseif(is_null($semester)){
+				return response()->json([
+					'status' => false,
+					'message' => 'Semester Not Found'
+				], 200);
+			}
+
 
 
 			//dd($request_data);
@@ -300,8 +360,84 @@ class UserController extends BaseController
 			$insertData['status'] = 1; 
 			$insertData['verified'] = 0;
 			$insertData['detail'] = $request_data['detail'];
-			$data = User::create($insertData);
+			$data = User::create($insertData);			
 			$data->save();
+
+
+			$profile_data["class_roll_no"] = $request_data['class_roll_no'];
+			$profile_data["name"] = trim($request_data['fname'].($request_data['mname'] ? ' '.$request_data['mname'] : '').($request_data['lname'] ? ' '.$request_data['lname'] : ''));
+			$profile_data["enrollment_no"] = $request_data['identification_number'];
+			$profile_data["rank"] = $request_data['rank'];
+			$profile_data["entrance_exam"] = $request_data['entrance_exam'];
+			$profile_data["registration_no"] = $request_data['registration_no'];
+			$profile_data["university_roll"] = $request_data['university_roll'];
+			$profile_data["lateral_entry"] = $request_data['lateral_entry'];
+			$profile_data["caste_name"] = $request_data['caste_name'];
+			$profile_data["pwd"] = $request_data['pwd'];
+			$profile_data["course_name"] = $request_data['course_name'];
+			$profile_data["core_subject_name"] = $request_data['core_subject_name'];
+			$profile_data["semester"] = $semester->name;
+			$profile_data["mobile"] = $request_data['mobile'];
+			$profile_data["email"] = $request_data['email'];
+			$profile_data["class_roll_year"] = $request_data['class_roll_year'];
+			$profile_data["dob"] = Carbon::createFromFormat('d-m-Y',$request_data['dob'])->format('Y-m-d');
+			$profile_data["fathers_name"] = $request_data['fathers_name'];
+			$profile_data["fathers_occupation"] = $request_data['fathers_occupation'];
+			$profile_data["mothers_name"] = $request_data['mothers_name'];
+			$profile_data["mothers_occupation"] = $request_data['mothers_occupation'];
+			$profile_data["parents_name"] = $request_data['parents_name'];
+			$profile_data["parents_mobile"] = $request_data['parents_mobile'];
+			$profile_data["parents_email"] = $request_data['parents_email'];
+			$profile_data["family_income"] = $request_data['family_income'];
+			$profile_data["gender"] = $getGender->name;
+			$profile_data["gender_name"] = $getGender->name;
+			$profile_data["nationality_name"] = $request_data['nationality_name'];
+			$profile_data["aadhar_card_no"] = $request_data['aadhar_card_no'];
+			$profile_data["religion_name"] = $request_data['religion_name'];
+			$profile_data["blood_group"] = $request_data['blood_group'];
+			$profile_data["domicle_state_name"] = $request_data['domicle_state_name'];
+			$profile_data["perm_address"] = $request_data['perm_address'];
+			$profile_data["perm_country_name"] = $request_data['perm_country_name'];
+			$profile_data["perm_state"] = $request_data['perm_state'];
+			$profile_data["perm_district"] = $request_data['perm_district'];
+			$profile_data["perm_ps"] = $request_data['perm_ps'];
+			$profile_data["perm_po"] = $request_data['perm_po'];
+			$profile_data["perm_pincode"] = $request_data['perm_pincode'];
+			$profile_data["mail_as_permanent"] = $request_data['mail_as_permanent'];
+			$profile_data["mail_address"] = $request_data['mail_address'];
+			$profile_data["mail_country_name"] = $request_data['mail_country_name'];
+			$profile_data["mail_state"] = $request_data['mail_state'];
+			$profile_data["mail_district"] = $request_data['mail_district'];
+			$profile_data["mail_po"] = $request_data['mail_po'];
+			$profile_data["mail_ps"] = $request_data['mail_ps'];
+			$profile_data["mail_pincode"] = $request_data['mail_pincode'];
+			$profile_data["breakIn_studies"] = $request_data['breakIn_studies'];
+			$profile_data["breakIn_studies_reason"] = $request_data['breakIn_studies_reason'];
+			$profile_data["makaut_registered"] = $request_data['makaut_registered'];
+			$profile_data["other_university_name"] = $request_data['other_university_name'];
+			$profile_data["course_type"] = $request_data['course_type'];
+			$profile_data["allotted_branch"] = $request_data['allotted_branch'];
+			$profile_data["allotted_category"] = $request_data['allotted_category'];
+			$profile_data["is_approved"] = $request_data['is_approved'];
+			$profile_data["is_form_submitted"] = $request_data['is_form_submitted'];
+			$profile_data["hs_regn_no"] = $request_data['hs_regn_no'];
+			$profile_data["application_id_1"] = $request_data['application_id_1'];
+			$profile_data["total_marks_ug"] = $request_data['total_marks_ug'];
+			$profile_data["total_marks_class_10"] = $request_data['total_marks_class_10'];
+			$profile_data["total_marks_class_12"] = $request_data['total_marks_class_12'];
+			$profile_data["total_marks_diploma"] = $request_data['total_marks_diploma'];
+			$profile_data["marks_obtained_ug"] = $request_data['marks_obtained_ug'];
+			$profile_data["marks_obtained_class_10"] = $request_data['marks_obtained_class_10'];
+			$profile_data["marks_obtained_class_12"] = $request_data['marks_obtained_class_12'];
+			$profile_data["marks_obtained_diploma"] = $request_data['marks_obtained_diploma'];
+			$profile_data["percentage_ug"] = $request_data['percentage_ug'];
+			$profile_data["percentage_class_10"] = $request_data['percentage_class_10'];
+			$profile_data["percentage_class_12"] = $request_data['percentage_class_12'];
+			$profile_data["percentage_diploma"] = $request_data['percentage_diploma'];
+			
+
+
+			$insProfile = DB::table('adm_sync_student_profile_data')->insertGetId($profile_data);			
 
 			//==========Role=======================//
 
@@ -316,10 +452,7 @@ class UserController extends BaseController
 			//ActivityLog::create_activity_log('create', 'Model Has Roles', '-100');
 
 
-			$getUniversityProgram = UniversityProgramModel::where(['erp_id' => $request_data['program'], 'client_id' => $lms_client_id])->first();
-			$getTerm = Terms::where(['erp_id' => $request_data['term'], 'client_id' => $lms_client_id])->first();
-			$semester = ProgramModel::where(['erp_id' => $request_data['term_category'], 'client_id' => $lms_client_id])->first();
-
+			
 			$subinput = array(
 				'university_program_id' =>  $getUniversityProgram->university_program_id,
 				'user_id'               =>  $data->id,
@@ -375,7 +508,285 @@ class UserController extends BaseController
 				// User::sendSingleOnboardEmail($mail_data);
 
 				return response()->json([
-					'success' => true,
+					'false' => true,
+					'message' => 'User created successfully'
+				], 200);
+				
+			}
+			else
+			{
+				DB::rollback();
+				return $this->sendError('Something went wrong: ' . $e->getMessage(), 403);
+			}
+
+		}
+		catch(Exception $e) {
+		
+			DB::rollback(); 
+			return back();
+		}
+
+
+
+
+	}
+
+
+
+
+	public function updateStudent(Request $request){
+		
+		$rules = [
+			'fname' => 'required',
+			'lname' => 'required',
+			'gender'=> 'required',
+			'mobile' => 'required|regex:/[0-9]{9}/',
+			'dob'=>'required',
+			'identification_number' => 'required',
+			'program' => 'required',
+			'term_category'=>'required',
+			'term'=>'required'
+		];
+		$validator = Validator::make($request->all(), $rules);
+		if ($validator->fails()) {
+			return response()->json([
+					'status' => false,
+					'message' => 'Validation failed',
+					'errors' => $validator->errors()
+			], 422);
+		}
+
+
+
+		DB::beginTransaction();
+    try {
+			$request_data = $request->all();
+			//dd($request_data);
+			$lms_client_id = $this->getLmsClientId($request->header('x-api-key'));
+
+			$getGender = GenderModel::where(['client_id' => $lms_client_id, 'erp_id' => $request_data['gender']])->first();
+			$country = DB::table('countries')->where('name', trim($request_data['country']))->first();
+			$state = DB::table('allstates')->where('name', trim($request_data['state']))->first();
+			$city = DB::table('cities')->where('name', trim($request_data['city']))->first();
+
+			$getUserDetails = User::where('email',  $request_data['email'])->first();
+
+
+			if(is_null($getGender)){
+				return response()->json([
+					'status' => true,
+					'message' => 'Gender Not Found'
+				], 200);
+			}
+
+			$checkDuplicateIdentificationNo = User::where('identification_number', $request_data['identification_number'])->count();
+			if($checkDuplicateIdentificationNo > 0){
+				return response()->json([
+					'status' => false,
+					'message' => 'Identification No. Already exist!'
+				], 200);
+			}
+
+			$getUniversityProgram = UniversityProgramModel::where(['erp_id' => $request_data['program'], 'client_id' => $lms_client_id])->first();
+			$getTerm = Terms::where(['erp_id' => $request_data['term'], 'client_id' => $lms_client_id])->first();
+			$semester = ProgramModel::where(['erp_id' => $request_data['term_category'], 'client_id' => $lms_client_id])->first();
+
+			if(is_null($getUniversityProgram)){
+				return response()->json([
+					'status' => false,
+					'message' => 'Program Not Found'
+				], 200);
+			} elseif(is_null($getTerm)){
+				return response()->json([
+					'status' => false,
+					'message' => 'Term Not Found'
+				], 200);
+			} elseif(is_null($semester)){
+				return response()->json([
+					'status' => false,
+					'message' => 'Semester Not Found'
+				], 200);
+			}
+
+
+
+			//dd($request_data);
+			$insertData['fname'] = $request_data['fname'];
+			$insertData['mname'] = $request_data['mname'];
+			$insertData['lname'] = $request_data['lname'];
+			$insertData['full_name'] =  trim($request_data['fname'].($request_data['mname'] ? ' '.$request_data['mname'] : '').($request_data['lname'] ? ' '.$request_data['lname'] : ''));
+			$insertData['email'] = $request_data['email'];
+			$insertData['mobile'] = $request_data['mobile'];
+			$insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request_data['dob'])->format('Y-m-d');
+			$insertData['identification_number'] = $request_data['identification_number'];
+			$insertData['gender_id'] = isset($getGender) && !empty($getGender) ? $getGender->gender_id : null;
+			$insertData['address'] = $request_data['address'];
+			$insertData['country_id'] = isset($country) && !empty($country) ? $country->country_id : null;
+			$insertData['state_id'] = isset($state) && !empty($state) ? $state->id : null;
+			$insertData['city_id'] = isset($city) && !empty($city) ? $city->id : null;
+			$insertData['pin_code'] = $request_data['pin_code'];
+			$insertData['raddress'] = $request_data['raddress'];
+			$insertData['rcountry_id'] = isset($country) && !empty($country) ? $country->country_id : null;
+			$insertData['rstate_id'] = isset($state) && !empty($state) ? $state->id : null;
+			$insertData['rcity_id'] = isset($city) && !empty($city) ? $city->id : null;
+			$insertData['rpin_code'] = $request_data['rpin_code'];
+			$insertData['password'] = Hash::make($request_data['password']);
+			$insertData['client_id'] = $lms_client_id;
+			$insertData['user_type'] = 's'; 
+			$insertData['user_type_mobile'] = 's';
+			$insertData['role']= DB::table('roles')->where('client_id',$lms_client_id)->where('student_specific','y')->orderBy('id','asc')->first()->id;
+			$insertData['status'] = 1; 
+			$insertData['verified'] = 0;
+			$insertData['detail'] = $request_data['detail'];
+			$data = User::create($insertData);			
+			$data->save();
+
+
+			$profile_data["class_roll_no"] = $request_data['class_roll_no'];
+			$profile_data["name"] = trim($request_data['fname'].($request_data['mname'] ? ' '.$request_data['mname'] : '').($request_data['lname'] ? ' '.$request_data['lname'] : ''));
+			$profile_data["enrollment_no"] = $request_data['identification_number'];
+			$profile_data["rank"] = $request_data['rank'];
+			$profile_data["entrance_exam"] = $request_data['entrance_exam'];
+			$profile_data["registration_no"] = $request_data['registration_no'];
+			$profile_data["university_roll"] = $request_data['university_roll'];
+			$profile_data["lateral_entry"] = $request_data['lateral_entry'];
+			$profile_data["caste_name"] = $request_data['caste_name'];
+			$profile_data["pwd"] = $request_data['pwd'];
+			$profile_data["course_name"] = $request_data['course_name'];
+			$profile_data["core_subject_name"] = $request_data['core_subject_name'];
+			$profile_data["semester"] = $semester->name;
+			$profile_data["mobile"] = $request_data['mobile'];
+			$profile_data["email"] = $request_data['email'];
+			$profile_data["class_roll_year"] = $request_data['class_roll_year'];
+			$profile_data["dob"] = Carbon::createFromFormat('d-m-Y',$request_data['dob'])->format('Y-m-d');
+			$profile_data["fathers_name"] = $request_data['fathers_name'];
+			$profile_data["fathers_occupation"] = $request_data['fathers_occupation'];
+			$profile_data["mothers_name"] = $request_data['mothers_name'];
+			$profile_data["mothers_occupation"] = $request_data['mothers_occupation'];
+			$profile_data["parents_name"] = $request_data['parents_name'];
+			$profile_data["parents_mobile"] = $request_data['parents_mobile'];
+			$profile_data["parents_email"] = $request_data['parents_email'];
+			$profile_data["family_income"] = $request_data['family_income'];
+			$profile_data["gender"] = $getGender->name;
+			$profile_data["gender_name"] = $getGender->name;
+			$profile_data["nationality_name"] = $request_data['nationality_name'];
+			$profile_data["aadhar_card_no"] = $request_data['aadhar_card_no'];
+			$profile_data["religion_name"] = $request_data['religion_name'];
+			$profile_data["blood_group"] = $request_data['blood_group'];
+			$profile_data["domicle_state_name"] = $request_data['domicle_state_name'];
+			$profile_data["perm_address"] = $request_data['perm_address'];
+			$profile_data["perm_country_name"] = $request_data['perm_country_name'];
+			$profile_data["perm_state"] = $request_data['perm_state'];
+			$profile_data["perm_district"] = $request_data['perm_district'];
+			$profile_data["perm_ps"] = $request_data['perm_ps'];
+			$profile_data["perm_po"] = $request_data['perm_po'];
+			$profile_data["perm_pincode"] = $request_data['perm_pincode'];
+			$profile_data["mail_as_permanent"] = $request_data['mail_as_permanent'];
+			$profile_data["mail_address"] = $request_data['mail_address'];
+			$profile_data["mail_country_name"] = $request_data['mail_country_name'];
+			$profile_data["mail_state"] = $request_data['mail_state'];
+			$profile_data["mail_district"] = $request_data['mail_district'];
+			$profile_data["mail_po"] = $request_data['mail_po'];
+			$profile_data["mail_ps"] = $request_data['mail_ps'];
+			$profile_data["mail_pincode"] = $request_data['mail_pincode'];
+			$profile_data["breakIn_studies"] = $request_data['breakIn_studies'];
+			$profile_data["breakIn_studies_reason"] = $request_data['breakIn_studies_reason'];
+			$profile_data["makaut_registered"] = $request_data['makaut_registered'];
+			$profile_data["other_university_name"] = $request_data['other_university_name'];
+			$profile_data["course_type"] = $request_data['course_type'];
+			$profile_data["allotted_branch"] = $request_data['allotted_branch'];
+			$profile_data["allotted_category"] = $request_data['allotted_category'];
+			$profile_data["is_approved"] = $request_data['is_approved'];
+			$profile_data["is_form_submitted"] = $request_data['is_form_submitted'];
+			$profile_data["hs_regn_no"] = $request_data['hs_regn_no'];
+			$profile_data["application_id_1"] = $request_data['application_id_1'];
+			$profile_data["total_marks_ug"] = $request_data['total_marks_ug'];
+			$profile_data["total_marks_class_10"] = $request_data['total_marks_class_10'];
+			$profile_data["total_marks_class_12"] = $request_data['total_marks_class_12'];
+			$profile_data["total_marks_diploma"] = $request_data['total_marks_diploma'];
+			$profile_data["marks_obtained_ug"] = $request_data['marks_obtained_ug'];
+			$profile_data["marks_obtained_class_10"] = $request_data['marks_obtained_class_10'];
+			$profile_data["marks_obtained_class_12"] = $request_data['marks_obtained_class_12'];
+			$profile_data["marks_obtained_diploma"] = $request_data['marks_obtained_diploma'];
+			$profile_data["percentage_ug"] = $request_data['percentage_ug'];
+			$profile_data["percentage_class_10"] = $request_data['percentage_class_10'];
+			$profile_data["percentage_class_12"] = $request_data['percentage_class_12'];
+			$profile_data["percentage_diploma"] = $request_data['percentage_diploma'];
+			
+
+
+			$insProfile = DB::table('adm_sync_student_profile_data')->insertGetId($profile_data);			
+
+			//==========Role=======================//
+
+			$lastStudentId = DB::table('adm_user_generate_id')->where('is_active','y')->first();
+			$system_generte_id = $lastStudentId->student_id_prefix.''.str_pad($lastStudentId->last_student_id, 4, '0', STR_PAD_LEFT);
+			DB::table('adm_user_generate_id')->where('is_active','y')->update(['last_student_id'=>$lastStudentId->last_student_id+1]);
+			DB::table('adm_student')->insert(['system_generte_id'=>$system_generte_id,'user_id'=>$data->id]);
+			$insertId = $data->id;
+
+			/*Assign role*/
+			ModelHasRolesModel::insert(['role_id'=>$insertData['role'],'model_type'=>'App\User','model_id'=>$insertId]);
+			//ActivityLog::create_activity_log('create', 'Model Has Roles', '-100');
+
+
+			
+			$subinput = array(
+				'university_program_id' =>  $getUniversityProgram->university_program_id,
+				'user_id'               =>  $data->id,
+				'term_id'               =>  $getTerm->term_id,
+				'program_id'            =>  $semester->program_id,
+				'roll_no'               =>  $request_data['roll_no'],
+				'academic_struct_id'    =>  $getUniversityProgram->academic_struct_id,
+				'client_id'             =>  $lms_client_id,
+				'is_active'             =>  'y',
+				'created_by'            =>  $lms_client_id
+			);
+			$insertProgramId = ProgramStudentModel::insertGetId($subinput);
+			//ActivityLog::create_activity_log('create', 'Program Student', $insertProgramId); 
+			
+			if($insertId)
+			{
+				//ActivityLog::create_activity_log('create', 'User', $insertId);          
+				DB::commit();
+				
+
+				$role_id = ModelHasRolesModel::where('model_id',$insertId)->first()->role_id;
+				DB::select("update users set role=".$role_id." where id=".$data->id);
+
+				DB::select("update `users` JOIN roles on users.role = roles.id set users.last_login_role = roles.name where users.id = ".$data->id);
+
+				/*Insert into academic_structure_user_role*/
+		
+				$academic_stc_user_role_data['academic_struct_id'] = $getUniversityProgram->academic_struct_id;
+				$academic_stc_user_role_data['academic_group_id'] = !empty($getUniversityProgram->academic_group_id) ? $getUniversityProgram->academic_group_id : NULL;
+				$academic_stc_user_role_data['user_id'] = $insertId;
+				$academic_stc_user_role_data['role_id'] = $role_id;
+				$academic_stc_user_role_data['client_id'] = 0;
+				$academic_stc_user_role_data['created_by'] = $lms_client_id;
+
+				$academic_stc_user_role = AcademicStructureUserRoleModel::create($academic_stc_user_role_data);
+				$academic_stc_user_role->save();
+				$academicStructureUserRoleId = $academic_stc_user_role->academic_structure_user_role_id;
+				//ActivityLog::create_activity_logAPI('create', 'Academic Structure User Role', $academicStructureUserRoleId);          
+				DB::select('call parent_to_child_account_structure('.$insertId.')');
+				$mail_data = [
+					'fname'     => $insertData['fname'],
+					'email'     => $insertData['email'],
+					'user_type' => 'student',
+				];
+
+				// API call to sync user data to central domain start
+				// $response = User::syncUser($insertData); 
+				// if ($response) {
+				// 	User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
+				// }
+				// API call to sync user data to central domain end
+
+				// User::sendSingleOnboardEmail($mail_data);
+
+				return response()->json([
+					'false' => true,
 					'message' => 'User created successfully'
 				], 200);
 				
