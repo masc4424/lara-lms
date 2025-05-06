@@ -1532,4 +1532,6 @@ return [
 
     'student_profile_data' => 'Student Profile Data',
     'ShowFilesstudent_profile_data' => 'Show Files Student Profile Data',
+    'Adminstaticword.gender' => 'Gender',
+    'adminstaticword.ShowFilesgender' => 'Show Files Gender',
 ];

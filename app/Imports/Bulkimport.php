@@ -131,9 +131,17 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
 
 
         }
+        else if($per_info->module_name == 'gender')
+        {
+            
+            return new Bulkimportdetail([
+            'bulk_import_header_id'=>$bulk_import_header_id,
+            'c1' => trim($row['name']),
+            'c2' => trim($row['erp_id'])
+            ]);
 
 
-
+        }
         else if($per_info->module_name == 'course_master')
         {
 
