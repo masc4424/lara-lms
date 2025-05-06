@@ -2132,6 +2132,13 @@ class BulkImportContoller extends Controller
             'c70' => 'Percentage Diploma'
           );
       }
+      elseif(($slug == 'gender'))
+      {
+          $field_name = array(
+            'c1' => 'Name',
+            'c2' => 'Erp Id'
+          );
+      }
       
 
      
@@ -2427,6 +2434,13 @@ class BulkImportContoller extends Controller
             'c68' => 'Percentage Class 10',
             'c69' => 'Percentage Class 12',
             'c70' => 'Percentage Diploma'
+          );
+      }
+      elseif(($slug == 'gender'))
+      {
+          $field_name = array(
+            'c1' => 'Name',
+            'c2' => 'Erp Id',
           );
       }
       
@@ -4796,6 +4810,13 @@ class BulkImportContoller extends Controller
             'c68' => 'Percentage Class 10',
             'c69' => 'Percentage Class 12',
             'c70' => 'Percentage Diploma'
+          );
+      }
+      elseif(($slug == 'gender'))
+      {
+          $field_name = array(
+            'c1' => 'Name',
+            'c2' => 'Erp Id'
           );
       }
       
