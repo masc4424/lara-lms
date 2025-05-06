@@ -46,7 +46,7 @@ class ProgramBulkDataModifyExport implements FromCollection,WithHeadings,WithEve
         ->leftJoin('adm_mst_degree_type as dt', 'dt.degree_type_id', 'adm_mst_university_program.degree_type_id')
           ->where('adm_mst_university_program.client_id', '=' , Auth::User()->client_id);
 
-          $programs = $programs->select(['adm_mst_university_program.university_program_id','adm_mst_university_program.name', 'adm_mst_university_program.code', 'adm_mst_university_program.description', 'as.name as department', 'adm_mst_university_program.is_active','a.name as award_name','amp.name as duration', 'dt.name as degree_type_name']);
+          $programs = $programs->select(['adm_mst_university_program.university_program_id','adm_mst_university_program.name', 'adm_mst_university_program.code', 'adm_mst_university_program.description', 'adm_mst_university_program.erp_id','as.name as department', 'adm_mst_university_program.is_active','a.name as award_name','amp.name as duration', 'dt.name as degree_type_name']);
 
 
         $programs = $programs->get();
@@ -71,6 +71,7 @@ class ProgramBulkDataModifyExport implements FromCollection,WithHeadings,WithEve
                 $row->code ?? '',
                 $row->duration ?? '',
                 $row->description ?? '',
+                $row->erp_id ?? '',
             ];
         }
 
@@ -86,7 +87,8 @@ class ProgramBulkDataModifyExport implements FromCollection,WithHeadings,WithEve
             'Degree Type',
             'Code',
             'Duration',
-            'Description'
+            'Description',
+            'erp_id',
         ];
     }
 
