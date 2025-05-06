@@ -738,7 +738,8 @@ class ExamSetupController extends Controller
     			'description'=>$request->input('instruction'),
     			'question_navigation'=>$request->input('question_navigation'),
     			'shuffle_question'=>$request->input('shuffle_question'),
-    			'exam_review_by_student'=>$request->input('exam_review_by_student'),
+    			// 'exam_review_by_student'=>$request->input('exam_review_by_student'),
+          'exam_review_by_student' => 'y',
 
           'have_grace_time'=>!empty($request->input('have_grace_time'))?$request->input('have_grace_time'):'off',
           'grace_time'=>(!empty($request->input('have_grace_time')) && $request->input('have_grace_time')=='on')?$request->input('grace_time'):null,
