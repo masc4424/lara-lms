@@ -955,6 +955,11 @@
 
         </ul>
       </li>
+      <!-- <li class="menu-item {{ Nav::isRoute('reports.class_allotment') }}">
+        <a href="{{route('reports.class_allotment')}}" class="menu-link">
+          <div data-i18n="Class Allotment">Class Allotment</div>
+        </a>
+      </li> -->
     </ul>
     @endif
   </li>
