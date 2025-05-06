@@ -74,7 +74,7 @@ class RoutineModel extends Model
         $temp_sql .= " GROUP BY
                     `routine`.`routine_id`
                 ORDER BY 
-                    CONCAT(routine.date,'T',routine_head.start_time) ASC";
+                    CONCAT(routine.date,'T',routine_head.start_time) DESC";
         DB::statement($temp_sql);
         
         $classes = DB::table('temp_op_table AS r')
@@ -246,7 +246,7 @@ class RoutineModel extends Model
                         user_img as teacher_image
                     ")
                     ->groupBy('routine.routine_id')
-                    ->orderByRaw("CONCAT(routine.date, 'T', routine_head.start_time) ASC");
+                    ->orderByRaw("CONCAT(routine.date, 'T', routine_head.start_time) DESC");
         
         $total_record = $classes->get();
         $data['total_record'] = $total_record->count();

@@ -29,7 +29,12 @@ Route::prefix('arivoo')->group(function (){
 	Route::post('getAppVersion','Api\Auth\LoginController@getAppVersion');
 
 	/* Microsoft Authendication */
+  Route::post('preMSLoginInfo', 'Api\Auth\MicrosoftAuthController@preMSLoginInfo');
 	Route::post('mslogin', 'Api\Auth\MicrosoftAuthController@mslogin');
+
+  /* Google Authendication */
+  Route::post('preGoogleLoginInfo', 'Api\Auth\GoogleAuthController@preGoogleLoginInfo');
+	Route::post('googlelogin', 'Api\Auth\GoogleAuthController@googlelogin');
 
 	Route::group(['middleware' => ['oauth:api']], function (){
 		/* Spash Screen */
