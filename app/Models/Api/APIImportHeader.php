@@ -10,5 +10,8 @@ class APIImportHeader extends Model
 {
   protected $table = 'adm_tran_api_import_header';
   protected $primaryKey = 'api_import_header_id';
+
+
+  
   
 }
