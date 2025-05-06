@@ -15,6 +15,7 @@ use Laravel\Passport\Token;
 use Laravel\Passport\RefreshToken;
 use App\Mail\ForgetPassword;
 use App\User;
+use App\ClientModel;
 use App\Setting;
 use Validator;
 use Hash;
