@@ -82,7 +82,7 @@
           <td class="text-center">
 
             @if(permissionCheck(['bulkimport_bulk_upload']))
-            <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','gender')}}" data-title="Bulk Import - Staff"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
+            <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','gender')}}" data-title="Bulk Import - Gender"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
             @endif
 
 
