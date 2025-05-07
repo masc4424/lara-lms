@@ -57,17 +57,16 @@ class AppleAuthController extends BaseController
           $decoded = JWT::decode($appleToken, $jwkKeys);
 
           // $decoded now contains email, sub (user ID), etc.
-          $userData = (array) $decoded;
+          $appleUser = (array) $decoded;
 
-          dd($userData);
-
-          $response = Http::withToken($request->access_token)->get('https://www.googleapis.com/oauth2/v3/userinfo');
-					$googleUser = $response->json();
-          if ($response->failed()) {
+          if (!isset($appleUser['email'])) {
 						return $this->sendError('Invalid access token', 401);
 					}
+          else if(isset($appleUser['is_private_email']) && $appleUser['is_private_email'] == true) {
+            return $this->sendError("Access Denied. You're signed in with a private Apple email", 403);
+          }
           else {
-            $authUser = User::where('email', $googleUser['email'])->where('is_deleted', 'n')->first(['id','fname','mname','lname','mobile','dob','email','user_img','created_at','status','user_type_mobile','email_verified_at','client_id']);
+            $authUser = User::where('email', $appleUser['email'])->where('is_deleted', 'n')->first(['id','fname','mname','lname','mobile','dob','email','user_img','created_at','status','user_type_mobile','email_verified_at','client_id']);
             //dd($authUser);
             if(isset($authUser) && $authUser->status == 0)
             {
@@ -78,7 +77,7 @@ class AppleAuthController extends BaseController
               if(isset($authUser))
               {
                 DB::select('call parent_to_child_account_structure_mobile('.$authUser->id.')');
-                $authUser = User::where('email', $googleUser['email'])->where('is_deleted', 'n')->first(['id','fname','mname','lname','mobile','dob','email','user_img','created_at','status','user_type_mobile','email_verified_at','client_id']);
+                $authUser = User::where('email', $appleUser['email'])->where('is_deleted', 'n')->first(['id','fname','mname','lname','mobile','dob','email','user_img','created_at','status','user_type_mobile','email_verified_at','client_id']);
                 if($authUser->email_verified_at != NULL)
                 {
                   $client_info = ClientModel::where('client_id',$authUser->client_id)->first();
@@ -142,13 +141,27 @@ class AppleAuthController extends BaseController
 			try {
 				if($this->client->id == $request->client_id && $this->client->secret == $request->client_secret)
 				{
-					$response = Http::withToken($request->access_token)->get('https://www.googleapis.com/oauth2/v3/userinfo');
-					$googleUser = $response->json();
-					//dd($googleUser);
-					if ($response->failed()) {
+					$appleToken = $request->access_token;
+          // Fetch Apple's public keys (cached or use once)
+          $appleKeys = Http::get('https://appleid.apple.com/auth/keys')->json();
+
+          // Step 2: Convert to JWK format
+          $jwkKeys = JWK::parseKeySet($appleKeys);
+          
+          // Decode token
+          $decoded = JWT::decode($appleToken, $jwkKeys);
+
+          // $decoded now contains email, sub (user ID), etc.
+          $appleUser = (array) $decoded;
+
+					if (!isset($appleUser['email'])) {
 						return $this->sendError('Invalid access token', 401);
-					} else {
-						$authUser = User::where('email', $googleUser['email'])->where('is_deleted', 'n')->first(['id','fname','mname','lname','mobile','dob','email','password','user_img','created_at','status','user_type_mobile','email_verified_at','client_id']);
+					} 
+          else if(isset($appleUser['is_private_email']) && $appleUser['is_private_email'] == true) {
+            return $this->sendError("Access Denied. You're signed in with a private Apple email", 403);
+          } 
+          else {
+						$authUser = User::where('email', $appleUser['email'])->where('is_deleted', 'n')->first(['id','fname','mname','lname','mobile','dob','email','password','user_img','created_at','status','user_type_mobile','email_verified_at','client_id']);
 						//dd($authUser);
 						if(isset($authUser) && $authUser->status == 0)
 						{
