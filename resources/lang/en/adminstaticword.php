@@ -1534,4 +1534,6 @@ return [
     'ShowFilesstudent_profile_data' => 'Show Files Student Profile Data',
     'gender' => 'Gender',
     'ShowFilesgender' => 'Show Files Gender',
+    'course_master_bulk_data_modify' => 'Course Master Bulk Data Modify',
+    'ShowFilescourse_master_bulk_data_modify' => 'Show Files Course Master Bulk Data Modify'
 ];

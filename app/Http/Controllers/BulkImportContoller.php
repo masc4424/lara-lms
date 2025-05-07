@@ -4246,7 +4246,7 @@ class BulkImportContoller extends Controller
         ->first();
 
         $this->data['title'] = $this->data['row']->c2;
-        $this->data['parent_title'] = __('adminstaticword.Gender');
+        $this->data['parent_title'] = __('adminstaticword.course_master');
         $this->data['route_list'] = route('bulkimport.index');
         $this->data['is_student'] = false;
         $this->data['required_role'] = false;
