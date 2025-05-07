@@ -4295,9 +4295,18 @@ class BulkImportContoller extends Controller
         DB::beginTransaction();
         try {
           $input = $request->all();
-          $insertData['c1'] = $request->c1;
           $insertData['c2'] = $request->c2;
-
+          $insertData['c3'] = $request->c3;
+          $insertData['c4'] = $request->c4;
+          $insertData['c5'] = $request->c5;
+          $insertData['c6'] = $request->c6;
+          $insertData['c7'] = $request->c7;
+          $insertData['c9'] = $request->c9;
+          $insertData['c10'] = $request->c10;
+          $insertData['c11'] = $request->c11;
+          $insertData['c12'] = $request->c12;
+          $insertData['c13'] = $request->c13;
+          $insertData['c14'] = $request->c14;
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
@@ -4358,6 +4367,27 @@ class BulkImportContoller extends Controller
         
         ->where('t1.is_active','y')
         ->get();
+
+        $this->data['templates'] = DB::table('adm_tran_course_template_header as t1')
+        ->select('t1.name')
+        ->where('t1.client_id',Auth::User()->client_id)
+        ->where('t1.is_active','y')
+        ->get();
+
+        $this->data['award'] = AwardModel::getAwardList(Auth::user()->client_id);
+
+        $this->data['course_type'] = CourseTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+
+        $this->data['account'] = AcademicStructModel::get_acccount_structure();
+
+        $department = AcademicStructModel::where(['academic_type_id' => 2, 'client_id' => Auth::user()->client_id, 'is_active' => 'y']); 
+        if(!empty($childAccount))
+        {
+          $department = $department->whereIn('academic_struct_id',$childAccount);
+        }        
+        $this->data['department'] = $department->select('name')->get();
+
+        $this->data['semester'] = DB::table('adm_mst_program')->where('client_id',  Auth::user()->client_id)->select('name')->get();
 
         $this->data['program_name'] = $program_name;
 

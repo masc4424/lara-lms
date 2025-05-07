@@ -1540,4 +1540,7 @@ return [
     'programs_bulk_data_modify' => 'Programs bulk Data Modify',
     'Erpid' => 'ERP ID',
     'gender_bulk_data_modify' => 'Gender Bulk Data Modify',
+    'L' => 'L',
+    'T' => 'T',
+    'P' => 'P',
 ];
