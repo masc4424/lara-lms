@@ -1,0 +1,260 @@
+@extends(theme_admin.'/layouts.master')
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);" class="text-black">Exam</a>
+</li>
+@endsection
+@section('title',  'Exam Form')
+@section('stylesheets')
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-select-bs5/select.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.min.css")}}' />
+@endsection
+@section('body')
+<div class="row">
+  <div class="col-12">
+      <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+          <h4 class="card-header">Exam Form</h4>
+      </div>
+  </div>
+</div>
+<div class="row g-2 mb-2">
+  <div class="col">
+    <form name="validation-form" id="validation-form" action="{{route('grading-certificate.gradebook.index')}}" method="get">
+      <div class="accordion" id="accordionExample">
+        <div class="card accordion-item">
+          <h6 class="accordion-header" id="headingTwo">
+            <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionTwo" aria-expanded="true" aria-controls="accordionTwo">
+              <span id="accordionHeaderText">Select the following to get the list of students -</span>
+            </button>
+          </h6>
+          <div id="accordionTwo" class="accordion-collapse show" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
+              <div class="accordion-body">
+                  <div class="row justify-content-center1">
+                    <div class="col-md-3 mb-2">
+                        <label for="term_id">Term <span class="text-danger">*</span></label>
+                        <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Term" data-next-id="university_program_id" data-next-url="{{route('ajax.getUniversityProgramByTerm')}}" data-next-value="{{$university_program_id}}" required>
+                            @foreach($terms as $term)
+                            <option value="{{$term->term_id}}" @if($term->term_id == $term_id) selected  @endif >{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <label for="university_program_id">Program <span class="text-danger">*</span></label>
+                        <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select" data-next-id="" data-next-url="" required data-next-value="">
+                            <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Programs')}}</option>
+
+                        </select>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <label for="program_id">Semesters <span class="text-danger">*</span></label>
+                        <select id="program_id" name="program_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select" data-next-id="" data-next-url="" required data-next-value="">
+                            <option value="">Semester</option>
+
+                        </select>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <label for="status">Status <span class="text-danger">*</span></label>
+                        <select id="status" name="status" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="All" required>
+                        <option value="">All</option>
+
+                        </select>
+                    </div>
+                  </div>
+                  <div class="justify-content-center mt-3 text-center">
+                      <a href="{{route('exam-enrollment.index')}}" class="btn btn-label-primary waves-effect">Reset</a>
+                      <button type="submit" id="get_students" class="btn btn-primary waves-effect waves-light text-white m-1">Search</button>
+                  </div>
+              </div>
+          </div>
+        </div>
+      </div>
+    </form>
+    {{-- @if(isset($header_data) && !empty($header_data) && isset($msh_details) && !empty($msh_details)) --}}
+      {{-- <div class="d-flex align-items-center mt-3 mb-3 gap-3">
+        @foreach($instructors as $instructor)
+        <div class="d-flex align-items-center rounded-3 bg-white px-3 py-2">
+          <div class="avatar avatar-sm me-2">
+            <div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top">
+                @php
+                  $profileImg = $value_t['profile_img'] ?? null;
+                  $instructorName = $instructor->full_name  ?? 'User';
+                  
+              @endphp
+
+              @if($profileImg && ImageHelper::file_exists_check('profile_img/' . $profileImg))
+                  @php
+                      $imagePath = AWS_PATH_SHOW . '/profile_img/' . $profileImg;
+                  @endphp
+                  <div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top">
+                      <img src="{{ $imagePath }}" alt="Avatar" class="rounded-circle pull-up">
+                  </div>
+              @else
+                  @php
+                      $shortName = strtoupper(substr($instructorName, 0, 1));
+                      $imagePath = default_user_profile_image($shortName, "rounded-circle pull-up");
+                  @endphp
+                  <div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top">
+                      {!! $imagePath !!}
+                  </div>
+              @endif
+            </div>
+          </div>
+          <span>{{ $instructor->full_name }}</span>
+        </div>
+        @endforeach
+
+        <div class="ms-auto d-flex align-items-center gap-3 bg-white rounded-3">
+          @if(permissionCheck(['gradebook_show_percentage','All Permission']))             
+            <label class="me-lg-n2 my-1 px-1 switch switch-primary switch-sm">
+                <input type="checkbox" class="switch-input" id="gd_is_percentage" data-url="{{route('grading-certificate.gradebook.index')}}" {{ isset($percent) && $percent == "yes" ? 'checked' : '' }}>
+                <span class="switch-toggle-slider">
+                <span class="switch-on"></span>
+                <span class="switch-off"></span>
+              </span>
+              <span class="switch-label"></span>
+            </label>
+            <p class="m-0 me-2">Show Percentage</p> 
+          @endif
+          |   
+          @if(permissionCheck(['gradebook_scheme','All Permission']))             
+            <a class="side_modal_open text-primary" 
+              @if(isset($msh_details->gc_marking_scheme_header_id) && !empty($msh_details->gc_marking_scheme_header_id))
+              data-action="{{ route('grading-certificate.gradebook.scheme-details-info', ['header_id' => $msh_details->gc_marking_scheme_header_id, 'course_id' => $course_id]) }}"
+              @endif
+            >
+              <i class="ti ti-scale"></i> Schemes<i class="ti ti-chevron-right cursor-pointer"></i>
+            </a>   
+          @endif
+        </div>
+
+      </div> --}}
+
+      {{-- <h5>Student List</h5> --}}
+      <div id="dataTableCard" class="card mt-3">
+        <div class="d-flex justify-content-between">
+          <div>
+              <h5></h5>
+          </div>
+        </div>
+        <div class="card-datatable table-responsive">
+            <table id="studentTable" class="datatables-basic table">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th>Name</th>
+                        <th>Student ID</th>
+                        <th>Email</th>
+                        <th>Phone Number</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                {{-- <tbody>
+                    @if(isset($gd_student_list) && !empty($gd_student_list))
+                    @foreach ($gd_student_list as $students)
+                    <tr>
+
+                      @foreach ($students as $value)
+
+                        @if ($value->nevigate_type == 'stu')
+                        @php
+                        $studen_info = explode('|', $value->igd_get_score);
+
+                        @endphp
+
+                        <td>
+                          <div class="d-flex align-items-center">
+                            <img
+                            src="{{ asset('images/default/user.png') }}"
+                            alt="Theresa Webb"
+                            class="rounded-circle me-3"
+                            style="width: 20px; height: 20px; object-fit: cover;">
+                            <div>
+                              <div>{{$studen_info[0]}}</div>
+                              <small class="text-muted">{{$studen_info[1]}}</small>
+                            </div>
+                          </div>
+                        </td>
+
+
+                        @else
+                          <td>
+                            @if($value->nevigate_type == "tot")
+                              {{ $value->igd_get_score != null ? number_format($value->igd_get_score,1) : "-" }}
+
+                              @elseif($value->nevigate_type == "gre")
+                              {{ $value->igd_get_score != null ? $value->igd_get_score : "Not Applied" }}
+                            
+                            @else
+
+                              @if($value->nevigate_type == 'c')
+                                  @if(isset($percent) && $percent == 'yes')
+                                      {{ $value->igd_get_score != null ? number_format(($value->igd_get_score*100)/$value->weightage, 1) .'%' : "-" }} 
+                                  @else
+                                      {!! $value->igd_get_score != null ? '<div style="font-size: 18px; display: inline-block;"><strong>'.number_format($value->igd_get_score,1).'</strong></div><span>/'.number_format($value->weightage,1).'</span>' : "-" !!}
+                                  @endif
+                              @else
+                                  @if(isset($percent) && $percent == 'yes')
+                                      {{ $value->igd_get_score != null ? number_format(($value->igd_get_score*100)/$value->total_marks, 1) .'%' : "-" }} 
+                                  @else
+                                      {!! $value->igd_get_score != null ? '<div style="display: inline-block;"><strong>'.number_format($value->igd_get_score,1).'</strong></div><span>/'.number_format($value->total_marks,1).'</span>' : "-" !!}  
+                                  @endif
+
+                              @endif
+
+                            @endif
+                          </td>
+                        @endif
+
+                      @endforeach
+
+                    </tr>
+                    @endforeach
+                    @endif
+
+                </tbody> --}}
+            </table>
+        </div>
+      </div>
+
+    {{-- @else    
+      @if(isset($course_id) && !empty($course_id))
+        <div class="card">
+          <div class="card-body text-center d-flex flex-column align-items-center justify-content-center vh-50">
+            @if (isset($applied_course_count) && $applied_course_count < 1)
+            <h5>Marking Scheme Not applied.</h5>
+            <img src="{{ asset('images/default/marking_scheme.png') }}" alt="No exam series assigned" class="img-fluid w-20 mb-4">
+            <a href="{{route('grading-certificate.marking-scheme')}}" class="btn btn-primary waves-effect waves-light">
+              <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Applytocourses") }}
+            </a>
+            @else
+            <h5>No gradebook data found.</h5>
+            <img src="{{ asset('images/default/marking_scheme.png') }}" alt="No exam series assigned" class="img-fluid w-20 mb-4">
+            @endif            
+            
+          </div>
+        </div>
+      @endif
+
+    @endif --}}
+  </div>
+</div>
+{{-- @endif --}}
+@endsection
+@section('scriptsLib')
+  <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables-bootstrap5.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
+@endsection
+@section('scripts')
+<script src='{{asset(theme."assets/page/exam_enrollment.js?v=".RELEASE_VERSION)}}'></script>
+@endsection

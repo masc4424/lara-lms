@@ -202,6 +202,13 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::get('/grade_details', 'MarksheetController@grade_details')->name('student.grading-certificate.marksheet.grade_details');
     Route::any('/marksheet_print/{program_student_id}','MarksheetController@marksheet_print')->name('student.student_marksheet_print.marksheet_print');
   });
+
+  /*==== Exam Enrollment ===*/
+  Route::prefix('exam-enrollment')->group(function () {
+    Route::any('/', 'ExamEnrollmentController@index')->name('student.exam-enrollment.index');
+    Route::any('/new', 'ExamEnrollmentController@new_enrollment')->name('student.exam-enrollment.new_enrollment');
+    Route::any('/details', 'ExamEnrollmentController@student_details')->name('student.exam-enrollment.student_details');
+  });
   
 });
 });
