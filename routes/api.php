@@ -36,6 +36,10 @@ Route::prefix('arivoo')->group(function (){
   Route::post('preGoogleLoginInfo', 'Api\Auth\GoogleAuthController@preGoogleLoginInfo');
 	Route::post('googlelogin', 'Api\Auth\GoogleAuthController@googlelogin');
 
+  /* Apple Authendication */
+  Route::post('preAppleLoginInfo', 'Api\Auth\AppleAuthController@preAppleLoginInfo');
+	Route::post('applelogin', 'Api\Auth\AppleAuthController@applelogin');
+
 	Route::group(['middleware' => ['oauth:api']], function (){
 		/* Spash Screen */
 		Route::get('validateAuthToken','Api\HomeController@validateAuthToken');
