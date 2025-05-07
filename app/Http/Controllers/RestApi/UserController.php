@@ -502,9 +502,9 @@ class UserController extends BaseController
 						$academic_stc_user_role_data['client_id'] = 0;
 						$academic_stc_user_role_data['created_by'] = $lms_client_id;
 
-						$academic_stc_user_role = AcademicStructureUserRoleModel::create($academic_stc_user_role_data);
-						$academic_stc_user_role->save();
-						$academicStructureUserRoleId = $academic_stc_user_role->academic_structure_user_role_id;
+						$academic_stc_user_role = AcademicStructureUserRoleModel::where('user_id', $insertId)->update($academic_stc_user_role_data);
+						//$academic_stc_user_role->save();
+						//$academicStructureUserRoleId = $academic_stc_user_role->academic_structure_user_role_id;
 						//ActivityLog::create_activity_logAPI('create', 'Academic Structure User Role', $academicStructureUserRoleId);          
 						DB::select('call parent_to_child_account_structure('.$insertId.')');
 						$mail_data = [
