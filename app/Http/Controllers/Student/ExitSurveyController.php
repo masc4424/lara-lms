@@ -43,6 +43,7 @@ class ExitSurveyController extends Controller
 {
     public function survey_exam(Request $request, $course_id)
     {
+
         if(!permissionCheck(['student_exit_survey','All Permission'])){
             return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
         }
