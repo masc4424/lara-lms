@@ -25,7 +25,7 @@ use App\ProgramModel;
 use App\ProgramStudentModel;
 use App\Models\Api\APIImportHeader;
 
-class UserController extends BaseController
+class StudentController extends BaseController
 {
 	protected $data;
   protected $lms_client_id;
@@ -42,10 +42,10 @@ class UserController extends BaseController
 				$header_data['client_id'] = $lms_client_id;
 				$header_data['created_at'] = $lms_client_id;
 
-				
+				$headerID = APIImportHeader::insertGetId($header_data);
 
 				foreach($request_data as $value){
-
+					
 				}
 
 			}	
