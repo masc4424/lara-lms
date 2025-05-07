@@ -46,8 +46,9 @@ class GenderBulkDataModifyExport implements FromCollection, WithHeadings, WithEv
       $formatted = [];
       foreach ($this->gender as $row){
         $formatted[] = [
-          $row->name ?? '',
-          $row->erp_id ?? '',
+            $row->gender_id ?? '',
+            $row->name ?? '',
+            $row->erp_id ?? '',
         ];
       }
 
@@ -57,6 +58,7 @@ class GenderBulkDataModifyExport implements FromCollection, WithHeadings, WithEv
     public function headings(): array
     {
         return [
+            'Gender Id',
             'Name',
             'Erp Id',
         ];
