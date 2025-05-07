@@ -1550,7 +1550,10 @@ class BulkImportContoller extends Controller
     {
       return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Program Bulk Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
     }
-    
+    elseif($slug == 'gender_bulk_data_modify')
+    {
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Gender Bulk Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+    }
 
 
         
@@ -4188,7 +4191,7 @@ class BulkImportContoller extends Controller
         $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
      
         $data = [
-          'c1' => 'required'
+          // 'c1' => 'required'
         ];
         $validator = Validator::make($request->all(),$data, []);
         if($validator->fails()) {
@@ -4197,8 +4200,8 @@ class BulkImportContoller extends Controller
         DB::beginTransaction();
         try {
           $input = $request->all();
-          $insertData['c1'] = $request->c1;
           $insertData['c2'] = $request->c2;
+          $insertData['c3'] = $request->c3;
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
@@ -4208,9 +4211,9 @@ class BulkImportContoller extends Controller
           {
             DB::commit();
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Gender')]));
-            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1]));
+            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c2]));
             $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
-            return redirect()->route('bulkimport.showimportdata', ['gender', $user->bulk_import_header_id]);
+            return redirect()->route('bulkimport.showimportdata', ['gender_bulk_data_modify', $user->bulk_import_header_id]);
           }
           else
           {
@@ -4270,7 +4273,7 @@ class BulkImportContoller extends Controller
 
         $this->data['title'] = $this->data['row']->c2;
         $this->data['parent_title'] = __('adminstaticword.Gender');
-        $this->data['route_list'] = route('bulkimport.index');
+        $this->data['route_list'] = route('bulkimport.showimportdata', ['type' => 'gender_bulk_data_modify', 'id' => $this->data['row']->bulk_import_header_id]);
         $this->data['is_student'] = false;
         $this->data['required_role'] = false;
         return view(theme_admin.'.bulk_import.bulkEdit_gender_bulk_data_modify',$this->data);

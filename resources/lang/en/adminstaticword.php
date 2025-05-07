@@ -1539,4 +1539,5 @@ return [
     'ShowFilesprograms_bulk_data_modify' => 'Show Files Programs Bulk Data Modify',
     'programs_bulk_data_modify' => 'Programs bulk Data Modify',
     'Erpid' => 'ERP ID',
+    'gender_bulk_data_modify' => 'Gender Bulk Data Modify',
 ];
