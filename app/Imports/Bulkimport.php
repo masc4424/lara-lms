@@ -611,10 +611,9 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
             ]);
 
         }
-
         else if($per_info->module_name == 'programs_bulk_data_modify')
         {
-            // dd($row);
+
             return new Bulkimportdetail([
                 'bulk_import_header_id'=>$bulk_import_header_id,
                 'c1' => trim($row['department']),
@@ -627,15 +626,15 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
                 'c8' => trim($row['erp_id'])
             ]);
 
-            // 'Department',
-            // 'Program Name',
-            // 'Level Of Study',
-            // 'Degree Type',
-            // 'Code',
-            // 'Duration',
-            // 'Description',
-            // 'erp_id',
-
+        }
+        else if($per_info->module_name == 'gender_bulk_data_modify')
+        {
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['gender_id']),
+                'c2' => trim($row['name']),
+                'c3' => trim($row['erp_id'])
+            ]);
         }
 
     }
