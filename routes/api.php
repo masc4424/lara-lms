@@ -36,6 +36,10 @@ Route::prefix('arivoo')->group(function (){
   Route::post('preGoogleLoginInfo', 'Api\Auth\GoogleAuthController@preGoogleLoginInfo');
 	Route::post('googlelogin', 'Api\Auth\GoogleAuthController@googlelogin');
 
+  /* Apple Authendication */
+  Route::post('preAppleLoginInfo', 'Api\Auth\AppleAuthController@preAppleLoginInfo');
+	Route::post('applelogin', 'Api\Auth\AppleAuthController@applelogin');
+
 	Route::group(['middleware' => ['oauth:api']], function (){
 		/* Spash Screen */
 		Route::get('validateAuthToken','Api\HomeController@validateAuthToken');
@@ -174,8 +178,7 @@ Route::prefix('arivoo-app')->group(function () {
     //Internal Calling API
     Route::post('syncUserDataToCentralDomain', 'RestApi\UserController@syncUserDataToCentralDomain');
 		Route::post('user/createStaff', 'RestApi\UserController@createStaff');
-		Route::post('user/createStudent', 'RestApi\UserController@createStudent');
-		Route::post('user/updateStudent', 'RestApi\UserController@updateStudent');
+		Route::post('user/createStudent', 'RestApi\StudentController@createStudent');
 
     /*Routine*/
     Route::post('createRoutine', 'RestApi\RoutineController@createRoutine');
