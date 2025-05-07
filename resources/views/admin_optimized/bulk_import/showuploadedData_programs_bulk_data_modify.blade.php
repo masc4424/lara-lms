@@ -72,19 +72,10 @@
         <thead>
           <tr>
             <th></th>
-            <th>{{ __('adminstaticword.course') }} {{ __('adminstaticword.Title') }}</th>
-
-           <th>{{ __('adminstaticword.course') }} {{ __('adminstaticword.Code') }}</th>
-
-           <th>{{ __('adminstaticword.course') }} {{ __('adminstaticword.Credits') }}</th>
-
-           <th>{{ __('adminstaticword.Template') }}</th>
-
-           <th>{{ __('adminstaticword.Level') }}</th>
-
-           <th>{{ __('adminstaticword.BulkActionUploadeddataError') }}</th>
-
-           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+            <th>{{ __('adminstaticword.Name') }}</th>
+            <th>{{ __('adminstaticword.Description') }}</th>
+            <th>{{ __('adminstaticword.BulkActionUploadeddataError') }}</th>
+            <th class="text-center">{{ __('adminstaticword.Action') }}</th>
           </tr>
         </thead>
       </table>
