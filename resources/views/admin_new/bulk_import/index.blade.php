@@ -87,8 +87,32 @@
 
             <button type="button" class="btn btn-label-dribbble btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','gender_bulk_data_modify')}}" data-title="Bulk Import - Gender bulkimport data modify"><i class="ti ti-download ti-sm"></i> Bulk data modify</button>
 
-            @if(permissionCheck(['bulkimport_view_data']))
+        {{--    @if(permissionCheck(['bulkimport_view_data']))
             <a href="{{route('bulkimport.showimportfiles','gender')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
+            @endif !--}}
+
+            @if(permissionCheck(['bulkimport_view_data']))
+                      
+                        <button
+                          type="button"
+                          class="btn btn-label-success  btn-sm waves-effect dropdown-toggle"
+                          data-bs-toggle="dropdown"
+                          aria-expanded="false">
+                          <i class="ti ti-eye ti-sm"></i> View Log
+                        </button>
+                        <ul class="dropdown-menu">
+                          <li>
+                            <a class="dropdown-item btn-label-primary" href="{{route('bulkimport.showimportfiles','gender')}}">
+                              <i class="ti ti-upload ti-sm"></i> View Bulk Upload
+                            </a>
+                          </li>
+                          <li>
+                            <a class="dropdown-item btn-label-dribbble" href="{{route('bulkimport.showimportfiles','gender_bulk_data_modify')}}">
+                              <i class="ti ti-download ti-sm"></i> View Bulk data modify
+                            </a>
+                          </li>
+                        </ul>
+                      
             @endif
 
             @if(permissionCheck(['bulkimport_configatation']))
@@ -289,8 +313,33 @@
 
             <button type="button" class="btn btn-label-dribbble btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','programs_bulk_data_modify')}}" data-title="Bulk Import - Programs bulkimport data modify"><i class="ti ti-download ti-sm"></i> Bulk data modify</button>
 
-            @if(permissionCheck(['bulkimport_view_data']))
+        {{--    @if(permissionCheck(['bulkimport_view_data']))
             <a href="{{route('bulkimport.showimportfiles','program')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
+            @endif
+        !--}}
+
+            @if(permissionCheck(['bulkimport_view_data']))
+                      
+                        <button
+                          type="button"
+                          class="btn btn-label-success  btn-sm waves-effect dropdown-toggle"
+                          data-bs-toggle="dropdown"
+                          aria-expanded="false">
+                          <i class="ti ti-eye ti-sm"></i> View Log
+                        </button>
+                        <ul class="dropdown-menu">
+                          <li>
+                            <a class="dropdown-item btn-label-primary" href="{{route('bulkimport.showimportfiles','program')}}">
+                              <i class="ti ti-upload ti-sm"></i> View Bulk Upload
+                            </a>
+                          </li>
+                          <li>
+                            <a class="dropdown-item btn-label-dribbble" href="{{route('bulkimport.showimportfiles','programs_bulk_data_modify')}}">
+                              <i class="ti ti-download ti-sm"></i> View Bulk data modify
+                            </a>
+                          </li>
+                        </ul>
+                      
             @endif
 
             @if(permissionCheck(['bulkimport_configatation']))
@@ -317,9 +366,33 @@
 
             <button type="button" class="btn btn-label-dribbble btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','course_master_bulk_data_modify')}}" data-title="Bulk Import - Course master bulkimport data modify"><i class="ti ti-download ti-sm"></i> Bulk data modify</button>
 
-            @if(permissionCheck(['bulkimport_view_data']))
+     {{--       @if(permissionCheck(['bulkimport_view_data']))
 
             <a href="{{route('bulkimport.showimportfiles','course_master')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
+            @endif
+      !--}}
+            @if(permissionCheck(['bulkimport_view_data']))
+                      
+                        <button
+                          type="button"
+                          class="btn btn-label-success  btn-sm waves-effect dropdown-toggle"
+                          data-bs-toggle="dropdown"
+                          aria-expanded="false">
+                          <i class="ti ti-eye ti-sm"></i> View Log
+                        </button>
+                        <ul class="dropdown-menu">
+                          <li>
+                            <a class="dropdown-item btn-label-primary" href="{{route('bulkimport.showimportfiles','course_master')}}">
+                              <i class="ti ti-upload ti-sm"></i> View Bulk Upload
+                            </a>
+                          </li>
+                          <li>
+                            <a class="dropdown-item btn-label-dribbble" href="{{route('bulkimport.showimportfiles','course_master_bulk_data_modify')}}">
+                              <i class="ti ti-download ti-sm"></i> View Bulk data modify
+                            </a>
+                          </li>
+                        </ul>
+                      
             @endif
 
             @if(permissionCheck(['bulkimport_configatation']))
