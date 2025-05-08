@@ -153,6 +153,25 @@ class ExamTemplateController extends Controller
           $validator->errors()->add('name', 'Name already exist');
         });
       }
+      $totalSection = $request->input('exam_template_type') == 'ns' ? 1 : $request->input('number_of_section');
+
+      for ($i = 0; $i < $totalSection; $i++) {
+          $pass_marks = !empty($request->input('pass_marks')[$i]) ? $request->input('pass_marks')[$i] : 0;
+          $question_marks = !empty($request->input('question_marks')[$i]) ? $request->input('question_marks')[$i] : 0;
+          $total_number_question = !empty($request->input('total_number_question')[$i]) ? $request->input('total_number_question')[$i] : 0;
+          
+          $total_possible_marks = $question_marks * $total_number_question;
+          
+          if ($pass_marks > $total_possible_marks && $total_possible_marks > 0) {
+              $section_name = !empty($request->input('group_name')[$i]) ? $request->input('group_name')[$i] : 'Section '.($i+1);
+              $validator->after(function ($validator) use ($section_name) {
+                  $validator->errors()->add(
+                      'pass_marks', 
+                      'Pass marks for '.$section_name.' cannot be greater than total marks'
+                  );
+              });
+          }
+      }
 
       if ($validator->fails()) {
         if($request->ajax())
@@ -311,6 +330,25 @@ class ExamTemplateController extends Controller
         $validator->after(function ($validator){
           $validator->errors()->add('name', 'Name already exist');
         });
+      }
+      $totalSection = $request->input('exam_template_type') == 'ns' ? 1 : $request->input('number_of_section');
+
+      for ($i = 0; $i < $totalSection; $i++) {
+          $pass_marks = !empty($request->input('pass_marks')[$i]) ? $request->input('pass_marks')[$i] : 0;
+          $question_marks = !empty($request->input('question_marks')[$i]) ? $request->input('question_marks')[$i] : 0;
+          $total_number_question = !empty($request->input('total_number_question')[$i]) ? $request->input('total_number_question')[$i] : 0;
+          
+          $total_possible_marks = $question_marks * $total_number_question;
+          
+          if ($pass_marks > $total_possible_marks && $total_possible_marks > 0) {
+              $section_name = !empty($request->input('group_name')[$i]) ? $request->input('group_name')[$i] : 'Section '.($i+1);
+              $validator->after(function ($validator) use ($section_name) {
+                  $validator->errors()->add(
+                      'pass_marks', 
+                      'Pass marks for '.$section_name.' cannot be greater than total marks'
+                  );
+              });
+          }
       }
 
 

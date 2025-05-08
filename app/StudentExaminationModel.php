@@ -158,7 +158,7 @@ class StudentExaminationModel extends Model
 		 
 		end as duration_pending,
 
-		adm_mst_examination_name.name,adm_tran_examination.exam_type,exm_config.exam_review_by_student,exm_config.total_marks,exm_config.end_date,adm_tran_examination.result_process_status,adm_tran_examination.require_attendance_in_centre,adm_tran_examination.is_proctoring_exam,adm_tran_examination.has_manual_submit");
+		adm_mst_examination_name.name,adm_tran_examination.exam_type,exm_config.exam_review_by_student,exm_config.total_marks,exm_config.end_date,exm_config.schedule_type,exm_config.exam_template_type,adm_tran_examination.result_process_status,adm_tran_examination.require_attendance_in_centre,adm_tran_examination.is_proctoring_exam,adm_tran_examination.has_manual_submit");
 		$sql_obj = $sql_obj->selectRaw("CASE WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND adm_tran_examination.grace_time IS NULL AND '".$current_datetime."' BETWEEN adm_tran_examination.start_time AND adm_tran_examination.end_at) THEN 'yet_to_start'
 		WHEN(asgn_exm.start_time IS NOT NULL AND asgn_exm.end_at IS NULL AND adm_tran_examination.grace_time IS NULL AND '".$current_datetime."' BETWEEN adm_tran_examination.start_time AND adm_tran_examination.end_at) THEN 'resume_exam'
 				WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND adm_tran_examination.grace_time IS NOT NULL AND '".$current_datetime."' BETWEEN adm_tran_examination.start_time AND DATE_ADD(adm_tran_examination.start_time,INTERVAL adm_tran_examination.grace_time MINUTE)) THEN 'yet_to_start' 

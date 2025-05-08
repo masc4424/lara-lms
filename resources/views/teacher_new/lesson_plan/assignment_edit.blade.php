@@ -46,7 +46,7 @@ $question_marks = isset($examination_configuration_details['question_marks']) ? 
     </div>
   </div>
 </div>
-<form id="exam_configuration_form" method="post" action="{{ route('teacher.lesson_plan.assignment_edit', ['mst_courses_id' => $mst_courses_id, 'lesson_plan_id' => $lesson_plan_id,'examination_id' => $per_info->examination_id]) }}">
+<form id="exam_configuration_form" method="post" action="{{ route('teacher.lesson_plan.assignment_edit', ['tlpc_id' => $tlpc_id, 'lesson_plan_id' => $lesson_plan_id,'examination_id' => $per_info->examination_id]) }}">
 	{{csrf_field()}} 
 
 	<input type="hidden" id="examination_configuration_id" name="examination_configuration_id" value="{{$per_info->examination_configuration_id}}"> 

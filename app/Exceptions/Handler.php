@@ -72,6 +72,14 @@ class Handler extends ExceptionHandler
             ], 200);
         }
 
+        if ($exception instanceof AuthenticationException) {
+          return response()->json([
+              'status' => (string)401,
+              'message' => $exception->getMessage(),
+              'data'    => (object)[],
+          ], 200);
+        }
+
         // Default catch-all
         return response()->json([
             'status' => (string)500,

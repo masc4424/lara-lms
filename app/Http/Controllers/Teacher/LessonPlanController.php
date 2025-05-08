@@ -873,7 +873,7 @@ class LessonPlanController extends Controller
 
   // -------- //
 
-  public function assignment_edit(Request $request,$mst_courses_id, $lesson_plan_id, $examination_id = null)
+  public function assignment_edit(Request $request,$tlpc_id, $lesson_plan_id, $examination_id = null)
   {
     $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->join('adm_mst_examination_lesson_plan as elp','elp.examination_id','adm_tran_examination.examination_id')
     ->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.publish_date','ec.end_date','ec.submission_type','ec.attachment_allow_for_subjective_exam','ec.is_graded_exam','elp.validity_type','elp.validity')->find($examination_id);
@@ -1086,7 +1086,7 @@ class LessonPlanController extends Controller
           else
           {
             Session::flash('success',trans('flash.UpdatedSuccessfully'));
-            return redirect(Route('teacher.lesson_plan.assignQuestionSelectionAssesment',['mst_course_id' => $mst_courses_id, 'lesson_plan_id' => $lesson_plan_id,'exam_id' => $examination_id, 'type' => 'assesment']));
+            return redirect(Route('teacher.lesson_plan.assignQuestionSelectionAssesment',['tlpc_id' => $tlpc_id, 'lesson_plan_id' => $lesson_plan_id,'exam_id' => $examination_id, 'type' => 'assesment']));
           }
         }
         else
@@ -1127,7 +1127,8 @@ class LessonPlanController extends Controller
     $this->data['exam_name'] = ExaminationNameModel::getClientExaminationName();
 
     $this->data['exam_config_ajax_url'] = route('teacher.lesson_plan.examConfiguationAjax');
-    $this->data['mst_courses_id'] = $mst_courses_id;
+    // $this->data['mst_courses_id'] = $mst_courses_id;
+    $this->data['tlpc_id'] = $tlpc_id;
     $this->data['lesson_plan_id'] = $lesson_plan_id;   
 
     if($this->data['per_info']->exam_type == 'q') {

@@ -32,7 +32,7 @@
         </span>
         <span class="mt-3">
             @if(permissionCheck(['teacher_exit_survey_preview','All Permission'])) 
-                <a href="{{ route('teacher.course.exit_survey_preview', $survey->course_survey_id) }}" class="bg-label-primary p-2 rounded-2">
+                <a href="{{ route('teacher.course.exit_survey_preview', $course_survey_headerModel->course_survey_header_id) }}" class="bg-label-primary p-2 rounded-2">
                     <i class="ti ti-eyeglass-2 me-1"></i><small>Switch to preview</small>
                 </a>
             @endif
