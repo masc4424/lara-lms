@@ -11,6 +11,7 @@ use Illuminate\Support\Str;
 
 use App\Models\APIImportHeader;
 use App\Models\APIImportDetails;
+use App\GenderModel;
 
 use DB;
 use Validator;
@@ -67,21 +68,37 @@ class GenderController extends BaseController
       //Return Success Data Set to be create/update on actual table
       $getSuccessDataSet = APIImportDetails::getSuccessDataSet(['rand_no' => $transactionId]);
 
-      return $this->sendResponse($getSuccessDataSet,'', 'object');
-
-      //dd($getSuccessDataSet);
-
       if(isset($getSuccessDataSet) && !empty($getSuccessDataSet)){
+        $insertData = [];
         foreach($getSuccessDataSet as $val){
-          
+          $match = [
+            'client_id' => $lmsClientId,
+            'erp_id'    => $val->c1,
+          ];
+          $exists = GenderModel::where($match)->exists();
+          if ($exists) {
+            // Perform update
+            $update_data = [
+              'name'        => $val->c2,
+              'updated_by'  => $lmsClientUserId
+            ];
+            GenderModel::updateGenderByErpId($update_data,$match);
+          } else {
+            $insertData[] = [
+              'name'        => $val->c2,
+              'client_id'   => $lmsClientId,
+              'created_by'  => $lmsClientUserId,
+              'erp_id'      => $val->c1
+            ];
+          }
         }
+        if($insertData) GenderModel::insertGenderByErpId($insertData);
       }
-      
+      $response = APIImportDetails::responseSuccessFailure($transactionId);
       DB::commit();
-      return $this->sendResponse('','', 'object');
+      return $this->sendResponse($response,'', 'object');
     } catch (Exception $e) {
         return $this->sendError('Something went wrong: ' . $e->getMessage(), 403);
     }
 	}
-
 }

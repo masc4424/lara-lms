@@ -42,6 +42,13 @@ class APIImportDetails extends Model
     return $fetchData;
   }
 
+  public static function responseSuccessFailure($transactionId)
+  {
+    $data['total_success'] = APIImportDetails::where(['rand_upload_lock' => $transactionId, 'record_status' => 'y'])->count();
+    $data['total_failure'] = APIImportDetails::where(['parent_rand_upload_lock' => $transactionId, 'record_status' => 'n'])->count();
+    return $data;
+  }
+
 
   
   
