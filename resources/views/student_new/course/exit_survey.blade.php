@@ -78,10 +78,12 @@
             </tbody>
         </table>
     </div>
+    @if(!$is_expired)
     <div class="d-flex justify-content-end mt-4">
         <a href="" type="button" class="btn btn-outline-primary me-2">Reset</a>
         <button type="submit" class="btn btn-primary">Save</button>
     </div>
+    @endif
 </form>
 @endsection
 
