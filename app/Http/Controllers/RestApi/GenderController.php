@@ -82,6 +82,7 @@ class GenderController extends BaseController
               'name'        => $val->c2,
               'updated_by'  => $lmsClientUserId
             ];
+            //Update Records
             GenderModel::updateGenderByErpId($update_data,$match);
           } else {
             $insertData[] = [
@@ -92,8 +93,10 @@ class GenderController extends BaseController
             ];
           }
         }
+        //Insert Records
         if($insertData) GenderModel::insertGenderByErpId($insertData);
       }
+      //Response Set
       $response = APIImportDetails::responseSuccessFailure($transactionId);
       DB::commit();
       return $this->sendResponse($response,'', 'object');
