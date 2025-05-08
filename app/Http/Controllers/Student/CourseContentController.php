@@ -53,6 +53,12 @@ class CourseContentController extends Controller
             $this->data['days_remaining'] = $now->diffInDays($endDate);
         }
     }
+    $startTime = null;
+    if (!empty($course->start_time)) {
+        $startTime = Carbon::parse($course->start_time)->timezone(config('app.timezone'))->format('Y-m-d H:i:s');
+    }
+    $this->data['course_start_time'] = $startTime;
+
     
    
     $this->data['row'] = $course;

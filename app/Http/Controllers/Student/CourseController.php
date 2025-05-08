@@ -8,6 +8,7 @@ use Illuminate\Database\Query\Builder;
 use DB;
 use DataTables;
 use Auth;
+use Carbon\Carbon;
 
 use App\Course;
 use App\CoursePageModel;
@@ -303,18 +304,24 @@ class CourseController extends Controller
               }
              
               if (permissionCheck(['student_exit_survey','All Permission'])) {
-                  $cours_survey_header = CourseSurveyHeaderModel::where('course_id', $row->id)->first();
-                  
-                  if ($cours_survey_header) {
-                      $survey_exam = SurveyExam::where('course_survey_id', $cours_survey_header->course_survey_id)->first();
+                $cours_survey_header = CourseSurveyHeaderModel::where('course_id', $row->id)->first();
+                
+                if ($cours_survey_header) {
+                    $survey_exam = SurveyExam::where('course_survey_id', $cours_survey_header->course_survey_id)->first();
+                    
+                    if ($survey_exam) {
+                        $now = Carbon::now();
+                        $startTime = !empty($row->start_time) ? Carbon::parse($row->start_time) : null;
+                        $endTime = !empty($row->end_time) ? Carbon::parse($row->end_time) : null;
                       
-                      if ($survey_exam) {
-                          $btn .= ' <a href="'.route("student.course.survey_exam",$row->id).'" class="btn btn-sm btn-icon bg-label-danger"> 
-                          <img src="' . asset('images/discussion/course_survey.svg') . '" alt="survey" class="img-fluid" style="width: 100px;">
-                          </a>';
-                      }
-                  }
-              }
+                        if ($startTime && $now->gte($startTime) ) {
+                            $btn .= ' <a href="'.route("student.course.survey_exam",$row->id).'" class="btn btn-sm btn-icon bg-label-danger"> 
+                            <img src="' . asset('images/discussion/course_survey.svg') . '" alt="survey" class="img-fluid" style="width: 100px;">
+                            </a>';
+                        }
+                    }
+                }
+            }
                 return $btn;
             })
             ->addColumn('title_link', function($row){
