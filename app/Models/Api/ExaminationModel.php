@@ -579,17 +579,18 @@ class ExaminationModel extends Model
   public Static  function prepare_examination_questions($student_id,$assign_exam_student_id,$result_published=false)
   {
     $assign_exam_student = DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->first();
-    $table_name = ($assign_exam_student->is_result_publish == 'y') ? 'adm_tran_student_examination_final' : 'adm_tran_student_examination';
+    $adm_tran_student_examination = ($assign_exam_student->is_result_publish == 'y') ? 'adm_tran_student_examination_final' : 'adm_tran_student_examination';
+    $adm_tran_student_examination_option = ($assign_exam_student->is_result_publish == 'y') ? 'adm_tran_student_examination_option_final' : 'adm_tran_student_examination_option';
 
     $examination_questions = array();
-    $sql = "SELECT MAX(temp.num_option) AS max_option FROM ( SELECT atq.question_id, COUNT(qop.question_id) AS num_option FROM adm_tran_student_examination as se JOIN adm_tran_question AS atq on se.question_id=atq.question_id JOIN adm_tran_question_option AS qop ON atq.question_id = qop.question_id where se.assign_exam_student_id=".$assign_exam_student_id." and se.student_id=".$student_id." GROUP BY atq.question_id ) AS temp";
+    $sql = "SELECT MAX(temp.num_option) AS max_option FROM ( SELECT atq.question_id, COUNT(qop.question_id) AS num_option FROM ".$adm_tran_student_examination." as se JOIN adm_tran_question AS atq on se.question_id=atq.question_id JOIN adm_tran_question_option AS qop ON atq.question_id = qop.question_id where se.assign_exam_student_id=".$assign_exam_student_id." and se.student_id=".$student_id." GROUP BY atq.question_id ) AS temp";
     $get_max_option = DB::select($sql)[0]->max_option;
     if(!$get_max_option)
     {
       $get_max_option = 0;
     }
 
-    $sql = "SELECT MAX(temp.num_matching) AS max_matching FROM ( SELECT atq.question_id, COUNT(mop.question_id) AS num_matching FROM adm_tran_student_examination as se JOIN adm_tran_question AS atq on se.question_id=atq.question_id JOIN adm_tran_matching_option AS mop ON atq.question_id = mop.question_id where se.assign_exam_student_id=".$assign_exam_student_id." and se.student_id=".$student_id." GROUP BY atq.question_id ) AS temp";
+    $sql = "SELECT MAX(temp.num_matching) AS max_matching FROM ( SELECT atq.question_id, COUNT(mop.question_id) AS num_matching FROM ".$adm_tran_student_examination." as se JOIN adm_tran_question AS atq on se.question_id=atq.question_id JOIN adm_tran_matching_option AS mop ON atq.question_id = mop.question_id where se.assign_exam_student_id=".$assign_exam_student_id." and se.student_id=".$student_id." GROUP BY atq.question_id ) AS temp";
     $get_max_matching = DB::select($sql)[0]->max_matching;
     if(!$get_max_matching)
     {
@@ -613,7 +614,7 @@ class ExaminationModel extends Model
       $sub_sql .=', MAX( IF( tmo.sequence_number = '.$i.', tmo.left_option, NULL ) ) AS '.$left_matching.$i;
       $sub_sql .=', MAX( IF( tmo.sequence_number = '.$i.', tmo.right_option, NULL ) ) AS '.$right_matching.$i;
     }
-    $details_sql = $sub_sql.' '." FROM ".$table_name." as se JOIN adm_tran_examination_question AS ateq on se.examination_configuration_details_id=ateq.examination_configuration_details_id and se.question_id=ateq.question_id JOIN adm_tran_question AS atq on se.question_id=atq.question_id LEFT JOIN adm_tran_result_details as rd on rd.question_id = se.question_id and  se.assign_exam_student_id = rd.assign_exam_student_id  JOIN `adm_mst_question_type` AS mst ON atq.question_type_id = mst.question_type_id LEFT JOIN `adm_tran_student_examination_option` as seo on atq.question_id = seo.question_id AND seo.assign_exam_student_id=".$assign_exam_student_id." and seo.student_id=".$student_id."  LEFT JOIN  `adm_tran_question_option` as tqo on seo.question_option_id = tqo.question_option_id AND seo.question_id = tqo.question_id LEFT JOIN `adm_tran_matching_option` as tmo on seo.question_id = tmo.question_id LEFT JOIN adm_tran_paragraph_contain as pc on pc.paragraph_contain_id  = atq.paragraph_contain_id where se.assign_exam_student_id=".$assign_exam_student_id." and se.student_id=".$student_id." GROUP BY se.question_id order by se.sequence_number asc ";
+    $details_sql = $sub_sql.' '." FROM ".$adm_tran_student_examination." as se JOIN adm_tran_examination_question AS ateq on se.examination_configuration_details_id=ateq.examination_configuration_details_id and se.question_id=ateq.question_id JOIN adm_tran_question AS atq on se.question_id=atq.question_id LEFT JOIN adm_tran_result_details as rd on rd.question_id = se.question_id and  se.assign_exam_student_id = rd.assign_exam_student_id  JOIN `adm_mst_question_type` AS mst ON atq.question_type_id = mst.question_type_id LEFT JOIN ".$adm_tran_student_examination_option." as seo on atq.question_id = seo.question_id AND seo.assign_exam_student_id=".$assign_exam_student_id." and seo.student_id=".$student_id."  LEFT JOIN  `adm_tran_question_option` as tqo on seo.question_option_id = tqo.question_option_id AND seo.question_id = tqo.question_id LEFT JOIN `adm_tran_matching_option` as tmo on seo.question_id = tmo.question_id LEFT JOIN adm_tran_paragraph_contain as pc on pc.paragraph_contain_id  = atq.paragraph_contain_id where se.assign_exam_student_id=".$assign_exam_student_id." and se.student_id=".$student_id." GROUP BY se.question_id order by se.sequence_number asc ";
     $examination_questions = DB::select($details_sql);
     return $examination_questions;
   }
