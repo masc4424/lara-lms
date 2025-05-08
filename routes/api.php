@@ -182,6 +182,9 @@ Route::prefix('arivoo-app')->group(function () {
 
     /*Routine*/
     Route::post('createRoutine', 'RestApi\RoutineController@createRoutine');
+
+    /*Gender*/
+    Route::post('createGender', 'RestApi\GenderController@createGender');
   });
 });
 
