@@ -48,7 +48,8 @@ class GenderController extends BaseController
           'api_import_header_id'=> $header_id,
           'c1'                  => $gender['erpId'],
           'c2'                  => $gender['name'],
-          'created_by'          => $lmsClientUserId
+          'created_by'          => $lmsClientUserId,
+          'record_status'       => 'y'
         ];
       }
       //Insert details data into adm_tran_api_import_details table
@@ -66,9 +67,13 @@ class GenderController extends BaseController
       //Return Success Data Set to be create/update on actual table
       $getSuccessDataSet = APIImportDetails::getSuccessDataSet(['rand_no' => $transactionId]);
 
+      return $this->sendResponse($getSuccessDataSet,'', 'object');
+
+      //dd($getSuccessDataSet);
+
       if(isset($getSuccessDataSet) && !empty($getSuccessDataSet)){
         foreach($getSuccessDataSet as $val){
-
+          
         }
       }
       
