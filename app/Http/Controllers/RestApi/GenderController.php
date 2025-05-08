@@ -8,6 +8,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\URL;
 use Laravel\Passport\Client;
 
+use App\Models\Api\APIImportHeader;
+use App\Models\Api\APIImportDetails;
+
 use DB;
 use Validator;
 use Carbon\Carbon;
@@ -36,18 +39,18 @@ class GenderController extends BaseController
         "created_by"  => $lmsClientUserId,
         "client_id"   => $lmsClientId
       ];
-      $header_id = DB::table('adm_tran_api_import_header')->insertGetId($header_data);
+      $header_id = APIImportHeader::createHeader($header_data);
       $inputData = [];
       foreach($request->all() as $gender)
       {
-        $inputData[] = [
+        $import_details[] = [
           'api_import_header_id'=> $header_id,
           'c1'                  => $gender['erpId'],
           'c2'                  => $gender['name'],
           'created_by'          => $lmsClientUserId
         ];
       }
-      DB::table('adm_tran_api_import_details')->insert($inputData);
+      APIImportDetails::createAPIHeaderDetails($import_details);
       $validation_execution = DB::select('call ApiValidation(0,'.$header_id.')');
       $rand_number_is_unique = rand();
       $update_id = DB::table('adm_tran_api_import_details')->where('api_import_header_id',$header_id)->update(['updated_by'=>$lmsClientId,'rand_upload_lock'=>$rand_number_is_unique]);
