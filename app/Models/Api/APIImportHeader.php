@@ -12,6 +12,10 @@ class APIImportHeader extends Model
   protected $primaryKey = 'api_import_header_id';
 
 
+  public static function createHeader($data = array()){
+    $headerID = APIImportHeader::insertGetId($data);
+    return $headerID;
+  }
   
   
 }

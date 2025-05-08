@@ -45,7 +45,7 @@ class StudentController extends BaseController
 				$header_data['client_id'] = $lms_client_id;
 				$header_data['created_at'] = $lms_client_id;
 
-				$headerID = APIImportHeader::insertGetId($header_data);
+				$headerID = APIImportHeader::createHeader($header_data);
 
 				foreach($request_data as $key => $value){
 
@@ -143,26 +143,31 @@ class StudentController extends BaseController
 					$import_details[$key]['c83'] = $value['percentage_diploma'];				
 
 				}
-				
+
 				//dd($import_details);
 				if(isset($import_details) && !empty($import_details)){
-					$importDetailsBatchInsert = APIImportDetails::insert($import_details);
-				}		
+					$importDetailsBatchInsert = APIImportDetails::createAPIHeaderDetails($import_details);
+				}			
 				
-				//dd($importDetailsBatchInsert);
 				// Validation //
 				//$validation_exicution = DB::select('call 	ApiValidation(0,'.$headerID.')');
+
 				$rand_number_is_unique = Str::uuid()->toString();
 
-  			$update_id = APIImportDetails::where('api_import_header_id',$headerID)->update(['updated_by'=>$lms_client_id,'rand_upload_lock'=>$rand_number_is_unique]);
+				$update_id = APIImportDetails::updateRandNuberImportDetails(['headerID' => $headerID, 'updated_by'=>$lms_client_id, 'rand_no'=>$rand_number_is_unique]);
+				
+				$getActiveDataSet = APIImportDetails::getActiveDataSet(['rand_no' => $rand_number_is_unique]);				
 
-				$validData = APIImportDetails::where(['api_import_header_id' => $headerID, 'record_status' => 'y'])->get();
-				$inValidData = APIImportDetails::where(['api_import_header_id' => $headerID, 'record_status' => 'n'])->get();
+				if(isset($getActiveDataSet) && !empty($getActiveDataSet)){
+					foreach($getActiveDataSet as $val){
+
+					}
+				}
 				
 
-				$create_student = $this->createStudentAPI($validData);
+				//$create_student = $this->createStudentAPI($validData);
 
-				dd($create_student);
+				//dd($create_student);
 
 				
 
