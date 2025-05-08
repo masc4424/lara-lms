@@ -36,11 +36,16 @@
               @endif
             </div> 
             <div class="d-flex mt-5 justify-content-center">
-            @php $exam_status = getexaminationState($course_structure_content_session->media_content,Auth::User()->id); @endphp
+            @php 
+
+            $exam_status = getexaminationState($course_structure_content_session->media_content,Auth::User()->id,$course_structure_content_session_id);            
+
+            
+            @endphp
             @if($exam_status && $exam_status->exam_scheduled_status=='resume_exam')
-            <form class="pre-process-examination" name="pre_process_examination" method="post" action="{{route('myexams.resume_exam',['slug' => str_slug($course_structure_content_session->media_title), 'id' => $course_structure_content_session->media_content])}}">{{csrf_field()}}<button type="submit" name="processed_examination" class="btn btn-label-primary btn-sm me-1 d-inline-flex px-4 waves-effect"><i class="ti ti-arrow-right ti-sm me-1"></i> Resume {{ucfirst($course_structure_content_session->code)}}</button></form>
+            <form class="pre-process-examination" name="pre_process_examination" method="post" action="{{route('myexams.resume_exam',['slug' => str_slug($course_structure_content_session->media_title), 'id' => $course_structure_content_session->media_content,'custom_param' => $course_structure_content_session_id])}}">{{csrf_field()}}<button type="submit" name="processed_examination" class="btn btn-label-primary btn-sm me-1 d-inline-flex px-4 waves-effect"><i class="ti ti-arrow-right ti-sm me-1"></i> Resume {{ucfirst($course_structure_content_session->code)}}</button></form>
             @else
-            <form class="pre-process-examination" name="pre_process_examination" method="post" action="{{route('myexams.preprocessing',['slug' => str_slug($course_structure_content_session->media_title), 'id' => $course_structure_content_session->media_content])}}">{{csrf_field()}}<button type="submit" name="processed_examination" class="btn btn-label-primary btn-sm me-1 d-inline-flex px-4 waves-effect"><i class="ti ti-arrow-right ti-sm me-1"></i> Start {{ucfirst($course_structure_content_session->code)}}</button></form>
+            <form class="pre-process-examination" name="pre_process_examination" method="post" action="{{route('myexams.preprocessing',['slug' => str_slug($course_structure_content_session->media_title), 'id' => $course_structure_content_session->media_content,'custom_param' => $course_structure_content_session_id])}}">{{csrf_field()}}<button type="submit" name="processed_examination" class="btn btn-label-primary btn-sm me-1 d-inline-flex px-4 waves-effect"><i class="ti ti-arrow-right ti-sm me-1"></i> Start {{ucfirst($course_structure_content_session->code)}}</button></form>
             @endif
             @if($exam_status && $exam_status->exam_scheduled_status=='completed' && $exam_status->exam_type=='a')
             <a href="{{route('teacher.examination.student_summary',$course_structure_content_session->media_content)}}" class="btn btn-label-success btn-sm me-1 d-inline-flex px-4 waves-effect"><i class="ti ti-eye ti-sm me-1"></i> Check Paper</a>

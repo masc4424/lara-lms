@@ -37,15 +37,17 @@
           </div>  
           <div class="d-flex mt-5 justify-content-center">
             @php
-              $exam_status = getexaminationStateForStudent($course_structure_content_session->media_content,Auth::User()->id);
+            //dd($course_structure_content_session_id);
+              $exam_status = getexaminationStateForStudent($course_structure_content_session->media_content,Auth::User()->id,$course_structure_content_session_id);
+              //dd($exam_status);
             @endphp
             @if($exam_status->exam_scheduled_status == 'yet_to_start')
-            <form class="pre-process-examination" name="pre_process_examination" method="post" action="{{ Route("myexams.preprocessing", ["slug" => str_slug($exam_status->name), "id" => $exam_status->examination_id]) }}">
+            <form class="pre-process-examination" name="pre_process_examination" method="post" action="{{ Route("myexams.preprocessing", ["slug" => str_slug($exam_status->name), "id" => $exam_status->examination_id,'custom_param' => $course_structure_content_session_id]) }}">
               {{ csrf_field() }}
               <button type="submit" name="processed_examination" class="btn btn-sm me-1 btn-label-primary">{{ __('Start Exam') }}</button>
             </form>
             @elseif($exam_status->exam_scheduled_status == 'resume_exam')
-            <form class="pre-process-examination" name="pre_process_examination" method="post" action="{{ Route("myexams.resume_exam", ["slug" => str_slug($exam_status->name), "id" => $exam_status->examination_id]) }}">
+            <form class="pre-process-examination" name="pre_process_examination" method="post" action="{{ Route("myexams.resume_exam", ["slug" => str_slug($exam_status->name), "id" => $exam_status->examination_id, 'custom_param' => $course_structure_content_session_id]) }}">
               {{ csrf_field() }}
               <button type="submit" name="processed_examination" class="btn btn-sm me-1 btn-label-primary">{{ __('Resume Exam') }}</button>
             </form>
@@ -71,7 +73,7 @@
               <button type="button" class="btn btn-sm me-1 btn-label-warning">{{ __('Result Not Yet Published') }}</button>
               @endif
             @else
-              <form class="pre-process-examination" name="pre_process_examination" method="post" action="{{ Route("myexams.preprocessing", ["slug" => str_slug($exam_status->name), "id" => $exam_status->examination_id]) }}">
+              <form class="pre-process-examination" name="pre_process_examination" method="post" action="{{ Route("myexams.preprocessing", ["slug" => str_slug($exam_status->name), "id" => $exam_status->examination_id, 'custom_param' => $course_structure_content_session_id]) }}">
                 {{ csrf_field() }}
                 <button type="submit" name="processed_examination" class="btn btn-sm me-1 btn-label-primary">{{ __('Start Exam') }}</button>
               </form>

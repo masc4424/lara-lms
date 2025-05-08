@@ -575,8 +575,8 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::post('/processing-exam', 'OnlineExaminationController@processing_exam')->name('myexams.processing');
     Route::any('/start-exam', 'OnlineExaminationController@start_exam')->name('myexams.start');
     Route::any('/init_student_exam_all_student/{id}', 'OnlineExaminationController@init_student_exam_all_student')->name('myexams.init_student_exam_all_student');
-    Route::any('/resume-exam/{slug}/{id}', 'OnlineExaminationController@resume_exam')->name('myexams.resume_exam');
-    Route::any('/reattempt-exam/{slug}/{id}', 'OnlineExaminationController@reattempt_exam')->name('myexams.reattempt_exam');
+    Route::any('/resume-exam/{slug}/{id}/{custom_param?}', 'OnlineExaminationController@resume_exam')->name('myexams.resume_exam');
+    Route::any('/reattempt-exam/{slug}/{id}/{custom_param?}', 'OnlineExaminationController@reattempt_exam')->name('myexams.reattempt_exam');
     Route::post('/save-answer', 'OnlineExaminationController@save_answer')->name('myexams.saveanswer');
     Route::post('/save-assignment', 'OnlineExaminationController@save_assignment')->name('myexams.saveassignment');
     Route::post('/pause-exam', 'OnlineExaminationController@pause_exam')->name('myexams.pauseexam');

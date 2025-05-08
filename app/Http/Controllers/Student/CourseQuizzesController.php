@@ -46,13 +46,22 @@ class CourseQuizzesController extends Controller
         $join->on('cs.course_structure_id', '=', 'cscs.course_structure_id')
              ->where('cs.course_id', '=', $id);
     })
+
+    ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function($join) {
+          $join->on(function($on) {
+          $on->whereRaw('elps.routine_lesson_plan_session_id = asgn_exm.routine_lesson_plan_session_id')
+          ->orWhereRaw('elps.course_structure_content_session_id = asgn_exm.course_structure_content_session_id')
+          ->orWhereRaw('elps.examination_id = e.examination_id');
+        });								
+      
+    })
     ->where('e.exam_type', '=', 'q')
     ->where('cscs.is_active', '=', 'y')
     ->select(
         'e.exam_type',
         'e.examination_id',
-        'e.start_time',
-        'e.end_at',
+        'elps.start_time',
+        'elps.end_time as end_at',
         'e.name as exam_name',
         'cs.course_id',
         'cs.course_structure_id',
@@ -62,13 +71,13 @@ class CourseQuizzesController extends Controller
         'cc.media_content',
 
         DB::raw("
-            CASE WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND e.grace_time IS NULL AND '".$current_datetime."' BETWEEN e.start_time AND e.end_at) THEN 'yet_to_start'
-		WHEN(asgn_exm.start_time IS NOT NULL AND asgn_exm.end_at IS NULL AND e.grace_time IS NULL AND '".$current_datetime."' BETWEEN e.start_time AND e.end_at) THEN 'resume_exam'
-				WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND e.grace_time IS NOT NULL AND '".$current_datetime."' BETWEEN e.start_time AND DATE_ADD(e.start_time,INTERVAL e.grace_time MINUTE)) THEN 'yet_to_start' 
-				WHEN(e.start_time > '".$current_datetime."') THEN 'upcoming' 
-				WHEN(e.start_time < '".$current_datetime."' AND asgn_exm.end_at IS NOT NULL) THEN 'completed' 
-				WHEN(asgn_exm.start_time IS NULL AND e.grace_time IS NULL AND e.end_at < '".$current_datetime."') THEN 'expired' 
-				WHEN(asgn_exm.start_time IS NULL AND e.grace_time IS NOT NULL AND DATE_ADD(e.start_time,INTERVAL e.grace_time MINUTE) < '".$current_datetime."') THEN 'expired'
+            CASE WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND e.grace_time IS NULL AND '".$current_datetime."' BETWEEN elps.start_time AND elps.end_time) THEN 'yet_to_start'
+		WHEN(asgn_exm.start_time IS NOT NULL AND asgn_exm.end_at IS NULL AND e.grace_time IS NULL AND '".$current_datetime."' BETWEEN elps.start_time AND elps.end_time) THEN 'resume_exam'
+				WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND e.grace_time IS NOT NULL AND '".$current_datetime."' BETWEEN elps.start_time AND DATE_ADD(elps.start_time,INTERVAL e.grace_time MINUTE)) THEN 'yet_to_start' 
+				WHEN(elps.start_time > '".$current_datetime."') THEN 'upcoming' 
+				WHEN(elps.start_time < '".$current_datetime."' AND asgn_exm.end_at IS NOT NULL) THEN 'completed' 
+				WHEN(asgn_exm.start_time IS NULL AND e.grace_time IS NULL AND elps.end_time < '".$current_datetime."') THEN 'expired' 
+				WHEN(asgn_exm.start_time IS NULL AND e.grace_time IS NOT NULL AND DATE_ADD(elps.start_time,INTERVAL e.grace_time MINUTE) < '".$current_datetime."') THEN 'expired'
 		END AS exam_scheduled_status
         ")
     )
@@ -84,7 +93,7 @@ class CourseQuizzesController extends Controller
                       <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                       <div class="dropdown-menu dropdown-menu-end m-0">';
                         
-              $btn .= '<a href="'.Route("myexams.preprocessing",["slug" => str_slug($row->media_title),"id" => $row->media_content]).'" class="dropdown-item">Start Exam</a>
+              $btn .= '<a href="'.Route("myexams.preprocessing",["slug" => str_slug($row->media_title),"id" => $row->media_content,'custom_param' => $row->course_structure_content_session_id]).'" class="dropdown-item">Start Exam</a>
                           </div>
                       </div>';
               return $btn;

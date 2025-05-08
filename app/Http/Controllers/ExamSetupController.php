@@ -72,6 +72,7 @@ use Illuminate\Support\Facades\Mail;
 use App\ClientModel;
 use App\Models\ActivityLog;
 use App\PartialMarkRulesModel;
+use App\Models\ExamLessonPlanSchedule;
 
 
 
@@ -106,6 +107,9 @@ class ExamSetupController extends Controller
                                              ->where('su.user_type','s');
                                       })
                                       ->leftJoin('adm_tran_examination_question as eq','eq.examination_id','adm_tran_examination.examination_id')
+                                      
+                                      ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps','adm_tran_examination.examination_id','elps.examination_id')
+
                                       ->leftJoin('adm_tran_question as q',function($join){
                                         $join->on('q.question_id','eq.question_id')
                                         ->whereIn('q.question_type_id',[6,12]);
@@ -142,26 +146,88 @@ class ExamSetupController extends Controller
 
 																      if($request->sort_by){
 																        if($request->sort_by == 'date_asc') {
-																          $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'asc');
+																          $examinations = $examinations->orderBy('elps.start_time', 'asc');
 																        } else if($request->sort_by == 'date_dsc') {
-																          $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'desc');
+																          $examinations = $examinations->orderBy('elps.start_time', 'desc');
 																        } else {
-																          $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'desc');
+																          $examinations = $examinations->orderBy('elps.start_time', 'desc');
 																        }
 																      }
                                       else
                                       {
-                                        $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'desc');
+                                        $examinations = $examinations->orderBy('elps.start_time', 'desc');
                                         $examinations = $examinations->orderBy('adm_tran_examination.examination_id', 'desc');
                                       }
 
 
-                                      $examinations = $examinations->select('adm_tran_examination.*')
+                                      $examinations = $examinations->select(
+                                        "adm_tran_examination.examination_id",
+                                        "adm_tran_examination.examination_name_id",
+                                        "adm_tran_examination.exam_configuration_id",
+                                        "adm_tran_examination.exam_type",
+                                        "adm_tran_examination.exam_method",
+                                        "adm_tran_examination.require_attendance_in_centre",
+                                        "adm_tran_examination.name",
+                                        "adm_tran_examination.set_name_id",
+                                        "elps.start_time",
+                                        "adm_tran_examination.have_grace_time",
+                                        "adm_tran_examination.grace_time",
+                                        "elps.end_time",
+                                        "elps.examination_lesson_plan_schedule_id",
+                                        "adm_tran_examination.is_fixed_end_time",
+                                        "adm_tran_examination.duration",
+                                        "adm_tran_examination.pop_quiz_duration",
+                                        "adm_tran_examination.is_end_time_alert",
+                                        "adm_tran_examination.endtimealert_duration",
+                                        "adm_tran_examination.is_publish",
+                                        "adm_tran_examination.is_examination_paper_generate",
+                                        "adm_tran_examination.examination_step_complete",
+                                        "adm_tran_examination.schedule_id",
+                                        "adm_tran_examination.remark",
+                                        "adm_tran_examination.instruction",
+                                        "adm_tran_examination.question_paper_uploaded_file",
+                                        "adm_tran_examination.result_publish_type",
+                                        "elps.result_process_status",
+                                        "adm_tran_examination.publish_time",
+                                        "adm_tran_examination.client_id",
+                                        "adm_tran_examination.status",
+                                        "adm_tran_examination.off_line_examination_paper_status",
+                                        "adm_tran_examination.approver_id",
+                                        "adm_tran_examination.approver_status",
+                                        "adm_tran_examination.sms_gate_data_approve_status",
+                                        "adm_tran_examination.is_active",
+                                        "adm_tran_examination.is_scheduled_selective_exam_paper",
+                                        "adm_tran_examination.is_proctoring_exam",
+                                        "adm_tran_examination.has_manual_submit",
+                                        "adm_tran_examination.is_lesson_plan",
+                                        "adm_tran_examination.created_by",
+                                        "adm_tran_examination.created_at",
+                                        "adm_tran_examination.updated_by",
+                                        "adm_tran_examination.updated_at"
+                                        
+                                        )
                                       ->selectRaw('
                                         ec.is_nat_exam_format, 
-                                        CASE WHEN adm_tran_examination.end_at < NOW()
-                                        THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete_, 
-                                        CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, 
+                                        CASE 
+                                        
+                                        WHEN elps.end_time < NOW()
+                                        
+                                        THEN "complete" 
+                                        
+                                        else adm_tran_examination.examination_step_complete 
+                                        
+                                        END AS examination_step_complete_, 
+                                        
+                                        CASE WHEN adm_tran_examination.status = "on" 
+                                        
+                                        THEN "Generated" 
+                                        
+                                        else 
+                                        
+                                        "In Progress" 
+                                        
+                                        END AS examination_status,
+
                                         COUNT(DISTINCT tu.id) as total_teacher,
                                         GROUP_CONCAT(DISTINCT tu.full_name SEPARATOR ",") AS teachers_name,
                                         count(DISTINCT su.id) as total_student,
@@ -170,6 +236,8 @@ class ExamSetupController extends Controller
                                         WHEN q.question_type_id = 12 THEN 1
                                         ELSE 0 END) as des_question
                                       ');
+                                      //$examinations = $examinations->get();
+                                      //dd($examinations);
 
                                       if($request->input('search.value')){
                                         $examinations = $examinations->get();
@@ -205,7 +273,7 @@ class ExamSetupController extends Controller
               ->addColumn('schedule_exam', function($row){
                 $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Schedule').' '.__('adminstaticword.Now').'</a>';
                 if($row->total_student) {
-                  $btn = (($row->start_time && $row->end_at) ? '<div>'.date("d-M-Y",strtotime($row->start_time)).' at '.date("h:i A",strtotime($row->start_time)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_time)) == date("Y-m-d",strtotime($row->end_at))) ? 'same day' : date("d-M-Y",strtotime($row->end_at))).' at '.date("h:i A",strtotime($row->end_at)).'</small>' : '<a href="javascript:void(0);" class="btn btn-primary btn-sm form-open" data-id="'.$row->examination_id.'" data-action="'.route('exam_setup.schedule_exam').'" data-title="'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'">'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'</a>');
+                  $btn = (($row->start_time && $row->end_time) ? '<div>'.date("d-M-Y",strtotime($row->start_time)).' at '.date("h:i A",strtotime($row->start_time)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_time)) == date("Y-m-d",strtotime($row->end_time))) ? 'same day' : date("d-M-Y",strtotime($row->end_time))).' at '.date("h:i A",strtotime($row->end_time)).'</small>' : '<a href="javascript:void(0);" class="btn btn-primary btn-sm form-open" data-id="'.$row->examination_id.'" data-action="'.route('exam_setup.schedule_exam').'" data-title="'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'">'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'</a>');
                 }
                 return $btn;
               })
@@ -216,7 +284,7 @@ class ExamSetupController extends Controller
               	{
 
 									$btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.assign').' '.__('adminstaticword.Now').'</a>';
-									if($row->total_student && $row->start_time && $row->end_at) {
+									if($row->total_student && $row->start_time && $row->end_time) {
 									$btn = ($row->total_teacher ? '<a href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'"  title="'.$row->teachers_name.'">'. __('adminstaticword.assign') .' '.__('adminstaticword.Now') .'</a>');
 									}
 
@@ -433,13 +501,13 @@ class ExamSetupController extends Controller
                     if($current_datetime1 > $row->end_at)
                     {
                       $btn .=   '<div class="dropdown-divider"></div>
-                              <a href="'.route("exam_setup.resultProcess",$row->examination_id).'" class="text-warning dropdown-item">Result Process</button></a>';
+                              <a href="'.route("exam_setup.resultProcess",[$row->examination_id, $row->examination_lesson_plan_schedule_id]).'" class="text-warning dropdown-item">Result Process</button></a>';
                     }
                   }
                   else
                   {
                     $btn .=   '<div class="dropdown-divider"></div>
-                              <a href="javascript:void(0)" data-action="'.route("exam_setup.resultReProcess",$row->examination_id).'" data-title="'.$row->name.'" data-examination-id="'.$row->examination_id.'" class="text-warning dropdown-item result-reprocess">Result Re-Process</button></a>';
+                              <a href="javascript:void(0)" data-action="'.route("exam_setup.resultReProcess",[$row->examination_id, $row->examination_lesson_plan_schedule_id]).'" data-title="'.$row->name.'" data-examination-id="'.$row->examination_id.'" class="text-warning dropdown-item result-reprocess">Result Re-Process</button></a>';
                   }
 
                   if($row->result_process_status=='c')
@@ -630,10 +698,10 @@ class ExamSetupController extends Controller
 		}
 	}
 
-  public function resultProcess(Request $request,$examination_id)
+  public function resultProcess(Request $request,$examination_id, $examination_lesson_plan_schedule_id = null)
   {
    
-    ExaminationResultDetailsModel::prepare_exam_result($examination_id);
+    ExaminationResultDetailsModel::prepare_exam_result($examination_id, $examination_lesson_plan_schedule_id);
 
     Session::flash('success',trans('flash.AddedSuccessfully'));
     return redirect(Route('exam_setup'));
@@ -1379,10 +1447,20 @@ class ExamSetupController extends Controller
       DB::beginTransaction();
       try {
     		//Update Schedule Data
-        $data = ExaminationModel::findOrFail($request->examination_id);
-        $data->start_time = date('Y-m-d H:i:s', strtotime($request->start_time));
-        $data->end_at = date('Y-m-d H:i:s', strtotime($request->end_at));
-        $data->save();
+        
+        // $data = ExaminationModel::findOrFail($request->examination_id);
+        // $data->start_time = date('Y-m-d H:i:s', strtotime($request->start_time));
+        // $data->end_at = date('Y-m-d H:i:s', strtotime($request->end_at));
+        // $data->save();
+        $ins_data = array(
+          'examination_id' => $request->examination_id,
+          'start_time' => date('Y-m-d H:i:s', strtotime($request->start_time)),
+          'end_time' => date('Y-m-d H:i:s', strtotime($request->end_at)),
+          'client_id' => Auth::user()->client_id
+        );
+
+        $addSchedule = ExamLessonPlanSchedule::insertGetId($ins_data);
+
 				$examinations = ExaminationModel::leftJoin('adm_tran_examination_question as eq','eq.examination_id','adm_tran_examination.examination_id')
 				->leftJoin('adm_tran_question as q',function($join){
 				$join->on('q.question_id','eq.question_id')
@@ -5888,6 +5966,16 @@ class ExamSetupController extends Controller
                                       ->leftJoin('users','users.id','aet.teacher_id')
                                       ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id','adm_tran_examination.examination_id')
                                       ->leftJoin('adm_tran_examination_question as eq','eq.examination_id','adm_tran_examination.examination_id')
+
+                                       //->leftJoin('adm_tran_examination_lesson_plan_schedule as elps','adm_tran_examination.examination_id','elps.examination_id')
+
+                                        ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function($join) {
+                                          $join->on(function($on) {                                          
+                                            $on->whereRaw('elps.course_structure_content_session_id = asgn_exm.course_structure_content_session_id')
+                                            ->orWhereRaw('elps.examination_id = adm_tran_examination.examination_id');
+                                          });
+                                        })
+
                                       ->leftJoin('adm_tran_assign_exam_student as aes1',function($join){
                                         $join->on('aes1.examination_id','adm_tran_examination.examination_id')
                                         ->on('users.id','aes1.student_id')
@@ -5903,7 +5991,7 @@ class ExamSetupController extends Controller
 
                                       ->where('ec.examination_schedule_id',null)
                                       ->where('ec.examination_schedule_details_id',null)
-                                      ->where('adm_tran_examination.result_process_status','c')
+                                      ->where('elps.result_process_status','c')
                                     //  ->where('adm_tran_examination.sms_gate_data_approve_status','!=','pr')
 
                                       ->where('adm_tran_examination.client_id',Auth::User()->client_id);
@@ -5932,11 +6020,11 @@ class ExamSetupController extends Controller
 
                                       if($request->sort_by){
                                         if($request->sort_by == 'date_asc') {
-                                          $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'asc');
+                                          $examinations = $examinations->orderBy('elps.start_time', 'asc');
                                         } else if($request->sort_by == 'date_dsc') {
-                                          $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'desc');
+                                          $examinations = $examinations->orderBy('elps.start_time', 'desc');
                                         } else {
-                                          $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'desc');
+                                          $examinations = $examinations->orderBy('elps.start_time', 'desc');
                                         }
                                       }
                                       else
@@ -5950,7 +6038,7 @@ class ExamSetupController extends Controller
                                       ->selectRaw('aes.start_time as assigned_start_time, 
                                       aes.end_at as assigned_end_time, 
                                       ec.is_nat_exam_format, 
-                                      CASE WHEN adm_tran_examination.end_at < NOW()
+                                      CASE WHEN elps.end_time < NOW()
                                        THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete_, 
                                        CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
                                       ;
@@ -6191,6 +6279,16 @@ ON
                                       ->leftJoin('users','users.id','aet.teacher_id')
                                       ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id','adm_tran_examination.examination_id')
                                       ->leftJoin('adm_tran_examination_question as eq','eq.examination_id','adm_tran_examination.examination_id')
+
+                                       //->leftJoin('adm_tran_examination_lesson_plan_schedule as elps','adm_tran_examination.examination_id','elps.examination_id')
+
+                                      ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function($join) {
+                                        $join->on(function($on) {                                          
+                                          $on->whereRaw('elps.course_structure_content_session_id = asgn_exm.course_structure_content_session_id')
+                                          ->orWhereRaw('elps.examination_id = adm_tran_examination.examination_id');
+                                        });
+                                      })
+                                       
                                       ->leftJoin('adm_tran_assign_exam_student as aes1',function($join){
                                         $join->on('aes1.examination_id','adm_tran_examination.examination_id')
                                         ->on('users.id','aes1.student_id')
@@ -6206,7 +6304,7 @@ ON
 
                                       ->where('ec.examination_schedule_id',null)
                                       ->where('ec.examination_schedule_details_id',null)
-                                      ->where('adm_tran_examination.result_process_status','c')
+                                      ->where('elps.result_process_status','c')
 
                                       ->where('adm_tran_examination.client_id',Auth::User()->client_id);
 
@@ -6225,7 +6323,7 @@ ON
                                       ->selectRaw('aes.start_time as assigned_start_time, 
                                       aes.end_at as assigned_end_time, 
                                       ec.is_nat_exam_format, 
-                                      CASE WHEN adm_tran_examination.end_at < NOW()
+                                      CASE WHEN elps.end_time as end_at < NOW()
                                        THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete_, 
                                        CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
                                       ;
@@ -6544,7 +6642,7 @@ ON
       // Render the view and return it as a response
       return response($mailable->render());
   }
-  public function resultReProcess(Request $request,$examination_id)
+  public function resultReProcess(Request $request,$examination_id,$examination_lesson_plan_schedule_id = null)
   {
     if($request->ajax()) {
       DB::beginTransaction();
@@ -6556,7 +6654,7 @@ ON
 
          // DB::statement("update  adm_tran_examination  set result_process_status = 'p' WHERE  examination_id ='".$examination_id."'");
 
-          ExaminationResultDetailsModel::re_process_prepare_exam_result($examination_id);
+          ExaminationResultDetailsModel::re_process_prepare_exam_result($examination_id,$examination_lesson_plan_schedule_id);
           ActivityLog::create_activity_log('update', 'Exam Result Details', '-100');          
 
           DB::commit();
