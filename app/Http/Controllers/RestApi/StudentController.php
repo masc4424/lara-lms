@@ -24,8 +24,8 @@ use App\Models\Api\UniversityProgramModel;
 use App\Terms;
 use App\ProgramModel;
 use App\ProgramStudentModel;
-use App\Models\Api\APIImportHeader;
-use App\Models\Api\APIImportDetails;
+use App\Models\APIImportHeader;
+use App\Models\APIImportDetails;
 
 class StudentController extends BaseController
 {
@@ -36,6 +36,7 @@ class StudentController extends BaseController
 				
 		$request_data = $request->all();
 		$lms_client_id = $this->getLmsClientId($request->header('x-api-key'));
+		$lmsClientUserId = $this->getLmsUserId($request->header('x-api-key'));
 		
 		try {
 					
@@ -43,7 +44,7 @@ class StudentController extends BaseController
 				$header_data['module_name'] = 'student_api';
 				$header_data['status'] = 1;
 				$header_data['client_id'] = $lms_client_id;
-				$header_data['created_at'] = $lms_client_id;
+				$header_data['created_by'] = $lmsClientUserId;
 
 				$headerID = APIImportHeader::createHeader($header_data);
 
@@ -161,6 +162,60 @@ class StudentController extends BaseController
 				if(isset($getActiveDataSet) && !empty($getActiveDataSet)){
 					foreach($getActiveDataSet as $val){
 
+						$isExist = User::where('identification_number', $indentificationNo)->first();
+
+						$indentificationNo = $val->c8; // c8 = Indentification.						
+
+						if($val->c4 != null && $val->c5  != null){
+							$email = $val->c4;
+							$personal_email = $val->c5;
+						} else if($val->c4 != null && $val->c5  == null){
+							$email = $val->c4;
+							$personal_email = $val->c4;
+						}
+						else if($val->c4 == null && $val->c5  != null){
+							$email = $val->c5;
+							$personal_email = $val->c5;
+						}
+
+						$insertData['fname'] = $val->c1;
+						$insertData['mname'] = $val->c2;
+						$insertData['lname'] = $val->c3;
+						$insertData['full_name'] =  trim( $val->c1.( $val->c2 ? ' '. $val->c2 : '').( $val->c3 ? ' '. $val->c3 : ''));
+						$insertData['email'] =  $email;
+						$insertData['personal_email'] = $personal_email;
+						$insertData['mobile'] = $val->c6;
+						$insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request_data['dob'])->format('Y-m-d');
+						$insertData['gender_id'] = isset($getGender) && !empty($getGender) ? $getGender->gender_id : null;
+						$insertData['address'] = $request_data['address'];
+						$insertData['country_id'] = isset($country) && !empty($country) ? $country->country_id : null;
+						$insertData['state_id'] = isset($state) && !empty($state) ? $state->id : null;
+						$insertData['city_id'] = isset($city) && !empty($city) ? $city->id : null;
+						$insertData['pin_code'] = $request_data['pin_code'];
+						$insertData['raddress'] = $request_data['raddress'];
+						$insertData['rcountry_id'] = isset($country) && !empty($country) ? $country->country_id : null;
+						$insertData['rstate_id'] = isset($state) && !empty($state) ? $state->id : null;
+						$insertData['rcity_id'] = isset($city) && !empty($city) ? $city->id : null;
+						$insertData['rpin_code'] = $request_data['rpin_code'];
+						$insertData['password'] = Hash::make($request_data['password']);
+						$insertData['client_id'] = $lms_client_id;
+						$insertData['user_type'] = 's'; 
+						$insertData['user_type_mobile'] = 's';
+						$insertData['role']= DB::table('roles')->where('client_id',$lms_client_id)->where('student_specific','y')->orderBy('id','asc')->first()->id;
+						$insertData['status'] = 1; 
+						$insertData['verified'] = 0;
+						$insertData['detail'] = $request_data['detail'];
+
+
+						if($isExist){
+							// Update //
+							//$create_student = $this->createStudentAPI($validData);
+
+						} else {
+							// Insert //
+							//$create_student = $this->createStudentAPI($validData);
+
+						}
 					}
 				}
 				
