@@ -141,7 +141,9 @@ class StudentController extends BaseController
 					$import_details[$key]['c80'] = $value['percentage_ug'];
 					$import_details[$key]['c81'] = $value['percentage_class_10'];
 					$import_details[$key]['c82'] = $value['percentage_class_12'];
-					$import_details[$key]['c83'] = $value['percentage_diploma'];				
+					$import_details[$key]['c83'] = $value['percentage_diploma'];
+					$import_details[$key]['c84'] = $value['details'];	
+					$import_details[$key]['c84'] = $value['details'];			
 
 				}
 
@@ -160,6 +162,7 @@ class StudentController extends BaseController
 				$getActiveDataSet = APIImportDetails::getActiveDataSet(['rand_no' => $rand_number_is_unique]);				
 
 				if(isset($getActiveDataSet) && !empty($getActiveDataSet)){
+
 					foreach($getActiveDataSet as $val){
 
 						$isExist = User::where('identification_number', $indentificationNo)->first();
@@ -178,6 +181,15 @@ class StudentController extends BaseController
 							$personal_email = $val->c5;
 						}
 
+						$getUniversityProgram = UniversityProgramModel::where(['erp_id' => $val->c19, 'client_id' => $lms_client_id])->first();
+						$getTerm = Terms::where(['erp_id' => $val->c18, 'client_id' => $lms_client_id])->first();
+						$semester = ProgramModel::where(['erp_id' => $val->c20, 'client_id' => $lms_client_id])->first();
+
+						$getGender = GenderModel::where(['client_id' => $lms_client_id, 'erp_id' => $val->c10])->first();
+						$country = DB::table('countries')->where('name', trim($val->c12))->first();
+						$state = DB::table('allstates')->where('name', trim($val->c13))->first();
+						$city = DB::table('cities')->where('name', trim($val->c14))->first();
+
 						$insertData['fname'] = $val->c1;
 						$insertData['mname'] = $val->c2;
 						$insertData['lname'] = $val->c3;
@@ -185,35 +197,108 @@ class StudentController extends BaseController
 						$insertData['email'] =  $email;
 						$insertData['personal_email'] = $personal_email;
 						$insertData['mobile'] = $val->c6;
-						$insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request_data['dob'])->format('Y-m-d');
+						$insertData['dob'] = Carbon::createFromFormat('d-m-Y',$val->c7)->format('Y-m-d');
 						$insertData['gender_id'] = isset($getGender) && !empty($getGender) ? $getGender->gender_id : null;
-						$insertData['address'] = $request_data['address'];
+						$insertData['identification_number'] = $val->c8;
+						$insertData['address'] = $val->c11;
 						$insertData['country_id'] = isset($country) && !empty($country) ? $country->country_id : null;
 						$insertData['state_id'] = isset($state) && !empty($state) ? $state->id : null;
 						$insertData['city_id'] = isset($city) && !empty($city) ? $city->id : null;
-						$insertData['pin_code'] = $request_data['pin_code'];
-						$insertData['raddress'] = $request_data['raddress'];
+						$insertData['pin_code'] = $val->c15;
+						$insertData['raddress'] = $val->c11;
 						$insertData['rcountry_id'] = isset($country) && !empty($country) ? $country->country_id : null;
 						$insertData['rstate_id'] = isset($state) && !empty($state) ? $state->id : null;
 						$insertData['rcity_id'] = isset($city) && !empty($city) ? $city->id : null;
-						$insertData['rpin_code'] = $request_data['rpin_code'];
-						$insertData['password'] = Hash::make($request_data['password']);
+						$insertData['rpin_code'] =  $val->c15;
+						$insertData['password'] = Hash::make($val->c16);
 						$insertData['client_id'] = $lms_client_id;
 						$insertData['user_type'] = 's'; 
 						$insertData['user_type_mobile'] = 's';
 						$insertData['role']= DB::table('roles')->where('client_id',$lms_client_id)->where('student_specific','y')->orderBy('id','asc')->first()->id;
 						$insertData['status'] = 1; 
 						$insertData['verified'] = 0;
-						$insertData['detail'] = $request_data['detail'];
+						$insertData['detail'] = $val->c17;
+						$insertData['roll_no'] = $val->c9;
 
+						// Profile Data //
+						$profile_data["class_roll_no"] = $val->c21;
+						$profile_data["name"] = $insertData['full_name'];
+						$profile_data["enrollment_no"] = $insertData['identification_number'];
+						$profile_data["rank"] = $val->c22;
+						$profile_data["entrance_exam"] = $val->c23;
+						$profile_data["registration_no"] = $val->c24;
+						$profile_data["university_roll"] = $val->c25;
+						$profile_data["lateral_entry"] = $val->c26;;
+						$profile_data["caste_name"] = $val->c27;
+						$profile_data["pwd"] = $val->c28;
+						$profile_data["course_name"] = $val->c29;
+						$profile_data["core_subject_name"] = $val->c30;
+						$profile_data["semester"] = $semester->name;
+						$profile_data["mobile"] = $val->c6;
+						$profile_data["email"] = $email;
+						$profile_data["class_roll_year"] = $val->c31;
+						$profile_data["dob"] = $insertData['dob'];
+						$profile_data["fathers_name"] = $val->c32;
+						$profile_data["fathers_occupation"] = $val->c33;
+						$profile_data["mothers_name"] = $val->c34;
+						$profile_data["mothers_occupation"] = $val->c35;
+						$profile_data["parents_name"] = $val->c36;
+						$profile_data["parents_mobile"] = $val->c37;
+						$profile_data["parents_email"] = $val->c38;
+						$profile_data["family_income"] = $val->c39;
+						$profile_data["gender"] = $val->c40;
+						$profile_data["gender_name"] = $getGender->name;
+						$profile_data["nationality_name"] = $val->c41;
+						$profile_data["aadhar_card_no"] = $val->c42;
+						$profile_data["religion_name"] = $val->c43;
+						$profile_data["blood_group"] = $val->c44;
+						$profile_data["domicle_state_name"] = $val->c45;
+						$profile_data["perm_address"] = $val->c46;
+						$profile_data["perm_country_name"] = $val->c47;
+						$profile_data["perm_state"] = $val->c48;
+						$profile_data["perm_district"] = $val->c49;
+						$profile_data["perm_ps"] = $val->c50;
+						$profile_data["perm_po"] = $val->c51;
+						$profile_data["perm_pincode"] = $val->c52;
+						$profile_data["mail_as_permanent"] = $val->c53;
+						$profile_data["mail_address"] = $val->c54;
+						$profile_data["mail_country_name"] = $val->c55;
+						$profile_data["mail_state"] = $val->c56;
+						$profile_data["mail_district"] = $val->c57;
+						$profile_data["mail_po"] = $val->c58;
+						$profile_data["mail_ps"] = $val->c59;
+						$profile_data["mail_pincode"] = $val->c60;
+						$profile_data["breakIn_studies"] = $val->c61;
+						$profile_data["breakIn_studies_reason"] = $val->c62;
+						$profile_data["makaut_registered"] = $val->c63;
+						$profile_data["other_university_name"] = $val->c64;
+						$profile_data["course_type"] = $val->c65;
+						$profile_data["allotted_branch"] = $val->c66;
+						$profile_data["allotted_category"] = $val->c67;
+						$profile_data["is_approved"] = $val->c68;
+						$profile_data["is_form_submitted"] = $val->c69;
+						$profile_data["hs_regn_no"] = $val->c70;
+						$profile_data["application_id_1"] = $val->c71;
+						$profile_data["total_marks_ug"] = $val->c72;
+						$profile_data["total_marks_class_10"] = $val->c73;
+						$profile_data["total_marks_class_12"] = $val->c74;
+						$profile_data["total_marks_diploma"] = $val->c75;
+						$profile_data["marks_obtained_ug"] = $val->c76;
+						$profile_data["marks_obtained_class_10"] = $val->c77;
+						$profile_data["marks_obtained_class_12"] = $val->c78;
+						$profile_data["marks_obtained_diploma"] = $val->c79;
+						$profile_data["percentage_ug"] = $val->c80;
+						$profile_data["percentage_class_10"] = $val->c81;
+						$profile_data["percentage_class_12"] = $val->c82;
+						$profile_data["percentage_diploma"] = $val->c83;
 
-						if($isExist){
+						if(isset($isExist) && !empty($isExist)){
 							// Update //
-							//$create_student = $this->createStudentAPI($validData);
+							$create_student = $this->updateValidStudent($insertData, $profile_data);
 
 						} else {
 							// Insert //
-							//$create_student = $this->createStudentAPI($validData);
+							$create_student = $this->createValidStudent($insertData, $profile_data);
 
 						}
 					}
@@ -241,7 +326,12 @@ class StudentController extends BaseController
 	}
 
 
-	function createStudentAPI($data){
+	function updateValidStudent($data){
+		dd($data);
+		return $data;
+	}
+
+	function createValidStudent($data){
 		dd($data);
 		return $data;
 	}
