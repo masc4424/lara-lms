@@ -1543,4 +1543,7 @@ return [
     'L' => 'L',
     'T' => 'T',
     'P' => 'P',
+    'ShowFilesexamination' => 'Show Files Examination',
+    'ShowFilesexamination_bulk_data_modify' => 'Show Files Examination Bulk Data Modify',
+    'examination_bulk_data_modify' => 'Examination Bulk Data Modify',
 ];
