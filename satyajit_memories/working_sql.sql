@@ -63,6 +63,18 @@ left join adm_tran_course_structure_content_session as cscs on cscs.course_conte
 where cscs.course_structure_content_session_id is null;
 
 
+select 
+course_structure_content_session_id 
+into 
+@var_course_structure_content_session_id 
+from adm_tran_course_structure_content_session 
+where course_structure_id=var_lib_id
+    and course_content_id=@course_content_id;
+
+
+
+
+
 
 
 
@@ -86,6 +98,7 @@ examination_step_complete = 'on'
 INSERT into adm_tran_assign_exam_student(examination_id,
 student_id,
 client_id,
+course_structure_content_session_id,
 created_by
 )
 
@@ -94,6 +107,7 @@ select
 tn.examination_id,
 tn.student_id,
 tn.client_id,
+@var_course_structure_content_session_id as course_structure_content_session_id,
 tn.created_by
 
 from(
@@ -120,6 +134,7 @@ INSERT into adm_tran_assign_exam_teacher(
 examination_id,
 teacher_id,
 client_id,
+course_structure_content_session_id,
 created_by
 )
 
@@ -128,6 +143,7 @@ select
 tn.examination_id,
 tn.user_id,
 tn.client_id,
+@var_course_structure_content_session_id as course_structure_content_session_id,
 tn.created_by 
 
 from
@@ -193,6 +209,35 @@ WHERE
 
     where ets.assign_exam_teacher_student_id is null
     ;
+
+/* examination_lesson_plan_schedule insert data */
+
+INSERT INTO `adm_tran_examination_lesson_plan_schedule`(
+    `examination_id`,
+    `course_structure_content_session_id`,
+    `start_time`,
+    `duration`,
+    `end_time`,
+    `created_by`,
+    `client_id`
+)
+select 
+e.examination_id,
+@var_course_structure_content_session_id as course_structure_content_session_id,
+NOW() as start_time,
+e.duration,
+var_end_date,
+var_created_by as created_by,
+var_client_id as client_id
+from
+adm_tran_examination as e
+left join adm_tran_examination_lesson_plan_schedule as elps 
+on epls.examination_id = e.examination_id
+and elps.course_structure_content_session_id = @var_course_structure_content_session_id
+ where e.examination_id = var_examination_id and epls.examination_lesson_plan_schedule_id is null;
+
+
+
 
     
 
