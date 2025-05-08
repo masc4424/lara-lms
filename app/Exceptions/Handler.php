@@ -75,8 +75,8 @@ class Handler extends ExceptionHandler
         if ($exception instanceof AuthenticationException) {
           return response()->json([
               'status' => (string)401,
-              'message' => 'Authendication Failed',
-              'errors' => $exception->errors()
+              'message' => $exception->getMessage(),
+              'data'    => (object)[],
           ], 200);
         }
 
