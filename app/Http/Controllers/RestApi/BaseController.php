@@ -66,7 +66,22 @@ class BaseController extends Controller
      */
     public function getLmsClientId($apiKey)
     {
-        $client = Client::where('secret', $apiKey)->first();
-        return $client->lms_client_id;
+      $client = Client::where('secret', $apiKey)->first();
+      return $client->lms_client_id;
+    }
+
+    /**
+     * return LMS User ID By Client ID.
+     * @param  array  $request
+     * @return int
+     */
+    public function getLmsUserId($apiKey)
+    {
+      $client = Client::join('users as u',function($join){
+        $join->on('u.client_id','oauth_clients.lms_client_id')
+        ->where('u.user_type','op');
+      })
+      ->where('oauth_clients.secret', $apiKey)->first(['u.id']);
+      return $client->id;
     }
 }
