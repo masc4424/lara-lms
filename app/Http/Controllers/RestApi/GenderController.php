@@ -21,7 +21,28 @@ class GenderController extends BaseController
 {
 	protected $data;
 
-  public function createGender(Request $request)
+  public function getGenders(Request $request, $erp_id=NULL)
+  {
+    $lmsClientId = $this->getLmsClientId($request->header('x-api-key'));
+    $lmsClientUserId = $this->getLmsUserId($request->header('x-api-key'));
+    try {
+      if($erp_id) {
+        $results = GenderModel::where('client_id',$lmsClientId)->where('erp_id',$erp_id)->first(['erp_id','name']);
+      } else {
+        $results = GenderModel::where('client_id',$lmsClientId)->get(['erp_id','name']);
+      }
+      if($results) {
+        return $this->sendResponse($results,'Record(s) fetched successfully', 'object');
+      } else {
+        return $this->sendError('No records found', 404);
+      }
+      
+    } catch (Exception $e) {
+      return $this->sendError('Something went wrong: ' . $e->getMessage(), 403);
+    }
+  }
+
+  public function upsertGenders(Request $request)
 	{
     $lmsClientId = $this->getLmsClientId($request->header('x-api-key'));
     $lmsClientUserId = $this->getLmsUserId($request->header('x-api-key'));
@@ -101,7 +122,7 @@ class GenderController extends BaseController
       DB::commit();
       return $this->sendResponse($response,'', 'object');
     } catch (Exception $e) {
-        return $this->sendError('Something went wrong: ' . $e->getMessage(), 403);
+      return $this->sendError('Something went wrong: ' . $e->getMessage(), 403);
     }
 	}
 }

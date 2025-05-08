@@ -184,7 +184,11 @@ Route::prefix('arivoo-app')->group(function () {
     Route::post('createRoutine', 'RestApi\RoutineController@createRoutine');
 
     /*Gender*/
-    Route::post('createGender', 'RestApi\GenderController@createGender');
+    Route::prefix('genders')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\GenderController@getGenders');
+      Route::post('upsert', 'RestApi\GenderController@upsertGenders');
+    });
+    
   });
 });
 
