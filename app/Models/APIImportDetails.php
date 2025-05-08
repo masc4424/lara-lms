@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models\Api;
+namespace App\Models;
 use Illuminate\Support\Str;
 
 use Illuminate\Database\Eloquent\Model;
@@ -26,18 +26,18 @@ class APIImportDetails extends Model
   }
 
 
-  public static function updateRandNuberImportDetails($param = array()){
+  public static function updateTransactionId($param = array()){
     $updateParent = APIImportDetails::where('api_import_header_id',$param['headerID'])
-    ->update(['updated_by'=>$lms_client_id,'parent_rand_upload_lock'=> $param['rand_no']]);
+    ->update(['updated_by'=>$param['updated_by'],'parent_rand_upload_lock'=> $param['rand_no']]);
 
     $updateOnlyValid = APIImportDetails::where(['api_import_header_id' => $param['headerID'], 'record_status' => 'y', 'rand_upload_lock' => null])
-    ->update(['updated_by'=>$lms_client_id,'rand_upload_lock'=> $param['rand_no']]);
+    ->update(['updated_by'=>$param['updated_by'],'rand_upload_lock'=> $param['rand_no']]);
 
     return true;
 
   }
 
-  public static function getActiveDataSet($param = array()){
+  public static function getSuccessDataSet($param = array()){
     $fetchData = APIImportDetails::where(['rand_upload_lock' => $param['rand_no'], 'record_status' => 'y'])->get();
     return $fetchData;
   }

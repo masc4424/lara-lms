@@ -7,6 +7,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\URL;
 use Laravel\Passport\Client;
+use Illuminate\Support\Str;
+
+use App\Models\APIImportHeader;
+use App\Models\APIImportDetails;
 
 use DB;
 use Validator;
@@ -15,7 +19,6 @@ use Carbon\Carbon;
 class GenderController extends BaseController
 {
 	protected $data;
-  protected $lms_client_id;
 
   public function createGender(Request $request)
 	{
@@ -36,21 +39,39 @@ class GenderController extends BaseController
         "created_by"  => $lmsClientUserId,
         "client_id"   => $lmsClientId
       ];
-      $header_id = DB::table('adm_tran_api_import_header')->insertGetId($header_data);
-      $inputData = [];
+      //Insert header data into adm_tran_api_import_header table
+      $header_id = APIImportHeader::createHeader($header_data);
+      $import_details = [];
       foreach($request->all() as $gender)
       {
-        $inputData[] = [
+        $import_details[] = [
           'api_import_header_id'=> $header_id,
           'c1'                  => $gender['erpId'],
           'c2'                  => $gender['name'],
           'created_by'          => $lmsClientUserId
         ];
       }
-      DB::table('adm_tran_api_import_details')->insert($inputData);
-      $validation_execution = DB::select('call ApiValidation(0,'.$header_id.')');
-      $rand_number_is_unique = rand();
-      $update_id = DB::table('adm_tran_api_import_details')->where('api_import_header_id',$header_id)->update(['updated_by'=>$lmsClientId,'rand_upload_lock'=>$rand_number_is_unique]);
+      //Insert details data into adm_tran_api_import_details table
+      APIImportDetails::createAPIHeaderDetails($import_details);
+
+      //Validate API details data
+      //$validation_execution = DB::select('call ApiValidation(0,'.$header_id.')');
+
+      //Generate Transaction ID
+      $transactionId = Str::uuid()->toString();
+
+      //Update Transaction ID to adm_tran_api_import_details Table
+      $update_id = APIImportDetails::updateTransactionId(['headerID' => $header_id, 'updated_by'=>$lmsClientUserId, 'rand_no'=>$transactionId]);
+      
+      //Return Success Data Set to be create/update on actual table
+      $getSuccessDataSet = APIImportDetails::getSuccessDataSet(['rand_no' => $transactionId]);
+
+      if(isset($getSuccessDataSet) && !empty($getSuccessDataSet)){
+        foreach($getSuccessDataSet as $val){
+
+        }
+      }
+      
       DB::commit();
       return $this->sendResponse('','', 'object');
     } catch (Exception $e) {
