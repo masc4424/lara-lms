@@ -31,7 +31,7 @@ class ExaminationBulkDataModifyExport implements FromCollection, WithHeadings, W
     {
       $client_id = Auth::user()->client_id;
 
-      $this->gender = ExaminationNameModel::where('adm_mst_examination_name.client_id', Auth::user()->client_id)
+      $this->examinationname = ExaminationNameModel::where('adm_mst_examination_name.client_id', Auth::user()->client_id)
         ->select('adm_mst_examination_name.*')
         ->get();
 
@@ -44,7 +44,7 @@ class ExaminationBulkDataModifyExport implements FromCollection, WithHeadings, W
     public function collection()
     {  
       $formatted = [];
-      foreach ($this->gender as $row){
+      foreach ($this->examinationname as $row){
         $formatted[] = [
             $row->examination_name_id ?? '',
             $row->name ?? '',

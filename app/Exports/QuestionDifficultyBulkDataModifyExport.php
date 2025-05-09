@@ -31,7 +31,7 @@ class QuestionDifficultyBulkDataModifyExport implements FromCollection, WithHead
     {
       $client_id = Auth::user()->client_id;
 
-      $this->gender = QuestionDifficultyModel::where('adm_mst_question_difficulty.client_id', Auth::user()->client_id)
+      $this->questiondifficulty = QuestionDifficultyModel::where('adm_mst_question_difficulty.client_id', Auth::user()->client_id)
         ->select('adm_mst_question_difficulty.*')
         ->get();
 
@@ -44,7 +44,7 @@ class QuestionDifficultyBulkDataModifyExport implements FromCollection, WithHead
     public function collection()
     {  
       $formatted = [];
-      foreach ($this->gender as $row){
+      foreach ($this->questiondifficulty as $row){
         $formatted[] = [
             $row->question_difficulty_id ?? '',
             $row->name ?? '',

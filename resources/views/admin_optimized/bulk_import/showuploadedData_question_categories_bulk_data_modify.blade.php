@@ -70,5 +70,5 @@
   var page = "{{ $title }}",
       ajaxUrl = "{{ $route_list }}"; 
 </script>
-<script src='{{asset(theme."assets/page/showuploadedData_examination_bulk_data_modify.js")}}'></script>
+<script src='{{asset(theme."assets/page/showuploadedData_question_categories_bulk_data_modify.js")}}'></script>
 @endsection

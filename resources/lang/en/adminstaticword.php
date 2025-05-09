@@ -1552,4 +1552,8 @@ return [
     'question_categories' => 'Question Categories',
     'ShowFilesquestion_categories_bulk_data_modify' => 'Show Files Question Categories Bulk Data Modify',
     'question_categories_bulk_data_modify' => 'Question Categories Bulk Data Modify',
+    'ShowFilesgrading_scheme' => 'Show Files Grading Scheme',
+    'grading_scheme'=> 'Grading scheme',
+    'ShowFilesgrading_scheme_bulk_data_modify' => 'Show Files Grading Scheme Bulk Data Modify',
+    'grading_scheme_bulk_data_modify' => 'Grading Scheme Bulk Data Modify',
 ];
