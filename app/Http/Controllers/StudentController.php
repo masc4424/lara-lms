@@ -1420,7 +1420,16 @@ class StudentController extends Controller
         $this->data['program_details'] = route('student.program_details', $id);
 
 
-        $profileData = StudentProfileModel::join('users as u','u.identification_number','adm_sync_student_profile_data.enrollment_no')->where('u.id',$id)->select('adm_sync_student_profile_data.*')->first();
+        $profileData = StudentProfileModel::join('users as u', function($join) {
+          $join->on(
+              DB::raw("u.identification_number COLLATE utf8mb4_general_ci"),
+              '=',
+              'adm_sync_student_profile_data.enrollment_no'
+          );
+        })
+        ->where('u.id',$id)
+        ->select('adm_sync_student_profile_data.*')
+        ->first();
         $this->data['profileData'] = $profileData;
 
         $this->data['id'] = $id;
