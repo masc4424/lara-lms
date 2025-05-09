@@ -1567,4 +1567,7 @@ return [
     'ShowFilescourse_category' => 'Show Files Course Category',
     'ShowFilescourse_category_bulk_data_modify' => 'Show Files Course Category Bulk Data Modify',
     'course_category_bulk_data_modify' => 'Course Category Bulk Data Modify',
+    'ShowFilesaward' => 'Show Files Level Of Study',
+    'ShowFilesaward_bulk_data_modify' => 'Show Files Level Of Study Bulk Data Modify',
+    'award_bulk_data_modify' => 'Level Of Study Bulk Data Modify',
 ];

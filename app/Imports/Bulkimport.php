@@ -199,6 +199,14 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
                 'c2' => trim($row['erp_id'])
             ]);
         }
+        else if($per_info->module_name == 'award')
+        {  
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['name']),
+                'c2' => trim($row['erp_id'])
+            ]);
+        }
         else if($per_info->module_name == 'course_master')
         {
 
@@ -761,7 +769,15 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
                 'c3' => trim($row['erp_id'])
             ]);
         }
-
+        else if($per_info->module_name == 'award_bulk_data_modify')
+        {
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['award_id']),
+                'c2' => trim($row['name']),
+                'c3' => trim($row['erp_id'])
+            ]);
+        }
     }
 
    // To handle the multiple sheets
