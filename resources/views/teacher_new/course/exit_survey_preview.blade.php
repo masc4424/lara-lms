@@ -41,8 +41,8 @@
             @endif
             @if(isset($survey) && isset($survey->course_survey_id))
                 @if(permissionCheck(['teacher_exit_survey_preview','All Permission'])) 
-                    <a href="{{ route('teacher.course.exit_survey_add_question', $survey->course_survey_id) }}" class="bg-label-primary p-2 rounded-2">
-                        <i class="ti ti-eyeglass-2 me-1"></i><small>Switch to Preview</small>
+                    <a href="{{ route('teacher.course.exit_survey_add_question', $course_survey_headerModel->course_survey_header_id) }}" class="bg-label-primary p-2 rounded-2">
+                        <i class="ti ti-notes me-1"></i><small>Switch to survey</small>
                     </a>
                 @endif
             @endif
