@@ -1563,4 +1563,8 @@ return [
     'ShowFilesdegree_type' => 'Show Files Degree Type',
     'ShowFilesdegree_type_bulk_data_modify' => 'Show Files Degree Type Bulk Data Modify',
     'degree_type_bulk_data_modify' => 'Degree Type Bulk Data Modify',
+    'course_category' => 'Course Category',
+    'ShowFilescourse_category' => 'Show Files Course Category',
+    'ShowFilescourse_category_bulk_data_modify' => 'Show Files Course Category Bulk Data Modify',
+    'course_category_bulk_data_modify' => 'Course Category Bulk Data Modify',
 ];

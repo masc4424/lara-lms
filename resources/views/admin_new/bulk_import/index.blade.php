@@ -352,6 +352,44 @@
           <td><b>Master Information</b></td>
         </tr>
 
+        <tr>
+          <td><div class="ms-4">Course Category</div></td>
+          <td class="text-center">
+            @if(permissionCheck(['bulkimport_bulk_upload']))
+              <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','course_category')}}" data-title="Bulk Import - Course Category"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
+            @endif
+
+              <button type="button" class="btn btn-label-dribbble btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','course_category_bulk_data_modify')}}" data-title="Bulk Import - Course Category bulkimport data modify"><i class="ti ti-download ti-sm"></i> Bulk data modify</button>
+
+            @if(permissionCheck(['bulkimport_view_data']))          
+              <button
+                type="button"
+                class="btn btn-label-success  btn-sm waves-effect dropdown-toggle"
+                data-bs-toggle="dropdown"
+                aria-expanded="false">
+                <i class="ti ti-eye ti-sm"></i> View Log
+              </button>
+              <ul class="dropdown-menu">
+                <li>
+                  <a class="dropdown-item btn-label-primary" href="{{route('bulkimport.showimportfiles','course_category')}}">
+                    <i class="ti ti-upload ti-sm"></i> View Bulk Upload
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item btn-label-dribbble" href="{{route('bulkimport.showimportfiles','course_category_bulk_data_modify')}}">
+                    <i class="ti ti-download ti-sm"></i> View Bulk data modify
+                  </a>
+                </li>
+              </ul>        
+            @endif
+
+            @if(permissionCheck(['bulkimport_configatation']))
+              <a href="{{route('bulkimport.blukImportConfiguration','course_category')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+            @endif
+          </td>
+          <td><b>Master Information</b></td>
+        </tr>
+
         @if(permissionCheck(['bulkimport_Staff','All Permission']))
         <tr>
           <td><div class="ms-4">Staff</div></td>
