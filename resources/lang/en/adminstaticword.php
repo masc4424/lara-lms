@@ -1570,4 +1570,8 @@ return [
     'ShowFilesaward' => 'Show Files Level Of Study',
     'ShowFilesaward_bulk_data_modify' => 'Show Files Level Of Study Bulk Data Modify',
     'award_bulk_data_modify' => 'Level Of Study Bulk Data Modify',
+    'semester_nature' => 'Term Nature',
+    'ShowFilessemester_nature' => 'Show Files Term Nature',
+    'ShowFilessemester_nature_bulk_data_modify' => 'Show Files Term Nature Bulk Data Modify',
+    'semester_nature_bulk_data_modify' => 'Term Nature Bulk Data Modify',
 ];
