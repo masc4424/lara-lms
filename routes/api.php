@@ -178,7 +178,8 @@ Route::prefix('arivoo-app')->group(function () {
     //Internal Calling API
     Route::post('syncUserDataToCentralDomain', 'RestApi\UserController@syncUserDataToCentralDomain');
 		Route::post('user/createStaff', 'RestApi\UserController@createStaff');
-		Route::post('user/createStudent', 'RestApi\StudentController@createStudent');
+		Route::post('user/createStudent', 'RestApi\UserController@createStudent');
+		Route::post('user/createStudentAPI', 'RestApi\StudentController@createStudent');
 
     /*Routine*/
     Route::post('createRoutine', 'RestApi\RoutineController@createRoutine');
