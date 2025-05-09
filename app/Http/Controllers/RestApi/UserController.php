@@ -752,7 +752,7 @@ class UserController extends BaseController
 					// User::sendSingleOnboardEmail($mail_data);
 
 					return response()->json([
-						'false' => true,
+						'status' => true,
 						'message' => 'User created successfully'
 					], 200);
 					
