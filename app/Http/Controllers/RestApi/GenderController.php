@@ -64,12 +64,12 @@ class GenderController extends BaseController
       //Insert header data into adm_tran_api_import_header table
       $header_id = APIImportHeader::createHeader($header_data);
       $import_details = [];
-      foreach($request->all() as $gender)
+      foreach($request->all() as $value)
       {
         $import_details[] = [
           'api_import_header_id'=> $header_id,
-          'c1'                  => $gender['erpId'],
-          'c2'                  => $gender['name'],
+          'c1'                  => $value['erpId'],
+          'c2'                  => $value['name'],
           'created_by'          => $lmsClientUserId,
           'record_status'       => 'y'
         ];
