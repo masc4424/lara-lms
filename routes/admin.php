@@ -1523,6 +1523,14 @@ Route::middleware(['ip_block'])->group(function () {
 
                     Route::any('/bulkEdit_examination_bulk_data_modify/{id}', 'BulkImportContoller@bulkEdit_examination_bulk_data_modify')->name('bulkimport.bulkEdit_examination_bulk_data_modify');
 
+                    Route::any('/bulkEdit_question_difficulty/{id}', 'BulkImportContoller@bulkEdit_question_difficulty')->name('bulkimport.bulkEdit_question_difficulty');
+
+                    Route::any('/bulkEdit_question_difficulty_bulk_data_modify/{id}', 'BulkImportContoller@bulkEdit_question_difficulty_bulk_data_modify')->name('bulkimport.bulkEdit_question_difficulty_bulk_data_modify');
+
+                    Route::any('/bulkEdit_question_categories/{id}', 'BulkImportContoller@bulkEdit_question_categories')->name('bulkimport.bulkEdit_question_categories');
+
+                    Route::any('/bulkEdit_question_categories_bulk_data_modify/{id}', 'BulkImportContoller@bulkEdit_question_categories_bulk_data_modify')->name('bulkimport.bulkEdit_question_categories_bulk_data_modify');
+
                     Route::any('/bulkEdit_course_master_bulk_data_modify/{id}', 'BulkImportContoller@bulkEdit_course_master_bulk_data_modify')->name('bulkimport.bulkEdit_course_master_bulk_data_modify');
 
                     Route::any('/bulkEdit_programs_bulk_data_modify/{id}', 'BulkImportContoller@bulkEdit_programs_bulk_data_modify')->name('bulkimport.bulkEdit_programs_bulk_data_modify');

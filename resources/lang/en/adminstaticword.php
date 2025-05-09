@@ -1546,4 +1546,10 @@ return [
     'ShowFilesexamination' => 'Show Files Examination',
     'ShowFilesexamination_bulk_data_modify' => 'Show Files Examination Bulk Data Modify',
     'examination_bulk_data_modify' => 'Examination Bulk Data Modify',
+    'ShowFilesquestion_difficulty' => 'Show Files Question Difficulty',
+    'ShowFilesquestion_difficulty_bulk_data_modify' => 'Show Files Question Difficulty Bulk Data Modify',
+    'question_difficulty_bulk_data_modify' => 'Question Difficulty Bulk Data Modify',
+    'question_categories' => 'Question Categories',
+    'ShowFilesquestion_categories_bulk_data_modify' => 'Show Files Question Categories Bulk Data Modify',
+    'question_categories_bulk_data_modify' => 'Question Categories Bulk Data Modify',
 ];
