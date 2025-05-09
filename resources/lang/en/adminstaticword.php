@@ -1556,4 +1556,8 @@ return [
     'grading_scheme'=> 'Grading scheme',
     'ShowFilesgrading_scheme_bulk_data_modify' => 'Show Files Grading Scheme Bulk Data Modify',
     'grading_scheme_bulk_data_modify' => 'Grading Scheme Bulk Data Modify',
+    'course_type' => 'Course Type',
+    'ShowFilescourse_type' => 'Show Files Course Type',
+    'ShowFilescourse_type_bulk_data_modify' => 'Show Files Course Type Bulk Data Modify',
+    'course_type_bulk_data_modify' => 'Course Type Bulk Data Modify',
 ];
