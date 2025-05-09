@@ -175,19 +175,26 @@ Route::prefix('arivoo-app')->group(function () {
     Route::get('checkAppConfiguration', 'RestApi\BaseController@checkAppConfiguration');
 		//SSO Login
 		Route::get('lmsssoTokenValidation', 'RestApi\SsoLoginRestController@lmsssoTokenValidation');
+
     //Internal Calling API
     Route::post('syncUserDataToCentralDomain', 'RestApi\UserController@syncUserDataToCentralDomain');
 		Route::post('user/createStaff', 'RestApi\UserController@createStaff');
 		Route::post('user/createStudent', 'RestApi\StudentController@createStudent');
-
-    /*Routine*/
-    Route::post('createRoutine', 'RestApi\RoutineController@createRoutine');
 
     /*Gender*/
     Route::prefix('genders')->group(function () {
       Route::get('get/{erp_id?}', 'RestApi\GenderController@getGenders');
       Route::post('upsert', 'RestApi\GenderController@upsertGenders');
     });
+
+    /*Program*/
+    Route::prefix('programs')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\ProgramController@getPrograms');
+      Route::post('upsert', 'RestApi\ProgramController@upsertPrograms');
+    });
+
+    /*Routine*/
+    Route::post('createRoutine', 'RestApi\RoutineController@createRoutine');
     
   });
 });
