@@ -194,6 +194,12 @@ Route::prefix('arivoo-app')->group(function () {
       Route::post('upsert', 'RestApi\ProgramController@upsertPrograms');
     });
 
+    /*Course*/
+    Route::prefix('courses')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\CourseController@getCourses');
+      Route::post('upsert', 'RestApi\CourseController@upsertCourses');
+    });
+
     /*Routine*/
     Route::post('createRoutine', 'RestApi\RoutineController@createRoutine');
     
