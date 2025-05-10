@@ -348,6 +348,18 @@ class AdminController extends Controller
             $upcoming_task_count = DB::table('adm_tran_examination as e')
             ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', 'e.exam_configuration_id')
             ->join('adm_tran_assign_exam_student as aet', 'aet.examination_id', 'e.examination_id')
+            ->join('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+
+                $join->on('elps.examination_id', '=', 'aet.examination_id')
+
+                     ->orOn('elps.course_structure_content_session_id', '=', 'aet.course_structure_content_session_id')
+
+                     ->orOn('elps.routine_lesson_plan_session_id', '=', 'aet.routine_lesson_plan_session_id')
+
+                     ->orOn('elps.course_survey_header_id', '=', 'aet.course_survey_header_id');
+
+            })
+ 
             ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', 'ec.examination_configuration_id')
             ->join('courses as c', 'c.id', 'ecd.course_id')
             ->join('adm_trn_term as t', function ($join) {
@@ -365,8 +377,8 @@ class AdminController extends Controller
                 // Include `e` without additional conditions
                 //->orWhere('e.exam_type', 'e');
             })
-            ->whereNotNull('e.start_time')
-            ->whereNotNull('e.end_at')
+            ->whereNotNull('elps.start_time')
+            ->whereNotNull('elps.end_time')
             ->where('aet.student_id', $userId)
             ->where('e.is_active', 'y')
             ->select('e.*', 'ec.configuration_name', 'ec.end_date')
@@ -381,6 +393,18 @@ class AdminController extends Controller
             $upcoming_task = DB::table('adm_tran_examination as e')
             ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', 'e.exam_configuration_id')
             ->join('adm_tran_assign_exam_student as aet', 'aet.examination_id', 'e.examination_id')
+            ->join('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+
+                $join->on('elps.examination_id', '=', 'aet.examination_id')
+
+                     ->orOn('elps.course_structure_content_session_id', '=', 'aet.course_structure_content_session_id')
+
+                     ->orOn('elps.routine_lesson_plan_session_id', '=', 'aet.routine_lesson_plan_session_id')
+
+                     ->orOn('elps.course_survey_header_id', '=', 'aet.course_survey_header_id');
+
+            })
+ 
             ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', 'ec.examination_configuration_id')
             ->join('courses as c', 'c.id', 'ecd.course_id')
             ->join('adm_trn_term as t', function ($join) {
@@ -398,8 +422,8 @@ class AdminController extends Controller
                 // Include `e` without additional conditions
                 ->orWhere('e.exam_type', 'e');
             })
-            ->whereNotNull('e.start_time')
-            ->whereNotNull('e.end_at')
+            ->whereNotNull('elps.start_time')
+            ->whereNotNull('elps.end_time')
             ->where('aet.student_id', $userId)
             ->where('e.is_active', 'y')
             ->select('e.*', 'ec.configuration_name', 'ec.end_date')
