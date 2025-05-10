@@ -25,74 +25,65 @@
   <div class="d-flex">
     <span>
       <a href='javascript:history.back();' class='me-2'>
-        <i class='ti ti-arrow-left'></i>
+        <i class='ti ti-arrow-left my-2 text-black'></i>
       </a>
     </span>
-   <span>
-    <h4 class="mb-0">Media and Communication</h4>
-    <small>23492 &bull; Course Progress</small>
-   </span>
-    
+    <span>
+      <h4 class="mb-0">{{ $lesson_plans_list['course_name'] }}</h4>
+      <small>Course Progress</small>
+    </span>
   </div>
-  <div>
-    <select class="form-select">
-      <option selected>Abhishek Singh</option>
+  <div class="mb-3">
+    <label for="teacher_id">Teachers <span class="text-danger">*</span></label>
+    <select id="teacher_id" name="teacher_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select Teacher">
+      <option value="">Teacher</option>
+      @foreach($teachers as $teacher)
+        <option value="{{$teacher->id}}" {{ $teacher->id == $user_id ? 'selected' : '' }}>
+          {{$teacher->full_name}}
+        </option>
+      @endforeach
     </select>
   </div>
 </div>
 
-
-<div class="card" role="tabpanel">
-  <div class="align-items-center d-flex ms-4 mt-3 position-absolute">
-      <div class="me-3">
-          <input type="text" class="form-control" placeholder="Search course here" aria-label="Search">
-      </div>
-  </div>
-  <div class="card-datatable table-responsive">
-    <table class="datatables-basic table">
-      <thead>
-        <tr>
-            <th>Lesson Plan</th>
-            <th>Routine</th>
-            <th>Status</th>
-        </tr>
-      </thead>
-      <tbody>
+<div id="lesson-plan-table">
+  <div class="card" role="tabpanel">
+    <div class="card-datatable table-responsive">
+      <table class="datatables-basic table">
+        <thead>
           <tr>
-            <td>Understanding of Physics and its potential</td>
-            <td>12th Feb 2025 at 2:30PM</td>
-            <td><span class="badge bg-label-warning">Pending</span></td>
+            <th>{{__('adminstaticword.LessonPlan')}}</th>
+            <th>{{__('adminstaticword.Plannedon')}}</th>
+            <th>{{__('adminstaticword.Completed')}} {{__('adminstaticword.ON')}}</th>
+            <th>{{__('adminstaticword.Status')}}</th>
           </tr>
-          <tr>
-            <td>Understanding of Physics and its potential</td>
-            <td>-</td>
-            <td><span class="badge bg-label-danger">Not Mapped</span></td>
-          </tr>
-          <tr>
-            <td>Understanding of Physics and its potential</td>
-            <td>-</td>
-            <td><span class="badge bg-label-danger">Not Mapped</span></td>
-          </tr>
-          <tr>
-            <td>Understanding of Physics and its potential</td>
-            <td>12th Feb 2025 at 2:30PM</td>
-            <td><span class="badge bg-label-success">Completed</span></td>
-          </tr>
-          <tr>
-            <td>Understanding of Physics and its potential</td>
-            <td>-</td>
-            <td><span class="badge bg-label-danger">Not Mapped</span></td>
-          </tr>
+        </thead>
+        
+        <tbody>     
+          @foreach($lesson_plans_list['details'] as $plan)
+            <tr>
+              <td>{{ $plan['lessonplan_name'] }}</td>
+              <td>{{ $plan['planned_on'] }}</td>
+              <td>{{ $plan['completed_on'] }}</td>
+              <td><span class="btn {{ $plan['btn_class'] }}">{{ $plan['status'] }}</span></td>
+            </tr>
+          @endforeach
         </tbody>
-    </table>
+      </table>
+    </div>
   </div>
 </div>
-
-
 @endsection
 @section('scripts')
 <script>
   var columns = [0,1,2,3];
+</script>
+<script>
+  const lessonPlanVars = {
+    term_id: "{{ $term_id }}",
+    course_id: "{{ $course_id }}",
+    fetchUrl: "{{ route('ajax.teacher.lessonplan') }}"
+  };
 </script>
 <script src='{{asset(theme."assets/page/report_teacher_activity.js?v=".time())}}'></script>
 @endsection

@@ -1,387 +1,311 @@
-INSERT INTO `adm_tran_result_details`(
-    `assign_exam_student_id`,
-    `examination_id`,
-    `exam_configuration_id`,
-    `examination_configuration_details_id`,
-    `student_id`,
-    `question_id`,
+BEGIN
+ 
+ 
+
+/*create question*/
+
+DELETE q.*
+    
+FROM
+    adm_tran_course_survey_header as csh
+    join `adm_tran_course_survey` AS cs on cs.course_survey_id = csh.course_survey_id
+    JOIN adm_tran_course_survey_question as csq on csq.course_survey_id = cs.course_survey_id
+    join adm_tran_question as q on q.course_survey_question_id = csq.course_survey_question_id
+     
+WHERE
+   csh.course_survey_header_id = var_course_survey_header_id;
+
+
+
+INSERT INTO `adm_tran_question`(
     `question_type_id`,
-    `answer_status`,
-    `weightage`,
-    `negative_marks`
+    `question_type_label_id`,
+    `question_txt`,
+    `client_id`,
+    `created_by`,
+    `course_survey_question_id`
 )
 SELECT
-    pre_result.*
+    13 as question_type_id
+    ,0 as question_type_label_id
+    ,csq.question
+    ,cs.client_id
+    ,cs.created_by
+    ,csq.course_survey_question_id
+    
 FROM
-    (
-    SELECT
-        ae.assign_exam_student_id,
-        e.examination_id,
-        e.exam_configuration_id,
-        se.examination_configuration_details_id,
-        se.student_id,
-        q.question_id,
-        q.question_type_id,
-        CASE WHEN CONVERT(
-            CAST(ans1 AS BINARY) USING utf8
-        ) IS NOT NULL THEN CASE WHEN(
-            q.question_type_id IN(5, 7) AND FIND_IN_SET(
-                CONVERT(
-                    CAST(ans1 AS BINARY) USING utf8
-                ),
-                CONVERT(
-                    CAST(correct_option_value AS BINARY) USING utf8
-                )
-            )
-        ) THEN 'c' WHEN(
-            q.question_type_id = 2 AND(
-                FIND_IN_SET(
-                    CONVERT(
-                        CAST(ans1 AS BINARY) USING utf8
-                    ),
-                    CONVERT(
-                        CAST(correct_ans_id AS BINARY) USING utf8
-                    )
-                ) AND FIND_IN_SET(
-                    CONVERT(
-                        CAST(ans2 AS BINARY) USING utf8
-                    ),
-                    CONVERT(
-                        CAST(correct_ans_id AS BINARY) USING utf8
-                    )
-                )
-            )
-        ) THEN 'c' WHEN(
-            q.question_type_id = 2 AND(
-                NOT FIND_IN_SET(
-                    CONVERT(
-                        CAST(ans1 AS BINARY) USING utf8
-                    ),
-                    CONVERT(
-                        CAST(correct_ans_id AS BINARY) USING utf8
-                    )
-                ) AND FIND_IN_SET(
-                    CONVERT(
-                        CAST(ans2 AS BINARY) USING utf8
-                    ),
-                    CONVERT(
-                        CAST(correct_ans_id AS BINARY) USING utf8
-                    )
-                )
-            )
-        ) THEN 'p' WHEN(
-            q.question_type_id = 2 AND(
-                FIND_IN_SET(
-                    CONVERT(
-                        CAST(ans1 AS BINARY) USING utf8
-                    ),
-                    CONVERT(
-                        CAST(correct_ans_id AS BINARY) USING utf8
-                    )
-                ) AND NOT FIND_IN_SET(
-                    CONVERT(
-                        CAST(ans2 AS BINARY) USING utf8
-                    ),
-                    CONVERT(
-                        CAST(correct_ans_id AS BINARY) USING utf8
-                    )
-                )
-            )
-        ) THEN 'p' WHEN(
-            q.question_type_id = 1 AND FIND_IN_SET(
-                CONVERT(
-                    CAST(ans1 AS BINARY) USING utf8
-                ),
-                CONVERT(
-                    CAST(correct_ans_id AS BINARY) USING utf8
-                )
-            )
-        ) THEN 'c' WHEN(
-            q.question_type_id = 3 AND mtch_ans.is_correct = 1
-        ) THEN 'c' WHEN(
-            q.question_type_id = 6 AND aetsm.question_id IS NOT NULL
-        ) THEN 'c' ELSE 'i'
-END ELSE NULL
-END AS answer_status,
-CASE WHEN(
-    q.question_type_id IN(5, 7) AND FIND_IN_SET(
-        CONVERT(
-            CAST(ans1 AS BINARY) USING utf8
-        ),
-        CONVERT(
-            CAST(correct_option_value AS BINARY) USING utf8
-        )
-    )
-) THEN qpq.weightage WHEN(
-    q.question_type_id = 2 AND(
-        FIND_IN_SET(
-            CONVERT(
-                CAST(ans1 AS BINARY) USING utf8
-            ),
-            CONVERT(
-                CAST(correct_ans_id AS BINARY) USING utf8
-            )
-        ) OR FIND_IN_SET(
-            CONVERT(
-                CAST(ans2 AS BINARY) USING utf8
-            ),
-            CONVERT(
-                CAST(correct_ans_id AS BINARY) USING utf8
-            )
-        )
-    )
-) THEN IF(
-    FIND_IN_SET(
-        CONVERT(
-            CAST(ans1 AS BINARY) USING utf8
-        ),
-        CONVERT(
-            CAST(correct_ans_id AS BINARY) USING utf8
-        )
-    ) AND FIND_IN_SET(
-        CONVERT(
-            CAST(ans2 AS BINARY) USING utf8
-        ),
-        CONVERT(
-            CAST(correct_ans_id AS BINARY) USING utf8
-        )
-    ),
-    qpq.weightage,
-    IF(
-        ecd.partial_marks IS NOT NULL,
-        (
-            qpq.weightage *(ecd.partial_marks / 100)
-        ),
-        qpq.weightage
-    )
-) WHEN(
-    q.question_type_id = 1 AND FIND_IN_SET(
-        CONVERT(
-            CAST(ans1 AS BINARY) USING utf8
-        ),
-        CONVERT(
-            CAST(correct_ans_id AS BINARY) USING utf8
-        )
-    )
-) THEN qpq.weightage WHEN(
-    q.question_type_id = 3 AND mtch_ans.is_correct = 1
-) THEN qpq.weightage WHEN(
-    q.question_type_id = 6 AND aetsm.question_id IS NOT NULL
-) THEN aetsm.marks ELSE 0
-END AS weightage,
-CASE WHEN(
-    q.question_type_id IN(5, 7) AND ! FIND_IN_SET(
-        CONVERT(
-            CAST(ans1 AS BINARY) USING utf8
-        ),
-        CONVERT(
-            CAST(correct_option_value AS BINARY) USING utf8
-        )
-    )
-) THEN IF(
-    ecd.negative_marks IS NOT NULL,
-    qpq.weightage *(ecd.negative_marks / 100),
-    0
-) WHEN(
-    q.question_type_id = 2 AND(
-        ! FIND_IN_SET(
-            CONVERT(
-                CAST(ans1 AS BINARY) USING utf8
-            ),
-            CONVERT(
-                CAST(correct_ans_id AS BINARY) USING utf8
-            )
-        ) AND ! FIND_IN_SET(
-            CONVERT(
-                CAST(ans2 AS BINARY) USING utf8
-            ),
-            CONVERT(
-                CAST(correct_ans_id AS BINARY) USING utf8
-            )
-        )
-    )
-) THEN IF(
-    ecd.negative_marks IS NOT NULL,
-    qpq.weightage *(ecd.negative_marks / 100),
-    0
-) WHEN(
-    q.question_type_id = 1 AND ! FIND_IN_SET(
-        CONVERT(
-            CAST(ans1 AS BINARY) USING utf8
-        ),
-        CONVERT(
-            CAST(correct_ans_id AS BINARY) USING utf8
-        )
-    )
-) THEN IF(
-    ecd.negative_marks IS NOT NULL,
-    qpq.weightage *(ecd.negative_marks / 100),
-    0
-) WHEN(
-    q.question_type_id = 3 AND mtch_ans.is_correct = 0
-) THEN IF(
-    ecd.negative_marks IS NOT NULL,
-    qpq.weightage *(ecd.negative_marks / 100),
-    0
-) WHEN(q.question_type_id = 6) THEN 0 ELSE 0
-END AS negative_marks
+    adm_tran_course_survey_header as csh
+    join `adm_tran_course_survey` AS cs on cs.course_survey_id = csh.course_survey_id
+    JOIN adm_tran_course_survey_question as csq on csq.course_survey_id = cs.course_survey_id
+    left join adm_tran_question as q on q.course_survey_question_id = csq.course_survey_question_id
+     
+WHERE
+    q.question_id is null and csh.course_survey_header_id = var_course_survey_header_id;
+
+
+
+/*create question option*/
+
+delete qo.*
+
 FROM
-    `adm_tran_student_examination` AS se
+    adm_tran_course_survey_header as csh
+    join `adm_tran_course_survey` AS cs on cs.course_survey_id = csh.course_survey_id
+    JOIN adm_tran_course_survey_question as csq on csq.course_survey_id = cs.course_survey_id
+    JOIN adm_tran_question as q on q.course_survey_question_id = csq.course_survey_question_id
+    JOIN adm_tran_course_survey_answer as csa on csa.course_survey_id = csq.course_survey_id
+    JOIN adm_tran_question_option qo on qo.question_id = q.question_id and qo.course_survey_answer_id = csa.course_survey_answer_id
+     
+WHERE
+    csh.course_survey_header_id = var_course_survey_header_id;
+
+
+
+INSERT INTO `adm_tran_question_option`(
+    `option_sequence`,
+    `question_id`,
+    `course_survey_answer_id`,
+    `option_value`,
+    `is_correct`,
+    `created_by`
+)
+
+SELECT
+    csa.ordering as option_sequence 
+    ,q.question_id
+    ,csa.course_survey_answer_id
+    ,csa.answer as option_value
+    ,'on' as is_correct
+    ,cs.created_by     
+FROM
+    adm_tran_course_survey_header as csh
+    join `adm_tran_course_survey` AS cs on cs.course_survey_id = csh.course_survey_id
+    JOIN adm_tran_course_survey_question as csq on csq.course_survey_id = cs.course_survey_id
+    JOIN adm_tran_question as q on q.course_survey_question_id = csq.course_survey_question_id
+    JOIN adm_tran_course_survey_answer as csa on csa.course_survey_id = csq.course_survey_id
+    left JOIN adm_tran_question_option qo on qo.question_id = q.question_id and qo.course_survey_answer_id = csa.course_survey_answer_id
+     
+WHERE
+    csh.course_survey_header_id = var_course_survey_header_id and qo.question_option_id is null ORDER BY q.question_id,csa.ordering ASC;    
+
+
+
+
+/*Intert tagging table data*/
+delete qt.*
+FROM
+    adm_tran_course_survey_header as csh
+join `adm_tran_course_survey` AS cs on cs.course_survey_id = csh.course_survey_id
+JOIN adm_tran_course_survey_question AS csq
+ON
+    csq.course_survey_id = cs.course_survey_id
 JOIN adm_tran_question AS q
 ON
-    q.question_id = se.question_id
-LEFT JOIN(
-    SELECT
-        question_id,
-        GROUP_CONCAT(question_option_id) AS correct_ans_id,
-        GROUP_CONCAT(option_value) AS correct_option_value
-    FROM
-        `adm_tran_question_option`
-    WHERE
-        is_correct = 'on'
-    GROUP BY
-        question_id
-) AS qo
+    q.course_survey_question_id = csq.course_survey_question_id
+JOIN adm_tran_question_tagging as qt on qt.question_id = q.question_id    
+WHERE
+    csh.course_survey_header_id = var_course_survey_header_id
+     ;
+
+
+
+INSERT INTO `adm_tran_question_tagging`(
+    `courses_id`,
+    `question_difficulty_id`,
+    `question_id`,
+    `created_by`
+)
+SELECT
+    csh.course_id,
+    1 AS question_difficulty_id,
+    q.question_id,
+    cs.created_by
+FROM
+    adm_tran_course_survey_header as csh
+join `adm_tran_course_survey` AS cs on cs.course_survey_id = csh.course_survey_id
+JOIN adm_tran_course_survey_question AS csq
 ON
-    se.question_id = qo.question_id
-JOIN adm_tran_assign_exam_student AS ae
+    csq.course_survey_id = cs.course_survey_id
+JOIN adm_tran_question AS q
 ON
-    ae.assign_exam_student_id = se.assign_exam_student_id
+    q.course_survey_question_id = csq.course_survey_question_id
+LEFT JOIN adm_tran_question_tagging as qt on qt.question_id = q.question_id    
+WHERE
+    csh.course_survey_header_id = var_course_survey_header_id and qt.question_tagging_id is null;
+
+
+
+
+/*create exam*/
+
+ INSERT INTO `adm_tran_examination`(
+    `examination_name_id`,
+    `exam_configuration_id`,
+    `exam_type`,
+    `exam_method`,
+    `set_name_id`,
+    `name`,
+    `course_survey_id`,
+    `client_id`,
+    `created_by`
+)
+
+select t1.* FROM(
+SELECT
+    1 as examination_name_id,
+    ec.examination_configuration_id as exam_configuration_id,
+    'q' as 'exam_type',
+    'on' as exam_method,
+    0 as set_name_id,
+    CONCAT(
+        'survey-',
+        (COUNT(cs.`course_survey_id`) +1)
+    ) AS exam_name,
+    cs.course_survey_id,
+     cs.client_id,
+     cs.created_by
+FROM
+    adm_tran_course_survey_header as csh
+    join `adm_tran_course_survey` AS cs on cs.course_survey_id = csh.course_survey_id
+    JOIN adm_mst_examination_configuration as ec on 1=1 and ec.is_default = 'y' AND ec.client_id = 1
+WHERE
+    csh.course_survey_header_id = var_course_survey_header_id
+having cs.`course_survey_id` is not null
+    ) as t1
+     LEFT JOIN adm_tran_examination as e on e.course_survey_id = t1.course_survey_id
+     WHERE e.course_survey_id is null; 
+
+
+/*create exam question*/
+delete eq.*
+FROM
+    adm_tran_course_survey_header as csh
+join `adm_tran_course_survey` AS cs on cs.course_survey_id = csh.course_survey_id
 JOIN adm_tran_examination AS e
 ON
-    e.examination_id = ae.examination_id
-JOIN adm_tran_examination_question AS qpq
-ON
-    qpq.examination_id = e.examination_id AND qpq.question_id = se.question_id
-LEFT JOIN(
-    SELECT
-        `question_id`,
-        `student_id`,
-        `assign_exam_student_id`,
-        IF(
-            MAX(
-                IF(
-                    left_ans_option_id != right_ans_option_id,
-                    1,
-                    0
-                )
-            ) = 1,
-            0,
-            1
-        ) AS is_correct
-    FROM
-        `adm_tran_student_examination_matching_option`
-    GROUP BY
-        `question_id`,
-        `student_id`,
-        `assign_exam_student_id`
-) AS mtch_ans
-ON
-    mtch_ans.`question_id` = se.question_id AND se.student_id = mtch_ans.student_id AND mtch_ans.assign_exam_student_id = se.assign_exam_student_id
-LEFT JOIN adm_mst_examination_configuration_details AS ecd
-ON
-    ecd.examination_configuration_details_id = se.examination_configuration_details_id
-LEFT JOIN adm_tran_assign_exam_teacher_student AS aets
-ON
-    aets.assign_exam_student_id = se.assign_exam_student_id
-LEFT JOIN adm_tran_assign_exam_teacher_student_marks AS aetsm
-ON
-    aetsm.assign_exam_teacher_student_id = aets.assign_exam_teacher_student_id AND aetsm.question_id = se.question_id
-WHERE
-    ae.examination_id = 496
-) AS pre_result
-LEFT JOIN adm_tran_result_details AS rd
-ON
-    rd.examination_id = pre_result.examination_id AND rd.exam_configuration_id = pre_result.exam_configuration_id AND rd.examination_configuration_details_id = pre_result.examination_configuration_details_id AND rd.student_id = pre_result.student_id AND rd.question_id = pre_result.question_id
-WHERE
-    rd.result_details_id IS NULL;
-INSERT INTO `adm_tran_student_examination_final`(
+    e.course_survey_id = cs.course_survey_id
+JOIN adm_mst_examination_configuration_details as ecd on ecd.examination_configuration_id = e.exam_configuration_id
+JOIN adm_tran_course_survey_question as csq on csq.course_survey_id = cs.course_survey_id
+
+JOIN adm_tran_examination_question as eq on eq.examination_id= e.examination_id 
+    and csh.course_survey_header_id = var_course_survey_header_id 
+    ; 
+
+
+INSERT INTO `adm_tran_examination_question`(
     `examination_configuration_details_id`,
-    `assign_exam_student_id`,
-    `student_id`,
-    `sequence_number`,
+    `examination_id`,
     `question_id`,
-    `is_student_answered`,
-    `ans1`,
-    `ans2`,
-    `ans3`,
-    `ans4`,
-    `ans5`,
-    `desc_ans1`,
-    `desc_ans2`,
-    `doc_ans1`,
-    `doc_ans2`,
-    `student_remark`,
-    `teacher_remark`,
-    `created_by`,
-    `created_at`,
-    `updated_by`,
-    `updated_at`
+    weightage,
+    `client_id`,
+    `created_by`
 )
 SELECT
-    se.`examination_configuration_details_id`,
-    se.`assign_exam_student_id`,
-    se.`student_id`,
-    se.`sequence_number`,
-    se.`question_id`,
-    se.`is_student_answered`,
-    se.`ans1`,
-    se.`ans2`,
-    se.`ans3`,
-    se.`ans4`,
-    se.`ans5`,
-    se.`desc_ans1`,
-    se.`desc_ans2`,
-    se.`doc_ans1`,
-    se.`doc_ans2`,
-    se.`student_remark`,
-    se.`teacher_remark`,
-    se.`created_by`,
-    se.`created_at`,
-    se.`updated_by`,
-    se.`updated_at`
+    ecd.examination_configuration_details_id
+    ,e.examination_id
+    ,q.question_id
+    ,0 as weightage
+    ,e.client_id
+    ,e.created_by
 FROM
-    adm_tran_student_examination AS se
-JOIN `adm_tran_assign_exam_student` AS aes
+    adm_tran_course_survey_header as csh
+join `adm_tran_course_survey` AS cs on cs.course_survey_id = csh.course_survey_id
+JOIN adm_tran_examination AS e
 ON
-    se.assign_exam_student_id = aes.assign_exam_student_id AND aes.`examination_id` = 496;
-DELETE
-    se.*
-FROM
-    adm_tran_student_examination AS se
-JOIN `adm_tran_assign_exam_student` AS aes
-ON
-    se.assign_exam_student_id = aes.assign_exam_student_id AND aes.`examination_id` = 496;
-INSERT INTO `adm_tran_student_examination_option_final`(
-    `assign_exam_student_id`,
-    `student_id`,
-    `sequence_number`,
-    `question_id`,
-    `question_option_id`,
-    `created_by`,
-    `created_at`,
-    `updated_by`,
-    `updated_at`
+    e.course_survey_id = cs.course_survey_id
+JOIN adm_mst_examination_configuration_details as ecd on ecd.examination_configuration_id = e.exam_configuration_id
+JOIN adm_tran_course_survey_question as csq on csq.course_survey_id = cs.course_survey_id
+JOIN adm_tran_question as q on q.course_survey_question_id= csq.course_survey_question_id
+
+LEFT JOIN adm_tran_examination_question as eq on eq.examination_id= e.examination_id and eq.question_id=q.question_id
+WHERE
+    csh.course_survey_header_id = var_course_survey_header_id 
+    and eq.examination_question_id is null;     
+
+
+/*map exam survey*/
+
+INSERT INTO `adm_mst_survey_exam`(
+    `examination_id`,
+    `course_survey_id`,
+    `client_id`,
+    `created_by`
 )
 SELECT
-    se.`assign_exam_student_id`,
-    se.`student_id`,
-    se.`sequence_number`,
-    se.`question_id`,
-    se.`question_option_id`,
-    se.`created_by`,
-    se.`created_at`,
-    se.`updated_by`,
-    se.`updated_at`
+    e.examination_id,
+    cs.course_survey_id,
+    cs.client_id,
+    cs.created_by
 FROM
-    adm_tran_student_examination_option AS se
-JOIN `adm_tran_assign_exam_student` AS aes
+    adm_tran_course_survey_header as csh
+join `adm_tran_course_survey` AS cs on cs.course_survey_id = csh.course_survey_id
+JOIN adm_tran_examination AS e
 ON
-    se.assign_exam_student_id = aes.assign_exam_student_id AND aes.`examination_id` = 496;
-DELETE
-    se.*
+    cs.course_survey_id = e.course_survey_id
+LEFT JOIN adm_mst_survey_exam AS se
+ON
+    se.course_survey_id = cs.course_survey_id AND se.examination_id = e.examination_id
+WHERE
+    csh.course_survey_header_id = var_course_survey_header_id AND se.survey_exam_id IS NULL;
+
+/*shedule create*/
+
+
+INSERT INTO `adm_tran_examination_lesson_plan_schedule`(
+    `course_survey_header_id`,
+    `start_time`,
+    `end_time`,
+    `created_by`,
+    `client_id`
+)
+
+SELECT
+    csh.course_survey_header_id
+    ,css.start_time
+    ,css.end_time
+    ,csh.created_by
+    ,csh.client_id
+    
 FROM
-    adm_tran_student_examination_option AS se
-JOIN `adm_tran_assign_exam_student` AS aes
-ON
-    se.assign_exam_student_id = aes.assign_exam_student_id AND aes.`examination_id` = 496
+    `adm_tran_course_survey_header` as csh
+    JOIN adm_tran_course_survey_settings as css on csh.course_survey_header_id = css.course_survey_header_id
+    LEFT JOIN adm_tran_examination_lesson_plan_schedule as elps on elps.course_survey_header_id =csh.course_survey_header_id
+   where csh.course_survey_header_id = var_course_survey_header_id and elps.examination_lesson_plan_schedule_id is null;
+
+/*assign exam to student*/
+
+delete aes.*
+FROM
+    `adm_tran_course_survey_header` as csh
+    JOIN adm_mst_survey_exam as se on se.course_survey_id =csh.course_survey_id
+    JOIN adm_tran_course_student as cs on cs.course_id = csh.course_id
+    JOIN adm_tran_assign_exam_student as aes on aes.course_survey_header_id = csh.course_survey_header_id and aes.student_id = cs.user_id
+WHERE
+    csh.course_survey_header_id = var_course_survey_header_id;
+
+
+INSERT INTO `adm_tran_assign_exam_student`(
+  
+    `examination_id`,
+    `student_id`,
+    `client_id`,
+    `created_by`,
+    `course_survey_header_id`
+)
+
+SELECT
+    se.examination_id
+    ,cs.user_id
+    ,csh.client_id
+    ,csh.created_by
+    ,csh.course_survey_header_id
+FROM
+    `adm_tran_course_survey_header` as csh
+    JOIN adm_mst_survey_exam as se on se.course_survey_id =csh.course_survey_id
+    JOIN adm_tran_course_student as cs on cs.course_id = csh.course_id
+    LEFT JOIN adm_tran_assign_exam_student as aes on aes.course_survey_header_id = csh.course_survey_header_id and aes.student_id = cs.user_id
+WHERE
+    csh.course_survey_header_id = var_course_survey_header_id and aes.assign_exam_student_id is null;
+
+
+END

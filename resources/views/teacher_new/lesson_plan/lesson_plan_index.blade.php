@@ -1,7 +1,11 @@
 @extends(view_teacher.'/layouts.master')
-
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);" class="text-black">{{__('adminstaticword.LessonPlan')}}</a>
+</li>
+@endsection
+@section('title', $course->course_name)
 @section('body')
-
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
   <span class="alert-icon alert-icon-lg text-success me-2">
@@ -20,136 +24,118 @@
 </div>
 @php Session::forget('success'); @endphp
 @endif
-{{-- <div class="">
-  <div class="d-flex mb-3">
-    <span>
-      <a href="{{route('teacher.lesson_plan.course_selection')}}" class="text-dark d-flex align-items-center">
-        <i class="ti ti-arrow-left me-2"></i>
-      </a>
-    </span>
-    <span>
-      <small class="mb-3">Course A</small>
-    </span>
-  </div>
-
-  <div class="card text-center">
-      <div class="card-body d-flex flex-column align-items-center justify-content-center mb-4">
-          <h5>Add your first lesson plan for this course</h5>
-          <img src="{{ asset('images/default/Group.svg') }}" alt="No {{ __('adminstaticword.Discussions') }} found" class="img-fluid mb-4" style="width: 100px;">
-          <p class="mt-2 mb-4">You can create lesson plans for</p>
-          <div class="d-flex flex-wrap justify-content-center gap-2 mb-2">
-              <span class="badge rounded-pill bg-label-secondary text-body">
-                  <img src="{{ asset('images/default/fi_1271773.svg') }}" alt="Q&A" class="me-1">
-                  <small>Structuring Learning</small>
-              </span>
-              <span class="badge rounded-pill bg-label-secondary text-body">
-                  <img src="{{ asset('images/default/question-2 1.svg') }}" alt="Q&A" class="me-1">
-                  Meeting Learning Objectives
-              </span>
-              <span class="badge rounded-pill bg-label-secondary text-body">
-                  <img src="{{ asset('images/default/fi_8916410.svg') }}" alt="Q&A" class="me-1">
-                  Enhanced Student Understanding
-              </span>
-              
-          </div>
-          
-          <div class="d-flex flex-wrap justify-content-center gap-2 mb-5">
-            <span class="badge rounded-pill bg-label-secondary text-body">
-                  <img src="{{ asset('images/default/fi_18739995.svg') }}" alt="Q&A" class="me-1">
-                  Efficient Time Management
-              </span>
-              <span class="badge rounded-pill bg-label-secondary text-body">
-                  <img src="{{ asset('images/default/fi_10433945.svg') }}" alt="Q&A" class="me-1">
-                  Measurable Learning Progress
-              </span>
-              
-          </div>
-      
-          <a href="{{route('teacher.lesson_plan.create_lesson_plan')}}" class="btn btn-primary">
-              <i class="fas fa-plus"></i> Lesson Plan
-          </a>
-      </div>
-  </div>
-</div> --}}
-
-
-{{-- <div class="row">
-  <div class="d-flex justify-content-center mb-3">
-    <a href="{{route('teacher.lesson_plan.course_selection')}}" class="text-dark d-flex align-items-center">
-      <i class="ti ti-arrow-left me-2"></i>
-    </a>
-    <h4 class="mb-3">Course A</h4>
-    
-    <div class="d-flex justify-content-between">
-     
-      <a href="" class="btn btn-primary">
-            <i class="fas fa-plus"></i> Lesson Plan
+@if($lesson_plan_count == 0)
+  <div class="d-flex justify-content-start align-items-center">
+    <h4>
+      @if(permissionCheck(['lesson_plan_choose_course','All Permission'])) 
+        <a href="{{route('teacher.lesson_plan.course_selection')}}" class="text-dark">
+          <i class="ti ti-arrow-left mt-xxl-n1"></i>
         </a>
+      @endif
+      {{ $course->course_name }}
+    </h4>
+  </div>
+  <div class="card text-center mb-3">
+    <div class="card-body d-flex flex-column align-items-center justify-content-center">
+      <h5>Add your first lesson plan for this course</h5>
+      <img src="{{ asset('images/lesson_plan/Group.png') }}" alt="No {{ __('adminstaticword.Discussions') }} found" class="img-fluid mb-4" style="width: 100px;">
+      <p class="mt-2 mb-4">You can create lesson plans for</p>
+      <div class="d-flex flex-wrap justify-content-center gap-2 mb-2">
+        <span class="badge rounded-pill bg-label-secondary text-body">
+          <img src="{{ asset('images/lesson_plan/fi_1271773.svg') }}" alt="Q&A" class="me-1">Structuring Learning
+        </span>
+        <span class="badge rounded-pill bg-label-secondary text-body">
+          <img src="{{ asset('images/lesson_plan/question-2 1.svg') }}" alt="Q&A" class="me-1">Meeting Learning Objectives
+        </span>
+        <span class="badge rounded-pill bg-label-secondary text-body">
+          <img src="{{ asset('images/lesson_plan/fi_8916410.svg') }}" alt="Q&A" class="me-1">Enhanced Student Understanding
+        </span>  
+      </div>
+      <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+        <span class="badge rounded-pill bg-label-secondary text-body">
+          <img src="{{ asset('images/lesson_plan/fi_18739995.svg') }}" alt="Q&A" class="me-1">Efficient Time Management
+        </span>
+        <span class="badge rounded-pill bg-label-secondary text-body">
+          <img src="{{ asset('images/lesson_plan/fi_10433945.svg') }}" alt="Q&A" class="me-1">Measurable Learning Progress
+        </span>
+      </div>
+      @if(permissionCheck(['lesson_plan_create','All Permission'])) 
+        <a href="{{route('teacher.lesson_plan.create_lesson_plan', $tlpc_id)}}" class="btn btn-primary">
+          <i class="fas fa-plus"></i> Lesson Plan
+        </a>
+      @endif
     </div>
-   
-  </div> --}}
+  </div>
+@else
+<div class="row mb-2">
+  <div class="col-12">
+    <div class="d-flex justify-content-between align-items-center">
+      <div class="d-flex align-items-center">
+        <h4>
+          @if(permissionCheck(['lesson_plan_choose_course','All Permission'])) 
+            <a href="{{route('teacher.lesson_plan.course_selection')}}" class="text-dark">
+              <i class="ti ti-arrow-left mt-xxl-n1"></i>
+            </a>
+          @endif
+          {{ $course->course_name }}
+        </h4>
+      </div>
+      <div>
+        @if(permissionCheck(['lesson_plan_create','All Permission'])) 
+          <a href="{{route('teacher.lesson_plan.create_lesson_plan', $tlpc_id)}}" class="btn btn-primary">
+            <i class="ti ti-plus me-1"></i> Lesson Plan
+          </a>
+        @endif
+      </div>
+    </div>
+  </div>
+</div>
+<div class="row">
+  @foreach($lesson_plans as $lesson)
+  <div class="col-md-4 col-sm-12 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <span class="badge btn bg-label-info mb-2">{{ $lesson->cos_count }} COs & {{ $lesson->blooms_count }} BLs</span>
+          <div class="d-flex justify-content-end">
+            @if(permissionCheck(['lesson_plan_edit','All Permission'])) 
+              <a href="{{ route('teacher.lesson_plan.edit_lesson_plan', ['tlpc_id' => $tlpc_id, 'id' => $lesson->lesson_plan_id]) }}" class="text-black">
+                <i class="ti ti-pencil"></i>
+              </a>
+            @endif
+            <!-- <form class="form-delete" action="{{ route('teacher.lesson_plan.delete_lesson_plan', $lesson->lesson_plan_id) }}" method="POST" data-title="Lesson Plan" style="display: inline;">
+              @csrf
+              <button type="submit" class="text-black border-0 bg-transparent">
+                <i class="text-black ti ti-trash ti-sm"></i>
+              </button>
+            </form> -->
+            @if(permissionCheck(['lesson_plan_delete','All Permission'])) 
 
-  <div class="row mb-2">
-    <div class="col-12">
-      <div class="d-flex justify-content-between align-items-center">
-        <div class="d-flex align-items-center">
-          <a href="{{route('teacher.lesson_plan.course_selection')}}" class="me-2">
-            <i class="ti ti-arrow-left text-black"></i>
-          </a>
-          <h4 class="card-header mb-0">Course A</h4>
+                <form class="lesson-form-delete mt-md-n1" id="form_delete_{{$lesson->teacher_lesson_plan_course_session_id}}" data-title="{{ $lesson->module_title }}" action="{{ route('teacher.lesson_plan.delete_lesson_plan',$lesson->teacher_lesson_plan_course_session_id) }}" method="post">
+                 @csrf
+                  <button type="submit" class="dropdown-item"><i class="ti ti-trash"></i></button>
+                </form>
+
+
+            @endif
+          </div>
         </div>
-        <div>
-          <a href="{{route('teacher.lesson_plan.create_lesson_plan')}}" class="btn btn-primary" data-action="{{route('terms.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Term') }}">
-            <i class="ti ti-plus me-1"></i>Lesson Plan
-          </a>
+        <h6 class="card-title">{{ $lesson->module_title }}</h6>
+        <span class="mb-1"><i class="ti ti-clock mb-1"></i> {{ $lesson->unit_count }} Units</span>
+        <div class="mt-3">
+          @if(permissionCheck(['lesson_plan_view_details','All Permission'])) 
+            <a href="javascript:void(0)" aria-controls="offcanvasEnd" data-action="{{route('teacher.course.add_lesson_modal', ['tlpc_id' => $tlpc_id, 'lesson_plan_id' => $lesson->lesson_plan_id])}}" class="btn bg-label-primary me-2 side_modal_open w-100">
+            {{ __('adminstaticword.View') }} {{ __('adminstaticword.Detail') }}
+            </a>
+          @endif
         </div>
       </div>
     </div>
   </div>
-  
-  <div class="row">
-    <div class="col-md-4 col-sm-12 mb-4">
-        <div class="card">
-            <div class="card-body">
-                <div class="d-flex justify-content-between">
-                    <span class="badge btn bg-label-info mb-2">3 COs & 4 BLs</span>
-                    <div class="d-flex justify-content-end gap-2">
-                        <a href="javascript:void(0)" class="text-black"><i class="ti ti-pencil"></i></a>
-                        <a href="javascript:void(0);" class="text-black"><i class="ti ti-trash"></i></a>
-                    </div>
-                </div>
-                <h6 class="card-title">Understanding basics of physics and its potential</h6>
-                <span class="mb-1"><i class="ti ti-clock mb-1"></i> 2 Pop Quizzes</span>
-                <div class="mt-3">
-                    <a href="javascript:void(0)" class="btn bg-label-primary btn-sm w-100">View Details</a>
-                </div>
-            </div>
-        </div>
-    </div>
-    {{-- <div class="col-md-4 col-sm-12 mb-4">
-        <div class="card">
-            <div class="card-body">
-                <div class="d-flex justify-content-between">
-                    <span class="badge btn bg-label-info mb-2">3 COs & 4 BLs</span>
-                    <div class="d-flex justify-content-end gap-2">
-                        <a href="javascript:void(0)" class="text-muted"><i class="ti ti-pencil"></i></a>
-                        <a href="javascript:void(0);" class="text-muted"><i class="ti ti-trash"></i></a>
-                    </div>
-                </div>
-                <h6 class="card-title">Understanding basics of physics and its potential</h6>
-                <a href="#" class="text-muted mb-1"><i class="ti ti-clock mb-1"></i> 2 Pop Quizzes</a>
-                <div class="mt-3">
-                    <a href="javascript:void(0)" class="btn bg-label-primary btn-sm w-100">View Details</a>
-                </div>
-            </div>
-        </div>
-    </div> --}}
-   
+  @endforeach
 </div>
-
+@endif
 @endsection
-
 @section('scripts')
-<script>
-</script>
+  <script src='{{asset(theme."assets/page/teacher/lesson_plan_index.js")}}'></script>
 @endsection

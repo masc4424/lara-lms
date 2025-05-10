@@ -71,10 +71,13 @@ class RoutineModel extends Model
                     $temp_sql .= " AND (DATE(routine.date) > '$currentDate' OR (DATE(routine.date) = '$currentDate' AND TIME(routine.end_time) > '$currentTime'))";
                   }
                 }
-        $temp_sql .= " GROUP BY
-                    `routine`.`routine_id`
-                ORDER BY 
-                    CONCAT(routine.date,'T',routine_head.start_time) ASC";
+        $temp_sql .= " GROUP BY `routine`.`routine_id`";
+        if($isComplete == 'yes') {
+          $temp_sql .= " ORDER BY CONCAT(routine.date,'T',routine_head.start_time) DESC";
+        }
+        else {
+          $temp_sql .= " ORDER BY CONCAT(routine.date,'T',routine_head.start_time) ASC";
+        }
         DB::statement($temp_sql);
         
         $classes = DB::table('temp_op_table AS r')
@@ -245,9 +248,13 @@ class RoutineModel extends Model
                         concat(u.fname,' ',u.lname) as teacher_name,
                         user_img as teacher_image
                     ")
-                    ->groupBy('routine.routine_id')
-                    ->orderByRaw("CONCAT(routine.date, 'T', routine_head.start_time) ASC");
-        
+                    ->groupBy('routine.routine_id');
+        if($isComplete == 'yes') {
+          $classes = $classes->orderByRaw("CONCAT(routine.date, 'T', routine_head.start_time) DESC");
+        }
+        else {
+          $classes = $classes->orderByRaw("CONCAT(routine.date, 'T', routine_head.start_time) ASC");
+        }
         $total_record = $classes->get();
         $data['total_record'] = $total_record->count();
         $classes = $classes->limit($limit)->offset(($page - 1) * $limit);

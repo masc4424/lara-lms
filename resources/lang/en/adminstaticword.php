@@ -1511,4 +1511,25 @@ return [
     'gcorrectoption' => 'No. of given correct option',
     'gincorrectoption' => 'No. of given incorrect option',
     'ShowFilesstudent_profile_image' => 'Student Profile Image',
+    'LessonPlan' => 'Lesson Plan',
+    'InteractiveActivity' => 'Interactive Activity',
+    'Sendreminders' => 'Send reminders',
+    'Plannedon' => 'Planned on',
+    'EnableActivityLog' => 'Enable Activity Log',
+    'ThirdPartyApiEnable' => 'with Third Party Api Enable',
+    'LessonplanManually' => 'Lesson Plan Assignment and Quiz Student Assign Manually',
+    'Incomplete' => 'Incomplete',
+    'Markascomplete' => 'Mark as complete',
+    'Comment' => 'Comment',
+
+    'LeaderBoard' => 'Leaderboard',
+    'Calculated' => 'Calculated',
+    'Current' => 'Current',
+    'Attach' => 'Attach',
+
+    'ExitSurvey' => 'ExitSurvey',
+    'StudentIdentificationNumber' => 'Student Identification Number',
+
+    'student_profile_data' => 'Student Profile Data',
+    'ShowFilesstudent_profile_data' => 'Show Files Student Profile Data',
 ];

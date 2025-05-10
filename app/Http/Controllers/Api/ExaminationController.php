@@ -11,6 +11,7 @@ use Laravel\Passport\Client;
 use DB;
 use Validator;
 use App\Models\Api\ExaminationModel;
+use App\StudentExaminationModel;
 
 use App\Helpers\ImageHelper;
 use App\Models\ActivityLog;
@@ -119,18 +120,20 @@ class ExaminationController extends BaseController
 			$clientId = Auth::User()->client_id;
 			$studentId = Auth::User()->id;
 			$examId = $request->examId;
-			$reAttempt = $request->reAttempt;
+      $reAttempt = $request->has('reAttempt') ? $request->get('reAttempt') : 'false';
+      $examinationLessonPlanId = $request->has('examinationLessonPlanId') ? $request->get('examinationLessonPlanId') : NULL;
 			if($reAttempt=='true')
 			{
 				$this->data = ExaminationModel::clear_exam_records($clientId,$studentId,$examId);
 			}
-			ExaminationModel::init_student_exam($studentId,$examId);
-			$examDetails = ExaminationModel::get_student_examination($studentId,$examId);
+			StudentExaminationModel::init_student_exam($studentId,$examId);
+      $examShortDetails = ExaminationModel::where('examination_id',$examId)->first();
+      $examDetails = StudentExaminationModel::get_student_examination($studentId, ['examination_id'=>$examId], $examShortDetails->exam_type,$examinationLessonPlanId)->first();
+      //$examDetails = ExaminationModel::get_student_examination($studentId,$examId);
 			if(!empty($examDetails))
 			{
 				$questionGroups = ExaminationModel::get_examination_question_group($examDetails->assign_exam_student_id);
 				$questions = ExaminationModel::prepare_examination_questions($studentId,$examDetails->assign_exam_student_id);
-				//return $this->sendResponse($questions,'', 'array');
 				$current_datetime = date('Y-m-d H:i:s');
 				DB::table('adm_tran_assign_exam_student')->where('examination_id',$examId)->where('student_id',$studentId)->update(['start_time'=>$current_datetime]);
 				$questionGroupLists = [];
@@ -269,8 +272,9 @@ class ExaminationController extends BaseController
 					'examEndTime' => $examDetails->end_at,
 					'examTemplateType' => $examDetails->exam_template_type,
 					'scheduleType' => $examDetails->schedule_type,
+          'isFixedEndTime' => ($examDetails->is_fixed_end_time == 'on' ? 'yes' : 'no'),
 					'duration' => $examDetails->duration,
-					'durationPending' => $examDetails->duration_pending,
+					'durationPending' => $examDetails->duration_pending>0 ? (string)($examDetails->duration_pending/60) : '0',
 					'examInstruction' => $examDetails->instruction,
 					'totalMarks' => $examDetails->total_marks,
 					'timeElapsed' => $examDetails->time_elapsed,
@@ -822,6 +826,203 @@ class ExaminationController extends BaseController
 		} catch(Exception $e) {
 			return $this->sendError('Forbidden', 403);
 		} 
+	}
+
+  public function getQuizQuestionAnswer(Request $request)
+	{
+		if(!$this->validateClient($this->client))
+		{
+			return $this->sendError('Invalid Client ID or Secret', 401);
+		}
+		try {
+			$clientId = Auth::User()->client_id;
+			$studentId = Auth::User()->id;
+			$examId = $request->examId;
+      $examinationLessonPlanId = $request->has('examinationLessonPlanId') ? $request->get('examinationLessonPlanId') : NULL;
+      $examShortDetails = ExaminationModel::where('examination_id',$examId)->first();
+      $examDetails = StudentExaminationModel::get_student_examination($studentId, ['examination_id'=>$examId], $examShortDetails->exam_type,$examinationLessonPlanId)->first();
+			if(!empty($examDetails))
+			{
+				$questionGroups = ExaminationModel::get_examination_question_group($examDetails->assign_exam_student_id);
+				$questions = ExaminationModel::prepare_examination_questions($studentId,$examDetails->assign_exam_student_id);
+				$questionGroupLists = [];
+				foreach($questionGroups as $questionGroup)
+				{
+					$questionLists = [];
+					$totalQuestions = 0;
+					foreach($questions as $question)
+					{
+						if($questionGroup->examination_configuration_details_id == $question->examination_configuration_details_id)
+						{
+							$questionOptions = [];
+							$questionTotalOptions = 0;
+							$questionMatchingOptions = [];
+							$questionTotalMatchingOptions = 0;
+							$correctAnswers = "";
+							switch($question->question_type_id)
+							{
+								case 1:
+								case 2:
+									$correctOptions = []; 
+                  $givenOptions = [];
+									for($i=1;$i<=$question->maxoption;$i++)
+									{
+										$option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $is_correct = 'is_correct_'.$i; $option_chosen = 'ans'.$i;
+										if($question->$is_correct == 'on')
+										{
+											$correctOptions[] = $question->$option_id;
+										}
+                    if(!empty($question->$option_chosen))
+                    {
+                      $givenOptions[] = $question->$option_chosen;
+                    }
+										$questionOptions[] = array(
+											'optionId' => (int)$question->$option_id,
+											'optionValue' => $question->$option_value,
+											'isCorrect' => ($question->$is_correct == 'on' ? 'true' : 'false')
+										);
+									}
+									$questionTotalOptions = $question->maxoption; 
+									$correctAnswers = implode(",",$correctOptions);
+                  $givenAnswers = implode(",",$givenOptions);
+									break;
+								case 3:
+									for($i=1;$i<=$question->maxmatching;$i++)
+									{
+										$left_matching = 'left_matching_'.$i; $right_matching = 'right_matching_'.$i;
+										$questionMatchingOptions[] = array(
+											'leftMatching' => $question->$left_matching,
+											'rightMatching' => $question->$right_matching,
+										);
+									}
+									$correctOptions = [];
+                  $givenOptions = [];
+									for($i=1;$i<=$question->maxoption;$i++)
+									{
+										$option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $is_correct = 'is_correct_'.$i;  $option_chosen = 'ans'.$i;
+										if($question->$is_correct == 'on')
+										{
+											$correctOptions[] = $question->$option_id;
+										}
+                    if(!empty($question->$option_chosen))
+                    {
+                      $givenOptions[] = $question->$option_chosen;
+                    }
+										$questionOptions[] = array(
+											'optionId' => (int)$question->$option_id,
+											'optionValue' => $question->$option_value,
+											'isCorrect' => ($question->$is_correct == 'on' ? 'true' : 'false')
+										);
+									}
+									$questionTotalMatchingOptions = $question->maxmatching; 
+									$questionTotalOptions = $question->maxoption;
+									$correctAnswers = implode(",",$correctOptions);
+                  $givenAnswers = implode(",",$givenOptions);
+									break;
+								case 5:
+									$correctOptions = [];
+                  $givenOptions = [];
+									for($i=1;$i<=$question->maxoption;$i++)
+									{
+										$option_value = 'option_'.$i; $is_correct = 'is_correct_'.$i; $option_chosen = 'ans'.$i;
+										if($question->$is_correct == 'on')
+										{
+											$correctOptions[] = strip_tags($question->$option_value);
+										}
+                    if(!empty($question->$option_chosen))
+                    {
+                      $givenOptions[] = $question->$option_chosen;
+                    }
+									}
+									$correctAnswers = implode(",",$correctOptions); 
+                  $givenAnswers = implode(",",$givenOptions);
+									break;
+                case 7:
+                  $option_value = 'option_1';
+                  $correctAnswers = $question->$option_value;
+                  $givenAnswers = $question->ans1;
+                  break;
+								case 9:
+								case 10:
+									$correctOptions = [];
+                  $givenOptions = [];
+									for($i=1;$i<=$question->maxoption;$i++)
+									{
+										$option_value = 'option_'.$i; $is_correct = 'is_correct_'.$i; $option_chosen = 'ans'.$i;
+										if($question->$is_correct == 'on')
+										{
+											$correctOptions[] = $question->$option_value;
+										}
+                    if(!empty($question->$option_chosen))
+                    {
+                      $givenOptions[] = $question->$option_chosen;
+                    }
+									}
+									$correctAnswers = implode(",",$correctOptions); 
+                  $givenAnswers = implode(",",$givenOptions);
+									break;	
+							}
+							$questionLists[] = array(
+								'studentExaminationId' => (int)$question->student_examination_id,
+								'sequenceNumber' => (int)$question->sequence_number,
+								'questionTypeId' => (int)$question->question_type_id,
+								'questionType' => $question->question_type_name,
+								'isGroupQuestion' =>  $question->is_group_question,
+								'questionTitle' => $question->question_txt,
+                'questionAudio' => ((!empty($question->question_img) && ImageHelper::file_exists_check('question_file/'.$question->question_img)) ? AWS_PATH_SHOW.'/question_file/'.$question->question_img : NULL),
+								'questionHint' => $question->question_hint_txt,
+								'questionPositiveMarks' => $question->weightage,
+								'questionNegetiveMarks' => $question->negative_marks,
+								'questionTotalMatchingOptions' => (int)$questionTotalMatchingOptions,
+								'questionMatchingOptions' => $questionMatchingOptions,
+								'questionTotalOptions' => (int)$questionTotalOptions,
+								'questionOptions' => $questionOptions,
+								'correctAnswers' => $correctAnswers,
+                'givenAnswers' => $givenAnswers
+							);
+							$totalQuestions++;
+						}
+					}
+					$questionGroupLists[] = array(
+						'questionGroupId' => (int)$questionGroup->examination_configuration_details_id,
+						'groupName' => $questionGroup->group_name,
+						'groupDuration' => ($examDetails->exam_template_type=='st') ? $questionGroup->duration_in_minutes : NULL,
+						'totalMarks' => $questionGroup->total_marks,
+						'maxQuestionAttempt' => (int)$questionGroup->max_attempt_question,
+						'totalQuestions'=> $totalQuestions,
+						'questionLists' => $questionLists
+					);
+				}				
+				if($examDetails->exam_type=='q') $examTypeName = 'Quiz';
+				else if($examDetails->exam_type=='a') $examTypeName = 'Assignment';
+				else $examTypeName = 'Exam';
+				$this->data = [
+					'examId' => (int)$examDetails->examination_id,
+					'examStudentAssignedId' => (int)$examDetails->assign_exam_student_id,
+					'examName' => $examDetails->exam_name,
+					'examType' => $examDetails->exam_type,
+					'examTypeName' => $examTypeName,
+					'examMethod' => ($examDetails->exam_method == 'on' ? 'Online' : 'Offline'),
+					'examStartTime' => $examDetails->start_time,
+					'examEndTime' => $examDetails->end_at,
+					'examTemplateType' => $examDetails->exam_template_type,
+					'scheduleType' => $examDetails->schedule_type,
+					'duration' => $examDetails->duration,
+					'durationPending' => $examDetails->duration_pending>0 ? (string)($examDetails->duration_pending/60) : '0',
+					'examInstruction' => $examDetails->instruction,
+					'totalMarks' => $examDetails->total_marks,
+					'timeElapsed' => $examDetails->time_elapsed,
+					'totalTimeElapsed' => $examDetails->total_time_elapsed,
+					'resultPublishType' => $examDetails->result_publish_type,
+					'resultProcessStatus' => $examDetails->result_process_status,
+					'questionGroups' => $questionGroupLists
+				];
+			}
+			return $this->sendResponse($this->data,'', 'array');
+		}
+		catch(Exception $e) {   
+			return $this->sendError('Forbidden', 403);
+		}
 	}
 
 

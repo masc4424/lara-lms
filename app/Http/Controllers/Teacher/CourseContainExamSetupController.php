@@ -634,7 +634,7 @@ class CourseContainExamSetupController extends Controller
     			'question_navigation'=>$request->input('question_navigation'),
     			
           'shuffle_question'=>'n',
-    			'exam_review_by_student'=>'n',
+    			// 'exam_review_by_student'=>'n',
 
           'have_grace_time'=>!empty($request->input('have_grace_time'))?$request->input('have_grace_time'):'off',
           'grace_time'=>(!empty($request->input('have_grace_time')) && $request->input('have_grace_time')=='on')?$request->input('grace_time'):null,
@@ -1177,7 +1177,7 @@ class CourseContainExamSetupController extends Controller
           'question_navigation'=>$request->input('question_navigation'),
           
           'shuffle_question'=>'n',
-    			'exam_review_by_student'=>'n',
+    			// 'exam_review_by_student'=>'n',
 
           'have_grace_time'=>!empty($request->input('have_grace_time'))?$request->input('have_grace_time'):'off',
           'grace_time'=>(!empty($request->input('have_grace_time')) && $request->input('have_grace_time')=='on')?$request->input('grace_time'):null,

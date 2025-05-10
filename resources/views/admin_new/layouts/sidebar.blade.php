@@ -53,7 +53,7 @@
       @endif
 
       <!-- Master Setup -->
-      @if(permissionCheck(['master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_degree_type','master_setup_routine_categories','master_setup_result_formate_header','master_setup_partial_mark_rules','master_setup_course_categories','All Permission']))
+      @if(permissionCheck(['master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_degree_type','master_setup_routine_categories','master_setup_result_formate_header','master_setup_partial_mark_rules','master_setup_course_categories','master_setup_file_format','All Permission']))
       <li class="menu-item {{ Nav::hasSegment(['master-setup','faq_create','faq_edit','master_setupfaq_details'], 2, 'active open') }}">
         <a href="{{route('master_setup.index')}}" class="menu-link">
           <i class="menu-icon tf-icons ti ti-settings"></i>
@@ -121,12 +121,21 @@
 
       <!-- Department -->
       @if(permissionCheck(['department_list','All Permission']))
-      <li class="menu-item {{ Nav::hasSegment('department', 2, 'active open') }}">
-        <a href="{{route('department.index')}}" class="menu-link">
-          <i class="menu-icon tf-icons ti ti-click"></i>
-          <div data-i18n="{{ __('adminstaticword.Department') }}">{{ __('adminstaticword.Department') }}</div>
-        </a>
-      </li>
+        @if(!Request::is('account-management/department/course/*'))
+          <li class="menu-item {{ Nav::hasSegment('department', 2, 'active open') }}">
+            <a href="{{route('department.index')}}" class="menu-link">
+              <i class="menu-icon tf-icons ti ti-click"></i>
+              <div data-i18n="{{ __('adminstaticword.Department') }}">{{ __('adminstaticword.Department') }}</div>
+            </a>
+          </li>
+          @else
+          <li class="menu-item">
+              <a href="{{ route('department.index') }}" class="menu-link">
+                  <i class="menu-icon tf-icons ti ti-click"></i>
+                  <div data-i18n="{{ __('adminstaticword.Department') }}">{{ __('adminstaticword.Department') }}</div>
+              </a>
+          </li>
+        @endif
       @endif
 
       
@@ -741,7 +750,7 @@
       @if(permissionCheck(['reports.teacher_activity_attandance','All Permission']))
 
       <li class="menu-item {{ Nav::isResource('report/teacher-activity') }}">
-          <a href="{{route('reports.teacher_activity_attandance')}}" class="menu-link">
+          <a href="{{route('reports.teacher_activity_course_progress')}}" class="menu-link">
             <div data-i18n="Teacher Activity">Teacher Activity</div>
           </a>
       </li>
@@ -946,6 +955,13 @@
 
         </ul>
       </li>
+      @if(permissionCheck(['under_development','All Permission']))
+        <li class="menu-item {{ Nav::isRoute('reports.class_allotment') }}">
+          <a href="{{route('reports.class_allotment')}}" class="menu-link">
+            <div data-i18n="Class Allotment">Class Allotment</div>
+          </a>
+        </li>
+      @endif
     </ul>
     @endif
   </li>
@@ -1031,6 +1047,36 @@
       </a>
     </li>
   @endforeach
+
+  <!-- sso login -->
+  @if(permissionCheck(['under_development','All Permission']))
+  <li class="menu-item {{ Nav::hasSegment(['development_mode', 'api_configuration'], 1, 'active open') }}">
+    <a href="javascript:void(0);" class="menu-link menu-toggle gap-2">
+      <i class="menu-icon tf-icons ti ti-code"></i>
+      <div data-i18n="Development Mode">Development Mode</div>
+    </a>
+    <ul class="menu-sub">
+        <li class="menu-item {{ Nav::hasSegment(['development_mode'], 1) }}">
+          <a href="{{ route('developmentAppList') }}" class="menu-link">
+            <div data-i18n="App List">App List</div>
+          </a>
+        </li>
+        <li class="menu-item {{ Nav::hasSegment(['api_configuration'], 1) }}">
+          <a href="{{route('development_mode.api_configuration')}}" class="menu-link">
+            <div data-i18n="Api Configuration">Api Configuration</div>
+          </a>
+        </li>        
+      </ul>
+  </li>
+
+  <li class="menu-item">
+    <a href="{{ route('lmssso') }}" class="menu-link" target="_blank">
+      <i class="menu-icon tf-icons ti ti-arrow-up-right"></i>
+      <!-- <div data-i18n="UMS Login">{{$client_info->name}}</div> -->
+      <div data-i18n="UMS Login">Portal</div>
+    </a>
+  </li>
+  @endif
 
   
 </ul>

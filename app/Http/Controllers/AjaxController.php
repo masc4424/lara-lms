@@ -737,6 +737,27 @@ class AjaxController extends Controller
         return \Response::json($this->data);
     }
 
+    public function getQuestionforevaluation(Request $request,$question_id)
+    {
+        $this->data['getquestion'] = QuestionModel::getInfoforevaluation($question_id);
+        $this->data['co_array'] = DB::table('adm_mst_co as co')
+                          ->leftJoin('adm_tran_question_co_tagging as qct','qct.co_id','co.co_id')
+                          ->where('qct.question_id',$question_id)
+                          ->orderBy('co.co_order')
+                          ->select(['qct.question_co_tagging_id','co.co_id','co.co_order'])->groupBy('co.co_order')->get();
+
+        $this->data['btl_array'] = DB::table('adm_mst_blooms_taxonomy_level as btl')
+                          ->leftJoin('adm_tran_question_btl_tagging as qbt','btl.blooms_taxonomy_level_id','qbt.blooms_taxonomy_level_id')
+                          ->where('qbt.question_id',$question_id)
+                          ->orderBy('btl.blooms_taxonomy_level_id')
+                          ->select(['qbt.question_btl_tagging_id','btl.blooms_taxonomy_level_id','btl.name'])->groupBy('btl.blooms_taxonomy_level_id')->get();
+
+
+        $formHtml = view('admin.question.view_question_for_evaluation',$this->data)->render();
+        return \Response::json(['question_txt'=>$formHtml, 'action'=>'']);
+        
+    }
+
     public function viewQuestion(Request $request,$question_id=null)
     {
 
@@ -1032,7 +1053,7 @@ class AjaxController extends Controller
        }
        
        $this->data['blooms_taxonomy_levels'] = DB::table('adm_mst_blooms_taxonomy_level')->where('client_id',Auth::User()->client_id)->get(['blooms_taxonomy_level_id','name']);
-       $this->data['co_list'] = DB::table('adm_mst_co')->where('mst_courses_id',$course->mst_courses_id)->where('client_id',Auth::User()->client_id)->selectRaw('co_id, CONCAT("CO", co_order) as name')->get();
+       $this->data['co_list'] = DB::table('adm_mst_co')->where('mst_courses_id',$course->mst_courses_id)->where('client_id',Auth::User()->client_id)->selectRaw('co_id, CONCAT("CO", co_order) as name,co_order')->get();
 
        $new_qua = view('admin.course.course_stucture_opt', $this->data)->render();
        
@@ -1090,7 +1111,7 @@ class AjaxController extends Controller
        }
        
        $this->data['blooms_taxonomy_levels'] = DB::table('adm_mst_blooms_taxonomy_level')->where('client_id',Auth::User()->client_id)->get(['blooms_taxonomy_level_id','name']);
-       $this->data['co_list'] = DB::table('adm_mst_co')->where('mst_courses_id',$course->mst_courses_id)->where('client_id',Auth::User()->client_id)->get(['co_id','name']);
+       $this->data['co_list'] = DB::table('adm_mst_co')->where('mst_courses_id',$course->mst_courses_id)->where('client_id',Auth::User()->client_id)->get(['co_id','CONCAT("CO", co_order) as name','co_order']);
 
         
         $new_qua = view('admin.course.course_stucture_opt', $this->data)->render();

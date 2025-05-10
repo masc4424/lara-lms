@@ -255,13 +255,18 @@ class ExamScheduleController extends Controller
       }
     } else {
       $this->data['title'] = __('adminstaticword.Schedule');
-      $this->data['terms'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      //$this->data['terms'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      $this->data['terms'] = Terms::getClientTerms();
       $this->data['schedules'] = ExamScheduleModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['schedule_names'] = ExaminationNameModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['award_list'] = AwardModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['degree_types'] = DegreeTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['programs'] = ProgramModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-      $this->data['university_program_list'] = UniversityProgramModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+      $this->data['university_program_list'] = UniversityProgramModel::getClientProgram($parentChildAccount);
+      // dd($parentChildAccount);
+      // dd($this->data['university_program_list']);
+      // dd(Auth::user()->client_id);
       return view(view_admin.'.exam_schedule.create',$this->data);
     }
   }

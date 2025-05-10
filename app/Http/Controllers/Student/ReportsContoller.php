@@ -644,7 +644,7 @@ class ReportsContoller extends Controller
                     FROM `adm_mst_examination_configuration_details` AS p1 
                     JOIN adm_mst_examination_configuration_details AS p2 
                         ON p1.examination_configuration_id = p2.examination_configuration_id
-                    WHERE p1.course_id = 73
+                    WHERE p1.course_id = ".$request->course_id."
                     GROUP BY p2.examination_configuration_details_id
                 ) AS p3
                 GROUP BY p3.examination_configuration_id
@@ -712,7 +712,6 @@ class ReportsContoller extends Controller
                 JOIN users as u 
                     ON u.id = rd.student_id 
                     AND u.user_type = 's'
-                WHERE rd.examination_id = 26
                 GROUP BY rd.student_id, rd.examination_id, rd.assign_exam_student_id, u.fname, u.mname, u.lname
             ) as t1
             JOIN adm_tran_examination as e 
@@ -734,7 +733,12 @@ class ReportsContoller extends Controller
 
         // dd($result_my);
 
-        $this->data['result_my'] = $result_my[0];       
+        if (isset($result_my[0])) {
+            $this->data['result_my'] = $result_my[0];
+        } else {
+            $this->data['result_my'] = null;
+        }
+             
 
         if(count($result) > 0)
         {

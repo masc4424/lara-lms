@@ -17,12 +17,21 @@ use App\OmpAttendanceModel;
 use App\UniversityProgramModel;
 use App\ProgramModel;
 use App\User;
-
+use App\Models\LessonPlan;
 use App\Helpers\ImageHelper;
 use App\OMPRoutineModel;
 use App\Terms;
 use App\Models\ActivityLog;
+use App\Models\RoutineLessonPlanSession;
+use App\Models\LessonPlanCourseSession;
+use App\Models\LessonPlanReason;
+use Illuminate\Support\Facades\Log;
+use App\Models\ExamLessonPlan;
+use App\ClientSettingsValueModel;
+use App\ExaminationResultDetailsModel;
+use Session;
 
+use App\Models\Api\LessonPlanModel;
 
 class MyClassController extends Controller
 {
@@ -87,21 +96,35 @@ class MyClassController extends Controller
             $current_time = str_replace(':','',date("H:i:s"));
             $start_time = str_replace(':','',$row->start_time);
             $end_time = str_replace(':','',$row->end_time);
-        
+            $hasLessonPlan = RoutineLessonPlanSession::where('routine_id', $row->routine_id)->exists();
+
             $btn = '<div class="d-flex align-items-center">';
         
             if ($row->routine_type == 'on') {
                 if (($current_time > $start_time) && ($current_time < $end_time) && $row->date == date('Y-m-d')) {
                     $btn .= '<button href="" class="btn btn-danger p-2 me-2" id="joinMeetingzoom" data-routine_id="' . $row->routine_id . '">Join</button>';
-                    if(permissionCheck(['under_development','All Permission'])) {
-                      $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" href="'.route('teacher.myclass.lessonplan_live', $row->routine_id).'">
+                    if (permissionCheck(['teacher_myclass_lesson_plan', 'All Permission'])) {
+                      // if ($hasLessonPlan) {
+                        $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-20" href="'.route('teacher.myclass.lessonplan_live', $row->routine_id).'">
                                   <i class="ti ti-subtask me-1"></i>
-                              </a>';
+                                </a>';
+                      // } else {
+                      //     $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-20 disable" href="'.route('teacher.myclass.lessonplan_live', $row->routine_id).'">
+                      //               <i class="ti ti-subtask me-1"></i>
+                      //             </a>';
+                      // }
                     }
+                      
+                      
+                    // if(permissionCheck(['under_development','All Permission'])) {
+                    //   $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-20" href="'.route('teacher.myclass.lessonplan_live', $row->routine_id).'">
+                    //               <i class="ti ti-subtask me-1"></i>
+                    //           </a>';
+                    // }
                 } else {
                     $btn .= '<a href="javascript:void(0);" class="btn btn-secondary me-2">Join</a>';
-                    if(permissionCheck(['under_development','All Permission'])) {
-                      $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" href="'.route('teacher.lesson_plan.add_lesson', $row->routine_id).'">
+                    if(permissionCheck(['teacher_myclass_lesson_plan','All Permission'])) {
+                      $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-20" href="'.route('teacher.myclass.lessonplan', $row->routine_id).'">
                                   <i class="ti ti-subtask me-1"></i>
                               </a>';
                     }
@@ -177,11 +200,36 @@ class MyClassController extends Controller
 
                             $btn .= '</div>
                           </div>';
-                          if(permissionCheck(['under_development','All Permission'])) {
-                            $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" href="'.route('teacher.myclass.lessonplan_live', $row->routine_id).'">
-                                  <i class="ti ti-subtask me-1"></i>
-                              </a>';
+
+                          // if(permissionCheck(['under_development','All Permission'])) {
+                          //   if (($current_time > $start_time) && ($current_time < $end_time) && Carbon::parse($row->date)->isToday()) {
+                          //     $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-20" href="'.route('teacher.myclass.lessonplan_live', $row->routine_id).'">
+                          //           <i class="ti ti-subtask me-1"></i>
+                          //       </a>';
+                          //   } else {
+                          //     $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-20" href="'.route('teacher.myclass.lessonplan', $row->routine_id).'">
+                          //           <i class="ti ti-subtask me-1"></i>
+                          //       </a>';
+                          //   }
+                          // }
+                          if(permissionCheck(['teacher_myclass_lesson_plan', 'All Permission'])) {                        
+                            if (($current_time > $start_time) && ($current_time < $end_time) && Carbon::parse($row->date)->isToday()) {
+                              // if ($hasLessonPlan) {
+                                  $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-20" href="' . route('teacher.myclass.lessonplan_live', $row->routine_id) . '">
+                                              <i class="ti ti-subtask me-1"></i>
+                                          </a>';
+                              // } else {
+                              //     $btn .= '<button class="btn btn-sm waves-effect rounded-circle bg-label-secondary d-flex w-20" disabled>
+                              //                 <i class="ti ti-subtask me-1"></i>
+                              //             </button>';
+                              // }
+                            } else {
+                              $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-20" href="'.route('teacher.myclass.lessonplan', $row->routine_id).'">
+                                        <i class="ti ti-subtask me-1"></i>
+                                      </a>';
                             }
+                          }
+                        
             }
         
             $btn .= '</div>';
@@ -516,21 +564,31 @@ class MyClassController extends Controller
             $current_time = str_replace(':','',date("H:i:s"));
             $start_time = str_replace(':','',$row->start_time);
             $end_time = str_replace(':','',$row->end_time);
-            $btn = '<div class="d-inline-block">';
+            $hasLessonPlan = RoutineLessonPlanSession::where('routine_id', $row->routine_id)->exists();
+
+            $btn = '<div class="d-inline-flex gap-1">';
             
             if ($row->routine_type == 'on') {
               if ($row->is_conducted == 'y' && $row->recording != null) {
-                  $btn .= '<a href="' . route("teacher.myclass.completed.play_recording", $row->routine_id) . '" class="btn btn-sm btn-icon text-primary" title="Play Recording">
-                              <i class="fas fa-play-circle fa-2x"></i>
-                           </a>';
-                if(permissionCheck(['under_development','All Permission'])) {
-                  $btn .= '<a class="dropdown-item" href="'.route('teacher.myclass.lessonplan', $row->routine_id).'">
-                           <i class="ti ti-subtask me-1"></i>
-                       </a>';
-                }
+                $btn .= '<a href="' . route("teacher.myclass.completed.play_recording", $row->routine_id) . '" class="btn btn-sm btn-icon text-primary" title="Play Recording">
+                            <i class="fas fa-play-circle fa-2x"></i>
+                          </a>';
+                if (permissionCheck(['teacher_myclass_lesson_plan', 'All Permission'])) {
+                  if ($hasLessonPlan) {
+                    $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-success d-flex w-20" 
+                                href="' . route('teacher.routine.completed_lesson_plan', $row->routine_id) . '" 
+                                >
+                                <i class="ti ti-subtask"></i>
+                              </a>';
+                  } else {
+                      $btn .= '<button class="btn btn-sm waves-effect rounded-circle bg-label-secondary d-flex w-20" disabled>
+                                  <i class="ti ti-subtask"></i>
+                                </button>';
+                  }
+              }
               } elseif ($row->is_conducted == 'y' && $row->recording == null) {
                 $btn .= '<a href="javascript:void(0)" class="btn btn-sm btn-icon text-primary form-open" data-action="'.route('teacher.myclass.completed.upload_recording', $row->routine_id).'" data-title="'.$row->title.'"><i class="fa-solid fa-circle-arrow-up fa-2x"></i></a>';
-                if(permissionCheck(['under_development','All Permission'])) {
+                if(permissionCheck(['teacher_myclass_lesson_plan','All Permission'])) {
                   $btn .= '<a class="dropdown-item" href="'.route('teacher.myclass.lessonplan_live', $row->routine_id).'">
                                   <i class="ti ti-subtask me-1"></i>
                               </a>';
@@ -543,13 +601,20 @@ class MyClassController extends Controller
                 $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
                           <i class="text-primary ti ti-dots-vertical"></i>
                        </a>';
-                if(permissionCheck(['under_development','All Permission'])) {
-     
-                  $btn .='<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" 
-                    href="'.route('teacher.routine.completed_lesson_plan',$row->routine_id).'" 
-                    style="float: right"><i class="ti ti-subtask"></i>
-                  </a>';
-                }
+
+                  if (permissionCheck(['teacher_myclass_lesson_plan', 'All Permission'])) {
+                    if ($hasLessonPlan) {
+                        $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-success d-flex w-20" 
+                                    href="' . route('teacher.routine.completed_lesson_plan', $row->routine_id) . '" 
+                                    >
+                                    <i class="ti ti-subtask"></i>
+                                  </a>';
+                    } else {
+                        $btn .= '<button class="btn btn-sm waves-effect rounded-circle bg-label-secondary d-flex w-20" disabled>
+                                    <i class="ti ti-subtask"></i>
+                                  </button>';
+                    }
+                  }
                   $btn .= '<div class="dropdown-menu dropdown-menu-end m-0">';
                 
                   if ($row->recording != null) {
@@ -565,12 +630,19 @@ class MyClassController extends Controller
                 
                  $btn .= '<span title="Class Not Conducted"><a href="javascript:void(0)" class="border-0 btn btn-sm btn-icon text-secondary disabled" data-title="'.$row->title.'"><i class="fa-solid fa-circle-arrow-up fa-2x"></i></a></span>';
                  
-                 if(permissionCheck(['under_development','All Permission'])) {
-                  $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" 
-                      href="'.route('teacher.routine.completed_lesson_plan',$row->routine_id).'" 
-                      style="float: right"><i class="ti ti-subtask"></i>
-                    </a>';
-                 }
+                  if (permissionCheck(['teacher_myclass_lesson_plan', 'All Permission'])) {
+                    if ($hasLessonPlan) {
+                        $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-success d-flex w-20" 
+                                    href="' . route('teacher.routine.completed_lesson_plan', $row->routine_id) . '" 
+                                    >
+                                    <i class="ti ti-subtask"></i>
+                                  </a>';
+                    } else {
+                        $btn .= '<button class="btn btn-sm waves-effect rounded-circle bg-label-secondary d-flex w-20" disabled>
+                                    <i class="ti ti-subtask"></i>
+                                  </button>';
+                    }
+                  }
 
                   $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
                     <i class="text-primary ti ti-dots-vertical"></i>
@@ -588,11 +660,19 @@ class MyClassController extends Controller
               data-action="'.route("teacher.myclass.scheduled.view_location", array($row->routine_header_id, $row->routine_id)).'?type=completed">
                 <i class="fa-solid fa-location-dot fa-2x"></i>
               </a>';
-              if(permissionCheck(['under_development','All Permission'])) {
-                $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" 
-                              href="'.route('teacher.routine.completed_lesson_plan',$row->routine_id).'" 
-                              style="float: right"><i class="ti ti-subtask"></i>
-                            </a>';
+
+              if (permissionCheck(['teacher_myclass_lesson_plan', 'All Permission'])) {
+                if ($hasLessonPlan) {
+                    $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-success d-flex w-20" 
+                                href="' . route('teacher.routine.completed_lesson_plan', $row->routine_id) . '" 
+                                >
+                                <i class="ti ti-subtask"></i>
+                              </a>';
+                } else {
+                    $btn .= '<button class="btn btn-sm waves-effect rounded-circle bg-label-secondary d-flex w-20" disabled>
+                                <i class="ti ti-subtask"></i>
+                              </button>';
+                }
               }
       
               $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
@@ -695,33 +775,137 @@ class MyClassController extends Controller
     }
     return view(view_teacher.'.myclass.play_recording', $this->data);
   }
-  public function myclass_lessonPlan(Request $request)
+
+  public function myclass_lessonPlan(Request $request, $routine_id)
   {
-    $this->data['title'] = 'My Classes';
+
+    $routines = DB::table('adm_tran_routine')
+    ->select(
+        'routine_id',
+        'routine_header_id',
+        'date',
+        'start_time',
+        'end_time',
+        DB::raw("
+            CASE
+                WHEN NOW() < CONCAT(date, ' ', start_time) THEN 'upcoming'
+                WHEN NOW() BETWEEN CONCAT(date, ' ', start_time) AND CONCAT(date, ' ', end_time) THEN 'ongoing'
+                WHEN NOW() > CONCAT(date, ' ', end_time) THEN 'completed'
+                ELSE 'unknown'
+            END AS status
+        ")
+    )
+    ->where('routine_id',$routine_id)
+    ->first();
+
+    if($routines->status == "completed"){
+      return redirect()->route('teacher.routine.completed_lesson_plan', ['routine_id' => $routine_id]);
+    } else if($routines->status == "ongoing"){
+      return redirect()->route('teacher.myclass.lessonplan_live', ['routine_id' => $routine_id]);
+    } else {   
+
+
+    $routine_details = LessonPlan::getLessonPlansByRoutine($routine_id);
+    $course_id = $routine_details->course_id;
+
+    $this->data['lesson_plans'] = LessonPlan::getLessonPlans($routine_id, $course_id);
+
+    $this->data['title'] = 'Add Lesson Plan';
     $this->data['parent_title'] = __('adminstaticword.Routine');
     $this->data['route_list'] = route('routine.index');
-    return view(view_teacher.'.myclass.myclass_lesson_plan',$this->data); 
-        
-  }
-  public function myclass_addlessonPlan(Request $request)
-  {
-    $this->data['title'] = 'My Classes';
-    $this->data['parent_title'] = __('adminstaticword.Routine');
-    $this->data['route_list'] = route('routine.index');
-    return view(view_teacher.'.myclass.add_lesson',$this->data); 
-        
-  }
-  public function myclass_showModalLessonPlan(Request $request)
-  {
-    $returnHTML = view(view_teacher.'.myclass.add_lesson_view')->render();
-    return response()->json(array('success' => true, 'html'=>$returnHTML) );        
-  }
-  public function myclass_showModalLessonPlan_view(Request $request)
-  {
-    $returnHTML = view(view_teacher.'.myclass.add_lesson_view_details')->render();
-    return response()->json(array('success' => true, 'html'=>$returnHTML) );        
+    $this->data['routine_id'] = $routine_id;
+    $this->data['routine_details'] = $routine_details;
+    $this->data['routine_lesson_plan'] = RoutineLessonPlanSession::where(['client_id' => Auth::user()->client_id,'routine_id' => $routine_id])->count();
+    $this->data['last_reason'] = DB::table('adm_mst_lesson_plan_reason')
+      ->where('routine_lesson_plan_session_id', $this->data['session']->routine_lesson_plan_session_id ?? null)
+      ->where('client_id', Auth::user()->client_id)
+      ->orderBy('created_at', 'desc')
+      ->first();
+    // $this->data['PopQuiz'] = ExamLessonPlan::getPopQuiz($lesson->lesson_plan_id);
+    // $this->data['assesment'] = ExamLessonPlan::getAssesment($lesson->lesson_plan_id);
+
+    if ($this->data['lesson_plans']->count() > 0) {
+      $lesson = $this->data['lesson_plans'][0];
+      $this->data['PopQuiz'] = ExamLessonPlan::getPopQuiz($lesson->lesson_plan_id);
+      $this->data['assesment'] = ExamLessonPlan::getAssesment($lesson->lesson_plan_id);
+      $this->data['PopQuizCount'] = $this->data['PopQuiz']->count();
+      $this->data['assesmentCount'] = $this->data['assesment']->count();
+    } else {
+        $this->data['PopQuiz'] = null;
+        $this->data['assesment'] = null;
+    }
+
+    return view(view_teacher.'.myclass.myclass_lesson_plan',$this->data);  
+
+    }
+  
   }
 
+  public function myclass_addlessonPlan(Request $request, $routine_id)
+  {
+    $routine_details = RoutineModel::join('courses as c', 'c.id', '=', 'adm_tran_routine.course_id')
+      ->join('adm_tran_routine_header as rh', 'rh.routine_header_id', '=', 'adm_tran_routine.routine_header_id')
+      ->where('adm_tran_routine.routine_id', $routine_id)
+      ->select(
+          'adm_tran_routine.*',
+          'c.id as course_id',
+          'c.title as class_name',
+          'rh.routine_type',
+          'c.mst_courses_id',
+          DB::raw('(SELECT COUNT(DISTINCT section_id) FROM adm_tran_routine_header_section WHERE routine_header_id = rh.routine_header_id) as section_count'),
+          DB::raw('(SELECT GROUP_CONCAT(DISTINCT s.name ORDER BY s.name ASC SEPARATOR ", ") 
+                      FROM adm_tran_routine_header_section AS h
+                      JOIN adm_mst_section AS s ON s.section_id = h.section_id
+                      WHERE h.routine_header_id = rh.routine_header_id) as section_names')
+        )
+        ->first();
+
+    if ($routine_details) {
+      $routine_details->mode = $routine_details->routine_type == "on" ? 'Online' : 'Offline';
+    }
+
+    $this->data['lesson_plans'] = LessonPlanModel::getAllLessonPlans(Auth::user()->id, $routine_details->mst_courses_id, $routine_details->course_id);
+
+      // dd($this->data['lesson_plans']);
+
+      if ($request->isMethod('post')) {
+        $request->validate([
+          'teacher_lesson_plan_course_session_id' => 'required',
+        ]);
+
+        $lessonPlanSession = RoutineLessonPlanSession::create([
+          'teacher_lesson_plan_course_session_id' => $request->teacher_lesson_plan_course_session_id,
+          'routine_id' => $routine_id,
+          'client_id' => Auth::user()->client_id,
+          'created_by' => Auth::id(),
+        ]);
+
+        if ($lessonPlanSession) {
+          return redirect()->route('teacher.myclass.lessonplan', ['routine_id' => $routine_id])->with('success', 'Lesson Plan Added Successfully!');
+        } else {
+            return redirect()->back()->with('error', 'Failed to Add Lesson Plan!');
+        }
+      }
+
+      $this->data['title'] = 'My Classes';
+      $this->data['parent_title'] = __('adminstaticword.Routine');
+      $this->data['route_list'] = route('routine.index');
+      $this->data['routine_id'] = $routine_id;
+      $this->data['routine_details'] = $routine_details;
+
+      return view(view_teacher . '.myclass.add_lesson', $this->data);
+  }
+
+  public function myclass_showModalLessonPlan_view(Request $request, $routine_id, $examination_id)
+  {
+    $this->data['routine_id'] = $routine_id;
+    $this->data['examination_id'] = $examination_id;
+
+    $this->data['lesson_details'] = LessonPlan::view_lesson_plan($routine_id, $examination_id);
+
+    $returnHTML = view(view_teacher.'.myclass.add_lesson_view_details', $this->data)->render();
+    return response()->json(array('success' => true, 'html'=>$returnHTML) );        
+  }
 
   public function showMeeting(Request $request)
   {
@@ -734,51 +918,548 @@ class MyClassController extends Controller
       session()->forget(['success', 'sdkKey', 'sdkSecret', 'meetingId', 'passWord', 'userId', 'userName', 'role']);
       return response()->json(['success' => true]);
   }
-  public function myclass_lessonPlan_live(Request $request)
+
+  public function myclass_lessonPlan_live(Request $request, $routine_id)
   {
+    $routine_details = LessonPlan::getLessonPlansByRoutine($routine_id);
+    $course_id = $routine_details->course_id;
+
+    $this->data['lesson_plans'] = LessonPlan::getLessonPlans($routine_id, $course_id);
     $this->data['title'] = 'My Classes';
     $this->data['parent_title'] = __('adminstaticword.Routine');
     $this->data['route_list'] = route('routine.index');
-    return view(view_teacher.'.myclass.myclass_lesson_plan_live',$this->data); 
+    $this->data['routine_id'] = $routine_id;
+    $this->data['routine_details'] = $routine_details;
+    $this->data['routine_lesson_plan'] = $this->data['lesson_plans']->count();
+    $this->data['session'] = RoutineLessonPlanSession::where('client_id', Auth::user()->client_id)->where('routine_id', $routine_id)->first();
+    $this->data['settings'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->first();
+    $this->data['last_reason'] = DB::table('adm_mst_lesson_plan_reason')
+      ->where('routine_lesson_plan_session_id', $this->data['session']->routine_lesson_plan_session_id ?? null)
+      ->where('client_id', Auth::user()->client_id)
+      ->orderBy('created_at', 'desc')
+      ->first();
+
+    if ($this->data['lesson_plans']->count() > 0) {
+      $lesson = $this->data['lesson_plans'][0];
+      $this->data['PopQuiz'] = ExamLessonPlan::getroutinePopQuiz($lesson->lesson_plan_id, $routine_id);
+      $this->data['assesment'] = ExamLessonPlan::getroutineAssesment($lesson->lesson_plan_id, $routine_id);
+      $this->data['PopQuizCount'] = $this->data['PopQuiz']->count();
+      $this->data['assesmentCount'] = $this->data['assesment']->count();
+    } else {
+        $this->data['PopQuiz'] = null;
+        $this->data['assesment'] = null;
+    }
+
+    return view(view_teacher.'.myclass.myclass_lesson_plan_live',$this->data);    
+  }
+
+  public function startQuiz(Request $request, $examination_id, $routine_id)
+  {
+    $this->data['routine_id'] = $routine_id = $request->routine_id;
+    $id = $examination_id;
+    $this->data['exam_id'] = $examination_id;
+    $this->data['parent_title'] = 'My Classes';
+    $this->data['title'] = 'Pop Quiz';
+    $session = RoutineLessonPlanSession::where('routine_id', $routine_id)->first();
+    $routine_lesson_plan_session_id = $session->routine_lesson_plan_session_id;
+    $exam_type = 'q';
+    try {
+      DB::select('CALL lessonplan_routine_assign_teacher_student(?, ?, ?)', [$routine_lesson_plan_session_id, $exam_type, $examination_id]);
+
+      if ($request->ajax()) {
+
+       $t_s_status = DB::table('adm_tran_examination')
+        ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
+        ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
+        ->join('adm_tran_assign_exam_teacher as et', function ($join) {
+            $join->on('et.examination_id', '=', 'adm_tran_examination.examination_id')
+                ->where('et.teacher_id', Auth::User()->id);
+        })
+        ->select(
+            'ec.examination_configuration_id',
+            'adm_tran_examination.examination_id',
+            'adm_tran_examination.name',
+            'adm_tran_examination.start_time as SCHEDULE',
+            'adm_tran_examination.result_process_status',
+            DB::raw('ec.total_marks as marks'),
+            DB::raw('SUM(ec.duration) as duration')
+        )
+        ->groupBy('adm_tran_examination.examination_id')
+        ->having('adm_tran_examination.examination_id', $id);
+
+        // Step 2: Main Query
+        $examinations = DB::table('adm_tran_assign_exam_teacher_student as tc_al')
+          ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'tc_al.assign_exam_student_id')
+          ->join('adm_mst_routine_lesson_plan_session as rlps','rlps.routine_lesson_plan_session_id','aes.routine_lesson_plan_session_id')
+          ->join('adm_tran_routine as r', function($join) use($routine_id){
+            $join->on('rlps.routine_id','r.routine_id')->where('r.routine_id', $routine_id);
+          })
+          ->join('users as u', 'u.id', '=', 'aes.student_id')
+          ->joinSub($t_s_status, 't_s_status', function ($join) {
+              $join->on('t_s_status.examination_id', '=', 'tc_al.examination_id');
+          })
+          ->leftJoin('adm_tran_result_details as rd', 'rd.assign_exam_student_id', '=', 'tc_al.assign_exam_student_id')
+          ->leftJoin('adm_tran_course_student as cs', function ($join) use ($id) {
+            $join->on('cs.user_id', '=', 'aes.student_id')
+              ->where('cs.course_id', $id);
+          })
+          ->select(
+              'tc_al.assign_exam_teacher_student_id',
+              'tc_al.assign_exam_student_id',
+              DB::raw("CONCAT(u.fname, ' ', IF(u.mname, CONCAT(u.mname, ' '), ''), u.lname) as name"),
+              'u.email',
+              'tc_al.paper_checking_status as is_active',
+              DB::raw("'-' as ranking"),
+              't_s_status.marks as total_marks',
+              'aes.end_at',
+              't_s_status.result_process_status',
+              DB::raw("SUM(rd.weightage) as student_marks"),
+              DB::raw("CONCAT(SUM(rd.weightage), '/', t_s_status.marks) as marks")
+          )
+          ->where('tc_al.examination_id', $id)->groupBy('aes.assign_exam_student_id');
+
+          $students = $examinations->get();
+
+        return DataTables::of($students)
+          ->addIndexColumn()
+          ->addColumn('name', function($row){
+              return $row->name;
+            })
+          
+          ->rawColumns(['name'])
+          ->make(true);
+      }
+
+      return view(view_teacher . '.myclass.start_quiz', $this->data);
+
+    } catch (\Exception $e) {
         
+        \Log::error("Error calling stored procedure: " . $e->getMessage());
+        return response()->json(['status' => 'error', 'message' => 'Something went wrong.']);
+    }
   }
 
   public function completed_lesson_plan(Request $request, $routine_id)
   {
+    $routine_details = LessonPlan::getLessonPlansByRoutine($routine_id);
+    
+    $course_id = $routine_details->course_id;
+
+    $this->data['lesson_plans'] = LessonPlan::getLessonPlans($routine_id, $course_id);
+    $this->data['routine_details'] = $routine_details;
+    $this->data['routine_id'] = $routine_id;
+    $this->data['session'] = RoutineLessonPlanSession::where('client_id', Auth::user()->client_id)->where('routine_id', $routine_id)->first();
+    $this->data['settings'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->first();
+    $this->data['routine_lesson_plan'] = $this->data['lesson_plans']->count();
+    $this->data['last_reason'] = DB::table('adm_mst_lesson_plan_reason')
+      ->where('routine_lesson_plan_session_id', $this->data['session']->routine_lesson_plan_session_id ?? null)
+      ->where('client_id', Auth::user()->client_id)
+      ->orderBy('created_at', 'desc')
+      ->first();
+
+    if ($this->data['lesson_plans']->count() > 0) {
+      $lesson = $this->data['lesson_plans'][0];
+      $this->data['PopQuiz'] = ExamLessonPlan::getroutinePopQuiz($lesson->lesson_plan_id, $routine_id);
+      // dd($this->data['PopQuiz']);
+      $this->data['assesment'] = ExamLessonPlan::getroutineAssesment($lesson->lesson_plan_id, $routine_id);
+      $this->data['PopQuizCount'] = $this->data['PopQuiz']->count();
+      $this->data['assesmentCount'] = $this->data['assesment']->count();
+    } else {
+        $this->data['PopQuiz'] = null;
+        $this->data['assesment'] = null;
+    }
+
     $this->data['title'] = 'My Classes';
     $this->data['parent_title'] = __('adminstaticword.Routine');
     $this->data['route_list'] = route('routine.index');
-    $this->data['routine_details'] = RoutineModel::find($routine_id);
-    return view(view_teacher.'.myclass.completed_lesson_plan', $this->data);
+
+    return view(view_teacher . '.myclass.completed_lesson_plan', $this->data);
   }
-  public function endQuiz(Request $request)
+  
+  public function routine_incomplete(Request $request, $routine_id)
   {
-    $formHtml = view(view_teacher . '.myclass.end_quiz')->render();
-    return response()->json(['html' => $formHtml, 'action' => route('teacher.course.end_quiz')]);
+    if ($request->isMethod('post')) {
+      $session = RoutineLessonPlanSession::where('routine_id', $routine_id)->first();
+
+      $rule = [
+        'reason' => 'required'
+      ];
+
+      $validator = Validator::make($request->all(), $rule);
+
+      if ($validator->fails()) {
+          return response()->json(['errors' => $validator->errors()]);
+      } else {
+          DB::beginTransaction();
+          try {
+            $input = [
+              'routine_lesson_plan_session_id' => $session->routine_lesson_plan_session_id,
+              'reason' => $request->input('reason'),
+              'client_id' => Auth::user()->client_id,
+              'created_by' => Auth::id(),
+            ];
+
+            $insertId = LessonPlanReason::insertGetId($input);
+            ActivityLog::create_activity_log('create', 'Routine Incomplete Reason', $insertId);
+
+            $isUpdated = RoutineLessonPlanSession::where('routine_id', $routine_id)->update(['partial_status' => 'p']);
+
+            DB::commit();
+
+            if(request()->ajax()) {
+              return response()->json([
+                'success' => trans('flash.Added', ['module' => __('adminstaticword.Reason')]),
+                'success_details' => trans('flash.AddedSuccessfully', ['title' => $request->reason])
+              ]);
+            }
+            
+            return redirect()->back()->with('success', 'Comment saved successfully!');
+          
+            
+          } catch (Exception $e) {
+              DB::rollback();
+              return \Response::json(['error' => trans('flash.SomethingWentWrong')]);
+            }
+      }
+    } else {
+        $this->data['routine_id'] = $routine_id;
+        $formHtml = view(view_teacher . '.myclass.routine_incomplete', $this->data)->render();
+        return \Response::json([
+          'html' => $formHtml,
+          'action' => route('teacher.myclass.lesson_plan.routine_incomplete', ['routine_id' => $routine_id])
+        ]);
+    } 
   }
-  public function routine_incomplete(Request $request)
+
+  // public function markComplete(Request $request, $routine_id)
+  // {
+  //   $routine_id = $request->routine_id;
+  //   $session = RoutineLessonPlanSession::where('routine_id', $routine_id)->first();
+
+  //   try {
+  //     $session->partial_status = 'c';
+  //     $updated = $session->save();
+
+  //     if ($updated) {
+  //       DB::select('call lessonplan_routine_assign_teacher_student(?)', [$routine_id]);
+  //       return response()->json(['status' => 'success', 'message' => 'Routine marked as complete.']);
+  //     } else {
+  //         return response()->json(['status' => 'error', 'message' => 'Update failed.']);
+  //     }
+
+  //   } catch (\Exception $e) {
+  //       return response()->json(['status' => 'error', 'message' => 'Something went wrong.']);
+  //   }
+  // }
+
+  public function markComplete(Request $request, $routine_id)
   {
-    $formHtml = view(view_teacher . '.myclass.routine_incomplete')->render();
-    return response()->json(['html' => $formHtml, 'action' => route('teacher.course.routine_incomplete')]);
+    $routine_id = $request->routine_id;
+    $session = RoutineLessonPlanSession::where('routine_id', $routine_id)->first();
+
+    try {
+        $updated = LessonPlan::markStatusComplete($routine_id);
+
+
+        if ($updated) {
+          $routine_lesson_plan_session_id = $session->routine_lesson_plan_session_id;
+          $exam_type = 0;
+          $exam_id = 0;
+          $result = DB::select('CALL lessonplan_routine_assign_teacher_student(?, ?, ?)', [$routine_lesson_plan_session_id, $exam_type, $exam_id]);
+
+          return response()->json(['status' => 'success', 'message' => 'Routine marked as complete and teacher-student assigned.']);
+          
+        } else {
+            return response()->json(['status' => 'error', 'message' => 'Update failed.']);
+        }
+    } catch (\Exception $e) {
+        \Log::error("Error calling stored procedure: " . $e->getMessage());
+        return response()->json(['status' => 'error', 'message' => 'Something went wrong.']);
+    }
   }
+
+  public function publish_leaderboard(Request $request, $routine_id)
+  {
+    $routine_id = $request->routine_id;
+    $session = RoutineLessonPlanSession::where('routine_id', $routine_id)->first();
+
+    try {
+      $session->is_leaderboard_publish = 'y';
+      $updated = $session->save();
+
+      if ($updated) {
+        return response()->json(['status' => 'success', 'message' => 'Leaderboard published successfully.']);
+      } else {
+          return response()->json(['status' => 'error', 'message' => 'Published failed.']);
+      }
+    } catch (\Exception $e) {
+        \Log::error("Error calling stored procedure: " . $e->getMessage());
+        return response()->json(['status' => 'error', 'message' => 'Something went wrong.']);
+    }
+  }
+
+  public function allocate_assignment(Request $request, $routine_id)
+  {
+    $routine_id = $request->routine_id;
+    $session = RoutineLessonPlanSession::where('routine_id', $routine_id)->first();
+
+    try {
+      $routine_lesson_plan_session_id = $session->routine_lesson_plan_session_id;
+      $exam_type = 0;
+      $exam_id = 0;
+      $result = DB::select('CALL lessonplan_routine_assign_teacher_student(?, ?, ?)', [$routine_lesson_plan_session_id, $exam_type, $exam_id]);
+
+      return response()->json(['status' => 'success', 'message' => 'Assignment Allocation complete']);
+        
+    } catch (\Exception $e) {
+        \Log::error("Error calling stored procedure: " . $e->getMessage());
+        return response()->json(['status' => 'error', 'message' => 'Something went wrong.']);
+    }
+  }
+
+  public function assignment_result(Request $request, $id, $routine_id)
+  {
+    $routine_details = LessonPlan::getLessonPlansByRoutine($routine_id);
+    $course_id = $routine_details->course_id;
+    
+    $this->data['lesson_plans'] = DB::table('adm_tran_lesson_plan as lp')
+      ->join('adm_tran_teacher_lesson_plan_course_session as cs', 'lp.lesson_plan_id', '=', 'cs.lesson_plan_id')
+      ->join('adm_tran_teacher_lesson_plan_course as tlc', 'cs.teacher_lesson_plan_course_id', '=', 'tlc.teacher_lesson_plan_course_id')
+      ->join('courses as c', 'c.mst_courses_id', '=', 'tlc.mst_courses_id')
+      ->leftJoin('adm_tran_lesson_plan_units as lu', 'lp.lesson_plan_id', '=', 'lu.lesson_plan_id')
+      ->leftJoin('adm_tran_lesson_plan_blooms_taxonomy as bl', 'lp.lesson_plan_id', '=', 'bl.lesson_plan_id')
+      ->join('adm_mst_blooms_taxonomy_level as btl', 'bl.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')
+      ->join('adm_mst_routine_lesson_plan_session as rlps', function ($join) use ($routine_id) {
+          $join->on('rlps.teacher_lesson_plan_course_session_id', '=', 'cs.teacher_lesson_plan_course_session_id')
+              ->where('rlps.routine_id', '=', $routine_id)
+              ->where('rlps.is_active', '=', 'y');
+      })
+      ->where('lp.client_id', Auth::user()->client_id)
+      ->where('c.id', $course_id)
+      ->select(
+          'lp.lesson_plan_id',
+          'lp.module_title',
+          'lp.learning_outcome',
+          'cs.teacher_lesson_plan_course_session_id',
+          'lu.unit_title',
+          'lu.learning_outcome as unit_learning_outcome',
+          'btl.name as blooms_taxonomy_level_name'
+      )
+      ->groupBy('lp.lesson_plan_id', 'lp.module_title', 'cs.teacher_lesson_plan_course_session_id')
+      ->get();
+
+    if ($request->ajax()) 
+    {
+      // Step 1: Subquery for t_s_status
+      $t_s_status = DB::table('adm_tran_examination')
+      ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
+      ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
+      ->join('adm_tran_assign_exam_teacher as et', function ($join) {
+          $join->on('et.examination_id', '=', 'adm_tran_examination.examination_id')
+              ->where('et.teacher_id', Auth::User()->id);
+      })
+      ->select(
+          'ec.examination_configuration_id',
+          'adm_tran_examination.examination_id',
+          'adm_tran_examination.name',
+          'adm_tran_examination.start_time as SCHEDULE',
+          'adm_tran_examination.result_process_status',
+          DB::raw('ec.total_marks as marks'),
+          DB::raw('SUM(ec.duration) as duration')
+      )
+      ->groupBy('adm_tran_examination.examination_id')
+      ->having('adm_tran_examination.examination_id', $id);
+
+      // Step 2: Main Query
+      $examinations = DB::table('adm_tran_assign_exam_teacher_student as tc_al')
+      ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'tc_al.assign_exam_student_id')
+      ->join('users as u', 'u.id', '=', 'aes.student_id')
+      ->joinSub($t_s_status, 't_s_status', function ($join) {
+          $join->on('t_s_status.examination_id', '=', 'tc_al.examination_id');
+      })
+      ->leftJoin('adm_tran_result_details as rd', 'rd.assign_exam_student_id', '=', 'tc_al.assign_exam_student_id')
+      ->leftJoin('adm_tran_course_student as cs', function ($join) use ($id) {
+        $join->on('cs.user_id', '=', 'aes.student_id')
+          ->where('cs.course_id', $id);
+      })
+      ->select(
+          'tc_al.assign_exam_teacher_student_id',
+          'tc_al.assign_exam_student_id',
+          DB::raw("CONCAT(u.fname, ' ', IF(u.mname, CONCAT(u.mname, ' '), ''), u.lname) as name"),
+          'u.email',
+          'tc_al.paper_checking_status as is_active',
+          DB::raw("'-' as ranking"),
+          't_s_status.marks as total_marks',
+          'aes.end_at',
+          't_s_status.result_process_status',
+          DB::raw("SUM(rd.weightage) as student_marks"),
+          DB::raw("CONCAT(SUM(rd.weightage), '/', t_s_status.marks) as marks")
+      )
+      ->where('tc_al.examination_id', $id);
+      $examinations = $examinations->groupBy('tc_al.assign_exam_student_id');
+      $examinations = $examinations->get();
+
+      //dd($examinations);
+
+  
+      return DataTables::of($examinations)
+          ->addIndexColumn()
+          // ->addColumn('action', function($row) {
+          //     if ($row->is_active == 'n') {
+          //         if ($row->end_at) {
+          //             return '<a href="'.route("teacher.assessment", $row->assign_exam_teacher_student_id).'">
+          //                         <button type="button" class="btn rounded-pill btn-warning waves-effect waves-light">View</button>
+          //                     </a>';
+          //         } else {
+          //             return '<span class="badge bg-label-danger">Not submitted</span>';
+          //         }
+          //     } elseif ($row->is_active == 'p') {
+          //         return '<a href="'.route("teacher.assessment", $row->assign_exam_teacher_student_id).'">
+          //                     <button type="button" class="btn rounded-pill btn-primary waves-effect waves-light">Check Now</button>
+          //                 </a>';
+          //     } else {
+          //         return '<a href="'.route("teacher.assessment", $row->assign_exam_teacher_student_id).'">
+          //                     <button type="button" class="btn btn-primary waves-effect waves-light">View Result</button>
+          //                 </a>';
+          //     }
+          // })
+          ->addColumn('name', function($row) {
+              return '<div class="d-flex flex-column">
+                        <span class="emp_name text-truncate">'.$row->name.'</span>
+                        <small class="emp_post text-truncate text-muted">'.$row->email.'</small>
+                      </div>';
+            })
+
+          ->addColumn('is_active', function($row){
+              if($row->is_active == 'n')
+              {
+                if($row->end_at)
+                {
+                  $btn = '<span class="badge bg-label-warning">Unmarked</span>';
+                }
+                else
+                {
+                  $btn = '<span class="badge bg-label-danger">Not Submitted</span>';
+                }
+              }
+              elseif($row->is_active == 'p')
+              {
+                $btn = '<span class="badge bg-label-success">In Progress</span>';
+              }
+              else
+              {
+                $btn = '<span class="badge bg-label-success">Marked</span>';
+              } 
+              return $btn;
+            })
+            ->addColumn('action', function($row){
+              if($row->is_active == 'n')
+              {
+                if($row->end_at)
+                {
+                  $btn = ' <a href="'.route("teacher.assessment",$row->assign_exam_teacher_student_id).'">
+                  <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Mark Now</button>
+                  </a>';
+                }
+                else
+                {
+                  $btn = '<button type="button" class="btn btn-secondary btn-sm waves-effect waves-light">Mark Now</button>';
+                }
+              }
+              elseif($row->is_active == 'p')
+              {
+                $btn = ' <a href="'.route("teacher.assessment",$row->assign_exam_teacher_student_id).'">
+                <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Mark Now</button>
+                </a>';
+              }
+              elseif($row->result_process_status == 'c')
+              {
+                $btn = ' <a href="'.route("teacher.assessment",$row->assign_exam_teacher_student_id).'">
+                <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light">View Result</button>
+              </a>';
+              }
+              else
+              {
+                $btn = ' <a href="'.route("teacher.assessment",$row->assign_exam_teacher_student_id).'">
+                  <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light">Check Again</button>
+                </a>';
+              }
+                
+                return $btn;
+            })
+          ->rawColumns(['name','is_active','action'])
+          ->make(true);
+    } else{
+
+      $this->data['exam_details'] = DB::table('adm_tran_examination as e')
+        ->selectRaw("
+          e.examination_id,
+          e.name,
+          e.start_time,
+          e.end_at,
+          e.status,
+          e.result_publish_type,
+          e.result_process_status,
+          ec.total_marks,
+          
+          COUNT(DISTINCT aes.student_id) AS total_student,
+          COUNT(DISTINCT aes1.student_id) AS total_student_give_exam
+      ")
+      ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
+      ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
+      // ->join('courses as c', 'c.id', '=', 'ecd.course_id')
+      ->join('adm_tran_assign_exam_teacher as aet', 'aet.examination_id', '=', 'e.examination_id')
+      ->join('users', 'users.id', '=', 'aet.teacher_id')
+      ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id', '=', 'e.examination_id')
+      ->leftJoin('adm_tran_assign_exam_student as aes1', function ($join) {
+        $join->on('aes1.examination_id', '=', 'e.examination_id')
+            ->whereNotNull('aes1.start_time');
+      })
+      ->where('e.exam_type', '=', 'a')
+      ->where('aet.teacher_id', '=', Auth::User()->id)
+      ->where('e.client_id', '=', Auth::User()->client_id)
+      ->where('e.examination_id', '=', $id)
+      ->groupBy('e.examination_id')
+      ->first();
+
+      $this->data['result_details'] =  DB::table('adm_tran_assign_exam_teacher_student as aets')->where('aets.examination_id',$id)
+      ->selectRaw('SUM(IF(aets.paper_checking_status = "c", 1, 0)) as total_student_result_publish')
+      ->first();
+
+      $this->data['routine_details'] = $routine_details;
+      $this->data['title'] = 'Assignment Results';
+      $this->data['parent_title'] = __('adminstaticword.Examination');
+      $this->data['route_list'] = route('teacher.myclass.completed.index');
+      $this->data['id'] = $id;
+      $this->data['routine_id'] = $routine_id;
+      $lesson_plan_id = $this->data['lesson_plans']->isNotEmpty() ? $this->data['lesson_plans']->first()->lesson_plan_id : null;
+      $this->data['assesment'] = $lesson_plan_id ? ExamLessonPlan::getAssesment($lesson_plan_id, null)->where('examination_id', $id) : null;
+      
+      return view(view_teacher . '.myclass.assignment_result', $this->data);
+    }
+  }
+
   public function viewResponse(Request $request)
   {
     $formHtml = view(view_teacher . '.myclass.view_response')->render();
     return response()->json(['html' => $formHtml, 'action' => route('teacher.course.view_response')]);
   }
-  public function view_quiz_review(Request $request)
+
+  public function view_quiz_review(Request $request, $routine_id)
   {
     $this->data['title'] = 'My Classes';
     $this->data['parent_title'] = __('adminstaticword.Routine');
     $this->data['route_list'] = route('routine.index');
+    $this->data['routine_id'] = $routine_id;
     return view(view_teacher.'.myclass.view_quiz_review',$this->data); 
-        
   }
-  public function quiz_response(Request $request)
+
+  public function quiz_response(Request $request, $routine_id)
   {
     $this->data['title'] = 'My Classes';
     $this->data['parent_title'] = __('adminstaticword.Routine');
     $this->data['route_list'] = route('routine.index');
+    $this->data['routine_id'] = $routine_id;
     return view(view_teacher.'.myclass.quiz_response',$this->data); 
         
   }
@@ -794,26 +1475,86 @@ class MyClassController extends Controller
     
   }
 
-  public function view_results(Request $request)
+  public function post_quiz_review(Request $request, $routine_lesson_plan_session_id, $examination_lesson_plan_id)
   {
-    $userId = Auth::user()->id;
     
+    $this->data['routine_lesson_plan_session_id'] = $routine_lesson_plan_session_id;
+    $this->data['examination_lesson_plan_id'] = $examination_lesson_plan_id;    
     $this->data['title'] = 'My Classes';
     $this->data['parent_title'] = __('adminstaticword.Routine');
     $this->data['route_list'] = route('routine.index');
-    return view(view_teacher.'.myclass.view_results',$this->data);
-    
+
+    $routineSession = RoutineLessonPlanSession::find($routine_lesson_plan_session_id);
+    $this->data['routine_id'] = $routineSession->routine_id;
+
+    $quizData = LessonPlan::post_quiz_review($routine_lesson_plan_session_id, $examination_lesson_plan_id);
+    // dd($quizData);
+    if(empty($quizData)){
+      return back()->with('error', 'No quiz found for this lesson plan!');
+    }
+
+    $this->data['quiz_details'] = $quizData['details'];
+    // dd($this->data['quiz_details']);
+
+    $this->data['quiz_questions'] = $quizData['question'];
+
+    return view(view_teacher.'.myclass.post_quiz_review', $this->data);
   }
 
-  public function post_quiz_review(Request $request)
+  public function view_results(Request $request, $routine_lesson_plan_session_id, $examination_lesson_plan_id)
   {
-    $userId = Auth::user()->id;
-    
+    $this->data['routine_lesson_plan_session_id'] = $routine_lesson_plan_session_id;
+    $this->data['examination_lesson_plan_id'] = $examination_lesson_plan_id; 
     $this->data['title'] = 'My Classes';
     $this->data['parent_title'] = __('adminstaticword.Routine');
     $this->data['route_list'] = route('routine.index');
-    return view(view_teacher.'.myclass.post_quiz_review',$this->data);
-    
+    $studentData = LessonPlan::view_results($routine_lesson_plan_session_id, $examination_lesson_plan_id);
+    $this->data['details'] = $studentData['details'];
+
+    $search = $request->input('search', '');
+
+    if (!empty($search)) {
+      $this->data['attempted_students'] = array_filter($studentData['attempted_students'], function($student) use ($search) {
+        return stripos($student['user_name'], $search) !== false;
+      });
+        
+      $this->data['not_attempted_students'] = array_filter($studentData['not_attempted_students'], function($student) use ($search) {
+        return stripos($student['user_name'], $search) !== false;
+      });
+    } else {
+        $this->data['attempted_students'] = $studentData['attempted_students'];
+        $this->data['not_attempted_students'] = $studentData['not_attempted_students'];
+    }
+
+    return view(view_teacher.'.myclass.view_results', $this->data);   
   }
-  
+
+  public function deleteroutinelessonplan(Request $request, $id)
+  {
+    if ($request->ajax()) {
+      DB::beginTransaction();
+      try {
+        $routineLessonPlan = DB::table('adm_mst_routine_lesson_plan_session')->where('routine_lesson_plan_session_id', $id)->first();
+        DB::table('adm_mst_routine_lesson_plan_session')->where('routine_lesson_plan_session_id', $routineLessonPlan->routine_lesson_plan_session_id)->delete();
+        ActivityLog::create_activity_log('delete', 'Routine Lesson Plan Mapping', $routineLessonPlan->routine_lesson_plan_session_id);
+        DB::commit();
+        return response()->json([
+          'status' => 'true',
+          'success' => trans('flash.Deleted', ['module' => __('adminstaticword.LessonPlan')]),
+          'success_details' => trans('flash.DeletedSuccessfully', ['title' => __('adminstaticword.LessonPlan')])
+        ]);
+      } catch (Exception $e) {
+          DB::rollback();
+          return response()->json(['status' => 'false','error' => 'Failed to delete Lesson Plan!','message' => $e->getMessage()]);
+      }
+    }
+  }
+
+  public function lessonplan_view(Request $request)
+  {
+    $this->data['title'] = 'My Classes';
+    $this->data['parent_title'] = __('adminstaticword.Routine');
+    $this->data['route_list'] = route('routine.index');
+    return view(view_teacher.'.myclass.lesson_plan_view',$this->data); 
+  }
 }

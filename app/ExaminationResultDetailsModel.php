@@ -448,6 +448,8 @@ FROM
 
 	public Static function prepare_exam_result($examination_id)
 	{
+
+		
 		
 
 		DB::statement("INSERT INTO `adm_tran_result_details`(

@@ -30,6 +30,7 @@ class GradeBookController extends Controller
 {
     public function index(Request $request,$id)
     {
+        
         $client_id = Auth::user()->client_id;
         $user_id = Auth::user()->id;
         $this->data['lest_term_id']=$lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->count() ? Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id : -1;
@@ -39,6 +40,7 @@ class GradeBookController extends Controller
         if(isset($request->percent)){
             $this->data['percent'] = $request->percent;
         } 
+        
 
         $this->data['id'] = $id;
         // dd($this->data['id']);
@@ -51,18 +53,33 @@ class GradeBookController extends Controller
         $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
         $this->data['courses'] = Course::getClientCourse();
         $this->data['sections'] = SectionModel::courseSection($id, $user_id);
-        // dd($this->data['sections']);
+        //dd($this->data['sections'][0]->section_id);
+        if(isset($request->section_id)){
+            $this->data['section_id'] = $section_id = $request->section_id;
+        } else {
+            if(isset($this->data['sections']) && !empty($this->data['sections'])){
+                $this->data['section_id']= $section_id = $this->data['sections'][0]->section_id;
+            } else {
+                $this->data['section_id']= $section_id = null;
+            }
+        }
+
+        
 
         $this->data['header_indexes'] = [];
 
         $this->data['msh_details'] = MarkingSchemeHeader::join('adm_gc_marking_scheme_course as msc','msc.gc_marking_scheme_header_id','adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')->where('msc.course_id', $id)->first();
 
-        $this->data['header_data'] = DB::select('call active_course_grade_book_info('.$id.')');
+        
+
+        $this->data['header_data'] = DB::select('call active_course_grade_book_info('.$id.','.$section_id.')');
         //dd($this->data['header_data']);
         $hdata = collect($this->data['header_data']);
         $this->data['header_indexes'] = $hdata->keys()->toArray();
         //dd($indexes);
-        $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$id.',0)');
+        $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$id.',0,'.$section_id.')');
+
+        //dd($grade_student_data);
         $groupedData = array();
         if(isset($grade_student_data) && !empty($grade_student_data)){
             $dataCollection = collect($grade_student_data);
@@ -89,14 +106,31 @@ class GradeBookController extends Controller
         if(isset($request->percent)){
             $this->data['percent'] = $request->percent;
         } 
+        if(isset($request->section_id)){
+            $this->data['section_id'] = $request->section_id;
+        } 
+
+        $this->data['sections'] = SectionModel::courseSection($cid, $user_id);
+        if(isset($request->section_id)){
+            $this->data['section_id'] = $section_id = $request->section_id;
+        } else {
+            if(isset($this->data['sections']) && !empty($this->data['sections'])){
+                $this->data['section_id'] = $section_id = $this->data['sections'][0]->section_id;
+            } else {
+                $this->data['section_id'] = $section_id = null;
+            }
+        }
+
+        //dd($section_id);
 
         $this->data['msh_details'] = MarkingSchemeHeader::join('adm_gc_marking_scheme_course as msc','msc.gc_marking_scheme_header_id','adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')->where('msc.course_id', $cid)->first();
 
-        $this->data['header_data'] = DB::select('call active_course_grade_book_info('.$cid.')');
+        $this->data['header_data'] = DB::select('call active_course_grade_book_info('.$cid.','.$section_id.')');
         //dd($this->data['header_data']);
         //$grade_student_data = DB::select('call active_course_indi_grade_book_info('.$cid.')');
 
-        $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$cid.',0)');
+        //$grade_student_data = DB::select('call active_course_indi_grade_book_info('.$cid.','.$section_id.',0)');
+        $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$cid.',0,'.$section_id.')');
         $groupedData = array();
         if(isset($grade_student_data) && !empty($grade_student_data)){
             $dataCollection = collect($grade_student_data);
@@ -121,8 +155,7 @@ class GradeBookController extends Controller
         $this->data['programs'] = ProgramModel::getClientProgram();
         $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
         $this->data['courses'] = Course::getClientCourse();
-        $this->data['sections'] = SectionModel::getClientSection();
-        //return view(view_teacher.'.gradebook.index', $this->data);
+        
 
         $this->data['tab_content'] = view(view_teacher.'.course.tabs.edit_gradebook', $this->data)->render();
         return view(view_teacher.'.course.form', $this->data); 
@@ -289,7 +322,7 @@ class GradeBookController extends Controller
                     'credit' => round($item->credit),
                     'description' => $item->description,
                 ];
-            });
+            })->sortByDesc('credit')->values();
             
             $this->data['gradingData'] = $gradingData;
 

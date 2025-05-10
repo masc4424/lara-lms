@@ -35,11 +35,17 @@
     <div class="d-flex gap-3">
       @if(permissionCheck(['under_development','All Permission']))
         <div>
-          <select id="section_id" name="section_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select a section" data-next-url="{{route('ajax.getStudentBySection')}}" data-next-id="student_id">
-            <option value="">Select a section</option>
-            @foreach($sections as $section)
-              <option value="{{$section->section_id}}">{{$section->name}}</option>
-            @endforeach
+          <select id="section_id" name="section_id" class="form-select select2 filter_data" 
+                  data-allow-clear="true" 
+                  data-placeholder="Select a section" 
+                  data-next-url="{{route('ajax.getStudentBySection')}}" 
+                  data-next-id="student_id">
+              <option value="">Select a section</option>
+              @foreach($sections as $section)
+                  <option value="{{$section->section_id}}" {{ $selectedSectionId == $section->section_id ? 'selected' : '' }}>
+                      {{$section->name}}
+                  </option>
+              @endforeach
           </select>
         </div>
       @endif
@@ -96,7 +102,7 @@
   </div>
 </div>
 <div class="d-flex justify-content-end gap-2 mt-4">
-  <a href="" class="btn btn-label-danger">Cancel</a>
+  <a href="{{ route('teacher.custom-marks.assessment', ['cid' => $cid, 'mshid' => $mshid]) }}" class="btn btn-label-danger">Cancel</a>
   @if(permissionCheck(['teacher_custom_marks_update','All Permission']))
     <button type="submit" id="get_students" class="btn btn-primary waves-effect waves-light">Save</button>
   @endif

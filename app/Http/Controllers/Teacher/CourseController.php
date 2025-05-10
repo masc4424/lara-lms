@@ -63,6 +63,7 @@ use App\MediaTypeModel;
 use App\CourseStudentModel;
 use App\Models\PollSettingsModel;
 use App\Models\PollContentModel;
+use App\Models\CourseSurveyHeaderModel;
 use DataTables;
 use Validator;
 use App\UniversityProgramModel;
@@ -84,6 +85,8 @@ class CourseController extends Controller
 
     public function index(Request $request)
     {
+
+
  
       if ($request->ajax()) {
 
@@ -135,14 +138,26 @@ class CourseController extends Controller
                             //   if(permissionCheck(['view_co_po','All Permission'])) {
                               $btn.= '<div class="dropdown-divider"></div><a href="'.route('teacher.course.copo', $row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">View CO-PO</a>';
                             //   }
+                           
+                            if (permissionCheck(['teacher_create_exit_survey','All Permission'])) {
+                                $surveyHeader = CourseSurveyHeaderModel::where('course_id', $row->id)
+                                    ->where('client_id', Auth::User()->client_id)
+                                    ->where('is_active', 'y')
+                                    ->first();
+                                
+                                if ($surveyHeader) {
+                                    $btn .= '<div class="dropdown-divider"></div><a href="'.route('teacher.course.exit_survey_view_response', $surveyHeader->course_survey_header_id).'" class="dropdown-item change-status" data-id="'.$row->id.'">Exit Survey</a>';
+                                } else {
+                                    $btn .= '<div class="dropdown-divider"></div><a href="'.route('teacher.course.exit_survey_create', $row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">Exit Survey</a>';
+                                }
+                            }
 
-                            if(Gate::check('under_develpment')){
                               $btn.= '<div class="dropdown-divider"></div>
                               <form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->title.'" action="'.route("teacher.course.destroy",$row->id).'" method="post">
                               '.csrf_field().'
                               <button type="submit" class="dropdown-item text-danger">Delete</button>
                               </form>';
-                            }
+                     
                           $btn.= '</div>
                           </div>';
                 if (permissionCheck(['teacher_course_list_view_button','All Permission'])) {
@@ -1001,7 +1016,7 @@ class CourseController extends Controller
                       ->where('cs.course_id', $id)
                       ->where('cs.section_id', $sid)
                       ->groupBy('cs.user_id')
-                      ->select(['course_student_id','email','identification_number as roll_no','u.id as student_id','cu.course_id'])
+                      ->select(['course_student_id','email','identification_number as roll_no','u.id as student_id','cu.course_id', 'cs.section_id'])
                       ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS student_name")->get();
                       //dd($students);
           return DataTables::of($students)
@@ -1012,7 +1027,7 @@ class CourseController extends Controller
               $btn = '<div class="d-inline-block">
                     <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                     <div class="dropdown-menu dropdown-menu-end m-0">
-                      <form action="'.route('teacher.course.student_progress', ['cid' => $row->course_id, 'student_id'=>$row->student_id]).'" method="post">
+                      <form action="'.route('teacher.course.student_progress', ['cid' => $row->course_id, 'student_id'=>$row->student_id, 'section_id'=>$row->section_id]).'" method="post">
                       '.csrf_field().'
                       <button type="submit" class="dropdown-item text-primary">View Progress</button>
                       </form>

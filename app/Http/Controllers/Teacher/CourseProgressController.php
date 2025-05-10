@@ -33,7 +33,7 @@ class CourseProgressController extends Controller
    * @return \Illuminate\Http\Response
   */
 
-  public function index(Request $request, $id, $student_id)
+  public function index(Request $request, $id, $student_id, $section_id)
   {
     $this->data['row'] = Course::find($id);
     $this->data['title'] = __('adminstaticword.teacher');
@@ -46,6 +46,7 @@ class CourseProgressController extends Controller
     ->get();
     $this->data['cid'] = $id;
     $this->data['student_id'] = $student_id;
+    $this->data['section_id'] = $section_id;
     $this->data['tab_content'] = view(view_teacher.'.course.tabs.progress', $this->data)->render();
     return view(view_teacher.'.course.form', $this->data);
   }
@@ -65,10 +66,13 @@ class CourseProgressController extends Controller
 
     $student_id = $request->student_id;
     $course_id = $request->course_id;
+    $section_id = $request->section_id;
 
     $result = array();
 
-    $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$course_id.','.$student_id.')');
+    // dd($course_id, $student_id, $section_id);
+
+    $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$course_id.','.$student_id.', '.$section_id . ')');
     //dd($grade_student_data);
     if(isset($grade_student_data) && !empty($grade_student_data)){
 

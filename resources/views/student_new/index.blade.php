@@ -206,9 +206,14 @@ use Carbon\Carbon;
                     @elseif($value->attendence_type == null)
                     @if(($current_time > $start_time) && ($current_time < $end_time) && ($value->routine_type == 'on'))
                       <td>
-
-                        <button class="btn {{ $value->is_conducted == 'y' ? 'btn-primary' : 'btn-secondary disabled' }} waves-effect waves-light " href="" id="joinMeetingZoom" data-routine_id = "{{ $value->routine_id }}" >{{ __('adminstaticword.Joinhere') }}</button>
-
+                        <div class="d-flex gap-2">
+                          <button class="btn {{ $value->is_conducted == 'y' ? 'btn-primary' : 'btn-secondary disabled' }} waves-effect waves-light " href="" id="joinMeetingZoom" data-routine_id = "{{ $value->routine_id }}" >{{ __('adminstaticword.Joinhere') }}</button>
+                          @if($value->hasLessonPlan)
+                            <a class="align-items-center bg-label-primary btn btn-sm d-flex rounded-circle waves-effect" href="{{route('student.routine.pre_lesson_plan', $value->routine_id)}}" style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>
+                          @else
+                            <a class="align-items-center bg-label-secondary btn d-flex rounded-circle waves-effect disabled" style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>     
+                          @endif
+                        </div>
                       </td>
 
                       @elseif(($current_time > $end_time) && ($value->routine_type == 'on') && ($value->is_conducted == 'y'))
@@ -241,7 +246,14 @@ use Carbon\Carbon;
                                   Join Here
                               </a>
                             @else
-                            <span class="btn btn-secondary waves-effect waves-light disabled">{{ __('adminstaticword.JoinNow') }}</span>
+                            <div class="d-flex gap-2">
+                              <span class="btn btn-secondary waves-effect waves-light disabled">{{ __('adminstaticword.JoinNow') }}</span>
+                              @if($value->hasLessonPlan)
+                                <a class="align-items-center bg-label-primary btn btn-sm d-flex rounded-circle waves-effect" href="{{route('student.routine.pre_lesson_plan', $value->routine_id)}}" style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>
+                              @else
+                                <a class="align-items-center bg-label-secondary btn d-flex rounded-circle waves-effect disabled" style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>     
+                              @endif
+                            </div>
                             @endif
 
                           @else
@@ -249,11 +261,19 @@ use Carbon\Carbon;
                           @endif
 
                       @else
+                      <div class="d-flex gap-2">
                         <a class="btn btn-primary waves-effect waves-light form-open" 
                           href="javascript:void(0);"
                           data-action="{{ route('student.myclass.completed.view_location', ['routine_header_id' => $value->routine_header_id, 'routine_id' => $value->routine_id]) }}">
                           {{ __('adminstaticword.View') }} {{ __('adminstaticword.Location') }}
                         </a>
+                        
+                        @if($value->hasLessonPlan)
+                          <a class="align-items-center bg-label-primary btn btn-sm d-flex rounded-circle waves-effect" href="{{route('student.routine.live_lesson_plan', $value->routine_id)}}" style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>
+                        @else
+                          <a class="align-items-center bg-label-secondary btn d-flex rounded-circle waves-effect disabled" style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>     
+                        @endif
+                      </div>
                       @endif
 
 

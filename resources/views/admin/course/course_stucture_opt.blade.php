@@ -33,7 +33,7 @@
 			</label>
 			<select class="form-select select2" id="co_{{$row}}" name="co[{{$row}}][]" data-row="{{$row}}" multiple data-placeholder="No Data Selected">
         @foreach($co_list as $co)
-        <option value="{{$co->co_id}}" >{{$co->name}}</option>
+        <option value="{{$co->co_id}}" >{{'CO'.$co->co_order}}</option>
         @endforeach
 			</select>
 		</div>	

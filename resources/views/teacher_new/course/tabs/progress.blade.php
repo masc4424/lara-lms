@@ -36,6 +36,7 @@
 <script>
   var student_id = "{{$student_id}}";
   var course_id = "{{$cid}}";
+  var section_id = "{{$section_id}}";
   var std_progress_url = "{{route('teacher.course.fetch_student_progress')}}"
 </script>
 <script src='{{asset(theme."assets/page/teacher".$custom_js."?v=".time())}}'></script>

@@ -13,7 +13,7 @@ $(function () {
       },
       columns: [
         {data: 'id', width: '5%'},
-        {data: 'title', name: 'title', width: '15%'},
+        {data: 'title_link', name: 'title_link', width: '15%'},
         {data: 'program_name', name: 'program_name', width: '15%'},
         {data: 'semester_name', name: 'semester_name', width: '10%'},
         {data: 'course_code', name: 'course_code', width: '15%'},

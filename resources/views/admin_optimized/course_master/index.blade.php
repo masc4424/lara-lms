@@ -79,8 +79,11 @@
             <div class="col-md-3 mb-4">
               <select id="course_type" name="course_type" data-allow-clear="true" data-placeholder="All Course Types" class="form-select select2">
                 <option value="">All Course Types</option>
-                <option value="y">Elective Course</option>
-                <option value="n">Major Course</option>
+                <!-- <option value="y">Elective Course</option>
+                <option value="n">Major Course</option> -->
+                @foreach ($course_types as $courseType)
+                    <option value="{{ $courseType->course_type_id }}">{{ $courseType->name }}</option>
+                @endforeach
               </select>
             </div>
             <div class="col-md-3 mb-4">

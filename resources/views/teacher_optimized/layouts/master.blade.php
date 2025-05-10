@@ -306,7 +306,7 @@ use Carbon\Carbon;
                           </div>
                           <div class="flex-grow-1">
                             <span class="fw-medium d-block">{{Auth::User()['full_name']}}</span>
-                            <small class="text-muted">{{session('current_role')}}</small>
+                            <small class="text-muted">{{$lastRoleName}}</small>
                           </div>
                         </div>
                       </a>
@@ -414,6 +414,20 @@ use Carbon\Carbon;
                       </button>
                     </div>
                   </form>
+                </div>
+              </div>
+
+              <div class="modal fade" data-id="quesviewmodal" data-bs-backdrop="static" tabindex="-1" style="display: none;" aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-centered">
+                  <div class="modal-header justify-content-center">
+                    <h5 class="modal-title text-center" id="backDropModalTitle"></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                  </div>
+                  <div class="modal-body">     
+                  </div>
+                  <div class="modal-footer justify-content-center">
+                    
+                  </div>
                 </div>
               </div>
 

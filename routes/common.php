@@ -444,6 +444,10 @@ use App\Course;
 
         Route::any('/todayAddQuestion', 'AjaxController@todayAddQuestion')->name('ajax.todayAddQuestion');
         Route::any('/get-Question/{id}', 'AjaxController@getQuestion')->name('ajax.getQuestion');
+
+        Route::any('/get-Question-for-evaluation/{id}', 'AjaxController@getQuestionforevaluation')->name('ajax.getQuestionforevaluation');
+
+
         Route::any('/viewQuestion/{id}', 'AjaxController@viewQuestion')->name('ajax.viewQuestion');
 
         Route::any('/passageView', 'AjaxController@passageView')->name('ajax.passageView');
@@ -566,7 +570,7 @@ use App\Course;
 
    
 Route::middleware(['is_active', 'auth'])->group(function () {
-    Route::any('/pre-processing-exam/{slug}/{id}', 'OnlineExaminationController@pre_processing_exam')->name('myexams.preprocessing');
+    Route::any('/pre-processing-exam/{slug}/{id}/{custom_param?}', 'OnlineExaminationController@pre_processing_exam')->name('myexams.preprocessing');
     Route::get('/exam-instruction', 'OnlineExaminationController@instruction')->name('myexams.instruction');
     Route::post('/processing-exam', 'OnlineExaminationController@processing_exam')->name('myexams.processing');
     Route::any('/start-exam', 'OnlineExaminationController@start_exam')->name('myexams.start');

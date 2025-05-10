@@ -317,7 +317,7 @@
                             </div>
                             <div class="flex-grow-1">
                               <span class="fw-medium d-block">{{Auth::User()['full_name']}}</span>
-                              <small class="text-muted">{{session('current_role')}}</small>
+                              <small class="text-muted">{{$lastRoleName}}</small>
                             </div>
                           </div>
                         </a>
@@ -359,7 +359,6 @@
                   </li>
                   @if(permissionCheck(['chat_function','All Permission']))
                     <li>
-                    {{-- <a class="dropdown-item" href="{{route('chat')}}"> !--}}
                       <a target="__blank" class="dropdown-item" href="{{route('chat')}}">
                         <i class="menu-icon tf-icons ti ti-messages"></i>
                       </a>

@@ -152,15 +152,14 @@
 @endsection
 
 @section('scripts')
-<script>
-/**
- * App Calendar Events
- */
-'use strict';
+  <script>
+    /**
+     * App Calendar Events
+     */
+    'use strict';
 
-let events = [];
-let holidays = JSON.parse('<?php echo $holidays ?>');
-
-</script>
-<script src='{{asset(theme."assets/page/exam_calendar.js?v=".time())}}'></script>
+    let events = [];
+    let holidays = JSON.parse('<?php echo addslashes($holidays); ?>');  
+  </script>
+  <script src='{{asset(theme."assets/page/exam_calendar.js?v=".time())}}'></script>
 @endsection

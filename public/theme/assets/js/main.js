@@ -1057,13 +1057,13 @@ function initCkeditor(editor,height)
     removeDialogTabs: 'image:Link;image:advanced',
     allowedContent:true,
     image_previewText:CKEDITOR.tools.repeat(' ',1),
-    on :
-    {
-        instanceReady : function( ev )
-        {
-            this.focus();
-        }
-    }
+    // on :
+    // {
+    //     instanceReady : function( ev )
+    //     {
+    //         this.focus();
+    //     }
+    // }
   });
   CKEDITOR.config.coreStyles_subscript = {
     element: 'sub',
@@ -1112,7 +1112,7 @@ function loadDT(table_id, config)
     paging        : config.paging,
     lengthChange  : config.lengthChange,
     searchDelay   : 100,
-    searching     : config.searching,        
+    searching     : false,        
     order         : config.order,
     language      : config.language,
     columns       : config.columns,
@@ -1175,7 +1175,7 @@ function loadStaticDT(table_id, config)
     paging        : config.paging,
     lengthChange  : config.lengthChange,
     searchDelay   : 100,
-    searching     : config.searching,        
+    searching     : false,        
     order         : config.order,
     language      : config.language,
     columnDefs    : config.columnDefs,

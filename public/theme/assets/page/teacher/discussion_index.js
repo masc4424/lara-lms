@@ -397,6 +397,7 @@ $('#search').on('click', function(e) {
     let start_on = $('#start_on').val();
     let end_at = $('#end_at').val();
     let topics = $('#topics').val();
+    document.getElementById("arivooLoader").style.display = "flex";
 
     $.ajax({
         url: url,
@@ -423,9 +424,11 @@ $('#search').on('click', function(e) {
             } else {
                 $('#discussion-container').html(newContent);
             }
+            document.getElementById("arivooLoader").style.display = "none";
         },
         error: function() {
             alert('Something went wrong!');
+            document.getElementById("arivooLoader").style.display = "none";
         }
     });
 });

@@ -80,7 +80,7 @@ class QuestionController extends Controller
           $questions = new QuestionModel;
           $questions = $questions->join('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id');
           $questions = $questions->Join('courses as c','c.id','tqt.courses_id');
-
+          $questions = $questions->leftJoin('adm_mst_question_type as qtype', 'qtype.question_type_id', 'adm_tran_question.question_type_id');
           $questions = $questions->join('adm_trn_course_user as cu',function($join){
             $join->on('cu.course_id','c.id')
             ->where('cu.user_id',Auth::user()->id);
@@ -92,6 +92,8 @@ class QuestionController extends Controller
 
           $questions = $questions->joinSub('select paragraph_contain_id,min(question_id) as min_question_id
           from adm_tran_question where paragraph_contain_id is not null group by paragraph_contain_id','minpgqt','minpgqt.paragraph_contain_id','=','adm_tran_question.paragraph_contain_id','left');
+          $questions = $questions->where('qtype.name', '!=', 'Survey');
+
           if($request->examination_name_id)
           {
             $questions =$questions->where('tqt.examination_name_id',$request->examination_name_id);
@@ -178,7 +180,8 @@ class QuestionController extends Controller
                               $btn .= '<div class="dropdown-divider"></div>';
 
                               if (permissionCheck(['teacher_question_list_delete_button','All Permission'])) {
-                                 $btn .= '<form class="form-delete" id="form_delete_'.$row->question_id.'" data-title="'.str_replace(['<p>', '</p>'], '', $row->question_db).'" action="'.route("teacher.question.delete",$row->question_id).'" method="post">
+                                 $btn .= '<form class="form-delete" id="form_delete_'.$row->question_id.'" data-title="'.e(str_replace(['<p>', '</p>'], '', $row->question_db)).'"
+                                          action="'.route("teacher.question.delete",$row->question_id).'" method="post">
                                             '.csrf_field().'
                                             <button type="submit" class="dropdown-item text-danger">Delete</button>
                                           </form>';
@@ -408,8 +411,8 @@ class QuestionController extends Controller
       'question_type_id'=>'required',
       'question_txt'=>'required',
 
-      ]);
-      if ($validator->fails()) {
+      ],['question_txt.required'=>'Please Enter question']);
+    if ($validator->fails()) {
         if($request->ajax())
         {
           return response()->json([
@@ -565,6 +568,8 @@ class QuestionController extends Controller
         $examination_array = $request->input('examination');
         $question_categories_array = $request->input('question_categories');
         $saveoptData = array();
+        $saveBtlData = array();
+        $saveCOData = array();
         $is_difficalty_level = 0;
         foreach ($courses_id_array as $key => $value) {
 
@@ -594,11 +599,41 @@ class QuestionController extends Controller
           'question_id'=>$insertId,
           'created_by'=>Auth::User()->id,
           ];
+          $btl_array = isset($request->input('btl')[$key]) ? $request->input('btl')[$key] : [];
+          $co_array = isset($request->input('co')[$key]) ? $request->input('co')[$key] : [];
+          foreach($btl_array as $btl)
+          {
+            $saveBtlData[] = array(
+              'blooms_taxonomy_level_id' => $btl,
+              'courses_id' => $value,
+              'question_id' => $insertId,
+              'created_by'=>Auth::User()->id
+            );
+          }
+          foreach($co_array as $co)
+          {
+            $saveCOData[] = array(
+              'co_id' => $co,
+              'courses_id' => $value,
+              'question_id' => $insertId,
+              'created_by'=>Auth::User()->id
+            );
+          } 
         }
         if(!empty($saveoptData))
         {
           $is_difficalty_level = QuestionTaggingModel::insert($saveoptData);
           ActivityLog::create_activity_log('create', 'Question Tagging', '-100');
+        }
+        if(!empty($saveBtlData))
+        {
+          $is_btl_data = DB::table('adm_tran_question_btl_tagging')->insert($saveBtlData);
+          ActivityLog::create_activity_log('create', 'Question Btl Tagging', '-100');
+        }
+        if(!empty($saveCOData))
+        {
+          $is_co_data = DB::table('adm_tran_question_co_tagging')->insert($saveCOData);
+          ActivityLog::create_activity_log('create', 'Question CO Tagging', '-100');
         }
         if($request->input('library_id'))
         {
@@ -612,7 +647,9 @@ class QuestionController extends Controller
           ActivityLog::create_activity_log('create', 'Library Integrate Question', $libraryIntegrateInsertId);
         }
         DB::commit();
-
+        if(checkMailConfiguration('ckeditor_image_upload_as_base64') == 'n') {
+          Utils::question_base64_imageconvert($insertId);
+        }
 
         
         if($request->categories == 'gq')
@@ -719,6 +756,25 @@ class QuestionController extends Controller
 
               $this->data['course_structure_opt'][$key][$key1] = $lavel_option;
           }
+          $courses_id = $value->courses_id;
+          $this->data['btl_array'][$key] = DB::table('adm_mst_blooms_taxonomy_level as btl')
+                          ->leftJoin('adm_tran_question_btl_tagging as qbt',function($join) use ($question_id,$courses_id){
+                            $join->on('btl.blooms_taxonomy_level_id','qbt.blooms_taxonomy_level_id')
+                              ->where('qbt.courses_id',$courses_id)
+                              ->where('qbt.question_id',$question_id);
+                          })
+                          ->orderBy('btl.blooms_taxonomy_level_id')
+                          ->select(['qbt.question_btl_tagging_id','btl.blooms_taxonomy_level_id','btl.name'])->get();
+
+          $this->data['co_array'][$key] = DB::table('adm_mst_co as co')
+                          ->leftJoin('adm_tran_question_co_tagging as qct',function($join) use ($question_id,$courses_id){
+                            $join->on('qct.co_id','co.co_id')
+                              ->where('qct.courses_id',$courses_id)
+                              ->where('qct.question_id',$question_id);
+                          })
+                          ->where('co.mst_courses_id',$course->mst_courses_id)
+                          ->orderBy('co.co_id')
+                          ->select(['qct.question_co_tagging_id','co.co_id','co.co_order'])->get();
       }
 
 
@@ -983,6 +1039,10 @@ class QuestionController extends Controller
        
         //dd($examination_array);
         $saveoptData = array();
+
+        $saveBtlData = array();
+        $saveCOData = array();
+
         $is_difficalty_level = 0;
         foreach ($courses_id_array as $key => $value) {
 
@@ -1012,11 +1072,50 @@ class QuestionController extends Controller
           'question_id'=>$question_id,
           'created_by'=>Auth::User()->id,
           ];
+
+          /* Trancate all previous entered question blooms_taxonomy_level */
+          DB::table('adm_tran_question_btl_tagging')->where('question_id',$question_id)->delete();
+          ActivityLog::create_activity_log('delete', 'Question Btl Tagging', '-100');
+          /* Trancate all previous entered Co */
+          DB::table('adm_tran_question_co_tagging')->where('question_id',$question_id)->delete();
+          ActivityLog::create_activity_log('delete', 'Question CO Tagging', '-100');
+
+          $btl_array = isset($request->input('btl')[$key]) ? $request->input('btl')[$key] : [];
+          $co_array = isset($request->input('co')[$key]) ? $request->input('co')[$key] : [];
+          foreach($btl_array as $btl)
+          {
+            $saveBtlData[] = array(
+              'blooms_taxonomy_level_id' => $btl,
+              'courses_id' => $value,
+              'question_id' => $question_id,
+              'created_by'=>Auth::User()->id
+            );
+          }
+          foreach($co_array as $co)
+          {
+            $saveCOData[] = array(
+              'co_id' => $co,
+              'courses_id' => $value,
+              'question_id' => $question_id,
+              'created_by'=>Auth::User()->id
+            );
+          }
+
         }
         if(!empty($saveoptData))
         {
           $is_difficalty_level = QuestionTaggingModel::insert($saveoptData);
           ActivityLog::create_activity_log('create', 'Question Tagging', '-100');
+        }
+        if(!empty($saveBtlData))
+        {
+          $is_btl_data = DB::table('adm_tran_question_btl_tagging')->insert($saveBtlData);
+          ActivityLog::create_activity_log('create', 'Question Btl Tagging', '-100');
+        }
+        if(!empty($saveCOData))
+        {
+          $is_co_data = DB::table('adm_tran_question_co_tagging')->insert($saveCOData);
+          ActivityLog::create_activity_log('create', 'Question CO Tagging', '-100');
         }
         if($request->input('library_id'))
         {
@@ -1030,7 +1129,9 @@ class QuestionController extends Controller
           ActivityLog::create_activity_log('create', 'Library Integrate Question', $libraryIntegrateInsertId);
         }
         DB::commit();
-
+        if(checkMailConfiguration('ckeditor_image_upload_as_base64') == 'n') {
+          Utils::question_base64_imageconvert($question_id);
+        }
         // if($question_id)
         // {
         //   return response()->json([

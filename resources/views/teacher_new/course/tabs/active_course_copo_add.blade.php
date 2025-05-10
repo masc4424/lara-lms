@@ -29,7 +29,7 @@
         <div class="col-md-12">
           <div class="d-flex align-items-md-start align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
             <div class="wrapper-counter-status">
-              <span class="badge bg-label-primary counter-de fs-6">{{$course_co->name}}</span>
+              <span class="badge bg-label-primary counter-de fs-6">{{'CO'.$course_co->co_order}}</span>
             </div>
             <div class="create-button">
               <a href="javascript:void(0)" class="waves-effect waves-light form-open" data-action="{{route('teacher.course.active_course_copo_edit',[$id, $course_co->co_id])}}" data-title="Edit CO"><i class="ti ti-pencil ti-xs"></i></a>

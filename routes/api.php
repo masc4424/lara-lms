@@ -29,7 +29,16 @@ Route::prefix('arivoo')->group(function (){
 	Route::post('getAppVersion','Api\Auth\LoginController@getAppVersion');
 
 	/* Microsoft Authendication */
+  Route::post('preMSLoginInfo', 'Api\Auth\MicrosoftAuthController@preMSLoginInfo');
 	Route::post('mslogin', 'Api\Auth\MicrosoftAuthController@mslogin');
+
+  /* Google Authendication */
+  Route::post('preGoogleLoginInfo', 'Api\Auth\GoogleAuthController@preGoogleLoginInfo');
+	Route::post('googlelogin', 'Api\Auth\GoogleAuthController@googlelogin');
+
+  /* Apple Authendication */
+  Route::post('preAppleLoginInfo', 'Api\Auth\AppleAuthController@preAppleLoginInfo');
+	Route::post('applelogin', 'Api\Auth\AppleAuthController@applelogin');
 
 	Route::group(['middleware' => ['oauth:api']], function (){
 		/* Spash Screen */
@@ -64,11 +73,14 @@ Route::prefix('arivoo')->group(function (){
 
 		/* Lesson Plan */
 		Route::get('getAllLessonPlans','Api\LessonplanController@getAllLessonPlans');
+    Route::get('getLessonPlansByClass','Api\LessonplanController@getLessonPlansByClass');
 		Route::post('addLessonPlan','Api\LessonplanController@addLessonPlan');
 		Route::post('removeLessonPlan','Api\LessonplanController@removeLessonPlan');
 		Route::post('markCompleteLessonPlan','Api\LessonplanController@markCompleteLessonPlan');
 		Route::post('markIncompleteLessonPlan','Api\LessonplanController@markIncompleteLessonPlan');
-		Route::get('startLessonQuiz','Api\LessonplanController@startLessonQuiz');
+		Route::get('getLessonPlanExamDetails','Api\LessonplanController@getLessonPlanExamDetails');
+    Route::post('startLessonQuizOrAssignment','Api\LessonplanController@startLessonQuizOrAssignment');
+    Route::get('getLessonPlanExamStudents','Api\LessonplanController@getLessonPlanExamStudents');
 
     /* Poll & Servey */
     Route::get('getPoll','Api\PollController@getPoll');
@@ -83,6 +95,7 @@ Route::prefix('arivoo')->group(function (){
 		Route::post('saveExamAnswered','Api\ExaminationController@saveExamAnswered');
 		Route::post('saveExamAnsweredFile','Api\ExaminationController@saveExamAnsweredFile');
 		Route::get('getExaminationResult','Api\ExaminationController@getExaminationResult');
+    Route::get('getQuizQuestionAnswer','Api\ExaminationController@getQuizQuestionAnswer');
 
 		/* Report API */
 		Route::post('getExaminationReport','Api\ReportController@getExaminationReport');
@@ -154,6 +167,21 @@ Route::prefix('arivoo-testguard')->group(function (){
     /* Submit Result and Save */
     Route::post('saveExamAnswered','TestGuardApi\ExaminationController@saveExamAnswered');
     
+  });
+});
+
+Route::prefix('arivoo-app')->group(function () {
+  Route::group(['middleware' => ['check.client.secret:api']], function (){
+    Route::get('checkAppConfiguration', 'RestApi\BaseController@checkAppConfiguration');
+		//SSO Login
+		Route::get('lmsssoTokenValidation', 'RestApi\SsoLoginRestController@lmsssoTokenValidation');
+    //Internal Calling API
+    Route::post('syncUserDataToCentralDomain', 'RestApi\UserController@syncUserDataToCentralDomain');
+		Route::post('user/createStaff', 'RestApi\UserController@createStaff');
+		Route::post('user/createStudent', 'RestApi\StudentController@createStudent');
+
+    /*Routine*/
+    Route::post('createRoutine', 'RestApi\RoutineController@createRoutine');
   });
 });
 

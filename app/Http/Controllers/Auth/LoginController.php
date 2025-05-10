@@ -17,6 +17,7 @@ use Illuminate\Http\Request;
 use App\ClientModel;
 
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Hash;
 
 
 class LoginController extends Controller
@@ -224,8 +225,8 @@ class LoginController extends Controller
         $auth = User::where('email', $request->input('email'))->first();
     
         // ✅ User must exist and password must be valid
-        if (!$auth || !Auth::attempt($credentials)) {
-            return response()->json(['error' => 'Unauthorized'], 401);
+        if (!$auth || !Hash::check($request->input('password'), $auth->password)) {
+            return response()->json(['error' => 'Incorrect password. Please try again.'], 401);
         }
     
         // ✅ Fetch client domain only after authentication
@@ -242,6 +243,7 @@ class LoginController extends Controller
         
         // ✅ If the domain matches, redirect to the dashboard
         if ($request->getSchemeAndHttpHost() == $client_domain) {
+            Auth::login($auth);
             return response()->json([
                 'success' => 'Login Successful',
                 'redirect_url' => $client_domain . '/dashboard'

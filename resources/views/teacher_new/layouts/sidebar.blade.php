@@ -8,7 +8,7 @@
   </li>
 
   @if(permissionCheck(['course_master_list','All Permission']))
-  <li class="menu-item {{ Nav::isRoute(['teacher.course.index','teacher.course.content','teacher.course.projects','teacher.course.projects.create','teacher.course.project_submissions', 'teacher.course.student', 'teacher.course.student_progress', 'teacher.course.copo', 'teacher.course.quizzes', 'teacher.course.assignment', 'teacher.course.announcement', 'teacher.course.evaluation_marking', 'teacher.gradebook.index', 'teacher.course.page', 'teacher.settings_course_import_export']) }}">
+  <li class="menu-item {{ Nav::isRoute(['teacher.course.index','teacher.course.content','teacher.course.projects','teacher.course.projects.create','teacher.course.project_submissions', 'teacher.course.student', 'teacher.course.student_progress', 'teacher.course.copo', 'teacher.course.quizzes', 'teacher.course.assignment', 'teacher.course.announcement', 'teacher.course.evaluation_marking', 'teacher.gradebook.index', 'teacher.course.page', 'teacher.settings_course_import_export', 'teacher.course.lesson_plan']) }}">
     <a href="{{route('teacher.course.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-book" aria-hidden="true"></i>
       <div data-i18n="{{  __('adminstaticword.Course') }}">{{ __('adminstaticword.Course') }}</div>
@@ -24,9 +24,9 @@
     </a>
   </li>
   @endif
-  @if(permissionCheck(['under_development','All Permission'])) 
 
-  <li class="menu-item {{ Nav::isRoute('teacher.lesson_plan.index') }}">
+  @if(permissionCheck(['lesson_plan_list','All Permission'])) 
+  <li class="menu-item {{ Nav::hasSegment(['lesson-plan'], 2, 'active open') }}">
     <a href="{{route('teacher.lesson_plan.index')}}" class="menu-link">
         <i class="menu-icon tf-icons ti ti-subtask" aria-hidden="true"></i>
         <div data-i18n="Lession Plan">Lesson Plan</div>
@@ -34,7 +34,7 @@
   </li>
   @endif
 
-  <li class="menu-item {{ Nav::isRoute(['teacher.myclass.scheduled.index', 'teacher.myclass.completed.index', 'teacher.myclass.scheduled.attendance'], 0, 'active') }}">
+  <li class="menu-item {{ Nav::isRoute(['teacher.myclass.scheduled.index', 'teacher.myclass.completed.index', 'teacher.myclass.scheduled.attendance', 'teacher.myclass.lessonplan', 'teacher.lesson_plan.add_lesson', 'teacher.routine.completed_lesson_plan', 'teacher.myclass.lessonplan_live', 'teacher.routine.post_quiz_review', 'teacher.myclass.lesson_plan.startQuiz', 'teacher.routine.view_results', 'teacher.myclass.completed.assignment_result'], 0, 'active') }}">
     <a href="{{route('teacher.myclass.scheduled.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-video" aria-hidden="true"></i>
       <div data-i18n="{{  __('adminstaticword.myclass') }}">{{ __('adminstaticword.myclass') }}</div>
@@ -43,7 +43,7 @@
 
   @if(permissionCheck(['question.index','exam_management','All Permission']))
   <!-- User -->
-  <li class="menu-item {{ Nav::hasSegment(['question','exam_template','examination','exam_setup'], 2, 'active open') }}">
+  <li class="menu-item {{ Nav::hasSegment(['question','exam_template','examination','exam_setup'], 2, 'active open') }}  {{ Nav::isResource('check-individual-paper/e') ? 'active open' : '' }}  {{ Nav::isResource('check-bulk-papers/e') ? 'active open' : '' }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-clipboard-list"></i>
       <div data-i18n="{{ __('adminstaticword.Examinations') }}">{{ __('adminstaticword.Examinations') }}</div>
@@ -59,7 +59,7 @@
 
     {{-- @if(permissionCheck(['exam_management','All Permission'])) --}}
     @if(permissionCheck(['question.index','exam_management','All Permission']))
-      <li class="menu-item {{ Nav::isRoute('teacher.examination.index') }} {{ Nav::isRoute('teacher.examination.student_summary') }} {{ Nav::isRoute('teacher.assessment') }}">
+      <li class="menu-item {{ Nav::isRoute('teacher.examination.index') }} {{ Nav::isRoute('teacher.examination.student_summary') }} {{ Nav::isRoute('teacher.assessment') }}  {{ Nav::isResource('check-individual-paper/e') }} {{ Nav::isResource('check-bulk-papers/e') }}">
         <a href="{{route('teacher.examination.index')}}" class="menu-link">
           <i class="menu-icon tf-icons ti ti-clipboard-check" aria-hidden="true"></i>
           <div data-i18n="{{ __('adminstaticword.Examination') }}">{{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }}</div>
@@ -77,7 +77,7 @@
   @endif
 
   @if(permissionCheck(['marksheet_list','All Permission']))
-    <li class="menu-item {{ Nav::isRoute(['teacher.grading-certificate.marksheet.index','teacher.custom-marks.assessment', 'teacher.custom-marks.assesment_student']) }}">
+    <li class="menu-item {{ Nav::isRoute(['teacher.grading-certificate.marksheet.index']) }}">
       <a href="{{route('teacher.grading-certificate.marksheet.index')}}" class="menu-link">
         <i class="menu-icon tf-icons ti ti-notes"></i>
         <div data-i18n="Semester Grade Card">Semester Grade Card</div>
@@ -85,7 +85,7 @@
     </li>
   @endif
 
-  <li class="menu-item {{ Nav::hasSegment('assignments', 2, 'active open') }}">
+  <li class="menu-item {{ Nav::hasSegment('assignments', 2, 'active open') }} {{ Nav::isResource('check-individual-paper/a') }}  {{ Nav::isResource('check-bulk-papers/a') }}">
     <a href="{{route('teacher.assignments')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-writing" aria-hidden="true"></i>
       <div data-i18n="{{__('adminstaticword.Assignments') }}">{{__('adminstaticword.Assignments') }}</div>
@@ -110,12 +110,14 @@
   </li>
   @endif
 
+  @if(permissionCheck(['teacher_program_admission_list','All Permission']))
   <li class="menu-item {{ Nav::isRoute('teacher.programadmission.index') || Nav::isRoute('teacher.programadmission.create') || Nav::isRoute('teacher.programadmission.edit') ? 'active' : '' }}">
     <a href="{{ route('teacher.programadmission.index') }}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-school" aria-hidden="true"></i>
       <div data-i18n="{{ __('adminstaticword.programadmission') }}">{{ __('adminstaticword.programadmission') }}</div>
     </a>
   </li>
+  @endif
 
 
 
@@ -136,7 +138,7 @@
       <div data-i18n="Reports & Analytics">Reports & Analytics</div>
     </a>
     <ul class="menu-sub">
-      <li class="menu-item {{ Nav::isRoute('teacher.reports.course_activity') }}">
+      <li class="menu-item {{ Nav::isRoute(['teacher.reports.course_activity', 'teacher.reports.lesson_plan']) }}">
         <a href="{{route('teacher.reports.course_activity')}}" class="menu-link">
           <div data-i18n="{{ __('adminstaticword.CourseActivity') }}">{{ __('adminstaticword.CourseActivity') }}</div>
         </a>

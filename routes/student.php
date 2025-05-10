@@ -71,6 +71,12 @@ Route::middleware(['is_active', 'auth'])->group(function () {
         Route::any('/{id}','CourseContentController@content')->name('student.course.content')->where('id', '[0-9]+');
         Route::any('view/{id}/{content_session_id}','CourseContentController@view_content')->name('student.course.view_content');
       });
+
+      Route::any('/survey_exam/{id}','ExitSurveyController@survey_exam')->name('student.course.survey_exam');
+
+      Route::any('/exit_survey/{id}','ExitSurveyController@exit_survey')->name('student.course.exit_survey');
+      Route::any('/exit_survey_complete/{id}','ExitSurveyController@exit_survey_complete')->name('student.course.exit_survey_complete');
+
       Route::prefix('discussions')->group(function (){
         Route::any('/{id}','CourseDiscussionController@discussions')->name('student.course.discussions')->where('id', '[0-9]+');
         Route::any('/create/{id}','CourseDiscussionController@create_discussion')->name('student.course.create_discussion');
@@ -144,10 +150,6 @@ Route::middleware(['is_active', 'auth'])->group(function () {
       Route::any('/', 'RoutineContoller@index')->name('student.routine.index');
       Route::any('/fetch-events', 'RoutineContoller@fetch_events')->name('student.routine.fetch_events');
       Route::any('/join-online-class/{routine_id}', 'RoutineContoller@join_online_class')->name('student.routine.join_online_class');
-      Route::any('/live-lesson-plan/{routine_id}', 'RoutineContoller@live_lesson_plan')->name('student.routine.live_lesson_plan');
-      Route::any('/pre-lesson-plan/{routine_id}', 'RoutineContoller@pre_lesson_plan')->name('student.routine.pre_lesson_plan');
-      Route::any('/completed-lesson-plan/{routine_id}', 'RoutineContoller@completed_lesson_plan')->name('student.routine.completed_lesson_plan');
-      Route::any('/view-leaderboard', 'RoutineContoller@view_leaderboard')->name('student.routine.view_leaderboard');
     });
     /*//////////////////// Poll //////////////////////*/
     Route::prefix('poll')->group(function (){
@@ -187,6 +189,10 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::get('/get-meeting-details','MyClassController@getMeetingDetails')->name('student.myclass.getMeetingDetails');
     Route::get('/clear-zoom-session', 'MyClassController@clearZoomSession')->name('student.myclass.zoom.session');
 
+    Route::any('/live-lesson-plan/{routine_id}', 'MyClassController@live_lesson_plan')->name('student.routine.live_lesson_plan');
+    Route::any('/pre-lesson-plan/{routine_id}', 'MyClassController@pre_lesson_plan')->name('student.routine.pre_lesson_plan');
+    Route::any('/completed-lesson-plan/{routine_id}', 'MyClassController@completed_lesson_plan')->name('student.routine.completed_lesson_plan');
+    Route::any('/view-leaderboard/{course_id}/{tlpcs_id}', 'MyClassController@view_leaderboard')->name('student.routine.view_leaderboard');
 	});
 
   // ============== Marksheet =================

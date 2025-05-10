@@ -72,7 +72,8 @@ class RoutineModel extends Model
         }
         
 
-        $result = $result->where('adm_tran_routine.user_id', '=', $user_id) // Replace 4347 with the dynamic user ID if needed
+        $result = $result->where('adm_tran_routine.user_id', '=', $user_id)
+                         ->where('rh.is_deleted','n') // Replace 4347 with the dynamic user ID if needed
         ->select(
             'adm_tran_routine.*',
             'c.title',
@@ -178,7 +179,7 @@ class RoutineModel extends Model
             {
                $result = $result->whereRaw("NOW() > STR_TO_DATE(CONCAT(adm_tran_routine.date, ' ', adm_tran_routine.end_time), '%Y-%m-%d %H:%i:%s')");                
             }
-
+            $result = $result->where('rh.is_deleted','n');
             $result = $result->select(
                 'adm_tran_routine.*',
                 'c.title',
@@ -255,6 +256,29 @@ class RoutineModel extends Model
         }
 
         return $query->get();
+    }
+
+    public static function getLessonplan($routine_id=null)
+    {
+        $routine_details = RoutineModel::join('courses as c', 'c.id', '=', 'adm_tran_routine.course_id')
+        ->join('adm_tran_routine_header as rh', 'rh.routine_header_id', '=', 'adm_tran_routine.routine_header_id')
+        ->where('adm_tran_routine.routine_id', $routine_id)
+        ->select(
+            'adm_tran_routine.*',
+            'c.id as course_id',
+            'c.title as class_name',
+            'rh.routine_type',
+            DB::raw('(SELECT COUNT(DISTINCT section_id) FROM adm_tran_routine_header_section WHERE routine_header_id = rh.routine_header_id) as section_count'),
+            DB::raw('(SELECT GROUP_CONCAT(DISTINCT s.name ORDER BY s.name ASC SEPARATOR ", ") 
+                        FROM adm_tran_routine_header_section AS h
+                        JOIN adm_mst_section AS s ON s.section_id = h.section_id
+                        WHERE h.routine_header_id = rh.routine_header_id) as section_names')
+          )
+          ->first();
+        
+        if ($routine_details) {
+          $routine_details->mode = $routine_details->routine_type == "on" ? 'Online' : 'Offline';
+        }
     }
 
 

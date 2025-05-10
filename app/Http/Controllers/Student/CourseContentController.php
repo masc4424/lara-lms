@@ -29,13 +29,39 @@ class CourseContentController extends Controller
 
     $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
      
-    $course = Course::find($id);
+    // $course = Course::find($id);
+    $course = Course::select('courses.*', 'elps.start_time', 'elps.end_time')
+      ->leftJoin('adm_tran_course_survey_header as chs', 'chs.course_id', 'courses.id')
+      ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', 'elps.course_survey_header_id', 'chs.course_survey_header_id')
+      ->where('courses.id', $id)
+      ->first();
+    // dd($course);
     $section_id = NULL;
     if($course->contain_seperation == 'n' && DB::table('adm_tran_course_student')->where('course_id', $id)->where('user_id', $userId)->exists())
     {
       $section_id = DB::table('adm_tran_course_student')->where('course_id', $id)->where('user_id', $userId)->first()->section_id;
     }
-    $this->data['row'] = Course::find($id);
+    $this->data['show_exit_survey'] = false;
+    $this->data['days_remaining'] = 0;
+    
+    if (!empty($course->end_time)) {
+        $endDate = Carbon::parse($course->end_time);
+        $now = Carbon::now();
+        
+        if ($now->lt($endDate)) {
+            $this->data['show_exit_survey'] = true;
+            $this->data['days_remaining'] = $now->diffInDays($endDate);
+        }
+    }
+    $startTime = null;
+    if (!empty($course->start_time)) {
+        $startTime = Carbon::parse($course->start_time)->timezone(config('app.timezone'))->format('Y-m-d H:i:s');
+    }
+    $this->data['course_start_time'] = $startTime;
+
+    
+   
+    $this->data['row'] = $course;
     $this->data['title'] = __('adminstaticword.Contents');
 
     //Get All Course Structure By Course ID and Section ID (When course.contain_seperation = 'n')

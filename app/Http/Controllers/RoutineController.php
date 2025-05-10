@@ -246,6 +246,16 @@ class RoutineController extends Controller
         $validator->errors()->add('OMP', 'OMP details Missing');
         });
       }
+      // CUSTOM VALIDATION: Prevent crossing to next day
+      $startTime = Carbon::parse($request->input('begin_at'));
+      $duration = intval($request->input('duration'));
+      $endTime = $startTime->copy()->addMinutes($duration);
+
+      if ($endTime->day != $startTime->day) {
+          $validator->after(function ($validator) {
+              $validator->errors()->add('time', 'Routine cannot end on the next day. Please adjust the time or duration.');
+          });
+      }
       if($validator->fails()) {
         return back()->withErrors($validator)->withInput();
       }
