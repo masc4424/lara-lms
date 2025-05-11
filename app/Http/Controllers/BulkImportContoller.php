@@ -2792,13 +2792,43 @@ class BulkImportContoller extends Controller
           $this->data['title'] = 'Course Student Configuration';
         }
         else if($slug == 'course_criteria'){
-          $this->data['title'] = 'Course Criteria  Configuration';
+          $this->data['title'] = 'Course Criteria Configuration';
         }
         else if($slug == 'student_profile_image'){
-          $this->data['title'] = 'Student Profile Image  Configuration';
+          $this->data['title'] = 'Student Profile Image Configuration';
+        }
+        else if($slug == 'routine_categories'){
+          $this->data['title'] = 'Routine Category Configuration';
+        }
+        else if($slug == 'holiday_type'){
+          $this->data['title'] = 'Holiday Type Configuration';
+        }
+        else if($slug == 'semester_nature'){
+          $this->data['title'] = 'Term Nature Configuration';
+        }
+        else if($slug == 'award'){
+          $this->data['title'] = 'Level Of Study Configuration';
+        }
+        else if($slug == 'course_category'){
+          $this->data['title'] = 'Course Category Configuration';
+        }
+        else if($slug == 'degree_type'){
+          $this->data['title'] = 'Degree Type Configuration';
+        }
+        else if($slug == 'course_type'){
+          $this->data['title'] = 'Course Type Configuration';
+        }
+        else if($slug == 'grading_scheme'){
+          $this->data['title'] = 'Grading Scheme Configuration';
+        }
+        else if($slug == 'question_categories'){
+          $this->data['title'] = 'Question Categories Configuration';
+        }
+        else if($slug == 'question_difficulty'){
+          $this->data['title'] = 'Question Difficulty Configuration';
         }
         else {
-            $this->data['title'] = ucfirst(trans($slug)) . ' Configuration';
+          $this->data['title'] = ucfirst(trans($slug)) . ' Configuration';
         }
         $this->data['route_list'] = route('bulkimport.index');
         $this->data['is_student'] = true;
