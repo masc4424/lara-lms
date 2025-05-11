@@ -215,6 +215,14 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
                 'c2' => trim($row['erp_id'])
             ]);
         }
+        else if($per_info->module_name == 'holiday_type')
+        {  
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['name']),
+                'c2' => trim($row['erp_id'])
+            ]);
+        }
         else if($per_info->module_name == 'course_master')
         {
 
@@ -791,6 +799,15 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
             return new Bulkimportdetail([
                 'bulk_import_header_id'=>$bulk_import_header_id,
                 'c1' => trim($row['semester_nature_id']),
+                'c2' => trim($row['name']),
+                'c3' => trim($row['erp_id'])
+            ]);
+        }
+        else if($per_info->module_name == 'holiday_type_bulk_data_modify')
+        {
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['holy_type_id']),
                 'c2' => trim($row['name']),
                 'c3' => trim($row['erp_id'])
             ]);

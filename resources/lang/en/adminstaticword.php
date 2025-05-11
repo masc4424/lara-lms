@@ -1574,4 +1574,8 @@ return [
     'ShowFilessemester_nature' => 'Show Files Term Nature',
     'ShowFilessemester_nature_bulk_data_modify' => 'Show Files Term Nature Bulk Data Modify',
     'semester_nature_bulk_data_modify' => 'Term Nature Bulk Data Modify',
+    'holiday_type' => 'Holiday Type',
+    'ShowFilesholiday_type' => 'Show Files Holiday Type',
+    'ShowFilesholiday_type_bulk_data_modify' => 'Show Files Holiday Type Bulk Data Modify',
+    'holiday_type_bulk_data_modify' => 'Holiday Type Bulk Data Modify',
 ];
