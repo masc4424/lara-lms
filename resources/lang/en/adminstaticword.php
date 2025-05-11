@@ -1578,4 +1578,8 @@ return [
     'ShowFilesholiday_type' => 'Show Files Holiday Type',
     'ShowFilesholiday_type_bulk_data_modify' => 'Show Files Holiday Type Bulk Data Modify',
     'holiday_type_bulk_data_modify' => 'Holiday Type Bulk Data Modify',
+    'routine_categories' => 'Routine Categories',
+    'ShowFilesroutine_categories' => 'Show Files Routine Categories',
+    'ShowFilesroutine_categories_bulk_data_modify' => 'Show Files Routine Categories Bulk Data Modify',
+    'routine_categories_bulk_data_modify' => 'Routine Categories Bulk Data Modify',
 ];
