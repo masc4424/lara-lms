@@ -1582,4 +1582,8 @@ return [
     'ShowFilesroutine_categories' => 'Show Files Routine Categories',
     'ShowFilesroutine_categories_bulk_data_modify' => 'Show Files Routine Categories Bulk Data Modify',
     'routine_categories_bulk_data_modify' => 'Routine Categories Bulk Data Modify',
+    'camera' => 'Camera',
+    'ShowFilescamera' => 'Show Files Camera',
+    'ShowFilescamera_bulk_data_modify' => 'Show Files Camera Bulk Data Modify',
+    'camera_bulk_data_modify' => 'Camera Bulk Data Modify',
 ];
