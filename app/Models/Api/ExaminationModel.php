@@ -129,9 +129,9 @@ class ExaminationModel extends Model
         'e.examination_id',
         'e.name',
         'e.exam_type',
-        'e.start_time',
-        'e.end_at',
-        DB::raw('IFNULL(e.duration, TIMESTAMPDIFF(MINUTE, e.start_time, e.end_at)) AS duration'),
+        'elps.start_time',
+        'elps.end_time',
+        DB::raw('IFNULL(e.duration, TIMESTAMPDIFF(MINUTE, elps.start_time, elps.end_time)) AS duration'),
         DB::raw('COUNT(aes.assign_exam_student_id) AS allocated_students')
     )
     ->join('adm_mst_examination_configuration AS ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
@@ -141,6 +141,17 @@ class ExaminationModel extends Model
         $join->on('aes.examination_id', '=', 'e.examination_id')
              ->on('v.venue_id', '=', 'aes.venue_id');
     })
+    ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+
+      $join->on('elps.examination_id', '=', 'aes.examination_id')
+
+           ->orOn('elps.course_structure_content_session_id', '=', 'aes.course_structure_content_session_id')
+
+           ->orOn('elps.routine_lesson_plan_session_id', '=', 'aes.routine_lesson_plan_session_id')
+
+           ->orOn('elps.course_survey_header_id', '=', 'aes.course_survey_header_id');
+
+     })
     ->leftJoin('users AS u', function($join) {
         $join->on('u.id', '=', 'aes.student_id')
              ->where('u.user_type', '=', 's');
@@ -163,9 +174,9 @@ class ExaminationModel extends Model
         'e.examination_id',
         'e.name',
         'e.exam_type',
-        'e.start_time',
-        'e.end_at',
-        DB::raw('IFNULL(e.duration, TIMESTAMPDIFF(MINUTE, e.start_time, e.end_at)) AS duration'),
+        'elps.start_time',
+        'elps.end_time',
+        DB::raw('IFNULL(e.duration, TIMESTAMPDIFF(MINUTE, elps.start_time, elps.end_time)) AS duration'),
         DB::raw('COUNT(aes.assign_exam_student_id) AS allocated_students')
     )
     ->join('adm_mst_examination_configuration AS ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
@@ -174,6 +185,17 @@ class ExaminationModel extends Model
     ->leftJoin('adm_tran_assign_exam_student AS aes', function($join) {
         $join->on('aes.examination_id', '=', 'e.examination_id')
              ->on('v.venue_id', '=', 'aes.venue_id');
+    })
+    ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+
+      $join->on('elps.examination_id', '=', 'aes.examination_id')
+
+           ->orOn('elps.course_structure_content_session_id', '=', 'aes.course_structure_content_session_id')
+
+           ->orOn('elps.routine_lesson_plan_session_id', '=', 'aes.routine_lesson_plan_session_id')
+
+           ->orOn('elps.course_survey_header_id', '=', 'aes.course_survey_header_id');
+
     })
     ->leftJoin('users AS u', function($join) {
         $join->on('u.id', '=', 'aes.student_id')
