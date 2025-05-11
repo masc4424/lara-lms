@@ -70,6 +70,17 @@ class CourseContainExamSetupController extends Controller
       $examinations = ExaminationModel::leftJoin('adm_tran_assign_exam_teacher as aet','aet.examination_id','adm_tran_examination.examination_id')
       ->leftJoin('users','users.id','aet.teacher_id')
                                       ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id','adm_tran_examination.examination_id')
+                                      ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+
+                                        $join->on('elps.examination_id', '=', 'aes.examination_id')
+                                
+                                             ->orOn('elps.course_structure_content_session_id', '=', 'aes.course_structure_content_session_id')
+                                
+                                             ->orOn('elps.routine_lesson_plan_session_id', '=', 'aes.routine_lesson_plan_session_id')
+                                
+                                             ->orOn('elps.course_survey_header_id', '=', 'aes.course_survey_header_id');
+                                
+                                      })
                                       ->leftJoin('adm_tran_examination_question as eq','eq.examination_id','adm_tran_examination.examination_id')
                                       ->leftJoin('adm_tran_assign_exam_student as aes1',function($join){
                                       	$join->on('aes1.examination_id','adm_tran_examination.examination_id')
@@ -102,11 +113,11 @@ class CourseContainExamSetupController extends Controller
 
 																      if($request->sort_by){
 																        if($request->sort_by == 'date_asc') {
-																          $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'asc');
+																          $examinations = $examinations->orderBy('elps.start_time', 'asc');
 																        } else if($request->sort_by == 'date_dsc') {
-																          $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'desc');
+																          $examinations = $examinations->orderBy('elps.start_time', 'desc');
 																        } else {
-																          $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'desc');
+																          $examinations = $examinations->orderBy('elps.start_time', 'desc');
 																        }
 																      }
 

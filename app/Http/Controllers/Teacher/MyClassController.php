@@ -975,11 +975,22 @@ class MyClassController extends Controller
             $join->on('et.examination_id', '=', 'adm_tran_examination.examination_id')
                 ->where('et.teacher_id', Auth::User()->id);
         })
+        ->join('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+
+          $join->on('elps.examination_id', '=', 'et.examination_id')
+  
+               ->orOn('elps.course_structure_content_session_id', '=', 'et.course_structure_content_session_id')
+  
+               ->orOn('elps.routine_lesson_plan_session_id', '=', 'et.routine_lesson_plan_session_id')
+  
+               ->orOn('elps.course_survey_header_id', '=', 'et.course_survey_header_id');
+  
+       })
         ->select(
             'ec.examination_configuration_id',
             'adm_tran_examination.examination_id',
             'adm_tran_examination.name',
-            'adm_tran_examination.start_time as SCHEDULE',
+            'elps.start_time as SCHEDULE',
             'adm_tran_examination.result_process_status',
             DB::raw('ec.total_marks as marks'),
             DB::raw('SUM(ec.duration) as duration')
@@ -1258,11 +1269,22 @@ class MyClassController extends Controller
           $join->on('et.examination_id', '=', 'adm_tran_examination.examination_id')
               ->where('et.teacher_id', Auth::User()->id);
       })
+      ->join('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+
+        $join->on('elps.examination_id', '=', 'et.examination_id')
+
+             ->orOn('elps.course_structure_content_session_id', '=', 'et.course_structure_content_session_id')
+
+             ->orOn('elps.routine_lesson_plan_session_id', '=', 'et.routine_lesson_plan_session_id')
+
+             ->orOn('elps.course_survey_header_id', '=', 'et.course_survey_header_id');
+
+     })
       ->select(
           'ec.examination_configuration_id',
           'adm_tran_examination.examination_id',
           'adm_tran_examination.name',
-          'adm_tran_examination.start_time as SCHEDULE',
+          'elps.start_time as SCHEDULE',
           'adm_tran_examination.result_process_status',
           DB::raw('ec.total_marks as marks'),
           DB::raw('SUM(ec.duration) as duration')

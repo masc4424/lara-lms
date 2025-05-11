@@ -345,12 +345,23 @@
         $current_datetime = date('Y-m-d H:i:s'); //'2025-11-11 12:00:00';
         $sql = DB::table('adm_tran_examination')->where('adm_tran_examination.examination_id', $examination_id);
         $sql = $sql->join("adm_tran_assign_exam_student as asgn_exm", "asgn_exm.examination_id", "=", "adm_tran_examination.examination_id");
+        $sql = $sql->join('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+
+            $join->on('elps.examination_id', '=', 'asgn_exm.examination_id')
+    
+                 ->orOn('elps.course_structure_content_session_id', '=', 'asgn_exm.course_structure_content_session_id')
+    
+                 ->orOn('elps.routine_lesson_plan_session_id', '=', 'asgn_exm.routine_lesson_plan_session_id')
+    
+                 ->orOn('elps.course_survey_header_id', '=', 'asgn_exm.course_survey_header_id');
+    
+        });
         $sql = $sql->selectRaw("asgn_exm.assign_exam_student_id,adm_tran_examination.exam_type,
             CASE 
-            WHEN(adm_tran_examination.start_time < '".$current_datetime."' AND asgn_exm.end_at IS NOT NULL) THEN 'completed' 
-            WHEN(adm_tran_examination.start_time > '".$current_datetime."') THEN 'upcoming' 
-            WHEN(asgn_exm.start_time IS NULL AND adm_tran_examination.grace_time IS NULL AND adm_tran_examination.end_at < '".$current_datetime."') THEN 'expired' 
-            WHEN(asgn_exm.start_time IS NULL AND adm_tran_examination.grace_time IS NOT NULL AND DATE_ADD(adm_tran_examination.start_time,INTERVAL adm_tran_examination.grace_time MINUTE) < '".$current_datetime."') THEN 'expired'
+            WHEN(elps.start_time < '".$current_datetime."' AND asgn_exm.end_at IS NOT NULL) THEN 'completed' 
+            WHEN(elps.start_time > '".$current_datetime."') THEN 'upcoming' 
+            WHEN(asgn_exm.start_time IS NULL AND adm_tran_examination.grace_time IS NULL AND adm_tran_examination.end_time < '".$current_datetime."') THEN 'expired' 
+            WHEN(asgn_exm.start_time IS NULL AND adm_tran_examination.grace_time IS NOT NULL AND DATE_ADD(elps.start_time,INTERVAL adm_tran_examination.grace_time MINUTE) < '".$current_datetime."') THEN 'expired'
         END AS exam_scheduled_status");
         return  $sql->first();
     }

@@ -1167,12 +1167,17 @@ class RapaExamController extends Controller
       }    
 
       $questions = $questions->Join('adm_tran_venue as atv','atv.venue_id','aes.venue_id');
-
+      $questions = $questions->join('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+        $join->on('elps.examination_id', '=', 'aes.examination_id')
+             ->orOn('elps.course_structure_content_session_id', '=', 'aes.course_structure_content_session_id')
+             ->orOn('elps.routine_lesson_plan_session_id', '=', 'aes.routine_lesson_plan_session_id')
+             ->orOn('elps.course_survey_header_id', '=', 'aes.course_survey_header_id');
+      });
       $questions = $questions->Join('adm_tran_academic_struct as atas','atas.academic_struct_id','aes.gurd_exam_center_id');
 
       $questions = $questions->where('adm_tran_examination.examination_id',$examination_id);
       $questions = $questions->where('u.user_type','s');
-      $programs = $questions->selectRaw("u.id as user_id,concat(u.fname,' ',if(u.mname,u.mname,' '),' ',u.lname) as name,u.email,aes.assign_exam_student_id,u.mobile,atv.name as room_no,atas.name as center,adm_tran_examination.start_time,adm_tran_examination.end_at")->get();     
+      $programs = $questions->selectRaw("u.id as user_id,concat(u.fname,' ',if(u.mname,u.mname,' '),' ',u.lname) as name,u.email,aes.assign_exam_student_id,u.mobile,atv.name as room_no,atas.name as center,elps.start_time,elps.end_time")->get();     
 
       return DataTables::of($programs)
               ->addIndexColumn()
@@ -3940,6 +3945,17 @@ class RapaExamController extends Controller
                                       ->leftJoin('adm_tran_assign_exam_teacher as aet','aet.examination_id','adm_tran_examination.examination_id')
                                       ->leftJoin('users','users.id','aet.teacher_id')
                                       ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id','adm_tran_examination.examination_id')
+                                      ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+
+                                        $join->on('elps.examination_id', '=', 'aes.examination_id')
+                                
+                                             ->orOn('elps.course_structure_content_session_id', '=', 'aes.course_structure_content_session_id')
+                                
+                                             ->orOn('elps.routine_lesson_plan_session_id', '=', 'aes.routine_lesson_plan_session_id')
+                                
+                                             ->orOn('elps.course_survey_header_id', '=', 'aes.course_survey_header_id');
+                                
+                                      })
                                       ->leftJoin('adm_tran_examination_question as eq','eq.examination_id','adm_tran_examination.examination_id')
                                       ->leftJoin('adm_tran_assign_exam_student as aes1',function($join){
                                         $join->on('aes1.examination_id','adm_tran_examination.examination_id')
@@ -3985,22 +4001,22 @@ class RapaExamController extends Controller
 
                                       if($request->sort_by){
                                         if($request->sort_by == 'date_asc') {
-                                          $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'asc');
+                                          $examinations = $examinations->orderBy('elps.start_time', 'asc');
                                         } else if($request->sort_by == 'date_dsc') {
-                                          $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'desc');
+                                          $examinations = $examinations->orderBy('elps.start_time', 'desc');
                                         } else {
-                                          $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'desc');
+                                          $examinations = $examinations->orderBy('elps.start_time', 'desc');
                                         }
                                       }
                                       else
                                       {
-                                        $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'desc');
+                                        $examinations = $examinations->orderBy('elps.start_time', 'desc');
                                         $examinations = $examinations->orderBy('adm_tran_examination.examination_id', 'desc');
                                       }
 
 
                                       $examinations = $examinations->select('adm_tran_examination.*')
-                                      ->selectRaw('aes.start_time as assigned_start_time, aes.end_at as assigned_end_time, ec.is_nat_exam_format, CASE WHEN adm_tran_examination.end_at < NOW() THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete, CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
+                                      ->selectRaw('aes.start_time as assigned_start_time, aes.end_at as assigned_end_time, ec.is_nat_exam_format, CASE WHEN elps.end_time < NOW() THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete, CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
                                       ->get();
 
   
@@ -5080,6 +5096,17 @@ class RapaExamController extends Controller
                                       ->leftJoin('adm_tran_assign_exam_teacher as aet','aet.examination_id','adm_tran_examination.examination_id')
                                       ->leftJoin('users','users.id','aet.teacher_id')
                                       ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id','adm_tran_examination.examination_id')
+                                      ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+
+                                        $join->on('elps.examination_id', '=', 'aes.examination_id')
+                                
+                                             ->orOn('elps.course_structure_content_session_id', '=', 'aes.course_structure_content_session_id')
+                                
+                                             ->orOn('elps.routine_lesson_plan_session_id', '=', 'aes.routine_lesson_plan_session_id')
+                                
+                                             ->orOn('elps.course_survey_header_id', '=', 'aes.course_survey_header_id');
+                                
+                                      })
                                       ->leftJoin('adm_tran_examination_question as eq','eq.examination_id','adm_tran_examination.examination_id')
                                       ->leftJoin('adm_tran_assign_exam_student as aes1',function($join){
                                         $join->on('aes1.examination_id','adm_tran_examination.examination_id')
@@ -5125,11 +5152,11 @@ class RapaExamController extends Controller
 
                                       if($request->sort_by){
                                         if($request->sort_by == 'date_asc') {
-                                          $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'asc');
+                                          $examinations = $examinations->orderBy('elps.start_time', 'asc');
                                         } else if($request->sort_by == 'date_dsc') {
-                                          $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'desc');
+                                          $examinations = $examinations->orderBy('elps.start_time', 'desc');
                                         } else {
-                                          $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'desc');
+                                          $examinations = $examinations->orderBy('elps.start_time', 'desc');
                                         }
                                       }
                                       else
@@ -5143,7 +5170,7 @@ class RapaExamController extends Controller
                                       ->selectRaw('aes.start_time as assigned_start_time, 
                                       aes.end_at as assigned_end_time, 
                                       ec.is_nat_exam_format, 
-                                      CASE WHEN adm_tran_examination.end_at < NOW()
+                                      CASE WHEN elps.end_time < NOW()
                                        THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete_, 
                                        CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
                                       ;
@@ -5418,7 +5445,7 @@ ON
                                       ->selectRaw('aes.start_time as assigned_start_time, 
                                       aes.end_at as assigned_end_time, 
                                       ec.is_nat_exam_format, 
-                                      CASE WHEN adm_tran_examination.end_at < NOW()
+                                      CASE WHEN elps.end_time < NOW()
                                        THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete_, 
                                        CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
                                       ;

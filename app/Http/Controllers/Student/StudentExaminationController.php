@@ -669,9 +669,19 @@ class StudentExaminationController extends Controller
         $this->data['exam_per_info'] = AssignExamStudentModel::join('adm_tran_examination as e','e.examination_id','adm_tran_assign_exam_student.examination_id')
         ->join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','e.exam_configuration_id')
         ->join('adm_mst_examination_name as c','c.examination_name_id','e.examination_name_id')
+        ->join('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
 
+            $join->on('elps.examination_id', '=', 'adm_tran_assign_exam_student.examination_id')
+    
+                 ->orOn('elps.course_structure_content_session_id', '=', 'adm_tran_assign_exam_student.course_structure_content_session_id')
+    
+                 ->orOn('elps.routine_lesson_plan_session_id', '=', 'adm_tran_assign_exam_student.routine_lesson_plan_session_id')
+    
+                 ->orOn('elps.course_survey_header_id', '=', 'adm_tran_assign_exam_student.course_survey_header_id');
+    
+        })
         ->join('users as u','u.id','adm_tran_assign_exam_student.student_id')
-         ->where('adm_tran_assign_exam_student.assign_exam_student_id',$assign_exam_student_id)->select('adm_tran_assign_exam_student.assign_exam_student_id','e.name','e.start_time','c.name','u.fname','u.lname','u.email','adm_tran_assign_exam_student.is_result_publish','e.result_publish_type','e.result_process_status','e.end_at','e.examination_id','ec.exam_review_by_student')->first();
+         ->where('adm_tran_assign_exam_student.assign_exam_student_id',$assign_exam_student_id)->select('adm_tran_assign_exam_student.assign_exam_student_id','e.name','elps.start_time','c.name','u.fname','u.lname','u.email','adm_tran_assign_exam_student.is_result_publish','e.result_publish_type','e.result_process_status','elps.end_time','e.examination_id','ec.exam_review_by_student')->first();
 
         //dd($this->data['exam_per_info']); 
 

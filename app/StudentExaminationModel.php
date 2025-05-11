@@ -23,6 +23,17 @@ class StudentExaminationModel extends Model
 		$exam_id = isset($search_param['examination_id']) && !empty($search_param['examination_id']) ? $search_param['examination_id'] : null;
 
 		$sql_obj = 	ExaminationModel::join("adm_tran_assign_exam_student as asgn_exm", "asgn_exm.examination_id", "=", "adm_tran_examination.examination_id")
+								->join('adm_tran_examination_lesson_plan_schedule as elpsh', function ($join) {
+
+									$join->on('elpsh.examination_id', '=', 'asgn_exm.examination_id')
+							
+										->orOn('elpsh.course_structure_content_session_id', '=', 'asgn_exm.course_structure_content_session_id')
+							
+										->orOn('elpsh.routine_lesson_plan_session_id', '=', 'asgn_exm.routine_lesson_plan_session_id')
+							
+										->orOn('elpsh.course_survey_header_id', '=', 'asgn_exm.course_survey_header_id');
+							
+								})
 								->join("adm_mst_examination_configuration as exm_config", "exm_config.examination_configuration_id", "=", "adm_tran_examination.exam_configuration_id")
 								 ->where('asgn_exm.student_id', '=', $student_id)
 								 ->leftJoin("adm_tran_course_content as acc", "acc.media_content", "=", "adm_tran_examination.examination_id")
@@ -157,7 +168,7 @@ class StudentExaminationModel extends Model
 
 		
 		// Exclude exams where start_time is null
-		//$sql_obj = $sql_obj->whereNotNull('adm_tran_examination.start_time');
+		//$sql_obj = $sql_obj->whereNotNull('adm_tran_elps.start_time');
 		$sql_obj = $sql_obj->selectRaw("adm_tran_examination.examination_id, adm_tran_examination.exam_configuration_id, adm_tran_examination.name as exam_name, ".$course_field." 
 		elps.start_time, 
 		adm_tran_examination.have_grace_time, adm_tran_examination.grace_time,
@@ -1052,7 +1063,7 @@ class StudentExaminationModel extends Model
 				$sql_obj = $sql_obj->where(function($join)  use ($current_datetime) { $join->where(function($join1) use ($current_datetime){
 
 				$join1->whereNull('asgn_exm.start_time')
-				 ->whereNull('asgn_exm.end_at')->whereNull('adm_tran_examination.grace_time')->whereRaw("'".$current_datetime."' BETWEEN elps.start_time AND adm_tran_examination.end_at"
+				 ->whereNull('asgn_exm.end_at')->whereNull('adm_tran_examination.grace_time')->whereRaw("'".$current_datetime."' BETWEEN elps.start_time AND adm_tran_elps.end_time"
 				 );
 				})
 				->orWhere(function($join2) use ($current_datetime) { $join2->whereNull('asgn_exm.start_time')
