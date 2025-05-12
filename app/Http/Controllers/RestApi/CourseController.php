@@ -33,40 +33,54 @@ class CourseController extends BaseController
     $lmsClientUserId = $this->getLmsUserId($request->header('x-api-key'));
     try {
       if($erp_id) {
-        $results =  UniversityProgramModel::leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','adm_mst_university_program.academic_struct_id')
-                                          ->leftJoin('adm_mst_award as a', 'a.award_id', 'adm_mst_university_program.award_id')
-                                          ->leftJoin('adm_mst_program as amp', 'amp.program_id', 'adm_mst_university_program.duration')
-                                          ->leftJoin('adm_mst_degree_type as dt', 'dt.degree_type_id', 'adm_mst_university_program.degree_type_id')
-                                          ->where('adm_mst_university_program.client_id',$lmsClientId)
-                                          ->where('adm_mst_university_program.erp_id',$erp_id)
-                                          ->first([
-                                            'adm_mst_university_program.erp_id',
-                                            'adm_mst_university_program.code as program_code',
-                                            'adm_mst_university_program.name as program_name',
-                                            'a.erp_id as level_of_study_erp_id',
-                                            'a.name as level_of_study_name',
-                                            'amp.erp_id as duration_semester_erp_id',
-                                            'amp.name as duration_semester_name',
-                                            'dt.erp_id as degree_erp_id',
-                                            'dt.name as degree_name',
-                                          ]);
+        $results = DB::table('adm_mst_courses')->join('adm_tran_course_template_header as cth','cth.course_template_header_id','adm_mst_courses.course_template_header_id')
+                            ->leftJoin('adm_tran_academic_struct as ast1','ast1.academic_struct_id','adm_mst_courses.academic_struct_id')
+                            ->leftJoin('adm_tran_academic_struct as ast2','ast2.academic_struct_id','adm_mst_courses.department_id')
+                            ->leftJoin('adm_mst_award as a', 'a.award_id', 'adm_mst_courses.award_id')
+                            ->leftJoin('adm_mst_course_type as ct', 'ct.course_type_id', 'adm_mst_courses.course_type_id')
+                            ->where('adm_mst_courses.client_id',$lmsClientId)
+                            ->where('adm_mst_courses.erp_id',$erp_id)
+                            ->first([
+                              'adm_mst_courses.erp_id as erpId',
+                              'adm_mst_courses.course_code as courseCode',
+                              'adm_mst_courses.name as courseName',
+                              'cth.erp_id as courseTemplateErpId',
+                              'cth.name as courseTemplateName',
+                              'adm_mst_courses.course_credits as courseCredit',
+                              'adm_mst_courses.is_elective_course as isElectiveCourse',
+                              'ct.erp_id as courseTypeErpId',
+                              'ct.name as courseTypeErpName',
+                              'ast1.erp_id as accountErpId',
+                              'ast1.name as accountErpName',
+                              'ast2.erp_id as departmentErpId',
+                              'ast2.name as departmentErpName',
+                              'a.erp_id as levelOfStudyErpId',
+                              'a.name as levelOfStudyErpName'
+                            ]);
       } else {
-        $results =  UniversityProgramModel::leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','adm_mst_university_program.academic_struct_id')
-                                          ->leftJoin('adm_mst_award as a', 'a.award_id', 'adm_mst_university_program.award_id')
-                                          ->leftJoin('adm_mst_program as amp', 'amp.program_id', 'adm_mst_university_program.duration')
-                                          ->leftJoin('adm_mst_degree_type as dt', 'dt.degree_type_id', 'adm_mst_university_program.degree_type_id')
-                                          ->where('adm_mst_university_program.client_id',$lmsClientId)
-                                          ->get([
-                                            'adm_mst_university_program.erp_id',
-                                            'adm_mst_university_program.code as program_code',
-                                            'adm_mst_university_program.name as program_name',
-                                            'a.erp_id as level_of_study_erp_id',
-                                            'a.name as level_of_study_name',
-                                            'amp.erp_id as duration_semester_erp_id',
-                                            'amp.name as duration_semester_name',
-                                            'dt.erp_id as degree_erp_id',
-                                            'dt.name as degree_name',
-                                          ]);
+        $results =  DB::table('adm_mst_courses')->join('adm_tran_course_template_header as cth','cth.course_template_header_id','adm_mst_courses.course_template_header_id')
+                            ->leftJoin('adm_tran_academic_struct as ast1','ast1.academic_struct_id','adm_mst_courses.academic_struct_id')
+                            ->leftJoin('adm_tran_academic_struct as ast2','ast2.academic_struct_id','adm_mst_courses.department_id')
+                            ->leftJoin('adm_mst_award as a', 'a.award_id', 'adm_mst_courses.award_id')
+                            ->leftJoin('adm_mst_course_type as ct', 'ct.course_type_id', 'adm_mst_courses.course_type_id')
+                            ->where('adm_mst_courses.client_id',$lmsClientId)
+                            ->get([
+                              'adm_mst_courses.erp_id as erpId',
+                              'adm_mst_courses.course_code as courseCode',
+                              'adm_mst_courses.name as courseName',
+                              'cth.erp_id as courseTemplateErpId',
+                              'cth.name as courseTemplateName',
+                              'adm_mst_courses.course_credits as courseCredit',
+                              'adm_mst_courses.is_elective_course as isElectiveCourse',
+                              'ct.erp_id as courseTypeErpId',
+                              'ct.name as courseTypeErpName',
+                              'ast1.erp_id as accountErpId',
+                              'ast1.name as accountErpName',
+                              'ast2.erp_id as departmentErpId',
+                              'ast2.name as departmentErpName',
+                              'a.erp_id as levelOfStudyErpId',
+                              'a.name as levelOfStudyErpName'
+                            ]);
       }
       if($results) {
         return $this->sendResponse($results,'Record(s) fetched successfully', 'object');
@@ -101,7 +115,7 @@ class CourseController extends BaseController
       }
       DB::beginTransaction();
       $header_data = [
-        "module_name" =>  "program",
+        "module_name" =>  "course",
         "status"      =>  1,
         "created_by"  => $lmsClientUserId,
         "client_id"   => $lmsClientId

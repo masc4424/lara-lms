@@ -31,39 +31,43 @@ class ProgramController extends BaseController
     $lmsClientUserId = $this->getLmsUserId($request->header('x-api-key'));
     try {
       if($erp_id) {
-        $results =  UniversityProgramModel::leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','adm_mst_university_program.academic_struct_id')
+        $results =  UniversityProgramModel::leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','adm_mst_university_program.academic_struct_id')
                                           ->leftJoin('adm_mst_award as a', 'a.award_id', 'adm_mst_university_program.award_id')
                                           ->leftJoin('adm_mst_program as amp', 'amp.program_id', 'adm_mst_university_program.duration')
                                           ->leftJoin('adm_mst_degree_type as dt', 'dt.degree_type_id', 'adm_mst_university_program.degree_type_id')
                                           ->where('adm_mst_university_program.client_id',$lmsClientId)
                                           ->where('adm_mst_university_program.erp_id',$erp_id)
                                           ->first([
-                                            'adm_mst_university_program.erp_id',
-                                            'adm_mst_university_program.code as program_code',
-                                            'adm_mst_university_program.name as program_name',
-                                            'a.erp_id as level_of_study_erp_id',
-                                            'a.name as level_of_study_name',
-                                            'amp.erp_id as duration_semester_erp_id',
-                                            'amp.name as duration_semester_name',
-                                            'dt.erp_id as degree_erp_id',
-                                            'dt.name as degree_name',
+                                            'adm_mst_university_program.erp_id as erpId',
+                                            'adm_mst_university_program.code as programCode',
+                                            'adm_mst_university_program.name as programName',
+                                            'ast.erp_id as departmentErpId',
+                                            'ast.name as departmentErpName',
+                                            'a.erp_id as levelOfStudyErpId',
+                                            'a.name as levelOfStudyErpName',
+                                            'amp.erp_id as semesterDurationErpId',
+                                            'amp.name as semesterDurationErpName',
+                                            'dt.erp_id as degreeErpId',
+                                            'dt.name as degreeErpName'
                                           ]);
       } else {
-        $results =  UniversityProgramModel::leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','adm_mst_university_program.academic_struct_id')
+        $results =  UniversityProgramModel::leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','adm_mst_university_program.academic_struct_id')
                                           ->leftJoin('adm_mst_award as a', 'a.award_id', 'adm_mst_university_program.award_id')
                                           ->leftJoin('adm_mst_program as amp', 'amp.program_id', 'adm_mst_university_program.duration')
                                           ->leftJoin('adm_mst_degree_type as dt', 'dt.degree_type_id', 'adm_mst_university_program.degree_type_id')
                                           ->where('adm_mst_university_program.client_id',$lmsClientId)
                                           ->get([
-                                            'adm_mst_university_program.erp_id',
-                                            'adm_mst_university_program.code as program_code',
-                                            'adm_mst_university_program.name as program_name',
-                                            'a.erp_id as level_of_study_erp_id',
-                                            'a.name as level_of_study_name',
-                                            'amp.erp_id as duration_semester_erp_id',
-                                            'amp.name as duration_semester_name',
-                                            'dt.erp_id as degree_erp_id',
-                                            'dt.name as degree_name',
+                                            'adm_mst_university_program.erp_id as erpId',
+                                            'adm_mst_university_program.code as programCode',
+                                            'adm_mst_university_program.name as programName',
+                                            'ast.erp_id as departmentErpId',
+                                            'ast.name as departmentErpName',
+                                            'a.erp_id as levelOfStudyErpId',
+                                            'a.name as levelOfStudyErpName',
+                                            'amp.erp_id as semesterDurationErpId',
+                                            'amp.name as semesterDurationErpName',
+                                            'dt.erp_id as degreeErpId',
+                                            'dt.name as degreeErpName'
                                           ]);
       }
       if($results) {
