@@ -411,6 +411,12 @@ class BulkImportContoller extends Controller
       $formHtml = view(theme_admin.'.bulk_import.import-camera-bulk-data-modify', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','camera_bulk_data_modify')]);
     }
+    elseif($slug == 'question_type')
+    {
+      $this->data['slug'] = 'question_type';
+      $formHtml = view(theme_admin.'.bulk_import.import-question_type', $this->data)->render();
+      return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','question_type')]);
+    }
     elseif($slug == 'programs_bulk_data_modify')
     {
       $client_id = Auth::User()->client_id; 
