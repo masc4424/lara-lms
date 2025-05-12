@@ -180,7 +180,7 @@ Route::prefix('arivoo-app')->group(function () {
     Route::post('syncUserDataToCentralDomain', 'RestApi\UserController@syncUserDataToCentralDomain');
 		Route::post('user/createStaff', 'RestApi\UserController@createStaff');
 		Route::post('user/createStudent', 'RestApi\UserController@createStudent');
-		Route::post('user/createStudentAPI', 'RestApi\StudentController@createStudent');
+		Route::post('user/createStudentAPI', 'RestApi\StudentController@createStudentAPI');
 
     /*Gender*/
     Route::prefix('genders')->group(function () {

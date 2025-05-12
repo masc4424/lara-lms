@@ -32,7 +32,7 @@ class StudentController extends BaseController
 	protected $data;
   protected $lms_client_id;
 
-	public function createStudent(Request $request){
+	public function createStudentAPI(Request $request){
 				
 		$request_data = $request->all();
 		$lms_client_id = $this->getLmsClientId($request->header('x-api-key'));
@@ -49,6 +49,7 @@ class StudentController extends BaseController
 				$headerID = APIImportHeader::createHeader($header_data);
 
 				foreach($request_data as $key => $value){
+					//dd($value);
 
 					$import_details[$key]['api_import_header_id'] = $headerID;
 					$import_details[$key]['c1'] = $value['fname']; // First Name
@@ -142,8 +143,8 @@ class StudentController extends BaseController
 					$import_details[$key]['c81'] = $value['percentage_class_10'];
 					$import_details[$key]['c82'] = $value['percentage_class_12'];
 					$import_details[$key]['c83'] = $value['percentage_diploma'];
-					$import_details[$key]['c84'] = $value['details'];	
-					$import_details[$key]['c84'] = $value['details'];			
+					$import_details[$key]['c84'] = $value['detail'];
+					$import_details[$key]['record_status'] = 'y'; // This will be removed after SP issue resolved
 
 				}
 
@@ -157,15 +158,15 @@ class StudentController extends BaseController
 
 				$rand_number_is_unique = Str::uuid()->toString();
 
-				$update_id = APIImportDetails::updateRandNuberImportDetails(['headerID' => $headerID, 'updated_by'=>$lms_client_id, 'rand_no'=>$rand_number_is_unique]);
+				$update_id = APIImportDetails::updateTransactionId(['headerID' => $headerID, 'updated_by'=>$lmsClientUserId, 'rand_no'=>$rand_number_is_unique]);
 				
-				$getActiveDataSet = APIImportDetails::getActiveDataSet(['rand_no' => $rand_number_is_unique]);				
+				$getActiveDataSet = APIImportDetails::getSuccessDataSet(['rand_no' => $rand_number_is_unique]);				
 
 				if(isset($getActiveDataSet) && !empty($getActiveDataSet)){
 
 					foreach($getActiveDataSet as $val){
 
-						$isExist = User::where('identification_number', $indentificationNo)->first();
+						$isExist = User::where('identification_number', $val->c8)->first();
 
 						$indentificationNo = $val->c8; // c8 = Indentification.						
 
@@ -218,7 +219,6 @@ class StudentController extends BaseController
 						$insertData['status'] = 1; 
 						$insertData['verified'] = 0;
 						$insertData['detail'] = $val->c17;
-						$insertData['roll_no'] = $val->c9;
 
 						// Profile Data //
 						$profile_data["class_roll_no"] = $val->c21;
@@ -292,27 +292,62 @@ class StudentController extends BaseController
 						$profile_data["percentage_class_12"] = $val->c82;
 						$profile_data["percentage_diploma"] = $val->c83;
 
+						// Program data set //
+
+						$program_student = array(
+							'university_program_id' =>  $getUniversityProgram->university_program_id,
+							'user_id'               =>  null,
+							'term_id'               =>  $getTerm->term_id,
+							'program_id'            =>  $semester->program_id,
+							'roll_no'               =>  $val->c9,
+							'academic_struct_id'    =>  $getUniversityProgram->academic_struct_id,
+							'client_id'             =>  $lms_client_id,
+							'is_active'             =>  'y',
+							'created_by'            =>  $lmsClientUserId
+						);
+
+						$academic_stc_user_role_data['academic_struct_id'] = $getUniversityProgram->academic_struct_id;
+						$academic_stc_user_role_data['academic_group_id'] = !empty($getUniversityProgram->academic_group_id) ? $getUniversityProgram->academic_group_id : NULL;
+						$academic_stc_user_role_data['user_id'] = null;
+						$academic_stc_user_role_data['role_id'] = null;
+						$academic_stc_user_role_data['client_id'] = $lms_client_id;
+						$academic_stc_user_role_data['created_by'] = $lmsClientUserId;
+
+						$all_data_set['insertData'] = $insertData;
+						$all_data_set['program_student'] = $program_student;
+						$all_data_set['academic_stc_user_role_data'] = $academic_stc_user_role_data;
+						$all_data_set['profile_data'] = $profile_data;
+
 						if(isset($isExist) && !empty($isExist)){
 							// Update //
-							$create_student = $this->updateValidStudent($insertData, $profile_data);
+							$update_student = $this->updateValidStudent($all_data_set);
+							if($update_student){
+								$response = APIImportDetails::responseSuccessFailure($rand_number_is_unique);
+								return $this->sendResponse($response,'', 'object');
+							} else {
+								return response()->json([
+									'status' => false,
+									'message' => 'User not updated successfully'
+								], 200);
+							}
 
 						} else {
 							// Insert //
-							$create_student = $this->createValidStudent($insertData, $profile_data);
+							$create_student = $this->createValidStudent($all_data_set);
+							if($create_student){
+								$response = APIImportDetails::responseSuccessFailure($rand_number_is_unique);
+								return $this->sendResponse($response,'', 'object');
+							} else {
+								return response()->json([
+									'status' => false,
+									'message' => 'User not created successfully'
+								], 200);
+							}
 
 						}
 					}
 				}
-				
-
-				//$create_student = $this->createStudentAPI($validData);
-
-				//dd($create_student);
-
-				
-
-
-
+								
 			}	
 
 		}
@@ -326,13 +361,97 @@ class StudentController extends BaseController
 	}
 
 
-	function updateValidStudent($data){
-		dd($data);
-		return $data;
+	function updateValidStudent($data_set){
+		if(!empty($data_set)){
+			if(isset($data_set['insertData']) && !empty($data_set['insertData'])){
+				
+				$insertData = $data_set['insertData'];
+				$checkIdentificationNo = User::where('identification_number', $insertData['identification_number'])->first();
+				$user_data = User::where('identification_number', $insertData['identification_number'])->update($insertData);	
+
+				if(isset($data_set['profile_data']) && !empty($data_set['profile_data'])){
+					$profile_data = $data_set['profile_data'];
+					$updateProfile = DB::table('adm_sync_student_profile_data')->where('enrollment_no', $insertData['identification_number'])->update($profile_data);
+				}	
+
+				if(isset($data_set['program_student']) && !empty($data_set['program_student'])){
+					$program_student = $data_set['program_student'];
+					ProgramStudentModel::where('user_id', $checkIdentificationNo->id)->update($program_student);
+				}
+
+				$role_id = ModelHasRolesModel::where('model_id', $checkIdentificationNo->id)->first()->role_id;
+
+				if(isset($data_set['academic_stc_user_role_data']) && !empty($data_set['academic_stc_user_role_data'])){
+					$academic_stc_user_role_data = $data_set['academic_stc_user_role_data'];
+					$academic_stc_user_role_data['role_id'] = $role_id;					
+
+					$academic_stc_user_role = AcademicStructureUserRoleModel::where('user_id', $checkIdentificationNo->id)->update($academic_stc_user_role_data);
+				}
+				
+				DB::select('call parent_to_child_account_structure('.$checkIdentificationNo->id.')');
+				
+				return true;
+			} else {
+				return false;
+			}
+		} else {
+			return false;
+		}
 	}
 
-	function createValidStudent($data){
-		dd($data);
+	function createValidStudent($data_set){
+		if(!empty($data_set)){
+			if(isset($data_set['insertData']) && !empty($data_set['insertData'])){
+
+				$insertData = $data_set['insertData'];
+				$result = User::create($insertData);			
+				$result->save();
+
+				$lastStudentId = DB::table('adm_user_generate_id')->where('is_active','y')->first();
+				$system_generte_id = $lastStudentId->student_id_prefix.''.str_pad($lastStudentId->last_student_id, 4, '0', STR_PAD_LEFT);
+				DB::table('adm_user_generate_id')->where('is_active','y')->update(['last_student_id'=>$lastStudentId->last_student_id+1]);
+				DB::table('adm_student')->insert(['system_generte_id'=>$system_generte_id,'user_id'=>$result->id]);
+				$insertId = $result->id;
+
+				/*Assign role*/
+				ModelHasRolesModel::insert(['role_id'=>$insertData['role'],'model_type'=>'App\User','model_id'=>$insertId]);
+
+				if(isset($data_set['program_student']) && !empty($data_set['program_student'])){
+					$program_student = $data_set['program_student'];
+					$program_student['user_id'] = $insertId;
+					$insertProgramId = ProgramStudentModel::insertGetId($program_student);
+				}
+
+				$role_id = ModelHasRolesModel::where('model_id',$insertId)->first()->role_id;
+				DB::select("update users set role=".$role_id." where id=".$result->id);
+
+				DB::select("update `users` JOIN roles on users.role = roles.id set users.last_login_role = roles.name where users.id = ".$result->id);
+
+				/*Insert into academic_structure_user_role*/
+
+				if(isset($data_set['academic_stc_user_role_data']) && !empty($data_set['academic_stc_user_role_data'])){
+					$academic_stc_user_role_data = $data_set['academic_stc_user_role_data'];
+					$academic_stc_user_role_data['user_id'] = $insertId;
+					$academic_stc_user_role_data['role_id'] = $role_id;					
+
+					$academic_stc_user_role = AcademicStructureUserRoleModel::create($academic_stc_user_role_data);
+					$academic_stc_user_role->save();
+					$academicStructureUserRoleId = $academic_stc_user_role->academic_structure_user_role_id;
+				}
+
+				if(isset($data_set['profile_data']) && !empty($data_set['profile_data'])){
+					$profile_data = $data_set['profile_data'];
+					$insProfile = DB::table('adm_sync_student_profile_data')->insertGetId($profile_data);
+				}	
+				DB::select('call parent_to_child_account_structure('.$insertId.')');
+				return true;
+			} else {
+				return false;
+			}
+		} else {
+			return false;
+		}
+		
 		return $data;
 	}
 

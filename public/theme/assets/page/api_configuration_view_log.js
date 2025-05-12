@@ -5,9 +5,8 @@ $(function () {
     if (dt_ajax_table.length>0) {
       var config = {
         url: ajaxUrl,
-        columns: [  
-          {data: 'bulk_import_header_id', width: '5%'},        
-          {data: 'file_name', name: 'file_name', width: '20%'},
+        columns: [      
+          
           {data: 'total_counter', name: 'total_counter', width: '20%'},
           {data: 'created_by',  name: 'created_by', width: '20%'},
           {data: 'created_at', name: 'created_at', width: '20%'},
@@ -16,23 +15,11 @@ $(function () {
         ],
         columnDefs: [
           {
-            targets: 0,
-            searchable: false,
-            orderable: false,
-            visible:false,
-            render: function (data, type, full, meta) {
-              return '<input type="checkbox" class="dt-checkboxes form-check-input" name="bulk_import_header_id[]" value="'+full.id+'">';
-            },
-            checkboxes: {
-              selectRow: true,
-              selectAllRender: '<input type="checkbox" class="form-check-input">'
-            },
-            
 
           },
          
           {
-            targets: 5,
+            targets: 3,
             render: function (data, type, full, meta) {
               var $status_number = full['status'];
               //console.log($status_number)
