@@ -96,13 +96,13 @@ class ReportsContoller extends Controller
         if($request->input('status')) {
             switch($request->input('status')) {
                 case '1': // Running
-                    $costom_condition .= " AND NOW() BETWEEN c.start_time AND c.end_at ";
+                    $costom_condition .= " AND NOW() BETWEEN elps.start_time AND elps.end_time ";
                     break;
                 case '2': // Upcoming
-                    $costom_condition .= " AND now() <= c.start_time ";
+                    $costom_condition .= " AND now() <= elps.start_time ";
                     break;
                 case '3': // Completed
-                    $costom_condition .= " AND now() >= c.end_at ";
+                    $costom_condition .= " AND now() >= elps.end_time ";
                     break;
             }
         }
@@ -123,17 +123,17 @@ class ReportsContoller extends Controller
         c.examination_id,
         en.name AS exam_type,
         
-        c.start_time,
-        c.end_at,
+        elps.start_time,
+        elps.end_time as end_at,
         case
 
-        when NOW() BETWEEN c.start_time AND c.end_at then 'Running'
+        when NOW() BETWEEN elps.start_time AND elps.end_time then 'Running'
 
-        -- when CURDATE() BETWEEN  DATE_FORMAT(c.start_time, '%Y-%m-%d') AND  DATE_FORMAT(c.end_at, '%Y-%m-%d') then 'today'
+        -- when CURDATE() BETWEEN  DATE_FORMAT(elps.start_time, '%Y-%m-%d') AND  DATE_FORMAT(elps.end_time, '%Y-%m-%d') then 'today'
 
-        when now() <= c.start_time then 'Upcoming'
+        when now() <= elps.start_time then 'Upcoming'
 
-        when now() >= c.end_at then 'Completed'
+        when now() >= elps.end_time then 'Completed'
 
         
         else 'no'
@@ -151,10 +151,10 @@ class ReportsContoller extends Controller
         JOIN adm_mst_examination_name AS en ON en.examination_name_id = c.examination_name_id
         JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id = c.exam_configuration_id
         JOIN adm_mst_examination_configuration_details as cd on cd.examination_configuration_id = ec.examination_configuration_id
-
+        JOIN adm_tran_examination_lesson_plan_schedule as elps on elps.examination_id = c.examination_id
         left JOIN courses as c1 on c1.id = cd.course_id
         LEFT JOIN adm_mst_program as p on p.program_id = c1.program_id
-        WHERE c.exam_type = 'e' AND c.client_id = ".Auth::User()->client_id." ".$costom_condition." AND c.start_time IS NOT NULL
+        WHERE c.exam_type = 'e' AND c.client_id = ".Auth::User()->client_id." ".$costom_condition." AND elps.start_time IS NOT NULL
         GROUP BY
         c.examination_id
 
@@ -1038,8 +1038,8 @@ ON
                     'Assessment'
                 )
             ) AS exam_type,
-            c.start_time,
-            c.end_at,
+            count_sub.start_time,
+            count_sub.end_time AS end_at,
             c.name,   
             count_sub.espacted_student,
             count_sub.attending_student,
@@ -1058,6 +1058,8 @@ ON
         JOIN (
             select
             c.examination_id,
+            elps.start_time,
+            elps.end_time,
             COUNT(aes.student_id) AS espacted_student,
             COUNT(aes.start_time) AS attending_student,
             COUNT(aes.end_at) AS complted_student
@@ -1067,8 +1069,15 @@ ON
         JOIN adm_tran_assign_exam_student AS aes
         ON
             aes.examination_id = c.examination_id
+        JOIN adm_tran_examination_lesson_plan_schedule AS elps ON
+        (
+        elps.examination_id = aes.examination_id OR
+        elps.course_structure_content_session_id = aes.course_structure_content_session_id OR
+        elps.routine_lesson_plan_session_id = aes.routine_lesson_plan_session_id OR
+        elps.course_survey_header_id = aes.course_survey_header_id
+        )
         WHERE
-            c.client_id = ".Auth::User()->client_id." AND NOW() BETWEEN c.start_time AND c.end_at
+            c.client_id = ".Auth::User()->client_id." AND NOW() BETWEEN elps.start_time AND elps.end_time
         GROUP BY
             c.examination_id
             
@@ -1077,7 +1086,7 @@ ON
         WHERE
             c.client_id = ".Auth::User()->client_id." ".$costom_condition." 
             
-            AND  NOW() BETWEEN c.start_time AND c.end_at
+            AND  NOW() BETWEEN count_sub.start_time AND count_sub.end_time
         GROUP BY
             c.examination_id;
 
@@ -1162,9 +1171,9 @@ ON
             ) AS exam_type,
 
             CASE
-            WHEN NOW() BETWEEN c.start_time and c.end_at THEN 
+            WHEN NOW() BETWEEN count_sub.start_time and count_sub.end_time THEN 
             'on_going'
-             WHEN c.end_at < NOW() THEN
+             WHEN count_sub.end_time < NOW() THEN
             'com'
              ELSE
              'N_start_e'
@@ -1172,8 +1181,8 @@ ON
 
 
 
-            c.start_time,
-            c.end_at,
+            count_sub.start_time,
+            count_sub.end_time AS end_at,
             c.name,   
             count_sub.espacted_student,
             count_sub.attending_student,
@@ -1184,14 +1193,15 @@ ON
             adm_tran_examination AS c
         JOIN  adm_mst_examination_configuration as ec on ec.examination_configuration_id = c.exam_configuration_id
         JOIN adm_mst_examination_configuration_details as cd on cd.examination_configuration_id = ec.examination_configuration_id
-        left JOIN courses as c1 on c1.id = cd.course_id
-        LEFT JOIN adm_mst_program as p on p.program_id = c1.program_id
         JOIN adm_tran_assign_exam_student AS aes
         ON
             aes.examination_id = c.examination_id
+        
         JOIN (
             select
             c.examination_id,
+            elps.start_time,
+            elps.end_time,
             COUNT(aes.student_id) AS espacted_student,
             COUNT(aes.start_time) AS attending_student,
             COUNT(aes.end_at) AS complted_student
@@ -1201,17 +1211,26 @@ ON
         JOIN adm_tran_assign_exam_student AS aes
         ON
             aes.examination_id = c.examination_id
+        JOIN adm_tran_examination_lesson_plan_schedule AS elps ON
+        (
+        elps.examination_id = aes.examination_id OR
+        elps.course_structure_content_session_id = aes.course_structure_content_session_id OR
+        elps.routine_lesson_plan_session_id = aes.routine_lesson_plan_session_id OR
+        elps.course_survey_header_id = aes.course_survey_header_id
+        )
         WHERE
-            c.client_id = ".Auth::User()->client_id." AND CURDATE() BETWEEN  DATE_FORMAT(c.start_time, '%Y-%m-%d') AND  DATE_FORMAT(c.end_at, '%Y-%m-%d')
+            c.client_id = ".Auth::User()->client_id." AND CURDATE() BETWEEN  DATE_FORMAT(elps.start_time, '%Y-%m-%d') AND  DATE_FORMAT(elps.end_time, '%Y-%m-%d')
         GROUP BY
             c.examination_id
             
             
             ) as count_sub on count_sub.examination_id = c.examination_id
+        left JOIN courses as c1 on c1.id = cd.course_id
+
         WHERE
             c.client_id = ".Auth::User()->client_id." ".$costom_condition." 
             
-            AND CURDATE() BETWEEN  DATE_FORMAT(c.start_time, '%Y-%m-%d') AND  DATE_FORMAT(c.end_at, '%Y-%m-%d')
+            AND CURDATE() BETWEEN  DATE_FORMAT(count_sub.start_time, '%Y-%m-%d') AND  DATE_FORMAT(count_sub.end_time, '%Y-%m-%d')
 
         GROUP BY
             c.examination_id;
@@ -1304,17 +1323,17 @@ ON
             ) AS exam_type,
 
             CASE
-            WHEN NOW() BETWEEN c.start_time and c.end_at THEN 
+            WHEN NOW() BETWEEN count_sub.start_time and count_sub.end_time THEN 
             'on_going'
-             WHEN c.end_at < NOW() THEN
+             WHEN count_sub.end_time < NOW() THEN
             'com'
              ELSE
              'N_start_e'
              END AS status,
 
              
-            c.start_time,
-            c.end_at,
+            count_sub.start_time,
+            count_sub.end_time AS end_at,
             c.name,   
             count_sub.espacted_student,
             count_sub.attending_student,
@@ -1333,6 +1352,8 @@ ON
         JOIN (
             select
             c.examination_id,
+            elps.start_time,
+            elps.end_time,
             COUNT(aes.student_id) AS espacted_student,
             COUNT(aes.start_time) AS attending_student,
             COUNT(aes.end_at) AS complted_student
@@ -1342,8 +1363,15 @@ ON
         JOIN adm_tran_assign_exam_student AS aes
         ON
             aes.examination_id = c.examination_id
+        JOIN adm_tran_examination_lesson_plan_schedule AS elps ON
+        (
+        elps.examination_id = aes.examination_id OR
+        elps.course_structure_content_session_id = aes.course_structure_content_session_id OR
+        elps.routine_lesson_plan_session_id = aes.routine_lesson_plan_session_id OR
+        elps.course_survey_header_id = aes.course_survey_header_id
+        )
         WHERE
-            c.client_id = ".Auth::User()->client_id." AND now() <= c.start_time
+            c.client_id = ".Auth::User()->client_id." AND now() <= elps.start_time
         GROUP BY
             c.examination_id
             
@@ -1352,7 +1380,7 @@ ON
         WHERE
             c.client_id = ".Auth::User()->client_id." ".$costom_condition." 
             
-            AND now() <= c.start_time
+            AND now() <= count_sub.start_time
 
         GROUP BY
             c.examination_id;
@@ -1445,8 +1473,8 @@ ON
                     'Assessment'
                 )
             ) AS exam_type,
-            c.start_time,
-            c.end_at,
+            count_sub.start_time,
+            count_sub.end_time AS end_at,
             c.name,   
             count_sub.espacted_student,
             count_sub.attending_student,
@@ -1465,6 +1493,8 @@ ON
         JOIN (
             select
             c.examination_id,
+            elps.start_time,
+            elps.end_time,
             COUNT(CASE WHEN u.user_type = 's' THEN aes.student_id END) AS espacted_student,
             COUNT(CASE WHEN u.user_type = 's' AND aes.start_time IS NOT NULL THEN aes.start_time END) AS attending_student,
             COUNT(CASE WHEN u.user_type = 's' AND aes.end_at IS NOT NULL THEN aes.end_at END) AS complted_student
@@ -1475,8 +1505,15 @@ ON
         ON
             aes.examination_id = c.examination_id
             JOIN users AS u ON u.id = aes.student_id
+        JOIN adm_tran_examination_lesson_plan_schedule AS elps ON
+        (
+        elps.examination_id = aes.examination_id OR
+        elps.course_structure_content_session_id = aes.course_structure_content_session_id OR
+        elps.routine_lesson_plan_session_id = aes.routine_lesson_plan_session_id OR
+        elps.course_survey_header_id = aes.course_survey_header_id
+        )
         WHERE
-            c.client_id = ".Auth::User()->client_id." AND now() >= c.end_at
+            c.client_id = ".Auth::User()->client_id." AND now() >= elps.end_time
         GROUP BY
             c.examination_id
             
@@ -1485,7 +1522,7 @@ ON
         WHERE
             c.client_id = ".Auth::User()->client_id." ".$costom_condition." 
             
-            AND now() >= c.end_at
+            AND now() >= count_sub.end_time
 
         GROUP BY
             c.examination_id;

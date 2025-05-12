@@ -352,7 +352,7 @@ class ExaminationModel extends Model
 
 		public Static function getClientExaminationCount($client_id)
 		{
-
+			
 			$parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
 
@@ -382,6 +382,12 @@ class ExaminationModel extends Model
 
 			$current_datetime = date('Y-m-d H:i:s');
 			return  DB::table('adm_tran_examination as e')
+								->join('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+
+									$join->on('elps.examination_id', '=', 'e.examination_id');
+							
+
+								})
 								->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
 								->joinSub($subQuery, 't1', function ($join) {
 								$join->on('t1.examination_configuration_id', '=', 'ec.examination_configuration_id');
@@ -389,15 +395,15 @@ class ExaminationModel extends Model
 
 								->where('e.client_id', $client_id)
 								->where('e.exam_type', 'e')
-								->whereNotNull('e.start_time')
+								->whereNotNull('elps.start_time')
 								->where(function ($query) {
 										$query->where(function ($query) {
 												$query->whereNotNull('e.grace_time')
-														->whereRaw('NOW() BETWEEN e.start_time AND DATE_ADD(e.start_time, INTERVAL e.grace_time MINUTE)');
+														->whereRaw('NOW() BETWEEN elps.start_time AND DATE_ADD(elps.start_time, INTERVAL e.grace_time MINUTE)');
 										})
 										->orWhere(function ($query) {
 												$query->whereNull('e.grace_time')
-														->where('e.start_time', '<=', DB::raw('NOW()'));
+														->where('elps.start_time', '<=', DB::raw('NOW()'));
 										});
 								})
 								->whereNull('ec.examination_schedule_id')

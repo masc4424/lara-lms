@@ -43,9 +43,9 @@ class StudentSummaryController extends Controller
   
                ->orOn('elps.course_structure_content_session_id', '=', 'et.course_structure_content_session_id')
   
-               ->orOn('elps.routine_lesson_plan_session_id', '=', 'et.routine_lesson_plan_session_id')
+               ->orOn('elps.routine_lesson_plan_session_id', '=', 'et.routine_lesson_plan_session_id');
   
-               ->orOn('elps.course_survey_header_id', '=', 'et.course_survey_header_id');
+              //  ->orOn('elps.course_survey_header_id', '=', 'et.course_survey_header_id');
   
         })
         ->select(
@@ -204,7 +204,7 @@ class StudentSummaryController extends Controller
           e.name,
           e.exam_type,
           elps.start_time,
-          elps.end_time,
+          elps.end_time as end_at,
           e.status,
           e.result_publish_type,
           e.result_process_status,
