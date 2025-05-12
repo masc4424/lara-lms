@@ -146,7 +146,7 @@ class StudentController extends BaseController
 					$import_details[$key]['c83'] = $value['percentage_diploma'];
 					$import_details[$key]['c84'] = $value['detail'];
 					$import_details[$key]['is_active'] = 'n';
-					$import_details[$key]['record_status'] = 'y'; // This will be removed after SP issue resolved
+					//$import_details[$key]['record_status'] = 'y'; // This will be removed after SP issue resolved
 
 				}
 
@@ -156,7 +156,7 @@ class StudentController extends BaseController
 				}			
 				
 				// Validation //
-				//$validation_exicution = DB::select('call 	ApiValidation(0,'.$headerID.')');
+				$validation_exicution = DB::select('call 	ApiValidation(0,'.$headerID.')');
 
 				$rand_number_is_unique = Str::uuid()->toString();
 

@@ -1314,7 +1314,7 @@ class ApiConfigurationController extends Controller
           DB::commit();          
           Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Student')]));
           Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1.' '.$request->c3]));
-          //$validation_exicution = DB::select('call ApiValidation('.$id.','.'0)'); // SP is not working 
+          $validation_exicution = DB::select('call ApiValidation('.$id.','.'0)'); // SP is not working 
 
           $import_header_data = DB::table('adm_tran_api_import_header as header')->select('*')->where('header.api_import_header_id',$user->api_import_header_id)->first();
           $slug = $import_header_data->module_name;
