@@ -167,4 +167,12 @@ class AcademicStructModel extends Model
         $sql_obj .= "ORDER BY struct_name, as1.parent_academic_struct_id";
         return  DB::select($sql_obj);
     }
+
+    public static function getAccountIdByErpId($erp_id,$client_id)
+    {
+      if(!empty($erp_id)) {
+        return AcademicStructModel::where('client_id',$client_id)->where('erp_id',$erp_id)->first('academic_struct_id')->academic_struct_id;
+      }
+      return NULL;
+    }
 }
