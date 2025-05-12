@@ -37,6 +37,8 @@ class APIImportDetails extends Model
 
   }
 
+
+
   public static function getSuccessDataSet($param = array()){
     $fetchData = APIImportDetails::where(['rand_upload_lock' => $param['rand_no'], 'record_status' => 'y'])->get();
     return $fetchData;
@@ -47,6 +49,18 @@ class APIImportDetails extends Model
     $data['total_success'] = APIImportDetails::where(['rand_upload_lock' => $transactionId, 'record_status' => 'y'])->count();
     $data['total_failure'] = APIImportDetails::where(['parent_rand_upload_lock' => $transactionId, 'record_status' => 'n'])->count();
     return $data;
+  }
+
+
+  public static function updateTransactionIdWithOutAPI($param = array()){
+    //$updateParent = APIImportDetails::where('api_import_header_id',$param['headerID'])
+    //->update(['updated_by'=>$param['updated_by'],'parent_rand_upload_lock'=> $param['rand_no']]);
+
+    $updateOnlyValid = APIImportDetails::where(['api_import_header_id' => $param['headerID'], 'record_status' => 'y', 'rand_upload_lock' => null])
+    ->update(['updated_by'=>$param['updated_by'],'rand_upload_lock'=> $param['rand_no']]);
+
+    return true;
+
   }
 
 

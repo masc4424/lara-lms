@@ -86,6 +86,6 @@ var page = "{{ $title }}",
    
     
 </script>
-<script src='{{asset(theme."assets/page/uploaded_data_log.js")}}'></script>
+<script src='{{asset(theme."assets/page/api_uploaded_data_log.js")}}'></script>
 
 @endsection

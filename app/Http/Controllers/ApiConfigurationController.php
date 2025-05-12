@@ -14,6 +14,7 @@ use App\Country;
 use App\User;
 use App\ModelHasRolesModel;
 use App\EmployeeDetailsModel;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
@@ -75,6 +76,7 @@ use App\CourseCriteriaModel;
 use App\AcademicStructModel;
 use App\CourseTypeModel;
 use App\Models\ActivityLog;
+use App\Models\APIImportDetails;
 
 use App\Helpers\ImageHelper;
 use ZipArchive;
@@ -505,7 +507,7 @@ class ApiConfigurationController extends Controller
                             ->join('users as t2','t1.created_by','=','t2.id')
                             ->join('adm_tran_api_import_details as bid','bid.api_import_header_id','t1.api_import_header_id')
                             ->select('t1.api_import_header_id','t2.full_name as created_by','t1.created_at','t1.status')
-                            ->selectRaw("count(bid.api_import_details_id) as total_recode, sum(IF(bid.record_status='n',1,0)) as total_error, sum(if((bid.is_active='n' and bid.record_status='y'),1,0)) as total_upload")
+                            ->selectRaw("count(bid.api_import_details_id) as total_recode, sum(IF(bid.record_status='n',1,0)) as total_error, sum(if((bid.is_active='y' and bid.record_status='y'),1,0)) as total_upload")
                             ->where('t1.module_name',$slug)
                             ->where('t1.client_id',Auth::User()->client_id)
                             ->groupBy('t1.api_import_header_id')
@@ -555,17 +557,17 @@ class ApiConfigurationController extends Controller
                     }
 
                     $btn = '<div class="d-inline-block">
-                              <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                              <div class="dropdown-menu dropdown-menu-end m-0">';
-                      if(($row->total_recode > 0) && ($row->total_upload > 0) && ($row->total_upload == $row->total_recode))
+                        <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                        <div class="dropdown-menu dropdown-menu-end m-0">';
+                      if(($row->total_recode > 0) && ($row->total_error > 0))
                       {
                         $btn .= '<a href="'.route('development_mode.showimportlogdata',[$slug,$row->api_import_header_id]).'" class="dropdown-item change-status" data-id="'.$row->api_import_header_id.'">View logs</a>';
                       }else{    
-                      $btn .= '<a href="'.route('development_mode.viewLogdata',[$slug,$row->api_import_header_id]).'" class="dropdown-item change-status" data-id="'.$row->api_import_header_id.'">View logs</a>';
+                      $btn .= '<a href="'.route('development_mode.showimportlogdata',[$slug,$row->api_import_header_id]).'" class="dropdown-item change-status" data-id="'.$row->api_import_header_id.'">View logs</a>';
                     }
                                                               
-                      $btn .= '</div>
-                            </div>';
+                    $btn .= '</div>
+                    </div>';
                             
                     return $btn;
                 })
@@ -781,6 +783,8 @@ class ApiConfigurationController extends Controller
           ->groupBy('t1.api_import_details_id')
           ->get();
 
+          //dd($rs);
+
 
           return DataTables::of($rs)
           
@@ -847,7 +851,7 @@ class ApiConfigurationController extends Controller
             {
               $btn.= '<a href="'.route('development_mode.editTeacher', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
-            elseif($row->slug == 'student')
+            elseif($row->slug == 'student_api')
             {
               $btn.= '<a href="'.route('development_mode.editStudent', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
@@ -1286,26 +1290,18 @@ class ApiConfigurationController extends Controller
 
     if($request->isMethod('post')) {
       //dd($request->all());
-      $user = Bulkimportdetail::where('api_import_details_id', $id)->first();
+      $user = APIImportDetails::where('api_import_details_id', $id)->first();
    
 
       DB::beginTransaction();
       try {
         $input = $request->all();
-        $insertData['c1'] = $request->c1;
-        $insertData['c2'] = $request->c2;
-        $insertData['c3'] = $request->c3;
-        $insertData['c4'] = $request->c4;
-        $insertData['c5'] = $request->c5;
-        $insertData['c6'] = $request->c6;
-        $insertData['c7'] = Carbon::createFromFormat('d-m-Y',$request->c7)->format('Y-m-d');
-        $insertData['c8'] = $request->c8;
-        $insertData['c9'] = $request->c9;
-        $insertData['c10'] = $request->c10;
-        $insertData['c11'] = $request->c11;
-      
-
-      
+        $insertData['c1'] = $request->c1; // F name
+        $insertData['c2'] = $request->c2; // M name
+        $insertData['c3'] = $request->c3; // L name
+        $insertData['c4'] = $request->c4; // Email
+        $insertData['c6'] = $request->c6; // Mobile
+        $insertData['c7'] = Carbon::createFromFormat('d-m-Y',$request->c7)->format('Y-m-d'); 
      
         $insertData['updated_at'] = date('Y-m-d H:i:s');
 
@@ -1313,28 +1309,24 @@ class ApiConfigurationController extends Controller
 
         $isUpdate = $user->where('api_import_details_id',$id)->update($insertData);
 
-        
-
-
         if($isUpdate)
         {
           DB::commit();          
           Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Student')]));
           Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1.' '.$request->c3]));
-          $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
+          //$validation_exicution = DB::select('call ApiValidation('.$id.','.'0)'); // SP is not working 
 
-
-
-          $import_header_data = DB::table('adm_tran_bulk_import_header as header')->select('*')->where('header.api_import_header_id',$user->api_import_header_id)->first();
+          $import_header_data = DB::table('adm_tran_api_import_header as header')->select('*')->where('header.api_import_header_id',$user->api_import_header_id)->first();
           $slug = $import_header_data->module_name;
-          $rand_number_is_unique = rand();
-          $update_id = BulkImportDetailsModel::where('api_import_details_id',$id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
-          $is_unique_check = BulkImportDetailsModel::isUniqueCheck($slug,$rand_number_is_unique);
-          $relevent_data_check = BulkImportDetailsModel::releventDataCheck($slug,$rand_number_is_unique);
+         // $rand_number_is_unique = Str::uuid()->toString();
+          //$update_id = BulkImportDetailsModel::where('api_import_details_id',$id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
+          
+          //$is_unique_check = BulkImportDetailsModel::isUniqueCheck($slug,$rand_number_is_unique);
+          //$relevent_data_check = BulkImportDetailsModel::releventDataCheck($slug,$rand_number_is_unique);
           
 
 
-          return redirect()->route('development_mode.viewLogdata', ['student', $user->api_import_header_id]);
+          return redirect()->route('development_mode.showimportlogdata', ['student_api', $user->api_import_header_id]);
         }
         else
         {
@@ -1369,25 +1361,26 @@ class ApiConfigurationController extends Controller
       ->where('t1.is_active','y')
       ->get();
 
-      $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
+      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')
       ->select('*')
       ->where('atbid.api_import_details_id',$id)
       ->first();
+      
      //dd($this->data['term']);
-
 
       $this->data['semesters'] = ProgramModel::getClientProgram();
       $this->data['sections'] = SectionModel::getClientSection();
 
 
-      $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
+      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header as header')
         ->select('*')
         ->where('header.api_import_header_id',$this->data['row']->api_import_header_id)
         ->first();
 
       $this->data['title'] = $this->data['row']->c1;
       $this->data['parent_title'] = __('adminstaticword.Student');
-      $this->data['route_list'] = route('development_mode.viewLogdata', ['type' => 'student', 'id' => $this->data['row']->api_import_header_id]);      $this->data['is_student'] = false;
+      $this->data['route_list'] = route('development_mode.viewLogdata', ['type' => 'student_api', 'id' => $this->data['row']->api_import_header_id]);      
+      $this->data['is_student'] = false;
       //$this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
       $this->data['required_role'] = false;
       return view(theme_admin.'.api_configuration.form_student',$this->data);
@@ -2663,7 +2656,7 @@ class ApiConfigurationController extends Controller
   }
   public function showimportlogdata(Request $request,$slug, $id)
   {
-  
+    
     if($request->ajax()) 
     {
         
@@ -2831,10 +2824,10 @@ class ApiConfigurationController extends Controller
         else
         {
 
-
-          $rs = DB::table('adm_tran_bulk_import_details as t1')
-          ->join("adm_tran_bulk_import_header as t2",'t2.api_import_header_id','=','t1.api_import_header_id')
-          ->leftJoin('adm_trn_bulk_import_validation_ind_status as t3',function($join ) use ($slug) {
+          
+          $rs = DB::table('adm_tran_api_import_details as t1')
+          ->join("adm_tran_api_import_header as t2",'t2.api_import_header_id','=','t1.api_import_header_id')
+          ->leftJoin('adm_trn_api_import_validation_ind_status as t3',function($join ) use ($slug) {
             $join->on('t1.api_import_details_id','t3.api_import_details_id')
             ->where('t3.status','y');
           }) 
@@ -2852,6 +2845,8 @@ class ApiConfigurationController extends Controller
           
           ->groupBy('t1.api_import_details_id')
           ->get();
+
+          //dd($rs);
 
 
           return DataTables::of($rs)
@@ -2912,14 +2907,14 @@ class ApiConfigurationController extends Controller
               $error .= '</ul>';
               return '<span class="badge bg-danger rounded-pill badge-notifications"  style="display: inline-block;width: 20px;height: 20px;
               line-height: 18px;" id="dropdownLabelOne'.$row->api_import_details_id.'"
-                                data-bs-toggle="dropdown"
-                                aria-haspopup="true"
-                                aria-expanded="false" title="Click on the button">'.$row->cntstatus.'</span>
+              data-bs-toggle="dropdown"
+              aria-haspopup="true"
+              aria-expanded="false" title="Click on the button">'.$row->cntstatus.'</span>
 
-                                <div  style="z-index: 10000;" class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownLabelOne'.$row->api_import_details_id.'">'.$error.'
-                                </div>
+              <div  style="z-index: 10000;" class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownLabelOne'.$row->api_import_details_id.'">'.$error.'
+              </div>
 
-                                ';
+              ';
             }
          
           })
@@ -2939,7 +2934,7 @@ class ApiConfigurationController extends Controller
             {
               $btn.= '<a href="'.route('development_mode.editTeacher', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
-            elseif($row->slug == 'student')
+            elseif($row->slug == 'student_api')
             {
               $btn.= '<a href="'.route('development_mode.editStudent', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
@@ -3025,7 +3020,7 @@ class ApiConfigurationController extends Controller
       }
       else
       {
-        return view(theme_admin.'.api_configuration.uploaded_data_log',$this->data);
+        return view(theme_admin.'.api_configuration.showuploadedData',$this->data);
       } 
       
     }
@@ -3325,5 +3320,266 @@ class ApiConfigurationController extends Controller
 
         echo $new_qua;
 
+  }
+
+    public function BulkImportConfigurationArray($slug)
+  {
+      if(($slug == 'staff'))
+      {
+          $field_name = array(
+            'c1' => 'First Name',
+            'c2' => 'Middle Name',
+            'c3' => 'Last Name',
+            'c4' => 'Gender',
+            'c5' => 'Email',
+            'c6' => 'Mobile No',
+            'c7' => 'Date of Birth',
+            'c8' => 'Role',
+            'c9' => 'Employee id',
+            'c10' => 'Account'
+          );
+      }      
+      elseif(($slug == 'teacher'))
+      {
+          $field_name = array(
+            'c1' => 'First Name',
+            'c2' => 'Middle Name',
+            'c3' => 'Last Name',
+            'c4' => 'Gender',
+            'c5' => 'Email',
+            'c6' => 'Mobile No',
+            'c7' => 'Date of Birth',
+            'c8' => 'Employee id',
+            'c9' => 'Role',
+            'c10' => 'Account'
+          );
+      }
+      elseif(($slug == 'student_api'))
+      {
+          $field_name = array(
+            'c1' => 'First Name',
+            'c2' => 'Middle Name',
+            'c3' => 'Last Name',
+            'c4' => 'Gender',
+            'c5' => 'Email',
+            'c6' => 'Mobile No',
+            'c7' => 'Date of Birth',
+            'c8' => 'Program',
+            'c9' => 'Admission Term',
+            'c10' => 'Semester',
+            'c11' => 'Section'
+          );
+      }
+      elseif($slug == 'program')
+      {
+          $field_name = array(
+            'c1' => 'Program Name',
+            'c2' => 'Level of Study',
+            'c3' => 'Degree Type',
+            'c4' => 'Code',
+            'c5' => 'Duration',
+            'c6' => 'Description',
+            'c7' => 'Department'
+          );
+      }
+      elseif($slug == 'active_course')
+      {
+          $field_name = array(
+            'c1' => 'Terms',
+          /*  'c2' => 'Course Title',
+            'c3' => 'Course Code',
+            'c4' => 'Course Credits',
+            'c5' => 'Account Acadamic Structure',
+            'c6' => 'Account Acadamic Structure Level',
+            'c7' => 'Template',
+            'c8' => 'Course Description'*/
+            
+            'c2' => 'Program',
+            'c3' => 'Course Name'
+          );
+      }
+      elseif($slug == 'course_master')
+      {
+          $field_name = array(
+            'c1' => 'Course Title',
+            'c2' => 'Course Code',
+            'c3' => 'Course Credits',
+            'c4' => 'Template',
+            'c5' => 'Level of Study',
+            'c6' => 'Course Type',
+            'c7' => 'Is Elective Course',
+            'c8' => 'L',
+            'c9' => 'T',
+            'c10' => 'P',
+            'c11' => 'Account',
+            'c12' => 'Department',
+          );
+      }
+      elseif($slug == 'question')
+      {
+          $field_name = array(            
+            'c1' => 'Question',
+            'c2' => 'Option one',
+            'c3' => 'Option two',
+            'c4' => 'Option three',
+            'c5' => 'Option four',
+            'c6' => 'Answer',
+            'c10' => 'Question Type'
+          );
+      }
+      elseif($slug == 'holiday')
+      {
+          $field_name = array(
+            'c1' => 'Holiday Title',
+            'c2' => 'Holiday Type',
+            'c3' => 'Starts Date',
+            'c4' => 'End Date',
+            'c5' => 'Is Multiple Days'
+          );
+      }
+      elseif($slug == 'exam_attendance_upload')
+      {
+          $field_name = array(
+            'c1' => 'Student Roll Number',
+            'c2' => 'Student Mail ID',
+            'c3' => 'Student Name',
+            'c4' => 'Absent status'
+          );
+      }
+      elseif($slug == 'question_wise_marks_entry')
+      {
+          $field_name = array(
+            'c1' => 'Student Roll Number',
+            'c2' => 'Student Mail ID',
+            'c3' => 'Student Name',
+            'c4' => 'Marks'
+          );
+      }
+      elseif($slug == 'overall_marks_entry')
+      {
+          $field_name = array(
+            'c1' => 'Student Roll Number',
+            'c2' => 'Student Mail ID',
+            'c3' => 'Student Name',
+            'c4' => 'Marks'
+          );
+      }
+      elseif($slug == 'section_wise_marks_entry')
+      {
+          $field_name = array(
+            'c1' => 'Student Roll Number',
+            'c2' => 'Student Mail ID',
+            'c3' => 'Student Name',
+            'c4' => 'Marks'
+          );
+      }
+      elseif($slug == 'exam_application')
+      {
+          $field_name = array(
+            'c1' => 'Student Roll Number',
+            'c2' => 'Student Mail ID',
+            'c3' => 'Student Name',
+            'c4' => 'Marks'
+          );
+      }
+
+      elseif($slug == 'course_student')
+      {
+          $field_name = array(
+            'c1' => 'Student Name',
+            'c2' => 'Student Mail ID',
+            'c3' => 'Student Roll',
+            'c4' => 'Course',
+            'c5' => 'Section',
+            'c6' => 'Unique ID',
+            'c7' => 'Is Allocate'
+          );
+      }
+
+      elseif($slug == 'student_profile_image')
+      {
+          $field_name = array(
+            'c1' => 'Image',
+            'c2' => 'Identification Number',
+          );
+      }
+      elseif(($slug == 'student_profile_data'))
+      {
+          $field_name = array(
+            'c1' => 'ClassRollNo',
+            'c2' => 'Name',
+            'c3' => 'EnrollmentNo',
+            'c4' => 'Rank',
+            'c5' => 'EntranceExam',
+            'c6' => 'Registration No',          
+            'c7' => 'University Roll',
+            'c8' => 'LateralEntry',
+            'c9' => 'CasteName',
+            'c10' => 'PWD',
+            'c11' => 'CourseName',
+            'c12' => 'CoreSubjectName',
+            'c13' => 'Semester',
+            'c14' => 'Mobile',
+            'c15' => 'Email',
+            'c16' => 'ClassRollYear',
+            'c17' => 'DOB',
+            'c18' => 'FathersName',
+            'c19' => 'FathersOccupation',
+            'c20' => 'MothersName',
+            'c21' => 'MothersOccupation',
+            'c22' => 'ParentsName',
+            'c23' => 'ParentsMobile',
+            'c24' => 'ParentsEmail',
+            'c25' => 'FamilyIncome',
+            'c26' => 'Gender',
+            'c27' => 'GenderName',
+            'c28' => 'NationalityName',
+            'c29' => 'AadharCardNo',
+            'c30' => 'ReligionName',
+            'c31' => 'BloodGroup',
+            'c32' => 'DomicleStateName',
+            'c33' => 'PermAddress',
+            'c34' => 'PermCountryName',
+            'c35' => 'PermState',
+            'c36' => 'PermDistrict',
+            'c37' => 'PermPS',
+            'c38' => 'PermPO',
+            'c39' => 'PermPincode',
+            'c40' => 'MailAsPermanent',
+            'c41' => 'MailAddress',
+            'c42' => 'MailCountryName',
+            'c43' => 'MailState',
+            'c44' => 'MailDistrict',
+            'c45' => 'MailPO',
+            'c46' => 'MailPS',
+            'c47' => 'MailPincode',
+            'c48' => 'BreakInStudies',
+            'c49' => 'BreakInStudiesReason',
+            'c50' => 'MakautRegistered',
+           // 'c51' => 'RegistratioNo',
+            'c51' => 'OtherUniversityName',
+            'c52' => 'CourseType',
+            'c53' => 'AllottedBranch',
+            'c54' => 'AllottedCategory',
+            'c55' => 'IsApproved',
+            'c56' => 'IsFormSubmitted',
+            'c57' => 'HSRegnNo',
+            'c58' => 'ApplicationID1',
+            'c59' => 'Total Marks UG',
+            'c60' => 'Total Marks Class 10',
+            'c61' => 'Total Marks Class 12',
+            'c62' => 'Total Marks Diploma',
+            'c63' => 'Marks Obtained UG',
+            'c64' => 'Marks Obtained Class 10',
+            'c65' => 'Marks Obtained Class 12',
+            'c66' => 'Marks Obtained Diploma',
+            'c67' => 'Percentage UG',
+            'c68' => 'Percentage Class 10',
+            'c69' => 'Percentage Class 12',
+            'c70' => 'Percentage Diploma'
+          );
+      }
+      
+    return $field_name;
   }
 }
