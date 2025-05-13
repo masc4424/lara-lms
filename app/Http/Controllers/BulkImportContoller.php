@@ -87,6 +87,7 @@ use App\Exports\CameraBulkDataModifyExport;
 use App\Exports\RFIDExport;
 use App\Exports\RFIDBulkDataModifyExport;
 use App\Exports\QuestionTypeExport;
+use App\Exports\QuestionTypeBulkDataModifyExport;
 
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -656,6 +657,12 @@ class BulkImportContoller extends Controller
 
       $formHtml = view(theme_admin.'.bulk_import.import-form-student-profile-data', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','student_profile_data')]);
+    }
+    elseif($slug == 'question_type_bulk_data_modify')
+    {
+      $this->data['slug'] = 'question_type_bulk_data_modify';
+      $formHtml = view(theme_admin.'.bulk_import.import-question_type_bulk_data_modify', $this->data)->render();
+      return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','question_type_bulk_data_modify')]);
     }
   }
 
@@ -3499,6 +3506,10 @@ class BulkImportContoller extends Controller
     {
       $blukexport=route('blukexport.export',[$slug]);
     }
+    else if($slug== 'question_type_bulk_data_modify')
+    {
+      $blukexport=route('blukexport.export',[$slug]);
+    }
     else if($slug== 'rfid')
     {
       $blukexport=route('blukexport.export',[$slug]);
@@ -3975,6 +3986,17 @@ class BulkImportContoller extends Controller
 
           ]);
         return Excel::download(new CameraBulkDataModifyExport($slug), $file_name);
+      }
+      else if($slug=='question_type_bulk_data_modify')
+      {
+        $file_name="question_type_bulk_data_modify_".rand()."--.xlsx";
+        DB::table('adm_mst_system_dowload_gn_file')->insert(
+          [
+            'name'=>$file_name,
+            'parm_1'=>$slug,
+
+          ]);
+        return Excel::download(new QuestionTypeBulkDataModifyExport($slug), $file_name);
       }
       else if($slug=='rfid')
       {
