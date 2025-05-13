@@ -1586,4 +1586,8 @@ return [
     'ShowFilescamera' => 'Show Files Camera',
     'ShowFilescamera_bulk_data_modify' => 'Show Files Camera Bulk Data Modify',
     'camera_bulk_data_modify' => 'Camera Bulk Data Modify',
+    'rfid' => 'RFID',
+    'ShowFilesrfid' => 'Show Files RFID',
+    'ShowFilesrfid_bulk_data_modify' => 'Show Files RFID Bulk Data Modify',
+    'rfid_bulk_data_modify' => 'RFID Bulk Data Modify',
 ];
