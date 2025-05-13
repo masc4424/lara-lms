@@ -12,3 +12,12 @@ ALTER TABLE `adm_tran_academic_struct` ADD `erp_id` VARCHAR(60) NULL DEFAULT NUL
 ALTER TABLE `adm_mst_award` ADD `erp_id` VARCHAR(60) NULL DEFAULT NULL AFTER `updated_by`;
  
 ALTER TABLE `adm_mst_degree_type` ADD `erp_id` VARCHAR(60) NULL DEFAULT NULL AFTER `updated_at`;
+
+ALTER TABLE `adm_mst_examination_name` ADD `erp_id` VARCHAR(256) NULL DEFAULT NULL AFTER `updated_at`;
+
+ALTER TABLE `adm_mst_routine_categories` ADD `erp_id` VARCHAR(60) NULL DEFAULT NULL AFTER `updated_at`;
+
+ALTER TABLE `adm_tran_venue` ADD `erp_id` VARCHAR(60) NULL DEFAULT NULL AFTER `updated_at`;
+ 
+ALTER TABLE `adm_mst_section` ADD `erp_id` VARCHAR(60) NULL DEFAULT NULL AFTER `updated_by`;
+ 
