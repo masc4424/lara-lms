@@ -1735,7 +1735,14 @@ ON
 
         $this->data['running_exam_list'] = DB::Select("
 
-          SELECT
+     SELECT
+            elps.examination_lesson_plan_schedule_id,
+            t1.*,
+            elps.start_time,
+            elps.end_time AS end_at
+        FROM
+            (
+            SELECT
         c.examination_id,
         IF(
             c.exam_type = 'e',
@@ -1746,8 +1753,6 @@ ON
                 'Assessment'
             )
         ) AS exam_type,
-        c.start_time,
-        c.end_at,
         c.name,
         if(ec.schedule_type='nt','No timer',if(ec.schedule_type='npt' ,'No Pause Time','Pause Time')) as schedule_type,
          if(ec.exam_template_type='ns','Non-Sectional',if(ec.exam_template_type='st' ,'Sectional With Time','Sectional with out time')) as exam_template_type,
@@ -1769,6 +1774,17 @@ ON
         c.client_id = ".Auth::User()->client_id." ".$costom_condition."
     GROUP BY
         c.examination_id
+        ) AS t1
+        JOIN adm_tran_assign_exam_student AS aes
+        ON
+        aes.examination_id = t1.examination_id
+        INNER JOIN adm_tran_examination_lesson_plan_schedule AS elps
+        ON
+        (
+        elps.examination_id = aes.examination_id OR elps.course_structure_content_session_id = aes.course_structure_content_session_id OR elps.routine_lesson_plan_session_id = aes.routine_lesson_plan_session_id OR elps.course_survey_header_id = aes.course_survey_header_id
+        )
+        GROUP BY
+        elps.examination_lesson_plan_schedule_id
 
 
           ");
@@ -1841,7 +1857,14 @@ ON
 
         $this->data['running_exam_list'] = DB::Select("
 
-          SELECT
+           SELECT
+            elps.examination_lesson_plan_schedule_id,
+            t1.*,
+            elps.start_time,
+            elps.end_time AS end_at
+        FROM
+            (
+            SELECT
         c.examination_id,
         IF(
             c.exam_type = 'e',
@@ -1852,8 +1875,7 @@ ON
                 'Assessment'
             )
         ) AS exam_type,
-        c.start_time,
-        c.end_at,
+    
         c.name,
         if(ec.schedule_type='nt','No timer',if(ec.schedule_type='npt' ,'No Pause Time','Pause Time')) as schedule_type,
          if(ec.exam_template_type='ns','Non-Sectional',if(ec.exam_template_type='st' ,'Sectional With Time','Sectional with out time')) as exam_template_type,
@@ -1870,10 +1892,25 @@ ON
         left JOIN courses as c1 on c1.id = cd.course_id
         LEFT JOIN adm_mst_program as p on p.program_id = c1.program_id
 
+
+
     WHERE
         c.client_id = ".Auth::User()->client_id." ".$costom_condition."
     GROUP BY
         c.examination_id
+
+
+        ) AS t1
+        JOIN adm_tran_assign_exam_student AS aes
+        ON
+        aes.examination_id = t1.examination_id
+        INNER JOIN adm_tran_examination_lesson_plan_schedule AS elps
+        ON
+        (
+        elps.examination_id = aes.examination_id OR elps.course_structure_content_session_id = aes.course_structure_content_session_id OR elps.routine_lesson_plan_session_id = aes.routine_lesson_plan_session_id OR elps.course_survey_header_id = aes.course_survey_header_id
+        )
+        GROUP BY
+        elps.examination_lesson_plan_schedule_id
 
 
           ");
