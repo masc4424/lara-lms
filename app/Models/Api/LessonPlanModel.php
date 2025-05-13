@@ -565,7 +565,11 @@ class LessonPlanModel extends Model
             se.ans2,
             se.ans3,
             se.ans4,
-            se.ans5
+            se.ans5,
+            se.desc_ans1,
+            se.desc_ans2,
+            se.doc_ans1,
+            se.doc_ans2
           FROM
             `adm_mst_routine_lesson_plan_session` AS rlps
           JOIN adm_tran_routine AS r
@@ -587,7 +591,7 @@ class LessonPlanModel extends Model
             tlpcs.teacher_lesson_plan_course_session_id = $teacherLessonPlanCourseSessionId
           ) AS t1
       ON
-        t1.question_id = eq.question_id and (t1.ans1 = qo.question_option_id or t1.ans2=qo.question_option_id or t1.ans3=qo.question_option_id or t1.ans4=qo.question_option_id) 
+        t1.question_id = eq.question_id and (t1.ans1 = qo.question_option_id or t1.ans2=qo.question_option_id or t1.ans3=qo.question_option_id or t1.ans4=qo.question_option_id or t1.desc_ans1 IS NULL  or t1.desc_ans2 IS NULL or t1.doc_ans1 IS NULL or t1.doc_ans2 IS NULL) 
         
       GROUP BY
         eq.question_id,
