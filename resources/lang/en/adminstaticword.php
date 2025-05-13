@@ -1591,4 +1591,5 @@ return [
     'ShowFilesrfid_bulk_data_modify' => 'Show Files RFID Bulk Data Modify',
     'rfid_bulk_data_modify' => 'RFID Bulk Data Modify',
     'ShowFilesquestion_type' => 'Show Files Question Type',
+    'ShowFilessection' => 'Show Files Section',
 ];
