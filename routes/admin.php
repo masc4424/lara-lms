@@ -1577,6 +1577,8 @@ Route::middleware(['ip_block'])->group(function () {
 
                     Route::any('/bulkEdit_question_type_bulk_data_modify/{id}', 'BulkImportContoller@bulkEdit_question_type_bulk_data_modify')->name('bulkimport.bulkEdit_question_type_bulk_data_modify');
 
+                    Route::any('/bulkEdit_question_type_bulk_data_modify_new/{id}', 'BulkImportContoller@bulkEdit_question_type_bulk_data_modify_new')->name('bulkimport.bulkEdit_question_type_bulk_data_modify_new');
+
                     Route::any('/blukImporTeacher','BulkImportContoller@blukImporTeacher')->name('bulkimport.blukImporTeacher');
 
                     Route::any('/blukImportConfiguration/{slug?}','BulkImportContoller@blukImportConfiguration')->name('bulkimport.blukImportConfiguration');
