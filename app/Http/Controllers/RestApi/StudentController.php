@@ -40,6 +40,21 @@ class StudentController extends BaseController
 		$lmsClientUserId = $this->getLmsUserId($request->header('x-api-key'));
 		
 		try {
+
+			$validator = Validator::make($request->all(), [
+        '*.fname'          				=> 'required',
+        '*.lname'           			=> 'required',
+				'*.mobile'           			=> 'required',
+				'*.dob'           				=> 'required',
+				'*.identification_number' => 'required',
+        '*.gender'       					=> 'required|exists:adm_mst_gender,erp_id',
+        '*.term'           				=> 'required|exists:adm_trn_term,erp_id',
+        '*.program'     					=> 'required|exists:adm_mst_university_program,erp_id',
+        '*.term_category' 				=> 'required|exists:adm_mst_program,erp_id',
+      ]);
+      if ($validator->fails()) {
+        return $this->sendError($validator->errors(), 403);
+      }
 					
 			if(isset($request_data) && !empty($request_data)){
 				$header_data['module_name'] = 'student_api';
