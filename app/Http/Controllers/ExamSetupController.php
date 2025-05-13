@@ -5982,7 +5982,7 @@ class ExamSetupController extends Controller
 
                                         ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function($join) {
                                           $join->on(function($on) {                                          
-                                            $on->whereRaw('elps.course_structure_content_session_id = asgn_exm.course_structure_content_session_id')
+                                            $on->whereRaw('elps.course_structure_content_session_id = aes.course_structure_content_session_id')
                                             ->orWhereRaw('elps.examination_id = adm_tran_examination.examination_id');
                                           });
                                         })
@@ -6295,7 +6295,7 @@ ON
 
                                       ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function($join) {
                                         $join->on(function($on) {                                          
-                                          $on->whereRaw('elps.course_structure_content_session_id = asgn_exm.course_structure_content_session_id')
+                                          $on->whereRaw('elps.course_structure_content_session_id = aes.course_structure_content_session_id')
                                           ->orWhereRaw('elps.examination_id = adm_tran_examination.examination_id');
                                         });
                                       })
@@ -6334,7 +6334,7 @@ ON
                                       ->selectRaw('aes.start_time as assigned_start_time, 
                                       aes.end_at as assigned_end_time, 
                                       ec.is_nat_exam_format, 
-                                      CASE WHEN elps.end_time as end_at < NOW()
+                                      CASE WHEN elps.end_time < NOW()
                                        THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete_, 
                                        CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
                                       ;
