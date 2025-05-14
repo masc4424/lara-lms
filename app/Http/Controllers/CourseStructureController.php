@@ -331,7 +331,7 @@ class CourseStructureController extends Controller
         if($media_type=='scorm')
         {
           $subfolder_name = 'SCROM'.rand();
-          $filename = ImageHelper::file_upload($file,'course_content/'.$subfolder_name,$old_filename);
+          $filename = ImageHelper::extractCourseContent($file,'course_content/'.$subfolder_name,$old_filename);
         }
         else
         {
@@ -360,9 +360,18 @@ class CourseStructureController extends Controller
       $course_content_id = CourseContentModel::insertGetId($input_content);
       if($request->file('media_path')) {
         $file = $request->file('media_path');
-        
-        $filename = ImageHelper::file_upload($file,'course_content');
 
+        if($media_type->code=='scorm')
+        {
+          dd(1);
+          $subfolder_name = 'SCROM'.rand();
+          $filename = ImageHelper::extractCourseContent($file,'course_content/'.$subfolder_name);
+        }
+        else
+        {
+          $filename = ImageHelper::file_upload($file,'course_content');
+        }
+        
         //Update DB Data
         $update_data = array(
             'media_path' => $filename,

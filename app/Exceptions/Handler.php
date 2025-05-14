@@ -80,12 +80,12 @@ class Handler extends ExceptionHandler
           ], 200);
         }
 
-        // Default catch-all
-        return response()->json([
-            'status' => (string)500,
-            'message' => 'Something went wrong.',
-            'error' => $exception->getMessage()
-        ], 200);
+        // // Default catch-all
+        // return response()->json([
+        //     'status' => (string)500,
+        //     'message' => 'Something went wrong.',
+        //     'error' => $exception->getMessage()
+        // ], 200);
       }
       return parent::render($request, $exception);
     }
