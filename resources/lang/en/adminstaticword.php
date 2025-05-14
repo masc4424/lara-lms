@@ -1594,4 +1594,6 @@ return [
     'ShowFilessection' => 'Show Files Section',
     'ShowFilessection_bulk_data_modify' => 'Show Files Section Bulk Data Modify',
     'section_bulk_data_modify' => 'Section Bulk Data Modify',
+    'question_type_bulk_data_modify' => 'Question type bulk data modify',
+    'ShowFilesquestion_type_bulk_data_modify' => 'Show files question type bulk data modify',
 ];
