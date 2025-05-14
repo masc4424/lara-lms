@@ -25,13 +25,13 @@ class StudentExaminationModel extends Model
 		$sql_obj = 	ExaminationModel::join("adm_tran_assign_exam_student as asgn_exm", "asgn_exm.examination_id", "=", "adm_tran_examination.examination_id")
 								->join('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
 
-									$join->on('elpsh.examination_id', '=', 'asgn_exm.examination_id')
+									$join->on('elps.examination_id', '=', 'asgn_exm.examination_id')
 							
-										->orOn('elpsh.course_structure_content_session_id', '=', 'asgn_exm.course_structure_content_session_id')
+										->orOn('elps.course_structure_content_session_id', '=', 'asgn_exm.course_structure_content_session_id')
 							
-										->orOn('elpsh.routine_lesson_plan_session_id', '=', 'asgn_exm.routine_lesson_plan_session_id')
+										->orOn('elps.routine_lesson_plan_session_id', '=', 'asgn_exm.routine_lesson_plan_session_id')
 							
-										->orOn('elpsh.course_survey_header_id', '=', 'asgn_exm.course_survey_header_id');
+										->orOn('elps.course_survey_header_id', '=', 'asgn_exm.course_survey_header_id');
 							
 								})
 								->join("adm_mst_examination_configuration as exm_config", "exm_config.examination_configuration_id", "=", "adm_tran_examination.exam_configuration_id")
