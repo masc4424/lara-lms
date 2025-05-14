@@ -1579,6 +1579,10 @@ Route::middleware(['ip_block'])->group(function () {
 
                     Route::any('/bulkEdit_section_bulk_data_modify/{id}', 'BulkImportContoller@bulkEdit_section_bulk_data_modify')->name('bulkimport.bulkEdit_section_bulk_data_modify');
 
+                    Route::any('/bulkEdit_term_type/{id}', 'BulkImportContoller@bulkEdit_term_type')->name('bulkimport.bulkEdit_term_type');
+
+                    Route::any('/bulkEdit_term_type_bulk_data_modify/{id}', 'BulkImportContoller@bulkEdit_term_type_bulk_data_modify')->name('bulkimport.bulkEdit_term_type_bulk_data_modify');
+
                     Route::any('/bulkEdit_course_master_bulk_data_modify/{id}', 'BulkImportContoller@bulkEdit_course_master_bulk_data_modify')->name('bulkimport.bulkEdit_course_master_bulk_data_modify');
 
                     Route::any('/bulkEdit_programs_bulk_data_modify/{id}', 'BulkImportContoller@bulkEdit_programs_bulk_data_modify')->name('bulkimport.bulkEdit_programs_bulk_data_modify');

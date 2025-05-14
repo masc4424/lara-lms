@@ -701,7 +701,7 @@
               <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','term_type')}}" data-title="Bulk Import - Term Type"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
             @endif
 
-              <button type="button" class="btn btn-label-dribbble btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','section_bulk_data_modify')}}" data-title="Bulk Import - Section bulkimport data modify"><i class="ti ti-download ti-sm"></i> Bulk data modify</button>
+              <button type="button" class="btn btn-label-dribbble btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','term_type_bulk_data_modify')}}" data-title="Bulk Import - Term Type bulkimport data modify"><i class="ti ti-download ti-sm"></i> Bulk data modify</button>
 
             @if(permissionCheck(['bulkimport_view_data']))          
               <button
@@ -713,12 +713,12 @@
               </button>
               <ul class="dropdown-menu">
                 <li>
-                  <a class="dropdown-item btn-label-primary" href="{{route('bulkimport.showimportfiles','section')}}">
+                  <a class="dropdown-item btn-label-primary" href="{{route('bulkimport.showimportfiles','term_type')}}">
                     <i class="ti ti-upload ti-sm"></i> View Bulk Upload
                   </a>
                 </li>
                 <li>
-                  <a class="dropdown-item btn-label-dribbble" href="{{route('bulkimport.showimportfiles','section_bulk_data_modify')}}">
+                  <a class="dropdown-item btn-label-dribbble" href="{{route('bulkimport.showimportfiles','term_type_bulk_data_modify')}}">
                     <i class="ti ti-download ti-sm"></i> View Bulk data modify
                   </a>
                 </li>
@@ -726,7 +726,7 @@
             @endif
 
             @if(permissionCheck(['bulkimport_configatation']))
-              <a href="{{route('bulkimport.blukImportConfiguration','section')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+              <a href="{{route('bulkimport.blukImportConfiguration','term_type')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
             @endif
           </td>
           <td><b>Master Information</b></td>
