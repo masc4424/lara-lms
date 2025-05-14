@@ -40,12 +40,7 @@ class StudentExaminationModel extends Model
 									->leftJoin("adm_tran_course_structure_content_session as cscs", "cscs.course_content_id", "=", "acc.course_content_id")
 
 
-									->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function($join) use($custom_param, $exam_id) {
-										$join->on(function($on) {
-										$on->whereRaw('elps.routine_lesson_plan_session_id = asgn_exm.routine_lesson_plan_session_id')
-										->orWhereRaw('elps.course_structure_content_session_id = asgn_exm.course_structure_content_session_id')
-										->orWhereRaw('elps.examination_id = adm_tran_examination.examination_id');
-									})
+							
 									
 								->leftjoin('adm_mst_examination_lesson_plan as elp', function($join) use($exam_id) {
 										$join->on('elp.examination_lesson_plan_id','elps.examination_lesson_plan_id')
@@ -67,14 +62,14 @@ class StudentExaminationModel extends Model
 
 
 
-									->where('asgn_exm.student_id', '=', $student_id)
-									->where(function ($query) {
-										$query->where(function ($subQuery) {
-												$subQuery->whereIn('adm_tran_examination.exam_type', ['q', 'a'])
-																->where('cscs.is_active', 'y')->orWhereNotNull('asgn_exm.routine_lesson_plan_session_id');
-										})
-										->orWhere('adm_tran_examination.exam_type', 'e');
-									});
+								->where('asgn_exm.student_id', '=', $student_id)
+								->where(function ($query) {
+									$query->where(function ($subQuery) {
+											$subQuery->whereIn('adm_tran_examination.exam_type', ['q', 'a'])
+															->where('cscs.is_active', 'y')->orWhereNotNull('asgn_exm.routine_lesson_plan_session_id');
+									})
+									->orWhere('adm_tran_examination.exam_type', 'e');
+								});
 
     $course_field = 'NULL as course_name,';
 		if(isset($search_param['program_id']) && !empty($search_param['program_id'])) {
