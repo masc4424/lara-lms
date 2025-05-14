@@ -385,11 +385,12 @@ class LessonPlanModel extends Model
             WHERE elp.lesson_plan_id = $lessonPlanId
             GROUP BY elp.examination_id
           ) AS t1 
-          LEFT JOIN adm_tran_assign_exam_student as aes ON aes.examination_id = t1.examination_id AND aes.routine_lesson_plan_session_id = $routineLessonPlanSessionId AND aes.student_id = $userId AND aes.start_time IS NOT NULL
+          LEFT JOIN adm_tran_assign_exam_student as aes ON aes.examination_id = t1.examination_id AND aes.routine_lesson_plan_session_id IS NOT NULL AND aes.student_id = $userId AND aes.start_time IS NOT NULL
           LEFT JOIN adm_tran_result_details as rd ON rd.assign_exam_student_id = aes.assign_exam_student_id AND rd.student_id = $userId
           GROUP BY t1.examination_id
         ) AS t2
-        LEFT JOIN adm_tran_assign_exam_student as aes1 ON aes1.examination_id = t2.examination_id AND aes1.routine_lesson_plan_session_id = $routineLessonPlanSessionId
+        LEFT JOIN adm_tran_assign_exam_student as aes1 ON aes1.examination_id = t2.examination_id AND aes1.routine_lesson_plan_session_id IS NOT NULL
+        LEFT JOIN adm_mst_routine_lesson_plan_session as rlps ON rlps.routine_lesson_plan_session_id = aes1.routine_lesson_plan_session_id
         GROUP BY t2.examination_id"));
 
     $lessonPlansReason = collect(DB::select("
