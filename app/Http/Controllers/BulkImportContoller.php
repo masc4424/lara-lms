@@ -678,6 +678,12 @@ class BulkImportContoller extends Controller
       $formHtml = view(theme_admin.'.bulk_import.import-question_type_bulk_data_modify', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','question_type_bulk_data_modify')]);
     }
+    elseif($slug == 'term_type')
+    {
+      $this->data['slug'] = 'term_type';
+      $formHtml = view(theme_admin.'.bulk_import.import-question_type_bulk_data_modify', $this->data)->render();
+      return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','term_type')]);
+    }
   }
 
   public function showimportfiles(Request $request, $slug)
@@ -8721,7 +8727,7 @@ class BulkImportContoller extends Controller
         $this->data['degree_types'] = DegreeTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
 
         $this->data['title'] = $this->data['row']->c2;
-        $this->data['parent_title'] = __('adminstaticword.Program');
+        $this->data['parent_title'] = __('adminstaticword.question_type_bulk_data_modify');
         $this->data['route_list'] = route('bulkimport.showimportdata', ['type' => 'programs_bulk_data_modify', 'id' => $this->data['row']->bulk_import_header_id]);
         // $this->data['route_list'] = route('bulkimport.index');
         $this->data['is_student'] = false;
