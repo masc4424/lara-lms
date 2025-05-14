@@ -257,3 +257,18 @@ $(document).on('click', '.generate_now', function(event) {
       }
   });
 });
+
+$('#get_students').on('click', function (e) {
+  e.preventDefault();
+
+  let status = $('#status').val();
+
+  if (status === 'generated') {
+    $('.generate_now').addClass('disabled btn-secondary').removeClass('btn-success d-inline-block').hide();
+  } else {
+    $('.generate_now').removeClass('disabled btn-secondary').addClass('btn-success d-inline-block').show();
+  }
+
+  $('.list').removeClass('d-none');
+});
+
