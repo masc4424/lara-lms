@@ -11,7 +11,7 @@ use PhpOffice\PhpSpreadsheet\Cell\DataValidation;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use App\AwardModel as Award;
 use App\DegreeTypeModel as DegreeType;
-use App\SemesterNatureModel;
+use App\SemesterTypeModel;
 use App\User;
 use DB;
 use Auth;
@@ -31,9 +31,11 @@ class TermTypeBulkDataModifyExport implements FromCollection, WithHeadings, With
     {
       $client_id = Auth::user()->client_id;
 
-      $this->semester_nature = SemesterNatureModel::where('adm_mst_semester_nature.client_id', Auth::user()->client_id)
-      ->select('adm_mst_semester_nature.*')
-      ->get();
+      $this->semester_nature = SemesterTypeModel::join('adm_mst_semester_nature', 'adm_mst_semester_type.semester_nature_id', '=', 'adm_mst_semester_nature.semester_nature_id')
+        ->where('adm_mst_semester_type.client_id', Auth::user()->client_id)
+        ->select('adm_mst_semester_type.*', 'adm_mst_semester_nature.name as semester_nature_name')
+        ->get();
+
 
 
       $this->selects = [];
@@ -44,13 +46,12 @@ class TermTypeBulkDataModifyExport implements FromCollection, WithHeadings, With
 
     public function collection()
     {
-        dd($row);
       $formatted = [];
       foreach ($this->semester_nature as $row){
         $formatted[] = [
             $row->semester_type_id ?? '',
             $row->name ?? '',
-            $row->academic_struct_name ?? '',
+            $row->semester_nature_name ?? '',
             $row->erp_id ?? '',
         ];
       }
