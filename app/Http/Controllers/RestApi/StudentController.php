@@ -473,6 +473,7 @@ class StudentController extends BaseController
 
     if($request->post()) 
     {
+			// dd($request->all());
 
 			
 
