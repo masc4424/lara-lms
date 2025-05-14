@@ -23,7 +23,7 @@ class StudentExaminationModel extends Model
 		$exam_id = isset($search_param['examination_id']) && !empty($search_param['examination_id']) ? $search_param['examination_id'] : null;
 
 		$sql_obj = 	ExaminationModel::join("adm_tran_assign_exam_student as asgn_exm", "asgn_exm.examination_id", "=", "adm_tran_examination.examination_id")
-								->join('adm_tran_examination_lesson_plan_schedule as elpsh', function ($join) {
+								->join('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
 
 									$join->on('elpsh.examination_id', '=', 'asgn_exm.examination_id')
 							
@@ -35,39 +35,10 @@ class StudentExaminationModel extends Model
 							
 								})
 								->join("adm_mst_examination_configuration as exm_config", "exm_config.examination_configuration_id", "=", "adm_tran_examination.exam_configuration_id")
-								 ->where('asgn_exm.student_id', '=', $student_id)
+								
 								 ->leftJoin("adm_tran_course_content as acc", "acc.media_content", "=", "adm_tran_examination.examination_id")
 									->leftJoin("adm_tran_course_structure_content_session as cscs", "cscs.course_content_id", "=", "acc.course_content_id")
 
-
-
-									// ->leftjoin('adm_tran_examination_lesson_plan_schedule as elps', function($join) use($exam_lesson_plan_id, $exam_id){
-									// 		$join->on(DB::raw('elps.routine_lesson_plan_session_id=asgn_exm.routine_lesson_plan_session_id or 
-									// 		elps.examination_id = adm_tran_examination.examination_id'))
-
-									// 		->where('elps.examination_lesson_plan_id',$exam_lesson_plan_id)->orWhere('elps.examination_id', $exam_id);
-
-									// 		// ->where(function($cond) use($exam_lesson_plan_id, $exam_id){
-									// 		// 	$cond->where('elps.examination_lesson_plan_id',$exam_lesson_plan_id)->orWhere('elps.examination_id', $exam_id);
-									// 		// });
-
-									// 		// ->where('elps.examination_lesson_plan_id',$exam_lesson_plan_id, function($cond) use($exam_id){
-									// 		// 	$cond->orWhere('elps.examination_id', $exam_id);
-									// 		// });
-									// })
-
-
-									// ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function($join) use($custom_param, $exam_id) {
-									// $join->on(function($on) {
-									// $on->whereRaw('elps.routine_lesson_plan_session_id = asgn_exm.routine_lesson_plan_session_id')
-									// ->orWhereRaw('elps.examination_id = adm_tran_examination.examination_id');
-									// })
-									
-									// ->where(function($where) use($custom_param, $exam_id) {
-									// $where->where('elps.examination_lesson_plan_id', $custom_param)
-									// ->orWhere('elps.examination_id', $exam_id);
-									// });
-									// })
 
 									->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function($join) use($custom_param, $exam_id) {
 										$join->on(function($on) {
@@ -76,6 +47,13 @@ class StudentExaminationModel extends Model
 										->orWhereRaw('elps.examination_id = adm_tran_examination.examination_id');
 									})
 									
+								->leftjoin('adm_mst_examination_lesson_plan as elp', function($join) use($exam_id) {
+										$join->on('elp.examination_lesson_plan_id','elps.examination_lesson_plan_id')
+										->where('elp.examination_id', $exam_id);
+									})
+	
+								 
+								 	
 								->where(function($where) use($custom_param, $exam_id) {
 										$where->where('elps.examination_lesson_plan_id', $custom_param)
 										->orWhere('elps.course_structure_content_session_id', $custom_param)
@@ -85,11 +63,7 @@ class StudentExaminationModel extends Model
 
 									
 
-									->leftjoin('adm_mst_examination_lesson_plan as elp', function($join) use($exam_id) {
-										$join->on('elp.examination_lesson_plan_id','elps.examination_lesson_plan_id')
-										->where('elp.examination_id', $exam_id);
-									})
-
+									
 
 
 
