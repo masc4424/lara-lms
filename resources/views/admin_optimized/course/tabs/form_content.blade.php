@@ -82,7 +82,7 @@
         <input class="form-control" type="file" id="formFile" name="media_path" accept="audio/*" onchange="validateFileSize(this)">
         @elseif($media_types->code=='scorm')
         <label for="formFile" class="form-label">{{ __('adminstaticword.Upload') }} Scorm File: <span class="text-danger">* </span> (File type allowed: zip | File Size: {{MAX_FILE_UPLOAD_SIZE}} MB)</label>
-        <input class="form-control" type="file" id="formFile" name="media_path" accept=".zip,application/zip" onchange="validateFileSize(this)">
+        <input class="form-control" type="file" id="formFile" name="media_path" accept=".zip,application/zip,application/x-zip-compressed" onchange="validateFileSize(this)">
         @endif
       </div>
     </div>

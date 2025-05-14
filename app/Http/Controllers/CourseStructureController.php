@@ -328,10 +328,10 @@ class CourseStructureController extends Controller
         $file = $request->file('media_path');
 
         $old_filename = basename($media_file);
-        if($media_type=='scorm')
+        if($media_type->code=='scorm')
         {
           $subfolder_name = 'SCROM'.rand();
-          $filename = ImageHelper::extractCourseContent($file,'course_content/'.$subfolder_name,$old_filename);
+          $filename = ImageHelper::extractCourseContent($file,'course_content',$subfolder_name, $media_file);
         }
         else
         {
@@ -363,9 +363,8 @@ class CourseStructureController extends Controller
 
         if($media_type->code=='scorm')
         {
-          dd(1);
           $subfolder_name = 'SCROM'.rand();
-          $filename = ImageHelper::extractCourseContent($file,'course_content/'.$subfolder_name);
+          $filename = ImageHelper::extractCourseContent($file,'course_content',$subfolder_name);
         }
         else
         {
