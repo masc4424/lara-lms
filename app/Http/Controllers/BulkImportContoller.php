@@ -90,6 +90,7 @@ use App\Exports\SectionExport;
 use App\Exports\SectionBulkDataModifyExport;
 use App\Exports\QuestionTypeExport;
 use App\Exports\QuestionTypeBulkDataModifyExport;
+use App\Exports\FaqExport;
 
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -677,6 +678,12 @@ class BulkImportContoller extends Controller
       $this->data['slug'] = 'question_type_bulk_data_modify';
       $formHtml = view(theme_admin.'.bulk_import.import-question_type_bulk_data_modify', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','question_type_bulk_data_modify')]);
+    }
+    elseif($slug == 'faq')
+    {
+      $this->data['slug'] = 'faq';
+      $formHtml = view(theme_admin.'.bulk_import.import-faq', $this->data)->render();
+      return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','faq')]);
     }
     elseif($slug == 'term_type')
     {
@@ -2173,6 +2180,10 @@ class BulkImportContoller extends Controller
     {
       return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Question Type Bulk Data Modify']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
     }
+    elseif($slug == 'faq')
+    {
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Faq']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+    }
   }
 
   public function bulkEdit_staff(Request $request ,$id )
@@ -3616,6 +3627,10 @@ class BulkImportContoller extends Controller
     {
       $blukexport=route('blukexport.export',[$slug]);
     }
+    else if($slug== 'faq')
+    {
+      $blukexport=route('blukexport.export',[$slug]);
+    }
     else if($slug== 'course_criteria')
     {
       $term_id=$_REQUEST['term_id'];
@@ -4329,6 +4344,17 @@ class BulkImportContoller extends Controller
           ]);
 
         return Excel::download(new CourseMasterBulkDataModifyExport($slug), $file_name);
+      }
+      else if($slug=='faq')
+      {
+        $file_name="faq_".rand()."--.xlsx";
+        DB::table('adm_mst_system_dowload_gn_file')->insert(
+          [
+            'name'=>$file_name,
+            'parm_1'=>$slug
+          ]);
+
+        return Excel::download(new FaqExport($slug), $file_name);
       }
   }
 
