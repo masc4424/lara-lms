@@ -389,15 +389,6 @@ class ImageHelper
         File::makeDirectory($basePath, 0755, true);
     }
 
-    // Define the .htaccess content
-    $htaccessContent = "# .htaccess file\nDirectoryIndex story.html";
-
-    // Define the file path
-    $filePath = $basePath . '/.htaccess';
-
-    // Write the content to the .htaccess file
-    File::put($filePath, $htaccessContent);
-
     // Generate a unique file name
     $zipFileName = time() . '_' . $file->getClientOriginalName();
 
