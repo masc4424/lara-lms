@@ -372,10 +372,14 @@ class ImageHelper
 
   public static function extractCourseContent($file, $folder, $subfolder, $old_foldername = null)
   {
-    $oldPath = public_path('lms_media/'.$folder.'/'.$old_foldername);
-    if (File::exists($oldPath)) {
-      File::deleteDirectory($oldPath);
+    if($old_foldername)
+    {
+      $oldPath = public_path('lms_media/'.$folder.'/'.$old_foldername);
+      if (File::exists($oldPath)) {
+        File::deleteDirectory($oldPath);
+      }
     }
+    
 
     // Define the base public path
     $basePath = public_path('lms_media/'.$folder.'/'.$subfolder);

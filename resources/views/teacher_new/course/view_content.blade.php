@@ -169,6 +169,14 @@
                 Your browser does not support the video tag.
             </video>
             </div>
+            @elseif(empty($ext))
+            <div class="mt-4 mb-2 float-end">
+              <a class="btn btn-label-primary" href="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}" target="_blank">Open URL <i class="ti ti-arrow-up-right"></i></a>
+            </div>
+            <div class="clearfix"></div>
+            <div class="card academy-content shadow-none border p-2">
+            <iframe width="100%" height="480px" src="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}"></iframe>
+            </div>
             @endif
           @endif
       </div>
