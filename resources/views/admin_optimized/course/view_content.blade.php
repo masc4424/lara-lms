@@ -128,10 +128,10 @@
               <p class="text-center fs-4">File not found</p>
             @endif
           @elseif(in_array($ext,['mp3']))
-          <audio class="w-100 mt-4" id="plyr-audio-player" controls>
-            <source src="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}" type="audio/mp3">
-            Your browser does not support the video tag.
-          </audio>
+            <audio class="w-100 mt-4" id="plyr-audio-player" controls>
+              <source src="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}" type="audio/mp3">
+              Your browser does not support the video tag.
+            </audio>
           @elseif(in_array($ext,['csv']))
             @php        
             $filePath = App\Helpers\ImageHelper::file_get_content('course_content',$course_structure_content_session->media_path);
@@ -168,18 +168,26 @@
               </div>
             </div>
           @elseif(in_array($ext,['mp4']))
-          <div class="mt-4 card academy-content shadow-none border p-2">
-            <video
-              class="w-100"
-              id="plyr-video-player"
-              playsinline
-              controls>
-              <source
-                src="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}"
-                type="video/mp4" />
-                Your browser does not support the video tag.
-            </video>
-          </div>
+            <div class="mt-4 card academy-content shadow-none border p-2">
+              <video
+                class="w-100"
+                id="plyr-video-player"
+                playsinline
+                controls>
+                <source
+                  src="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}"
+                  type="video/mp4" />
+                  Your browser does not support the video tag.
+              </video>
+            </div>
+          @elseif(empty($ext))
+            <div class="mt-4 mb-2 float-end">
+              <a class="btn btn-label-primary" href="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}/story.html" target="_blank"><i class="ti ti-arrows-maximize"></i> Full-Screen</a>
+            </div>
+            <div class="clearfix"></div>
+            <div class="card academy-content shadow-none border p-2">
+            <iframe width="100%" height="480px" src="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}/story.html"></iframe>
+            </div>
           @endif
         @endif
       </div>
