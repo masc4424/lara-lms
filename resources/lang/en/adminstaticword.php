@@ -1596,4 +1596,7 @@ return [
     'section_bulk_data_modify' => 'Section Bulk Data Modify',
     'question_type_bulk_data_modify' => 'Question type bulk data modify',
     'ShowFilesquestion_type_bulk_data_modify' => 'Show files question type bulk data modify',
+    'ShowFilesterm_type' => 'Show Files Term Type',
+    'ShowFilesterm_type_bulk_data_modify' => 'Show Files Term Type Bulk Data Modify', 
+    'term_type_bulk_data_modify' => 'Term Type Bulk Data Modify',
 ];
