@@ -57,8 +57,20 @@
 
             <div class="col-md-6">
               <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Account') }} </label>
+                <select id="c3" name="c3" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Account') }}" >
+                <option value="">Select {{ __('adminstaticword.Account') }}</option>
+                @foreach($account as $value)
+                <option value="{{$value->name}}" {{(isset($row) && ($value->name==$row->c3)) ? 'selected="selected"' : ''}}>{{$value->name}}</option>
+                @endforeach
+                </select>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">Erp ID</label>
-                <input type="text" id="c3" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Erp ID" name="c3"  maxlength="32" @if(!empty($row->c3)) value="{{$row->c3}}" @else value="{{old('c3')}}" @endif />
+                <input type="text" id="c4" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Erp ID" name="c4"  maxlength="32" @if(!empty($row->c3)) value="{{$row->c4}}" @else value="{{old('c4')}}" @endif />
               </div>
             </div>         
           </div>

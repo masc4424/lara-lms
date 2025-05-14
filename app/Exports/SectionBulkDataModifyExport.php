@@ -15,7 +15,7 @@ use App\AcademicStructModel;
 use App\User;
 use DB;
 use Auth;
-use App\RfidModel;
+use App\SectionModel;
 
 class SectionBulkDataModifyExport implements FromCollection, WithHeadings, WithEvents
 {
@@ -31,8 +31,8 @@ class SectionBulkDataModifyExport implements FromCollection, WithHeadings, WithE
     {
       $client_id = Auth::user()->client_id;
 
-      $this->rfid = RfidModel::where('adm_mst_rfid.client_id', Auth::user()->client_id)
-        ->select('adm_mst_rfid.*')
+      $this->section = SectionModel::where('adm_mst_section.client_id', Auth::user()->client_id)
+        ->select('adm_mst_section.*')
         ->get();
 
       $this->selects = [];
@@ -44,10 +44,11 @@ class SectionBulkDataModifyExport implements FromCollection, WithHeadings, WithE
     public function collection()
     {
       $formatted = [];
-      foreach ($this->rfid as $row){
+      foreach ($this->section as $row){
         $formatted[] = [
-            $row->rfid_id ?? '',
+            $row->section_id ?? '',
             $row->name ?? '',
+            $row->academic_struct_id ?? '',
             $row->erp_id ?? '',
         ];
       }
@@ -58,8 +59,9 @@ class SectionBulkDataModifyExport implements FromCollection, WithHeadings, WithE
     public function headings(): array
     {
         return [
-            'Result Formate Header Id',
+            'Section Id',
             'Name',
+            'Account',
             'Erp Id',
         ];
     }

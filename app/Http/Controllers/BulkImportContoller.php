@@ -87,7 +87,7 @@ use App\Exports\CameraBulkDataModifyExport;
 use App\Exports\RFIDExport;
 use App\Exports\RFIDBulkDataModifyExport;
 use App\Exports\SectionExport;
-// use App\Exports\SectionBulkDataModifyExport;
+use App\Exports\SectionBulkDataModifyExport;
 use App\Exports\QuestionTypeExport;
 use App\Exports\QuestionTypeBulkDataModifyExport;
 
@@ -8154,8 +8154,6 @@ class BulkImportContoller extends Controller
           $insertData['c2'] = $request->c2;
           $insertData['c3'] = $request->c3;
           $insertData['c4'] = $request->c4;
-          $insertData['c5'] = $request->c5;
-
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
@@ -8223,13 +8221,14 @@ class BulkImportContoller extends Controller
         ->select('*')
         ->where('header.bulk_import_header_id',$this->data['row']->bulk_import_header_id)
         ->first();
+        $this->data['account'] = AcademicStructModel::get_acccount_structure();
 
         $this->data['title'] = $this->data['row']->c2;
-        $this->data['parent_title'] = __('adminstaticword.rfid');
-        $this->data['route_list'] = route('bulkimport.showimportdata', ['type' => 'rfid_bulk_data_modify', 'id' => $this->data['row']->bulk_import_header_id]);
+        $this->data['parent_title'] = __('adminstaticword.Section');
+        $this->data['route_list'] = route('bulkimport.showimportdata', ['type' => 'section_bulk_data_modify', 'id' => $this->data['row']->bulk_import_header_id]);
         $this->data['is_student'] = false;
         $this->data['required_role'] = false;
-        return view(theme_admin.'.bulk_import.bulkEdit_rfid_bulk_data_modify',$this->data);
+        return view(theme_admin.'.bulk_import.bulkEdit_section_bulk_data_modify',$this->data);
       }
   }
 
