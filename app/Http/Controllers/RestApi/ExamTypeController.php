@@ -21,15 +21,15 @@ class ExamTypeController extends BaseController
 {
 	protected $data;
 
-  public function getGenders(Request $request, $erp_id=NULL)
+  public function getExamTypes(Request $request, $erp_id=NULL)
   {
     $lmsClientId = $this->getLmsClientId($request->header('x-api-key'));
     $lmsClientUserId = $this->getLmsUserId($request->header('x-api-key'));
     try {
       if($erp_id) {
-        $results = GenderModel::where('client_id',$lmsClientId)->where('erp_id',$erp_id)->first(['erp_id','name']);
+        $results = ExaminationNameModel::where('client_id',$lmsClientId)->where('erp_id',$erp_id)->first(['erp_id','name']);
       } else {
-        $results = GenderModel::where('client_id',$lmsClientId)->get(['erp_id','name']);
+        $results = ExaminationNameModel::where('client_id',$lmsClientId)->get(['erp_id','name']);
       }
       if($results) {
         return $this->sendResponse($results,'Record(s) fetched successfully', 'object');

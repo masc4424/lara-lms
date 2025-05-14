@@ -20,4 +20,6 @@ ALTER TABLE `adm_mst_routine_categories` ADD `erp_id` VARCHAR(60) NULL DEFAULT N
 ALTER TABLE `adm_tran_venue` ADD `erp_id` VARCHAR(60) NULL DEFAULT NULL AFTER `updated_at`;
  
 ALTER TABLE `adm_mst_section` ADD `erp_id` VARCHAR(60) NULL DEFAULT NULL AFTER `updated_by`;
- 
+
+ALTER TABLE `adm_mst_question_difficulty` ADD `erp_id` VARCHAR(256) NULL DEFAULT NULL AFTER `updated_by`;
+
