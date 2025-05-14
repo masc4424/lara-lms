@@ -328,9 +328,16 @@ class CourseStructureController extends Controller
         $file = $request->file('media_path');
 
         $old_filename = basename($media_file);
-      
-        $filename = ImageHelper::file_upload($file,'course_content',$old_filename);
-
+        if($media_type=='scorm')
+        {
+          $subfolder_name = 'SCROM'.rand();
+          $filename = ImageHelper::file_upload($file,'course_content/'.$subfolder_name,$old_filename);
+        }
+        else
+        {
+          $filename = ImageHelper::file_upload($file,'course_content',$old_filename);
+        }
+       
         //Update DB Data
         $update_data = array(
             'media_path' => $filename,
