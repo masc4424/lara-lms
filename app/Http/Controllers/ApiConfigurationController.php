@@ -487,7 +487,8 @@ class ApiConfigurationController extends Controller
     {*/
       
       
-    $title=__('adminstaticword.ShowFiles'.$slug);
+    // $title=__('adminstaticword.ShowFiles'.$slug);
+    $title = __("ShowFiles  {$slug}");
 
     if($request->ajax()) 
     {
@@ -1286,7 +1287,7 @@ class ApiConfigurationController extends Controller
   {
 
     if($request->isMethod('post')) {
-      //dd($request->all());
+      // dd($request->all());
       $user = APIImportDetails::where('api_import_details_id', $id)->first();
    
 
@@ -1299,6 +1300,11 @@ class ApiConfigurationController extends Controller
         $insertData['c4'] = $request->c4; // Email
         $insertData['c6'] = $request->c6; // Mobile
         $insertData['c7'] = Carbon::createFromFormat('d-m-Y',$request->c7)->format('Y-m-d'); 
+        $insertData['c8'] = $request->c8; // Identification Number / Roll No
+        $insertData['c18'] = $request->c18; //Term
+        $insertData['c19'] = $request->c19; //program
+        $insertData['c20'] = $request->c20; // term catagory
+
      
         $insertData['updated_at'] = date('Y-m-d H:i:s');
 
@@ -1345,7 +1351,7 @@ class ApiConfigurationController extends Controller
 
       /*Select Program*/
       $this->data['program'] = DB::table('adm_mst_university_program as t1')
-        ->select('t1.name')
+        ->select('t1.erp_id', 't1.name')
         ->where('t1.client_id',$client_id)
        // ->where('t1.program_id',$program_id)
         ->get();
@@ -1353,7 +1359,7 @@ class ApiConfigurationController extends Controller
      /*Select Tearm*/
 
       $this->data['term'] = DB::table('adm_trn_term as t1')
-      ->select('t1.term_name')
+      ->select('t1.erp_id','t1.term_name')
       ->where('t1.client_id',$client_id)
       ->where('t1.is_active','y')
       ->get();
@@ -1380,6 +1386,7 @@ class ApiConfigurationController extends Controller
       $this->data['is_student'] = false;
       //$this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
       $this->data['required_role'] = false;
+      // dd($this->data['program'], $this->data['term'], $this->data['semesters'], $this->data['sections']);
       return view(theme_admin.'.api_configuration.form_student',$this->data);
       //return view('admin.user.edit',$this->data);
     }
@@ -2843,7 +2850,7 @@ class ApiConfigurationController extends Controller
           ->groupBy('t1.api_import_details_id')
           ->get();
 
-          //dd($rs);
+          // dd($rs);
 
 
           return DataTables::of($rs)
