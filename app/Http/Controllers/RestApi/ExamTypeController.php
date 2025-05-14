@@ -127,6 +127,7 @@ class ExamTypeController extends BaseController
       //DB::commit();
       return $this->sendResponse($response,'', 'object');
     } catch (Exception $e) {
+      dd($e);
       return $this->sendError('Something went wrong: ' . $e->getMessage(), 403);
     }
 	}
