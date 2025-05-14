@@ -23,7 +23,7 @@ class StudentExaminationModel extends Model
 		$exam_id = isset($search_param['examination_id']) && !empty($search_param['examination_id']) ? $search_param['examination_id'] : null;
 
 		$sql_obj = 	ExaminationModel::join("adm_tran_assign_exam_student as asgn_exm", "asgn_exm.examination_id", "=", "adm_tran_examination.examination_id")
-								->join('adm_tran_examination_lesson_plan_schedule as elpsh', function ($join) {
+								->join('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
 
 									$join->on('elpsh.examination_id', '=', 'asgn_exm.examination_id')
 							
