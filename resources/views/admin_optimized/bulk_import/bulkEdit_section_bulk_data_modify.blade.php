@@ -61,7 +61,9 @@
                 <select id="c3" name="c3" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Account') }}" >
                 <option value="">Select {{ __('adminstaticword.Account') }}</option>
                 @foreach($account as $value)
-                <option value="{{$value->name}}" {{(isset($row) && ($value->name==$row->c3)) ? 'selected="selected"' : ''}}>{{$value->name}}</option>
+                  <option value="{{$value->name}}" 
+                    {{ (old('c3') == $value->name) ? 'selected' : ((isset($row) && $value->name == $row->c3) ? 'selected' : '') }}>{{$value->name}}
+                  </option>
                 @endforeach
                 </select>
               </div>
@@ -87,6 +89,5 @@
 </div>
 @endsection
 @section('scripts')
-<script>
-</script>
+  <script src='{{asset(theme."assets/page/bulkEdit_section.js?v=".RELEASE_VERSION)}}'></script>
 @endsection

@@ -8229,6 +8229,8 @@ class BulkImportContoller extends Controller
         ->first();
         $this->data['account'] = AcademicStructModel::get_acccount_structure();
 
+        // dd($this->data['account']);
+
         $this->data['title'] = $this->data['row']->c2;
         $this->data['parent_title'] = __('adminstaticword.Section');
         $this->data['route_list'] = route('bulkimport.showimportdata', ['type' => 'section_bulk_data_modify', 'id' => $this->data['row']->bulk_import_header_id]);

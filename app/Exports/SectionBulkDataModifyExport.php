@@ -32,8 +32,10 @@ class SectionBulkDataModifyExport implements FromCollection, WithHeadings, WithE
       $client_id = Auth::user()->client_id;
 
       $this->section = SectionModel::where('adm_mst_section.client_id', Auth::user()->client_id)
-        ->select('adm_mst_section.*')
+        ->join('adm_tran_academic_struct', 'adm_mst_section.academic_struct_id', '=', 'adm_tran_academic_struct.academic_struct_id')
+        ->select('adm_mst_section.*', 'adm_tran_academic_struct.name as academic_struct_name')
         ->get();
+
 
       $this->selects = [];
 
@@ -48,7 +50,7 @@ class SectionBulkDataModifyExport implements FromCollection, WithHeadings, WithE
         $formatted[] = [
             $row->section_id ?? '',
             $row->name ?? '',
-            $row->academic_struct_id ?? '',
+            $row->academic_struct_name ?? '',
             $row->erp_id ?? '',
         ];
       }
