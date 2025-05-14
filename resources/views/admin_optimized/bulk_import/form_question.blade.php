@@ -191,6 +191,15 @@
             </div>
           </div>
 
+          <div class="row">
+            <div class="col-md-4">
+              <div class="form-group mb-3">
+                <label class="form-label" for="marks">Erp ID</label>
+                <input type="text" value="{!! $row->c12 !!}" id="c12" name="c12" class="form-control" required>
+              </div>
+            </div>
+          </div>
+
 
           {{--<div class="row">
             <div class="col-md-12">
