@@ -80,10 +80,33 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
             'c8' => trim($row['employee_id']),
             'c9' => trim($row['role']),
             'c10' => trim($row['account']),
+            'c11' => trim($row['erp_id']),
             //'rand_upload_lock'=> rand()
             // Add more columns as needed
             ]);
 
+
+        }
+        else if($per_info->module_name == 'teacher_bulk_data_modify')
+        {
+            // dd($row);
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['user_id']),
+                'c2' => trim($row['first_name']),
+                'c3' => trim($row['middle_name']),
+                'c4' => trim($row['last_name']),
+                'c5' => trim($row['gender']),
+                'c6' => trim($row['email']),
+                'c7' => trim($row['mobile']),
+                'c8' => is_numeric($row['date_of_birth_dd_mm_yyyy']) ? date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['date_of_birth_dd_mm_yyyy']),'Y-m-d') : ($row['date_of_birth_dd_mm_yyyy'] ? Carbon::createFromFormat('d-m-Y',trim($row['date_of_birth_dd_mm_yyyy']))->format('Y-m-d') : ''),
+                'c9' => trim($row['employee_id']),
+                'c10' => trim($row['role']),
+                'c11' => trim($row['account']),
+                'c12' => trim($row['erp_id']),
+                //'rand_upload_lock'=> rand()
+                // Add more columns as needed
+            ]);
 
         }
 
