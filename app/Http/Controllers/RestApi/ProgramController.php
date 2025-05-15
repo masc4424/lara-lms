@@ -137,7 +137,6 @@ class ProgramController extends BaseController
       
       //Return Success Data Set to be create/update on actual table
       $getSuccessDataSet = APIImportDetails::getSuccessDataSet(['rand_no' => $transactionId]);
-      DB::commit();
       if(isset($getSuccessDataSet) && !empty($getSuccessDataSet)){
         $insertData = [];
         foreach($getSuccessDataSet as $val){
