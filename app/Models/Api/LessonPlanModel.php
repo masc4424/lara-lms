@@ -371,7 +371,7 @@ class LessonPlanModel extends Model
     ", [$lessonPlanId]));
 
     $lessonPlansExams = collect(DB::select("
-        SELECT t2.*, COUNT(aes1.assign_exam_student_id) as total_assigned_count
+        SELECT t2.*, rlps.routine_id, elps.start_time, elps.duration, COUNT(aes1.assign_exam_student_id) as total_assigned_count
         FROM
         (
           SELECT t1.*, COUNT(aes.assign_exam_student_id) as assigned_count, SUM(IF(rd.answer_status = 'c', 1, 0)) AS total_correct_answer
@@ -391,6 +391,7 @@ class LessonPlanModel extends Model
         ) AS t2
         LEFT JOIN adm_tran_assign_exam_student as aes1 ON aes1.examination_id = t2.examination_id AND aes1.routine_lesson_plan_session_id IS NOT NULL
         LEFT JOIN adm_mst_routine_lesson_plan_session as rlps ON rlps.routine_lesson_plan_session_id = aes1.routine_lesson_plan_session_id
+        LEFT JOIN adm_tran_examination_lesson_plan_schedule as elps ON elps.routine_lesson_plan_session_id = rlps.routine_lesson_plan_session_id AND elps.examination_lesson_plan_id = t2.examination_lesson_plan_id
         GROUP BY t2.examination_id"));
 
     $lessonPlansReason = collect(DB::select("
@@ -434,6 +435,9 @@ class LessonPlanModel extends Model
         'title' => (string)$item->exam_name,
         'totalQuestions' => (int)$item->total_questions,
         'examInitiated' => (int)$item->total_assigned_count ? 'true' : 'false',
+        'examInitiatedClass' => $item->routine_id ? $item->routine_id : NULL,
+        'examInitiatedAt' => $item->start_time,
+        'examDuration' => $item->duration,
         'examGiven' => (int)$item->assigned_count ? 'true' : 'false',
         'totalCorrectAnswers' => (int)$item->total_correct_answer,
     ])->values();
@@ -444,6 +448,9 @@ class LessonPlanModel extends Model
         'title' => (string)$item->exam_name,
         'totalQuestions' => (int)$item->total_questions,
         'examInitiated' => (int)$item->total_assigned_count ? 'true' : 'false',
+        'examInitiatedClass' => $item->routine_id ? $item->routine_id : NULL,
+        'examInitiatedAt' => $item->start_time,
+        'examDuration' => $item->duration,
         'examGiven' => (int)$item->assigned_count ? 'true' : 'false',
         'totalCorrectAnswers' => (int)$item->total_correct_answer
     ])->values();
