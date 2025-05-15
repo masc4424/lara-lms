@@ -134,6 +134,31 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
 
         }
 
+        else if($per_info->module_name == 'student_bulk_data_modify')
+        {
+            // dd($row);
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['user_id']),
+                'c2' => trim($row['first_name']),
+                'c3' => trim($row['middle_name']),
+                'c4' => trim($row['last_name']),
+                'c5' => trim($row['gender']),
+                'c6' => trim($row['email']),
+                'c7' => trim($row['mobile']),
+                'c8' => is_numeric($row['date_of_birth_dd_mm_yyyy']) ? date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['date_of_birth_dd_mm_yyyy']),'Y-m-d') : ($row['date_of_birth_dd_mm_yyyy'] ? Carbon::createFromFormat('d-m-Y',trim($row['date_of_birth_dd_mm_yyyy']))->format('Y-m-d') : ''),
+                'c9' => trim($row['program']),
+                'c10' => trim($row['admission_term']),
+                'c11' => trim($row['semester']),
+                'c12' => trim($row['section']),
+                'c13'=> trim($row['identification_number']),
+                'c14' => trim($row['erp_id']),
+                //'rand_upload_lock'=> rand()
+                // Add more columns as needed
+            ]);
+
+        }
+
         else if($per_info->module_name == 'program')
         {
 

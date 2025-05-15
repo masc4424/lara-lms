@@ -78,6 +78,7 @@ class StudentBulkDataModifyExport implements FromCollection,WithHeadings,WithEve
         $formatted = [];
         foreach ($this->users as $row){
             $formatted[] = [
+                $row->id ?? '',
                 $row->fname ?? '',
                 $row->mname ?? '',
                 $row->lname ?? '',
@@ -85,9 +86,8 @@ class StudentBulkDataModifyExport implements FromCollection,WithHeadings,WithEve
                 $row->email ?? '',
                 $row->mobile ?? '',
                 $row->dob ? date('d-m-Y', strtotime($row->dob)) : '',
-                $row->role_name ?? '',
-                $row->employee_id ?? '',
-                $row->account_name ?? '',
+                $row->identification_number ?? '',
+                $row->erp_id ?? '',
             ];
         }
 
@@ -104,9 +104,12 @@ class StudentBulkDataModifyExport implements FromCollection,WithHeadings,WithEve
             'Email',
             'Mobile',
             'Date of birth (DD-MM-YYYY)',
-            'Role',
-            'Employee id',
-            'Account' 
+            // 'Program',
+            // 'Admission Term',
+            // 'Semester',
+            // 'Section',
+            'Identification Number',
+            'Erp Id'
         ];
     }
 
