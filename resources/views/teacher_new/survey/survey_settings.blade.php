@@ -26,7 +26,7 @@
 <div class="mb-3">
     <span class="text-body d-flex justify-content-between">
         <span class="d-flex gap-3">
-            <a href="{{ route('teacher.course.index') }}">
+            <a href="{{ route('teacher.survey.survey_add_question', ['id' => $course_survey_headerModel->course_survey_header_id, 'cid' => $cid, 'sid' => $sid]) }}">
                 <img src="{{ asset('images/discussion/arrow-left.svg') }}" alt="arrow" class="me-1">
             </a>
             <h4 class="mb-0">Exit survey</h4>

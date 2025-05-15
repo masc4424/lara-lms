@@ -131,7 +131,7 @@
               @endif
             @endif
             @if(permissionCheck(['teacher_create_exit_survey','All Permission'])) 
-              <a href="{{ route('teacher.course.content', ['id' => $cid }}" class="bg-label-primary p-2 rounded-2">
+              <a href="{{ route('teacher.survey.survey_create', [$cid, $sid]) }}" class="bg-label-primary p-2 rounded-2">
                   <i class="ti ti-pencil me-1"></i><small>Edit</small>
               </a>
             @endif

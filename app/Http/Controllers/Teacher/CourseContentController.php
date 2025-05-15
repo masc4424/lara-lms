@@ -168,6 +168,7 @@ class CourseContentController extends Controller
     $this->data['breadcrumbs'] = array_reverse($structure_hierarchy);
     $this->data['course_structure_content_session'] = $course_structure_content_session;
     $this->data['custom_js'] = 'course_contents1.js';
+    $this->data['course'] = $course;
     
     //Get All Course Structure By Course ID and Section ID (When course.contain_seperation = 'n')
     $structures = CourseStructureModel::getCourseStructures('t', $id, $section_id);

@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\Hash;
 use DB;
 use Image;
 use App\User;
+use Carbon\Carbon;
 use App\Cart;
 use App\ReportReview;
 use Auth;
@@ -42,112 +43,100 @@ class SurveyController extends Controller
 
 
     public function create(Request $request, $cid, $sid)
+{
+    // Permission check
+    if(!permissionCheck(['teacher_create_exit_survey','All Permission'])){
+        return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+    }
+    
+    $structure = CourseStructureModel::where('course_structure_id', $sid)
+                                    ->where('course_id', $cid)
+                                    ->first();
+    
+    $course_survey_headerModel = CourseSurveyHeaderModel::where('course_structure_id', $sid)
+        ->where('course_id', $cid)
+        ->where('is_contain_specific', 'y')
+        ->first();
+    
+    if (!$course_survey_headerModel) 
     {
-        // dd($cid,$sid);
-        if(!permissionCheck(['teacher_create_exit_survey','All Permission'])){
-            return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+        $surveyCount = CourseSurveyHeaderModel::where('course_structure_id', $sid)
+            ->count();
+        
+        DB::beginTransaction();
+        
+        try {
+            $survey = new CourseSurvey();
+            $survey->client_id = Auth::user()->client_id;
+            $survey->name = 'survey_' . $surveyCount; 
+            $survey->is_active = 'y';
+            $survey->created_by = Auth::user()->id;
+            $survey->save();
+
+            $course_survey_headerModel = new CourseSurveyHeaderModel();
+            $course_survey_headerModel->course_id = $cid; // Make sure course_id is set
+            $course_survey_headerModel->course_structure_id = $sid;
+            $course_survey_headerModel->course_survey_id = $survey->course_survey_id;
+            $course_survey_headerModel->is_contain_specific = 'y';
+            $course_survey_headerModel->client_id = Auth::user()->client_id;
+            $course_survey_headerModel->is_active = 'y';
+            $course_survey_headerModel->created_by = Auth::user()->id;
+            $course_survey_headerModel->save();
+
+            DB::commit();
+            
+            $surveyTitle = 'Content Survey';
+        } catch (\Exception $e) {
+            DB::rollBack();
+            dd('Error creating survey: ', $e->getMessage(), $e->getTraceAsString());
         }
-        
-     
-        
-        $structure = CourseStructureModel::where('course_structure_id', $sid)
-                                        ->where('course_id', $cid)
-                                        ->first();
-        
-        //dd($structure);
-        $course_survey_headerModel = CourseSurveyHeaderModel::where('course_structure_id', $sid)
-            ->where('course_id', $cid)
-            ->where('is_contain_specific', 'y')
+    } 
+    else {
+        $survey = CourseSurvey::where('course_survey_id', $course_survey_headerModel->course_survey_id)->first();
+
+        $answersExist = CourseSurveyAnswer::where('course_survey_id', $course_survey_headerModel->course_survey_id)->count() > 0;
+
+        $surveyTitle = $answersExist ? 'Edit Content Survey' : 'Content Survey';
+    }
+
+    if ($request->isMethod('post')) {
+        $validator = Validator::make($request->all(), [
+            'options' => 'required|array|min:1',
+            'options.*' => 'required|string',
+            'marks' => 'required|array|min:1',
+            'marks.*' => 'required|numeric'
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'errors' => $validator->errors()->all()
+            ], 422);
+        }
+
+        DB::beginTransaction();
+
+        try {
+            CourseSurveyAnswer::where('course_survey_id', $course_survey_headerModel->course_survey_id)->delete();
+
+            $options = $request->input('options');
+            $marks = $request->input('marks');
+
+            foreach ($options as $key => $option) {
+                CourseSurveyAnswer::create([
+                    'course_survey_id' => $course_survey_headerModel->course_survey_id,
+                    'answer' => $option,
+                    'weightage' => $marks[$key],
+                    'ordering' => $key + 1,
+                    'client_id' => Auth::user()->client_id,
+                    'is_active' => 1,
+                    'created_by' => Auth::user()->id
+                ]);
+            }
+            $existingContent = CourseContentModel::where('media_title', $survey->name)
+            ->where('media_content', $course_survey_headerModel->course_survey_header_id)
             ->first();
 
-            //dd($course_survey_headerModel);
-        
-        if (!$course_survey_headerModel) 
-        {
-            $surveyCount = CourseSurveyHeaderModel::where('course_structure_id', $sid)
-                ->count();
-
-                //dd($surveyCount);
-            
-            DB::beginTransaction();
-            
-            try {
-                $survey = new CourseSurvey();
-                $survey->client_id = Auth::user()->client_id;
-                $survey->name = 'survey_' . $surveyCount; 
-                $survey->is_active = 'y';
-                $survey->created_by = Auth::user()->id;
-                $survey->save();
-
-                //dd($survey);
-
-                $course_survey_headerModel = new CourseSurveyHeaderModel();
-                // $course_survey_headerModel->course_id = $cid;
-                $course_survey_headerModel->course_structure_id = $sid;
-                $course_survey_headerModel->course_survey_id = $survey->course_survey_id;
-                $course_survey_headerModel->is_contain_specific = 'y';
-                $course_survey_headerModel->client_id = Auth::user()->client_id;
-                $course_survey_headerModel->is_active = 'y';
-                $course_survey_headerModel->created_by = Auth::user()->id;
-                $course_survey_headerModel->save();
-
-         
-                DB::commit();
-                
-                $surveyTitle = 'Content Survey';
-            } catch (\Exception $e) {
-                dd($e);
-                DB::rollBack();
-                \Log::error('Error creating survey content: ' . $e->getMessage());
-                return redirect()->back()->withErrors(['An error occurred while creating the survey: ' . $e->getMessage()]);
-            }
-        } 
-        else {
-            $survey = CourseSurvey::where('course_survey_id', $course_survey_headerModel->course_survey_id)->first();
-
-            $answersExist = CourseSurveyAnswer::where('course_survey_id', $course_survey_headerModel->course_survey_id)->count() > 0;
-
-            $surveyTitle = $answersExist ? 'Edit Content Survey' : 'Content Survey';
-        }
-
-        if ($request->isMethod('post')) {
-            $validator = Validator::make($request->all(), [
-                'options' => 'required|array|min:1',
-                'options.*' => 'required|string',
-                'marks' => 'required|array|min:1',
-                'marks.*' => 'required|numeric'
-            ]);
-
-            if ($validator->fails()) {
-                return response()->json([
-                    'errors' => $validator->errors()->all()
-                ], 422);
-            }
-
-            DB::beginTransaction();
-
-            try {
-                CourseSurveyAnswer::where('course_survey_id', $course_survey_headerModel->course_survey_id)->delete();
-
-                $options = $request->input('options');
-                $marks = $request->input('marks');
-
-                foreach ($options as $key => $option) {
-                    CourseSurveyAnswer::create([
-                        'course_survey_id' => $course_survey_headerModel->course_survey_id,
-                        'answer' => $option,
-                        'weightage' => $marks[$key],
-                        'ordering' => $key + 1,
-                        'client_id' => Auth::user()->client_id,
-                        'is_active' => 1,
-                        'created_by' => Auth::user()->id
-                    ]);
-                }
-                $existingContent = CourseContentModel::where('media_title', $survey->name)
-                ->where('media_content', $course_survey_headerModel->course_survey_header_id)
-                ->first();
-
-                if (!$existingContent) {
+            if (!$existingContent) {
                 $mediaType = DB::table('adm_mst_media_type')->where('code', 'survey')->first();
 
                 if (!$mediaType) {
@@ -181,77 +170,83 @@ class SurveyController extends Controller
                 $courseStructureContentSession->ordering = $maxOrdering ? $maxOrdering + 1 : 1;
                 $courseStructureContentSession->created_by = Auth::user()->id;
                 $courseStructureContentSession->save();
-                }
-
-
-                ActivityLog::create_activity_log('create', 'course content survey answers', $course_survey_headerModel->course_survey_id);
-
-                DB::commit();
-                
-                return redirect()->route('teacher.survey.survey_add_question', [
-                    'id' => $course_survey_headerModel->course_survey_header_id,
-                    'cid' => $cid,
-                    'sid' => $sid
-                ])->with('success', 'Answer options saved successfully!');
-                
-            } catch (\Throwable $e) {
-                DB::rollBack();
-        
-                return redirect()->back()
-                    ->withErrors(['An error occurred while saving survey answers.', $e->getMessage()]);
             }
+
+            ActivityLog::create_activity_log('create', 'course content survey answers', $course_survey_headerModel->course_survey_id);
+
+            DB::commit();
+            
+            return redirect()->route('teacher.survey.survey_add_question', [
+                'id' => $course_survey_headerModel->course_survey_header_id,
+                'cid' => $cid,
+                'sid' => $sid
+            ])->with('success', 'Answer options saved successfully!');
+            
+        } catch (\Throwable $e) {
+            DB::rollBack();
+    
+            return redirect()->back()
+                ->withErrors(['An error occurred while saving survey answers.', $e->getMessage()]);
         }
-
-        $answers = CourseSurveyAnswer::where('course_survey_id', $course_survey_headerModel->course_survey_id)
-            ->orderBy('ordering', 'asc')
-            ->get();
-
-        $hasAnswers = $answers->count() > 0;
-        $hasQuestions = CourseSurveyQuestion::where('course_survey_id', $course_survey_headerModel->course_survey_id)->count() > 0;
-        
-        $course = Course::find($cid);
-        $courseName = $course->title;
-        
-        // Structure information
-        $structureTitle = $structure->title ?? 'Content';
-        
-        $this->data['survey'] = $survey;
-        $this->data['cid'] = $cid;
-        $this->data['sid'] = $sid;
-        $this->data['answers'] = $answers;
-        $this->data['course_survey_headerModel'] = $course_survey_headerModel;
-        $this->data['courseName'] = $courseName . ' - ' . $structureTitle;
-        $this->data['surveyTitle'] = $surveyTitle;
-
-        $this->data['wizardSteps'] = [
-            'answers' => [
-                'active' => true,
-                'enabled' => true,
-                'route' => route('teacher.survey.survey_create', [$cid, $sid])
-            ],
-            'questions' => [
-                'active' => false,
-                'enabled' => $hasAnswers,
-                'route' => $hasAnswers ? route('teacher.survey.survey_add_question', [
-                    'id' => $course_survey_headerModel->course_survey_header_id,
-                    'cid' => $cid,
-                    'sid' => $sid
-                ]) : '#'
-            ],
-            'settings' => [
-                'active' => false,
-                'enabled' => $hasQuestions,
-                'route' => $hasQuestions ? route('teacher.survey.survey_settings', [
-                    'id' => $course_survey_headerModel->course_survey_header_id,
-                    'cid' => $cid,
-                    'sid' => $sid
-                ]) : '#'
-            ]
-        ];
-
-        return view(view_teacher . '.survey.survey_create', $this->data);
     }
 
+    $answers = CourseSurveyAnswer::where('course_survey_id', $course_survey_headerModel->course_survey_id)
+        ->orderBy('ordering', 'asc')
+        ->get();
+
+    $hasAnswers = $answers->count() > 0;
+    $questionsCount = CourseSurveyQuestion::where('course_survey_id', $course_survey_headerModel->course_survey_id)->count();
+    $hasQuestions = $questionsCount > 0;
+
+    // dd([
+    //     'course_survey_id' => $course_survey_headerModel->course_survey_id,
+    //     'answers_count' => $answers->count(),
+    //     'has_answers' => $hasAnswers,
+    //     'questions_count' => $questionsCount,
+    //     'has_questions' => $hasQuestions
+    // ]);
+    
+    $course = Course::find($cid);
+    $courseName = $course->title;
+    
+    $structureTitle = $structure->title ?? 'Content';
+    
+    $this->data['survey'] = $survey;
+    $this->data['cid'] = $cid;
+    $this->data['sid'] = $sid;
+    $this->data['answers'] = $answers;
+    $this->data['course_survey_headerModel'] = $course_survey_headerModel;
+    $this->data['courseName'] = $courseName . ' - ' . $structureTitle;
+    $this->data['surveyTitle'] = $surveyTitle;
+
+    $this->data['wizardSteps'] = [
+        'answers' => [
+            'active' => true,
+            'enabled' => true,
+            'route' => route('teacher.survey.survey_create', [$cid, $sid])
+        ],
+        'questions' => [
+            'active' => false,
+            'enabled' => $answers->count() > 0, 
+            'route' => $answers->count() > 0 ? route('teacher.survey.survey_add_question', [
+                'id' => $course_survey_headerModel->course_survey_header_id,
+                'cid' => $cid,
+                'sid' => $sid
+            ]) : '#'
+        ],
+        'settings' => [
+            'active' => false,
+            'enabled' => $questionsCount > 0, // Enable if there are questions
+            'route' => $questionsCount > 0 ? route('teacher.survey.survey_settings', [
+                'id' => $course_survey_headerModel->course_survey_header_id,
+                'cid' => $cid,
+                'sid' => $sid
+            ]) : '#'
+        ]
+    ];
+
+    return view(view_teacher . '.survey.survey_create', $this->data);
+}
     public function addQuestion(Request $request, $id, $cid, $sid)
     {   
         $course_survey_headerModel = CourseSurveyHeaderModel::findOrFail($id);
@@ -550,19 +545,17 @@ class SurveyController extends Controller
         return view(view_teacher . '.survey.survey_settings', $this->data);
     }
 
-
-  // public function view_response(Request $request, $id)
-  // {
-  //   $this->data['survey'] = $survey_result = CourseSurvey::survey_result($id);
-  // 	return view(view_teacher.'.course.exit_survey_view_response', $this->data);
-  // }
-      public function view_response(Request $request, $id)
+    public function view_response(Request $request, $id, $cid, $sid)
     {
-        $surveyResults = CourseSurvey::survey_result($id);
+        if(!permissionCheck(['teacher_view_exit_survey_response','All Permission'])){
+            return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+        }
         
-        $survey = CourseSurvey::find($id);
+        $course_survey_headerModel = CourseSurveyHeaderModel::findOrFail($id);
+        $surveyResults = CourseSurvey::survey_result($course_survey_headerModel->course_survey_header_id);
+        $survey = CourseSurvey::where('course_survey_id', $course_survey_headerModel->course_survey_id)->firstOrFail();
         
-        $surveySettings = CourseSurveySettings::where('course_survey_id', $id)
+        $surveySettings = CourseSurveySettings::where('course_survey_header_id', $course_survey_headerModel->course_survey_header_id)
             ->where('is_active', 1)
             ->first();
             
@@ -572,29 +565,90 @@ class SurveyController extends Controller
         }
         
         if (!$survey) {
-            $this->data['survey'] = $surveyResults; // Keep the existing behavior
-            $this->data['questions'] = [];  // Empty array to avoid errors
-            $this->data['possibleAnswers'] = []; // Empty array to avoid errors
+            $this->data['survey'] = $surveyResults;
+            $this->data['questions'] = [];
+            $this->data['possibleAnswers'] = [];
             $this->data['isDownloadAllowed'] = $isDownloadAllowed;
-            return view(view_teacher.'.course.exit_survey_view_response', $this->data);
+            $this->data['cid'] = $cid;
+            $this->data['sid'] = $sid;
+            
+            return view(view_teacher.'.survey.survey_view_response', $this->data);
         }
         
-        $questions = CourseSurveyQuestion::where('course_survey_id', $id)
+        $questions = CourseSurveyQuestion::where('course_survey_id', $course_survey_headerModel->course_survey_id)
+            ->where('is_active', 1)
+            ->orderBy('ordering')
+            ->get();
+            
+        $possibleAnswers = CourseSurveyAnswer::where('course_survey_id', $course_survey_headerModel->course_survey_id)
             ->where('is_active', 1)
             ->orderBy('ordering')
             ->get();
         
-        $possibleAnswers = CourseSurveyAnswer::where('course_survey_id', $id)
-            ->where('is_active', 1)
-            ->orderBy('ordering')
-            ->get();
+        $course = Course::find($cid);
+        $structure = CourseStructureModel::find($sid);
         
-        $this->data['survey'] = $surveyResults; // Keep the existing behavior
+        // For tracking survey availability
+        $this->data['show_exit_survey'] = false;
+        $this->data['days_remaining'] = 0;
+        
+        if (!empty($surveySettings->end_time)) {
+            $endDate = Carbon::parse($surveySettings->end_time);
+            $now = Carbon::now();
+            if ($now->lt($endDate)) {
+                $this->data['show_exit_survey'] = true;
+                $this->data['days_remaining'] = $now->diffInDays($endDate);
+            }
+        }
+        
+        $this->data['course'] = $course;
+        $this->data['structureTitle'] = $structure->title ?? 'Content';
+        $this->data['courseName'] = $course->title . ' - ' . $this->data['structureTitle'];
+        $this->data['survey'] = $surveyResults;
         $this->data['questions'] = $questions;
         $this->data['possibleAnswers'] = $possibleAnswers;
         $this->data['isDownloadAllowed'] = $isDownloadAllowed;
+        $this->data['course_survey_headerModel'] = $course_survey_headerModel;
+        $this->data['cid'] = $cid;
+        $this->data['sid'] = $sid;
         
-        return view(view_teacher.'.course.exit_survey_view_response', $this->data);
+        // Include wizard steps for navigation consistency
+        $this->data['wizardSteps'] = [
+            'answers' => [
+                'active' => false,
+                'enabled' => true,
+                'route' => route('teacher.survey.survey_create', [$cid, $sid])
+            ],
+            'questions' => [
+                'active' => false,
+                'enabled' => true,
+                'route' => route('teacher.survey.survey_add_question', [
+                    'id' => $course_survey_headerModel->course_survey_header_id,
+                    'cid' => $cid,
+                    'sid' => $sid
+                ])
+            ],
+            'settings' => [
+                'active' => false,
+                'enabled' => true,
+                'route' => route('teacher.survey.survey_settings', [
+                    'id' => $course_survey_headerModel->course_survey_header_id,
+                    'cid' => $cid,
+                    'sid' => $sid
+                ])
+            ],
+            'responses' => [
+                'active' => true,
+                'enabled' => true,
+                'route' => route('teacher.survey.survey_view_response', [
+                    'id' => $course_survey_headerModel->course_survey_header_id,
+                    'cid' => $cid,
+                    'sid' => $sid
+                ])
+            ]
+        ];
+        
+        return view(view_teacher.'.survey.survey_view_response', $this->data);
     }
 
   public function preview(Request $request, $id)

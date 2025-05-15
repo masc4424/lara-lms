@@ -51,6 +51,12 @@
             <a href="{{route('teacher.examination.student_summary',$course_structure_content_session->media_content)}}" class="btn btn-label-success btn-sm me-1 d-inline-flex px-4 waves-effect"><i class="ti ti-eye ti-sm me-1"></i> Check Paper</a>
             @endif
             </div>
+            @elseif($course_structure_content_session->code=='survey')
+              <div class="d-flex mt-5 justify-content-center">
+                <a href="{{ route('teacher.survey.survey_view_response', ['id' => $course_structure_content_session->media_content, 'cid' => $course, 'sid' => $course_structure_content_session->course_structure_id]) }}" class="btn btn-label-primary btn-sm me-1 d-inline-flex px-4 waves-effect">
+                  <i class="ti ti-hand-move ti-sm me-1"></i> View response
+                </a>
+              </div>
           @elseif($course_structure_content_session->code=='link')
             @php $embeddedURL = \App\Helpers\CourseStructureHelper::getYoutubeEmbedUrl($course_structure_content_session->media_content); @endphp
             <div class="mt-4 mb-2 float-end">
