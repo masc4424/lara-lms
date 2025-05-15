@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\URL;
 use Laravel\Passport\Client;
+use Illuminate\Support\Str;
 
 use DB;
 use Validator;
@@ -15,10 +16,14 @@ use Carbon\Carbon;
 use App\Models\APIImportHeader;
 use App\Models\APIImportDetails;
 use App\OMPDetailsModel;
+use App\MstCourse;
 use App\User;
 use App\Course;
 use App\CommonModel;
+use App\Terms;
 use App\RoutineHeaderModel;
+use App\RoutineModel;
+use App\SectionModel;
 
 class RoutineController extends BaseController
 {
@@ -56,7 +61,7 @@ class RoutineController extends BaseController
       if ($validator->fails()) {
         return $this->sendError($validator->errors(), 403);
       }
-      DB::beginTransaction();
+      //DB::beginTransaction();
       $header_data = [
         "module_name" =>  "routine",
         "status"      =>  1,
@@ -112,17 +117,23 @@ class RoutineController extends BaseController
       
       //Return Success Data Set to be create/update on actual table
       $getSuccessDataSet = APIImportDetails::getSuccessDataSet(['rand_no' => $transactionId]);
-      DB::commit();
-      if(isset($getSuccessDataSet) && !empty($getSuccessDataSet)){
-        $insertData = [];
+      $customError = 0;
+      if(isset($getSuccessDataSet) && !empty($getSuccessDataSet))
+      {
+        $inputData = [];
         foreach($getSuccessDataSet as $val){
-          $termId = Term::getTermIdByErpId($val->c1,$lmsClientId);
-          $sectionId = 
-          $course_details = Course::where('mst_courses_id',$val->c2)
-                                  ->where('term_id',$termId)
-                                  ->where('client_id',$lmsClientId)
-                                  ->first();
-          $courseId = $course_details->id;
+          $termId = Terms::getTermIdByErpId($val->c1,$lmsClientId);
+          $courseId = MstCourse::getCourseIdByErpId($val->c2,$lmsClientId);
+          $sectionId = NULL;
+          if($val->c5) {
+            $sectionId = SectionModel::getSectionIdByErpId($val->c5,$lmsClientId);
+          }
+          $course_details = Course::where('mst_courses_id',$courseId)->where('term_id',$termId)->where('client_id',$lmsClientId)->first();
+          if(empty($course_details)) {
+            $customError++;
+            continue;
+          }
+          $activeCourseId = $course_details->id;
           $description = $course_details->title;
           $startTime = strtotime(date("H:i", strtotime($val->c14)));
           $instructorId = User::where('email',$val->c3)->where('client_id',$lmsClientId)->first()->id;
@@ -137,14 +148,14 @@ class RoutineController extends BaseController
             'category_id' => $val->c6 ? $val->c6 : NULL,
             'routine_categories'=>'Classes',
             'term_id'=>$termId,
-            'course_id'=>$courseId,
+            'course_id'=>$activeCourseId,
             'user_id'=>$instructorId,
             'class_joining_link' => $val->c16 ? $val->c16 : NULL,
             'is_repeat'=>$val->c11 ? 'y' : 'n',
             'start_date'=>Carbon::createFromFormat('d-m-Y',$val->c12)->format('Y-m-d'),
             'end_date'=>$val->c11 ? Carbon::createFromFormat('d-m-Y',$val->c3)->format('Y-m-d') : Carbon::createFromFormat('d-m-Y',$val->c12)->format('Y-m-d'),
             'start_time'=>date("H:i:s", strtotime($val->c14 . ' +1 seconds')),
-            'end_time'=>date("H:i:s", strtotime('+'.$val->c15.' minutes +1 seconds', $val->c14)),
+            'end_time'=>date("H:i:s", strtotime('+'.(int)$val->c15.' minutes +1 seconds', $startTime)),
             'duration'=>$val->c15,
             'location'=>$val->c10 ? $val->c10 : NULL,
             'description'=>$description,
@@ -173,123 +184,52 @@ class RoutineController extends BaseController
             $inputData['sat']='y';
           }
         }
-      }
-      //Ekhan theke korte hobe
-      
-      $routineInsertId = RoutineHeaderModel::insertGetId($inputData);
-      if($routineInsertId)
-      {
-        //ActivityLog::create_activity_log('create', 'Routine Header', $routineInsertId);
-        if($val->c4 == 'y') {
-          $sections = DB::table('adm_trn_course_user as cu');
-          $sections = $sections->join('adm_mst_section',function($join) {
-            $join->on('cu.section_id','adm_mst_section.section_id');  
-          });
-          $sections = $sections->where('cu.course_id', $courseId);
-          $sections = $sections->groupBy('adm_mst_section.section_id');
-          $sections = $sections->pluck('adm_mst_section.section_id')->all();
-        } else {
-          $sections = isset($request->sectionId) ?  array($request->sectionId) : [];
-        }
-        $inputSubData = [];
-        foreach($sections as $section_id) 
+        if($inputData)
         {
-          $inputSubData[] = array(
-            'routine_header_id' => $routineInsertId,
-            'section_id'        => $section_id,
-            'created_by'        => $lmsClientId
-          );
-        }
-        if(!empty($inputSubData)) {
-          DB::table('adm_tran_routine_header_section')->insert($inputSubData);
-        }
-        $result = RoutineHeaderModel::conflictCheck($routineInsertId);
-        if($result[0]->is_confict > 0)
-        {
-          DB::select("
-            DELETE  FROM `adm_tran_routine_header_section` WHERE `routine_header_id` = $routineInsertId;
-            DELETE  FROM `adm_tran_routine_header` WHERE `routine_header_id` = $routineInsertId;
-          ");
-          return $this->sendError('Your Routine shedule conficts with other routine', 403);
-        }
+          $routineInsertId = RoutineHeaderModel::insertGetId($inputData);
+          if($routineInsertId)
+          {
+            //ActivityLog::create_activity_log('create', 'Routine Header', $routineInsertId);
+            if($val->c4 == 'y') {
+              $sections = DB::table('adm_trn_course_user as cu');
+              $sections = $sections->join('adm_mst_section',function($join) {
+                $join->on('cu.section_id','adm_mst_section.section_id');  
+              });
+              $sections = $sections->where('cu.course_id', $activeCourseId);
+              $sections = $sections->groupBy('adm_mst_section.section_id');
+              $sections = $sections->pluck('adm_mst_section.section_id')->all();
+            } else {
+              $sections = isset($sectionId) ?  array($sectionId) : [];
+            }
+            $inputSubData = [];
+            foreach($sections as $section_id) 
+            {
+              $inputSubData[] = array(
+                'routine_header_id' => $routineInsertId,
+                'section_id'        => $section_id,
+                'created_by'        => $lmsClientUserId
+              );
+            }
+            if(!empty($inputSubData)) {
+              DB::table('adm_tran_routine_header_section')->insert($inputSubData);
+            }
 
-        DB::statement("INSERT INTO adm_tran_routine(
-          routine_header_id
-          ,routine_type
-          ,online_platform
-          ,routine_categories
-          ,program_id
-          ,course_id
-          ,category_id
-          ,user_id
-          ,class_joining_link
-          ,location
-          ,description
-          ,client_id
-          ,date
-          ,start_time
-          ,end_time
-          ,created_by
-        )
-        SELECT t1.routine_header_id
-        ,t1.routine_type
-        ,t1.online_platform
-        ,t1.routine_categories
-        ,t1.program_id
-        ,t1.course_id
-        ,t1.category_id
-        ,t1.user_id
-        ,t1.class_joining_link
-        ,t1.location
-        ,t1.description
-        ,t1.client_id
-        ,t1.dt
-        ,t1.start_time
-        ,t1.end_time
-        ,t1.created_by FROM
-        ( 
-        SELECT 
-          t1.routine_header_id
-          ,t1.routine_type
-          ,t1.online_platform
-          ,t1.routine_categories
-          ,t1.program_id
-          ,t1.course_id
-          ,t1.category_id
-         
-          ,t1.user_id
-          ,t1.class_joining_link
-          ,t1.location
-          ,t1.description
-          ,t1.client_id
-          ,date_add(start_date, interval (t2.id-1) day) as dt
-          ,t1.start_time
-          ,t1.end_time
-          ,t1.created_by
-          ,case when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 6 and t1.sun = 'y' then 1
-          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 0 and t1.mon = 'y' then 1
-          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 1 and t1.tue = 'y' then 1
-          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 2 and t1.wed = 'y' then 1
-          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 3 and t1.thu = 'y' then 1
-          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 4 and t1.fri = 'y' then 1
-          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 5 and t1.sat = 'y' then 1
-          else 0
-          end  as active_day
-          FROM `adm_tran_routine_header` as t1
-          join adm_incr as t2 on t2.id<=datediff(end_date,start_date)+1
-          WHERE t1.routine_header_id=".$routineInsertId."
-          ) as t1 where active_day=1;"
-        );
-        //ActivityLog::create_activity_log('create', 'Routine Header Section', '-100');          
-        DB::commit();         
-        return $this->sendResponse('','Routine Created Successfully', 'object');
+            $result = RoutineHeaderModel::conflictCheck($routineInsertId);
+            if($result[0]->is_confict > 0)
+            {
+              $customError++;
+              DB::select("
+                DELETE  FROM `adm_tran_routine_header_section` WHERE `routine_header_id` = $routineInsertId;
+                DELETE  FROM `adm_tran_routine_header` WHERE `routine_header_id` = $routineInsertId;
+              ");
+            }
+            RoutineModel::insertRoutineData($routineInsertId);
+            //DB::commit();
+          }
+        }
       }
-      else
-      {
-        Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
-        DB::rollback();
-        return $this->sendError('Routine is not created successfully for some wrong inputs', 403);
-      }
+      $response = APIImportDetails::responseSuccessFailure($transactionId,$customError);
+      return $this->sendResponse($response,'', 'object');
     } catch (Exception $e) {
         return $this->sendError('Something went wrong: ' . $e->getMessage(), 403);
     }

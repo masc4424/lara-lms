@@ -165,6 +165,14 @@ class MstCourse extends Model
         return MstCourse::all();
     }
 
+    public static function getCourseIdByErpId($erp_id,$client_id)
+    {
+      if(!empty($erp_id)) {
+        return MstCourse::where('client_id',$client_id)->where('erp_id',$erp_id)->first('mst_courses_id')->mst_courses_id;
+      }
+      return NULL;
+    }
+
     public static function insertCourseByErpId($insert_data) 
     {
       MstCourse::insert($insert_data);
