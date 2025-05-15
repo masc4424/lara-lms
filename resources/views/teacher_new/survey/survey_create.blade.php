@@ -31,7 +31,7 @@
             <h4 class="mb-0">Exit survey</h4>
         </span>
         <span class="mt-3">
-            <a href="" class="bg-label-primary p-2 rounded-2">
+            <a href="{{ route('teacher.survey.survey_preview', ['id' => $course_survey_headerModel->course_survey_header_id, 'cid' => $cid, 'sid' => $sid]) }}" class="bg-label-primary p-2 rounded-2">
                 <i class="ti ti-eyeglass-2 me-1"></i><small>Switch to preview</small>
             </a>
         </span>

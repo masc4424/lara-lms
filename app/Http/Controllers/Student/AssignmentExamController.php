@@ -217,8 +217,7 @@ class AssignmentExamController extends Controller
                             'Assessment'
                         )
                     ) AS exam_type,
-                    c.start_time,
-                    c.end_at,
+                 
                     c.name,
                     if(ec.schedule_type='nt','No timer',if(ec.schedule_type='npt' ,'No Pause Time','Pause Time')) as schedule_type,
                     if(ec.exam_template_type='ns','Non-Sectional',if(ec.exam_template_type='st' ,'Sectional With Time','Sectional with out time')) as exam_template_type,

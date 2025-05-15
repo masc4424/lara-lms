@@ -35,7 +35,7 @@
             <a href="{{ route('teacher.survey.survey_view_response', ['id' => $course_survey_headerModel->course_survey_header_id, 'cid' => $cid, 'sid' => $sid]) }}" class="bg-label-success p-2 rounded-2 me-3">
                 <i class="ti ti-hand-move me-1"></i><small>View Responses</small>
             </a>
-            <a href="{{ route('teacher.course.exit_survey_preview', $survey->course_survey_id) }}"  class="bg-label-primary p-2 rounded-2">
+            <a href="{{ route('teacher.survey.survey_preview', ['id' => $course_survey_headerModel->course_survey_header_id, 'cid' => $cid, 'sid' => $sid]) }}"  class="bg-label-primary p-2 rounded-2">
                 <i class="ti ti-eyeglass-2 me-1"></i><small>Switch to preview</small>
             </a>
         </span>

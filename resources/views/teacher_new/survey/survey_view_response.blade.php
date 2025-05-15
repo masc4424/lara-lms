@@ -125,7 +125,7 @@
             @endif
             @if($isDownloadAllowed)
               @if(permissionCheck(['teacher_view_exit_survey_download_response','All Permission'])) 
-                <a href="" class="bg-label-primary p-2 rounded-2 me-3">
+                <a href="javascript:void(0)" id="survey_result_show" class="bg-label-primary p-2 rounded-2 me-3">
                     <i class="ti ti-download me-1"></i><small>Download</small>
                 </a>
               @endif
@@ -274,6 +274,29 @@
 window.addEventListener('DOMContentLoaded', equalizeHeights);
 
 window.addEventListener('resize', equalizeHeights);
+</script>
+<script type="text/javascript">
+  $('#survey_result_show').on('click', function () {
+  var pdf_header_title = 'Examination Result';
+  var pdf_header_title_wrapper = '<div class="text-center pdf-header"><h4 class="card-title mb-0">'+ pdf_header_title +'</h4><hr /></div>';
+
+  var old_html = $("#navs-top-home").html();
+  var new_html = pdf_header_title_wrapper + old_html;
+
+
+  // Add custom CSS for the PDF page
+  var custom_css = '<style>';
+  custom_css += '#hidden-print-div #exam_result_show {display: none !important;}'; // Add your custom styles here
+  custom_css += '#hidden-print-div #view-exam-paper {display: none !important;}'; // Add your custom styles here
+  custom_css += '</style>';
+
+  // Include the custom CSS in the new HTML content
+  new_html = custom_css + new_html;
+
+
+  $("#hidden-print-div").html(new_html);
+  $("#hidden-print-div").print();
+});
 </script>
 <script src='{{asset(theme."assets/page/teacher/survey_view_response.js")}}'></script>
 <script src='{{asset(theme."assets/page/teacher/survey_reverse_countdown.js")}}'></script>
