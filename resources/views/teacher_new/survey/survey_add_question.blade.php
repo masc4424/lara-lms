@@ -41,7 +41,7 @@
     </span>  
     <p class="px-3 ms-4">Media & Communication </p>
 </div>
-<form action="{{ route('teacher.survey.survey_add_question', [$survey->course_survey_id, $cid, $sid]) }}" method="POST" id="questionForm">
+<form action="{{ route('teacher.survey.survey_add_question', ['id' => $course_survey_headerModel->course_survey_header_id, 'cid' => $cid, 'sid' => $sid]) }}" method="POST" id="questionForm">
     @csrf
     <div id="wizard-validation" class="bs-stepper linear">
         <div class="bs-stepper-header">
@@ -179,7 +179,7 @@
         </div>
     </div>
     <div class="d-flex justify-content-end mt-4">
-        <a href="{{ route('teacher.course.exit_survey_create', $survey->course_id) }}" type="button" class="btn btn-outline-primary me-2">Cancel</a>
+        <a href="{{ route('teacher.survey.survey_create', [$cid, $sid]) }}" type="button" class="btn btn-outline-primary me-2">Cancel</a>
         <button type="submit" class="btn btn-primary">Proceed</button>
     </div>
 </form>

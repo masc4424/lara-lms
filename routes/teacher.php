@@ -471,11 +471,13 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 			Route::post('/delete-question', 'PollController@delete_question')->name('teacher.poll.delete_question');
 			Route::post('/delete-question-option', 'PollController@delete_question_option')->name('teacher.poll.delete_question_option');
 	});
-	/*//////////////////// Poll //////////////////////*/
+	/*//////////////////// Survey //////////////////////*/
 	Route::prefix('survey')->group(function (){
-			Route::any('/create/{cid?}/{sid?}', 'SurveyController@create')->name('teacher.survey.survey_create');
-			Route::any('/add-question/{id}/{cid?}/{sid?}', 'SurveyController@addQuestion')->name('teacher.survey.survey_add_question');
-			Route::any('/settings/{id}/{cid?}/{sid?}', 'SurveyController@settings')->name('teacher.survey.survey_settings');
+			Route::any('/create/{cid}/{sid}', 'SurveyController@create')->name('teacher.survey.survey_create');
+			Route::any('/add-question/{id}/{cid}/{sid}', 'SurveyController@addQuestion')->name('teacher.survey.survey_add_question');
+			Route::any('/settings/{id}/{cid}/{sid}', 'SurveyController@settings')->name('teacher.survey.survey_settings');
+			Route::any('/view_response/{id}/{cid}/{sid}','SurveyController@view_response')->name('teacher.survey.survey_view_response');
+
 						
 	});
 
