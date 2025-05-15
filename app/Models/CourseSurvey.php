@@ -46,7 +46,7 @@ class CourseSurvey extends Model
         qo.option_value
 
         FROM
-        `adm_tran_course_survey_header` AS csh
+        `adm_tran_course_survey_header123` AS csh
         JOIN adm_mst_survey_exam AS se
         ON
         se.course_survey_id = csh.course_survey_id

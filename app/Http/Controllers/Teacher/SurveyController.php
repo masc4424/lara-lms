@@ -74,7 +74,7 @@ class SurveyController extends Controller
             $survey->save();
 
             $course_survey_headerModel = new CourseSurveyHeaderModel();
-            $course_survey_headerModel->course_id = $cid; // Make sure course_id is set
+            // $course_survey_headerModel->course_id = $cid; 
             $course_survey_headerModel->course_structure_id = $sid;
             $course_survey_headerModel->course_survey_id = $survey->course_survey_id;
             $course_survey_headerModel->is_contain_specific = 'y';
@@ -651,30 +651,45 @@ class SurveyController extends Controller
         return view(view_teacher.'.survey.survey_view_response', $this->data);
     }
 
-  public function preview(Request $request, $id)
-{
-    $survey = CourseSurvey::findOrFail($id);
-
-    $answers = CourseSurveyAnswer::where('course_survey_id', $id)
-        ->orderBy('ordering', 'asc')
-        ->get();
-
-    $questions = CourseSurveyQuestion::where('course_survey_id', $id)
-        ->orderBy('ordering', 'asc')
-        ->get();
-
-    foreach ($questions as $question) {
-        $question->cos = CourseSurveyQuestionCos::where('course_survey_question_id', $question->course_survey_question_id)
-            ->pluck('co_id')
-            ->toArray();
+    public function preview(Request $request, $id, $cid, $sid)
+    {
+        if(!permissionCheck(['teacher_exit_survey_preview','All Permission'])){
+            return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+        }
+        
+        $course_survey_headerModel = CourseSurveyHeaderModel::findOrFail($id);
+        $survey = CourseSurvey::where('course_survey_id', $course_survey_headerModel->course_survey_id)->firstOrFail();
+        
+        $answers = CourseSurveyAnswer::where('course_survey_id', $course_survey_headerModel->course_survey_id)
+            ->orderBy('ordering', 'asc')
+            ->get();
+            
+        $questions = CourseSurveyQuestion::where('course_survey_id', $course_survey_headerModel->course_survey_id)
+            ->orderBy('ordering', 'asc')
+            ->get();
+            
+        foreach ($questions as $question) {
+            $question->cos = CourseSurveyQuestionCos::where('course_survey_question_id', $question->course_survey_question_id)
+                ->pluck('co_id')
+                ->toArray();
+        }
+        
+        $course = Course::findOrFail($cid);
+        $structure = CourseStructureModel::where('course_structure_id', $sid)
+                                        ->where('course_id', $cid)
+                                        ->first();
+        
+        $this->data['course'] = $course;
+        $this->data['survey'] = $survey;
+        $this->data['answers'] = $answers;
+        $this->data['questions'] = $questions;
+        $this->data['course_survey_headerModel'] = $course_survey_headerModel;
+        $this->data['cid'] = $cid;
+        $this->data['sid'] = $sid;
+        $this->data['structure'] = $structure;
+        
+        return view(view_teacher . '.survey.survey_preview', $this->data);
     }
-
-    $this->data['survey'] = $survey;
-    $this->data['answers'] = $answers;
-    $this->data['questions'] = $questions;
-
-    return view(view_teacher . '.course.exit_survey_preview', $this->data);
-}
 
    
 }
