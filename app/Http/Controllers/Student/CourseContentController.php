@@ -23,6 +23,8 @@ use App\CourseStudentModel;
 use App\Models\PollSettingsModel;
 use App\Models\PollContentModel;
 use Carbon\Carbon;
+use Validator;
+use App\Models\ActivityLog;
 use App\ExaminationModel;
 use App\ExaminationConfigurationModel;
 use App\Models\ExamLessonPlanSchedule;
@@ -415,7 +417,11 @@ class CourseContentController extends Controller
         } else {
             $this->data['pollExpirationMessage'] = "Expiring soon!";
         }
-      } else {
+      }
+      elseif ($get_media_title->code == 'survey'){
+        $this->data['custom_js'] = 'survey_complete.js';
+      }
+       else {
         $this->data['pollExpirationMessage'] = "Expired";
       }
 
@@ -470,7 +476,87 @@ class CourseContentController extends Controller
       return view(view_student.'.course.view_content', $this->data);
     }
   }
-
+  public function survey(Request $request, $assign_exam_student_id)
+  {
+      if (AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)
+          ->whereNotNull('end_at')
+          ->count())
+      {
+          return $request->ajax()
+              ? response()->json(['error' => 'Survey already completed'], 400)
+              : redirect()->back()->with('error', 'Survey already completed');
+      }
+  
+      $rule = ['answers' => 'required'];
+      $validator = Validator::make($request->all(), $rule);
+  
+      if($validator->fails()) {
+          return $request->ajax()
+              ? response()->json(['errors' => $validator->errors()], 422)
+              : redirect()->back()->withErrors($validator)->withInput();
+      }
+  
+      DB::beginTransaction();
+      try {
+          $answers = $request->answers;
+  
+          foreach($answers as $key => $value) {
+              DB::select("
+                  UPDATE adm_tran_student_examination AS se
+                  JOIN adm_tran_question_option AS qo 
+                    ON qo.question_id = se.question_id 
+                   AND qo.course_survey_answer_id = ?
+                  SET se.ans1 = qo.question_option_id
+                  WHERE se.student_examination_id = ?
+              ", [$value, $key]);
+          }
+  
+          $currentTime = now();
+  
+          AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)
+              ->update(['end_at' => $currentTime]);
+  
+          ActivityLog::create_activity_log('submit', 'Survey', $assign_exam_student_id);
+          DB::commit();
+  
+          // Fetch questions with answers
+          $questions = AssignExamStudentModel::leftJoin('adm_tran_student_examination as eq', 'eq.assign_exam_student_id', '=', 'adm_tran_assign_exam_student.assign_exam_student_id')
+              ->leftJoin('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
+              ->leftJoin('adm_tran_question_option as qo', 'qo.question_option_id', '=', 'eq.ans1')
+              ->where('adm_tran_assign_exam_student.assign_exam_student_id', $assign_exam_student_id)
+              ->select('eq.student_examination_id', 'q.question_txt', 'qo.course_survey_answer_id')
+              ->get();
+  
+          // Fetch answer options
+          $options = AssignExamStudentModel::leftJoin('adm_tran_student_examination as eq', 'eq.assign_exam_student_id', '=', 'adm_tran_assign_exam_student.assign_exam_student_id')
+              ->leftJoin('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
+              ->leftJoin('adm_tran_question_option as qo', 'qo.question_id', '=', 'q.question_id')
+              ->where('adm_tran_assign_exam_student.assign_exam_student_id', $assign_exam_student_id)
+              ->select('qo.course_survey_answer_id', 'qo.option_value', 'qo.option_sequence')
+              ->groupBy('qo.course_survey_answer_id')
+              ->get();
+  
+          $response = [
+              'success' => true,
+              'message' => trans('flash.Added', ['module' => __('adminstaticword.Survey')]),
+              'questions' => $questions,
+              'options' => $options,
+              'end_at' => $currentTime->toISOString(),
+              'assign_exam_student_id' => $assign_exam_student_id
+          ];
+  
+          return $request->ajax()
+              ? response()->json($response)
+              : redirect()->back()->with('success', __('adminstaticword.Survey') . ' submitted successfully.');
+  
+      } catch(Exception $e) {
+          DB::rollback();
+          return $request->ajax()
+              ? response()->json(['error' => $e->getMessage()], 500)
+              : redirect()->back()->with('error', $e->getMessage());
+      }
+  }
+  
 
   public function exit_survey(Request $request, $assign_exam_student_id)
   {
