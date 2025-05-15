@@ -782,7 +782,25 @@
             <button type="button" class="btn btn-label-dribbble btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','staff_bulk_data_modify')}}" data-title="Bulk Import - Staff bulkimport data modify"><i class="ti ti-download ti-sm"></i> Bulk data modify</button>
 
             @if(permissionCheck(['bulkimport_view_data']))
-            <a href="{{route('bulkimport.showimportfiles','staff')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
+            <button
+              type="button"
+              class="btn btn-label-success  btn-sm waves-effect dropdown-toggle"
+              data-bs-toggle="dropdown"
+              aria-expanded="false">
+              <i class="ti ti-eye ti-sm"></i> View Log
+            </button>
+            <ul class="dropdown-menu">
+              <li>
+                <a class="dropdown-item btn-label-primary" href="{{route('bulkimport.showimportfiles','staff')}}">
+                  <i class="ti ti-upload ti-sm"></i> View Bulk Upload
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item btn-label-dribbble" href="{{route('bulkimport.showimportfiles','staff_bulk_data_modify')}}">
+                  <i class="ti ti-download ti-sm"></i> View Bulk data modify
+                </a>
+              </li>
+            </ul> 
             @endif
 
             @if(permissionCheck(['bulkimport_configatation']))
@@ -1201,7 +1219,7 @@
           <td class="text-center">
             
             @if(permissionCheck(['bulkimport_bulk_upload']))
-              <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','out_side_data')}}" data-title="Bulk Import - out_side_data"><i class="ti ti-upload ti-sm"></i> Out Side Data Migration</button>
+              <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','out_side_data')}}" data-title="Bulk Import - Out Side Data"><i class="ti ti-upload ti-sm"></i> Out Side Data Migration</button>
             @endif
 
             @if(permissionCheck(['bulkimport_view_data']))
