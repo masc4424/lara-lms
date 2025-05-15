@@ -208,6 +208,12 @@ Route::prefix('arivoo-app')->group(function () {
       Route::get('get/{erp_id?}', 'RestApi\ExamTypeController@getExamTypes');
       Route::post('upsertExamtype', 'RestApi\ExamTypeController@upsertExamtype');
     });
+
+		/*Exam Type*/
+    Route::prefix('questionDeficulty')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\QuestionDeficultyController@getupsertQuestionDeficulty');
+      Route::post('upsertQuestionDeficulty', 'RestApi\QuestionDeficultyController@upsertQuestionDeficulty');
+    });
     
   });
 });
