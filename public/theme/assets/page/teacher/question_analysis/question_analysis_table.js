@@ -111,6 +111,36 @@ function handleQuestionClick(el) {
   const quesType = el.getAttribute('data-questype');
   const quesSrno = el.getAttribute('data-srno');
 
+  console.log('co names :', cos);
+  
+  // Get CO descriptions attribute
+  const coDescriptions = el.getAttribute('data-co-descriptions');
+  let coDescriptionsArray = [];
+  
+  // Try to parse the CO descriptions if they exist
+  try {
+    if (coDescriptions && coDescriptions !== 'null' && coDescriptions !== '') {
+      // Make sure we're parsing a valid JSON string
+      coDescriptionsArray = JSON.parse(coDescriptions);
+      
+      // Double-check if the parsed result is an array
+      if (!Array.isArray(coDescriptionsArray)) {
+        console.log('CO descriptions is not an array:', coDescriptionsArray);
+        // If it's an object with numeric keys, convert to array
+        if (typeof coDescriptionsArray === 'object') {
+          coDescriptionsArray = Object.values(coDescriptionsArray);
+        } else {
+          // Fall back to an empty array
+          coDescriptionsArray = [];
+        }
+      }
+    }
+  } catch (e) {
+    console.error('Failed to parse CO descriptions:', e);
+    console.log('Raw CO descriptions string:', coDescriptions);
+    coDescriptionsArray = [];
+  }
+
   // Show the modal
   const modal = $('.modal[data-id="commonModal"]');
   modal.modal('show');
@@ -164,32 +194,55 @@ function handleQuestionClick(el) {
           
           // Create a pill for each BT level
           btArray.forEach(bt => {
-            const btPill = `<span class="badge rounded-pill bg-label-dark fs-5 me-2 mb-2">${bt}</span>`;
+            const btPill = `<span class="badge rounded-pill bg-label-secondary text-dark me-2 mb-2">${bt}</span>`;
             btContainer.append(btPill);
           });
         }
     
-        // Update CO cards - Create a card for each CO
+        // Update CO cards with descriptions
         const coContainer = modal.find('#co-cards-container');
-        if (coContainer.length && cos) {
-          // Split the comma-separated CO values
-          const coArray = cos.split(', ');
-          
+        if (coContainer.length) {
           // Clear existing content
           coContainer.empty();
           
-          // Create a card for each CO
-          coArray.forEach(co => {
-            const coCard = `
-              <div class="card me-2 mb-2" style="min-width: 150px;">
-                <div class="card-body">
-                  <h5 class="card-title">${co}</h5>
-                  <p class="card-text">Course Outcome</p>
-                </div>
-              </div>
-            `;
-            coContainer.append(coCard);
-          });
+          if (Array.isArray(coDescriptionsArray) && coDescriptionsArray.length > 0) {
+            // Create a card for each CO with its description
+            for (let i = 0; i < coDescriptionsArray.length; i++) {
+              const co = coDescriptionsArray[i];
+              if (co ) {
+                const coName = typeof co === 'object' ? (co.name || 'CO') : co;
+                const coDescription = typeof co === 'object' ? (co.description || 'No description available') : 'Course Outcome';
+
+                const coCard = `
+                  <div class="card me-2 mb-2">
+                    <div class="card-body">
+                      <h5 class="card-title">${coName}</h5>
+                      <p class="card-text">${coDescription}</p>
+                    </div>
+                  </div>
+                `;
+                coContainer.append(coCard);
+              }
+            }
+          } else if (cos) {
+            // Fallback to showing just CO names if descriptions aren't available
+            const coArray = cos.split(', ');
+            
+            for (let i = 0; i < coArray.length; i++) {
+              const co = coArray[i];
+              if (co.trim()) { // Only add cards for non-empty CO values
+                const coCard = `
+                  <div class="card me-2 mb-2" style="min-width: 150px;">
+                    <div class="card-body">
+                      <h5 class="card-title">${co}</h5>
+                      <p class="card-text">Course Outcome</p>
+                    </div>
+                  </div>
+                `;
+                coContainer.append(coCard);
+              }
+            }
+          }
         }
     
         // Reinitialize accordion if necessary
@@ -214,126 +267,161 @@ function handleQuestionClick(el) {
     }
   });
 }
- 
+
 $(function () {
   const dt_ajax_table = '#individualQuesReport';
   
   if ($(dt_ajax_table).length > 0) {
     const page = $('.card-datatable').data('page') || 'default';
 
-    const dtConfig = {
-      processing: true,
-      serverSide: true,
-      ajax: {
-        url: qa_ind_q_report, // Make sure this variable is defined elsewhere in your code
-        type: 'GET',
-        error: function(xhr, error, thrown) {
-          console.error('DataTables error:', error, thrown);
-          console.log('Server response:', xhr.responseText); // Log the actual response for debugging
-          $(dt_ajax_table + '_wrapper').find('.dataTables_processing').hide();
-          toastr.error('Error loading data. Please try again.');
-        }
-      },
-      columns: [
-        { data: 'sr_no', width: '5%' },
-        {
-          data: null, 
-          width: '55%',
-          render: function(data, type, row) {
-            const truncatedQuestion = row.question.length > 20 ? row.question.substring(0, 20) + '...' : row.question;
-          
-            return `<div class="question-cell" 
-                         style="cursor: pointer; color: #696cff;" 
-                         data-question-id="${row.question_id}"
-                         data-ques="${$('<div>').text(row.question).html()}"
-                         data-cos="${$('<div>').text(row.co_labels).html()}"
-                         data-bts="${$('<div>').text(row.bt_labels).html()}"
-                         data-questype ="${$('<div>').text(row.question_type).html()}"
-                         data-srno ="${$('<div>').text(row.sr_no).html()}"
-                         onclick="handleQuestionClick(this)">
-                      ${truncatedQuestion}
-                      <div style="font-size: 12px; color: #888;">
-                        ${row.question_type} &nbsp; ${row.co_count}COs &bull; ${row.bt_count}BT
-                      </div>
-                    </div>`;
-          }
-        },
-        { data: 'avg_score', width: '8%' },
-        { 
-          data: 'accuracy', 
-          width: '8%',
-          render: function(data, type, row) {
-            // Return the HTML for the chart - will be initialized in drawCallback
-            return `<div class="chart-progress" data-series="${data}" data-progress_variant="true"></div>`;
-          } 
-        },
-        { data: 'topic', width: '8%' },
-        { data: 'attempted', width: '4%' },
-        { data: 'correct', width: '4%' },
-        { data: 'incorrect', width: '4%' },
-        { data: 'skipped', width: '4%' }
-      ],
-      columnDefs: [
-        {
-          targets: 0, // sr_no column
-          className: 'text-center'
-        },
-        {
-          targets: [2, 3, 5, 6, 7, 8], // numeric columns
-          className: 'text-center'
-        },
-        {
-          targets: 3, // accuracy chart column
-          orderable: false,
-          searchable: false
-        }
-      ],
-      order: [[0, 'asc']], // Default order by sr_no
-      dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-center justify-content-md-end"f>><"row"<"col-sm-12"B>>t<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
-      displayLength: 10,
-      lengthMenu: [10, 25, 50, 75, 100],
-      buttons: [
-        {
-          extend: 'collection',
-          className: 'btn btn-label-primary dropdown-toggle me-2 mt-2 mb-2',
-          text: '<i class="ti ti-file-export me-sm-1"></i> <span class="d-none d-sm-inline-block">Export</span>',
-          buttons: [
-            {
-              extend: 'csv',
-              text: '<i class="ti ti-file-text me-1"></i>CSV',
-              className: 'dropdown-item',
-              exportOptions: { columns: ':visible:not(:last-child)' }
-            },
-            {
-              extend: 'excel',
-              text: '<i class="ti ti-file-spreadsheet me-1"></i>Excel',
-              className: 'dropdown-item',
-              exportOptions: { columns: ':visible:not(:last-child)' }
-            },
-            {
-              extend: 'pdf',
-              text: '<i class="ti ti-file-description me-1"></i>PDF',
-              className: 'dropdown-item',
-              exportOptions: { columns: ':visible:not(:last-child)' }
-            }
-          ]
-        }
-      ],
-      language: {
-        searchPlaceholder: "Search " + page.toLowerCase() + " here...",
-        processing: '<div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>'
-      },
-      drawCallback: function () {
-        // Initialize charts after table is drawn
-        setTimeout(function() {
-          applyDTChartStyles();
-        }, 100);
-      }
-    };
-
     // Initialize DataTable only when accordion is expanded
     const accordionItem = $('#collapseTwo');
     accordionItem.on('shown.bs.collapse', function () {
+      // Get the assessment ID from the accordion button
+      const assessmentId = $('#headingTwo .accordion-button').data('assessment-id');
+      const courseId = $('#SecondChart').data('course-id');
+      const dtConfig = {
+        processing: true,
+        serverSide: true,
+        ajax: {
+          url: qa_ind_q_report, // Make sure this variable is defined elsewhere in your code
+          type: 'GET',
+          data: function(d) {
+            // Add assessment_id and course_id to the AJAX request
+            d.assessment_id = assessmentId;
+            d.course_id = courseId; // Added course_id parameter
+            return d;
+          },
+          error: function(xhr, error, thrown) {
+            console.error('DataTables error:', error, thrown);
+            console.log('Server response:', xhr.responseText); // Log the actual response for debugging
+            $(dt_ajax_table + '_wrapper').find('.dataTables_processing').hide();
+            toastr.error('Error loading data. Please try again.');
+          }
+        },
+        columns: [
+          { data: 'sr_no', width: '5%' },
+          {
+            data: null, 
+            width: '55%',
+            render: function(data, type, row) {
+              const truncatedQuestion = row.question.length > 20 ? row.question.substring(0, 20) + '...' : row.question;
+              
+              // Debug - check what format co_descriptions is in
+              console.log('Row co_descriptions:', row.co_descriptions);
+              
+              // Handle co_descriptions properly based on its format
+              let coDescriptionsJson = '[]';
+              
+              try {
+                if (row.co_descriptions) {
+                  // If co_descriptions is already a string, use it directly
+                  if (typeof row.co_descriptions === 'string') {
+                    coDescriptionsJson = row.co_descriptions;
+                  }
+                  // If co_descriptions is an array or object, stringify it
+                  else if (typeof row.co_descriptions === 'object') {
+                    coDescriptionsJson = JSON.stringify(row.co_descriptions);
+                  }
+                }
+              } catch (e) {
+                console.error('Error processing CO descriptions:', e);
+                coDescriptionsJson = '[]';
+              }
+              
+              // Escape quotes for HTML attribute
+              const escapedCoDescriptions = coDescriptionsJson.replace(/"/g, '&quot;');
+              
+              return `<div class="question-cell" 
+                           style="cursor: pointer; color: #696cff;" 
+                           data-question-id="${row.question_id}"
+                           data-ques="${$('<div>').text(row.question).html()}"
+                           data-cos="${$('<div>').text(row.co_labels).html()}"
+                           data-bts="${$('<div>').text(row.bt_labels).html()}"
+                           data-questype="${$('<div>').text(row.question_type).html()}"
+                           data-srno="${$('<div>').text(row.sr_no).html()}"
+                           data-co-descriptions="${escapedCoDescriptions}"
+                           onclick="handleQuestionClick(this)">
+                        ${truncatedQuestion}
+                        <div style="font-size: 12px; color: #888;">
+                          ${row.question_type} &nbsp; ${row.co_count}COs &bull; ${row.bt_count}BT
+                        </div>
+                      </div>`;
+            }
+          },
+          { data: 'avg_score', width: '8%' },
+          { 
+            data: 'accuracy', 
+            width: '8%',
+            render: function(data, type, row) {
+              // Return the HTML for the chart - will be initialized in drawCallback
+              return `<div class="chart-progress" data-series="${data}" data-progress_variant="true"></div>`;
+            } 
+          },
+          { data: 'topic', width: '8%' },
+          { data: 'attempted', width: '4%' },
+          { data: 'correct', width: '4%' },
+          { data: 'incorrect', width: '4%' },
+          { data: 'skipped', width: '4%' }
+        ],
+        columnDefs: [
+          {
+            targets: 0, // sr_no column
+            className: 'text-center'
+          },
+          {
+            targets: [2, 3, 5, 6, 7, 8], // numeric columns
+            className: 'text-center'
+          },
+          {
+            targets: 3, // accuracy chart column
+            orderable: false,
+            searchable: false
+          }
+        ],
+        order: [[0, 'asc']], // Default order by sr_no
+        dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-center justify-content-md-end"f>><"row"<"col-sm-12"B>>t<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+        displayLength: 10,
+        lengthMenu: [10, 25, 50, 75, 100],
+        buttons: [
+          {
+            extend: 'collection',
+            className: 'btn btn-label-primary dropdown-toggle me-2 mt-2 mb-2',
+            text: '<i class="ti ti-file-export me-sm-1"></i> <span class="d-none d-sm-inline-block">Export</span>',
+            buttons: [
+              {
+                extend: 'csv',
+                text: '<i class="ti ti-file-text me-1"></i>CSV',
+                className: 'dropdown-item',
+                exportOptions: { columns: ':visible:not(:last-child)' }
+              },
+              {
+                extend: 'excel',
+                text: '<i class="ti ti-file-spreadsheet me-1"></i>Excel',
+                className: 'dropdown-item',
+                exportOptions: { columns: ':visible:not(:last-child)' }
+              },
+              {
+                extend: 'pdf',
+                text: '<i class="ti ti-file-description me-1"></i>PDF',
+                className: 'dropdown-item',
+                exportOptions: { columns: ':visible:not(:last-child)' }
+              }
+            ]
+          }
+        ],
+        language: {
+          searchPlaceholder: "Search " + page.toLowerCase() + " here...",
+          processing: '<div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>'
+        },
+        drawCallback: function () {
+          // Initialize charts after table is drawn
+          setTimeout(function() {
+            applyDTChartStyles();
+          }, 100);
+        }
+      };
+
       // Initialize DataTable when the accordion is opened
       const table = $(dt_ajax_table).DataTable(dtConfig);
       

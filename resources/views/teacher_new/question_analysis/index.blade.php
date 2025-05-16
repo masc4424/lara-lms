@@ -65,7 +65,10 @@
         </div>
       </form>
       @if($show_report)
-        @include(view_teacher.'.question_analysis.question_analysis_accordion')
+      @include(view_teacher.'.question_analysis.question_analysis_accordion', [
+          'assessment_id' => $selected_assessment_id,
+          'course_id' => $selected_course_id
+      ])
       @else
         <div class="card text-center mt-3">
             <div class="card-body d-flex flex-column align-items-center justify-content-center pb-2">
@@ -99,11 +102,21 @@
   var qa_summry_data = "{{route('teacher.reports.qa.getChartSummaryData')}}";
   var qa_chart_data = "{{route('teacher.reports.qa.getChartData')}}";
 
-  const scoreData = {
-        actual: {{ $chartSummary['average_performance']['actual'] }},
-        total: {{ $chartSummary['average_performance']['total'] }}
+  @if (!empty($chartSummary) && isset($chartSummary['average_performance'], $chartSummary['pass_fail']))
+    const scoreData = {
+      actual: {{ $chartSummary['average_performance']['actual'] }},
+      total: {{ $chartSummary['average_performance']['total'] }}
     };
-    
     const passRatioData = {{ $chartSummary['pass_fail']['pass'] }};
+    const failRatioData = {{ $chartSummary['pass_fail']['fail'] }};
+  @else
+    const scoreData = {
+      actual: 0,
+      total: 0
+    };
+    const passRatioData = 0;
+    const failRatioData = 0;
+  @endif
+
 </script>
 @endsection

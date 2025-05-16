@@ -9,7 +9,7 @@ $(function () {
       ctx.save();
 
       // These values will be updated by AJAX data
-      const text1 = chart.config.options.centerText.count || '102';
+      const text1 = chart.config.options.centerText.count;
       const text2 = 'students';
 
       const fontSize1 = (height / 10).toFixed(2);  // Bigger font for number
@@ -78,25 +78,24 @@ $(function () {
 
   // Load chart data via AJAX
   function loadChartData() {
+    const assessmentId = $('#firstChart').data('assessment-id');
+    console.log("Assessment ID:", assessmentId);
     $.ajax({
       headers: {
         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
       },
       type: "GET",
-      url: qa_summry_data, // Update this with your actual route
+      url: qa_summry_data, // e.g., "/chart-summary-data"
+      data: { assessment_id: assessmentId },
       dataType: "json",
       beforeSend: function () {
-        // Show loading indicator if needed
         console.log("Loading chart data...");
       },
       success: function (response) {
         if (response.success) {
           const chartData = response.data;
-          
-          // Initialize charts with the retrieved data
           initializeChart(chartData.pass_fail);
           initializeRadialChart(chartData.average_performance);
-          
           console.log("Chart data loaded successfully");
         } else {
           console.error("Failed to load chart data:", response.error);
@@ -107,30 +106,28 @@ $(function () {
         console.error("AJAX Error:", error);
         toastr.error("Something went wrong! Please try again");
       },
-      complete: function () {
-        // Hide loading indicator if needed
-      }
     });
   }
 
   function initializeChart(passFailData) {
     const ctx = document.getElementById('doughnutChart');
-
+  
     if (window.myDoughnutChart) {
       window.myDoughnutChart.destroy();
     }
-
+  
     if (ctx) {
       const chartHeight = 200;
       $(ctx).attr('height', chartHeight);
       $(ctx).attr('width', $(ctx).parent().width());
     }
-
-    // Use data from AJAX response
-    const pass = passFailData.pass || 50;
-    const fail = passFailData.fail || 50;
-    const totalStudents = passFailData.total_students || 102;
-
+  
+    const pass = passFailData.pass;
+    const fail = passFailData.fail;
+    const totalStudents = passFailData.total_students;
+    const passCount = passFailData.pass_count;
+    const failCount = passFailData.fail_count;
+  
     const data = {
       labels: ['Pass', 'Fail'],
       datasets: [
@@ -145,7 +142,7 @@ $(function () {
         }
       ]
     };
-
+  
     const config = {
       type: 'doughnut',
       data: data,
@@ -162,7 +159,11 @@ $(function () {
           tooltip: {
             callbacks: {
               label: function (context) {
-                return context.label + ': ' + context.raw + '%';
+                const index = context.dataIndex;
+                const label = context.label;
+                const percentage = context.raw;
+                const count = index === 0 ? passCount : failCount;
+                return `${label}: ${percentage}% (${count} students)`;
               }
             }
           }
@@ -175,13 +176,14 @@ $(function () {
       },
       plugins: [centerTextPlugin]
     };
-
+  
     window.myDoughnutChart = new Chart(ctx, config);
-    
-    // Update legend display
+  
+    // Optional: Update custom legend elements if you're rendering outside Chart.js
     $('.ct-series-1 div').text(pass + ' %');
     $('.ct-series-2 div').text(fail + ' %');
   }
+  
 
   function initializeRadialChart(performanceData) {
     const radialContainer = document.getElementById('average-perform');
@@ -190,8 +192,8 @@ $(function () {
     const radialChartElement = document.querySelector('#radialChart');
   
     // Use data from AJAX response
-    const actual = performanceData.actual || 78;
-    const total = performanceData.total || 100;
+    const actual = performanceData.actual;
+    const total = performanceData.total;
   
     const radialChartConfig = {
       chart: {
@@ -275,12 +277,29 @@ $(function () {
 
 
   function fetchChartData() {
+    const button = document.getElementById('chartThree');
 
-    fetch(qa_chart_data)
+    if (!button) {
+        console.error('Chart button not found');
+        return;
+    }
+
+    const assessmentId = button.getAttribute('data-assessment-id');
+    const courseId = button.getAttribute('data-course-id');
+
+    if (!assessmentId || !courseId) {
+        console.error('Missing assessment or course ID');
+        return;
+    }
+
+    // Append query parameters to qa_chart_data URL
+    const url = `${qa_chart_data}?assessment_id=${assessmentId}&course_id=${courseId}`;
+
+    fetch(url)
         .then(response => response.json())
         .then(data => {
-            console.log('Chart Data:', data); // Process your chart data here
-            initializeBarChart(data); // Assuming you pass the data to your chart initialization function
+            console.log('Chart Data:', data);
+            initializeBarChart(data);
         })
         .catch(error => {
             console.error('Error fetching chart data:', error);
@@ -385,31 +404,37 @@ $(function () {
       });
   }
 
-  $(document).on('click', '.side_modal_open', function() {
+  $(document).on('click', '.side_modal_open', function () {
     var ajaxFormUrl = $(this).data('action');
+    const assessmentId = $(this).data('assessment-id');
+    const courseId = $(this).data('course-id');
+
     $.ajax({
-      headers: {
-        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-      },
-      type: "get",
-      url: ajaxFormUrl,
-      dataType: "json",
-      beforeSend: function () {
-        $('.side_modal[data-id="common_sideModal"]').offcanvas('show');
-      },
-      success: function (data) {
-        if (data.error) {
-          toastr.error(data.error);
-          $('.side_modal[data-id="common_sideModal"]').offcanvas('hide');
-        } else {
-          $('.side_modal[data-id="common_sideModal"] .side_modal_body').html(data.html);
-          $('.side_modal[data-id="common_sideModal"]').offcanvas('show');
+        headers: {
+            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type: "get",
+        url: ajaxFormUrl,
+        data: {
+            assessment_id: assessmentId,
+            course_id: courseId
+        },
+        dataType: "json",
+        beforeSend: function () {
+            $('.side_modal[data-id="common_sideModal"]').offcanvas('show');
+        },
+        success: function (data) {
+            if (data.error) {
+                toastr.error(data.error);
+                $('.side_modal[data-id="common_sideModal"]').offcanvas('hide');
+            } else {
+                $('.side_modal[data-id="common_sideModal"] .side_modal_body').html(data.html);
+                $('.side_modal[data-id="common_sideModal"]').offcanvas('show');
+            }
+        },
+        error: function () {
+            toastr.error("Something went wrong! Please try again");
         }
-      },
-      error: function () {
-        toastr.error("Something went wrong! Please try again");
-      }
     });
   });
-  
 });

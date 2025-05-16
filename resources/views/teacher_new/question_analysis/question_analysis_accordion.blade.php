@@ -2,7 +2,7 @@
     {{-- Accordion Item #1 - Exam Performance --}}
     <div class="card accordion-item mb-3">
       <h2 class="accordion-header" id="headingOne">
-        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="false" aria-controls="collapseOne">
+        <button class="accordion-button collapsed" id="firstChart" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="false" aria-controls="collapseOne" data-assessment-id="{{ $assessment_id }}">
             Average score<span class="badge bg-label-primary">&nbsp;{{ $chartSummary['average_performance']['actual'] }}/{{ $chartSummary['average_performance']['total'] }}</span>&nbsp; &bull; Pass Ratio&nbsp; <span class="badge bg-label-primary">{{ $chartSummary['pass_fail']['pass'] }}%</span>
         </button>
       </h2>
@@ -47,7 +47,7 @@
     {{-- Accordion Item #2 - Individual Question Report --}}
     <div class="card accordion-item mb-3">
         <h2 class="accordion-header" id="headingTwo">
-            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+            <button class="accordion-button collapsed" id="SecondChart" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" data-assessment-id="{{ $assessment_id }}" data-course-id="{{ $course_id }}" aria-expanded="false" aria-controls="collapseTwo">
                 Individual Question Report
             </button>
         </h2>
@@ -83,11 +83,11 @@
     {{-- Accordion Item #3 - Average score per Question --}}
     <div class="card accordion-item mb-3">
         <h2 class="accordion-header position-relative" id="headingThree">
-            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+            <button class="accordion-button collapsed" id="chartThree" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" data-assessment-id="{{ $assessment_id }}" data-course-id="{{ $course_id }}" aria-expanded="false" aria-controls="collapseThree">
                 Average score per Question
             </button>
             <!-- Q Button moved outside the accordion button -->
-            <button id="qButton" class="btn btn-label-primary btn-sm position-absolute side_modal_open d-none" data-action="{{route('teacher.reports.qa.question_details')}}" style="right: 50px; top: 50%; transform: translateY(-50%); z-index: 1000;">
+            <button id="qButton" class="btn btn-label-primary btn-sm position-absolute side_modal_open d-none" data-action="{{route('teacher.reports.qa.question_details')}}" data-assessment-id="{{ $assessment_id }}" data-course-id="{{ $course_id }}" style="right: 50px; top: 50%; transform: translateY(-50%); z-index: 1000;">
                 <i class="fa-solid fa-q"></i>
             </button>
         </h2>

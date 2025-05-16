@@ -18,19 +18,35 @@ class QuestionAnalysisController extends Controller
     {
         $client_id = Auth::user()->client_id;
         $user_id = Auth::user()->id;
+        
         $this->data['terms'] = Terms::getClientTerms($client_id);
-        $this->data['questions'] = QuestionAnalysisModel::getQuestionAnalysisData();
-        $this->data['chartSummary'] = QuestionAnalysisModel::getChartSummaryData();
+
+        $assessment_id = $request->input('assessment_id', 0);  // 0 or null as default
+        $course_id = $request->input('course_id', 0);          // 0 or null as default
+
+        $this->data['questions'] = QuestionAnalysisModel::getQuestionAnalysisData($assessment_id, $course_id);
     
-        // Check if the form is submitted and parameters are provided
-        if ($request->has('term_id') && $request->has('course_id')) {
+        // Default states
+        $this->data['show_report'] = false;
+        $this->data['selected_assessment_id'] = null;
+        $this->data['chartSummary'] = [];
+    
+        // Check if the form is submitted with valid filters
+        if (
+            $request->has('term_id') &&
+            $request->has('course_id') &&
+            $request->filled('assessment_id')
+        ) {
+            $assessment_id = $request->input('assessment_id');
+            $course_id = $request->input('course_id');
             $this->data['show_report'] = true;
-        } else {
-            $this->data['show_report'] = false;
+            $this->data['selected_assessment_id'] = $assessment_id;
+            $this->data['selected_course_id'] = $course_id;
+            $this->data['chartSummary'] = QuestionAnalysisModel::getChartSummaryData($assessment_id);
         }
     
-        return view(view_teacher.'.question_analysis.index', $this->data);
-    }
+        return view(view_teacher . '.question_analysis.index', $this->data);
+    }    
 
     public function getExamByCourseandExamtype(Request $request)
     {
@@ -88,11 +104,12 @@ class QuestionAnalysisController extends Controller
 
     public function question_details(Request $request)
     {
-        // Get dummy analysis data from the model
-        $questions = QuestionAnalysisModel::getQuestionAnalysisData();
-        // dd($questions);
-
-        // Pass the questions to the view
+        $assessment_id = $request->input('assessment_id');
+        $course_id = $request->input('course_id');
+    
+        // Pass assessment_id and course_id to the model method
+        $questions = QuestionAnalysisModel::getQuestionAnalysisData($assessment_id, $course_id);
+    
         $returnHTML = view(view_teacher . '.question_analysis.question_analysis_side_modal', [
             'questions' => $questions
         ])->render();
@@ -107,19 +124,18 @@ class QuestionAnalysisController extends Controller
     }
 
 
-    public function getChartSummaryData()
+    public function getChartSummaryData(Request $request)
     {
         try {
-            $chartData = QuestionAnalysisModel::getChartSummaryData();
-            // dd($chartData);
-            
-            // Return successful response with data
+            $assessmentId = $request->input('assessment_id'); // Dynamically passed
+            // dd($assessmentId);
+            $chartData = QuestionAnalysisModel::getChartSummaryData($assessmentId);
+    
             return response()->json([
                 'success' => true,
                 'data' => $chartData
             ]);
         } catch (\Exception $e) {
-            // Return error response
             return response()->json([
                 'success' => false,
                 'error' => 'Failed to load chart data: ' . $e->getMessage()
@@ -131,8 +147,14 @@ class QuestionAnalysisController extends Controller
     public function getIndividualQuestionReport(Request $request)
     {
         if ($request->ajax()) {
-            $data = QuestionAnalysisModel::getQuestionAnalysisData();
-            // dd($data);
+            // Get the assessment_id and course_id from the request
+            $assessment_id = $request->input('assessment_id');
+            $course_id = $request->input('course_id');
+
+            // dd('course_id: ', $course_id, 'assessment_id: ', $assessment_id);
+            
+            // Pass both assessment_id and course_id to the model
+            $data = QuestionAnalysisModel::getQuestionAnalysisData($assessment_id, $course_id);
             
             return DataTables::of($data)
                 ->addIndexColumn() // Adds sr_no
@@ -146,19 +168,29 @@ class QuestionAnalysisController extends Controller
                     $accuracy = is_array($row) ? $row['accuracy'] : $row->accuracy;
                     return round($accuracy, 2); // formatted accuracy
                 })
+                // Make sure co_descriptions is properly structured
+                ->editColumn('co_descriptions', function ($row) {
+                    // Access co_descriptions
+                    $descriptions = is_array($row) ? $row['co_descriptions'] : $row->co_descriptions;
+                    // Ensure it's properly returned as an array of objects
+                    return $descriptions;
+                })
                 ->rawColumns(['question']) // Allow HTML in the question column if needed
                 ->make(true);
         }
-    
+        
         return response()->json(['message' => 'Invalid request'], 400);
     }
 
     public function getChartData()
     {
-        // Get the data for the chart
-        $chartData = QuestionAnalysisModel::getChartData();
-
-        // Return the data as a JSON response
+        // Get assessment_id and course_id from the request
+        $assessmentId = request()->query('assessment_id');
+        $courseId = request()->query('course_id');
+    
+        // Pass these to your model method
+        $chartData = QuestionAnalysisModel::getChartData($assessmentId, $courseId);
+    
         return response()->json($chartData);
     }
     
