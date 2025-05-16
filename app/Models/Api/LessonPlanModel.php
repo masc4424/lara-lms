@@ -515,11 +515,22 @@ class LessonPlanModel extends Model
       JOIN adm_mst_examination_lesson_plan AS elp
       ON
         elp.lesson_plan_id = tlpcs.lesson_plan_id AND elp.examination_lesson_plan_id = $examinationLessonPlanId
-
-      JOIN adm_tran_examination_lesson_plan_schedule AS elps
+      JOIN adm_tran_examination_question AS eq
+      ON
+        eq.examination_id = elp.examination_id
+      JOIN adm_tran_examination AS e
+      ON
+        e.examination_id = elp.examination_id
+      JOIN adm_tran_question AS q
+      ON
+        q.question_id = eq.question_id
+      JOIN adm_mst_question_type AS qt
+      ON
+        q.question_type_id = qt.question_type_id
+      LEFT JOIN adm_tran_examination_lesson_plan_schedule AS elps
       ON
         elps.routine_lesson_plan_session_id = rlps.routine_lesson_plan_session_id AND elps.examination_lesson_plan_id = $examinationLessonPlanId
-      JOIN(
+      LEFT JOIN(
             
           SELECT
             elp.examination_id,
@@ -546,19 +557,6 @@ class LessonPlanModel extends Model
           ) AS t
       ON
         t.examination_id = elp.examination_id and t.routine_lesson_plan_session_id = rlps.routine_lesson_plan_session_id
-        
-      JOIN adm_tran_examination_question AS eq
-      ON
-        eq.examination_id = elp.examination_id
-      JOIN adm_tran_examination AS e
-      ON
-        e.examination_id = elp.examination_id
-      JOIN adm_tran_question AS q
-      ON
-        q.question_id = eq.question_id
-      JOIN adm_mst_question_type AS qt
-      ON
-        q.question_type_id = qt.question_type_id
       LEFT JOIN adm_tran_question_option AS qo
       ON
         qo.question_id = eq.question_id
