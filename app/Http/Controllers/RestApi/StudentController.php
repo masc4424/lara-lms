@@ -34,7 +34,7 @@ class StudentController extends BaseController
   protected $lms_client_id;
 
 	public function createStudentAPI(Request $request){
-				
+		
 		$request_data = $request->all();
 		$lms_client_id = $this->getLmsClientId($request->header('x-api-key'));
 		$lmsClientUserId = $this->getLmsUserId($request->header('x-api-key'));
