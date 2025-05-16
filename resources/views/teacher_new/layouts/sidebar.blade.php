@@ -244,8 +244,12 @@
         </ul>
       </li>
       @endif
-
-    !--}}
+      !--}}
+      <li class="menu-item {{ Nav::isRoute('teacher.reports.qa.index') }}">
+        <a href="{{route('teacher.reports.qa.index')}}" class="menu-link">
+          <div data-i18n="Question Analysis">Question Analysis</div>
+        </a>
+      </li>
     </ul>
     <ul class="menu-sub">
       <li class="menu-item {{ Nav::isResource('report/course', NULL, 'active open') }}">
