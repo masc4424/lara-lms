@@ -16,7 +16,7 @@
             </h2>
             <div id="sidemodalAccordian{{ $question['sr_no'] }}" class="accordion-collapse collapse" aria-labelledby="sideModalHeading{{ $question['sr_no'] }}" data-bs-parent="#questionAnalysisSideModal">
                 <div class="accordion-body">
-                  {!! $question['question'] !!}
+                  {{ html_entity_decode(strip_tags($question['question'])) }}
                 </div>
             </div>
         </div>
