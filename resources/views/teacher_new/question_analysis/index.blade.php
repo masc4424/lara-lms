@@ -21,39 +21,39 @@
       <form class="row g-2" id="validation-form" method="get" action="{{route('teacher.reports.qa.index')}}" enctype="multipart/form-data">
        <div class="col-md-2 mb-3">
           <div class="form-group">
-            <select id="term_id" name="term_id" data-id="id" class="form-select select2 filter_data" data-next-id="course_id" data-next-url="{{route('teacher.course_by_term')}}" data-next-value="course_id" data-allow-clear="true" data-placeholder="Term">
+            <select id="term_id" name="term_id" data-id="id" class="form-select select2 filter_data" data-next-id="course_id" data-next-url="{{route('teacher.course_by_term')}}" data-next-value="{{request()->input('course_id')}}" data-allow-clear="true" data-placeholder="Term">
               @foreach($terms as $term)
-              <option value="{{$term->term_id}}">{{$term->term_name}}</option>
+              <option value="{{$term->term_id}}" {{($term->term_id==$term_id) ? 'selected' : ''}}>{{$term->term_name}}</option>
               @endforeach
             </select>
           </div>
         </div>
         <div class="col-md-2 mb-3">
           <div class="form-group">
-            <select id="course_id" name="course_id" data-id="id" class="form-select select2 filter_multi" data-next-id="section_id" data-next-url="" data-next-value="" data-allow-clear="true" data-placeholder="Course">
+            <select id="course_id" name="course_id" data-id="id" class="form-select select2 filter_multi" data-next-id="assessment_id" data-next-url="{{ route('teacher.reports.qa.getExamByCourseandExamType') }}" data-next-value="{{request()->input('assessment_id')}}" data-allow-clear="true" data-placeholder="Course">
               <option value="">Course</option>
             </select>
           </div>
         </div>
-        <div class="col-md-2 mb-3">
+        <div class="col-md-3 mb-3">
           <div class="form-group">
             <select id="assessment_type" name="assessment_type_id" data-id="assessment_type" class="form-select select2 filter_multi" 
               data-next-id="assessment_id" 
               data-next-url="{{ route('teacher.reports.qa.getExamByCourseandExamType') }}" 
-              data-next-value="assessment_id" 
+              data-next-value="{{request()->input('assessment_id')}}" 
               data-allow-clear="true" 
-              data-placeholder="All Assessment Type">
+              data-placeholder="Assessment Type">
               <option value="">All Assessment Type</option>
-              <option value="a">Assingment</option>
-              <option value="q">Quiz</option>
-              <option value="oe">Online Exam</option>
-              <option value="ofe">Offline Exam</option>
+              <option value="a" {{ request()->input('assessment_type_id') == 'a' ? 'selected' : '' }}>Assingment</option>
+              <option value="q" {{ request()->input('assessment_type_id') == 'q' ? 'selected' : '' }}>Quiz</option>
+              <option value="oe" {{ request()->input('assessment_type_id') == 'oe' ? 'selected' : '' }}>Online Exam</option>
+              <option value="ofe" {{ request()->input('assessment_type_id') == 'ofe' ? 'selected' : '' }}>Offline Exam</option>
             </select>
           </div>
         </div>
-        <div class="col-md-2 mb-3">
+        <div class="col-md-3 mb-3">
           <div class="form-group">
-            <select id="assessment_id" name="assessment_id" class="form-select select2" data-allow-clear="true" data-placeholder="Assessment">
+            <select id="assessment_id" name="assessment_id" class="form-select select2" data-allow-clear="true" data-placeholder="Assessment Name">
               <option value="">Assessment</option>
             </select>
           </div>
@@ -101,6 +101,7 @@
   var qa_ind_q_report = "{{route('teacher.reports.qa.getIndividualQuestionReport')}}";
   var qa_summry_data = "{{route('teacher.reports.qa.getChartSummaryData')}}";
   var qa_chart_data = "{{route('teacher.reports.qa.getChartData')}}";
+  var qa_load_assessment = "{{ route('teacher.reports.qa.getExamByCourseandExamType') }}";
 
   @if (!empty($chartSummary) && isset($chartSummary['average_performance'], $chartSummary['pass_fail']))
     const scoreData = {

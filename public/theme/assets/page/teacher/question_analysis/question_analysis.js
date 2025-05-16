@@ -14,12 +14,12 @@ $(function () {
     if (!$collapseOne.hasClass('show')) {
         $accordionButton.html(`Average score &nbsp; ${scoreSpan}&nbsp; &bull; Pass Ratio &nbsp; ${ratioSpan}`);
     } else {
-        $accordionButton.html('Exam Performance');
+        $accordionButton.html('Performance');
     }
 
     // Trigger immediately before expand animation
     $collapseOne.on('show.bs.collapse', function () {
-        $accordionButton.html('Exam Performance');
+        $accordionButton.html('Performance');
     });
 
     // Trigger immediately before collapse animation
@@ -31,6 +31,8 @@ $(function () {
         $('#course_id').change()
       } else if($('#term_id').val()) {
         $('#term_id').change()
+      } else if($('#assessment_type').val()){
+        $('#assessment_type').change()
       }
     
       $('#validation-form').validate({
