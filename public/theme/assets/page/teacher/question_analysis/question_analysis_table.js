@@ -271,6 +271,8 @@ function handleQuestionClick(el) {
 $('<style>#individualQuesReport { width: 200% !important; }</style>').appendTo('head');
 $('<style>.chart-progress { margin: 0 auto; display: flex; justify-content: center; }</style>').appendTo('head');
 $('<style>.dt-buttons { margin-left: 10px; }</style>').appendTo('head');
+// Add style to position the export button correctly
+$('<style>.dataTables_filter, .dt-buttons { display: inline-block; }</style>').appendTo('head');
 $(function () {
   const dt_ajax_table = '#individualQuesReport';
   
@@ -308,6 +310,12 @@ $(function () {
             data: null, 
             width: '90%',
             render: function(data, type, row) {
+              // For export, return the full question text without HTML
+              if (type === 'export') {
+                return row.question;
+              }
+              
+              // For display, show truncated version with additional info
               const truncatedQuestion = row.question.length > 20 ? row.question.substring(0, 20) + '...' : row.question;
               
               // Debug - check what format co_descriptions is in
@@ -357,8 +365,12 @@ $(function () {
             data: 'accuracy', 
             width: '8%',
             render: function(data, type, row) {
+              if (type === 'export') {
+                return data;
+              }
               // Return the HTML for the chart - will be initialized in drawCallback
-              return `<div class="chart-progress" data-series="${data}" data-progress_variant="true"></div>`;
+              return `<div class="chart-progress" data-series="${data}" data-progress_variant="true"></div>
+                      <span class="d-none export-accuracy">${data}</span>`;
             } 
           },
           { data: 'topic', width: '8%' },
@@ -392,32 +404,93 @@ $(function () {
         autoWidth: false,
         autoWidth: true,
         order: [[0, 'asc']], // Default order by sr_no
-        dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-center justify-content-md-end"f>><"row"<"col-sm-12"B>>t<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+        // Change the dom option to put buttons after the filter
+        dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-end align-items-center"f<"dt-buttons btn-group flex-wrap"B>>>t<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
         displayLength: 10,
         lengthMenu: [10, 25, 50, 75, 100],
         buttons: [
           {
             extend: 'collection',
-            className: 'btn btn-label-primary dropdown-toggle me-2 mt-2 mb-2',
+            className: 'btn btn-label-primary dropdown-toggle ms-2',
             text: '<i class="ti ti-file-export me-sm-1"></i> <span class="d-none d-sm-inline-block">Export</span>',
             buttons: [
               {
                 extend: 'csv',
                 text: '<i class="ti ti-file-text me-1"></i>CSV',
                 className: 'dropdown-item',
-                exportOptions: { columns: ':visible:not(:last-child)' }
+                exportOptions: { 
+                  columns: ':visible:not(.noExport)',
+                  format: {
+                    body: function(data, row, column, node) {
+                      // For the question column, extract just the original question text from data attributes
+                      if (column === 1) {
+                        // Try to get the original question text from data attribute
+                        const div = document.createElement('div');
+                        div.innerHTML = data;
+                        const questionCell = div.querySelector('.question-cell');
+                        
+                        if (questionCell && questionCell.dataset.ques) {
+                          return questionCell.dataset.ques;
+                        }
+                      }
+                      
+                      // For other columns or if extraction fails, ensure data is a string before using replace
+                      return typeof data === 'string' ? data.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ') : data;
+                    }
+                  }
+                }
               },
               {
                 extend: 'excel',
                 text: '<i class="ti ti-file-spreadsheet me-1"></i>Excel',
                 className: 'dropdown-item',
-                exportOptions: { columns: ':visible:not(:last-child)' }
+                exportOptions: { 
+                  columns: ':visible:not(.noExport)',
+                  format: {
+                    body: function(data, row, column, node) {
+                      // For the question column, extract just the original question text from data attributes
+                      if (column === 1) {
+                        // Try to get the original question text from data attribute
+                        const div = document.createElement('div');
+                        div.innerHTML = data;
+                        const questionCell = div.querySelector('.question-cell');
+                        
+                        if (questionCell && questionCell.dataset.ques) {
+                          return questionCell.dataset.ques;
+                        }
+                      }
+                      
+                      // For other columns or if extraction fails, ensure data is a string before using replace
+                      return typeof data === 'string' ? data.replace(/<[^>]+>/g, '') : data;
+                    }
+                  }
+                }
               },
               {
                 extend: 'pdf',
                 text: '<i class="ti ti-file-description me-1"></i>PDF',
                 className: 'dropdown-item',
-                exportOptions: { columns: ':visible:not(:last-child)' }
+                exportOptions: { 
+                  columns: ':visible:not(.noExport)',
+                  format: {
+                    body: function(data, row, column, node) {
+                      // For the question column, extract just the original question text from data attributes
+                      if (column === 1) {
+                        // Try to get the original question text from data attribute
+                        const div = document.createElement('div');
+                        div.innerHTML = data;
+                        const questionCell = div.querySelector('.question-cell');
+                        
+                        if (questionCell && questionCell.dataset.ques) {
+                          return questionCell.dataset.ques;
+                        }
+                      }
+                      
+                      // For other columns or if extraction fails, ensure data is a string before using replace
+                      return typeof data === 'string' ? data.replace(/<[^>]+>/g, '') : data;
+                    }
+                  }
+                }
               }
             ]
           }
@@ -431,6 +504,9 @@ $(function () {
           setTimeout(function() {
             applyDTChartStyles();
           }, 100);
+          
+          // Optional: Adjust positioning of elements after render
+          $(dt_ajax_table + '_wrapper .dt-buttons').css('margin-bottom', '0');
         }
       };
 
