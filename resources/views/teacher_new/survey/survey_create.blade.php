@@ -38,7 +38,7 @@
         
        
     </span>  
-    <p class="px-3 ms-4">Media & Communication </p>
+    <p class="px-3 ms-4">{{ $structureTitle }} </p>
 </div>
 <form action="{{ route('teacher.survey.survey_create', [$cid, $sid]) }}" method="POST" id="answerForm">
     @csrf

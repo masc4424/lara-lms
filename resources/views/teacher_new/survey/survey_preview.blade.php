@@ -48,7 +48,7 @@
             @endif
         </span>
     </span>
-    <p class="px-4 ms-3"><small>Content Survey ( {{ $course->title }} {{ isset($structure) ? '- '.$structure->title : '' }} )</small></p>
+    <p class="px-4 ms-3"><small>{{ $structure->title }} </small></p>
 </div>
 
 @if(count($questions) > 0)

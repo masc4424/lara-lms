@@ -77,10 +77,10 @@ Route::middleware(['is_active', 'auth'])->group(function () {
 
       });
 
-      // Route::any('/survey_exam/{id}','ExitSurveyController@survey_exam')->name('student.course.survey_exam');
+      Route::any('/survey_exam/{id}','ExitSurveyController@survey_exam')->name('student.course.survey_exam');
 
-      // Route::any('/exit_survey/{id}','ExitSurveyController@exit_survey')->name('student.course.exit_survey');
-      // Route::any('/exit_survey_complete/{id}','ExitSurveyController@exit_survey_complete')->name('student.course.exit_survey_complete');
+      Route::any('/exit_survey/{id}','ExitSurveyController@exit_survey')->name('student.course.exit_survey');
+      Route::any('/exit_survey_complete/{id}','ExitSurveyController@exit_survey_complete')->name('student.course.exit_survey_complete');
 
       Route::prefix('discussions')->group(function (){
         Route::any('/{id}','CourseDiscussionController@discussions')->name('student.course.discussions')->where('id', '[0-9]+');

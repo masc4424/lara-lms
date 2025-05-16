@@ -94,10 +94,10 @@
               </div>
           @elseif($course_structure_content_session->code=='survey')
               @php
-                // Get course survey header
-                $course_survey_header = \App\Models\CourseSurveyHeaderModel::where('course_id', $course->id)
-                  ->where('course_structure_id', $course_structure_content_session->course_structure_id)
+               
+                $course_survey_header = \App\Models\CourseSurveyHeaderModel::where('course_survey_header_id', $course_structure_content_session->media_content)
                   ->first();
+
                 
                 if ($course_survey_header) {
                  
@@ -119,10 +119,11 @@
                       $assign_exam_student->course_survey_header_id = $course_survey_header->course_survey_header_id;
                       $assign_exam_student->save();
                       
-                    
-                      \App\StudentExaminationModel::init_student_exam(Auth::user()->id, $examination_id);
+                      
                     }
                     
+                    \App\StudentExaminationModel::init_student_exam(Auth::user()->id, $examination_id);
+
                     $assign_exam_student_id = $assign_exam_student->assign_exam_student_id;
                     
                  
