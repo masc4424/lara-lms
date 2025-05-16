@@ -78,6 +78,7 @@ class TeacherBulkDataModifyExport implements FromCollection,WithHeadings,WithEve
         $formatted = [];
         foreach ($this->users as $row){
             $formatted[] = [
+                $row->id ?? '',
                 $row->fname ?? '',
                 $row->mname ?? '',
                 $row->lname ?? '',
@@ -88,6 +89,7 @@ class TeacherBulkDataModifyExport implements FromCollection,WithHeadings,WithEve
                 $row->role_name ?? '',
                 $row->employee_id ?? '',
                 $row->account_name ?? '',
+                $row->erp_id ?? '',
             ];
         }
 
@@ -97,6 +99,7 @@ class TeacherBulkDataModifyExport implements FromCollection,WithHeadings,WithEve
     public function headings(): array
     {
         return [
+            'User Id',
             'First name',
             'Middle name',
             'Last name',
@@ -106,7 +109,8 @@ class TeacherBulkDataModifyExport implements FromCollection,WithHeadings,WithEve
             'Date of birth (DD-MM-YYYY)',
             'Role',
             'Employee id',
-            'Account' 
+            'Account',
+            'Erp Id'
         ];
     }
 

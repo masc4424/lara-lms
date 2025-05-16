@@ -1599,4 +1599,8 @@ return [
     'ShowFilesterm_type' => 'Show Files Term Type',
     'ShowFilesterm_type_bulk_data_modify' => 'Show Files Term Type Bulk Data Modify', 
     'term_type_bulk_data_modify' => 'Term Type Bulk Data Modify',
+    'ShowFilesstaff_bulk_data_modify' => 'Show Files Staff Bulk Data Modify',
+    'staff_bulk_data_modify' => 'Staff Bulk Data Modify',
+    'ShowFilesteacher_bulk_data_modify' => 'Show Files Teacher Bulk Data Modify',
+    'teacher_bulk_data_modify' => 'Teacher Bulk Data Modify',
 ];

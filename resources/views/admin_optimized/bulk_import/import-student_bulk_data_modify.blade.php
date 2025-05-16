@@ -51,7 +51,7 @@
               <div class="col-md-12 mb-2">             
                  <div class="mb-3">
                     <label class="form-label">{{ __('adminstaticword.DownloadTemplate') }}</label>
-                    <a id="exporttemplate" class="form-control btn btn-outline-success waves-effect disablehref" data-ajax-url="{{route('blukexport.getexporturl')}}" href="{{route('blukexport.export',['teacher_bulk_data_modify'])}}"><i class="fa-solid fa-download"></i>&nbsp;&nbsp; {{ __('adminstaticword.DownloadTemplate') }}</a>
+                    <a id="exporttemplate" class="form-control btn btn-outline-success waves-effect disablehref" data-ajax-url="{{route('blukexport.getexporturl')}}" href="{{route('blukexport.export',['student_bulk_data_modify'])}}"><i class="fa-solid fa-download"></i>&nbsp;&nbsp; {{ __('adminstaticword.DownloadTemplate') }}</a>
                 </div>
               </div>
             </div>
@@ -135,18 +135,18 @@
 <script>
 
 
-$(document).on('change','#academic_struct_id',function(){
+$(document).on('change','#program_id',function(){
 
     //var role=$(this).val();
-    var academic_struct_id=$(this).find(":selected").val();
+    var program_id=$(this).find(":selected").val();
     var ajaxurl=$("#exporttemplate").data('ajax-url');
     
-    if (academic_struct_id) {
+    if (program_id) {
       $.ajax({
         url: ajaxurl,
         data: {
-          academic_struct_id: academic_struct_id,
-          slug:'teacher_bulk_data_modify'
+          program_id: program_id,
+          slug:'student_bulk_data_modify'
         },
         type: 'get',
         success: function(response) {

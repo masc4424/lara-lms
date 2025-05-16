@@ -148,19 +148,16 @@
               </div>
             </div>
 
-            
-           
+            <div class="col-md-4">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Erp ID</label>
+                <input type="text" id="c11" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Erp ID" name="c11"  maxlength="32" @if(!empty($row->c11)) value="{{$row->c11}}" @else value="{{old('c11')}}" @endif />
+              </div>
+            </div> 
           </div>
-
-          
-
-          
-            
-            
         </div>
       </div>
    
-
       <div class="col-12">
         <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">
           @if(!empty($row)) Save Changes @else Save @endif
