@@ -1247,6 +1247,17 @@ class ExamSetupController extends Controller
 
     $this->data['schedule_details'] = ExamScheduleDetailsModel::getScheduleDetailsCourseBySchedule($this->data['per_info']->examination_schedule_id);
 
+
+    if(isset($examination_id))
+    {
+      $this->data['edit_mode'] = 'disabled';
+    }
+    else
+    {
+      $this->data['edit_mode'] = '';
+    }
+    
+
     //dd($this->data['schedule_details']);
     return view(view_admin.'.exam_setup.edit',$this->data);
   }

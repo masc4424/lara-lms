@@ -259,7 +259,7 @@
 							<div class="col-md-6">
 								<div class="form-group mb-2 {{$per_info->exam_template_type == 'ns' ? 'd-none' : ''}}" id="number_of_section_container">
 									<label class="form-label" for="number_of_section">Number of Section <span class="text-danger">*</span></label>
-									<select id="number_of_section" name="number_of_section" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Configuration') }} {{ __('adminstaticword.Type') }}">
+									<select id="number_of_section" name="number_of_section" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Configuration') }} {{ __('adminstaticword.Type') }}"  {{$edit_mode}}>
 										@for ($i = 2; $i <= 12; $i++)
 										<option value="{{$i}}" {{$number_of_section == $i ? 'selected' : ''}}>{{$i}}</option>
 										@endfor
@@ -272,7 +272,7 @@
 							<div class="col-md col-xs-12" id="exam_schedule_type_container">
 								<div class="form-group mb-2">
 									<label class="form-label" for="schedule_type">{{ __('adminstaticword.schedule_type') }} <span class="text-danger">*</span></label>
-									<select id="schedule_type" name="schedule_type" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.schedule_type') }}">
+									<select id="schedule_type" name="schedule_type" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.schedule_type') }}"  {{$edit_mode}}>
 										<option value="">Select {{ __('adminstaticword.schedule_type') }}</option>
 										<option value="npt" {{$per_info->schedule_type == "npt" ? 'selected' : ''}}>{{ __('adminstaticword.timer_doesnot_pause') }}</option>
 										<option value="pt" {{$per_info->schedule_type == "pt" ? 'selected' : ''}}>{{ __('adminstaticword.timer_pauses') }}</option>
