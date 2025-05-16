@@ -201,7 +201,10 @@ Route::prefix('arivoo-app')->group(function () {
     });
 
     /*Routine*/
-    Route::post('createRoutine', 'RestApi\RoutineController@createRoutine');
+    Route::prefix('routine')->group(function () {
+      Route::post('create', 'RestApi\RoutineController@createRoutine');
+      Route::post('delete', 'RestApi\RoutineController@deleteRoutine');
+    });
 
 		/*Exam Type*/
     Route::prefix('examType')->group(function () {

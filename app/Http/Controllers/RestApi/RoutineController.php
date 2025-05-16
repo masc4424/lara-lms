@@ -35,29 +35,66 @@ class RoutineController extends BaseController
     $lmsClientId = $this->getLmsClientId($request->header('x-api-key'));
     $lmsClientUserId = $this->getLmsUserId($request->header('x-api-key'));
     try {
-      $validator = Validator::make($request->all(), [
-        '*.termErpId' => 'required|exists:adm_trn_term,erp_id',
-        '*.courseErpId' => 'required|exists:adm_mst_courses,erp_id',
-        '*.teacherEmail' => 'required|email|exists:users,email',
-        '*.allowForAllSections' => 'required|in:y,n',
-        '*.sectionErpId'        => 'nullable|exists:adm_mst_section,erp_id',
-        '*.routineCategoryErpId'=> 'nullable|exists:adm_mst_routine_categories,erp_id',
-        '*.semesterErpId'=>'nullable|exists:adm_mst_program,erp_id',
-        '*.routineMode' => 'required|in:on,off',
-        '*.routinePlatform' => 'nullable|required_if:routineMode,on|in:1,3',
-        '*.venueErpId' => 'required_if:routineMode,off|exists:adm_tran_venue,erp_id',
-        '*.isRepetition' => 'required|boolean',
-        '*.startDate' => 'required',
-        '*.endDate' => 'required_if:isRepetition,true',
-        '*.startTime' => 'required',
-        '*.duration' => 'required|integer'
-      ])->sometimes('*.routineJoinLink', 'required', function ($input) {
-        return $input->routineMode === 'on' && (int)$input->routinePlatform == 3;
-      })->sometimes('*.weekDays', 'required|array', function ($input) {
-          return (bool)$input->isRepetition === true;
-      })->sometimes('*.weekDays.*', 'in:mon,tue,wed,thu,fri,sat,sun', function ($input) {
-          return (bool)$input->isRepetition === true;
-      });
+      $rules = [
+        'items' => 'required|array',
+        'items.*.termErpId' => 'required|exists:adm_trn_term,erp_id',
+        'items.*.courseErpId' => 'required|exists:adm_mst_courses,erp_id',
+        'items.*.teacherEmail' => 'required|email|exists:users,email',
+        'items.*.allowForAllSections' => 'required|in:y,n',
+        'items.*.sectionErpId' => 'nullable|exists:adm_mst_section,erp_id',
+        'items.*.routineCategoryErpId' => 'nullable|exists:adm_mst_routine_categories,erp_id',
+        'items.*.semesterErpId' => 'nullable|exists:adm_mst_program,erp_id',
+        'items.*.routineMode' => 'required|in:on,off',
+        'items.*.routinePlatform' => 'nullable|required_if:items.*.routineMode,on|in:1,3',
+        'items.*.venueErpId' => 'required_if:items.*.routineMode,off|exists:adm_tran_venue,erp_id',
+        'items.*.isRepetition' => 'required|in:y,n',
+        'items.*.startDate' => 'required|date_format:d-m-Y',
+        'items.*.startTime' => 'required|date_format:h:i A',
+        'items.*.duration' => 'required|integer',
+      ];
+
+      // Base validation
+      $validator = Validator::make(['items' => $request->all()], $rules);
+
+      // Manually loop to apply conditional rules per item
+      foreach ($request->all() as $index => $item) {
+        $termId = Terms::getTermIdByErpId($item['termErpId'],$lmsClientId);
+        $courseId = MstCourse::getCourseIdByErpId($item['courseErpId'],$lmsClientId);
+
+        if(!DB::table('adm_trn_course_user as cu')->join('users as u','u.id','cu.user_id')->where('u.email',$item['teacherEmail'])->where('cu.term_id',$termId)->exists()) {
+          $validator->after(function ($validator) use ($index) {
+              $validator->errors()->add("items.$index.teacherEmail", "Teacher has not assigned with the course");
+          });
+        }
+
+        if (isset($item['isRepetition']) && $item['isRepetition'] === 'y') {
+            $validator->after(function ($validator) use ($item, $index) {
+                if (empty($item['endDate'])) {
+                    $validator->errors()->add("items.$index.endDate", "The endDate field is required when isRepetition is 'y'.");
+                }
+
+                if (empty($item['weekDays']) || !is_array($item['weekDays'])) {
+                    $validator->errors()->add("items.$index.weekDays", "The weekDays field is required when isRepetition is 'y'.");
+                } else {
+                    foreach ($item['weekDays'] as $day) {
+                        if (!in_array($day, ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'])) {
+                            $validator->errors()->add("items.$index.weekDays", "Invalid weekday value: $day");
+                        }
+                    }
+                }
+            });
+        }
+
+        if (
+            isset($item['routineMode'], $item['routinePlatform']) &&
+            $item['routineMode'] === 'on' && (int)$item['routinePlatform'] === 3 &&
+            empty($item['routineJoinLink'])
+        ) {
+            $validator->after(function ($validator) use ($index) {
+                $validator->errors()->add("items.$index.routineJoinLink", "The routineJoinLink field is required when platform is 3 and routine mode is on.");
+            });
+        }
+      }
       if ($validator->fails()) {
         return $this->sendError($validator->errors(), 403);
       }
@@ -151,9 +188,9 @@ class RoutineController extends BaseController
             'course_id'=>$activeCourseId,
             'user_id'=>$instructorId,
             'class_joining_link' => $val->c16 ? $val->c16 : NULL,
-            'is_repeat'=>$val->c11 ? 'y' : 'n',
+            'is_repeat'=>$val->c11,
             'start_date'=>Carbon::createFromFormat('d-m-Y',$val->c12)->format('Y-m-d'),
-            'end_date'=>$val->c11 ? Carbon::createFromFormat('d-m-Y',$val->c3)->format('Y-m-d') : Carbon::createFromFormat('d-m-Y',$val->c12)->format('Y-m-d'),
+            'end_date'=>$val->c11=='y' ? Carbon::createFromFormat('d-m-Y',$val->c13)->format('Y-m-d') : Carbon::createFromFormat('d-m-Y',$val->c12)->format('Y-m-d'),
             'start_time'=>date("H:i:s", strtotime($val->c14 . ' +1 seconds')),
             'end_time'=>date("H:i:s", strtotime('+'.(int)$val->c15.' minutes +1 seconds', $startTime)),
             'duration'=>$val->c15,
@@ -163,7 +200,7 @@ class RoutineController extends BaseController
             'client_id'=>$lmsClientId,
             'created_by'=>$lmsClientUserId,
           ];
-          if($val->c11)
+          if($val->c11=='y')
           {
             $inputData['sun']= ($val->c17=='sun') ? 'y' : 'n';
             $inputData['mon']= ($val->c18=='mon') ? 'y' : 'n';
@@ -234,5 +271,49 @@ class RoutineController extends BaseController
         return $this->sendError('Something went wrong: ' . $e->getMessage(), 403);
     }
 	}
+
+  public function deleteRoutine(Request $request)
+  {
+    $lmsClientId = $this->getLmsClientId($request->header('x-api-key'));
+    $lmsClientUserId = $this->getLmsUserId($request->header('x-api-key'));
+    try {
+      $validator = Validator::make($request->all(), [
+        'termErpId' => 'required|exists:adm_trn_term,erp_id',
+        'courseErpId' => 'required|exists:adm_mst_courses,erp_id',
+        'teacherEmail' => 'required|email|exists:users,email',
+        'startDate' => 'required|date_format:d-m-Y',
+        'startTime' => 'required|date_format:h:i A'
+      ]);
+      if ($validator->fails()) {
+        return $this->sendError($validator->errors(), 403);
+      }
+      $termId = Terms::getTermIdByErpId($request->termErpId,$lmsClientId);
+      $courseId = MstCourse::getCourseIdByErpId($request->courseErpId,$lmsClientId);
+      $course_details = Course::where('mst_courses_id',$courseId)->where('term_id',$termId)->where('client_id',$lmsClientId)->first();
+      $activeCourseId = $course_details->id;
+      $instructorId = User::where('email',$request->teacherEmail)->where('client_id',$lmsClientId)->first()->id;
+      $date = Carbon::createFromFormat('d-m-Y',$request->startDate)->format('Y-m-d');
+      $startTime = date("H:i:s", strtotime($request->startTime . ' +1 seconds'));
+      $routineQuery = DB::table('adm_tran_routine as r')->join('adm_tran_routine_header as rh','rh.routine_header_id','r.routine_header_id')
+                         ->where('rh.term_id',$termId)->where('rh.course_id',$activeCourseId)->where('r.date',$date)->where('r.start_time',$startTime);
+      if($routineQuery->exists()){
+        $singleRoutine = $routineQuery->first(['r.routine_header_id','r.routine_id']);
+        $routineHeaderId = $singleRoutine->routine_header_id;
+        $routineId = $singleRoutine->routine_id;
+        RoutineModel::where('routine_id',$routineId)->delete();
+        if(RoutineModel::where('routine_header_id',$routineHeaderId)->count()==0) {
+          DB::select("
+            DELETE  FROM `adm_tran_routine_header_section` WHERE `routine_header_id` = $routineHeaderId;
+            DELETE  FROM `adm_tran_routine_header` WHERE `routine_header_id` = $routineHeaderId;
+          ");
+        }
+        return $this->sendResponse('','Routine deleted successfully', 'object');
+      } else {
+        return $this->sendError('No Record found', 403);
+      }
+    } catch (Exception $e) {
+        return $this->sendError('Something went wrong: ' . $e->getMessage(), 403);
+    }
+  }
 
 }
