@@ -13,40 +13,48 @@ use App\Course;
 use App\Terms;
 
 class QuestionAnalysisController extends Controller
-{
+{   
     public function index(Request $request)
     {
         $client_id = Auth::user()->client_id;
         $user_id = Auth::user()->id;
-        
-        $this->data['terms'] = Terms::getClientTerms($client_id);
-
-        $assessment_id = $request->input('assessment_id', 0);  // 0 or null as default
-        $course_id = $request->input('course_id', 0);          // 0 or null as default
-
-        $this->data['questions'] = QuestionAnalysisModel::getQuestionAnalysisData($assessment_id, $course_id);
+        $user_type = Auth::user()->user_type;
     
-        // Default states
+        $this->data['terms'] = Terms::getUserTerms($user_type);
+    
+        $assessment_id = $request->input('assessment_id', 0);
+        $course_id = $request->input('course_id', 0);
+        $term_id = $request->input('term_id', 0);
+        $assessment_type_id = $request->input('assessment_type_id');
+    
+        $this->data['questions'] = QuestionAnalysisModel::getQuestionAnalysisData($assessment_id, $course_id);
+        $this->data['term_id'] = $term_id;
+    
         $this->data['show_report'] = false;
         $this->data['selected_assessment_id'] = null;
         $this->data['chartSummary'] = [];
     
-        // Check if the form is submitted with valid filters
-        if (
-            $request->has('term_id') &&
-            $request->has('course_id') &&
-            $request->filled('assessment_id')
-        ) {
-            $assessment_id = $request->input('assessment_id');
-            $course_id = $request->input('course_id');
+        // Fetch selected exam name if an assessment_id is passed
+        $selectedExam = null;
+        if (!empty($assessment_id)) {
+            $selectedExam = DB::table('adm_tran_examination')
+                ->where('examination_id', $assessment_id)
+                ->where('client_id', $client_id)
+                ->value('name');
+        }
+    
+        $this->data['selected_assessment_id'] = $assessment_id;
+        $this->data['selected_assessment_name'] = $selectedExam;
+        $this->data['assessment_id'] = $assessment_id;
+        $this->data['selected_course_id'] = $course_id;
+    
+        if ($request->has('term_id') && $request->has('course_id') && $request->filled('assessment_id')) {
             $this->data['show_report'] = true;
-            $this->data['selected_assessment_id'] = $assessment_id;
-            $this->data['selected_course_id'] = $course_id;
             $this->data['chartSummary'] = QuestionAnalysisModel::getChartSummaryData($assessment_id);
         }
     
         return view(view_teacher . '.question_analysis.index', $this->data);
-    }    
+    }      
 
     public function getExamByCourseandExamtype(Request $request)
     {
