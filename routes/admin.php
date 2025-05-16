@@ -1770,7 +1770,15 @@ Route::middleware(['ip_block'])->group(function () {
                     Route::post('/delete-question-option', 'PollController@delete_question_option')->name('poll.delete_question_option');
                 });
                 /*//////////////////// Poll //////////////////////*/
-
+                	/*//////////////////// Survey //////////////////////*/
+                Route::prefix('survey')->group(function (){
+                    Route::any('/create/{cid}/{sid}', 'SurveyController@create')->name('survey.survey_create');
+                    Route::any('/add-question/{id}/{cid}/{sid}', 'SurveyController@addQuestion')->name('survey.survey_add_question');
+                    Route::any('/settings/{id}/{cid}/{sid}', 'SurveyController@settings')->name('survey.survey_settings');
+                    Route::any('/view_response/{id}/{cid}/{sid}','SurveyController@view_response')->name('survey.survey_view_response');
+                    Route::any('/preview/{id}/{cid}/{sid}','SurveyController@preview')->name('survey.survey_preview');
+                                
+                });
                 /*//////////////////// Email Management //////////////////////*/
                 Route::prefix('email-management')->group(function (){
                     Route::any('/', 'EmailManagementController@list_automated_notification')->name('emailmanagement.list_automated_notification');

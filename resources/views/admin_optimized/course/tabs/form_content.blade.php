@@ -13,6 +13,9 @@
         @if($media_type->special_case=='y')
           @if($media_type->code=='poll')
           <a href="{{route('poll.create',[$id,$structure->course_structure_id])}}">
+          @elseif($media_type->code=='survey')
+            <a href="{{route('survey.survey_create',[$id,$structure->course_structure_id])}}">
+        
           @else
           <a href="{{route('course_contain_exam_setup.create',[$media_type->code,$id,$structure->course_structure_id])}}">
           @endif
