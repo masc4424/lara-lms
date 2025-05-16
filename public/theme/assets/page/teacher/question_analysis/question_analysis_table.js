@@ -268,6 +268,9 @@ function handleQuestionClick(el) {
   });
 }
 
+$('<style>#individualQuesReport { width: 200% !important; }</style>').appendTo('head');
+$('<style>.chart-progress { margin: 0 auto; display: flex; justify-content: center; }</style>').appendTo('head');
+$('<style>.dt-buttons { margin-left: 10px; }</style>').appendTo('head');
 $(function () {
   const dt_ajax_table = '#individualQuesReport';
   
@@ -303,7 +306,7 @@ $(function () {
           { data: 'sr_no', width: '5%' },
           {
             data: null, 
-            width: '55%',
+            width: '90%',
             render: function(data, type, row) {
               const truncatedQuestion = row.question.length > 20 ? row.question.substring(0, 20) + '...' : row.question;
               
@@ -370,15 +373,24 @@ $(function () {
             className: 'text-center'
           },
           {
+            targets: 1, // question column
+            className: 'text-wrap' // Add Bootstrap text-wrap class
+          },
+          {
             targets: [2, 3, 5, 6, 7, 8], // numeric columns
             className: 'text-center'
           },
           {
             targets: 3, // accuracy chart column
             orderable: false,
-            searchable: false
+            searchable: false,
+            className: 'text-center'
           }
         ],
+        scrollX: true,
+        scrollCollapse: true,
+        autoWidth: false,
+        autoWidth: true,
         order: [[0, 'asc']], // Default order by sr_no
         dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-center justify-content-md-end"f>><"row"<"col-sm-12"B>>t<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
         displayLength: 10,

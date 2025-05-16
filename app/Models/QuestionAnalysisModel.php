@@ -182,8 +182,9 @@ class QuestionAnalysisModel extends Model
             $accuracy = ($attempted > 0) ? round(($correct / $attempted) * 100, 2) : 0;
             
             // Calculate average score 
-            $avgScore = ($totalStudents > 0) ? 
-                round($row->get_marks / $totalStudents, 2) . '/' . $row->weightage : '0/' . $row->weightage;
+            $avgScore = ($totalStudents > 0) 
+                ? round($row->get_marks / $totalStudents, 2) . '/' . intval($row->weightage)
+                : '0/' . intval($row->weightage);
             
             // Format the attempted, correct, etc. counts as "X/Total"
             $attemptedDisplay = $attempted . '/' . $totalStudents;
