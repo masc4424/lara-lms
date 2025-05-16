@@ -229,12 +229,15 @@
 							</div>
 
 						</div>
-
-
+						@if($edit_mode == 'disabled')
+						<input type="hidden" name="examination_name_id" value="{{$per_info->examination_name_id}}">
+						<input type="hidden" name="exam_template_type" value="{{$per_info->exam_template_type}}">
+						<input type="hidden" name="schedule_type" value="{{$per_info->schedule_type}}">
+						@endif
 						<div class="col-md-12">
 							<div class="form-group mb-2">
 								<label class="form-label" for="examination_name_id">{{ __('adminstaticword.Examination') }} {{ __('adminstaticword.Type') }} <span class="text-danger">*</span></label>
-								<select id="examination_name_id" name="examination_name_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Examination') }} {{ __('adminstaticword.Type') }}">
+								<select id="examination_name_id" name="examination_name_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Examination') }} {{ __('adminstaticword.Type') }}"  {{$edit_mode}}>
 									<option value="">Select {{ __('adminstaticword.Examination') }} {{ __('adminstaticword.Type') }}</option>
 									@foreach($exam_name as $name)
 									<option value="{{$name->examination_name_id }}" {{$per_info->examination_name_id == $name->examination_name_id  ? 'selected' : ''}}>{{$name->name}}</option>
@@ -365,6 +368,14 @@ function offlinehideShow()
 }
 
 
+
 </script>
+@if($edit_mode == 'disabled')
+<script type="text/javascript">
+$(window).on('load', function() {
+	$('#exam_template_type').prop('disabled', true);
+});
+</script>
+@endif
 <script src='{{asset(theme."assets/page/exam_configuration.js?v=".time())}}'></script>
 @endsection  

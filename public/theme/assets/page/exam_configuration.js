@@ -10,50 +10,77 @@ $(function () {
 	// validation
   $.validator.setDefaults({
     submitHandler: function(form){
-			for(var instanceName in CKEDITOR.instances) {
-				CKEDITOR.instances[ instanceName ].updateElement();
-			}
-      var data = $(form).serialize();
-      $.ajax({
-        url: $(form).attr('action'),
-        data: data,
-        type: 'POST',
-        success: function(response) {
-          $('.modal[data-id="commonModal"]').modal('hide');
-          if(response.errors) {
-            Swal.fire({
-              title: 'Warning',
-              html:  ajaxError(response.errors),
-              icon: 'warning',
-              customClass: {
-                confirmButton: 'btn btn-primary'
-              },
-              buttonsStyling: false
-            });
-          } else {
-            Swal.fire({
-              title: response.success,
-              text:  response.success_details,
-              icon: 'success',
-              customClass: {
-                confirmButton: 'btn btn-primary'
-              },
-              buttonsStyling: false
-            }).then(function (result) {
-      				if (result.value) {
-      					window.location.href=response.redirect_url;
-      				}
-      			});
-          }
-        },
-        complete: function() {
-            $(form).find('button[type="submit"]').prop('disabled',false);
-        },
-        error: function(XMLHttpRequest, textStatus, errorThrown) {
-          toastr.error("Something went wrong! Please try again");
-          $(form).find('button[type="submit"]').prop('disabled',false);
-        }
-      });
+			
+
+      Swal.fire({
+			  title: 'Are you sure?',
+			  text: "After this step, you won’t be able to change the configuration. Make sure everything looks good before you continue.",
+			  icon: 'question',
+			  showCancelButton: true,
+			  confirmButtonText: 'Yes, proceed',
+			  cancelButtonText: 'Cancel',
+			  customClass: {
+			    confirmButton: 'btn btn-primary',
+			    cancelButton: 'btn btn-secondary'
+			  },
+			  buttonsStyling: false
+			}).then(function(result) {
+				if(result.isConfirmed)
+				{
+					for(var instanceName in CKEDITOR.instances) {
+						CKEDITOR.instances[ instanceName ].updateElement();
+					}
+      				var data = $(form).serialize();
+
+				      $.ajax({
+				        url: $(form).attr('action'),
+				        data: data,
+				        type: 'POST',
+				        success: function(response) {
+				          $('.modal[data-id="commonModal"]').modal('hide');
+				          if(response.errors) {
+				            Swal.fire({
+				              title: 'Warning',
+				              html:  ajaxError(response.errors),
+				              icon: 'warning',
+				              customClass: {
+				                confirmButton: 'btn btn-primary'
+				              },
+				              buttonsStyling: false
+				            });
+				          } else {
+				            Swal.fire({
+				              title: response.success,
+				              text:  response.success_details,
+				              icon: 'success',
+				              customClass: {
+				                confirmButton: 'btn btn-primary'
+				              },
+				              buttonsStyling: false
+				            }).then(function (result) {
+				      				if (result.value) {
+				      					window.location.href=response.redirect_url;
+				      				}
+				      			});
+				          }
+				        },
+				        complete: function() {
+				            $(form).find('button[type="submit"]').prop('disabled',false);
+				        },
+				        error: function(XMLHttpRequest, textStatus, errorThrown) {
+				          toastr.error("Something went wrong! Please try again");
+				          $(form).find('button[type="submit"]').prop('disabled',false);
+				        }
+				      });
+
+				}
+				else
+				{
+					$('.float-end').prop('disabled', false);					
+				}
+			});
+
+
     }
   });
   $('#validation-form').validate({
