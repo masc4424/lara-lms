@@ -55,7 +55,7 @@
                 </div>
                 <div class="form-group col-md-6 mb-3">
                     <label for="learning_outcome" class="form-label">Learning Outcome <span class="text-danger">*</span></label>
-                    <textarea rows="1" name="learning_outcome" id="learning_outcome" class="form-control" placeholder="Enter learning outcome" value="{{ $lesson_plan->learning_outcome }}"></textarea>
+                    <textarea rows="1" name="learning_outcome" id="learning_outcome" class="form-control" placeholder="Enter learning outcome">{{ old('learning_outcome', $lesson_plan->learning_outcome) }}</textarea>
                 </div>
                 <div class="form-group col-md-6 mb-3">
                     <label for="blooms_taxonomy_level_id" class="form-label">Module Blooms Taxonomy</label>
@@ -89,7 +89,7 @@
                             </div>
                             <div class="form-group col-md-8 mb-3">
                                 <label for="learning_outcome_{{ $index }}" class="form-label">Learning Outcome <span class="text-danger">*</span></label>
-                                <textarea rows="1" name="unit_learning_outcome[]" class="form-control" placeholder="Enter learning outcome" value="{{ $unit->learning_outcome }}"></textarea>
+                                <textarea rows="1" name="unit_learning_outcome[]" class="form-control" placeholder="Enter learning outcome">{{ old('learning_outcome', $unit->learning_outcome) }}</textarea>
                             </div>
                             <div class="form-group col-md-4">
                                 <label class="form-label">Unit Blooms Taxonomy</label>

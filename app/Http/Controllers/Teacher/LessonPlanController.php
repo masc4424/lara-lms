@@ -1876,17 +1876,7 @@ class LessonPlanController extends Controller
 	                    return $btn;
 	                })
 	              ->addColumn('action', function($row){
-	                  $btn = '<div class="d-inline-block">
-	                            <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-	                            <div class="dropdown-menu dropdown-menu-end m-0">
-	                              <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->question_id.'" </a>
-	                              <div class="dropdown-divider"></div>
-	                              <form class="form-delete" id="form_delete_'.$row->question_id.'" data-title="'.$row->name.'" action="'.route("courseprogram.delete",$row->question_id).'" method="post">
-	                              '.csrf_field().'
-	                              <button type="submit" class="dropdown-item text-danger">Delete</button>
-	                              </form>
-	                            </div>
-	                          </div>';	                  
+	                  $btn = '';	                  
 	                  return $btn;
 	              })
 	              ->rawColumns(['action','question','marks'])
