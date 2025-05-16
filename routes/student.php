@@ -206,8 +206,10 @@ Route::middleware(['is_active', 'auth'])->group(function () {
   /*==== Exam Enrollment ===*/
   Route::prefix('exam-enrollment')->group(function () {
     Route::any('/', 'ExamEnrollmentController@index')->name('student.exam-enrollment.index');
-    Route::any('/new', 'ExamEnrollmentController@new_enrollment')->name('student.exam-enrollment.new_enrollment');
+    Route::any('/create/{examination_schedule_id}', 'ExamEnrollmentController@create')->name('student.exam-enrollment.create');
+    Route::any('/new/{examination_schedule_id}', 'ExamEnrollmentController@new_enrollment')->name('student.exam-enrollment.new_enrollment');
     Route::any('/details', 'ExamEnrollmentController@student_details')->name('student.exam-enrollment.student_details');
+    Route::post('/submit',  'ExamEnrollmentController@submitSelectedCourses')->name('student.exam-enrollment.submit');
   });
   
 });

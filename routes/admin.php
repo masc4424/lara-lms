@@ -2134,7 +2134,8 @@ Route::prefix('iplog')->group(function (){
 /*==== Exam Enrollment ===*/
 Route::prefix('exam-enrollment')->group(function () {
     Route::any('/', 'ExamEnrollmentController@index')->name('exam-enrollment.index');
-    Route::any('/student-details', 'ExamEnrollmentController@student_details')->name('exam-enrollment.student_details');
+    Route::get('/student-details/{student_id}/{examination_schedule_id}', 'ExamEnrollmentController@student_details')
+    ->name('exam-enrollment.student_details');
 });
 
 

@@ -142,7 +142,7 @@
     <div class="card-body">
       <div class="card-text d-flex">
         <div class="align-content-center">
-          <i class="ti ti-alert me-2"></i>
+          <i class="fa-regular fa-triangle-exclamation me-2"></i>        
         </div>
         <div class="text-black">Please check the count of subjects. Admit card will not be generated if the subject is not selected.</div>
       </div>
