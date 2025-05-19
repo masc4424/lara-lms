@@ -10404,7 +10404,7 @@ class BulkImportContoller extends Controller
 
       else if($slug== 'student_register')
       {
-        $this->data['title'] = __('adminstaticword.register').' '.__('adminstaticword.student');;
+        $this->data['title'] = __('adminstaticword.register').' '.__('adminstaticword.student');
         return view(theme_admin.'.bulk_import.log.showuploadedData_log_register_student_upload',$this->data);
       }
       elseif($slug=='course_criteria')
@@ -10414,6 +10414,11 @@ class BulkImportContoller extends Controller
       elseif($slug=='student_profile_data')
       {
         return view(theme_admin.'.bulk_import.log.showuploadedData_log_student_profile_data',$this->data);
+      }
+      elseif($slug=='rfid')
+      {
+        $this->data['title'] = __('adminstaticword.Rfid_bulk_data_modify');
+        return view(theme_admin.'.bulk_import.log.showuploadedData_log_rfid',$this->data);
       }
       else
       {

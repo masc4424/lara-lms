@@ -45,7 +45,7 @@
         <thead>
           <tr>
             <th></th>
-            <th>Name</th>
+            <th>{{ __('adminstaticword.Name') }}</th>
             <th>Erp Id</th>
             <th>{{ __('adminstaticword.BulkActionUploadeddataError') }}</th>
             <th class="text-center">{{ __('adminstaticword.Action') }}</th>
