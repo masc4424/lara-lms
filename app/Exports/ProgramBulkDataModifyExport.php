@@ -63,8 +63,7 @@ class ProgramBulkDataModifyExport implements FromCollection,WithHeadings,WithEve
         
         $formatted = [];
         foreach ($this->programs as $row){
-            $formatted[] = [
-                $row->university_program_id ?? '',
+            $formatted[] = [                
                 $row->department ?? '',
                 $row->name ?? '',
                 $row->award_name ?? '',
@@ -73,6 +72,7 @@ class ProgramBulkDataModifyExport implements FromCollection,WithHeadings,WithEve
                 $row->duration ?? '',
                 $row->description ?? '',
                 $row->erp_id ?? '',
+                $row->university_program_id ?? '',
             ];
         }
 
@@ -81,8 +81,7 @@ class ProgramBulkDataModifyExport implements FromCollection,WithHeadings,WithEve
 
     public function headings(): array
     {
-        return [
-            'Program Id',
+        return [            
             'Department',
             'Program Name',
             'Level Of Study',
@@ -91,6 +90,7 @@ class ProgramBulkDataModifyExport implements FromCollection,WithHeadings,WithEve
             'Duration',
             'Description',
             'erp_id',
+            'Program Id',
         ];
     }
 

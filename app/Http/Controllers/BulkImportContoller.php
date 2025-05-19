@@ -8929,6 +8929,7 @@ class BulkImportContoller extends Controller
         DB::beginTransaction();
         try {
           $input = $request->all();
+          $insertData['c1'] = $request->c1;
           $insertData['c2'] = $request->c2;
           $insertData['c3'] = $request->c3;
           $insertData['c4'] = $request->c4;
@@ -8936,7 +8937,6 @@ class BulkImportContoller extends Controller
           $insertData['c6'] = $request->c6;
           $insertData['c7'] = $request->c7;
           $insertData['c8'] = $request->c8;
-          $insertData['c9'] = $request->c9;
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');

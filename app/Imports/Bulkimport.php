@@ -779,16 +779,16 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
         {
 
             return new Bulkimportdetail([
-                'bulk_import_header_id'=>$bulk_import_header_id,
-                'c1' => trim($row['program_id']),
-                'c2' => trim($row['department']),
-                'c3' => trim($row['program_name']),
-                'c4' => trim($row['level_of_study']),
-                'c5' => trim($row['degree_type']),
-                'c6' => trim($row['code']),
-                'c7' => trim($row['duration']),
-                'c8' => trim($row['description']), 
-                'c9' => trim($row['erp_id'])
+                'bulk_import_header_id'=>$bulk_import_header_id,                
+                'c1' => trim($row['department']),
+                'c2' => trim($row['program_name']),
+                'c3' => trim($row['level_of_study']),
+                'c4' => trim($row['degree_type']),
+                'c5' => trim($row['code']),
+                'c6' => trim($row['duration']),
+                'c7' => trim($row['description']), 
+                'c8' => trim($row['erp_id']),
+                'c9' => trim($row['program_id']),
             ]);
 
         }
