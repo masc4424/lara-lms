@@ -1827,7 +1827,7 @@ FROM
         bih.bulk_import_header_id = bid.bulk_import_header_id
 
     WHERE
-        bid.rand_upload_lock = var_rand_upload_lock and bid.is_active ='y' and bid.c1='-'  
+        bid.rand_upload_lock = var_rand_upload_lock and bid.is_active ='y' and bid.c1='0'  
      ) as t1
     left JOIN adm_mst_gender as p on p.client_id = t1.client_id 
      and p.name = t1.c2

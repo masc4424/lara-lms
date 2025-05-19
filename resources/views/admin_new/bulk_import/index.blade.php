@@ -825,7 +825,30 @@
             <button type="button" class="btn btn-label-dribbble btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','teacher_bulk_data_modify')}}" data-title="Bulk Import - Teacher bulk data modify"><i class="ti ti-download ti-sm"></i> Bulk data modify</button>
 
             @if(permissionCheck(['bulkimport_view_data']))
-            <a href="{{route('bulkimport.showimportfiles','teacher')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
+        {{--    <a href="{{route('bulkimport.showimportfiles','teacher')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>!--}}
+
+
+            <button
+              type="button"
+              class="btn btn-label-success  btn-sm waves-effect dropdown-toggle"
+              data-bs-toggle="dropdown"
+              aria-expanded="false">
+              <i class="ti ti-eye ti-sm"></i> View Log
+            </button>
+            <ul class="dropdown-menu">
+              <li>
+                <a class="dropdown-item btn-label-primary" href="{{route('bulkimport.showimportfiles','teacher')}}">
+                  <i class="ti ti-upload ti-sm"></i> View Bulk Upload
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item btn-label-dribbble" href="{{route('bulkimport.showimportfiles','teacher_bulk_data_modify')}}">
+                  <i class="ti ti-download ti-sm"></i> View Bulk data modify
+                </a>
+              </li>
+            </ul> 
+
+
             @endif
 
             @if(permissionCheck(['bulkimport_configatation']))
@@ -857,7 +880,28 @@
 
             @if(permissionCheck(['bulkimport_view_data']))
 
-            <a href="{{route('bulkimport.showimportfiles','student')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
+        {{--    <a href="{{route('bulkimport.showimportfiles','student')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a> !--}}
+
+
+            <button
+              type="button"
+              class="btn btn-label-success  btn-sm waves-effect dropdown-toggle"
+              data-bs-toggle="dropdown"
+              aria-expanded="false">
+              <i class="ti ti-eye ti-sm"></i> View Log
+            </button>
+            <ul class="dropdown-menu">
+              <li>
+                <a class="dropdown-item btn-label-primary" href="{{route('bulkimport.showimportfiles','student')}}">
+                  <i class="ti ti-upload ti-sm"></i> View Bulk Upload
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item btn-label-dribbble" href="{{route('bulkimport.showimportfiles','student_bulk_data_modify')}}">
+                  <i class="ti ti-download ti-sm"></i> View Bulk data modify
+                </a>
+              </li>
+            </ul>
 
             @endif
 

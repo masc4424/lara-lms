@@ -2669,6 +2669,7 @@ class BulkImportContoller extends Controller
         $insertData['c10'] = $request->c10;
         $insertData['c11'] = $request->c11;
         $insertData['c12'] = $request->c12;
+        $insertData['c13'] = $request->c13;
       
 
       
