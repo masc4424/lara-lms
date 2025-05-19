@@ -114,12 +114,17 @@ class QuestionAnalysisController extends Controller
     {
         $assessment_id = $request->input('assessment_id');
         $course_id = $request->input('course_id');
+
+        $assessment_name = DB::table('adm_tran_examination')
+            ->where('examination_id', $assessment_id)
+            ->value('name');
     
         // Pass assessment_id and course_id to the model method
         $questions = QuestionAnalysisModel::getQuestionAnalysisData($assessment_id, $course_id);
     
         $returnHTML = view(view_teacher . '.question_analysis.question_analysis_side_modal', [
-            'questions' => $questions
+            'questions' => $questions,
+            'assessment_name' => $assessment_name
         ])->render();
     
         return response()->json(['success' => true, 'html' => $returnHTML]);
