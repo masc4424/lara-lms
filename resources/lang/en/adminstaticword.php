@@ -1537,7 +1537,7 @@ return [
     'course_master_bulk_data_modify' => 'Course Master Bulk Data Modify',
     'ShowFilescourse_master_bulk_data_modify' => 'Show Files Course Master Bulk Data Modify',
     'ShowFilesprograms_bulk_data_modify' => 'Show Files Programs Bulk Data Modify',
-    'programs_bulk_data_modify' => 'Programs bulk Data Modify',
+    'programs_bulk_data_modify' => 'Programs Bulk Data Modify',
     'Erpid' => 'ERP ID',
     'gender_bulk_data_modify' => 'Gender Bulk Data Modify',
     'L' => 'L',
