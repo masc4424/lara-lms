@@ -10240,7 +10240,7 @@ class BulkImportContoller extends Controller
 
 
 
-          ->select('t1.bulk_import_details_id',DB::raw("CONCAT(COALESCE(t1.c1,' '),' ',COALESCE(t1.c2,' '),' ',COALESCE(t1.c3,'')) as userName,count(t3.bulk_import_details_id) as cntstatus"),'t1.c1','t1.c2','t1.c5','t1.c6','t1.c7','t1.c8','t1.c4','t2.module_name as slug',DB::raw("GROUP_CONCAT(bivr.err_msg, ' | ',biv.field_name) AS rule_name"))       
+          ->select('t1.bulk_import_details_id',DB::raw("CONCAT(COALESCE(t1.c1,' '),' ',COALESCE(t1.c2,' '),' ',COALESCE(t1.c3,'')) as userName,count(t3.bulk_import_details_id) as cntstatus"),'t1.c1','t1.c2','t1.c3','t1.c4','t1.c5','t1.c6','t1.c7','t1.c8','t1.c4','t2.module_name as slug',DB::raw("GROUP_CONCAT(bivr.err_msg, ' | ',biv.field_name) AS rule_name"))       
           ->where('t2.module_name',$slug)
           ->where('t1.bulk_import_header_id',$id)
           ->where('t1.is_active','n')
@@ -10432,6 +10432,11 @@ class BulkImportContoller extends Controller
       {
         $this->data['title'] = __('adminstaticword.Rfid_bulk_data_modify');
         return view(theme_admin.'.bulk_import.log.showuploadedData_log_rfid',$this->data);
+      }
+      elseif($slug=='programs_bulk_data_modify')
+      {
+        $this->data['title'] = __('adminstaticword.programs_bulk_data_modify');
+        return view(theme_admin.'.bulk_import.log.showuploadedData_log_program_bulk_data_modify',$this->data);
       }
       else
       {
