@@ -5905,8 +5905,8 @@ class BulkImportContoller extends Controller
         DB::beginTransaction();
         try {
           $input = $request->all();
+          $insertData['c1'] = $request->c1;
           $insertData['c2'] = $request->c2;
-          $insertData['c3'] = $request->c3;
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
@@ -5916,7 +5916,7 @@ class BulkImportContoller extends Controller
           {
             DB::commit();
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Gender')]));
-            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c2]));
+            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1]));
             $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
             return redirect()->route('bulkimport.showimportdata', ['gender_bulk_data_modify', $user->bulk_import_header_id]);
           }
@@ -5976,7 +5976,7 @@ class BulkImportContoller extends Controller
         ->where('header.bulk_import_header_id',$this->data['row']->bulk_import_header_id)
         ->first();
 
-        $this->data['title'] = $this->data['row']->c2;
+        $this->data['title'] = $this->data['row']->c1;
         $this->data['parent_title'] = __('adminstaticword.Gender');
         $this->data['route_list'] = route('bulkimport.showimportdata', ['type' => 'gender_bulk_data_modify', 'id' => $this->data['row']->bulk_import_header_id]);
         $this->data['is_student'] = false;
