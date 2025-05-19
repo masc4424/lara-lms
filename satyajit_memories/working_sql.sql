@@ -1301,46 +1301,6 @@ set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
  
 /*end adm_mst_question_difficulty*/
 
-/*start adm_mst_question_difficulty*/ 
-WHEN 'question_difficulty' THEN
-
-INSERT INTO `adm_mst_question_difficulty`(`client_id`, `name`, `erp_id`, `created_by`)
-SELECT
-
-
-    t1.`client_id`,
-    t1.c1 as `name`,
-    t1.c2 as erp_id,
-   t1.client_id as `created_by`
-    
-  
-FROM
-    (
-    SELECT
-     
-        bih.client_id,
-        bid.c1,
-        bid.c2
-  
-    FROM
-        `adm_tran_bulk_import_details` AS bid
-    JOIN adm_tran_bulk_import_header AS bih
-    ON
-        bih.bulk_import_header_id = bid.bulk_import_header_id
-
-    WHERE
-        bid.rand_upload_lock = var_rand_upload_lock
-     ) as t1
-    left JOIN adm_mst_question_difficulty as p on p.client_id = t1.client_id 
-     and p.name = t1.c1
-     
-    WHERE p.question_difficulty_id is null;
-    
-    update adm_tran_bulk_import_details as bid
-set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
- 
-/*end adm_mst_question_difficulty*/
-
 /*start adm_mst_question_categories*/ 
 WHEN 'question_categories' THEN
 
@@ -1701,8 +1661,10 @@ FROM
     update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
  
-/*end adm_mst_camera*/
+/*end adm_mst_routine_categories*/
 
+
+/*start adm_mst_camera*/
 WHEN 'camera' THEN
 
 INSERT INTO `adm_mst_camera`(`client_id`, `name`, `erp_id`, `created_by`)
@@ -1742,7 +1704,7 @@ set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
  
 /*end adm_mst_camera*/
 
-/*end adm_mst_rfid*/
+/*start adm_mst_rfid*/
 
 WHEN 'rfid' THEN
 
@@ -1839,6 +1801,748 @@ update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
 
 /*end gender_bulk_data_modify */
+
+/*start examination_bulk_data_modify*/
+WHEN 'examination_bulk_data_modify' THEN
+
+UPDATE
+
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header AS bih
+    ON
+        bih.bulk_import_header_id = bid.bulk_import_header_id
+    JOIN adm_mst_examination_name as g on g.examination_name_id = bid.c1 and bih.client_id = g.client_id
+    SET
+        g.name = bid.c2,
+        g.erp_id = bid.c3,
+        bid.is_active = 'n'
+
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock;
+
+
+INSERT INTO `adm_mst_examination_name`(`client_id`, `name`, `erp_id`, `created_by`)
+SELECT
+
+
+    t1.`client_id`,
+    t1.c2 as `name`,
+    t1.c3 as erp_id,
+   t1.client_id as `created_by`
+    
+  
+FROM
+    (
+    SELECT
+     
+        bih.client_id,
+        bid.c2,
+        bid.c3
+  
+    FROM
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header AS bih
+    ON
+        bih.bulk_import_header_id = bid.bulk_import_header_id
+
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock and bid.is_active ='y' and bid.c1='0'  
+     ) as t1
+    left JOIN adm_mst_examination_name as p on p.client_id = t1.client_id 
+     and p.name = t1.c2
+     
+    WHERE p.examination_name_id is null;
+
+
+update adm_tran_bulk_import_details as bid
+set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
+
+/*end examination_bulk_data_modify */
+
+/*start question_difficulty_bulk_data_modify*/
+WHEN 'question_difficulty_bulk_data_modify' THEN
+
+UPDATE
+
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header AS bih
+    ON
+        bih.bulk_import_header_id = bid.bulk_import_header_id
+    JOIN adm_mst_question_difficulty as g on g.question_difficulty_id = bid.c1 and bih.client_id = g.client_id
+    SET
+        g.name = bid.c2,
+        g.erp_id = bid.c3,
+        bid.is_active = 'n'
+
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock;
+
+
+INSERT INTO `adm_mst_question_difficulty`(`client_id`, `name`, `erp_id`, `created_by`)
+SELECT
+
+
+    t1.`client_id`,
+    t1.c2 as `name`,
+    t1.c3 as erp_id,
+   t1.client_id as `created_by`
+    
+  
+FROM
+    (
+    SELECT
+     
+        bih.client_id,
+        bid.c2,
+        bid.c3
+  
+    FROM
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header AS bih
+    ON
+        bih.bulk_import_header_id = bid.bulk_import_header_id
+
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock and bid.is_active ='y' and bid.c1='0'  
+     ) as t1
+    left JOIN adm_mst_question_difficulty as p on p.client_id = t1.client_id 
+     and p.name = t1.c2
+     
+    WHERE p.question_difficulty_id is null;
+
+
+update adm_tran_bulk_import_details as bid
+set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
+
+/*end question_difficulty_bulk_data_modify */
+
+/*start question_categories_bulk_data_modify*/
+WHEN 'question_categories_bulk_data_modify' THEN
+
+UPDATE
+
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header AS bih
+    ON
+        bih.bulk_import_header_id = bid.bulk_import_header_id
+    JOIN adm_mst_question_categories as g on g.question_categories_id = bid.c1 and bih.client_id = g.client_id
+    SET
+        g.name = bid.c2,
+        g.erp_id = bid.c3,
+        bid.is_active = 'n'
+
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock;
+
+
+INSERT INTO `adm_mst_question_categories`(`client_id`, `name`, `erp_id`, `created_by`)
+SELECT
+
+
+    t1.`client_id`,
+    t1.c2 as `name`,
+    t1.c3 as erp_id,
+   t1.client_id as `created_by`
+    
+  
+FROM
+    (
+    SELECT
+     
+        bih.client_id,
+        bid.c2,
+        bid.c3
+  
+    FROM
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header AS bih
+    ON
+        bih.bulk_import_header_id = bid.bulk_import_header_id
+
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock and bid.is_active ='y' and bid.c1='0'  
+     ) as t1
+    left JOIN adm_mst_question_categories as p on p.client_id = t1.client_id 
+     and p.name = t1.c2
+     
+    WHERE p.question_categories_id is null;
+
+
+update adm_tran_bulk_import_details as bid
+set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
+
+/*end question_categories_bulk_data_modify */
+
+/*start grading_scheme_bulk_data_modify*/
+WHEN 'grading_scheme_bulk_data_modify' THEN
+
+UPDATE
+
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header AS bih
+    ON
+        bih.bulk_import_header_id = bid.bulk_import_header_id
+    JOIN adm_mst_result_formate_header as g on g.result_formate_header_id = bid.c1 and bih.client_id = g.client_id
+    SET
+        g.name = bid.c2,
+        g.erp_id = bid.c3,
+        bid.is_active = 'n'
+
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock;
+
+
+INSERT INTO `adm_mst_result_formate_header`(`client_id`, `name`, `erp_id`, `created_by`)
+SELECT
+
+
+    t1.`client_id`,
+    t1.c2 as `name`,
+    t1.c3 as erp_id,
+   t1.client_id as `created_by`
+    
+  
+FROM
+    (
+    SELECT
+     
+        bih.client_id,
+        bid.c2,
+        bid.c3
+  
+    FROM
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header AS bih
+    ON
+        bih.bulk_import_header_id = bid.bulk_import_header_id
+
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock and bid.is_active ='y' and bid.c1='0'  
+     ) as t1
+    left JOIN adm_mst_result_formate_header as p on p.client_id = t1.client_id 
+     and p.name = t1.c2
+     
+    WHERE p.result_formate_header_id is null;
+
+
+update adm_tran_bulk_import_details as bid
+set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
+
+/*end grading_scheme_bulk_data_modify */
+
+/*start course_type_bulk_data_modify*/
+WHEN 'course_type_bulk_data_modify' THEN
+
+UPDATE
+
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header AS bih
+    ON
+        bih.bulk_import_header_id = bid.bulk_import_header_id
+    JOIN adm_mst_course_type as g on g.course_type_id = bid.c1 and bih.client_id = g.client_id
+    SET
+        g.name = bid.c2,
+        g.erp_id = bid.c3,
+        bid.is_active = 'n'
+
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock;
+
+
+INSERT INTO `adm_mst_course_type`(`client_id`, `name`, `erp_id`, `created_by`)
+SELECT
+
+
+    t1.`client_id`,
+    t1.c2 as `name`,
+    t1.c3 as erp_id,
+   t1.client_id as `created_by`
+    
+  
+FROM
+    (
+    SELECT
+     
+        bih.client_id,
+        bid.c2,
+        bid.c3
+  
+    FROM
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header AS bih
+    ON
+        bih.bulk_import_header_id = bid.bulk_import_header_id
+
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock and bid.is_active ='y' and bid.c1='0'  
+     ) as t1
+    left JOIN adm_mst_course_type as p on p.client_id = t1.client_id 
+     and p.name = t1.c2
+     
+    WHERE p.course_type_id is null;
+
+
+update adm_tran_bulk_import_details as bid
+set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
+
+/*end course_type_bulk_data_modify */
+
+/*start degree_type_bulk_data_modify*/
+WHEN 'degree_type_bulk_data_modify' THEN
+
+UPDATE
+
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header AS bih
+    ON
+        bih.bulk_import_header_id = bid.bulk_import_header_id
+    JOIN adm_mst_degree_type as g on g.degree_type_id = bid.c1 and bih.client_id = g.client_id
+    SET
+        g.name = bid.c2,
+        g.erp_id = bid.c3,
+        bid.is_active = 'n'
+
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock;
+
+
+INSERT INTO `adm_mst_degree_type`(`client_id`, `name`, `erp_id`, `created_by`)
+SELECT
+
+
+    t1.`client_id`,
+    t1.c2 as `name`,
+    t1.c3 as erp_id,
+   t1.client_id as `created_by`
+    
+  
+FROM
+    (
+    SELECT
+     
+        bih.client_id,
+        bid.c2,
+        bid.c3
+  
+    FROM
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header AS bih
+    ON
+        bih.bulk_import_header_id = bid.bulk_import_header_id
+
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock and bid.is_active ='y' and bid.c1='0'  
+     ) as t1
+    left JOIN adm_mst_degree_type as p on p.client_id = t1.client_id 
+     and p.name = t1.c2
+     
+    WHERE p.degree_type_id is null;
+
+
+update adm_tran_bulk_import_details as bid
+set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
+
+/*end degree_type_bulk_data_modify */
+
+/*start course_category_bulk_data_modify*/
+WHEN 'course_category_bulk_data_modify' THEN
+
+UPDATE
+
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header AS bih
+    ON
+        bih.bulk_import_header_id = bid.bulk_import_header_id
+    JOIN adm_mst_course_categories as g on g.course_category_id = bid.c1 and bih.client_id = g.client_id
+    SET
+        g.name = bid.c2,
+        g.erp_id = bid.c3,
+        bid.is_active = 'n'
+
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock;
+
+
+INSERT INTO `adm_mst_course_categories`(`client_id`, `name`, `erp_id`, `created_by`)
+SELECT
+
+
+    t1.`client_id`,
+    t1.c2 as `name`,
+    t1.c3 as erp_id,
+   t1.client_id as `created_by`
+    
+  
+FROM
+    (
+    SELECT
+     
+        bih.client_id,
+        bid.c2,
+        bid.c3
+  
+    FROM
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header AS bih
+    ON
+        bih.bulk_import_header_id = bid.bulk_import_header_id
+
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock and bid.is_active ='y' and bid.c1='0'  
+     ) as t1
+    left JOIN adm_mst_course_categories as p on p.client_id = t1.client_id 
+     and p.name = t1.c2
+     
+    WHERE p.course_category_id is null;
+
+
+update adm_tran_bulk_import_details as bid
+set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
+
+/*end course_category_bulk_data_modify */
+
+/*start award_bulk_data_modify*/
+WHEN 'award_bulk_data_modify' THEN
+
+UPDATE
+
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header AS bih
+    ON
+        bih.bulk_import_header_id = bid.bulk_import_header_id
+    JOIN adm_mst_award as g on g.award_id = bid.c1 and bih.client_id = g.client_id
+    SET
+        g.name = bid.c2,
+        g.erp_id = bid.c3,
+        bid.is_active = 'n'
+
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock;
+
+
+INSERT INTO `adm_mst_award`(`client_id`, `name`, `erp_id`, `created_by`)
+SELECT
+
+
+    t1.`client_id`,
+    t1.c2 as `name`,
+    t1.c3 as erp_id,
+   t1.client_id as `created_by`
+    
+  
+FROM
+    (
+    SELECT
+     
+        bih.client_id,
+        bid.c2,
+        bid.c3
+  
+    FROM
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header AS bih
+    ON
+        bih.bulk_import_header_id = bid.bulk_import_header_id
+
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock and bid.is_active ='y' and bid.c1='0'  
+     ) as t1
+    left JOIN adm_mst_award as p on p.client_id = t1.client_id 
+     and p.name = t1.c2
+     
+    WHERE p.award_id is null;
+
+
+update adm_tran_bulk_import_details as bid
+set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
+
+/*end award_bulk_data_modify */
+
+/*start semester_nature_bulk_data_modify*/
+WHEN 'semester_nature_bulk_data_modify' THEN
+
+UPDATE
+
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header AS bih
+    ON
+        bih.bulk_import_header_id = bid.bulk_import_header_id
+    JOIN adm_mst_semester_nature as g on g.semester_nature_id = bid.c1 and bih.client_id = g.client_id
+    SET
+        g.name = bid.c2,
+        g.erp_id = bid.c3,
+        bid.is_active = 'n'
+
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock;
+
+
+INSERT INTO `adm_mst_semester_nature`(`client_id`, `name`, `erp_id`, `created_by`)
+SELECT
+
+
+    t1.`client_id`,
+    t1.c2 as `name`,
+    t1.c3 as erp_id,
+   t1.client_id as `created_by`
+    
+  
+FROM
+    (
+    SELECT
+     
+        bih.client_id,
+        bid.c2,
+        bid.c3
+  
+    FROM
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header AS bih
+    ON
+        bih.bulk_import_header_id = bid.bulk_import_header_id
+
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock and bid.is_active ='y' and bid.c1='0'  
+     ) as t1
+    left JOIN adm_mst_semester_nature as p on p.client_id = t1.client_id 
+     and p.name = t1.c2
+     
+    WHERE p.semester_nature_id is null;
+
+
+update adm_tran_bulk_import_details as bid
+set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
+
+/*end semester_nature_bulk_data_modify */
+
+/*start holiday_type_bulk_data_modify*/
+WHEN 'holiday_type_bulk_data_modify' THEN
+
+UPDATE
+
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header AS bih
+    ON
+        bih.bulk_import_header_id = bid.bulk_import_header_id
+    JOIN adm_mst_holy_day_type as g on g.holy_type_id = bid.c1 and bih.client_id = g.client_id
+    SET
+        g.name = bid.c2,
+        g.erp_id = bid.c3,
+        bid.is_active = 'n'
+
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock;
+
+
+INSERT INTO `adm_mst_holy_day_type`(`client_id`, `name`, `erp_id`, `created_by`)
+SELECT
+
+
+    t1.`client_id`,
+    t1.c2 as `name`,
+    t1.c3 as erp_id,
+   t1.client_id as `created_by`
+    
+  
+FROM
+    (
+    SELECT
+     
+        bih.client_id,
+        bid.c2,
+        bid.c3
+  
+    FROM
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header AS bih
+    ON
+        bih.bulk_import_header_id = bid.bulk_import_header_id
+
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock and bid.is_active ='y' and bid.c1='0'  
+     ) as t1
+    left JOIN adm_mst_holy_day_type as p on p.client_id = t1.client_id 
+     and p.name = t1.c2
+     
+    WHERE p.holy_type_id is null;
+
+
+update adm_tran_bulk_import_details as bid
+set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
+
+/*end holiday_type_bulk_data_modify */
+
+/*start routine_categories_bulk_data_modify*/
+WHEN 'routine_categories_bulk_data_modify' THEN
+
+UPDATE
+
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header AS bih
+    ON
+        bih.bulk_import_header_id = bid.bulk_import_header_id
+    JOIN adm_mst_routine_categories as g on g.category_id = bid.c1 and bih.client_id = g.client_id
+    SET
+        g.name = bid.c2,
+        g.erp_id = bid.c3,
+        bid.is_active = 'n'
+
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock;
+
+
+INSERT INTO `adm_mst_routine_categories`(`client_id`, `name`, `erp_id`, `created_by`)
+SELECT
+
+
+    t1.`client_id`,
+    t1.c2 as `name`,
+    t1.c3 as erp_id,
+   t1.client_id as `created_by`
+    
+  
+FROM
+    (
+    SELECT
+     
+        bih.client_id,
+        bid.c2,
+        bid.c3
+  
+    FROM
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header AS bih
+    ON
+        bih.bulk_import_header_id = bid.bulk_import_header_id
+
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock and bid.is_active ='y' and bid.c1='0'  
+     ) as t1
+    left JOIN adm_mst_routine_categories as p on p.client_id = t1.client_id 
+     and p.name = t1.c2
+     
+    WHERE p.category_id is null;
+
+
+update adm_tran_bulk_import_details as bid
+set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
+
+/*end routine_categories_bulk_data_modify */
+
+/*start camera_bulk_data_modify*/
+WHEN 'camera_bulk_data_modify' THEN
+
+UPDATE
+
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header AS bih
+    ON
+        bih.bulk_import_header_id = bid.bulk_import_header_id
+    JOIN adm_mst_camera as g on g.camera_id = bid.c1 and bih.client_id = g.client_id
+    SET
+        g.name = bid.c2,
+        g.erp_id = bid.c3,
+        bid.is_active = 'n'
+
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock;
+
+
+INSERT INTO `adm_mst_camera`(`client_id`, `name`, `erp_id`, `created_by`)
+SELECT
+
+
+    t1.`client_id`,
+    t1.c2 as `name`,
+    t1.c3 as erp_id,
+   t1.client_id as `created_by`
+    
+  
+FROM
+    (
+    SELECT
+     
+        bih.client_id,
+        bid.c2,
+        bid.c3
+  
+    FROM
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header AS bih
+    ON
+        bih.bulk_import_header_id = bid.bulk_import_header_id
+
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock and bid.is_active ='y' and bid.c1='0'  
+     ) as t1
+    left JOIN adm_mst_camera as p on p.client_id = t1.client_id 
+     and p.name = t1.c2
+     
+    WHERE p.camera_id is null;
+
+
+update adm_tran_bulk_import_details as bid
+set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
+
+/*end camera_bulk_data_modify */
+
+/*start rfid_bulk_data_modify*/
+WHEN 'rfid_bulk_data_modify' THEN
+
+UPDATE
+
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header AS bih
+    ON
+        bih.bulk_import_header_id = bid.bulk_import_header_id
+    JOIN adm_mst_rfid as g on g.rfid_id = bid.c1 and bih.client_id = g.client_id
+    SET
+        g.name = bid.c2,
+        g.erp_id = bid.c3,
+        bid.is_active = 'n'
+
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock;
+
+
+INSERT INTO `adm_mst_rfid`(`client_id`, `name`, `erp_id`, `created_by`)
+SELECT
+
+
+    t1.`client_id`,
+    t1.c2 as `name`,
+    t1.c3 as erp_id,
+   t1.client_id as `created_by`
+    
+  
+FROM
+    (
+    SELECT
+     
+        bih.client_id,
+        bid.c2,
+        bid.c3
+  
+    FROM
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header AS bih
+    ON
+        bih.bulk_import_header_id = bid.bulk_import_header_id
+
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock and bid.is_active ='y' and bid.c1='0'  
+     ) as t1
+    left JOIN adm_mst_rfid as p on p.client_id = t1.client_id 
+     and p.name = t1.c2
+     
+    WHERE p.rfid_id is null;
+
+
+update adm_tran_bulk_import_details as bid
+set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
+
+/*end rfid_bulk_data_modify */
+
 
 
  /*student_profile_image*/

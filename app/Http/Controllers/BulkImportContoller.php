@@ -3820,8 +3820,10 @@ class BulkImportContoller extends Controller
     }
     else if($slug== 'student_bulk_data_modify')
     {
+      $term_id=$_REQUEST['term_id'];
       $program_id=$_REQUEST['program_id'];
-      $blukexport=route('blukexport.export',[$slug,$program_id]);
+      $university_program_id=$_REQUEST['university_program_id'];
+      $blukexport=route('blukexport.export',[$slug,$term_id,$university_program_id,$program_id]);
 
     }
     else if($slug== 'programs_bulk_data_modify')
@@ -4685,7 +4687,7 @@ class BulkImportContoller extends Controller
       else if($slug=='student_bulk_data_modify')
       {
         
-        //dd($role);
+        //dd($term_id);
         // $academic_struct_id = $role;
         $file_name="student_bulk_data_modify_".rand()."--.xlsx";
         DB::table('adm_mst_system_dowload_gn_file')->insert(
@@ -4696,7 +4698,7 @@ class BulkImportContoller extends Controller
           ]);
 
 
-        return Excel::download(new StudentBulkDataModifyExport($slug), $file_name);
+        return Excel::download(new StudentBulkDataModifyExport($slug,$term_id,$university_program_id,$program_id), $file_name);
       }
       else if($slug=='programs_bulk_data_modify')
       {
