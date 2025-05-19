@@ -9044,7 +9044,7 @@ class BulkImportContoller extends Controller
         $this->data['award'] = AwardModel::getAwardList(Auth::user()->client_id);
         $this->data['degree_types'] = DegreeTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
 
-        $this->data['title'] = $this->data['row']->c3;
+        $this->data['title'] = $this->data['row']->c2;
         $this->data['parent_title'] = __('adminstaticword.Program');
         $this->data['route_list'] = route('bulkimport.showimportdata', ['type' => 'programs_bulk_data_modify', 'id' => $this->data['row']->bulk_import_header_id]);
         // $this->data['route_list'] = route('bulkimport.index');
