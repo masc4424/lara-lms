@@ -182,6 +182,12 @@ Route::prefix('arivoo-app')->group(function () {
 		Route::post('user/createStudent', 'RestApi\UserController@createStudent');
 		Route::post('user/createStudentAPI', 'RestApi\StudentController@createStudentAPI');
 
+    /*Term*/
+    Route::prefix('terms')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\TermController@getTerms');
+      Route::post('upsert', 'RestApi\TermController@upsertTerms');
+    });
+
     /*Gender*/
     Route::prefix('genders')->group(function () {
       Route::get('get/{erp_id?}', 'RestApi\GenderController@getGenders');
