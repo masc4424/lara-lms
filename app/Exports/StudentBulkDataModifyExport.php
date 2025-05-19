@@ -34,36 +34,45 @@ class StudentBulkDataModifyExport implements FromCollection,WithHeadings,WithEve
 
 
 
-    public function __construct($academic_struct_id)
+    public function __construct($slug,$term_id,$university_program_id,$program_id)
     {
         //dd($academic_struct_id);
         $client_id=Auth::user()->client_id; 
 
         $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
-                ->join('roles as r',function($join){
-                $join->on('r.id','mhr.role_id')
-                ->where('is_teacher_spacific','!=','y')
-                ->where('student_specific','!=','y');
-                })
-                ->join('adm_trn_academic_structure_user_role as asur',function($join){
-                $join->on('asur.user_id','users.id')
-                ->on('r.id','asur.role_id');
-                })
-                ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','users.academic_struct_id')
-                ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
-                ->where('users.is_deleted','n')
-                ->where('users.client_id',Auth::User()->client_id)
-                ->where('users.user_type','!=','c')
-                ->where(function($con){
-                  $con->where('users.suppot_user_type','<>','c')
-                  ->orWhereNull('users.suppot_user_type');
-                });
-                $users = $users->where('asur.academic_struct_id',$academic_struct_id);
-                $users =$users->orderBy('users.fname');
-                $users =$users->groupBy('users.id')
-                ->select('users.*')
-                ->selectRaw("ast.name as account_name")
-                ->selectRaw("GROUP_CONCAT(cr.role_name SEPARATOR ', ') as role_name")->get();
+                     ->join('roles as r','r.id','mhr.role_id')
+                     ->join('adm_tran_program_student as ps',function($join) {
+                        $join->on('ps.user_id','users.id')
+                             ->where('ps.is_active','y');
+                      })
+                      ->join('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
+                      ->leftJoin('adm_mst_program as p','ps.program_id','p.program_id')
+                      ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','ps.academic_struct_id')
+                      ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
+                      ->where('users.is_deleted','n')
+                      ->where('users.client_id',Auth::User()->client_id);
+                      if($request->term_id)
+                      {
+                        $users = $users->where('ps.term_id',$request->term_id);
+                      }
+
+                      if($request->program_id)
+                      {
+                        $users = $users->where('ps.program_id',$request->program_id);
+                      }
+                      
+                      if($request->university_program_id)
+                      {
+                        $users = $users->where('up.university_program_id',$request->university_program_id);
+                      }
+                      
+
+
+                      
+        $users = $users->select('users.*')
+                       ->selectRaw("GROUP_CONCAT(DISTINCT up.name SEPARATOR ',') as account_name")
+                       ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name")
+                       ->groupBy('users.id')->get();
                 
 
         $this->users=$users;
