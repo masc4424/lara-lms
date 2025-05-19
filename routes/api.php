@@ -209,7 +209,7 @@ Route::prefix('arivoo-app')->group(function () {
 		/*Exam Type*/
     Route::prefix('examType')->group(function () {
       Route::get('get/{erp_id?}', 'RestApi\ExamTypeController@getExamTypes');
-      Route::post('upsertExamtype', 'RestApi\ExamTypeController@upsertExamtype');
+      Route::post('upsert', 'RestApi\ExamTypeController@upsertExamtype');
     });
 
 		/*Exam Type*/

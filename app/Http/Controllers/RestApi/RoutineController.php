@@ -41,7 +41,7 @@ class RoutineController extends BaseController
         'items.*.courseErpId' => 'required|exists:adm_mst_courses,erp_id',
         'items.*.teacherEmail' => 'required|email|exists:users,email',
         'items.*.allowForAllSections' => 'required|in:y,n',
-        'items.*.sectionErpId' => 'nullable|exists:adm_mst_section,erp_id',
+        // 'items.*.sectionErpId' => 'nullable|exists:adm_mst_section,erp_id',
         'items.*.routineCategoryErpId' => 'nullable|exists:adm_mst_routine_categories,erp_id',
         'items.*.semesterErpId' => 'nullable|exists:adm_mst_program,erp_id',
         'items.*.routineMode' => 'required|in:on,off',
@@ -61,9 +61,35 @@ class RoutineController extends BaseController
         $termId = Terms::getTermIdByErpId($item['termErpId'],$lmsClientId);
         $courseId = MstCourse::getCourseIdByErpId($item['courseErpId'],$lmsClientId);
 
-        if(!DB::table('adm_trn_course_user as cu')->join('users as u','u.id','cu.user_id')->where('u.email',$item['teacherEmail'])->where('cu.term_id',$termId)->exists()) {
+        if(!Course::where('term_id',$termId)->where('mst_courses_id',$courseId)->where('client_id',$lmsClientId)->exists()) {
           $validator->after(function ($validator) use ($index) {
-              $validator->errors()->add("items.$index.teacherEmail", "Teacher has not assigned with the course");
+              $validator->errors()->add("items.$index.courseErpId", "This Course is not active for this term");
+          });
+        }
+
+        if(isset($item['allowForAllSections']) && $item['allowForAllSections'] === 'n') {
+          $validator->after(function ($validator) use ($item, $index, $courseId) {
+            if(!is_array($item['sectionErpId'])) {
+              $validator->errors()->add("items.$index.sectionErpId", "The sectionErpId field should be an array and required atleast one sectionErpId");
+            } else {
+              $courseSectionErpIds = DB::table('adm_trn_course_user as cu')
+                                       ->join('courses as c','c.id','cu.course_id')
+                                       ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
+                                       ->where('c.mst_courses_id',$courseId)
+                                       ->whereNotNull('sec.erp_id')
+                                       ->groupBy('cu.section_id')
+                                       ->pluck('sec.erp_id');
+              if($courseSectionErpIds->isEmpty()) {
+                $validator->errors()->add("items.$index.sectionErpId", "The sectionErpId field value are not correct with the course");
+              } else {
+                foreach($item['sectionErpId'] as $sectionErpId)
+                {
+                  if (!$courseSectionErpIds->contains($sectionErpId)) {
+                    $validator->errors()->add("items.$index.sectionErpId", "The sectionErpId field value are not correct with the course");
+                  }
+                }
+              }
+            }
           });
         }
 
@@ -117,25 +143,50 @@ class RoutineController extends BaseController
           'c2'                  => $value['courseErpId'],
           'c3'                  => $value['teacherEmail'],
           'c4'                  => $value['allowForAllSections'],
-          'c5'                  => $value['sectionErpId'],
-          'c6'                  => $value['routineCategoryErpId'],
-          'c7'                  => $value['semesterErpId'],
-          'c8'                  => $value['routineMode'] ?? 'off',
-          'c9'                  => $value['routinePlatform'] ?? '1',
-          'c10'                 => $value['venueErpId'],
-          'c11'                 => $value['isRepetition'],
-          'c12'                 => $value['startDate'],
-          'c13'                 => $value['endDate'],
-          'c14'                 => $value['startTime'],
-          'c15'                 => $value['duration'],
-          'c16'                 => $value['routineJoinLink'],
-          'c17'                 => in_array('sun', $weekDays) ? 'sun' : null,
-          'c18'                 => in_array('mon', $weekDays) ? 'mon' : null,
-          'c19'                 => in_array('tue', $weekDays) ? 'tue' : null,
-          'c20'                 => in_array('wed', $weekDays) ? 'wed' : null,
-          'c21'                 => in_array('thu', $weekDays) ? 'thu' : null,
-          'c22'                 => in_array('fri', $weekDays) ? 'fri' : null,
-          'c23'                 => in_array('sat', $weekDays) ? 'sat' : null,
+          'c5'                  => $value['routineCategoryErpId'],
+          'c6'                  => $value['semesterErpId'],
+          'c7'                  => $value['routineMode'] ?? 'off',
+          'c8'                  => $value['routinePlatform'] ?? '1',
+          'c9'                  => $value['venueErpId'],
+          'c10'                 => $value['isRepetition'],
+          'c11'                 => $value['startDate'],
+          'c12'                 => $value['endDate'],
+          'c13'                 => $value['startTime'],
+          'c14'                 => $value['duration'],
+          'c15'                 => $value['routineJoinLink'],
+          'c16'                 => in_array('sun', $weekDays) ? 'sun' : null,
+          'c17'                 => in_array('mon', $weekDays) ? 'mon' : null,
+          'c18'                 => in_array('tue', $weekDays) ? 'tue' : null,
+          'c19'                 => in_array('wed', $weekDays) ? 'wed' : null,
+          'c20'                 => in_array('thu', $weekDays) ? 'thu' : null,
+          'c21'                 => in_array('fri', $weekDays) ? 'fri' : null,
+          'c22'                 => in_array('sat', $weekDays) ? 'sat' : null,
+          'c23'                 => (isset($value['sectionErpId'][0]) && $value['sectionErpId'][0] ? $value['sectionErpId'][0] : NULL),
+          'c24'                 => (isset($value['sectionErpId'][1]) && $value['sectionErpId'][1] ? $value['sectionErpId'][1] : NULL),
+          'c25'                 => (isset($value['sectionErpId'][2]) && $value['sectionErpId'][2] ? $value['sectionErpId'][2] : NULL),
+          'c26'                 => (isset($value['sectionErpId'][3]) && $value['sectionErpId'][3] ? $value['sectionErpId'][3] : NULL),
+          'c27'                 => (isset($value['sectionErpId'][4]) && $value['sectionErpId'][4] ? $value['sectionErpId'][4] : NULL),
+          'c28'                 => (isset($value['sectionErpId'][5]) && $value['sectionErpId'][5] ? $value['sectionErpId'][5] : NULL),
+          'c29'                 => (isset($value['sectionErpId'][6]) && $value['sectionErpId'][6] ? $value['sectionErpId'][6] : NULL),
+          'c30'                 => (isset($value['sectionErpId'][7]) && $value['sectionErpId'][7] ? $value['sectionErpId'][7] : NULL),
+          'c31'                 => (isset($value['sectionErpId'][8]) && $value['sectionErpId'][8] ? $value['sectionErpId'][8] : NULL),
+          'c32'                 => (isset($value['sectionErpId'][9]) && $value['sectionErpId'][9] ? $value['sectionErpId'][9] : NULL),
+          'c33'                 => (isset($value['sectionErpId'][10]) && $value['sectionErpId'][10] ? $value['sectionErpId'][10] : NULL),
+          'c34'                 => (isset($value['sectionErpId'][11]) && $value['sectionErpId'][11] ? $value['sectionErpId'][11] : NULL),
+          'c35'                 => (isset($value['sectionErpId'][12]) && $value['sectionErpId'][12] ? $value['sectionErpId'][12] : NULL),
+          'c36'                 => (isset($value['sectionErpId'][13]) && $value['sectionErpId'][13] ? $value['sectionErpId'][13] : NULL),
+          'c37'                 => (isset($value['sectionErpId'][14]) && $value['sectionErpId'][14] ? $value['sectionErpId'][14] : NULL),
+          'c38'                 => (isset($value['sectionErpId'][15]) && $value['sectionErpId'][15] ? $value['sectionErpId'][15] : NULL),
+          'c39'                 => (isset($value['sectionErpId'][16]) && $value['sectionErpId'][16] ? $value['sectionErpId'][16] : NULL),
+          'c40'                 => (isset($value['sectionErpId'][17]) && $value['sectionErpId'][17] ? $value['sectionErpId'][17] : NULL),
+          'c41'                 => (isset($value['sectionErpId'][18]) && $value['sectionErpId'][18] ? $value['sectionErpId'][18] : NULL),
+          'c42'                 => (isset($value['sectionErpId'][19]) && $value['sectionErpId'][19] ? $value['sectionErpId'][19] : NULL),
+          'c43'                 => (isset($value['sectionErpId'][20]) && $value['sectionErpId'][20] ? $value['sectionErpId'][20] : NULL),
+          'c44'                 => (isset($value['sectionErpId'][21]) && $value['sectionErpId'][21] ? $value['sectionErpId'][21] : NULL),
+          'c45'                 => (isset($value['sectionErpId'][22]) && $value['sectionErpId'][22] ? $value['sectionErpId'][22] : NULL),
+          'c46'                 => (isset($value['sectionErpId'][23]) && $value['sectionErpId'][23] ? $value['sectionErpId'][23] : NULL),
+          'c47'                 => (isset($value['sectionErpId'][24]) && $value['sectionErpId'][24] ? $value['sectionErpId'][24] : NULL),
+          'c48'                 => (isset($value['sectionErpId'][25]) && $value['sectionErpId'][25] ? $value['sectionErpId'][25] : NULL),
           'created_by'          => $lmsClientUserId,
           'record_status'       => 'y'
         ];
@@ -161,10 +212,10 @@ class RoutineController extends BaseController
         foreach($getSuccessDataSet as $val){
           $termId = Terms::getTermIdByErpId($val->c1,$lmsClientId);
           $courseId = MstCourse::getCourseIdByErpId($val->c2,$lmsClientId);
-          $sectionId = NULL;
-          if($val->c5) {
-            $sectionId = SectionModel::getSectionIdByErpId($val->c5,$lmsClientId);
-          }
+          // $sectionId = NULL;
+          // if($val->c5) {
+          //   $sectionId = SectionModel::getSectionIdByErpId($val->c5,$lmsClientId);
+          // }
           $course_details = Course::where('mst_courses_id',$courseId)->where('term_id',$termId)->where('client_id',$lmsClientId)->first();
           if(empty($course_details)) {
             $customError++;
@@ -172,43 +223,43 @@ class RoutineController extends BaseController
           }
           $activeCourseId = $course_details->id;
           $description = $course_details->title;
-          $startTime = strtotime(date("H:i", strtotime($val->c14)));
+          $startTime = strtotime(date("H:i", strtotime($val->c13)));
           $instructorId = User::where('email',$val->c3)->where('client_id',$lmsClientId)->first()->id;
           /*OMP Details Id*/
           $omp_details_id = null;
-          if($val->c8 != 'off' && $val->c9 != '3') {
-            $omp_details_id=OMPDetailsModel::where('client_id',$lmsClientId)->where('is_active','y')->where('omp_id',$val->c9)->first()->omp_details_id;
+          if($val->c7 != 'off' && $val->c8 != '3') {
+            $omp_details_id=OMPDetailsModel::where('client_id',$lmsClientId)->where('is_active','y')->where('omp_id',$val->c8)->first()->omp_details_id;
           }
           $inputData=[
-            'routine_type'=>$val->c8,
-            'online_platform' => $val->c9 ? $val->c9 : 1,
-            'category_id' => $val->c6 ? $val->c6 : NULL,
+            'routine_type'=>$val->c7,
+            'online_platform' => $val->c8 ? $val->c8 : 1,
+            'category_id' => $val->c5 ? $val->c5 : NULL,
             'routine_categories'=>'Classes',
             'term_id'=>$termId,
             'course_id'=>$activeCourseId,
             'user_id'=>$instructorId,
-            'class_joining_link' => $val->c16 ? $val->c16 : NULL,
-            'is_repeat'=>$val->c11,
-            'start_date'=>Carbon::createFromFormat('d-m-Y',$val->c12)->format('Y-m-d'),
-            'end_date'=>$val->c11=='y' ? Carbon::createFromFormat('d-m-Y',$val->c13)->format('Y-m-d') : Carbon::createFromFormat('d-m-Y',$val->c12)->format('Y-m-d'),
-            'start_time'=>date("H:i:s", strtotime($val->c14 . ' +1 seconds')),
-            'end_time'=>date("H:i:s", strtotime('+'.(int)$val->c15.' minutes +1 seconds', $startTime)),
-            'duration'=>$val->c15,
-            'location'=>$val->c10 ? $val->c10 : NULL,
+            'class_joining_link' => $val->c15 ? $val->c15 : NULL,
+            'is_repeat'=>$val->c10,
+            'start_date'=>Carbon::createFromFormat('d-m-Y',$val->c11)->format('Y-m-d'),
+            'end_date'=>$val->c10=='y' ? Carbon::createFromFormat('d-m-Y',$val->c12)->format('Y-m-d') : Carbon::createFromFormat('d-m-Y',$val->c11)->format('Y-m-d'),
+            'start_time'=>date("H:i:s", strtotime($val->c13 . ' +1 seconds')),
+            'end_time'=>date("H:i:s", strtotime('+'.(int)$val->c14.' minutes +1 seconds', $startTime)),
+            'duration'=>$val->c14,
+            'location'=>$val->c9 ? $val->c9 : NULL,
             'description'=>$description,
             'omp_details_id'=>$omp_details_id,
             'client_id'=>$lmsClientId,
             'created_by'=>$lmsClientUserId,
           ];
-          if($val->c11=='y')
+          if($val->c10=='y')
           {
-            $inputData['sun']= ($val->c17=='sun') ? 'y' : 'n';
-            $inputData['mon']= ($val->c18=='mon') ? 'y' : 'n';
-            $inputData['tue']= ($val->c19=='tue') ? 'y' : 'n';
-            $inputData['wed']= ($val->c20=='wed') ? 'y' : 'n';
-            $inputData['thu']= ($val->c21=='thu') ? 'y' : 'n';
-            $inputData['fri']= ($val->c22=='fri') ? 'y' : 'n';
-            $inputData['sat']= ($val->c23=='sat') ? 'y' : 'n';
+            $inputData['sun']= ($val->c16=='sun') ? 'y' : 'n';
+            $inputData['mon']= ($val->c17=='mon') ? 'y' : 'n';
+            $inputData['tue']= ($val->c18=='tue') ? 'y' : 'n';
+            $inputData['wed']= ($val->c19=='wed') ? 'y' : 'n';
+            $inputData['thu']= ($val->c20=='thu') ? 'y' : 'n';
+            $inputData['fri']= ($val->c21=='fri') ? 'y' : 'n';
+            $inputData['sat']= ($val->c22=='sat') ? 'y' : 'n';
           }
           else
           {
@@ -236,7 +287,14 @@ class RoutineController extends BaseController
               $sections = $sections->groupBy('adm_mst_section.section_id');
               $sections = $sections->pluck('adm_mst_section.section_id')->all();
             } else {
-              $sections = isset($sectionId) ?  array($sectionId) : [];
+              $sections = [];
+              for($i=23; $i<=48; $i++)
+              {
+                $field = 'c'.$i;
+                if(!empty($val->$field)) {
+                  $sections[] = SectionModel::getSectionIdByErpId($val->$field,$lmsClientId);
+                }
+              }
             }
             $inputSubData = [];
             foreach($sections as $section_id) 

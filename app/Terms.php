@@ -167,7 +167,9 @@ class Terms extends Model
   public static function getTermIdByErpId($erp_id,$client_id)
   {
     if(!empty($erp_id)) {
-      return Terms::where('client_id',$client_id)->where('erp_id',$erp_id)->first('term_id')->term_id;
+      if(Terms::where('client_id',$client_id)->where('erp_id',$erp_id)->exists()) {
+        return Terms::where('client_id',$client_id)->where('erp_id',$erp_id)->first('term_id')->term_id;
+      }
     }
     return NULL;
   }
