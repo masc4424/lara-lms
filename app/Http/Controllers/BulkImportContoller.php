@@ -2893,6 +2893,18 @@ class BulkImportContoller extends Controller
       elseif($slug == 'program')
       {
           $field_name = array(
+            'c1' => 'Program Name',
+            'c2' => 'Level of Study',
+            'c3' => 'Degree Type',
+            'c4' => 'Code',
+            'c5' => 'Duration',
+            'c6' => 'Description',
+            'c7' => 'Department'
+          );
+      }
+      elseif($slug == 'programs_bulk_data_modify')
+      {
+          $field_name = array(
             'c1' => 'Department',
             'c2' => 'Program Name',
             'c3' => 'Level of Study',
@@ -2901,18 +2913,6 @@ class BulkImportContoller extends Controller
             'c6' => 'Duration',
             'c7' => 'Description',
             
-          );
-      }
-      elseif($slug == 'programs_bulk_data_modify')
-      {
-          $field_name = array(
-            'c1' => 'Program Name',
-            'c2' => 'Level of Study',
-            'c3' => 'Degree Type',
-            'c4' => 'Code',
-            'c5' => 'Duration',
-            'c6' => 'Description',
-            'c7' => 'Department'
           );
       }
       elseif($slug == 'active_course')
@@ -9842,14 +9842,15 @@ class BulkImportContoller extends Controller
       }
       elseif($slug == 'programs_bulk_data_modify')
       {
-          $field_name = array(
-            'c1' => 'Program Name',
-            'c2' => 'Level of Study',
-            'c3' => 'Degree Type',
-            'c4' => 'Code',
-            'c5' => 'Duration',
-            'c6' => 'Description',
-            'c7' => 'Department'
+         $field_name = array(
+            'c1' => 'Department',
+            'c2' => 'Program Name',
+            'c3' => 'Level of Study',
+            'c4' => 'Degree Type',
+            'c5' => 'Code',
+            'c6' => 'Duration',
+            'c7' => 'Description',
+            
           );
       }
       elseif($slug == 'active_course')
