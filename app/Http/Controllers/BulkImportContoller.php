@@ -10239,7 +10239,7 @@ class BulkImportContoller extends Controller
 
 
 
-          ->select('t1.bulk_import_details_id',DB::raw("CONCAT(COALESCE(t1.c1,' '),' ',COALESCE(t1.c2,' '),' ',COALESCE(t1.c3,'')) as userName,count(t3.bulk_import_details_id) as cntstatus"),'t1.c5','t1.c6','t1.c7','t1.c8','t1.c4','t2.module_name as slug',DB::raw("GROUP_CONCAT(bivr.err_msg, ' | ',biv.field_name) AS rule_name"))       
+          ->select('t1.bulk_import_details_id',DB::raw("CONCAT(COALESCE(t1.c1,' '),' ',COALESCE(t1.c2,' '),' ',COALESCE(t1.c3,'')) as userName,count(t3.bulk_import_details_id) as cntstatus"),'t1.c1','t1.c2','t1.c5','t1.c6','t1.c7','t1.c8','t1.c4','t2.module_name as slug',DB::raw("GROUP_CONCAT(bivr.err_msg, ' | ',biv.field_name) AS rule_name"))       
           ->where('t2.module_name',$slug)
           ->where('t1.bulk_import_header_id',$id)
           ->where('t1.is_active','n')
@@ -10416,6 +10416,16 @@ class BulkImportContoller extends Controller
       elseif($slug=='student_profile_data')
       {
         return view(theme_admin.'.bulk_import.log.showuploadedData_log_student_profile_data',$this->data);
+      }
+      elseif($slug=='gender')
+      {
+        $this->data['title'] = __('adminstaticword.gender');
+        return view(theme_admin.'.bulk_import.log.showuploadedData_log_gender',$this->data);
+      }
+      elseif($slug=='gender_bulk_data_modify')
+      {
+        $this->data['title'] = __('adminstaticword.gender_bulk_data_modify');
+        return view(theme_admin.'.bulk_import.log.showuploadedData_log_gender_bulk_data_modify',$this->data);
       }
       elseif($slug=='rfid')
       {
