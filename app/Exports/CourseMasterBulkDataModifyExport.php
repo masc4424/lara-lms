@@ -65,8 +65,7 @@ class CourseMasterBulkDataModifyExport implements FromCollection,WithHeadings,Wi
         
         $formatted = [];
         foreach ($this->courses as $row){
-            $formatted[] = [
-                $row->mst_courses_id ?? '',
+            $formatted[] = [                
                 $row->title ?? '',
                 $row->course_code ?? '',
                 $row->course_credits ?? '',
@@ -80,6 +79,7 @@ class CourseMasterBulkDataModifyExport implements FromCollection,WithHeadings,Wi
                 $row->account_name ?? '',
                 $row->department_name ?? '',
                 $row->erp_id ?? '',
+                $row->mst_courses_id ?? '',
             ];
         }
 
@@ -88,8 +88,7 @@ class CourseMasterBulkDataModifyExport implements FromCollection,WithHeadings,Wi
 
     public function headings(): array
     {
-        return [
-            'Course Master Id',
+        return [            
             'Course Title',
             'Course Code',
             'Course Credits',
@@ -103,6 +102,7 @@ class CourseMasterBulkDataModifyExport implements FromCollection,WithHeadings,Wi
             'Account',
             'Department',
             'erp_id',
+            'Course Master Id',
         ];
     }
 
