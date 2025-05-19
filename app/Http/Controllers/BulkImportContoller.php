@@ -10498,6 +10498,11 @@ class BulkImportContoller extends Controller
         $this->data['title'] = __('adminstaticword.programs_bulk_data_modify');
         return view(theme_admin.'.bulk_import.log.showuploadedData_log_program_bulk_data_modify',$this->data);
       }
+      elseif($slug=='course_master_bulk_data_modify')
+      {
+        $this->data['title'] = __('adminstaticword.course_master_bulk_data_modify');
+        return view(theme_admin.'.bulk_import.log.showuploadedData_log_course_master_bulk_data_modify',$this->data);
+      }
       else
       {
         return view(theme_admin.'.bulk_import.log.showuploadedData_log',$this->data);
