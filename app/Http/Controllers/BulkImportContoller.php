@@ -2893,6 +2893,19 @@ class BulkImportContoller extends Controller
       elseif($slug == 'program')
       {
           $field_name = array(
+            'c1' => 'Department',
+            'c2' => 'Program Name',
+            'c3' => 'Level of Study',
+            'c4' => 'Degree Type',
+            'c5' => 'Code',
+            'c6' => 'Duration',
+            'c7' => 'Description',
+            
+          );
+      }
+      elseif($slug == 'programs_bulk_data_modify')
+      {
+          $field_name = array(
             'c1' => 'Program Name',
             'c2' => 'Level of Study',
             'c3' => 'Degree Type',
@@ -2919,6 +2932,23 @@ class BulkImportContoller extends Controller
           );
       }
       elseif($slug == 'course_master')
+      {
+          $field_name = array(
+            'c1' => 'Course Title',
+            'c2' => 'Course Code',
+            'c3' => 'Course Credits',
+            'c4' => 'Template',
+            'c5' => 'Level of Study',
+            'c6' => 'Course Type',
+            'c7' => 'Is Elective Course',
+            'c8' => 'L',
+            'c9' => 'T',
+            'c10' => 'P',
+            'c11' => 'Account',
+            'c12' => 'Department',
+          );
+      }
+      elseif($slug == 'course_master_bulk_data_modify')
       {
           $field_name = array(
             'c1' => 'Course Title',
@@ -3362,13 +3392,14 @@ class BulkImportContoller extends Controller
       elseif($slug == 'program')
       {
           $field_name = array(
-            'c1' => 'Program Name',
-            'c2' => 'Level of Study',
-            'c3' => 'Degree Type',
-            'c4' => 'Code',
-            'c5' => 'Duration',
-            'c6' => 'Description',
-            'c7' => 'Department'
+            'c1' => 'Department',
+            'c2' => 'Program Name',
+            'c3' => 'Level of Study',
+            'c4' => 'Degree Type',
+            'c5' => 'Code',
+            'c6' => 'Duration',
+            'c7' => 'Description',
+            
           );
       }
       elseif($slug == 'active_course')
@@ -3380,6 +3411,23 @@ class BulkImportContoller extends Controller
           );
       }
       elseif($slug == 'course_master')
+      {
+          $field_name = array(
+            'c1' => 'Course Title',
+            'c2' => 'Course Code',
+            'c3' => 'Course Credits',
+            'c4' => 'Template',
+            'c5' => 'Level of Study',
+            'c6' => 'Course Type',
+            'c7' => 'Is Elective Course',
+            'c8' => 'L',
+            'c9' => 'T',
+            'c10' => 'P',
+            'c11' => 'Account',
+            'c12' => 'Department',
+          );
+      }
+      elseif($slug == 'course_master_bulk_data_modify')
       {
           $field_name = array(
             'c1' => 'Course Title',
@@ -9781,6 +9829,18 @@ class BulkImportContoller extends Controller
           );
       }
       elseif($slug == 'program')
+      {
+          $field_name = array(
+            'c1' => 'Program Name',
+            'c2' => 'Level of Study',
+            'c3' => 'Degree Type',
+            'c4' => 'Code',
+            'c5' => 'Duration',
+            'c6' => 'Description',
+            'c7' => 'Department'
+          );
+      }
+      elseif($slug == 'programs_bulk_data_modify')
       {
           $field_name = array(
             'c1' => 'Program Name',

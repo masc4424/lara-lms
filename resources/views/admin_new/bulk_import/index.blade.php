@@ -116,7 +116,28 @@
             @endif
 
             @if(permissionCheck(['bulkimport_configatation']))
-            <a href="{{route('bulkimport.blukImportConfiguration','gender')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+         {{--   <a href="{{route('bulkimport.blukImportConfiguration','gender')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a> !--}}
+
+            <button
+                type="button"
+                class="btn btn-label-warning btn-sm waves-effect dropdown-toggle"
+                data-bs-toggle="dropdown"
+                aria-expanded="false">
+                <i class="ti ti-settings ti-sm"></i> Configuration
+              </button>
+              <ul class="dropdown-menu">
+                <li>
+                  <a class="dropdown-item btn-label-primary" href="{{route('bulkimport.blukImportConfiguration','gender')}}">
+                    Bulk Upload
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item btn-label-dribbble" href="{{route('bulkimport.blukImportConfiguration','gender_bulk_data_modify')}}">
+                    Bulk data modify
+                  </a>
+                </li>
+              </ul>
+
             @endif
 
 
@@ -1052,7 +1073,28 @@
 
             @if(permissionCheck(['bulkimport_configatation']))
 
-            <a href="{{route('bulkimport.blukImportConfiguration','program')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+       {{--     <a href="{{route('bulkimport.blukImportConfiguration','program')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>  !--}}
+
+
+              <button
+                type="button"
+                class="btn btn-label-warning btn-sm waves-effect dropdown-toggle"
+                data-bs-toggle="dropdown"
+                aria-expanded="false">
+                <i class="ti ti-settings ti-sm"></i> Configuration
+              </button>
+              <ul class="dropdown-menu">
+                <li>
+                  <a class="dropdown-item btn-label-primary" href="{{route('bulkimport.blukImportConfiguration','program')}}">
+                    Bulk Upload
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item btn-label-dribbble" href="{{route('bulkimport.blukImportConfiguration','programs_bulk_data_modify')}}">
+                    Bulk data modify
+                  </a>
+                </li>
+              </ul>
 
             @endif
           </td>
@@ -1104,7 +1146,30 @@
             @endif
 
             @if(permissionCheck(['bulkimport_configatation']))
-            <a href="{{route('bulkimport.blukImportConfiguration','course_master')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+       {{--     <a href="{{route('bulkimport.blukImportConfiguration','course_master')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a> !--}}
+
+
+            <button
+                type="button"
+                class="btn btn-label-warning btn-sm waves-effect dropdown-toggle"
+                data-bs-toggle="dropdown"
+                aria-expanded="false">
+                <i class="ti ti-settings ti-sm"></i> Configuration
+              </button>
+              <ul class="dropdown-menu">
+                <li>
+                  <a class="dropdown-item btn-label-primary" href="{{route('bulkimport.blukImportConfiguration','course_master')}}">
+                    Bulk Upload
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item btn-label-dribbble" href="{{route('bulkimport.blukImportConfiguration','course_master_bulk_data_modify')}}">
+                    Bulk data modify
+                  </a>
+                </li>
+              </ul>
+
+
             @endif
 
           </td>
