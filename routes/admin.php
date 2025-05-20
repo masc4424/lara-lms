@@ -2254,4 +2254,15 @@ Route::prefix('iplog')->group(function (){
     
 });
 
+/*==== Exam Enrollment ===*/
+Route::prefix('exam-enrollment')->group(function () {
+    Route::any('/', 'ExamEnrollmentController@index')->name('exam-enrollment.index');
+    Route::get('/student-details/{student_id}/{examination_schedule_id}', 'ExamEnrollmentController@student_details')->name('exam-enrollment.student_details');
+    Route::post('/submit',  'ExamEnrollmentController@submitSelectedCourses')->name('exam-enrollment.submit');
+    Route::any('/bulk-approve', 'ExamEnrollmentController@bulkApprove')->name('exam-enrollment.bulk-approve');
+    Route::any('/approve', 'ExamEnrollmentController@approve')->name('exam-enrollment.approve');
+    Route::any('/bulk-alert', 'ExamEnrollmentController@bulkAlert')->name('exam-enrollment.bulk-alert');
+    Route::any('/alert', 'ExamEnrollmentController@alert')->name('exam-enrollment.alert');
+});
+
 

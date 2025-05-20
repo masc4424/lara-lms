@@ -12,7 +12,7 @@ class ExamScheduleDetailsModel extends Model
   protected $primaryKey = 'examination_schedule_details_id';
   protected $fillable = [
     'examination_schedule_id',
-    'courses_id',
+    'mst_courses_id,',
     'shedule_nature_id',
     'is_modified_schedule_details',
     'created_by',
@@ -20,8 +20,8 @@ class ExamScheduleDetailsModel extends Model
 ];
 
   public static function getScheduleDetailsCourseBySchedule($schedule_id){
-      $schedule_details = ExamScheduleDetailsModel::join('courses as c','c.id','adm_tran_examination_schedule_details.courses_id')->where('adm_tran_examination_schedule_details.examination_schedule_id', $schedule_id)->where('adm_tran_examination_schedule_details.is_active','y');
-        $schedule_details = $schedule_details->select('c.title','adm_tran_examination_schedule_details.examination_schedule_details_id')->get();
+      $schedule_details = ExamScheduleDetailsModel::join('adm_mst_courses as mc','mc.mst_courses_id','adm_tran_examination_schedule_details.mst_courses_id')->where('adm_tran_examination_schedule_details.examination_schedule_id', $schedule_id)->where('adm_tran_examination_schedule_details.is_active','y');
+        $schedule_details = $schedule_details->select('mc.title','adm_tran_examination_schedule_details.examination_schedule_details_id')->get();
         return $schedule_details;
   }
   

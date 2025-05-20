@@ -49,10 +49,12 @@
     </li>
   @endif
 
-  @if(permissionCheck(['student_exam_enrollment_action_button','All Permission']))
-    <li class="menu-item {{ Nav::isRoute('examenrolment.show') }}">
-      <a href="{{route('examenrolment.show')}}" class="menu-link">
-        <i class="menu-icon tf-icons ti ti ti-file" aria-hidden="true"></i>
+  @if(permissionCheck(['under_development','All Permission']))
+  {{-- @if(permissionCheck(['student_exam_enrollment_action_button','All Permission'])) --}}
+    <li class="menu-item {{ Nav::isRoute('student.exam-enrollment.index') }}">
+      {{-- <a href="{{route('examenrolment.show')}}" class="menu-link"> --}}
+        <a href="{{route('student.exam-enrollment.index')}}" class="menu-link">
+        <i class="menu-icon tf-icons ti ti ti-clock" aria-hidden="true"></i>
         <div data-i18n="{{ __('adminstaticword.Examination_Enrollment') }}">{{ __('adminstaticword.Examination_Enrollment') }}</div>
       </a>
     </li>
