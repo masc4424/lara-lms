@@ -166,12 +166,23 @@ class RoutineController extends Controller
         
         ->leftJoin('adm_mst_program', 'adm_mst_program.program_id', '=', 'courses.program_id')
         ->leftJoin('adm_tran_assign_exam_teacher', 'adm_tran_assign_exam_teacher.examination_id', '=', 'adm_tran_examination.examination_id')
+        ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+
+          $join->on('elps.examination_id', '=', 'adm_tran_assign_exam_teacher.examination_id')
+  
+               ->orOn('elps.course_structure_content_session_id', '=', 'adm_tran_assign_exam_teacher.course_structure_content_session_id')
+  
+               ->orOn('elps.routine_lesson_plan_session_id', '=', 'adm_tran_assign_exam_teacher.routine_lesson_plan_session_id')
+  
+               ->orOn('elps.course_survey_header_id', '=', 'adm_tran_assign_exam_teacher.course_survey_header_id');
+  
+      })
         ->leftJoin('users', 'users.id', '=', 'adm_tran_assign_exam_teacher.teacher_id')
         ->selectRaw("
           adm_tran_examination.examination_id AS id,
           adm_tran_examination.name AS title,
-          CONCAT(DATE_FORMAT(adm_tran_examination.start_time, '%Y-%m-%d'), 'T', TIME_FORMAT(adm_tran_examination.start_time, '%H:%i:%s')) AS start,
-          CONCAT(DATE_FORMAT(adm_tran_examination.end_at, '%Y-%m-%d'), 'T', TIME_FORMAT(adm_tran_examination.end_at, '%H:%i:%s')) AS end,
+          CONCAT(DATE_FORMAT(elps.start_time, '%Y-%m-%d'), 'T', TIME_FORMAT(elps.start_time, '%H:%i:%s')) AS start,
+          CONCAT(DATE_FORMAT(elps.end_time, '%Y-%m-%d'), 'T', TIME_FORMAT(elps.end_time, '%H:%i:%s')) AS end,
           GROUP_CONCAT(DISTINCT users.fname) AS instructor_name,
           GROUP_CONCAT(DISTINCT users.full_name) AS instructor_full_name,
           adm_tran_examination.exam_method AS routine_type,

@@ -272,6 +272,7 @@ class ExaminationController extends BaseController
 					'examEndTime' => $examDetails->end_at,
 					'examTemplateType' => $examDetails->exam_template_type,
 					'scheduleType' => $examDetails->schedule_type,
+          'isFixedEndTime' => ($examDetails->is_fixed_end_time == 'on' ? 'yes' : 'no'),
 					'duration' => $examDetails->duration,
 					'durationPending' => $examDetails->duration_pending>0 ? (string)($examDetails->duration_pending/60) : '0',
 					'examInstruction' => $examDetails->instruction,
@@ -442,11 +443,22 @@ class ExaminationController extends BaseController
 			$studentId = Auth::User()->id;
 			$examDetails = ExaminationModel::get_student_examination($studentId,$examId);
 			$examPerformanceInfo = DB::table('adm_tran_assign_exam_student as aes')
+												->join('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+
+													$join->on('elps.examination_id', '=', 'aes.examination_id')
+											
+														->orOn('elps.course_structure_content_session_id', '=', 'aes.course_structure_content_session_id')
+											
+														->orOn('elps.routine_lesson_plan_session_id', '=', 'aes.routine_lesson_plan_session_id')
+											
+														->orOn('elps.course_survey_header_id', '=', 'aes.course_survey_header_id');
+											
+												})
 												->join('adm_tran_examination as e','e.examination_id','aes.examination_id')
 												->join('adm_mst_examination_name as c','c.examination_name_id','e.examination_name_id')
 												->join('users as u','u.id','aes.student_id')
 												->where('aes.assign_exam_student_id',$examStudentAssignedId)
-												->select('aes.assign_exam_student_id','e.name','e.start_time','c.name','u.fname','u.lname','u.email','aes.is_result_publish','e.result_publish_type','e.result_process_status','aes.end_at','e.examination_id')
+												->select('aes.assign_exam_student_id','e.name','elps.start_time','c.name','u.fname','u.lname','u.email','aes.is_result_publish','e.result_publish_type','e.result_process_status','aes.end_at','e.examination_id')
 												->first();
 			$resultData = [];
 			$resultStatus = "inprogress";
