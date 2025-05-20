@@ -18,11 +18,11 @@ use DB;
 use Validator;
 use Carbon\Carbon;
 
-class QuestionDeficultyController extends BaseController
+class QuestionDifficultyController extends BaseController
 {
 	protected $data;
 
-  public function getupsertQuestionDeficulty(Request $request, $erp_id=NULL)
+  public function getQuestionDifficulty(Request $request, $erp_id=NULL)
   {
     $lmsClientId = $this->getLmsClientId($request->header('x-api-key'));
     $lmsClientUserId = $this->getLmsUserId($request->header('x-api-key'));
@@ -43,7 +43,7 @@ class QuestionDeficultyController extends BaseController
     }
   }
 
-  public function upsertQuestionDeficulty(Request $request)
+  public function upsertQuestionDifficulty(Request $request)
 	{
     $lmsClientId = $this->getLmsClientId($request->header('x-api-key'));
     $lmsClientUserId = $this->getLmsUserId($request->header('x-api-key'));

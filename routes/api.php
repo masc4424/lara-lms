@@ -206,6 +206,12 @@ Route::prefix('arivoo-app')->group(function () {
       Route::post('upsert', 'RestApi\CourseController@upsertCourses');
     });
 
+    /*Routine Category*/
+    Route::prefix('routine-categories')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\RoutineCategoryController@getRoutineCategories');
+      Route::post('upsert', 'RestApi\RoutineCategoryController@upsertRoutineCategories');
+    });
+
     /*Routine*/
     Route::prefix('routine')->group(function () {
       Route::post('create', 'RestApi\RoutineController@createRoutine');
@@ -219,9 +225,9 @@ Route::prefix('arivoo-app')->group(function () {
     });
 
 		/*Exam Type*/
-    Route::prefix('questionDeficulty')->group(function () {
-      Route::get('get/{erp_id?}', 'RestApi\QuestionDeficultyController@getupsertQuestionDeficulty');
-      Route::post('upsertQuestionDeficulty', 'RestApi\QuestionDeficultyController@upsertQuestionDeficulty');
+    Route::prefix('question-difficulty')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\QuestionDifficultyController@getQuestionDifficulty');
+      Route::post('upsert', 'RestApi\QuestionDifficultyController@upsertQuestionDifficulty');
     });
     
   });
