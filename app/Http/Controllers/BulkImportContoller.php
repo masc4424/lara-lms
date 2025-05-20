@@ -3150,6 +3150,13 @@ class BulkImportContoller extends Controller
             'c2' => 'Erp Id'
           );
       }
+      elseif(($slug == 'gender_bulk_data_modify'))
+      {
+          $field_name = array(
+            'c1' => 'Name',
+            'c2' => 'Erp Id'
+          );
+      }
       elseif(($slug == 'examination'))
       {
         $field_name = array(
@@ -3398,14 +3405,13 @@ class BulkImportContoller extends Controller
       elseif($slug == 'program')
       {
           $field_name = array(
-            'c1' => 'Department',
-            'c2' => 'Program Name',
-            'c3' => 'Level of Study',
-            'c4' => 'Degree Type',
-            'c5' => 'Code',
-            'c6' => 'Duration',
-            'c7' => 'Description',
-            
+            'c1' => 'Program Name',
+            'c2' => 'Level of Study',
+            'c3' => 'Degree Type',
+            'c4' => 'Code',
+            'c5' => 'Duration',
+            'c6' => 'Description',
+            'c7' => 'Department'
           );
       }
       elseif($slug == 'programs_bulk_data_modify')
@@ -3626,6 +3632,13 @@ class BulkImportContoller extends Controller
           $field_name = array(
             'c1' => 'Name',
             'c2' => 'Erp Id',
+          );
+      }
+      elseif(($slug == 'gender_bulk_data_modify'))
+      {
+          $field_name = array(
+            'c1' => 'Name',
+            'c2' => 'Erp Id'
           );
       }
       elseif(($slug == 'examination'))
@@ -5868,7 +5881,7 @@ class BulkImportContoller extends Controller
         $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
      
         $data = [
-          'c1' => 'required'
+         // 'c1' => 'required'
         ];
         $validator = Validator::make($request->all(),$data, []);
         if($validator->fails()) {
@@ -10092,6 +10105,13 @@ class BulkImportContoller extends Controller
           'c1' => 'Name',
           'c2' => 'Erp Id'
         );
+      }
+      elseif(($slug == 'gender_bulk_data_modify'))
+      {
+          $field_name = array(
+            'c1' => 'Name',
+            'c2' => 'Erp Id'
+          );
       }
       elseif(($slug == 'examination'))
       {
