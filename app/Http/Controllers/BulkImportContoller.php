@@ -3164,7 +3164,21 @@ class BulkImportContoller extends Controller
           'c2' => 'Erp Id'
         );
       }
+      elseif(($slug == 'examination_bulk_data_modify'))
+      {
+        $field_name = array(
+          'c1' => 'Name',
+          'c2' => 'Erp Id'
+        );
+      }
       elseif(($slug == 'question_difficulty'))
+      {
+        $field_name = array(
+          'c1' => 'Name',
+          'c2' => 'Erp Id'
+        );
+      }
+      elseif(($slug == 'question_difficulty_bulk_data_modify'))
       {
         $field_name = array(
           'c1' => 'Name',
@@ -3178,7 +3192,21 @@ class BulkImportContoller extends Controller
           'c2' => 'Erp Id'
         );
       }
+      elseif(($slug == 'question_categories_bulk_data_modify'))
+      {
+        $field_name = array(
+          'c1' => 'Name',
+          'c2' => 'Erp Id',
+        );
+      }
       elseif(($slug == 'grading_scheme'))
+      {
+        $field_name = array(
+          'c1' => 'Name',
+          'c2' => 'Erp Id'
+        );
+      }
+      elseif(($slug == 'grading_scheme_bulk_data_modify'))
       {
         $field_name = array(
           'c1' => 'Name',
@@ -3192,7 +3220,21 @@ class BulkImportContoller extends Controller
           'c2' => 'Erp Id'
         );
       }
+      elseif(($slug == 'course_type_bulk_data_modify'))
+      {
+        $field_name = array(
+          'c1' => 'Name',
+          'c2' => 'Erp Id',
+        );
+      }
       elseif(($slug == 'degree_type'))
+      {
+        $field_name = array(
+          'c1' => 'Name',
+          'c2' => 'Erp Id'
+        );
+      }
+      elseif(($slug == 'degree_type_bulk_data_modify'))
       {
         $field_name = array(
           'c1' => 'Name',
@@ -3206,7 +3248,21 @@ class BulkImportContoller extends Controller
           'c2' => 'Erp Id'
         );
       }
+      elseif(($slug == 'course_category_bulk_data_modify'))
+      {
+        $field_name = array(
+          'c1' => 'Name',
+          'c2' => 'Erp Id',
+        );
+      }
       elseif(($slug == 'award'))
+      {
+        $field_name = array(
+          'c1' => 'Name',
+          'c2' => 'Erp Id'
+        );
+      }
+      elseif(($slug == 'award_bulk_data_modify'))
       {
         $field_name = array(
           'c1' => 'Name',
@@ -3220,6 +3276,13 @@ class BulkImportContoller extends Controller
           'c2' => 'Erp Id'
         );
       }
+      elseif(($slug == 'semester_nature_bulk_data_modify'))
+      {
+        $field_name = array(
+          'c1' => 'Name',
+          'c2' => 'Erp Id'
+        );
+      }
       elseif(($slug == 'holiday_type'))
       {
         $field_name = array(
@@ -3227,7 +3290,21 @@ class BulkImportContoller extends Controller
           'c2' => 'Erp Id'
         );
       }
+      elseif(($slug == 'holiday_type_bulk_data_modify'))
+      {
+        $field_name = array(
+          'c1' => 'Name',
+          'c2' => 'Erp Id'
+        );
+      }
       elseif(($slug == 'routine_categories'))
+      {
+        $field_name = array(
+          'c1' => 'Name',
+          'c2' => 'Erp Id'
+        );
+      }
+      elseif(($slug == 'routine_categories_bulk_data_modify'))
       {
         $field_name = array(
           'c1' => 'Name',
@@ -3648,6 +3725,13 @@ class BulkImportContoller extends Controller
             'c2' => 'Erp Id',
           );
       }
+      elseif(($slug == 'examination_bulk_data_modify'))
+      {
+        $field_name = array(
+          'c1' => 'Name',
+          'c2' => 'Erp Id'
+        );
+      }
       elseif(($slug == 'question_difficulty'))
       {
         $field_name = array(
@@ -3655,7 +3739,21 @@ class BulkImportContoller extends Controller
           'c2' => 'Erp Id',
         );
       }
+      elseif(($slug == 'question_difficulty_bulk_data_modify'))
+      {
+        $field_name = array(
+          'c1' => 'Name',
+          'c2' => 'Erp Id'
+        );
+      }
       elseif(($slug == 'question_categories'))
+      {
+        $field_name = array(
+          'c1' => 'Name',
+          'c2' => 'Erp Id',
+        );
+      }
+      elseif(($slug == 'question_categories_bulk_data_modify'))
       {
         $field_name = array(
           'c1' => 'Name',
@@ -3669,7 +3767,21 @@ class BulkImportContoller extends Controller
           'c2' => 'Erp Id',
         );
       }
+      elseif(($slug == 'grading_scheme_bulk_data_modify'))
+      {
+        $field_name = array(
+          'c1' => 'Name',
+          'c2' => 'Erp Id'
+        );
+      }
       elseif(($slug == 'course_type'))
+      {
+        $field_name = array(
+          'c1' => 'Name',
+          'c2' => 'Erp Id',
+        );
+      }
+      elseif(($slug == 'course_type_bulk_data_modify'))
       {
         $field_name = array(
           'c1' => 'Name',
@@ -3683,7 +3795,21 @@ class BulkImportContoller extends Controller
           'c2' => 'Erp Id',
         );
       }
+      elseif(($slug == 'degree_type_bulk_data_modify'))
+      {
+        $field_name = array(
+          'c1' => 'Name',
+          'c2' => 'Erp Id'
+        );
+      }
       elseif(($slug == 'course_category'))
+      {
+        $field_name = array(
+          'c1' => 'Name',
+          'c2' => 'Erp Id',
+        );
+      }
+      elseif(($slug == 'course_category_bulk_data_modify'))
       {
         $field_name = array(
           'c1' => 'Name',
@@ -3697,7 +3823,21 @@ class BulkImportContoller extends Controller
           'c2' => 'Erp Id',
         );
       }
+      elseif(($slug == 'award_bulk_data_modify'))
+      {
+        $field_name = array(
+          'c1' => 'Name',
+          'c2' => 'Erp Id'
+        );
+      }
       elseif(($slug == 'semester_nature'))
+      {
+        $field_name = array(
+          'c1' => 'Name',
+          'c2' => 'Erp Id',
+        );
+      }
+      elseif(($slug == 'semester_nature_bulk_data_modify'))
       {
         $field_name = array(
           'c1' => 'Name',
@@ -3711,11 +3851,25 @@ class BulkImportContoller extends Controller
           'c2' => 'Erp Id',
         );
       }
+      elseif(($slug == 'holiday_type_bulk_data_modify'))
+      {
+        $field_name = array(
+          'c1' => 'Name',
+          'c2' => 'Erp Id'
+        );
+      }
       elseif(($slug == 'routine_categories'))
       {
         $field_name = array(
           'c1' => 'Name',
           'c2' => 'Erp Id',
+        );
+      }
+      elseif(($slug == 'routine_categories_bulk_data_modify'))
+      {
+        $field_name = array(
+          'c1' => 'Name',
+          'c2' => 'Erp Id'
         );
       }
       elseif(($slug == 'camera'))
@@ -10120,7 +10274,21 @@ class BulkImportContoller extends Controller
           'c2' => 'Erp Id'
         );
       }
+      elseif(($slug == 'examination_bulk_data_modify'))
+      {
+        $field_name = array(
+          'c1' => 'Name',
+          'c2' => 'Erp Id'
+        );
+      }
       elseif(($slug == 'question_difficulty'))
+      {
+        $field_name = array(
+          'c1' => 'Name',
+          'c2' => 'Erp Id'
+        );
+      }
+      elseif(($slug == 'question_difficulty_bulk_data_modify'))
       {
         $field_name = array(
           'c1' => 'Name',
@@ -10134,7 +10302,21 @@ class BulkImportContoller extends Controller
           'c2' => 'Erp Id'
         );
       }
+      elseif(($slug == 'question_categories_bulk_data_modify'))
+      {
+        $field_name = array(
+          'c1' => 'Name',
+          'c2' => 'Erp Id',
+        );
+      }
       elseif(($slug == 'grading_scheme'))
+      {
+        $field_name = array(
+          'c1' => 'Name',
+          'c2' => 'Erp Id'
+        );
+      }
+      elseif(($slug == 'grading_scheme_bulk_data_modify'))
       {
         $field_name = array(
           'c1' => 'Name',
@@ -10148,7 +10330,21 @@ class BulkImportContoller extends Controller
           'c2' => 'Erp Id'
         );
       }
+      elseif(($slug == 'course_type_bulk_data_modify'))
+      {
+        $field_name = array(
+          'c1' => 'Name',
+          'c2' => 'Erp Id',
+        );
+      }
       elseif(($slug == 'degree_type'))
+      {
+        $field_name = array(
+          'c1' => 'Name',
+          'c2' => 'Erp Id'
+        );
+      }
+      elseif(($slug == 'degree_type_bulk_data_modify'))
       {
         $field_name = array(
           'c1' => 'Name',
@@ -10162,7 +10358,21 @@ class BulkImportContoller extends Controller
           'c2' => 'Erp Id'
         );
       }
+      elseif(($slug == 'award_bulk_data_modify'))
+      {
+        $field_name = array(
+          'c1' => 'Name',
+          'c2' => 'Erp Id'
+        );
+      }
       elseif(($slug == 'holiday_type'))
+      {
+        $field_name = array(
+          'c1' => 'Name',
+          'c2' => 'Erp Id'
+        );
+      }
+      elseif(($slug == 'holiday_type_bulk_data_modify'))
       {
         $field_name = array(
           'c1' => 'Name',
