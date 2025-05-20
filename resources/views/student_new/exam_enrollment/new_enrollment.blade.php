@@ -109,8 +109,13 @@
                               <div class="col-md-2">
                                 @if($course->selected)
                                   <button class="btn btn-primary" disabled>Selected</button>
+                                  @if ($course->is_approved == 'n')
+                                    <a href="javascript:void(0);" class="btn-sm btn-icon text-danger">
+                                      <i class="ti ti-trash"></i>
+                                    </a>
+                                  @endif
                                 @else
-                                  <button type="button" class="btn btn-outline-primary select-btn" data-id="{{ $course->mst_courses_id }}">
+                                  <button type="button" class="btn btn-outline-primary select-btn {{ $course->is_approved == 'y' ? 'disabled' : '' }}" data-id="{{ $course->mst_courses_id }}">
                                     Select
                                   </button>
                                 @endif

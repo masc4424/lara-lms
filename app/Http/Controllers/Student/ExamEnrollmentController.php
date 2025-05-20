@@ -39,19 +39,26 @@ class ExamEnrollmentController extends Controller
       $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
       try {
           if ($request->ajax()) {
-              $courses = CourseStudentModel::join('adm_tran_examination_schedule_details as esd','esd.mst_courses_id','=','adm_tran_course_student.course_id')
-                                  ->join('adm_tran_examination_schedule as es','es.examination_schedule_id','=','esd.examination_schedule_id')
-                                  ->join('adm_trn_term as t','t.term_id','=','es.term_id')
-                                  ->join('adm_mst_examination_name as en','en.examination_name_id','=','es.examination_name_id')
-                                  ->where('adm_tran_course_student.user_id','=', Auth::user()->id)
-                                  ->select([
-                                    'es.examination_schedule_id', 
-                                    'en.name as exam_type',
-                                    't.term_name as term',
-                                    'es.start_date as start_date',
-                                    'es.end_date as end_date',
-                                    DB::raw("'Pending' as status") 
-                                ]);            
+            $courses = CourseStudentModel::join('courses as c','c.id','=','adm_tran_course_student.course_id')
+                ->join('adm_tran_examination_schedule_details as esd','esd.mst_courses_id','=','c.mst_courses_id')
+                ->join('adm_tran_examination_schedule as es','es.examination_schedule_id','=','esd.examination_schedule_id')
+                ->join('adm_trn_term as t','t.term_id','=','es.term_id')
+                ->join('adm_mst_examination_name as en','en.examination_name_id','=','es.examination_name_id')
+                ->leftJoin('adm_tran_examination_schedule_application as esa', function ($join) {
+                    $join->on('esa.examination_schedule_id', '=', 'es.examination_schedule_id')
+                        ->where('esa.student_id', '=', Auth::user()->id);
+                })
+                ->where('adm_tran_course_student.user_id','=', Auth::user()->id)
+                ->groupBy('es.examination_schedule_id', 'en.name', 't.term_name', 'es.start_date', 'es.end_date', 'esa.application_status')
+                ->select([
+                    'es.examination_schedule_id', 
+                    'en.name as exam_type',
+                    't.term_name as term',
+                    'es.start_date as start_date',
+                    'es.end_date as end_date',
+                    'esa.application_status as status' 
+                ]);
+        
               return DataTables::of($courses)
                   ->addIndexColumn()
                   ->addColumn('exam_type', fn($row) => $row['exam_type'])
@@ -60,39 +67,59 @@ class ExamEnrollmentController extends Controller
                   ->addColumn('end_date', fn($row) => $row['end_date'])
                   ->addColumn('status', function ($row) {
                       $badgeClass = match (strtolower($row['status'])) {
-                          'pending' => 'warning',
-                          'in progress' => 'info',
-                          'payment success' => 'success',
+                          'p' => 'warning',
+                          'sa' => 'info',
+                          'wp'=> 'primary',
+                          'c' => 'success',
+                          default => 'warning',
                       };
+
+                      $statusName = match (strtolower($row['status'])) {
+                        'p' => 'Pending',
+                        'sa' => 'Send for Approval',
+                        'wp'=> 'In Progress',
+                        'c' => 'Payment Success',
+                        default => 'Pending',
+                    };
                   
-                      return '<span class="badge bg-label-' . $badgeClass . '">' . $row['status'] . '</span>';
+                      return '<span class="badge bg-label-' . $badgeClass . '">' . $statusName . '</span>';
                   })                   
                   ->addColumn('actions', function ($row) {
                       $btn = '<div class="btn-group" role="group">';
                   
-                      if (strtolower($row['status']) == 'pending') {
+                      if (strtolower($row['status']) == 'p') {
                         $btn .= '<a href="' . route('student.exam-enrollment.create', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-primary">
                                       Enrollment Form
                                   </a>';              
-                      }                   
-                      if (strtolower($row['status']) == 'in progress') {
+                      } 
+                      elseif (strtolower($row['status']) == 'sa') {
+                        $btn .= '<a href="' . route('student.exam-enrollment.create', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-icon" title="View">
+                                    <i class="ti ti-eye"></i>
+                                  </a>';            
+                      }                      
+                      elseif (strtolower($row['status']) == 'wp') {
                         $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-success">
                                     Pay Now
                                   </a>';
     
-                        $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon" title="Edit">
-                                    <i class="ti ti-pencil"></i>
+                        $btn .= '<a href="' . route('student.exam-enrollment.create', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-icon" title="View">
+                                    <i class="ti ti-eye"></i>
                                   </a>';
                       }
                   
-                      if (strtolower($row['status']) == 'payment success') {
-                        $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon" title="View">
+                      elseif (strtolower($row['status']) == 'c') {
+                        $btn .= '<a href="' . route('student.exam-enrollment.create', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-icon" title="View">
                                     <i class="ti ti-eye"></i>
                                 </a>';
                 
                         $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon" title="Download">
                                     <i class="ti ti-download"></i>
                                 </a>';
+                      }
+                      else{
+                        $btn .= '<a href="' . route('student.exam-enrollment.create', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-primary">
+                                      Enrollment Form
+                                  </a>';  
                       }
                   
                       $btn .= '</div>';
@@ -193,6 +220,8 @@ class ExamEnrollmentController extends Controller
             't.term_name as term',
             'es.start_date as start_date',
             'es.end_date as end_date',
+            'esa.application_status as status',
+            'esa.is_approved as is_approved',
             'esac.examination_schedule_applicnt_course_id as selected',
         ])
         ->get();
@@ -238,6 +267,9 @@ class ExamEnrollmentController extends Controller
                     'created_by' => $student_id,
                 ]); 
             }
+
+            $application->application_status = 'sa';
+            $application->save();
 
             DB::commit();
             return redirect()

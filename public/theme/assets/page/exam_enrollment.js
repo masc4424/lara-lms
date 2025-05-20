@@ -99,7 +99,9 @@ $(function () {
           $('.side_modal[data-id="common_sideModal"]').offcanvas('hide');
         } else {
           $('.side_modal[data-id="common_sideModal"] .side_modal_body').html(data.html);
-          $('.side_modal[data-id="common_sideModal"]').offcanvas('show');          
+          $('.side_modal[data-id="common_sideModal"]').offcanvas('show'); 
+          
+          initializeCourseSelectionScript();
         }
       },
       error: function(XMLHttpRequest, textStatus, errorThrown) {
@@ -156,12 +158,12 @@ $(function () {
           searchable: false,
           orderable: false,
           render: function (data, type, full, meta) {
-            return data || '<input type="checkbox" class="dt-checkboxes form-check-input" name="student_ids[]" value="'+full.id+'">';
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="application_ids[]" value="' + data + '">';
           },
           checkboxes: {
             selectRow: false,
-            selectAllRender: '<input type="checkbox" class="form-check-input">'
-          }
+            selectAllRender: '<input type="checkbox" class="form-check-input" id="select-all-checkbox">'
+        }
         }
       ],
       order: [[1, 'asc']],
@@ -169,6 +171,23 @@ $(function () {
       displayLength: 10,
       lengthMenu: [10, 25, 50, 75, 100],
       buttons: [
+        {
+          text: '</i><span class="d-none d-sm-inline-block">Send Alert</span>',
+          className: 'btn btn-warning me-2',
+          action: function () {
+            var selectedIds = [];
+            $('input[name="application_ids[]"]:checked').each(function() {
+              selectedIds.push($(this).val());
+            });
+            
+            if (selectedIds.length === 0) {
+              toastr.warning("Please select at least one application to send alert.");
+              return;
+            }
+          
+            bulkSendAlert(selectedIds);
+          }
+        },
         {
           extend: 'collection',
           className: 'btn btn-label-primary dropdown-toggle me-2',
@@ -193,35 +212,277 @@ $(function () {
           ]
         },
         {
-          text: '<span class="d-none d-sm-inline-block">Approve</span>',
-          className: 'btn btn-primary',
+          text: '</i><span class="d-none d-sm-inline-block">Bulk Approve</span>',
+          className: 'btn btn-primary me-2',
           action: function () {
             var selectedIds = [];
-            $('input[name="student_ids[]"]:checked').each(function() {
+            $('input[name="application_ids[]"]:checked').each(function() {
               selectedIds.push($(this).val());
             });
             
             if (selectedIds.length === 0) {
-              toastr.warning("Please select at least one student to approve.");
+              toastr.warning("Please select at least one application to approve.");
               return;
             }
             
-            console.log("Selected IDs for approval:", selectedIds);
-            // Add your approval AJAX call here
+            bulkApprove(selectedIds);
           }
-        }
+        },
       ],
       language: {
         processing: '<div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>',
         zeroRecords: "No matching records found. Please check your selection criteria.",
         emptyTable: "No data available. Please select filters and click Search."
+      },
+      drawCallback: function() {
+        updateBulkActionButtons();
       }
     });
   }
   
+  $(document).on('change', '#select-all-checkbox', function() {
+    var isChecked = $(this).prop('checked');
+    $('input[name="application_ids[]"]').prop('checked', isChecked);
+    updateBulkActionButtons();
+  });
+  
+  $(document).on('change', 'input[name="application_ids[]"]', function() {
+    updateBulkActionButtons();
+    
+    var totalCheckboxes = $('input[name="application_ids[]"]').length;
+    var checkedCheckboxes = $('input[name="application_ids[]"]:checked').length;
+    
+    if (checkedCheckboxes === 0) {
+      $('#select-all-checkbox').prop('indeterminate', false).prop('checked', false);
+    } else if (checkedCheckboxes === totalCheckboxes) {
+      $('#select-all-checkbox').prop('indeterminate', false).prop('checked', true);
+    } else {
+      $('#select-all-checkbox').prop('indeterminate', true);
+    }
+  });
+  
+  function updateBulkActionButtons() {
+    var selectedCount = $('input[name="application_ids[]"]:checked').length;
+    var bulkApproveBtn = $('.dt-buttons .btn-primary');
+    var bulkSendAlertBtn = $('.dt-buttons .btn-warning');
+    
+    if (selectedCount > 0) {
+      bulkApproveBtn.removeClass('disabled').prop('disabled', false);
+      bulkSendAlertBtn.removeClass('disabled').prop('disabled', false);
+      
+      bulkApproveBtn.html('<span class="d-none d-sm-inline-block">Approve </span>');
+      bulkSendAlertBtn.html('<span class="d-none d-sm-inline-block">Send Alert </span>');
+    } else {
+      bulkApproveBtn.addClass('disabled').prop('disabled', true);
+      bulkSendAlertBtn.addClass('disabled').prop('disabled', true);
+      
+      bulkApproveBtn.html('<span class="d-none d-sm-inline-block">Approve</span>');
+      bulkSendAlertBtn.html('<span class="d-none d-sm-inline-block">Send Alert</span>');
+    }
+  }
+
+  function bulkApprove(selectedIds) {
+    Swal.fire({
+      title: 'Confirm Bulk Approval',
+      text: 'Are you sure you want to approve ' + selectedIds.length + ' application(s)?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: 'btn btn-primary me-3',
+      cancelButtonColor: 'btn btn-label-secondary',
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        var bulkApproveBtn = $('.dt-buttons .btn-primary');
+        var originalHtml = bulkApproveBtn.html();
+  
+        $.ajax({
+          url: '/exam-enrollment/bulk-approve', // Direct URL instead of route()
+          type: 'POST',
+          data: {
+            application_ids: selectedIds,
+            _token: $('meta[name="csrf-token"]').attr('content')
+          },
+          success: function(response) {
+            if (response.success) {
+              toastr.success(response.message);
+              
+              dt_basic.ajax.reload(null, false);
+              
+              $('#select-all-checkbox').prop('checked', false).prop('indeterminate', false);
+            } else {
+              toastr.error(response.message);
+            }
+          },
+          error: function(xhr, status, error) {
+            var errorMessage = 'An error occurred while processing the request.';
+            if (xhr.responseJSON && xhr.responseJSON.message) {
+              errorMessage = xhr.responseJSON.message;
+            }
+            toastr.error(errorMessage);
+          },
+          complete: function() {
+            // Reset button state
+            bulkApproveBtn.prop('disabled', false).html(originalHtml);
+            updateBulkActionButtons();
+          }
+        });
+      }
+    });
+  }
+  
+  // Individual approve function
+  $(document).on('click', '.individual-approve-btn', function(e) {
+    e.preventDefault(); // Prevent the default link behavior
+    var applicationId = $(this).data('id');
+    var button = $(this);
+    
+    Swal.fire({
+      title: 'Confirm Approval',
+      text: 'Are you sure you want to approve this application?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: 'btn btn-primary me-3',
+      cancelButtonColor: 'btn btn-label-secondary',
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No',
+    }).then((result) => {
+      if (result.isConfirmed) {
+        var originalHtml = button.html();
+  
+        $.ajax({
+          url: '/exam-enrollment/approve', 
+          type: 'POST',
+          data: {
+            application_id: applicationId, 
+            _token: $('meta[name="csrf-token"]').attr('content')
+          },
+          success: function(response) {
+            if (response.success) {
+              toastr.success(response.message);
+              dt_basic.ajax.reload(null, false);
+            } else {
+              toastr.error(response.message || 'Approval failed');
+            }
+          },
+          error: function(xhr, status, error) {
+            var errorMessage = 'An error occurred while processing the request.';
+            if (xhr.responseJSON && xhr.responseJSON.message) {
+              errorMessage = xhr.responseJSON.message;
+            }
+            toastr.error(errorMessage);
+          },
+          complete: function() {
+            button.prop('disabled', false).html(originalHtml);
+          }
+        });
+      }
+    });
+  });
+
+  //Individual alert 
+  $(document).on('click', '.individual-alert-btn', function(e) {
+    e.preventDefault(); 
+    var applicationId = $(this).data('id');
+    var button = $(this);
+    
+    Swal.fire({
+      title: 'Send Alert',
+      text: 'Are you sure you want to send an alert?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: 'btn btn-primary me-3',
+      cancelButtonColor: 'btn btn-label-secondary',
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No',
+    }).then((result) => {
+      if (result.isConfirmed) {
+        var originalHtml = button.html();
+        // button.prop('disabled', true).html('<i class="ti ti-loader ti-spin"></i>');
+
+        $.ajax({
+          url: '/exam-enrollment/alert', 
+          type: 'POST',
+          data: {
+            application_id: applicationId, 
+            _token: $('meta[name="csrf-token"]').attr('content')
+          },
+          success: function(response) {
+            if (response.success) {
+              toastr.success(response.message);
+              dt_basic.ajax.reload(null, false);
+            } else {
+              toastr.error(response.message || 'Failed to send alert');
+            }
+          },
+          error: function(xhr, status, error) {
+            var errorMessage = 'An error occurred while processing the request.';
+            if (xhr.responseJSON && xhr.responseJSON.message) {
+              errorMessage = xhr.responseJSON.message;
+            }
+            toastr.error(errorMessage);
+          },
+          complete: function() {
+            button.prop('disabled', false).html(originalHtml);
+          }
+        });
+      }
+    });
+  });
+  
+  // Bulk send alert function
+  function bulkSendAlert(selectedIds) {
+    Swal.fire({
+      title: 'Confirm Bulk Alert',
+      text: 'Are you sure you want to send ' + selectedIds.length + ' alert(s)?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: 'btn btn-primary me-3',
+      cancelButtonColor: 'btn btn-label-secondary',
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        var bulkSendAlertBtn = $('.dt-buttons .btn-primary');
+        var originalHtml = bulkSendAlertBtn.html();
+  
+        $.ajax({
+          url: '/exam-enrollment/bulk-alert',
+          type: 'POST',
+          data: {
+            application_ids: selectedIds,
+            _token: $('meta[name="csrf-token"]').attr('content')
+          },
+          success: function(response) {
+            if (response.success) {
+              toastr.success(response.message);
+              
+              dt_basic.ajax.reload(null, false);
+              
+              $('#select-all-checkbox').prop('checked', false).prop('indeterminate', false);
+            } else {
+              toastr.error(response.message);
+            }
+          },
+          error: function(xhr, status, error) {
+            var errorMessage = 'An error occurred while processing the request.';
+            if (xhr.responseJSON && xhr.responseJSON.message) {
+              errorMessage = xhr.responseJSON.message;
+            }
+            toastr.error(errorMessage);
+          },
+          complete: function() {
+            bulkSendAlertBtn.prop('disabled', false).html(originalHtml);
+            updateBulkActionButtons();
+          }
+        });
+      }
+    });
+  }
+
   $(document).on('change', 'input[type="checkbox"][class="form-check-input"]', function() {
     var isChecked = $(this).prop('checked');
-    $('input[name="student_ids[]"]').prop('checked', isChecked);
+    $('input[name="id[]"]').prop('checked', isChecked);
   });
   
   var urlParams = new URLSearchParams(window.location.search);
@@ -238,4 +499,74 @@ $(function () {
       'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
     }
   });
+
+  function initializeCourseSelectionScript() {
+    const selectedCoursesContainer = document.getElementById('selected-courses-container');
+    const form = document.querySelector('form');
+    if (!form || !selectedCoursesContainer) return;
+
+    let selectedCoursesCount = 0;
+
+    document.querySelectorAll('.select-btn').forEach(button => {
+      button.addEventListener('click', function () {
+        const courseId = this.getAttribute('data-id');
+
+        this.classList.toggle('btn-outline-primary');
+        this.classList.toggle('btn-primary');
+
+        const isSelected = this.textContent.trim() === 'Select';
+        this.textContent = isSelected ? 'Selected' : 'Select';
+
+        const inputName = `mst_courses_ids[]`;
+        const existingInput = document.querySelector(`input[name="${inputName}"][value="${courseId}"]`);
+
+        if (isSelected) {
+          if (!existingInput) {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = inputName;
+            input.value = courseId;
+            selectedCoursesContainer.appendChild(input);
+            selectedCoursesCount++;
+          }
+        } else {
+          if (existingInput) {
+            existingInput.remove();
+            selectedCoursesCount--;
+          }
+        }
+
+        console.log(`Course ${courseId} ${isSelected ? 'selected' : 'deselected'}. Total selected: ${selectedCoursesCount}`);
+      });
+    });
+
+    form.addEventListener('submit', function (e) {
+      const hiddenInputs = selectedCoursesContainer.querySelectorAll('input[name="mst_courses_ids[]"]');
+
+      if (hiddenInputs.length === 0) {
+        e.preventDefault();
+        alert('Please select at least one course before proceeding.');
+      } else {
+        console.log(`Submitting form with ${hiddenInputs.length} selected courses`);
+        const formData = new FormData(form);
+        console.log('Form data mst_courses_ids:', formData.getAll('mst_courses_ids[]'));
+      }
+    });
+
+    const resetButton = document.querySelector('button[type="reset"]');
+    if (resetButton) {
+      resetButton.addEventListener('click', function () {
+        document.querySelectorAll('.select-btn').forEach(button => {
+          button.classList.remove('btn-primary');
+          button.classList.add('btn-outline-primary');
+          button.textContent = 'Select';
+        });
+
+        selectedCoursesContainer.innerHTML = '';
+        selectedCoursesCount = 0;
+      });
+    }
+  }
+
+  initializeCourseSelectionScript();
 });
