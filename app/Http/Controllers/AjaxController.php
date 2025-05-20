@@ -1761,6 +1761,7 @@ class AjaxController extends Controller
         $search_data = [
         "content" => $content_array 
         ];
+        
         return response()->json($search_data);
     }
 
@@ -2410,8 +2411,29 @@ class AjaxController extends Controller
                       ->pluck('name', 'program_id');
         return response()->json($results);
     }
-    
 
+    public function getScheduleByTerm(Request $request){
+        $term_id = $request->input('term_id');
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+        $schedules = ExamScheduleModel::where('client_id',Auth::User()->client_id)->where('term_id',$term_id)
+                                        ->pluck('schedule_title', 'examination_schedule_id');
+        return response()->json($schedules);
+    }
+    
+    public function getUniversityProgramBySchedule(Request $request){
+        $examination_schedule_id = $request->input('examination_schedule_id');
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+        $university_programs = ExamScheduleDetailsModel::join('adm_mst_university_program_course as upc','upc.mst_courses_id','=','adm_tran_examination_schedule_details.mst_courses_id')
+                                        ->join('adm_mst_university_program as up','up.university_program_id','=','upc.university_program_id')
+                                        ->where('adm_tran_examination_schedule_details.examination_schedule_id',$examination_schedule_id)
+                                        ->where('adm_tran_examination_schedule_details.client_id',Auth::User()->client_id)
+                                        ->groupBy('up.university_program_id')
+                                        ->pluck('up.name', 'up.university_program_id');
+
+        return response()->json($university_programs);
+    }
     
 } 
 

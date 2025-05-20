@@ -52,7 +52,7 @@ class MytaskController extends Controller
                             ->addIndexColumn()
                             ->addColumn('end_date', function($row){
                               if($row->exam_type == 'e'){
-                                  $btn = date("d/m/Y",strtotime($row->end_at));
+                                  $btn = date("d/m/Y",strtotime($row->end_time));
                               } else if($row->exam_type == 'q'){
                                  $btn = date("d/m/Y",strtotime($row->end_date));
                               } else if($row->exam_type == 'a'){

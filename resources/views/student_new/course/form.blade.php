@@ -34,26 +34,29 @@
 </style>
 
 
-@if(isset($show_exit_survey) && $show_exit_survey)
-    {{-- <a href="{{ route('student.course.survey_exam', $row->id) }}" class="btn btn-primary mb-3 w-100 text-start">
-        Course Exit Survey &bull; Expires on {{ date('M d, Y', strtotime($row->end_time)) }}
-        <small class="bg-white border float-end p-1 rounded-circle text-secondary">
-            <i class="ti ti-chevron-right"></i>
-        </small>
-    </a> --}}
-    <a href="{{ route('student.course.survey_exam', $row->id) }}" 
-      class="btn btn-primary mb-3 w-100 text-start d-flex justify-content-between align-items-center"
-      data-end_time="{{ \Carbon\Carbon::parse($row->end_time)->timezone(config('app.timezone'))->format('Y-m-d H:i:s') }}"
-      id="survey-link-{{ $row->id }}">
-      <div>
-          Course Exit Survey &bull;
-          <small class="countdown-text"></small>
-      </div>
-      <small class="bg-white border p-1 rounded-circle text-secondary">
-          <i class="ti ti-chevron-right"></i>
-      </small>
-    </a>
+@php
+    $now = \Carbon\Carbon::now()->timezone(config('app.timezone'));
+    $startTime = isset($course_start_time) ? \Carbon\Carbon::parse($course_start_time) : null;
+@endphp
+
+@if($startTime && $now->gte($startTime))
+    @if(isset($show_exit_survey) && $show_exit_survey)
+        <a href="{{ route('student.course.survey_exam', $row->id) }}" 
+          class="btn btn-primary mb-3 w-100 text-start d-flex justify-content-between align-items-center"
+          data-start_time="{{ \Carbon\Carbon::parse($row->start_time)->timezone(config('app.timezone'))->format('Y-m-d H:i:s') }}"
+          data-end_time="{{ \Carbon\Carbon::parse($row->end_time)->timezone(config('app.timezone'))->format('Y-m-d H:i:s') }}"
+          id="survey-link-{{ $row->id }}">
+          <div>
+              Course Exit Survey &bull;
+              <small class="countdown-text"></small>
+          </div>
+          <small class="bg-white border p-1 rounded-circle text-secondary">
+              <i class="ti ti-chevron-right"></i>
+          </small>
+        </a>
+    @endif
 @endif
+
 
 <div class="row">
   <div class="col-12">

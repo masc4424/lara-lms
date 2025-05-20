@@ -1,5 +1,6 @@
 'use strict';
 var myDropzone; // Declare globally
+let FormValidation2;
 $(function () {
   loadSelect2(); 
 
@@ -192,6 +193,20 @@ $(function () {
       success:function(data){   
         $('#dynamic_course_mapping').append(data);
         loadSelect2();
+        // Ensure DOM is updated before adding the field
+        setTimeout(function () {
+          const fieldName = `courses_id[${i}]`;
+
+          if (FormValidation2 && $(`[name="${fieldName}"]`).length) {
+            FormValidation2.addField(fieldName, {
+              validators: {
+                notEmpty: {
+                  message: `Please choose one course`
+                }
+              }
+            });
+          }
+        }, 100);
       },
       error: function(XMLHttpRequest, textStatus, errorThrown) {
         console.log(XMLHttpRequest);
@@ -491,16 +506,9 @@ $(function () {
     });
 
     // Personal info
-    const FormValidation2 = FormValidation.formValidation(wizardValidationFormStep2, {
+    FormValidation2 = FormValidation.formValidation(wizardValidationFormStep2, {
       fields: {
         'courses_id[1]': {
-          validators: {
-            notEmpty: {
-              message: 'Please choose one course'
-            }
-          }
-        },
-        'courses_id[2]': {
           validators: {
             notEmpty: {
               message: 'Please choose one course'

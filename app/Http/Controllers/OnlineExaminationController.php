@@ -43,19 +43,19 @@ class OnlineExaminationController extends Controller
     $student_id = Auth::user()->id;
     $client_id = Auth::user()->client_id;
     $examination_id = $id;
-    $exam_lesson_plan_id = $custom_param;
+    //$exam_lesson_plan_id = $custom_param;
     //dd($routine_id);
     $exam_details = ExaminationModel::where('examination_id',$id)->first();
     if(Auth::user()->user_type == 's')
     {
-      $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id], $exam_details->exam_type,$exam_lesson_plan_id)->first();
+      $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id], $exam_details->exam_type,$custom_param)->first();
     }
     else
     {
       if(permissionCheck(['exam_setup','All Permission']))
       {
         $this->reinitialize_exam($client_id, $student_id, $examination_id);
-        $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id], $exam_details->exam_type)->first();
+        $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id], $exam_details->exam_type,$custom_param)->first();
       } 
     }
     if(!isset($current_exam)) {
@@ -69,6 +69,7 @@ class OnlineExaminationController extends Controller
     if($duration_in_minutes<=0 && Auth::user()->user_type != 's') {
       $duration_in_minutes = 60;
     }
+    //dd($current_exam);
     $duration_in_seconds = (int)($current_exam->duration_pending%60);
     $duration_in_seconds = ($duration_in_seconds<10) ? '0'.$duration_in_seconds : $duration_in_seconds;
     Session::put('exam_session', [
@@ -85,7 +86,7 @@ class OnlineExaminationController extends Controller
       'require_attendance_in_centre' => $current_exam->require_attendance_in_centre,
       'is_proctoring_exam' => $current_exam->is_proctoring_exam,
       'has_manual_submit' => $current_exam->has_manual_submit,
-      'exam_lesson_plan_id' => $exam_lesson_plan_id
+      'custom_param' => $custom_param
     ]);
     return redirect()->route('myexams.instruction');
   }
@@ -99,13 +100,25 @@ class OnlineExaminationController extends Controller
       return redirect()->to($this->route_exam);
     }
     $exam_id = $exam_session['examination_id'];
-    $exam_lesson_plan_id = $exam_session['exam_lesson_plan_id'];
+    $custom_param = $exam_session['custom_param'];
     $exam_info = ExaminationModel::join('adm_tran_assign_exam_student as aes', 'aes.examination_id','adm_tran_examination.examination_id')
                   
-                  ->leftjoin('adm_tran_examination_lesson_plan_schedule as elps', function($join) use($exam_lesson_plan_id){
+                  /*->leftjoin('adm_tran_examination_lesson_plan_schedule as elps', function($join) use($exam_lesson_plan_id){
 											$join->on('elps.routine_lesson_plan_session_id','aes.routine_lesson_plan_session_id')
 											->where('elps.examination_lesson_plan_id',$exam_lesson_plan_id);
-									})								
+									})*/
+
+                  ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function($join) use($custom_param, $exam_id) {
+                    
+                    $join->on(function($on) {
+                    $on->whereRaw('elps.routine_lesson_plan_session_id = aes.routine_lesson_plan_session_id')
+                    ->orWhereRaw('elps.examination_id = adm_tran_examination.examination_id');
+                    })
+                    ->where(function($where) use($custom_param, $exam_id) {
+                    $where->where('elps.examination_lesson_plan_id', $custom_param)
+                    ->orWhere('elps.examination_id', $exam_id);
+                    });
+									})							
 
 									->leftjoin('adm_mst_examination_lesson_plan as elp', function($join) use($exam_id) {
 										$join->on('elp.examination_lesson_plan_id','elps.examination_lesson_plan_id')
@@ -114,53 +127,53 @@ class OnlineExaminationController extends Controller
     
                   ->where('adm_tran_examination.examination_id', $exam_session['examination_id'])
                   ->select(
-                     'adm_tran_examination.examination_id',
-   'adm_tran_examination.examination_name_id',
-   'adm_tran_examination.exam_configuration_id',
-   'adm_tran_examination.exam_type',
-   'adm_tran_examination.exam_method',
-   'adm_tran_examination.require_attendance_in_centre',
-   'adm_tran_examination.name',
-   'adm_tran_examination.set_name_id',
-   //'adm_tran_examination.start_time',
-   'adm_tran_examination.have_grace_time',
-   'adm_tran_examination.grace_time',
-   //'adm_tran_examination.end_at',
-   'adm_tran_examination.is_fixed_end_time',
-   //'adm_tran_examination.duration',
-   'adm_tran_examination.is_end_time_alert',
-   'adm_tran_examination.endtimealert_duration',
-   'adm_tran_examination.is_publish',
-   'adm_tran_examination.is_examination_paper_generate',
-   'adm_tran_examination.examination_step_complete',
-   'adm_tran_examination.schedule_id',
-   'adm_tran_examination.remark',
-   'adm_tran_examination.instruction',
-   'adm_tran_examination.question_paper_uploaded_file',
-   'adm_tran_examination.result_publish_type',
-   'adm_tran_examination.result_process_status',
-   'adm_tran_examination.publish_time',
-   'adm_tran_examination.client_id',
-   'adm_tran_examination.status',
-   'adm_tran_examination.off_line_examination_paper_status',
-   'adm_tran_examination.approver_id',
-   'adm_tran_examination.approver_status',
-   'adm_tran_examination.sms_gate_data_approve_status',
-   'adm_tran_examination.is_active',
-   'adm_tran_examination.is_scheduled_selective_exam_paper',
-   'adm_tran_examination.is_proctoring_exam',
-   'adm_tran_examination.has_manual_submit',
-   'adm_tran_examination.is_lesson_plan',
-   'adm_tran_examination.created_by',
-   'adm_tran_examination.created_at',
-   'adm_tran_examination.updated_by',
-   'adm_tran_examination.updated_at'
-    )
+                    'adm_tran_examination.examination_id',
+                    'adm_tran_examination.examination_name_id',
+                    'adm_tran_examination.exam_configuration_id',
+                    'adm_tran_examination.exam_type',
+                    'adm_tran_examination.exam_method',
+                    'adm_tran_examination.require_attendance_in_centre',
+                    'adm_tran_examination.name',
+                    'adm_tran_examination.set_name_id',
+                    //'adm_tran_examination.start_time',
+                    'adm_tran_examination.have_grace_time',
+                    'adm_tran_examination.grace_time',
+                    //'adm_tran_examination.end_at',
+                    'adm_tran_examination.is_fixed_end_time',
+                    //'adm_tran_examination.duration',
+                    'adm_tran_examination.is_end_time_alert',
+                    'adm_tran_examination.endtimealert_duration',
+                    'adm_tran_examination.is_publish',
+                    'adm_tran_examination.is_examination_paper_generate',
+                    'adm_tran_examination.examination_step_complete',
+                    'adm_tran_examination.schedule_id',
+                    'adm_tran_examination.remark',
+                    'adm_tran_examination.instruction',
+                    'adm_tran_examination.question_paper_uploaded_file',
+                    'adm_tran_examination.result_publish_type',
+                    'adm_tran_examination.result_process_status',
+                    'adm_tran_examination.publish_time',
+                    'adm_tran_examination.client_id',
+                    'adm_tran_examination.status',
+                    'adm_tran_examination.off_line_examination_paper_status',
+                    'adm_tran_examination.approver_id',
+                    'adm_tran_examination.approver_status',
+                    'adm_tran_examination.sms_gate_data_approve_status',
+                    'adm_tran_examination.is_active',
+                    'adm_tran_examination.is_scheduled_selective_exam_paper',
+                    'adm_tran_examination.is_proctoring_exam',
+                    'adm_tran_examination.has_manual_submit',
+                    'adm_tran_examination.is_lesson_plan',
+                    'adm_tran_examination.created_by',
+                    'adm_tran_examination.created_at',
+                    'adm_tran_examination.updated_by',
+                    'adm_tran_examination.updated_at'
+                      )
     //->selectRaw("DB::raw(if('adm_tran_examination.start_time','adm_tran_examination.start_time', 'elps.start_time') as start_time)")
-    ->selectRaw("IFNULL(adm_tran_examination.start_time, elps.start_time) as start_time, IFNULL(adm_tran_examination.end_at, elps.end_time) as end_at, IFNULL(adm_tran_examination.duration, elps.duration) as duration")
+    ->selectRaw("elps.start_time, elps.end_time as end_at, IFNULL(adm_tran_examination.duration, elps.duration) as duration")
 
     ->first();
-    //dd($exam_info);
+    //dd($exam_session);
     $general_instruction = $exam_info->instruction;
     if($exam_session['exam_type']=='a') {
       $exam_config_details =  DB::table('adm_mst_examination_configuration_details as ecd')
@@ -230,7 +243,7 @@ class OnlineExaminationController extends Controller
     $student_id = Auth::user()->id;
     $exam_session = Session::get('exam_session');
     $this->route_exam = $exam_session['route_exam'];
-    $exam_lesson_plan_id = $exam_session['exam_lesson_plan_id'];
+    $custom_param = isset($exam_session['custom_param']) ? $exam_session['custom_param'] : null;
     $exam_type = $exam_session['exam_type'];
     //dd($exam_lesson_plan_id);
     $assign_exam_data = AssignExamStudentModel::where('assign_exam_student_id', $exam_session['assign_exam_student_id'])->first();
@@ -246,7 +259,7 @@ class OnlineExaminationController extends Controller
 
     //$current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$exam_session['examination_id'], $exam_session['exam_type'], $exam_lesson_plan_id])->first();
 
-    $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$exam_session['examination_id']], $exam_type,$exam_lesson_plan_id)->first();
+    $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$exam_session['examination_id']], $exam_type,$custom_param)->first();
 
     $duration_in_minutes = (int)($current_exam->duration_pending/60);
     if($duration_in_minutes<=0 && Auth::user()->user_type != 's') {
@@ -268,7 +281,7 @@ class OnlineExaminationController extends Controller
       'require_attendance_in_centre'  => $exam_session['require_attendance_in_centre'],
       'is_proctoring_exam'            => $exam_session['is_proctoring_exam'],
       'has_manual_submit'             => $exam_session['has_manual_submit'],
-      'exam_lesson_plan_id' => $exam_lesson_plan_id
+      'custom_param'                  => $custom_param
     ];
     Session::put('exam_session',$exam_session);
     $general_instruction = $exam_session['exam_instruction'];
@@ -493,7 +506,7 @@ class OnlineExaminationController extends Controller
     return Response::json($data);
   }
 
-  public function resume_exam(Request $request,$slug,$id)
+  public function resume_exam(Request $request,$slug,$id, $custom_param = null)
   {
     $this->route_exam = url()->previous();
     $student_id = Auth::user()->id;
@@ -507,7 +520,7 @@ class OnlineExaminationController extends Controller
     // ActivityLog::create_activity_log('update', 'Assign Exam Student', '-100');                                            
     if(Auth::user()->user_type == 's')
     {
-      $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id], $exam_details->exam_type)->first();
+      $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id], $exam_details->exam_type, $custom_param)->first();
     }
     else
     {
@@ -537,12 +550,13 @@ class OnlineExaminationController extends Controller
       'require_attendance_in_centre' => $current_exam->require_attendance_in_centre,
       'is_proctoring_exam' => $current_exam->is_proctoring_exam,
       'has_manual_submit' => $current_exam->has_manual_submit,
-      'exam_lesson_plan_id' => $current_exam->exam_lesson_plan_id
+      'exam_lesson_plan_id' => $current_exam->exam_lesson_plan_id,
+      'custom_param'      => $custom_param
     ]);
     return redirect()->route('myexams.start');
   }
 
-  public function reattempt_exam(Request $request,$slug,$id)
+  public function reattempt_exam(Request $request,$slug,$id,$custom_param = null)
   {
     $this->route_exam = url()->previous();
     $student_id = Auth::user()->id;
@@ -558,14 +572,14 @@ class OnlineExaminationController extends Controller
     if(Auth::user()->user_type == 's')
     {
       $this->reinitialize_exam($client_id, $student_id, $examination_id);
-      $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id], $exam_details->exam_type)->first();
+      $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id], $exam_details->exam_type,$custom_param)->first();
     }
     else
     {
       if(permissionCheck(['exam_setup','All Permission']))
       {
         $this->reinitialize_exam($client_id, $student_id, $examination_id);
-        $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id], $exam_details->exam_type)->first();
+        $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id], $exam_details->exam_type, $custom_param)->first();
       }
     }
     if(!$current_exam) {
@@ -588,7 +602,8 @@ class OnlineExaminationController extends Controller
       'route_exam'   => $this->route_exam,
       'require_attendance_in_centre' => $current_exam->require_attendance_in_centre,
       'is_proctoring_exam' => $current_exam->is_proctoring_exam,
-      'has_manual_submit' => $current_exam->has_manual_submit
+      'has_manual_submit' => $current_exam->has_manual_submit,
+      'custom_param' => $custom_param
     ]);
     StudentExaminationModel::init_student_exam($student_id,$examination_id);
     // ActivityLog::create_activity_log('create', 'Student Exam', '-100');                                            
