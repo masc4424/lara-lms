@@ -415,9 +415,13 @@ class StudentController extends Controller
             ];
 
             // API call to sync user data to central domain start
-            $response = User::syncUser($insertData); 
-            if ($response) {
-              User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
+            $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
+
+            if ($syncSetting) {
+              $response = User::syncUser($insertData); 
+              if ($response) {
+                User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
+              }
             }
             // API call to sync user data to central domain end
 
@@ -737,10 +741,14 @@ class StudentController extends Controller
             // API call to sync user data to central domain start
             $insertData['user_type'] = 's';
 
-            $response = User::syncUser($insertData);
+            $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
 
-            if ($response) {
-              User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
+            if ($syncSetting) {
+              $response = User::syncUser($insertData);
+
+              if ($response) {
+                User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
+              }
             }
             // API call to sync user data to central domain end
 

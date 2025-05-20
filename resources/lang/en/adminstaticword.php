@@ -1532,6 +1532,7 @@ return [
 
     'student_profile_data' => 'Student Profile Data',
     'ShowFilesstudent_profile_data' => 'Show Files Student Profile Data',
+    'SyncCentraldomain' => 'Sync Central domain',
     'gender' => 'Gender',
     'ShowFilesgender' => 'Show Files Gender',
     'course_master_bulk_data_modify' => 'Course Master Bulk Data Modify',

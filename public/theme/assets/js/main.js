@@ -1234,7 +1234,7 @@ function loadDatePicker()
         wrap: true,
         enable: [
           {
-            from: "01-01-1980",
+            from: "01-01-1940",
             to: "today" // 7 days from now
           }
         ],
