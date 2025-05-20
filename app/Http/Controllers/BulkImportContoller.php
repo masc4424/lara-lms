@@ -3406,6 +3406,12 @@ class BulkImportContoller extends Controller
         else if($slug == 'term_type'){
           $this->data['title'] = 'Term Type Configuration';
         }
+        else if($slug == 'programs_bulk_data_modify'){
+          $this->data['title'] = 'Programs Bulk Data Modify Configuration';
+        }
+        else if($slug == 'course_master_bulk_data_modify'){
+          $this->data['title'] = 'Course Master Bulk Data Modify Configuration';
+        }
         else {
           $this->data['title'] = ucfirst(trans($slug)) . ' Configuration';
         }
@@ -3476,6 +3482,19 @@ class BulkImportContoller extends Controller
             'c5' => 'Duration',
             'c6' => 'Description',
             'c7' => 'Department'
+          );
+      }
+      elseif($slug == 'programs_bulk_data_modify')
+      {
+          $field_name = array(
+            'c1' => 'Department',
+            'c2' => 'Program Name',
+            'c3' => 'Level of Study',
+            'c4' => 'Degree Type',
+            'c5' => 'Code',
+            'c6' => 'Duration',
+            'c7' => 'Description',
+            
           );
       }
       elseif($slug == 'active_course')

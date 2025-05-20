@@ -72,6 +72,7 @@
         <thead>
           <tr>
             <th></th>
+            <th>{{ __('adminstaticword.Department') }} {{ __('adminstaticword.Name') }}</th>
             <th>{{ __('adminstaticword.Name') }}</th>
             <th>{{ __('adminstaticword.Description') }}</th>
             <th>{{ __('adminstaticword.BulkActionUploadeddataError') }}</th>
