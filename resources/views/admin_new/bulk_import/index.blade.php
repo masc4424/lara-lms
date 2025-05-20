@@ -85,7 +85,9 @@
             <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','gender')}}" data-title="Bulk Import - Gender"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
             @endif
 
+            @if(permissionCheck(['bulkimport_bulk_data_modify']))
             <button type="button" class="btn btn-label-dribbble btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','gender_bulk_data_modify')}}" data-title="Bulk Import - Gender bulkimport data modify"><i class="ti ti-download ti-sm"></i> Bulk data modify</button>
+            @endif
 
         {{--    @if(permissionCheck(['bulkimport_view_data']))
             <a href="{{route('bulkimport.showimportfiles','gender')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
@@ -152,7 +154,9 @@
               <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','examination')}}" data-title="Bulk Import - Examination"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
             @endif
 
+            @if(permissionCheck(['bulkimport_bulk_data_modify']))
               <button type="button" class="btn btn-label-dribbble btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','examination_bulk_data_modify')}}" data-title="Bulk Import - Examination bulkimport data modify"><i class="ti ti-download ti-sm"></i> Bulk data modify</button>
+            @endif
 
             @if(permissionCheck(['bulkimport_view_data']))          
               <button
@@ -212,7 +216,9 @@
               <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','question_difficulty')}}" data-title="Bulk Import - Question Difficulty"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
             @endif
 
+            @if(permissionCheck(['bulkimport_bulk_data_modify']))
               <button type="button" class="btn btn-label-dribbble btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','question_difficulty_bulk_data_modify')}}" data-title="Bulk Import - Question Difficulty bulkimport data modify"><i class="ti ti-download ti-sm"></i> Bulk data modify</button>
+            @endif
 
             @if(permissionCheck(['bulkimport_view_data']))          
               <button
@@ -272,7 +278,9 @@
               <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','question_categories')}}" data-title="Bulk Import - Question Categories"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
             @endif
 
+            @if(permissionCheck(['bulkimport_bulk_data_modify']))
               <button type="button" class="btn btn-label-dribbble btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','question_categories_bulk_data_modify')}}" data-title="Bulk Import - Question Categories bulkimport data modify"><i class="ti ti-download ti-sm"></i> Bulk data modify</button>
+            @endif
 
             @if(permissionCheck(['bulkimport_view_data']))          
               <button
@@ -332,8 +340,10 @@
               <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','grading_scheme')}}" data-title="Bulk Import - Grading Scheme"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
             @endif
 
+            @if(permissionCheck(['bulkimport_bulk_data_modify']))
               <button type="button" class="btn btn-label-dribbble btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','grading_scheme_bulk_data_modify')}}" data-title="Bulk Import - Grading Scheme bulkimport data modify"><i class="ti ti-download ti-sm"></i> Bulk data modify</button>
-
+            @endif
+            
             @if(permissionCheck(['bulkimport_view_data']))          
               <button
                 type="button"
@@ -391,7 +401,9 @@
               <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','course_type')}}" data-title="Bulk Import - Course Type"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
             @endif
 
+            @if(permissionCheck(['bulkimport_bulk_data_modify']))
               <button type="button" class="btn btn-label-dribbble btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','course_type_bulk_data_modify')}}" data-title="Bulk Import - Course Type bulkimport data modify"><i class="ti ti-download ti-sm"></i> Bulk data modify</button>
+            @endif
 
             @if(permissionCheck(['bulkimport_view_data']))          
               <button
@@ -451,7 +463,9 @@
               <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','degree_type')}}" data-title="Bulk Import - Degree Type"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
             @endif
 
+            @if(permissionCheck(['bulkimport_bulk_data_modify']))
               <button type="button" class="btn btn-label-dribbble btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','degree_type_bulk_data_modify')}}" data-title="Bulk Import - Degree Type bulkimport data modify"><i class="ti ti-download ti-sm"></i> Bulk data modify</button>
+            @endif
 
             @if(permissionCheck(['bulkimport_view_data']))          
               <button
@@ -510,7 +524,9 @@
               <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','course_category')}}" data-title="Bulk Import - Course Category"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
             @endif
 
+            @if(permissionCheck(['bulkimport_bulk_data_modify']))
               <button type="button" class="btn btn-label-dribbble btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','course_category_bulk_data_modify')}}" data-title="Bulk Import - Course Category bulkimport data modify"><i class="ti ti-download ti-sm"></i> Bulk data modify</button>
+            @endif
 
             @if(permissionCheck(['bulkimport_view_data']))          
               <button
@@ -569,7 +585,9 @@
               <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','award')}}" data-title="Bulk Import - Level of study"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
             @endif
 
+            @if(permissionCheck(['bulkimport_bulk_data_modify']))
               <button type="button" class="btn btn-label-dribbble btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','award_bulk_data_modify')}}" data-title="Bulk Import - Level of study bulkimport data modify"><i class="ti ti-download ti-sm"></i> Bulk data modify</button>
+            @endif
 
             @if(permissionCheck(['bulkimport_view_data']))          
               <button
@@ -628,7 +646,9 @@
               <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','semester_nature')}}" data-title="Bulk Import - Term Nature"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
             @endif
 
+            @if(permissionCheck(['bulkimport_bulk_data_modify']))
               <button type="button" class="btn btn-label-dribbble btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','semester_nature_bulk_data_modify')}}" data-title="Bulk Import - Term Nature bulkimport data modify"><i class="ti ti-download ti-sm"></i> Bulk data modify</button>
+            @endif
 
             @if(permissionCheck(['bulkimport_view_data']))          
               <button
@@ -687,7 +707,9 @@
               <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','holiday_type')}}" data-title="Bulk Import - Holiday Type"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
             @endif
 
+            @if(permissionCheck(['bulkimport_bulk_data_modify']))
               <button type="button" class="btn btn-label-dribbble btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','holiday_type_bulk_data_modify')}}" data-title="Bulk Import - Holiday Type bulkimport data modify"><i class="ti ti-download ti-sm"></i> Bulk data modify</button>
+            @endif
 
             @if(permissionCheck(['bulkimport_view_data']))          
               <button
@@ -747,7 +769,9 @@
               <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','routine_categories')}}" data-title="Bulk Import - Routine Categories"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
             @endif
 
+            @if(permissionCheck(['bulkimport_bulk_data_modify']))
               <button type="button" class="btn btn-label-dribbble btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','routine_categories_bulk_data_modify')}}" data-title="Bulk Import - Routine Categories bulkimport data modify"><i class="ti ti-download ti-sm"></i> Bulk data modify</button>
+            @endif
 
             @if(permissionCheck(['bulkimport_view_data']))          
               <button
@@ -805,7 +829,9 @@
               <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','camera')}}" data-title="Bulk Import - Camera"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
             @endif
 
+            @if(permissionCheck(['bulkimport_bulk_data_modify']))
               <button type="button" class="btn btn-label-dribbble btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','camera_bulk_data_modify')}}" data-title="Bulk Import - Camera bulkimport data modify"><i class="ti ti-download ti-sm"></i> Bulk data modify</button>
+            @endif
 
             @if(permissionCheck(['bulkimport_view_data']))          
               <button
@@ -843,7 +869,9 @@
               <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','question_type')}}" data-title="Bulk Import - Question Type"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
             @endif
 
+            @if(permissionCheck(['bulkimport_bulk_data_modify']))
               <button type="button" class="btn btn-label-dribbble btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','question_type_bulk_data_modify')}}" data-title="Bulk Import - Question Type bulkimport data modify"><i class="ti ti-download ti-sm"></i> Bulk data modify</button>
+            @endif
 
             @if(permissionCheck(['bulkimport_view_data']))          
               <button
@@ -881,7 +909,9 @@
               <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','rfid')}}" data-title="Bulk Import - RFID"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
             @endif
 
+            @if(permissionCheck(['bulkimport_bulk_data_modify']))
               <button type="button" class="btn btn-label-dribbble btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','rfid_bulk_data_modify')}}" data-title="Bulk Import - RFID bulkimport data modify"><i class="ti ti-download ti-sm"></i> Bulk data modify</button>
+            @endif
 
             @if(permissionCheck(['bulkimport_view_data']))          
               <button
@@ -919,7 +949,9 @@
               <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','section')}}" data-title="Bulk Import - Section"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
             @endif
 
+            @if(permissionCheck(['bulkimport_bulk_data_modify']))
               <button type="button" class="btn btn-label-dribbble btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','section_bulk_data_modify')}}" data-title="Bulk Import - Section bulkimport data modify"><i class="ti ti-download ti-sm"></i> Bulk data modify</button>
+            @endif
 
             @if(permissionCheck(['bulkimport_view_data']))          
               <button
@@ -957,7 +989,9 @@
               <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','term_type')}}" data-title="Bulk Import - Term Type"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
             @endif
 
+            @if(permissionCheck(['bulkimport_bulk_data_modify']))
               <button type="button" class="btn btn-label-dribbble btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','term_type_bulk_data_modify')}}" data-title="Bulk Import - Term Type bulkimport data modify"><i class="ti ti-download ti-sm"></i> Bulk data modify</button>
+            @endif
 
             @if(permissionCheck(['bulkimport_view_data']))          
               <button
@@ -1035,7 +1069,9 @@
             <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','staff')}}" data-title="Bulk Import - Staff"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
             @endif
 
-            <button type="button" class="btn btn-label-dribbble btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','staff_bulk_data_modify')}}" data-title="Bulk Import - Staff bulkimport data modify"><i class="ti ti-download ti-sm"></i> Bulk data modify</button>
+            @if(permissionCheck(['bulkimport_bulk_data_modify']))
+              <button type="button" class="btn btn-label-dribbble btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','staff_bulk_data_modify')}}" data-title="Bulk Import - Staff bulkimport data modify"><i class="ti ti-download ti-sm"></i> Bulk data modify</button>
+            @endif
 
             @if(permissionCheck(['bulkimport_view_data']))
             <button
@@ -1078,7 +1114,9 @@
             @endif
 
 
+            @if(permissionCheck(['bulkimport_bulk_data_modify']))
             <button type="button" class="btn btn-label-dribbble btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','teacher_bulk_data_modify')}}" data-title="Bulk Import - Teacher bulk data modify"><i class="ti ti-download ti-sm"></i> Bulk data modify</button>
+            @endif
 
             @if(permissionCheck(['bulkimport_view_data']))
         {{--    <a href="{{route('bulkimport.showimportfiles','teacher')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>!--}}
@@ -1132,7 +1170,9 @@
             <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','student')}}" data-title="Bulk Import - Student"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
             @endif
 
+            @if(permissionCheck(['bulkimport_bulk_data_modify']))
             <button type="button" class="btn btn-label-dribbble btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','student_bulk_data_modify')}}" data-title="Bulk Import - Student bulkimport data modify"><i class="ti ti-download ti-sm"></i> Bulk data modify</button>
+            @endif
 
             @if(permissionCheck(['bulkimport_view_data']))
 
@@ -1275,8 +1315,9 @@
             <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','program')}}" data-title="Bulk Import - Programs"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
             @endif
 
+            @if(permissionCheck(['bulkimport_bulk_data_modify']))
             <button type="button" class="btn btn-label-dribbble btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','programs_bulk_data_modify')}}" data-title="Bulk Import - Programs bulkimport data modify"><i class="ti ti-download ti-sm"></i> Bulk data modify</button>
-
+            @endif
         {{--    @if(permissionCheck(['bulkimport_view_data']))
             <a href="{{route('bulkimport.showimportfiles','program')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
             @endif
@@ -1349,8 +1390,9 @@
             <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','course_master')}}" data-title="Bulk Import - Course Master"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
             @endif
 
+            @if(permissionCheck(['bulkimport_bulk_data_modify']))
             <button type="button" class="btn btn-label-dribbble btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','course_master_bulk_data_modify')}}" data-title="Bulk Import - Course master bulkimport data modify"><i class="ti ti-download ti-sm"></i> Bulk data modify</button>
-
+            @endif
      {{--       @if(permissionCheck(['bulkimport_view_data']))
 
             <a href="{{route('bulkimport.showimportfiles','course_master')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
