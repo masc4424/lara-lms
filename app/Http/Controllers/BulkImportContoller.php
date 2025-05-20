@@ -3304,6 +3304,13 @@ class BulkImportContoller extends Controller
           'c2' => 'Erp Id'
         );
       }
+      elseif(($slug == 'routine_categories_bulk_data_modify'))
+      {
+        $field_name = array(
+          'c1' => 'Name',
+          'c2' => 'Erp Id'
+        );
+      }
       elseif(($slug == 'camera'))
       {
         $field_name = array(
@@ -3856,6 +3863,13 @@ class BulkImportContoller extends Controller
         $field_name = array(
           'c1' => 'Name',
           'c2' => 'Erp Id',
+        );
+      }
+      elseif(($slug == 'routine_categories_bulk_data_modify'))
+      {
+        $field_name = array(
+          'c1' => 'Name',
+          'c2' => 'Erp Id'
         );
       }
       elseif(($slug == 'camera'))
