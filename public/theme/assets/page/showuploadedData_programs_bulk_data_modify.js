@@ -6,8 +6,9 @@ $(function () {
       var config = {
         url: ajaxUrl,
         columns: [  
-          {data: 'bulk_import_details_id', width: '4%'},        
-          {data: 'c1', name: 'c1', width: '13%'},
+          {data: 'bulk_import_details_id', width: '4%'},
+          {data: 'c1', name: 'c1', width: '13%'},      
+          {data: 'c2', name: 'c2', width: '13%'},
           {data: 'c7',  name: 'c7', width: '13%'},
           {data: 'errors',  name: 'errors', width: '12%', className: "text-center"},
           {data: 'action', name: 'action', width: '11%', orderable: false, searchable: false, className: "text-center"}
