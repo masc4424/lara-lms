@@ -363,6 +363,18 @@ public function settings(Request $request, $id)
             
             DB::commit();
             DB::select('CALL prepare_exam_through_course_survey(?,?)', [$course_survey_headerModel->course_survey_header_id,0]);
+            $examination = DB::table('adm_tran_examination')
+                    ->where('course_survey_id', $course_survey_headerModel->course_survey_id)
+                    ->orderBy('created_at', 'desc')
+                    ->first();
+
+                
+            $examination_id = $examination ? $examination->examination_id : null;
+            // dd($examination_id);
+            
+            $sp2Result = DB::select('CALL exam_paper_alocation_exam_id(?)', [$examination_id]);
+            
+             
             
             return redirect()->route('teacher.course.index')
                 ->with('success', 'Survey settings saved successfully!');

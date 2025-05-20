@@ -1667,7 +1667,10 @@ class ExamSetupController extends Controller
 
         if($insertId||$is_delete)
         {
-
+          if(!$is_delete) {  
+            DB::statement("CALL exam_paper_alocation_exam_id(?)", [$examination_id]);
+          }
+          
 
          
           DB::commit();

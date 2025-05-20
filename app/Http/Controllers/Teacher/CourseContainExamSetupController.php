@@ -3099,6 +3099,8 @@ class CourseContainExamSetupController extends Controller
 
 
           $exam_course_exam = DB::select('call cour_exam_examascontain('.$examination_id.','.$cid.','.$lid.','.Auth::User()->id.')');
+          DB::select('CALL exam_paper_alocation_exam_id(?)', [$examination_id]);
+          
 
           // Date will be update from SP //
           /*$updateDate = DB::table('adm_tran_examination as ate')
@@ -4046,6 +4048,7 @@ class CourseContainExamSetupController extends Controller
 
   public function reAllocateStudentExam(Request $request, $examination_id, $cid, $lid){ //  Quiz & Assignment
     $exam_course_exam = DB::select('call cour_exam_examascontain('.$examination_id.','.$cid.','.$lid.','.Auth::User()->id.')');
+    DB::select('CALL exam_paper_alocation_exam_id(?)', [$examination_id]);
     Session::flash('success',"Student Assigned Successfully");
     return redirect()->back();
   }

@@ -2827,7 +2827,7 @@ class CourseContainExamSetupController extends Controller
    /*End teacher Assign*/
   public function assignQuestionSelection(Request $request, $examination_id = null, $cid=null, $lid = null, $examination_configuration_details_id=null, $type=null)
   {
-    //dd($type);
+    //dd(123);
     $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->find($examination_id);
     $examination_configuration_id = $this->data['per_info']->examination_configuration_id;
 
@@ -3225,6 +3225,9 @@ class CourseContainExamSetupController extends Controller
 
 
           $exam_course_exam = DB::select('call cour_exam_examascontain('.$examination_id.','.$cid.','.$lid.','.Auth::User()->id.')');
+          
+          DB::select('CALL exam_paper_alocation_exam_id(?)', [$examination_id]);
+
 
           // Date will be update from SP //
           /*$updateDate = DB::table('adm_tran_examination as ate')
@@ -3266,7 +3269,7 @@ class CourseContainExamSetupController extends Controller
       }
       catch(\Throwable  $e){ 
 
-      	//dd($e);
+      	dd($e);
         DB::rollback(); 
 
 
@@ -4129,6 +4132,7 @@ class CourseContainExamSetupController extends Controller
 
   public function reAllocateStudentExam(Request $request, $examination_id, $cid, $lid){ //  Quiz & Assignment
     $exam_course_exam = DB::select('call cour_exam_examascontain('.$examination_id.','.$cid.','.$lid.','.Auth::User()->id.')');
+    DB::select('CALL exam_paper_alocation_exam_id(?)', [$examination_id]);
     Session::flash('success',"Student Assigned Successfully");
     return redirect()->back();
   }
