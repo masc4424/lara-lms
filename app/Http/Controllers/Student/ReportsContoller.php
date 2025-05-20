@@ -54,8 +54,8 @@ class ReportsContoller extends Controller
                     'Assessment'
                 )
             ) AS exam_type,
-            c.start_time,
-            c.end_at,
+            NULL AS start_time,
+            NULL AS end_at,
             c.name,
             ec.exam_review_by_student,
             if(ec.schedule_type='nt','No timer',if(ec.schedule_type='npt' ,'No Pause Time','Pause Time')) as schedule_type,

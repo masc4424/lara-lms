@@ -33,7 +33,7 @@
 <div class="row">
   <div class="d-flex justify-content-between">
     <h4 class="card-header">
-      <a href="{{route('grading-certificate.marksheet.new_marksheet')}}">
+      <a href="javascript:history.back();">
         <i class="ti ti-arrow-left text-muted"></i>
       </a>
       {{ __('adminstaticword.View') }} {{ __('adminstaticword.SemesterGradeCard') }}

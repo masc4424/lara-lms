@@ -39,7 +39,11 @@
               @endif
           </div>  
           <div class="d-flex mt-4 justify-content-center">
-            @php $exam_status = getexaminationState($course_structure_content_session->media_content); @endphp
+            @php 
+            //dd($course_structure_content_session->media_content);
+            $exam_status = getexaminationState($course_structure_content_session->media_content,Auth::User()->id,$course_structure_content_session_id); 
+            //dd($exam_status);
+            @endphp
             @if(isset($exam_status) && $exam_status)
               @if($exam_status->exam_scheduled_status=='completed')
 
@@ -61,6 +65,12 @@
               @endif
             @endif
             </div>
+          @elseif($course_structure_content_session->code=='survey')
+              <div class="d-flex mt-5 justify-content-center">
+                <a href="{{ route('survey.survey_view_response', ['id' => $course_structure_content_session->media_content, 'cid' => $course, 'sid' => $course_structure_content_session->course_structure_id]) }}" class="btn btn-label-primary btn-sm me-1 d-inline-flex px-4 waves-effect">
+                  <i class="ti ti-hand-move ti-sm me-1"></i> View response
+                </a>
+              </div>
           @elseif($course_structure_content_session->code=='link')
             @php $embeddedURL = \App\Helpers\CourseStructureHelper::getYoutubeEmbedUrl($course_structure_content_session->media_content); @endphp
             <div class="mt-4 mb-2 float-end">

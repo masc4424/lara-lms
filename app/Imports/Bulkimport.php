@@ -22,7 +22,7 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
 
         if($per_info->module_name == 'staff')
         {
-
+            // dd($row);
             return new Bulkimportdetail([
                 'bulk_import_header_id'=>$bulk_import_header_id,
                 'c1' => trim($row['first_name']),
@@ -35,7 +35,31 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
                 
                 'c8' => trim($row['role']),
                 'c9' => trim($row['employee_id']),
-                'c10' => trim($row['account'])
+                'c10' => trim($row['account']),
+                'c11' => trim($row['erp_id']),
+                //'rand_upload_lock'=> rand()
+                // Add more columns as needed
+            ]);
+
+        }
+        else if($per_info->module_name == 'staff_bulk_data_modify')
+        {
+            // dd($row);
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['user_id']),
+                'c2' => trim($row['first_name']),
+                'c3' => trim($row['middle_name']),
+                'c4' => trim($row['last_name']),
+                'c5' => trim($row['gender']),
+                'c6' => trim($row['email']),
+                'c7' => trim($row['mobile']),
+                'c8' => is_numeric($row['date_of_birth_dd_mm_yyyy']) ? date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['date_of_birth_dd_mm_yyyy']),'Y-m-d') : ($row['date_of_birth_dd_mm_yyyy'] ? Carbon::createFromFormat('d-m-Y',trim($row['date_of_birth_dd_mm_yyyy']))->format('Y-m-d') : ''),
+                
+                'c9' => trim($row['role']),
+                'c10' => trim($row['employee_id']),
+                'c11' => trim($row['account']),
+                'c12' => trim($row['erp_id']),
                 //'rand_upload_lock'=> rand()
                 // Add more columns as needed
             ]);
@@ -56,10 +80,33 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
             'c8' => trim($row['employee_id']),
             'c9' => trim($row['role']),
             'c10' => trim($row['account']),
+            'c11' => trim($row['erp_id']),
             //'rand_upload_lock'=> rand()
             // Add more columns as needed
             ]);
 
+
+        }
+        else if($per_info->module_name == 'teacher_bulk_data_modify')
+        {
+            // dd($row);
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['user_id']),
+                'c2' => trim($row['first_name']),
+                'c3' => trim($row['middle_name']),
+                'c4' => trim($row['last_name']),
+                'c5' => trim($row['gender']),
+                'c6' => trim($row['email']),
+                'c7' => trim($row['mobile']),
+                'c8' => is_numeric($row['date_of_birth_dd_mm_yyyy']) ? date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['date_of_birth_dd_mm_yyyy']),'Y-m-d') : ($row['date_of_birth_dd_mm_yyyy'] ? Carbon::createFromFormat('d-m-Y',trim($row['date_of_birth_dd_mm_yyyy']))->format('Y-m-d') : ''),
+                'c9' => trim($row['employee_id']),
+                'c10' => trim($row['role']),
+                'c11' => trim($row['account']),
+                'c12' => trim($row['erp_id']),
+                //'rand_upload_lock'=> rand()
+                // Add more columns as needed
+            ]);
 
         }
 
@@ -80,10 +127,36 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
             'c10' => trim($row['semester']),
             'c11' => trim($row['section']),
             'c12'=> trim($row['identification_number']),
+            'c13'=> trim($row['erp_id']),
             //'rand_upload_lock'=> rand()
             // Add more columns as needed
             ]);
 
+
+        }
+
+        else if($per_info->module_name == 'student_bulk_data_modify')
+        {
+            // dd($row);
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['user_id']),
+                'c2' => trim($row['first_name']),
+                'c3' => trim($row['middle_name']),
+                'c4' => trim($row['last_name']),
+                'c5' => trim($row['gender']),
+                'c6' => trim($row['email']),
+                'c7' => trim($row['mobile']),
+                'c8' => is_numeric($row['date_of_birth_dd_mm_yyyy']) ? date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['date_of_birth_dd_mm_yyyy']),'Y-m-d') : ($row['date_of_birth_dd_mm_yyyy'] ? Carbon::createFromFormat('d-m-Y',trim($row['date_of_birth_dd_mm_yyyy']))->format('Y-m-d') : ''),
+                'c9' => trim($row['program']),
+                'c10' => trim($row['admission_term']),
+                'c11' => trim($row['semester']),
+                'c12' => trim($row['section']),
+                'c13'=> trim($row['identification_number']),
+                'c14' => trim($row['erp_id']),
+                //'rand_upload_lock'=> rand()
+                // Add more columns as needed
+            ]);
 
         }
 
@@ -103,6 +176,7 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
 
             'c6' => trim($row['description']),
             'c7' => trim($row['department']),
+            'c8' => trim($row['erp_id']),
             
             //'rand_upload_lock'=> rand()
             // Add more columns as needed
@@ -110,9 +184,121 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
 
 
         }
+        else if($per_info->module_name == 'gender')
+        {
+            
+            return new Bulkimportdetail([
+            'bulk_import_header_id'=>$bulk_import_header_id,
+            'c1' => trim($row['name']),
+            'c2' => trim($row['erp_id'])
+            ]);
 
 
-
+        }
+        else if($per_info->module_name == 'examination')
+        {  
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['name']),
+                'c2' => trim($row['erp_id'])
+            ]);
+        }
+        else if($per_info->module_name == 'question_difficulty')
+        {  
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['name']),
+                'c2' => trim($row['erp_id'])
+            ]);
+        }
+        else if($per_info->module_name == 'question_categories')
+        {  
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['name']),
+                'c2' => trim($row['erp_id'])
+            ]);
+        }
+        else if($per_info->module_name == 'grading_scheme')
+        {  
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['name']),
+                'c2' => trim($row['erp_id'])
+            ]);
+        }
+        else if($per_info->module_name == 'course_type')
+        {  
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['name']),
+                'c2' => trim($row['erp_id'])
+            ]);
+        }
+        else if($per_info->module_name == 'degree_type')
+        {  
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['name']),
+                'c2' => trim($row['erp_id'])
+            ]);
+        }
+        else if($per_info->module_name == 'course_category')
+        {  
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['name']),
+                'c2' => trim($row['erp_id'])
+            ]);
+        }
+        else if($per_info->module_name == 'award')
+        {  
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['name']),
+                'c2' => trim($row['erp_id'])
+            ]);
+        }
+        else if($per_info->module_name == 'semester_nature')
+        {  
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['name']),
+                'c2' => trim($row['erp_id'])
+            ]);
+        }
+        else if($per_info->module_name == 'holiday_type')
+        {  
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['name']),
+                'c2' => trim($row['erp_id'])
+            ]);
+        }
+        else if($per_info->module_name == 'routine_categories')
+        {  
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['name']),
+                'c2' => trim($row['erp_id'])
+            ]);
+        }
+        else if($per_info->module_name == 'camera')
+        {  
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['name']),
+                'c2' => trim($row['erp_id'])
+            ]);
+        }
+        else if($per_info->module_name == 'rfid')
+        {
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['name']),
+                'c2' => trim($row['erp_id'])
+            ]);
+        }
         else if($per_info->module_name == 'course_master')
         {
 
@@ -133,7 +319,8 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
             'c9' => trim($row['t']),
             'c10' => trim($row['p']),
             'c11' => trim($row['account']),
-            'c12' => trim($row['department'])
+            'c12' => trim($row['department']),
+            'c13' => trim($row['erp_id'])
             
             //'rand_upload_lock'=> rand()
             // Add more columns as needed
@@ -222,6 +409,7 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
 
                 'c10' => trim($row['question_type']),
                 'c11' => trim($row['marks']),
+                'c12' => trim($row['erp_id']),
 
 
                 ]);
@@ -246,6 +434,7 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
 
                 'c10' => trim($row['question_type']),
                 'c11' => trim($row['marks']),
+                'c12' => trim($row['erp_id']),
 
 
                 ]);
@@ -266,6 +455,7 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
 
                 'c10' => trim($row['question_type']),
                 'c11' => trim($row['marks']),
+                'c12' => trim($row['erp_id']),
 
 
                 ]);
@@ -280,6 +470,7 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
 
                 'c10' => trim($row['question_type']),
                 'c11' => trim($row['marks']),
+                'c12' => trim($row['erp_id']),
 
 
                 ]);
@@ -297,6 +488,7 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
                 'c2' => trim($row['answer']),
                 'c10' => trim($row['question_type']),
                 'c11' => trim($row['marks']),
+                'c12' => trim($row['erp_id']),
 
 
                 ]);
@@ -316,6 +508,7 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
 
                 'c10' => trim($row['question_type']),
                 'c11' => trim($row['marks']),
+                'c12' => trim($row['erp_id']),
 
 
                 ]);
@@ -561,7 +754,237 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
 
 
         }
+        else if($per_info->module_name == 'course_master_bulk_data_modify')
+        {
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,                
+                'c1' => trim($row['course_title']),
+                'c2' => trim($row['course_code']),
+                'c3' => trim($row['course_credits']),
+                'c4' => trim($row['template']),
+                'c5' => trim($row['level_of_study']),
+                'c6' => trim($row['course_type']),                
+                'c7' => trim($row['is_elective_course']),
+                'c8' => trim($row['l']),
+                'c9' => trim($row['t']),
+                'c10' => trim($row['p']),
+                'c11' => trim($row['account']),
+                'c12' => trim($row['department']),
+                'c13' => trim($row['erp_id']),
+                'c14' => trim($row['course_master_id'])
+            ]);
 
+        }
+        else if($per_info->module_name == 'programs_bulk_data_modify')
+        {
+
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,                
+                'c1' => trim($row['department']),
+                'c2' => trim($row['program_name']),
+                'c3' => trim($row['level_of_study']),
+                'c4' => trim($row['degree_type']),
+                'c5' => trim($row['code']),
+                'c6' => trim($row['duration']),
+                'c7' => trim($row['description']), 
+                'c8' => trim($row['erp_id']),
+                'c9' => trim($row['program_id']),
+            ]);
+
+        }
+        else if($per_info->module_name == 'gender_bulk_data_modify')
+        {
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['name']),
+                'c2' => trim($row['erp_id']),
+                'c3' => trim($row['gender_id']),
+            ]);
+        }
+        else if($per_info->module_name == 'examination_bulk_data_modify')
+        {
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['name']),
+                'c2' => trim($row['erp_id']),
+                'c3' => trim($row['examination_id']),
+
+            ]);
+        }
+        else if($per_info->module_name == 'question_difficulty_bulk_data_modify')
+        {
+            // dd($row);
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['name']),
+                'c2' => trim($row['erp_id']),
+                'c3' => trim($row['question_difficulty_id']),
+            ]);
+        }
+        else if($per_info->module_name == 'question_categories_bulk_data_modify')
+        {
+            // dd($row);
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['name']),
+                'c2' => trim($row['erp_id']),
+                'c3' => trim($row['question_categories_id']),
+            ]);
+        }
+        else if($per_info->module_name == 'grading_scheme_bulk_data_modify')
+        {
+            // dd($row);
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['result_formate_header_id']),
+                'c2' => trim($row['name']),
+                'c3' => trim($row['erp_id'])
+            ]);
+        }
+        else if($per_info->module_name == 'course_type_bulk_data_modify')
+        {
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['course_type_id']),
+                'c2' => trim($row['name']),
+                'c3' => trim($row['erp_id'])
+            ]);
+        }
+        else if($per_info->module_name == 'degree_type_bulk_data_modify')
+        {
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['degree_type_id']),
+                'c2' => trim($row['name']),
+                'c3' => trim($row['erp_id'])
+            ]);
+        }
+        else if($per_info->module_name == 'course_category_bulk_data_modify')
+        {
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['course_category_id']),
+                'c2' => trim($row['name']),
+                'c3' => trim($row['erp_id'])
+            ]);
+        }
+        else if($per_info->module_name == 'award_bulk_data_modify')
+        {
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['award_id']),
+                'c2' => trim($row['name']),
+                'c3' => trim($row['erp_id'])
+            ]);
+        }
+        else if($per_info->module_name == 'semester_nature_bulk_data_modify')
+        {
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['semester_nature_id']),
+                'c2' => trim($row['name']),
+                'c3' => trim($row['erp_id'])
+            ]);
+        }
+        else if($per_info->module_name == 'holiday_type_bulk_data_modify')
+        {
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['holy_type_id']),
+                'c2' => trim($row['name']),
+                'c3' => trim($row['erp_id'])
+            ]);
+        }
+        else if($per_info->module_name == 'routine_categories_bulk_data_modify')
+        {
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['category_id']),
+                'c2' => trim($row['name']),
+                'c3' => trim($row['erp_id'])
+            ]);
+        }
+        else if($per_info->module_name == 'camera_bulk_data_modify')
+        {
+            // dd($row);
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['camera_id']),
+                'c2' => trim($row['name']),
+                'c3' => trim($row['erp_id'])
+            ]);
+        }
+        else if($per_info->module_name == 'rfid_bulk_data_modify')
+        {
+            // dd($row);
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['result_formate_header_id']),
+                'c2' => trim($row['name']),
+                'c3' => trim($row['erp_id'])
+            ]);
+        }
+        else if($per_info->module_name == 'question_type')
+        {
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['name']),
+                'c2' => trim($row['question_type_group']),
+                'c3' => trim($row['is_numeric_or_single_word']),
+                'c4' => trim($row['erp_id'])
+            ]);
+        }
+        else if($per_info->module_name == 'question_type_bulk_data_modify')
+        {
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['question_type_id']),
+                'c2' => trim($row['name']),
+                'c3' => trim($row['question_type_group']),
+                'c4' => trim($row['description']),
+                'c5' => trim($row['hint_text']),
+                'c6' => trim($row['is_numeric_or_single_word']),
+                'c7' => trim($row['erp_id'])
+            ]);
+        }
+        else if($per_info->module_name == 'section')
+        {
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['name']),
+                'c2' => trim($row['account']),
+                'c3' => trim($row['erp_id'])
+            ]);
+        }
+        else if($per_info->module_name == 'section_bulk_data_modify')
+        {
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['section_id']),
+                'c2' => trim($row['name']),
+                'c3' => trim($row['account']),
+                'c4' => trim($row['erp_id'])
+            ]);
+        }
+        else if($per_info->module_name == 'term_type')
+        {
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['name']),
+                'c2' => trim($row['term_category_nature']),
+                'c3' => trim($row['erp_id'])
+            ]);
+        }
+        else if($per_info->module_name == 'term_type_bulk_data_modify')
+        {
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['semester_type_id']),
+                'c2' => trim($row['name']),
+                'c3' => trim($row['term_category_nature']),
+                'c4' => trim($row['erp_id'])
+            ]);
+        }
     }
 
    // To handle the multiple sheets

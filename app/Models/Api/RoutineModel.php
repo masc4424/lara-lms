@@ -362,6 +362,17 @@ class RoutineModel extends Model
                         ->leftJoin('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
                         ->leftJoin('adm_tran_assign_exam_teacher as aet', 'aet.examination_id', '=', 'e.examination_id')
                         ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id','e.examination_id')
+                        ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+
+                          $join->on('elps.examination_id', '=', 'aes.examination_id')
+                  
+                               ->orOn('elps.course_structure_content_session_id', '=', 'aes.course_structure_content_session_id')
+                  
+                               ->orOn('elps.routine_lesson_plan_session_id', '=', 'aes.routine_lesson_plan_session_id')
+                  
+                               ->orOn('elps.course_survey_header_id', '=', 'aes.course_survey_header_id');
+                  
+                        })
                         ->leftJoin('users as u', 'u.id', '=', 'aet.teacher_id')
                         ->where('e.client_id',$client_id)
                         ->where('aes.student_id',$user_id)
@@ -378,8 +389,8 @@ class RoutineModel extends Model
                           e.name as eventName,
                           IF(e.exam_method = 'on', 'Online', 'Offline') as eventMode,
                           '#28c76f' as eventColor,
-                          CONCAT(DATE_FORMAT(e.start_time, '%Y-%m-%d'), 'T', TIME_FORMAT(e.start_time, '%H:%i:%s')) as startDate,
-                          CONCAT(DATE_FORMAT(e.end_at, '%Y-%m-%d'), 'T', TIME_FORMAT(e.end_at, '%H:%i:%s')) as endDate,
+                          CONCAT(DATE_FORMAT(elps.start_time, '%Y-%m-%d'), 'T', TIME_FORMAT(elps.start_time, '%H:%i:%s')) as startDate,
+                          CONCAT(DATE_FORMAT(elps.end_time, '%Y-%m-%d'), 'T', TIME_FORMAT(elps.end_time, '%H:%i:%s')) as endDate,
                           NULL as location,
                           NULL as description,
                           NULL as isConducted,
@@ -436,6 +447,17 @@ class RoutineModel extends Model
                         ->leftJoin('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
                         ->leftJoin('adm_tran_assign_exam_teacher as aet', 'aet.examination_id', '=', 'e.examination_id')
                         ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id','e.examination_id')
+                        ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+
+                          $join->on('elps.examination_id', '=', 'aes.examination_id')
+                  
+                               ->orOn('elps.course_structure_content_session_id', '=', 'aes.course_structure_content_session_id')
+                  
+                               ->orOn('elps.routine_lesson_plan_session_id', '=', 'aes.routine_lesson_plan_session_id')
+                  
+                               ->orOn('elps.course_survey_header_id', '=', 'aes.course_survey_header_id');
+                  
+                      })
                         ->leftJoin('users as u', 'u.id', '=', 'aet.teacher_id')
                         ->where('e.client_id',$client_id)
                         ->where('aet.teacher_id',$user_id)
@@ -449,8 +471,8 @@ class RoutineModel extends Model
                           e.name as eventName,
                           IF(e.exam_method = 'on', 'Online', 'Offline') as eventMode,
                           '#28c76f' as eventColor,
-                          CONCAT(DATE_FORMAT(e.start_time, '%Y-%m-%d'), 'T', TIME_FORMAT(e.start_time, '%H:%i:%s')) as startDate,
-                          CONCAT(DATE_FORMAT(e.end_at, '%Y-%m-%d'), 'T', TIME_FORMAT(e.end_at, '%H:%i:%s')) as endDate,
+                          CONCAT(DATE_FORMAT(elps.start_time, '%Y-%m-%d'), 'T', TIME_FORMAT(elps.start_time, '%H:%i:%s')) as startDate,
+                          CONCAT(DATE_FORMAT(elps.end_time, '%Y-%m-%d'), 'T', TIME_FORMAT(elps.end_time, '%H:%i:%s')) as endDate,
                           NULL as location,
                           NULL as description,
                           NULL as isConducted,

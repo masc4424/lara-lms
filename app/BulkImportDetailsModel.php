@@ -59,8 +59,7 @@ class BulkImportDetailsModel extends Model
             else if($slug=='course_master')
             {
                 $columns = Schema::getColumnListing('adm_mst_courses');
-            } 
-
+            }
             else
             {
                

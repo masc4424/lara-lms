@@ -2,7 +2,7 @@
   <h5 id="offcanvasEndLabel" class="offcanvas-title">All Questions</h5>
   <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
 </div>
-<p class="mb-0 px-4 text-muted">Assessment name here</p>
+<p class="mb-0 px-4 text-muted">{{ $assessment_name }}</p>
 <div class="offcanvas-body mx-0 flex-grow-0"> 
     <div class="card-datatable table-responsive">
       <div class="accordion" id="questionAnalysisSideModal">

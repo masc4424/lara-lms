@@ -4,7 +4,7 @@
   <a href="{{ route('development_mode.api_configuration') }}">Api Configuration</a> 
 </li>
 <li class="breadcrumb-item">
-  <a href="{{ route('development_mode.viewLogdata',[$breadcrumbs->module_name,$breadcrumbs->bulk_import_header_id]) }}">{{$parent_title}}</a>
+  <a href="{{ route('development_mode.viewLogdata',[$breadcrumbs->module_name,$breadcrumbs->api_import_header_id]) }}">{{$parent_title}}</a>
 </li>
 @endsection
 @section('title', $title)
@@ -74,11 +74,11 @@
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Gender') }}  {{-- <span class="text-danger">*</span> !--}}</label>
-                <select id="c4" name="c4" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}" required>
+                <select id="c10" name="c10" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}" required>
                   <option value="">{{ __('adminstaticword.Select') }}</option>
-                  @php $selected_gender = isset($row->c4) ? $row->c4 : old('gender'); @endphp
+                  @php $selected_gender = isset($row->c10) ? $row->c10 : old('gender'); @endphp
                   @foreach(GenderHelper::get() as  $gender)
-                  <option value="{{$gender->name}}" {{($selected_gender==$gender->name) ? 'selected="selected"' : ''}}>{{$gender->name}}</option>
+                  <option value="{{$gender->erp_id}}" {{($selected_gender==$gender->erp_id) ? 'selected="selected"' : ''}}>{{$gender->name}}</option>
                   @endforeach
                 </select>
               </div>
@@ -86,7 +86,7 @@
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Email') }}  {{-- <span class="text-danger">*</span> !--}}</label>
-                <input type="email" id="c5" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Email') }}" name="c5" maxlength="64" @if(!empty($row->c5)) value="{{$row->c5}}" @else value="{{old('c5')}}" @endif required  />
+                <input type="email" id="c4" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Email') }}" name="c4" maxlength="64" @if(!empty($row->c4)) value="{{$row->c4}}" @else value="{{old('c4')}}" @endif required  />
               </div>
             </div>
             <div class="col-md-4">
@@ -105,9 +105,11 @@
               </div>
             </div>
          
+            
+          {{--  
             <div class="col-md-4">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }}  {{-- <span class="text-danger">*</span> !--}}</label>
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }}  </label>
                 <select id="c8" name="c8" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}" required>
                   <option value="">{{ __('adminstaticword.Select') }}</option>
                   @php $selected_program = isset($row->c8) ? $row->c8 : old('program'); @endphp
@@ -120,7 +122,7 @@
 
             <div class="col-md-4">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Term') }}  {{-- <span class="text-danger">*</span> !--}}</label>
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Term') }}  </label>
                 <select id="c9" name="c9" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}" required>
                   <option value="">{{ __('adminstaticword.Select') }}</option>
                   @php $selected_term = isset($row->c9) ? $row->c9 : old('term'); @endphp
@@ -133,7 +135,7 @@
 
             <div class="col-md-4">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Semester') }}  {{-- <span class="text-danger">*</span> !--}}</label>
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Semester') }}  </label>
                 <select id="c10" name="c10" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}" required>
                   <option value="">{{ __('adminstaticword.Select') }}</option>
                   @php $selected_semester = isset($row->c10) ? $row->c10 : old('semester'); @endphp
@@ -146,7 +148,7 @@
 
             <div class="col-md-4">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Section') }}  {{-- <span class="text-danger">*</span> !--}}</label>
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Section') }}  </label>
                 <select id="c11" name="c11" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}" required>
                   <option value="">{{ __('adminstaticword.Select') }}</option>
                   @php $selected_section = isset($row->c11) ? $row->c11 : old('section'); @endphp
@@ -156,6 +158,10 @@
                 </select>
               </div>
             </div>
+
+          --}}
+
+            
 
 
             

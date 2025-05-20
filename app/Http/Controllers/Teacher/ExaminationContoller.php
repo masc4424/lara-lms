@@ -119,21 +119,20 @@ class ExaminationContoller extends Controller
       ec.examination_configuration_id,
       adm_tran_examination.examination_id,
       `adm_tran_examination`.`name`,
-      adm_tran_examination.start_time AS schedule,
+      elps.start_time AS schedule,
+      elps.examination_lesson_plan_schedule_id,
       CASE 
       when t_s_status._status='n' THEN 'n'
       when t_s_status._status='c' THEN 'c'
       ELSE 'p' END AS is_active,
       ROUND(SUM(ec.total_marks)) AS marks,
-      IFNULL(ec.duration,TIMESTAMPDIFF(minute, adm_tran_examination.start_time, adm_tran_examination.end_at)) as duration
+      IFNULL(ec.duration,TIMESTAMPDIFF(minute, elps.start_time, elps.end_time)) as duration
       FROM
           `adm_tran_examination`
       JOIN adm_mst_examination_configuration AS ec
       ON
           ec.examination_configuration_id = adm_tran_examination.exam_configuration_id
-      JOIN adm_mst_examination_configuration_details AS ecd
-      ON
-          ecd.examination_configuration_id = ec.examination_configuration_id
+      
       JOIN adm_tran_assign_exam_teacher AS et
       ON
           et.examination_id = adm_tran_examination.examination_id AND et.teacher_id = ".Auth::User()->id."
@@ -149,14 +148,23 @@ class ExaminationContoller extends Controller
           ) AS t_s_status
       ON
           t_s_status.examination_id = adm_tran_examination.examination_id
-      WHERE adm_tran_examination.exam_type = 'e'
-      GROUP BY
-          adm_tran_examination.examination_id;
 
+      JOIN adm_tran_examination_lesson_plan_schedule AS elps
+            ON (
+                elps.routine_lesson_plan_session_id = et.routine_lesson_plan_session_id
+                OR elps.course_structure_content_session_id = et.course_structure_content_session_id
+                OR elps.examination_id = adm_tran_examination.examination_id
+            )
+           
+
+      WHERE adm_tran_examination.exam_type = 'e'
+     
               
       ");
               
       $examinations = collect($rawExaminations);
+
+      //dd($examinations);
 
       if($request->exam_name) {
         $search = strtolower($request->exam_name);
@@ -193,7 +201,7 @@ class ExaminationContoller extends Controller
         {
           if (permissionCheck(['teacher_examinaton_list_resume_button','All Permission'])) {
 
-            $btn = '<a href="'.route('teacher.checkIndividualPaper',['e',$row->examination_id]).'">
+            $btn = '<a href="'.route('teacher.checkIndividualPaper',['e',$row->examination_id, $row->examination_lesson_plan_schedule_id]).'">
 
             <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Check Now</button>
 
@@ -205,7 +213,7 @@ class ExaminationContoller extends Controller
         {
           if (permissionCheck(['teacher_examinaton_list_checknow_button','All Permission'])) {
 
-            $btn .= '<a href="'.route('teacher.checkIndividualPaper',['e',$row->examination_id]).'">
+            $btn .= '<a href="'.route('teacher.checkIndividualPaper',['e',$row->examination_id,$row->examination_lesson_plan_schedule_id]).'">
 
             <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Check Now</button>
 
@@ -216,7 +224,7 @@ class ExaminationContoller extends Controller
         {
           if (permissionCheck(['teacher_examinaton_list_viewresult_button','All Permission'])) {
 
-            $btn .= '<a href="'.route('teacher.checkIndividualPaper',['e',$row->examination_id]).'">
+            $btn .= '<a href="'.route('teacher.checkIndividualPaper',['e',$row->examination_id,$row->examination_lesson_plan_schedule_id]).'">
 
             <button type="button" class="btn btn-info btn-sm waves-effect waves-light">View Result</button>
 
@@ -522,8 +530,8 @@ class ExaminationContoller extends Controller
           ->selectRaw("
               e.examination_id,
               e.name,
-              e.start_time,
-              e.end_at,
+              elps.start_time,
+              elps.end_time,
               e.status,
               e.result_publish_type,
               e.result_process_status,
@@ -536,6 +544,17 @@ class ExaminationContoller extends Controller
           ->join('adm_tran_assign_exam_teacher as aet', 'aet.examination_id', '=', 'e.examination_id')
           ->join('users', 'users.id', '=', 'aet.teacher_id')
           ->leftJoin('adm_tran_assign_exam_student as aes', 'aes.examination_id', '=', 'e.examination_id')
+          ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+
+            $join->on('elps.examination_id', '=', 'aes.examination_id')
+    
+                 ->orOn('elps.course_structure_content_session_id', '=', 'aes.course_structure_content_session_id')
+    
+                 ->orOn('elps.routine_lesson_plan_session_id', '=', 'aes.routine_lesson_plan_session_id')
+    
+                 ->orOn('elps.course_survey_header_id', '=', 'aes.course_survey_header_id');
+    
+         })
           ->leftJoin('adm_tran_assign_exam_teacher_student as aets', 'aets.assign_exam_student_id', '=', 'aes.assign_exam_student_id') 
           ->where('aet.teacher_id', '=', Auth::User()->id)
           ->where('e.client_id', '=', Auth::User()->client_id)
@@ -578,13 +597,16 @@ class ExaminationContoller extends Controller
       FROM
           adm_tran_assign_exam_teacher_student AS tc_al
           JOIN adm_tran_assign_exam_student as aes on aes.assign_exam_student_id = tc_al.assign_exam_student_id
+          INNER JOIN adm_tran_examination_lesson_plan_schedule as elps on (elps.examination_id = aes.examination_id or elps.course_structure_content_session_id = aes.course_structure_content_session_id or  elps.routine_lesson_plan_session_id = aes.routine_lesson_plan_session_id
+          or elps.course_survey_header_id = aes.course_survey_header_id)  
+
           JOIN users as u on u.id = aes.student_id
       JOIN(
           SELECT
               ec.examination_configuration_id,
               adm_tran_examination.examination_id,
               `adm_tran_examination`.`name`,
-              adm_tran_examination.start_time AS SCHEDULE,
+              elps.start_time AS SCHEDULE,
               SUM(ec.total_marks) AS marks,
               SUM(ec.duration) AS duration
           FROM
@@ -864,12 +886,12 @@ class ExaminationContoller extends Controller
     return \Response::json(['countExaminationPaperCheck'=>$countExaminationPaperCheck, 'countStudentExamGiven' => $countStudentExamGiven]);
   }
 
-  public function result_process(Request $request,$examination_id)
+  public function result_process(Request $request,$examination_id,$examination_lesson_plan_schedule_id = null)
   {
     if($request->ajax()) {
       DB::beginTransaction();
 			try {
-        ExaminationResultDetailsModel::prepare_exam_result($examination_id);
+        ExaminationResultDetailsModel::prepare_exam_result($examination_id,$examination_lesson_plan_schedule_id);
         return \Response::json(['status' => 'true', 'success'=> 'Examination Result', 'success_details'=> 'Result has been published successfully']);
 			}   
 			catch(Exception $e) {   

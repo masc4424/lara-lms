@@ -38,7 +38,7 @@
 
 
 <form action="{{route('development_mode.individualData')}}">
-<input type="hidden" name="bulk_import_header_id" value="{{ $bulk_import_header_id }}">
+<input type="hidden" name="api_import_header_id" value="{{ $api_import_header_id }}">
 <input type="hidden" name="slug" value="{{ $title }}">
   <div class="card">
 
@@ -86,6 +86,6 @@ var page = "{{ $title }}",
    
     
 </script>
-<script src='{{asset(theme."assets/page/uploaded_data_log.js")}}'></script>
+<script src='{{asset(theme."assets/page/api_uploaded_data_log.js")}}'></script>
 
 @endsection

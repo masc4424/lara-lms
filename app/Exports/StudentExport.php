@@ -123,7 +123,8 @@ class StudentExport implements FromCollection,WithHeadings,WithEvents
             'Admission Term',
             'Semester',
             'Section',
-            'Identification Number'
+            'Identification Number',
+            'Erp Id'
         ];
     }
 
