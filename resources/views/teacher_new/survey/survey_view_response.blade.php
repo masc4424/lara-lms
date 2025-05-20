@@ -113,24 +113,24 @@
             <h4 class="mb-0">Exit survey</h4>
         </span>
         <span class="">
-            @if(permissionCheck(['teacher_view_exit_survey_response','All Permission'])) 
+            @if(permissionCheck(['teacher_view_course_content_survey_response','All Permission'])) 
               <a href="javascript:void(0)" id="toggleViewBtn" class="bg-label-success p-2 rounded-2 me-3" onclick="toggleView('view')">
                   <i class="ti ti-hand-move me-1"></i><small>View Responses</small>
               </a>
             @endif
-            @if(permissionCheck(['teacher_hide_exit_survey_response','All Permission'])) 
+            @if(permissionCheck(['teacher_hide_course_content_survey_response','All Permission'])) 
               <a href="javascript:void(0)" id="toggleHideBtn" class="bg-label-danger p-2 rounded-2 me-3" onclick="toggleView('hide')">
                   <i class="ti ti-eye-off me-1"></i><small>Hide Responses</small>
               </a>
             @endif
             @if($isDownloadAllowed)
-              @if(permissionCheck(['teacher_view_exit_survey_download_response','All Permission'])) 
+              @if(permissionCheck(['teacher_download_course_content_survey_response','All Permission'])) 
                 <a href="javascript:void(0)" id="survey_result_show" class="bg-label-primary p-2 rounded-2 me-3">
                     <i class="ti ti-download me-1"></i><small>Download</small>
                 </a>
               @endif
             @endif
-            @if(permissionCheck(['teacher_create_exit_survey','All Permission'])) 
+            @if(permissionCheck(['teacher_course_content_survey_create','All Permission'])) 
               <a href="{{ route('teacher.survey.survey_create', [$cid, $sid]) }}" class="bg-label-primary p-2 rounded-2">
                   <i class="ti ti-pencil me-1"></i><small>Edit</small>
               </a>

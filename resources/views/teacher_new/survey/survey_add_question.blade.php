@@ -25,15 +25,19 @@
 <div class="mb-3">
     <span class="text-body d-flex justify-content-between">
         <span class="d-flex gap-3">
-            <a href="{{ route('teacher.survey.survey_create', [$cid, $sid]) }}">
-                <img src="{{ asset('images/discussion/arrow-left.svg') }}" alt="arrow" class="me-1">
-            </a>
+            @if(permissionCheck(['teacher_course_content_survey_create','All Permission']))
+                <a href="{{ route('teacher.survey.survey_create', [$cid, $sid]) }}">
+                    <img src="{{ asset('images/discussion/arrow-left.svg') }}" alt="arrow" class="me-1">
+                </a>
+            @endif
             <h4 class="mb-0">Exit survey</h4>
         </span>
         <span class="mt-3">
-        <a href="{{ route('teacher.survey.survey_preview', ['id' => $course_survey_headerModel->course_survey_header_id, 'cid' => $cid, 'sid' => $sid]) }}" class="bg-label-primary p-2 rounded-2">
-            <i class="ti ti-eyeglass-2 me-1"></i><small>Switch to preview</small>
-        </a>
+            @if(permissionCheck(['teacher_course_content_survey_preview','All Permission']))
+                <a href="{{ route('teacher.survey.survey_preview', ['id' => $course_survey_headerModel->course_survey_header_id, 'cid' => $cid, 'sid' => $sid]) }}" class="bg-label-primary p-2 rounded-2">
+                    <i class="ti ti-eyeglass-2 me-1"></i><small>Switch to preview</small>
+                </a>
+            @endif
 
         </span>
         
@@ -177,7 +181,9 @@
         </div>
     </div>
     <div class="d-flex justify-content-end mt-4">
-        <a href="{{ route('teacher.survey.survey_create', [$cid, $sid]) }}" type="button" class="btn btn-outline-primary me-2">Cancel</a>
+        @if(permissionCheck(['teacher_course_content_survey_create','All Permission']))
+            <a href="{{ route('teacher.survey.survey_create', [$cid, $sid]) }}" type="button" class="btn btn-outline-primary me-2">Cancel</a>
+        @endif
         <button type="submit" class="btn btn-primary">Proceed</button>
     </div>
 </form>

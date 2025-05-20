@@ -33,14 +33,14 @@
         </span>
         <span class="mt-2">
             @if(count($questions) > 0)
-                @if(permissionCheck(['teacher_view_exit_survey_response','All Permission']))
+                @if(permissionCheck(['teacher_view_course_content_survey_response','All Permission']))
                     <a href="{{ route('teacher.survey.survey_view_response', [$course_survey_headerModel->course_survey_header_id, $cid, $sid]) }}" class="bg-label-success p-2 rounded-2 me-3">
                         <i class="ti ti-hand-move me-1"></i><small>View Responses</small>
                     </a>
                 @endif
             @endif
             @if(isset($survey) && isset($survey->course_survey_id))
-                @if(permissionCheck(['teacher_exit_survey_preview','All Permission']))
+                @if(permissionCheck(['teacher_course_content_survey_create','All Permission']))
                     <a href="{{ route('teacher.survey.survey_add_question', [$course_survey_headerModel->course_survey_header_id, $cid, $sid]) }}" class="bg-label-primary p-2 rounded-2">
                         <i class="ti ti-notes me-1"></i><small>Switch to survey</small>
                     </a>

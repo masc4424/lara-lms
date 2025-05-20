@@ -114,21 +114,31 @@
         </span>
         <span class="">
            
+            @if(permissionCheck(['view_course_content_survey_response','All Permission']))
               <a href="javascript:void(0)" id="toggleViewBtn" class="bg-label-success p-2 rounded-2 me-3" onclick="toggleView('view')">
                   <i class="ti ti-hand-move me-1"></i><small>View Responses</small>
               </a>
+            @endif
           
+            @if(permissionCheck(['hide_course_content_survey_response','All Permission']))
               <a href="javascript:void(0)" id="toggleHideBtn" class="bg-label-danger p-2 rounded-2 me-3" onclick="toggleView('hide')">
                   <i class="ti ti-eye-off me-1"></i><small>Hide Responses</small>
               </a>
+            @endif
+
             @if($isDownloadAllowed)
+              @if(permissionCheck(['download_course_content_survey_response','All Permission']))
                 <a href="javascript:void(0)" id="survey_result_show" class="bg-label-primary p-2 rounded-2 me-3">
                     <i class="ti ti-download me-1"></i><small>Download</small>
                 </a>
+              @endif
             @endif
+
+            @if(permissionCheck(['course_content_survey_create','All Permission']))
               <a href="{{ route('survey.survey_create', [$cid, $sid]) }}" class="bg-label-primary p-2 rounded-2">
                   <i class="ti ti-pencil me-1"></i><small>Edit</small>
               </a>
+            @endif
         </span>
     </span>  
    {{-- <p class="px-4 ms-3">{{ $course->title }}   &bull;  
