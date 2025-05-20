@@ -1605,4 +1605,5 @@ return [
     'teacher_bulk_data_modify' => 'Teacher Bulk Data Modify',
     'ShowFilesgender_bulk_data_modify' => 'Show Files Gender Bulk Data Modify',
     'Rfid_bulk_data_modify' => 'RFID Bulk Data Modify',
+    'ShowFilesquestion_categories' => 'Show Files Question Categories',
 ];

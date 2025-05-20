@@ -6175,8 +6175,8 @@ class BulkImportContoller extends Controller
         DB::beginTransaction();
         try {
           $input = $request->all();
+          $insertData['c1'] = $request->c1;
           $insertData['c2'] = $request->c2;
-          $insertData['c3'] = $request->c3;
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
@@ -6186,7 +6186,7 @@ class BulkImportContoller extends Controller
           {
             DB::commit();
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Examination')]));
-            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c2]));
+            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1]));
             $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
             return redirect()->route('bulkimport.showimportdata', ['examination_bulk_data_modify', $user->bulk_import_header_id]);
           }
@@ -6246,7 +6246,7 @@ class BulkImportContoller extends Controller
         ->where('header.bulk_import_header_id',$this->data['row']->bulk_import_header_id)
         ->first();
 
-        $this->data['title'] = $this->data['row']->c2;
+        $this->data['title'] = $this->data['row']->c1;
         $this->data['parent_title'] = __('adminstaticword.Examination');
         $this->data['route_list'] = route('bulkimport.showimportdata', ['type' => 'examination_bulk_data_modify', 'id' => $this->data['row']->bulk_import_header_id]);
         $this->data['is_student'] = false;
@@ -6261,7 +6261,7 @@ class BulkImportContoller extends Controller
         $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
      
         $data = [
-          'c1' => 'required'
+          // 'c1' => 'required'
         ];
         $validator = Validator::make($request->all(),$data, []);
         if($validator->fails()) {
@@ -6365,8 +6365,8 @@ class BulkImportContoller extends Controller
         DB::beginTransaction();
         try {
           $input = $request->all();
+          $insertData['c1'] = $request->c1;
           $insertData['c2'] = $request->c2;
-          $insertData['c3'] = $request->c3;
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
@@ -6438,7 +6438,7 @@ class BulkImportContoller extends Controller
 
         $this->data['title'] = $this->data['row']->c2;
         $this->data['parent_title'] = __('adminstaticword.question_difficulty');
-        $this->data['route_list'] = route('bulkimport.showimportdata', ['type' => 'examination_bulk_data_modify', 'id' => $this->data['row']->bulk_import_header_id]);
+        $this->data['route_list'] = route('bulkimport.showimportdata', ['type' => 'question_difficulty_bulk_data_modify', 'id' => $this->data['row']->bulk_import_header_id]);
         $this->data['is_student'] = false;
         $this->data['required_role'] = false;
         return view(theme_admin.'.bulk_import.bulkEdit_question_difficulty_bulk_data_modify',$this->data);
@@ -10544,6 +10544,36 @@ class BulkImportContoller extends Controller
       {
         $this->data['title'] = __('adminstaticword.gender_bulk_data_modify');
         return view(theme_admin.'.bulk_import.log.showuploadedData_log_gender_bulk_data_modify',$this->data);
+      }
+      elseif($slug=='examination')
+      {
+        $this->data['title'] = __('adminstaticword.examination');
+        return view(theme_admin.'.bulk_import.log.showuploadedData_log_examination',$this->data);
+      }
+      elseif($slug=='examination_bulk_data_modify')
+      {
+        $this->data['title'] = __('adminstaticword.examination_bulk_data_modify');
+        return view(theme_admin.'.bulk_import.log.showuploadedData_log_examination_bulk_data_modify',$this->data);
+      }
+      elseif($slug=='question_difficulty')
+      {
+        $this->data['title'] = __('adminstaticword.question_difficulty');
+        return view(theme_admin.'.bulk_import.log.showuploadedData_log_question_difficulty',$this->data);
+      }
+      elseif($slug=='question_difficulty_bulk_data_modify')
+      {
+        $this->data['title'] = __('adminstaticword.question_difficulty_bulk_data_modify');
+        return view(theme_admin.'.bulk_import.log.showuploadedData_log_question_difficulty_bulk_data_modify',$this->data);
+      }
+      elseif($slug=='question_categories')
+      {
+        $this->data['title'] = __('adminstaticword.question_categories');
+        return view(theme_admin.'.bulk_import.log.showuploadedData_log_question_categories',$this->data);
+      }
+      elseif($slug=='question_categories_bulk_data_modify')
+      {
+        $this->data['title'] = __('adminstaticword.question_difficulty_bulk_data_modify');
+        return view(theme_admin.'.bulk_import.log.showuploadedData_log_question_categories_bulk_data_modify',$this->data);
       }
       elseif($slug=='rfid')
       {

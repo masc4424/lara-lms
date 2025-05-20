@@ -46,9 +46,9 @@ class ExaminationBulkDataModifyExport implements FromCollection, WithHeadings, W
       $formatted = [];
       foreach ($this->examinationname as $row){
         $formatted[] = [
-            $row->examination_name_id ?? '',
             $row->name ?? '',
             $row->erp_id ?? '',
+            $row->examination_name_id ?? '',
         ];
       }
 
@@ -58,9 +58,9 @@ class ExaminationBulkDataModifyExport implements FromCollection, WithHeadings, W
     public function headings(): array
     {
         return [
-            'Examination Id',
             'Name',
             'Erp Id',
+            'Examination Id',
         ];
     }
 

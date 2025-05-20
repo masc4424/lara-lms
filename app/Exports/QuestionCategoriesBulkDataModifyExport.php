@@ -46,9 +46,9 @@ class QuestionCategoriesBulkDataModifyExport implements FromCollection, WithHead
       $formatted = [];
       foreach ($this->questioncategories as $row){
         $formatted[] = [
-            $row->question_categories_id ?? '',
             $row->name ?? '',
             $row->erp_id ?? '',
+            $row->question_categories_id ?? '',
         ];
       }
 
@@ -58,9 +58,9 @@ class QuestionCategoriesBulkDataModifyExport implements FromCollection, WithHead
     public function headings(): array
     {
         return [
-            'Question Categories Id',
             'Name',
             'Erp Id',
+            'Question Categories Id',
         ];
     }
 

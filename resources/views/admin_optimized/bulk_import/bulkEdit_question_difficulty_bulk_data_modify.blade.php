@@ -51,14 +51,14 @@
             <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">Name</label>
-                <input type="text" id="c2" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Name" name="c2"  maxlength="32" @if(!empty($row->c2)) value="{{$row->c2}}" @else value="{{old('c2')}}" @endif />
+                <input type="text" id="c1" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Name" name="c1"  maxlength="32" @if(!empty($row->c1)) value="{{$row->c1}}" @else value="{{old('c1')}}" @endif />
               </div>
             </div>
 
             <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">Erp ID</label>
-                <input type="text" id="c3" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Erp ID" name="c3"  maxlength="32" @if(!empty($row->c3)) value="{{$row->c3}}" @else value="{{old('c3')}}" @endif />
+                <input type="text" id="c2" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Erp ID" name="c2"  maxlength="32" @if(!empty($row->c2)) value="{{$row->c2}}" @else value="{{old('c2')}}" @endif />
               </div>
             </div>         
           </div>

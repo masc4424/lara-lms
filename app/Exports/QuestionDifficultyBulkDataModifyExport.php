@@ -46,9 +46,9 @@ class QuestionDifficultyBulkDataModifyExport implements FromCollection, WithHead
       $formatted = [];
       foreach ($this->questiondifficulty as $row){
         $formatted[] = [
-            $row->question_difficulty_id ?? '',
             $row->name ?? '',
             $row->erp_id ?? '',
+            $row->question_difficulty_id ?? '',
         ];
       }
 
@@ -58,9 +58,9 @@ class QuestionDifficultyBulkDataModifyExport implements FromCollection, WithHead
     public function headings(): array
     {
         return [
-            'Question Difficulty Id',
             'Name',
             'Erp Id',
+            'Question Difficulty Id',
         ];
     }
 
