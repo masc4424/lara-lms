@@ -80,167 +80,169 @@
             @endif
           </div>
           @elseif($course_structure_content_session->code=='link')
-              @php $embeddedURL = \App\Helpers\CourseStructureHelper::getYoutubeEmbedUrl($course_structure_content_session->media_content); @endphp
-              <div class="mt-4 mb-2 float-end">
-                <a class="btn btn-label-primary" href="{!!$course_structure_content_session->media_content!!}" target="_blank">Open URL <i class="ti ti-arrow-up-right"></i></a>
-              </div>
-              <div class="clearfix"></div>
-              <div class="card academy-content shadow-none border p-1">
-                @if($embeddedURL)
-                <iframe width="100%" height="380px" src="{{$embeddedURL}}"></iframe>
-                @else
-                <iframe width="100%" height="480px" src="{!!$course_structure_content_session->media_content!!}"></iframe>
-                @endif
-              </div>
-              @elseif($course_structure_content_session->code=='survey')
-                @php
-                  $course_survey_header = \App\Models\CourseSurveyHeaderModel::where('course_survey_header_id', $course_structure_content_session->media_content)
-                    ->first();
+            @php $embeddedURL = \App\Helpers\CourseStructureHelper::getYoutubeEmbedUrl($course_structure_content_session->media_content); @endphp
+            <div class="mt-4 mb-2 float-end">
+              <a class="btn btn-label-primary" href="{!!$course_structure_content_session->media_content!!}" target="_blank">Open URL <i class="ti ti-arrow-up-right"></i></a>
+            </div>
+            <div class="clearfix"></div>
+            <div class="card academy-content shadow-none border p-1">
+              @if($embeddedURL)
+              <iframe width="100%" height="380px" src="{{$embeddedURL}}"></iframe>
+              @else
+              <iframe width="100%" height="480px" src="{!!$course_structure_content_session->media_content!!}"></iframe>
+              @endif
+            </div>
+          @elseif($course_structure_content_session->code=='survey')
+            @if(permissionCheck(['student_course_content_survey','All Permission']))  
+              @php
+                $course_survey_header = \App\Models\CourseSurveyHeaderModel::where('course_survey_header_id', $course_structure_content_session->media_content)
+                  ->first();
+                
+                if ($course_survey_header) {
+                  $survey_exam = \App\Models\SurveyExam::where('course_survey_id', $course_survey_header->course_survey_id)->first();
                   
-                  if ($course_survey_header) {
-                    $survey_exam = \App\Models\SurveyExam::where('course_survey_id', $course_survey_header->course_survey_id)->first();
+                  if ($survey_exam) {
+                    $examination_id = $survey_exam->examination_id;
                     
-                    if ($survey_exam) {
-                      $examination_id = $survey_exam->examination_id;
-                      
-                      $assign_exam_student = \App\AssignExamStudentModel::where('examination_id', $examination_id)
-                        ->where('student_id', Auth::user()->id)
-                        ->first();
-                      
-                      if (!$assign_exam_student) {
-                        $assign_exam_student = new \App\AssignExamStudentModel();
-                        $assign_exam_student->examination_id = $examination_id;
-                        $assign_exam_student->student_id = Auth::user()->id;
-                        $assign_exam_student->course_survey_header_id = $course_survey_header->course_survey_header_id;
-                        $assign_exam_student->save();
-                      }
-                      
-                      \App\StudentExaminationModel::init_student_exam(Auth::user()->id, $examination_id);
+                    $assign_exam_student = \App\AssignExamStudentModel::where('examination_id', $examination_id)
+                      ->where('student_id', Auth::user()->id)
+                      ->first();
+                    
+                    if (!$assign_exam_student) {
+                      $assign_exam_student = new \App\AssignExamStudentModel();
+                      $assign_exam_student->examination_id = $examination_id;
+                      $assign_exam_student->student_id = Auth::user()->id;
+                      $assign_exam_student->course_survey_header_id = $course_survey_header->course_survey_header_id;
+                      $assign_exam_student->save();
+                    }
+                    
+                    \App\StudentExaminationModel::init_student_exam(Auth::user()->id, $examination_id);
 
-                      $assign_exam_student_id = $assign_exam_student->assign_exam_student_id;
-                      
-                      $is_completed = isset($assign_exam_student->end_at);
-                      
-                      // UPDATED: Direct join to get course_survey_answer_id from the selected options
-                      $questions = \App\AssignExamStudentModel::leftJoin('adm_tran_student_examination as eq', 'eq.assign_exam_student_id', '=', 'adm_tran_assign_exam_student.assign_exam_student_id')
-                        ->leftJoin('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
-                        ->leftJoin('adm_tran_question_option as qo', 'qo.question_option_id', '=', 'eq.ans1')
-                        ->where('adm_tran_assign_exam_student.assign_exam_student_id', $assign_exam_student_id)
-                        ->select(
-                          'eq.student_examination_id',
-                          'q.question_txt',
-                          'eq.ans1',
-                          'qo.course_survey_answer_id'
-                        )
-                        ->get();
-                      
-                      $options = \App\AssignExamStudentModel::leftJoin('adm_tran_student_examination as eq', 'eq.assign_exam_student_id', '=', 'adm_tran_assign_exam_student.assign_exam_student_id')
-                        ->leftJoin('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
-                        ->leftJoin('adm_tran_question_option as qo', 'qo.question_id', '=', 'q.question_id')
-                        ->where('adm_tran_assign_exam_student.assign_exam_student_id', $assign_exam_student_id)
-                        ->select(
-                          'qo.course_survey_answer_id',
-                          'qo.option_value',
-                          'qo.option_sequence',
-                          'qo.question_option_id'
-                        )
-                        ->groupBy('qo.course_survey_answer_id')
-                        ->get();
-                      
-                      // Check for expiration
-                      $content_exam_details = \App\Models\ExamLessonPlanSchedule::where([
-                        'course_structure_content_session_id' => $course_structure_content_session->course_structure_content_session_id, 
-                        'client_id' => Auth::user()->client_id
-                      ])->first();
-                      
-                      $is_expired = false;
-                      if ($content_exam_details && $content_exam_details->end_time) {
-                        $is_expired = \Carbon\Carbon::parse($content_exam_details->end_time)->lessThanOrEqualTo(\Carbon\Carbon::now());
-                      }
+                    $assign_exam_student_id = $assign_exam_student->assign_exam_student_id;
+                    
+                    $is_completed = isset($assign_exam_student->end_at);
+                    
+                    // UPDATED: Direct join to get course_survey_answer_id from the selected options
+                    $questions = \App\AssignExamStudentModel::leftJoin('adm_tran_student_examination as eq', 'eq.assign_exam_student_id', '=', 'adm_tran_assign_exam_student.assign_exam_student_id')
+                      ->leftJoin('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
+                      ->leftJoin('adm_tran_question_option as qo', 'qo.question_option_id', '=', 'eq.ans1')
+                      ->where('adm_tran_assign_exam_student.assign_exam_student_id', $assign_exam_student_id)
+                      ->select(
+                        'eq.student_examination_id',
+                        'q.question_txt',
+                        'eq.ans1',
+                        'qo.course_survey_answer_id'
+                      )
+                      ->get();
+                    
+                    $options = \App\AssignExamStudentModel::leftJoin('adm_tran_student_examination as eq', 'eq.assign_exam_student_id', '=', 'adm_tran_assign_exam_student.assign_exam_student_id')
+                      ->leftJoin('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
+                      ->leftJoin('adm_tran_question_option as qo', 'qo.question_id', '=', 'q.question_id')
+                      ->where('adm_tran_assign_exam_student.assign_exam_student_id', $assign_exam_student_id)
+                      ->select(
+                        'qo.course_survey_answer_id',
+                        'qo.option_value',
+                        'qo.option_sequence',
+                        'qo.question_option_id'
+                      )
+                      ->groupBy('qo.course_survey_answer_id')
+                      ->get();
+                    
+                    // Check for expiration
+                    $content_exam_details = \App\Models\ExamLessonPlanSchedule::where([
+                      'course_structure_content_session_id' => $course_structure_content_session->course_structure_content_session_id, 
+                      'client_id' => Auth::user()->client_id
+                    ])->first();
+                    
+                    $is_expired = false;
+                    if ($content_exam_details && $content_exam_details->end_time) {
+                      $is_expired = \Carbon\Carbon::parse($content_exam_details->end_time)->lessThanOrEqualTo(\Carbon\Carbon::now());
                     }
                   }
-                @endphp
-                
-                @if(isset($is_completed) && $is_completed)
-                  <div class="card text-center mt-3">
-                    <div class="card-body d-flex flex-column align-items-center justify-content-center pb-2">
-                        
-                        <img src="{{ asset('images/discussion/survey_complete.svg') }}" alt="survey_complete" class="img-fluid mb-4" >
-                        <h6><img src="{{ asset('images/discussion/done.svg') }}" alt="survey_complete" class="img-fluid me-1" >Your response has been recorded on {{ date('M d, Y', strtotime($assign_exam_student->end_at)) }}</h6>
-                        <table class="table table-bordered text-center align-middle mt-4 mb-4">
-                            <thead>
-                                <tr>
-                                    <th class="text-start">QUESTION</th>
-                                    @foreach($options as $option)
-                                        <th>{{ $option->option_value }} ({{ $option->option_sequence }})</th>
-                                    @endforeach
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach($questions as $index => $question)
-                                    <tr>
-                                        <td class="text-start">{!! strip_tags($question->question_txt) !!}</td>
-                                        @foreach($options as $option)
-                                        <td>
-                                            <input type="radio"
-                                                name="answers[{{ $question->student_examination_id }}]"
-                                                value="{{ $option->course_survey_answer_id }}"
-                                                {{ $question->course_survey_answer_id == $option->course_survey_answer_id ? 'checked' : '' }}
-                                                disabled
-                                            >
-                                        </td>
-                                        @endforeach
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
+                }
+              @endphp
+              
+              @if(isset($is_completed) && $is_completed)
+                <div class="card text-center mt-3">
+                  <div class="card-body d-flex flex-column align-items-center justify-content-center pb-2">
+                      
+                      <img src="{{ asset('images/discussion/survey_complete.svg') }}" alt="survey_complete" class="img-fluid mb-4" >
+                      <h6><img src="{{ asset('images/discussion/done.svg') }}" alt="survey_complete" class="img-fluid me-1" >Your response has been recorded on {{ date('M d, Y', strtotime($assign_exam_student->end_at)) }}</h6>
+                      <table class="table table-bordered text-center align-middle mt-4 mb-4">
+                          <thead>
+                              <tr>
+                                  <th class="text-start">QUESTION</th>
+                                  @foreach($options as $option)
+                                      <th>{{ $option->option_value }} ({{ $option->option_sequence }})</th>
+                                  @endforeach
+                              </tr>
+                          </thead>
+                          <tbody>
+                              @foreach($questions as $index => $question)
+                                  <tr>
+                                      <td class="text-start">{!! strip_tags($question->question_txt) !!}</td>
+                                      @foreach($options as $option)
+                                      <td>
+                                          <input type="radio"
+                                              name="answers[{{ $question->student_examination_id }}]"
+                                              value="{{ $option->course_survey_answer_id }}"
+                                              {{ $question->course_survey_answer_id == $option->course_survey_answer_id ? 'checked' : '' }}
+                                              disabled
+                                          >
+                                      </td>
+                                      @endforeach
+                                  </tr>
+                              @endforeach
+                          </tbody>
+                      </table>
                   </div>
-                @elseif(isset($assign_exam_student_id))
-                  
-                  <form method="POST" action="{{ route('student.course.survey', [$assign_exam_student_id]) }}">
-                    @csrf
-                    <div class="card border-1 rounded-3">
-                      <table class="table text-center align-middle">
-                        <thead>
+                </div>
+              @elseif(isset($assign_exam_student_id))
+                
+                <form method="POST" action="{{ route('student.course.survey', [$assign_exam_student_id]) }}">
+                  @csrf
+                  <div class="card border-1 rounded-3">
+                    <table class="table text-center align-middle">
+                      <thead>
+                        <tr>
+                          <th class="text-start">QUESTION</th>
+                          @foreach($options as $option)
+                            <th>{{ $option->option_value }} ({{ $option->option_sequence }})</th>
+                          @endforeach
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @foreach($questions as $index => $question)
                           <tr>
-                            <th class="text-start">QUESTION</th>
+                            <td class="text-start">{!! strip_tags($question->question_txt) !!}</td>
                             @foreach($options as $option)
-                              <th>{{ $option->option_value }} ({{ $option->option_sequence }})</th>
+                              <td>
+                                <input type="radio"
+                                  name="answers[{{ $question->student_examination_id }}]"
+                                  value="{{ $option->course_survey_answer_id }}"
+                                  {{ $question->ans1 == $option->question_option_id ? 'checked' : '' }}
+                                >
+                              </td>
                             @endforeach
                           </tr>
-                        </thead>
-                        <tbody>
-                          @foreach($questions as $index => $question)
-                            <tr>
-                              <td class="text-start">{!! strip_tags($question->question_txt) !!}</td>
-                              @foreach($options as $option)
-                                <td>
-                                  <input type="radio"
-                                    name="answers[{{ $question->student_examination_id }}]"
-                                    value="{{ $option->course_survey_answer_id }}"
-                                    {{ $question->ans1 == $option->question_option_id ? 'checked' : '' }}
-                                  >
-                                </td>
-                              @endforeach
-                            </tr>
-                          @endforeach
-                        </tbody>
-                      </table>
-                    </div>
-                    @if(!$is_expired)
-                      <div class="d-flex justify-content-end mt-4">
-                        <a href="{{ route('student.course.view_content', [$course->id, $course_structure_content_session_id]) }}" type="button" class="btn btn-outline-primary me-2">Reset</a>
-                        <button type="submit" class="btn btn-primary">Save</button>
-                      </div>
-                    @endif
-                  </form>
-                @else
-                  <div class="alert alert-danger">
-                    Survey not found or not properly configured.
+                        @endforeach
+                      </tbody>
+                    </table>
                   </div>
-                @endif
+                  @if(!$is_expired)
+                    <div class="d-flex justify-content-end mt-4">
+                      <a href="{{ route('student.course.view_content', [$course->id, $course_structure_content_session_id]) }}" type="button" class="btn btn-outline-primary me-2">Reset</a>
+                      <button type="submit" class="btn btn-primary">Save</button>
+                    </div>
+                  @endif
+                </form>
+              @else
+                <div class="alert alert-danger">
+                  Survey not found or not properly configured.
+                </div>
               @endif
+            @endif
+          @endif
         @elseif(isset($course_structure_content_session->media_path) && $course_structure_content_session->media_path)
           @php
             $media_path = basename($course_structure_content_session->media_path); // To get file name

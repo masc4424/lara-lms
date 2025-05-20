@@ -13,7 +13,9 @@
         @if($media_type->code=='poll')
         <a href="{{route('teacher.poll.create',[$id,$structure->course_structure_id])}}">
         @elseif($media_type->code=='survey')
-        <a href="{{route('teacher.survey.survey_create',[$id,$structure->course_structure_id])}}">
+          @if(permissionCheck(['teacher_course_content_survey_create','All Permission']))
+            <a href="{{route('teacher.survey.survey_create',[$id,$structure->course_structure_id])}}">
+          @endif
         @else
         <a href="{{route('teacher.course_contain_exam_setup.create',[$media_type->code,$id,$structure->course_structure_id])}}">
         @endif
