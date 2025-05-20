@@ -379,6 +379,14 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 				Route::any('/running-exam','ReportsContoller@running_exam_attendance')->name('reports.attendance.running_exam');
 		});
 		*/
+		/* Question analysis Routies */
+		Route::any('/question-analysis','QuestionAnalysisController@index')->name('teacher.reports.qa.index');
+		Route::any('/question-details','QuestionAnalysisController@question_details')->name('teacher.reports.qa.question_details');
+		Route::any('/question-forms','QuestionAnalysisController@question_forms')->name('teacher.reports.qa.question_forms');
+		Route::get('/individual-questions', 'QuestionAnalysisController@getIndividualQuestionReport')->name('teacher.reports.qa.getIndividualQuestionReport');
+		Route::get('/get-chart-summary-data', 'QuestionAnalysisController@getChartSummaryData')->name('teacher.reports.qa.getChartSummaryData');
+		Route::get('/chart-data', 'QuestionAnalysisController@getChartData')->name('teacher.reports.qa.getChartData');
+		Route::get('/get-exam-by-course', 'QuestionAnalysisController@getExamByCourseandExamtype')->name('teacher.reports.qa.getExamByCourseandExamType');
 	});
 
 
