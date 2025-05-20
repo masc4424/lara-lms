@@ -264,8 +264,16 @@ class CourseMasterController extends Controller
         ->where('is_active', 'y')
         ->get();
 
-      $this->data['award_list'] = AwardModel::where('client_id', '=' ,Auth::User()->client_id)->get();
-      $this->data['templates'] = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
+      // $this->data['award_list'] = AwardModel::where('client_id', '=' ,Auth::User()->client_id)->get();
+      $this->data['award_list'] = AwardModel::where('client_id', Auth::User()->client_id)
+        ->where('is_active', 'y')
+        ->get();
+
+      // $this->data['templates'] = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
+      $this->data['templates'] = CourseTemplateHeaderModel::where('client_id', Auth::User()->client_id)
+        ->where('is_active', 'y')
+        ->get();
+
       $this->data['grading_schemes'] = ResultFormateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
       $formHtml = view(theme_admin.'.course_master.form_popup', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('course-mst.create')]);
@@ -363,9 +371,20 @@ class CourseMasterController extends Controller
 
       $this->data['departments'] = $departments ->get();
       
-      $this->data['course_type_list'] = CourseTypeModel::where('client_id', '=' ,Auth::User()->client_id)->get();
-      $this->data['award_list'] = AwardModel::where('client_id', '=' ,Auth::User()->client_id)->get();
-      $this->data['templates'] = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
+      // $this->data['course_type_list'] = CourseTypeModel::where('client_id', '=' ,Auth::User()->client_id)->get();
+      $this->data['course_type_list'] = CourseTypeModel::where('client_id', Auth::User()->client_id)
+        ->where('is_active', 'y')
+        ->get();
+      // $this->data['award_list'] = AwardModel::where('client_id', '=' ,Auth::User()->client_id)->get();
+      $this->data['award_list'] = AwardModel::where('client_id', Auth::User()->client_id)
+        ->where('is_active', 'y')
+        ->get();
+
+      // $this->data['templates'] = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
+      $this->data['templates'] = CourseTemplateHeaderModel::where('client_id', Auth::User()->client_id)
+        ->where('is_active', 'y')
+        ->get();
+
       $this->data['grading_schemes'] = ResultFormateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
       $formHtml = view(theme_admin.'.course_master.form_popup_edit', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('course-mst.edit',$id)]);
