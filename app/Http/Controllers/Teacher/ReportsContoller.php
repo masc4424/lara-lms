@@ -1441,34 +1441,39 @@ ON
 
     $this->data['running_exam_list'] = DB::Select("
 
-
     SELECT
-    es.start_time,
-    es.end_at,
-    CASE
-        WHEN NOW() BETWEEN e.start_time and e.end_at THEN 
-        if(es.start_time,
-           IF(es.end_at,'c','on_going')
-           ,'na')
-         WHEN e.end_at < NOW() THEN
-         if(es.start_time,
-           IF(es.end_at,'c','In_com')
-           ,'a'
-           )
-         ELSE
-         'N_start'
-         
-    END AS exam_status,
-    u.*
+        es.start_time,
+        es.end_at,
+        CASE
+            WHEN NOW() BETWEEN elps.start_time AND elps.end_time THEN 
+                IF(es.start_time,
+                   IF(es.end_at, 'c', 'on_going'),
+                   'na')
+            WHEN elps.end_time < NOW() THEN
+                IF(es.start_time,
+                   IF(es.end_at, 'c', 'In_com'),
+                   'a')
+            ELSE
+                'N_start'
+        END AS exam_status,
+        u.*
     FROM
         `adm_tran_assign_exam_student` AS es
-    JOIN adm_tran_examination as e on e.examination_id = es.examination_id    
+    JOIN adm_tran_examination AS e 
+        ON e.examination_id = es.examination_id
+    INNER JOIN adm_tran_examination_lesson_plan_schedule AS elps 
+        ON (
+            elps.examination_id = es.examination_id 
+            OR elps.course_structure_content_session_id = es.course_structure_content_session_id 
+            OR elps.routine_lesson_plan_session_id = es.routine_lesson_plan_session_id
+            OR elps.course_survey_header_id = es.course_survey_header_id
+        )
     JOIN users AS u
-    ON
-        es.student_id = u.id and u.user_type = 's'
+        ON es.student_id = u.id AND u.user_type = 's'
     WHERE
-        es.examination_id = ".$examination_id." ".$costom_condition
-    );
+        es.examination_id = ".$examination_id." ".$costom_condition."
+    ");
+
 
     return view(view_teacher.'.reports.attendence_exam', $this->data);
   }

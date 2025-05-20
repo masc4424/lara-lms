@@ -70,6 +70,11 @@ Route::middleware(['is_active', 'auth'])->group(function () {
       Route::prefix('contents')->group(function (){
         Route::any('/{id}','CourseContentController@content')->name('student.course.content')->where('id', '[0-9]+');
         Route::any('view/{id}/{content_session_id}','CourseContentController@view_content')->name('student.course.view_content');
+        Route::get('survey_exam/{course_id}', 'CourseContentController@survey_exam')->name('student.course.survey_exam');
+        Route::any('survey/{assign_exam_student_id}', 'CourseContentController@exit_survey')->name('student.course.exitsurvey');
+        Route::get('survey_complete/{assign_exam_student_id}', 'CourseContentController@exit_survey_complete')->name('student.course.exit_survey_complete');
+        Route::any('survey-complete/{assign_exam_student_id}', 'CourseContentController@survey')->name('student.course.survey');
+
       });
 
       Route::any('/survey_exam/{id}','ExitSurveyController@survey_exam')->name('student.course.survey_exam');

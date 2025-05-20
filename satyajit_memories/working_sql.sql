@@ -1,125 +1,245 @@
 BEGIN
- 
-DROP TEMPORARY TABLE IF EXISTS temp_op_table;
- 
-CREATE TEMPORARY TABLE temp_op_table
- 
-SELECT
- 
-    bid.bulk_import_details_id,bih.bulk_import_header_id,bih.module_name
- 
-FROM
- 
-    `adm_tran_bulk_import_details` as bid
- 
-    JOIN adm_tran_bulk_import_header as bih on bih.bulk_import_header_id = bid.bulk_import_header_id
- 
-WHERE
- 
-   CASE
- 
-    WHEN var_bulk_import_header_id = 0 THEN bid.bulk_import_details_id = var_bulk_import_details_id
- 
-    WHEN var_bulk_import_details_id = 0 THEN bid.bulk_import_header_id = var_bulk_import_header_id
- 
-    ELSE
- 
-    bid.bulk_import_header_id = var_bulk_import_header_id
- 
-    AND bid.bulk_import_details_id = var_bulk_import_details_id
- 
-    END
- 
-    ;
- 
-    
-    select module_name,bulk_import_header_id INTO @staff,@bulk_import_header_id from temp_op_table LIMIT 1;
-    
-    
-    
-    
-    UPDATE
-    adm_tran_bulk_import_details
-SET
- c1 = IF(c1 = '', NULL, c1),
-c2 = IF(c2 = '', NULL, c2),
-c3 = IF(c3 = '', NULL, c3),
-c4 = IF(c4 = '', NULL, c4),
-c5 = IF(c5 = '', NULL, c5),
-c6 = IF(c6 = '', NULL, c6),
-c7 = IF(c7 = '', NULL, c7),
-c8 = IF(c8 = '', NULL, c8),
-c9 = IF(c9 = '', NULL, c9),
-c10 = IF(c10 = '', NULL, c10),
-c11 = IF(c11 = '', NULL, c11),
-c12 = IF(c12 = '', NULL, c12),
-c13 = IF(c13 = '', NULL, c13),
-c14 = IF(c14 = '', NULL, c14),
-c15 = IF(c15 = '', NULL, c15),
-c16 = IF(c16 = '', NULL, c16),
-c17 = IF(c17 = '', NULL, c17),
-c18 = IF(c18 = '', NULL, c18),
-c19 = IF(c19 = '', NULL, c19),
-c20 = IF(c20 = '', NULL, c20),
-c21 = IF(c21 = '', NULL, c21),
-c22 = IF(c22 = '', NULL, c22),
-c23 = IF(c23 = '', NULL, c23),
-c24 = IF(c24 = '', NULL, c24),
-c25 = IF(c25 = '', NULL, c25),
-c26 = IF(c26 = '', NULL, c26),
-c27 = IF(c27 = '', NULL, c27),
-c28 = IF(c28 = '', NULL, c28),
-c29 = IF(c29 = '', NULL, c29),
-c30 = IF(c30 = '', NULL, c30),
-c31 = IF(c31 = '', NULL, c31),
-c32 = IF(c32 = '', NULL, c32),
-c33 = IF(c33 = '', NULL, c33),
-c34 = IF(c34 = '', NULL, c34),
-c35 = IF(c35 = '', NULL, c35),
-c36 = IF(c36 = '', NULL, c36),
-c37 = IF(c37 = '', NULL, c37),
-c38 = IF(c38 = '', NULL, c38),
-c39 = IF(c39 = '', NULL, c39),
-c40 = IF(c40 = '', NULL, c40),
-c41 = IF(c41 = '', NULL, c41),
-c42 = IF(c42 = '', NULL, c42),
-c43 = IF(c43 = '', NULL, c43),
-c44 = IF(c44 = '', NULL, c44),
-c45 = IF(c45 = '', NULL, c45),
-c46 = IF(c46 = '', NULL, c46),
-c47 = IF(c47 = '', NULL, c47),
-c48 = IF(c48 = '', NULL, c48),
-c49 = IF(c49 = '', NULL, c49),
-c50 = IF(c50 = '', NULL, c50),
-c51 = IF(c51 = '', NULL, c51),
-c52 = IF(c52 = '', NULL, c52),
-c53 = IF(c53 = '', NULL, c53),
-c54 = IF(c54 = '', NULL, c54),
-c55 = IF(c55 = '', NULL, c55),
-c56 = IF(c56 = '', NULL, c56),
-c57 = IF(c57 = '', NULL, c57),
-c58 = IF(c58 = '', NULL, c58),
-c59 = IF(c59 = '', NULL, c59),
-c60 = IF(c60 = '', NULL, c60),
-c61 = IF(c61 = '', NULL, c61),
-c62 = IF(c62 = '', NULL, c62),
-c63 = IF(c63 = '', NULL, c63),
-c64 = IF(c64 = '', NULL, c64),
-c65 = IF(c65 = '', NULL, c65),
-c66 = IF(c66 = '', NULL, c66),
-c67 = IF(c67 = '', NULL, c67),
-c68 = IF(c68 = '', NULL, c68),
-c69 = IF(c69 = '', NULL, c69),
-c70 = IF(c70 = '', NULL, c70)
-    
-    
-WHERE
-    `bulk_import_header_id` = @bulk_import_header_id;
- 
-DELETE t1.* FROM adm_trn_bulk_import_validation_ind_status as t1
- 
-      JOIN temp_op_table on temp_op_table.bulk_import_details_id = t1.bulk_import_details_id;
+declare var_end_date date;
+declare var_term_id int;
+declare var_client_id int;
+declare var_assign_teacher_id int;
 
+INSERT into adm_tran_course_content(media_type_id,
+media_title,
+media_content,
+created_by)
+
+select
+tn.media_type_id,
+tn.media_title,
+tn.media_content,
+tn.created_by
+
+from(
+select 
+t2.media_type_id,
+t1.media_title,
+t1.media_content,
+t1.created_by
+FROM
+(
+SELECT if(ex.exam_type='q','quiz','assignment') as media_code,
+ex.name as media_title,
+ex.examination_id as media_content,
+var_created_by as created_by
+FROM adm_tran_examination as ex WHERE ex.examination_id = var_examination_id
+) as t1 
+JOIN adm_mst_media_type as t2 ON t2.code = t1.media_code) as tn
+left join  adm_tran_course_content as cc on cc.media_content = tn.media_content
+where cc.media_content is null; 
+
+
+
+set @course_content_id = (select course_content_id from adm_tran_course_content order BY course_content_id DESC limit 1);
+
+
+insert into adm_tran_course_structure_content_session(
+    course_structure_id,
+    course_content_id,
+    term_id,
+    created_by
+)
+select
+
+tn.course_structure_id,
+tn.course_content_id,
+tn.term_id,
+tn.created_by
+
+from
+(
+select 
+var_lib_id as course_structure_id,
+@course_content_id as course_content_id,
+c.term_id as term_id,
+var_created_by as created_by
+from courses as c WHERE c.id = var_course_id) as tn
+left join adm_tran_course_structure_content_session as cscs on cscs.course_content_id = tn.course_content_id and tn.course_structure_id = cscs.course_structure_id and tn.term_id = cscs.term_id
+where cscs.course_structure_content_session_id is null;
+
+
+select 
+course_structure_content_session_id 
+into 
+@var_course_structure_content_session_id 
+from adm_tran_course_structure_content_session 
+where course_structure_id=var_lib_id
+    and course_content_id=@course_content_id;
+
+
+
+
+
+
+
+
+select end_date into var_end_date from courses as c  join adm_trn_term as tt on tt.term_id = c.term_id where c.id= var_course_id limit 1;
+
+
+update adm_tran_examination
+set 
+is_publish='on',
+is_examination_paper_generate='on',
+examination_step_complete = 'on'
+
+  where examination_id = var_examination_id;
+  
+  
+
+  select u.client_id into var_client_id from users as u   where u.id= var_created_by limit 1;
+
+
+
+INSERT into adm_tran_assign_exam_student(examination_id,
+student_id,
+client_id,
+course_structure_content_session_id,
+created_by
+)
+
+select
+
+tn.examination_id,
+tn.student_id,
+tn.client_id,
+@var_course_structure_content_session_id as course_structure_content_session_id,
+tn.created_by
+
+from(
+SELECT
+var_examination_id as examination_id,
+cs.`user_id` as student_id,
+var_client_id as client_id,
+var_created_by as created_by
+
+FROM
+`adm_tran_course_student` AS cs
+join adm_tran_course_structure as cst on cs.course_id = cst.course_id and cst.course_structure_id = var_lib_id and if(cst.section_id,cst.section_id = cs.section_id,1=1)
+WHERE cs.course_id = var_course_id) as tn 
+LEFT JOIN adm_tran_assign_exam_student as aes on aes.student_id =tn.student_id and aes.examination_id = tn.examination_id
+where aes.assign_exam_student_id is null;
+
+
+
+
+
+
+
+INSERT into adm_tran_assign_exam_teacher(
+examination_id,
+teacher_id,
+client_id,
+course_structure_content_session_id,
+created_by
+)
+
+select
+
+tn.examination_id,
+tn.user_id,
+tn.client_id,
+@var_course_structure_content_session_id as course_structure_content_session_id,
+tn.created_by 
+
+from
+(
+
+SELECT
+var_examination_id as examination_id,
+cu.user_id,
+var_client_id as client_id,
+var_created_by as created_by 
+FROM
+`adm_trn_course_user` AS cu
+join adm_tran_examination as e on 1=1
+
+
+WHERE
+cu.course_id = var_course_id
+and e.exam_type = 'a'
+and e.examination_id  = var_examination_id AND cu.user_id IS NOT NULL) as tn 
+LEFT JOIN adm_tran_assign_exam_teacher as aet on aet.teacher_id = tn.user_id and aet.examination_id = tn.examination_id
+where aet.assign_exam_teacher_id is null
+;
+
+
+
+select cu.assign_exam_teacher_id into var_assign_teacher_id from adm_tran_assign_exam_teacher as cu   where cu.examination_id = var_examination_id limit 1;
+
+
+INSERT into adm_tran_assign_exam_teacher_student(
+    examination_id,
+    assign_exam_teacher__id,
+    assign_exam_student_id,
+    client_id,
+    created_by
+
+    )
+
+select 
+
+    tn.examination_id,
+    tn.assign_exam_teacher__id,
+    tn.assign_exam_student_id,
+    tn.client_id,
+    tn.assign_exam_teacher__id as created_by
+
+from(    
+SELECT
+    var_examination_id as examination_id,
+    var_assign_teacher_id as assign_exam_teacher__id,
+    aes.assign_exam_student_id,
+    var_client_id as client_id
+
+    
+FROM
+    adm_tran_assign_exam_student AS aes
+    JOIN adm_tran_examination as e on aes.examination_id = e.examination_id AND e.exam_type = 'a'
+    
+WHERE
+    aes.examination_id =var_examination_id) as tn
+
+    LEFT JOIN adm_tran_assign_exam_teacher_student as ets on ets.examination_id = tn.examination_id 
+     and  ets.assign_exam_student_id = tn.assign_exam_student_id
+
+    where ets.assign_exam_teacher_student_id is null
+    ;
+
+/* examination_lesson_plan_schedule insert data */
+
+INSERT INTO `adm_tran_examination_lesson_plan_schedule`(
+    `examination_id`,
+    `course_structure_content_session_id`,
+    `start_time`,
+    `duration`,
+    `end_time`,
+    `created_by`,
+    `client_id`
+)
+select 
+e.examination_id,
+@var_course_structure_content_session_id as course_structure_content_session_id,
+NOW() as start_time,
+e.duration,
+var_end_date,
+var_created_by as created_by,
+var_client_id as client_id
+from
+adm_tran_examination as e
+left join adm_tran_examination_lesson_plan_schedule as elps 
+on epls.examination_id = e.examination_id
+and elps.course_structure_content_session_id = @var_course_structure_content_session_id
+ where e.examination_id = var_examination_id and epls.examination_lesson_plan_schedule_id is null;
+
+
+
+
+    
 
  
     DROP TEMPORARY TABLE IF EXISTS temp_validation;

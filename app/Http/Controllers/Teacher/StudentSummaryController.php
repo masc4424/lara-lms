@@ -19,7 +19,7 @@ use App\Models\ActivityLog;
 
 class StudentSummaryController extends Controller
 {
-  public function checkIndividualPaper(Request $request, $exam_type, $id)
+  public function checkIndividualPaper(Request $request, $exam_type, $id, $elps_id = null)
   {
     if ($request->ajax()) 
     {
@@ -37,11 +37,22 @@ class StudentSummaryController extends Controller
             $join->on('et.examination_id', '=', 'adm_tran_examination.examination_id')
                 ->where('et.teacher_id', Auth::User()->id);
         })
+        ->join('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+
+          $join->on('elps.examination_id', '=', 'et.examination_id')
+  
+               ->orOn('elps.course_structure_content_session_id', '=', 'et.course_structure_content_session_id')
+  
+               ->orOn('elps.routine_lesson_plan_session_id', '=', 'et.routine_lesson_plan_session_id');
+  
+              //  ->orOn('elps.course_survey_header_id', '=', 'et.course_survey_header_id');
+  
+        })
         ->select(
             'ec.examination_configuration_id',
             'adm_tran_examination.examination_id',
             'adm_tran_examination.name',
-            'adm_tran_examination.start_time as SCHEDULE',
+            'elps.start_time as SCHEDULE',
             'adm_tran_examination.result_process_status',
             DB::raw('ec.total_marks as marks'),
             DB::raw('SUM(ec.duration) as duration')
@@ -192,8 +203,8 @@ class StudentSummaryController extends Controller
           e.examination_id,
           e.name,
           e.exam_type,
-          e.start_time,
-          e.end_at,
+          elps.start_time,
+          elps.end_time as end_at,
           e.status,
           e.result_publish_type,
           e.result_process_status,
@@ -208,6 +219,17 @@ class StudentSummaryController extends Controller
       ->join('adm_tran_assign_exam_teacher as aet', 'aet.examination_id', '=', 'e.examination_id')
       ->join('users', 'users.id', '=', 'aet.teacher_id')
       ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id', '=', 'e.examination_id')
+      ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+
+        $join->on('elps.examination_id', '=', 'aes.examination_id')
+
+             ->orOn('elps.course_structure_content_session_id', '=', 'aes.course_structure_content_session_id')
+
+             ->orOn('elps.routine_lesson_plan_session_id', '=', 'aes.routine_lesson_plan_session_id')
+
+             ->orOn('elps.course_survey_header_id', '=', 'aes.course_survey_header_id');
+
+      })
       ->leftJoin('adm_tran_assign_exam_student as aes1', function ($join) {
         $join->on('aes1.examination_id', '=', 'e.examination_id')
             ->whereNotNull('aes1.start_time');
@@ -257,8 +279,8 @@ class StudentSummaryController extends Controller
                             e.examination_id,
                             e.name,
                             e.exam_type,
-                            e.start_time,
-                            e.end_at,
+                            elps.start_time,
+                            elps.end_time,
                             e.status,
                             e.result_publish_type,
                             e.result_process_status,
@@ -273,6 +295,17 @@ class StudentSummaryController extends Controller
                         ->join('adm_tran_assign_exam_teacher as aet', 'aet.examination_id', '=', 'e.examination_id')
                         ->join('users', 'users.id', '=', 'aet.teacher_id')
                         ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id', '=', 'e.examination_id')
+                        ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+
+                          $join->on('elps.examination_id', '=', 'aes.examination_id')
+                  
+                               ->orOn('elps.course_structure_content_session_id', '=', 'aes.course_structure_content_session_id')
+                  
+                               ->orOn('elps.routine_lesson_plan_session_id', '=', 'aes.routine_lesson_plan_session_id')
+                  
+                               ->orOn('elps.course_survey_header_id', '=', 'aes.course_survey_header_id');
+                  
+                        })
                         ->leftJoin('adm_tran_assign_exam_student as aes1', function ($join) {
                           $join->on('aes1.examination_id', '=', 'e.examination_id')
                               ->whereNotNull('aes1.start_time');
@@ -356,8 +389,8 @@ class StudentSummaryController extends Controller
                           e.examination_id,
                           e.name,
                           e.exam_type,
-                          e.start_time,
-                          e.end_at,
+                          elps.start_time,
+                          elps.end_time,
                           e.status,
                           e.result_publish_type,
                           e.result_process_status,
@@ -372,6 +405,17 @@ class StudentSummaryController extends Controller
                       ->join('adm_tran_assign_exam_teacher as aet', 'aet.examination_id', '=', 'e.examination_id')
                       ->join('users', 'users.id', '=', 'aet.teacher_id')
                       ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id', '=', 'e.examination_id')
+                      ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+
+                        $join->on('elps.examination_id', '=', 'aes.examination_id')
+                
+                             ->orOn('elps.course_structure_content_session_id', '=', 'aes.course_structure_content_session_id')
+                
+                             ->orOn('elps.routine_lesson_plan_session_id', '=', 'aes.routine_lesson_plan_session_id')
+                
+                             ->orOn('elps.course_survey_header_id', '=', 'aes.course_survey_header_id');
+                
+                      })
                       ->leftJoin('adm_tran_assign_exam_student as aes1', function ($join) {
                         $join->on('aes1.examination_id', '=', 'e.examination_id')
                             ->whereNotNull('aes1.start_time');
