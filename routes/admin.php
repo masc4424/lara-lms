@@ -1548,6 +1548,88 @@ Route::middleware(['ip_block'])->group(function () {
 
                     Route::any('/bulkEdit_student_profile_data/{id}', 'BulkImportContoller@bulkEdit_student_profile_data')->name('bulkimport.bulkEdit_student_profile_data');
 
+                    Route::any('/bulkEdit_gender/{id}', 'BulkImportContoller@bulkEdit_gender')->name('bulkimport.bulkEdit_gender');
+
+                    Route::any('/bulkEdit_gender_bulk_data_modify/{id}', 'BulkImportContoller@bulkEdit_gender_bulk_data_modify')->name('bulkimport.bulkEdit_gender_bulk_data_modify');
+
+                    Route::any('/bulkEdit_examination/{id}', 'BulkImportContoller@bulkEdit_examination')->name('bulkimport.bulkEdit_examination');
+
+                    Route::any('/bulkEdit_examination_bulk_data_modify/{id}', 'BulkImportContoller@bulkEdit_examination_bulk_data_modify')->name('bulkimport.bulkEdit_examination_bulk_data_modify');
+
+                    Route::any('/bulkEdit_question_difficulty/{id}', 'BulkImportContoller@bulkEdit_question_difficulty')->name('bulkimport.bulkEdit_question_difficulty');
+
+                    Route::any('/bulkEdit_question_difficulty_bulk_data_modify/{id}', 'BulkImportContoller@bulkEdit_question_difficulty_bulk_data_modify')->name('bulkimport.bulkEdit_question_difficulty_bulk_data_modify');
+
+                    Route::any('/bulkEdit_question_categories/{id}', 'BulkImportContoller@bulkEdit_question_categories')->name('bulkimport.bulkEdit_question_categories');
+
+                    Route::any('/bulkEdit_question_categories_bulk_data_modify/{id}', 'BulkImportContoller@bulkEdit_question_categories_bulk_data_modify')->name('bulkimport.bulkEdit_question_categories_bulk_data_modify');
+
+                    Route::any('/bulkEdit_grading_scheme/{id}', 'BulkImportContoller@bulkEdit_grading_scheme')->name('bulkimport.bulkEdit_grading_scheme');
+
+                    Route::any('/bulkEdit_grading_scheme_bulk_data_modify/{id}', 'BulkImportContoller@bulkEdit_grading_scheme_bulk_data_modify')->name('bulkimport.bulkEdit_grading_scheme_bulk_data_modify');
+
+                    Route::any('/bulkEdit_course_type/{id}', 'BulkImportContoller@bulkEdit_course_type')->name('bulkimport.bulkEdit_course_type');
+
+                    Route::any('/bulkEdit_course_type_bulk_data_modify/{id}', 'BulkImportContoller@bulkEdit_course_type_bulk_data_modify')->name('bulkimport.bulkEdit_course_type_bulk_data_modify');
+
+                    Route::any('/bulkEdit_degree_type/{id}', 'BulkImportContoller@bulkEdit_degree_type')->name('bulkimport.bulkEdit_degree_type');
+
+                    Route::any('/bulkEdit_degree_type_bulk_data_modify/{id}', 'BulkImportContoller@bulkEdit_degree_type_bulk_data_modify')->name('bulkimport.bulkEdit_degree_type_bulk_data_modify');
+
+                    Route::any('/bulkEdit_course_category/{id}', 'BulkImportContoller@bulkEdit_course_category')->name('bulkimport.bulkEdit_course_category');
+
+                    Route::any('/bulkEdit_course_category_bulk_data_modify/{id}', 'BulkImportContoller@bulkEdit_course_category_bulk_data_modify')->name('bulkimport.bulkEdit_course_category_bulk_data_modify');
+
+                    Route::any('/bulkEdit_award/{id}', 'BulkImportContoller@bulkEdit_award')->name('bulkimport.bulkEdit_award');
+
+                    Route::any('/bulkEdit_award_bulk_data_modify/{id}', 'BulkImportContoller@bulkEdit_award_bulk_data_modify')->name('bulkimport.bulkEdit_award_bulk_data_modify');
+
+                    Route::any('/bulkEdit_semester_nature/{id}', 'BulkImportContoller@bulkEdit_semester_nature')->name('bulkimport.bulkEdit_semester_nature');
+
+                    Route::any('/bulkEdit_semester_nature_bulk_data_modify/{id}', 'BulkImportContoller@bulkEdit_semester_nature_bulk_data_modify')->name('bulkimport.bulkEdit_semester_nature_bulk_data_modify');
+
+                    Route::any('/bulkEdit_holiday_type/{id}', 'BulkImportContoller@bulkEdit_holiday_type')->name('bulkimport.bulkEdit_holiday_type');
+
+                    Route::any('/bulkEdit_holiday_type_bulk_data_modify/{id}', 'BulkImportContoller@bulkEdit_holiday_type_bulk_data_modify')->name('bulkimport.bulkEdit_holiday_type_bulk_data_modify');
+
+                    Route::any('/bulkEdit_routine_categories/{id}', 'BulkImportContoller@bulkEdit_routine_categories')->name('bulkimport.bulkEdit_routine_categories');
+
+                    Route::any('/bulkEdit_routine_categories_bulk_data_modify/{id}', 'BulkImportContoller@bulkEdit_routine_categories_bulk_data_modify')->name('bulkimport.bulkEdit_routine_categories_bulk_data_modify');
+
+                    Route::any('/bulkEdit_camera/{id}', 'BulkImportContoller@bulkEdit_camera')->name('bulkimport.bulkEdit_camera');
+
+                    Route::any('/bulkEdit_camera_bulk_data_modify/{id}', 'BulkImportContoller@bulkEdit_camera_bulk_data_modify')->name('bulkimport.bulkEdit_camera_bulk_data_modify');
+
+                    Route::any('/bulkEdit_rfid/{id}', 'BulkImportContoller@bulkEdit_rfid')->name('bulkimport.bulkEdit_rfid');
+
+                    Route::any('/bulkEdit_rfid_bulk_data_modify/{id}', 'BulkImportContoller@bulkEdit_rfid_bulk_data_modify')->name('bulkimport.bulkEdit_rfid_bulk_data_modify');
+
+                    Route::any('/bulkEdit_rfid/{id}', 'BulkImportContoller@bulkEdit_rfid')->name('bulkimport.bulkEdit_rfid');
+
+                    Route::any('/bulkEdit_rfid_bulk_data_modify/{id}', 'BulkImportContoller@bulkEdit_rfid_bulk_data_modify')->name('bulkimport.bulkEdit_rfid_bulk_data_modify');
+
+                    Route::any('/bulkEdit_section/{id}', 'BulkImportContoller@bulkEdit_section')->name('bulkimport.bulkEdit_section');
+
+                    Route::any('/bulkEdit_section_bulk_data_modify/{id}', 'BulkImportContoller@bulkEdit_section_bulk_data_modify')->name('bulkimport.bulkEdit_section_bulk_data_modify');
+
+                    Route::any('/bulkEdit_term_type/{id}', 'BulkImportContoller@bulkEdit_term_type')->name('bulkimport.bulkEdit_term_type');
+
+                    Route::any('/bulkEdit_term_type_bulk_data_modify/{id}', 'BulkImportContoller@bulkEdit_term_type_bulk_data_modify')->name('bulkimport.bulkEdit_term_type_bulk_data_modify');
+
+                    Route::any('/bulkEdit_staff_bulk_data_modify/{id}', 'BulkImportContoller@bulkEdit_staff_bulk_data_modify')->name('bulkimport.bulkEdit_staff_bulk_data_modify');
+
+                    Route::any('/bulkEdit_teacher_bulk_data_modify/{id}', 'BulkImportContoller@bulkEdit_teacher_bulk_data_modify')->name('bulkimport.bulkEdit_teacher_bulk_data_modify');
+
+                    Route::any('/bulkEdit_student_bulk_data_modify/{id}', 'BulkImportContoller@bulkEdit_student_bulk_data_modify')->name('bulkimport.bulkEdit_student_bulk_data_modify');
+
+                    Route::any('/bulkEdit_course_master_bulk_data_modify/{id}', 'BulkImportContoller@bulkEdit_course_master_bulk_data_modify')->name('bulkimport.bulkEdit_course_master_bulk_data_modify');
+
+                    Route::any('/bulkEdit_programs_bulk_data_modify/{id}', 'BulkImportContoller@bulkEdit_programs_bulk_data_modify')->name('bulkimport.bulkEdit_programs_bulk_data_modify');
+
+                    Route::any('/bulkEdit_question_type_bulk_data_modify/{id}', 'BulkImportContoller@bulkEdit_question_type_bulk_data_modify')->name('bulkimport.bulkEdit_question_type_bulk_data_modify');
+
+                    Route::any('/bulkEdit_question_type_bulk_data_modify_new/{id}', 'BulkImportContoller@bulkEdit_question_type_bulk_data_modify_new')->name('bulkimport.bulkEdit_question_type_bulk_data_modify_new');
+
                     Route::any('/blukImporTeacher','BulkImportContoller@blukImporTeacher')->name('bulkimport.blukImporTeacher');
 
                     Route::any('/blukImportConfiguration/{slug?}','BulkImportContoller@blukImportConfiguration')->name('bulkimport.blukImportConfiguration');

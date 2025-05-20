@@ -154,7 +154,8 @@ class courseMasterExport implements FromCollection,WithHeadings,WithEvents
             'T',
             'P',
             'Account',
-            'Department'  
+            'Department',
+            'Erp Id', 
         ];
     }
 
