@@ -133,9 +133,8 @@ class QuestionAnalysisController extends Controller
     
         return response()->json($examList);
     }
-        
     
-
+    
     public function question_details(Request $request)
     {
         $assessment_id = $request->input('assessment_id');
