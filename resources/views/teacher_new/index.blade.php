@@ -359,7 +359,7 @@ use Carbon\Carbon;
         }
         @endphp
           @if($value->exam_type == 'e')
-          <p>Due Date : {{date('d-m-Y',strtotime($value->end_at))}}  </p>
+          <p>Due Date : {{date('d-m-Y',strtotime($value->end_time))}}  </p>
           @else
             <p>Due Date : {{date('d-m-Y',strtotime($value->end_date))}}</p>
           @endif
