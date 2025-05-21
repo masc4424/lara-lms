@@ -156,6 +156,7 @@ class QuestionyExport implements FromCollection,WithHeadings,WithEvents
                 'Answer',
                 'Question Type',
                 'Marks',
+                'Erp Id'
             ];
 
 
@@ -176,6 +177,7 @@ class QuestionyExport implements FromCollection,WithHeadings,WithEvents
                 'Answer 4',
                 'question Type',
                 'Marks',
+                'Erp Id'
 
             ];
 
@@ -193,6 +195,7 @@ class QuestionyExport implements FromCollection,WithHeadings,WithEvents
                 'Answer 4',
                 'Question Type',
                 'Marks',
+                'Erp Id'
             ];
 
 
@@ -205,6 +208,7 @@ class QuestionyExport implements FromCollection,WithHeadings,WithEvents
                 'Question',
                 'Question Type',
                 'Marks',
+                'Erp Id'
             ];
 
 
@@ -218,6 +222,7 @@ class QuestionyExport implements FromCollection,WithHeadings,WithEvents
                 'Answer',
                 'Question Type',
                 'Marks',
+                'Erp Id'
             ];
 
 
@@ -236,6 +241,7 @@ class QuestionyExport implements FromCollection,WithHeadings,WithEvents
                 'Answer 4', 
                 'Question Type',
                 'Marks',
+                'Erp Id'
             ];
 
         }

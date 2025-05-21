@@ -23,7 +23,8 @@ use App\Models\Api\UniversityProgramModel;
 use App\Terms;
 use App\ProgramModel;
 use App\ProgramStudentModel;
-use App\Models\Api\APIImportHeader;
+use App\Models\APIImportHeader;
+use App\Models\APIImportDetails;
 
 class UserController extends BaseController
 {
@@ -751,7 +752,7 @@ class UserController extends BaseController
 					// User::sendSingleOnboardEmail($mail_data);
 
 					return response()->json([
-						'false' => true,
+						'status' => true,
 						'message' => 'User created successfully'
 					], 200);
 					

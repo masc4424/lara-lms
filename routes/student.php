@@ -70,6 +70,11 @@ Route::middleware(['is_active', 'auth'])->group(function () {
       Route::prefix('contents')->group(function (){
         Route::any('/{id}','CourseContentController@content')->name('student.course.content')->where('id', '[0-9]+');
         Route::any('view/{id}/{content_session_id}','CourseContentController@view_content')->name('student.course.view_content');
+        Route::get('survey_exam/{course_id}', 'CourseContentController@survey_exam')->name('student.course.survey_exam');
+        Route::any('survey/{assign_exam_student_id}', 'CourseContentController@exit_survey')->name('student.course.exitsurvey');
+        Route::get('survey_complete/{assign_exam_student_id}', 'CourseContentController@exit_survey_complete')->name('student.course.exit_survey_complete');
+        Route::any('survey-complete/{assign_exam_student_id}', 'CourseContentController@survey')->name('student.course.survey');
+
       });
 
       Route::any('/survey_exam/{id}','ExitSurveyController@survey_exam')->name('student.course.survey_exam');
@@ -201,6 +206,15 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::get('/view/{program_student_id}','MarksheetController@view')->name('student.marksheet.view');
     Route::get('/grade_details', 'MarksheetController@grade_details')->name('student.grading-certificate.marksheet.grade_details');
     Route::any('/marksheet_print/{program_student_id}','MarksheetController@marksheet_print')->name('student.student_marksheet_print.marksheet_print');
+  });
+
+  /*==== Exam Enrollment ===*/
+  Route::prefix('exam-enrollment')->group(function () {
+    Route::any('/', 'ExamEnrollmentController@index')->name('student.exam-enrollment.index');
+    Route::any('/create/{examination_schedule_id}', 'ExamEnrollmentController@create')->name('student.exam-enrollment.create');
+    Route::any('/new/{examination_schedule_id}', 'ExamEnrollmentController@new_enrollment')->name('student.exam-enrollment.new_enrollment');
+    Route::any('/details', 'ExamEnrollmentController@student_details')->name('student.exam-enrollment.student_details');
+    Route::post('/submit',  'ExamEnrollmentController@submitSelectedCourses')->name('student.exam-enrollment.submit');
   });
   
 });

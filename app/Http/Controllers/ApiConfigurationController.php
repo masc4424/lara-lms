@@ -14,6 +14,7 @@ use App\Country;
 use App\User;
 use App\ModelHasRolesModel;
 use App\EmployeeDetailsModel;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
@@ -75,6 +76,7 @@ use App\CourseCriteriaModel;
 use App\AcademicStructModel;
 use App\CourseTypeModel;
 use App\Models\ActivityLog;
+use App\Models\APIImportDetails;
 
 use App\Helpers\ImageHelper;
 use ZipArchive;
@@ -483,7 +485,7 @@ class ApiConfigurationController extends Controller
   public function viewLog(Request $request, $slug)
   {
   
-
+    
     /*if($slug == 'staff') 
     {*/
       
@@ -501,15 +503,17 @@ class ApiConfigurationController extends Controller
         //$staff_results=$this->get_showfiles_record($slug);
         //dd($staff_results);
 
-        $staff_results =  DB::table('adm_tran_bulk_import_header as t1')
+        $staff_results =  DB::table('adm_tran_api_import_header as t1')
                             ->join('users as t2','t1.created_by','=','t2.id')
-                            ->join('adm_tran_bulk_import_details as bid','bid.bulk_import_header_id','t1.bulk_import_header_id')
-                            ->select('t1.bulk_import_header_id','t1.file_name','t2.full_name as created_by','t1.created_at','t1.status')
-                            ->selectRaw("count(bid.bulk_import_details_id) as total_recode, sum(IF(bid.record_status='n',1,0)) as total_error, sum(if((bid.is_active='n' and bid.record_status='y'),1,0)) as total_upload")
+                            ->join('adm_tran_api_import_details as bid','bid.api_import_header_id','t1.api_import_header_id')
+                            ->select('t1.api_import_header_id','t2.full_name as created_by','t1.created_at','t1.status')
+                            ->selectRaw("count(bid.api_import_details_id) as total_recode, sum(IF(bid.record_status='n',1,0)) as total_error, sum(if((bid.is_active='y' and bid.record_status='y'),1,0)) as total_upload")
                             ->where('t1.module_name',$slug)
                             ->where('t1.client_id',Auth::User()->client_id)
-                            ->groupBy('t1.bulk_import_header_id')
-                            ->orderBy('t1.bulk_import_header_id', 'DESC');
+                            ->groupBy('t1.api_import_header_id')
+                            ->orderBy('t1.api_import_header_id', 'DESC')->get();
+
+        //dd($staff_results);
 
         return DataTables::of($staff_results)
                 ->addIndexColumn()
@@ -553,17 +557,17 @@ class ApiConfigurationController extends Controller
                     }
 
                     $btn = '<div class="d-inline-block">
-                              <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                              <div class="dropdown-menu dropdown-menu-end m-0">';
-                      if(($row->total_recode > 0) && ($row->total_upload > 0) && ($row->total_upload == $row->total_recode))
+                        <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                        <div class="dropdown-menu dropdown-menu-end m-0">';
+                      if(($row->total_recode > 0) && ($row->total_error > 0))
                       {
-                        $btn .= '<a href="'.route('development_mode.showimportlogdata',[$slug,$row->bulk_import_header_id]).'" class="dropdown-item change-status" data-id="'.$row->bulk_import_header_id.'">View logs</a>';
+                        $btn .= '<a href="'.route('development_mode.showimportlogdata',[$slug,$row->api_import_header_id]).'" class="dropdown-item change-status" data-id="'.$row->api_import_header_id.'">View logs</a>';
                       }else{    
-                      $btn .= '<a href="'.route('development_mode.viewLogdata',[$slug,$row->bulk_import_header_id]).'" class="dropdown-item change-status" data-id="'.$row->bulk_import_header_id.'">View logs</a>';
+                      $btn .= '<a href="'.route('development_mode.showimportlogdata',[$slug,$row->api_import_header_id]).'" class="dropdown-item change-status" data-id="'.$row->api_import_header_id.'">View logs</a>';
                     }
                                                               
-                      $btn .= '</div>
-                            </div>';
+                    $btn .= '</div>
+                    </div>';
                             
                     return $btn;
                 })
@@ -592,7 +596,6 @@ class ApiConfigurationController extends Controller
 
   public function viewLogdata(Request $request,$slug, $id)
   {
-  
     if($request->ajax()) 
     {
         
@@ -603,20 +606,20 @@ class ApiConfigurationController extends Controller
         if($slug== 'course_master' || $slug == 'active_course' || $slug=='holiday' || $slug=='question' || $slug=='program' || $slug=='exam_attendance_upload' || $slug=='schedule_student' || $slug=='exam_attendance_upload' || $slug=='course_student' || $slug=='student_register' || $slug=='course_criteria' || $slug=='student_profile_data')
         {
           $rs = DB::table('adm_tran_bulk_import_details as t1')
-          ->join("adm_tran_bulk_import_header as t2",'t2.bulk_import_header_id','=','t1.bulk_import_header_id')
+          ->join("adm_tran_bulk_import_header as t2",'t2.api_import_header_id','=','t1.api_import_header_id')
           ->leftJoin('adm_trn_bulk_import_validation_ind_status as t3',function($join ) use ($slug) {
-            $join->on('t1.bulk_import_details_id','t3.bulk_import_details_id')
+            $join->on('t1.api_import_details_id','t3.api_import_details_id')
             ->where('t3.status','y');
           })
           ->leftjoin("adm_trn_bulk_import_validation as biv",'biv.fieldvalidation_id','=','t3.fieldvalidation_id')
           ->leftjoin("adm_mst_bulk_import_validation_rule as bivr",'bivr.rule_id','=','biv.rule_id')
 
-          ->select('t1.bulk_import_details_id','t1.c1','t1.c2','t1.c3','t1.c4','t1.c5','t1.c6','t1.c7','t1.c8','t1.c10',DB::raw("count(t3.bulk_import_details_id) as cntstatus"),'t2.module_name as slug',DB::raw("GROUP_CONCAT(bivr.err_msg, ' | ',biv.field_name) AS rule_name"))       
+          ->select('t1.api_import_details_id','t1.c1','t1.c2','t1.c3','t1.c4','t1.c5','t1.c6','t1.c7','t1.c8','t1.c10',DB::raw("count(t3.api_import_details_id) as cntstatus"),'t2.module_name as slug',DB::raw("GROUP_CONCAT(bivr.err_msg, ' | ',biv.field_name) AS rule_name"))       
           ->where('t2.module_name',$slug)
-          ->where('t1.bulk_import_header_id',$id)
+          ->where('t1.api_import_header_id',$id)
           ->where('t1.is_active','n')
           
-          ->groupBy('t1.bulk_import_details_id')
+          ->groupBy('t1.api_import_details_id')
           ->get();
 
           return DataTables::of($rs)
@@ -676,12 +679,12 @@ class ApiConfigurationController extends Controller
               }
               $error .= '</ul>';
               return '<span class="badge bg-danger rounded-pill badge-notifications"  style="display: inline-block;width: 20px;height: 20px;
-              line-height: 18px;" id="dropdownLabelOne'.$row->bulk_import_details_id.'"
+              line-height: 18px;" id="dropdownLabelOne'.$row->api_import_details_id.'"
                                 data-bs-toggle="dropdown"
                                 aria-haspopup="true"
                                 aria-expanded="false" title="Click on the button">'.$row->cntstatus.'</span>
 
-                                <div  style="z-index: 10000;" class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownLabelOne'.$row->bulk_import_details_id.'">'.$error.'
+                                <div  style="z-index: 10000;" class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownLabelOne'.$row->api_import_details_id.'">'.$error.'
                                 </div>
 
                                 ';
@@ -699,53 +702,53 @@ class ApiConfigurationController extends Controller
             
             if($row->slug == 'program')
             {
-              $btn.= '<a href="'.route('development_mode.editProgram', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="'.route('development_mode.editProgram', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
 
             else if($row->slug == 'course_master')
             {
-              $btn.= '<a href="'.route('development_mode.edit_course_master', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="'.route('development_mode.edit_course_master', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
 
             else if($row->slug == 'active_course')
             {
-              $btn.= '<a href="'.route('development_mode.edit_active_course', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="'.route('development_mode.edit_active_course', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
             else if($row->slug == 'question')
             {
-              $btn.= '<a href="'.route('development_mode.edit_question', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="'.route('development_mode.edit_question', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
             else if($row->slug == 'holiday')
             {
-              $btn.= '<a href="'.route('development_mode.edit_holiday', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="'.route('development_mode.edit_holiday', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
             else if($row->slug == 'exam_attendance_upload')
             {
-              $btn.= '<a href="'.route('development_mode.edit_exam_attendance_upload', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="'.route('development_mode.edit_exam_attendance_upload', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
             else if($row->slug == 'schedule_student')
             {
-              $btn.= '<a href="'.route('development_mode.edit_schedule_student', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="'.route('development_mode.edit_schedule_student', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
             elseif($row->slug == 'course_student')
             {
-              $btn.= '<a href="'.route('development_mode.edit_course_student', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="'.route('development_mode.edit_course_student', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
             elseif($row->slug == 'student_register')
             {
-              $btn.= '<a href="'.route('development_mode.edit_student_register', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="'.route('development_mode.edit_student_register', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
             elseif($row->slug == 'course_criteria')
             {
-              $btn.= '<a href="'.route('development_mode.edit_course_criteria', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="'.route('development_mode.edit_course_criteria', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
             elseif($row->slug == 'student_profile_image')
             {
-              $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("development_mode.edit_student_profile_image", $row->bulk_import_details_id).'" data-title="'.__('adminstaticword.ShowFilesstudent_profile_image').'"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("development_mode.edit_student_profile_image", $row->api_import_details_id).'" data-title="'.__('adminstaticword.ShowFilesstudent_profile_image').'"><i class="text-primary ti ti-pencil"></i></a>';
             }
             else
             {
-              $btn.= '<a href="'.route('development_mode.edit_course_master', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="'.route('development_mode.edit_course_master', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
             
             
@@ -759,12 +762,10 @@ class ApiConfigurationController extends Controller
 
         else
         {
-
-
-          $rs = DB::table('adm_tran_bulk_import_details as t1')
-          ->join("adm_tran_bulk_import_header as t2",'t2.bulk_import_header_id','=','t1.bulk_import_header_id')
-          ->leftJoin('adm_trn_bulk_import_validation_ind_status as t3',function($join ) use ($slug) {
-            $join->on('t1.bulk_import_details_id','t3.bulk_import_details_id')
+          $rs = DB::table('adm_tran_api_import_details as t1')
+          ->join("adm_tran_api_import_header as t2",'t2.api_import_header_id','=','t1.api_import_header_id')
+          ->leftJoin('adm_trn_api_import_validation_ind_status as t3',function($join ) use ($slug) {
+            $join->on('t1.api_import_details_id','t3.api_import_details_id')
             ->where('t3.status','y');
           }) 
 
@@ -774,13 +775,15 @@ class ApiConfigurationController extends Controller
 
 
 
-          ->select('t1.bulk_import_details_id',DB::raw("CONCAT(COALESCE(t1.c1,' '),' ',COALESCE(t1.c2,' '),' ',COALESCE(t1.c3,'')) as userName,count(t3.bulk_import_details_id) as cntstatus"),'t1.c5','t1.c6','t1.c7','t1.c8','t1.c4','t2.module_name as slug',DB::raw("GROUP_CONCAT(bivr.err_msg, ' | ',biv.field_name) AS rule_name"))       
+          ->select('t1.api_import_details_id',DB::raw("CONCAT(COALESCE(t1.c1,' '),' ',COALESCE(t1.c2,' '),' ',COALESCE(t1.c3,'')) as userName,count(t3.api_import_details_id) as cntstatus"),'t1.c5','t1.c6','t1.c7','t1.c8','t1.c4','t2.module_name as slug',DB::raw("GROUP_CONCAT(bivr.err_msg, ' | ',biv.field_name) AS rule_name"))       
           ->where('t2.module_name',$slug)
-          ->where('t1.bulk_import_header_id',$id)
+          ->where('t1.api_import_header_id',$id)
           ->where('t1.is_active','n')
           
-          ->groupBy('t1.bulk_import_details_id')
+          ->groupBy('t1.api_import_details_id')
           ->get();
+
+          //dd($rs);
 
 
           return DataTables::of($rs)
@@ -809,26 +812,6 @@ class ApiConfigurationController extends Controller
                   $key ++;
 
                   $new_val = explode('|',$val);
-                  
-                  /*
-
-                  $field_name_key = $new_val[1];
-
-
-                  foreach ($field_name as $key_new => $value) {
-                    
-                      if ($key_new === trim($field_name_key)) {
-                          $selected_field = $value;
-                          break; // Exit the loop once the key is found
-                      }
-                  }
-                  
-                  if ($selected_field !== null) {
-                      $selected_field = $selected_field;
-                  } else {
-                      $selected_field = '';
-                  }
-                  */
 
                   if(isset($field_name[trim($new_val[1])]))
                   {
@@ -840,12 +823,12 @@ class ApiConfigurationController extends Controller
               }
               $error .= '</ul>';
               return '<span class="badge bg-danger rounded-pill badge-notifications"  style="display: inline-block;width: 20px;height: 20px;
-              line-height: 18px;" id="dropdownLabelOne'.$row->bulk_import_details_id.'"
+              line-height: 18px;" id="dropdownLabelOne'.$row->api_import_details_id.'"
                                 data-bs-toggle="dropdown"
                                 aria-haspopup="true"
                                 aria-expanded="false" title="Click on the button">'.$row->cntstatus.'</span>
 
-                                <div  style="z-index: 10000;" class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownLabelOne'.$row->bulk_import_details_id.'">'.$error.'
+                                <div  style="z-index: 10000;" class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownLabelOne'.$row->api_import_details_id.'">'.$error.'
                                 </div>
 
                                 ';
@@ -862,19 +845,19 @@ class ApiConfigurationController extends Controller
                   
             if($row->slug == 'staff')
             {
-              $btn.= '<a href="'.route('development_mode.editStaff', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="'.route('development_mode.editStaff', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
             elseif($row->slug == 'teacher')
             {
-              $btn.= '<a href="'.route('development_mode.editTeacher', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="'.route('development_mode.editTeacher', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
-            elseif($row->slug == 'student')
+            elseif($row->slug == 'student_api')
             {
-              $btn.= '<a href="'.route('development_mode.editStudent', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="'.route('development_mode.editStudent', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
             elseif($row->slug == 'program')
             {
-              $btn.= '<a href="'.route('development_mode.editProgram', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="'.route('development_mode.editProgram', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
 
             
@@ -902,7 +885,7 @@ class ApiConfigurationController extends Controller
       $this->data['title'] = ucfirst($slug);
       $this->data['route_list'] = route('development_mode.viewLogdata',[$slug,$id]);
       $this->data['bulk_action_url'] = route('development_mode.api_configuration');
-      $this->data['bulk_import_header_id'] = $id;
+      $this->data['api_import_header_id'] = $id;
       $this->data['slug'] = $slug;
       if($slug=='program')
       {
@@ -976,13 +959,13 @@ class ApiConfigurationController extends Controller
         $slug = $request->input('slug');
         $student_slug = strtolower(str_replace(' ', '_', $request->input('slug')));
 
-        $bulk_import_header_id = $request->input('bulk_import_header_id');
+        $api_import_header_id = $request->input('api_import_header_id');
 
         
 
-        $import_header_data = DB::table('adm_tran_bulk_import_header as header')->select('*')->where('header.bulk_import_header_id',$bulk_import_header_id)->first();
+        $import_header_data = DB::table('adm_tran_bulk_import_header as header')->select('*')->where('header.api_import_header_id',$api_import_header_id)->first();
 
-        $datacount = BulkImportDetailsModel::where('bulk_import_header_id',$bulk_import_header_id)->where('is_active','y')->count();
+        $datacount = BulkImportDetailsModel::where('api_import_header_id',$api_import_header_id)->where('is_active','y')->count();
         //print_r($datacount);dd();
         $is_update = 0;
         if((isset($datacount)) && (($datacount) > 0))
@@ -990,7 +973,7 @@ class ApiConfigurationController extends Controller
 
           
           $rand_number_is_unique = rand();      
-          $update_id = BulkImportDetailsModel::where('bulk_import_header_id',$bulk_import_header_id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
+          $update_id = BulkImportDetailsModel::where('api_import_header_id',$api_import_header_id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
                 DB::commit();
 
           $is_unique_check = BulkImportDetailsModel::isUniqueCheck($slug,$rand_number_is_unique);
@@ -1003,7 +986,7 @@ class ApiConfigurationController extends Controller
           }
 
        
-          $update_id = BulkImportDetailsModel::where('bulk_import_header_id',$bulk_import_header_id)->where('is_active','y')->where('record_status','y')->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number]);
+          $update_id = BulkImportDetailsModel::where('api_import_header_id',$api_import_header_id)->where('is_active','y')->where('record_status','y')->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number]);
           
               if($update_id)
               {
@@ -1039,7 +1022,7 @@ class ApiConfigurationController extends Controller
             {
               $bcc_recipients = DB::table('adm_tran_bulk_import_details as bid')
                 ->join('users as u', 'u.email', 'bid.c5')
-                ->where('bid.bulk_import_header_id',$bulk_import_header_id)
+                ->where('bid.api_import_header_id',$api_import_header_id)
                 ->pluck('bid.c5')->toArray();
               User::sendBulkOnboardEmail($bcc_recipients,strtolower($slug));
             }
@@ -1079,7 +1062,7 @@ class ApiConfigurationController extends Controller
   {
     if($request->isMethod('post')) {
         //dd($request->all());
-        $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
+        $user = Bulkimportdetail::where('api_import_details_id', $id)->first();
      
         DB::beginTransaction();
         try {
@@ -1119,13 +1102,13 @@ class ApiConfigurationController extends Controller
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
-          $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
+          $isUpdate = $user->where('api_import_details_id',$id)->update($insertData);
 
-          $header_details = BulkImportDetailsModel::join('adm_tran_bulk_import_header','adm_tran_bulk_import_header.bulk_import_header_id','adm_tran_bulk_import_details.bulk_import_header_id')->where('bulk_import_details_id',$id)->first();
+          $header_details = BulkImportDetailsModel::join('adm_tran_bulk_import_header','adm_tran_bulk_import_header.api_import_header_id','adm_tran_bulk_import_details.api_import_header_id')->where('api_import_details_id',$id)->first();
           $slug = $header_details->module_name;
-          $bulk_import_header_id = $header_details->bulk_import_header_id;
+          $api_import_header_id = $header_details->api_import_header_id;
 
-        //  $isUpdate = DB::table('adm_tran_bulk_import_details')->where('bulk_import_details_id',$id)->update($insertData);
+        //  $isUpdate = DB::table('adm_tran_bulk_import_details')->where('api_import_details_id',$id)->update($insertData);
 
           //dd('123');
 
@@ -1140,16 +1123,16 @@ class ApiConfigurationController extends Controller
 
 
 
-          $import_header_data = DB::table('adm_tran_bulk_import_header as header')->select('*')->where('header.bulk_import_header_id',$user->bulk_import_header_id)->first();
+          $import_header_data = DB::table('adm_tran_bulk_import_header as header')->select('*')->where('header.api_import_header_id',$user->api_import_header_id)->first();
           $slug = $import_header_data->module_name;
           $rand_number_is_unique = rand();
-          $update_id = BulkImportDetailsModel::where('bulk_import_details_id',$id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
+          $update_id = BulkImportDetailsModel::where('api_import_details_id',$id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
           $is_unique_check = BulkImportDetailsModel::isUniqueCheck($slug,$rand_number_is_unique);
           $relevent_data_check = BulkImportDetailsModel::releventDataCheck($slug,$rand_number_is_unique);
 
 
 
-            return redirect()->route('development_mode.viewLogdata', ['staff', $user->bulk_import_header_id]);
+            return redirect()->route('development_mode.viewLogdata', ['staff', $user->api_import_header_id]);
           }
           else
           {
@@ -1175,18 +1158,18 @@ class ApiConfigurationController extends Controller
 
         $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
         ->select('*')
-        ->where('atbid.bulk_import_details_id',$id)
+        ->where('atbid.api_import_details_id',$id)
         ->first();
         // dd($this->data['employeeDetails']);
 
         $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
         ->select('*')
-        ->where('header.bulk_import_header_id',$this->data['row']->bulk_import_header_id)
+        ->where('header.api_import_header_id',$this->data['row']->api_import_header_id)
         ->first();
 
         $this->data['title'] = $this->data['row']->c1;
         $this->data['parent_title'] = __('adminstaticword.Staff');
-        $this->data['route_list'] = route('development_mode.viewLogdata', ['type' => 'staff', 'id' => $this->data['row']->bulk_import_header_id]);     
+        $this->data['route_list'] = route('development_mode.viewLogdata', ['type' => 'staff', 'id' => $this->data['row']->api_import_header_id]);     
         $this->data['is_student'] = false;
         //$this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
         $this->data['required_role'] = false;
@@ -1204,7 +1187,7 @@ class ApiConfigurationController extends Controller
 
     if($request->isMethod('post')) {
       //dd($request->all());
-      $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
+      $user = Bulkimportdetail::where('api_import_details_id', $id)->first();
    
       $data = [
       //  'c1' => 'required',
@@ -1234,7 +1217,7 @@ class ApiConfigurationController extends Controller
       
      
         $insertData['updated_at'] = date('Y-m-d H:i:s');
-        $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
+        $isUpdate = $user->where('api_import_details_id',$id)->update($insertData);
 
     
 
@@ -1248,16 +1231,16 @@ class ApiConfigurationController extends Controller
 
 
 
-          $import_header_data = DB::table('adm_tran_bulk_import_header as header')->select('*')->where('header.bulk_import_header_id',$user->bulk_import_header_id)->first();
+          $import_header_data = DB::table('adm_tran_bulk_import_header as header')->select('*')->where('header.api_import_header_id',$user->api_import_header_id)->first();
           $slug = $import_header_data->module_name;
           $rand_number_is_unique = rand();
-          $update_id = BulkImportDetailsModel::where('bulk_import_details_id',$id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
+          $update_id = BulkImportDetailsModel::where('api_import_details_id',$id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
           $is_unique_check = BulkImportDetailsModel::isUniqueCheck($slug,$rand_number_is_unique);
           $relevent_data_check = BulkImportDetailsModel::releventDataCheck($slug,$rand_number_is_unique);
 
 
 
-          return redirect()->route('development_mode.viewLogdata', ['teacher', $user->bulk_import_header_id]);
+          return redirect()->route('development_mode.viewLogdata', ['teacher', $user->api_import_header_id]);
         }
         else
         {
@@ -1279,18 +1262,18 @@ class ApiConfigurationController extends Controller
       $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id,null,null,'y');
       $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
       ->select('*')
-      ->where('atbid.bulk_import_details_id',$id)
+      ->where('atbid.api_import_details_id',$id)
       ->first();
       // dd($this->data['row']);
 
       $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
         ->select('*')
-        ->where('header.bulk_import_header_id',$this->data['row']->bulk_import_header_id)
+        ->where('header.api_import_header_id',$this->data['row']->api_import_header_id)
         ->first();
 
       $this->data['title'] = $this->data['row']->c1;
       $this->data['parent_title'] = __('adminstaticword.Teacher');
-      $this->data['route_list'] = route('development_mode.viewLogdata', ['type' => 'teacher', 'id' => $this->data['row']->bulk_import_header_id]);      $this->data['is_student'] = false;
+      $this->data['route_list'] = route('development_mode.viewLogdata', ['type' => 'teacher', 'id' => $this->data['row']->api_import_header_id]);      $this->data['is_student'] = false;
       //$this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
       $this->data['required_role'] = false;
 
@@ -1307,55 +1290,43 @@ class ApiConfigurationController extends Controller
 
     if($request->isMethod('post')) {
       //dd($request->all());
-      $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
+      $user = APIImportDetails::where('api_import_details_id', $id)->first();
    
 
       DB::beginTransaction();
       try {
         $input = $request->all();
-        $insertData['c1'] = $request->c1;
-        $insertData['c2'] = $request->c2;
-        $insertData['c3'] = $request->c3;
-        $insertData['c4'] = $request->c4;
-        $insertData['c5'] = $request->c5;
-        $insertData['c6'] = $request->c6;
-        $insertData['c7'] = Carbon::createFromFormat('d-m-Y',$request->c7)->format('Y-m-d');
-        $insertData['c8'] = $request->c8;
-        $insertData['c9'] = $request->c9;
-        $insertData['c10'] = $request->c10;
-        $insertData['c11'] = $request->c11;
-      
-
-      
+        $insertData['c1'] = $request->c1; // F name
+        $insertData['c2'] = $request->c2; // M name
+        $insertData['c3'] = $request->c3; // L name
+        $insertData['c4'] = $request->c4; // Email
+        $insertData['c6'] = $request->c6; // Mobile
+        $insertData['c7'] = Carbon::createFromFormat('d-m-Y',$request->c7)->format('Y-m-d'); 
      
         $insertData['updated_at'] = date('Y-m-d H:i:s');
 
         //dd($insertData);
 
-        $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
-
-        
-
+        $isUpdate = $user->where('api_import_details_id',$id)->update($insertData);
 
         if($isUpdate)
         {
           DB::commit();          
           Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Student')]));
           Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1.' '.$request->c3]));
-          $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
+          //$validation_exicution = DB::select('call ApiValidation('.$id.','.'0)'); // SP is not working 
 
-
-
-          $import_header_data = DB::table('adm_tran_bulk_import_header as header')->select('*')->where('header.bulk_import_header_id',$user->bulk_import_header_id)->first();
+          $import_header_data = DB::table('adm_tran_api_import_header as header')->select('*')->where('header.api_import_header_id',$user->api_import_header_id)->first();
           $slug = $import_header_data->module_name;
-          $rand_number_is_unique = rand();
-          $update_id = BulkImportDetailsModel::where('bulk_import_details_id',$id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
-          $is_unique_check = BulkImportDetailsModel::isUniqueCheck($slug,$rand_number_is_unique);
-          $relevent_data_check = BulkImportDetailsModel::releventDataCheck($slug,$rand_number_is_unique);
+         // $rand_number_is_unique = Str::uuid()->toString();
+          //$update_id = BulkImportDetailsModel::where('api_import_details_id',$id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
+          
+          //$is_unique_check = BulkImportDetailsModel::isUniqueCheck($slug,$rand_number_is_unique);
+          //$relevent_data_check = BulkImportDetailsModel::releventDataCheck($slug,$rand_number_is_unique);
           
 
 
-          return redirect()->route('development_mode.viewLogdata', ['student', $user->bulk_import_header_id]);
+          return redirect()->route('development_mode.showimportlogdata', ['student_api', $user->api_import_header_id]);
         }
         else
         {
@@ -1390,25 +1361,26 @@ class ApiConfigurationController extends Controller
       ->where('t1.is_active','y')
       ->get();
 
-      $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
+      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')
       ->select('*')
-      ->where('atbid.bulk_import_details_id',$id)
+      ->where('atbid.api_import_details_id',$id)
       ->first();
+      
      //dd($this->data['term']);
-
 
       $this->data['semesters'] = ProgramModel::getClientProgram();
       $this->data['sections'] = SectionModel::getClientSection();
 
 
-      $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
+      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header as header')
         ->select('*')
-        ->where('header.bulk_import_header_id',$this->data['row']->bulk_import_header_id)
+        ->where('header.api_import_header_id',$this->data['row']->api_import_header_id)
         ->first();
 
       $this->data['title'] = $this->data['row']->c1;
       $this->data['parent_title'] = __('adminstaticword.Student');
-      $this->data['route_list'] = route('development_mode.viewLogdata', ['type' => 'student', 'id' => $this->data['row']->bulk_import_header_id]);      $this->data['is_student'] = false;
+      $this->data['route_list'] = route('development_mode.viewLogdata', ['type' => 'student_api', 'id' => $this->data['row']->api_import_header_id]);      
+      $this->data['is_student'] = false;
       //$this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
       $this->data['required_role'] = false;
       return view(theme_admin.'.api_configuration.form_student',$this->data);
@@ -1419,7 +1391,7 @@ class ApiConfigurationController extends Controller
   public function editProgram(Request $request ,$id )
   {
     if($request->isMethod('post')) {
-        $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
+        $user = Bulkimportdetail::where('api_import_details_id', $id)->first();
      
         $data = [
          // 'c1' => 'required'
@@ -1441,7 +1413,7 @@ class ApiConfigurationController extends Controller
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
-          $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
+          $isUpdate = $user->where('api_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
           {
@@ -1453,16 +1425,16 @@ class ApiConfigurationController extends Controller
 
 
 
-          $import_header_data = DB::table('adm_tran_bulk_import_header as header')->select('*')->where('header.bulk_import_header_id',$user->bulk_import_header_id)->first();
+          $import_header_data = DB::table('adm_tran_bulk_import_header as header')->select('*')->where('header.api_import_header_id',$user->api_import_header_id)->first();
           $slug = $import_header_data->module_name;
           $rand_number_is_unique = rand();
-          $update_id = BulkImportDetailsModel::where('bulk_import_details_id',$id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
+          $update_id = BulkImportDetailsModel::where('api_import_details_id',$id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
           $is_unique_check = BulkImportDetailsModel::isUniqueCheck($slug,$rand_number_is_unique);
           $relevent_data_check = BulkImportDetailsModel::releventDataCheck($slug,$rand_number_is_unique);
 
 
 
-            return redirect()->route('development_mode.viewLogdata', ['program', $user->bulk_import_header_id]);
+            return redirect()->route('development_mode.viewLogdata', ['program', $user->api_import_header_id]);
           }
           else
           {
@@ -1484,13 +1456,13 @@ class ApiConfigurationController extends Controller
        
         $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
         ->select('*')
-        ->where('atbid.bulk_import_details_id',$id)
+        ->where('atbid.api_import_details_id',$id)
         ->first();
         // dd($this->data['employeeDetails']);
 
         $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
         ->select('*')
-        ->where('header.bulk_import_header_id',$this->data['row']->bulk_import_header_id)
+        ->where('header.api_import_header_id',$this->data['row']->api_import_header_id)
         ->first();
 
         $this->data['award'] = AwardModel::getAwardList(Auth::user()->client_id);
@@ -1498,7 +1470,7 @@ class ApiConfigurationController extends Controller
 
         $this->data['title'] = $this->data['row']->c1;
         $this->data['parent_title'] = __('adminstaticword.Semester');
-        $this->data['route_list'] = route('development_mode.viewLogdata', ['type' => 'program', 'id' => $this->data['row']->bulk_import_header_id]);
+        $this->data['route_list'] = route('development_mode.viewLogdata', ['type' => 'program', 'id' => $this->data['row']->api_import_header_id]);
         // $this->data['route_list'] = route('bulkimport.index');
         $this->data['is_student'] = false;
         $this->data['required_role'] = false;
@@ -1519,7 +1491,7 @@ class ApiConfigurationController extends Controller
   public function edit_course_master(Request $request ,$id )
   {
     if($request->isMethod('post')) {
-        $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
+        $user = Bulkimportdetail::where('api_import_details_id', $id)->first();
      
         $data = [
          // 'c1' => 'required'
@@ -1541,7 +1513,7 @@ class ApiConfigurationController extends Controller
           $insertData['c12'] = $request->c12;
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
-          $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
+          $isUpdate = $user->where('api_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
           {
@@ -1551,15 +1523,15 @@ class ApiConfigurationController extends Controller
             $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
 
 
-            $import_header_data = DB::table('adm_tran_bulk_import_header as header')->select('*')->where('header.bulk_import_header_id',$user->bulk_import_header_id)->first();
+            $import_header_data = DB::table('adm_tran_bulk_import_header as header')->select('*')->where('header.api_import_header_id',$user->api_import_header_id)->first();
             $slug = $import_header_data->module_name;
             $rand_number_is_unique = rand();
-            $update_id = BulkImportDetailsModel::where('bulk_import_details_id',$id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
+            $update_id = BulkImportDetailsModel::where('api_import_details_id',$id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
             $is_unique_check = BulkImportDetailsModel::isUniqueCheck($slug,$rand_number_is_unique);
             $relevent_data_check = BulkImportDetailsModel::releventDataCheck($slug,$rand_number_is_unique);
 
             
-            return redirect()->route('development_mode.viewLogdata', ['course_master', $user->bulk_import_header_id]);
+            return redirect()->route('development_mode.viewLogdata', ['course_master', $user->api_import_header_id]);
           }
           else
           {
@@ -1581,7 +1553,7 @@ class ApiConfigurationController extends Controller
        
         $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
         ->select('*')
-        ->where('atbid.bulk_import_details_id',$id)
+        ->where('atbid.api_import_details_id',$id)
         ->first();
         // dd($this->data['employeeDetails']);
 
@@ -1629,14 +1601,14 @@ class ApiConfigurationController extends Controller
 
         $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
         ->select('*')
-        ->where('header.bulk_import_header_id',$this->data['row']->bulk_import_header_id)
+        ->where('header.api_import_header_id',$this->data['row']->api_import_header_id)
         ->first();
 
         $this->data['academic_structure'] = $academic_structure;
 
         $this->data['title'] = $this->data['row']->c1;
         $this->data['parent_title'] = __('adminstaticword.Course'). ' ' .__('adminstaticword.Master');
-        $this->data['route_list'] = route('development_mode.viewLogdata', ['type' => 'course_master', 'id' => $this->data['row']->bulk_import_header_id]);        $this->data['is_student'] = false;
+        $this->data['route_list'] = route('development_mode.viewLogdata', ['type' => 'course_master', 'id' => $this->data['row']->api_import_header_id]);        $this->data['is_student'] = false;
         $this->data['required_role'] = false;
 
 
@@ -1661,7 +1633,7 @@ class ApiConfigurationController extends Controller
   public function edit_active_course(Request $request ,$id )
   {
     if($request->isMethod('post')) {
-        $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
+        $user = Bulkimportdetail::where('api_import_details_id', $id)->first();
      
         $data = [
          // 'c1' => 'required'
@@ -1685,7 +1657,7 @@ class ApiConfigurationController extends Controller
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
-          $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
+          $isUpdate = $user->where('api_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
           {
@@ -1693,7 +1665,7 @@ class ApiConfigurationController extends Controller
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Active') . ' ' . __('adminstaticword.Course')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1]));
             $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
-            return redirect()->route('development_mode.viewLogdata', ['active_course', $user->bulk_import_header_id]);
+            return redirect()->route('development_mode.viewLogdata', ['active_course', $user->api_import_header_id]);
           }
           else
           {
@@ -1715,7 +1687,7 @@ class ApiConfigurationController extends Controller
        
         $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
         ->select('*')
-        ->where('atbid.bulk_import_details_id',$id)
+        ->where('atbid.api_import_details_id',$id)
         ->first();
         // dd($this->data['employeeDetails']);
 
@@ -1798,7 +1770,7 @@ class ApiConfigurationController extends Controller
 
         $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
         ->select('*')
-        ->where('header.bulk_import_header_id',$this->data['row']->bulk_import_header_id)
+        ->where('header.api_import_header_id',$this->data['row']->api_import_header_id)
         ->first();
 
         $this->data['title'] = $this->data['row']->c1;
@@ -1812,7 +1784,7 @@ class ApiConfigurationController extends Controller
   public function edit_question(Request $request ,$id ,$qt_id = null)
   {
     if($request->isMethod('post')) {
-        $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
+        $user = Bulkimportdetail::where('api_import_details_id', $id)->first();
      
         $data = [
           'c10' => 'required'
@@ -1959,7 +1931,7 @@ class ApiConfigurationController extends Controller
           //dd($insertData);
 
           
-          $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
+          $isUpdate = $user->where('api_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
           {
@@ -1967,7 +1939,7 @@ class ApiConfigurationController extends Controller
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Question')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1]));
             $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
-            return redirect()->route('development_mode.viewLogdata',['question', $user->bulk_import_header_id]);
+            return redirect()->route('development_mode.viewLogdata',['question', $user->api_import_header_id]);
           }
           else
           {
@@ -1988,17 +1960,17 @@ class ApiConfigurationController extends Controller
        
         $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
 
-        ->join('adm_tran_bulk_question_tagging as tag','tag.bulk_import_header_id','atbid.bulk_import_header_id')
+        ->join('adm_tran_bulk_question_tagging as tag','tag.api_import_header_id','atbid.api_import_header_id')
         ->join('adm_mst_question_type_label as qtl','tag.question_type_id','qtl.question_type_label_id')
 
 
         ->select('atbid.*','qtl.question_type_id  as question_type_id')
-        ->where('atbid.bulk_import_details_id',$id)
+        ->where('atbid.api_import_details_id',$id)
         ->first();
 
         $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
         ->select('*')
-        ->where('header.bulk_import_header_id',$this->data['row']->bulk_import_header_id)
+        ->where('header.api_import_header_id',$this->data['row']->api_import_header_id)
         ->first();
 
         //dd($this->data['breadcrumbs']);
@@ -2007,7 +1979,7 @@ class ApiConfigurationController extends Controller
         $this->data['id'] = $id;
         $this->data['title'] = $this->data['row']->c1;
         $this->data['parent_title'] = __('adminstaticword.Question');
-        $this->data['route_list'] = route('development_mode.viewLogdata', ['type' => 'question', 'id' => $this->data['row']->bulk_import_header_id]);
+        $this->data['route_list'] = route('development_mode.viewLogdata', ['type' => 'question', 'id' => $this->data['row']->api_import_header_id]);
         $this->data['is_student'] = false;
         $this->data['required_role'] = false;
 
@@ -2021,7 +1993,7 @@ class ApiConfigurationController extends Controller
   public function edit_holiday(Request $request ,$id )
   {
     if($request->isMethod('post')) {
-        $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
+        $user = Bulkimportdetail::where('api_import_details_id', $id)->first();
      
         $data = [
          // 'c1' => 'required'
@@ -2044,7 +2016,7 @@ class ApiConfigurationController extends Controller
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
-          $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
+          $isUpdate = $user->where('api_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
           {
@@ -2052,7 +2024,7 @@ class ApiConfigurationController extends Controller
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Holiday')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1]));
             $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
-            return redirect()->route('development_mode.viewLogdata', ['holiday', $user->bulk_import_header_id]);
+            return redirect()->route('development_mode.viewLogdata', ['holiday', $user->api_import_header_id]);
           }
           else
           {
@@ -2074,12 +2046,12 @@ class ApiConfigurationController extends Controller
        
         $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
         ->select('*')
-        ->where('atbid.bulk_import_details_id',$id)
+        ->where('atbid.api_import_details_id',$id)
         ->first();
 
         $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
         ->select('*')
-        ->where('header.bulk_import_header_id',$this->data['row']->bulk_import_header_id)
+        ->where('header.api_import_header_id',$this->data['row']->api_import_header_id)
         ->first();
        
 
@@ -2104,7 +2076,7 @@ class ApiConfigurationController extends Controller
   public function edit_exam_attendance_upload(Request $request ,$id )
   {
     if($request->isMethod('post')) {
-        $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
+        $user = Bulkimportdetail::where('api_import_details_id', $id)->first();
      
         $data = [
          // 'c1' => 'required'
@@ -2121,7 +2093,7 @@ class ApiConfigurationController extends Controller
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
-          $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
+          $isUpdate = $user->where('api_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
           {
@@ -2129,7 +2101,7 @@ class ApiConfigurationController extends Controller
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Exam'). ' ' .__('adminstaticword.Attendance'). ' ' .__('adminstaticword.Upload')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1]));
             $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
-            return redirect()->route('development_mode.viewLogdata', ['exam_attendance_upload', $user->bulk_import_header_id]);
+            return redirect()->route('development_mode.viewLogdata', ['exam_attendance_upload', $user->api_import_header_id]);
           }
           else
           {
@@ -2151,12 +2123,12 @@ class ApiConfigurationController extends Controller
        
         $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
         ->select('*')
-        ->where('atbid.bulk_import_details_id',$id)
+        ->where('atbid.api_import_details_id',$id)
         ->first();
 
         $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
         ->select('*')
-        ->where('header.bulk_import_header_id',$this->data['row']->bulk_import_header_id)
+        ->where('header.api_import_header_id',$this->data['row']->api_import_header_id)
         ->first();       
 
          
@@ -2173,7 +2145,7 @@ class ApiConfigurationController extends Controller
   public function edit_schedule_student(Request $request ,$id )
   {
     if($request->isMethod('post')) {
-        $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
+        $user = Bulkimportdetail::where('api_import_details_id', $id)->first();
      
         $data = [
          // 'c1' => 'required'
@@ -2207,7 +2179,7 @@ class ApiConfigurationController extends Controller
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
-          $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
+          $isUpdate = $user->where('api_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
           {
@@ -2215,7 +2187,7 @@ class ApiConfigurationController extends Controller
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Schedule').' '.__('adminstaticword.Student')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1]));
             $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
-            return redirect()->route('development_mode.viewLogdata', ['schedule_student', $user->bulk_import_header_id]);
+            return redirect()->route('development_mode.viewLogdata', ['schedule_student', $user->api_import_header_id]);
           }
           else
           {
@@ -2257,12 +2229,12 @@ class ApiConfigurationController extends Controller
        
         $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
         ->select('*')
-        ->where('atbid.bulk_import_details_id',$id)
+        ->where('atbid.api_import_details_id',$id)
         ->first();
 
         $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
         ->select('*')
-        ->where('header.bulk_import_header_id',$this->data['row']->bulk_import_header_id)
+        ->where('header.api_import_header_id',$this->data['row']->api_import_header_id)
         ->first();
        
 
@@ -2287,7 +2259,7 @@ class ApiConfigurationController extends Controller
   public function edit_course_student(Request $request ,$id )
   {
     if($request->isMethod('post')) {
-      $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
+      $user = Bulkimportdetail::where('api_import_details_id', $id)->first();
     
       $data = [
         // 'c1' => 'required'
@@ -2309,7 +2281,7 @@ class ApiConfigurationController extends Controller
       
       
         $insertData['updated_at'] = date('Y-m-d H:i:s');
-        $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
+        $isUpdate = $user->where('api_import_details_id',$id)->update($insertData);
 
         if($isUpdate)
         {
@@ -2317,7 +2289,7 @@ class ApiConfigurationController extends Controller
           Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.course_student')]));
           Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1]));
           $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
-          return redirect()->route('development_mode.viewLogdata', ['course_student', $user->bulk_import_header_id]);
+          return redirect()->route('development_mode.viewLogdata', ['course_student', $user->api_import_header_id]);
         }
         else
         {
@@ -2338,7 +2310,7 @@ class ApiConfigurationController extends Controller
       
       $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
       ->select('*')
-      ->where('atbid.bulk_import_details_id',$id)
+      ->where('atbid.api_import_details_id',$id)
       ->first();
       // dd($this->data['employeeDetails']);
 
@@ -2386,7 +2358,7 @@ class ApiConfigurationController extends Controller
 
       $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
       ->select('*')
-      ->where('header.bulk_import_header_id',$this->data['row']->bulk_import_header_id)
+      ->where('header.api_import_header_id',$this->data['row']->api_import_header_id)
       ->first();
 
       $this->data['academic_structure'] = $academic_structure;
@@ -2402,7 +2374,7 @@ class ApiConfigurationController extends Controller
   public function edit_student_register(Request $request ,$id )
   {
      if($request->isMethod('post')) {
-      $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
+      $user = Bulkimportdetail::where('api_import_details_id', $id)->first();
     
       $data = [
         // 'c1' => 'required'
@@ -2422,7 +2394,7 @@ class ApiConfigurationController extends Controller
       
       
         $insertData['updated_at'] = date('Y-m-d H:i:s');
-        $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
+        $isUpdate = $user->where('api_import_details_id',$id)->update($insertData);
 
         if($isUpdate)
         {
@@ -2430,7 +2402,7 @@ class ApiConfigurationController extends Controller
           Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.student') .' ' .__('adminstaticword.register')]));
           Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1]));
           $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
-          return redirect()->route('development_mode.viewLogdata', ['student_register', $user->bulk_import_header_id]);
+          return redirect()->route('development_mode.viewLogdata', ['student_register', $user->api_import_header_id]);
         }
         else
         {
@@ -2451,12 +2423,12 @@ class ApiConfigurationController extends Controller
       
       $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
       ->select('*')
-      ->where('atbid.bulk_import_details_id',$id)
+      ->where('atbid.api_import_details_id',$id)
       ->first();
 
       $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
       ->select('*')
-      ->where('header.bulk_import_header_id',$this->data['row']->bulk_import_header_id)
+      ->where('header.api_import_header_id',$this->data['row']->api_import_header_id)
       ->first();
 
       $this->data['uinversity_program'] = DB::table('adm_mst_university_program')->where('is_active','y')->where('client_id',Auth::User()->client_id)->get();
@@ -2476,7 +2448,7 @@ class ApiConfigurationController extends Controller
   public function edit_course_criteria(Request $request ,$id )
   {
     if($request->isMethod('post')) {
-        $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
+        $user = Bulkimportdetail::where('api_import_details_id', $id)->first();
      
         $data = [
          // 'c1' => 'required'
@@ -2497,7 +2469,7 @@ class ApiConfigurationController extends Controller
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
-          $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
+          $isUpdate = $user->where('api_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
           {
@@ -2505,7 +2477,7 @@ class ApiConfigurationController extends Controller
             Session::flash('success',trans('flash.Updated',['module'=>'Course Criteria']));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1]));
             $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
-            return redirect()->route('development_mode.viewLogdata', ['course_criteria', $user->bulk_import_header_id]);
+            return redirect()->route('development_mode.viewLogdata', ['course_criteria', $user->api_import_header_id]);
           }
           else
           {
@@ -2526,13 +2498,13 @@ class ApiConfigurationController extends Controller
        
         $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
         ->select('*')
-        ->where('atbid.bulk_import_details_id',$id)
+        ->where('atbid.api_import_details_id',$id)
         ->first();
         // dd($this->data['employeeDetails']);
 
         $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
         ->select('*')
-        ->where('header.bulk_import_header_id',$this->data['row']->bulk_import_header_id)
+        ->where('header.api_import_header_id',$this->data['row']->api_import_header_id)
         ->first();
 
         $this->data['programs'] = UniversityProgramModel::getClientProgram(); 
@@ -2548,7 +2520,7 @@ class ApiConfigurationController extends Controller
 
         $this->data['title'] = $this->data['row']->c1;
         $this->data['parent_title'] = __('adminstaticword.Course_criteria');
-        $this->data['route_list'] = route('development_mode.viewLogdata', ['type' => 'course_criteria', 'id' => $this->data['row']->bulk_import_header_id]);
+        $this->data['route_list'] = route('development_mode.viewLogdata', ['type' => 'course_criteria', 'id' => $this->data['row']->api_import_header_id]);
         // $this->data['route_list'] = route('bulkimport.index');
         $this->data['is_student'] = false;
         $this->data['required_role'] = false;
@@ -2559,7 +2531,7 @@ class ApiConfigurationController extends Controller
   public function edit_student_profile_image(Request $request, $id)
   {
     if ($request->isMethod('post')) {
-      $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
+      $user = Bulkimportdetail::where('api_import_details_id', $id)->first();
 
       if (!$user) {
         return back()->with('error', 'User record not found.');
@@ -2609,7 +2581,7 @@ class ApiConfigurationController extends Controller
         Session::flash('success', trans('flash.Updated', ['module' => __('adminstaticword.ShowFilesstudent_profile_image')]));
         Session::flash('success_details', trans('flash.UpdatedSuccessfully', ['title' => $request->c1]));
 
-        $headerID = $user->bulk_import_header_id ?? null;
+        $headerID = $user->api_import_header_id ?? null;
         $slug = 'student_profile_image';
 
         if (!$headerID) {
@@ -2618,12 +2590,12 @@ class ApiConfigurationController extends Controller
 
         $rand_number_is_unique = rand();
 
-        BulkImportDetailsModel::where('bulk_import_header_id', $headerID)->update(['updated_by' => Auth::id(), 'rand_upload_lock' => $rand_number_is_unique]);
+        BulkImportDetailsModel::where('api_import_header_id', $headerID)->update(['updated_by' => Auth::id(), 'rand_upload_lock' => $rand_number_is_unique]);
 
         $is_unique_check = BulkImportDetailsModel::isUniqueCheck($slug, $rand_number_is_unique);
         $relevent_data_check = BulkImportDetailsModel::releventDataCheck($slug, $rand_number_is_unique);
 
-        $details_data = BulkImportDetailsModel::where('bulk_import_header_id', $headerID)->first();
+        $details_data = BulkImportDetailsModel::where('api_import_header_id', $headerID)->first();
 
         if (is_null($details_data)) {
           return response()->json([
@@ -2631,7 +2603,7 @@ class ApiConfigurationController extends Controller
           ]);
         }
 
-        return redirect()->route('development_mode.viewLogdata', [$slug, $user->bulk_import_header_id]);
+        return redirect()->route('development_mode.viewLogdata', [$slug, $user->api_import_header_id]);
 
         } catch (\Exception $e) {
             DB::rollBack();
@@ -2647,7 +2619,7 @@ class ApiConfigurationController extends Controller
 
         $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
           ->select('*')
-          ->where('atbid.bulk_import_details_id', $id)
+          ->where('atbid.api_import_details_id', $id)
           ->first();
 
         $this->data['profile_img'] = NULL; 
@@ -2667,7 +2639,7 @@ class ApiConfigurationController extends Controller
 
       $this->data['user_image'] = DB::table('users')->select('user_img')->where('identification_number', $this->data['row']->c1)->first();
 
-      $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')->select('*')->where('header.bulk_import_header_id', $this->data['row']->bulk_import_header_id)->first();
+      $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')->select('*')->where('header.api_import_header_id', $this->data['row']->api_import_header_id)->first();
 
       $this->data['title'] = $this->data['row']->c1;
       $this->data['parent_title'] = __('adminstaticword.ShowFilesstudent_profile_image');
@@ -2684,7 +2656,7 @@ class ApiConfigurationController extends Controller
   }
   public function showimportlogdata(Request $request,$slug, $id)
   {
-  
+    
     if($request->ajax()) 
     {
         
@@ -2695,20 +2667,20 @@ class ApiConfigurationController extends Controller
         if($slug== 'course_master' || $slug == 'active_course' || $slug=='holiday' || $slug=='question' || $slug=='program' || $slug=='exam_attendance_upload' || $slug=='schedule_student' || $slug=='exam_attendance_upload' || $slug=='course_student' || $slug=='student_register' || $slug=='course_criteria' || $slug=='student_profile_data')
         {
           $rs = DB::table('adm_tran_bulk_import_details as t1')
-          ->join("adm_tran_bulk_import_header as t2",'t2.bulk_import_header_id','=','t1.bulk_import_header_id')
+          ->join("adm_tran_bulk_import_header as t2",'t2.api_import_header_id','=','t1.api_import_header_id')
           ->leftJoin('adm_trn_bulk_import_validation_ind_status as t3',function($join ) use ($slug) {
-            $join->on('t1.bulk_import_details_id','t3.bulk_import_details_id')
+            $join->on('t1.api_import_details_id','t3.api_import_details_id')
             ->where('t3.status','y');
           })
           ->leftjoin("adm_trn_bulk_import_validation as biv",'biv.fieldvalidation_id','=','t3.fieldvalidation_id')
           ->leftjoin("adm_mst_bulk_import_validation_rule as bivr",'bivr.rule_id','=','biv.rule_id')
 
-          ->select('t1.bulk_import_details_id','t1.c1','t1.c2','t1.c3','t1.c4','t1.c5','t1.c6','t1.c7','t1.c8','t1.c10',DB::raw("count(t3.bulk_import_details_id) as cntstatus"),'t2.module_name as slug',DB::raw("GROUP_CONCAT(bivr.err_msg, ' | ',biv.field_name) AS rule_name"))       
+          ->select('t1.api_import_details_id','t1.c1','t1.c2','t1.c3','t1.c4','t1.c5','t1.c6','t1.c7','t1.c8','t1.c10',DB::raw("count(t3.api_import_details_id) as cntstatus"),'t2.module_name as slug',DB::raw("GROUP_CONCAT(bivr.err_msg, ' | ',biv.field_name) AS rule_name"))       
           ->where('t2.module_name',$slug)
-          ->where('t1.bulk_import_header_id',$id)
+          ->where('t1.api_import_header_id',$id)
           ->where('t1.is_active','n')
           
-          ->groupBy('t1.bulk_import_details_id')
+          ->groupBy('t1.api_import_details_id')
           ->get();
 
           return DataTables::of($rs)
@@ -2768,12 +2740,12 @@ class ApiConfigurationController extends Controller
               }
               $error .= '</ul>';
               return '<span class="badge bg-danger rounded-pill badge-notifications"  style="display: inline-block;width: 20px;height: 20px;
-              line-height: 18px;" id="dropdownLabelOne'.$row->bulk_import_details_id.'"
+              line-height: 18px;" id="dropdownLabelOne'.$row->api_import_details_id.'"
                                 data-bs-toggle="dropdown"
                                 aria-haspopup="true"
                                 aria-expanded="false" title="Click on the button">'.$row->cntstatus.'</span>
 
-                                <div  style="z-index: 10000;" class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownLabelOne'.$row->bulk_import_details_id.'">'.$error.'
+                                <div  style="z-index: 10000;" class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownLabelOne'.$row->api_import_details_id.'">'.$error.'
                                 </div>
 
                                 ';
@@ -2791,53 +2763,53 @@ class ApiConfigurationController extends Controller
             
             if($row->slug == 'program')
             {
-              $btn.= '<a href="'.route('development_mode.editProgram', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="'.route('development_mode.editProgram', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
 
             else if($row->slug == 'course_master')
             {
-              $btn.= '<a href="'.route('development_mode.edit_course_master', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="'.route('development_mode.edit_course_master', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
 
             else if($row->slug == 'active_course')
             {
-              $btn.= '<a href="'.route('development_mode.edit_active_course', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="'.route('development_mode.edit_active_course', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
             else if($row->slug == 'question')
             {
-              $btn.= '<a href="'.route('development_mode.edit_question', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="'.route('development_mode.edit_question', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
             else if($row->slug == 'holiday')
             {
-              $btn.= '<a href="'.route('development_mode.edit_holiday', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="'.route('development_mode.edit_holiday', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
             else if($row->slug == 'exam_attendance_upload')
             {
-              $btn.= '<a href="'.route('development_mode.edit_exam_attendance_upload', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="'.route('development_mode.edit_exam_attendance_upload', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
             else if($row->slug == 'schedule_student')
             {
-              $btn.= '<a href="'.route('development_mode.edit_schedule_student', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="'.route('development_mode.edit_schedule_student', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
             elseif($row->slug == 'course_student')
             {
-              $btn.= '<a href="'.route('development_mode.edit_course_student', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="'.route('development_mode.edit_course_student', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
             elseif($row->slug == 'student_register')
             {
-              $btn.= '<a href="'.route('development_mode.edit_student_register', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="'.route('development_mode.edit_student_register', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
             elseif($row->slug == 'course_criteria')
             {
-              $btn.= '<a href="'.route('development_mode.edit_course_criteria', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="'.route('development_mode.edit_course_criteria', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
             elseif($row->slug == 'student_profile_image')
             {
-              $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("development_mode.edit_student_profile_image", $row->bulk_import_details_id).'" data-title="'.__('adminstaticword.ShowFilesstudent_profile_image').'"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("development_mode.edit_student_profile_image", $row->api_import_details_id).'" data-title="'.__('adminstaticword.ShowFilesstudent_profile_image').'"><i class="text-primary ti ti-pencil"></i></a>';
             }
             else
             {
-              $btn.= '<a href="'.route('development_mode.edit_course_master', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="'.route('development_mode.edit_course_master', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
             
             
@@ -2852,11 +2824,11 @@ class ApiConfigurationController extends Controller
         else
         {
 
-
-          $rs = DB::table('adm_tran_bulk_import_details as t1')
-          ->join("adm_tran_bulk_import_header as t2",'t2.bulk_import_header_id','=','t1.bulk_import_header_id')
-          ->leftJoin('adm_trn_bulk_import_validation_ind_status as t3',function($join ) use ($slug) {
-            $join->on('t1.bulk_import_details_id','t3.bulk_import_details_id')
+          
+          $rs = DB::table('adm_tran_api_import_details as t1')
+          ->join("adm_tran_api_import_header as t2",'t2.api_import_header_id','=','t1.api_import_header_id')
+          ->leftJoin('adm_trn_api_import_validation_ind_status as t3',function($join ) use ($slug) {
+            $join->on('t1.api_import_details_id','t3.api_import_details_id')
             ->where('t3.status','y');
           }) 
 
@@ -2866,13 +2838,15 @@ class ApiConfigurationController extends Controller
 
 
 
-          ->select('t1.bulk_import_details_id',DB::raw("CONCAT(COALESCE(t1.c1,' '),' ',COALESCE(t1.c2,' '),' ',COALESCE(t1.c3,'')) as userName,count(t3.bulk_import_details_id) as cntstatus"),'t1.c5','t1.c6','t1.c7','t1.c8','t1.c4','t2.module_name as slug',DB::raw("GROUP_CONCAT(bivr.err_msg, ' | ',biv.field_name) AS rule_name"))       
+          ->select('t1.api_import_details_id',DB::raw("CONCAT(COALESCE(t1.c1,' '),' ',COALESCE(t1.c2,' '),' ',COALESCE(t1.c3,'')) as userName,count(t3.api_import_details_id) as cntstatus"),'t1.c5','t1.c6','t1.c7','t1.c8','t1.c4','t2.module_name as slug',DB::raw("GROUP_CONCAT(bivr.err_msg, ' | ',biv.field_name) AS rule_name"))       
           ->where('t2.module_name',$slug)
-          ->where('t1.bulk_import_header_id',$id)
+          ->where('t1.api_import_header_id',$id)
           ->where('t1.is_active','n')
           
-          ->groupBy('t1.bulk_import_details_id')
+          ->groupBy('t1.api_import_details_id')
           ->get();
+
+          //dd($rs);
 
 
           return DataTables::of($rs)
@@ -2932,15 +2906,15 @@ class ApiConfigurationController extends Controller
               }
               $error .= '</ul>';
               return '<span class="badge bg-danger rounded-pill badge-notifications"  style="display: inline-block;width: 20px;height: 20px;
-              line-height: 18px;" id="dropdownLabelOne'.$row->bulk_import_details_id.'"
-                                data-bs-toggle="dropdown"
-                                aria-haspopup="true"
-                                aria-expanded="false" title="Click on the button">'.$row->cntstatus.'</span>
+              line-height: 18px;" id="dropdownLabelOne'.$row->api_import_details_id.'"
+              data-bs-toggle="dropdown"
+              aria-haspopup="true"
+              aria-expanded="false" title="Click on the button">'.$row->cntstatus.'</span>
 
-                                <div  style="z-index: 10000;" class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownLabelOne'.$row->bulk_import_details_id.'">'.$error.'
-                                </div>
+              <div  style="z-index: 10000;" class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownLabelOne'.$row->api_import_details_id.'">'.$error.'
+              </div>
 
-                                ';
+              ';
             }
          
           })
@@ -2954,19 +2928,19 @@ class ApiConfigurationController extends Controller
                   
             if($row->slug == 'staff')
             {
-              $btn.= '<a href="'.route('development_mode.editStaff', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="'.route('development_mode.editStaff', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
             elseif($row->slug == 'teacher')
             {
-              $btn.= '<a href="'.route('development_mode.editTeacher', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="'.route('development_mode.editTeacher', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
-            elseif($row->slug == 'student')
+            elseif($row->slug == 'student_api')
             {
-              $btn.= '<a href="'.route('development_mode.editStudent', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="'.route('development_mode.editStudent', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
             elseif($row->slug == 'program')
             {
-              $btn.= '<a href="'.route('development_mode.editProgram', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="'.route('development_mode.editProgram', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
 
             
@@ -2994,7 +2968,7 @@ class ApiConfigurationController extends Controller
       $this->data['title'] = ucfirst($slug);
       $this->data['route_list'] = route('development_mode.showimportlogdata',[$slug,$id]);
       $this->data['bulk_action_url'] = route('development_mode.api_configuration');
-      $this->data['bulk_import_header_id'] = $id;
+      $this->data['api_import_header_id'] = $id;
       $this->data['slug'] = $slug;
       if($slug=='program')
       {
@@ -3046,7 +3020,7 @@ class ApiConfigurationController extends Controller
       }
       else
       {
-        return view(theme_admin.'.api_configuration.uploaded_data_log',$this->data);
+        return view(theme_admin.'.api_configuration.showuploadedData',$this->data);
       } 
       
     }
@@ -3346,5 +3320,266 @@ class ApiConfigurationController extends Controller
 
         echo $new_qua;
 
+  }
+
+    public function BulkImportConfigurationArray($slug)
+  {
+      if(($slug == 'staff'))
+      {
+          $field_name = array(
+            'c1' => 'First Name',
+            'c2' => 'Middle Name',
+            'c3' => 'Last Name',
+            'c4' => 'Gender',
+            'c5' => 'Email',
+            'c6' => 'Mobile No',
+            'c7' => 'Date of Birth',
+            'c8' => 'Role',
+            'c9' => 'Employee id',
+            'c10' => 'Account'
+          );
+      }      
+      elseif(($slug == 'teacher'))
+      {
+          $field_name = array(
+            'c1' => 'First Name',
+            'c2' => 'Middle Name',
+            'c3' => 'Last Name',
+            'c4' => 'Gender',
+            'c5' => 'Email',
+            'c6' => 'Mobile No',
+            'c7' => 'Date of Birth',
+            'c8' => 'Employee id',
+            'c9' => 'Role',
+            'c10' => 'Account'
+          );
+      }
+      elseif(($slug == 'student_api'))
+      {
+          $field_name = array(
+            'c1' => 'First Name',
+            'c2' => 'Middle Name',
+            'c3' => 'Last Name',
+            'c4' => 'Gender',
+            'c5' => 'Email',
+            'c6' => 'Mobile No',
+            'c7' => 'Date of Birth',
+            'c8' => 'Program',
+            'c9' => 'Admission Term',
+            'c10' => 'Semester',
+            'c11' => 'Section'
+          );
+      }
+      elseif($slug == 'program')
+      {
+          $field_name = array(
+            'c1' => 'Program Name',
+            'c2' => 'Level of Study',
+            'c3' => 'Degree Type',
+            'c4' => 'Code',
+            'c5' => 'Duration',
+            'c6' => 'Description',
+            'c7' => 'Department'
+          );
+      }
+      elseif($slug == 'active_course')
+      {
+          $field_name = array(
+            'c1' => 'Terms',
+          /*  'c2' => 'Course Title',
+            'c3' => 'Course Code',
+            'c4' => 'Course Credits',
+            'c5' => 'Account Acadamic Structure',
+            'c6' => 'Account Acadamic Structure Level',
+            'c7' => 'Template',
+            'c8' => 'Course Description'*/
+            
+            'c2' => 'Program',
+            'c3' => 'Course Name'
+          );
+      }
+      elseif($slug == 'course_master')
+      {
+          $field_name = array(
+            'c1' => 'Course Title',
+            'c2' => 'Course Code',
+            'c3' => 'Course Credits',
+            'c4' => 'Template',
+            'c5' => 'Level of Study',
+            'c6' => 'Course Type',
+            'c7' => 'Is Elective Course',
+            'c8' => 'L',
+            'c9' => 'T',
+            'c10' => 'P',
+            'c11' => 'Account',
+            'c12' => 'Department',
+          );
+      }
+      elseif($slug == 'question')
+      {
+          $field_name = array(            
+            'c1' => 'Question',
+            'c2' => 'Option one',
+            'c3' => 'Option two',
+            'c4' => 'Option three',
+            'c5' => 'Option four',
+            'c6' => 'Answer',
+            'c10' => 'Question Type'
+          );
+      }
+      elseif($slug == 'holiday')
+      {
+          $field_name = array(
+            'c1' => 'Holiday Title',
+            'c2' => 'Holiday Type',
+            'c3' => 'Starts Date',
+            'c4' => 'End Date',
+            'c5' => 'Is Multiple Days'
+          );
+      }
+      elseif($slug == 'exam_attendance_upload')
+      {
+          $field_name = array(
+            'c1' => 'Student Roll Number',
+            'c2' => 'Student Mail ID',
+            'c3' => 'Student Name',
+            'c4' => 'Absent status'
+          );
+      }
+      elseif($slug == 'question_wise_marks_entry')
+      {
+          $field_name = array(
+            'c1' => 'Student Roll Number',
+            'c2' => 'Student Mail ID',
+            'c3' => 'Student Name',
+            'c4' => 'Marks'
+          );
+      }
+      elseif($slug == 'overall_marks_entry')
+      {
+          $field_name = array(
+            'c1' => 'Student Roll Number',
+            'c2' => 'Student Mail ID',
+            'c3' => 'Student Name',
+            'c4' => 'Marks'
+          );
+      }
+      elseif($slug == 'section_wise_marks_entry')
+      {
+          $field_name = array(
+            'c1' => 'Student Roll Number',
+            'c2' => 'Student Mail ID',
+            'c3' => 'Student Name',
+            'c4' => 'Marks'
+          );
+      }
+      elseif($slug == 'exam_application')
+      {
+          $field_name = array(
+            'c1' => 'Student Roll Number',
+            'c2' => 'Student Mail ID',
+            'c3' => 'Student Name',
+            'c4' => 'Marks'
+          );
+      }
+
+      elseif($slug == 'course_student')
+      {
+          $field_name = array(
+            'c1' => 'Student Name',
+            'c2' => 'Student Mail ID',
+            'c3' => 'Student Roll',
+            'c4' => 'Course',
+            'c5' => 'Section',
+            'c6' => 'Unique ID',
+            'c7' => 'Is Allocate'
+          );
+      }
+
+      elseif($slug == 'student_profile_image')
+      {
+          $field_name = array(
+            'c1' => 'Image',
+            'c2' => 'Identification Number',
+          );
+      }
+      elseif(($slug == 'student_profile_data'))
+      {
+          $field_name = array(
+            'c1' => 'ClassRollNo',
+            'c2' => 'Name',
+            'c3' => 'EnrollmentNo',
+            'c4' => 'Rank',
+            'c5' => 'EntranceExam',
+            'c6' => 'Registration No',          
+            'c7' => 'University Roll',
+            'c8' => 'LateralEntry',
+            'c9' => 'CasteName',
+            'c10' => 'PWD',
+            'c11' => 'CourseName',
+            'c12' => 'CoreSubjectName',
+            'c13' => 'Semester',
+            'c14' => 'Mobile',
+            'c15' => 'Email',
+            'c16' => 'ClassRollYear',
+            'c17' => 'DOB',
+            'c18' => 'FathersName',
+            'c19' => 'FathersOccupation',
+            'c20' => 'MothersName',
+            'c21' => 'MothersOccupation',
+            'c22' => 'ParentsName',
+            'c23' => 'ParentsMobile',
+            'c24' => 'ParentsEmail',
+            'c25' => 'FamilyIncome',
+            'c26' => 'Gender',
+            'c27' => 'GenderName',
+            'c28' => 'NationalityName',
+            'c29' => 'AadharCardNo',
+            'c30' => 'ReligionName',
+            'c31' => 'BloodGroup',
+            'c32' => 'DomicleStateName',
+            'c33' => 'PermAddress',
+            'c34' => 'PermCountryName',
+            'c35' => 'PermState',
+            'c36' => 'PermDistrict',
+            'c37' => 'PermPS',
+            'c38' => 'PermPO',
+            'c39' => 'PermPincode',
+            'c40' => 'MailAsPermanent',
+            'c41' => 'MailAddress',
+            'c42' => 'MailCountryName',
+            'c43' => 'MailState',
+            'c44' => 'MailDistrict',
+            'c45' => 'MailPO',
+            'c46' => 'MailPS',
+            'c47' => 'MailPincode',
+            'c48' => 'BreakInStudies',
+            'c49' => 'BreakInStudiesReason',
+            'c50' => 'MakautRegistered',
+           // 'c51' => 'RegistratioNo',
+            'c51' => 'OtherUniversityName',
+            'c52' => 'CourseType',
+            'c53' => 'AllottedBranch',
+            'c54' => 'AllottedCategory',
+            'c55' => 'IsApproved',
+            'c56' => 'IsFormSubmitted',
+            'c57' => 'HSRegnNo',
+            'c58' => 'ApplicationID1',
+            'c59' => 'Total Marks UG',
+            'c60' => 'Total Marks Class 10',
+            'c61' => 'Total Marks Class 12',
+            'c62' => 'Total Marks Diploma',
+            'c63' => 'Marks Obtained UG',
+            'c64' => 'Marks Obtained Class 10',
+            'c65' => 'Marks Obtained Class 12',
+            'c66' => 'Marks Obtained Diploma',
+            'c67' => 'Percentage UG',
+            'c68' => 'Percentage Class 10',
+            'c69' => 'Percentage Class 12',
+            'c70' => 'Percentage Diploma'
+          );
+      }
+      
+    return $field_name;
   }
 }

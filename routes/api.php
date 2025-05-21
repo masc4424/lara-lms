@@ -175,13 +175,34 @@ Route::prefix('arivoo-app')->group(function () {
     Route::get('checkAppConfiguration', 'RestApi\BaseController@checkAppConfiguration');
 		//SSO Login
 		Route::get('lmsssoTokenValidation', 'RestApi\SsoLoginRestController@lmsssoTokenValidation');
+
     //Internal Calling API
     Route::post('syncUserDataToCentralDomain', 'RestApi\UserController@syncUserDataToCentralDomain');
 		Route::post('user/createStaff', 'RestApi\UserController@createStaff');
-		Route::post('user/createStudent', 'RestApi\StudentController@createStudent');
+		Route::post('user/createStudent', 'RestApi\UserController@createStudent');
+		Route::post('user/createStudentAPI', 'RestApi\StudentController@createStudentAPI');
+
+    /*Gender*/
+    Route::prefix('genders')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\GenderController@getGenders');
+      Route::post('upsert', 'RestApi\GenderController@upsertGenders');
+    });
+
+    /*Program*/
+    Route::prefix('programs')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\ProgramController@getPrograms');
+      Route::post('upsert', 'RestApi\ProgramController@upsertPrograms');
+    });
+
+    /*Course*/
+    Route::prefix('courses')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\CourseController@getCourses');
+      Route::post('upsert', 'RestApi\CourseController@upsertCourses');
+    });
 
     /*Routine*/
     Route::post('createRoutine', 'RestApi\RoutineController@createRoutine');
+    
   });
 });
 

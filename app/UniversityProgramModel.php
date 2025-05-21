@@ -99,6 +99,29 @@ class UniversityProgramModel extends Model
 
     }
 
+    public static function insertProgramByErpId($insert_data) 
+    {
+      UniversityProgramModel::insert($insert_data);
+    }
+    
+    public static function updateProgramByErpId($update_data,$update_by) 
+    {
+      UniversityProgramModel::where([
+          'client_id' => $update_by['client_id'],
+          'erp_id' => $update_by['erp_id']
+        ])->update(
+        [
+          'name'        => $update_data['name'],
+          'code'        => $update_data['code'],
+          'academic_struct_id' => $update_data['academic_struct_id'],
+          'degree_type_id' => $update_data['degree_type_id'],
+          'award_id' => $update_data['award_id'],
+          'duration' => $update_data['duration'],
+          'updated_by'  => $update_data['updated_by']
+        ]
+      );
+    }
+
 
     
 }

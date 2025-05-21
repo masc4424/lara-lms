@@ -169,6 +169,14 @@
 							</div>
 
 						</div>
+						<div class="col-md-12 mt-2">
+							<div class="form-group mb-3 online_off_line">
+							<div class="form-check-inline">
+								<input class="form-check-input me-1" type="checkbox" name="has_manual_submit" id="has_manual_submit" value="y" checked/>
+								<label class="form-check-label" for="has_manual_submit"> {{ __('adminstaticword.has_manual_submit') }} ?</label>
+							</div>
+							</div>
+						</div>
 
 						<div class="col-md-12">
 							<div class="form-group mb-2">

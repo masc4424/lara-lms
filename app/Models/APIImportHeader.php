@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models\Api;
+namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
@@ -12,6 +12,10 @@ class APIImportHeader extends Model
   protected $primaryKey = 'api_import_header_id';
 
 
+  public static function createHeader($data = array()){
+    $headerID = APIImportHeader::insertGetId($data);
+    return $headerID;
+  }
   
   
 }

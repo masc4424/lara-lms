@@ -26,25 +26,32 @@
 <div class="mb-3">
     <span class="text-body d-flex justify-content-between">
         <span class="d-flex gap-3">
-            <a href="{{ route('teacher.course.index') }}">
-                <img src="{{ asset('images/discussion/arrow-left.svg') }}" alt="arrow" class="me-1">
-            </a>
+            @if(permissionCheck(['teacher_course_content_survey_create','All Permission']))
+                <a href="{{ route('teacher.survey.survey_add_question', ['id' => $course_survey_headerModel->course_survey_header_id, 'cid' => $cid, 'sid' => $sid]) }}">
+                    <img src="{{ asset('images/discussion/arrow-left.svg') }}" alt="arrow" class="me-1">
+                </a>
+            @endif
             <h4 class="mb-0">Exit survey</h4>
         </span>
         <span class="mt-3">
-            <a href="{{ route('teacher.course.exit_survey_view_response', $survey->course_survey_id) }}" class="bg-label-success p-2 rounded-2 me-3">
-                <i class="ti ti-hand-move me-1"></i><small>View Responses</small>
-            </a>
-            <a href="{{ route('teacher.course.exit_survey_preview', $survey->course_survey_id) }}"  class="bg-label-primary p-2 rounded-2">
-                <i class="ti ti-eyeglass-2 me-1"></i><small>Switch to preview</small>
-            </a>
+            @if(permissionCheck(['teacher_view_course_content_survey_response','All Permission']))
+                <a href="{{ route('teacher.survey.survey_view_response', ['id' => $course_survey_headerModel->course_survey_header_id, 'cid' => $cid, 'sid' => $sid]) }}" class="bg-label-success p-2 rounded-2 me-3">
+                    <i class="ti ti-hand-move me-1"></i><small>View Responses</small>
+                </a>
+            @endif
+
+            @if(permissionCheck(['teacher_course_content_survey_preview','All Permission']))
+                <a href="{{ route('teacher.survey.survey_preview', ['id' => $course_survey_headerModel->course_survey_header_id, 'cid' => $cid, 'sid' => $sid]) }}"  class="bg-label-primary p-2 rounded-2">
+                    <i class="ti ti-eyeglass-2 me-1"></i><small>Switch to preview</small>
+                </a>
+            @endif
         </span>
         
        
     </span>  
-    <p class="px-3 ms-4">Media & Communication </p>
+    <p class="px-3 ms-4">{{ $structureTitle }}  </p>
 </div>
-<form action="{{ route('teacher.survey.survey_settings', [$survey->course_survey_id, $cid, $sid]) }}" method="POST">
+<form action="{{ route('teacher.survey.survey_settings', ['id' => $course_survey_headerModel->course_survey_header_id, 'cid' => $cid, 'sid' => $sid]) }}" method="POST">
     @csrf
     <div id="wizard-validation" class="bs-stepper linear">
         <div class="bs-stepper-header">
@@ -127,13 +134,13 @@
                             </div>
                         </div>
                         <div class="col mb-3">
-                            <label for="end_at" class="form-label">Expiry Date & Time</label>
+                            <label for="end_time" class="form-label">Expiry Date & Time</label>
                             <div class="form-group">
                                 <div class="input-group datetimepicker-disable-past" id="dateTimePickerEnd">
-                                    <input type="text" id="end_at" name="end_at" class="form-control" placeholder="DD-MM-YYYY HH:MM" value="{{ old('end_at', isset($row) && $row->end_time ? \Carbon\Carbon::parse($row->end_time)->format('d-m-Y H:i') : '') }}" autocomplete="off" data-input>
+                                    <input type="text" id="end_time" name="end_time" class="form-control" placeholder="DD-MM-YYYY HH:MM" value="{{ old('end_time', isset($row) && $row->end_time ? \Carbon\Carbon::parse($row->end_time)->format('d-m-Y H:i') : '') }}" autocomplete="off" data-input>
                                     <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
                                 </div>
-                                @error('end_at')
+                                @error('end_time')
                                 <div class="text-danger">{{ $message }}</div>
                                 @enderror
                             </div>
@@ -150,7 +157,7 @@
         </div>
     </div>
     <div class="d-flex justify-content-end mt-4">
-        <a href="{{ route('teacher.course.exit_survey_add_question', $survey->course_id) }}" class="btn btn-outline-primary me-2">Cancel</a>
+        <a href="{{ route('teacher.survey.survey_add_question', ['id' => $course_survey_headerModel->course_survey_header_id, 'cid' => $cid, 'sid' => $sid]) }}" class="btn btn-outline-primary me-2">Cancel</a>
         <button type="submit" class="btn btn-primary">Save</button>
     </div>
 </form>

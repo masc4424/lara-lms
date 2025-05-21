@@ -94,7 +94,8 @@ class UserExport implements FromCollection,WithHeadings,WithEvents
             'Date of birth (DD-MM-YYYY)',
             'Role',
             'Employee id',
-            'Account'
+            'Account',
+            'Erp Id'
         ];
     }
 
