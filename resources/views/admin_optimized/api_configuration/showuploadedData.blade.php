@@ -1,7 +1,7 @@
 @extends(view_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="{{route('bulkimport.index')}}">Bulk Action</a>
+  <a href="{{route('development_mode.view_log', ['type' => 'student_api'])}}">Show Files</a>
 </li>
 @endsection
 @section('title',"$title")

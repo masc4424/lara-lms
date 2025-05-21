@@ -110,7 +110,7 @@
             <a href="{{ route('course.index') }}">
                 <img src="{{ asset('images/discussion/arrow-left.svg') }}" alt="arrow" class="">
             </a>
-            <h4 class="mb-0">Exit survey</h4>
+            <h4 class="mb-0">Survey</h4>
         </span>
         <span class="">
            

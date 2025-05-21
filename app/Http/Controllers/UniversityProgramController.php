@@ -316,7 +316,7 @@ class UniversityProgramController extends Controller
       }
       
 
-       $this->data['duration'] = ProgramModel::where('client_id',Auth::user()->client_id)->get();
+      $this->data['duration'] = ProgramModel::where(['client_id' => Auth::user()->client_id, 'is_active' => 'y'])->get();
 
         //dd($department);
 
