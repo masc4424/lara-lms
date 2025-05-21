@@ -368,9 +368,10 @@ $(function () {
               if (type === 'export') {
                 return data;
               }
+              const formattedData = parseFloat(data).toFixed(1);
               // Return the HTML for the chart - will be initialized in drawCallback
-              return `<div class="chart-progress" data-series="${data}" data-progress_variant="true"></div>
-                      <span class="d-none export-accuracy">${data}</span>`;
+              return `<div class="chart-progress" data-series="${formattedData}" data-progress_variant="true"></div>
+                      <span class="d-none export-accuracy">${formattedData}</span>`;
             } 
           },
           { data: 'topic', width: '8%' },
