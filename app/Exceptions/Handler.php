@@ -80,7 +80,7 @@ class Handler extends ExceptionHandler
           ], 200);
         }
 
-        // // Default catch-all
+        // Default catch-all
         // return response()->json([
         //     'status' => (string)500,
         //     'message' => 'Something went wrong.',
