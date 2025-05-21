@@ -366,6 +366,20 @@ class MarksheetController extends Controller
 						DB::raw("CONCAT(SUBSTRING(fname, 1, 1), SUBSTRING(lname, 1, 1)) AS student_short_name")
 					)->first();
 
+				$this->data['program_students'] = DB::table('adm_tran_program_student as ps')
+			    ->join('users as u', 'u.id', '=', 'ps.user_id')
+			    ->where('ps.university_program_id', function ($query) use ($program_student_id) {
+			        $query->select('university_program_id')
+			              ->from('adm_tran_program_student')
+			              ->where('program_student_id', $program_student_id)
+			              ->limit(1);
+			    })
+			    ->select(
+			        'ps.program_student_id',
+			        DB::raw("CONCAT(u.fname, ' ', IFNULL(u.mname, ''), ' ', u.lname) AS student_name")
+			    )
+			    ->get();
+
 				$this->data['term'] = Terms::where('term_id', $programStudent->term_id)->select('term_name')->first();
 				$this->data['university_program'] = UniversityProgramModel::where('university_program_id', $programStudent->university_program_id)->select('name')->first();
 				$this->data['program'] = ProgramModel::where('program_id', $programStudent->program_id)->select('name')->first();	

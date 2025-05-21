@@ -109,6 +109,8 @@ use Carbon\Carbon;
                         @endphp
                         @if(($current_time > $start_time)&&($current_time < $end_time))
                         <td><span class="badge bg-label-danger me-1">Ongoing</span></td>
+                        @elseif($current_time > $end_time && $value->is_conducted == 'n')
+                        <td><span class="badge bg-label-warning me-1">Not Conducted</span></td>
                         @elseif(($current_time > $end_time))
                         <td><span class="badge bg-label-success me-1">Finished</span></td>
                         @elseif(($current_time < $start_time))
@@ -357,7 +359,7 @@ use Carbon\Carbon;
         }
         @endphp
           @if($value->exam_type == 'e')
-          <p>Due Date : {{date('d-m-Y',strtotime($value->end_at))}}  </p>
+          <p>Due Date : {{date('d-m-Y',strtotime($value->end_time))}}  </p>
           @else
             <p>Due Date : {{date('d-m-Y',strtotime($value->end_date))}}</p>
           @endif

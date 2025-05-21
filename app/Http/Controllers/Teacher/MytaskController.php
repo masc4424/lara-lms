@@ -79,8 +79,7 @@ class MytaskController extends Controller
       ON (
         elps.examination_id = adm_tran_examination.examination_id OR
         elps.course_structure_content_session_id = et.course_structure_content_session_id OR
-        elps.routine_lesson_plan_session_id = et.routine_lesson_plan_session_id OR
-        elps.course_survey_header_id = et.course_survey_header_id
+        elps.routine_lesson_plan_session_id = et.routine_lesson_plan_session_id
       )
     JOIN (
       SELECT
