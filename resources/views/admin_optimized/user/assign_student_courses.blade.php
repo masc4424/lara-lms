@@ -132,13 +132,21 @@
                                 </div>
                                 <div class="add-btn w-25">
                                     <div class="form-group mb-3">
+                                      
+
+
                                       <label class="form-label" for="formValidationName">{{ __('adminstaticword.Section') }}</label>
                                       <div class="form-group">
-                                        <select id="section_id" name="section_id[{{$course->course_id}}][]" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Section') }}" >
+                                        <select id="section_id[{{$course->course_id}}][]" name="section_id[{{$course->course_id}}][]" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Section') }}" >
                                           <option value="">Select {{ __('adminstaticword.Section') }}</option>
-                                          @foreach($sections as $section)
-                                          <option value="{{$section->section_id}}" {{(isset($row) && ($section->section_id==$row->section_id_2)) ? 'selected="selected"' : ''}}>{{$section->name}}</option>
-                                          @endforeach
+
+
+                                          @if(isset($section_set[$course->course_id]))
+                                            @foreach($section_set[$course->course_id] as $id => $name)
+                                              <option value="{{$id}}">{{$name}}</option>
+                                            @endforeach
+                                          @endif
+
                                         </select>
                                       </div>
                                     </div>
