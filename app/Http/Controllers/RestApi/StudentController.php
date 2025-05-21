@@ -41,20 +41,20 @@ class StudentController extends BaseController
 		
 		try {
 
-			$validator = Validator::make($request->all(), [
-        '*.fname'          				=> 'required',
-        '*.lname'           			=> 'required',
-				'*.mobile'           			=> 'required',
-				'*.dob'           				=> 'required',
-				'*.identification_number' => 'required',
-        '*.gender'       					=> 'required|exists:adm_mst_gender,erp_id',
-        '*.term'           				=> 'required|exists:adm_trn_term,erp_id',
-        '*.program'     					=> 'required|exists:adm_mst_university_program,erp_id',
-        '*.term_category' 				=> 'required|exists:adm_mst_program,erp_id',
-      ]);
-      if ($validator->fails()) {
-        return $this->sendError($validator->errors(), 403);
-      }
+			// $validator = Validator::make($request->all(), [
+      //   '*.fname'          				=> 'required',
+      //   '*.lname'           			=> 'required',
+			// 	'*.mobile'           			=> 'required',
+			// 	'*.dob'           				=> 'required',
+			// 	'*.identification_number' => 'required',
+      //   '*.gender'       					=> 'required|exists:adm_mst_gender,erp_id',
+      //   '*.term'           				=> 'required|exists:adm_trn_term,erp_id',
+      //   '*.program'     					=> 'required|exists:adm_mst_university_program,erp_id',
+      //   '*.term_category' 				=> 'required|exists:adm_mst_program,erp_id',
+      // ]);
+      // if ($validator->fails()) {
+      //   return $this->sendError($validator->errors(), 403);
+      // }
 					
 			if(isset($request_data) && !empty($request_data)){
 				$header_data['module_name'] = 'student_api';
@@ -76,7 +76,7 @@ class StudentController extends BaseController
 					$import_details[$key]['c6'] = $value['mobile'];
 					$import_details[$key]['c7'] = $value['dob'];
 					$import_details[$key]['c8'] = $value['identification_number'];
-					$import_details[$key]['c9'] = $value['roll_no'];
+					$import_details[$key]['c9'] = $value['enrolment_no'];
 					$import_details[$key]['c10'] = $value['gender']; // ERP ID
 
 					$import_details[$key]['c11'] = $value['address'];
@@ -117,23 +117,32 @@ class StudentController extends BaseController
 					$import_details[$key]['c43'] = $value['religion_name'];
 					$import_details[$key]['c44'] = $value['blood_group'];
 					$import_details[$key]['c45'] = $value['domicle_state_name'];
-					$import_details[$key]['c46'] = $value['perm_address'];
-					$import_details[$key]['c47'] = $value['perm_country_name'];
-					$import_details[$key]['c48'] = $value['perm_state'];
+
+					// Profile //
+
+					$import_details[$key]['c46'] = $value['raddress'];
+					$import_details[$key]['c47'] = $value['rcountry'];
+					$import_details[$key]['c48'] = $value['rstate'];
 					$import_details[$key]['c49'] = $value['perm_district'];
 
 					$import_details[$key]['c50'] = $value['perm_ps'];
 					$import_details[$key]['c51'] = $value['perm_po'];
-					$import_details[$key]['c52'] = $value['perm_pincode'];
+					
+					$import_details[$key]['c52'] = $value['rpin_code'];
+
 					$import_details[$key]['c53'] = $value['mail_as_permanent'];
-					$import_details[$key]['c54'] = $value['mail_address'];
-					$import_details[$key]['c55'] = $value['mail_country_name'];
-					$import_details[$key]['c56'] = $value['mail_state'];
+					$import_details[$key]['c54'] = $value['address'];
+					$import_details[$key]['c55'] = $value['country'];
+					$import_details[$key]['c56'] = $value['state'];
+
 					$import_details[$key]['c57'] = $value['mail_district'];
 					$import_details[$key]['c58'] = $value['mail_po'];
 					$import_details[$key]['c59'] = $value['mail_ps'];
 
-					$import_details[$key]['c60'] = $value['mail_pincode'];
+					$import_details[$key]['c60'] = $value['pin_code'];
+
+					// Profile //
+
 					$import_details[$key]['c61'] = $value['breakIn_studies'];
 					$import_details[$key]['c62'] = $value['breakIn_studies_reason'];
 					$import_details[$key]['c63'] = $value['makaut_registered'];
@@ -160,6 +169,14 @@ class StudentController extends BaseController
 					$import_details[$key]['c82'] = $value['percentage_class_12'];
 					$import_details[$key]['c83'] = $value['percentage_diploma'];
 					$import_details[$key]['c84'] = $value['detail'];
+
+					$import_details[$key]['c85'] = $value['raddress'];
+					$import_details[$key]['c86'] = $value['rcountry'];
+					$import_details[$key]['c87'] = $value['rstate'];
+					$import_details[$key]['c88'] = $value['rcity'];
+					$import_details[$key]['c89'] = $value['rpin_code'];
+
+
 					$import_details[$key]['is_active'] = 'n';
 					//$import_details[$key]['record_status'] = 'y'; // This will be removed after SP issue resolved
 
@@ -208,6 +225,12 @@ class StudentController extends BaseController
 						$state = DB::table('allstates')->where('name', trim($val->c13))->first();
 						$city = DB::table('cities')->where('name', trim($val->c14))->first();
 
+						$rcountry = DB::table('countries')->where('name', trim($val->c86))->first();
+						$rstate = DB::table('allstates')->where('name', trim($val->c87))->first();
+						$rcity = DB::table('cities')->where('name', trim($val->c88))->first();
+
+						$dob = isset($val->c7) && $val->c7 != null ? Carbon::createFromFormat('d-m-Y',$val->c7)->format('Y-m-d') : null;
+
 						$insertData['fname'] = $val->c1;
 						$insertData['mname'] = $val->c2;
 						$insertData['lname'] = $val->c3;
@@ -215,7 +238,7 @@ class StudentController extends BaseController
 						$insertData['email'] =  $email;
 						$insertData['personal_email'] = $personal_email;
 						$insertData['mobile'] = $val->c6;
-						$insertData['dob'] = Carbon::createFromFormat('d-m-Y',$val->c7)->format('Y-m-d');
+						$insertData['dob'] = $dob;
 						$insertData['gender_id'] = isset($getGender) && !empty($getGender) ? $getGender->gender_id : null;
 						$insertData['identification_number'] = $val->c8;
 						$insertData['address'] = $val->c11;
@@ -224,10 +247,10 @@ class StudentController extends BaseController
 						$insertData['city_id'] = isset($city) && !empty($city) ? $city->id : null;
 						$insertData['pin_code'] = $val->c15;
 						$insertData['raddress'] = $val->c11;
-						$insertData['rcountry_id'] = isset($country) && !empty($country) ? $country->country_id : null;
-						$insertData['rstate_id'] = isset($state) && !empty($state) ? $state->id : null;
-						$insertData['rcity_id'] = isset($city) && !empty($city) ? $city->id : null;
-						$insertData['rpin_code'] =  $val->c15;
+						$insertData['rcountry_id'] = isset($rcountry) && !empty($rcountry) ? $rcountry->country_id : null;
+						$insertData['rstate_id'] = isset($rstate) && !empty($rstate) ? $rstate->id : null;
+						$insertData['rcity_id'] = isset($rcity) && !empty($rcity) ? $rcity->id : null;
+						$insertData['rpin_code'] =  $val->c89;
 						$insertData['password'] = Hash::make($val->c16);
 						$insertData['client_id'] = $lms_client_id;
 						$insertData['user_type'] = 's'; 
@@ -270,21 +293,24 @@ class StudentController extends BaseController
 						$profile_data["religion_name"] = $val->c43;
 						$profile_data["blood_group"] = $val->c44;
 						$profile_data["domicle_state_name"] = $val->c45;
-						$profile_data["perm_address"] = $val->c46;
-						$profile_data["perm_country_name"] = $val->c47;
-						$profile_data["perm_state"] = $val->c48;
+
+						$profile_data["perm_address"] = $val->c11;
+						$profile_data["perm_country_name"] = isset($country) && !empty($country) ? $country->name : null;
+						$profile_data["perm_state"] = isset($state) && !empty($state) ? $state->name : null;
 						$profile_data["perm_district"] = $val->c49;
 						$profile_data["perm_ps"] = $val->c50;
 						$profile_data["perm_po"] = $val->c51;
-						$profile_data["perm_pincode"] = $val->c52;
+						$profile_data["perm_pincode"] = $val->c15;
+
 						$profile_data["mail_as_permanent"] = $val->c53;
-						$profile_data["mail_address"] = $val->c54;
-						$profile_data["mail_country_name"] = $val->c55;
-						$profile_data["mail_state"] = $val->c56;
+						$profile_data["mail_address"] = $val->c85;
+						$profile_data["mail_country_name"] = isset($rcountry) && !empty($rcountry) ? $rcountry->name : null;
+						$profile_data["mail_state"] = isset($rstate) && !empty($rstate) ? $rstate->name : null;
 						$profile_data["mail_district"] = $val->c57;
 						$profile_data["mail_po"] = $val->c58;
 						$profile_data["mail_ps"] = $val->c59;
-						$profile_data["mail_pincode"] = $val->c60;
+						$profile_data["mail_pincode"] = $val->c89;
+
 						$profile_data["breakIn_studies"] = $val->c61;
 						$profile_data["breakIn_studies_reason"] = $val->c62;
 						$profile_data["makaut_registered"] = $val->c63;
@@ -538,6 +564,10 @@ class StudentController extends BaseController
 						$state = DB::table('allstates')->where('name', trim($val->c13))->first();
 						$city = DB::table('cities')->where('name', trim($val->c14))->first();
 
+						$rcountry = DB::table('countries')->where('name', trim($val->c86))->first();
+						$rstate = DB::table('allstates')->where('name', trim($val->c87))->first();
+						$rcity = DB::table('cities')->where('name', trim($val->c88))->first();
+
 						$insertData['fname'] = $val->c1;
 						$insertData['mname'] = $val->c2;
 						$insertData['lname'] = $val->c3;
@@ -554,9 +584,9 @@ class StudentController extends BaseController
 						$insertData['city_id'] = isset($city) && !empty($city) ? $city->id : null;
 						$insertData['pin_code'] = $val->c15;
 						$insertData['raddress'] = $val->c11;
-						$insertData['rcountry_id'] = isset($country) && !empty($country) ? $country->country_id : null;
-						$insertData['rstate_id'] = isset($state) && !empty($state) ? $state->id : null;
-						$insertData['rcity_id'] = isset($city) && !empty($city) ? $city->id : null;
+						$insertData['rcountry_id'] = isset($rcountry) && !empty($rcountry) ? $rcountry->country_id : null;
+						$insertData['rstate_id'] = isset($rstate) && !empty($rstate) ? $rstate->id : null;
+						$insertData['rcity_id'] = isset($rcity) && !empty($rcity) ? $rcity->id : null;
 						$insertData['rpin_code'] =  $val->c15;
 						$insertData['password'] = Hash::make($val->c16);
 						$insertData['client_id'] = $lms_client_id;
@@ -600,21 +630,26 @@ class StudentController extends BaseController
 						$profile_data["religion_name"] = $val->c43;
 						$profile_data["blood_group"] = $val->c44;
 						$profile_data["domicle_state_name"] = $val->c45;
-						$profile_data["perm_address"] = $val->c46;
-						$profile_data["perm_country_name"] = $val->c47;
-						$profile_data["perm_state"] = $val->c48;
+						
+						$profile_data["perm_address"] = $val->c11;
+						$profile_data["perm_country_name"] = isset($country) && !empty($country) ? $country->name : null;
+						$profile_data["perm_state"] = isset($state) && !empty($state) ? $state->name : null;
 						$profile_data["perm_district"] = $val->c49;
 						$profile_data["perm_ps"] = $val->c50;
 						$profile_data["perm_po"] = $val->c51;
-						$profile_data["perm_pincode"] = $val->c52;
+						$profile_data["perm_pincode"] = $val->c15;
+
 						$profile_data["mail_as_permanent"] = $val->c53;
-						$profile_data["mail_address"] = $val->c54;
-						$profile_data["mail_country_name"] = $val->c55;
-						$profile_data["mail_state"] = $val->c56;
+
+						$profile_data["mail_address"] = $val->c85;
+						$profile_data["mail_country_name"] = isset($rcountry) && !empty($rcountry) ? $rcountry->name : null;
+						$profile_data["mail_state"] = isset($rstate) && !empty($rstate) ? $rstate->name : null;
 						$profile_data["mail_district"] = $val->c57;
 						$profile_data["mail_po"] = $val->c58;
 						$profile_data["mail_ps"] = $val->c59;
-						$profile_data["mail_pincode"] = $val->c60;
+						$profile_data["mail_pincode"] = $val->c89;
+
+
 						$profile_data["breakIn_studies"] = $val->c61;
 						$profile_data["breakIn_studies_reason"] = $val->c62;
 						$profile_data["makaut_registered"] = $val->c63;
