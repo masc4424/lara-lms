@@ -981,9 +981,9 @@ class MyClassController extends Controller
   
                ->orOn('elps.course_structure_content_session_id', '=', 'et.course_structure_content_session_id')
   
-               ->orOn('elps.routine_lesson_plan_session_id', '=', 'et.routine_lesson_plan_session_id')
+               ->orOn('elps.routine_lesson_plan_session_id', '=', 'et.routine_lesson_plan_session_id');
   
-               ->orOn('elps.course_survey_header_id', '=', 'et.course_survey_header_id');
+              //  ->orOn('elps.course_survey_header_id', '=', 'et.course_survey_header_id');
   
        })
         ->select(
