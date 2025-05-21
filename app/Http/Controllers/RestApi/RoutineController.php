@@ -6,6 +6,7 @@ use App\Http\Controllers\RestApi\BaseController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\MessageBag;
 use Laravel\Passport\Client;
 use Illuminate\Support\Str;
 
@@ -35,6 +36,7 @@ class RoutineController extends BaseController
     $lmsClientId = $this->getLmsClientId($request->header('x-api-key'));
     $lmsClientUserId = $this->getLmsUserId($request->header('x-api-key'));
     try {
+      $errors = new MessageBag();
       // $rules = [
       //   'items.*.termErpId' => 'nullable|exists:adm_trn_term,erp_id',
       //   'items.*.courseErpId' => 'required|exists:adm_mst_courses,erp_id',
@@ -197,23 +199,32 @@ class RoutineController extends BaseController
       //Return Success Data Set to be create/update on actual table
       $getSuccessDataSet = APIImportDetails::getSuccessDataSet(['rand_no' => $transactionId]);
       $customError = 0;
+
       if(isset($getSuccessDataSet) && !empty($getSuccessDataSet))
       {
         $inputData = [];
         foreach($getSuccessDataSet as $val){
+          $startDate = Carbon::createFromFormat('d-m-Y',$val->c4)->format('Y-m-d');
+          $endDate = Carbon::createFromFormat('d-m-Y',$val->c5)->format('Y-m-d');
           $courseId = MstCourse::getCourseIdByErpId($val->c2,$lmsClientId);
-          $termId = Terms::getTermIdByErpId($val->c1,$lmsClientId);
-          $startDate = Carbon::createFromFormat('d-m-Y',$val->c11)->format('Y-m-d');
-          $endDate = Carbon::createFromFormat('d-m-Y',$item['endDate'])->format('Y-m-d');
-          $termQuery = Course::join('adm_trn_term as t',function($join) use($startDate,$endDate){
-                              $join->on('t.term_id','courses.term_id')
-                                  ->on('t.client_id','courses.client_id')
-                                  ->whereDate('t.start_date', '<=', $startDate)
-                                  ->whereDate('t.end_date', '>=', $endDate);
-                              })
-                             ->where('courses.mst_courses_id',$courseId)
-                             ->where('courses.client_id',$lmsClientId)->first();
-
+          if(!empty($val->c1)) {
+            $termId = Terms::getTermIdByErpId($val->c1,$lmsClientId);
+          } else {
+              $termQuery = Course::join('adm_trn_term as t',function($join) use($startDate,$endDate){
+                                  $join->on('t.term_id','courses.term_id')
+                                      ->on('t.client_id','courses.client_id')
+                                      ->whereDate('t.start_date', '<=', $startDate)
+                                      ->whereDate('t.end_date', '>=', $endDate);
+                                  })
+                                ->where('courses.mst_courses_id',$courseId)
+                                ->where('courses.client_id',$lmsClientId);
+              if($termQuery->exists()) {
+                $termQuery = $termQuery->first(['courses.id','courses.term_id']);
+                $termId = $termQuery->term_id;
+              } else {
+                $termId = '-1';
+              }
+          }
           $course_details = Course::where('mst_courses_id',$courseId)->where('term_id',$termId)->where('client_id',$lmsClientId)->first();
           if(empty($course_details)) {
             $customError++;
@@ -221,59 +232,41 @@ class RoutineController extends BaseController
           }
           $activeCourseId = $course_details->id;
           $description = $course_details->title;
-          $startTime = strtotime(date("H:i", strtotime($val->c13)));
+          $startTime = strtotime(date("H:i", strtotime($val->c6)));
           $instructorId = User::where('email',$val->c3)->where('client_id',$lmsClientId)->first()->id;
           /*OMP Details Id*/
           $omp_details_id = null;
-          if($val->c7 != 'off' && $val->c8 != '3') {
-            $omp_details_id=OMPDetailsModel::where('client_id',$lmsClientId)->where('is_active','y')->where('omp_id',$val->c8)->first()->omp_details_id;
+          if($val->c10 != 'off' && $val->c11 != '3') {
+            $omp_details_id=OMPDetailsModel::where('client_id',$lmsClientId)->where('is_active','y')->where('omp_id',$val->c11)->first()->omp_details_id;
           }
           $inputData=[
-            'routine_type'=>$val->c7,
-            'online_platform' => $val->c8 ? $val->c8 : 1,
-            'category_id' => $val->c5 ? $val->c5 : NULL,
+            'routine_type'=>$val->c10,
+            'online_platform' => $val->c11 ? $val->c11 : 1,
+            'category_id' => $val->c8 ? $val->c8 : NULL,
             'routine_categories'=>'Classes',
             'term_id'=>$termId,
             'course_id'=>$activeCourseId,
             'user_id'=>$instructorId,
-            'class_joining_link' => $val->c15 ? $val->c15 : NULL,
-            'is_repeat'=>$val->c10,
-            'start_date'=>Carbon::createFromFormat('d-m-Y',$val->c11)->format('Y-m-d'),
-            'end_date'=>$val->c10=='y' ? Carbon::createFromFormat('d-m-Y',$val->c12)->format('Y-m-d') : Carbon::createFromFormat('d-m-Y',$val->c11)->format('Y-m-d'),
-            'start_time'=>date("H:i:s", strtotime($val->c13 . ' +1 seconds')),
-            'end_time'=>date("H:i:s", strtotime('+'.(int)$val->c14.' minutes +1 seconds', $startTime)),
-            'duration'=>$val->c14,
-            'location'=>$val->c9 ? $val->c9 : NULL,
+            'class_joining_link' => $val->c12 ? $val->c12 : NULL,
+            'is_repeat'=>'y',
+            'start_date'=>$startDate,
+            'end_date'=>$endDate,
+            'start_time'=>date("H:i:s", strtotime($val->c6 . ' +1 seconds')),
+            'end_time'=>date("H:i:s", strtotime('+'.(int)$val->c7.' minutes +1 seconds', $startTime)),
+            'duration'=>$val->c7,
+            'location'=>$val->c13 ? $val->c13 : NULL,
             'description'=>$description,
             'omp_details_id'=>$omp_details_id,
-            'param1'=>$val->c49,
-            'param2'=>$val->c50,
-            'param3'=>$val->c51,
-            'param4'=>$val->c52,
-            'param5'=>$val->c53,
+            'sun'=>(($val->c14=='sun') ? 'y' : 'n'),
+            'mon'=>(($val->c15=='mon') ? 'y' : 'n'),
+            'tue'=>(($val->c16=='tue') ? 'y' : 'n'),
+            'wed'=>(($val->c17=='wed') ? 'y' : 'n'),
+            'thu'=>(($val->c18=='thu') ? 'y' : 'n'),
+            'fri'=>(($val->c19=='fri') ? 'y' : 'n'),
+            'sat'=>(($val->c20=='sat') ? 'y' : 'n'),
             'client_id'=>$lmsClientId,
             'created_by'=>$lmsClientUserId,
           ];
-          if($val->c10=='y')
-          {
-            $inputData['sun']= ($val->c16=='sun') ? 'y' : 'n';
-            $inputData['mon']= ($val->c17=='mon') ? 'y' : 'n';
-            $inputData['tue']= ($val->c18=='tue') ? 'y' : 'n';
-            $inputData['wed']= ($val->c19=='wed') ? 'y' : 'n';
-            $inputData['thu']= ($val->c20=='thu') ? 'y' : 'n';
-            $inputData['fri']= ($val->c21=='fri') ? 'y' : 'n';
-            $inputData['sat']= ($val->c22=='sat') ? 'y' : 'n';
-          }
-          else
-          {
-            $inputData['sun']='y';
-            $inputData['mon']='y';
-            $inputData['tue']='y';
-            $inputData['wed']='y';
-            $inputData['thu']='y';
-            $inputData['fri']='y';
-            $inputData['sat']='y';
-          }
         }
         if($inputData)
         {
@@ -281,7 +274,7 @@ class RoutineController extends BaseController
           if($routineInsertId)
           {
             //ActivityLog::create_activity_log('create', 'Routine Header', $routineInsertId);
-            if($val->c4 == 'y') {
+            if(empty($val->c21)) {
               $sections = DB::table('adm_trn_course_user as cu');
               $sections = $sections->join('adm_mst_section',function($join) {
                 $join->on('cu.section_id','adm_mst_section.section_id');  
@@ -291,7 +284,7 @@ class RoutineController extends BaseController
               $sections = $sections->pluck('adm_mst_section.section_id')->all();
             } else {
               $sections = [];
-              for($i=23; $i<=48; $i++)
+              for($i=21; $i<=46; $i++)
               {
                 $field = 'c'.$i;
                 if(!empty($val->$field)) {
