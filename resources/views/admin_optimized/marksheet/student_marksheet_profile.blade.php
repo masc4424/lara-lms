@@ -47,8 +47,12 @@
     </h4>
     <div class="align-items-md-end d-flex gap-2 justify-content-end">
       <div>
-        <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="program_id" data-allow-clear="true">
-          <option value="">{{$student->student_name}}</option>        
+        <select id="program_student_id" name="program_student_id" class="form-select select2">
+          @foreach ($program_students as $ps)
+            <option value="{{ $ps->program_student_id }}" {{ $ps->program_student_id == $program_student_id ? 'selected' : '' }}>
+                {{ $ps->student_name }}
+            </option>
+          @endforeach
         </select>
       </div>
       <a href="{{route('student_marksheet_print.marksheet_print', $program_student_id)}}" class="btn btn-primary"><i class="ti ti-printer me-1"></i>Print</a>        

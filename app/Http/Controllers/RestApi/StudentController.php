@@ -34,12 +34,27 @@ class StudentController extends BaseController
   protected $lms_client_id;
 
 	public function createStudentAPI(Request $request){
-				
+		
 		$request_data = $request->all();
 		$lms_client_id = $this->getLmsClientId($request->header('x-api-key'));
 		$lmsClientUserId = $this->getLmsUserId($request->header('x-api-key'));
 		
 		try {
+
+			$validator = Validator::make($request->all(), [
+        '*.fname'          				=> 'required',
+        '*.lname'           			=> 'required',
+				'*.mobile'           			=> 'required',
+				'*.dob'           				=> 'required',
+				'*.identification_number' => 'required',
+        '*.gender'       					=> 'required|exists:adm_mst_gender,erp_id',
+        '*.term'           				=> 'required|exists:adm_trn_term,erp_id',
+        '*.program'     					=> 'required|exists:adm_mst_university_program,erp_id',
+        '*.term_category' 				=> 'required|exists:adm_mst_program,erp_id',
+      ]);
+      if ($validator->fails()) {
+        return $this->sendError($validator->errors(), 403);
+      }
 					
 			if(isset($request_data) && !empty($request_data)){
 				$header_data['module_name'] = 'student_api';
@@ -146,7 +161,7 @@ class StudentController extends BaseController
 					$import_details[$key]['c83'] = $value['percentage_diploma'];
 					$import_details[$key]['c84'] = $value['detail'];
 					$import_details[$key]['is_active'] = 'n';
-					$import_details[$key]['record_status'] = 'y'; // This will be removed after SP issue resolved
+					//$import_details[$key]['record_status'] = 'y'; // This will be removed after SP issue resolved
 
 				}
 
@@ -156,7 +171,7 @@ class StudentController extends BaseController
 				}			
 				
 				// Validation //
-				//$validation_exicution = DB::select('call 	ApiValidation(0,'.$headerID.')');
+				$validation_exicution = DB::select('call 	ApiValidation(0,'.$headerID.')');
 
 				$rand_number_is_unique = Str::uuid()->toString();
 
@@ -359,6 +374,7 @@ class StudentController extends BaseController
 			if(isset($data_set['insertData']) && !empty($data_set['insertData'])){
 				
 				$insertData = $data_set['insertData'];
+				$client_id = $insertData['client_id'];
 				$checkIdentificationNo = User::where('identification_number', $insertData['identification_number'])->first();
 				//dd($checkIdentificationNo);
 				$user_data = User::where('identification_number', $insertData['identification_number'])->update($insertData);	
@@ -380,11 +396,14 @@ class StudentController extends BaseController
 					$academic_stc_user_role_data['role_id'] = $role_id;					
 
 					$academic_stc_user_role = AcademicStructureUserRoleModel::where('user_id', $checkIdentificationNo->id)->update($academic_stc_user_role_data);
-				}
-
-				
+				}				
 				
 				DB::select('call parent_to_child_account_structure('.$checkIdentificationNo->id.')');
+
+				$response = User::syncUser($insertData, $client_id); 
+				if ($response) {
+					User::where('id', $checkIdentificationNo->id)->update(['sync_to_parent' => 'y']);
+				}
 				
 				return true;
 			} else {
@@ -398,8 +417,9 @@ class StudentController extends BaseController
 	function createValidStudent($data_set){
 		if(!empty($data_set)){
 			if(isset($data_set['insertData']) && !empty($data_set['insertData'])){
-
+				
 				$insertData = $data_set['insertData'];
+				$client_id = $insertData['client_id'];
 				$result = User::create($insertData);			
 				$result->save();
 
@@ -440,6 +460,15 @@ class StudentController extends BaseController
 					$insProfile = DB::table('adm_sync_student_profile_data')->insertGetId($profile_data);
 				}	
 				DB::select('call parent_to_child_account_structure('.$insertId.')');
+
+				//API call to sync user data to central domain start
+				$response = User::syncUser($insertData, $client_id); 
+				if ($response) {
+					User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
+				}
+				//API call to sync user data to central domain end
+
+
 				return true;
 			} else {
 				return false;
@@ -458,6 +487,7 @@ class StudentController extends BaseController
 
     if($request->post()) 
     {
+			// dd($request->all());
 
 			
 

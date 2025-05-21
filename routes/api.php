@@ -182,6 +182,12 @@ Route::prefix('arivoo-app')->group(function () {
 		Route::post('user/createStudent', 'RestApi\UserController@createStudent');
 		Route::post('user/createStudentAPI', 'RestApi\StudentController@createStudentAPI');
 
+    /*Term*/
+    Route::prefix('terms')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\TermController@getTerms');
+      Route::post('upsert', 'RestApi\TermController@upsertTerms');
+    });
+
     /*Gender*/
     Route::prefix('genders')->group(function () {
       Route::get('get/{erp_id?}', 'RestApi\GenderController@getGenders');
@@ -200,8 +206,29 @@ Route::prefix('arivoo-app')->group(function () {
       Route::post('upsert', 'RestApi\CourseController@upsertCourses');
     });
 
+    /*Routine Category*/
+    Route::prefix('routine-categories')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\RoutineCategoryController@getRoutineCategories');
+      Route::post('upsert', 'RestApi\RoutineCategoryController@upsertRoutineCategories');
+    });
+
     /*Routine*/
-    Route::post('createRoutine', 'RestApi\RoutineController@createRoutine');
+    Route::prefix('routine')->group(function () {
+      Route::post('create', 'RestApi\RoutineController@createRoutine');
+      Route::post('delete', 'RestApi\RoutineController@deleteRoutine');
+    });
+
+		/*Exam Type*/
+    Route::prefix('examType')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\ExamTypeController@getExamTypes');
+      Route::post('upsert', 'RestApi\ExamTypeController@upsertExamtype');
+    });
+
+		/*Exam Type*/
+    Route::prefix('question-difficulty')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\QuestionDifficultyController@getQuestionDifficulty');
+      Route::post('upsert', 'RestApi\QuestionDifficultyController@upsertQuestionDifficulty');
+    });
     
   });
 });

@@ -171,7 +171,9 @@ class AcademicStructModel extends Model
     public static function getAccountIdByErpId($erp_id,$client_id)
     {
       if(!empty($erp_id)) {
-        return AcademicStructModel::where('client_id',$client_id)->where('erp_id',$erp_id)->first('academic_struct_id')->academic_struct_id;
+        if(AcademicStructModel::where('client_id',$client_id)->where('erp_id',$erp_id)->exists()) {
+          return AcademicStructModel::where('client_id',$client_id)->where('erp_id',$erp_id)->first('academic_struct_id')->academic_struct_id;
+        }
       }
       return NULL;
     }

@@ -62,12 +62,11 @@ class QuestionAnalysisController extends Controller
         $assessmentType = $request->query('assessment_type');
     
         $user = Auth::user();
+        $user_id = $user->id;
         $clientId = $user->client_id;
         $userType = $user->user_type;
     
-        // Quiz (q) or Assignment (a)
         if (in_array($assessmentType, ['q', 'a'])) {
-            // Determine media_type_id based on assessment type
             $mediaTypeId = ($assessmentType === 'q') ? 6 : 7;
     
             $exams = DB::table('courses as c')
@@ -77,17 +76,30 @@ class QuestionAnalysisController extends Controller
                 ->join('adm_tran_course_content as con', 'con.course_content_id', '=', 'cses.course_content_id')
                 ->join('adm_mst_media_type as mt', 'mt.media_type_id', '=', 'con.media_type_id')
                 ->join('adm_tran_examination as e', 'e.examination_id', '=', 'con.media_content')
+                ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
                 ->where('c.id', $id)
                 ->where('mt.media_type_id', $mediaTypeId)
                 ->where('e.client_id', $clientId)
                 ->where('e.is_active', 'y');
+    
+            $exams->where(function ($query) use ($user_id) {
+                $query->whereExists(function ($sub) use ($user_id) {
+                    $sub->select(DB::raw(1))
+                        ->from('adm_tran_assign_exam_teacher as et')
+                        ->whereRaw('et.examination_id = e.examination_id')
+                        ->where('et.teacher_id', $user_id);
+                })->orWhereNotExists(function ($sub2) {
+                    $sub2->select(DB::raw(1))
+                         ->from('adm_tran_assign_exam_teacher as et')
+                         ->whereRaw('et.examination_id = e.examination_id');
+                });
+            });
     
             $examList = $exams->groupBy('e.examination_id')
                               ->pluck('e.name', 'e.examination_id')
                               ->all();
     
         } else {
-            // Other exam types like 'oe' (online exam), 'ofe' (offline exam), etc.
             $exams = DB::table('adm_tran_examination as e')
                 ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
                 ->join('adm_mst_examination_configuration_details as ed', 'ed.examination_configuration_id', '=', 'ec.examination_configuration_id')
@@ -96,9 +108,22 @@ class QuestionAnalysisController extends Controller
                 ->where('e.is_active', 'y')
                 ->where('e.exam_type', 'e');
     
+            $exams->where(function ($query) use ($user_id) {
+                $query->whereExists(function ($sub) use ($user_id) {
+                    $sub->select(DB::raw(1))
+                        ->from('adm_tran_assign_exam_teacher as et')
+                        ->whereRaw('et.examination_id = e.examination_id')
+                        ->where('et.teacher_id', $user_id);
+                })->orWhereNotExists(function ($sub2) {
+                    $sub2->select(DB::raw(1))
+                         ->from('adm_tran_assign_exam_teacher as et')
+                         ->whereRaw('et.examination_id = e.examination_id');
+                });
+            });
+    
             if ($userType === 's') {
                 $exams->join('adm_tran_assign_exam_student as aes', 'aes.examination_id', '=', 'e.examination_id')
-                      ->where('aes.student_id', $user->id);
+                      ->where('aes.student_id', $user_id);
             }
     
             $examList = $exams->groupBy('e.examination_id')
@@ -107,9 +132,9 @@ class QuestionAnalysisController extends Controller
         }
     
         return response()->json($examList);
-    }    
+    }
     
-
+    
     public function question_details(Request $request)
     {
         $assessment_id = $request->input('assessment_id');
