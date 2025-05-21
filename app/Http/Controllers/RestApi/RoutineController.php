@@ -36,7 +36,6 @@ class RoutineController extends BaseController
     $lmsClientUserId = $this->getLmsUserId($request->header('x-api-key'));
     try {
       $rules = [
-        'items' => 'required|array',
         'items.*.termErpId' => 'required|exists:adm_trn_term,erp_id',
         'items.*.courseErpId' => 'required|exists:adm_mst_courses,erp_id',
         'items.*.teacherEmail' => 'required|email|exists:users,email',
@@ -187,6 +186,11 @@ class RoutineController extends BaseController
           'c46'                 => (isset($value['sectionErpId'][23]) && $value['sectionErpId'][23] ? $value['sectionErpId'][23] : NULL),
           'c47'                 => (isset($value['sectionErpId'][24]) && $value['sectionErpId'][24] ? $value['sectionErpId'][24] : NULL),
           'c48'                 => (isset($value['sectionErpId'][25]) && $value['sectionErpId'][25] ? $value['sectionErpId'][25] : NULL),
+          'c49'                 => (isset($value['param1']) && $value['param1'] ? $value['param1'] : NULL),
+          'c50'                 => (isset($value['param2']) && $value['param2'] ? $value['param2'] : NULL),
+          'c51'                 => (isset($value['param3']) && $value['param3'] ? $value['param3'] : NULL),
+          'c52'                 => (isset($value['param4']) && $value['param4'] ? $value['param4'] : NULL),
+          'c53'                 => (isset($value['param5']) && $value['param5'] ? $value['param5'] : NULL),
           'created_by'          => $lmsClientUserId,
           'record_status'       => 'y'
         ];
@@ -248,6 +252,11 @@ class RoutineController extends BaseController
             'location'=>$val->c9 ? $val->c9 : NULL,
             'description'=>$description,
             'omp_details_id'=>$omp_details_id,
+            'param1'=>$val->c49,
+            'param2'=>$val->c50,
+            'param3'=>$val->c51,
+            'param4'=>$val->c52,
+            'param5'=>$val->c53,
             'client_id'=>$lmsClientId,
             'created_by'=>$lmsClientUserId,
           ];
