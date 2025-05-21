@@ -196,6 +196,7 @@ $(function () {
     $("#validation-form").find('[disabled="disabled"]').prop("disabled", false);
     $(".edit-mode").removeClass('d-none');
     $(".title").html('Edit '+page);
+    $('#dependency_role').select2();
   });
 });
 
