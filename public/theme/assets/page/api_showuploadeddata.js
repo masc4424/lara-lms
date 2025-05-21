@@ -8,7 +8,7 @@ $(function () {
         columns: [  
           {data: 'api_import_details_id', width: '5%'},        
           {data: 'userName', name: 'userName', width: '20%'},
-          {data: 'c5',  name: 'c5', width: '20%'},
+          {data: 'c4',  name: 'c4', width: '20%'},
           {data: 'c6', name: 'c6', width: '20%'},
           {data: 'errors', name:'errors' , width: '20%', orderable: false, searchable: false, className: "text-center"},
           {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
