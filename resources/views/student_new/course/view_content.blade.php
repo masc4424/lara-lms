@@ -31,9 +31,9 @@
           <div class="d-flex">
             @if(!$isExpired)
                 <span class="btn btn-label-primary btn-sm">{{ $expirationMessage }}</span>
-              @else
+            @else
                <span class="btn btn-label-secondary btn-sm">Expired</span>
-              @endif
+            @endif
           </div>  
           <div class="d-flex mt-5 justify-content-center">
             @php
