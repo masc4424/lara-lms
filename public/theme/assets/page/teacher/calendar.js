@@ -201,7 +201,7 @@ $( document ).ready(function() {
       } else {
         eventTime.innerHTML = moment(eventToUpdate.start).format('DD MMMM YYYY')+' - '+moment(eventToUpdate.end).format('DD MMMM YYYY')+' ('+moment(eventToUpdate.start).format('h:mm a')+' - '+moment(eventToUpdate.end).format('h:mm a')+')'
       }
-      if(eventToUpdate.extendedProps.location) {
+      if(eventToUpdate.extendedProps.location && eventToUpdate.extendedProps.routine_type !== 'on') {
         eventCenter.innerHTML = '<hr style="opacity:0.5"><h6><i class="ti ti-map-pin me-1"></i> '+eventToUpdate.extendedProps.location+'</h6>';
       }
       eventInstructor.innerHTML = '';
