@@ -402,7 +402,7 @@ class StudentController extends BaseController
 
 				$response = User::syncUser($insertData, $client_id); 
 				if ($response) {
-					User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
+					User::where('id', $checkIdentificationNo->id)->update(['sync_to_parent' => 'y']);
 				}
 				
 				return true;
