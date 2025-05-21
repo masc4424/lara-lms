@@ -32,7 +32,7 @@
             @if(!$isExpired)
                 <span class="btn btn-label-primary btn-sm">{{ $expirationMessage }}</span>
             @else
-               <span class="btn btn-label-secondary btn-sm">Expired</span>
+              <span class="btn btn-label-secondary btn-sm">Expired</span>
             @endif
           </div>  
           <div class="d-flex mt-5 justify-content-center">
