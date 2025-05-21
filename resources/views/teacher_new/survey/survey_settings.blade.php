@@ -31,7 +31,7 @@
                     <img src="{{ asset('images/discussion/arrow-left.svg') }}" alt="arrow" class="me-1">
                 </a>
             @endif
-            <h4 class="mb-0">Exit survey</h4>
+            <h4 class="mb-0">Survey</h4>
         </span>
         <span class="mt-3">
             @if(permissionCheck(['teacher_view_course_content_survey_response','All Permission']))
