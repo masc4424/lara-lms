@@ -370,6 +370,49 @@ class ImageHelper
   }
 
 
+  public static function extractCourseContent($file, $folder, $subfolder, $old_foldername = null)
+  {
+    if($old_foldername)
+    {
+      $oldPath = public_path('lms_media/'.$folder.'/'.$old_foldername);
+      if (File::exists($oldPath)) {
+        File::deleteDirectory($oldPath);
+      }
+    }
     
+
+    // Define the base public path
+    $basePath = public_path('lms_media/'.$folder.'/'.$subfolder);
+
+    // Create the directory if it doesn't exist
+    if (!File::exists($basePath)) {
+        File::makeDirectory($basePath, 0755, true);
+    }
+
+    // Generate a unique file name
+    $zipFileName = time() . '_' . $file->getClientOriginalName();
+
+    // Move the uploaded zip file to the destination folder
+    $zipFilePath = $basePath . '/' . $zipFileName;
+    $file->move($basePath, $zipFileName);
+
+    // Extract the zip file
+    $zip = new \ZipArchive;
+    if ($zip->open($zipFilePath) === TRUE) {
+        $zip->extractTo($basePath);
+        $zip->close();
+
+        // Optionally delete the original zip file after extraction
+        if (File::exists($zipFilePath)) {
+            File::delete($zipFilePath);
+        }
+    } else {
+        throw new \Exception("Failed to open the zip file.");
+    }
+
+    // Return the relative path that can be stored in DB
+    return $subfolder;
+  }
+  
 }
 ?>
