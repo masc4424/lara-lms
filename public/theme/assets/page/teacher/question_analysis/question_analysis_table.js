@@ -268,6 +268,20 @@ function handleQuestionClick(el) {
   });
 }
 
+function calculateTruncationLength(pageSize) {
+  // Define truncation lengths for different page sizes
+  const truncationMap = {
+    10: 20,   // More space per row, longer text
+    25: 25,   // Medium truncation
+    50: 30,   // Shorter text for more rows
+    75: 35,   // Even shorter
+    100: 40   // Shortest for maximum rows
+  };
+  
+  // Return the mapped value or default to 50 if page size not found
+  return truncationMap[pageSize] || 50;
+}
+
 $('<style>#individualQuesReport { width: 200% !important; }</style>').appendTo('head');
 $('<style>.chart-progress { margin: 0 auto; display: flex; justify-content: center; }</style>').appendTo('head');
 $('<style>.dt-buttons { margin-left: 10px; }</style>').appendTo('head');
@@ -315,8 +329,18 @@ $(function () {
                 return row.question;
               }
               
+              // Get current page size from DataTable
+              const table = $(dt_ajax_table).DataTable();
+              const currentPageSize = table.page.len();
+              
+              // Calculate dynamic truncation length
+              const truncateLength = calculateTruncationLength(currentPageSize);
+              console.log(truncateLength, 'truncateLength')
+              
               // For display, show truncated version with additional info
-              const truncatedQuestion = row.question.length > 20 ? row.question.substring(0, 20) + '...' : row.question;
+              const truncatedQuestion = row.question.length > truncateLength ? 
+                row.question.substring(0, truncateLength) + '...' : 
+                row.question;
               
               // Debug - check what format co_descriptions is in
               console.log('Row co_descriptions:', row.co_descriptions);

@@ -82,18 +82,21 @@ class QuestionAnalysisController extends Controller
                 ->where('e.client_id', $clientId)
                 ->where('e.is_active', 'y');
     
-            $exams->where(function ($query) use ($user_id) {
-                $query->whereExists(function ($sub) use ($user_id) {
-                    $sub->select(DB::raw(1))
-                        ->from('adm_tran_assign_exam_teacher as et')
-                        ->whereRaw('et.examination_id = e.examination_id')
-                        ->where('et.teacher_id', $user_id);
-                })->orWhereNotExists(function ($sub2) {
-                    $sub2->select(DB::raw(1))
-                         ->from('adm_tran_assign_exam_teacher as et')
-                         ->whereRaw('et.examination_id = e.examination_id');
+            // Apply only if assessmentType is 'a'
+            if ($assessmentType === 'a') {
+                $exams->where(function ($query) use ($user_id) {
+                    $query->whereExists(function ($sub) use ($user_id) {
+                        $sub->select(DB::raw(1))
+                            ->from('adm_tran_assign_exam_teacher as et')
+                            ->whereRaw('et.examination_id = e.examination_id')
+                            ->where('et.teacher_id', $user_id);
+                    })->orWhereNotExists(function ($sub2) {
+                        $sub2->select(DB::raw(1))
+                            ->from('adm_tran_assign_exam_teacher as et')
+                            ->whereRaw('et.examination_id = e.examination_id');
+                    });
                 });
-            });
+            }
     
             $examList = $exams->groupBy('e.examination_id')
                               ->pluck('e.name', 'e.examination_id')
@@ -108,19 +111,6 @@ class QuestionAnalysisController extends Controller
                 ->where('e.is_active', 'y')
                 ->where('e.exam_type', 'e');
     
-            $exams->where(function ($query) use ($user_id) {
-                $query->whereExists(function ($sub) use ($user_id) {
-                    $sub->select(DB::raw(1))
-                        ->from('adm_tran_assign_exam_teacher as et')
-                        ->whereRaw('et.examination_id = e.examination_id')
-                        ->where('et.teacher_id', $user_id);
-                })->orWhereNotExists(function ($sub2) {
-                    $sub2->select(DB::raw(1))
-                         ->from('adm_tran_assign_exam_teacher as et')
-                         ->whereRaw('et.examination_id = e.examination_id');
-                });
-            });
-    
             if ($userType === 's') {
                 $exams->join('adm_tran_assign_exam_student as aes', 'aes.examination_id', '=', 'e.examination_id')
                       ->where('aes.student_id', $user_id);
@@ -132,7 +122,7 @@ class QuestionAnalysisController extends Controller
         }
     
         return response()->json($examList);
-    }
+    }    
     
     
     public function question_details(Request $request)
