@@ -1534,7 +1534,7 @@ return [
     'ShowFilesstudent_profile_data' => 'Show Files Student Profile Data',
     'SyncCentraldomain' => 'Sync Central domain',
     'gender' => 'Gender',
-    'ShowFilesgender' => 'Show Files Gender',
+    'ShowFilesgender' => 'Show Gender Files',
     'course_master_bulk_data_modify' => 'Course Master Bulk Data Modify',
     'ShowFilescourse_master_bulk_data_modify' => 'Show Files Course Master Bulk Data Modify',
     'ShowFilesprograms_bulk_data_modify' => 'Show Files Programs Bulk Data Modify',
@@ -1604,7 +1604,7 @@ return [
     'staff_bulk_data_modify' => 'Staff Bulk Data Modify',
     'ShowFilesteacher_bulk_data_modify' => 'Show Files Teacher Bulk Data Modify',
     'teacher_bulk_data_modify' => 'Teacher Bulk Data Modify',
-    'ShowFilesgender_bulk_data_modify' => 'Show Files Gender Bulk Data Modify',
+    'ShowFilesgender_bulk_data_modify' => 'Show Gender File Bulk Data Modify',
     'Rfid_bulk_data_modify' => 'RFID Bulk Data Modify',
     'ShowFilesquestion_categories' => 'Show Files Question Categories',
 ];
