@@ -1335,4 +1335,6 @@ return [
     'continue'=>'continue',
     'Continue'=>'Continue',
     'ExitSurvey' => 'ExitSurvey',
+    'Parent_Domain' => 'Parent Domain',
+    'Child_Domain' => 'Child Domain',
 ];

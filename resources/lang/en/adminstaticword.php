@@ -1607,4 +1607,6 @@ return [
     'ShowFilesgender_bulk_data_modify' => 'Show Gender File Bulk Data Modify',
     'Rfid_bulk_data_modify' => 'RFID Bulk Data Modify',
     'ShowFilesquestion_categories' => 'Show Files Question Categories',
+    'Parent_Domain' => 'Parent Domain',
+    'Child_Domain' => 'Child Domain',
 ];
