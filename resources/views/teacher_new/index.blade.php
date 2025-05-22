@@ -227,6 +227,7 @@ use Carbon\Carbon;
                               @else
                                   <div class="d-flex gap-1 align-items-center">
                                     <span class="badge bg-label-secondary me-1">Not Conducted</span>
+                                    <a class="badge bg-label-secondary" href="javascript:void(0)" style="float: right">View Recording</a>
                                     @if($value->hasLessonPlan)
                                         <a class="btn btn-sm waves-effect rounded-circle bg-label-primary" href="{{route('teacher.myclass.lessonplan', $value->routine_id)}}" style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>
                                     @else

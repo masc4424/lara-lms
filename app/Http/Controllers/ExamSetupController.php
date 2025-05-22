@@ -4060,11 +4060,18 @@ class ExamSetupController extends Controller
     $examinations = $examinations->join('adm_tran_assign_exam_student as aes','aes.assign_exam_student_id','aets.assign_exam_student_id');
     $examinations = $examinations->join('users as u_student','u_student.id','aes.student_id');
 
+    $examinations = $examinations->join('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+      $join->on('elps.examination_id', '=', 'aes.examination_id')
+           ->orOn('elps.course_structure_content_session_id', '=', 'aes.course_structure_content_session_id')
+           ->orOn('elps.routine_lesson_plan_session_id', '=', 'aes.routine_lesson_plan_session_id')
+           ->orOn('elps.course_survey_header_id', '=', 'aes.course_survey_header_id');
+    });
+
     $examinations = $examinations->where('aet.teacher_id',$primary_info->teacher_id);
     $examinations = $examinations->where('e.examination_id',$primary_info->examination_id);
     $examinations = $examinations->where('u_student.role',2);
    
-    $examinations = $examinations->select('aets.assign_exam_teacher_student_id' ,'e.name','u_student.fname','u_student.lname','e.end_at','aets.paper_checking_status','aes.start_time')->get();
+    $examinations = $examinations->select('aets.assign_exam_teacher_student_id' ,'e.name','u_student.fname','u_student.lname','elps.end_time','aets.paper_checking_status','aes.start_time')->get();
 
     $this->data['student_info'] = $examinations;
 
