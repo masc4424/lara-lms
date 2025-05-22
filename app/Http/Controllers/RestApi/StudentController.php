@@ -664,7 +664,7 @@ class StudentController extends BaseController
 
 					//DB::commit();
 					Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=> 'all '.ucfirst($slug).' List']));
-          return back();
+          return redirect()->route('development_mode.api_configuration');
 				}
 				else
 				{
