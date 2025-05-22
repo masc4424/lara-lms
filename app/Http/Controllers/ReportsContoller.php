@@ -10,6 +10,7 @@ use Auth;
 use DataTables;
 use Session;
 use Validator;
+use Carbon\Carbon;
 
 use App\Course;
 use App\RoutineModel;
@@ -95,13 +96,13 @@ class ReportsContoller extends Controller
         if($request->input('status')) {
             switch($request->input('status')) {
                 case '1': // Running
-                    $costom_condition .= " AND NOW() BETWEEN c.start_time AND c.end_at ";
+                    $costom_condition .= " AND NOW() BETWEEN elps.start_time AND elps.end_time ";
                     break;
                 case '2': // Upcoming
-                    $costom_condition .= " AND now() <= c.start_time ";
+                    $costom_condition .= " AND now() <= elps.start_time ";
                     break;
                 case '3': // Completed
-                    $costom_condition .= " AND now() >= c.end_at ";
+                    $costom_condition .= " AND now() >= elps.end_time ";
                     break;
             }
         }
@@ -122,17 +123,17 @@ class ReportsContoller extends Controller
         c.examination_id,
         en.name AS exam_type,
         
-        c.start_time,
-        c.end_at,
+        elps.start_time,
+        elps.end_time as end_at,
         case
 
-        when NOW() BETWEEN c.start_time AND c.end_at then 'Running'
+        when NOW() BETWEEN elps.start_time AND elps.end_time then 'Running'
 
-        -- when CURDATE() BETWEEN  DATE_FORMAT(c.start_time, '%Y-%m-%d') AND  DATE_FORMAT(c.end_at, '%Y-%m-%d') then 'today'
+        -- when CURDATE() BETWEEN  DATE_FORMAT(elps.start_time, '%Y-%m-%d') AND  DATE_FORMAT(elps.end_time, '%Y-%m-%d') then 'today'
 
-        when now() <= c.start_time then 'Upcoming'
+        when now() <= elps.start_time then 'Upcoming'
 
-        when now() >= c.end_at then 'Completed'
+        when now() >= elps.end_time then 'Completed'
 
         
         else 'no'
@@ -150,10 +151,10 @@ class ReportsContoller extends Controller
         JOIN adm_mst_examination_name AS en ON en.examination_name_id = c.examination_name_id
         JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id = c.exam_configuration_id
         JOIN adm_mst_examination_configuration_details as cd on cd.examination_configuration_id = ec.examination_configuration_id
-
+        JOIN adm_tran_examination_lesson_plan_schedule as elps on elps.examination_id = c.examination_id
         left JOIN courses as c1 on c1.id = cd.course_id
         LEFT JOIN adm_mst_program as p on p.program_id = c1.program_id
-        WHERE c.exam_type = 'e' AND c.client_id = ".Auth::User()->client_id." ".$costom_condition." AND c.start_time IS NOT NULL
+        WHERE c.exam_type = 'e' AND c.client_id = ".Auth::User()->client_id." ".$costom_condition." AND elps.start_time IS NOT NULL
         GROUP BY
         c.examination_id
 
@@ -1037,8 +1038,8 @@ ON
                     'Assessment'
                 )
             ) AS exam_type,
-            c.start_time,
-            c.end_at,
+            count_sub.start_time,
+            count_sub.end_time AS end_at,
             c.name,   
             count_sub.espacted_student,
             count_sub.attending_student,
@@ -1057,6 +1058,8 @@ ON
         JOIN (
             select
             c.examination_id,
+            elps.start_time,
+            elps.end_time,
             COUNT(aes.student_id) AS espacted_student,
             COUNT(aes.start_time) AS attending_student,
             COUNT(aes.end_at) AS complted_student
@@ -1066,8 +1069,15 @@ ON
         JOIN adm_tran_assign_exam_student AS aes
         ON
             aes.examination_id = c.examination_id
+        JOIN adm_tran_examination_lesson_plan_schedule AS elps ON
+        (
+        elps.examination_id = aes.examination_id OR
+        elps.course_structure_content_session_id = aes.course_structure_content_session_id OR
+        elps.routine_lesson_plan_session_id = aes.routine_lesson_plan_session_id OR
+        elps.course_survey_header_id = aes.course_survey_header_id
+        )
         WHERE
-            c.client_id = ".Auth::User()->client_id." AND NOW() BETWEEN c.start_time AND c.end_at
+            c.client_id = ".Auth::User()->client_id." AND NOW() BETWEEN elps.start_time AND elps.end_time
         GROUP BY
             c.examination_id
             
@@ -1076,7 +1086,7 @@ ON
         WHERE
             c.client_id = ".Auth::User()->client_id." ".$costom_condition." 
             
-            AND  NOW() BETWEEN c.start_time AND c.end_at
+            AND  NOW() BETWEEN count_sub.start_time AND count_sub.end_time
         GROUP BY
             c.examination_id;
 
@@ -1161,9 +1171,9 @@ ON
             ) AS exam_type,
 
             CASE
-            WHEN NOW() BETWEEN c.start_time and c.end_at THEN 
+            WHEN NOW() BETWEEN count_sub.start_time and count_sub.end_time THEN 
             'on_going'
-             WHEN c.end_at < NOW() THEN
+             WHEN count_sub.end_time < NOW() THEN
             'com'
              ELSE
              'N_start_e'
@@ -1171,8 +1181,8 @@ ON
 
 
 
-            c.start_time,
-            c.end_at,
+            count_sub.start_time,
+            count_sub.end_time AS end_at,
             c.name,   
             count_sub.espacted_student,
             count_sub.attending_student,
@@ -1183,14 +1193,15 @@ ON
             adm_tran_examination AS c
         JOIN  adm_mst_examination_configuration as ec on ec.examination_configuration_id = c.exam_configuration_id
         JOIN adm_mst_examination_configuration_details as cd on cd.examination_configuration_id = ec.examination_configuration_id
-        left JOIN courses as c1 on c1.id = cd.course_id
-        LEFT JOIN adm_mst_program as p on p.program_id = c1.program_id
         JOIN adm_tran_assign_exam_student AS aes
         ON
             aes.examination_id = c.examination_id
+        
         JOIN (
             select
             c.examination_id,
+            elps.start_time,
+            elps.end_time,
             COUNT(aes.student_id) AS espacted_student,
             COUNT(aes.start_time) AS attending_student,
             COUNT(aes.end_at) AS complted_student
@@ -1200,17 +1211,26 @@ ON
         JOIN adm_tran_assign_exam_student AS aes
         ON
             aes.examination_id = c.examination_id
+        JOIN adm_tran_examination_lesson_plan_schedule AS elps ON
+        (
+        elps.examination_id = aes.examination_id OR
+        elps.course_structure_content_session_id = aes.course_structure_content_session_id OR
+        elps.routine_lesson_plan_session_id = aes.routine_lesson_plan_session_id OR
+        elps.course_survey_header_id = aes.course_survey_header_id
+        )
         WHERE
-            c.client_id = ".Auth::User()->client_id." AND CURDATE() BETWEEN  DATE_FORMAT(c.start_time, '%Y-%m-%d') AND  DATE_FORMAT(c.end_at, '%Y-%m-%d')
+            c.client_id = ".Auth::User()->client_id." AND CURDATE() BETWEEN  DATE_FORMAT(elps.start_time, '%Y-%m-%d') AND  DATE_FORMAT(elps.end_time, '%Y-%m-%d')
         GROUP BY
             c.examination_id
             
             
             ) as count_sub on count_sub.examination_id = c.examination_id
+        left JOIN courses as c1 on c1.id = cd.course_id
+
         WHERE
             c.client_id = ".Auth::User()->client_id." ".$costom_condition." 
             
-            AND CURDATE() BETWEEN  DATE_FORMAT(c.start_time, '%Y-%m-%d') AND  DATE_FORMAT(c.end_at, '%Y-%m-%d')
+            AND CURDATE() BETWEEN  DATE_FORMAT(count_sub.start_time, '%Y-%m-%d') AND  DATE_FORMAT(count_sub.end_time, '%Y-%m-%d')
 
         GROUP BY
             c.examination_id;
@@ -1303,17 +1323,17 @@ ON
             ) AS exam_type,
 
             CASE
-            WHEN NOW() BETWEEN c.start_time and c.end_at THEN 
+            WHEN NOW() BETWEEN count_sub.start_time and count_sub.end_time THEN 
             'on_going'
-             WHEN c.end_at < NOW() THEN
+             WHEN count_sub.end_time < NOW() THEN
             'com'
              ELSE
              'N_start_e'
              END AS status,
 
              
-            c.start_time,
-            c.end_at,
+            count_sub.start_time,
+            count_sub.end_time AS end_at,
             c.name,   
             count_sub.espacted_student,
             count_sub.attending_student,
@@ -1332,6 +1352,8 @@ ON
         JOIN (
             select
             c.examination_id,
+            elps.start_time,
+            elps.end_time,
             COUNT(aes.student_id) AS espacted_student,
             COUNT(aes.start_time) AS attending_student,
             COUNT(aes.end_at) AS complted_student
@@ -1341,8 +1363,15 @@ ON
         JOIN adm_tran_assign_exam_student AS aes
         ON
             aes.examination_id = c.examination_id
+        JOIN adm_tran_examination_lesson_plan_schedule AS elps ON
+        (
+        elps.examination_id = aes.examination_id OR
+        elps.course_structure_content_session_id = aes.course_structure_content_session_id OR
+        elps.routine_lesson_plan_session_id = aes.routine_lesson_plan_session_id OR
+        elps.course_survey_header_id = aes.course_survey_header_id
+        )
         WHERE
-            c.client_id = ".Auth::User()->client_id." AND now() <= c.start_time
+            c.client_id = ".Auth::User()->client_id." AND now() <= elps.start_time
         GROUP BY
             c.examination_id
             
@@ -1351,7 +1380,7 @@ ON
         WHERE
             c.client_id = ".Auth::User()->client_id." ".$costom_condition." 
             
-            AND now() <= c.start_time
+            AND now() <= count_sub.start_time
 
         GROUP BY
             c.examination_id;
@@ -1444,8 +1473,8 @@ ON
                     'Assessment'
                 )
             ) AS exam_type,
-            c.start_time,
-            c.end_at,
+            count_sub.start_time,
+            count_sub.end_time AS end_at,
             c.name,   
             count_sub.espacted_student,
             count_sub.attending_student,
@@ -1464,6 +1493,8 @@ ON
         JOIN (
             select
             c.examination_id,
+            elps.start_time,
+            elps.end_time,
             COUNT(CASE WHEN u.user_type = 's' THEN aes.student_id END) AS espacted_student,
             COUNT(CASE WHEN u.user_type = 's' AND aes.start_time IS NOT NULL THEN aes.start_time END) AS attending_student,
             COUNT(CASE WHEN u.user_type = 's' AND aes.end_at IS NOT NULL THEN aes.end_at END) AS complted_student
@@ -1474,8 +1505,15 @@ ON
         ON
             aes.examination_id = c.examination_id
             JOIN users AS u ON u.id = aes.student_id
+        JOIN adm_tran_examination_lesson_plan_schedule AS elps ON
+        (
+        elps.examination_id = aes.examination_id OR
+        elps.course_structure_content_session_id = aes.course_structure_content_session_id OR
+        elps.routine_lesson_plan_session_id = aes.routine_lesson_plan_session_id OR
+        elps.course_survey_header_id = aes.course_survey_header_id
+        )
         WHERE
-            c.client_id = ".Auth::User()->client_id." AND now() >= c.end_at
+            c.client_id = ".Auth::User()->client_id." AND now() >= elps.end_time
         GROUP BY
             c.examination_id
             
@@ -1484,7 +1522,7 @@ ON
         WHERE
             c.client_id = ".Auth::User()->client_id." ".$costom_condition." 
             
-            AND now() >= c.end_at
+            AND now() >= count_sub.end_time
 
         GROUP BY
             c.examination_id;
@@ -1564,7 +1602,15 @@ ON
 
         $this->data['running_exam_list'] = DB::Select("
 
-          SELECT
+         
+        SELECT
+            elps.examination_lesson_plan_schedule_id,
+            t1.*,
+            elps.start_time,
+            elps.end_time AS end_at
+        FROM
+            (
+            SELECT
         c.examination_id,
         IF(
             c.exam_type = 'e',
@@ -1575,8 +1621,7 @@ ON
                 'Assessment'
             )
         ) AS exam_type,
-        c.start_time,
-        c.end_at,
+    
         c.name,
         if(ec.schedule_type='nt','No timer',if(ec.schedule_type='npt' ,'No Pause Time','Pause Time')) as schedule_type,
          if(ec.exam_template_type='ns','Non-Sectional',if(ec.exam_template_type='st' ,'Sectional With Time','Sectional with out time')) as exam_template_type,
@@ -1599,6 +1644,19 @@ ON
         c.client_id = ".Auth::User()->client_id." ".$costom_condition."
     GROUP BY
         c.examination_id
+
+
+        ) AS t1
+        JOIN adm_tran_assign_exam_student AS aes
+        ON
+        aes.examination_id = t1.examination_id
+        INNER JOIN adm_tran_examination_lesson_plan_schedule AS elps
+        ON
+        (
+        elps.examination_id = aes.examination_id OR elps.course_structure_content_session_id = aes.course_structure_content_session_id OR elps.routine_lesson_plan_session_id = aes.routine_lesson_plan_session_id OR elps.course_survey_header_id = aes.course_survey_header_id
+        )
+        GROUP BY
+        elps.examination_lesson_plan_schedule_id
 
 
           ");
@@ -1677,7 +1735,14 @@ ON
 
         $this->data['running_exam_list'] = DB::Select("
 
-          SELECT
+     SELECT
+            elps.examination_lesson_plan_schedule_id,
+            t1.*,
+            elps.start_time,
+            elps.end_time AS end_at
+        FROM
+            (
+            SELECT
         c.examination_id,
         IF(
             c.exam_type = 'e',
@@ -1688,8 +1753,6 @@ ON
                 'Assessment'
             )
         ) AS exam_type,
-        c.start_time,
-        c.end_at,
         c.name,
         if(ec.schedule_type='nt','No timer',if(ec.schedule_type='npt' ,'No Pause Time','Pause Time')) as schedule_type,
          if(ec.exam_template_type='ns','Non-Sectional',if(ec.exam_template_type='st' ,'Sectional With Time','Sectional with out time')) as exam_template_type,
@@ -1711,6 +1774,17 @@ ON
         c.client_id = ".Auth::User()->client_id." ".$costom_condition."
     GROUP BY
         c.examination_id
+        ) AS t1
+        JOIN adm_tran_assign_exam_student AS aes
+        ON
+        aes.examination_id = t1.examination_id
+        INNER JOIN adm_tran_examination_lesson_plan_schedule AS elps
+        ON
+        (
+        elps.examination_id = aes.examination_id OR elps.course_structure_content_session_id = aes.course_structure_content_session_id OR elps.routine_lesson_plan_session_id = aes.routine_lesson_plan_session_id OR elps.course_survey_header_id = aes.course_survey_header_id
+        )
+        GROUP BY
+        elps.examination_lesson_plan_schedule_id
 
 
           ");
@@ -1783,7 +1857,14 @@ ON
 
         $this->data['running_exam_list'] = DB::Select("
 
-          SELECT
+           SELECT
+            elps.examination_lesson_plan_schedule_id,
+            t1.*,
+            elps.start_time,
+            elps.end_time AS end_at
+        FROM
+            (
+            SELECT
         c.examination_id,
         IF(
             c.exam_type = 'e',
@@ -1794,8 +1875,7 @@ ON
                 'Assessment'
             )
         ) AS exam_type,
-        c.start_time,
-        c.end_at,
+    
         c.name,
         if(ec.schedule_type='nt','No timer',if(ec.schedule_type='npt' ,'No Pause Time','Pause Time')) as schedule_type,
          if(ec.exam_template_type='ns','Non-Sectional',if(ec.exam_template_type='st' ,'Sectional With Time','Sectional with out time')) as exam_template_type,
@@ -1812,10 +1892,25 @@ ON
         left JOIN courses as c1 on c1.id = cd.course_id
         LEFT JOIN adm_mst_program as p on p.program_id = c1.program_id
 
+
+
     WHERE
         c.client_id = ".Auth::User()->client_id." ".$costom_condition."
     GROUP BY
         c.examination_id
+
+
+        ) AS t1
+        JOIN adm_tran_assign_exam_student AS aes
+        ON
+        aes.examination_id = t1.examination_id
+        INNER JOIN adm_tran_examination_lesson_plan_schedule AS elps
+        ON
+        (
+        elps.examination_id = aes.examination_id OR elps.course_structure_content_session_id = aes.course_structure_content_session_id OR elps.routine_lesson_plan_session_id = aes.routine_lesson_plan_session_id OR elps.course_survey_header_id = aes.course_survey_header_id
+        )
+        GROUP BY
+        elps.examination_lesson_plan_schedule_id
 
 
           ");
@@ -1834,71 +1929,69 @@ ON
     
   }
 
-  public function attendence_exam(Request $request,$examination_id)
+  public function attendence_exam(Request $request, $examination_id)
   {
-
     $this->data['title'] = "Student Attendance Log";
     $this->data['examination_id'] = $examination_id;
 
     $costom_condition = '';
 
-    if($request->input('mobile'))
-    {
-        $costom_condition .= " AND u.mobile like '%".$request->input('mobile')."%'";
-
+    if ($request->input('mobile')) {
+    $costom_condition .= " AND u.mobile LIKE '%" . $request->input('mobile') . "%'";
     }
 
     if ($request->input('name')) {
-        $costom_condition .= " AND u.full_name LIKE '%" . $request->input('name') . "%'";
+    $costom_condition .= " AND u.full_name LIKE '%" . $request->input('name') . "%'";
     }
 
     if ($request->input('status')) {
-        $costom_condition .= " AND (
-            CASE
-                WHEN NOW() BETWEEN e.start_time AND e.end_at THEN 
-                    IF(es.start_time, IF(es.end_at, 'c', 'on_going'), 'na')
-                WHEN e.end_at < NOW() THEN
-                    IF(es.start_time, IF(es.end_at, 'c', 'In_com'), 'a')
-                ELSE 'N_start'
-            END
-        ) = '" . $request->input('status') . "'";
+    $costom_condition .= " AND (
+        CASE
+            WHEN NOW() BETWEEN elps.start_time AND elps.end_time THEN 
+                IF(es.start_time, IF(es.end_at, 'c', 'on_going'), 'na')
+            WHEN elps.end_time < NOW() THEN
+                IF(es.start_time, IF(es.end_at, 'c', 'In_com'), 'a')
+            ELSE 'N_start'
+        END
+    ) = '" . $request->input('status') . "'";
     }
 
     $this->data['running_exam_list'] = DB::Select("
-
-
+    
     SELECT
-    s.system_generte_id,
-    es.start_time,
-    es.end_at,
-    CASE
-        WHEN NOW() BETWEEN e.start_time and e.end_at THEN 
-        if(es.start_time,
-           IF(es.end_at,'c','on_going')
-           ,'na')
-         WHEN e.end_at < NOW() THEN
-         if(es.start_time,
-           IF(es.end_at,'c','In_com')
-           ,'a'
-           )
-         ELSE
-         'N_start'
-         
-    END AS exam_status,
-    u.*
+        s.system_generte_id,
+        es.start_time,
+        es.end_at,
+        CASE
+            WHEN NOW() BETWEEN elps.start_time AND elps.end_time THEN 
+                IF(es.start_time, IF(es.end_at, 'c', 'on_going'), 'na')
+            WHEN elps.end_time < NOW() THEN
+                IF(es.start_time, IF(es.end_at, 'c', 'In_com'), 'a')
+            ELSE 'N_start'
+        END AS exam_status,
+        u.*
     FROM
-        `adm_tran_assign_exam_student` AS es
-    JOIN adm_tran_examination as e on e.examination_id = es.examination_id    
+        adm_tran_assign_exam_student AS es
+    JOIN adm_tran_examination AS e 
+        ON e.examination_id = es.examination_id
+    INNER JOIN adm_tran_examination_lesson_plan_schedule AS elps 
+        ON (
+            elps.examination_id = es.examination_id 
+            OR elps.course_structure_content_session_id = es.course_structure_content_session_id 
+            OR elps.routine_lesson_plan_session_id = es.routine_lesson_plan_session_id
+            OR elps.course_survey_header_id = es.course_survey_header_id
+        )
     JOIN users AS u 
-    ON
-        es.student_id = u.id and u.user_type = 's'
-    JOIN adm_student as s on u.id=s.user_id      
+        ON es.student_id = u.id AND u.user_type = 's'
+    JOIN adm_student AS s 
+        ON u.id = s.user_id      
     WHERE
-        es.examination_id = ".$examination_id." ".$costom_condition
+        es.examination_id = " . $examination_id . " " . $costom_condition
     );
 
-    return view(view_admin.'.reports.attendence_exam', $this->data);
+    return view(view_admin . '.reports.attendence_exam', $this->data);
   }
+
 
   public function marks_exam(Request $request,$examination_id)
   {
@@ -3018,6 +3111,182 @@ ON
             'message' => 'Invalid Data'
         ]);
     }
+
+     // public function class_allotment_report(Request $request)
+    // {
+    //   $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+    //   if ($request->ajax()) 
+    //   {
+    //     $teacher_id = $request->teacher_id;
+    //     $report_data =  Course::where('courses.client_id', '=' , Auth::User()->client_id)
+    //                           ->Join('adm_trn_course_user as cu','cu.course_id','courses.id')
+    //                           ->Join('adm_trn_term as t','t.term_id','courses.term_id')
+    //                           ->Join('adm_mst_program as p','p.program_id','courses.program_id')
+    //                           ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
+    //                           ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
+    //                           ->join('users as u','cu.user_id','u.id')
+    //                           ->where('cu.user_id', $teacher_id)
+
+    //                         //   ->where('cu.user_id',Auth::User()->id)
+    //                           // Apply condition if 'term' filter is provided
+    //                           ->when($request->term_id, function($q) use ($request) {
+    //                             $q->where('courses.term_id',$request->term_id);
+    //                           })
+    //                           // University Program Filter
+    //                           ->when($request->university_program_id, function($q) use ($request) {
+    //                             $q->where('upc.university_program_id', $request->university_program_id);
+    //                           })                                
+                            
+    //                           // Course Filter
+    //                           ->when($request->course_id, function($q) use ($request) {
+    //                             $q->where('courses.id', $request->course_id);
+    //                            })
+                            
+    //                            // Program (Semester) Filter
+    //                            ->when($request->program_id, function($q) use ($request) {
+    //                             $q->where('courses.program_id', $request->program_id);
+    //                            })
+                            
+    //                           // Apply condition if 'Account' filter is provided
+    //                           ->when($parentChildAccount, function($q) use ($parentChildAccount) {
+    //                             $q->whereIn('courses.academic_struct_id',$parentChildAccount);
+    //                           })
+    //                           ->orderBy('p.name','asc')
+    //                           ->selectRaw("
+    //                             'Odd Term 2024' AS term,
+    //                             'B.Tech (Electrical Engineering)' AS program,
+    //                             p.name AS semester,
+    //                             courses.title,
+    //                             '3' AS weekly,
+    //                             '5' AS monthly,
+    //                             '9' AS term_wise
+    //                           ");
+    //     return DataTables::of($report_data)
+    //                     ->addIndexColumn()
+    //                     ->make(true);
+    //   }
+      
+    //   $this->data['title'] = "Class Allotment";
+    //   $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+    //   $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
+    //   $this->data['section_id'] = isset($request->section_id) ? $request->section_id : NULL;
+    //   $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
+    //   $this->data['programs'] = ProgramModel::getClientProgram();
+    //   $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
+    //   $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
+
+    //   return view(view_admin.'.reports.class_allotment', $this->data);
+    // }
+
+    public function class_allotment_report(Request $request)
+{
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+    
+    if ($request->ajax()) {
+        $teacher_id = $request->teacher_id;
+        
+        if (!$teacher_id) {
+            return DataTables::of(collect([]))->make(true);
+        }
+        
+        $report_data = Course::where('courses.client_id', '=', Auth::User()->client_id)
+            ->Join('adm_trn_course_user as cu', 'cu.course_id', 'courses.id')
+            ->Join('adm_trn_term as t', 't.term_id', 'courses.term_id')
+            ->Join('adm_mst_program as p', 'p.program_id', 'courses.program_id')
+            ->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', 'courses.mst_courses_id')
+            ->join('adm_mst_university_program as up', 'up.university_program_id', 'upc.university_program_id')
+            ->join('users as u', 'cu.user_id', 'u.id')
+            ->where('cu.user_id', $teacher_id)
+            ->when($request->term_id, function ($q) use ($request) {
+                $q->where('courses.term_id', $request->term_id);
+            })
+            ->when($request->university_program_id, function ($q) use ($request) {
+                $q->where('upc.university_program_id', $request->university_program_id);
+            })
+            ->when($request->course_id, function ($q) use ($request) {
+                $q->where('courses.id', $request->course_id);
+            })
+            ->when($request->semester_program_id, function ($q) use ($request) {
+                $q->where('courses.program_id', $request->semester_program_id);
+            })
+            ->when($parentChildAccount, function ($q) use ($parentChildAccount) {
+                $q->whereIn('courses.academic_struct_id', $parentChildAccount);
+            })
+            ->orderBy('p.name', 'asc')
+            ->selectRaw("
+                t.term_name AS term,
+                up.name AS program,
+                p.name AS semester,
+                courses.title,
+                courses.id AS course_id,
+                t.term_id
+            ")
+            ->get();
+        
+        foreach ($report_data as $item) {
+            $currentDate = Carbon::now();
+            $weekStart = Carbon::now()->subDays(7);
+            $monthStart = Carbon::now()->subDays(30);
+            $termStart = null;
+            $termEnd = null;
+            
+            $termDates = Terms::where('term_id', $item->term_id)->first();
+            if ($termDates) {
+                $termStart = Carbon::parse($termDates->start_date);
+                $termEnd = Carbon::parse($termDates->end_date);
+            }
+            
+            $weeklyClasses = DB::table('adm_tran_routine')
+                ->where('course_id', $item->course_id)
+                ->where('user_id', $teacher_id)
+                ->where('routine_categories', 'Classes')
+                ->where('is_active', 'y')
+                ->whereBetween('date', [$weekStart->format('Y-m-d'), $currentDate->format('Y-m-d')])
+                ->count();
+            
+            $monthlyClasses = DB::table('adm_tran_routine')
+                ->where('course_id', $item->course_id)
+                ->where('user_id', $teacher_id)
+                ->where('routine_categories', 'Classes')
+                ->where('is_active', 'y')
+                ->whereBetween('date', [$monthStart->format('Y-m-d'), $currentDate->format('Y-m-d')])
+                ->count();
+            
+            $termWiseClasses = 0;
+            if ($termStart && $termEnd) {
+                $termWiseClasses = DB::table('adm_tran_routine')
+                    ->where('course_id', $item->course_id)
+                    ->where('user_id', $teacher_id)
+                    ->where('routine_categories', 'Classes')
+                    ->where('is_active', 'y')
+                    ->whereBetween('date', [$termStart->format('Y-m-d'), $termEnd->format('Y-m-d')])
+                    ->count();
+            }
+            
+            $item->weekly = $weeklyClasses;
+            $item->monthly = $monthlyClasses;
+            $item->term_wise = $termWiseClasses;
+            
+            unset($item->course_id);
+            unset($item->term_id);
+        }
+        
+        return DataTables::of($report_data)
+            ->addIndexColumn()
+            ->make(true);
+    }
+    
+    $this->data['title'] = "Class Allotment";
+    $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+    $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
+    $this->data['section_id'] = isset($request->section_id) ? $request->section_id : NULL;
+    $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
+    $this->data['programs'] = ProgramModel::getClientProgram();
+    $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
+    $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
+    
+    return view(view_admin.'.reports.class_allotment', $this->data);
+}
 
 
 }

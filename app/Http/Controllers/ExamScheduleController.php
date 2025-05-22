@@ -206,9 +206,9 @@ class ExamScheduleController extends Controller
 
           $createExamSheduleDetails = DB::select('call createExamSheduleDetails('.$ExamScheduleId.')');
 
-          $createExamSheduleDetails = DB::select('call sheduleStudentIntrigration('.$ExamScheduleId.')');
+          // $createExamSheduleDetails = DB::select('call sheduleStudentIntrigration('.$ExamScheduleId.')');
 
-          $createExamSheduleDetails = DB::select('call AutoApplicationScheduleExam('.$ExamScheduleId.')');
+          // $createExamSheduleDetails = DB::select('call AutoApplicationScheduleExam('.$ExamScheduleId.')');
 
           $examScheduleDetails = DB::table('adm_tran_examination_schedule_details')
           ->where('examination_schedule_id', $ExamScheduleId)
@@ -280,7 +280,6 @@ class ExamScheduleController extends Controller
 
    public function details(Request $request, $sid)
   {
-
 
       if ($request->isMethod('post')) {
           // Handle POST request logic here

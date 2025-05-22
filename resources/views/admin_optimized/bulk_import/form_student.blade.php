@@ -157,6 +157,20 @@
               </div>
             </div>
 
+            <div class="col-md-4">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Identification Number</label>
+                <input type="text" id="c12" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Identification Number" name="c12"  maxlength="32" @if(!empty($row->c12)) value="{{$row->c12}}" @else value="{{old('c12')}}" @endif />
+              </div>
+            </div> 
+
+            <div class="col-md-4">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Erp Id</label>
+                <input type="text" id="c13" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Erp ID" name="c13"  maxlength="32" @if(!empty($row->c13)) value="{{$row->c13}}" @else value="{{old('c13')}}" @endif />
+              </div>
+            </div> 
+
 
             
             

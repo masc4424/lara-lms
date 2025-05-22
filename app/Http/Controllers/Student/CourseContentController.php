@@ -12,6 +12,10 @@ use Auth;
 use App\Course;
 use App\CourseTemplateModel;
 use App\CourseStructureModel;
+use App\Models\CourseSurveyHeaderModel;
+use App\Models\SurveyExam;
+use App\AssignExamStudentModel;
+use App\StudentExaminationModel;
 use App\CourseStructureContentSessionModel;
 use App\CourseStudentPerformanceModel;
 use App\MediaTypeModel;
@@ -19,8 +23,11 @@ use App\CourseStudentModel;
 use App\Models\PollSettingsModel;
 use App\Models\PollContentModel;
 use Carbon\Carbon;
+use Validator;
+use App\Models\ActivityLog;
 use App\ExaminationModel;
 use App\ExaminationConfigurationModel;
+use App\Models\ExamLessonPlanSchedule;
 
 class CourseContentController extends Controller
 {
@@ -53,6 +60,12 @@ class CourseContentController extends Controller
             $this->data['days_remaining'] = $now->diffInDays($endDate);
         }
     }
+    $startTime = null;
+    if (!empty($course->start_time)) {
+        $startTime = Carbon::parse($course->start_time)->timezone(config('app.timezone'))->format('Y-m-d H:i:s');
+    }
+    $this->data['course_start_time'] = $startTime;
+
     
    
     $this->data['row'] = $course;
@@ -60,11 +73,12 @@ class CourseContentController extends Controller
 
     //Get All Course Structure By Course ID and Section ID (When course.contain_seperation = 'n')
     $structures = CourseStructureModel::getCourseStructures('s', $id, $section_id);
-
+    
     //Get All Course Content By Course ID and Section ID (When course.contain_seperation = 'n')
     $contents = CourseStructureContentSessionModel::getCourseContents('s', $id, $section_id, $userId);
     
     $this->data['structure_hierarchy'] = CourseStructureHelper::get_structure_hierarchy($id, $course->course_template_header_id, $structures->toArray(), array(), $contents->toArray(), 's', 0);
+    //dd($this->data['structure_hierarchy']);
     $templates = CourseTemplateModel::where('course_template_header_id',$this->data['row']->course_template_header_id)->orderBy("parent_course_template_id");
     $this->data['template_names'] = '';
     if($templates->count()>0)
@@ -330,11 +344,14 @@ class CourseContentController extends Controller
     $clientId = Auth::user()->client_id;
     $course = Course::where('id', $id)->where('client_id', $clientId)->firstOrFail();
     $section_id = NULL;
+    $course_structure_content_session_id = $cid;
+    $this->data['course_structure_content_session_id'] = $cid;
     if($course->contain_seperation == 'n' && DB::table('adm_tran_course_student')->where('course_id', $id)->where('user_id', $userId)->exists())
     {
       $section_id = DB::table('adm_tran_course_student')->where('course_id', $id)->where('user_id', $userId)->first()->section_id;
     }
-    $course_structure_content_session_id = $cid;
+    
+    //dd($this->data['course_structure_content_session_id']);
     $get_media_title = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
                         ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
                         ->where('course_structure_content_session_id', '=' ,$course_structure_content_session_id)
@@ -348,10 +365,11 @@ class CourseContentController extends Controller
     ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
     ->where('course_structure_content_session_id', '=' ,$cid)
     ->first(['course_structure_content_session_id','course_structure_id','media_title','media_content','media_path','code']);
-
-    if(($course_structure_content_session->code=='quiz' || $course_structure_content_session->code=='assignment') && !getexaminationStateForStudent($course_structure_content_session->media_content,Auth::User()->id)) {
+    
+    if(($course_structure_content_session->code=='quiz' || $course_structure_content_session->code=='assignment') && !getexaminationStateForStudent($course_structure_content_session->media_content,Auth::User()->id, $course_structure_content_session_id)) {
       return redirect()->route('admin.index')->withErrors(trans('flash.NoPermission'));
     }
+    //dd($course_structure_content_session_id);
 
     $structure = CourseStructureModel::find($course_structure_content_session->course_structure_id);
 
@@ -405,7 +423,11 @@ class CourseContentController extends Controller
         } else {
             $this->data['pollExpirationMessage'] = "Expiring soon!";
         }
-      } else {
+      }
+      elseif ($get_media_title->code == 'survey'){
+        $this->data['custom_js'] = 'survey_complete.js';
+      }
+       else {
         $this->data['pollExpirationMessage'] = "Expired";
       }
 
@@ -413,6 +435,8 @@ class CourseContentController extends Controller
     }
     else if($get_media_title->code == 'quiz' || $get_media_title->code == 'assignment')
     {
+      
+      //dd($course_structure_content_session_id);
       $examination_id = (int) $get_media_title->media_content;
       $exam_config_id = ExaminationModel::where('examination_id', $examination_id)
                                   ->value('exam_configuration_id'); 
@@ -420,8 +444,15 @@ class CourseContentController extends Controller
       //dd($exam_config_id);
 
       $this->data['exam_config'] = ExaminationConfigurationModel::where('examination_configuration_id',$exam_config_id)->first();
-      $expirationDate = Carbon::parse($this->data['exam_config']->end_date);
-      $isExpired = Carbon::parse($this->data['exam_config']->end_date)->lessThanOrEqualTo(Carbon::now());
+      //$expirationDate = Carbon::parse($this->data['exam_config']->end_date);
+
+      $content_exam_details = ExamLessonPlanSchedule::where(['course_structure_content_session_id' => $course_structure_content_session_id, 'client_id' => Auth::user()->client_id])->first();
+      $expirationDate = Carbon::parse($content_exam_details->end_time);
+
+      //dd($content_exam_details);
+
+      $isExpired = Carbon::parse($content_exam_details->end_time)->lessThanOrEqualTo(Carbon::now());
+      //dd($isExpired);
       $this->data['isExpired'] = $isExpired;
 
       if (!$isExpired) {
@@ -451,4 +482,496 @@ class CourseContentController extends Controller
       return view(view_student.'.course.view_content', $this->data);
     }
   }
+  public function survey(Request $request, $assign_exam_student_id)
+  {
+      if (AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)
+          ->whereNotNull('end_at')
+          ->count())
+      {
+          return $request->ajax()
+              ? response()->json(['error' => 'Survey already completed'], 400)
+              : redirect()->back()->with('error', 'Survey already completed');
+      }
+  
+      $rule = ['answers' => 'required'];
+      $validator = Validator::make($request->all(), $rule);
+  
+      if($validator->fails()) {
+          return $request->ajax()
+              ? response()->json(['errors' => $validator->errors()], 422)
+              : redirect()->back()->withErrors($validator)->withInput();
+      }
+  
+      DB::beginTransaction();
+      try {
+          $answers = $request->answers;
+  
+          foreach($answers as $key => $value) {
+              DB::select("
+                  UPDATE adm_tran_student_examination AS se
+                  JOIN adm_tran_question_option AS qo 
+                    ON qo.question_id = se.question_id 
+                   AND qo.course_survey_answer_id = ?
+                  SET se.ans1 = qo.question_option_id
+                  WHERE se.student_examination_id = ?
+              ", [$value, $key]);
+          }
+  
+          $currentTime = now();
+  
+          AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)
+              ->update(['end_at' => $currentTime]);
+  
+          ActivityLog::create_activity_log('submit', 'Survey', $assign_exam_student_id);
+          DB::commit();
+  
+          // Fetch questions with answers
+          $questions = AssignExamStudentModel::leftJoin('adm_tran_student_examination as eq', 'eq.assign_exam_student_id', '=', 'adm_tran_assign_exam_student.assign_exam_student_id')
+              ->leftJoin('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
+              ->leftJoin('adm_tran_question_option as qo', 'qo.question_option_id', '=', 'eq.ans1')
+              ->where('adm_tran_assign_exam_student.assign_exam_student_id', $assign_exam_student_id)
+              ->select('eq.student_examination_id', 'q.question_txt', 'qo.course_survey_answer_id')
+              ->get();
+  
+          // Fetch answer options
+          $options = AssignExamStudentModel::leftJoin('adm_tran_student_examination as eq', 'eq.assign_exam_student_id', '=', 'adm_tran_assign_exam_student.assign_exam_student_id')
+              ->leftJoin('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
+              ->leftJoin('adm_tran_question_option as qo', 'qo.question_id', '=', 'q.question_id')
+              ->where('adm_tran_assign_exam_student.assign_exam_student_id', $assign_exam_student_id)
+              ->select('qo.course_survey_answer_id', 'qo.option_value', 'qo.option_sequence')
+              ->groupBy('qo.course_survey_answer_id')
+              ->get();
+  
+          $response = [
+              'success' => true,
+              'message' => trans('flash.Added', ['module' => __('adminstaticword.Survey')]),
+              'questions' => $questions,
+              'options' => $options,
+              'end_at' => $currentTime->toISOString(),
+              'assign_exam_student_id' => $assign_exam_student_id
+          ];
+  
+          return $request->ajax()
+              ? response()->json($response)
+              : redirect()->back()->with('success', __('adminstaticword.Survey') . ' submitted successfully.');
+  
+      } catch(Exception $e) {
+          DB::rollback();
+          return $request->ajax()
+              ? response()->json(['error' => $e->getMessage()], 500)
+              : redirect()->back()->with('error', $e->getMessage());
+      }
+  }
+  
+
+  public function exit_survey(Request $request, $assign_exam_student_id)
+  {
+      if(!permissionCheck(['student_exit_survey','All Permission'])){
+          return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+      }
+
+      if (AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)
+          ->whereNotNull('end_at')
+          ->count())
+      {
+      return redirect()->route('student.course.index');
+      }
+      
+      $examData = DB::table('adm_tran_assign_exam_student as aes')
+          ->leftJoin('adm_tran_course_survey_header as csh', 'csh.course_survey_header_id', '=', 'aes.course_survey_header_id')
+          ->leftJoin('courses', 'courses.id', '=', 'csh.course_id')
+          ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', 'elps.course_survey_header_id', '=', 'csh.course_survey_header_id')
+          ->where('aes.assign_exam_student_id', $assign_exam_student_id)
+          ->select('csh.course_id', 'courses.title as course_title', 'elps.start_time', 'elps.end_time')
+          ->first();
+      
+      if ($examData) {
+          $this->data['course_id'] = $examData->course_id;
+          $this->data['course_title'] = $examData->course_title;
+          $this->data['start_time'] = $examData->start_time;
+          $this->data['end_time'] = $examData->end_time;
+      }
+
+      // Check if survey is expired
+      $this->data['is_expired'] = false;
+      if (!empty($this->data['end_time'])) {
+          $endDate = Carbon::parse($this->data['end_time']);
+          $now = Carbon::now();
+          
+          if ($now->gt($endDate)) {
+              $this->data['is_expired'] = true;
+          }
+      }
+
+      if($request->isMethod('post')) {
+          // Prevent submission if survey is expired
+          if ($this->data['is_expired']) {
+              return redirect()->back()->with('error', 'This survey has expired and cannot be submitted.');
+          }
+
+          $rule = array(
+              'answers' => 'required',
+          );
+          
+          $validator = Validator::make($request->all(), $rule);
+          
+          if($validator->fails()) {
+              return \Response::json(['errors' => $validator->errors()]);
+          } else {
+              DB::beginTransaction();
+              try {
+                  $answers = $request->answers;
+                  
+                  foreach($answers as $key => $value) {
+                      DB::select("update  
+                      `adm_tran_student_examination` as se
+                      join adm_tran_question_option as qo on qo.question_id = se.question_id and qo.course_survey_answer_id = ".$value."
+                      set se.ans1 = qo.question_option_id
+                      where se.student_examination_id = ".$key);
+                  }
+
+                  AssignExamStudentModel::where('adm_tran_assign_exam_student.assign_exam_student_id', $assign_exam_student_id)
+                  ->update(['end_at' => now()]);
+                  ActivityLog::create_activity_log('submit', 'Exit Survey', $assign_exam_student_id);
+
+                  DB::commit();
+
+                  $questions = AssignExamStudentModel::leftJoin('adm_tran_student_examination as eq', 'eq.assign_exam_student_id', '=', 'adm_tran_assign_exam_student.assign_exam_student_id')
+                      ->leftJoin('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
+                      ->where('adm_tran_assign_exam_student.assign_exam_student_id', 
+                      $assign_exam_student_id)
+                      ->select(
+                          'eq.student_examination_id',
+                          'q.question_txt'
+                      )
+                      ->get();
+                              
+                  $options = AssignExamStudentModel::leftJoin('adm_tran_student_examination as eq', 'eq.assign_exam_student_id', '=', 'adm_tran_assign_exam_student.assign_exam_student_id')
+                      ->leftJoin('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
+                      ->leftJoin('adm_tran_question_option as qo', 'qo.question_id', '=', 'q.question_id')
+                      ->where('adm_tran_assign_exam_student.assign_exam_student_id', 
+                      $assign_exam_student_id)
+                      ->select(
+                          'qo.course_survey_answer_id',
+                          'qo.option_value',
+                          'qo.option_sequence'
+                      )
+                      ->groupBy('qo.course_survey_answer_id')
+                      ->get();
+                              
+                  $this->data['options'] = $options;
+                  $this->data['questions'] = $questions;
+                  $this->data['assign_exam_student_id'] = $assign_exam_student_id;
+                  
+                  return redirect()->route('student.course.exit_survey_complete', $assign_exam_student_id)->with('success', trans('flash.Added', ['module' => __('adminstaticword.ExitSurvey')]));
+              }
+              catch(Exception $e) {
+                  DB::rollback();
+                  return back()->with('error', $e->getMessage());
+              }
+          }
+      } else {
+          $answered = StudentExaminationModel::where('assign_exam_student_id', $assign_exam_student_id)
+              ->whereNotNull('ans1')
+              ->count();
+          
+          $questions = AssignExamStudentModel::leftJoin('adm_tran_student_examination as eq', 'eq.assign_exam_student_id', '=', 'adm_tran_assign_exam_student.assign_exam_student_id')
+              ->leftJoin('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
+              ->where('adm_tran_assign_exam_student.assign_exam_student_id', $assign_exam_student_id)
+              ->select(
+                  'eq.student_examination_id',
+                  'q.question_txt'
+              )
+              ->get();
+
+          $this->data['show_exit_survey'] = false;
+          $this->data['days_remaining'] = 0;
+          
+          if (!empty($this->data['end_time'])) {
+              $endDate = Carbon::parse($this->data['end_time']);
+              $now = Carbon::now();
+              
+              if ($now->lt($endDate)) {
+                  $this->data['show_exit_survey'] = true;
+                  $this->data['days_remaining'] = $now->diffInDays($endDate);
+              }
+          }
+          
+          $this->data['questions'] = $questions;
+          $this->data['assign_exam_student_id'] = $assign_exam_student_id;
+          
+          $options = AssignExamStudentModel::leftJoin('adm_tran_student_examination as eq', 'eq.assign_exam_student_id', '=', 'adm_tran_assign_exam_student.assign_exam_student_id')
+              ->leftJoin('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
+              ->leftJoin('adm_tran_question_option as qo', 'qo.question_id', '=', 'q.question_id')
+              ->where('adm_tran_assign_exam_student.assign_exam_student_id', 
+              $assign_exam_student_id)
+              ->select(
+                  'qo.course_survey_answer_id',
+                  'qo.option_value',
+                  'qo.option_sequence'
+              )
+              ->groupBy('qo.course_survey_answer_id')
+              ->get();
+
+          $this->data['options'] = $options;
+          
+          return view(view_student.'.course.exit_survey', $this->data);
+      }
+  }
+
+
+  public function exit_survey_complete(Request $request, $assign_exam_student_id)
+  {
+      if(!permissionCheck(['student_exit_survey','All Permission'])){
+          return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+      }
+    $questions = DB::table('adm_tran_assign_exam_student as aes')
+          ->leftJoin('adm_tran_student_examination as eq', 'eq.assign_exam_student_id', '=', 'aes.assign_exam_student_id')
+          ->leftJoin('adm_tran_question as q','q.question_id','eq.question_id')
+          ->leftJoin('adm_tran_question_option as qo', 'qo.question_option_id', 'eq.ans1')
+          ->where('aes.assign_exam_student_id', $assign_exam_student_id)
+          ->select(
+              'eq.student_examination_id',
+              'q.question_txt',
+              'qo.course_survey_answer_id'
+          
+          )
+          ->get();
+          
+    $options =DB::table('adm_tran_assign_exam_student as aes')
+        ->leftJoin('adm_tran_student_examination as eq', 'eq.assign_exam_student_id', '=', 'aes.assign_exam_student_id')
+        ->leftJoin('adm_tran_question as q','q.question_id','eq.question_id')
+        ->leftJoin('adm_tran_question_option as qo','qo.question_id','q.question_id')
+        ->where('aes.assign_exam_student_id', $assign_exam_student_id)
+        ->select(
+        'qo.course_survey_answer_id',
+        'qo.option_value',
+        'qo.option_sequence'
+    )
+    ->groupBy('qo.course_survey_answer_id')
+    ->get();
+
+    $examData = DB::table('adm_tran_assign_exam_student as aes')
+          ->leftJoin('adm_tran_course_survey_header as csh', 'csh.course_survey_header_id', '=', 'aes.course_survey_header_id')
+          ->leftJoin('courses', 'courses.id', '=', 'csh.course_id')
+          ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', 'elps.course_survey_header_id', '=', 'csh.course_survey_header_id')
+          ->where('aes.assign_exam_student_id', $assign_exam_student_id)
+          ->select('csh.course_id', 'courses.title as course_title', 'elps.start_time', 'elps.end_time','aes.end_at')
+          ->first();
+      
+      if ($examData) {
+          $this->data['course_id'] = $examData->course_id;
+          $this->data['course_title'] = $examData->course_title;
+          $this->data['start_time'] = $examData->start_time;
+          $this->data['end_time'] = $examData->end_time;
+          $this->data['end_at'] = $examData->end_at;
+      }
+
+      $this->data['options'] = $options;
+      $this->data['questions'] = $questions;
+      $this->data['assign_exam_student_id'] = $assign_exam_student_id;
+    return view(view_student.'.course.exit_survey_completed',$this->data);
+  }
+
+public function survey_exam(Request $request, $course_id)
+{
+
+    if(!permissionCheck(['student_exit_survey','All Permission'])){
+        return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+    }
+
+    try {
+        $student_id = Auth::user()->id;
+
+        $cours_survey_header=CourseSurveyHeaderModel::where('course_id', $course_id)->first();
+
+        if (!$cours_survey_header) {
+            return back()->with('error', 'Survey not found or inactive');
+        }
+
+
+        $survey_exam = SurveyExam::where('course_survey_id', $cours_survey_header->course_survey_id)->first();
+
+        if (!$survey_exam) {
+            return back()->with('error', 'Survey not found or inactive');
+        }
+
+        $examination_id = $survey_exam->examination_id;
+            
+        $assign_exam_student = AssignExamStudentModel::where('examination_id', $examination_id)
+        ->where('student_id', $student_id)
+        ->first();
+
+        $assign_exam_student_id = $assign_exam_student->assign_exam_student_id;
+            
+        if (!$assign_exam_student_id) {
+            return back()->with('error', 'You are not assigned to this examination');
+        }
+        
+
+        AssignExamStudentModel::where('examination_id', $examination_id)
+          ->where('student_id', $student_id)
+          ->update(['start_time' => now()]);
+
+
+        if($assign_exam_student->end_at)
+        {
+
+          return redirect()->route('student.course.exit_survey_complete', $assign_exam_student_id);
+
+        }
+        else
+        {
+
+           StudentExaminationModel::init_student_exam($student_id,$examination_id);  
+
+           return redirect()->route('student.course.exit_survey', $assign_exam_student_id);
+
+         }
+        
+    } catch(Exception $e) {
+        return back()->with('error', $e->getMessage());
+    }
+}
+
+  // public function view_content(Request $request, $id, $cid)
+  // {
+  //   $userId = Auth::user()->id;
+  //   $clientId = Auth::user()->client_id;
+  //   $course = Course::where('id', $id)->where('client_id', $clientId)->firstOrFail();
+  //   $section_id = NULL;
+  //   $course_structure_content_session_id = $cid;
+  //   $this->data['course_structure_content_session_id'] = $cid;
+  //   if($course->contain_seperation == 'n' && DB::table('adm_tran_course_student')->where('course_id', $id)->where('user_id', $userId)->exists())
+  //   {
+  //     $section_id = DB::table('adm_tran_course_student')->where('course_id', $id)->where('user_id', $userId)->first()->section_id;
+  //   }
+    
+  //   //dd($this->data['course_structure_content_session_id']);
+  //   $get_media_title = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
+  //                       ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
+  //                       ->where('course_structure_content_session_id', '=' ,$course_structure_content_session_id)
+  //                       ->first(['course_structure_content_session_id','course_structure_id','media_title','media_content','media_path','code']);
+   
+  //   //Add Performance Data to CourseStudentPerformance Table
+  //   CourseStudentPerformanceModel::addCourseContentPerformanceData($id, $cid);
+
+  //   //View Content
+  //   $course_structure_content_session = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
+  //   ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
+  //   ->where('course_structure_content_session_id', '=' ,$cid)
+  //   ->first(['course_structure_content_session_id','course_structure_id','media_title','media_content','media_path','code']);
+    
+  //   if(($course_structure_content_session->code=='quiz' || $course_structure_content_session->code=='assignment') && !getexaminationStateForStudent($course_structure_content_session->media_content,Auth::User()->id, $course_structure_content_session_id)) {
+  //     return redirect()->route('admin.index')->withErrors(trans('flash.NoPermission'));
+  //   }
+  //   //dd($course_structure_content_session_id);
+
+  //   $structure = CourseStructureModel::find($course_structure_content_session->course_structure_id);
+
+  //   $parent_course_structure_id = $structure->parent_course_structure_id;
+  //   $structure_hierarchy[] = $structure->course_structure_id;
+  //   while($parent_course_structure_id>0) {
+  //     $temp_structure = CourseStructureModel::find($parent_course_structure_id);
+  //     $parent_course_structure_id = $temp_structure->parent_course_structure_id;
+  //     $structure_hierarchy[] = $temp_structure->course_structure_id;
+  //   }
+
+  //   //Get All Course Structure By Course ID and Section ID (When course.contain_seperation = 'n')
+  //   $structures = CourseStructureModel::getCourseStructures('s', $id, $section_id);
+
+  //   //Get All Course Content By Course ID and Section ID (When course.contain_seperation = 'n')
+  //   $contents = CourseStructureContentSessionModel::getCourseContents('s', $id, $section_id, $userId);   
+  //   $this->data['row'] = $course;
+  //   $this->data['title'] = __('adminstaticword.Contents');
+  //   $this->data['course'] = Course::find($structure->course_id);
+  //   $this->data['course_structure_content_session'] = $course_structure_content_session;
+  //   $this->data['structure_hierarchy'] = CourseStructureHelper::get_structure_tree($id, $structures->toArray(), array(), $contents->toArray(), $structure_hierarchy, $cid, 's');
+  //   $navigation_contents = CourseStructureContentSessionModel::getCourseContentsByParentChildStructure('s', $id, $section_id);
+  //   $this->data['content_navigation'] = CourseStructureHelper::get_content_navigation($id, $navigation_contents, $cid, 's');
+  //   if($get_media_title->code == 'poll')
+  //   {
+  //     $this->data['total_students_by_course'] = CourseStudentModel::where('client_id',$clientId)->where('course_id',$id)->count();
+  //     $pollSettings = PollSettingsModel::where('poll_settings_id',$course_structure_content_session->media_content)->first();
+  //     $this->data['pollQuestions'] = PollContentModel::getPollVoting($course_structure_content_session->media_content,$userId);
+  //     //dd($this->data['pollQuestions']);
+  //     $this->data['pollTotalQuestions'] = count($this->data['pollQuestions']);
+  //     $this->data['peer_response'] = $pollSettings->peer_response;
+  //     $this->data['custom_js'] = 'poll_response.js';
+
+  //     $expirationDate = Carbon::parse($pollSettings->expires_at);
+  //     $isPollExpired = Carbon::parse($pollSettings->expires_at)->lessThanOrEqualTo(Carbon::now());
+  //     $this->data['isPollExpired'] = $isPollExpired;
+
+  //     if (!$isPollExpired) {
+  //       $remainingTime = $expirationDate->diff(Carbon::now());
+    
+  //       if ($remainingTime->y > 0) {
+  //           $this->data['pollExpirationMessage'] = "Expiring in " . $remainingTime->y . " year(s)";
+  //       } elseif ($remainingTime->m > 0) {
+  //           $this->data['pollExpirationMessage'] = "Expiring in " . $remainingTime->m . " month(s)";
+  //       } elseif ($remainingTime->d > 0) {
+  //           $this->data['pollExpirationMessage'] = "Expiring in " . $remainingTime->d . " day(s)";
+  //       } elseif ($remainingTime->h > 0) {
+  //           $this->data['pollExpirationMessage'] = "Expiring in " . $remainingTime->h . " hour(s)";
+  //       } elseif ($remainingTime->i > 0) {
+  //           $this->data['pollExpirationMessage'] = "Expiring in " . $remainingTime->i . " minute(s)";
+  //       } else {
+  //           $this->data['pollExpirationMessage'] = "Expiring soon!";
+  //       }
+  //     } else {
+  //       $this->data['pollExpirationMessage'] = "Expired";
+  //     }
+
+  //     return view(view_student.'.course.view_poll', $this->data);
+  //   }
+  //   else if($get_media_title->code == 'quiz' || $get_media_title->code == 'assignment')
+  //   {
+      
+  //     //dd($course_structure_content_session_id);
+  //     $examination_id = (int) $get_media_title->media_content;
+  //     $exam_config_id = ExaminationModel::where('examination_id', $examination_id)
+  //                                 ->value('exam_configuration_id'); 
+
+  //     //dd($exam_config_id);
+
+  //     $this->data['exam_config'] = ExaminationConfigurationModel::where('examination_configuration_id',$exam_config_id)->first();
+  //     //$expirationDate = Carbon::parse($this->data['exam_config']->end_date);
+
+  //     $content_exam_details = ExamLessonPlanSchedule::where(['course_structure_content_session_id' => $course_structure_content_session_id, 'client_id' => Auth::user()->client_id])->first();
+  //     $expirationDate = Carbon::parse($content_exam_details->end_time);
+
+  //     //dd($content_exam_details);
+
+  //     $isExpired = Carbon::parse($content_exam_details->end_time)->lessThanOrEqualTo(Carbon::now());
+  //     //dd($isExpired);
+  //     $this->data['isExpired'] = $isExpired;
+
+  //     if (!$isExpired) {
+  //       $remainingTime = $expirationDate->diff(Carbon::now());
+    
+  //       if ($remainingTime->y > 0) {
+  //           $this->data['expirationMessage'] = "Expiring in " . $remainingTime->y . " year(s)";
+  //       } elseif ($remainingTime->m > 0) {
+  //           $this->data['expirationMessage'] = "Expiring in " . $remainingTime->m . " month(s)";
+  //       } elseif ($remainingTime->d > 0) {
+  //           $this->data['expirationMessage'] = "Expiring in " . $remainingTime->d . " day(s)";
+  //       } elseif ($remainingTime->h > 0) {
+  //           $this->data['expirationMessage'] = "Expiring in " . $remainingTime->h . " hour(s)";
+  //       } elseif ($remainingTime->i > 0) {
+  //           $this->data['expirationMessage'] = "Expiring in " . $remainingTime->i . " minute(s)";
+  //       } else {
+  //           $this->data['expirationMessage'] = "Expiring soon!";
+  //       }
+  //     } else {
+  //       $this->data['expirationMessage'] = "Expired";
+  //     }
+
+  //     return view(view_student.'.course.view_content', $this->data);
+  //   }
+  //   else
+  //   {
+  //     return view(view_student.'.course.view_content', $this->data);
+  //   }
+  // }
 }

@@ -11,7 +11,7 @@
     </div>
     <div class="form-group col-md-8 mb-3">
       <label for="learning_outcome" class="form-label">Learning Outcome <span class="text-danger">*</span></label>
-      <input type="text" name="unit_learning_outcome[]" class="form-control" placeholder="Enter learning outcome">
+      <textarea rows="1" name="unit_learning_outcome[]" class="form-control" placeholder="Enter learning outcome"></textarea>
     </div>
     <div class="form-group col-md-4">
       <label class="form-label">Unit Blooms Taxonomy</label>

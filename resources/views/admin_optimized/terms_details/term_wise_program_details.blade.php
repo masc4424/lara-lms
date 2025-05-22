@@ -94,11 +94,11 @@ $aria_expanded = "true";
         <div class="accordion-body">
           <div class="row justify-content-center1">
             <div class="col-md-3 mb-2">
-              <select id="department_id" name="department_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select Department" style="width:100%">
+              <select id="department_id" name="department_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select Department" style="width:100%" data-next-url="{{route('ajax.getUniversityProgramByDepartment')}}" data-next-id="university_program_id">
                 <option value="">Select Department</option>
                 @if(isset($departments) && !empty($departments))
                 @foreach($departments as $department)
-                <option value="{{$department->academic_struct_id}}" @if(isset($department_id) && $department_id != '' && $department_id == $department->academic_struct_id) selected @endif>{{$department->name}}</option>                
+                <option value="{{$department->academic_struct_id}}">{{$department->name}}</option>                
                 @endforeach
                 @endif
               </select>
@@ -106,11 +106,11 @@ $aria_expanded = "true";
             <div class="col-md-3 mb-2">
               <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select Program" style="width:100%">
                 <option value="">Select Program</option>
-                @if(isset($programs) && !empty($programs))
+        {{--        @if(isset($programs) && !empty($programs))
                 @foreach($programs as $program)
                 <option value="{{$program->university_program_id}}" @if(isset($university_program_id) && $university_program_id != '' && $university_program_id == $program->university_program_id) selected @endif >{{$program->name}}</option>
                 @endforeach
-                @endif
+                @endif  !--}}
               </select>
             </div>
           </div>
@@ -185,7 +185,7 @@ $aria_expanded = "true";
   var columns = [0,1];
 
 @if(isset($university_program_id) && $university_program_id != '' || isset($department_id) && $department_id != '')
-  $('.accordion-button').trigger('click');
+//  $('.accordion-button').trigger('click');
 @endif
   
 </script>

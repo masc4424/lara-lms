@@ -244,8 +244,14 @@
         </ul>
       </li>
       @endif
-
-    !--}}
+      !--}}
+      @if(permissionCheck(['reports_question_analysis','All Permission']))
+      <li class="menu-item {{ Nav::isRoute('teacher.reports.qa.index') }}">
+        <a href="{{route('teacher.reports.qa.index')}}" class="menu-link">
+          <div data-i18n="Question Analysis">Question Analysis</div>
+        </a>
+      </li>
+      @endif
     </ul>
     <ul class="menu-sub">
       <li class="menu-item {{ Nav::isResource('report/course', NULL, 'active open') }}">

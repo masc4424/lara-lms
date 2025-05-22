@@ -415,9 +415,13 @@ class StudentController extends Controller
             ];
 
             // API call to sync user data to central domain start
-            $response = User::syncUser($insertData); 
-            if ($response) {
-              User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
+            $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
+
+            if ($syncSetting) {
+              $response = User::syncUser($insertData); 
+              if ($response) {
+                User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
+              }
             }
             // API call to sync user data to central domain end
 
@@ -737,10 +741,14 @@ class StudentController extends Controller
             // API call to sync user data to central domain start
             $insertData['user_type'] = 's';
 
-            $response = User::syncUser($insertData);
+            $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
 
-            if ($response) {
-              User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
+            if ($syncSetting) {
+              $response = User::syncUser($insertData);
+
+              if ($response) {
+                User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
+              }
             }
             // API call to sync user data to central domain end
 
@@ -1420,7 +1428,16 @@ class StudentController extends Controller
         $this->data['program_details'] = route('student.program_details', $id);
 
 
-        $profileData = StudentProfileModel::join('users as u','u.identification_number','adm_sync_student_profile_data.enrollment_no')->where('u.id',$id)->select('adm_sync_student_profile_data.*')->first();
+        $profileData = StudentProfileModel::join('users as u', function($join) {
+          $join->on(
+              DB::raw("u.identification_number COLLATE utf8mb4_general_ci"),
+              '=',
+              'adm_sync_student_profile_data.enrollment_no'
+          );
+        })
+        ->where('u.id',$id)
+        ->select('adm_sync_student_profile_data.*')
+        ->first();
         $this->data['profileData'] = $profileData;
 
         $this->data['id'] = $id;
@@ -1907,6 +1924,48 @@ class StudentController extends Controller
         ->select('c.id as course_id','c.title as course_name','c.term_id')
         ->get();
 
+                    $section_list_new = DB::table('adm_tran_program_student as ps')
+                    ->join('adm_mst_university_program_course as upc', 'ps.university_program_id', '=', 'upc.university_program_id')
+                    ->join('courses as c', function ($join) {
+                        $join->on('c.term_id', '=', 'ps.term_id')
+                             ->on('upc.mst_courses_id', '=', 'c.mst_courses_id');
+                    })
+                    ->leftJoin('adm_trn_course_user as cu', 'cu.course_id', '=', 'c.id')
+                    ->leftJoin('adm_mst_section as s', 's.section_id', '=', 'cu.section_id')
+                    ->where('ps.program_student_id', $program_student_id);
+
+                    //->where('s.academic_struct_id', $parentChildAccount)
+
+                      if(!empty($parentChildAccount))
+                      {
+                        $section_list_new = $section_list_new->where(function($con) use($parentChildAccount){
+                        $con->whereIn('s.academic_struct_id',$parentChildAccount)
+                        ->orWhereNull('s.academic_struct_id');
+                        });
+                      }
+
+                    $section_list_new = $section_list_new->whereNotNull('s.section_id')
+                    ->groupBy('cu.course_id', 's.section_id')
+                    ->orderBy('course_id', 'asc')
+                    ->select([
+                        'c.id as course_id',
+                        'c.title as course_name',
+                        'c.term_id',
+                        'cu.section_id',
+                        's.name as section_name',
+                    ])
+                    ->get();
+
+
+                     foreach($section_list_new as $key => $value)
+                     {
+                       $section_set[$value->course_id][$value->section_id] = $value->section_name;
+                     }
+
+
+                     
+
+                   
         //dd($course_list);
 
         $user = User::leftJoin('allcountry as conloc','conloc.id','users.country_id')
@@ -1931,6 +1990,7 @@ class StudentController extends Controller
         
         
         $this->data['course_list'] = $course_list;
+        $this->data['section_set'] = $section_set;
         $this->data['university_program_id'] = $university_program_id;
 
         $this->data['row'] = $user; 

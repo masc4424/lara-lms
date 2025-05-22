@@ -28,17 +28,19 @@
             <a href="{{ route('teacher.course.content', ['id' => $cid]) }}">
                 <img src="{{ asset('images/discussion/arrow-left.svg') }}" alt="arrow" class="me-1">
             </a>
-            <h4 class="mb-0">Exit survey</h4>
+            <h4 class="mb-0">Survey</h4>
         </span>
         <span class="mt-3">
-            <a href="{{ route('teacher.course.exit_survey_preview', $survey->course_survey_id) }}" class="bg-label-primary p-2 rounded-2">
-                <i class="ti ti-eyeglass-2 me-1"></i><small>Switch to preview</small>
-            </a>
+            @if(permissionCheck(['teacher_course_content_survey_preview','All Permission']))
+                <a href="{{ route('teacher.survey.survey_preview', ['id' => $course_survey_headerModel->course_survey_header_id, 'cid' => $cid, 'sid' => $sid]) }}" class="bg-label-primary p-2 rounded-2">
+                    <i class="ti ti-eyeglass-2 me-1"></i><small>Switch to preview</small>
+                </a>
+            @endif
         </span>
         
        
     </span>  
-    <p class="px-3 ms-4">Media & Communication </p>
+    <p class="px-3 ms-4">{{ $structureTitle }} </p>
 </div>
 <form action="{{ route('teacher.survey.survey_create', [$cid, $sid]) }}" method="POST" id="answerForm">
     @csrf

@@ -43,6 +43,7 @@ class ExitSurveyController extends Controller
 {
     public function survey_exam(Request $request, $course_id)
     {
+
         if(!permissionCheck(['student_exit_survey','All Permission'])){
             return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
         }
@@ -103,19 +104,18 @@ class ExitSurveyController extends Controller
  
     public function exit_survey(Request $request, $assign_exam_student_id)
     {
-        
         if(!permissionCheck(['student_exit_survey','All Permission'])){
             return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
         }
 
-       if (AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)
-              ->whereNotNull('end_at')
-              ->count())
+        if (AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)
+            ->whereNotNull('end_at')
+            ->count())
         {
-          return redirect()->route('student.course.index');
-
+        return redirect()->route('student.course.index');
         }
-         $examData = DB::table('adm_tran_assign_exam_student as aes')
+        
+        $examData = DB::table('adm_tran_assign_exam_student as aes')
             ->leftJoin('adm_tran_course_survey_header as csh', 'csh.course_survey_header_id', '=', 'aes.course_survey_header_id')
             ->leftJoin('courses', 'courses.id', '=', 'csh.course_id')
             ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', 'elps.course_survey_header_id', '=', 'csh.course_survey_header_id')
@@ -130,11 +130,26 @@ class ExitSurveyController extends Controller
             $this->data['end_time'] = $examData->end_time;
         }
 
+        // Check if survey is expired
+        $this->data['is_expired'] = false;
+        if (!empty($this->data['end_time'])) {
+            $endDate = Carbon::parse($this->data['end_time']);
+            $now = Carbon::now();
+            
+            if ($now->gt($endDate)) {
+                $this->data['is_expired'] = true;
+            }
+        }
+
         if($request->isMethod('post')) {
+            // Prevent submission if survey is expired
+            if ($this->data['is_expired']) {
+                return redirect()->back()->with('error', 'This survey has expired and cannot be submitted.');
+            }
+
             $rule = array(
                 'answers' => 'required',
             );
-            //dd($request->input());
             
             $validator = Validator::make($request->all(), $rule);
             
@@ -143,13 +158,9 @@ class ExitSurveyController extends Controller
             } else {
                 DB::beginTransaction();
                 try {
-                    // $assign_exam_student_id = $request->input('assign_exam_student_id', 55);
                     $answers = $request->answers;
-
-             
                     
                     foreach($answers as $key => $value) {
-
                         DB::select("update  
                         `adm_tran_student_examination` as se
                         join adm_tran_question_option as qo on qo.question_id = se.question_id and qo.course_survey_answer_id = ".$value."
@@ -158,44 +169,39 @@ class ExitSurveyController extends Controller
                     }
 
                     AssignExamStudentModel::where('adm_tran_assign_exam_student.assign_exam_student_id', $assign_exam_student_id)
-                      ->update(['end_at' => now()]);
+                    ->update(['end_at' => now()]);
                     ActivityLog::create_activity_log('submit', 'Exit Survey', $assign_exam_student_id);
 
                     DB::commit();
 
-                       $questions = AssignExamStudentModel::leftJoin('adm_tran_student_examination as eq', 'eq.assign_exam_student_id', '=', 'adm_tran_assign_exam_student.assign_exam_student_id')
-                            ->leftJoin('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
-                            ->where('adm_tran_assign_exam_student.assign_exam_student_id', 
-                            $assign_exam_student_id)
-                            ->select(
-                                'eq.student_examination_id',
-                                'q.question_txt'
-                            )
-                            ->get();
-                              
-                        
-
-                        $options = AssignExamStudentModel::leftJoin('adm_tran_student_examination as eq', 'eq.assign_exam_student_id', '=', 'adm_tran_assign_exam_student.assign_exam_student_id')
-                            ->leftJoin('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
-                            ->leftJoin('adm_tran_question_option as qo', 'qo.question_id', '=', 'q.question_id')
-                            ->where('adm_tran_assign_exam_student.assign_exam_student_id', 
-                            $assign_exam_student_id)
-                            ->select(
-                                'qo.course_survey_answer_id',
-                                'qo.option_value',
-                                'qo.option_sequence'
-                            )
-                            ->groupBy('qo.course_survey_answer_id')
-                            ->get();
-                              
-                        $this->data['options'] = $options;
-                        $this->data['questions'] = $questions;
-                        $this->data['assign_exam_student_id'] = $assign_exam_student_id;
+                    $questions = AssignExamStudentModel::leftJoin('adm_tran_student_examination as eq', 'eq.assign_exam_student_id', '=', 'adm_tran_assign_exam_student.assign_exam_student_id')
+                        ->leftJoin('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
+                        ->where('adm_tran_assign_exam_student.assign_exam_student_id', 
+                        $assign_exam_student_id)
+                        ->select(
+                            'eq.student_examination_id',
+                            'q.question_txt'
+                        )
+                        ->get();
+                                
+                    $options = AssignExamStudentModel::leftJoin('adm_tran_student_examination as eq', 'eq.assign_exam_student_id', '=', 'adm_tran_assign_exam_student.assign_exam_student_id')
+                        ->leftJoin('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
+                        ->leftJoin('adm_tran_question_option as qo', 'qo.question_id', '=', 'q.question_id')
+                        ->where('adm_tran_assign_exam_student.assign_exam_student_id', 
+                        $assign_exam_student_id)
+                        ->select(
+                            'qo.course_survey_answer_id',
+                            'qo.option_value',
+                            'qo.option_sequence'
+                        )
+                        ->groupBy('qo.course_survey_answer_id')
+                        ->get();
+                                
+                    $this->data['options'] = $options;
+                    $this->data['questions'] = $questions;
+                    $this->data['assign_exam_student_id'] = $assign_exam_student_id;
                     
-                    
-                    // return view(view_student.'.course.exit_survey_completed', $this->data);
-
-                   return redirect()->route('student.course.exit_survey_complete', $assign_exam_student_id)->with('success', trans('flash.Added', ['module' => __('adminstaticword.ExitSurvey')]));
+                    return redirect()->route('student.course.exit_survey_complete', $assign_exam_student_id)->with('success', trans('flash.Added', ['module' => __('adminstaticword.ExitSurvey')]));
                 }
                 catch(Exception $e) {
                     DB::rollback();
@@ -203,17 +209,9 @@ class ExitSurveyController extends Controller
                 }
             }
         } else {
-
             $answered = StudentExaminationModel::where('assign_exam_student_id', $assign_exam_student_id)
                 ->whereNotNull('ans1')
                 ->count();
-        
-            // if ($answered) {
-            //     $this->data['assign_exam_student_id'] = $assign_exam_student_id;
-            //     return view(view_student.'.course.exit_survey_completed', $this->data);
-            // }
-
-        
             
             $questions = AssignExamStudentModel::leftJoin('adm_tran_student_examination as eq', 'eq.assign_exam_student_id', '=', 'adm_tran_assign_exam_student.assign_exam_student_id')
                 ->leftJoin('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
@@ -236,10 +234,11 @@ class ExitSurveyController extends Controller
                     $this->data['days_remaining'] = $now->diffInDays($endDate);
                 }
             }
+            
             $this->data['questions'] = $questions;
             $this->data['assign_exam_student_id'] = $assign_exam_student_id;
             
-           $options = AssignExamStudentModel::leftJoin('adm_tran_student_examination as eq', 'eq.assign_exam_student_id', '=', 'adm_tran_assign_exam_student.assign_exam_student_id')
+            $options = AssignExamStudentModel::leftJoin('adm_tran_student_examination as eq', 'eq.assign_exam_student_id', '=', 'adm_tran_assign_exam_student.assign_exam_student_id')
                 ->leftJoin('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
                 ->leftJoin('adm_tran_question_option as qo', 'qo.question_id', '=', 'q.question_id')
                 ->where('adm_tran_assign_exam_student.assign_exam_student_id', 
@@ -255,7 +254,6 @@ class ExitSurveyController extends Controller
             $this->data['options'] = $options;
             
             return view(view_student.'.course.exit_survey', $this->data);
-                
         }
     }
 
