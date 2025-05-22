@@ -1933,12 +1933,13 @@ public function todays_course(Request $request)
             LEFT JOIN adm_tran_venue AS v ON v.venue_id = r.location
             WHERE r.date = CURDATE() 
             $costom_condition
-            AND r.client_id = " . Auth::user()->client_id
-    );
+            AND r.client_id = " . Auth::user()->client_id."
+            GROUP BY r.routine_id
+    ");
 
     $this->data['program_list'] = ProgramModel::getClientProgram();
     $this->data['course_list'] = Course::getTeacherCourses();
-    $this->data['term_list'] = Terms::getClientTerms();
+    $this->data['term_list'] = Terms::getUserTerms('t');
 
     return view(view_teacher.'.reports.todays_course', $this->data);
 }
@@ -2277,12 +2278,22 @@ WHERE
             ) AS status
         FROM
             `adm_tran_routine` AS r
+        JOIN adm_tran_routine_header as rh
+        ON
+            r.routine_header_id = rh.routine_header_id
+        JOIN adm_tran_routine_header_section as rhs
+        ON
+            rhs.routine_header_id = rh.routine_header_id
         JOIN courses AS c
         ON
             c.id = r.course_id
+        JOIN adm_mst_section as section
+        ON
+            rhs.section_id = section.section_id
         JOIN adm_tran_course_student AS cs
         ON
-            cs.course_id = c.id
+            cs.course_id = r.course_id
+            AND cs.section_id = rhs.section_id
         JOIN users AS u
         ON
             u.id = cs.user_id and u.user_type = 's'
