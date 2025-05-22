@@ -33,7 +33,7 @@
       </div>
       
       <div><span class="badge bg-label-warning">{{$result_details->total_student_result_publish}}/{{$exam_details->total_student}} Marked</span></div>
-      @if($exam_details->result_process_status != 'c' && now() > $exam_details->end_at && $exam_details->total_student_give_exam > 0 && $result_details->total_student_result_publish == $exam_details->total_student_give_exam)
+      @if($exam_details->result_process_status != 'c' && now() > $exam_details->end_time && $exam_details->total_student_give_exam > 0 && $result_details->total_student_result_publish == $exam_details->total_student_give_exam)
       <div>
         <form method="post" action="{{route('teacher.assignments.publish_result')}}">
           {{csrf_field()}}
