@@ -188,12 +188,10 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
         {
             
             return new Bulkimportdetail([
-            'bulk_import_header_id'=>$bulk_import_header_id,
-            'c1' => trim($row['name']),
-            'c2' => trim($row['erp_id'])
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['gender_type']),
+                'c2' => trim($row['erp_id'])
             ]);
-
-
         }
         else if($per_info->module_name == 'examination')
         {  
@@ -796,7 +794,7 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
         {
             return new Bulkimportdetail([
                 'bulk_import_header_id'=>$bulk_import_header_id,
-                'c1' => trim($row['name']),
+                'c1' => trim($row['gender_type']),
                 'c2' => trim($row['erp_id']),
                 'c3' => trim($row['gender_id']),
             ]);
