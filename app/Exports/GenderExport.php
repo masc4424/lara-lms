@@ -44,7 +44,7 @@ class GenderExport implements FromCollection, WithHeadings, WithEvents
     public function headings(): array
     {
         return [
-            'Name',
+            'Gender Type',
             'Erp Id',
         ];
     }

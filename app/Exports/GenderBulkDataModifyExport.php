@@ -58,7 +58,7 @@ class GenderBulkDataModifyExport implements FromCollection, WithHeadings, WithEv
     public function headings(): array
     {
         return [
-            'Name',
+            'Gender Type',
             'Erp Id',
             'Gender Id',
         ];

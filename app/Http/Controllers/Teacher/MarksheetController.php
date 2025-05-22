@@ -311,11 +311,11 @@ class MarksheetController extends Controller
 			$sgpa = ($total_credits > 0) ? ($sgp / $total_credits) : 0;
 	
 			$this->data['gradecardprint'] = [
-        'total_credits' => $total_credits,
-        'sgp' => number_format($sgp, 2),
-        'sgpa' => number_format($sgpa, 2),
-        'cgpa' => 'N/A'
-    	];
+		        'total_credits' => $total_credits,
+		        'sgp' => number_format($sgp, 2),
+		        'sgpa' => number_format($sgpa, 2),
+		       	'cgpa' => 'N/A'
+		    ];
 
 			$this->data['semester'] = ProgramModel::where('program_id', $student->program_id)->first();
 			$this->data['program'] = UniversityProgramModel::where('university_program_id', $student->university_program_id)->first();

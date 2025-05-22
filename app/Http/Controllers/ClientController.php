@@ -342,6 +342,7 @@ class ClientController extends Controller
           // 'fav_icon'=>$filename4,
           
           'copyright'=>$request->input('copyright'),
+          'parent_domain' => $request->input('parent_domain'),
           'completed_step' =>1,
           'created_by'=>Auth::User()->id
         ];
@@ -566,6 +567,7 @@ class ClientController extends Controller
           'completed_step' =>1,
           'created_by'=>Auth::User()->id,
           'copyright'=>$request->input('copyright'),
+          'parent_domain' => $request->input('parent_domain'),
 
 
           'width_demo_data'=>$request->input('width_demo_data') == 1 ? 'y' : 'n',
