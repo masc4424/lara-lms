@@ -52,7 +52,7 @@ class CourseSurvey extends Model
         se.course_survey_id = csh.course_survey_id
         JOIN adm_tran_examination_lesson_plan_schedule AS elps
         ON
-        elps.course_survey_header_id = se.course_survey_id
+        elps.course_survey_header_id = csh.course_survey_header_id
         JOIN adm_tran_examination_question AS eq
         ON
         eq.examination_id = se.examination_id
@@ -128,7 +128,7 @@ class CourseSurvey extends Model
         se.course_survey_id = csh.course_survey_id
         JOIN adm_tran_examination_lesson_plan_schedule AS elps
         ON
-        elps.course_survey_header_id = se.course_survey_id
+        elps.course_survey_header_id = csh.course_survey_header_id
         JOIN adm_tran_examination_question AS eq
         ON
         eq.examination_id = se.examination_id

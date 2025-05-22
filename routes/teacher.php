@@ -151,7 +151,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 				
 			});
 
-			Route::any('student-progress/{cid}/{student_id}','CourseProgressController@index')->name('teacher.course.student_progress');
+			Route::any('student-progress/{cid}/{student_id}/{section_id}','CourseProgressController@index')->name('teacher.course.student_progress');
 			Route::any('fetch-student-progress','CourseProgressController@fetch_student_progress')->name('teacher.course.fetch_student_progress');
       Route::any('/{id}/view_question','CourseProgressController@view_question')->name('teacher.course.view_question');
 			Route::post('/get-students-by-section', 'CourseProgressController@getStudentsBySection')->name('get.students.by.section');
@@ -272,7 +272,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		
 	});
 
-  Route::get('check-individual-paper/{exam_type}/{id}','StudentSummaryController@checkIndividualPaper')->name('teacher.checkIndividualPaper');
+  Route::get('check-individual-paper/{exam_type}/{id}/{elps_id?}','StudentSummaryController@checkIndividualPaper')->name('teacher.checkIndividualPaper');
   Route::get('check-bulk-papers/{exam_type}/{id}','StudentSummaryController@checkBulkPapers')->name('teacher.checkBulkPapers');
   Route::get('check-edit-bulk-papers/{exam_type}/{id}','StudentSummaryController@checkEditBulkPapers')->name('teacher.checkEditBulkPapers');
   Route::post('save-bulk-papers/{exam_type}/{id}','StudentSummaryController@saveBulkPapers')->name('teacher.saveBulkPapers');
@@ -299,7 +299,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::get('/evaluation','ExaminationEvaluationController@index')->name('teacher.examination.evaluation');
 		Route::get('/evaluation-details/{id}','ExaminationEvaluationController@evaluation_details')->name('teacher.examination.evaluation_details');
     Route::get('/confirm-paper-checked/{id}','ExaminationContoller@confirm_paper_checked')->name('teacher.examination.confirm_paper_checked');
-    Route::post('/result-process/{id}','ExaminationContoller@result_process')->name('teacher.examination.result_process');
+    Route::post('/result-process/{id}/{elp_schedule_id?}','ExaminationContoller@result_process')->name('teacher.examination.result_process');
 		Route::get('/upcoming','UpcomingExamController@index')->name('teacher.upcoming.index');
 		Route::get('/completed','ExamReportController@index')->name('teacher.completed.index');
 		Route::get('/exam_report','ExamSeriesController@exam_report')->name('teacher.student_exam_report');
@@ -379,6 +379,14 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 				Route::any('/running-exam','ReportsContoller@running_exam_attendance')->name('reports.attendance.running_exam');
 		});
 		*/
+		/* Question analysis Routies */
+		Route::any('/question-analysis','QuestionAnalysisController@index')->name('teacher.reports.qa.index');
+		Route::any('/question-details','QuestionAnalysisController@question_details')->name('teacher.reports.qa.question_details');
+		Route::any('/question-forms','QuestionAnalysisController@question_forms')->name('teacher.reports.qa.question_forms');
+		Route::get('/individual-questions', 'QuestionAnalysisController@getIndividualQuestionReport')->name('teacher.reports.qa.getIndividualQuestionReport');
+		Route::get('/get-chart-summary-data', 'QuestionAnalysisController@getChartSummaryData')->name('teacher.reports.qa.getChartSummaryData');
+		Route::get('/chart-data', 'QuestionAnalysisController@getChartData')->name('teacher.reports.qa.getChartData');
+		Route::get('/get-exam-by-course', 'QuestionAnalysisController@getExamByCourseandExamtype')->name('teacher.reports.qa.getExamByCourseandExamType');
 	});
 
 
@@ -471,11 +479,13 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 			Route::post('/delete-question', 'PollController@delete_question')->name('teacher.poll.delete_question');
 			Route::post('/delete-question-option', 'PollController@delete_question_option')->name('teacher.poll.delete_question_option');
 	});
-	/*//////////////////// Poll //////////////////////*/
+	/*//////////////////// Survey //////////////////////*/
 	Route::prefix('survey')->group(function (){
-			Route::any('/create/{cid?}/{sid?}', 'SurveyController@create')->name('teacher.survey.survey_create');
-			Route::any('/add-question/{id}/{cid?}/{sid?}', 'SurveyController@addQuestion')->name('teacher.survey.survey_add_question');
-			Route::any('/settings/{id}/{cid?}/{sid?}', 'SurveyController@settings')->name('teacher.survey.survey_settings');
+			Route::any('/create/{cid}/{sid}', 'SurveyController@create')->name('teacher.survey.survey_create');
+			Route::any('/add-question/{id}/{cid}/{sid}', 'SurveyController@addQuestion')->name('teacher.survey.survey_add_question');
+			Route::any('/settings/{id}/{cid}/{sid}', 'SurveyController@settings')->name('teacher.survey.survey_settings');
+			Route::any('/view_response/{id}/{cid}/{sid}','SurveyController@view_response')->name('teacher.survey.survey_view_response');
+			Route::any('/preview/{id}/{cid}/{sid}','SurveyController@preview')->name('teacher.survey.survey_preview');
 						
 	});
 

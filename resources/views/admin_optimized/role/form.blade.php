@@ -113,7 +113,7 @@
           <div class="col-md-12">
             <div class="form-group mb-3">
               <label class="form-label" for="detail">Dependency Role</label>  
-              <select id="dependency_role" name="dependency_role" class="form-select select2" data-allow-clear="true" data-placeholder="Select a group" disabled="disabled">
+              <select id="dependency_role" name="dependency_role" class="form-select select2" data-allow-clear="true" data-placeholder="Select a Role" disabled="disabled">
                 <option value="">Select a Role</option>
                 @foreach($role_list as $val)
                 <option value="{{$val->id}}" {{$getPerInfo->dependent_role_id == $val->id ? 'selected' : ''}}>{{$val->role_name}}</option>
@@ -213,7 +213,7 @@
 <script>
   var ajaxUpdatePermissionUrl = "{{route('role.update_permission',$getPerInfo->id)}}";
 </script>
-<script src='{{asset(theme."assets/page/role.js?v=".RELEASE_VERSION)}}'></script>
+<script src='{{asset(theme."assets/page/role.js")}}'></script>
 <style>
   input[disabled], textarea[disabled], select[disabled] {
     cursor: not-allowed;

@@ -183,6 +183,7 @@ class LoginController extends Controller
                 'name' => $user->full_name,
                 'client_domain' => $user->domain,
                 'client_image' => $user->logo_2,
+                'user_type' => $user->user_type,
             ], 200);
         } else {
             return response()->json([
@@ -227,6 +228,14 @@ class LoginController extends Controller
         // ✅ User must exist and password must be valid
         if (!$auth || !Hash::check($request->input('password'), $auth->password)) {
             return response()->json(['error' => 'Incorrect password. Please try again.'], 401);
+        }
+
+        if ($auth->user_type === 'c') {
+            Auth::login($auth);
+            return response()->json([
+                'success' => 'Login Successful',
+                'redirect_url' => $request->getSchemeAndHttpHost() . '/dashboard'
+            ], 200);
         }
     
         // ✅ Fetch client domain only after authentication

@@ -76,20 +76,20 @@ $(document).ready(function() {
         }
     });
     
-    $.validator.addMethod("selectRequired", function(value, element) {
-        return $(element).val() && $(element).val().length > 0;
-    }, "Please select at least one option");
+    // $.validator.addMethod("selectRequired", function(value, element) {
+    //     return $(element).val() && $(element).val().length > 0;
+    // }, "Please select at least one option");
     
-    function addSelectValidation() {
-        $('select.co-select').each(function(index) {
-            $(this).rules('add', {
-                selectRequired: true,
-                messages: {
-                    selectRequired: "Please select at least one CO"
-                }
-            });
-        });
-    }
+    // function addSelectValidation() {
+    //     $('select.co-select').each(function(index) {
+    //         $(this).rules('add', {
+    //             selectRequired: true,
+    //             messages: {
+    //                 selectRequired: "Please select at least one CO"
+    //             }
+    //         });
+    //     });
+    // }
    
     $('#questionForm').validate({
         ignore: [], 
@@ -128,7 +128,7 @@ $(document).ready(function() {
         }
     });
     
-    addSelectValidation();
+    // addSelectValidation();
     
     $('select.co-select').on('change', function() {
         $(this).valid(); 

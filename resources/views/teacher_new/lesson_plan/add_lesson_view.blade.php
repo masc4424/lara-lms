@@ -57,7 +57,7 @@
               <div class="accordion-body">
                 <div class="row justify-content-center1">
                   <div class="col-md-12 mb-3">
-                    <small >DESCRIPTION</small>
+                    <small>DESCRIPTION</small>
                   </div>
                   <div class="col-md-12 mb-3">
                     <small >{{ $co->description }}</small>
@@ -123,7 +123,7 @@
                   </div>
                 @endif
                 <div class="col-md-12 mb-3">
-                  <small >DESCRIPTION</small>
+                  <small>LEARNING OUTCOME</small>
                 </div>
                 <div class="col-md-12 mb-3">
                   <small >
@@ -138,6 +138,40 @@
     </div>
   @endforeach
   <!-- Units end -->
+
+  <div class="mt-2 mb-4">
+    <small class="fw-bold">RESOURCE</small>
+  </div>
+
+  <div class="col-md mb-4 mb-md-2">
+    <div class="accordion mt-3" id="accordionExample">
+      <div class="card accordion-item">
+        <h2 class="accordion-header" id="heading{{ $co->co_id }}">
+          <button
+            type="button"
+            class="accordion-button collapsed"
+            data-bs-toggle="collapse"
+            data-bs-target="#accordionTwo"
+            aria-expanded="false"
+            aria-controls="accordionTwo">
+            <span>DESCRIPTION</span>
+          </button>
+        </h2>
+        <div
+          id="accordionTwo"
+          class="accordion-collapse collapse"
+          data-bs-parent="#accordionExample">
+          <div class="accordion-body">
+            <div class="row justify-content-center1">
+              <div class="col-md-12 mb-3">
+                <small>{{ strip_tags($lesson_plan->resource) }}</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div> 
 
   @if(!$assesment->isEmpty())
     <div class="mb-2">

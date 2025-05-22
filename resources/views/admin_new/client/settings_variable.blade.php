@@ -191,6 +191,19 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                 </div>
                               </div>
                             </div>
+
+                            <div class="col-md-6 col-xs-12">
+                              <h6>{{__('adminstaticword.SyncCentraldomain')}}</h6>
+                              <hr class="mt-0">
+                              <div class="demo-inline-spacing mt-1">
+                                <div class="list-group">
+                                  <label class="list-group-item">
+                                    <input class="form-check-input me-1" type="checkbox" name="sync_central_domain_enable" value="1" @if(isset($settings->sync_central_domain_enable) && ($settings->sync_central_domain_enable =='y')) checked @endif>
+                                    {{__('adminstaticword.Enable')}} {{__('adminstaticword.SyncCentraldomain')}}
+                                  </label>
+                                </div>
+                              </div>
+                            </div>
                           </div>
                         </div>
                       </div>

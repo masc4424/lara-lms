@@ -323,6 +323,20 @@ public function settings(Request $request, $id)
             
             CourseSurveySettings::where('course_survey_header_id', $course_survey_headerModel->course_survey_header_id)->delete();
 
+            CourseSurveyHeaderModel::where('course_survey_header_id', $course_survey_headerModel->course_survey_header_id)->delete();
+
+            $new_course_survey_header = CourseSurveyHeaderModel::insertGetId([
+                'course_id' => $course_survey_headerModel->course_id,
+                'course_survey_id' => $course_survey_headerModel->course_survey_id,
+                'is_contain_specific' => $course_survey_headerModel->is_contain_specific,
+                'client_id' => $course_survey_headerModel->client_id,
+
+                'created_by' => $course_survey_headerModel->created_by
+            ]);
+            $course_survey_headerModel = CourseSurveyHeaderModel::findOrFail($new_course_survey_header);
+
+            $id=$new_course_survey_header;
+
             
             $startTime = \Carbon\Carbon::createFromFormat('d-m-Y H:i', $request->input('start_time'))->format('Y-m-d H:i:s');
             $endTime = null;
@@ -349,6 +363,18 @@ public function settings(Request $request, $id)
             
             DB::commit();
             DB::select('CALL prepare_exam_through_course_survey(?,?)', [$course_survey_headerModel->course_survey_header_id,0]);
+            $examination = DB::table('adm_tran_examination')
+                    ->where('course_survey_id', $course_survey_headerModel->course_survey_id)
+                    ->orderBy('created_at', 'desc')
+                    ->first();
+
+                
+            $examination_id = $examination ? $examination->examination_id : null;
+            // dd($examination_id);
+            
+            $sp2Result = DB::select('CALL exam_paper_alocation_exam_id(?)', [$examination_id]);
+            
+             
             
             return redirect()->route('teacher.course.index')
                 ->with('success', 'Survey settings saved successfully!');

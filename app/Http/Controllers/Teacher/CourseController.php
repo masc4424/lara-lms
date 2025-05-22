@@ -1016,7 +1016,7 @@ class CourseController extends Controller
                       ->where('cs.course_id', $id)
                       ->where('cs.section_id', $sid)
                       ->groupBy('cs.user_id')
-                      ->select(['course_student_id','email','identification_number as roll_no','u.id as student_id','cu.course_id'])
+                      ->select(['course_student_id','email','identification_number as roll_no','u.id as student_id','cu.course_id', 'cs.section_id'])
                       ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS student_name")->get();
                       //dd($students);
           return DataTables::of($students)
@@ -1027,7 +1027,7 @@ class CourseController extends Controller
               $btn = '<div class="d-inline-block">
                     <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                     <div class="dropdown-menu dropdown-menu-end m-0">
-                      <form action="'.route('teacher.course.student_progress', ['cid' => $row->course_id, 'student_id'=>$row->student_id]).'" method="post">
+                      <form action="'.route('teacher.course.student_progress', ['cid' => $row->course_id, 'student_id'=>$row->student_id, 'section_id'=>$row->section_id]).'" method="post">
                       '.csrf_field().'
                       <button type="submit" class="dropdown-item text-primary">View Progress</button>
                       </form>

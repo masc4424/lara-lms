@@ -440,10 +440,12 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     
-    public static function syncUser(array $data)
+    public static function syncUser(array $data, $lmsClientId=NULL)
     {
-      $lmsClientId = Auth::user()->client_id;
-
+      if(empty($lmsClientId)) {
+        $lmsClientId = Auth::user()->client_id;
+      }
+      
       $client = new GuzzleHttp\Client();
 
       $auth_client = Client::where('lms_client_id', $lmsClientId)

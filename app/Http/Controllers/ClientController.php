@@ -1337,6 +1337,7 @@ class ClientController extends Controller
           'activity_log_enable' => isset($request->activity_log_enable) ? 'y' : 'n',
           'activity_log_enable_with_third_party_api_enable' => isset($request->activity_log_enable_with_third_party_api_enable) ? 'y' : 'n',
           'lesson_plan_assesment_quiz_assign_student_manually' => isset($request->lesson_plan_assesment_quiz_assign_student_manually) ? 'y' : 'n',
+          'sync_central_domain_enable' => isset($request->sync_central_domain_enable) ? 'y' : 'n',
           'is_active'=>'y'
         ];
         if($filename1!=''){
