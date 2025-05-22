@@ -364,17 +364,20 @@ class StudentController extends BaseController
 
 						//dd($isExist);
 						if($isExist){
-							//dd(13123);
 							// Update //
 							$update_student = $this->updateValidStudent($all_data_set);
+							if($update_student){
+								$update_id = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y']);
+							}
 						} else {
-							//dd(22);
 							// Insert //
 							$create_student = $this->createValidStudent($all_data_set);
+							if($create_student){
+								$update_id = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y']);
+							}
 						}
 					}
-
-					$update_id = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y']);
+					
 					$response = APIImportDetails::responseSuccessFailure($rand_number_is_unique);
 					return $this->sendResponse($response,'', 'object');
 				}else{
@@ -404,6 +407,9 @@ class StudentController extends BaseController
 				$checkIdentificationNo = User::where('identification_number', $insertData['identification_number'])->first();
 				//dd($checkIdentificationNo);
 				$user_data = User::where('identification_number', $insertData['identification_number'])->update($insertData);	
+
+			if(isset($data_set['program_student']) && !empty($data_set['program_student']) && !empty($data_set['program_student']['term_id']) && !empty($data_set['program_student']['program_id']) && !empty($data_set['program_student']['academic_struct_id']) )
+			{
 				//dd(333);
 				if(isset($data_set['profile_data']) && !empty($data_set['profile_data'])){
 					$profile_data = $data_set['profile_data'];
@@ -424,14 +430,21 @@ class StudentController extends BaseController
 					$academic_stc_user_role = AcademicStructureUserRoleModel::where('user_id', $checkIdentificationNo->id)->update($academic_stc_user_role_data);
 				}				
 				
+
+				DB::commit();
 				DB::select('call parent_to_child_account_structure('.$checkIdentificationNo->id.')');
 
 				$response = User::syncUser($insertData, $client_id); 
 				if ($response) {
 					User::where('id', $checkIdentificationNo->id)->update(['sync_to_parent' => 'y']);
-				}
-				
+				}				
 				return true;
+
+			} else {
+				DB::rollback();
+				return false;
+			}
+
 			} else {
 				return false;
 			}
@@ -444,6 +457,8 @@ class StudentController extends BaseController
 		if(!empty($data_set)){
 			if(isset($data_set['insertData']) && !empty($data_set['insertData'])){
 				
+				DB::beginTransaction();
+
 				$insertData = $data_set['insertData'];
 				$client_id = $insertData['client_id'];
 				$result = User::create($insertData);			
@@ -455,55 +470,61 @@ class StudentController extends BaseController
 				DB::table('adm_student')->insert(['system_generte_id'=>$system_generte_id,'user_id'=>$result->id]);
 				$insertId = $result->id;
 
-				/*Assign role*/
-				ModelHasRolesModel::insert(['role_id'=>$insertData['role'],'model_type'=>'App\User','model_id'=>$insertId]);
+				if(isset($data_set['program_student']) && !empty($data_set['program_student']) && !empty($data_set['program_student']['term_id']) && !empty($data_set['program_student']['program_id']) && !empty($data_set['program_student']['academic_struct_id']) ){
 
-				if(isset($data_set['program_student']) && !empty($data_set['program_student'])){
-					$program_student = $data_set['program_student'];
-					$program_student['user_id'] = $insertId;
-					$insertProgramId = ProgramStudentModel::insertGetId($program_student);
-				}
+				
 
-				$role_id = ModelHasRolesModel::where('model_id',$insertId)->first()->role_id;
-				DB::select("update users set role=".$role_id." where id=".$result->id);
+					/*Assign role*/
+					ModelHasRolesModel::insert(['role_id'=>$insertData['role'],'model_type'=>'App\User','model_id'=>$insertId]);
 
-				DB::select("update `users` JOIN roles on users.role = roles.id set users.last_login_role = roles.name where users.id = ".$result->id);
+					if(isset($data_set['program_student']) && !empty($data_set['program_student'])){
+						$program_student = $data_set['program_student'];
+						$program_student['user_id'] = $insertId;
+						$insertProgramId = ProgramStudentModel::insertGetId($program_student);
+					}
 
-				/*Insert into academic_structure_user_role*/
+					$role_id = ModelHasRolesModel::where('model_id',$insertId)->first()->role_id;
+					DB::select("update users set role=".$role_id." where id=".$result->id);
 
-				if(isset($data_set['academic_stc_user_role_data']) && !empty($data_set['academic_stc_user_role_data'])){
-					$academic_stc_user_role_data = $data_set['academic_stc_user_role_data'];
-					$academic_stc_user_role_data['user_id'] = $insertId;
-					$academic_stc_user_role_data['role_id'] = $role_id;					
+					DB::select("update `users` JOIN roles on users.role = roles.id set users.last_login_role = roles.name where users.id = ".$result->id);
 
-					$academic_stc_user_role = AcademicStructureUserRoleModel::create($academic_stc_user_role_data);
-					$academic_stc_user_role->save();
-					$academicStructureUserRoleId = $academic_stc_user_role->academic_structure_user_role_id;
-				}
+					/*Insert into academic_structure_user_role*/
 
-				if(isset($data_set['profile_data']) && !empty($data_set['profile_data'])){
-					$profile_data = $data_set['profile_data'];
-					$insProfile = DB::table('adm_sync_student_profile_data')->insertGetId($profile_data);
-				}	
-				DB::select('call parent_to_child_account_structure('.$insertId.')');
+					if(isset($data_set['academic_stc_user_role_data']) && !empty($data_set['academic_stc_user_role_data'])){
+						$academic_stc_user_role_data = $data_set['academic_stc_user_role_data'];
+						$academic_stc_user_role_data['user_id'] = $insertId;
+						$academic_stc_user_role_data['role_id'] = $role_id;					
 
-				//API call to sync user data to central domain start
-				$response = User::syncUser($insertData, $client_id); 
-				if ($response) {
-					User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
-				}
-				//API call to sync user data to central domain end
+						$academic_stc_user_role = AcademicStructureUserRoleModel::create($academic_stc_user_role_data);
+						$academic_stc_user_role->save();
+						$academicStructureUserRoleId = $academic_stc_user_role->academic_structure_user_role_id;
+					}
 
+					if(isset($data_set['profile_data']) && !empty($data_set['profile_data'])){
+						$profile_data = $data_set['profile_data'];
+						$insProfile = DB::table('adm_sync_student_profile_data')->insertGetId($profile_data);
+					}	
 
-				return true;
+					DB::commit();
+					DB::select('call parent_to_child_account_structure('.$insertId.')');
+
+					//API call to sync user data to central domain start
+					$response = User::syncUser($insertData, $client_id); 
+					if ($response) {
+						User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
+					}
+					//API call to sync user data to central domain end
+					return true;
+				} else {
+					DB::rollback();
+					return false;
+				}					
 			} else {
 				return false;
 			}
 		} else {
 			return false;
 		}
-		
-		return $data;
 	}
 
 
@@ -703,13 +724,20 @@ class StudentController extends BaseController
 						if(isset($isExist) && !empty($isExist)){
 							// Update //
 							$update_student = $this->updateValidStudent($all_data_set);
+							if($update_student){
+								$update_id = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>Auth::User()->id,'is_active' => 'y']);
+							}
 						} else {
 							// Insert //
 							$create_student = $this->createValidStudent($all_data_set);
+							if($create_student){
+								$update_id = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>Auth::User()->id,'is_active' => 'y']);
+							}
+
 						}
 					}
 
-					$update_id = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>Auth::User()->id,'is_active' => 'y']);
+					//$update_id = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>Auth::User()->id,'is_active' => 'y']);
 
 					//DB::commit();
 					Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=> 'all '.ucfirst($slug).' List']));
