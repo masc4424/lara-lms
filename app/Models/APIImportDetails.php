@@ -46,9 +46,20 @@ class APIImportDetails extends Model
 
   public static function responseSuccessFailure($transactionId,$customError=0)
   {
-    $data['total_success'] = APIImportDetails::where(['rand_upload_lock' => $transactionId, 'record_status' => 'y'])->count();
+    $data['total_success'] = APIImportDetails::where(['rand_upload_lock' => $transactionId, 'record_status' => 'y','is_active' => 'y'])->count();
     $data['total_success'] = $data['total_success'] - $customError;
-    $data['total_failure'] = APIImportDetails::where(['parent_rand_upload_lock' => $transactionId, 'record_status' => 'n'])->count();
+    // $data['total_failure'] = APIImportDetails::where(function($on) use($transactionId) {
+    //   $on->where(['parent_rand_upload_lock' => $transactionId, 'record_status' => 'n'])->orWhere(['is_active' => 'n'])
+    // })
+    // ->count();
+
+    $data['total_failure'] = APIImportDetails::where('parent_rand_upload_lock', $transactionId)
+    ->where(function($query) {
+        $query->where('record_status', 'n')
+              ->orWhere('is_active', 'n');
+    })
+    ->count();
+    
     $data['total_failure'] = $data['total_failure'] + $customError;
     return $data;
   }
