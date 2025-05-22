@@ -268,18 +268,35 @@ function handleQuestionClick(el) {
   });
 }
 
-function calculateTruncationLength(pageSize) {
-  // Define truncation lengths for different page sizes
-  const truncationMap = {
-    10: 20,   // More space per row, longer text
-    25: 25,   // Medium truncation
-    50: 30,   // Shorter text for more rows
-    75: 35,   // Even shorter
-    100: 40   // Shortest for maximum rows
-  };
+
+// Function to calculate truncation length based on actual column width
+function calculateTruncationByWidth(columnWidth) {
+  // Approximate characters per pixel (adjust based on your font)
+  // This is roughly based on average character width in typical web fonts
+  const avgCharWidth = 8; // pixels per character (you may need to adjust this)
   
-  // Return the mapped value or default to 50 if page size not found
-  return truncationMap[pageSize] || 50;
+  // Account for padding, margins, and extra space needed
+  const usableWidth = columnWidth - 40; // subtract padding/margins
+  
+  // Calculate approximate character count that will fit
+  const maxChars = Math.floor(usableWidth / avgCharWidth);
+  
+  // Set minimum and maximum limits
+  return Math.max(10, Math.min(maxChars, 200));
+}
+
+// Function to get actual column width
+function getColumnWidth(tableId, columnIndex) {
+  try {
+    const table = $(`#${tableId}`).DataTable();
+    const column = table.column(columnIndex);
+    const columnHeader = $(column.header());
+    const width = columnHeader.outerWidth();
+    return width > 0 ? width : 300; // fallback only if width is invalid
+  } catch (e) {
+    console.error('Error getting column width:', e);
+    return 300;
+  }
 }
 
 $('<style>#individualQuesReport { width: 200% !important; }</style>').appendTo('head');
@@ -322,20 +339,29 @@ $(function () {
           { data: 'sr_no', width: '5%' },
           {
             data: null, 
-            width: '90%',
-            render: function(data, type, row) {
+            width: '90%', // or whatever width you prefer
+            render: function(data, type, row, meta) {
               // For export, return the full question text without HTML
               if (type === 'export') {
                 return row.question;
               }
               
-              // Get current page size from DataTable
-              const table = $(dt_ajax_table).DataTable();
-              const currentPageSize = table.page.len();
+              // Get the actual column width dynamically
+              let columnWidth = 300; // default fallback
+              
+              // Try to get actual column width (this works after table is rendered)
+              try {
+                if (meta.settings && meta.settings.nTable) {
+                  const tableId = meta.settings.nTable.id;
+                  columnWidth = getColumnWidth(tableId, meta.col);
+                }
+              } catch (e) {
+                console.log('Using default column width');
+              }
               
               // Calculate dynamic truncation length
-              const truncateLength = calculateTruncationLength(currentPageSize);
-              console.log(truncateLength, 'truncateLength')
+              const truncateLength = calculateTruncationByWidth(columnWidth);
+              console.log('Column width:', columnWidth, 'Truncate length:', truncateLength);
               
               // For display, show truncated version with additional info
               const truncatedQuestion = row.question.length > truncateLength ? 
@@ -368,7 +394,10 @@ $(function () {
               const escapedCoDescriptions = coDescriptionsJson.replace(/"/g, '&quot;');
               
               return `<div class="question-cell" 
-                           style="cursor: pointer; color: #696cff;" 
+                           style="cursor: pointer; color: #696cff; 
+                                  overflow: hidden;
+                                  word-wrap: break-word;
+                                  line-height: 1.4;" 
                            data-question-id="${row.question_id}"
                            data-ques="${$('<div>').text(row.question).html()}"
                            data-cos="${$('<div>').text(row.co_labels).html()}"
@@ -378,7 +407,7 @@ $(function () {
                            data-co-descriptions="${escapedCoDescriptions}"
                            onclick="handleQuestionClick(this)">
                         ${truncatedQuestion}
-                        <div style="font-size: 12px; color: #888;">
+                        <div style="font-size: 12px; color: #888; margin-top: 4px;">
                           ${row.question_type} &nbsp; ${row.co_count}COs &bull; ${row.bt_count}BT
                         </div>
                       </div>`;
@@ -537,6 +566,8 @@ $(function () {
 
       // Initialize DataTable when the accordion is opened
       const table = $(dt_ajax_table).DataTable(dtConfig);
+
+      setupColumnResizeListener('individualQuesReport');
       
       // Add event listener for debugging
       $(dt_ajax_table).on('xhr.dt', function(e, settings, json, xhr) {
@@ -552,5 +583,28 @@ $(function () {
     });
   }
 });
+
+// Function to refresh table when column is resized
+function setupColumnResizeListener(tableId) {
+  // Listen for column resize events (if using column resize plugin)
+  $(`#${tableId}`).on('column-resize.dt', function(e, settings, details) {
+    console.log('Column resized:', details);
+    // Redraw table to apply new truncation
+    setTimeout(() => {
+      $(`#${tableId}`).DataTable().draw(false);
+    }, 100);
+  });
+  
+  // Alternative: Listen for window resize to handle responsive changes
+  let resizeTimer;
+  $(window).on('resize', function() {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function() {
+      if ($.fn.DataTable.isDataTable(`#${tableId}`)) {
+        $(`#${tableId}`).DataTable().columns.adjust().draw(false);
+      }
+    }, 250);
+  });
+} 
 
 
