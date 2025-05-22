@@ -1392,6 +1392,8 @@ return [
     'SemesterType' => 'Term Type',
     'Elective' => 'Elective',
     'ExitSurvey' => 'ExitSurvey',
+    'Parent_Domain' => 'Parent Domain',
+    'Child_Domain' => 'Child Domain',
 
 
 

@@ -149,14 +149,18 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                     <input value="{{ old('fav_icon')}}"  name="fav_icon" type="file" class="form-control" placeholder="" />
                   </div>
 
-                  <div class="col-12 col-md-6">
+                  <div class="col-12 col-md-4">
                     <label class="form-label mb-0" for="copyright">{{ __('adminstaticword.copyright') }}:</label>
                     <input value="{{ $client_per_info->copyright }}"  name="copyright" type="text" class="form-control" placeholder="" />
                   </div>
+                  <div class="col-12 col-md-4">
+                    <label class="form-label mb-0" for="parent_domain">{{ __('adminstaticword.Parent_Domain') }}:</label>
+                    <input value="{{ $client_per_info->parent_domain }}" name="parent_domain" type="text" class="form-control" placeholder="" />
+                  </div>
 
                   @if(permissionCheck(['sub_domain','All Permission']))
-                    <div class="col-12 col-md-6">
-                      <label class="form-label mb-0" for="domain">{{ __('adminstaticword.Domain') }}:</label>
+                    <div class="col-12 col-md-4">
+                      <label class="form-label mb-0" for="domain">{{ __('adminstaticword.Child_Domain') }}:</label>
                       <input value="{{ $client_per_info->domain }}" name="domain" type="text" class="form-control" placeholder="" />
                     </div>
                   @endif
