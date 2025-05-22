@@ -3073,8 +3073,18 @@ ON
         // $teacher_id = $request->teacher_id;
 
         // $this->data['lesson_plan_details'] = LessonPlan::teacher_activity_lession_plan($university_program_id, $program_id, $teacher_id);
+        $teachers = DB::table('adm_tran_course_student as acs')
+                ->join('adm_trn_course_user as acu', function($join) {
+                    $join->on('acs.course_id', '=', 'acu.course_id')
+                         ->on('acs.section_id', '=', 'acu.section_id');
+                })
+                ->join('users as u', 'acu.user_id', '=', 'u.id')
+                ->groupBy('u.id')
+                //->where('acs.user_id', $userId)
+                ->where('acs.course_id', $course_id)
+                ->where('acu.client_id', Auth::user()->client_id)->get();
+        $this->data['teachers'] = $teachers;
 
-        $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
         $this->data['user_id'] = $user_id;
         $this->data['term_id'] = $term_id;
         $this->data['course_id'] = $course_id;

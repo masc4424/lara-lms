@@ -32,7 +32,7 @@
             @if(!$isExpired)
                 <span class="btn btn-label-primary btn-sm">{{ $expirationMessage }}</span>
             @else
-               <span class="btn btn-label-secondary btn-sm">Expired</span>
+              <span class="btn btn-label-secondary btn-sm">Expired</span>
             @endif
           </div>  
           <div class="d-flex mt-5 justify-content-center">
@@ -354,7 +354,7 @@
               <iframe width="100%" height="480px" src="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}/story.html"></iframe>
               </div>
             @endif
-          @endif
+          
         @else
           <div class="mt-4 card academy-content shadow-none border p-2">
             {!!$course_structure_content_session->media_content!!}
@@ -369,4 +369,4 @@
     </div>
   </div>
 </div>
-@endsection
+@endsection 
