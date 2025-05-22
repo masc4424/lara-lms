@@ -679,32 +679,76 @@ class CourseContentController extends Controller
     }
   }
 
-  public function delete_content(Request $request, $id, $cid)
-  {
-    if($request->ajax()) 
-    {
-      DB::beginTransaction();
-			try {
-					$data = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
-                                                    ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
-                                                    ->where('course_structure_content_session_id', '=' ,$cid)
-                                                    ->first(['course_structure_content_session_id','adm_tran_course_content.course_content_id','media_title','media_path']);
-          $content_data = DB::table('adm_tran_course_content')->where('course_content_id', $data->course_content_id);
+  // public function delete_content(Request $request, $id, $cid)
+  // {
+  //   if($request->ajax()) 
+  //   {
+  //     DB::beginTransaction();
+	// 		try {
+	// 				$data = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
+  //                                                   ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
+  //                                                   ->where('course_structure_content_session_id', '=' ,$cid)
+  //                                                   ->first(['course_structure_content_session_id','adm_tran_course_content.course_content_id','media_title','media_path']);
+  //         $content_data = DB::table('adm_tran_course_content')->where('course_content_id', $data->course_content_id);
          
-					$old_data = $data;
-					$data->delete();
-          //$content_data->delete();
-          ActivityLog::create_activity_log('delete', 'Course Structure Content Session', $cid);
+	// 				$old_data = $data;
+	// 				$data->delete();
+  //         //$content_data->delete();
+  //         ActivityLog::create_activity_log('delete', 'Course Structure Content Session', $cid);
 
-					DB::commit();
-					return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=> 'Content']), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=> $old_data->media_title])]);
-			}   
-			catch(Exception $e) {   
-					DB::rollback(); 
-					return back();
-			}
+	// 				DB::commit();
+	// 				return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=> 'Content']), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=> $old_data->media_title])]);
+	// 		}   
+	// 		catch(Exception $e) {   
+	// 				DB::rollback(); 
+	// 				return back();
+	// 		}
+  //   }
+  // }
+  public function delete_content(Request $request, $id, $cid)
+    {
+        if($request->ajax()) 
+        {
+            DB::beginTransaction();
+            try {
+                $data = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
+                                                          ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
+                                                          ->where('course_structure_content_session_id', '=' ,$cid)
+                                                          ->first(['course_structure_content_session_id','adm_tran_course_content.course_content_id','media_title','media_path','adm_mst_media_type.code','adm_tran_course_content.media_content']);
+                
+                $content_data = DB::table('adm_tran_course_content')->where('course_content_id', $data->course_content_id);
+            
+              if($data->code === 'survey' && !empty($data->media_content)) {
+                // Delete from course_survey_header table where course_survey_header_id matches media_content
+                $deleted_rows = DB::table('adm_tran_course_survey_header')
+                  ->where('course_survey_header_id', $data->media_content)
+                  ->delete();
+                  
+               
+            }
+                
+                // Remove if file exist
+                $media_path = $data->media_path;
+                if(!empty($media_path)){
+                    if(ImageHelper::file_exists_check($media_path)){
+                        ImageHelper::file_remove('course_content',$media_path);
+                    }
+                }
+                
+                $old_data = $data;
+                $data->delete();
+                ActivityLog::create_activity_log('delete', 'Course Structure Content Session', $cid);
+                $content_data->delete();
+                
+                DB::commit();
+                return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=> 'Content']), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=> $old_data->media_title])]);
+            }   
+            catch(Exception $e) {   
+                DB::rollback(); 
+                return back();
+            }
+        }
     }
-  }
 
   public function get_course_structure(Request $request)
   {
