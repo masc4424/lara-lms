@@ -106,6 +106,8 @@ class ExaminationContoller extends Controller
 
   public function index(Request $request)
   {
+
+
     // if(!permissionCheck(['exam_management','All Permission'])){
     //   return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     // }
@@ -125,7 +127,7 @@ class ExaminationContoller extends Controller
       when t_s_status._status='n' THEN 'n'
       when t_s_status._status='c' THEN 'c'
       ELSE 'p' END AS is_active,
-      ROUND(SUM(ec.total_marks)) AS marks,
+      ec.total_marks AS marks,
       IFNULL(ec.duration,TIMESTAMPDIFF(minute, elps.start_time, elps.end_time)) as duration
       FROM
           `adm_tran_examination`
@@ -161,11 +163,11 @@ class ExaminationContoller extends Controller
      
               
       ");
-              
+          
+         
       $examinations = collect($rawExaminations);
 
-      //dd($examinations);
-
+   
       if($request->exam_name) {
         $search = strtolower($request->exam_name);
         $examinations = $examinations->filter(function($item) use ($search) {

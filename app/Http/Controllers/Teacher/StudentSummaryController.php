@@ -21,6 +21,8 @@ class StudentSummaryController extends Controller
 {
   public function checkIndividualPaper(Request $request, $exam_type, $id, $elps_id = null)
   {
+
+
     if ($request->ajax()) 
     {
       $sort_by = $request->sort_by;
@@ -215,14 +217,15 @@ class StudentSummaryController extends Controller
       ")
       ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
       ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
-      ->join('courses as c', 'c.id', '=', 'ecd.course_id')
+      
       ->join('adm_tran_assign_exam_teacher as aet', 'aet.examination_id', '=', 'e.examination_id')
       ->join('users', 'users.id', '=', 'aet.teacher_id')
+      ->leftJoin('courses as c', 'c.id', '=', 'ecd.course_id')
       ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id', '=', 'e.examination_id')
       ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
 
         $join->on('elps.examination_id', '=', 'aes.examination_id')
-
+ 
              ->orOn('elps.course_structure_content_session_id', '=', 'aes.course_structure_content_session_id')
 
              ->orOn('elps.routine_lesson_plan_session_id', '=', 'aes.routine_lesson_plan_session_id')
@@ -239,6 +242,8 @@ class StudentSummaryController extends Controller
       ->where('e.examination_id', '=', $id)
       ->groupBy('e.examination_id')
       ->first();
+
+
 
       
       $this->data['sections'] = DB::table('adm_trn_course_user as cu')
