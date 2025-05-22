@@ -338,19 +338,19 @@ class StudentController extends BaseController
 						// Program data set //
 
 						$program_student = array(
-							'university_program_id' =>  $getUniversityProgram->university_program_id,
+							'university_program_id' =>  isset($getUniversityProgram->university_program_id) && !empty($getUniversityProgram->university_program_id) ? $getUniversityProgram->university_program_id : null,
 							'user_id'               =>  null,
-							'term_id'               =>  $getTerm->term_id,
-							'program_id'            =>  $semester->program_id,
+							'term_id'               =>  isset($getTerm->term_id) && !empty($getTerm->term_id) ? $getTerm->term_id : null,
+							'program_id'            =>  isset($semester->program_id) && !empty($semester->program_id) ? $semester->program_id : null,
 							'roll_no'               =>  $val->c9,
-							'academic_struct_id'    =>  $getUniversityProgram->academic_struct_id,
+							'academic_struct_id'    =>  isset($getUniversityProgram->academic_struct_id) && !empty($getUniversityProgram->academic_struct_id) ? $getUniversityProgram->academic_struct_id : null,
 							'client_id'             =>  $lms_client_id,
 							'is_active'             =>  'y',
 							'created_by'            =>  $lmsClientUserId
 						);
 
-						$academic_stc_user_role_data['academic_struct_id'] = $getUniversityProgram->academic_struct_id;
-						$academic_stc_user_role_data['academic_group_id'] = !empty($getUniversityProgram->academic_group_id) ? $getUniversityProgram->academic_group_id : NULL;
+						$academic_stc_user_role_data['academic_struct_id'] = isset($getUniversityProgram->academic_struct_id) && !empty($getUniversityProgram->academic_struct_id) ? $getUniversityProgram->academic_struct_id : null;
+						$academic_stc_user_role_data['academic_group_id'] = isset($getUniversityProgram->academic_group_id) && !empty($getUniversityProgram->academic_group_id) ? $getUniversityProgram->academic_group_id : NULL;
 						$academic_stc_user_role_data['user_id'] = null;
 						$academic_stc_user_role_data['role_id'] = null;
 						$academic_stc_user_role_data['client_id'] = $lms_client_id;
