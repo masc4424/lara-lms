@@ -256,7 +256,7 @@ class StudentController extends BaseController
 						$insertData['user_type'] = 's'; 
 						$insertData['user_type_mobile'] = 's';
 						$insertData['role']= DB::table('roles')->where('client_id',$lms_client_id)->where('student_specific','y')->orderBy('id','asc')->first()->id;
-						$insertData['status'] = 1; 
+						$insertData['status'] = 1;
 						$insertData['verified'] = 0;
 						$insertData['detail'] = $val->c17;
 
@@ -273,7 +273,7 @@ class StudentController extends BaseController
 						$profile_data["pwd"] = $val->c28;
 						$profile_data["course_name"] = $val->c29;
 						$profile_data["core_subject_name"] = $val->c30;
-						$profile_data["semester"] = $semester->name;
+						$profile_data["semester"] = isset($semester->name) && !empty($semester->name) ? $semester->name : null;
 						$profile_data["mobile"] = $val->c6;
 						$profile_data["email"] = $email;
 						$profile_data["class_roll_year"] = $val->c31;
@@ -287,7 +287,7 @@ class StudentController extends BaseController
 						$profile_data["parents_email"] = $val->c38;
 						$profile_data["family_income"] = $val->c39;
 						$profile_data["gender"] = $val->c40;
-						$profile_data["gender_name"] = $getGender->name;
+						$profile_data["gender_name"] = isset($getGender->name) && !empty($getGender->name) ? $getGender->name : null;
 						$profile_data["nationality_name"] = $val->c41;
 						$profile_data["aadhar_card_no"] = $val->c42;
 						$profile_data["religion_name"] = $val->c43;
