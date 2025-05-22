@@ -26,7 +26,7 @@
   </div>
 
   <!-- CLASS OUTCOMES start -->
-  @if(!$lesson_plan_cos->isEmpty())
+  @if(isset($lesson_plan_cos) && $lesson_plan_cos->isNotEmpty())
     <div class="mt-2 mb-4">
       <small class="fw-bold">CLASS OUTCOMES</small>
     </div>
@@ -146,7 +146,7 @@
   <div class="col-md mb-4 mb-md-2">
     <div class="accordion mt-3" id="accordionExample">
       <div class="card accordion-item">
-        <h2 class="accordion-header" id="heading{{ $co->co_id }}">
+        <h2 class="accordion-header" id="heading">
           <button
             type="button"
             class="accordion-button collapsed"
@@ -174,7 +174,7 @@
   </div> 
 
   @if(!$assesment->isEmpty())
-    <div class="mb-2">
+    <div class="mb-2 mt-4">
       <small> ASSIGNMENTS</small>
     </div>
 
