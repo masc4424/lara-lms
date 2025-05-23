@@ -277,12 +277,12 @@ class LessonPlanController extends Controller
 
         $mst_courses_id = $lessonPlanCourse->mst_courses_id;
 
+        // dd($mst_courses_id);
+
         $this->data['course'] = MstCourse::find($mst_courses_id);
         $this->data['tlpc_id'] = $tlpc_id;
 
         $this->data['cos'] = DB::table('adm_mst_co as co')
-          ->leftJoin('adm_mst_co_blooms_taxonomy as co_blooms','co_blooms.co_id','co.co_id')
-          ->leftJoin('adm_mst_blooms_taxonomy_level as blooms','blooms.blooms_taxonomy_level_id','co_blooms.blooms_taxonomy_level_id')
           ->where('co.client_id',Auth::User()->client_id)
           ->where('co.mst_courses_id',$mst_courses_id)
           ->groupBy('co.co_id')
@@ -292,8 +292,9 @@ class LessonPlanController extends Controller
             CONCAT('CO', co.co_order) as name
           ")
           ->get();
+          
         $this->data['blooms_taxonomy_levels'] = DB::table('adm_mst_blooms_taxonomy_level')->where('client_id', Auth::User()->client_id)->get(['blooms_taxonomy_level_id', 'name']);
-        // $this->data['mst_courses_id'] = $mst_courses_id;
+        $this->data['mst_courses_id'] = $mst_courses_id;
         // $this->data['course'] = MstCourse::where('mst_courses_id', $mst_courses_id)->first();
         
         return view(view_teacher . '.lesson_plan.create_lesson_plan', $this->data);
@@ -478,7 +479,10 @@ class LessonPlanController extends Controller
       $this->data['lesson_plan'] = LessonPlan::where('lesson_plan_id', $id)->first();
       $this->data['lesson_plan_units'] = LessonPlanUnits::where('lesson_plan_id', $id)->get();
       $this->data['lesson_plan_blooms_taxonomy'] = LessonPlanBloomsTaxonomy::where('lesson_plan_id', $id)->get();
-      $this->data['lesson_plan_cos'] = LessonPlanCos::where('lesson_plan_id', $id)->get();
+     
+
+
+
       // $this->data['cos'] = CoModel::where('client_id', Auth::user()->client_id)->where('mst_courses_id', $mst_courses_id)->get(['co_id', 'name']);
 
       $lessonPlanCourse = LessonPlanCourse::where('teacher_lesson_plan_course_id', $tlpc_id)
@@ -488,23 +492,33 @@ class LessonPlanController extends Controller
 
       $mst_courses_id = $lessonPlanCourse->mst_courses_id;
 
+      $this->data['lesson_plan_cos'] = DB::table('adm_mst_co as co')->leftJoin('adm_tran_lesson_plan_cos',function($join) use($id){
+        $join->on('co.co_id','adm_tran_lesson_plan_cos.co_id')
+        ->where('adm_tran_lesson_plan_cos.lesson_plan_id',$id);
+      })
+      ->where('co.client_id',Auth::User()->client_id)
+      ->where('co.mst_courses_id',$mst_courses_id)
+
+      ->groupBy('co.co_id')
+      ->orderBy('co.co_order', 'asc')
+      ->selectRaw("
+        adm_tran_lesson_plan_cos.lesson_plan_cos_id,
+        co.co_id,
+        CONCAT('CO', co.co_order) as name,
+        co.description
+      ")
+      ->get();
+
+        // dd($this->data['lesson_plan_cos']);
+
       $this->data['course'] = MstCourse::find($mst_courses_id);
       $this->data['tlpc_id'] = $tlpc_id;
 
-      $this->data['cos'] = DB::table('adm_mst_co as co')
-        ->leftJoin('adm_mst_co_blooms_taxonomy as co_blooms','co_blooms.co_id','co.co_id')
-        ->leftJoin('adm_mst_blooms_taxonomy_level as blooms','blooms.blooms_taxonomy_level_id','co_blooms.blooms_taxonomy_level_id')
-        ->where('co.client_id',Auth::User()->client_id)
-        ->where('co.mst_courses_id',$mst_courses_id)
-        ->groupBy('co.co_id')
-        ->orderBy('co.co_order', 'asc')
-        ->selectRaw("
-          co.co_id,
-          CONCAT('CO', co.co_order) as name
-        ")
-        ->get();
+     
+
+        // dd($this->data['cos']);
+
       $this->data['blooms_taxonomy_levels'] = DB::table('adm_mst_blooms_taxonomy_level')->where('client_id', Auth::User()->client_id)->get(['blooms_taxonomy_level_id', 'name']);
-      // In your edit_lesson_plan method, add this line:
       $this->data['module_blooms_taxonomy'] = LessonPlanBloomsTaxonomy::where('lesson_plan_id', $id)
           ->whereNull('lesson_plan_units_id')
           ->pluck('blooms_taxonomy_level_id')
@@ -2026,13 +2040,13 @@ class LessonPlanController extends Controller
           $created_by = Auth::User()->id;
           $exam_course_exam = DB::select('call cour_exam_examascontain('.$examination_id.','.$cid.','.$lid.','.Auth::User()->id.')');*/ 
 
-          $updateDate = DB::table('adm_tran_examination as ate')
-            ->join('adm_mst_examination_configuration as amec', 'ate.exam_configuration_id', '=', 'amec.examination_configuration_id')
-            ->where('ate.examination_id', $examination_id)
-            ->update([
-                'ate.start_time' => DB::raw('amec.publish_date'),
-                'ate.end_at' => DB::raw('amec.end_date')
-            ]); 
+          // $updateDate = DB::table('adm_tran_examination as ate')
+          //   ->join('adm_mst_examination_configuration as amec', 'ate.exam_configuration_id', '=', 'amec.examination_configuration_id')
+          //   ->where('ate.examination_id', $examination_id)
+          //   ->update([
+          //       'ate.start_time' => DB::raw('amec.publish_date'),
+          //       'ate.end_at' => DB::raw('amec.end_date')
+          //   ]); 
                
 
           DB::commit();
@@ -2542,9 +2556,6 @@ class LessonPlanController extends Controller
   	}   
   }
 
-
-
-
   public function createPOPQuiz(Request $request, $tlpc_id, $lesson_plan_id)
   {
     
@@ -2622,5 +2633,49 @@ class LessonPlanController extends Controller
   
   }
 
-  
+  public function getCoDesc(Request $request)
+  {
+    try {
+      $mst_courses_id = $request->input('mst_courses_id');
+      $lesson_plan_id = $request->input('lesson_plan_id');
+
+      $lesson_plan_cos = DB::table('adm_mst_co as co')
+          ->Leftjoin('adm_tran_lesson_plan_cos', function($join) use ($lesson_plan_id) {
+              $join->on('co.co_id', '=', 'adm_tran_lesson_plan_cos.co_id')
+                ->where('adm_tran_lesson_plan_cos.lesson_plan_id', $lesson_plan_id);
+          })
+          ->where('co.client_id', Auth::user()->client_id)
+          ->where('co.mst_courses_id', $mst_courses_id)
+          ->groupBy('co.co_id', 'adm_tran_lesson_plan_cos.lesson_plan_cos_id', 'co.co_order', 'co.description')
+          ->orderBy('co.co_order', 'asc')
+          ->selectRaw("
+              adm_tran_lesson_plan_cos.lesson_plan_cos_id,
+              co.co_id,
+              CONCAT('CO', co.co_order) as name,
+              co.description
+          ")
+          ->get();
+
+            // dd($lesson_plan_cos);
+
+        $data = [
+          'cos' => $lesson_plan_cos
+        ];
+
+        $formHtml = view(view_teacher . '.lesson_plan.co', $data)->render();
+
+        return response()->json([
+            'html' => $formHtml, 
+            'action' => route('ajax.getCoDesc'),
+            'success' => true
+        ]);
+    } catch (\Exception $e) {
+        return response()->json([
+            'error' => 'Failed to load course outcomes: ' . $e->getMessage(),
+            'success' => false
+        ]);
+    }
+  }
+
+
 }

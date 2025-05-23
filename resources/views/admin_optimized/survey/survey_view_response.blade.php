@@ -134,11 +134,11 @@
               @endif
             @endif
 
-            @if(permissionCheck(['course_content_survey_create','All Permission']))
+            {{-- @if(permissionCheck(['course_content_survey_create','All Permission']))
               <a href="{{ route('survey.survey_create', [$cid, $sid]) }}" class="bg-label-primary p-2 rounded-2">
                   <i class="ti ti-pencil me-1"></i><small>Edit</small>
               </a>
-            @endif
+            @endif --}}
         </span>
     </span>  
    {{-- <p class="px-4 ms-3">{{ $course->title }}   &bull;  
@@ -146,14 +146,14 @@
             <small class="">Expires on {{ date('M d, Y', strtotime($course->end_time)) }}</small>
         @endif 
     </p> --}}
-    <p class="px-3 ms-4" data-end_time="{{ \Carbon\Carbon::parse($course->end_time)->timezone(config('app.timezone'))->format('Y-m-d H:i:s') }}">
+   {{--  <p class="px-3 ms-4" data-end_time="{{ \Carbon\Carbon::parse($course->end_time)->timezone(config('app.timezone'))->format('Y-m-d H:i:s') }}">
         {{ $structureTitle }} &bull;  
         @if(\Carbon\Carbon::parse($course->end_time)->isPast())
             <small class="countdown-text">Expired</small>
         @elseif($show_exit_survey)
             <small class="countdown-text"></small>
         @endif
-    </p>
+    </p> --}}
 </div>
 
 <!-- Doughnut Chart View (Initially shown) -->

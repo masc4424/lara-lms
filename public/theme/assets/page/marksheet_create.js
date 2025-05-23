@@ -6,7 +6,7 @@ $(function () {
   
   if ($(dt_ajax_table).length > 0) {
     const generateButton = $('.generate_now');
-    const printAllButton = $('.print');
+    // const printAllButton = $('.print');
     
     var page = $('.card-datatable').data('page'),
         ajaxUrl = $('.card-datatable').data('ajax-url');
@@ -27,11 +27,11 @@ $(function () {
       }
 
       // Update print all button state
-      if (checkedBoxes > 0 && status === 'generated') {
-        printAllButton.removeClass('btn-label-secondary disabled d-none').addClass('btn-label-primary');
-      } else {
-        printAllButton.removeClass('btn-label-primary').addClass('btn-label-secondary disabled d-none');
-      }
+      // if (checkedBoxes > 0 && status === 'generated') {
+      //   printAllButton.removeClass('btn-label-secondary disabled d-none').addClass('btn-label-primary');
+      // } else {
+      //   printAllButton.removeClass('btn-label-primary').addClass('btn-label-secondary disabled d-none');
+      // }
 
       // Update header checkbox based on selections
       if (checkedBoxes === totalCheckboxes && totalCheckboxes > 0) {
@@ -120,13 +120,13 @@ document.addEventListener('DOMContentLoaded', function() {
     accordionHeaderText: document.getElementById('accordionHeaderText'),
     listDiv: document.querySelector('.list.mt-0'),
     resetBtn: document.querySelector('.btn.btn-label-primary.waves-effect'),
-    printBtn: document.querySelector('.btn.print'),
+    // printBtn: document.querySelector('.btn.print'),
     generateBtn: document.querySelector('.generate_now'),
     statusSelect: document.getElementById('status'),
     accordion: new bootstrap.Collapse(document.getElementById('accordionTwo'), { toggle: false })
   };
 
-  elements.printBtn.classList.add('d-none');
+  // elements.printBtn.classList.add('d-none');
 
   const formFields = {
     term_id: { id: 'term_id', required: true },
@@ -190,14 +190,14 @@ document.addEventListener('DOMContentLoaded', function() {
     onFormChange: () => {
       if (!utils.validateForm()) {
         elements.listDiv.classList.add('d-none');
-        elements.printBtn.classList.add('d-none');
+        // elements.printBtn.classList.add('d-none');
       }
     },
 
     onReset: (e) => {
       e.preventDefault();
       elements.listDiv.classList.add('d-none');
-      elements.printBtn.classList.add('d-none');
+      // elements.printBtn.classList.add('d-none');
       Object.values(formElements).forEach(element => element.val(null).trigger('change'));
     },
 
@@ -222,7 +222,7 @@ document.addEventListener('DOMContentLoaded', function() {
         // Don't show the print button yet - it will be shown when checkboxes are selected
       } else {
         elements.generateBtn.removeClass('disabled').addClass('btn-secondary').show();
-        elements.printBtn.addClass('d-none');
+        // elements.printBtn.addClass('d-none');
       }
     },
 
@@ -307,7 +307,7 @@ $('#status').on('change', function() {
     $('.generate_now').addClass('disabled btn-secondary').removeClass('btn-success').hide();
   } else {
     $('.generate_now').removeClass('disabled').addClass('btn-secondary').show();
-    $('.print').addClass('disabled d-none').removeClass('btn-label-primary');
+    // $('.print').addClass('disabled d-none').removeClass('btn-label-primary');
   }
   
   // If table is already loaded, refresh button states

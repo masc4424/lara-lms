@@ -41,20 +41,20 @@ class StudentController extends BaseController
 		
 		try {
 
-			$validator = Validator::make($request->all(), [
-        '*.fname'          				=> 'required',
-        '*.lname'           			=> 'required',
-				'*.mobile'           			=> 'required',
-				'*.dob'           				=> 'required',
-				'*.identification_number' => 'required',
-        '*.gender'       					=> 'required|exists:adm_mst_gender,erp_id',
-        '*.term'           				=> 'required|exists:adm_trn_term,erp_id',
-        '*.program'     					=> 'required|exists:adm_mst_university_program,erp_id',
-        '*.term_category' 				=> 'required|exists:adm_mst_program,erp_id',
-      ]);
-      if ($validator->fails()) {
-        return $this->sendError($validator->errors(), 403);
-      }
+			// $validator = Validator::make($request->all(), [
+      //   '*.fname'          				=> 'required',
+      //   '*.lname'           			=> 'required',
+			// 	'*.mobile'           			=> 'required',
+			// 	'*.dob'           				=> 'required',
+			// 	'*.identification_number' => 'required',
+      //   '*.gender'       					=> 'required|exists:adm_mst_gender,erp_id',
+      //   '*.term'           				=> 'required|exists:adm_trn_term,erp_id',
+      //   '*.program'     					=> 'required|exists:adm_mst_university_program,erp_id',
+      //   '*.term_category' 				=> 'required|exists:adm_mst_program,erp_id',
+      // ]);
+      // if ($validator->fails()) {
+      //   return $this->sendError($validator->errors(), 403);
+      // }
 					
 			if(isset($request_data) && !empty($request_data)){
 				$header_data['module_name'] = 'student_api';
@@ -76,7 +76,7 @@ class StudentController extends BaseController
 					$import_details[$key]['c6'] = $value['mobile'];
 					$import_details[$key]['c7'] = $value['dob'];
 					$import_details[$key]['c8'] = $value['identification_number'];
-					$import_details[$key]['c9'] = $value['roll_no'];
+					$import_details[$key]['c9'] = $value['enrolment_no'];
 					$import_details[$key]['c10'] = $value['gender']; // ERP ID
 
 					$import_details[$key]['c11'] = $value['address'];
@@ -117,23 +117,32 @@ class StudentController extends BaseController
 					$import_details[$key]['c43'] = $value['religion_name'];
 					$import_details[$key]['c44'] = $value['blood_group'];
 					$import_details[$key]['c45'] = $value['domicle_state_name'];
-					$import_details[$key]['c46'] = $value['perm_address'];
-					$import_details[$key]['c47'] = $value['perm_country_name'];
-					$import_details[$key]['c48'] = $value['perm_state'];
+
+					// Profile //
+
+					$import_details[$key]['c46'] = $value['raddress'];
+					$import_details[$key]['c47'] = $value['rcountry'];
+					$import_details[$key]['c48'] = $value['rstate'];
 					$import_details[$key]['c49'] = $value['perm_district'];
 
 					$import_details[$key]['c50'] = $value['perm_ps'];
 					$import_details[$key]['c51'] = $value['perm_po'];
-					$import_details[$key]['c52'] = $value['perm_pincode'];
+					
+					$import_details[$key]['c52'] = $value['rpin_code'];
+
 					$import_details[$key]['c53'] = $value['mail_as_permanent'];
-					$import_details[$key]['c54'] = $value['mail_address'];
-					$import_details[$key]['c55'] = $value['mail_country_name'];
-					$import_details[$key]['c56'] = $value['mail_state'];
+					$import_details[$key]['c54'] = $value['address'];
+					$import_details[$key]['c55'] = $value['country'];
+					$import_details[$key]['c56'] = $value['state'];
+
 					$import_details[$key]['c57'] = $value['mail_district'];
 					$import_details[$key]['c58'] = $value['mail_po'];
 					$import_details[$key]['c59'] = $value['mail_ps'];
 
-					$import_details[$key]['c60'] = $value['mail_pincode'];
+					$import_details[$key]['c60'] = $value['pin_code'];
+
+					// Profile //
+
 					$import_details[$key]['c61'] = $value['breakIn_studies'];
 					$import_details[$key]['c62'] = $value['breakIn_studies_reason'];
 					$import_details[$key]['c63'] = $value['makaut_registered'];
@@ -160,6 +169,14 @@ class StudentController extends BaseController
 					$import_details[$key]['c82'] = $value['percentage_class_12'];
 					$import_details[$key]['c83'] = $value['percentage_diploma'];
 					$import_details[$key]['c84'] = $value['detail'];
+
+					$import_details[$key]['c85'] = $value['raddress'];
+					$import_details[$key]['c86'] = $value['rcountry'];
+					$import_details[$key]['c87'] = $value['rstate'];
+					$import_details[$key]['c88'] = $value['rcity'];
+					$import_details[$key]['c89'] = $value['rpin_code'];
+
+
 					$import_details[$key]['is_active'] = 'n';
 					//$import_details[$key]['record_status'] = 'y'; // This will be removed after SP issue resolved
 
@@ -208,6 +225,12 @@ class StudentController extends BaseController
 						$state = DB::table('allstates')->where('name', trim($val->c13))->first();
 						$city = DB::table('cities')->where('name', trim($val->c14))->first();
 
+						$rcountry = DB::table('countries')->where('name', trim($val->c86))->first();
+						$rstate = DB::table('allstates')->where('name', trim($val->c87))->first();
+						$rcity = DB::table('cities')->where('name', trim($val->c88))->first();
+
+						$dob = isset($val->c7) && $val->c7 != null ? Carbon::createFromFormat('d-m-Y',$val->c7)->format('Y-m-d') : null;
+
 						$insertData['fname'] = $val->c1;
 						$insertData['mname'] = $val->c2;
 						$insertData['lname'] = $val->c3;
@@ -215,7 +238,7 @@ class StudentController extends BaseController
 						$insertData['email'] =  $email;
 						$insertData['personal_email'] = $personal_email;
 						$insertData['mobile'] = $val->c6;
-						$insertData['dob'] = Carbon::createFromFormat('d-m-Y',$val->c7)->format('Y-m-d');
+						$insertData['dob'] = $dob;
 						$insertData['gender_id'] = isset($getGender) && !empty($getGender) ? $getGender->gender_id : null;
 						$insertData['identification_number'] = $val->c8;
 						$insertData['address'] = $val->c11;
@@ -224,16 +247,16 @@ class StudentController extends BaseController
 						$insertData['city_id'] = isset($city) && !empty($city) ? $city->id : null;
 						$insertData['pin_code'] = $val->c15;
 						$insertData['raddress'] = $val->c11;
-						$insertData['rcountry_id'] = isset($country) && !empty($country) ? $country->country_id : null;
-						$insertData['rstate_id'] = isset($state) && !empty($state) ? $state->id : null;
-						$insertData['rcity_id'] = isset($city) && !empty($city) ? $city->id : null;
-						$insertData['rpin_code'] =  $val->c15;
+						$insertData['rcountry_id'] = isset($rcountry) && !empty($rcountry) ? $rcountry->country_id : null;
+						$insertData['rstate_id'] = isset($rstate) && !empty($rstate) ? $rstate->id : null;
+						$insertData['rcity_id'] = isset($rcity) && !empty($rcity) ? $rcity->id : null;
+						$insertData['rpin_code'] =  $val->c89;
 						$insertData['password'] = Hash::make($val->c16);
 						$insertData['client_id'] = $lms_client_id;
 						$insertData['user_type'] = 's'; 
 						$insertData['user_type_mobile'] = 's';
 						$insertData['role']= DB::table('roles')->where('client_id',$lms_client_id)->where('student_specific','y')->orderBy('id','asc')->first()->id;
-						$insertData['status'] = 1; 
+						$insertData['status'] = 1;
 						$insertData['verified'] = 0;
 						$insertData['detail'] = $val->c17;
 
@@ -250,7 +273,7 @@ class StudentController extends BaseController
 						$profile_data["pwd"] = $val->c28;
 						$profile_data["course_name"] = $val->c29;
 						$profile_data["core_subject_name"] = $val->c30;
-						$profile_data["semester"] = $semester->name;
+						$profile_data["semester"] = isset($semester->name) && !empty($semester->name) ? $semester->name : null;
 						$profile_data["mobile"] = $val->c6;
 						$profile_data["email"] = $email;
 						$profile_data["class_roll_year"] = $val->c31;
@@ -264,27 +287,30 @@ class StudentController extends BaseController
 						$profile_data["parents_email"] = $val->c38;
 						$profile_data["family_income"] = $val->c39;
 						$profile_data["gender"] = $val->c40;
-						$profile_data["gender_name"] = $getGender->name;
+						$profile_data["gender_name"] = isset($getGender->name) && !empty($getGender->name) ? $getGender->name : null;
 						$profile_data["nationality_name"] = $val->c41;
 						$profile_data["aadhar_card_no"] = $val->c42;
 						$profile_data["religion_name"] = $val->c43;
 						$profile_data["blood_group"] = $val->c44;
 						$profile_data["domicle_state_name"] = $val->c45;
-						$profile_data["perm_address"] = $val->c46;
-						$profile_data["perm_country_name"] = $val->c47;
-						$profile_data["perm_state"] = $val->c48;
+
+						$profile_data["perm_address"] = $val->c11;
+						$profile_data["perm_country_name"] = isset($country) && !empty($country) ? $country->name : null;
+						$profile_data["perm_state"] = isset($state) && !empty($state) ? $state->name : null;
 						$profile_data["perm_district"] = $val->c49;
 						$profile_data["perm_ps"] = $val->c50;
 						$profile_data["perm_po"] = $val->c51;
-						$profile_data["perm_pincode"] = $val->c52;
+						$profile_data["perm_pincode"] = $val->c15;
+
 						$profile_data["mail_as_permanent"] = $val->c53;
-						$profile_data["mail_address"] = $val->c54;
-						$profile_data["mail_country_name"] = $val->c55;
-						$profile_data["mail_state"] = $val->c56;
+						$profile_data["mail_address"] = $val->c85;
+						$profile_data["mail_country_name"] = isset($rcountry) && !empty($rcountry) ? $rcountry->name : null;
+						$profile_data["mail_state"] = isset($rstate) && !empty($rstate) ? $rstate->name : null;
 						$profile_data["mail_district"] = $val->c57;
 						$profile_data["mail_po"] = $val->c58;
 						$profile_data["mail_ps"] = $val->c59;
-						$profile_data["mail_pincode"] = $val->c60;
+						$profile_data["mail_pincode"] = $val->c89;
+
 						$profile_data["breakIn_studies"] = $val->c61;
 						$profile_data["breakIn_studies_reason"] = $val->c62;
 						$profile_data["makaut_registered"] = $val->c63;
@@ -312,19 +338,19 @@ class StudentController extends BaseController
 						// Program data set //
 
 						$program_student = array(
-							'university_program_id' =>  $getUniversityProgram->university_program_id,
+							'university_program_id' =>  isset($getUniversityProgram->university_program_id) && !empty($getUniversityProgram->university_program_id) ? $getUniversityProgram->university_program_id : null,
 							'user_id'               =>  null,
-							'term_id'               =>  $getTerm->term_id,
-							'program_id'            =>  $semester->program_id,
+							'term_id'               =>  isset($getTerm->term_id) && !empty($getTerm->term_id) ? $getTerm->term_id : null,
+							'program_id'            =>  isset($semester->program_id) && !empty($semester->program_id) ? $semester->program_id : null,
 							'roll_no'               =>  $val->c9,
-							'academic_struct_id'    =>  $getUniversityProgram->academic_struct_id,
+							'academic_struct_id'    =>  isset($getUniversityProgram->academic_struct_id) && !empty($getUniversityProgram->academic_struct_id) ? $getUniversityProgram->academic_struct_id : null,
 							'client_id'             =>  $lms_client_id,
 							'is_active'             =>  'y',
 							'created_by'            =>  $lmsClientUserId
 						);
 
-						$academic_stc_user_role_data['academic_struct_id'] = $getUniversityProgram->academic_struct_id;
-						$academic_stc_user_role_data['academic_group_id'] = !empty($getUniversityProgram->academic_group_id) ? $getUniversityProgram->academic_group_id : NULL;
+						$academic_stc_user_role_data['academic_struct_id'] = isset($getUniversityProgram->academic_struct_id) && !empty($getUniversityProgram->academic_struct_id) ? $getUniversityProgram->academic_struct_id : null;
+						$academic_stc_user_role_data['academic_group_id'] = isset($getUniversityProgram->academic_group_id) && !empty($getUniversityProgram->academic_group_id) ? $getUniversityProgram->academic_group_id : NULL;
 						$academic_stc_user_role_data['user_id'] = null;
 						$academic_stc_user_role_data['role_id'] = null;
 						$academic_stc_user_role_data['client_id'] = $lms_client_id;
@@ -338,17 +364,20 @@ class StudentController extends BaseController
 
 						//dd($isExist);
 						if($isExist){
-							//dd(13123);
 							// Update //
 							$update_student = $this->updateValidStudent($all_data_set);
+							if($update_student){
+								$update_id = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y']);
+							}
 						} else {
-							//dd(22);
 							// Insert //
 							$create_student = $this->createValidStudent($all_data_set);
+							if($create_student){
+								$update_id = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y']);
+							}
 						}
 					}
-
-					$update_id = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y']);
+					
 					$response = APIImportDetails::responseSuccessFailure($rand_number_is_unique);
 					return $this->sendResponse($response,'', 'object');
 				}else{
@@ -378,6 +407,9 @@ class StudentController extends BaseController
 				$checkIdentificationNo = User::where('identification_number', $insertData['identification_number'])->first();
 				//dd($checkIdentificationNo);
 				$user_data = User::where('identification_number', $insertData['identification_number'])->update($insertData);	
+
+			if(isset($data_set['program_student']) && !empty($data_set['program_student']) && !empty($data_set['program_student']['term_id']) && !empty($data_set['program_student']['program_id']) && !empty($data_set['program_student']['academic_struct_id']) )
+			{
 				//dd(333);
 				if(isset($data_set['profile_data']) && !empty($data_set['profile_data'])){
 					$profile_data = $data_set['profile_data'];
@@ -398,14 +430,21 @@ class StudentController extends BaseController
 					$academic_stc_user_role = AcademicStructureUserRoleModel::where('user_id', $checkIdentificationNo->id)->update($academic_stc_user_role_data);
 				}				
 				
+
+				DB::commit();
 				DB::select('call parent_to_child_account_structure('.$checkIdentificationNo->id.')');
 
 				$response = User::syncUser($insertData, $client_id); 
 				if ($response) {
 					User::where('id', $checkIdentificationNo->id)->update(['sync_to_parent' => 'y']);
-				}
-				
+				}				
 				return true;
+
+			} else {
+				DB::rollback();
+				return false;
+			}
+
 			} else {
 				return false;
 			}
@@ -418,6 +457,8 @@ class StudentController extends BaseController
 		if(!empty($data_set)){
 			if(isset($data_set['insertData']) && !empty($data_set['insertData'])){
 				
+				DB::beginTransaction();
+
 				$insertData = $data_set['insertData'];
 				$client_id = $insertData['client_id'];
 				$result = User::create($insertData);			
@@ -429,55 +470,61 @@ class StudentController extends BaseController
 				DB::table('adm_student')->insert(['system_generte_id'=>$system_generte_id,'user_id'=>$result->id]);
 				$insertId = $result->id;
 
-				/*Assign role*/
-				ModelHasRolesModel::insert(['role_id'=>$insertData['role'],'model_type'=>'App\User','model_id'=>$insertId]);
+				if(isset($data_set['program_student']) && !empty($data_set['program_student']) && !empty($data_set['program_student']['term_id']) && !empty($data_set['program_student']['program_id']) && !empty($data_set['program_student']['academic_struct_id']) ){
 
-				if(isset($data_set['program_student']) && !empty($data_set['program_student'])){
-					$program_student = $data_set['program_student'];
-					$program_student['user_id'] = $insertId;
-					$insertProgramId = ProgramStudentModel::insertGetId($program_student);
-				}
+				
 
-				$role_id = ModelHasRolesModel::where('model_id',$insertId)->first()->role_id;
-				DB::select("update users set role=".$role_id." where id=".$result->id);
+					/*Assign role*/
+					ModelHasRolesModel::insert(['role_id'=>$insertData['role'],'model_type'=>'App\User','model_id'=>$insertId]);
 
-				DB::select("update `users` JOIN roles on users.role = roles.id set users.last_login_role = roles.name where users.id = ".$result->id);
+					if(isset($data_set['program_student']) && !empty($data_set['program_student'])){
+						$program_student = $data_set['program_student'];
+						$program_student['user_id'] = $insertId;
+						$insertProgramId = ProgramStudentModel::insertGetId($program_student);
+					}
 
-				/*Insert into academic_structure_user_role*/
+					$role_id = ModelHasRolesModel::where('model_id',$insertId)->first()->role_id;
+					DB::select("update users set role=".$role_id." where id=".$result->id);
 
-				if(isset($data_set['academic_stc_user_role_data']) && !empty($data_set['academic_stc_user_role_data'])){
-					$academic_stc_user_role_data = $data_set['academic_stc_user_role_data'];
-					$academic_stc_user_role_data['user_id'] = $insertId;
-					$academic_stc_user_role_data['role_id'] = $role_id;					
+					DB::select("update `users` JOIN roles on users.role = roles.id set users.last_login_role = roles.name where users.id = ".$result->id);
 
-					$academic_stc_user_role = AcademicStructureUserRoleModel::create($academic_stc_user_role_data);
-					$academic_stc_user_role->save();
-					$academicStructureUserRoleId = $academic_stc_user_role->academic_structure_user_role_id;
-				}
+					/*Insert into academic_structure_user_role*/
 
-				if(isset($data_set['profile_data']) && !empty($data_set['profile_data'])){
-					$profile_data = $data_set['profile_data'];
-					$insProfile = DB::table('adm_sync_student_profile_data')->insertGetId($profile_data);
-				}	
-				DB::select('call parent_to_child_account_structure('.$insertId.')');
+					if(isset($data_set['academic_stc_user_role_data']) && !empty($data_set['academic_stc_user_role_data'])){
+						$academic_stc_user_role_data = $data_set['academic_stc_user_role_data'];
+						$academic_stc_user_role_data['user_id'] = $insertId;
+						$academic_stc_user_role_data['role_id'] = $role_id;					
 
-				//API call to sync user data to central domain start
-				$response = User::syncUser($insertData, $client_id); 
-				if ($response) {
-					User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
-				}
-				//API call to sync user data to central domain end
+						$academic_stc_user_role = AcademicStructureUserRoleModel::create($academic_stc_user_role_data);
+						$academic_stc_user_role->save();
+						$academicStructureUserRoleId = $academic_stc_user_role->academic_structure_user_role_id;
+					}
 
+					if(isset($data_set['profile_data']) && !empty($data_set['profile_data'])){
+						$profile_data = $data_set['profile_data'];
+						$insProfile = DB::table('adm_sync_student_profile_data')->insertGetId($profile_data);
+					}	
 
-				return true;
+					DB::commit();
+					DB::select('call parent_to_child_account_structure('.$insertId.')');
+
+					//API call to sync user data to central domain start
+					$response = User::syncUser($insertData, $client_id); 
+					if ($response) {
+						User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
+					}
+					//API call to sync user data to central domain end
+					return true;
+				} else {
+					DB::rollback();
+					return false;
+				}					
 			} else {
 				return false;
 			}
 		} else {
 			return false;
 		}
-		
-		return $data;
 	}
 
 
@@ -538,6 +585,10 @@ class StudentController extends BaseController
 						$state = DB::table('allstates')->where('name', trim($val->c13))->first();
 						$city = DB::table('cities')->where('name', trim($val->c14))->first();
 
+						$rcountry = DB::table('countries')->where('name', trim($val->c86))->first();
+						$rstate = DB::table('allstates')->where('name', trim($val->c87))->first();
+						$rcity = DB::table('cities')->where('name', trim($val->c88))->first();
+
 						$insertData['fname'] = $val->c1;
 						$insertData['mname'] = $val->c2;
 						$insertData['lname'] = $val->c3;
@@ -554,9 +605,9 @@ class StudentController extends BaseController
 						$insertData['city_id'] = isset($city) && !empty($city) ? $city->id : null;
 						$insertData['pin_code'] = $val->c15;
 						$insertData['raddress'] = $val->c11;
-						$insertData['rcountry_id'] = isset($country) && !empty($country) ? $country->country_id : null;
-						$insertData['rstate_id'] = isset($state) && !empty($state) ? $state->id : null;
-						$insertData['rcity_id'] = isset($city) && !empty($city) ? $city->id : null;
+						$insertData['rcountry_id'] = isset($rcountry) && !empty($rcountry) ? $rcountry->country_id : null;
+						$insertData['rstate_id'] = isset($rstate) && !empty($rstate) ? $rstate->id : null;
+						$insertData['rcity_id'] = isset($rcity) && !empty($rcity) ? $rcity->id : null;
 						$insertData['rpin_code'] =  $val->c15;
 						$insertData['password'] = Hash::make($val->c16);
 						$insertData['client_id'] = $lms_client_id;
@@ -600,21 +651,26 @@ class StudentController extends BaseController
 						$profile_data["religion_name"] = $val->c43;
 						$profile_data["blood_group"] = $val->c44;
 						$profile_data["domicle_state_name"] = $val->c45;
-						$profile_data["perm_address"] = $val->c46;
-						$profile_data["perm_country_name"] = $val->c47;
-						$profile_data["perm_state"] = $val->c48;
+						
+						$profile_data["perm_address"] = $val->c11;
+						$profile_data["perm_country_name"] = isset($country) && !empty($country) ? $country->name : null;
+						$profile_data["perm_state"] = isset($state) && !empty($state) ? $state->name : null;
 						$profile_data["perm_district"] = $val->c49;
 						$profile_data["perm_ps"] = $val->c50;
 						$profile_data["perm_po"] = $val->c51;
-						$profile_data["perm_pincode"] = $val->c52;
+						$profile_data["perm_pincode"] = $val->c15;
+
 						$profile_data["mail_as_permanent"] = $val->c53;
-						$profile_data["mail_address"] = $val->c54;
-						$profile_data["mail_country_name"] = $val->c55;
-						$profile_data["mail_state"] = $val->c56;
+
+						$profile_data["mail_address"] = $val->c85;
+						$profile_data["mail_country_name"] = isset($rcountry) && !empty($rcountry) ? $rcountry->name : null;
+						$profile_data["mail_state"] = isset($rstate) && !empty($rstate) ? $rstate->name : null;
 						$profile_data["mail_district"] = $val->c57;
 						$profile_data["mail_po"] = $val->c58;
 						$profile_data["mail_ps"] = $val->c59;
-						$profile_data["mail_pincode"] = $val->c60;
+						$profile_data["mail_pincode"] = $val->c89;
+
+
 						$profile_data["breakIn_studies"] = $val->c61;
 						$profile_data["breakIn_studies_reason"] = $val->c62;
 						$profile_data["makaut_registered"] = $val->c63;
@@ -668,17 +724,24 @@ class StudentController extends BaseController
 						if(isset($isExist) && !empty($isExist)){
 							// Update //
 							$update_student = $this->updateValidStudent($all_data_set);
+							if($update_student){
+								$update_id = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>Auth::User()->id,'is_active' => 'y']);
+							}
 						} else {
 							// Insert //
 							$create_student = $this->createValidStudent($all_data_set);
+							if($create_student){
+								$update_id = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>Auth::User()->id,'is_active' => 'y']);
+							}
+
 						}
 					}
 
-					$update_id = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>Auth::User()->id,'is_active' => 'y']);
+					//$update_id = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>Auth::User()->id,'is_active' => 'y']);
 
 					//DB::commit();
 					Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=> 'all '.ucfirst($slug).' List']));
-          return back();
+          return redirect()->route('development_mode.api_configuration');
 				}
 				else
 				{
