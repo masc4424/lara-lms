@@ -5,6 +5,7 @@ use Illuminate\Support\Str;
 use Validator;
 use Auth;
 use DB;
+use Session;
 use Carbon\Carbon;
 use App\User;
 use App\common\Utils;
@@ -26,6 +27,7 @@ use App\CourseStudentModel;
 use App\ProgramStudentModel;
 use App\ExaminationScheduleApplication;
 use App\ApplicationSendAlert;
+use App\Models\ActivityLog;
 
 class ExamEnrollmentController extends Controller
 {
@@ -58,7 +60,7 @@ class ExamEnrollmentController extends Controller
                         ->join('adm_tran_examination_schedule_details as esd','esd.examination_schedule_id','=','esa.examination_schedule_id')
                         ->join('adm_tran_examination_schedule as es','es.examination_schedule_id','=','esd.examination_schedule_id')
                         ->leftJoin('adm_tran_send_application_alert as sa','sa.examination_schedule_application_id','=','esa.examination_schedule_application_id')
-                        ->join('users as u','u.id','=','esa.student_id')
+                        ->leftJoin('users as u','u.id','=','esa.student_id')
                         //->groupBy('adm_tran_examination_schedule_applicnt_course.mst_courses_id')
                         ->groupBy('esa.examination_schedule_application_id')
                         ->where('es.term_id','=', $term_id)
@@ -109,7 +111,7 @@ class ExamEnrollmentController extends Controller
                         ->addColumn('email', fn($row) => $row['email'])
                         ->addColumn('phone', fn($row) => $row['phone'])
                         ->addColumn('status', function ($row) {
-                            if (!empty($row['alert_id'])) {
+                            if (!empty($row['alert_id']) && strtolower($row['status']) === 'p') {
                                 return '<span class="badge bg-label-secondary">Alert Sent</span>';
                             }
                         
@@ -131,16 +133,16 @@ class ExamEnrollmentController extends Controller
                         
                             return '<span class="badge bg-label-' . $badgeClass . '">' . $statusName . '</span>';
                         })
+                        
                                          
                         ->addColumn('actions', function ($row) use ($examination_schedule_id) {
                             $btn = '<div class="btn-group" role="group">';
                         
-                            if (!empty($row['alert_id'])) {
+                            if (!empty($row['alert_id']) && strtolower($row['status']) === 'p') {
                                 $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-primary disabled">
                                     Alert Sent
                                 </a>';
-                            } 
-                            else {
+                            } else {
                                 switch (strtolower($row['status'])) {
                                     case 'sa':
                                         $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-primary individual-approve-btn" data-id="' . $row['id'] . '">Approve</a>';
@@ -170,7 +172,7 @@ class ExamEnrollmentController extends Controller
                         
                             $btn .= '</div>';
                             return $btn;
-                        })
+                        })                        
                         
                     
                         ->rawColumns(['checkbox', 'name', 'status', 'actions'])
@@ -196,6 +198,9 @@ class ExamEnrollmentController extends Controller
 
     public function student_details(Request $request)
     {
+        if (url()->previous() !== url()->current()) {
+            session(['back_url' => url()->previous()]);
+        }
         $examination_schedule_id = $request->examination_schedule_id;
         $student_id = $request->student_id;
         $user = User::leftJoin('allcountry as conloc','conloc.id','users.country_id')
@@ -244,6 +249,8 @@ class ExamEnrollmentController extends Controller
         $this->data['count'] = $courses->count();
         $this->data['courses'] = $courses;
         $this->data['user'] = $user;
+        $this->data['student_id'] = $student_id;
+        $this->data['examination_schedule_id'] = $examination_schedule_id;
         $this->data['profile_leftbar'] = view(theme_admin.'.exam_enrollment.user_profile_leftbar', $this->data)->render();
         return view(theme_admin . '.exam_enrollment.student_details', $this->data);     
     }
@@ -254,7 +261,6 @@ class ExamEnrollmentController extends Controller
         $examination_schedule_id = $request->input('examination_schedule_id');
         $mst_courses_ids = $request->input('mst_courses_ids', []);
 
-        //dd($student_id , $examination_schedule_id , $mst_courses_ids);
 
         if (empty($mst_courses_ids)) {
             return back()->with('error', 'Please select at least one course.');
@@ -296,7 +302,7 @@ class ExamEnrollmentController extends Controller
 
             DB::commit();
             return redirect()
-                ->route('exam-enrollment.student_details', ['examination_schedule_id' => $examination_schedule_id, 'student_id'=> $student_id])
+                ->back()
                 ->with('success', 'Courses selected successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
@@ -482,6 +488,97 @@ class ExamEnrollmentController extends Controller
                 'success' => false,
                 'message' => 'Error: ' . $e->getMessage()
             ], 500);
+        }
+    }
+
+    public function delete(Request $request, $application_id)
+    {
+        if($request->isMethod('post'))
+        {
+            DB::beginTransaction();
+            try {
+                $examination_schedule_applicnt_course_id = $request->input('examination_schedule_applicnt_course_id');
+                
+                // Add validation to check if ID exists
+                if (!$examination_schedule_applicnt_course_id) {
+                    throw new \Exception('Missing examination_schedule_applicnt_course_id parameter');
+                }
+                
+                // Check if record exists before deleting
+                $record = DB::table('adm_tran_examination_schedule_applicnt_course')
+                    ->where('examination_schedule_applicnt_course_id', $examination_schedule_applicnt_course_id)
+                    ->first();
+                    
+                if (!$record) {
+                    throw new \Exception('Course record not found with ID: ' . $examination_schedule_applicnt_course_id);
+                }
+                
+                $is_delete = DB::table('adm_tran_examination_schedule_applicnt_course')
+                    ->where('examination_schedule_applicnt_course_id', $examination_schedule_applicnt_course_id)
+                    ->delete();
+                    
+                if($is_delete)
+                {
+                    ActivityLog::create_activity_log('delete', 'ExamCourse', $examination_schedule_applicnt_course_id);
+                    DB::commit();
+                        
+                    if($request->ajax())
+                    {
+                        return response()->json([
+                            'success' => trans('flash.Deleted', ['module' => 'Course from Exam']),
+                            'success_details' => trans('flash.DeletedSuccessfully', ['title' => 'Course ID ' . $examination_schedule_applicnt_course_id])
+                        ]);
+                    }
+                    else
+                    {
+                        Session::flash('success', trans('flash.DeletedSuccessfully'));
+                        return redirect()->back();
+                    }
+                }
+                else
+                {
+                    DB::rollback();
+                    throw new \Exception('Delete operation returned false - no rows affected');
+                }
+                    
+            }
+            catch(\Throwable $e){
+                DB::rollback();
+                
+                // Log the detailed error
+                \Log::error('Error deleting course from exam: ' . $e->getMessage());
+                \Log::error('Stack trace: ' . $e->getTraceAsString());
+                \Log::error('Request data: ' . json_encode($request->all()));
+                
+                if($request->ajax())
+                {
+                    return response()->json([
+                        'error' => $errorMessage,
+                        'debug_info' => config('app.debug') ? [
+                            'file' => $e->getFile(),
+                            'line' => $e->getLine(),
+                            'trace' => $e->getTraceAsString()
+                        ] : null
+                    ]);
+                }
+                else
+                {
+                    Session::flash('error', $errorMessage);
+                    return back();
+                }
+            }
+        }
+        else
+        {
+            if($request->ajax())
+            {
+                return response()->json(['error' => trans('flash.DeletedError')]);
+            }
+            else
+            {
+                Session::flash('error', trans('flash.DeletedError'));
+                return redirect()->back();
+            }
         }
     }
     

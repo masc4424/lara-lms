@@ -54,7 +54,9 @@ class ExaminationEvaluationController extends Controller
                   `frqp`.`exam_schedule_foil_id` = `adm_tran_exam_schedule_foil`.`exam_schedule_foil_id`
               JOIN adm_tran_exam_schedule_student as ess ON ess.registration_no = frqp.registration_no and es.examination_schedule_id = ess.examination_schedule_id 
               LEFT JOIN adm_tran_assign_exam_student as aes on aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id and aes.attendence_status ="p"
-              JOIN courses as c on c.id = esd.courses_id 
+              JOIN courses AS c
+              ON c.mst_courses_id = esd.mst_courses_id and c.term_id = es.term_id
+
               JOIN adm_tran_venue as v on v.venue_id = adm_tran_exam_schedule_foil.venue_id
               WHERE `es`.`client_id` = '.Auth::user()->client_id.'
               GROUP by adm_tran_exam_schedule_foil.exam_schedule_foil_id';
