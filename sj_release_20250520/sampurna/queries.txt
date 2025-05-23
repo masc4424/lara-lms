@@ -1,0 +1,6 @@
+ALTER TABLE `adm_tran_examination_schedule_details` CHANGE `courses_id` `mst_courses_id` INT(11) NOT NULL;
+
+ALTER TABLE `adm_tran_examination_schedule_applicnt_course` CHANGE `courses_id` `mst_courses_id` INT(11) NOT NULL;
+
+ALTER TABLE `adm_tran_examination_schedule_applicnt_course` ADD `university_program_id` INT(11 ) NOT NULL AFTER `mst_courses_id`, ADD `program_id` INT(11) NOT NULL AFTER `university_program_id`;
+
