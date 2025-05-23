@@ -51,9 +51,9 @@ class ExaminationModel extends Model
                           ->leftjoin('adm_trn_term as t', 't.term_id', 'c.term_id')
                           ->leftJoin('adm_mst_university_program_course as pc','pc.mst_courses_id', 'c.mst_courses_id')
                           ->leftJoin('adm_mst_university_program as up', 'up.university_program_id','pc.university_program_id')
+
                           
                           ->leftJoin('adm_tran_course_content as cc','cc.media_content','exm.examination_id')
-
                           ->leftJoin('adm_tran_course_structure_content_session AS cscs','cscs.course_content_id','cc.course_content_id')
 
                           // ->leftjoin('adm_mst_examination_lesson_plan as elp', function($join) use($exam_id) {
