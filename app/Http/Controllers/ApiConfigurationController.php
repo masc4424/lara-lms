@@ -23,6 +23,7 @@ use App\ProgramStudentModel;
 use App\Terms;
 use App\SessionModel;
 use App\CourseStudentModel;
+use App\MstCourse;
 
 use App\AcademicGroupModel;
 use App\CourseTemplateHeaderModel;
@@ -69,6 +70,8 @@ use App\UniversityProgramModel;
 use App\AwardModel;
 use App\DegreeTypeModel;
 use App\SectionModel;
+use App\RoutineCategory;
+use App\Models\VenueModel;
 
 use App\CommonModel;
 use App\CourseCriteriaModel;
@@ -1997,7 +2000,7 @@ class ApiConfigurationController extends Controller
         return view(theme_admin.'.api_configuration.form_question',$this->data);
       }
   }
-  public function edit_holiday(Request $request ,$id )
+  public function edit_routine(Request $request ,$id )
   {
     if($request->isMethod('post')) {
         $user = Bulkimportdetail::where('api_import_details_id', $id)->first();
@@ -2049,34 +2052,73 @@ class ApiConfigurationController extends Controller
       } 
       else 
       {
-        $this->data['term_list'] = Terms::getClientTerms('client_id',Auth::User()->client_id);
-       
-        $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
-        ->select('*')
-        ->where('atbid.api_import_details_id',$id)
-        ->first();
+        $this->data['row'] = DB::table('adm_tran_api_import_details as aid')
+                               ->leftJoin('adm_mst_program as p',function($join){
+                                  $join->on('p.erp_id','aid.c9')
+                                  ->where('p.is_active','y')
+                                  ->where('p.client_id',Auth::user()->client_id);
+                                })
+                                ->leftJoin('adm_mst_courses as mc',function($join){
+                                  $join->on('mc.erp_id','aid.c2')
+                                  ->where('mc.client_id',Auth::user()->client_id);
+                                })
+                                ->leftJoin('courses as c',function($join){
+                                  $join->on('c.mst_courses_id','mc.mst_courses_id')
+                                  ->where('c.client_id',Auth::user()->client_id);
+                                })
+                               ->where('aid.api_import_details_id',$id)->first(['aid.*','p.name as semester_name','c.title as course_name']);
+        //dd($this->data['row']);
+        $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header')->where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+        $this->data['programs'] = ProgramModel::getClientProgram();
+        $this->data['term_list'] = Terms::getClientTerms();
+        $this->data['courses'] = Course::getClientCourse();
+        $this->data['sections'] = SectionModel::getClientSection();
+        $this->data['users'] = User::getUser(Auth::User()->client_id);
+        $this->data['categories'] = RoutineCategory::where('client_id', Auth::user()->client_id)->whereNotNull('erp_id')->get();
+        $startDate = Carbon::createFromFormat('d-m-Y',$this->data['row']->c4)->format('Y-m-d');
+        $endDate = Carbon::createFromFormat('d-m-Y',$this->data['row']->c5)->format('Y-m-d');
+        $courseId = MstCourse::getCourseIdByErpId($this->data['row']->c2,Auth::user()->client_id);
+        if(!empty($this->data['row']->c1)) {
+          $termErpId = $this->data['row']->c1;
+        } else {
+          $termQuery = Course::join('adm_trn_term as t',function($join) use($startDate,$endDate){
+                              $join->on('t.term_id','courses.term_id')
+                                  ->on('t.client_id','courses.client_id')
+                                  ->whereDate('t.start_date', '<=', $startDate)
+                                  ->whereDate('t.end_date', '>=', $endDate);
+                              })
+                            ->where('courses.mst_courses_id',$courseId)
+                            ->where('courses.client_id',Auth::user()->client_id);
+          if($termQuery->exists()) {
+            $termQuery = $termQuery->first(['t.erp_id']);
+            $termErpId = $termQuery->erp_id;
+          } else {
+            $termErpId = '-1';
+          }
+        }
+        $this->data['term_erp_id'] = $termErpId;
+        $this->data['weekdays'] = [
+          'sun' => $this->data['row']->c14,
+          'mon' => $this->data['row']->c15,
+          'tue' => $this->data['row']->c16,
+          'wed' => $this->data['row']->c17,
+          'thu' => $this->data['row']->c18,
+          'fri' => $this->data['row']->c19,
+          'sat' => $this->data['row']->c20
+        ];
+        $this->data['sections'] = [];
+        for($i=21; $i<=46; $i++) {
+          $field = 'c'.$i;
+          if($this->data['row']->$field) {
+            $this->data['sections'][] = $this->data['row']->$field;
+          }
+        }
 
-        $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
-        ->select('*')
-        ->where('header.api_import_header_id',$this->data['row']->api_import_header_id)
-        ->first();
-       
-
-         $holy_day_type = DB::table('adm_mst_holy_day_type as t1')
-        ->select('t1.name')
-        ->where('t1.client_id',Auth::User()->client_id)
-        ->where('t1.is_active','y')
-        ->get();
-
-        $this->data['holy_day_type'] = $holy_day_type;
-
-
-        $this->data['title'] = $this->data['row']->c1;
-        $this->data['parent_title'] = __('adminstaticword.Holiday');
+        $this->data['venues'] = VenueModel::where('client_id',Auth::User()->client_id)->get();
+        $this->data['title'] = 'Update Routine';
+        $this->data['parent_title'] = __('adminstaticword.Routine');
         $this->data['route_list'] = route('development_mode.api_configuration');
-        $this->data['is_student'] = false;
-        $this->data['required_role'] = false;
-        return view(theme_admin.'.api_configuration.form_holiday',$this->data);
+        return view(theme_admin.'.api_configuration.form_routine',$this->data);
       }
   }
 
@@ -2663,305 +2705,119 @@ class ApiConfigurationController extends Controller
   }
   public function showimportlogdata(Request $request,$slug, $id)
   {
-    
     if($request->ajax()) 
-    {
-        
+    { 
       try 
       {
-      
-
-        if($slug== 'course_master' || $slug == 'active_course' || $slug=='holiday' || $slug=='question' || $slug=='program' || $slug=='exam_attendance_upload' || $slug=='schedule_student' || $slug=='exam_attendance_upload' || $slug=='course_student' || $slug=='student_register' || $slug=='course_criteria' || $slug=='student_profile_data')
-        {
-          $rs = DB::table('adm_tran_bulk_import_details as t1')
-          ->join("adm_tran_bulk_import_header as t2",'t2.api_import_header_id','=','t1.api_import_header_id')
-          ->leftJoin('adm_trn_bulk_import_validation_ind_status as t3',function($join ) use ($slug) {
-            $join->on('t1.api_import_details_id','t3.api_import_details_id')
-            ->where('t3.status','y');
-          })
-          ->leftjoin("adm_trn_bulk_import_validation as biv",'biv.fieldvalidation_id','=','t3.fieldvalidation_id')
-          ->leftjoin("adm_mst_bulk_import_validation_rule as bivr",'bivr.rule_id','=','biv.rule_id')
-
-          ->select('t1.api_import_details_id','t1.c1','t1.c2','t1.c3','t1.c4','t1.c5','t1.c6','t1.c7','t1.c8','t1.c10',DB::raw("count(t3.api_import_details_id) as cntstatus"),'t2.module_name as slug',DB::raw("GROUP_CONCAT(bivr.err_msg, ' | ',biv.field_name) AS rule_name"))       
-          ->where('t2.module_name',$slug)
-          ->where('t1.api_import_header_id',$id)
-          ->where('t1.is_active','n')
-          
-          ->groupBy('t1.api_import_details_id')
-          ->get();
-
-          return DataTables::of($rs)
-          
-          ->addColumn('errors', function($row){
-         
-            if($row->cntstatus < 1)
-            {
-              return '<span class="badge bg-success rounded-pill badge-notifications" style="display: inline-block;width: 20px;height: 20px;
-              line-height: 18px;">'.$row->cntstatus.'</span>';
-            }
-            else
-            {
-              $field_name = $this->BulkImportConfigurationArray($row->slug);
-              //dd($return_config_array);
-              $error = '<ul class="bulk-errors-show">';
-              if(isset($row->rule_name))
-              {
-                $rule = explode(',',$row->rule_name);
-                $total_count = count($rule);
-
-                $selected_field = null;
-                
-                foreach($rule as $key => $val)
-                {
-                  $key ++;
-
-                  $new_val = explode('|',$val);
-
-             /*     
-                  $field_name_key = $new_val[1];
-
-
-                  foreach ($field_name as $key_new => $value) {
-                    
-                      if ($key_new === trim($field_name_key)) {
-                          $selected_field = $value;
-                          break; // Exit the loop once the key is found
-                      }
-                  }
-                  
-                  if ($selected_field !== null) {
-                      $selected_field = $selected_field;
-                  } else {
-                      $selected_field = '';
-                  }
-
-                  $error .=  '<li>'. $key . ') ' . ucfirst(strtolower($selected_field)) . ' ' . $new_val[0] .'.</li>';
-
-                  */
-
-                  if(isset($field_name[trim($new_val[1])]))
-                  {
-                    $error .=  '<li>'. $key . ') ' . ucfirst(strtolower($field_name[trim($new_val[1])])) . ' ' . $new_val[0] .'.</li>';
-                  }
-                }
-              }
-              $error .= '</ul>';
-              return '<span class="badge bg-danger rounded-pill badge-notifications"  style="display: inline-block;width: 20px;height: 20px;
-              line-height: 18px;" id="dropdownLabelOne'.$row->api_import_details_id.'"
-                                data-bs-toggle="dropdown"
-                                aria-haspopup="true"
-                                aria-expanded="false" title="Click on the button">'.$row->cntstatus.'</span>
-
-                                <div  style="z-index: 10000;" class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownLabelOne'.$row->api_import_details_id.'">'.$error.'
-                                </div>
-
-                                ';
-            }
-         
-          })
-
-          ->addColumn('action', function($row){
-
-            $btn = '<div class="d-inline-block">
-                      <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                   
-                    </div>';
-                  
-            
-            if($row->slug == 'program')
-            {
-              $btn.= '<a href="'.route('development_mode.editProgram', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-            }
-
-            else if($row->slug == 'course_master')
-            {
-              $btn.= '<a href="'.route('development_mode.edit_course_master', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-            }
-
-            else if($row->slug == 'active_course')
-            {
-              $btn.= '<a href="'.route('development_mode.edit_active_course', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-            }
-            else if($row->slug == 'question')
-            {
-              $btn.= '<a href="'.route('development_mode.edit_question', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-            }
-            else if($row->slug == 'holiday')
-            {
-              $btn.= '<a href="'.route('development_mode.edit_holiday', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-            }
-            else if($row->slug == 'exam_attendance_upload')
-            {
-              $btn.= '<a href="'.route('development_mode.edit_exam_attendance_upload', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-            }
-            else if($row->slug == 'schedule_student')
-            {
-              $btn.= '<a href="'.route('development_mode.edit_schedule_student', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-            }
-            elseif($row->slug == 'course_student')
-            {
-              $btn.= '<a href="'.route('development_mode.edit_course_student', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-            }
-            elseif($row->slug == 'student_register')
-            {
-              $btn.= '<a href="'.route('development_mode.edit_student_register', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-            }
-            elseif($row->slug == 'course_criteria')
-            {
-              $btn.= '<a href="'.route('development_mode.edit_course_criteria', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-            }
-            elseif($row->slug == 'student_profile_image')
-            {
-              $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("development_mode.edit_student_profile_image", $row->api_import_details_id).'" data-title="'.__('adminstaticword.ShowFilesstudent_profile_image').'"><i class="text-primary ti ti-pencil"></i></a>';
-            }
-            else
-            {
-              $btn.= '<a href="'.route('development_mode.edit_course_master', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-            }
-            
-            
-              return $btn;
-          })
-          ->rawColumns(['errors','action'])
-          ->make(true); 
-
-
-        }
-
-        else
-        {
-
-          
-          $rs = DB::table('adm_tran_api_import_details as t1')
+        $rs = DB::table('adm_tran_api_import_details as t1')
           ->join("adm_tran_api_import_header as t2",'t2.api_import_header_id','=','t1.api_import_header_id')
           ->leftJoin('adm_trn_api_import_validation_ind_status as t3',function($join ) use ($slug) {
             $join->on('t1.api_import_details_id','t3.api_import_details_id')
             ->where('t3.status','y');
-          }) 
-
-
+          })
           ->leftjoin("adm_trn_bulk_import_validation as biv",'biv.fieldvalidation_id','=','t3.fieldvalidation_id')
           ->leftjoin("adm_mst_bulk_import_validation_rule as bivr",'bivr.rule_id','=','biv.rule_id')
-
-
-
-          ->select('t1.api_import_details_id',DB::raw("CONCAT(COALESCE(t1.c1,' '),' ',COALESCE(t1.c2,' '),' ',COALESCE(t1.c3,'')) as userName,count(t3.api_import_details_id) as cntstatus"),'t1.c5','t1.c6','t1.c7','t1.c8','t1.c4','t2.module_name as slug',DB::raw("GROUP_CONCAT(bivr.err_msg, ' | ',biv.field_name) AS rule_name"))       
+          ->select('t1.api_import_details_id',DB::raw("CONCAT(COALESCE(t1.c1,' '),' ',COALESCE(t1.c2,' '),' ',COALESCE(t1.c3,'')) as userName,count(t3.api_import_details_id) as cntstatus"),'t1.c5','t1.c6','t1.c7','t1.c8','t1.c4','t1.c3','t1.c10','t2.module_name as slug',DB::raw("GROUP_CONCAT(bivr.err_msg, ' | ',biv.field_name) AS rule_name"))       
           ->where('t2.module_name',$slug)
           ->where('t1.api_import_header_id',$id)
           ->where('t1.is_active','n')
-          
           ->groupBy('t1.api_import_details_id')
           ->get();
-
-          // dd($rs);
-
-
           return DataTables::of($rs)
-          
-          ->addColumn('errors', function($row){
-         
-            if($row->cntstatus < 1)
-            {
-              return '<span class="badge bg-success rounded-pill badge-notifications" style="display: inline-block;width: 20px;height: 20px;
-              line-height: 18px;">'.$row->cntstatus.'</span>';
-            }
-            else
-            {
-              $field_name = $this->BulkImportConfigurationArray($row->slug);
-           
-              $error = '<ul class="bulk-errors-show">';
-              if(isset($row->rule_name))
+            ->addColumn('errors', function($row) {
+              if($row->cntstatus < 1)
               {
-                $rule = explode(',',$row->rule_name);
-                $total_count = count($rule);
-
-                $selected_field = null;
-                
-                foreach($rule as $key => $val)
-                {
-                  $key ++;
-
-                  $new_val = explode('|',$val);
-                  
-                  /*
-
-                  $field_name_key = $new_val[1];
-
-
-                  foreach ($field_name as $key_new => $value) {
-                    
-                      if ($key_new === trim($field_name_key)) {
-                          $selected_field = $value;
-                          break; // Exit the loop once the key is found
-                      }
-                  }
-                  
-                  if ($selected_field !== null) {
-                      $selected_field = $selected_field;
-                  } else {
-                      $selected_field = '';
-                  }
-                  */
-
-                  if(isset($field_name[trim($new_val[1])]))
-                  {
-                    $error .=  '<li>'. $key . ') ' . ucfirst(strtolower($field_name[trim($new_val[1])])) . ' ' . $new_val[0] .'.</li>';
-                  }
-
-                  
-                }
+                return '<span class="badge bg-success rounded-pill badge-notifications" style="display: inline-block;width: 20px;height: 20px;
+                line-height: 18px;">'.$row->cntstatus.'</span>';
               }
-              $error .= '</ul>';
-              return '<span class="badge bg-danger rounded-pill badge-notifications"  style="display: inline-block;width: 20px;height: 20px;
-              line-height: 18px;" id="dropdownLabelOne'.$row->api_import_details_id.'"
-              data-bs-toggle="dropdown"
-              aria-haspopup="true"
-              aria-expanded="false" title="Click on the button">'.$row->cntstatus.'</span>
+              else
+              {
+                $field_name = $this->BulkImportConfigurationArray($row->slug);
+            
+                $error = '<ul class="bulk-errors-show">';
+                if(isset($row->rule_name))
+                {
+                  $rule = explode(',',$row->rule_name);
+                  $total_count = count($rule);
 
-              <div  style="z-index: 10000;" class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownLabelOne'.$row->api_import_details_id.'">'.$error.'
-              </div>
-
-              ';
-            }
-         
-          })
-
-          ->addColumn('action', function($row){
-
-            $btn = '<div class="d-inline-block">
-                      <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                   
-                    </div>';
+                  $selected_field = null;
                   
-            if($row->slug == 'staff')
-            {
-              $btn.= '<a href="'.route('development_mode.editStaff', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-            }
-            elseif($row->slug == 'teacher')
-            {
-              $btn.= '<a href="'.route('development_mode.editTeacher', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-            }
-            elseif($row->slug == 'student_api')
-            {
-              $btn.= '<a href="'.route('development_mode.editStudent', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-            }
-            elseif($row->slug == 'program')
-            {
-              $btn.= '<a href="'.route('development_mode.editProgram', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-            }
+                  foreach($rule as $key => $val)
+                  {
+                    $key ++;
 
-            
-            
+                    $new_val = explode('|',$val);
+                    
+                    /*
+
+                    $field_name_key = $new_val[1];
+
+
+                    foreach ($field_name as $key_new => $value) {
+                      
+                        if ($key_new === trim($field_name_key)) {
+                            $selected_field = $value;
+                            break; // Exit the loop once the key is found
+                        }
+                    }
+                    
+                    if ($selected_field !== null) {
+                        $selected_field = $selected_field;
+                    } else {
+                        $selected_field = '';
+                    }
+                    */
+
+                    if(isset($field_name[trim($new_val[1])]))
+                    {
+                      $error .=  '<li>'. $key . ') ' . ucfirst(strtolower($field_name[trim($new_val[1])])) . ' ' . $new_val[0] .'.</li>';
+                    }
+
+                    
+                  }
+                }
+                $error .= '</ul>';
+                return '<span class="badge bg-danger rounded-pill badge-notifications"  style="display: inline-block;width: 20px;height: 20px;
+                line-height: 18px;" id="dropdownLabelOne'.$row->api_import_details_id.'"
+                data-bs-toggle="dropdown"
+                aria-haspopup="true"
+                aria-expanded="false" title="Click on the button">'.$row->cntstatus.'</span>
+
+                <div  style="z-index: 10000;" class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownLabelOne'.$row->api_import_details_id.'">'.$error.'
+                </div>
+
+                ';
+              }
+            })
+            ->addColumn('action', function($row) {
+              $btn = '<div class="d-inline-block">
+                        <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                      </div>';
+                  
+              if($row->slug == 'staff')
+              {
+                $btn.= '<a href="'.route('development_mode.editStaff', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              }
+              elseif($row->slug == 'teacher')
+              {
+                $btn.= '<a href="'.route('development_mode.editTeacher', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              }
+              elseif($row->slug == 'student_api')
+              {
+                $btn.= '<a href="'.route('development_mode.editStudent', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              }
+              elseif($row->slug == 'program')
+              {
+                $btn.= '<a href="'.route('development_mode.editProgram', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              }
+              elseif($row->slug == 'routine')
+              {
+                $btn.= '<a href="'.route('development_mode.editRoutine', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              }
               return $btn;
           })
           ->rawColumns(['errors','action'])
           ->make(true); 
-
-        }
-          
-          
-
-
       }
       catch(Exception $e)
       {
@@ -2969,9 +2825,7 @@ class ApiConfigurationController extends Controller
       }   
     }
     else
-    {
-
-      
+    { 
       $this->data['title'] = ucfirst($slug);
       $this->data['route_list'] = route('development_mode.showimportlogdata',[$slug,$id]);
       $this->data['bulk_action_url'] = route('development_mode.api_configuration');
@@ -3024,6 +2878,10 @@ class ApiConfigurationController extends Controller
       elseif($slug=='student_profile_data')
       {
         return view(theme_admin.'.api_configuration.uploaded_data_log_student_profile_data',$this->data);
+      }
+      elseif($slug=='routine')
+      {
+        return view(theme_admin.'.api_configuration.uploaded_api_data_log_routine',$this->data);
       }
       else
       {
