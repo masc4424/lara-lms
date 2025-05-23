@@ -616,3 +616,12 @@ AFTER routine_lesson_plan_session_id;
 
 
 ALTER TABLE `adm_tran_student_examination` CHANGE `desc_ans1` `desc_ans1` TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL, CHANGE `desc_ans2` `desc_ans2` TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL, CHANGE `doc_ans1` `doc_ans1` TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL, CHANGE `doc_ans2` `doc_ans2` TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL, CHANGE `student_remark` `student_remark` TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL, CHANGE `teacher_remark` `teacher_remark` TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL;
+
+
+
+ALTER TABLE `adm_tran_examination_schedule_details` CHANGE `courses_id` `mst_courses_id` INT(11) NOT NULL;
+
+ALTER TABLE `adm_tran_examination_schedule_applicnt_course` CHANGE `courses_id` `mst_courses_id` INT(11) NOT NULL;
+
+ALTER TABLE `adm_tran_examination_schedule_applicnt_course` ADD `university_program_id` INT(11 ) NOT NULL AFTER `mst_courses_id`, ADD `program_id` INT(11) NOT NULL AFTER `university_program_id`;
+
