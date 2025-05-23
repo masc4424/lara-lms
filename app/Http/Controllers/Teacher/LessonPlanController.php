@@ -2026,13 +2026,13 @@ class LessonPlanController extends Controller
           $created_by = Auth::User()->id;
           $exam_course_exam = DB::select('call cour_exam_examascontain('.$examination_id.','.$cid.','.$lid.','.Auth::User()->id.')');*/ 
 
-          $updateDate = DB::table('adm_tran_examination as ate')
-            ->join('adm_mst_examination_configuration as amec', 'ate.exam_configuration_id', '=', 'amec.examination_configuration_id')
-            ->where('ate.examination_id', $examination_id)
-            ->update([
-                'ate.start_time' => DB::raw('amec.publish_date'),
-                'ate.end_at' => DB::raw('amec.end_date')
-            ]); 
+          // $updateDate = DB::table('adm_tran_examination as ate')
+          //   ->join('adm_mst_examination_configuration as amec', 'ate.exam_configuration_id', '=', 'amec.examination_configuration_id')
+          //   ->where('ate.examination_id', $examination_id)
+          //   ->update([
+          //       'ate.start_time' => DB::raw('amec.publish_date'),
+          //       'ate.end_at' => DB::raw('amec.end_date')
+          //   ]); 
                
 
           DB::commit();
@@ -2542,9 +2542,6 @@ class LessonPlanController extends Controller
   	}   
   }
 
-
-
-
   public function createPOPQuiz(Request $request, $tlpc_id, $lesson_plan_id)
   {
     
@@ -2622,5 +2619,10 @@ class LessonPlanController extends Controller
   
   }
 
-  
+  public function getCoDesc(Request $request)
+  {
+    $formHtml = view(view_teacher . '.lesson_plan.co')->render();
+    return \Response::json(['html' => $formHtml, 'action' => route('ajax.getCoDesc')]);
+  }
+
 }

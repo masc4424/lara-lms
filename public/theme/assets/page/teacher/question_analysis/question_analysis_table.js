@@ -282,7 +282,7 @@ function calculateTruncationByWidth(columnWidth) {
   const maxChars = Math.floor(usableWidth / avgCharWidth);
   
   // Set minimum and maximum limits
-  return Math.max(10, Math.min(maxChars, 200));
+  return Math.max(3, Math.min(maxChars, 200));
 }
 
 // Function to get actual column width
@@ -339,7 +339,7 @@ $(function () {
           { data: 'sr_no', width: '5%' },
           {
             data: null, 
-            width: '90%', // or whatever width you prefer
+            width: '90%',
             render: function(data, type, row, meta) {
               // For export, return the full question text without HTML
               if (type === 'export') {
@@ -348,40 +348,39 @@ $(function () {
               
               // Get the actual column width dynamically
               let columnWidth = 300; // default fallback
+              let truncateLength = 37; // default truncate length
               
-              // Try to get actual column width (this works after table is rendered)
+              // Try to get actual column width
               try {
                 if (meta.settings && meta.settings.nTable) {
                   const tableId = meta.settings.nTable.id;
                   columnWidth = getColumnWidth(tableId, meta.col);
+                  
+                  // Only recalculate if we got a meaningful width
+                  if (columnWidth > 100) {
+                    truncateLength = calculateTruncationByWidth(columnWidth);
+                    console.log('Using calculated truncate length:', truncateLength, 'for width:', columnWidth);
+                  } else {
+                    console.log('Using default truncate length, width too small:', columnWidth);
+                  }
                 }
               } catch (e) {
-                console.log('Using default column width');
+                console.log('Using default column width and truncate length');
               }
-              
-              // Calculate dynamic truncation length
-              const truncateLength = calculateTruncationByWidth(columnWidth);
-              console.log('Column width:', columnWidth, 'Truncate length:', truncateLength);
               
               // For display, show truncated version with additional info
               const truncatedQuestion = row.question.length > truncateLength ? 
                 row.question.substring(0, truncateLength) + '...' : 
                 row.question;
               
-              // Debug - check what format co_descriptions is in
-              console.log('Row co_descriptions:', row.co_descriptions);
-              
               // Handle co_descriptions properly based on its format
               let coDescriptionsJson = '[]';
               
               try {
                 if (row.co_descriptions) {
-                  // If co_descriptions is already a string, use it directly
                   if (typeof row.co_descriptions === 'string') {
                     coDescriptionsJson = row.co_descriptions;
-                  }
-                  // If co_descriptions is an array or object, stringify it
-                  else if (typeof row.co_descriptions === 'object') {
+                  } else if (typeof row.co_descriptions === 'object') {
                     coDescriptionsJson = JSON.stringify(row.co_descriptions);
                   }
                 }
@@ -558,6 +557,37 @@ $(function () {
           setTimeout(function() {
             applyDTChartStyles();
           }, 100);
+          
+          // Force recalculation of truncation after table is fully rendered
+          setTimeout(() => {
+            const table = $(dt_ajax_table).DataTable();
+            
+            // Get all question cells and recalculate truncation
+            table.rows().every(function() {
+              const rowNode = this.node();
+              const questionCell = $(rowNode).find('.question-cell');
+              
+              if (questionCell.length) {
+                const originalQuestion = questionCell.attr('data-ques');
+                if (originalQuestion) {
+                  // Get current column width
+                  const columnWidth = getColumnWidth('individualQuesReport', 1);
+                  const newTruncateLength = calculateTruncationByWidth(columnWidth);
+                  
+                  console.log('Recalculating for row - Width:', columnWidth, 'New truncate:', newTruncateLength);
+                  
+                  // Update the truncated text
+                  const newTruncatedQuestion = originalQuestion.length > newTruncateLength ? 
+                    originalQuestion.substring(0, newTruncateLength) + '...' : 
+                    originalQuestion;
+                  
+                  // Update only the question text, keep the metadata div
+                  const metadataDiv = questionCell.find('div').prop('outerHTML') || '';
+                  questionCell.html(newTruncatedQuestion + metadataDiv);
+                }
+              }
+            });
+          }, 200);
           
           // Optional: Adjust positioning of elements after render
           $(dt_ajax_table + '_wrapper .dt-buttons').css('margin-bottom', '0');
