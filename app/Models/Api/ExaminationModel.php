@@ -36,11 +36,10 @@ class ExaminationModel extends Model
 
                             $join->on('elps.examination_id', '=', 'asgn_exm.examination_id')
                         
-                              ->orOn('elps.course_structure_content_session_id', '=', 'asgn_exm.course_structure_content_session_id')
+                              ->orOn('elps.course_structure_content_session_id', '=', 'asgn_exm.course_structure_content_session_id');
                         
-                              ->orOn('elps.routine_lesson_plan_session_id', '=', 'asgn_exm.routine_lesson_plan_session_id')
-                        
-                              ->orOn('elps.course_survey_header_id', '=', 'asgn_exm.course_survey_header_id');
+                              //->orOn('elps.routine_lesson_plan_session_id', '=', 'asgn_exm.routine_lesson_plan_session_id')                        
+                              //->orOn('elps.course_survey_header_id', '=', 'asgn_exm.course_survey_header_id');
                         
                             })
 
@@ -57,22 +56,22 @@ class ExaminationModel extends Model
 
                           ->leftJoin('adm_tran_course_structure_content_session AS cscs','cscs.course_content_id','cc.course_content_id')
 
-                          ->leftjoin('adm_mst_examination_lesson_plan as elp', function($join) use($exam_id) {
-                            $join->on('elp.examination_lesson_plan_id','elps.examination_lesson_plan_id')
-                            ->where('elp.examination_id', $exam_id);
-                          })
+                          // ->leftjoin('adm_mst_examination_lesson_plan as elp', function($join) use($exam_id) {
+                          //   $join->on('elp.examination_lesson_plan_id','elps.examination_lesson_plan_id')
+                          //   ->where('elp.examination_id', $exam_id);
+                          // })
 
-                          //->whereRaw("(cc.course_content_id IS NULL OR cscs.is_active = 'y')")
+                          ->whereRaw("(cc.course_content_id IS NULL OR cscs.is_active = 'y')")
 
-                          //->whereIn('exm.exam_type', $examTypes)
+                          ->whereIn('exm.exam_type', $examTypes)
 
-                          ->where(function ($query) {
-                            $query->where(function ($subQuery) {
-                                $subQuery->whereIn('exm.exam_type', ['q', 'a'])
-                                        ->where('cscs.is_active', 'y')->orWhereNotNull('asgn_exm.routine_lesson_plan_session_id');
-                            })
-                            ->orWhere('exm.exam_type', 'e');
-                          })
+                          // ->where(function ($query) {
+                          //   $query->where(function ($subQuery) {
+                          //       $subQuery->whereIn('exm.exam_type', ['q', 'a'])
+                          //               ->where('cscs.is_active', 'y')->orWhereNotNull('asgn_exm.routine_lesson_plan_session_id');
+                          //   })
+                          //   ->orWhere('exm.exam_type', 'e');
+                          // })
 
 
                           ->where('asgn_exm.student_id', $user_id);
@@ -93,6 +92,7 @@ class ExaminationModel extends Model
                           exm.publish_time, 
                           c.id as course_id, 
                           c.title as course_name, 
+                          cc.course_content_id,
                           up.name as program_name,
                           asgn_exm.assign_exam_student_id,
                           asgn_exm.start_time as exam_start_time, 
