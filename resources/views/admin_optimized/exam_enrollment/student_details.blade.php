@@ -14,6 +14,7 @@
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-select-bs5/select.bootstrap5.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' /> 
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.min.css")}}' />
 @endsection
 @section('body')
 @if ($errors->any())
@@ -127,7 +128,7 @@
                                   </div>
                                   <div class="col-md-2">
                                     @if($course->selected)
-                                      <a href="javascript:void(0);" class="btn-sm btn-icon text-danger">
+                                      <a href="javascript:void(0);" class="btn-sm btn-icon text-danger delete-course-btn" data-application-id="{{ $course->selected }}">
                                         <i class="ti ti-trash"></i>
                                       </a>
                                     @else                                  
@@ -162,6 +163,7 @@
   <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables-bootstrap5.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
 @endsection
 @section('scripts')
   <script src='{{asset(theme."assets/page/exam_enrollment.js?v=".RELEASE_VERSION)}}'></script>

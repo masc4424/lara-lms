@@ -2263,6 +2263,7 @@ Route::prefix('exam-enrollment')->group(function () {
     Route::any('/approve', 'ExamEnrollmentController@approve')->name('exam-enrollment.approve');
     Route::any('/bulk-alert', 'ExamEnrollmentController@bulkAlert')->name('exam-enrollment.bulk-alert');
     Route::any('/alert', 'ExamEnrollmentController@alert')->name('exam-enrollment.alert');
+    Route::any('/delete/{id}','ExamEnrollmentController@delete')->name('exam-enrollment.delete');
 });
 
 
