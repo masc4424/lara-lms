@@ -53,6 +53,7 @@ Route::any('/api-configuration/edit-teacher/{id}', 'ApiConfigurationController@e
 Route::any('/api-configuration/edit-student/{id}', 'ApiConfigurationController@editStudent')->name('development_mode.editStudent');
 Route::any('/api-configuration/edit-program/{id}', 'ApiConfigurationController@editProgram')->name('development_mode.editProgram');
 Route::any('/api-configuration/edit-holiday/{id}', 'ApiConfigurationController@edit_holiday')->name('development_mode.edit_holiday');
+Route::any('/api-configuration/edit-routine/{id}', 'ApiConfigurationController@edit_routine')->name('development_mode.editRoutine');
 Route::any('/api-configuration/edit-course-criteria/{id}', 'ApiConfigurationController@edit_course_criteria')->name('development_mode.edit_course_criteria');
 Route::any('/api-configuration/edit-schedule-student/{id}', 'ApiConfigurationController@edit_schedule_student')->name('development_mode.edit_schedule_student');
 
@@ -2158,7 +2159,7 @@ Route::middleware(['ip_block'])->group(function () {
                     Route::any('/student_marksheet', 'MarksheetController@student_list_new_marksheet')->name('grading-certificate.marksheet.student_list_for_marksheet');
                     Route::any('/student_marksheet_profile/{program_student_id}', 'MarksheetController@student_marksheet_profile')->name('grading-certificate.marksheet.student_marksheet_profile');
                     Route::any('/marksheet_print/{program_student_id}','MarksheetController@marksheet_print')->name('student_marksheet_print.marksheet_print');
-                    Route::any('/bulk_marksheet_print','MarksheetController@bulk_marksheet_print')->name('student_marksheet_print.bulk_marksheet_print');
+                    Route::any('/bulk_marksheet_print/{term_id}/{university_program_id}/{program_id}','MarksheetController@bulk_marksheet_print')->name('student_marksheet_print.bulk_marksheet_print');
                     Route::get('/grade_details', 'MarksheetController@grade_details')->name('grading-certificate.marksheet.grade_details');
                 });
 
@@ -2263,6 +2264,7 @@ Route::prefix('exam-enrollment')->group(function () {
     Route::any('/approve', 'ExamEnrollmentController@approve')->name('exam-enrollment.approve');
     Route::any('/bulk-alert', 'ExamEnrollmentController@bulkAlert')->name('exam-enrollment.bulk-alert');
     Route::any('/alert', 'ExamEnrollmentController@alert')->name('exam-enrollment.alert');
+    Route::any('/delete/{id}','ExamEnrollmentController@delete')->name('exam-enrollment.delete');
 });
 
 

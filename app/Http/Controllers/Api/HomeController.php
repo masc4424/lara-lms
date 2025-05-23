@@ -219,6 +219,7 @@ class HomeController extends BaseController
 			$limit = $request->has('limit') ? $request->get('limit') : 20;
       $examTypes = ['q','a'];
 			$results = ExaminationModel::getExaminations(Auth::user()->id, Auth::user()->user_type, $programId, $semesterId, $termId, $courseId, $examTypes, $page, $limit);
+			//dd($results);
 			$this->data = array();
 			foreach($results['examLists'] as $result)
 			{
@@ -246,6 +247,7 @@ class HomeController extends BaseController
             "examType" => $result->exam_type,
             "examTypeName" => $examTypeName,
             "courseId" => (int)$result->course_id,
+						"courseContentId" => (int)$result->course_content_id,
             "courseName" => $result->course_name,
             "programName" => $result->program_name,
             "examStart"		=> $result->start_time,
