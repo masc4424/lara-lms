@@ -526,7 +526,7 @@ class ExamEnrollmentController extends Controller
                     {
                         return response()->json([
                             'success' => trans('flash.Deleted', ['module' => 'Course from Exam']),
-                            'success_details' => trans('flash.DeletedSuccessfully', ['title' => 'Course ID ' . $examination_schedule_applicnt_course_id])
+                            'success_details' => trans('flash.DeletedSuccessfully', ['title' => 'Course '])
                         ]);
                     }
                     else
