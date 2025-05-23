@@ -126,6 +126,7 @@ class MarksheetController extends Controller
     ->leftJoin('adm_tran_marksheet_course_student as ams', 'ats.program_student_id', '=', 'ams.program_student_id')
     ->leftJoin('users as u', 'ats.user_id', '=', 'u.id')
     ->leftJoin('adm_mst_program as ap', 'ats.program_id', '=', 'ap.program_id')
+		->groupBy('u.id')
     ->where('ats.university_program_id', $university_program_id)
     ->where('ats.program_id', $program_id);
 
