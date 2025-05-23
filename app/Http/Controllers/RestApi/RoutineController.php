@@ -156,7 +156,7 @@ class RoutineController extends BaseController
           'c7'                  => $value['duration'],
           'c8'                  => $value['routineCategoryErpId'],
           'c9'                  => $value['semesterErpId'],
-          'c10'                 => $value['routineMode'],
+          'c10'                 => $value['routineMode'] ? $value['routineMode'] : 'off',
           'c11'                 => $value['routinePlatform'],
           'c12'                 => $value['routineJoinLink'],
           'c13'                 => $value['venueErpId'],

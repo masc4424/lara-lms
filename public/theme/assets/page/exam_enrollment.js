@@ -498,12 +498,12 @@ $(function () {
       showCancelButton: true,
       confirmButtonColor: '#d33',
       cancelButtonColor: '#3085d6',
-      confirmButtonText: 'Yes, delete it!',
-      cancelButtonText: 'Cancel'
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No'
     }).then((result) => {
       if (result.isConfirmed) {
         var originalHtml = button.html();
-        button.prop('disabled', true).html('<i class="ti ti-loader ti-spin"></i>');
+        // button.prop('disabled', true).html('<i class="ti ti-loader ti-spin"></i>');
   
         $.ajax({
           url: `/exam-enrollment/delete/${examinationScheduleApplicntCourseId}`, // URL parameter not used in your controller

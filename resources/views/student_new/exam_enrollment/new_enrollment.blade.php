@@ -110,7 +110,7 @@
                                 @if($course->selected)
                                   <button class="btn btn-primary" disabled>Selected</button>
                                   @if ($course->is_approved == 'n')
-                                    <a href="javascript:void(0);" class="btn-sm btn-icon text-danger">
+                                    <a href="javascript:void(0);" class="btn-sm btn-icon text-danger delete-course-btn" data-application-id="{{ $course->selected }}">
                                       <i class="ti ti-trash"></i>
                                     </a>
                                   @endif

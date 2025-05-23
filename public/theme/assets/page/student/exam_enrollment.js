@@ -37,6 +37,108 @@ $(function () {
     });
   });
 
+  $(document).on('click', '.delete-course-btn', function(e) {
+    e.preventDefault();
+    var examinationScheduleApplicntCourseId = $(this).data('application-id'); // Changed to use data-id
+    var button = $(this);
+    var courseRow = button.closest('.card');
+    
+    // Debug: Log the values
+    console.log('Examination Schedule Applicant Course ID:', examinationScheduleApplicntCourseId);
+    
+    if (!examinationScheduleApplicntCourseId) {
+      toastr.error('Missing examination schedule applicant course ID. Please check the data attributes.');
+      return;
+    }
+    
+    Swal.fire({
+      title: 'Are you sure?',
+      text: 'You want to delete this course?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        var originalHtml = button.html();
+        // button.prop('disabled', true).html('<i class="ti ti-loader ti-spin"></i>');
+  
+        $.ajax({
+          url: `/student/exam-enrollment/delete/${examinationScheduleApplicntCourseId}`, // URL parameter not used in your controller
+          type: 'POST',
+          data: {
+            examination_schedule_applicnt_course_id: examinationScheduleApplicntCourseId,
+            _token: $('meta[name="csrf-token"]').attr('content')
+          },
+          beforeSend: function() {
+            console.log('Sending AJAX request...');
+          },
+          success: function(response) {
+            console.log('Response received:', response);
+            
+            if (response.success) {
+              courseRow.fadeOut(300, function() {
+                $(this).remove();
+              });
+              
+              // Remove from selected courses container if it exists
+              const selectedCoursesContainer = document.getElementById('selected-courses-container');
+              if (selectedCoursesContainer) {
+                const existingInput = selectedCoursesContainer.querySelector(`input[name="mst_courses_ids[]"][value="${examinationScheduleApplicntCourseId}"]`);
+                if (existingInput) {
+                  existingInput.remove();
+                }
+              }
+              
+              Swal.fire({
+                title: 'Deleted!',
+                text: response.success_details || 'Course has been removed successfully.',
+                icon: 'success',
+                timer: 3000,
+                showConfirmButton: false
+              }).then(() => {
+                location.reload(); 
+              });
+              
+              // Update course count
+              const accordionHeaderText = document.getElementById('accordionHeaderText');
+              if (accordionHeaderText) {
+                const currentText = accordionHeaderText.textContent;
+                const matches = currentText.match(/\((\d+)\)/);
+                if (matches) {
+                  const currentCount = parseInt(matches[1]);
+                  const newCount = currentCount - 1;
+                  accordionHeaderText.textContent = currentText.replace(/\(\d+\)/, `(${newCount})`);
+                }
+              }
+            } else {
+              console.log('Delete failed:', response);
+              toastr.error(response.error || 'Failed to delete course');
+              button.prop('disabled', false).html(originalHtml);
+            }
+          },
+          error: function(xhr, status, error) {
+            console.log('AJAX Error:', xhr.responseText);
+            console.log('Status:', status);
+            console.log('Error:', error);
+            
+            var errorMessage = 'An error occurred while deleting the course.';
+            if (xhr.responseJSON && xhr.responseJSON.error) {
+              errorMessage = xhr.responseJSON.error;
+            } else if (xhr.responseText) {
+              errorMessage = xhr.responseText;
+            }
+            
+            toastr.error(errorMessage);
+            button.prop('disabled', false).html(originalHtml);
+          }
+        });
+      }
+    });
+  });
+
   var dt_basic_table = $('#studentTable'),
     dt_basic;
 

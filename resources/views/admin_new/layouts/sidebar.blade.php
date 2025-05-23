@@ -384,13 +384,13 @@
       </li>
       @endif
 
-      @if(permissionCheck(['under_development','All Permission']))
+      {{-- @if(permissionCheck(['under_development','All Permission'])) --}}
       <li class="menu-item {{ Nav::hasSegment('exam-enrollment') }}">
         <a href="{{route('exam-enrollment.index')}}" class="menu-link">
           <div data-i18n="{{ __('adminstaticword.Exam') }} Enrollment">{{ __('adminstaticword.Exam') }} Enrollment</div>
         </a>
       </li>
-      @endif
+      {{-- @endif --}}
 
       @if(permissionCheck(['testGuard', 'exam_series_index', 'All Permission']))
         <li class="menu-item {{ Nav::hasSegment(['testGuard','exam_series']) }}">
