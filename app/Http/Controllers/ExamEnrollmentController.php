@@ -550,10 +550,6 @@ class ExamEnrollmentController extends Controller
                 \Log::error('Stack trace: ' . $e->getTraceAsString());
                 \Log::error('Request data: ' . json_encode($request->all()));
                 
-                // For debugging purposes, you can temporarily return the actual error
-                // REMOVE THIS IN PRODUCTION - only for debugging
-                $errorMessage = config('app.debug') ? $e->getMessage() : 'An error occurred while removing the course.';
-                
                 if($request->ajax())
                 {
                     return response()->json([
