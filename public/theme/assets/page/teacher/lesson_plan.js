@@ -76,4 +76,41 @@ $(function () {
       $(element).removeClass('is-invalid');
     }
   });
+
+  $(document).on('click', '.form-open-co-desc', function() {
+    var title = $(this).data('title'),
+        ajaxFormUrl = $(this).data('action');
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: ajaxFormUrl,
+      dataType : "json",
+      beforeSend:function(){ 
+        $('.modal[data-id="commonModal"] .modal-title').html(title);
+        $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true).hide();
+        $('.modal[data-id="commonModal"] .modal-footer button[type="button"]').prop('disabled',true).hide();
+        $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="commonModal"]').modal('show');
+      },
+      success:function(data){
+        if(data.error) {
+          toastr.error(data.error);
+          $('.modal[data-id="commonModal"]').modal('hide');
+        } else {
+          $('.modal[data-id="commonModal"] form').attr('action',data.action)
+          $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
+          $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+          $('.modal[data-id="commonModal"]').modal('show');
+          loadModalSelect2();
+          loadDatePicker();
+        }
+
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });   
+  })
 });

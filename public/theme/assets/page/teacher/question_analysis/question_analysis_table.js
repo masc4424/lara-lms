@@ -268,6 +268,37 @@ function handleQuestionClick(el) {
   });
 }
 
+
+// Function to calculate truncation length based on actual column width
+function calculateTruncationByWidth(columnWidth) {
+  // Approximate characters per pixel (adjust based on your font)
+  // This is roughly based on average character width in typical web fonts
+  const avgCharWidth = 8; // pixels per character (you may need to adjust this)
+  
+  // Account for padding, margins, and extra space needed
+  const usableWidth = columnWidth - 40; // subtract padding/margins
+  
+  // Calculate approximate character count that will fit
+  const maxChars = Math.floor(usableWidth / avgCharWidth);
+  
+  // Set minimum and maximum limits
+  return Math.max(3, Math.min(maxChars, 200));
+}
+
+// Function to get actual column width
+function getColumnWidth(tableId, columnIndex) {
+  try {
+    const table = $(`#${tableId}`).DataTable();
+    const column = table.column(columnIndex);
+    const columnHeader = $(column.header());
+    const width = columnHeader.outerWidth();
+    return width > 0 ? width : 300; // fallback only if width is invalid
+  } catch (e) {
+    console.error('Error getting column width:', e);
+    return 300;
+  }
+}
+
 $('<style>#individualQuesReport { width: 200% !important; }</style>').appendTo('head');
 $('<style>.chart-progress { margin: 0 auto; display: flex; justify-content: center; }</style>').appendTo('head');
 $('<style>.dt-buttons { margin-left: 10px; }</style>').appendTo('head');
@@ -309,29 +340,47 @@ $(function () {
           {
             data: null, 
             width: '90%',
-            render: function(data, type, row) {
+            render: function(data, type, row, meta) {
               // For export, return the full question text without HTML
               if (type === 'export') {
                 return row.question;
               }
               
-              // For display, show truncated version with additional info
-              const truncatedQuestion = row.question.length > 20 ? row.question.substring(0, 20) + '...' : row.question;
+              // Get the actual column width dynamically
+              let columnWidth = 300; // default fallback
+              let truncateLength = 37; // default truncate length
               
-              // Debug - check what format co_descriptions is in
-              console.log('Row co_descriptions:', row.co_descriptions);
+              // Try to get actual column width
+              try {
+                if (meta.settings && meta.settings.nTable) {
+                  const tableId = meta.settings.nTable.id;
+                  columnWidth = getColumnWidth(tableId, meta.col);
+                  
+                  // Only recalculate if we got a meaningful width
+                  if (columnWidth > 100) {
+                    truncateLength = calculateTruncationByWidth(columnWidth);
+                    console.log('Using calculated truncate length:', truncateLength, 'for width:', columnWidth);
+                  } else {
+                    console.log('Using default truncate length, width too small:', columnWidth);
+                  }
+                }
+              } catch (e) {
+                console.log('Using default column width and truncate length');
+              }
+              
+              // For display, show truncated version with additional info
+              const truncatedQuestion = row.question.length > truncateLength ? 
+                row.question.substring(0, truncateLength) + '...' : 
+                row.question;
               
               // Handle co_descriptions properly based on its format
               let coDescriptionsJson = '[]';
               
               try {
                 if (row.co_descriptions) {
-                  // If co_descriptions is already a string, use it directly
                   if (typeof row.co_descriptions === 'string') {
                     coDescriptionsJson = row.co_descriptions;
-                  }
-                  // If co_descriptions is an array or object, stringify it
-                  else if (typeof row.co_descriptions === 'object') {
+                  } else if (typeof row.co_descriptions === 'object') {
                     coDescriptionsJson = JSON.stringify(row.co_descriptions);
                   }
                 }
@@ -344,7 +393,10 @@ $(function () {
               const escapedCoDescriptions = coDescriptionsJson.replace(/"/g, '&quot;');
               
               return `<div class="question-cell" 
-                           style="cursor: pointer; color: #696cff;" 
+                           style="cursor: pointer; color: #696cff; 
+                                  overflow: hidden;
+                                  word-wrap: break-word;
+                                  line-height: 1.4;" 
                            data-question-id="${row.question_id}"
                            data-ques="${$('<div>').text(row.question).html()}"
                            data-cos="${$('<div>').text(row.co_labels).html()}"
@@ -354,7 +406,7 @@ $(function () {
                            data-co-descriptions="${escapedCoDescriptions}"
                            onclick="handleQuestionClick(this)">
                         ${truncatedQuestion}
-                        <div style="font-size: 12px; color: #888;">
+                        <div style="font-size: 12px; color: #888; margin-top: 4px;">
                           ${row.question_type} &nbsp; ${row.co_count}COs &bull; ${row.bt_count}BT
                         </div>
                       </div>`;
@@ -368,9 +420,10 @@ $(function () {
               if (type === 'export') {
                 return data;
               }
+              const formattedData = parseFloat(data).toFixed(1);
               // Return the HTML for the chart - will be initialized in drawCallback
-              return `<div class="chart-progress" data-series="${data}" data-progress_variant="true"></div>
-                      <span class="d-none export-accuracy">${data}</span>`;
+              return `<div class="chart-progress" data-series="${formattedData}" data-progress_variant="true"></div>
+                      <span class="d-none export-accuracy">${formattedData}</span>`;
             } 
           },
           { data: 'topic', width: '8%' },
@@ -505,6 +558,37 @@ $(function () {
             applyDTChartStyles();
           }, 100);
           
+          // Force recalculation of truncation after table is fully rendered
+          setTimeout(() => {
+            const table = $(dt_ajax_table).DataTable();
+            
+            // Get all question cells and recalculate truncation
+            table.rows().every(function() {
+              const rowNode = this.node();
+              const questionCell = $(rowNode).find('.question-cell');
+              
+              if (questionCell.length) {
+                const originalQuestion = questionCell.attr('data-ques');
+                if (originalQuestion) {
+                  // Get current column width
+                  const columnWidth = getColumnWidth('individualQuesReport', 1);
+                  const newTruncateLength = calculateTruncationByWidth(columnWidth);
+                  
+                  console.log('Recalculating for row - Width:', columnWidth, 'New truncate:', newTruncateLength);
+                  
+                  // Update the truncated text
+                  const newTruncatedQuestion = originalQuestion.length > newTruncateLength ? 
+                    originalQuestion.substring(0, newTruncateLength) + '...' : 
+                    originalQuestion;
+                  
+                  // Update only the question text, keep the metadata div
+                  const metadataDiv = questionCell.find('div').prop('outerHTML') || '';
+                  questionCell.html(newTruncatedQuestion + metadataDiv);
+                }
+              }
+            });
+          }, 200);
+          
           // Optional: Adjust positioning of elements after render
           $(dt_ajax_table + '_wrapper .dt-buttons').css('margin-bottom', '0');
         }
@@ -512,6 +596,8 @@ $(function () {
 
       // Initialize DataTable when the accordion is opened
       const table = $(dt_ajax_table).DataTable(dtConfig);
+
+      setupColumnResizeListener('individualQuesReport');
       
       // Add event listener for debugging
       $(dt_ajax_table).on('xhr.dt', function(e, settings, json, xhr) {
@@ -527,5 +613,28 @@ $(function () {
     });
   }
 });
+
+// Function to refresh table when column is resized
+function setupColumnResizeListener(tableId) {
+  // Listen for column resize events (if using column resize plugin)
+  $(`#${tableId}`).on('column-resize.dt', function(e, settings, details) {
+    console.log('Column resized:', details);
+    // Redraw table to apply new truncation
+    setTimeout(() => {
+      $(`#${tableId}`).DataTable().draw(false);
+    }, 100);
+  });
+  
+  // Alternative: Listen for window resize to handle responsive changes
+  let resizeTimer;
+  $(window).on('resize', function() {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function() {
+      if ($.fn.DataTable.isDataTable(`#${tableId}`)) {
+        $(`#${tableId}`).DataTable().columns.adjust().draw(false);
+      }
+    }, 250);
+  });
+} 
 
 

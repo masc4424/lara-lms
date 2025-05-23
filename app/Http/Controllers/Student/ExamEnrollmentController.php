@@ -76,7 +76,7 @@ class ExamEnrollmentController extends Controller
 
                       $statusName = match (strtolower($row['status'])) {
                         'p' => 'Pending',
-                        'sa' => 'Send for Approval',
+                        'sa' => 'Sent for Approval',
                         'wp'=> 'In Progress',
                         'c' => 'Payment Success',
                         default => 'Pending',

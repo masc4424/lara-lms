@@ -85,30 +85,32 @@ class MarksheetController extends Controller
 
 	public function new_marksheet(Request $request)
 	{
+		$term_id = $request->input('term_id');
 		$university_program_id = $request->input('university_program_id');
 		$program_id = $request->input('program_id');
 		$status = $request->input('status');
 
 		$students = DB::table('adm_tran_program_student as ats')
-    ->select([
-        'ats.university_program_id',
-        'ats.program_id',
-        'ats.user_id',
-        'ats.client_id',
-        'u.full_name',
-        'ams.marksheet_course_student_id',
-        'u.identification_number',
-        'u.user_img',
-        DB::raw("CONCAT(u.fname, ' ', IFNULL(u.mname, ''), ' ', u.lname) AS student_name"),
-        DB::raw("CONCAT(SUBSTRING(u.fname, 1, 1), SUBSTRING(u.lname, 1, 1)) AS student_short_name"),
-        'ap.name AS program_name',
-        DB::raw('IFNULL(ams.program_student_id, ats.program_student_id) AS program_student_id')
-    ])
-    ->leftJoin('adm_tran_marksheet_course_student as ams', 'ats.program_student_id', '=', 'ams.program_student_id')
-    ->leftJoin('users as u', 'ats.user_id', '=', 'u.id')
-    ->leftJoin('adm_mst_program as ap', 'ats.program_id', '=', 'ap.program_id')
-    ->where('ats.university_program_id', $university_program_id)
-    ->where('ats.program_id', $program_id);
+		    ->select([
+		        'ats.university_program_id',
+		        'ats.program_id',
+		        'ats.user_id',
+		        'ats.client_id',
+		        'u.full_name',
+		        'ams.marksheet_course_student_id',
+		        'u.identification_number',
+		        'u.user_img',
+		        DB::raw("CONCAT(u.fname, ' ', IFNULL(u.mname, ''), ' ', u.lname) AS student_name"),
+		        DB::raw("CONCAT(SUBSTRING(u.fname, 1, 1), SUBSTRING(u.lname, 1, 1)) AS student_short_name"),
+		        'ap.name AS program_name',
+		        DB::raw('IFNULL(ams.program_student_id, ats.program_student_id) AS program_student_id')
+		    ])
+		    ->leftJoin('adm_tran_marksheet_course_student as ams', 'ats.program_student_id', '=', 'ams.program_student_id')
+		    ->leftJoin('users as u', 'ats.user_id', '=', 'u.id')
+		    ->leftJoin('adm_mst_program as ap', 'ats.program_id', '=', 'ap.program_id')
+		    ->where('ats.term_id', $term_id)
+		    ->where('ats.university_program_id', $university_program_id)
+		    ->where('ats.program_id', $program_id);
 
 		if ($status === 'not_generated') {
 			$students = $students->whereNull('ams.marksheet_course_student_id');
@@ -244,6 +246,7 @@ class MarksheetController extends Controller
 					->where('ps.term_id', $request->term_id)
 					->where('ps.university_program_id', $request->university_program_id)
 					->where('ps.program_id', $request->program_id)
+					->groupBy('ps.program_student_id', 'u.full_name', 'u.identification_number', 'p.name')
 					->get();
 
 					return DataTables::of($data)
@@ -286,11 +289,15 @@ class MarksheetController extends Controller
 					return response()->json(['error' => $e->getMessage()], 500);
 			}
 		} else {
-				$this->data['term'] = DB::table('adm_trn_term')->where('term_id', $request->term_id)->first();
-        $this->data['university_program'] = DB::table('adm_mst_university_program')->where('university_program_id', $request->university_program_id)->first();
-        $this->data['program'] = DB::table('adm_mst_program')->where('program_id', $request->program_id)->first();
+			$this->data['term_id'] = $request->term_id;
+	        $this->data['university_program_id'] = $request->university_program_id;
+	        $this->data['program_id'] = $request->program_id;
 
-				return view(theme_admin . '.marksheet.student_list_new_marksheet', $this->data);
+			$this->data['term'] = DB::table('adm_trn_term')->where('term_id', $request->term_id)->first();
+	        $this->data['university_program'] = DB::table('adm_mst_university_program')->where('university_program_id', $request->university_program_id)->first();
+	        $this->data['program'] = DB::table('adm_mst_program')->where('program_id', $request->program_id)->first();
+
+			return view(theme_admin . '.marksheet.student_list_new_marksheet', $this->data);
 		}
 	}
 
@@ -366,6 +373,20 @@ class MarksheetController extends Controller
 						DB::raw("CONCAT(SUBSTRING(fname, 1, 1), SUBSTRING(lname, 1, 1)) AS student_short_name")
 					)->first();
 
+				$this->data['program_students'] = DB::table('adm_tran_program_student as ps')
+			    ->join('users as u', 'u.id', '=', 'ps.user_id')
+			    ->where('ps.university_program_id', function ($query) use ($program_student_id) {
+			        $query->select('university_program_id')
+			              ->from('adm_tran_program_student')
+			              ->where('program_student_id', $program_student_id)
+			              ->limit(1);
+			    })
+			    ->select(
+			        'ps.program_student_id',
+			        DB::raw("CONCAT(u.fname, ' ', IFNULL(u.mname, ''), ' ', u.lname) AS student_name")
+			    )
+			    ->get();
+
 				$this->data['term'] = Terms::where('term_id', $programStudent->term_id)->select('term_name')->first();
 				$this->data['university_program'] = UniversityProgramModel::where('university_program_id', $programStudent->university_program_id)->select('name')->first();
 				$this->data['program'] = ProgramModel::where('program_id', $programStudent->program_id)->select('name')->first();	
@@ -410,11 +431,11 @@ class MarksheetController extends Controller
 			$sgpa = ($total_credits > 0) ? ($sgp / $total_credits) : 0;
 	
 			$this->data['gradecardprint'] = [
-        'total_credits' => $total_credits,
-        'sgp' => number_format($sgp, 2),
-        'sgpa' => number_format($sgpa, 2),
-        'cgpa' => 'N/A'
-    	];
+		        'total_credits' => $total_credits,
+		        'sgp' => number_format($sgp, 2),
+		        'sgpa' => number_format($sgpa, 2),
+		        'cgpa' => 'N/A'
+		    ];
 
 			$this->data['semester'] = ProgramModel::where('program_id', $student->program_id)->first();
 			$this->data['program'] = UniversityProgramModel::where('university_program_id', $student->university_program_id)->first();
@@ -423,10 +444,128 @@ class MarksheetController extends Controller
 	}
 
 
-	public function bulk_marksheet_print(Request $request)
-  {
-    $this->data['title'] = __('adminstaticword.Student').' '.__('adminstaticword.Marksheet').' '.__('adminstaticword.Print');
-    $this->data['sl_no'] = 1234; //"I should be make dynamic"
-    return view(theme_admin.'.marksheet.bulk_marksheet_print', $this->data);
-  }
+	// public function bulk_marksheet_print(Request $request, $term_id, $university_program_id, $program_id)
+  	// {
+  	// 	$students = ProgramStudentModel::where('term_id', $term_id)
+	// 	    ->where('university_program_id', $university_program_id)
+	// 	    ->where('program_id', $program_id)
+	// 	    ->select('program_student_id')->get();
+
+	// 	$final_result = array();
+	// 	foreach($students as $key=>$value)
+	// 	{
+	// 		$marksheets_result= MarksheetCourseStudent::from('adm_tran_marksheet_course_student as mcs')
+	// 			->join('courses as c', 'c.id', '=', 'mcs.course_id')
+	// 			->join('adm_tran_program_student as ps', 'ps.program_student_id', '=', 'mcs.program_student_id')
+	// 			->join('users as u', 'u.id', '=', 'ps.user_id')
+	// 			->join('adm_trn_term as t', 't.term_id', '=', 'ps.term_id')
+	// 			->where('mcs.program_student_id', $value->program_student_id)
+	// 			->select(
+	// 					't.term_name as name',
+	// 					'u.identification_number as roll_no',
+	// 					'u.full_name as user_name',
+	// 					'c.course_code as course_code',
+	// 					'c.title as course_name',
+	// 					'mcs.credit_score as credit',
+	// 					'mcs.grade_point as grade_point',
+	// 					'mcs.name as grade'
+	// 				)
+	// 			->get();
+
+	// 			// Calculate Total Credits, SGP, and SGPA
+	// 			$total_credits = $marksheets_result->sum('credit');
+	// 			$sgp = $marksheets_result->sum(function ($mark) {
+	// 					return $mark->credit * $mark->grade_point;
+	// 			});
+	// 			$sgpa = ($total_credits > 0) ? ($sgp / $total_credits) : 0;
+		
+	// 		$gradecardprint = [
+	// 	        'total_credits' => $total_credits,
+	// 	        'sgp' => number_format($sgp, 2),
+	// 	        'sgpa' => number_format($sgpa, 2),
+	// 	        'cgpa' => 'N/A'
+	// 	    ];
+
+	// 	    $final_result[$value->program_student_id]['marksheets']=$marksheets_result;
+	// 	    $final_result[$value->program_student_id]['gradecardprint']=$gradecardprint;
+	// 	}
+
+	// 	$this->data['final_result']=$final_result;
+	// 	$this->data['semester'] = ProgramModel::where('program_id', $program_id)->first();
+	// 	$this->data['program'] = UniversityProgramModel::where('university_program_id', $university_program_id)->first();
+
+	//     $this->data['title'] = __('adminstaticword.Student').' '.__('adminstaticword.Marksheet').' '.__('adminstaticword.Print');
+	//     $this->data['sl_no'] = 1234; //"It should be make dynamic"
+	    
+	//     return view(theme_admin.'.marksheet.bulk_marksheet_print', $this->data);
+  	// }
+
+  	public function bulk_marksheet_print(Request $request, $term_id, $university_program_id, $program_id)
+	{
+	    $selectedStudents = $request->get('selected_students');
+	    
+	    if ($selectedStudents) {
+	        $studentIds = explode(',', $selectedStudents);
+	        
+	        $students = ProgramStudentModel::where('term_id', $term_id)
+	            ->where('university_program_id', $university_program_id)
+	            ->where('program_id', $program_id)
+	            ->whereIn('program_student_id', $studentIds)
+	            ->select('program_student_id')
+	            ->get();
+	    } else {
+	        $students = ProgramStudentModel::where('term_id', $term_id)
+	            ->where('university_program_id', $university_program_id)
+	            ->where('program_id', $program_id)
+	            ->select('program_student_id')
+	            ->get();
+	    }
+	    
+	    $final_result = array();
+	    foreach($students as $key=>$value)
+	    {
+	        $marksheets_result = MarksheetCourseStudent::from('adm_tran_marksheet_course_student as mcs')
+	            ->join('courses as c', 'c.id', '=', 'mcs.course_id')
+	            ->join('adm_tran_program_student as ps', 'ps.program_student_id', '=', 'mcs.program_student_id')
+	            ->join('users as u', 'u.id', '=', 'ps.user_id')
+	            ->join('adm_trn_term as t', 't.term_id', '=', 'ps.term_id')
+	            ->where('mcs.program_student_id', $value->program_student_id)
+	            ->select(
+	                't.term_name as name',
+	                'u.identification_number as roll_no',
+	                'u.full_name as user_name',
+	                'c.course_code as course_code',
+	                'c.title as course_name',
+	                'mcs.credit_score as credit',
+	                'mcs.grade_point as grade_point',
+	                'mcs.name as grade'
+	            )
+	            ->get();
+	            
+	        // Calculate Total Credits, SGP, and SGPA
+	        $total_credits = $marksheets_result->sum('credit');
+	        $sgp = $marksheets_result->sum(function ($mark) {
+	            return $mark->credit * $mark->grade_point;
+	        });
+	        $sgpa = ($total_credits > 0) ? ($sgp / $total_credits) : 0;
+
+	        $gradecardprint = [
+	            'total_credits' => $total_credits,
+	            'sgp' => number_format($sgp, 2),
+	            'sgpa' => number_format($sgpa, 2),
+	            'cgpa' => 'N/A'
+	        ];
+	        
+	        $final_result[$value->program_student_id]['marksheets'] = $marksheets_result;
+	        $final_result[$value->program_student_id]['gradecardprint'] = $gradecardprint;
+	    }
+	    
+	    $this->data['final_result'] = $final_result;
+	    $this->data['semester'] = ProgramModel::where('program_id', $program_id)->first();
+	    $this->data['program'] = UniversityProgramModel::where('university_program_id', $university_program_id)->first();
+	    $this->data['title'] = __('adminstaticword.Student').' '.__('adminstaticword.Marksheet').' '.__('adminstaticword.Print');
+	    $this->data['sl_no'] = 1234; //"It should be make dynamic"
+	    
+	    return view(theme_admin.'.marksheet.bulk_marksheet_print', $this->data);
+	}
 }

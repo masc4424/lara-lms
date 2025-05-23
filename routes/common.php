@@ -502,6 +502,7 @@ use App\Course;
 
         Route::get('/get-course-by-term','AjaxController@getCourseByTerm')->name('teacher.course_by_term');
         Route::get('/get-section-by-course','AjaxController@getSectionByCourse')->name('teacher.section_by_course');
+        Route::get('/get-all-section-by-course','AjaxController@getAllSectionByCourse')->name('teacher.all_section_by_course');
 
         Route::get('/sectionTeacher','AjaxController@sectionTeacher')->name('ajax.sectionTeacher');
         Route::any('/search-content/{id}','AjaxController@content_search')->name('ajax.content_search')->where('id', '[0-9]+');
@@ -562,6 +563,8 @@ use App\Course;
         Route::any('/getScheduleByTerm','AjaxController@getScheduleByTerm')->name('ajax.getScheduleByTerm');
         Route::any('/getUniversityProgramBySchedule','AjaxController@getUniversityProgramBySchedule')->name('ajax.getUniversityProgramBySchedule');
 
+
+        Route::any('/getUniversityProgramByDepartment','AjaxController@getUniversityProgramByDepartment')->name('ajax.getUniversityProgramByDepartment');
 
     
 

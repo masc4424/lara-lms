@@ -1731,6 +1731,34 @@ class AjaxController extends Controller
         return response()->json($course);
     }
 
+    public function getAllSectionByCourse(Request $request)
+    {
+        $course_id = !empty($request['id']) ? $request['id'] : $request['course_id'];
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+        
+        $course = SectionModel::join('adm_trn_course_user as cs','cs.section_id','adm_mst_section.section_id')
+                              ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','adm_mst_section.academic_struct_id')
+                              ->where('adm_mst_section.client_id', Auth::user()->client_id)
+                              ->where('cs.course_id', $course_id)
+                              ->where('cs.client_id', Auth::User()->client_id)
+                              ->where('adm_mst_section.is_active', 'y');
+                              if(!empty($parentChildAccount))
+                              {
+                                $course = $course->where(function($con) use($parentChildAccount){
+                                  $con->whereIn('ast.academic_struct_id',$parentChildAccount)
+                                                   ->orWhereNull('ast.academic_struct_id');
+                                });
+                              }
+                              if( Auth::User()->user_type == 't')
+                              {
+                                $course =  $course->where('cs.user_id', Auth::User()->id);  
+                              }
+
+                                            
+        $course =  $course->pluck('adm_mst_section.name','adm_mst_section.section_id')->all();
+        return response()->json($course);
+    }
+
     public function content_search(Request $request, $id)
     {
         $contents = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
@@ -2100,7 +2128,7 @@ class AjaxController extends Controller
         $term_id = $request->input('term_id');
         $department_id = $request->input('department_id');
         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
-        $programs = UniversityProgramModel::Join('adm_tran_academic_struct as as','as.academic_struct_id','adm_mst_university_program.academic_struct_id')
+        $programs = UniversityProgramModel::Join('adm_tran_academic_struct1 as as','as.academic_struct_id','adm_mst_university_program.academic_struct_id')
         ->join('adm_mst_university_program_course as upc', 'upc.university_program_id', 'adm_mst_university_program.university_program_id')
         ->join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id')        
         ->where('adm_mst_university_program.client_id', '=' , Auth::User()->client_id);
@@ -2433,6 +2461,20 @@ class AjaxController extends Controller
                                         ->pluck('up.name', 'up.university_program_id');
 
         return response()->json($university_programs);
+    }
+
+    public function getUniversityProgramByDepartment(Request $request)
+    {
+        $department_id = $request->input('department_id');
+        $programs = UniversityProgramModel::leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','adm_mst_university_program.academic_struct_id')
+        ->join('adm_mst_award as a', 'a.award_id', 'adm_mst_university_program.award_id')
+        ->leftJoin('adm_mst_program as amp', 'amp.program_id', 'adm_mst_university_program.duration')
+        ->leftJoin('adm_mst_university_program_course as upc', 'upc.university_program_id', 'adm_mst_university_program.university_program_id') // Added line
+        ->leftJoin('adm_mst_courses as c', 'c.mst_courses_id', 'upc.mst_courses_id') // Added line
+        ->where(['adm_mst_university_program.client_id' => Auth::User()->client_id, 'adm_mst_university_program.academic_struct_id' => $department_id]);
+        $programs = $programs->groupBy('adm_mst_university_program.university_program_id', 'adm_mst_university_program.name', 'as.name', 'adm_mst_university_program.is_active', 'a.name', 'amp.name')
+        ->pluck('adm_mst_university_program.name','adm_mst_university_program.university_program_id');
+        return response()->json($programs);
     }
     
 } 

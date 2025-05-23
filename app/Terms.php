@@ -164,6 +164,39 @@ class Terms extends Model
                   ->get();
   }
 
+  public static function getTermIdByErpId($erp_id,$client_id)
+  {
+    if(!empty($erp_id)) {
+      if(Terms::where('client_id',$client_id)->where('erp_id',$erp_id)->exists()) {
+        return Terms::where('client_id',$client_id)->where('erp_id',$erp_id)->first('term_id')->term_id;
+      }
+    }
+    return NULL;
+  }
+
+  public static function insertTermByErpId($insert_data) 
+  {
+    Terms::insert($insert_data);
+  }
+  
+  public static function updateTermByErpId($update_data,$update_by) 
+  {
+    Terms::where([
+        'client_id' => $update_by['client_id'],
+        'erp_id' => $update_by['erp_id']
+      ])->update(
+      [
+        'term_name'           => $update_data['term_name'],
+        'semester_type_id'    => $update_data['semester_type_id'],
+        'academic_group_id'   => $update_data['academic_group_id'],
+        'academic_struct_id'  => $update_data['academic_struct_id'],
+        'start_date'          => $update_data['start_date'],
+        'end_date'            => $update_data['end_date'],
+        'updated_by'          => $update_data['updated_by']
+      ]
+    );
+  }
+
   
 
 }

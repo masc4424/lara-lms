@@ -6,17 +6,25 @@ use App\Http\Controllers\RestApi\BaseController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\MessageBag;
 use Laravel\Passport\Client;
+use Illuminate\Support\Str;
 
 use DB;
 use Validator;
 use Carbon\Carbon;
 
+use App\Models\APIImportHeader;
+use App\Models\APIImportDetails;
 use App\OMPDetailsModel;
+use App\MstCourse;
 use App\User;
 use App\Course;
 use App\CommonModel;
+use App\Terms;
 use App\RoutineHeaderModel;
+use App\RoutineModel;
+use App\SectionModel;
 
 class RoutineController extends BaseController
 {
@@ -26,224 +34,339 @@ class RoutineController extends BaseController
   public function createRoutine(Request $request)
 	{
     $lmsClientId = $this->getLmsClientId($request->header('x-api-key'));
+    $lmsClientUserId = $this->getLmsUserId($request->header('x-api-key'));
     try {
-      $validator = Validator::make($request->all(), [
-        'routineCategoryId' => 'required',
-        'termId' => 'required',
-        'semesterId' => 'required',
-        'courseId' => 'required',
-        'allowForAllSections' => 'required|in:y,n',
-        'sectionId' => 'required_if:allowForAllSections,n',
-        'teacherEmail' => 'required|email',
-        'routineMode' => 'required|in:on,off',
-        'routinePlatform' => 'nullable|required_if:routineMode,on|in:1,3',
-        'venueId' => 'required_if:routineMode,off',
-        'isRepetition' => 'required|boolean',
-        'startDate' => 'required',
-        'endDate' => 'required_if:isRepetition,true',
-        'startTime' => 'required',
-        'duration' => 'required|integer'
-      ])->sometimes('routineJoinLink', 'required', function ($input) {
-        return $input->routineMode === 'on' && (int)$input->routinePlatform == 3;
-      })->sometimes('weekDays', 'required|array', function ($input) {
-          return (bool)$input->isRepetition === true;
-      })->sometimes('weekDays.*', 'in:mon,tue,wed,thu,fri,sat,sun', function ($input) {
-          return (bool)$input->isRepetition === true;
-      });
-      if ($validator->fails()) {
-        return $this->sendError($validator->errors(), 403);
-      }
-      DB::beginTransaction();
-      $omp_details_count=OMPDetailsModel::where('client_id',$lmsClientId)->where('is_active','y')->where('omp_id',$request->routinePlatform)->count();
-      if(($request->routineMode != 'off' && $request->routinePlatform == '1') && ($omp_details_count == 0))
-      {
-        return $this->sendError('OMP details Missing', 403);
-      }
-      if(Course::where('mst_courses_id',$request->courseId)->where('term_id',$request->termId)->where('client_id',$lmsClientId)->exists())
-      {
-        $course_details = Course::where('mst_courses_id',$request->courseId)->where('term_id',$request->termId)->where('client_id',$lmsClientId)->first();
-        $courseId = $course_details->id;
-        $description = $course_details->title;
-      }
-      else
-      {
-        $courseId = NULL;
-        $description =  NULL;
-        return $this->sendError('Course Not found', 403);
-      }
-      $description = Course::find($courseId)->title;
-      $startTime = strtotime(date("H:i", strtotime($request->startTime)));
-      
-      if(User::where('email',$request->teacherEmail)->where('client_id',$lmsClientId)->exists()) {
-        $instructorId = User::where('email',$request->teacherEmail)->where('client_id',$lmsClientId)->first()->id;
-      } else {
-        $instructorId = NULL;
-        return $this->sendError('Teacher not found', 403);
-      }
-      /*OMP Details Id*/
-      $omp_details_id = null;
-      if($request->routineMode != 'off' && $request->routinePlatform != '3')
-      {
-        $omp_details_id=OMPDetailsModel::where('client_id',$lmsClientId)->where('is_active','y')->where('omp_id',$request->routinePlatform)->first()->omp_details_id;
-      }
-      $inputData=[
-        'routine_type'=>$request->routineMode,
-        'online_platform' => $request->routinePlatform ? $request->routinePlatform : 1,
-        'category_id' => $request->routineCategoryId,
-        'routine_categories'=>'Classes',
-        'term_id'=>$request->termId,
-        'course_id'=>$courseId,
-        'user_id'=>$instructorId,
-        'class_joining_link' => $request->routineJoinLink,
-        'is_repeat'=>$request->isRepetition ? 'y' : 'n',
-        'start_date'=>Carbon::createFromFormat('d-m-Y',$request->startDate)->format('Y-m-d'),
-        'end_date'=>$request->isRepetition == 'y' ? Carbon::createFromFormat('d-m-Y',$request->endDate)->format('Y-m-d') : Carbon::createFromFormat('d-m-Y',$request->startDate)->format('Y-m-d'),
-        'start_time'=>date("H:i:s", strtotime($request->startTime . ' +1 seconds')),
-        'end_time'=>date("H:i:s", strtotime('+'.$request->duration.' minutes +1 seconds', $startTime)),
-        'duration'=>$request->duration,
-        'location'=>$request->venueId ? $request->venueId : NULL,
-        'description'=>$description,
-        'omp_details_id'=>$omp_details_id,
-        'client_id'=>$lmsClientId,
-        'created_by'=>$lmsClientId,
-      ];//dd($inputData);
-      if($request->isRepetition)
-      {
-        $inputData['sun']= in_array('sun', $request->weekDays) ? 'y' : 'n';
-        $inputData['mon']= in_array('mon', $request->weekDays) ? 'y' : 'n';
-        $inputData['tue']= in_array('tue', $request->weekDays) ? 'y' : 'n';
-        $inputData['wed']= in_array('wed', $request->weekDays) ? 'y' : 'n';
-        $inputData['thu']= in_array('thu', $request->weekDays) ? 'y' : 'n';
-        $inputData['fri']= in_array('fri', $request->weekDays) ? 'y' : 'n';
-        $inputData['sat']= in_array('sat', $request->weekDays) ? 'y' : 'n';
-      }
-      else
-      {
-        $inputData['sun']='y';
-        $inputData['mon']='y';
-        $inputData['tue']='y';
-        $inputData['wed']='y';
-        $inputData['thu']='y';
-        $inputData['fri']='y';
-        $inputData['sat']='y';
-      }
-      $routineInsertId = RoutineHeaderModel::insertGetId($inputData);
-      if($routineInsertId)
-      {
-        //ActivityLog::create_activity_log('create', 'Routine Header', $routineInsertId);
-        if($request->allowForAllSections == 'y') {
-          $sections = DB::table('adm_trn_course_user as cu');
-          $sections = $sections->join('adm_mst_section',function($join) {
-            $join->on('cu.section_id','adm_mst_section.section_id');  
-          });
-          $sections = $sections->where('cu.course_id', $courseId);
-          $sections = $sections->groupBy('adm_mst_section.section_id');
-          $sections = $sections->pluck('adm_mst_section.section_id')->all();
-        } else {
-          $sections = isset($request->sectionId) ?  array($request->sectionId) : [];
-        }
-        $inputSubData = [];
-        foreach($sections as $section_id) 
-        {
-          $inputSubData[] = array(
-            'routine_header_id' => $routineInsertId,
-            'section_id'        => $section_id,
-            'created_by'        => $lmsClientId
-          );
-        }
-        if(!empty($inputSubData)) {
-          DB::table('adm_tran_routine_header_section')->insert($inputSubData);
-        }
-        $result = RoutineHeaderModel::conflictCheck($routineInsertId);
-        if($result[0]->is_confict > 0)
-        {
-          DB::select("
-            DELETE  FROM `adm_tran_routine_header_section` WHERE `routine_header_id` = $routineInsertId;
-            DELETE  FROM `adm_tran_routine_header` WHERE `routine_header_id` = $routineInsertId;
-          ");
-          return $this->sendError('Your Routine shedule conficts with other routine', 403);
-        }
+      $errors = new MessageBag();
+      // $rules = [
+      //   'items.*.termErpId' => 'nullable|exists:adm_trn_term,erp_id',
+      //   'items.*.courseErpId' => 'required|exists:adm_mst_courses,erp_id',
+      //   'items.*.teacherEmail' => 'required|email|exists:users,email',
+      //   'items.*.sectionErpId' => 'nullable|array',
+      //   'items.*.sectionErpId.*' => 'exists:adm_mst_section,erp_id',
+      //   'items.*.startDate' => 'required|date_format:d-m-Y',
+      //   'items.*.endDate' => 'required|date_format:d-m-Y',
+      //   'items.*.startTime' => 'required|date_format:h:i A',
+      //   'items.*.duration' => 'required|integer',
+      //   'items.*.routineCategoryErpId' => 'nullable|exists:adm_mst_routine_categories,erp_id',
+      //   'items.*.semesterErpId' => 'nullable|exists:adm_mst_program,erp_id',
+      //   'items.*.routineMode' => 'required|in:on,off',
+      //   'items.*.routinePlatform' => 'nullable|required_if:items.*.routineMode,on|in:1,3',
+      //   'items.*.venueErpId' => 'required_if:items.*.routineMode,off|exists:adm_tran_venue,erp_id'
+      // ];
 
-        DB::statement("INSERT INTO adm_tran_routine(
-          routine_header_id
-          ,routine_type
-          ,online_platform
-          ,routine_categories
-          ,program_id
-          ,course_id
-          ,category_id
-          ,user_id
-          ,class_joining_link
-          ,location
-          ,description
-          ,client_id
-          ,date
-          ,start_time
-          ,end_time
-          ,created_by
-        )
-        SELECT t1.routine_header_id
-        ,t1.routine_type
-        ,t1.online_platform
-        ,t1.routine_categories
-        ,t1.program_id
-        ,t1.course_id
-        ,t1.category_id
-        ,t1.user_id
-        ,t1.class_joining_link
-        ,t1.location
-        ,t1.description
-        ,t1.client_id
-        ,t1.dt
-        ,t1.start_time
-        ,t1.end_time
-        ,t1.created_by FROM
-        ( 
-        SELECT 
-          t1.routine_header_id
-          ,t1.routine_type
-          ,t1.online_platform
-          ,t1.routine_categories
-          ,t1.program_id
-          ,t1.course_id
-          ,t1.category_id
-         
-          ,t1.user_id
-          ,t1.class_joining_link
-          ,t1.location
-          ,t1.description
-          ,t1.client_id
-          ,date_add(start_date, interval (t2.id-1) day) as dt
-          ,t1.start_time
-          ,t1.end_time
-          ,t1.created_by
-          ,case when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 6 and t1.sun = 'y' then 1
-          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 0 and t1.mon = 'y' then 1
-          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 1 and t1.tue = 'y' then 1
-          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 2 and t1.wed = 'y' then 1
-          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 3 and t1.thu = 'y' then 1
-          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 4 and t1.fri = 'y' then 1
-          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 5 and t1.sat = 'y' then 1
-          else 0
-          end  as active_day
-          FROM `adm_tran_routine_header` as t1
-          join adm_incr as t2 on t2.id<=datediff(end_date,start_date)+1
-          WHERE t1.routine_header_id=".$routineInsertId."
-          ) as t1 where active_day=1;"
-        );
-        //ActivityLog::create_activity_log('create', 'Routine Header Section', '-100');          
-        DB::commit();         
-        return $this->sendResponse('','Routine Created Successfully', 'object');
-      }
-      else
+      // // Base validation
+      // $validator = Validator::make(['items' => $request->all()], $rules);
+
+      // if ($validator->fails()) {
+      //   return $this->sendError($validator->errors(), 403);
+      // }
+      // // Manually loop to apply conditional rules per item
+      // foreach ($request->all() as $index => $item) {
+      //   $courseId = MstCourse::getCourseIdByErpId($item['courseErpId'],$lmsClientId);
+      //   if($item['termErpId']) {
+      //     $termId = Terms::getTermIdByErpId($item['termErpId'],$lmsClientId);
+      //   } else {
+      //     $startDate = Carbon::createFromFormat('d-m-Y',$item['startDate'])->format('Y-m-d');
+      //     $endDate = Carbon::createFromFormat('d-m-Y',$item['endDate'])->format('Y-m-d');
+      //     $termQuery = Course::join('adm_trn_term as t',function($join) use($startDate,$endDate){
+      //                         $join->on('t.term_id','courses.term_id')
+      //                             ->on('t.client_id','courses.client_id')
+      //                             ->whereDate('t.start_date', '<=', $startDate)
+      //                             ->whereDate('t.end_date', '>=', $endDate);
+      //                         })
+      //                        ->where('courses.mst_courses_id',$courseId)
+      //                        ->where('courses.client_id',$lmsClientId);
+      //     if($termQuery->exists()) {
+      //       $termQuery = $termQuery->first(['courses.id','courses.term_id']);
+      //       $termId = $termQuery->term_id;
+      //     } else {
+      //       $termId = '-1';
+      //     }
+      //   }
+        
+      //   if(!Course::where('term_id',$termId)->where('mst_courses_id',$courseId)->where('client_id',$lmsClientId)->exists()) {
+      //     $validator->after(function ($validator) use ($index) {
+      //         $validator->errors()->add("items.$index.courseErpId", "This Course is not active for this term");
+      //     });
+      //   }
+
+      //   $validator->after(function ($validator) use ($item, $index, $courseId) {
+      //     if(isset($item['sectionErpId']) && count($item['sectionErpId'])>0) {
+      //       $courseSectionErpIds = DB::table('adm_trn_course_user as cu')
+      //                                 ->join('courses as c','c.id','cu.course_id')
+      //                                 ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
+      //                                 ->where('c.mst_courses_id',$courseId)
+      //                                 ->whereNotNull('sec.erp_id')
+      //                                 ->groupBy('cu.section_id')
+      //                                 ->pluck('sec.erp_id');
+      //       if($courseSectionErpIds->isEmpty()) {
+      //         $validator->errors()->add("items.$index.sectionErpId", "The sectionErpId field value are not correct with the course");
+      //       } else {
+      //         foreach($item['sectionErpId'] as $sectionErpId)
+      //         {
+      //           if (!$courseSectionErpIds->contains($sectionErpId)) {
+      //             $validator->errors()->add("items.$index.sectionErpId", "The sectionErpId field value are not correct with the course");
+      //           }
+      //         }
+      //       }
+      //     }
+      //   });
+
+      //   $validator->after(function ($validator) use ($item, $index) {
+      //     if(isset($item['weekDays']) && count($item['weekDays'])>0) {
+      //       foreach ($item['weekDays'] as $day) {
+      //         if (!in_array($day, ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'])) {
+      //           $validator->errors()->add("items.$index.weekDays", "Invalid weekday value: $day");
+      //         }
+      //       }
+      //     }
+      //   });
+
+      //   if (isset($item['routineMode'], $item['routinePlatform']) && $item['routineMode'] === 'on' && (int)$item['routinePlatform'] === 3 && empty($item['routineJoinLink'])) {
+      //       $validator->after(function ($validator) use ($index) {
+      //           $validator->errors()->add("items.$index.routineJoinLink", "The routineJoinLink field is required when platform is 3 and routine mode is on.");
+      //       });
+      //   }
+      // }
+      // if ($validator->fails()) {
+      //   return $this->sendError($validator->errors(), 403);
+      // }
+      
+      DB::beginTransaction();
+      $header_data = [
+        "module_name" =>  "routine",
+        "status"      =>  1,
+        "created_by"  => $lmsClientUserId,
+        "client_id"   => $lmsClientId
+      ];
+      //Insert header data into adm_tran_api_import_header table
+      $header_id = APIImportHeader::createHeader($header_data);
+      $import_details = [];
+      foreach($request->all() as $key=> $value)
       {
-        Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
-        DB::rollback();
-        return $this->sendError('Routine is not created successfully for some wrong inputs', 403);
+        $weekDays = isset($value['weekDays']) ? $value['weekDays'] : []; 
+        $import_details[$key] = [
+          'api_import_header_id'=> $header_id,
+          'c1'                  => $value['termErpId'],
+          'c2'                  => $value['courseErpId'],
+          'c3'                  => $value['teacherEmail'],
+          'c4'                  => $value['startDate'],
+          'c5'                  => $value['endDate'],
+          'c6'                  => $value['startTime'],
+          'c7'                  => $value['duration'],
+          'c8'                  => $value['routineCategoryErpId'],
+          'c9'                  => $value['semesterErpId'],
+          'c10'                 => $value['routineMode'],
+          'c11'                 => $value['routinePlatform'],
+          'c12'                 => $value['routineJoinLink'],
+          'c13'                 => $value['venueErpId'],
+          'c14'                 => in_array('sun', $weekDays) ? 'sun' : null,
+          'c15'                 => in_array('mon', $weekDays) ? 'mon' : null,
+          'c16'                 => in_array('tue', $weekDays) ? 'tue' : null,
+          'c17'                 => in_array('wed', $weekDays) ? 'wed' : null,
+          'c18'                 => in_array('thu', $weekDays) ? 'thu' : null,
+          'c19'                 => in_array('fri', $weekDays) ? 'fri' : null,
+          'c20'                 => in_array('sat', $weekDays) ? 'sat' : null,
+          'created_by'          => $lmsClientUserId,
+        ];
+        $sectionErpIdStart = 0;
+        for($i=21; $i<=46;$i++)
+        {
+          $import_details[$key]['c'.$i] = (isset($value['sectionErpId'][$sectionErpIdStart]) && $value['sectionErpId'][$sectionErpIdStart] ? $value['sectionErpId'][$sectionErpIdStart] : NULL);
+          $sectionErpIdStart++;
+        }
+        $customParamStart = 1;
+        for($i=47; $i<=51;$i++)
+        {
+          $import_details[$key]['c'.$i] = (isset($value['param'.$customParamStart]) && $value['param'.$customParamStart] ? $value['param'.$customParamStart] : NULL);
+          $customParamStart++;
+        }
       }
+      //Insert details data into adm_tran_api_import_details table
+      APIImportDetails::createAPIHeaderDetails($import_details);
+
+      DB::commit();
+
+      //Validate API details data
+      $validation_execution = DB::select('call ApiValidation(0,'.$header_id.')');
+
+      //Generate Transaction ID
+      $transactionId = Str::uuid()->toString();
+
+      //Update Transaction ID to adm_tran_api_import_details Table
+      $update_id = APIImportDetails::updateTransactionId(['headerID' => $header_id, 'updated_by'=>$lmsClientUserId, 'rand_no'=>$transactionId]);
+      
+      //Return Success Data Set to be create/update on actual table
+      $getSuccessDataSet = APIImportDetails::getSuccessDataSet(['rand_no' => $transactionId]);
+      $customError = 0;
+
+      if(isset($getSuccessDataSet) && !empty($getSuccessDataSet))
+      {
+        $inputData = [];
+        foreach($getSuccessDataSet as $val){
+          $startDate = Carbon::createFromFormat('d-m-Y',$val->c4)->format('Y-m-d');
+          $endDate = Carbon::createFromFormat('d-m-Y',$val->c5)->format('Y-m-d');
+          $courseId = MstCourse::getCourseIdByErpId($val->c2,$lmsClientId);
+          if(!empty($val->c1)) {
+            $termId = Terms::getTermIdByErpId($val->c1,$lmsClientId);
+          } else {
+              $termQuery = Course::join('adm_trn_term as t',function($join) use($startDate,$endDate){
+                                  $join->on('t.term_id','courses.term_id')
+                                      ->on('t.client_id','courses.client_id')
+                                      ->whereDate('t.start_date', '<=', $startDate)
+                                      ->whereDate('t.end_date', '>=', $endDate);
+                                  })
+                                ->where('courses.mst_courses_id',$courseId)
+                                ->where('courses.client_id',$lmsClientId);
+              if($termQuery->exists()) {
+                $termQuery = $termQuery->first(['courses.id','courses.term_id']);
+                $termId = $termQuery->term_id;
+              } else {
+                $termId = '-1';
+              }
+          }
+          $course_details = Course::where('mst_courses_id',$courseId)->where('term_id',$termId)->where('client_id',$lmsClientId)->first();
+          if(empty($course_details)) {
+            $customError++;
+            continue;
+          }
+          $activeCourseId = $course_details->id;
+          $description = $course_details->title;
+          $startTime = strtotime(date("H:i", strtotime($val->c6)));
+          $instructorId = User::where('email',$val->c3)->where('client_id',$lmsClientId)->first()->id;
+          /*OMP Details Id*/
+          $omp_details_id = null;
+          if($val->c10 != 'off' && $val->c11 != '3') {
+            $omp_details_id=OMPDetailsModel::where('client_id',$lmsClientId)->where('is_active','y')->where('omp_id',$val->c11)->first()->omp_details_id;
+          }
+          $inputData=[
+            'routine_type'=>$val->c10,
+            'online_platform' => $val->c11 ? $val->c11 : 1,
+            'category_id' => $val->c8 ? $val->c8 : NULL,
+            'routine_categories'=>'Classes',
+            'term_id'=>$termId,
+            'course_id'=>$activeCourseId,
+            'user_id'=>$instructorId,
+            'class_joining_link' => $val->c12 ? $val->c12 : NULL,
+            'is_repeat'=>'y',
+            'start_date'=>$startDate,
+            'end_date'=>$endDate,
+            'start_time'=>date("H:i:s", strtotime($val->c6 . ' +1 seconds')),
+            'end_time'=>date("H:i:s", strtotime('+'.(int)$val->c7.' minutes +1 seconds', $startTime)),
+            'duration'=>$val->c7,
+            'location'=>$val->c13 ? $val->c13 : NULL,
+            'description'=>$description,
+            'omp_details_id'=>$omp_details_id,
+            'sun'=>(($val->c14=='sun') ? 'y' : 'n'),
+            'mon'=>(($val->c15=='mon') ? 'y' : 'n'),
+            'tue'=>(($val->c16=='tue') ? 'y' : 'n'),
+            'wed'=>(($val->c17=='wed') ? 'y' : 'n'),
+            'thu'=>(($val->c18=='thu') ? 'y' : 'n'),
+            'fri'=>(($val->c19=='fri') ? 'y' : 'n'),
+            'sat'=>(($val->c20=='sat') ? 'y' : 'n'),
+            'client_id'=>$lmsClientId,
+            'created_by'=>$lmsClientUserId,
+          ];
+        }
+        if($inputData)
+        {
+          $routineInsertId = RoutineHeaderModel::insertGetId($inputData);
+          if($routineInsertId)
+          {
+            //ActivityLog::create_activity_log('create', 'Routine Header', $routineInsertId);
+            if(empty($val->c21)) {
+              $sections = DB::table('adm_trn_course_user as cu');
+              $sections = $sections->join('adm_mst_section',function($join) {
+                $join->on('cu.section_id','adm_mst_section.section_id');  
+              });
+              $sections = $sections->where('cu.course_id', $activeCourseId);
+              $sections = $sections->groupBy('adm_mst_section.section_id');
+              $sections = $sections->pluck('adm_mst_section.section_id')->all();
+            } else {
+              $sections = [];
+              for($i=21; $i<=46; $i++)
+              {
+                $field = 'c'.$i;
+                if(!empty($val->$field)) {
+                  $sections[] = SectionModel::getSectionIdByErpId($val->$field,$lmsClientId);
+                }
+              }
+            }
+            $inputSubData = [];
+            foreach($sections as $section_id) 
+            {
+              $inputSubData[] = array(
+                'routine_header_id' => $routineInsertId,
+                'section_id'        => $section_id,
+                'created_by'        => $lmsClientUserId
+              );
+            }
+            if(!empty($inputSubData)) {
+              DB::table('adm_tran_routine_header_section')->insert($inputSubData);
+            }
+
+            $result = RoutineHeaderModel::conflictCheck($routineInsertId);
+            if($result[0]->is_confict > 0)
+            {
+              $customError++;
+              DB::select("
+                DELETE  FROM `adm_tran_routine_header_section` WHERE `routine_header_id` = $routineInsertId;
+                DELETE  FROM `adm_tran_routine_header` WHERE `routine_header_id` = $routineInsertId;
+              ");
+            }
+            RoutineModel::insertRoutineData($routineInsertId);
+          }
+        }
+      }
+      $response = APIImportDetails::responseSuccessFailure($transactionId,$customError);
+      return $this->sendResponse($response,'', 'object');
     } catch (Exception $e) {
         return $this->sendError('Something went wrong: ' . $e->getMessage(), 403);
     }
 	}
+
+  public function deleteRoutine(Request $request)
+  {
+    $lmsClientId = $this->getLmsClientId($request->header('x-api-key'));
+    $lmsClientUserId = $this->getLmsUserId($request->header('x-api-key'));
+    try {
+      $validator = Validator::make($request->all(), [
+        'termErpId' => 'required|exists:adm_trn_term,erp_id',
+        'courseErpId' => 'required|exists:adm_mst_courses,erp_id',
+        'teacherEmail' => 'required|email|exists:users,email',
+        'startDate' => 'required|date_format:d-m-Y',
+        'startTime' => 'required|date_format:h:i A'
+      ]);
+      if ($validator->fails()) {
+        return $this->sendError($validator->errors(), 403);
+      }
+      $termId = Terms::getTermIdByErpId($request->termErpId,$lmsClientId);
+      $courseId = MstCourse::getCourseIdByErpId($request->courseErpId,$lmsClientId);
+      $course_details = Course::where('mst_courses_id',$courseId)->where('term_id',$termId)->where('client_id',$lmsClientId)->first();
+      $activeCourseId = $course_details->id;
+      $instructorId = User::where('email',$request->teacherEmail)->where('client_id',$lmsClientId)->first()->id;
+      $date = Carbon::createFromFormat('d-m-Y',$request->startDate)->format('Y-m-d');
+      $startTime = date("H:i:s", strtotime($request->startTime . ' +1 seconds'));
+      $routineQuery = DB::table('adm_tran_routine as r')->join('adm_tran_routine_header as rh','rh.routine_header_id','r.routine_header_id')
+                         ->where('rh.term_id',$termId)->where('rh.course_id',$activeCourseId)->where('r.date',$date)->where('r.start_time',$startTime);
+      if($routineQuery->exists()){
+        $singleRoutine = $routineQuery->first(['r.routine_header_id','r.routine_id']);
+        $routineHeaderId = $singleRoutine->routine_header_id;
+        $routineId = $singleRoutine->routine_id;
+        RoutineModel::where('routine_id',$routineId)->delete();
+        if(RoutineModel::where('routine_header_id',$routineHeaderId)->count()==0) {
+          DB::select("
+            DELETE  FROM `adm_tran_routine_header_section` WHERE `routine_header_id` = $routineHeaderId;
+            DELETE  FROM `adm_tran_routine_header` WHERE `routine_header_id` = $routineHeaderId;
+          ");
+        }
+        return $this->sendResponse('','Routine deleted successfully', 'object');
+      } else {
+        return $this->sendError('No Record found', 403);
+      }
+    } catch (Exception $e) {
+        return $this->sendError('Something went wrong: ' . $e->getMessage(), 403);
+    }
+  }
 
 }

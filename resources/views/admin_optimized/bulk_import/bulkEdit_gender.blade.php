@@ -51,7 +51,7 @@
           <div class="row">
             <div class="col-md-6">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">Name</label>
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Title') }}</label>
                 <input type="text" id="c1" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Name" name="c1"  maxlength="32" @if(!empty($row->c1)) value="{{$row->c1}}" @else value="{{old('c1')}}" @endif />
               </div>
             </div>

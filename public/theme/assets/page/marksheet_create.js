@@ -6,23 +6,34 @@ $(function () {
   
   if ($(dt_ajax_table).length > 0) {
     const generateButton = $('.generate_now');
+    // const printAllButton = $('.print');
     
     var page = $('.card-datatable').data('page'),
         ajaxUrl = $('.card-datatable').data('ajax-url');
     
     var table;
     
-    function updateGenerateButtonState() {
+    function updateButtonStates() {
       const totalCheckboxes = $('.datatables-ajax .dt-checkboxes').length;
       const checkedBoxes = $('.datatables-ajax .dt-checkboxes:checked').length;
       const theadCheckbox = $('thead .form-check-input');
+      const status = $('#status').val();
 
-      if (checkedBoxes > 0) {
+      // Update generate button state
+      if (checkedBoxes > 0 && status === 'not_generated') {
         generateButton.removeClass('btn-secondary disabled').addClass('btn-success');
       } else {
-          generateButton.removeClass('btn-success').addClass('btn-secondary disabled');
+        generateButton.removeClass('btn-success').addClass('btn-secondary disabled');
       }
 
+      // Update print all button state
+      // if (checkedBoxes > 0 && status === 'generated') {
+      //   printAllButton.removeClass('btn-label-secondary disabled d-none').addClass('btn-label-primary');
+      // } else {
+      //   printAllButton.removeClass('btn-label-primary').addClass('btn-label-secondary disabled d-none');
+      // }
+
+      // Update header checkbox based on selections
       if (checkedBoxes === totalCheckboxes && totalCheckboxes > 0) {
         theadCheckbox.prop('checked', true);
       } else {
@@ -69,7 +80,7 @@ $(function () {
     $(document).ajaxComplete(function(event, xhr, settings) {
       if (settings.url.includes(ajaxUrl)) {
         setTimeout(function() {
-          updateGenerateButtonState();
+          updateButtonStates();
         }, 500);
       }
     });
@@ -77,18 +88,18 @@ $(function () {
     $(document).on('change', 'thead .form-check-input', function() {
       var isChecked = $(this).prop('checked');
       $('.datatables-ajax .dt-checkboxes').prop('checked', isChecked);
-      updateGenerateButtonState();
+      updateButtonStates();
     });
 
     $(document).on('change', '.dt-checkboxes', function() {
-      updateGenerateButtonState();
+      updateButtonStates();
     });
 
     $(document).on('click', '#search', function() {
       table.ajax.reload();
     });
 
-    updateGenerateButtonState();
+    updateButtonStates();
   }
 });
 
@@ -109,11 +120,13 @@ document.addEventListener('DOMContentLoaded', function() {
     accordionHeaderText: document.getElementById('accordionHeaderText'),
     listDiv: document.querySelector('.list.mt-0'),
     resetBtn: document.querySelector('.btn.btn-label-primary.waves-effect'),
-    printBtn: document.querySelector('.btn.print'),
+    // printBtn: document.querySelector('.btn.print'),
+    generateBtn: document.querySelector('.generate_now'),
+    statusSelect: document.getElementById('status'),
     accordion: new bootstrap.Collapse(document.getElementById('accordionTwo'), { toggle: false })
   };
 
-  elements.printBtn.classList.add('d-none');
+  // elements.printBtn.classList.add('d-none');
 
   const formFields = {
     term_id: { id: 'term_id', required: true },
@@ -163,7 +176,6 @@ document.addEventListener('DOMContentLoaded', function() {
       ];
 
       elements.accordionHeaderText.innerHTML = `${parts.join(' &bull; ')} `;
-
     },
 
     updateTable: (formData) => {
@@ -178,14 +190,14 @@ document.addEventListener('DOMContentLoaded', function() {
     onFormChange: () => {
       if (!utils.validateForm()) {
         elements.listDiv.classList.add('d-none');
-        elements.printBtn.classList.add('d-none');
+        // elements.printBtn.classList.add('d-none');
       }
     },
 
     onReset: (e) => {
       e.preventDefault();
       elements.listDiv.classList.add('d-none');
-      elements.printBtn.classList.add('d-none');
+      // elements.printBtn.classList.add('d-none');
       Object.values(formElements).forEach(element => element.val(null).trigger('change'));
     },
 
@@ -201,7 +213,17 @@ document.addEventListener('DOMContentLoaded', function() {
       elements.accordion.hide();
       utils.updateTable(utils.getFormData());
       elements.listDiv.classList.remove('d-none');
-      elements.printBtn.classList.remove('d-none');
+      
+      // Show/hide buttons based on the selected status
+      let status = $('#status').val();
+      
+      if (status === 'generated') {
+        elements.generateBtn.addClass('disabled btn-secondary').removeClass('btn-success').hide();
+        // Don't show the print button yet - it will be shown when checkboxes are selected
+      } else {
+        elements.generateBtn.removeClass('disabled').addClass('btn-secondary').show();
+        // elements.printBtn.addClass('d-none');
+      }
     },
 
     onAccordionClick: () => {
@@ -219,6 +241,27 @@ document.addEventListener('DOMContentLoaded', function() {
   elements.getStudentsBtn.addEventListener('click', handlers.onGetStudents);
   document.querySelector('.accordion-button').addEventListener('click', handlers.onAccordionClick);
  
+  // Update print all button URL when clicked
+  // $(document).on('click', '.print', function(e) {
+  //   e.preventDefault();
+    
+  //   if ($(this).hasClass('disabled')) {
+  //     return;
+  //   }
+    
+  //   var students = $('input[name="user_id[]"]:checked').map(function() {
+  //     return $(this).val();
+  //   }).get();
+    
+  //   if (students.length === 0) {
+  //     toastr.error('Please select at least one student');
+  //     return;
+  //   }
+    
+  //   // Generate the URL with the student IDs
+  //   const printUrl = '/print-all-marksheets?' + students.map(id => 'ids[]=' + id).join('&');
+  //   window.open(printUrl, '_blank');
+  // });
 });
 
 $(document).on('click', '.generate_now', function(event) {
@@ -258,17 +301,17 @@ $(document).on('click', '.generate_now', function(event) {
   });
 });
 
-$('#get_students').on('click', function (e) {
-  e.preventDefault();
-
-  let status = $('#status').val();
-
-  if (status === 'generated') {
-    $('.generate_now').addClass('disabled btn-secondary').removeClass('btn-success d-inline-block').hide();
+// Add change event listener to the status dropdown
+$('#status').on('change', function() {
+  if ($(this).val() === 'generated') {
+    $('.generate_now').addClass('disabled btn-secondary').removeClass('btn-success').hide();
   } else {
-    $('.generate_now').removeClass('disabled btn-secondary').addClass('btn-success d-inline-block').show();
+    $('.generate_now').removeClass('disabled').addClass('btn-secondary').show();
+    // $('.print').addClass('disabled d-none').removeClass('btn-label-primary');
   }
-
-  $('.list').removeClass('d-none');
+  
+  // If table is already loaded, refresh button states
+  if (!$('.list').hasClass('d-none')) {
+    $('.datatables-ajax').DataTable().ajax.reload();
+  }
 });
-

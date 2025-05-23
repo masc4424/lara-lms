@@ -104,49 +104,64 @@
                 </div>
               </div>
             </div>
+
+           {{-- <div class="col-md-4">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.rollNo') }}  
+                  <span class="text-danger">*</span>
+                </label>
+                <input type="text" id="c8" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.rollNo') }}" name="c8" maxlength="16" @if(!empty($row->c8)) value="{{$row->c8}}" @else value="{{old('c8')}}" @endif />
+              </div>
+            </div> --}}
          
-            
-          {{--  
             <div class="col-md-4">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }}  </label>
-                <select id="c8" name="c8" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}" required>
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }}</label>
+                <select id="c19" name="c19" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}" required>
                   <option value="">{{ __('adminstaticword.Select') }}</option>
-                  @php $selected_program = isset($row->c8) ? $row->c8 : old('program'); @endphp
-                  @foreach($program as  $program_val)
-                  <option value="{{$program_val->name}}" {{($selected_program==$program_val->name) ? 'selected="selected"' : ''}}>{{$program_val->name}}</option>
+                  @php $selected_program = old('c19', $row->c19 ?? null); @endphp
+                  @foreach($program as $program_val)
+                  <option value="{{ $program_val->erp_id }}" {{ $selected_program == $program_val->erp_id ? 'selected' : '' }}>
+                    {{ $program_val->name }}
+                  </option>
                   @endforeach
                 </select>
               </div>
             </div>
 
+
             <div class="col-md-4">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Term') }}  </label>
-                <select id="c9" name="c9" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}" required>
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Term') }}</label>
+                <select id="c18" name="c18" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}" required>
                   <option value="">{{ __('adminstaticword.Select') }}</option>
-                  @php $selected_term = isset($row->c9) ? $row->c9 : old('term'); @endphp
-                  @foreach($term as  $term_val)
-                  <option value="{{$term_val->term_name}}" {{($selected_term==$term_val->term_name) ? 'selected="selected"' : ''}}>{{$term_val->term_name}}</option>
+                  @php $selected_term = old('c18', $row->c18 ?? null); @endphp
+                  @foreach($term as $term_val)
+                  <option value="{{ $term_val->erp_id }}" {{ (string)$selected_term === (string)$term_val->erp_id ? 'selected' : '' }}>
+                      {{ $term_val->term_name }}
+                    </option>
                   @endforeach
                 </select>
               </div>
             </div>
+
 
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Semester') }}  </label>
-                <select id="c10" name="c10" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}" required>
+                <select id="c20" name="c20" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}" required>
                   <option value="">{{ __('adminstaticword.Select') }}</option>
-                  @php $selected_semester = isset($row->c10) ? $row->c10 : old('semester'); @endphp
+                  @php $selected_semester = isset($row->c20) ? $row->c20 : old('semester'); @endphp
                   @foreach($semesters as  $val)
-                  <option value="{{$val->name}}" {{($selected_semester==$val->name) ? 'selected="selected"' : ''}}>{{$val->name}}</option>
+                  <option value="{{ $val->erp_id }}" {{ (string)$selected_semester === (string)$val->erp_id ? 'selected' : '' }}>
+                    {{ $val->name }}
+                  </option>
                   @endforeach
                 </select>
               </div>
             </div>
 
-            <div class="col-md-4">
+          {{--  <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Section') }}  </label>
                 <select id="c11" name="c11" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}" required>
@@ -157,9 +172,7 @@
                   @endforeach
                 </select>
               </div>
-            </div>
-
-          --}}
+            </div> --}}
 
             
 
