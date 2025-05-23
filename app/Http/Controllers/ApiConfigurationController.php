@@ -146,7 +146,10 @@ class ApiConfigurationController extends Controller
             'c4' => 'Email',
             'c6' => 'Mobile No',
             'c7' => 'Date of Birth',
-            'c8' => 'Identification Number'
+            'c8' => 'Identification Number',
+            'c18' => 'Term',
+            'c19' => 'Program',
+            'c20' => 'Semester'
           );
       }
       elseif($slug == 'program')
@@ -2925,18 +2928,18 @@ class ApiConfigurationController extends Controller
       }
       elseif(($slug == 'student_api'))
       {
-          $field_name = array(
+         $field_name = array(
             'c1' => 'First Name',
             'c2' => 'Middle Name',
             'c3' => 'Last Name',
-            'c4' => 'Gender',
-            'c5' => 'Email',
+            'c10' => 'Gender',
+            'c4' => 'Email',
             'c6' => 'Mobile No',
             'c7' => 'Date of Birth',
-            'c8' => 'Program',
-            'c9' => 'Admission Term',
-            'c10' => 'Semester',
-            'c11' => 'Identification Number'
+            'c8' => 'Identification Number',
+            'c18' => 'Term',
+            'c19' => 'Program',
+            'c20' => 'Semester'
           );
       }
       elseif($slug == 'program')
