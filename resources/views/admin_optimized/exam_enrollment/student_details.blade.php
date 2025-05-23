@@ -58,6 +58,13 @@
 @php Session::forget('success'); @endphp
 @endif
 <div class="row">
+  <span class="text-body d-flex justify-content-between">
+    <span class="d-flex gap-3">
+      <a href="{{ session('back_url', route('exam-enrollment.index')) }}">
+        <img src="{{ asset('images/discussion/arrow-left.svg') }}" alt="arrow" class="me-1">
+      </a>
+    </span>
+  </span> 
   <!-- User-detail Sidebar -->
   <div class="col-xl-4 col-lg-5 col-md-5 order-1 order-md-0">
     {!! $profile_leftbar !!}
