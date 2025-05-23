@@ -183,7 +183,8 @@ $( document ).ready(function() {
           btnJoin.innerHTML = '<button href="" class="btn btn-primary btn-sm btn-toggle-sidebar waves-effect waves-light me-2" id="joinMeetZoomcalender" data-routine_id="'+eventToUpdate.id+'">Join</button>';
         } else if(endDiff>0 && routineCategory=='Class') {
           if(eventToUpdate.extendedProps.is_conducted=='n') {
-            btnJoin.innerHTML = '<button class="btn btn-primary btn-sm waves-effect waves-light me-2">Not Conducted</button>';
+            // btnJoin.innerHTML = '<button class="btn btn-primary btn-sm waves-effect waves-light me-2">Not Conducted</button>';
+            btnJoin.innerHTML = '<button class="btn btn-secondary btn-sm waves-effect waves-light me-2 disabled">View Recording</button>'; //As per QA Teacher bug number 376
           } else {
             btnJoin.innerHTML = '<button class="btn btn-primary btn-sm btn-view-recording-event waves-effect waves-light me-2" data-id="'+eventToUpdate.id+'">View Recording</button>';
           }
