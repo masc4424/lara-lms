@@ -46,7 +46,7 @@
                     <input type="text" name="module_title" id="module_title" class="form-control" placeholder="Enter module title" value="{{ $lesson_plan->module_title }}">
                 </div>
                 <div class="form-group col-md-6">
-                    <label class="form-label">COs <i class="ti ti-help text-muted"></i></label>
+                    <label class="form-label">COs <a href="javascript:void(0);" data-action="{{route('ajax.getCoDesc')}}" class="form-open-co-desc"><i class="ti ti-help text-muted"></i></a></label>
                     <select class="form-select select2" name="co_id[]" data-placeholder="No Data Selected" multiple>
                         @foreach($cos as $co)
                             <option value="{{ $co->co_id }}" {{ in_array($co->co_id, $lesson_plan_cos->pluck('co_id')->toArray()) ? 'selected' : '' }}>{{ $co->name }}</option>

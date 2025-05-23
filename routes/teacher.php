@@ -687,6 +687,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::any('/assignQuestionSelectionAssesment/{tlpc_id}/{lesson_plan_id}/{exam_id?}/{type?}','LessonPlanController@assignQuestionSelectionAssesment')->name('teacher.lesson_plan.assignQuestionSelectionAssesment');
 		Route::any('/add-questionSelection-assesment/{id}','LessonPlanController@addQuestionSelectionAssesment')->name('teacher.lesson_plan.addQuestionSelectionAssesment');
 
+		Route::any('/getCoDesc', 'LessonPlanController@getCoDesc')->name('ajax.getCoDesc');
 	});
 	
 

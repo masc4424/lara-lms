@@ -10,6 +10,97 @@
 @section('hasCollapsedMenu', 'layout-menu-collapsed')
 @section('title', $title)
 @section('body')
+
+@php
+  $survey_expiration_info = null;
+  if($course_structure_content_session->code == 'survey') {
+      $course_survey_header = \App\Models\CourseSurveyHeaderModel::where('course_survey_header_id', $course_structure_content_session->media_content)->first();
+      
+      if ($course_survey_header) {
+          $survey_exam = \App\Models\SurveyExam::where('course_survey_id', $course_survey_header->course_survey_id)->first();
+          
+          if ($survey_exam) {
+              $examination_id = $survey_exam->examination_id;
+              
+              $assign_exam_student = \App\AssignExamStudentModel::where('examination_id', $examination_id)
+                  ->where('student_id', Auth::user()->id)
+                  ->first();
+              
+              if ($assign_exam_student) {
+                  $examData = DB::table('adm_tran_assign_exam_student as aes')
+                      ->leftJoin('adm_tran_course_survey_header as csh', 'csh.course_survey_header_id', '=', 'aes.course_survey_header_id')
+                      ->leftJoin('courses', 'courses.id', '=', 'csh.course_id')
+                      ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', 'elps.course_survey_header_id', '=', 'csh.course_survey_header_id')
+                      ->where('aes.assign_exam_student_id', $assign_exam_student->assign_exam_student_id)
+                      ->select('csh.course_id', 'courses.title as course_title', 'elps.start_time', 'elps.end_time', 'aes.end_at')
+                      ->first();
+                  
+                  if ($examData) {
+                      $now = \Carbon\Carbon::now();
+                      
+                      // Check if survey is completed - don't show anything for completed surveys
+                      if (!$examData->end_at) {
+                          
+                          if ($examData->start_time && $examData->end_time) {
+                              $start_time = \Carbon\Carbon::parse($examData->start_time);
+                              $end_time = \Carbon\Carbon::parse($examData->end_time);
+                              
+                              if ($start_time->greaterThan($now)) {
+                                  // Survey hasn't started yet - show "publishing in"
+                                  $days_left = $now->diffInDays($start_time);
+                                  $hours_left = $now->diffInHours($start_time) % 24;
+                                  $minutes_left = $now->diffInMinutes($start_time) % 60;
+                                  
+                                  $message = 'Publishing in ';
+                                  if ($days_left > 0) {
+                                      $message .= $days_left . 'd:' . $hours_left . 'h:' . $minutes_left . 'm';
+                                  } elseif ($hours_left > 0) {
+                                      $message .= $hours_left . 'h:' . $minutes_left . 'm';
+                                  } else {
+                                      $message .= $minutes_left . 'm';
+                                  }
+                                  
+                                  $survey_expiration_info = [
+                                      'status' => 'upcoming',
+                                      'message' => $message,
+                                      'class' => 'btn-label-info'
+                                  ];
+                              } elseif ($end_time->lessThanOrEqualTo($now)) {
+                                  // Survey is expired
+                                  $survey_expiration_info = [
+                                      'status' => 'expired',
+                                      'message' => 'Expired',
+                                      'class' => 'btn-label-danger'
+                                  ];
+                              } else {
+                                  // Survey is ongoing - show "expires in"
+                                  $days_left = $now->diffInDays($end_time);
+                                  $hours_left = $now->diffInHours($end_time) % 24;
+                                  $minutes_left = $now->diffInMinutes($end_time) % 60;
+                                  
+                                  $message = 'Expires in ';
+                                  if ($days_left > 0) {
+                                      $message .= $days_left . 'd:' . $hours_left . 'h:' . $minutes_left . 'm';
+                                  } elseif ($hours_left > 0) {
+                                      $message .= $hours_left . 'h:' . $minutes_left . 'm';
+                                  } else {
+                                      $message .= $minutes_left . 'm';
+                                  }
+                                  
+                                  $survey_expiration_info = [
+                                      'status' => 'active',
+                                      'message' => $message,
+                                      'class' => $days_left <= 1 ? 'btn-label-warning' : 'btn-label-primary'
+                                  ];
+                              }
+                          }
+                      }
+                  }
+              }
+          }
+      }
+  }
+@endphp
 <div class="row invoice-preview mt-3">
   <div class="col-9 mb-md-0 mb-4">
     <div class="card invoice-preview-card">
@@ -17,7 +108,11 @@
         <div class="d-flex justify-content-between">
           <div class="d-flex">
             <div class="w-px-30"><a href="{{route('student.course.content',$row->id)}}"><i class="ti ti-arrow-left ti-sm me-2"></i></a></div>
-            <div><h5>{{$course_structure_content_session->media_title}}</h5></div>
+            <div><h5>{{$course_structure_content_session->media_title}}
+              @if($survey_expiration_info)
+                  <span class="btn btn-sm {{$survey_expiration_info['class']}} ms-2">{{$survey_expiration_info['message']}}</span>
+              @endif
+            </h5></div>
           </div>
           <div style="width:160px; text-align:right">{!!$content_navigation!!}</div>
         </div>
@@ -148,16 +243,28 @@
                       ->groupBy('qo.course_survey_answer_id')
                       ->get();
                     
-                    // Check for expiration
-                    $content_exam_details = \App\Models\ExamLessonPlanSchedule::where([
-                      'course_structure_content_session_id' => $course_structure_content_session->course_structure_content_session_id, 
-                      'client_id' => Auth::user()->client_id
-                    ])->first();
+                   
+                    
+                    $examData = DB::table('adm_tran_assign_exam_student as aes')
+                      ->leftJoin('adm_tran_course_survey_header as csh', 'csh.course_survey_header_id', '=', 'aes.course_survey_header_id')
+                      ->leftJoin('courses', 'courses.id', '=', 'csh.course_id')
+                      ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', 'elps.course_survey_header_id', '=', 'csh.course_survey_header_id')
+                      ->where('aes.assign_exam_student_id', $assign_exam_student_id)
+                      ->select('csh.course_id', 'courses.title as course_title', 'elps.start_time', 'elps.end_time', 'aes.end_at')
+                      ->first();
                     
                     $is_expired = false;
-                    if ($content_exam_details && $content_exam_details->end_time) {
-                      $is_expired = \Carbon\Carbon::parse($content_exam_details->end_time)->lessThanOrEqualTo(\Carbon\Carbon::now());
+                    $is_upcoming = false;
+                    
+                    if ($examData && $examData->end_time) {
+                      $is_expired = \Carbon\Carbon::parse($examData->end_time)->lessThanOrEqualTo(\Carbon\Carbon::now());
                     }
+                    
+                    if ($examData && $examData->start_time) {
+                      $is_upcoming = \Carbon\Carbon::parse($examData->start_time)->greaterThan(\Carbon\Carbon::now());
+                    }
+
+                    
                   }
                 }
               @endphp
@@ -229,7 +336,7 @@
                       </tbody>
                     </table>
                   </div>
-                  @if(!$is_expired)
+                  @if(!$is_expired && !$is_upcoming)
                     <div class="d-flex justify-content-end mt-4">
                       <a href="{{ route('student.course.view_content', [$course->id, $course_structure_content_session_id]) }}" type="button" class="btn btn-outline-primary me-2">Reset</a>
                       <button type="submit" class="btn btn-primary">Save</button>
