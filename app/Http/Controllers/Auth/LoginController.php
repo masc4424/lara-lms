@@ -13,6 +13,7 @@ use Spatie\Activitylog\Contracts\Activity;
 use Illuminate\Validation\ValidationException;
 use App\Setting;
 use DB;
+use File;
 use Illuminate\Http\Request;
 use App\ClientModel;
 
@@ -40,13 +41,31 @@ class LoginController extends Controller
      *
      * @var string
      */
-    public function authenticated()
+    public function authenticated(Request $request)
     {
 
 
         Artisan::call('cache:clear');
 
         $gsetting = Setting::first();
+
+        if ($request->has('webcam_image')) {
+            $imageData = $request->input('webcam_image');
+
+            // Clean and decode
+            $imageData = preg_replace('/^data:image\/\w+;base64,/', '', $imageData);
+            $imageData = base64_decode($imageData);
+
+            // Save
+            $fileName = 'login_' . rand() . '_' . now()->format('Ymd_His') . '.png';
+            $folder = public_path('webcam_logins');
+
+            if (!File::exists($folder)) {
+                File::makeDirectory($folder, 0755, true);
+            }
+
+            File::put($folder . '/' . $fileName, $imageData);
+        }
 
         if(Auth::User())
         {

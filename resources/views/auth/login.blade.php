@@ -163,10 +163,15 @@ $met = App\Setting::first();
                             </a>
                         </div>  
                     </div>
+                    <!-- Webcam Image Hidden Field -->
+                    <input type="hidden" name="webcam_image" id="webcam_image">
                     <div class="mt-4">
                       <button class="btn btn-primary d-grid w-100 font-sans" type="submit">{{__('adminstaticword.Login')}}</button>
                     </div>
                   </form>
+
+                  <video id="video" width="320" height="240" autoplay style="display:none;"></video>
+                  <canvas id="canvas" width="320" height="240" style="display:none;"></canvas>
 
                   @if(isset($met) && $met->microsoft_login == 1 && $met->google_login_enable == 1)
                   <div class="fs mb-2 text-center">or sign in with</div>
@@ -274,7 +279,7 @@ $met = App\Setting::first();
     <script src='{{asset(theme."assets/js/slick.min.js")}}'></script>
 
     <!-- Main JS -->
-    <script src='{{asset(theme."assets/js/main.js")}}'></script>
+    <script src='{{asset(theme."assets/js/main-auth.js")}}'></script>
 
     <!-- Page JS -->
     <script src='{{asset(theme."assets/js/pages-auth.js?v=".time())}}'></script>
@@ -285,8 +290,6 @@ $met = App\Setting::first();
             window.history.replaceState(null, null, window.location.href);
         }
     }
-</script>
-
-
+    </script>
   </body>
 </html>
