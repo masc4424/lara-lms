@@ -1503,6 +1503,25 @@ class AjaxController extends Controller
         return $course_users;
     }
 
+    public function getErpTeacherBySections(Request $request)
+    {
+        $course_id =$request->input('course_id');
+        $section_id =$request->input('section_id');
+        $course_users = DB::table('adm_trn_course_user as cu')
+                          ->join('courses as c','c.id','cu.course_id')
+                          ->join('adm_mst_courses as mc','mc.mst_courses_id','c.mst_courses_id')
+                          ->join('adm_mst_section as s','s.section_id','cu.section_id')
+                          ->join('users','users.id','cu.user_id')
+                          ->where('cu.client_id',Auth::user()->client_id)
+                          ->where('mc.erp_id',$course_id);
+        if($section_id)
+        {
+          $course_users = $course_users->whereIn('s.erp_id',$section_id);
+        }
+        $course_users = $course_users->groupBy('users.id')->pluck('users.full_name','users.email')->all();
+        return $course_users;
+    }
+
     public function getCourseByProgramTerm(Request $request)
     {
 

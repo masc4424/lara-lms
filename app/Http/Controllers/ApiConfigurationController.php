@@ -2106,13 +2106,14 @@ class ApiConfigurationController extends Controller
           'fri' => $this->data['row']->c19,
           'sat' => $this->data['row']->c20
         ];
-        $this->data['sections'] = [];
+        $sections = [];
         for($i=21; $i<=46; $i++) {
           $field = 'c'.$i;
           if($this->data['row']->$field) {
-            $this->data['sections'][] = $this->data['row']->$field;
+            $sections[] = $this->data['row']->$field;
           }
         }
+        $this->data['sections'] = implode(',',$sections);
 
         $this->data['venues'] = VenueModel::where('client_id',Auth::User()->client_id)->get();
         $this->data['title'] = 'Update Routine';
