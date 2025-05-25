@@ -13,6 +13,7 @@ use Spatie\Activitylog\Contracts\Activity;
 use Illuminate\Validation\ValidationException;
 use App\Setting;
 use DB;
+use File;
 use Illuminate\Http\Request;
 use App\ClientModel;
 
@@ -40,7 +41,7 @@ class LoginController extends Controller
      *
      * @var string
      */
-    public function authenticated()
+    public function authenticated(Request $request)
     {
 
 
@@ -90,7 +91,21 @@ class LoginController extends Controller
 
                 // if user verified or not
                 if (Auth::User()->verified == 1) {
-                    return redirect()->route('admin.index');
+                  if ($request->has('webcam_image')) {
+                    $imageData = $request->input('webcam_image');
+                    // Clean and decode
+                    $imageData = preg_replace('/^data:image\/\w+;base64,/', '', $imageData);
+                    $compareWebcamImageWithProfileImage = User::compareWebcamImageWithProfileImage($imageData);
+                    if($compareWebcamImageWithProfileImage) {
+                      return redirect()->route('admin.index');
+                    } else {
+                      Auth::logout();
+                      return redirect()->route('login')->withErrors(['email' => 'Your Profile image does not matched with your image!']);
+                    }
+                  } else {
+                    Auth::logout();
+                    return redirect()->route('login')->withErrors(['email' => 'Unable to access your camera!']);
+                  }
                 } else {
                     Auth::logout();
                     return redirect()->route('login')->withErrors(['email' => 'Your Email has not been verified!']);

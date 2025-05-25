@@ -23,6 +23,7 @@ use Hash;
 use GuzzleHttp;
 use Laravel\Passport\Client;
 use Illuminate\Support\Facades\Log;
+use App\Helpers\ImageHelper;
 
 
 
@@ -487,5 +488,27 @@ class User extends Authenticatable implements MustVerifyEmail
 
       return json_decode((string) $response->getBody(), true);
     } 
+
+    public static function compareWebcamImageWithProfileImage($base64WebCamImage)
+    {
+      if(Auth::User())
+      {
+        $base64WebCamImage;
+        if(Auth::User()->user_img) {
+          $base64ProfileImage = ImageHelper::getBase64Image(Auth::User()->user_img,'profile_img');
+        }
+        return true;
+
+        // // Save
+        // $imageData = base64_decode($imageData);
+        // $fileName = 'login_' . rand() . '_' . now()->format('Ymd_His') . '.png';
+        // $folder = public_path('webcam_logins');
+        // if (!File::exists($folder)) {
+        //     File::makeDirectory($folder, 0755, true);
+        // }
+        // File::put($folder . '/' . $fileName, $imageData);
+      }
+      return false;
+    }
 
 }
