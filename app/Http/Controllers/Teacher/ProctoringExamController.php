@@ -123,9 +123,9 @@ class ProctoringExamController extends Controller
         DB::beginTransaction();
         try 
         {
-            $existing_meeting = OMPExaminationModel::leftJoin('adm_tran_omp_details as od', 'od.omp_details_id', '=', 'adm_tran_omp_exam.omp_details_id')
-            ->where('adm_tran_omp_exam.examination_id', $examination_id)
-            ->select('adm_tran_omp_exam.*', 'od.sdk_key', 'od.sdk_secret_key', 'od.omp_id', 'od.zoom_account_id', 'od.zoom_client_id', 'od.zoom_client_secret', 'od.zoom_user_id', 'od.omp_details_id')
+            $existing_meeting = OMPExaminationModel::leftJoin('adm_tran_omp_details as od', 'od.omp_details_id', '=', 'adm_tran_omp_examination.omp_details_id')
+            ->where('adm_tran_omp_examination.examination_id', $examination_id)
+            ->select('adm_tran_omp_examination.*', 'od.sdk_key', 'od.sdk_secret_key', 'od.omp_id', 'od.zoom_account_id', 'od.zoom_client_id', 'od.zoom_client_secret', 'od.zoom_user_id', 'od.omp_details_id')
             ->first();
             
             
