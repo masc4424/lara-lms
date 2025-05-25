@@ -144,7 +144,7 @@ class StudentExaminationController extends Controller
                 ->addColumn('action', function($row){
                     $action = 'N/A';
                     if($row->exam_scheduled_status == 'yet_to_start'){
-                        $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-0 "><button type="submit" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm">Start Exam</button></div></form>';
+                        $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-0 "><button type="submit" id = "zoom_proc_exam" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm" data-examination-id="'.$row->examination_id.'">Start Exam</button></div></form>';
                     }
                     else if($row->exam_scheduled_status == 'resume_exam'){
                         $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-0 "><button type="submit" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm">Resume Exam</button></div></form>';
@@ -1264,4 +1264,42 @@ class StudentExaminationController extends Controller
 
   
 
+    public function getExamMeetingDetails(Request $request)
+    {
+        $examinationId = $request->query('examination_id');
+        $examination = DB::table('adm_tran_omp_examination')->where('examination_id', $examinationId)->first();
+    
+        if (!$examination) {
+            return response()->json(['error' => 'examination not found'], 404);
+        }
+    
+        $zoomId = $examination->zoom_id; 
+        $zoomPass = $examination->zoom_password;
+        $user = Auth::user();
+    
+        // Store meeting details in session
+        session([
+            'meetingId' => $zoomId,
+            'sdkKey' => 'oJQ4SagyQhSzS38QFPXfw',
+            'sdkSecret' => 'UfoKj5HnFKNqtM41l1kMde3vhkjGOitB',
+            'userId' => $user->id,
+            'userName' => $user->fullname.'|'.$user->id,
+            'passWord' => $zoomPass,
+            'role' => 0,
+        ]);
+    
+        return response()->json(['success' => true]);
+    }
+
+    public function showProcMeeting(Request $request)
+    {
+        return view(view_student.'.examination.zoom_exam', [
+        ]);
+    }
+  
+    public function clearZoomSession()
+    {
+        session()->forget(['success', 'sdkKey', 'sdkSecret', 'meetingId', 'passWord', 'userId', 'userName', 'role']);
+        return response()->json(['success' => true]);
+    }
 }

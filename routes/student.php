@@ -135,6 +135,9 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     });
     Route::any('/exam_review/{id}/{student_id}','StudentExaminationController@exam_review')->name('myexams.exam_review');
     Route::any('/examination','StudentExaminationController@index')->name('myexams.show');
+    Route::any('/get_exam_meeting_details', 'StudentExaminationController@getExamMeetingDetails')->name('myexams.meet');
+    Route::get('/zoom_meeting','StudentExaminationController@showProcMeeting')->name('myexams.showProcMeeting');
+    Route::get('/clear-zoom-session', 'StudentExaminationController@clearZoomSession')->name('myexams.clearsession');
     Route::any('/examination-enrolment','ExamEnrolmentController@index')->name('examenrolment.show');
     Route::any('/examination-enrolment-form/{id?}','ExamEnrolmentController@examEnrolmentForm')->name('examenrolment.examEnrolmentForm');
     /* Assignment */
