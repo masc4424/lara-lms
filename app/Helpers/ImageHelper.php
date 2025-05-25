@@ -413,6 +413,47 @@ class ImageHelper
     // Return the relative path that can be stored in DB
     return $subfolder;
   }
+
+  public static function getBase64Image($filename, $folder)
+  {
+    $use_s3 = checkMailConfiguration('enable_s3_configuration');
+    $aws_sub_bucket = checkMailConfiguration('s3_sub_bucket');
+    if($filename)
+    {
+      if ($use_s3 == 'y') {
+        $filePath = $aws_sub_bucket.'/'.$folder.'/'.$filename;
+        if(Storage::disk('s3')->exists($filePath))
+        {
+          // Get the image content from S3
+          $fileContent = Storage::disk('s3')->get($filePath);
+          // Get the mime type
+          $mimeType = Storage::disk('s3')->mimeType($filePath);
+          // Encode the image content to base64
+          $base64 = base64_encode($fileContent);
+          // Return the full base64 image string
+          return 'data:' . $mimeType . ';base64,' . $base64;
+        }
+      } else {
+        $filePath = public_path('lms_media').'/'.$folder.'/'.$filename;
+        if(file_exists($filePath)){
+          // Get the file's content
+          $fileContent = file_get_contents($filePath);
+
+          // Get the mime type
+          $mimeType = mime_content_type($filePath);
+
+          // Encode to base64
+          $base64 = base64_encode($fileContent);
+
+          // Return base64 string with data URI scheme
+          return 'data:' . $mimeType . ';base64,' . $base64;
+        }
+      }
+    } else {
+      return NULL;
+    }
+    
+  }
   
 }
 ?>

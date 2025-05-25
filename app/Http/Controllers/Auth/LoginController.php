@@ -49,24 +49,6 @@ class LoginController extends Controller
 
         $gsetting = Setting::first();
 
-        if ($request->has('webcam_image')) {
-            $imageData = $request->input('webcam_image');
-
-            // Clean and decode
-            $imageData = preg_replace('/^data:image\/\w+;base64,/', '', $imageData);
-            $imageData = base64_decode($imageData);
-
-            // Save
-            $fileName = 'login_' . rand() . '_' . now()->format('Ymd_His') . '.png';
-            $folder = public_path('webcam_logins');
-
-            if (!File::exists($folder)) {
-                File::makeDirectory($folder, 0755, true);
-            }
-
-            File::put($folder . '/' . $fileName, $imageData);
-        }
-
         if(Auth::User())
         {
             $result = User::select('users.last_login_role', 'cr.role_name')
@@ -109,7 +91,21 @@ class LoginController extends Controller
 
                 // if user verified or not
                 if (Auth::User()->verified == 1) {
-                    return redirect()->route('admin.index');
+                  if ($request->has('webcam_image')) {
+                    $imageData = $request->input('webcam_image');
+                    // Clean and decode
+                    $imageData = preg_replace('/^data:image\/\w+;base64,/', '', $imageData);
+                    $compareWebcamImageWithProfileImage = User::compareWebcamImageWithProfileImage($imageData);
+                    if($compareWebcamImageWithProfileImage) {
+                      return redirect()->route('admin.index');
+                    } else {
+                      Auth::logout();
+                      return redirect()->route('login')->withErrors(['email' => 'Your Profile image does not matched with your image!']);
+                    }
+                  } else {
+                    Auth::logout();
+                    return redirect()->route('login')->withErrors(['email' => 'Unable to access your camera!']);
+                  }
                 } else {
                     Auth::logout();
                     return redirect()->route('login')->withErrors(['email' => 'Your Email has not been verified!']);
