@@ -280,8 +280,8 @@ class ExamSetupController extends Controller
               ->addColumn('assign_teacher', function($row){
 
               	$btn = '';
-              	if($row->des_question)
-              	{
+              	// if($row->des_question)
+              	//{
 
 									$btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.assign').' '.__('adminstaticword.Now').'</a>';
 									if($row->total_student && $row->start_time && $row->end_time) {
@@ -289,7 +289,7 @@ class ExamSetupController extends Controller
 									}
 
 
-              	}
+              	//}
           
                 return $btn;
               })
