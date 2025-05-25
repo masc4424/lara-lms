@@ -208,7 +208,11 @@ class ExaminationContoller extends Controller
             <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Check Now</button>
 
             </a>';
+            $btn .= '<button type="button" class="btn btn-sm waves-effect waves-light proctoring_exam" data-examination_id="'.$row->examination_id.'">
+                <i class="fas fa-video text-primary"></i>
+              </button>';
           }
+          
 
         }
         elseif($row->is_active == 'p')
@@ -220,7 +224,11 @@ class ExaminationContoller extends Controller
             <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Check Now</button>
 
             </a>';
+            $btn .= '<button type="button" class="btn btn-sm waves-effect waves-light proctoring_exam" data-examination_id="'.$row->examination_id.'">
+                <i class="fas fa-video text-primary"></i>
+              </button>';
           }
+          
         }
         else
         {

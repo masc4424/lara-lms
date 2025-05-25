@@ -276,6 +276,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
   Route::get('check-bulk-papers/{exam_type}/{id}','StudentSummaryController@checkBulkPapers')->name('teacher.checkBulkPapers');
   Route::get('check-edit-bulk-papers/{exam_type}/{id}','StudentSummaryController@checkEditBulkPapers')->name('teacher.checkEditBulkPapers');
   Route::post('save-bulk-papers/{exam_type}/{id}','StudentSummaryController@saveBulkPapers')->name('teacher.saveBulkPapers');
+  Route::get('proctoring-exam/{id}','ProctoringExamController@join_online_class')->name('teacher.proctoring.exam');
 
   /* Assignment */
   Route::prefix('assignments')->group(function () {
