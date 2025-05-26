@@ -1536,7 +1536,7 @@ $(document).ready(function() {
               console.log("Meeting details stored in session");
               
               // Load the Zoom page inside the container div
-              $('#zoom_exam_div').html('<iframe id="zoom_iframe" src="' + zoomPage + '" width="100%" height="50%" frameborder="0" style="min-height: 100px; opacity:1"></iframe>');
+              $('#zoom_exam_div').html('<iframe id="zoom_iframe" src="' + zoomPage + '" width="100%" height="50%" frameborder="0" style="min-height: 100px; opacity:0"></iframe>');
               
               // Wait for the iframe to load fully
               $('#zoom_iframe').on('load', function() {
