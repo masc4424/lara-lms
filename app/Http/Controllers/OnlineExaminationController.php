@@ -184,9 +184,9 @@ class OnlineExaminationController extends Controller
                                     'ec.total_marks',
                                     'c.title'
                                   ]);
-      return view('front.assignment_instruction',compact('exam_session','exam_info','general_instruction','exam_config_details'));
+      return view('front.assignment_instruction',compact('exam_session','exam_info','general_instruction','exam_config_details','exam_id'));
     } else {
-      return view('front.exam_instruction',compact('exam_session','exam_info','general_instruction'));
+      return view('front.exam_instruction',compact('exam_session','exam_info','general_instruction','exam_id'));
     }
   }
 

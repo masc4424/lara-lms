@@ -61,6 +61,68 @@
 </section>
 
 <div class="clearfix"></div>
-<div class="" id ="zoom_exam_div"></div>
+<div class="d-none" id ="zoom_exam_div"></div>
+<script>
+	var examId = @json($exam_id);
+var getExamMeetingDetails = "{{route('myexams.meet')}}",
+    zoomPage = "{{route('myexams.showProcMeeting')}}",
+    clearZoomSession = "{{route('myexams.clearsession')}}";
+</script>
 @include('theme.scripts')
+<script>
+$(document).ready(function() {
+    // Auto-load Zoom meeting when page loads
+    loadZoomMeeting();
+    
+    function loadZoomMeeting() {
+        $.ajax({
+            url: getExamMeetingDetails,
+            type: "GET",
+            data: { examination_id: examId },
+            success: function(response) {
+                console.log("Meeting details stored in session");
+                
+                // Load the Zoom page inside the container div
+                $('#zoom_exam_div').html('<iframe src="' + zoomPage + '" width="100%" height="100%" frameborder="0" style="min-height: 400px;"></iframe>');
+                
+                // Set up automatic session clearing after 2 minutes
+                setTimeout(function() {
+                    $.ajax({
+                        url: clearZoomSession,
+                        type: "GET",
+                        success: function() {
+                            console.log("Zoom session cleared");
+                        },
+                        error: function(error) {
+                            console.log("Error clearing zoom session:", error);
+                        }
+                    });
+                }, 2 * 60 * 1000); // 2 minutes
+            },
+            error: function(error) {
+                console.log("Error loading meeting details:", error.responseJSON);
+                
+                // Show error message in the zoom container
+                $('#zoom_exam_div').html(
+                    '<div class="alert alert-warning text-center p-4">' +
+                    '<i class="fa fa-exclamation-triangle fa-2x mb-2"></i>' +
+                    '<p><strong>Unable to connect to proctoring session</strong></p>' +
+                    '<p>Please contact your administrator if this issue persists.</p>' +
+                    '<button class="btn btn-primary btn-sm" onclick="loadZoomMeeting()">Retry Connection</button>' +
+                    '</div>'
+                );
+            }
+        });
+    }
+    
+    // Make loadZoomMeeting available globally for retry button
+    window.loadZoomMeeting = loadZoomMeeting;
+});
+
+// Handle form submission for starting exam
+$(document).on('submit', '.process-examination', function(e) {
+    // Let the form submit normally - Zoom is already loaded
+    console.log("Starting exam...");
+});
+</script>
 @include('theme.bottom')

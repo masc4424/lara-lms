@@ -1097,3 +1097,212 @@ $(document).on('click','#questionReview',function() {
       }
     );
 });
+
+// Fullscreen control object
+const fullscreenController = {
+  isLocked: true,
+  developerKeySequence: [],
+  requiredSequence: ['Control', 'Shift', 'F12'], // Ctrl+Shift+F12 to unlock
+  sequenceTimeout: null,
+
+  // Enter fullscreen
+  enterFullscreen: function() {
+    const element = document.documentElement;
+    if (element.requestFullscreen) {
+      element.requestFullscreen();
+    } else if (element.webkitRequestFullscreen) {
+      element.webkitRequestFullscreen();
+    } else if (element.msRequestFullscreen) {
+      element.msRequestFullscreen();
+    }
+  },
+
+  // Exit fullscreen (only for developer)
+  exitFullscreen: function() {
+    if (document.exitFullscreen) {
+      document.exitFullscreen();
+    } else if (document.webkitExitFullscreen) {
+      document.webkitExitFullscreen();
+    } else if (document.msExitFullscreen) {
+      document.msExitFullscreen();
+    }
+  },
+
+  // Check if currently in fullscreen
+  isFullscreen: function() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement || 
+              document.msFullscreenElement || document.fullScreen || 
+              document.webkitIsFullScreen);
+  },
+
+  // Force back to fullscreen
+  forceFullscreen: function() {
+    if (!this.isFullscreen() && this.isLocked) {
+      setTimeout(() => {
+        this.enterFullscreen();
+        Swal.fire({
+          title: 'Exam Security Alert!',
+          text: 'You must remain in fullscreen mode during the examination.',
+          icon: 'warning',
+          confirmButtonText: 'Continue Exam',
+          allowOutsideClick: false,
+          allowEscapeKey: false
+        });
+      }, 100);
+    }
+  },
+
+  // Handle key sequence for developer unlock
+  handleKeySequence: function(key) {
+    this.developerKeySequence.push(key);
+    
+    // Clear timeout and set new one
+    if (this.sequenceTimeout) {
+      clearTimeout(this.sequenceTimeout);
+    }
+    
+    this.sequenceTimeout = setTimeout(() => {
+      this.developerKeySequence = [];
+    }, 2000); // Reset sequence after 2 seconds
+
+    // Check if sequence matches
+    if (this.developerKeySequence.length >= this.requiredSequence.length) {
+      const lastKeys = this.developerKeySequence.slice(-this.requiredSequence.length);
+      const matches = this.requiredSequence.every((key, index) => key === lastKeys[index]);
+      
+      if (matches) {
+        this.isLocked = false;
+        this.developerKeySequence = [];
+        Swal.fire({
+          title: 'Developer Mode Activated',
+          text: 'Fullscreen lock has been disabled.',
+          icon: 'info',
+          confirmButtonText: 'OK'
+        });
+      }
+    }
+  }
+};
+
+// Initialize fullscreen on page load
+$(document).ready(function() {
+  // Auto-enter fullscreen when page loads
+  setTimeout(() => {
+    fullscreenController.enterFullscreen();
+  }, 1000);
+
+  // Prevent common exit methods
+  $(document).on('keydown', function(e) {
+    // Block ESC key if locked
+    if (e.key === 'Escape' && fullscreenController.isLocked) {
+      e.preventDefault();
+      e.stopPropagation();
+      return false;
+    }
+
+    // Block F11 key if locked
+    if (e.key === 'F11' && fullscreenController.isLocked) {
+      e.preventDefault();
+      e.stopPropagation();
+      return false;
+    }
+
+    // Block Alt+Tab, Alt+F4, Windows key, etc.
+    if (fullscreenController.isLocked) {
+      if ((e.altKey && (e.key === 'Tab' || e.key === 'F4')) || 
+          e.key === 'Meta' || e.key === 'Super') {
+        e.preventDefault();
+        e.stopPropagation();
+        return false;
+      }
+    }
+
+    // Handle developer key sequence
+    fullscreenController.handleKeySequence(e.key);
+  });
+
+  // Monitor fullscreen changes
+  $(document).on('fullscreenchange webkitfullscreenchange msfullscreenchange', function() {
+    setTimeout(() => {
+      fullscreenController.forceFullscreen();
+    }, 100);
+  });
+
+  // Handle window focus/blur events
+  $(window).on('blur', function() {
+    if (fullscreenController.isLocked) {
+      setTimeout(() => {
+        window.focus();
+        fullscreenController.forceFullscreen();
+      }, 100);
+    }
+  });
+
+  // Prevent right-click context menu
+  $(document).on('contextmenu', function(e) {
+    if (fullscreenController.isLocked) {
+      e.preventDefault();
+      return false;
+    }
+  });
+
+  // Handle visibility change (when user switches tabs)
+  $(document).on('visibilitychange', function() {
+    if (document.hidden && fullscreenController.isLocked) {
+      setTimeout(() => {
+        window.focus();
+        fullscreenController.forceFullscreen();
+      }, 100);
+    }
+  });
+
+  // Additional security: Monitor window resize
+  $(window).on('resize', function() {
+    if (fullscreenController.isLocked && !fullscreenController.isFullscreen()) {
+      setTimeout(() => {
+        fullscreenController.forceFullscreen();
+      }, 100);
+    }
+  });
+
+  // Warn user about fullscreen requirement
+  setTimeout(() => {
+    if (!fullscreenController.isFullscreen()) {
+      Swal.fire({
+        title: 'Fullscreen Required',
+        text: 'This examination requires fullscreen mode for security. Please click "Enter Fullscreen" to continue.',
+        icon: 'warning',
+        confirmButtonText: 'Enter Fullscreen',
+        allowOutsideClick: false,
+        allowEscapeKey: false
+      }).then(() => {
+        fullscreenController.enterFullscreen();
+      });
+    }
+  }, 2000);
+});
+
+// Override the browser's beforeunload to prevent accidental closing
+window.addEventListener('beforeunload', function(e) {
+  if (fullscreenController.isLocked) {
+    const confirmationMessage = 'Are you sure you want to leave the exam? Your progress may be lost.';
+    e.returnValue = confirmationMessage;
+    return confirmationMessage;
+  }
+});
+
+// Disable common developer tools shortcuts when locked
+$(document).on('keydown', function(e) {
+  if (fullscreenController.isLocked) {
+    // Block F12, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+U
+    if (e.key === 'F12' || 
+        (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J')) ||
+        (e.ctrlKey && e.key === 'U')) {
+      e.preventDefault();
+      e.stopPropagation();
+      return false;
+    }
+  }
+});
+
+console.log('Fullscreen security initialized. Developer unlock: Ctrl+Shift+F12');
