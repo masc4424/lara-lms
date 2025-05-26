@@ -208,7 +208,7 @@ class ExaminationContoller extends Controller
             <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Check Now</button>
 
             </a>';
-            $btn .= '<button type="button" class="btn btn-sm waves-effect waves-light proctoring_exam" data-examination_id="'.$row->examination_id.'">
+            $btn .= '<button type="button" class="btn btn-sm waves-effect waves-light proctoring_exam" id="zoom_exam_proc" data-examination_id="'.$row->examination_id.'">
                 <i class="fas fa-video text-primary"></i>
               </button>';
           }

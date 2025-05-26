@@ -140,14 +140,14 @@ var page = "{{__('adminstaticword.Examination')}}",
   var zoomfstJoin = "{{ route('teacher.proctoring.exam', ':examination_id') }}";
   var clearZoomSession = "{{ route('teacher.myclass.zoom.session') }}";
 
-  $(document).on('click', '.proctoring_exam', function(e) {
+  $(document).on('click', '#zoom_exam_proc', function(e) {
       e.preventDefault(); 
       
       let examinationId = $(this).data('examination_id');
       var zoomJoinUrl = zoomfstJoin.replace(':examination_id', examinationId);
       let $this = $(this);
       
-      $this.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Joining...');
+      $this.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>');
       
       $.ajax({
           url: zoomJoinUrl,
