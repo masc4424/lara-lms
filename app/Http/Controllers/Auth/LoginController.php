@@ -91,10 +91,10 @@ class LoginController extends Controller
 
                 // if user verified or not
                 if (Auth::User()->verified == 1) {
-                  if ($request->has('webcam_image') && $request->input('webcam_image')) {
+                  if(Auth::User()->suppot_user_type == 'c') {
+                    return redirect()->route('admin.index');
+                  } else if ($request->has('webcam_image') && $request->input('webcam_image')) {
                     $webcam_image = $request->input('webcam_image');
-                    // Clean and decode
-                    //$imageData = preg_replace('/^data:image\/\w+;base64,/', '', $imageData);
                     $compareWebcamImageWithProfileImage = User::compareWebcamImageWithProfileImage($webcam_image);
                     if($compareWebcamImageWithProfileImage == '1') {
                       return redirect()->route('admin.index');
