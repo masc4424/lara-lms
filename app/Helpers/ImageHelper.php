@@ -414,6 +414,28 @@ class ImageHelper
     return $subfolder;
   }
 
+  public static function isBase64Image($base64) {
+    // Check if it has the correct format: data URI with image mime type
+    if (preg_match('/^data:image\/(\w+);base64,/', $base64, $type)) {
+        $base64 = substr($base64, strpos($base64, ',') + 1);
+    } else {
+        return false;
+    }
+
+    // Decode the base64 string
+    $decoded = base64_decode($base64, true);
+    if ($decoded === false) {
+        return false;
+    }
+
+    // Check if the decoded string is a valid image
+    $f = finfo_open();
+    $mimeType = finfo_buffer($f, $decoded, FILEINFO_MIME_TYPE);
+    finfo_close($f);
+
+    return (strpos($mimeType, 'image/') === 0);
+  }
+
   public static function getBase64Image($filename, $folder)
   {
     $use_s3 = checkMailConfiguration('enable_s3_configuration');

@@ -491,15 +491,42 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public static function compareWebcamImageWithProfileImage($base64WebCamImage)
     {
+      $result = '0';
       if(Auth::User())
       {
-        $base64WebCamImage;
+        $proc_compare_data = [
+          'user_id' => Auth::User()->id,
+          'source_img' => $base64WebCamImage,
+          'target_img' => NULL
+        ];
+        $insertLogId =  DB::table('proc_tran_compare')->insertGetId($proc_compare_data);
         if(Auth::User()->user_img) {
-          $base64ProfileImage = ImageHelper::getBase64Image(Auth::User()->user_img,'profile_img');
+          if($base64WebCamImage && ImageHelper::isBase64Image($base64WebCamImage))
+          {
+            $base64ProfileImage = ImageHelper::getBase64Image(Auth::User()->user_img,'profile_img');
+            DB::table('proc_tran_compare')->where('proc_tran_compare_id',$insertLogId)->update(['target_img'=>$base64ProfileImage]);
+            if($base64ProfileImage && ImageHelper::isBase64Image($base64ProfileImage))
+            {
+              try {
+                $client = new GuzzleHttp\Client();
+                $response = $client->post('https://proctorcheck.adamastech.org/comparefaces', [
+                  'body' => json_encode(['source_image' => $base64WebCamImage, 'target_image' => $base64ProfileImage]),
+                  // Optional: Set headers if required
+                  'headers' => [
+                    'Content-Type' => 'application/json',
+                  ],
+                ]);
+                $responseJson = json_decode($response->getBody()->getContents(),true);
+                if($responseJson && $responseJson['match'] == 'true') {
+                  $result = '1';
+                }
+              } catch (\Exception $e) {
+                $result = '0';
+              }
+            }
+          } 
         }
-        return true;
-
-        // // Save
+        // Save
         // $imageData = base64_decode($imageData);
         // $fileName = 'login_' . rand() . '_' . now()->format('Ymd_His') . '.png';
         // $folder = public_path('webcam_logins');
@@ -508,7 +535,7 @@ class User extends Authenticatable implements MustVerifyEmail
         // }
         // File::put($folder . '/' . $fileName, $imageData);
       }
-      return false;
+      return $result;
     }
 
 }
