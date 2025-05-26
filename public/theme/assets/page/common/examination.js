@@ -1102,19 +1102,48 @@ $(document).on('click','#questionReview',function() {
 const fullscreenController = {
   isLocked: true,
   developerKeySequence: [],
-  requiredSequence: ['Control', 'Alt', 'd'], // Ctrl+Alt+D to unlock
+  requiredSequence: ['Shift', 'Alt', 'd'], // Shift+Alt+D to unlock
   sequenceTimeout: null,
 
-  // Enter fullscreen
+  // Enter fullscreen with error handling
   enterFullscreen: function() {
     const element = document.documentElement;
-    if (element.requestFullscreen) {
-      element.requestFullscreen();
-    } else if (element.webkitRequestFullscreen) {
-      element.webkitRequestFullscreen();
-    } else if (element.msRequestFullscreen) {
-      element.msRequestFullscreen();
+    
+    // Check if fullscreen is supported
+    if (!element.requestFullscreen && !element.webkitRequestFullscreen && !element.msRequestFullscreen) {
+      console.warn('Fullscreen API not supported');
+      return;
     }
+    
+    try {
+      if (element.requestFullscreen) {
+        element.requestFullscreen().catch(err => {
+          console.warn('Fullscreen request failed:', err);
+          this.showFullscreenPrompt();
+        });
+      } else if (element.webkitRequestFullscreen) {
+        element.webkitRequestFullscreen();
+      } else if (element.msRequestFullscreen) {
+        element.msRequestFullscreen();
+      }
+    } catch (err) {
+      console.warn('Fullscreen error:', err);
+      this.showFullscreenPrompt();
+    }
+  },
+
+  // Show prompt for manual fullscreen activation
+  showFullscreenPrompt: function() {
+    Swal.fire({
+      title: 'Fullscreen Required',
+      text: 'This examination requires fullscreen mode for security. Please click "Enter Fullscreen" to continue.',
+      icon: 'warning',
+      confirmButtonText: 'Enter Fullscreen',
+      allowOutsideClick: false,
+      allowEscapeKey: false
+    }).then(() => {
+      this.enterFullscreen();
+    });
   },
 
   // Exit fullscreen (only for developer)
@@ -1153,8 +1182,23 @@ const fullscreenController = {
   },
 
   // Handle key sequence for developer unlock
-  handleKeySequence: function(key) {
-    this.developerKeySequence.push(key);
+  handleKeySequence: function(e) {
+    // Check for Shift+Alt+D combination
+    if (e.shiftKey && e.altKey && (e.key === 'd' || e.key === 'D')) {
+      e.preventDefault();
+      this.isLocked = false;
+      this.developerKeySequence = [];
+      Swal.fire({
+        title: 'Developer Mode Activated',
+        text: 'Fullscreen lock and copy protection have been disabled.',
+        icon: 'info',
+        confirmButtonText: 'OK'
+      });
+      return;
+    }
+    
+    // Original sequence-based approach as backup
+    this.developerKeySequence.push(e.key);
     
     // Clear timeout and set new one
     if (this.sequenceTimeout) {
@@ -1296,10 +1340,8 @@ $(document).ready(function() {
   // Initialize copy protection
   fullscreenController.initCopyProtection();
 
-  // Auto-enter fullscreen when page loads
-  setTimeout(() => {
-    fullscreenController.enterFullscreen();
-  }, 1000);
+  // Show immediate fullscreen prompt since auto-fullscreen requires user interaction
+  fullscreenController.showFullscreenPrompt();
 
   // Prevent common exit methods
   $(document).on('keydown', function(e) {
@@ -1341,7 +1383,7 @@ $(document).ready(function() {
     }
 
     // Handle developer key sequence
-    fullscreenController.handleKeySequence(e.key);
+    fullscreenController.handleKeySequence(e);
   });
 
   // Monitor for copy events
@@ -1407,21 +1449,13 @@ $(document).ready(function() {
     }
   });
 
-  // Warn user about fullscreen requirement
+  // Warn user about fullscreen requirement (removed since we show prompt immediately)
+  // Additional check if somehow fullscreen wasn't activated
   setTimeout(() => {
-    if (!fullscreenController.isFullscreen()) {
-      Swal.fire({
-        title: 'Fullscreen Required',
-        text: 'This examination requires fullscreen mode for security. Please click "Enter Fullscreen" to continue.',
-        icon: 'warning',
-        confirmButtonText: 'Enter Fullscreen',
-        allowOutsideClick: false,
-        allowEscapeKey: false
-      }).then(() => {
-        fullscreenController.enterFullscreen();
-      });
+    if (!fullscreenController.isFullscreen() && fullscreenController.isLocked) {
+      fullscreenController.showFullscreenPrompt();
     }
-  }, 2000);
+  }, 3000);
 
   // Handle developer mode unlock
   $(document).on('keydown', function(e) {
