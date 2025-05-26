@@ -61,7 +61,7 @@
 </section>
 
 <div class="clearfix"></div>
-<div class="d-none" id ="zoom_exam_div"></div>
+<div class="" id ="zoom_exam_div"></div>
 <script>
 	var examId = @json($exam_id);
 var getExamMeetingDetails = "{{route('myexams.meet')}}",
@@ -73,7 +73,7 @@ var getExamMeetingDetails = "{{route('myexams.meet')}}",
 $(document).ready(function() {
     // Auto-load Zoom meeting when page loads
     loadZoomMeeting();
-    
+
     function loadZoomMeeting() {
         $.ajax({
             url: getExamMeetingDetails,
@@ -83,8 +83,49 @@ $(document).ready(function() {
                 console.log("Meeting details stored in session");
                 
                 // Load the Zoom page inside the container div
-                $('#zoom_exam_div').html('<iframe src="' + zoomPage + '" width="100%" height="100%" frameborder="0" style="min-height: 400px;"></iframe>');
+                $('#zoom_exam_div').html('<iframe id="zoom_iframe" src="' + zoomPage + '" width="100%" height="100%" frameborder="0" style="min-height: 400px; opacity:0"></iframe>');
                 
+								// Wait for the iframe to load fully
+								$('#zoom_iframe').on('load', function() {
+									console.log("Iframe loaded");
+
+									// First, try to click buttons1 after 10 seconds
+									setTimeout(() => {
+										try {
+											const iframe = document.getElementById('zoom_iframe');
+											const iframeContentWindow = iframe.contentWindow;
+											const buttons1 = iframeContentWindow.document.getElementsByClassName('join-audio-by-voip__join-btn');
+											console.log("Buttons1 found:", buttons1.length);
+
+											if (buttons1.length > 0) {
+												buttons1[0].click();
+												console.log("Button1 clicked!");
+
+												// Now, after Button1 is clicked, wait 2 seconds and click buttons
+												setTimeout(() => {
+													try {
+														const buttons = iframeContentWindow.document.getElementsByClassName('send-video-container__btn');
+														console.log("Buttons found:", buttons.length);
+
+														if (buttons.length > 0) {
+															buttons[0].click();
+															console.log("Button clicked!");
+														} else {
+															console.log("Button not found inside iframe.");
+														}
+													} catch (e) {
+														console.error("Error accessing iframe content (buttons):", e);
+													}
+												}, 2000); // Wait 2 seconds after Button1 click
+											} else {
+												console.log("Button1 not found inside iframe.");
+											}
+										} catch (e) {
+											console.error("Error accessing iframe content (buttons1):", e);
+										}
+									}, 10000); // Wait 10 seconds before clicking Button1
+								});
+
                 // Set up automatic session clearing after 2 minutes
                 setTimeout(function() {
                     $.ajax({
@@ -114,7 +155,7 @@ $(document).ready(function() {
             }
         });
     }
-    
+
     // Make loadZoomMeeting available globally for retry button
     window.loadZoomMeeting = loadZoomMeeting;
 });

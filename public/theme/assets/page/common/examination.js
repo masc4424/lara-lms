@@ -1098,11 +1098,11 @@ $(document).on('click','#questionReview',function() {
     );
 });
 
-// Fullscreen control object
+// Fullscreen control object with copy protection
 const fullscreenController = {
   isLocked: true,
   developerKeySequence: [],
-  requiredSequence: ['Control', 'Shift', 'F12'], // Ctrl+Shift+F12 to unlock
+  requiredSequence: ['Control', 'Alt', 'd'], // Ctrl+Alt+D to unlock
   sequenceTimeout: null,
 
   // Enter fullscreen
@@ -1175,17 +1175,127 @@ const fullscreenController = {
         this.developerKeySequence = [];
         Swal.fire({
           title: 'Developer Mode Activated',
-          text: 'Fullscreen lock has been disabled.',
+          text: 'Fullscreen lock and copy protection have been disabled.',
           icon: 'info',
           confirmButtonText: 'OK'
         });
       }
     }
+  },
+
+  // Copy protection functions
+  preventCopy: function() {
+    // Disable text selection
+    document.onselectstart = function() {
+      if (fullscreenController.isLocked) return false;
+    };
+    
+    document.onmousedown = function() {
+      if (fullscreenController.isLocked) return false;
+    };
+
+    // Disable drag
+    document.ondragstart = function() {
+      if (fullscreenController.isLocked) return false;
+    };
+
+    // Apply CSS to prevent text selection
+    if (this.isLocked) {
+      document.body.style.userSelect = 'none';
+      document.body.style.webkitUserSelect = 'none';
+      document.body.style.mozUserSelect = 'none';
+      document.body.style.msUserSelect = 'none';
+      document.body.style.webkitTouchCallout = 'none';
+      document.body.style.webkitTapHighlightColor = 'transparent';
+    }
+  },
+
+  // Show copy attempt warning
+  showCopyWarning: function() {
+    Swal.fire({
+      title: 'Security Violation!',
+      text: 'Copying content is not allowed during the examination. This attempt has been logged.',
+      icon: 'error',
+      confirmButtonText: 'Continue Exam',
+      allowOutsideClick: false,
+      allowEscapeKey: false
+    });
+  },
+
+  // Initialize copy protection
+  initCopyProtection: function() {
+    this.preventCopy();
+
+    // Override clipboard functions
+    const originalExecCommand = document.execCommand;
+    document.execCommand = function(command) {
+      if (fullscreenController.isLocked && 
+          (command === 'copy' || command === 'cut' || command === 'selectAll')) {
+        fullscreenController.showCopyWarning();
+        return false;
+      }
+      return originalExecCommand.apply(document, arguments);
+    };
+
+    // Override clipboard API
+    if (navigator.clipboard) {
+      const originalWriteText = navigator.clipboard.writeText;
+      const originalWrite = navigator.clipboard.write;
+      const originalReadText = navigator.clipboard.readText;
+      const originalRead = navigator.clipboard.read;
+
+      navigator.clipboard.writeText = function() {
+        if (fullscreenController.isLocked) {
+          fullscreenController.showCopyWarning();
+          return Promise.reject(new Error('Copy operation blocked'));
+        }
+        return originalWriteText.apply(navigator.clipboard, arguments);
+      };
+
+      navigator.clipboard.write = function() {
+        if (fullscreenController.isLocked) {
+          fullscreenController.showCopyWarning();
+          return Promise.reject(new Error('Copy operation blocked'));
+        }
+        return originalWrite.apply(navigator.clipboard, arguments);
+      };
+
+      navigator.clipboard.readText = function() {
+        if (fullscreenController.isLocked) {
+          return Promise.reject(new Error('Paste operation blocked'));
+        }
+        return originalReadText.apply(navigator.clipboard, arguments);
+      };
+
+      navigator.clipboard.read = function() {
+        if (fullscreenController.isLocked) {
+          return Promise.reject(new Error('Paste operation blocked'));
+        }
+        return originalRead.apply(navigator.clipboard, arguments);
+      };
+    }
+  },
+
+  // Disable copy protection (for developer mode)
+  disableCopyProtection: function() {
+    document.onselectstart = null;
+    document.onmousedown = null;
+    document.ondragstart = null;
+    
+    document.body.style.userSelect = '';
+    document.body.style.webkitUserSelect = '';
+    document.body.style.mozUserSelect = '';
+    document.body.style.msUserSelect = '';
+    document.body.style.webkitTouchCallout = '';
+    document.body.style.webkitTapHighlightColor = '';
   }
 };
 
 // Initialize fullscreen on page load
 $(document).ready(function() {
+  // Initialize copy protection
+  fullscreenController.initCopyProtection();
+
   // Auto-enter fullscreen when page loads
   setTimeout(() => {
     fullscreenController.enterFullscreen();
@@ -1193,6 +1303,19 @@ $(document).ready(function() {
 
   // Prevent common exit methods
   $(document).on('keydown', function(e) {
+    // Block copy/paste/cut shortcuts when locked
+    if (fullscreenController.isLocked) {
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'c' || e.key === 'C' || 
+          e.key === 'v' || e.key === 'V' || e.key === 'x' || e.key === 'X' || 
+          e.key === 'a' || e.key === 'A' || e.key === 's' || e.key === 'S' ||
+          e.key === 'p' || e.key === 'P')) {
+        e.preventDefault();
+        e.stopPropagation();
+        fullscreenController.showCopyWarning();
+        return false;
+      }
+    }
+
     // Block ESC key if locked
     if (e.key === 'Escape' && fullscreenController.isLocked) {
       e.preventDefault();
@@ -1219,6 +1342,25 @@ $(document).ready(function() {
 
     // Handle developer key sequence
     fullscreenController.handleKeySequence(e.key);
+  });
+
+  // Monitor for copy events
+  $(document).on('copy cut', function(e) {
+    if (fullscreenController.isLocked) {
+      e.preventDefault();
+      e.stopPropagation();
+      fullscreenController.showCopyWarning();
+      return false;
+    }
+  });
+
+  // Monitor for paste events
+  $(document).on('paste', function(e) {
+    if (fullscreenController.isLocked) {
+      e.preventDefault();
+      e.stopPropagation();
+      return false;
+    }
   });
 
   // Monitor fullscreen changes
@@ -1280,6 +1422,17 @@ $(document).ready(function() {
       });
     }
   }, 2000);
+
+  // Handle developer mode unlock
+  $(document).on('keydown', function(e) {
+    // When developer mode is activated, also disable copy protection
+    const originalIsLocked = fullscreenController.isLocked;
+    setTimeout(() => {
+      if (originalIsLocked && !fullscreenController.isLocked) {
+        fullscreenController.disableCopyProtection();
+      }
+    }, 100);
+  });
 });
 
 // Override the browser's beforeunload to prevent accidental closing
@@ -1305,4 +1458,33 @@ $(document).on('keydown', function(e) {
   }
 });
 
-console.log('Fullscreen security initialized. Developer unlock: Ctrl+Shift+F12');
+// Additional protection: Monitor for print attempts
+window.addEventListener('beforeprint', function(e) {
+  if (fullscreenController.isLocked) {
+    e.preventDefault();
+    Swal.fire({
+      title: 'Print Disabled',
+      text: 'Printing is not allowed during the examination.',
+      icon: 'warning',
+      confirmButtonText: 'Continue Exam'
+    });
+    return false;
+  }
+});
+
+// Disable screenshot shortcuts
+$(document).on('keydown', function(e) {
+  if (fullscreenController.isLocked) {
+    // Block Print Screen, Alt+Print Screen, Windows+Print Screen
+    if (e.key === 'PrintScreen' || 
+        (e.altKey && e.key === 'PrintScreen') ||
+        ((e.metaKey || e.key === 'Meta') && e.key === 'PrintScreen')) {
+      e.preventDefault();
+      e.stopPropagation();
+      fullscreenController.showCopyWarning();
+      return false;
+    }
+  }
+});
+
+console.log('Fullscreen security with copy protection initialized. Developer unlock: Ctrl+Alt+D');
