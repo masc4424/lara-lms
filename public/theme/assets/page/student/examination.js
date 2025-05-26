@@ -179,40 +179,40 @@ $(function () {
   //   });
   // });
 
-  $(document).on('click', '#zoom_proc_exam', function(e) {
-    e.preventDefault(); // Prevent form submission initially
+  // $(document).on('click', '#zoom_proc_exam', function(e) {
+  //   e.preventDefault(); // Prevent form submission initially
     
-    let examinationId = $(this).data('examination-id');
-    let form = $(this).closest('form'); // Get the parent form
+  //   let examinationId = $(this).data('examination-id');
+  //   let form = $(this).closest('form'); // Get the parent form
 
-    $.ajax({
-        url: getExamMeetingDetails,
-        type: "GET",
-        data: { examination_id: examinationId },
-        success: function(response) {
-            console.log("Meeting details stored in session");
+  //   $.ajax({
+  //       url: getExamMeetingDetails,
+  //       type: "GET",
+  //       data: { examination_id: examinationId },
+  //       success: function(response) {
+  //           console.log("Meeting details stored in session");
             
-            // Load the Zoom page inside the container div
-            $('#zoom_exam_div').html('<iframe src="' + zoomPage + '" width="100%" height="600" frameborder="0"></iframe>');
+  //           // Load the Zoom page inside the container div
+  //           $('#zoom_exam_div').html('<iframe src="' + zoomPage + '" width="100%" height="600" frameborder="0"></iframe>');
             
-            // Submit form to processing page
-            form.submit();
+  //           // Submit form to processing page
+  //           form.submit();
             
-            setTimeout(function() {
-                $.ajax({
-                    url: clearZoomSession,
-                    type: "GET",
-                    success: function() {
-                        console.log("Zoom session cleared");
-                    }
-                });
-            }, 2 * 60 * 1000);
-        },
-        error: function(error) {
-            console.log("Error:", error.responseJSON);
-        }
-    });
-  });
+  //           setTimeout(function() {
+  //               $.ajax({
+  //                   url: clearZoomSession,
+  //                   type: "GET",
+  //                   success: function() {
+  //                       console.log("Zoom session cleared");
+  //                   }
+  //               });
+  //           }, 2 * 60 * 1000);
+  //       },
+  //       error: function(error) {
+  //           console.log("Error:", error.responseJSON);
+  //       }
+  //   });
+  // });
 
 });
 

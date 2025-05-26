@@ -1469,6 +1469,9 @@ class ExamSetupController extends Controller
           'end_time' => date('Y-m-d H:i:s', strtotime($request->end_at)),
           'client_id' => Auth::user()->client_id
         );
+        // dd($ins_data['start_time']);
+        $exam_start_time = gmdate('Y-m-d\TH:i:s\Z', strtotime($ins_data['start_time']));
+        // dd($exam_start_time);
 
         $addSchedule = ExamLessonPlanSchedule::insertGetId($ins_data);
 
@@ -1555,9 +1558,51 @@ class ExamSetupController extends Controller
                 CURLOPT_POSTFIELDS =>'{
                   "topic": "'.$examinations->name.'",
                   "type": 2,
-                  "start_time": "2023-07-10T11:00:00Z",
-                  "duration": "45",
-                  "timezone" : "Asia/Calcutta"
+                  "start_time": "'.$exam_start_time.'",
+                  "duration": "70",
+                  "timezone" : "Asia/Calcutta",
+                  "settings": {
+                    "host_video": true,
+                    "participant_video": true,
+                    "cn_meeting": false,
+                    "in_meeting": false,
+                    "join_before_host": false,
+                    "jbh_time": 0,
+                    "mute_upon_entry": false,
+                    "watermark": false,
+                    "use_pmi": false,
+                    "approval_type": 2,
+                    "audio": "both",
+                    "auto_recording": "none",
+                    "enforce_login": false,
+                    "enforce_login_domains": "",
+                    "alternative_hosts": "",
+                    "close_registration": false,
+                    "show_share_button": false,
+                    "allow_multiple_devices": false,
+                    "registrants_confirmation_email": false,
+                    "waiting_room": false,
+                    "request_permission_to_unmute_participants": false,
+                    "registrants_email_notification": false,
+                    "meeting_authentication": false,
+                    "encryption_type": "enhanced_encryption",
+                    "approved_or_denied_countries_or_regions": {
+                      "enable": false
+                    },
+                    "breakout_room": {
+                      "enable": false
+                    },
+                    "internal_meeting": false,
+                    "continuous_meeting_chat": {
+                      "enable": false,
+                      "auto_add_invited_external_users": false
+                    },
+                    "participant_focused_meeting": false,
+                    "push_change_to_calendar": false,
+                    "resources": [],
+                    "auto_start_meeting_summary": false,
+                    "auto_start_ai_companion_questions": false
+                  }
                 }',
                 CURLOPT_HTTPHEADER => array(
                   'Content-Type: application/json',
@@ -1569,6 +1614,7 @@ class ExamSetupController extends Controller
             curl_close($curl);
   
             $response = json_decode($response);
+            // dd($response);
   
             $omp_examination = [
               'omp_details_id' => $omp_details->omp_details_id,
