@@ -1561,14 +1561,48 @@ class ExamSetupController extends Controller
                   "start_time": "'.$exam_start_time.'",
                   "duration": "70",
                   "timezone" : "Asia/Calcutta",
-                  "settings" => [
-                      "host_video" => true,
-                      "participant_video" => true,
-                      "join_before_host" => false,
-                      "mute_upon_entry" => true,
-                      "waiting_room" => false,
-                      "audio" => "both"
-                  ]
+                  "settings": {
+                    "host_video": true,
+                    "participant_video": true,
+                    "cn_meeting": false,
+                    "in_meeting": false,
+                    "join_before_host": false,
+                    "jbh_time": 0,
+                    "mute_upon_entry": false,
+                    "watermark": false,
+                    "use_pmi": false,
+                    "approval_type": 2,
+                    "audio": "both",
+                    "auto_recording": "none",
+                    "enforce_login": false,
+                    "enforce_login_domains": "",
+                    "alternative_hosts": "",
+                    "close_registration": false,
+                    "show_share_button": false,
+                    "allow_multiple_devices": false,
+                    "registrants_confirmation_email": false,
+                    "waiting_room": false,
+                    "request_permission_to_unmute_participants": false,
+                    "registrants_email_notification": false,
+                    "meeting_authentication": false,
+                    "encryption_type": "enhanced_encryption",
+                    "approved_or_denied_countries_or_regions": {
+                      "enable": false
+                    },
+                    "breakout_room": {
+                      "enable": false
+                    },
+                    "internal_meeting": false,
+                    "continuous_meeting_chat": {
+                      "enable": false,
+                      "auto_add_invited_external_users": false
+                    },
+                    "participant_focused_meeting": false,
+                    "push_change_to_calendar": false,
+                    "resources": [],
+                    "auto_start_meeting_summary": false,
+                    "auto_start_ai_companion_questions": false
+                  }
                 }',
                 CURLOPT_HTTPHEADER => array(
                   'Content-Type: application/json',
