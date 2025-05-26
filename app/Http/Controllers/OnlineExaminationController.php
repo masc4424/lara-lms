@@ -320,6 +320,7 @@ class OnlineExaminationController extends Controller
       $response = Http::sendRawData($proctoring_api_url,$post_data);
     }
     $all_question_one_file_upload = AssignExamStudentModel::where('examination_id', '=', $exam_session['examination_id'])->where('student_id', '=', $student_id)->first(['all_question_one_file_upload'])->all_question_one_file_upload;
+    $exam_id = $exam_session['examination_id'];
     if($exam_settings->exam_template_type != 'ns') 
     {
       if($exam_settings->exam_template_type == 'snt')
@@ -368,7 +369,7 @@ class OnlineExaminationController extends Controller
       if($exam_session['exam_type'] == 'a') {
         return view('front.assignment_paper_no_section_ais',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload','exam_info','general_instruction', 'exam_config_details'));
       } else {
-        return view('front.exam_paper_no_section_ais',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload','exam_info','general_instruction', 'exam_config_details'));
+        return view('front.exam_paper_no_section_ais',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload','exam_info','general_instruction', 'exam_config_details', 'exam_id'));
       }
     }
   }

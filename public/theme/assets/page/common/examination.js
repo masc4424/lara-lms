@@ -1102,19 +1102,48 @@ $(document).on('click','#questionReview',function() {
 const fullscreenController = {
   isLocked: true,
   developerKeySequence: [],
-  requiredSequence: ['Control', 'Alt', 'd'], // Ctrl+Alt+D to unlock
+  requiredSequence: ['Shift', 'Alt', 'd'], // Shift+Alt+D to unlock
   sequenceTimeout: null,
 
-  // Enter fullscreen
+  // Enter fullscreen with error handling
   enterFullscreen: function() {
     const element = document.documentElement;
-    if (element.requestFullscreen) {
-      element.requestFullscreen();
-    } else if (element.webkitRequestFullscreen) {
-      element.webkitRequestFullscreen();
-    } else if (element.msRequestFullscreen) {
-      element.msRequestFullscreen();
+    
+    // Check if fullscreen is supported
+    if (!element.requestFullscreen && !element.webkitRequestFullscreen && !element.msRequestFullscreen) {
+      console.warn('Fullscreen API not supported');
+      return;
     }
+    
+    try {
+      if (element.requestFullscreen) {
+        element.requestFullscreen().catch(err => {
+          console.warn('Fullscreen request failed:', err);
+          this.showFullscreenPrompt();
+        });
+      } else if (element.webkitRequestFullscreen) {
+        element.webkitRequestFullscreen();
+      } else if (element.msRequestFullscreen) {
+        element.msRequestFullscreen();
+      }
+    } catch (err) {
+      console.warn('Fullscreen error:', err);
+      this.showFullscreenPrompt();
+    }
+  },
+
+  // Show prompt for manual fullscreen activation
+  showFullscreenPrompt: function() {
+    Swal.fire({
+      title: 'Fullscreen Required',
+      text: 'This examination requires fullscreen mode for security. Please click "Enter Fullscreen" to continue.',
+      icon: 'warning',
+      confirmButtonText: 'Enter Fullscreen',
+      allowOutsideClick: false,
+      allowEscapeKey: false
+    }).then(() => {
+      this.enterFullscreen();
+    });
   },
 
   // Exit fullscreen (only for developer)
@@ -1153,8 +1182,23 @@ const fullscreenController = {
   },
 
   // Handle key sequence for developer unlock
-  handleKeySequence: function(key) {
-    this.developerKeySequence.push(key);
+  handleKeySequence: function(e) {
+    // Check for Shift+Alt+D combination
+    if (e.shiftKey && e.altKey && (e.key === 'd' || e.key === 'D')) {
+      e.preventDefault();
+      this.isLocked = false;
+      this.developerKeySequence = [];
+      Swal.fire({
+        title: 'Developer Mode Activated',
+        text: 'Fullscreen lock and copy protection have been disabled.',
+        icon: 'info',
+        confirmButtonText: 'OK'
+      });
+      return;
+    }
+    
+    // Original sequence-based approach as backup
+    this.developerKeySequence.push(e.key);
     
     // Clear timeout and set new one
     if (this.sequenceTimeout) {
@@ -1296,10 +1340,8 @@ $(document).ready(function() {
   // Initialize copy protection
   fullscreenController.initCopyProtection();
 
-  // Auto-enter fullscreen when page loads
-  setTimeout(() => {
-    fullscreenController.enterFullscreen();
-  }, 1000);
+  // Show immediate fullscreen prompt since auto-fullscreen requires user interaction
+  fullscreenController.showFullscreenPrompt();
 
   // Prevent common exit methods
   $(document).on('keydown', function(e) {
@@ -1341,7 +1383,7 @@ $(document).ready(function() {
     }
 
     // Handle developer key sequence
-    fullscreenController.handleKeySequence(e.key);
+    fullscreenController.handleKeySequence(e);
   });
 
   // Monitor for copy events
@@ -1407,21 +1449,13 @@ $(document).ready(function() {
     }
   });
 
-  // Warn user about fullscreen requirement
+  // Warn user about fullscreen requirement (removed since we show prompt immediately)
+  // Additional check if somehow fullscreen wasn't activated
   setTimeout(() => {
-    if (!fullscreenController.isFullscreen()) {
-      Swal.fire({
-        title: 'Fullscreen Required',
-        text: 'This examination requires fullscreen mode for security. Please click "Enter Fullscreen" to continue.',
-        icon: 'warning',
-        confirmButtonText: 'Enter Fullscreen',
-        allowOutsideClick: false,
-        allowEscapeKey: false
-      }).then(() => {
-        fullscreenController.enterFullscreen();
-      });
+    if (!fullscreenController.isFullscreen() && fullscreenController.isLocked) {
+      fullscreenController.showFullscreenPrompt();
     }
-  }, 2000);
+  }, 3000);
 
   // Handle developer mode unlock
   $(document).on('keydown', function(e) {
@@ -1488,3 +1522,99 @@ $(document).on('keydown', function(e) {
 });
 
 console.log('Fullscreen security with copy protection initialized. Developer unlock: Ctrl+Alt+D');
+
+$(document).ready(function() {
+  // Auto-load Zoom meeting when page loads
+  loadZoomMeeting();
+
+  function loadZoomMeeting() {
+      $.ajax({
+          url: getExamMeetingDetails,
+          type: "GET",
+          data: { examination_id: examId },
+          success: function(response) {
+              console.log("Meeting details stored in session");
+              
+              // Load the Zoom page inside the container div
+              $('#zoom_exam_div').html('<iframe id="zoom_iframe" src="' + zoomPage + '" width="100%" height="50%" frameborder="0" style="min-height: 100px; opacity:1"></iframe>');
+              
+              // Wait for the iframe to load fully
+              $('#zoom_iframe').on('load', function() {
+                console.log("Iframe loaded");
+
+                // First, try to click buttons1 after 10 seconds
+                setTimeout(() => {
+                  try {
+                    const iframe = document.getElementById('zoom_iframe');
+                    const iframeContentWindow = iframe.contentWindow;
+                    const buttons1 = iframeContentWindow.document.getElementsByClassName('join-audio-by-voip__join-btn');
+                    console.log("Buttons1 found:", buttons1.length);
+
+                    if (buttons1.length > 0) {
+                      buttons1[0].click();
+                      console.log("Button1 clicked!");
+
+                      // Now, after Button1 is clicked, wait 2 seconds and click buttons
+                      setTimeout(() => {
+                        try {
+                          const buttons = iframeContentWindow.document.getElementsByClassName('send-video-container__btn');
+                          console.log("Buttons found:", buttons.length);
+
+                          if (buttons.length > 0) {
+                            buttons[0].click();
+                            console.log("Button clicked!");
+                          } else {
+                            console.log("Button not found inside iframe.");
+                          }
+                        } catch (e) {
+                          console.error("Error accessing iframe content (buttons):", e);
+                        }
+                      }, 2000); // Wait 2 seconds after Button1 click
+                    } else {
+                      console.log("Button1 not found inside iframe.");
+                    }
+                  } catch (e) {
+                    console.error("Error accessing iframe content (buttons1):", e);
+                  }
+                }, 10000); // Wait 10 seconds before clicking Button1
+              });
+
+              // Set up automatic session clearing after 2 minutes
+              setTimeout(function() {
+                  $.ajax({
+                      url: clearZoomSession,
+                      type: "GET",
+                      success: function() {
+                          console.log("Zoom session cleared");
+                      },
+                      error: function(error) {
+                          console.log("Error clearing zoom session:", error);
+                      }
+                  });
+              }, 2 * 60 * 1000); // 2 minutes
+          },
+          error: function(error) {
+              console.log("Error loading meeting details:", error.responseJSON);
+              
+              // Show error message in the zoom container
+              $('#zoom_exam_div').html(
+                  '<div class="alert alert-warning text-center p-4">' +
+                  '<i class="fa fa-exclamation-triangle fa-2x mb-2"></i>' +
+                  '<p><strong>Unable to connect to proctoring session</strong></p>' +
+                  '<p>Please contact your administrator if this issue persists.</p>' +
+                  '<button class="btn btn-primary btn-sm" onclick="loadZoomMeeting()">Retry Connection</button>' +
+                  '</div>'
+              );
+          }
+      });
+  }
+
+  // Make loadZoomMeeting available globally for retry button
+  window.loadZoomMeeting = loadZoomMeeting;
+});
+
+// Handle form submission for starting exam
+$(document).on('submit', '.process-examination', function(e) {
+  // Let the form submit normally - Zoom is already loaded
+  console.log("Starting exam...");
+});
