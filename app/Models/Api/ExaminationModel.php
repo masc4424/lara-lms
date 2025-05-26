@@ -92,7 +92,7 @@ class ExaminationModel extends Model
                           exm.publish_time, 
                           c.id as course_id, 
                           c.title as course_name, 
-                          cc.course_content_id,
+                          cscs.course_structure_content_session_id,
                           up.name as program_name,
                           asgn_exm.assign_exam_student_id,
                           asgn_exm.start_time as exam_start_time, 
