@@ -142,21 +142,24 @@ class ExaminationModel extends Model
                 ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
                 ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
                 
-              //  ->join('adm_tran_assign_exam_teacher AS et', function ($join) use ($user_id) {
-              //       $join->on('et.examination_id', '=', 'adm_tran_examination.examination_id')
-              //           ->where('et.teacher_id', '=', $user_id);
-              //   })
-                
+               
+                ->leftjoin('adm_tran_assign_exam_teacher AS et', function ($join) use ($user_id) {
+                    $join->on('et.examination_id', '=', 'adm_tran_examination.examination_id')
+                        ->where('et.teacher_id', '=', $user_id);
+                }) // As discussed all the exam which is not assigned with teacher will be listed here. (Like: Quiz)
+
                 ->join('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
 
-                  $join->on('elps.examination_id', '=', 'adm_tran_examination.examination_id');
+                  $join->on('elps.examination_id', '=', 'adm_tran_examination.examination_id')
               
-                    //->orOn('elps.course_structure_content_session_id', '=', 'asgn_exm.course_structure_content_session_id');
+                    ->orOn('elps.course_structure_content_session_id', '=', 'et.course_structure_content_session_id');
               
                     //->orOn('elps.routine_lesson_plan_session_id', '=', 'asgn_exm.routine_lesson_plan_session_id')                        
                     //->orOn('elps.course_survey_header_id', '=', 'asgn_exm.course_survey_header_id');
               
                   })
+
+                
                   
                 ->leftJoin(DB::raw('(
                     SELECT 
