@@ -1108,7 +1108,7 @@ class CourseController extends Controller
   public function student(Request $request, $id)
   {
 
-
+  
     $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
     $this->data['row'] = Course::find($id);
     $course_sections = DB::table('adm_trn_course_user as cu')
