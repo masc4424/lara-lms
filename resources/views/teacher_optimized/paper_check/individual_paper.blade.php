@@ -106,6 +106,8 @@
 var page = "{{__('adminstaticword.Examination')}}",
     ajaxUrl = "{{route('teacher.checkIndividualPaper',[$exam_details->exam_type,$id])}}",
     ajaxUpdateStatusUrl = "";
+    var updateEscalationUrl = "{{ route('teacher.update_escalation_status') }}";
+
 </script>
 <script src='{{asset(theme."assets/page/teacher/check_individual_paper.js?v=".time())}}'></script>
 @endsection

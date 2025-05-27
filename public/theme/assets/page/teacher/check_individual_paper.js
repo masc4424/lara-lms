@@ -55,4 +55,86 @@ $(function () {
     };
     loadDT(dt_ajax_table, config);
   });
+  $(document).on('click', '.escalate-btn', function(e) {
+    e.preventDefault();
+    
+    const button = $(this);
+    const studentId = button.data('student-id');
+    const studentName = button.data('student-name');
+    const isEscalated = button.data('is-escalated') || 'n';
+    
+    let title, text, confirmButtonText;
+    
+    if (isEscalated === 'y') {
+        title = 'De-escalate Student';
+        text = `Are you sure you want to de-escalate ${studentName} from runtime exam?`;
+        confirmButtonText = 'Yes';
+    } else {
+        title = 'Escalate Student';
+        text = `Escalating ${studentName} from runtime exam. Are you sure?`;
+        confirmButtonText = 'Yes';
+    }
+
+    Swal.fire({
+        title: title,
+        text: text,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: confirmButtonText,
+        cancelButtonText: 'No'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            button.prop('disabled', true);
+            button.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Processing...');
+            
+            $.ajax({
+                url: updateEscalationUrl, 
+                method: 'POST',
+                data: {
+                    assign_exam_student_id: studentId,
+                    is_excalate: isEscalated === 'y' ? 'n' : 'y',
+                    _token: $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function(response) {
+                    if (response.success) {
+                        Swal.fire(
+                            'Success!',
+                            response.message,
+                            'success'
+                        ).then(() => {
+                            $(dt_ajax_table).DataTable().ajax.reload(null, false);
+                        });
+                    } else {
+                        Swal.fire(
+                            'Error!',
+                            response.message || 'Something went wrong!',
+                            'error'
+                        );
+                        // Reset button state
+                        resetButtonState(button, isEscalated);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    Swal.fire(
+                        'Error!',
+                        'Failed to update escalation status. Please try again.',
+                        'error'
+                    );
+                    resetButtonState(button, isEscalated);
+                }
+            });
+        }
+    });
+});
+
+function resetButtonState(button, isEscalated) {
+    button.prop('disabled', false);
+    if (isEscalated === 'y') {
+        button.html('De Escalate');
+    } else {
+        button.html('Escalate');
+    }
+}
 });

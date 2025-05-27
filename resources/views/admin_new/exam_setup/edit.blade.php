@@ -157,6 +157,12 @@
 								<input type="text" name="total_marks" value="{{$per_info->total_marks}}" class="form-control" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" min="1" required>
 							</div>
 						</div>
+						<div class="col-md-12">
+							<div class="form-group mb-3">
+								<label class="form-label" for="mercy_misbehaviour">Mercy Misbehaviour</label>
+								<input type="number" name="mercy_misbehaviour" value="{{$per_info->mercy_misbehaviour}}" class="form-control" placeholder="" step="=2" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"  min="1">
+							</div>
+						</div>
 
 						<div class="col-md-12 d-none">
 							<div class="form-group mb-3">

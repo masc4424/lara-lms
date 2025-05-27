@@ -84,6 +84,7 @@ class StudentSummaryController extends Controller
               't_s_status.marks as total_marks',
               'aes.end_at',
               't_s_status.result_process_status',
+              'aes.is_excalate',
               DB::raw("SUM(rd.weightage) as student_marks"),
               DB::raw("CONCAT(SUM(rd.weightage), '/', t_s_status.marks) as marks")
           )
@@ -184,6 +185,21 @@ class StudentSummaryController extends Controller
                   $btn = ' <a href="'.route('examination.evaluation_marking',$row->assign_exam_student_id).'">
                     <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light">Check Again</button>
                   </a>';
+                }
+                if($row->is_excalate == 'y') {
+                  $btn .= '<button type="button" class="btn btn-warning btn-sm waves-effect waves-light escalate-btn ms-2" 
+                          data-student-id="'.$row->assign_exam_student_id.'" 
+                          data-student-name="'.$row->name.'"
+                          data-is-escalated="y">
+                          De Escalate
+                      </button>';
+                } else {
+                    $btn .= '<button type="button" class="btn btn-danger btn-sm waves-effect waves-light escalate-btn ms-2" 
+                            data-student-id="'.$row->assign_exam_student_id.'" 
+                            data-student-name="'.$row->name.'"
+                            data-is-escalated="n">
+                            Escalate
+                        </button>';
                 }
                   
                   return $btn;
@@ -567,5 +583,73 @@ class StudentSummaryController extends Controller
         return back();
       }
     }
+  }
+
+  public function updateEscalationStatus(Request $request)
+  {
+      try {
+          $assignExamStudentId = $request->assign_exam_student_id;
+          $isEscalate = $request->is_excalate; 
+          
+          // Validate inputs
+          if (!$assignExamStudentId || !in_array($isEscalate, ['y', 'n'])) {
+              return response()->json([
+                  'success' => false,
+                  'message' => 'Invalid parameters provided.'
+              ]);
+          }
+          
+          // Start database transaction
+          DB::beginTransaction();
+          
+          // Update the escalation status
+          $updated = DB::table('adm_tran_assign_exam_student')
+              ->where('assign_exam_student_id', $assignExamStudentId)
+              ->update([
+                  'is_excalate' => $isEscalate, // Fixed typo: was is_excalate
+                  'updated_at' => now()
+              ]);
+          
+          if (!$updated) {
+              DB::rollBack();
+              return response()->json([
+                  'success' => false,
+                  'message' => 'Failed to update escalation status.'
+              ]);
+          }
+          
+          // If de-escalating (is_excalate = 'n'), remove record from activity table
+          if ($isEscalate === 'n') {
+              $deleted = DB::table('adm_tran_assign_exam_student_activity')
+                  ->where('assign_exam_student_id', $assignExamStudentId)
+                  ->delete();
+              
+              // Log for debugging (optional)
+              \Log::info("Deleted {$deleted} records from activity table for student ID: {$assignExamStudentId}");
+          }
+          
+          // Commit the transaction
+          DB::commit();
+          
+          $message = $isEscalate === 'y' 
+              ? 'Student has been escalated successfully.' 
+              : 'Student has been de-escalated successfully.';
+              
+          return response()->json([
+              'success' => true,
+              'message' => $message
+          ]);
+          
+      } catch (Exception $e) {
+          // Rollback transaction on error
+          DB::rollBack();
+          
+          \Log::error('Escalation update error: ' . $e->getMessage());
+          
+          return response()->json([
+              'success' => false,
+              'message' => 'An error occurred while updating escalation status.'
+          ]);
+      }
   }
 }
