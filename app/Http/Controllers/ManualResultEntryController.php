@@ -75,7 +75,10 @@ class ManualResultEntryController extends Controller
       $current_datetime = date('Y-m-d H:i:s');
 
       $exam_schedule = ExamScheduleDetailsModel::join('adm_tran_examination_schedule AS es', 'adm_tran_examination_schedule_details.examination_schedule_id', 'es.examination_schedule_id');
-      $exam_schedule = $exam_schedule->join('courses as c','c.id','adm_tran_examination_schedule_details.courses_id');
+      $exam_schedule = $exam_schedule->join('courses',function($join){
+             $join->on( 'courses.mst_courses_id','adm_tran_examination_schedule_details.mst_courses_id')
+             ->on('es.term_id','courses.term_id');
+            });
       $exam_schedule = $exam_schedule->join('adm_mst_program as p','p.program_id','c.program_id');
       $exam_schedule = $exam_schedule->join('adm_trn_term as t','t.term_id','c.term_id');
       $exam_schedule = $exam_schedule->leftjoin('adm_mst_degree_type as dt','dt.degree_type_id','p.degree_type_id');

@@ -75,8 +75,13 @@ class ScheduleExamSetupController extends Controller
     if ($request->ajax()) 
     {
      
+
       $exam_schedule = ExamScheduleDetailsModel::join('adm_tran_examination_schedule AS es', 'adm_tran_examination_schedule_details.examination_schedule_id', 'es.examination_schedule_id');
-      $exam_schedule = $exam_schedule->join('courses as c','c.id','adm_tran_examination_schedule_details.courses_id');
+      $exam_schedule = $exam_schedule->join('courses as c', function($join){
+
+        $join->on('c.mst_courses_id','adm_tran_examination_schedule_details.mst_courses_id')
+        ->on('c.term_id','es.term_id');
+      });
       //$exam_schedule = $exam_schedule->join('adm_mst_program as p','p.program_id','c.program_id');
       $exam_schedule = $exam_schedule->join('adm_trn_term as t','t.term_id','c.term_id');
       //$exam_schedule = $exam_schedule->leftjoin('adm_mst_degree_type as dt','dt.degree_type_id','p.degree_type_id');
@@ -558,7 +563,6 @@ class ScheduleExamSetupController extends Controller
   public function Create(Request $request)
   {
 
-
     //$this->data['QuestionPaperMaster'] = QuestionPaperMasterModel::getInfo();
     $this->data['template_list']=ExaminationConfigurationModel::getSelectOption();
     $this->data['exam_name'] = ExaminationNameModel::getClientExaminationName();
@@ -567,7 +571,7 @@ class ScheduleExamSetupController extends Controller
     $this->data['schedule_details_id'] = $request->schedule_details_id;
 
     $this->data['schedule_details_perinfo'] = ExamScheduleDetailsModel::join('adm_tran_examination_schedule','adm_tran_examination_schedule.examination_schedule_id','adm_tran_examination_schedule_details.examination_schedule_id')
-    ->join('courses','courses.id','adm_tran_examination_schedule_details.courses_id')
+    ->join('courses','courses.mst_courses_id','adm_tran_examination_schedule_details.mst_courses_id')
     ->join('adm_mst_examination_name','adm_mst_examination_name.examination_name_id','adm_tran_examination_schedule.examination_name_id')
     ->where('examination_schedule_details_id',$request->schedule_details_id)
     ->first();
@@ -795,8 +799,11 @@ class ScheduleExamSetupController extends Controller
     //dd($request->examination_schedule_details_id);
 
     $this->data['schedule_details_perinfo'] = ExamScheduleDetailsModel::join('adm_tran_examination_schedule','adm_tran_examination_schedule.examination_schedule_id','adm_tran_examination_schedule_details.examination_schedule_id')
-    ->join('courses','courses.id','adm_tran_examination_schedule_details.courses_id')
-    ->join('adm_mst_examination_name','adm_mst_examination_name.examination_name_id','adm_tran_examination_schedule.examination_name_id')
+      ->join('courses',function($join){
+      $join->on('adm_tran_examination_schedule_details.mst_courses_id', 'courses.mst_courses_id')
+      ->on('adm_tran_examination_schedule.term_id','courses.term_id');
+      })
+      ->join('adm_mst_examination_name','adm_mst_examination_name.examination_name_id','adm_tran_examination_schedule.examination_name_id')
     ->where('examination_schedule_details_id',$request->examination_schedule_details_id)
     ->first();
 
@@ -1056,7 +1063,10 @@ class ScheduleExamSetupController extends Controller
     $this->data['exam_config_ajax_url'] = route('schedule_exam_setup.examConfiguationAjax');
 
     $this->data['schedule_details_perinfo'] = ExamScheduleDetailsModel::join('adm_tran_examination_schedule','adm_tran_examination_schedule.examination_schedule_id','adm_tran_examination_schedule_details.examination_schedule_id')
-    ->join('courses','courses.id','adm_tran_examination_schedule_details.courses_id')
+     ->join('courses', function($join){
+      $join->on('courses.mst_courses_id','adm_tran_examination_schedule_details.mst_courses_id')
+      ->on('adm_tran_examination_schedule.term_id','courses.term_id');
+      })
     ->join('adm_mst_examination_name','adm_mst_examination_name.examination_name_id','adm_tran_examination_schedule.examination_name_id')
     ->where('examination_schedule_details_id',$this->data['per_info']->examination_schedule_details_id)
     ->first();
