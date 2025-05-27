@@ -73,8 +73,17 @@
           var html = "<option value=''>Select</option>";
           $.each(data, function(id, value) {
             html+= "<option value='"+id+"'"
-            if(nextElementId && id==nextElementId) {
-              html+= " selected"
+            if(typeof nextElementId === 'string' && nextElementId.includes(',')) {
+                // nextElementId is a comma-separated string
+                const ids = nextElementId.split(',');
+                if (ids.includes(id.toString())) {
+                  html+= " selected"
+                }
+            } else {
+                // nextElementId is a single value
+                if (nextElementId == id) {
+                  html+= " selected"
+                }
             }
             html+= ">"+value+"</option>"
           })

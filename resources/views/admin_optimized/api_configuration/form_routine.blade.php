@@ -57,7 +57,7 @@
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Terms') }} <span class="text-danger">*</span></label>
-                <select id="term_id" name="term_id" class="form-select filter_multi select2" data-allow-clear="true" data-next-id="program_id" data-next-url="{{route('ajax.getErpProgramListByTerm')}}" data-next-value="{{$row->c9}}" data-placeholder="Select {{ __('adminstaticword.Terms') }}">
+                <select id="term_id" name="term_id" class="form-select filter_multi select2" data-allow-clear="true" data-next-id="program_id" data-next-url="{{route('ajax.getErpProgramListByTerm')}}" data-next-value="{{$row->c9}}" data-success-next-id="course_id" data-success-next-url="{{route('ajax.getErpCourseListByTermProgram')}}" data-success-next-value="{{$row->c2}}" data-placeholder="Select {{ __('adminstaticword.Terms') }}">
                   <option value="" selected>{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Terms') }}</option>
                   @foreach($term_list as $value)
                   <option @if(old('term_id') == $value->erp_id || $term_erp_id == $value->erp_id) {{ 'selected' }} @endif value="{{$value->erp_id}}">{{$value->term_name}}</option>
@@ -79,7 +79,7 @@
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Course') }} <span class="text-danger">*</span></label>
-                <select id="course_id" name="course_id" class="form-select filter_multi select2"  data-next-id="section_id" data-next-url="{{route('ajax.getErpSectionListByCourse')}}" data-next-value="{{$row->c21}}" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Course') }}">
+                <select id="course_id" name="course_id" class="form-select filter_multi select2"  data-next-id="section_id" data-next-url="{{route('ajax.getErpSectionListByCourse')}}" data-next-value="{{$sections}}" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Course') }}">
                   <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Course') }}</option>
                   @if($row->course_name)
                   <option value="{{$row->c2}}">{{ $row->course_name }}</option>
@@ -92,7 +92,7 @@
             <div class="col-md-8">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Section') }} <span class="text-danger">*</span></label>
-                <select id="section_id" name="section_id[]" class="form-select filter_multi select2" data-next-id="instructor_id" data-next-url="{{route('ajax.get_teacher_bysections')}}" data-next-value="{{old('instructor_id')}}" data-allow-clear="false" data-placeholder="Select {{ __('adminstaticword.Section') }}" multiple>                
+                <select id="section_id" name="section_id[]" class="form-select filter_multi select2" data-next-id="instructor_id" data-next-url="{{route('ajax.getErpTeacherBySections')}}" data-next-value="{{$row->c3}}" data-allow-clear="false" data-placeholder="Select {{ __('adminstaticword.Section') }}" multiple>                
                   <option value="">{{ __('adminstaticword.Section') }}</option>
                 </select>
               </div>
