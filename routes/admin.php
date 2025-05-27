@@ -53,6 +53,7 @@ Route::any('/api-configuration/edit-teacher/{id}', 'ApiConfigurationController@e
 Route::any('/api-configuration/edit-student/{id}', 'ApiConfigurationController@editStudent')->name('development_mode.editStudent');
 Route::any('/api-configuration/edit-program/{id}', 'ApiConfigurationController@editProgram')->name('development_mode.editProgram');
 Route::any('/api-configuration/edit-holiday/{id}', 'ApiConfigurationController@edit_holiday')->name('development_mode.edit_holiday');
+Route::any('/api-configuration/edit-routine/{id}', 'ApiConfigurationController@edit_routine')->name('development_mode.editRoutine');
 Route::any('/api-configuration/edit-course-criteria/{id}', 'ApiConfigurationController@edit_course_criteria')->name('development_mode.edit_course_criteria');
 Route::any('/api-configuration/edit-schedule-student/{id}', 'ApiConfigurationController@edit_schedule_student')->name('development_mode.edit_schedule_student');
 
@@ -2263,6 +2264,7 @@ Route::prefix('exam-enrollment')->group(function () {
     Route::any('/approve', 'ExamEnrollmentController@approve')->name('exam-enrollment.approve');
     Route::any('/bulk-alert', 'ExamEnrollmentController@bulkAlert')->name('exam-enrollment.bulk-alert');
     Route::any('/alert', 'ExamEnrollmentController@alert')->name('exam-enrollment.alert');
+    Route::any('/delete/{id}','ExamEnrollmentController@delete')->name('exam-enrollment.delete');
 });
 
 

@@ -1503,6 +1503,25 @@ class AjaxController extends Controller
         return $course_users;
     }
 
+    public function getErpTeacherBySections(Request $request)
+    {
+        $course_id =$request->input('course_id');
+        $section_id =$request->input('section_id');
+        $course_users = DB::table('adm_trn_course_user as cu')
+                          ->join('courses as c','c.id','cu.course_id')
+                          ->join('adm_mst_courses as mc','mc.mst_courses_id','c.mst_courses_id')
+                          ->join('adm_mst_section as s','s.section_id','cu.section_id')
+                          ->join('users','users.id','cu.user_id')
+                          ->where('cu.client_id',Auth::user()->client_id)
+                          ->where('mc.erp_id',$course_id);
+        if($section_id)
+        {
+          $course_users = $course_users->whereIn('s.erp_id',$section_id);
+        }
+        $course_users = $course_users->groupBy('users.id')->pluck('users.full_name','users.email')->all();
+        return $course_users;
+    }
+
     public function getCourseByProgramTerm(Request $request)
     {
 
@@ -1615,6 +1634,51 @@ class AjaxController extends Controller
 
 
             $course = $course->pluck('courses.title','courses.id')->all();
+        }
+        return response()->json($course);
+    }
+
+    public function getErpCourseListByTermProgram(Request $request)
+    {
+
+        $program_id = $request['program_id'];
+        $term_id = $request['term_id'];
+        //dd($program_id);
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+        if($program_id || $term_id)
+        {
+            $course = Course::join('adm_mst_courses as mc','mc.mst_courses_id','courses.mst_courses_id')
+                    ->join('adm_trn_course_user as cs','cs.course_id','courses.id')
+                    ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
+                    ->join('adm_mst_university_program_course_semester as upcs','upcs.university_program_course_id','upc.university_program_course_id')
+                    ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
+                    ->join('adm_mst_program as p','p.program_id','upcs.program_id')
+                    ->join('adm_trn_term as t','t.term_id','courses.term_id')
+                    ->leftjoin('users as u','cs.user_id','u.id');
+
+            if(!empty($parentChildAccount))
+            {
+            $course = $course->whereIn('up.academic_struct_id',$parentChildAccount);
+            }  
+
+            if($program_id) {
+                $course = $course->where('p.erp_id', $program_id);
+                //$course = $course->where('courses.term_id', $term_id);
+            }
+            if($term_id) {
+                //$course = $course->where('courses.program_id', $program_id);
+                $course = $course->where('t.erp_id', $term_id);
+            }
+           
+            $course = $course->where('courses.client_id', Auth::User()->client_id)
+            ->where('courses.is_active', 'y');
+            if(Auth::User()->user_type == 't')
+            {
+            $course = $course->where('cs.user_id', Auth::User()->id);
+            }
+
+
+            $course = $course->pluck('courses.title','mc.erp_id')->all();
         }
         return response()->json($course);
     }
@@ -2007,6 +2071,29 @@ class AjaxController extends Controller
       return response()->json($section);
     }
 
+    public function getErpSectionListByCourse(Request $request)
+    {
+      $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+      $course_id = $request['course_id'];
+      $section = DB::table('adm_trn_course_user as cu')
+                   ->join('courses as c','c.id','cu.course_id')
+                   ->join('adm_mst_courses as mc','mc.mst_courses_id','c.mst_courses_id');
+      $section = $section->join('adm_mst_section',function($join) use($parentChildAccount){
+          $join->on('cu.section_id','adm_mst_section.section_id');
+          if(!empty($parentChildAccount))
+          {
+              $join->where(function($con) use($parentChildAccount){
+                  $con->whereIn('adm_mst_section.academic_struct_id',$parentChildAccount)
+                  ->orWhereNull('adm_mst_section.academic_struct_id');
+              });
+          }  
+      });
+      $section = $section->where('mc.erp_id', $course_id);
+      $section = $section->groupBy('adm_mst_section.section_id');
+      $section = $section->pluck('adm_mst_section.name','adm_mst_section.erp_id')->all();
+      return response()->json($section);
+    }
+
     public function getProgramListByTerm(Request $request)
     {
         $term_id = $request['term_id'];
@@ -2015,6 +2102,20 @@ class AjaxController extends Controller
         ->join('adm_mst_program as p','p.program_id','upcs.program_id')->where('courses.term_id', $term_id)->where('p.is_active','y');
         $program = $program->pluck('p.name','p.program_id')->all();
         return response()->json($program);
+    }
+
+    public function getErpProgramListByTerm(Request $request)
+    {
+      $term_id = $request['term_id'];
+      $program = Course::join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
+      ->join('adm_mst_university_program_course_semester as upcs','upcs.university_program_course_id','upc.university_program_course_id')
+      ->join('adm_mst_program as p','p.program_id','upcs.program_id')
+      ->join('adm_trn_term as t','t.term_id','courses.term_id')
+      ->where('t.erp_id', $term_id)->where('p.is_active','y')
+      ->whereNotNull('p.erp_id')->orderBy('p.program_id','asc')
+      ->select('p.erp_id', 'p.name');
+      $program = $program->pluck('p.name','p.erp_id')->all();
+      return response()->json($program);
     }
 
     public function getScheduleDetailsCourseBySchedule(Request $request, $schedule_id)

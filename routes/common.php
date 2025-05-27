@@ -496,6 +496,7 @@ use App\Course;
 
 
         Route::get('/get-course-by-program-term-user','AjaxController@getCourseByProgramTermUser')->name('ajax.course_by_programterm_user');
+        Route::get('/get-erp-course-by-program-term','AjaxController@getErpCourseListByTermProgram')->name('ajax.getErpCourseListByTermProgram');
         Route::get('/get-exam-by-course','AjaxController@getExamByCourse')->name('ajax.exam_by_course');
 
         Route::get('/get-exam-program-term-course-user','AjaxController@getExamByProgramTermCourseUser')->name('ajax.get_exam_program_term_course_user');
@@ -511,11 +512,15 @@ use App\Course;
 
         Route::get('/get_teacher_bysection','AjaxController@get_teacher_bysection')->name('ajax.get_teacher_bysection');
         Route::get('/get_teacher_bysections','AjaxController@get_teacher_bysections')->name('ajax.get_teacher_bysections');
+        Route::get('/getErpTeacherBySections','AjaxController@getErpTeacherBySections')->name('ajax.getErpTeacherBySections');
 
 
         Route::get('/get-courselist-by-term','AjaxController@getCourseListByTerm')->name('ajax.getCourseListByTerm');
         Route::get('/getSectionListByCourse','AjaxController@getSectionListByCourse')->name('ajax.getSectionListByCourse');
+        Route::get('/getErpSectionListByCourse','AjaxController@getErpSectionListByCourse')->name('ajax.getErpSectionListByCourse');
+
         Route::get('/getProgramListByTerm','AjaxController@getProgramListByTerm')->name('ajax.getProgramListByTerm');
+        Route::get('/getErpProgramListByTerm','AjaxController@getErpProgramListByTerm')->name('ajax.getErpProgramListByTerm');
         Route::get('/getAcademicStructureByProgram','AjaxController@getAcademicStructureByProgram')->name('ajax.getAcademicStructureByProgram');
         Route::get('/examScheduleDetailsByexamSchedule','AjaxController@examScheduleDetailsByexamSchedule')->name('ajax.examScheduleDetailsByexamSchedule');
         Route::get('/examScheduleVenueByexamScheduleDetails','AjaxController@examScheduleVenueByexamScheduleDetails')->name('ajax.examScheduleVenueByexamScheduleDetails');

@@ -215,6 +215,7 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::any('/new/{examination_schedule_id}', 'ExamEnrollmentController@new_enrollment')->name('student.exam-enrollment.new_enrollment');
     Route::any('/details', 'ExamEnrollmentController@student_details')->name('student.exam-enrollment.student_details');
     Route::post('/submit',  'ExamEnrollmentController@submitSelectedCourses')->name('student.exam-enrollment.submit');
+    Route::any('/delete/{id}','ExamEnrollmentController@delete')->name('student.exam-enrollment.delete');
   });
   
 });
