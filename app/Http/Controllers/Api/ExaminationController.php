@@ -442,6 +442,7 @@ class ExaminationController extends BaseController
 			$examStudentAssignedId = $request->examStudentAssignedId;
 			$studentId = Auth::User()->id;
 			$examDetails = ExaminationModel::get_student_examination($studentId,$examId);
+			//dd($examDetails);
 			$examPerformanceInfo = DB::table('adm_tran_assign_exam_student as aes')
 												->join('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
 
