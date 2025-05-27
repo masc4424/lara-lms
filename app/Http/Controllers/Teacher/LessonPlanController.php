@@ -630,16 +630,21 @@ class LessonPlanController extends Controller
     return view(view_teacher.'.lesson_plan.unit_box', $this->data)->render();
   }
 
-  public function viewdetailsLessonPlan(Request $request, $mst_courses_id, $lesson_plan_id)
+  public function viewdetailsLessonPlan(Request $request, $tlpc_id, $lesson_plan_id)
   {
+    // dd($tlpc_id);
     if(!permissionCheck(['lesson_plan_view_details','All Permission']))
     {
       return redirect()->back()->withErrors(trans('flash.NoPermission'));
     }
 
-    $mst_course_id = DB::table('courses')->where('id', $mst_courses_id)->value('mst_courses_id');
+    $mst_course_id = DB::table('adm_tran_teacher_lesson_plan_course')
+        ->where('teacher_lesson_plan_course_id', $tlpc_id)
+        ->value('mst_courses_id');
 
-    $this->data['course'] = MstCourse::where('mst_courses_id', $mst_courses_id)->first();
+    // dd($mst_course_id);
+
+    // $this->data['course'] = MstCourse::where('mst_courses_id', $mst_courses_id)->first();
     $this->data['lesson_plan'] = LessonPlan::find($lesson_plan_id);
     $this->data['lesson_plan_units_blooms'] = DB::table('adm_tran_lesson_plan_units as atlp')
       ->leftJoin('adm_tran_lesson_plan_blooms_taxonomy as atlpbt', 'atlp.lesson_plan_units_id', '=', 'atlpbt.lesson_plan_units_id')

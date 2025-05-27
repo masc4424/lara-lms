@@ -231,6 +231,38 @@ class CourseCoPoController extends Controller
                                           ->where('co_po_id', $coPo->co_po_id)
                                           ->where('client_id', Auth::User()->client_id)
                                           ->update(['points' => $points]);
+
+                                              $coPoModify = DB::table('adm_mst_co_po_delete_modify')
+                                              ->where('co_id', $co_id)
+                                              ->where('co_po_id', $coPo->co_po_id)
+                                              ->where('po_program_id', $po_program_id)
+                                              ->where('client_id', Auth::User()->client_id)
+                                              ->first();
+
+                                              if(isset($coPoModify))
+                                              {
+                                                DB::table('adm_mst_co_po_delete_modify')
+                                                  ->where('co_id', $co_id)
+                                                  ->where('co_po_id', $coPo->co_po_id)
+                                                  ->where('po_program_id', $po_program_id)
+                                                  ->where('client_id', Auth::User()->client_id)
+                                                  ->update(['points' => $points]);
+                                              }
+                                              else
+                                              {
+                                                $insertModifyId = DB::table('adm_mst_co_po_delete_modify')->insertGetId([
+                                                  'co_po_id' => $coPo->co_po_id,
+                                                  'course_id' => $id,
+                                                  'co_id' => $co_id,
+                                                  'po_program_id' => $po_program_id,
+                                                  'points' => $points,
+                                                  'client_id' =>  Auth::User()->client_id,
+                                                  'created_by' =>  Auth::User()->id
+                                                ]);
+                                              }
+
+
+
                                           ActivityLog::create_activity_log('update', 'CO PO', $coPo->co_po_id);
                                         $updateCount++;
                                     }
@@ -247,6 +279,29 @@ class CourseCoPoController extends Controller
                                             'client_id' =>  Auth::User()->client_id,
                                             'created_by' =>  Auth::User()->id
                                         ]);
+
+                                        if(isset($insertId))
+                                        {
+                                          $coPoModify = DB::table('adm_mst_co_po_delete_modify')->where('co_id', $co_id)
+                                              ->where('po_program_id', $po_program_id)
+                                              ->where('client_id', Auth::User()->client_id)
+                                              ->where('co_po_id', $insertId)
+                                              ->first();
+                                          if(!$coPoModify)
+                                          {
+                                             $insertModifyId = DB::table('adm_mst_co_po_delete_modify')->insertGetId([
+                                                  'co_po_id' => $insertId,
+                                                  'course_id' => $id,
+                                                  'co_id' => $co_id,
+                                                  'po_program_id' => $po_program_id,
+                                                  'points' => $points,
+                                                  'client_id' =>  Auth::User()->client_id,
+                                                  'created_by' =>  Auth::User()->id
+                                              ]);
+                                          }
+                                        }
+
+
                                         ActivityLog::create_activity_log('create', 'CO PO', $insertId);
                                             $insertCount++;
                                         }
