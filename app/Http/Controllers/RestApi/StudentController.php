@@ -418,6 +418,7 @@ class StudentController extends BaseController
 
 				if(isset($data_set['program_student']) && !empty($data_set['program_student'])){
 					$program_student = $data_set['program_student'];
+					$program_student['user_id'] = $checkIdentificationNo->id;
 					ProgramStudentModel::where('user_id', $checkIdentificationNo->id)->update($program_student);
 				}
 
@@ -425,7 +426,8 @@ class StudentController extends BaseController
 				//dd($role_id);
 				if(isset($data_set['academic_stc_user_role_data']) && !empty($data_set['academic_stc_user_role_data'])){
 					$academic_stc_user_role_data = $data_set['academic_stc_user_role_data'];
-					$academic_stc_user_role_data['role_id'] = $role_id;					
+					$academic_stc_user_role_data['role_id'] = $role_id;
+					$academic_stc_user_role_data['user_id'] = $checkIdentificationNo->id;		
 
 					$academic_stc_user_role = AcademicStructureUserRoleModel::where('user_id', $checkIdentificationNo->id)->update($academic_stc_user_role_data);
 				}				
