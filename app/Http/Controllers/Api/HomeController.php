@@ -247,7 +247,7 @@ class HomeController extends BaseController
             "examType" => $result->exam_type,
             "examTypeName" => $examTypeName,
             "courseId" => (int)$result->course_id,
-						"courseContentId" => (int)$result->course_content_id,
+						"courseContentId" => (int)$result->course_structure_content_session_id,
             "courseName" => $result->course_name,
             "programName" => $result->program_name,
             "examStart"		=> $result->start_time,

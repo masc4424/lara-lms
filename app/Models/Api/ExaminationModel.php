@@ -51,9 +51,9 @@ class ExaminationModel extends Model
                           ->leftjoin('adm_trn_term as t', 't.term_id', 'c.term_id')
                           ->leftJoin('adm_mst_university_program_course as pc','pc.mst_courses_id', 'c.mst_courses_id')
                           ->leftJoin('adm_mst_university_program as up', 'up.university_program_id','pc.university_program_id')
+
                           
                           ->leftJoin('adm_tran_course_content as cc','cc.media_content','exm.examination_id')
-
                           ->leftJoin('adm_tran_course_structure_content_session AS cscs','cscs.course_content_id','cc.course_content_id')
 
                           // ->leftjoin('adm_mst_examination_lesson_plan as elp', function($join) use($exam_id) {
@@ -92,7 +92,7 @@ class ExaminationModel extends Model
                           exm.publish_time, 
                           c.id as course_id, 
                           c.title as course_name, 
-                          cc.course_content_id,
+                          cscs.course_structure_content_session_id,
                           up.name as program_name,
                           asgn_exm.assign_exam_student_id,
                           asgn_exm.start_time as exam_start_time, 
@@ -141,6 +141,26 @@ class ExaminationModel extends Model
       $data = DB::table('adm_tran_examination')
                 ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
                 ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
+                
+               
+                ->leftjoin('adm_tran_assign_exam_teacher AS et', function ($join) use ($user_id) {
+                    $join->on('et.examination_id', '=', 'adm_tran_examination.examination_id')
+                        ->where('et.teacher_id', '=', $user_id);
+                }) // As discussed all the exam which is not assigned with teacher will be listed here. (Like: Quiz)
+
+                ->join('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+
+                  $join->on('elps.examination_id', '=', 'adm_tran_examination.examination_id')
+              
+                    ->orOn('elps.course_structure_content_session_id', '=', 'et.course_structure_content_session_id');
+              
+                    //->orOn('elps.routine_lesson_plan_session_id', '=', 'asgn_exm.routine_lesson_plan_session_id')                        
+                    //->orOn('elps.course_survey_header_id', '=', 'asgn_exm.course_survey_header_id');
+              
+                  })
+
+                
+                  
                 ->leftJoin(DB::raw('(
                     SELECT 
                         tc_al.examination_id, 
@@ -167,8 +187,8 @@ class ExaminationModel extends Model
                     'ec.examination_configuration_id',
                     'adm_tran_examination.examination_id',
                     'adm_tran_examination.name as exam_name',
-                    'adm_tran_examination.start_time',
-                    'adm_tran_examination.end_at',
+                    'elps.start_time',
+                    'elps.end_time as end_at',
                     'adm_tran_examination.exam_type',
                     'adm_tran_examination.exam_method',
                     't.term_name',
@@ -182,9 +202,9 @@ class ExaminationModel extends Model
                     DB::raw('SUM(ec.total_marks) as total_marks'),
                     DB::raw('SUM(ec.duration) as duration'),
                     DB::raw("CASE 
-                                WHEN adm_tran_examination.start_time > '$current_datetime' THEN 'upcoming'
-                                WHEN adm_tran_examination.start_time < '$current_datetime' AND adm_tran_examination.end_at < '$current_datetime' THEN 'completed'
-                                WHEN adm_tran_examination.start_time < '$current_datetime' AND adm_tran_examination.end_at > '$current_datetime' THEN 'Ongoing'
+                                WHEN elps.start_time > '$current_datetime' THEN 'upcoming'
+                                WHEN elps.start_time < '$current_datetime' AND elps.end_time < '$current_datetime' THEN 'completed'
+                                WHEN elps.start_time < '$current_datetime' AND elps.end_time > '$current_datetime' THEN 'Ongoing'
                             END as exam_status")
                 );
       $result['total_record'] = $data->count();
