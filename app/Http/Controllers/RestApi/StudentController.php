@@ -418,6 +418,7 @@ class StudentController extends BaseController
 
 				if(isset($data_set['program_student']) && !empty($data_set['program_student'])){
 					$program_student = $data_set['program_student'];
+					$program_student['user_id'] = $checkIdentificationNo->id;
 					ProgramStudentModel::where('user_id', $checkIdentificationNo->id)->update($program_student);
 				}
 
@@ -425,7 +426,8 @@ class StudentController extends BaseController
 				//dd($role_id);
 				if(isset($data_set['academic_stc_user_role_data']) && !empty($data_set['academic_stc_user_role_data'])){
 					$academic_stc_user_role_data = $data_set['academic_stc_user_role_data'];
-					$academic_stc_user_role_data['role_id'] = $role_id;					
+					$academic_stc_user_role_data['role_id'] = $role_id;
+					$academic_stc_user_role_data['user_id'] = $checkIdentificationNo->id;		
 
 					$academic_stc_user_role = AcademicStructureUserRoleModel::where('user_id', $checkIdentificationNo->id)->update($academic_stc_user_role_data);
 				}				
@@ -455,6 +457,7 @@ class StudentController extends BaseController
 
 	function createValidStudent($data_set){
 		if(!empty($data_set)){
+			//dd($data_set);
 			if(isset($data_set['insertData']) && !empty($data_set['insertData'])){
 				
 				DB::beginTransaction();
@@ -470,9 +473,10 @@ class StudentController extends BaseController
 				DB::table('adm_student')->insert(['system_generte_id'=>$system_generte_id,'user_id'=>$result->id]);
 				$insertId = $result->id;
 
-				if(isset($data_set['program_student']) && !empty($data_set['program_student']) && !empty($data_set['program_student']['term_id']) && !empty($data_set['program_student']['program_id']) && !empty($data_set['program_student']['academic_struct_id']) ){
-
-				
+				if(isset($data_set['program_student']) && !empty($data_set['program_student']) && !empty($data_set['program_student']['term_id']) && !empty($data_set['program_student']['program_id']) && !empty($data_set['program_student']['academic_struct_id']) )
+				{
+					
+					
 
 					/*Assign role*/
 					ModelHasRolesModel::insert(['role_id'=>$insertData['role'],'model_type'=>'App\User','model_id'=>$insertId]);
