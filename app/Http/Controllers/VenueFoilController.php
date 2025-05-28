@@ -40,6 +40,7 @@ class VenueFoilController extends Controller
 {
   public function index(Request $request)
   {
+
     if(!permissionCheck(['venue_foil', 'All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
@@ -50,7 +51,12 @@ class VenueFoilController extends Controller
                                       ->join('adm_tran_venue as tv', 'tv.venue_id', '=', 'esf.venue_id')
                                       ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
                                       ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
-                                      ->join('courses as c','c.id','esd.courses_id')
+
+                                      ->join('courses as c',function($join){
+                                        $join->on('c.mst_courses_id','esd.mst_courses_id')
+                                        ->on('c.term_id','es.term_id');
+                                      })
+
                                       //->where('esf.created_by', Auth::user()->client_id)
                                       ->groupBy('es.examination_schedule_id')
                                       ->groupBy('esd.examination_schedule_details_id')
