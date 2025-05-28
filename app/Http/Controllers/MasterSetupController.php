@@ -454,6 +454,14 @@ class MasterSetupController extends Controller
                   $btn .='<a href="'.route("master_setup.details",[$master_setup->id,$row->$primary_key]).'" class="dropdown-item">View Details</a>';
                 }
 
+                if ($header_code == 'master_setup_partial_mark_rules') {
+                  $btn .= '<a href="' . route('partial_marks_set_rules.index', [$row->$primary_key]) . '" class="dropdown-item">Set Rules</a>';
+                } 
+
+                if($header_code=='master_setup_degree_type') {
+                  $btn .='<a href="javascript:void(0);" class="dropdown-item form-open" data-action="'.route('master_setup.assignedCourseTypeToDegreeType',$row->$primary_key).'" data-title="Course Type Mapping">Course Type Mapping</a><div class="dropdown-divider"></div>';
+                }
+
                 $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->$primary_key.'" data-action="'.route('master_setup.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
                 if($header_code!='omp')
                 {
@@ -547,6 +555,10 @@ class MasterSetupController extends Controller
           if($request->header_code != 'master_setup_external_link') {
             $input['name'] = $request->name;
           }
+          if($request->header_code == 'master_setup_course_type')
+          {
+            $input['is_elective'] = $request->has('is_elective') ? 'y' : 'n';
+          }
           if($request->header_code == 'master_setup_question_type')
           {
             $input['question_type_id'] = !empty($request->question_type_id) ? $request->question_type_id : 5;
@@ -561,6 +573,10 @@ class MasterSetupController extends Controller
           {
             $input['semester_nature_id'] = $request->semester_nature_id;
           }
+          if($request->header_code == 'master_setup_course_type')
+          {
+            $input['is_elective'] = $request->has('is_elective') ? 'y' : 'n';
+          } 
           if($request->header_code == 'master_setup_external_link') {
             $input['display_text'] = $request->display_text;
             $input['custom_link'] = $request->custom_link;
@@ -1196,4 +1212,56 @@ class MasterSetupController extends Controller
               }
       }
   } 
+
+  public function assignedCourseTypeToDegreeType(Request $request, $id)
+  {
+    if($request->isMethod('post')) {
+			$rule  =  array(
+				'course_types' => 'required|array',
+			);
+			$validator = Validator::make($request->all(),$rule);
+			if($validator->fails()) {
+				return \Response::json(['errors'=>$validator->errors()]);
+			} else {
+				DB::beginTransaction();
+				try {
+          $course_types = $request->input('course_types', []); // Get selected checkboxes
+
+          // Step 1: Insert or update selected degrees
+          $upsertData = [];
+          foreach ($course_types as $course_type) {
+            $upsertData[] = [
+              'course_type_id'  => $course_type,
+              'degree_type_id'  => $id,
+              'client_id'       => Auth::User()->client_id,
+              'created_by'      => Auth::User()->id,
+              'updated_by'      => Auth::User()->id
+            ];
+          }
+          // Use upsert to insert or update records
+          DB::table('adm_tran_coursetype_degreetype_mapping')->upsert($upsertData, ['client_id', 'degree_type_id', 'course_type_id'],['updated_by']);
+
+          // Step 2: Delete degrees that were unchecked
+          DB::table('adm_tran_coursetype_degreetype_mapping')->where('client_id', Auth::User()->client_id)->where('degree_type_id', $id)->whereNotIn('course_type_id', $course_types)->delete();
+					DB::commit();
+					return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>'Degree Type']), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>'Course Type Mapping'])]);
+				}
+				catch(Exception $e) {
+					DB::rollback(); 
+					return back();
+				}
+			}
+		} else {
+      $this->data['course_types'] = DB::table('adm_mst_course_type as ct')
+                                      ->leftJoin('adm_tran_coursetype_degreetype_mapping as cdm',function($join) use($id){
+                                        $join->on('cdm.course_type_id','=','ct.course_type_id')
+                                            ->where('cdm.client_id',Auth::User()->client_id)
+                                            ->where('cdm.degree_type_id',$id);
+                                      })
+                                      ->where('ct.client_id',Auth::User()->client_id)
+                                      ->orderBy('ct.name','asc')->get(['ct.course_type_id','ct.name','cdm.coursetype_degreetype_mapping_id']);
+			$formHtml = view(theme_admin.'.master_setup.coursetype_degreetype_mapping', $this->data)->render();
+			return \Response::json(['html'=>$formHtml, 'action'=>route('master_setup.assignedCourseTypeToDegreeType',$id)]);
+		}
+  }
 }
