@@ -94,7 +94,7 @@ document.addEventListener('DOMContentLoaded', function (e) {
           }),
           submitButton: new FormValidation.plugins.SubmitButton(),
 
-          //defaultSubmit: new FormValidation.plugins.DefaultSubmit(),
+          defaultSubmit: new FormValidation.plugins.DefaultSubmit(),
           autoFocus: new FormValidation.plugins.AutoFocus()
         },
         init: instance => {
@@ -104,41 +104,9 @@ document.addEventListener('DOMContentLoaded', function (e) {
             }
           });
         }
-      }).on('core.form.valid', function(e) {
-        // Webcam capture logic
-        const video = document.getElementById('video');
-        const canvas = document.getElementById('canvas');
-        const webcamImageInput = document.getElementById('webcam_image');
-        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-          navigator.mediaDevices.getUserMedia({ video: true })
-            .then(stream => {
-              video.srcObject = stream;
-
-              // Wait until video is playing
-              video.onloadedmetadata = () => {
-                // Short delay to allow video frame to load
-                setTimeout(() => {
-                  const ctx = canvas.getContext('2d');
-                  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-                  webcamImageInput.value = canvas.toDataURL('image/png');
-
-                  // Stop webcam
-                  stream.getTracks().forEach(track => track.stop());
-
-                  // Submit the form manually
-                  formAuthentication.submit();
-                }, 300); // adjust if needed
-              };
-            })
-            .catch(err => {
-              console.error('Webcam access denied or failed:', err);
-              // Submit without webcam if error
-              formAuthentication.submit();
-            });
-        } else {
-          console.warn('getUserMedia not supported');
-          formAuthentication.submit();
-        }
+      }).on('core.form.valid', function() {
+        // Disable the submit button
+        submitButton.setAttribute('disabled', true);
       });
     }
 
