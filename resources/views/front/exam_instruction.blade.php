@@ -50,7 +50,7 @@
 						<div class="col-md-3 text-md-right">
 							<form class="process-examination" name="process_examination" method="post" action="{{Route('myexams.processing')}}">
 								{{ csrf_field() }}
-								<button type="submit" name="processed_examination" class="btn btn-primary btn-question-action" title="search">Start Exam <i class="fa fa-chevron-right ml-2"></i></button>
+								<button type="submit" name="processed_examination" class="btn btn-primary btn-question-action mb-3" title="search" style ="z-index:9999; ">Start Exam <i class="fa fa-chevron-right ml-2"></i></button>
 							</form>
 						</div>
 					</div>

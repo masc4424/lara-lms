@@ -146,6 +146,9 @@ class StudentExaminationController extends Controller
                     if($row->exam_scheduled_status == 'yet_to_start'){
                         $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-0 "><button type="submit" id = "zoom_proc_exam" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm" data-examination-id="'.$row->examination_id.'">Start Exam</button></div></form>';
                     }
+                    else if ($row->is_excalate == 'y'){
+                        $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="">'.csrf_field().'<div class="text-right mt-0 "><button name="processed_examination" class="badge bg-label-danger">Escalated</button></div></form>';
+                    }
                     else if($row->exam_scheduled_status == 'resume_exam'){
                         $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-0 "><button type="submit" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm">Resume Exam</button></div></form>';
                     }

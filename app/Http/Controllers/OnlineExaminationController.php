@@ -247,6 +247,7 @@ class OnlineExaminationController extends Controller
     $exam_type = $exam_session['exam_type'];
     //dd($exam_lesson_plan_id);
     $assign_exam_data = AssignExamStudentModel::where('assign_exam_student_id', $exam_session['assign_exam_student_id'])->first();
+    $assign_exam_data_id = $assign_exam_data->assign_exam_student_id;
     if($assign_exam_data->start_time == NULL) {
       $update_data = array(
         'start_time' => $current_datetime,
@@ -369,7 +370,7 @@ class OnlineExaminationController extends Controller
       if($exam_session['exam_type'] == 'a') {
         return view('front.assignment_paper_no_section_ais',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload','exam_info','general_instruction', 'exam_config_details'));
       } else {
-        return view('front.exam_paper_no_section_ais',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload','exam_info','general_instruction', 'exam_config_details', 'exam_id'));
+        return view('front.exam_paper_no_section_ais',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload','exam_info','general_instruction', 'exam_config_details', 'exam_id', 'assign_exam_data_id'));
       }
     }
   }
@@ -378,8 +379,10 @@ class OnlineExaminationController extends Controller
   {
     try {
       $exam_session = Session::get('exam_session');
+      // dd($exam_session);
       $this->save_time_elapsed($exam_session);
       $student_examination_id = $request->input('student_examination_id');
+      $count_assign_exam_student_id = $request->input('assign_exam_student_id');
       $sequence_number = $request->input('sequence_number');
       $question_type = $request->input('question_type');
       $question_group = $request->input('question_group');
@@ -455,6 +458,36 @@ class OnlineExaminationController extends Controller
           $data['success'] = 2;
           $data['message'] = 'Successfully Cleared Answered';
       } 
+      // Count records from adm_tran_assign_exam_student_activity table
+      $log_count = DB::table('adm_tran_assign_exam_student_activity')
+      ->where('assign_exam_student_id', $count_assign_exam_student_id)
+      ->count();
+      $data['log_count'] = $log_count;
+      $examination_id = $exam_session['examination_id'];
+      $mercy_misbehaviour = DB::table('adm_tran_examination')
+          ->where('examination_id', $examination_id)
+          ->value('mercy_misbehaviour');
+
+      // If log_count equals or exceeds mercy_misbehaviour, force leave exam
+      if ($mercy_misbehaviour && $log_count >= $mercy_misbehaviour) {
+        // Get student_id from adm_tran_assign_exam_student table
+        $student_id = DB::table('adm_tran_assign_exam_student')
+            ->where('assign_exam_student_id', $count_assign_exam_student_id)
+            ->value('student_id');
+        
+        // Update adm_tran_assign_exam_student table to mark as exam left
+        DB::table('adm_tran_assign_exam_student')
+            ->where('assign_exam_student_id', $count_assign_exam_student_id)
+            ->update(['is_excalate' => 'y']); // Assuming the enum field is 'is_exam_left'
+        
+        
+        $data['success'] = 0;
+        $data['message'] = 'You have been removed from the exam due to suspicious activities.';
+        $data['force_leave'] = true;
+        $data['redirect_url'] = route('myexams.show');
+        
+        return Response::json($data);
+      }
       return Response::json($data);
     }   
     catch(Exception $e) {   
@@ -833,4 +866,19 @@ class OnlineExaminationController extends Controller
     // ActivityLog::create_activity_log('create', 'Assign Exam Student','-100');                                            
 		return true;
 	}
+
+  public function save_assign_exam_activity(Request $request)
+  {
+      $assign_exam_student_id = $request->input('assign_exam_student_id');
+      $activity_details = $request->input('activity_details'); // optional, if you want to store activity details
+
+      $insert_data = [
+          'assign_exam_student_id' => $assign_exam_student_id,
+          'created_at'             => now(), // Laravel's current timestamp
+      ];
+
+      DB::table('adm_tran_assign_exam_student_activity')->insert($insert_data);
+
+      return response()->json(['status' => 'success', 'message' => 'Activity saved successfully.']);
+  }
 }

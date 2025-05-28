@@ -314,7 +314,9 @@
 <script src='{{asset(theme."assets/page/common/examination.js?v=".time())}}'></script>
 <script>
 	var examId = @json($exam_id);
-var getExamMeetingDetails = "{{route('myexams.meet')}}",
-    zoomPage = "{{route('myexams.showProcMeeting')}}",
-    clearZoomSession = "{{route('myexams.clearsession')}}";
+	var assignExamStudentId = @json($assign_exam_data_id);
+	console.log('assignExamStudentId:',assignExamStudentId);
+	var getExamMeetingDetails = "{{route('myexams.meet')}}",
+			zoomPage = "{{route('myexams.showProcMeeting')}}",
+			clearZoomSession = "{{route('myexams.clearsession')}}";
 </script>
