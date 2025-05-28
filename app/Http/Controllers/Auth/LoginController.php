@@ -93,16 +93,18 @@ class LoginController extends Controller
                 if (Auth::User()->verified == 1) {
                   if(Auth::User()->suppot_user_type == 'c') {
                     return redirect()->route('admin.index');
-                  } else if ($request->has('webcam_image') && $request->input('webcam_image')) {
-                    $webcam_image = $request->input('webcam_image');
-                    $compareWebcamImageWithProfileImage = User::compareWebcamImageWithProfileImage($webcam_image);
-                    if($compareWebcamImageWithProfileImage == '1') {
-                      return redirect()->route('admin.index');
-                    } else {
-                      Auth::logout();
-                      return redirect()->route('login')->withErrors(['email' => 'Your Profile image does not matched with your image!']);
-                    }
-                  } else {
+                  } 
+                //   else if ($request->has('webcam_image') && $request->input('webcam_image')) {
+                //     $webcam_image = $request->input('webcam_image');
+                //     $compareWebcamImageWithProfileImage = User::compareWebcamImageWithProfileImage($webcam_image);
+                //     if($compareWebcamImageWithProfileImage == '1') {
+                //       return redirect()->route('admin.index');
+                //     } else {
+                //       Auth::logout();
+                //       return redirect()->route('login')->withErrors(['email' => 'Your Profile image does not matched with your image!']);
+                //     }
+                //   } 
+                  else {
                     Auth::logout();
                     return redirect()->route('login')->withErrors(['email' => 'Unable to access your camera!']);
                   }
