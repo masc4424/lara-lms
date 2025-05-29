@@ -131,7 +131,8 @@ class ExaminationContoller extends Controller
       IFNULL(ec.duration,TIMESTAMPDIFF(minute, elps.start_time, elps.end_time)) as duration,
       ec.is_live_streaming_required,
       ec.is_photo_verification_required,
-      omp.zoom_start_url
+      omp.zoom_start_url,
+      et.assign_exam_teacher_id
       FROM
           `adm_tran_examination`
       JOIN adm_mst_examination_configuration AS ec
@@ -214,7 +215,7 @@ class ExaminationContoller extends Controller
 
             </a>';
             if($row->is_live_streaming_required == 'y') {
-              $btn .= '<button type="button" class="btn btn-sm waves-effect waves-light proctoring_exam" id="zoom_exam_proc" data-examination_id="'.$row->examination_id.'" data-url="'.$row->zoom_start_url.'">
+              $btn .= '<button type="button" class="btn btn-sm waves-effect waves-light proctoring_exam" id="zoom_exam_proc" data-examination_id="'.$row->examination_id.'" data-assign_teacher_id="'.$row->assign_exam_teacher_id.'" data-url="'.$row->zoom_start_url.'">
                   <i class="fas fa-video text-primary"></i>
                 </button>';
             }
@@ -232,7 +233,7 @@ class ExaminationContoller extends Controller
 
             </a>';
             if($row->is_live_streaming_required == 'y') {
-              $btn .= '<button type="button" class="btn btn-sm waves-effect waves-light proctoring_exam" data-examination_id="'.$row->examination_id.'">
+              $btn .= '<button type="button" class="btn btn-sm waves-effect waves-light proctoring_exam" data-examination_id="'.$row->examination_id.'" data-assign_teacher_id="'.$row->assign_exam_teacher_id.'" data-url="'.$row->zoom_start_url.'">
                   <i class="fas fa-video text-primary"></i>
                 </button>';
             }
