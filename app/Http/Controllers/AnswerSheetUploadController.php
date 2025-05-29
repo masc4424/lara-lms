@@ -117,14 +117,21 @@ class AnswerSheetUploadController extends Controller
 
         if($request->isMethod('post')) {
             $uploadedFiles = [];
-            if ($request->hasFile('file')) {
-                foreach ($request->file('file') as $file) {
-                   echo "<pre>";
-                   print_r($file);
-                   echo "</pre>";
+            if($request->has('file')) {
+                foreach($request->file('file') as $groupId => $fileArray) {
+                   dd($fileArray);
+                   // echo "<pre>";
+                   // print_r($groupId);
+                   // echo "</pre>";
 
-                   // $path = $file->store('answer_sheets', 'public');
+                  // $path = $file->store('student_ans_files', 'lms_media');
                    // $uploadedFiles[] = $path;
+
+                   // foreach ($fileArray as $file) {
+                   //      if (is_file($file) && $file->isValid()) {
+                   //          $path = $file->store('/lms_media/student_exam_answer_sheet_individual_upload', 'public');
+                   //      }
+                   //  }
                 }
             }
         }
@@ -143,17 +150,20 @@ class AnswerSheetUploadController extends Controller
 
         $new_qua = '
             <tr>
-              <td class="border">' . $i . '</td>
-              <td class="border">
-                <div>
-                  <div class="fallback">
-                    <input name="file['.$group_id.'][]" id="image-' . $i . '" type="file"/>
-                  </div>
-                </div> 
+              <td class="text-center border">' . $i . '</td>
+              <td>
+                <div class="d-flex justify-content-between input-group file-upload-wrapper">
+                  <input type="file" name="file[{{$groupId}}][]" class="form-control form-control-sm file-input" />
+                  <button type="button" class="btn btn-instruction btn-sm remove-file" title="Remove file" style="display: none;">
+                    <i class="fa fa-times"></i>
+                  </button>
+                </div>
               </td>
-              <td class="align-content-center border text-center">
-                <button type="button" class="btn btn-primary btn-sm"> <i class="fa fa-eye"></i> View</button>
-              </td>
+              <!-- <td class="text-center">
+                <button type="button" class="btn btn-sm btn-primary">
+                  <i class="fa fa-eye"></i>
+                </button>
+              </td> -->
             </tr>
         ';
 

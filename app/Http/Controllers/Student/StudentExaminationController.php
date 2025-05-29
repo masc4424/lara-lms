@@ -147,16 +147,36 @@ class StudentExaminationController extends Controller
                     // if($row->exam_scheduled_status == 'yet_to_start'){
                     //     $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-0 "><button type="submit" id = "zoom_proc_exam" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm" data-examination-id="'.$row->examination_id.'">Start Exam</button></div></form>';
                     // }
-                    if($row->exam_scheduled_status == 'yet_to_start'){
-                        // Modified to redirect to examAuth with examination_id
-                        $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.examAuth").'">'.csrf_field().'
-                            <input type="hidden" name="examination_id" value="'.$row->examination_id.'">
-                            <input type="hidden" name="assign_exam_student_id" value="'.$row->assign_exam_student_id.'">
-                            <input type="hidden" name="exam_name" value="'.$row->name.'">
-                            <div class="text-right mt-0 ">
-                                <button type="submit" id="zoom_proc_exam" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm" data-exam-student-id="'.$row->assign_exam_student_id.'" data-examination-id="'.$row->examination_id.'">Start Exam</button>
-                            </div>
-                        </form>';
+                    // if($row->exam_scheduled_status == 'yet_to_start'){
+                    //     // Modified to redirect to examAuth with examination_id
+                    //     $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.examAuth").'">'.csrf_field().'
+                    //         <input type="hidden" name="examination_id" value="'.$row->examination_id.'">
+                    //         <input type="hidden" name="assign_exam_student_id" value="'.$row->assign_exam_student_id.'">
+                    //         <input type="hidden" name="exam_name" value="'.$row->name.'">
+                    //         <div class="text-right mt-0 ">
+                    //             <button type="submit" id="zoom_proc_exam" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm" data-exam-student-id="'.$row->assign_exam_student_id.'" data-examination-id="'.$row->examination_id.'">Start Exam</button>
+                    //         </div>
+                    //     </form>';
+                    // }
+                    if ($row->exam_scheduled_status == 'yet_to_start') {
+                        if ($row->is_photo_verification_required == 'n') {
+                            // If photo verification is not required, use the original preprocessing action
+                            $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="' . Route("myexams.preprocessing", ["slug" => str_slug($row->name), "id" => $row->examination_id]) . '">' . csrf_field() . '
+                                <div class="text-right mt-0 ">
+                                    <button type="submit" id="zoom_proc_exam" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm" data-examination-id="' . $row->examination_id . '">Start Exam</button>
+                                </div>
+                            </form>';
+                        } else {
+                            // If photo verification is required, use the examAuth action
+                            $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="' . Route("myexams.examAuth") . '">' . csrf_field() . '
+                                <input type="hidden" name="examination_id" value="' . $row->examination_id . '">
+                                <input type="hidden" name="assign_exam_student_id" value="' . $row->assign_exam_student_id . '">
+                                <input type="hidden" name="exam_name" value="' . $row->name . '">
+                                <div class="text-right mt-0 ">
+                                    <button type="submit" id="zoom_proc_exam" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm" data-exam-student-id="' . $row->assign_exam_student_id . '" data-examination-id="' . $row->examination_id . '">Start Exam</button>
+                                </div>
+                            </form>';
+                        }
                     }
                     else if ($row->is_excalate == 'y'){
                         $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="">'.csrf_field().'<div class="text-right mt-0 "><button name="processed_examination" class="badge bg-label-danger">Escalated</button></div></form>';
