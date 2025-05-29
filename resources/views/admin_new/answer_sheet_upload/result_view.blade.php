@@ -155,7 +155,13 @@
     <div class="alert alert-success">
         {{ session('success') }}
     </div>
-@endif
+  @endif
+
+  @if(session('error'))
+      <div class="alert alert-danger">
+          {{ session('error') }}
+      </div>
+  @endif
 
   <div class="card-body border rounded mx-3">
     <div class="d-flex justify-content-between align-items-center mb-2">
@@ -269,6 +275,33 @@
     const fileInput = $(this).siblings('.file-input');
     fileInput.val('');
     $(this).hide();
+  });
+
+  $(document).on('change', '.file-input', function () {
+    const allowedExtensions = ['pdf', 'docx', 'jpg', 'jpeg', 'png'];
+
+    const files = this.files;
+    if (files.length > 0) {
+      for (let i = 0; i < files.length; i++) {
+        const fileName = files[i].name;
+        const fileExtension = fileName.split('.').pop().toLowerCase();
+
+        if (!allowedExtensions.includes(fileExtension)) {
+         // alert('Unsupported file type: ' + fileName);
+          Swal.fire({
+              title: 'Warning',
+              html:  ('Unsupported file type: ' + fileName + '<br />Only support file type is: ' + allowedExtensions),
+              icon: 'warning',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            });
+          $(this).val(''); // Clear the invalid file
+          return;
+        }
+      }
+    }
   });
 </script>
 

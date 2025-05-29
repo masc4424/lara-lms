@@ -122,14 +122,32 @@ class AnswerSheetUploadController extends Controller
             if($request->has('file')) {
                 foreach($request->file('file') as $groupId => $fileArray) {
                     foreach ($fileArray as $file) {
-                         if (is_file($file)) {
-                                $path = ImageHelper::file_upload($file,'student_exam_answer_sheet_individual_upload');
+                         if (is_file($file) && $file->isValid()) {
+                                $path = ImageHelper::file_upload_with_prefix($file,'student_exam_answer_sheet_individual_upload',uniqid());
                                 $uploadedFiles[$groupId][] = $path;
+
+
+                                    DB::table('adm_tran_student_exam_answer_sheet_individual_upload')->insert([
+                                        'assign_exam_student_id' => $assign_exam_student_id,
+                                        'examination_configuration_details_id' => $groupId,
+                                        'document_name' => $path,
+                                        'client_id' => Auth::user()->client_id,
+                                        'created_by' => Auth::user()->id
+                                    ]);
+                                    $file = '';
                          }
                      }
                 }
             }
-            return redirect()->back()->with('success', 'Files uploaded successfully.');
+            if(count($uploadedFiles) > 0)
+            {
+                return redirect()->back()->with('success', 'Files uploaded successfully.');
+            }
+            else
+            {
+                return redirect()->back()->with('error', 'No valid file uploaded.');
+            }
+            
         }
         else
         {
