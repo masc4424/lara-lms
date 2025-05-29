@@ -80,73 +80,73 @@
 
 
     <div id="accordionPayment" class="accordion">
-                        <div class="card accordion-item">
-                          <h2 class="accordion-header">
-                            <button
-                              class="accordion-button"
-                              type="button"
-                              data-bs-toggle="collapse"
-                              aria-expanded="true"
-                              data-bs-target="#accordionPayment-1"
-                              aria-controls="accordionPayment-1">
-                              When is payment taken for my order?
-                            </button>
-                          </h2>
+      @if(isset($examination_group))
+        @foreach($examination_group as $key => $examination_group_val)
+        @php
+          $key++;
+          $groupId = $examination_group_val->examination_configuration_details_id;
+        @endphp
+          <div class="card accordion-item">
+            <h2 class="accordion-header">
+              <button
+                class="accordion-button"
+                type="button"
+                data-bs-toggle="collapse"
+                aria-expanded="true"
+                data-bs-target="#accordionPayment-{{$groupId}}"
+                aria-controls="accordionPayment-{{$groupId}}">
+                {{$examination_group_val->group_name}}
+              </button>
 
-                          <div id="accordionPayment-1" class="accordion-collapse collapse show">
-                            <div class="accordion-body">
-                              Payment is taken during the checkout process when you pay for your order. The order number
-                              that appears on the confirmation screen indicates payment has been successfully processed.
-                            </div>
+                
+            </h2>
+
+            <div id="accordionPayment-{{$groupId}}" class="accordion-collapse collapse @if($key == 0) show @else hide @endif">
+
+              <div class="d-flex gap-2 float-right">
+                  <a class="btn btn-question-action-2 btn-primary mx-2" id="add_qua_{{ $groupId }}">
+                    <i class="fa fa-plus"></i> Add More
+                  </a>
+                  <a class="btn btn-question-action-2 btn-danger" id="rem_qua_{{ $groupId }}" disabled>
+                    <i class="fa fa-trash"></i> Remove
+                  </a>
+                </div>
+
+              <div class="accordion-body">
+                <input type="text" value="1" id="i_{{ $groupId }}">
+                <table class="table border" id="dynamic_table_{{ $groupId }}">
+                  <thead class="table-light ">
+                    <tr>
+                      <th class="font-weight-light border">Sl No</th>
+                      <th class="font-weight-light border">Upload Document</th>
+                      <th class="font-weight-light border">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="border">1</td>
+                      <td class="border">
+                        <div>
+                          <div class="fallback">
+                            <input name="file[{{$examination_group_val->examination_configuration_details_id}}][]" id="image-1" type="file"/>
                           </div>
-                        </div>
-
-                      </div>
-
-    <div class="card border rounded mt-3">
-      <div class="card-header bg-white font-weight-light d-flex justify-content-between align-items-center">
-        <div class="fw-semibold">Section A</div>
-        <div class="d-flex gap-2">
-          <a class="btn btn-question-action-2 btn-primary mx-2" id="add_qua">
-            <i class="fa fa-plus"></i> Add More
-          </a>
-          <a class="btn btn-question-action-2 btn-danger" id="rem_qua" disabled>
-            <i class="fa fa-trash"></i> Remove
-          </a>
-        </div>
-      </div>
-
-      <div class="card-body">
-        <input type="hidden" value="1" id="i">
-        <table class="table border" id="dynamic_table">
-          <thead class="table-light ">
-            <tr>
-              <th class="font-weight-light border">Sl No</th>
-              <th class="font-weight-light border">Upload Document</th>
-              <th class="font-weight-light border">Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td class="border">1</td>
-              <td class="border">
-                <div class="dropzone needsclick" id="dropzone-multi-1">
-                  <div class="dz-message needsclick text-black">Drop files here or click to upload
-                    <span class="note needsclick">Max upload range 5 files</span>
-                  </div>
-                  <div class="fallback">
-                    <input name="file[]" id="image-1" type="file"/>
-                  </div>
-                </div> 
-              </td>
-              <td class="align-content-center border text-center">
-                <button type="button" class="btn btn-primary btn-sm"> <i class="fa fa-eye"></i> View</button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+                        </div> 
+                      </td>
+                      <td class="align-content-center border text-center">
+                        <button type="button" class="btn btn-primary btn-sm"> <i class="fa fa-eye"></i> View</button>
+                      </td>
+                    </tr>
+                    
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        @endforeach
+      @endif
     </div>
+
+    
   </div>
 </section>
 <div class="d-flex justify-content-end mt-2 mb-2 me-4">
@@ -157,7 +157,7 @@
 <script>
   var getResultViewRow = "{{ route('answer_sheet.answersheetGetResultViewRow') }}";
 </script>
-<script src='{{asset(theme."assets/page/result_view.js?v=".RELEASE_VERSION)}}'></script>
+<script src='{{asset(theme."assets/page/result_view.js")}}'></script>
 <script src="{{ asset(theme . 'assets/vendor/libs/bs-stepper/bs-stepper.min.js') }}"></script>
 <script src="{{ asset(theme . 'assets/vendor/libs/dropzone/dropzone.min.js') }}"></script>
 <script src="{{ asset(theme . 'assets/vendor/js/bootstrap.js') }}"></script>
