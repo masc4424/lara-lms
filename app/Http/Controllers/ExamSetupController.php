@@ -272,7 +272,7 @@ class ExamSetupController extends Controller
               })
               ->addColumn('schedule_exam', function($row){
                 $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Schedule').' '.__('adminstaticword.Now').'</a>';
-                if($row->total_student) {
+                if($row->total_teacher) {
                   $btn = (($row->start_time && $row->end_time) ? '<div>'.date("d-M-Y",strtotime($row->start_time)).' at '.date("h:i A",strtotime($row->start_time)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_time)) == date("Y-m-d",strtotime($row->end_time))) ? 'same day' : date("d-M-Y",strtotime($row->end_time))).' at '.date("h:i A",strtotime($row->end_time)).'</small>' : '<a href="javascript:void(0);" class="btn btn-primary btn-sm form-open" data-id="'.$row->examination_id.'" data-action="'.route('exam_setup.schedule_exam').'" data-title="'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'">'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'</a>');
                 }
                 return $btn;
@@ -284,9 +284,11 @@ class ExamSetupController extends Controller
               	//{
 
 									$btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.assign').' '.__('adminstaticword.Now').'</a>';
-									if($row->total_student && $row->start_time && $row->end_time) {
-									$btn = ($row->total_teacher ? '<a href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'"  title="'.$row->teachers_name.'">'. __('adminstaticword.assign') .' '.__('adminstaticword.Now') .'</a>');
-									}
+									// if($row->total_student && $row->start_time && $row->end_time) {
+                    if($row->total_student) {
+									    $btn = ($row->total_teacher ? '<a href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'"  title="'.$row->teachers_name.'">'. __('adminstaticword.assign') .' '.__('adminstaticword.Now') .'</a>');
+                    }
+									//}
 
 
               	//}
@@ -1447,15 +1449,49 @@ class ExamSetupController extends Controller
   public function schedule_exam_update(Request $request)
   {
     if($request->post()) {
+      $startTime = $request->start_time;
+      $endTime = $request->end_at;
+      $examinationId = $request->examination_id;
+      $clientId = Auth::user()->client_id;
+
       $validator = Validator::make($request->all(), [
-        'start_time' => 'required',
-        'end_at' => 'required|after:start_time',
-      ],
-      [
-        'end_at.after'=> 'End time should be greater than Start time', // custom message
+          'start_time' => 'required|date',
+          'end_at' => [
+              'required',
+              'date',
+              'after:start_time',
+              function ($attribute, $value, $fail) use ($startTime, $endTime, $examinationId, $clientId) {
+                  $assignedTeachers = DB::table('adm_tran_assign_exam_teacher')
+                      ->where('examination_id', $examinationId)
+                      ->where('client_id', $clientId)
+                      ->count();
+
+                  $availableSlots = DB::select("
+                      SELECT COUNT(*) AS total
+                      FROM adm_tran_omp_details AS od
+                      LEFT JOIN adm_tran_omp_examination AS oe
+                          ON od.omp_details_id = oe.omp_details_id
+                          AND DATE_ADD(
+                              STR_TO_DATE(SUBSTRING_INDEX(oe.zoom_created_at, 'Z', 1), '%Y-%m-%dT%H:%i:%s'),
+                              INTERVAL oe.zoom_duration MINUTE
+                          ) BETWEEN STR_TO_DATE('" .$startTime. "', '%Y-%m-%d %H:%i:%s')
+                              AND STR_TO_DATE('" .$endTime. "', '%Y-%m-%d %H:%i:%s')
+                      WHERE oe.omp_examination_id IS NULL
+                  ");
+
+                  $availableCount = $availableSlots[0]->total ? $availableSlots[0]->total : 0;
+
+                  if ($availableCount < $assignedTeachers) {
+                      $fail('Available exam slots (' . $availableCount . ') are fewer than the number of assigned teachers (' . $assignedTeachers . ').');
+                  }
+              },
+          ],
+      ], [
+          'end_at.after' => 'End time should be greater than Start time',
       ]);
+
       if ($validator->fails()) {
-        return \Response::json(['errors'=>$validator->errors()]);
+          return response()->json(['errors' => $validator->errors()]);
       }
       DB::beginTransaction();
       try {
@@ -1490,197 +1526,243 @@ class ExamSetupController extends Controller
 				{
 					$is_update = ExaminationModel::where('adm_tran_examination.examination_id',$request->examination_id)->update(['examination_step_complete'=>'on']);
 				}
-        ActivityLog::create_activity_log('update', 'Exam', $request->examination_id);  
-        $omp_details = OMPDetailsModel::join('adm_mst_omp as omp', 'omp.omp_id', 'adm_tran_omp_details.omp_id')
-        ->where('adm_tran_omp_details.client_id', Auth::user()->client_id)
-        ->where('adm_tran_omp_details.is_active', 'y')
-        ->select(
-            'adm_tran_omp_details.zoom_account_id',
-            'adm_tran_omp_details.zoom_client_id',
-            'adm_tran_omp_details.zoom_client_secret',
-            'adm_tran_omp_details.omp_id',
-            'adm_tran_omp_details.zoom_user_id',
-            'adm_tran_omp_details.omp_details_id'
-        )
-        ->first();
-        if ($omp_details) {      
-          $existing_meeting = OMPExaminationModel::where('examination_id', $request->examination_id)->first();
-          $ompdetails = OMPDetailsModel::where(['client_id'=>Auth::user()->client_id, 'is_active' => 'y'])->first();
-          
-          if ($existing_meeting && $ompdetails) {
-              $meetingDetails = [
-                  'success' => true,
-                  'sdkKey' => $ompdetails->sdk_key,
-                  'sdkSecret' => $ompdetails->sdk_secret_key,
-                  'message' => "Meeting already exists",
-                  'meetingId' => $existing_meeting->zoom_id,
-                  'passWord' => $existing_meeting->zoom_password ?? null,
-                  'userId' => Auth::user()->id,
-                  'userName' => Auth::user()->fullname.'|'.Auth::user()->id,
-                  'role'=> 1,
-              ];
-              session($meetingDetails);
-              // return response()->json($meetingDetails);
-          }  
-          $insert_id=0;
-          if(OMPExaminationModel::where('examination_id',$request->examination_id)->count() == 0)
-            {
-              $userSec = $omp_details->zoom_client_id.':'.$omp_details->zoom_client_secret;
-              $client_id_client_secret = base64_encode($userSec);
-              $this->data['meeting_details'] = array();
-              $curl = curl_init();
-              curl_setopt_array($curl, array(
-                CURLOPT_URL => 'https://zoom.us/oauth/token?grant_type=account_credentials&account_id='.$omp_details->zoom_account_id,
-                CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_ENCODING => '',
-                CURLOPT_MAXREDIRS => 10,
-                CURLOPT_TIMEOUT => 0,
-                CURLOPT_FOLLOWLOCATION => true,
-                CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-                CURLOPT_CUSTOMREQUEST => 'POST',
-                CURLOPT_HTTPHEADER => array(
-                  'Authorization: Basic '.$client_id_client_secret,
-                ),
-              ));
-              $response = curl_exec($curl);
-              curl_close($curl);
-              $response=$response_temp = json_decode($response);
-              $exam_start_time = gmdate('Y-m-d\TH:i:s\Z', strtotime($request->start_time)); 
-              $exam_duration = ceil((strtotime($request->end_at) - strtotime($request->start_time)) / 60); 
-              // dd($exam_duration);
-              curl_setopt_array($curl, array(
-                CURLOPT_URL => 'https://api.zoom.us/v2/users/me/meetings',
-                CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_ENCODING => '',
-                CURLOPT_MAXREDIRS => 10,
-                CURLOPT_TIMEOUT => 0,
-                CURLOPT_FOLLOWLOCATION => true,
-                CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-                CURLOPT_CUSTOMREQUEST => 'POST',
-                CURLOPT_POSTFIELDS =>'{
-                  "topic": "'.$examinations->name.'",
-                  "type": 2,
-                  "start_time": "'.$exam_start_time.'",
-                  "duration": "70",
-                  "timezone" : "Asia/Calcutta",
-                  "settings": {
-                    "host_video": true,
-                    "participant_video": true,
-                    "cn_meeting": false,
-                    "in_meeting": false,
-                    "join_before_host": false,
-                    "jbh_time": 0,
-                    "mute_upon_entry": false,
-                    "watermark": false,
-                    "use_pmi": false,
-                    "approval_type": 2,
-                    "audio": "both",
-                    "auto_recording": "none",
-                    "enforce_login": false,
-                    "enforce_login_domains": "",
-                    "alternative_hosts": "",
-                    "close_registration": false,
-                    "show_share_button": false,
-                    "allow_multiple_devices": false,
-                    "registrants_confirmation_email": false,
-                    "waiting_room": false,
-                    "request_permission_to_unmute_participants": false,
-                    "registrants_email_notification": false,
-                    "meeting_authentication": false,
-                    "encryption_type": "enhanced_encryption",
-                    "approved_or_denied_countries_or_regions": {
-                      "enable": false
-                    },
-                    "breakout_room": {
-                      "enable": false
-                    },
-                    "internal_meeting": false,
-                    "continuous_meeting_chat": {
-                      "enable": false,
-                      "auto_add_invited_external_users": false
-                    },
-                    "participant_focused_meeting": false,
-                    "push_change_to_calendar": false,
-                    "resources": [],
-                    "auto_start_meeting_summary": false,
-                    "auto_start_ai_companion_questions": false
+        ActivityLog::create_activity_log('update', 'Exam', $request->examination_id); 
+        $startTime = date('Y-m-d H:i:s', strtotime($request->start_time));
+        $endTime = date('Y-m-d H:i:s', strtotime($request->end_at));
+
+        $ompExams = DB::select("
+            SELECT
+                od.omp_details_id
+            FROM adm_tran_omp_details AS od
+            LEFT JOIN adm_tran_omp_examination AS oe
+                ON od.omp_details_id = oe.omp_details_id
+                AND DATE_ADD(
+                    STR_TO_DATE(
+                        SUBSTRING_INDEX(oe.zoom_created_at, 'Z', 1),
+                        '%Y-%m-%dT%H:%i:%s'
+                    ),
+                    INTERVAL oe.zoom_duration MINUTE
+                ) BETWEEN STR_TO_DATE('" .$startTime. "', '%Y-%m-%d %H:%i:%s')
+                    AND STR_TO_DATE('" .$endTime. "', '%Y-%m-%d %H:%i:%s')
+            WHERE oe.omp_examination_id IS NULL
+        ");
+
+        // $omp_details = OMPDetailsModel::join('adm_mst_omp as omp', 'omp.omp_id', 'adm_tran_omp_details.omp_id')
+        // ->where('adm_tran_omp_details.client_id', Auth::user()->client_id)
+        // ->where('adm_tran_omp_details.is_active', 'y')
+        // ->select(
+        //     'adm_tran_omp_details.zoom_account_id',
+        //     'adm_tran_omp_details.zoom_client_id',
+        //     'adm_tran_omp_details.zoom_client_secret',
+        //     'adm_tran_omp_details.omp_id',
+        //     'adm_tran_omp_details.zoom_user_id',
+        //     'adm_tran_omp_details.omp_details_id'
+        // )
+        // ->first();
+        foreach ($ompExams as $exam) {
+          $ompDetails = OMPDetailsModel::join('adm_mst_omp as omp', 'omp.omp_id', '=', 'adm_tran_omp_details.omp_id')
+              ->where('adm_tran_omp_details.client_id', Auth::user()->client_id)
+              ->where('adm_tran_omp_details.is_active', 'y')
+              ->where('adm_tran_omp_details.omp_details_id', $exam->omp_details_id)
+              ->select(
+                  'adm_tran_omp_details.omp_details_id',
+                  'adm_tran_omp_details.zoom_account_id',
+                  'adm_tran_omp_details.zoom_client_id',
+                  'adm_tran_omp_details.zoom_client_secret',
+                  'adm_tran_omp_details.omp_id',
+                  'adm_tran_omp_details.zoom_user_id'
+              )
+              ->first(); 
+      
+            if ($ompDetails) { 
+              $existing_meeting = OMPExaminationModel::where('examination_id', $request->examination_id)->first();
+              
+              $teachersWithoutOmpExams = DB::table('adm_tran_assign_exam_teacher as aet')
+              ->leftJoin('adm_tran_omp_examination as oex', 'aet.assign_exam_teacher_id', '=', 'oex.assign_exam_teacher_id')
+              ->whereNull('oex.omp_examination_id')
+              ->where('aet.examination_id', $request->examination_id)
+              ->where('aet.client_id', Auth::user()->client_id)
+              ->select('aet.assign_exam_teacher_id') 
+              ->get();
+              foreach ($teachersWithoutOmpExams as $teacher) {
+                if ($existing_meeting && $ompDetails) {
+                    $meetingDetails = [
+                        'success' => true,
+                        'sdkKey' => $ompDetails->sdk_key,
+                        'sdkSecret' => $ompDetails->sdk_secret_key,
+                        'message' => "Meeting already exists",
+                        'meetingId' => $existing_meeting->zoom_id,
+                        'passWord' => $existing_meeting->zoom_password ?? null,
+                        'userId' => Auth::user()->id,
+                        'userName' => Auth::user()->fullname.'|'.Auth::user()->id,
+                        'role'=> 1,
+                    ];
+                    session($meetingDetails);
+                    // return response()->json($meetingDetails);
+                }  
+                $insert_id=0;
+                if(OMPExaminationModel::where('examination_id',$request->examination_id)
+                                        ->where('assign_exam_teacher_id', $teacher->assign_exam_teacher_id)
+                                        ->count() == 0)
+                  {
+                    $userSec = $ompDetails->zoom_client_id.':'.$ompDetails->zoom_client_secret;
+                    $client_id_client_secret = base64_encode($userSec);
+                    $this->data['meeting_details'] = array();
+                    $curl = curl_init();
+                    curl_setopt_array($curl, array(
+                      CURLOPT_URL => 'https://zoom.us/oauth/token?grant_type=account_credentials&account_id='.$ompDetails->zoom_account_id,
+                      CURLOPT_RETURNTRANSFER => true,
+                      CURLOPT_ENCODING => '',
+                      CURLOPT_MAXREDIRS => 10,
+                      CURLOPT_TIMEOUT => 0,
+                      CURLOPT_FOLLOWLOCATION => true,
+                      CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                      CURLOPT_CUSTOMREQUEST => 'POST',
+                      CURLOPT_HTTPHEADER => array(
+                        'Authorization: Basic '.$client_id_client_secret,
+                      ),
+                    ));
+                    $response = curl_exec($curl);
+                    curl_close($curl);
+                    $response=$response_temp = json_decode($response);
+                    $exam_start_time = gmdate('Y-m-d\TH:i:s\Z', strtotime($request->start_time)); 
+                    $exam_duration = ceil((strtotime($request->end_at) - strtotime($request->start_time)) / 60); 
+                    curl_setopt_array($curl, array(
+                      CURLOPT_URL => 'https://api.zoom.us/v2/users/me/meetings',
+                      CURLOPT_RETURNTRANSFER => true,
+                      CURLOPT_ENCODING => '',
+                      CURLOPT_MAXREDIRS => 10,
+                      CURLOPT_TIMEOUT => 0,
+                      CURLOPT_FOLLOWLOCATION => true,
+                      CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                      CURLOPT_CUSTOMREQUEST => 'POST',
+                      CURLOPT_POSTFIELDS =>'{
+                        "topic": "'.$examinations->name.'",
+                        "type": 2,
+                        "start_time": "'.$exam_start_time.'",
+                        "duration": "70",
+                        "timezone" : "Asia/Calcutta",
+                        "settings": {
+                          "host_video": true,
+                          "participant_video": true,
+                          "cn_meeting": false,
+                          "in_meeting": false,
+                          "join_before_host": false,
+                          "jbh_time": 0,
+                          "mute_upon_entry": false,
+                          "watermark": false,
+                          "use_pmi": false,
+                          "approval_type": 2,
+                          "audio": "both",
+                          "auto_recording": "none",
+                          "enforce_login": false,
+                          "enforce_login_domains": "",
+                          "alternative_hosts": "",
+                          "close_registration": false,
+                          "show_share_button": false,
+                          "allow_multiple_devices": false,
+                          "registrants_confirmation_email": false,
+                          "waiting_room": false,
+                          "request_permission_to_unmute_participants": false,
+                          "registrants_email_notification": false,
+                          "meeting_authentication": false,
+                          "encryption_type": "enhanced_encryption",
+                          "approved_or_denied_countries_or_regions": {
+                            "enable": false
+                          },
+                          "breakout_room": {
+                            "enable": false
+                          },
+                          "internal_meeting": false,
+                          "continuous_meeting_chat": {
+                            "enable": false,
+                            "auto_add_invited_external_users": false
+                          },
+                          "participant_focused_meeting": false,
+                          "push_change_to_calendar": false,
+                          "resources": [],
+                          "auto_start_meeting_summary": false,
+                          "auto_start_ai_companion_questions": false
+                        }
+                      }',
+                      CURLOPT_HTTPHEADER => array(
+                        'Content-Type: application/json',
+                        'Authorization: Bearer '.$response->access_token,
+                      ),
+                    ));
+                  $response = curl_exec($curl);
+        
+                  curl_close($curl);
+        
+                  $response = json_decode($response);
+        
+                  $omp_examination = [
+                    'omp_details_id' => $ompDetails->omp_details_id,
+                    'examination_id' => $request->examination_id,
+                    'assign_exam_teacher_id' => $teacher->assign_exam_teacher_id,
+                    'access_token' => $response_temp->access_token,
+                    'token_type' => $response_temp->token_type,
+                    'expires_in' => $response_temp->expires_in,
+                    'zoom_uuid' => $response->uuid ?? null,
+                    'zoom_id' => (string)$response->id, 
+                    'zoom_host_id' => $response->host_id ?? null,
+                    'zoom_host_email' => $response->host_email ?? null,
+                    'zoom_topic' => $response->topic ?? null,
+                    'zoom_type' => $response->type ?? null,
+                    'zoom_status' => $response->status ?? null,
+                    'zoom_start_time' => isset($response->start_time) ? strtotime($response->start_time) : strtotime($request->start_time), 
+                    'zoom_duration' => $response->duration,
+                    'zoom_timezone' => $response->timezone ?? 'Asia/Calcutta',
+                    'zoom_created_at' => $response->created_at ?? null,
+                    'zoom_start_url' => $response->start_url ?? null,
+                    'zoom_join_url' => $response->join_url ?? '', 
+                    'zoom_password' => $response->password ?? null,
+                    'zoom_h323_password' => $response->h323_password ?? null,
+                    'zoom_pstn_password' => $response->pstn_password ?? null,
+                    'zoom_encrypted_password' => $response->encrypted_password ?? null,
+                    'encode_client_idsecret' => $client_id_client_secret,
+                    'created_by' => Auth::user()->id, 
+                    'is_active' => 'y' 
+                  ];
+
+        
+                    $insert_id = OMPExaminationModel::insertGetId($omp_examination);
+                  
+        
+                  if ($insert_id) {
+                    ActivityLog::create_activity_log('create', 'OMP Examination Model', $insert_id);
+                    DB::commit();
+        
+                    $meetingDetails =[
+                        'success' => true,
+                        'sdkKey' => $ompDetails->sdk_key,
+                        'sdkSecret' => $ompDetails->sdk_secret_key,
+                        'meetingId' => $response->id,
+                        'passWord' => $response->password ?? null,
+                        'userId' => Auth::user()->id,
+                        'userName' => Auth::user()->fullname.'|'.Auth::user()->id,
+                        'role'=> 1,
+                      ];
+                      session($meetingDetails);
+                      // return response()->json($meetingDetails);
                   }
-                }',
-                CURLOPT_HTTPHEADER => array(
-                  'Content-Type: application/json',
-                  'Authorization: Bearer '.$response->access_token,
-                ),
-              ));
-            $response = curl_exec($curl);
-  
-            curl_close($curl);
-  
-            $response = json_decode($response);
-            // dd($response);
-  
-            $omp_examination = [
-              'omp_details_id' => $omp_details->omp_details_id,
-              'examination_id' => $request->examination_id,
-              'access_token' => $response_temp->access_token,
-              'token_type' => $response_temp->token_type,
-              'expires_in' => $response_temp->expires_in,
-              'zoom_uuid' => $response->uuid ?? null,
-              'zoom_id' => (string)$response->id, 
-              'zoom_host_id' => $response->host_id ?? null,
-              'zoom_host_email' => $response->host_email ?? null,
-              'zoom_topic' => $response->topic ?? null,
-              'zoom_type' => $response->type ?? null,
-              'zoom_status' => $response->status ?? null,
-              'zoom_start_time' => isset($response->start_time) ? strtotime($response->start_time) : strtotime($request->start_time), 
-              'zoom_duration' => $response->duration,
-              'zoom_timezone' => $response->timezone ?? 'Asia/Calcutta',
-              'zoom_created_at' => $response->created_at ?? null,
-              'zoom_start_url' => $response->start_url ?? null,
-              'zoom_join_url' => $response->join_url ?? '', 
-              'zoom_password' => $response->password ?? null,
-              'zoom_h323_password' => $response->h323_password ?? null,
-              'zoom_pstn_password' => $response->pstn_password ?? null,
-              'zoom_encrypted_password' => $response->encrypted_password ?? null,
-              'encode_client_idsecret' => $client_id_client_secret,
-              'created_by' => Auth::user()->id, 
-              'is_active' => 'y' 
-            ];
-  
-              $insert_id = OMPExaminationModel::insertGetId($omp_examination);
-            
-  
-            if ($insert_id) {
-              ActivityLog::create_activity_log('create', 'OMP Examination Model', $insert_id);
-              DB::commit();
-  
-              $meetingDetails =[
-                  'success' => true,
-                  'sdkKey' => $ompdetails->sdk_key,
-                  'sdkSecret' => $ompdetails->sdk_secret_key,
-                  'meetingId' => $response->id,
-                  'passWord' => $response->password ?? null,
-                  'userId' => Auth::user()->id,
-                  'userName' => Auth::user()->fullname.'|'.Auth::user()->id,
-                  'role'=> 1,
-                ];
-                session($meetingDetails);
-                // return response()->json($meetingDetails);
-            }
-            else {
-              DB::rollback();
-              return response()->json(['success' => false, 'message' => "Failed to save meeting details"]);
-            }
-          }
-          else
-          {
-            return response()->json(['success' => false, 'message' => "Some problem, try again."]);      
-          }  
-        }  
+                  else {
+                    DB::rollback();
+                    return response()->json(['success' => false, 'message' => "Failed to save meeting details"]);
+                  }
+                }
+                else
+                {
+                  return response()->json(['success' => false, 'message' => "Some problem, try again."]);      
+                }
+              }
+            } 
+        } 
 
 				DB::commit();
         return \Response::json(['status' => 'true', 'success'=> trans('flash.Scheduled',['module'=>__('adminstaticword.Exam')]), 'success_details'=> trans('flash.ScheduledSuccessfully',['title'=>__('adminstaticword.Exam'),'date'=>date('d/m/Y', strtotime($request->start_time))])]);
       }
-      catch(\Throwable  $e){ 
+      catch(\Throwable  $e){
         DB::rollback(); 
           return redirect()
           ->back();
