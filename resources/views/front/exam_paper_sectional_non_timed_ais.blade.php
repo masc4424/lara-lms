@@ -321,6 +321,7 @@
 <script src='{{asset(theme."assets/vendor/libs/ckeditor/ckeditor.js")}}'></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML"></script>
 <script src='{{asset(theme."assets/page/common/examination.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/common/exam_calculator.js?v=".time())}}'></script>
 <script>
 	var examId = @json($exam_id);
 	var assignExamStudentId = @json($assign_exam_data_id);
