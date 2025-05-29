@@ -140,4 +140,74 @@ function resetButtonState(button, isEscalated) {
         button.html('Escalate');
     }
 }
+
+$(document).on('click', '.change_photo_verification_status', function() {
+  var id = $(this).data('id'),
+      status = $(this).data('inverse-status'),
+      ajaxUpdateStatusUrl = $(this).data('action');
+      
+  if(id && status) {
+    $.ajax({
+      headers: {
+          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type: "post",
+      url: ajaxUpdateStatusUrl,
+      dataType: "json",
+      data: {id: id, status: status},
+      success: function(response) {
+          if(response.error) {
+            toastr.error(response.error);
+          } else { 
+              toastr.success(response.success);
+              if (typeof dt_ajax_table1 !== 'undefined' && typeof config1 !== 'undefined') {
+                loadDT(dt_ajax_table1, config1);
+              } else {
+                  location.reload();
+              }
+          }
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });
+  } else {
+      toastr.error("Missing required data for status update");
+  }   
+});
+
+$(document).on('click', '.change_live_streaming_status', function() {
+  var id = $(this).data('id'),
+      status = $(this).data('inverse-status'),
+      ajaxUpdateStatusUrl = $(this).data('action');
+      
+  if(id && status) {
+    $.ajax({
+      headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type: "post",
+      url: ajaxUpdateStatusUrl,
+      dataType: "json",
+      data: {id: id, status: status},
+      success: function(response) {
+          if(response.error) {
+            toastr.error(response.error);
+          } else { 
+              toastr.success(response.success);
+              if (typeof dt_ajax_table1 !== 'undefined' && typeof config1 !== 'undefined') {
+                loadDT(dt_ajax_table1, config1);
+              } else {
+                  location.reload();
+              }
+          }
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });
+  } else {
+      toastr.error("Missing required data for status update");
+  }   
+});
 });

@@ -14,6 +14,7 @@ use Redirect;
 use Session;
 use QuestionModel;
 use App\ExaminationResultDetailsModel;
+use App\AssignExamStudentModel;
 use App\AssignExamTeacherStudentModel;
 use App\Models\ActivityLog;
 
@@ -57,9 +58,7 @@ class StudentSummaryController extends Controller
             'elps.start_time as SCHEDULE',
             'adm_tran_examination.result_process_status',
             DB::raw('ec.total_marks as marks'),
-            DB::raw('SUM(ec.duration) as duration'),
-            'ec.is_live_streaming_required',    
-            'ec.is_photo_verification_required' 
+            DB::raw('SUM(ec.duration) as duration')
         )
         ->groupBy('adm_tran_examination.examination_id')
         ->having('adm_tran_examination.examination_id', $id);
@@ -89,8 +88,8 @@ class StudentSummaryController extends Controller
               'aes.is_excalate',
               DB::raw("SUM(rd.weightage) as student_marks"),
               DB::raw("CONCAT(SUM(rd.weightage), '/', t_s_status.marks) as marks"),
-              't_s_status.is_live_streaming_required',    
-              't_s_status.is_photo_verification_required'
+              'aes.is_live_streaming_required',    
+              'aes.is_photo_verification_required'
           )
           ->where('tc_al.examination_id', $id);
           if(isset($search['value']) && $search['value']) {
@@ -215,6 +214,23 @@ class StudentSummaryController extends Controller
                             Escalate
                         </button>';
                 }
+                $btn .= '<button type="button" 
+                          class="btn btn-sm mt-2 me-2 change_photo_verification_status ' . 
+                          ($row->is_photo_verification_required == 'y' ? 'btn-outline-danger' : 'btn-outline-primary') . '" 
+                          data-id="' . $row->assign_exam_student_id . '" 
+                          data-action="' . route('teacher.change_photo_verification_status') . '" 
+                          data-inverse-status="' . ($row->is_photo_verification_required == 'y' ? 'n' : 'y') . '">
+                          ' . ($row->is_photo_verification_required == 'y' ? 'Photo Verification Not Required' : 'Photo Verification Required') . '
+                      </button>';
+
+                $btn .= '<button type="button" 
+                          class="btn btn-sm mt-2 change_live_streaming_status ' . 
+                          ($row->is_live_streaming_required == 'y' ? 'btn-outline-danger' : 'btn-outline-primary') . '" 
+                          data-id="' . $row->assign_exam_student_id . '" 
+                          data-action="' . route('teacher.change_live_streaming_status') . '" 
+                          data-inverse-status="' . ($row->is_live_streaming_required == 'y' ? 'n' : 'y') . '">
+                          ' . ($row->is_live_streaming_required == 'y' ? 'Live Streaming Not Required' : 'Live Streaming Required') . '
+                      </button>';
                   
                   return $btn;
               })
@@ -665,5 +681,76 @@ class StudentSummaryController extends Controller
               'message' => 'An error occurred while updating escalation status.'
           ]);
       }
+  }
+  public function change_photo_verification_status(Request $request)
+  {
+
+    if ($request->ajax()) {
+        $validator = Validator::make($request->all(), [
+            'id' => 'required|integer',
+            'status' => 'required|in:y,n',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['error' => trans('flash.UpdateError')]);
+        } else {
+            DB::beginTransaction();
+            try {
+                $data = AssignExamStudentModel::findOrFail($request->id);
+                $data->is_photo_verification_required = $request->status;
+                $data->save();
+
+                ActivityLog::create_activity_log('change photo verification status', 'Assign Exam Student', $request->id);
+
+                DB::commit();
+
+                $msgKey = $data->is_photo_verification_required === 'y' ? 'Photo verification required' : 'Photo verification not required';
+
+                return response()->json([
+                    'success' => $msgKey
+                ]);
+
+            } catch (\Exception $e) {
+                DB::rollback();
+                return response()->json(['error' => 'Something went wrong.']);
+            }
+        }
+    }
+  }
+
+  public function change_live_streaming_status(Request $request)
+  {
+    
+    if ($request->ajax()) {
+        $validator = Validator::make($request->all(), [
+            'id' => 'required|integer',
+            'status' => 'required|in:y,n',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['error' => trans('flash.UpdateError')]);
+        } else {
+            DB::beginTransaction();
+            try {
+                $data = AssignExamStudentModel::findOrFail($request->id);
+                $data->is_live_streaming_required = $request->status;
+                $data->save();
+
+                ActivityLog::create_activity_log('change live streaming status', 'Assign Exam Student', $request->id);
+
+                DB::commit();
+
+                $msgKey = $data->is_live_streaming_required === 'y' ? 'Live streaming required' : 'Live streaming not required';
+
+                return response()->json([
+                    'success' => $msgKey
+                ]);
+
+            } catch (\Exception $e) {
+                DB::rollback();
+                return response()->json(['error' => 'Something went wrong.']);
+            }
+        }
+    }
   }
 }
