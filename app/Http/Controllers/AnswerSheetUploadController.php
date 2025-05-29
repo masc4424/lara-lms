@@ -103,7 +103,46 @@ class AnswerSheetUploadController extends Controller
     }
     public function answersheet_view(Request $request,$assign_exam_student_id)
     {
-        $assign_exam_student_details = AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->get();
-        dd($assign_exam_student_details);
+        $assign_exam_student_details = AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->get();//dd($assign_exam_student_details);
+        if($request->isMethod('post')) {
+            $uploadedFiles = [];
+            if ($request->hasFile('file')) {
+                foreach ($request->file('file') as $file) {
+                    $path = $file->store('answer_sheets', 'public'); // Store in storage/app/public/answer_sheets
+                    $uploadedFiles[] = $path;
+                }
+            }
+        }
+        else
+        {
+            $this->data['assign_exam_student_id'] = $assign_exam_student_id; 
+            return view(view_admin . '.answer_sheet_upload.result_view',$this->data); 
+        }
+        
+    }
+    public function getResultViewRow(Request $request)
+    {
+        $i = $request->input('i');
+
+        $new_qua = '
+            <tr>
+              <td class="border">' . $i . '</td>
+              <td class="border">
+                <div class="dropzone needsclick" id="dropzone-multi-' . $i . '">
+                  <div class="dz-message needsclick text-black">Drop files here or click to upload
+                    <span class="note needsclick">Max upload range 5 files</span>
+                  </div>
+                  <div class="fallback">
+                    <input name="file" id="image-' . $i . '" type="file"/>
+                  </div>
+                </div> 
+              </td>
+              <td class="align-content-center border text-center">
+                <button type="button" class="btn btn-primary btn-sm"> <i class="fa fa-eye"></i> View</button>
+              </td>
+            </tr>
+        ';
+
+        return response($new_qua);
     }
 }
