@@ -1,0 +1,148 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Response;
+use Session;
+use DB;
+use Auth;
+use App\Course;
+use App\CourseTemplateModel;
+use App\CourseStructureModel;
+use App\CourseStructureContentSessionModel;
+use App\QuestionPaperQuestionModel;
+use App\ExaminationModel;
+use App\ExaminationConfigurationDetailsModel;
+use App\AssignExamStudentModel;
+use App\StudentExaminationModel;
+use App\StudentExaminationFinalModel;
+use App\ExaminationResultModel;
+use App\ExaminationResultDetailsModel;
+use App\ExaminationQuestionModel;
+Use App\StudentExaminationOptionModel;
+Use App\StudentExaminationMatchingOptionModel;
+
+Use App\OfflineQuestionLebel;
+Use App\OfflineQuestionSerial;
+
+use PhpOffice\PhpWord\PhpWord;
+use PhpOffice\PhpWord\IOFactory;
+use App\RoleModel;
+use App\User;
+use Carbon\Carbon;
+
+
+
+class AnswerSheetUploadController extends Controller
+{
+    public function __construct()
+    {
+        //return $this->middleware('auth');
+    }
+    public function answersheet_login(Request $request,$exam_id)
+    {
+        $exam_id = base64_decode($exam_id);
+        if($request->isMethod('post')) {
+                $rule  =  array(
+                    'email' => 'required',
+                    'dob' => 'required'
+                  );
+                $validator = Validator::make($request->all(),$rule);
+                  if($validator->fails()) {                               
+                    return redirect()->back()->withErrors($validator->errors()->all())->withInput();   
+                  } else {
+                    DB::beginTransaction();
+                    try {
+                        $dob = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
+                        $checkuser = User::where('email',$request->email)->where('dob',$dob)->first();
+
+                        if(isset($checkuser))
+                        {
+                            if(isset($exam_id))
+                            {
+                                $assign_exam_details1 = AssignExamStudentModel::where('examination_id',$exam_id)
+                                ->where('student_id',$checkuser['id'])
+                                ->first();
+                                $assign_exam_details1_array = $assign_exam_details1 ? $assign_exam_details1->toArray() : [];
+
+
+                                if(($assign_exam_details1_array))
+                                {
+
+                                    return redirect()->route('answer_sheet.answersheet_view', ['assign_exam_student_id' => $assign_exam_details1_array['assign_exam_student_id']]);
+                                }
+                                else {
+                                    return redirect('admin.index')->withErrors('Data does not match.')->withInput();
+                                }
+                            }
+                            else {
+                                return redirect('admin.index')->withErrors('Examination ID not correct.')->withInput();
+                            }
+                            
+                        } else {
+                           return redirect()->back()->withErrors('Data does not match. Please check your credentials.')->withInput();
+                        }
+
+                    }
+                    catch(Exception $e) {
+                      DB::rollback(); 
+                      return back();
+                    }
+                  }
+        }
+        else
+        {
+            $this->data['newexam_id'] = base64_encode($exam_id); 
+            return view(view_admin.'.answer_sheet_upload.answer_sheet_login',$this->data);
+        }
+    }
+    public function answersheet_view(Request $request,$assign_exam_student_id)
+    {
+        $assign_exam_student_details = AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->get();//dd($assign_exam_student_details);
+        if($request->isMethod('post')) {
+            $uploadedFiles = [];
+            if ($request->hasFile('file')) {
+                foreach ($request->file('file') as $file) {
+                    $path = $file->store('answer_sheets', 'public'); // Store in storage/app/public/answer_sheets
+                    $uploadedFiles[] = $path;
+                }
+            }
+        }
+        else
+        {
+            $this->data['assign_exam_student_id'] = $assign_exam_student_id; 
+            return view(view_admin . '.answer_sheet_upload.result_view',$this->data); 
+        }
+        
+    }
+    public function getResultViewRow(Request $request)
+    {
+        $i = $request->input('i');
+
+        $new_qua = '
+            <tr>
+              <td class="border">' . $i . '</td>
+              <td class="border">
+                <div class="dropzone needsclick" id="dropzone-multi-' . $i . '">
+                  <div class="dz-message needsclick text-black">Drop files here or click to upload
+                    <span class="note needsclick">Max upload range 5 files</span>
+                  </div>
+                  <div class="fallback">
+                    <input name="file" id="image-' . $i . '" type="file"/>
+                  </div>
+                </div> 
+              </td>
+              <td class="align-content-center border text-center">
+                <button type="button" class="btn btn-primary btn-sm"> <i class="fa fa-eye"></i> View</button>
+              </td>
+            </tr>
+        ';
+
+        return response($new_qua);
+    }
+}

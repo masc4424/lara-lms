@@ -64,9 +64,10 @@
 <div class="clearfix"></div>
 <script>
 	var examId = @json($exam_id);
-var getExamMeetingDetails = "{{route('myexams.meet')}}",
-    zoomPage = "{{route('myexams.showProcMeeting')}}",
-    clearZoomSession = "{{route('myexams.clearsession')}}";
+	var examassignstudentId = @json($assign_exam_student_id);
+	var getExamMeetingDetails = "{{route('myexams.meet')}}",
+			zoomPage = "{{route('myexams.showProcMeeting')}}",
+			clearZoomSession = "{{route('myexams.clearsession')}}";
 </script>
 @include('theme.scripts')
 <script>
@@ -78,7 +79,10 @@ $(document).ready(function() {
         $.ajax({
             url: getExamMeetingDetails,
             type: "GET",
-            data: { examination_id: examId },
+            data: {
+								examination_id: examId,
+								assign_exam_student_id: examassignstudentId
+						},
             success: function(response) {
                 console.log("Meeting details stored in session");
                 

@@ -1586,7 +1586,10 @@ $(document).ready(function() {
       $.ajax({
           url: getExamMeetingDetails,
           type: "GET",
-          data: { examination_id: examId },
+          data: { 
+            examination_id: examId,
+            assign_exam_student_id: assignExamStudentId
+          },
           success: function(response) {
               console.log("Meeting details stored in session");
               
