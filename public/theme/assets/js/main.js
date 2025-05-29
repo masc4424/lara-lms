@@ -1103,7 +1103,8 @@ function loadDT(table_id, config)
         "Cache-Control": "max-age=300"
       }
     },
-    lengthMenu: [10, 25, 50, 100, 200, 300, 400, 500],
+    lengthMenu: [10, 20, 25, 50, 100, 200, 300, 400, 500],
+    pageLength: config.pageLength,
     processing    : config.processing,
     serverSide    : true,
     //stateSave     : true,

@@ -9,9 +9,11 @@ $(function () {
         searchPlaceholder: "Search student here",
       },
       columns: [
-        {data: 'name', name: 'u.fname', width: '25%'},
+        {data: 'name', name: 'u.fname', width: '20%'},
         {data: 'is_active', width: '10%'},
         {data: 'marks', width: '10%'},
+        {data: 'live_streaming', width: '10%', orderable: false, searchable: false},
+        {data: 'photo_verification', width: '10%', orderable: false, searchable: false}, 
         {data: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs  : [
@@ -22,11 +24,12 @@ $(function () {
           }
         },
         { 
-          targets: 3, 
+          targets: [3, 4, 5], 
           orderable:  false,
         }
       ],
-      order: []
+      order: [],
+      pageLength: 20
     };
     loadDT(dt_ajax_table, config);
     loadSelect2();

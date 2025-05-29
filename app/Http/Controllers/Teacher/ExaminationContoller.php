@@ -129,6 +129,8 @@ class ExaminationContoller extends Controller
       ELSE 'p' END AS is_active,
       ec.total_marks AS marks,
       IFNULL(ec.duration,TIMESTAMPDIFF(minute, elps.start_time, elps.end_time)) as duration,
+      ec.is_live_streaming_required,
+      ec.is_photo_verification_required,
       omp.zoom_start_url
       FROM
           `adm_tran_examination`
@@ -211,9 +213,11 @@ class ExaminationContoller extends Controller
             <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Check Now</button>
 
             </a>';
-            $btn .= '<button type="button" class="btn btn-sm waves-effect waves-light proctoring_exam" id="zoom_exam_proc" data-examination_id="'.$row->examination_id.'" data-url="'.$row->zoom_start_url.'">
-                <i class="fas fa-video text-primary"></i>
-              </button>';
+            if($row->is_live_streaming_required == 'y') {
+              $btn .= '<button type="button" class="btn btn-sm waves-effect waves-light proctoring_exam" id="zoom_exam_proc" data-examination_id="'.$row->examination_id.'" data-url="'.$row->zoom_start_url.'">
+                  <i class="fas fa-video text-primary"></i>
+                </button>';
+            }
           }
           
 
@@ -227,9 +231,11 @@ class ExaminationContoller extends Controller
             <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Check Now</button>
 
             </a>';
-            $btn .= '<button type="button" class="btn btn-sm waves-effect waves-light proctoring_exam" data-examination_id="'.$row->examination_id.'">
-                <i class="fas fa-video text-primary"></i>
-              </button>';
+            if($row->is_live_streaming_required == 'y') {
+              $btn .= '<button type="button" class="btn btn-sm waves-effect waves-light proctoring_exam" data-examination_id="'.$row->examination_id.'">
+                  <i class="fas fa-video text-primary"></i>
+                </button>';
+            }
           }
           
         }
