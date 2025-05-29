@@ -439,21 +439,34 @@ class ExaminationController extends BaseController
 		}
 		try {
 			$examId = $request->examId;
-			$examStudentAssignedId = $request->examStudentAssignedId;
 			$studentId = Auth::User()->id;
+      $examinationLessonPlanId = $request->has('examinationLessonPlanId') ? $request->get('examinationLessonPlanId') : NULL;
+      $classId = $request->has('classId') ? $request->get('classId') : NULL;
+      $examStudentAssignedId = $request->has('examStudentAssignedId') ? $request->get('examStudentAssignedId') : NULL;
+      if($classId && $examinationLessonPlanId)
+      {
+        $examStudentAssigned =  DB::table('adm_tran_assign_exam_student AS aes')
+                                  ->join('adm_mst_routine_lesson_plan_session AS rlps','rlps.routine_lesson_plan_session_id','aes.routine_lesson_plan_session_id')
+                                  ->join('adm_mst_examination_lesson_plan AS elp','elp.examination_id','aes.examination_id')
+                                  ->where('elp.examination_lesson_plan_id',$examinationLessonPlanId)
+                                  ->where('rlps.routine_id',$classId)
+                                  ->where('aes.examination_id',$examId)
+                                  ->where('aes.student_id',$studentId)
+                                  ->select('aes.*');
+        if($examStudentAssigned->exists()) {
+          $examStudentAssignedId = $examStudentAssigned->first()->assign_exam_student_id;
+        } else {
+          return $this->sendError('Invalid Input', 403);
+        }      
+      }
 			$examDetails = ExaminationModel::get_student_examination($studentId,$examId);
 			//dd($examDetails);
 			$examPerformanceInfo = DB::table('adm_tran_assign_exam_student as aes')
 												->join('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
-
 													$join->on('elps.examination_id', '=', 'aes.examination_id')
-											
 														->orOn('elps.course_structure_content_session_id', '=', 'aes.course_structure_content_session_id')
-											
 														->orOn('elps.routine_lesson_plan_session_id', '=', 'aes.routine_lesson_plan_session_id')
-											
 														->orOn('elps.course_survey_header_id', '=', 'aes.course_survey_header_id');
-											
 												})
 												->join('adm_tran_examination as e','e.examination_id','aes.examination_id')
 												->join('adm_mst_examination_name as c','c.examination_name_id','e.examination_name_id')
