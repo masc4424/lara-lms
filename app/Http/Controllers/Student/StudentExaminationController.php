@@ -154,7 +154,7 @@ class StudentExaminationController extends Controller
                             <input type="hidden" name="assign_exam_student_id" value="'.$row->assign_exam_student_id.'">
                             <input type="hidden" name="exam_name" value="'.$row->name.'">
                             <div class="text-right mt-0 ">
-                                <button type="submit" id="zoom_proc_exam" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm" data-examination-id="'.$row->examination_id.'">Start Exam</button>
+                                <button type="submit" id="zoom_proc_exam" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm" data-exam-student-id="'.$row->assign_exam_student_id.'" data-examination-id="'.$row->examination_id.'">Start Exam</button>
                             </div>
                         </form>';
                     }
@@ -1282,27 +1282,61 @@ class StudentExaminationController extends Controller
     public function getExamMeetingDetails(Request $request)
     {
         $examinationId = $request->query('examination_id');
-        $examination = DB::table('adm_tran_omp_examination')->where('examination_id', $examinationId)->first();
-    
-        if (!$examination) {
-            return response()->json(['error' => 'examination not found'], 404);
+        $assignExamStudentId = $request->query('assign_exam_student_id');
+        // dd($assignExamStudentId);
+
+        // Get the assign_exam_teacher_id for this student and exam
+        $assignExamTeacher = DB::table('adm_tran_assign_exam_teacher_student')
+            ->where('assign_exam_student_id', $assignExamStudentId)
+            ->where('examination_id', $examinationId)
+            ->first();
+        // dd($assignExamTeacher);
+
+        if (!$assignExamTeacher) {
+            return response()->json(['error' => 'assign_exam_teacher_student not found'], 404);
         }
-    
-        $zoomId = $examination->zoom_id; 
+
+        $assignExamTeacherId = $assignExamTeacher->assign_exam_teacher__id;
+        // dd($assignExamTeacherId);
+
+        // Now get the examination record, but also filter by assign_exam_teacher_id
+        $examination = DB::table('adm_tran_omp_examination')
+            ->where('examination_id', $examinationId)
+            ->where('assign_exam_teacher_id', $assignExamTeacherId)
+            ->first();
+
+        if (!$examination) {
+            return response()->json(['error' => 'examination not found or teacher mismatch'], 404);
+        }
+
+        $ompDetailsId = $examination->omp_details_id;
+        $ompDetails = DB::table('adm_tran_omp_details')
+            ->where('omp_details_id', $ompDetailsId)
+            ->first();
+
+        if (!$ompDetails) {
+            return response()->json(['error' => 'OMP details not found'], 404);
+        }
+
+        $sdkKey = $ompDetails->sdk_key;
+        $sdkSecret = $ompDetails->sdk_secret_key;
+        // dd($sdkKey);
+
+        $zoomId = $examination->zoom_id;
         $zoomPass = $examination->zoom_password;
         $user = Auth::user();
-    
+
         // Store meeting details in session
         session([
             'meetingId' => $zoomId,
-            'sdkKey' => 'oJQ4SagyQhSzS38QFPXfw',
-            'sdkSecret' => 'UfoKj5HnFKNqtM41l1kMde3vhkjGOitB',
+            'sdkKey' => $sdkKey,
+            'sdkSecret' => $sdkSecret,
             'userId' => $user->id,
-            'userName' => $user->fullname.'|'.$user->id,
+            'userName' => $user->fullname . '|' . $user->id,
             'passWord' => $zoomPass,
             'role' => 0,
         ]);
-    
+
         return response()->json(['success' => true]);
     }
 
