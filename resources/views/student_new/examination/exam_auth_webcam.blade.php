@@ -237,6 +237,8 @@
 @section('scripts')
 <script>
   var image_verify = "{{route('verify.webcam.image')}}"
+  var start_exam_url = "{{route('myexams.preprocessing', ['slug' => str_slug($exam_name), 'id' => $examination_id])}}";
+  console.log('start_exam_url:', start_exam_url)
 </script>
 <script src='{{asset(theme."assets/page/student/examination_auth.js?v=".time())}}'></script>
 @endsection

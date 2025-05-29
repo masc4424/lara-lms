@@ -1649,16 +1649,6 @@ $(document).ready(function() {
           },
           error: function(error) {
               console.log("Error loading meeting details:", error.responseJSON);
-              
-              // Show error message in the zoom container
-              $('#zoom_exam_div').html(
-                  '<div class="alert alert-warning text-center p-4">' +
-                  '<i class="fa fa-exclamation-triangle fa-2x mb-2"></i>' +
-                  '<p><strong>Unable to connect to proctoring session</strong></p>' +
-                  '<p>Please contact your administrator if this issue persists.</p>' +
-                  '<button class="btn btn-primary btn-sm" onclick="loadZoomMeeting()">Retry Connection</button>' +
-                  '</div>'
-              );
           }
       });
   }
