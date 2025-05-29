@@ -1609,4 +1609,6 @@ return [
     'ShowFilesquestion_categories' => 'Show Files Question Categories',
     'Parent_Domain' => 'Parent Domain',
     'Child_Domain' => 'Child Domain',
+    'LiveStreaming' => 'Live Streaming',
+    'PhotoVerification' => 'Photo Verification',
 ];
