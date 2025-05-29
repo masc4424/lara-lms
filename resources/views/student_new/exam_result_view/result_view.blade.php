@@ -116,6 +116,10 @@
     </div>
   </div>
 </section>
+<div class="d-flex justify-content-end mt-2 mb-2 me-4">
+  <button type="button" class="btn btn-primary mx-4 py-2">Confirm & Submit</button>
+</div>
+
 @include('theme.scripts')
 <script>
   var getResultViewRow = "{{ route('ajax.getResultViewRow') }}";
