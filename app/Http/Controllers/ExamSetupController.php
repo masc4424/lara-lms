@@ -838,13 +838,14 @@ class ExamSetupController extends Controller
           'created_by'=>Auth::User()->id,
           'is_graded_exam' => $request->input('is_graded_exam', 'n'),
           'attachment_allow_for_subjective_exam' => !empty($request->input('attachment_allow_for_subjective_exam')) ? 'y' : 'n',
-
+          'is_live_streaming_required' => $request->input('is_live_streaming_required', 'y'),
+          'is_photo_verification_required' => $request->input('is_photo_verification_required', 'y'),
 
     		];
         //Insert exam configuration data and return insert id
 
 
-        $examConfigurationId = ExaminationConfigurationModel::insertGetId($examConfigurationData);  
+        $examConfigurationId = ExaminationConfigurationModel::insertGetId($examConfigurationData);
         ActivityLog::create_activity_log('create', 'Exam Configuration', $examConfigurationId);         
     
 
@@ -1040,7 +1041,7 @@ class ExamSetupController extends Controller
   {
 
 
-    $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.examination_schedule_id','ec.examination_schedule_details_id','ec.number_of_set','ec.number_of_suffle_set','ec.attachment_allow_for_subjective_exam','ec.is_graded_exam', 'ec.integrated_course_id')->find($examination_id);
+    $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.examination_schedule_id','ec.examination_schedule_details_id','ec.number_of_set','ec.number_of_suffle_set','ec.attachment_allow_for_subjective_exam','ec.is_graded_exam', 'ec.integrated_course_id', 'ec.is_live_streaming_required', 'ec.is_photo_verification_required')->find($examination_id);
     $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
 
     if($request->ajax()) {
@@ -1138,11 +1139,21 @@ class ExamSetupController extends Controller
           'examination_schedule_details_id'=>!empty($request->input('examination_schedule_details_id'))?$request->input('examination_schedule_details_id'): null,
           'attachment_allow_for_subjective_exam' =>$request->input('attachment_allow_for_subjective_exam') ? 'y' : 'n',
           'is_graded_exam' => $request->input('is_graded_exam') === 'y' ? 'y' : 'n',
+          'is_live_streaming_required' => $request->input('is_live_streaming_required') === 'y' ? 'y' : 'n',
+          'is_photo_verification_required' => $request->input('is_photo_verification_required') === 'y' ? 'y' : 'n',
         ];
 
+        // dd($examConfigurationData);
 
         //Insert exam configuration data and return insert id
         $examConfigurationId = ExaminationConfigurationModel::where('examination_configuration_id',$this->data['per_info']->examination_configuration_id)->update($examConfigurationData);
+
+        DB::table('adm_tran_assign_exam_student')
+            ->where('examination_id', $this->data['per_info']->examination_id)
+            ->update([
+                'is_live_streaming_required' => $examConfigurationData['is_live_streaming_required'],
+                'is_photo_verification_required' => $examConfigurationData['is_photo_verification_required'],
+            ]);
 
         ActivityLog::create_activity_log('update', 'Exam Configuration', $this->data['per_info']->examination_configuration_id);         
 
@@ -1925,6 +1936,23 @@ class ExamSetupController extends Controller
         else
         {
 
+          $exam = ExaminationModel::select('exam_configuration_id')->where('examination_id', $examination_id)->first();
+
+          $is_photo_verification_required = 'n';
+          $is_live_streaming_required = 'n';
+
+          if ($exam && $exam->exam_configuration_id) {
+              $examConfig = DB::table('adm_mst_examination_configuration')
+                              ->select('is_photo_verification_required', 'is_live_streaming_required')
+                              ->where('examination_configuration_id', $exam->exam_configuration_id)
+                              ->first();
+
+              if ($examConfig) {
+                  $is_photo_verification_required = $examConfig->is_photo_verification_required;
+                  $is_live_streaming_required = $examConfig->is_live_streaming_required;
+              }
+          }
+
           foreach ($student_array as $key => $value) {
 
             $saveData[] = [
@@ -1932,7 +1960,9 @@ class ExamSetupController extends Controller
             //'batch_id'=>$batch_array[$key],
             'student_id'=>$value,
             'client_id'=>Auth::User()->client_id,
-            'created_by'=>Auth::User()->id
+            'created_by'=>Auth::User()->id,
+            'is_photo_verification_required' => $is_photo_verification_required,
+            'is_live_streaming_required' => $is_live_streaming_required,
             ];
           }    
 
@@ -2069,7 +2099,7 @@ class ExamSetupController extends Controller
       $questions = $questions->where('adm_tran_examination.examination_id',$examination_id);
       $questions = $questions->where('u.user_type','s');
 
-      $programs = $questions->selectRaw("u.id as user_id,concat(u.fname,' ',if(u.mname,u.mname,' '),' ',u.lname) as name,u.email,aes.assign_exam_student_id,u.mobile")->get();
+      $programs = $questions->selectRaw("u.id as user_id,concat(u.fname,' ',if(u.mname,u.mname,' '),' ',u.lname) as name,u.email,aes.assign_exam_student_id,u.mobile, aes.is_live_streaming_required,aes.is_photo_verification_required")->get();
 
 
       
@@ -2101,7 +2131,22 @@ class ExamSetupController extends Controller
                             <div class="dropdown-menu dropdown-menu-end m-0">
      
                               <a href="javascript:void(0);" data-action="'.route('exam_setup.student_reset_exam_form',['assign_exam_student_id'=>$row->assign_exam_student_id]).'" class="dropdown-item change-status-form-open" data-title="Reset Exam">Reset Exam</a>
-
+                              <div class="dropdown-divider"></div>
+                              <a href="javascript:void(0);" 
+                                class="dropdown-item change_photo_verification_status ' . ($row->is_photo_verification_required == 'y' ? 'text-danger' : 'text-primary') . '" 
+                                data-id="' . $row->assign_exam_student_id . '" 
+                                data-action="' . route('exam_setup.change_photo_verification_status') . '" 
+                                data-inverse-status="' . ($row->is_photo_verification_required == 'y' ? 'n' : 'y') . '">' .
+                                ($row->is_photo_verification_required == 'y' ? 'Photo Verification Not Required' : 'Photo Verification Required') .
+                              '</a>
+                              <div class="dropdown-divider"></div>
+                              <a href="javascript:void(0);" 
+                                class="dropdown-item change_live_streaming_status '.($row->is_live_streaming_required == 'y' ? 'text-danger' : 'text-primary').'" 
+                                data-id="'.$row->assign_exam_student_id.'"
+                                data-action="' . route('exam_setup.change_live_streaming_status') . '" 
+                                data-inverse-status="'.($row->is_live_streaming_required == 'y' ? 'n' : 'y').'">'.
+                                ($row->is_live_streaming_required == 'y' ? 'Live Streaming Not Required' : 'Live Streaming Required').
+                              '</a>
                             </div>
                           </div>';
                   
@@ -6993,6 +7038,78 @@ ON
           DB::rollback(); 
           return back();
       }
+    }
+  }
+
+  public function change_photo_verification_status(Request $request)
+  {
+
+    if ($request->ajax()) {
+        $validator = Validator::make($request->all(), [
+            'id' => 'required|integer',
+            'status' => 'required|in:y,n',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['error' => trans('flash.UpdateError')]);
+        } else {
+            DB::beginTransaction();
+            try {
+                $data = AssignExamStudentModel::findOrFail($request->id);
+                $data->is_photo_verification_required = $request->status;
+                $data->save();
+
+                ActivityLog::create_activity_log('change photo verification status', 'Assign Exam Student', $request->id);
+
+                DB::commit();
+
+                $msgKey = $data->is_photo_verification_required === 'y' ? 'Photo verification required' : 'Photo verification not required';
+
+                return response()->json([
+                    'success' => $msgKey
+                ]);
+
+            } catch (\Exception $e) {
+                DB::rollback();
+                return response()->json(['error' => 'Something went wrong.']);
+            }
+        }
+    }
+  }
+
+  public function change_live_streaming_status(Request $request)
+  {
+
+    if ($request->ajax()) {
+        $validator = Validator::make($request->all(), [
+            'id' => 'required|integer',
+            'status' => 'required|in:y,n',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['error' => trans('flash.UpdateError')]);
+        } else {
+            DB::beginTransaction();
+            try {
+                $data = AssignExamStudentModel::findOrFail($request->id);
+                $data->is_live_streaming_required = $request->status;
+                $data->save();
+
+                ActivityLog::create_activity_log('change live streaming status', 'Assign Exam Student', $request->id);
+
+                DB::commit();
+
+                $msgKey = $data->is_live_streaming_required === 'y' ? 'Live streaming required' : 'Live streaming not required';
+
+                return response()->json([
+                    'success' => $msgKey
+                ]);
+
+            } catch (\Exception $e) {
+                DB::rollback();
+                return response()->json(['error' => 'Something went wrong.']);
+            }
+        }
     }
   }
 

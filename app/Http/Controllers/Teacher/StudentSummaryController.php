@@ -57,7 +57,9 @@ class StudentSummaryController extends Controller
             'elps.start_time as SCHEDULE',
             'adm_tran_examination.result_process_status',
             DB::raw('ec.total_marks as marks'),
-            DB::raw('SUM(ec.duration) as duration')
+            DB::raw('SUM(ec.duration) as duration'),
+            'ec.is_live_streaming_required',    
+            'ec.is_photo_verification_required' 
         )
         ->groupBy('adm_tran_examination.examination_id')
         ->having('adm_tran_examination.examination_id', $id);
@@ -86,7 +88,9 @@ class StudentSummaryController extends Controller
               't_s_status.result_process_status',
               'aes.is_excalate',
               DB::raw("SUM(rd.weightage) as student_marks"),
-              DB::raw("CONCAT(SUM(rd.weightage), '/', t_s_status.marks) as marks")
+              DB::raw("CONCAT(SUM(rd.weightage), '/', t_s_status.marks) as marks"),
+              't_s_status.is_live_streaming_required',    
+              't_s_status.is_photo_verification_required'
           )
           ->where('tc_al.examination_id', $id);
           if(isset($search['value']) && $search['value']) {
@@ -154,6 +158,16 @@ class StudentSummaryController extends Controller
                 } 
                 return $btn;
               })
+              ->addColumn('live_streaming', function($row) {
+                  return $row->is_live_streaming_required == 'y' ? 
+                      '<span class="badge bg-label-success">Required</span>' : 
+                      '<span class="badge bg-label-danger">Not Required</span>';
+              })
+              ->addColumn('photo_verification', function($row) {
+                  return $row->is_photo_verification_required == 'y' ? 
+                      '<span class="badge bg-label-success">Required</span>' : 
+                      '<span class="badge bg-label-danger">Not Required</span>';
+              })
               ->addColumn('action', function($row){
                 if($row->is_active == 'n')
                 {
@@ -187,14 +201,14 @@ class StudentSummaryController extends Controller
                   </a>';
                 }
                 if($row->is_excalate == 'y') {
-                  $btn .= '<button type="button" class="btn btn-warning btn-sm waves-effect waves-light escalate-btn ms-2" 
+                  $btn .= '<button type="button" class="btn btn-warning btn-sm waves-effect waves-light escalate-btn ms-2 mt-2" 
                           data-student-id="'.$row->assign_exam_student_id.'" 
                           data-student-name="'.$row->name.'"
                           data-is-escalated="y">
                           De Escalate
                       </button>';
                 } else {
-                    $btn .= '<button type="button" class="btn btn-danger btn-sm waves-effect waves-light escalate-btn ms-2" 
+                    $btn .= '<button type="button" class="btn btn-danger btn-sm waves-effect waves-light escalate-btn ms-2 mt-2" 
                             data-student-id="'.$row->assign_exam_student_id.'" 
                             data-student-name="'.$row->name.'"
                             data-is-escalated="n">
@@ -204,7 +218,7 @@ class StudentSummaryController extends Controller
                   
                   return $btn;
               })
-              ->rawColumns(['name','is_active','action'])
+              ->rawColumns(['name','is_active','live_streaming','photo_verification','action'])
               ->make(true);
       }
       catch(Exception $e)
