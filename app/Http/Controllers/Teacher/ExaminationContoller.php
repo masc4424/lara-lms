@@ -162,8 +162,9 @@ class ExaminationContoller extends Controller
                 OR elps.examination_id = adm_tran_examination.examination_id
             )
       LEFT JOIN adm_tran_omp_examination AS omp
-              ON omp.examination_id = adm_tran_examination.examination_id
-              AND omp.is_active = 'y'
+        ON omp.examination_id = adm_tran_examination.examination_id
+        AND omp.assign_exam_teacher_id = et.assign_exam_teacher_id
+        AND omp.is_active = 'y'
 
       WHERE adm_tran_examination.exam_type = 'e'
      
