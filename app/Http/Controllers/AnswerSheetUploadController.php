@@ -103,18 +103,34 @@ class AnswerSheetUploadController extends Controller
     }
     public function answersheet_view(Request $request,$assign_exam_student_id)
     {
-        $assign_exam_student_details = AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->get();//dd($assign_exam_student_details);
+        $assign_exam_student_details = AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->first();
+        
+        $examination_id = $assign_exam_student_details->examination_id;
+
+        $examination_group = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
+            ->join('adm_mst_examination_configuration_details as ecd','ecd.examination_configuration_id','ec.examination_configuration_id')
+            ->where('adm_tran_examination.examination_id',$examination_id)
+            ->select('ecd.group_name','ecd.examination_configuration_details_id','ecd.examination_configuration_id')->get();
+
+        
+
+
         if($request->isMethod('post')) {
             $uploadedFiles = [];
             if ($request->hasFile('file')) {
                 foreach ($request->file('file') as $file) {
-                    $path = $file->store('answer_sheets', 'public'); // Store in storage/app/public/answer_sheets
-                    $uploadedFiles[] = $path;
+                   echo "<pre>";
+                   print_r($file);
+                   echo "</pre>";
+
+                   // $path = $file->store('answer_sheets', 'public');
+                   // $uploadedFiles[] = $path;
                 }
             }
         }
         else
         {
+            $this->data['examination_group'] = $examination_group;
             $this->data['assign_exam_student_id'] = $assign_exam_student_id; 
             return view(view_admin . '.answer_sheet_upload.result_view',$this->data); 
         }
@@ -123,17 +139,15 @@ class AnswerSheetUploadController extends Controller
     public function getResultViewRow(Request $request)
     {
         $i = $request->input('i');
+        $group_id = $request->input('group_id');
 
         $new_qua = '
             <tr>
               <td class="border">' . $i . '</td>
               <td class="border">
-                <div class="dropzone needsclick" id="dropzone-multi-' . $i . '">
-                  <div class="dz-message needsclick text-black">Drop files here or click to upload
-                    <span class="note needsclick">Max upload range 5 files</span>
-                  </div>
+                <div>
                   <div class="fallback">
-                    <input name="file" id="image-' . $i . '" type="file"/>
+                    <input name="file['.$group_id.'][]" id="image-' . $i . '" type="file"/>
                   </div>
                 </div> 
               </td>
