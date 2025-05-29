@@ -35,6 +35,7 @@ use App\Helpers\ImageHelper;
 use App\Terms;
 
 use App\StudentExaminationFinalModel;
+use App\User;
 
 ////// AMIT SHEE ====
 class StudentExaminationController extends Controller
@@ -143,8 +144,39 @@ class StudentExaminationController extends Controller
 
                 ->addColumn('action', function($row){
                     $action = 'N/A';
-                    if($row->exam_scheduled_status == 'yet_to_start'){
-                        $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-0 "><button type="submit" id = "zoom_proc_exam" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm" data-examination-id="'.$row->examination_id.'">Start Exam</button></div></form>';
+                    // if($row->exam_scheduled_status == 'yet_to_start'){
+                    //     $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-0 "><button type="submit" id = "zoom_proc_exam" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm" data-examination-id="'.$row->examination_id.'">Start Exam</button></div></form>';
+                    // }
+                    // if($row->exam_scheduled_status == 'yet_to_start'){
+                    //     // Modified to redirect to examAuth with examination_id
+                    //     $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.examAuth").'">'.csrf_field().'
+                    //         <input type="hidden" name="examination_id" value="'.$row->examination_id.'">
+                    //         <input type="hidden" name="assign_exam_student_id" value="'.$row->assign_exam_student_id.'">
+                    //         <input type="hidden" name="exam_name" value="'.$row->name.'">
+                    //         <div class="text-right mt-0 ">
+                    //             <button type="submit" id="zoom_proc_exam" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm" data-exam-student-id="'.$row->assign_exam_student_id.'" data-examination-id="'.$row->examination_id.'">Start Exam</button>
+                    //         </div>
+                    //     </form>';
+                    // }
+                    if ($row->exam_scheduled_status == 'yet_to_start') {
+                        if ($row->is_photo_verification_required == 'n') {
+                            // If photo verification is not required, use the original preprocessing action
+                            $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="' . Route("myexams.preprocessing", ["slug" => str_slug($row->name), "id" => $row->examination_id]) . '">' . csrf_field() . '
+                                <div class="text-right mt-0 ">
+                                    <button type="submit" id="zoom_proc_exam" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm" data-examination-id="' . $row->examination_id . '">Start Exam</button>
+                                </div>
+                            </form>';
+                        } else {
+                            // If photo verification is required, use the examAuth action
+                            $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="' . Route("myexams.examAuth") . '">' . csrf_field() . '
+                                <input type="hidden" name="examination_id" value="' . $row->examination_id . '">
+                                <input type="hidden" name="assign_exam_student_id" value="' . $row->assign_exam_student_id . '">
+                                <input type="hidden" name="exam_name" value="' . $row->name . '">
+                                <div class="text-right mt-0 ">
+                                    <button type="submit" id="zoom_proc_exam" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm" data-exam-student-id="' . $row->assign_exam_student_id . '" data-examination-id="' . $row->examination_id . '">Start Exam</button>
+                                </div>
+                            </form>';
+                        }
                     }
                     else if ($row->is_excalate == 'y'){
                         $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="">'.csrf_field().'<div class="text-right mt-0 "><button name="processed_examination" class="badge bg-label-danger">Escalated</button></div></form>';
@@ -1270,27 +1302,61 @@ class StudentExaminationController extends Controller
     public function getExamMeetingDetails(Request $request)
     {
         $examinationId = $request->query('examination_id');
-        $examination = DB::table('adm_tran_omp_examination')->where('examination_id', $examinationId)->first();
-    
-        if (!$examination) {
-            return response()->json(['error' => 'examination not found'], 404);
+        $assignExamStudentId = $request->query('assign_exam_student_id');
+        // dd($assignExamStudentId);
+
+        // Get the assign_exam_teacher_id for this student and exam
+        $assignExamTeacher = DB::table('adm_tran_assign_exam_teacher_student')
+            ->where('assign_exam_student_id', $assignExamStudentId)
+            ->where('examination_id', $examinationId)
+            ->first();
+        // dd($assignExamTeacher);
+
+        if (!$assignExamTeacher) {
+            return response()->json(['error' => 'assign_exam_teacher_student not found'], 404);
         }
-    
-        $zoomId = $examination->zoom_id; 
+
+        $assignExamTeacherId = $assignExamTeacher->assign_exam_teacher__id;
+        // dd($assignExamTeacherId);
+
+        // Now get the examination record, but also filter by assign_exam_teacher_id
+        $examination = DB::table('adm_tran_omp_examination')
+            ->where('examination_id', $examinationId)
+            ->where('assign_exam_teacher_id', $assignExamTeacherId)
+            ->first();
+
+        if (!$examination) {
+            return response()->json(['error' => 'examination not found or teacher mismatch'], 404);
+        }
+
+        $ompDetailsId = $examination->omp_details_id;
+        $ompDetails = DB::table('adm_tran_omp_details')
+            ->where('omp_details_id', $ompDetailsId)
+            ->first();
+
+        if (!$ompDetails) {
+            return response()->json(['error' => 'OMP details not found'], 404);
+        }
+
+        $sdkKey = $ompDetails->sdk_key;
+        $sdkSecret = $ompDetails->sdk_secret_key;
+        // dd($sdkKey);
+
+        $zoomId = $examination->zoom_id;
         $zoomPass = $examination->zoom_password;
         $user = Auth::user();
-    
+
         // Store meeting details in session
         session([
             'meetingId' => $zoomId,
-            'sdkKey' => 'oJQ4SagyQhSzS38QFPXfw',
-            'sdkSecret' => 'UfoKj5HnFKNqtM41l1kMde3vhkjGOitB',
+            'sdkKey' => $sdkKey,
+            'sdkSecret' => $sdkSecret,
             'userId' => $user->id,
-            'userName' => $user->fullname.'|'.$user->id,
+            'userName' => $user->fullname . '|' . $user->id,
             'passWord' => $zoomPass,
             'role' => 0,
         ]);
-    
+
         return response()->json(['success' => true]);
     }
 
@@ -1304,5 +1370,66 @@ class StudentExaminationController extends Controller
     {
         session()->forget(['success', 'sdkKey', 'sdkSecret', 'meetingId', 'passWord', 'userId', 'userName', 'role']);
         return response()->json(['success' => true]);
+    }
+
+    public function examAuth(Request $request)
+    {
+        // Get the user ID (same logic as in index method)
+        $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
+        
+        // Get examination data from the request
+        $examination_id = $request->input('examination_id');
+        $assign_exam_student_id = $request->input('assign_exam_student_id');
+        $exam_name = $request->input('exam_name');
+        
+        // You can fetch additional exam data if needed
+        $exam_data = [];
+        if($examination_id) {
+            // Fetch exam details from database
+            $exam_data = DB::table('adm_tran_examination as e')
+                ->join('adm_mst_examination_configuration_details as ed','ed.examination_configuration_id','e.exam_configuration_id')
+                ->join('adm_tran_assign_exam_student as aes','aes.examination_id','e.examination_id')
+                ->where('e.examination_id', $examination_id)
+                ->where('aes.student_id', $userId)
+                ->where('e.client_id', Auth::User()->client_id)
+                ->where('e.is_active', 'y')
+                ->first();
+        }
+        // dd($exam_data);
+        
+        return view(view_student.'.examination.exam_auth_webcam', [
+            'examination_id' => $examination_id,
+            'assign_exam_student_id' => $assign_exam_student_id,
+            'exam_name' => $exam_name,
+            'exam_data' => $exam_data,
+            'user_id' => $userId
+        ]);
+    }
+
+    public function verifyWebcamImage(Request $request)
+    {
+        try {
+            $webcam_image = $request->input('webcam_image');
+            $compareResult = User::compareWebcamImageWithProfileImage($webcam_image);
+            
+            if ($compareResult == '1') {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Successfully verified'
+                ]);
+            } else {
+                Auth::logout();
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Your Profile image does not matched with your image!'
+                ]);
+            }
+            
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ]);
+        }
     }
 }

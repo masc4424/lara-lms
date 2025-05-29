@@ -17,8 +17,8 @@
 						</div>
 					</div>
 					<div class="col-md-6 mt-2">
-						<div class="exam-information text-center text-uppercase">
-							<p><strong>{{$exam_info['name']}}</strong></p>
+						<div class="exam-information text-center">
+							<p><strong class="text-uppercase">{{$exam_info['name']}}</strong> - <span id="ins_timer">{{$ins_duration}}</span></p>
 						</div>
 					</div>
 					<div class="col-md-3 mt-3 mt-md-0 text-md-right text-sm-center">
@@ -64,21 +64,25 @@
 <div class="clearfix"></div>
 <script>
 	var examId = @json($exam_id);
-var getExamMeetingDetails = "{{route('myexams.meet')}}",
-    zoomPage = "{{route('myexams.showProcMeeting')}}",
-    clearZoomSession = "{{route('myexams.clearsession')}}";
+	var examassignstudentId = @json($assign_exam_student_id);
+	var getExamMeetingDetails = "{{route('myexams.meet')}}",
+			zoomPage = "{{route('myexams.showProcMeeting')}}",
+			clearZoomSession = "{{route('myexams.clearsession')}}";
 </script>
 @include('theme.scripts')
 <script>
 $(document).ready(function() {
     // Auto-load Zoom meeting when page loads
     loadZoomMeeting();
-
+    startTimer();
     function loadZoomMeeting() {
         $.ajax({
             url: getExamMeetingDetails,
             type: "GET",
-            data: { examination_id: examId },
+            data: {
+								examination_id: examId,
+								assign_exam_student_id: examassignstudentId
+						},
             success: function(response) {
                 console.log("Meeting details stored in session");
                 
@@ -142,16 +146,6 @@ $(document).ready(function() {
             },
             error: function(error) {
                 console.log("Error loading meeting details:", error.responseJSON);
-                
-                // Show error message in the zoom container
-                $('#zoom_exam_div').html(
-                    '<div class="alert alert-warning text-center p-4">' +
-                    '<i class="fa fa-exclamation-triangle fa-2x mb-2"></i>' +
-                    '<p><strong>Unable to connect to proctoring session</strong></p>' +
-                    '<p>Please contact your administrator if this issue persists.</p>' +
-                    '<button class="btn btn-primary btn-sm" onclick="loadZoomMeeting()">Retry Connection</button>' +
-                    '</div>'
-                );
             }
         });
     }
@@ -159,6 +153,29 @@ $(document).ready(function() {
     // Make loadZoomMeeting available globally for retry button
     window.loadZoomMeeting = loadZoomMeeting;
 });
+
+function startTimer() {
+  var fulltime = $('#ins_timer').html();
+  var timer = fulltime.split(':');
+  var minutes = parseInt(timer[0],10);
+  var seconds = parseInt(timer[1],10);
+  var remainingSeconds = (minutes * 60) + seconds;
+  var interval = setInterval(function() {
+    if (remainingSeconds <= 0) {
+      $('#ins_timer').html("0:00");
+      clearInterval(interval);
+    }
+    $('#ins_timer').html(formatTime(remainingSeconds));
+    remainingSeconds--;
+  }, 1000);
+}
+
+  function formatTime(totalSeconds) {
+    var minutes = Math.floor(totalSeconds/60);
+    var seconds = totalSeconds % 60;
+        seconds = (seconds<10) ? '0'+seconds : seconds;
+    return minutes+':'+seconds;
+  }
 
 // Handle form submission for starting exam
 $(document).on('submit', '.process-examination', function(e) {

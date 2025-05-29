@@ -6,6 +6,7 @@
 		<div class="col-md-4 col-sm-12 text-md-center">
 			<button type="button" class="btn btn-custom-primary btn-question-action mb-2 mr-1" id="mark_for_review"><i class="fa fa-pencil-square-o mr-1"></i> {{ __('frontstaticword.MarkForReview') }}</button>
 			<button type="button" class="btn btn-custom-primary btn-question-action mb-2 mr-1" id="clear_answer"><i class="fa fa-eraser mr-1"></i> {{ __('frontstaticword.ClearResponse') }}</button>
+			<button type="button" class="btn btn-custom-primary btn-question-action btn-calculator mb-2 mr-1" id="calculator"><i class="fa fa-calculator mr-1"></i></button>
 		</div>
 
 		<div class="col-md-1 col-sm-12 text-md-right">

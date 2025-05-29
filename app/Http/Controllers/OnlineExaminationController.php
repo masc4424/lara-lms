@@ -167,7 +167,8 @@ class OnlineExaminationController extends Controller
                     'adm_tran_examination.created_by',
                     'adm_tran_examination.created_at',
                     'adm_tran_examination.updated_by',
-                    'adm_tran_examination.updated_at'
+                    'adm_tran_examination.updated_at',
+                    'aes.assign_exam_student_id'
                       )
     //->selectRaw("DB::raw(if('adm_tran_examination.start_time','adm_tran_examination.start_time', 'elps.start_time') as start_time)")
     ->selectRaw("elps.start_time, elps.end_time as end_at, IFNULL(adm_tran_examination.duration, elps.duration) as duration")
@@ -175,6 +176,8 @@ class OnlineExaminationController extends Controller
     ->first();
     //dd($exam_session);
     $general_instruction = $exam_info->instruction;
+    $assign_exam_student_id = $exam_info->assign_exam_student_id;
+    $ins_duration = '10:00';
     if($exam_session['exam_type']=='a') {
       $exam_config_details =  DB::table('adm_mst_examination_configuration_details as ecd')
                                   ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', 'ecd.examination_configuration_id')
@@ -184,9 +187,9 @@ class OnlineExaminationController extends Controller
                                     'ec.total_marks',
                                     'c.title'
                                   ]);
-      return view('front.assignment_instruction',compact('exam_session','exam_info','general_instruction','exam_config_details','exam_id'));
+      return view('front.assignment_instruction',compact('exam_session','exam_info','general_instruction','exam_config_details','exam_id','assign_exam_student_id'));
     } else {
-      return view('front.exam_instruction',compact('exam_session','exam_info','general_instruction','exam_id'));
+      return view('front.exam_instruction',compact('exam_session','exam_info','general_instruction','exam_id','assign_exam_student_id','ins_duration'));
     }
   }
 
@@ -338,7 +341,7 @@ class OnlineExaminationController extends Controller
         $exam_config_details =  DB::table('adm_mst_examination_configuration')
                                   ->where('examination_configuration_id', '=', $exam_info->exam_configuration_id)
                                   ->first('total_marks');
-        return view('front.exam_paper_sectional_non_timed_ais',compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload','general_instruction','exam_config_details'));
+        return view('front.exam_paper_sectional_non_timed_ais',compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload','general_instruction','exam_config_details', 'exam_id', 'assign_exam_data_id'));
       }
       else
       {
@@ -354,7 +357,7 @@ class OnlineExaminationController extends Controller
         }
         $exam_session['duration'] = (int)$duration.':00';
         Session::put('exam_session',$exam_session);
-        return view('front.AIS_exam_paper_sectional_with_timed',compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload','general_instruction')); 
+        return view('front.AIS_exam_paper_sectional_with_timed',compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload','general_instruction', 'exam_id', 'assign_exam_data_id')); 
       }
     } else {
       $exam_info = ExaminationModel::find($exam_session['examination_id']);
@@ -368,7 +371,7 @@ class OnlineExaminationController extends Controller
                                   ]);
       //dd($exam_config_details);
       if($exam_session['exam_type'] == 'a') {
-        return view('front.assignment_paper_no_section_ais',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload','exam_info','general_instruction', 'exam_config_details'));
+        return view('front.assignment_paper_no_section_ais',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload','exam_info','general_instruction', 'exam_config_details','exam_id', 'assign_exam_data_id'));
       } else {
         return view('front.exam_paper_no_section_ais',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload','exam_info','general_instruction', 'exam_config_details', 'exam_id', 'assign_exam_data_id'));
       }
