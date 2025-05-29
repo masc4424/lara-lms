@@ -117,14 +117,21 @@ class AnswerSheetUploadController extends Controller
 
         if($request->isMethod('post')) {
             $uploadedFiles = [];
-            if ($request->hasFile('file')) {
-                foreach ($request->file('file') as $file) {
-                   echo "<pre>";
-                   print_r($file);
-                   echo "</pre>";
+            if($request->has('file')) {
+                foreach($request->file('file') as $groupId => $fileArray) {
+                   dd($fileArray);
+                   // echo "<pre>";
+                   // print_r($groupId);
+                   // echo "</pre>";
 
-                   // $path = $file->store('answer_sheets', 'public');
+                  // $path = $file->store('student_ans_files', 'lms_media');
                    // $uploadedFiles[] = $path;
+
+                   // foreach ($fileArray as $file) {
+                   //      if (is_file($file) && $file->isValid()) {
+                   //          $path = $file->store('/lms_media/student_exam_answer_sheet_individual_upload', 'public');
+                   //      }
+                   //  }
                 }
             }
         }
