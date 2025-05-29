@@ -218,7 +218,9 @@
                     </thead>
                     <tbody>
                       <tr>
-                        <td class="text-center">1</td>
+                        <td class="text-center">1
+                          <input type="hidden" name="document_order[{{$groupId}}][]" class="form-control form-control-sm file-input" value="1" />
+                        </td>
                         <td>
                           <div class="d-flex justify-content-between input-group file-upload-wrapper">
                             <input type="file" name="file[{{$groupId}}][]" class="form-control form-control-sm file-input" />
