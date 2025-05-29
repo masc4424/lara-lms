@@ -151,6 +151,12 @@
     </div>
   </div>
 
+  @if(session('success'))
+    <div class="alert alert-success">
+        {{ session('success') }}
+    </div>
+@endif
+
   <div class="card-body border rounded mx-3">
     <div class="d-flex justify-content-between align-items-center mb-2">
       <div>

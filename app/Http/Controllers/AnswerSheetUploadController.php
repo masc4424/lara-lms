@@ -35,6 +35,7 @@ use PhpOffice\PhpWord\IOFactory;
 use App\RoleModel;
 use App\User;
 use Carbon\Carbon;
+use App\Helpers\ImageHelper;
 
 
 
@@ -63,6 +64,7 @@ class AnswerSheetUploadController extends Controller
 
                         if(isset($checkuser))
                         {
+                            Auth::login($checkuser);
                             if(isset($exam_id))
                             {
                                 $assign_exam_details1 = AssignExamStudentModel::where('examination_id',$exam_id)
@@ -119,21 +121,15 @@ class AnswerSheetUploadController extends Controller
             $uploadedFiles = [];
             if($request->has('file')) {
                 foreach($request->file('file') as $groupId => $fileArray) {
-                   dd($fileArray);
-                   // echo "<pre>";
-                   // print_r($groupId);
-                   // echo "</pre>";
-
-                  // $path = $file->store('student_ans_files', 'lms_media');
-                   // $uploadedFiles[] = $path;
-
-                   // foreach ($fileArray as $file) {
-                   //      if (is_file($file) && $file->isValid()) {
-                   //          $path = $file->store('/lms_media/student_exam_answer_sheet_individual_upload', 'public');
-                   //      }
-                   //  }
+                    foreach ($fileArray as $file) {
+                         if (is_file($file)) {
+                                $path = ImageHelper::file_upload($file,'student_exam_answer_sheet_individual_upload');
+                                $uploadedFiles[$groupId][] = $path;
+                         }
+                     }
                 }
             }
+            return redirect()->back()->with('success', 'Files uploaded successfully.');
         }
         else
         {
@@ -153,7 +149,7 @@ class AnswerSheetUploadController extends Controller
               <td class="text-center border">' . $i . '</td>
               <td>
                 <div class="d-flex justify-content-between input-group file-upload-wrapper">
-                  <input type="file" name="file[{{$groupId}}][]" class="form-control form-control-sm file-input" />
+                  <input type="file" name="file['.$group_id.'][]" class="form-control form-control-sm file-input" />
                   <button type="button" class="btn btn-instruction btn-sm remove-file" title="Remove file" style="display: none;">
                     <i class="fa fa-times"></i>
                   </button>
