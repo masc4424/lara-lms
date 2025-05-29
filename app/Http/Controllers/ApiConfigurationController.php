@@ -1310,6 +1310,7 @@ class ApiConfigurationController extends Controller
         $insertData['c18'] = $request->c18; //Term
         $insertData['c19'] = $request->c19; //program
         $insertData['c20'] = $request->c20; // term catagory
+        $insertData['c10'] = $request->c10; // Gender
 
      
         $insertData['updated_at'] = date('Y-m-d H:i:s');
@@ -3226,14 +3227,14 @@ class ApiConfigurationController extends Controller
             'c1' => 'First Name',
             'c2' => 'Middle Name',
             'c3' => 'Last Name',
-            'c4' => 'Gender',
-            'c5' => 'Email',
+            'c10' => 'Gender',
+            'c4' => 'Email',
             'c6' => 'Mobile No',
             'c7' => 'Date of Birth',
-            'c8' => 'Program',
-            'c9' => 'Admission Term',
-            'c10' => 'Semester',
-            'c11' => 'Section'
+            'c8' => 'Identification Number',
+            'c18' => 'Term',
+            'c19' => 'Program',
+            'c20' => 'Semester'
           );
       }
       elseif($slug == 'program')

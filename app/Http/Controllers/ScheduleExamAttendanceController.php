@@ -67,11 +67,13 @@ class ScheduleExamAttendanceController extends Controller
         `frqp`.`exam_schedule_foil_id` = `adm_tran_exam_schedule_foil`.`exam_schedule_foil_id`
         
         JOIN adm_tran_exam_schedule_student as ess ON ess.registration_no = frqp.registration_no and es.examination_schedule_id = ess.examination_schedule_id 
+
+    join courses as c on c.mst_courses_id = esd.mst_courses_id and c.term_id = es.term_id 
+    join adm_tran_venue as v on v.venue_id = adm_tran_exam_schedule_foil.venue_id     
         
     LEFT JOIN adm_tran_assign_exam_student as aes on aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id and aes.attendence_status ="p"
 
-    join courses as c on c.id = esd.courses_id 
-    join adm_tran_venue as v on v.venue_id = adm_tran_exam_schedule_foil.venue_id 
+   
 
     WHERE
         `es`.`client_id` = '.Auth::user()->client_id.'
@@ -144,11 +146,15 @@ class ScheduleExamAttendanceController extends Controller
         `frqp`.`exam_schedule_foil_id` = `adm_tran_exam_schedule_foil`.`exam_schedule_foil_id`
         
         JOIN adm_tran_exam_schedule_student as ess ON ess.registration_no = frqp.registration_no and es.examination_schedule_id = ess.examination_schedule_id 
+
+
+    join courses as c on c.mst_courses_id = esd.mst_courses_id and c.term_id = es.term_id 
+    
+    join adm_tran_venue as v on v.venue_id = adm_tran_exam_schedule_foil.venue_id 
+        
         
     LEFT JOIN adm_tran_assign_exam_student as aes on aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id
 
-    join courses as c on c.id = esd.courses_id 
-    join adm_tran_venue as v on v.venue_id = adm_tran_exam_schedule_foil.venue_id 
 
     WHERE
         `es`.`client_id` = '.Auth::user()->client_id.' AND frqp.exam_schedule_foil_id = '.$foil_id.' AND (aes.attendence_status = "i" or aes.attendence_status is null)
