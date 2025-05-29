@@ -177,6 +177,7 @@ class OnlineExaminationController extends Controller
     //dd($exam_session);
     $general_instruction = $exam_info->instruction;
     $assign_exam_student_id = $exam_info->assign_exam_student_id;
+    $ins_duration = '10:00';
     if($exam_session['exam_type']=='a') {
       $exam_config_details =  DB::table('adm_mst_examination_configuration_details as ecd')
                                   ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', 'ecd.examination_configuration_id')
@@ -188,7 +189,7 @@ class OnlineExaminationController extends Controller
                                   ]);
       return view('front.assignment_instruction',compact('exam_session','exam_info','general_instruction','exam_config_details','exam_id','assign_exam_student_id'));
     } else {
-      return view('front.exam_instruction',compact('exam_session','exam_info','general_instruction','exam_id','assign_exam_student_id'));
+      return view('front.exam_instruction',compact('exam_session','exam_info','general_instruction','exam_id','assign_exam_student_id','ins_duration'));
     }
   }
 

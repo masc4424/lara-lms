@@ -17,8 +17,8 @@
 						</div>
 					</div>
 					<div class="col-md-6 mt-2">
-						<div class="exam-information text-center text-uppercase">
-							<p><strong>{{$exam_info['name']}}</strong></p>
+						<div class="exam-information text-center">
+							<p><strong class="text-uppercase">{{$exam_info['name']}}</strong> - <span id="ins_timer">{{$ins_duration}}</span></p>
 						</div>
 					</div>
 					<div class="col-md-3 mt-3 mt-md-0 text-md-right text-sm-center">
@@ -74,7 +74,7 @@
 $(document).ready(function() {
     // Auto-load Zoom meeting when page loads
     loadZoomMeeting();
-
+    startTimer();
     function loadZoomMeeting() {
         $.ajax({
             url: getExamMeetingDetails,
@@ -153,6 +153,29 @@ $(document).ready(function() {
     // Make loadZoomMeeting available globally for retry button
     window.loadZoomMeeting = loadZoomMeeting;
 });
+
+function startTimer() {
+  var fulltime = $('#ins_timer').html();
+  var timer = fulltime.split(':');
+  var minutes = parseInt(timer[0],10);
+  var seconds = parseInt(timer[1],10);
+  var remainingSeconds = (minutes * 60) + seconds;
+  var interval = setInterval(function() {
+    if (remainingSeconds <= 0) {
+      $('#ins_timer').html("0:00");
+      clearInterval(interval);
+    }
+    $('#ins_timer').html(formatTime(remainingSeconds));
+    remainingSeconds--;
+  }, 1000);
+}
+
+  function formatTime(totalSeconds) {
+    var minutes = Math.floor(totalSeconds/60);
+    var seconds = totalSeconds % 60;
+        seconds = (seconds<10) ? '0'+seconds : seconds;
+    return minutes+':'+seconds;
+  }
 
 // Handle form submission for starting exam
 $(document).on('submit', '.process-examination', function(e) {
