@@ -145,6 +145,7 @@
 			</div>
 		</div>
 	</div>
+	<div class="" id ="zoom_exam_div"></div>
 </section>
 
 <!-- Modal -->
@@ -218,7 +219,6 @@
 		</div>
 	</div>
 </div>
-<div class="" id ="zoom_exam_div"></div>
 
 <div class="clearfix"></div>
 @include('theme.scripts')
