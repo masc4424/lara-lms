@@ -6,6 +6,7 @@
 
 onlineExam = new function() {
   this.examId = $('#exam_panel').data('exam-id'),
+  this.examAssignId = $('#exam_panel').data('assign-exam-id'),
   this.examConfig = $('#exam_panel').data('exam-type'),
   this.examPaused = $('#exam_panel').data('paused'),
   this.examProctoring = $('#exam_panel').data('proctoring'),
@@ -640,7 +641,7 @@ onlineExam = new function() {
           }
         });
 
-        form_data.append('assign_exam_student_id', assignExamStudentId);
+        form_data.append('assign_exam_student_id', onlineExam.examAssignId);
 
         $.ajax({
           url: APP_URL+'/save-answer',
@@ -679,7 +680,7 @@ onlineExam = new function() {
         })
       } else {
         var dataString = $("#examination_"+onlineExam.qtnCurrent).serialize();
-        dataString += '&assign_exam_student_id=' + encodeURIComponent(assignExamStudentId);
+        dataString += '&assign_exam_student_id=' + encodeURIComponent(onlineExam.examAssignId);
 
         $.ajax({
           url: APP_URL+'/save-answer',
@@ -1121,7 +1122,7 @@ const fullscreenController = {
 
   // Log activity to the server
   logActivity: function(activityType, activityDetails = '') {
-    if (typeof assignExamStudentId === 'undefined' || !assignExamStudentId) {
+    if (typeof onlineExam.examAssignId === 'undefined' || !onlineExam.examAssignId) {
       console.warn('Student ID not available for activity logging');
       return;
     }
@@ -1130,7 +1131,7 @@ const fullscreenController = {
       url: '/save-assign-exam-activity',
       method: 'POST',
       data: {
-        assign_exam_student_id: assignExamStudentId,
+        assign_exam_student_id: onlineExam.examAssignId,
         activity_details: `${activityType}: ${activityDetails}`,
         _token: $('meta[name="csrf-token"]').attr('content')
       },
