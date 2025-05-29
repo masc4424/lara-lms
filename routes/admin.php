@@ -856,6 +856,8 @@ Route::middleware(['ip_block'])->group(function () {
                     Route::any('/delete/{id}','ExamSetupController@delete')->name('exam_setup.delete');
                     
                     Route::any('/assign_student_exam/{id}','ExamSetupController@assignStudentExam')->name('exam_setup.assignStudentExam');
+                    Route::post('/photo-verification-status', 'ExamSetupController@change_photo_verification_status')->name('exam_setup.change_photo_verification_status');
+                    Route::post('/live-streaming-status', 'ExamSetupController@change_live_streaming_status')->name('exam_setup.change_live_streaming_status');
 
                     //Route::any('/delete_assign_student_exam/{id}','ExamSetupController@DeleteAssignStudentExam')->name('exam_setup.deleteAssignStudentExam');
 

@@ -1611,4 +1611,6 @@ return [
     'Child_Domain' => 'Child Domain',
     'LiveStreaming' => 'Live Streaming',
     'PhotoVerification' => 'Photo Verification',
+    'is_live_streaming_required' => 'Live Streaming Required',
+    'is_photo_verification_required' => 'Photo Verification Required',
 ];

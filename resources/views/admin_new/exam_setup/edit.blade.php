@@ -135,6 +135,28 @@
 							</div>
 						@endif
 
+						<div class="row">
+							<div class="col-sm-6">
+									<div class="form-group mb-3">
+											<label>{{ __('adminstaticword.is_live_streaming_required') }} <span class="text-danger">*</span> </label>
+											<select class="form-control select2" name="is_live_streaming_required" style="width: 100%;">
+													<option value="y" {{ (isset($per_info) && $per_info->is_live_streaming_required == 'y') ? 'selected' : '' }}>{{ __('adminstaticword.Yes') }}</option>
+													<option value="n" {{ (isset($per_info) && $per_info->is_live_streaming_required == 'n') ? 'selected' : '' }}>{{ __('adminstaticword.No') }}</option>
+											</select>
+									</div>
+							</div>
+
+							<div class="col-sm-6">
+									<div class="form-group mb-3">
+											<label>{{ __('adminstaticword.is_photo_verification_required') }} <span class="text-danger">*</span> </label>
+											<select class="form-control select2" name="is_photo_verification_required" style="width: 100%;">
+													<option value="y" {{ (isset($per_info) && $per_info->is_photo_verification_required == 'y') ? 'selected' : '' }}>{{ __('adminstaticword.Yes') }}</option>
+													<option value="n" {{ (isset($per_info) && $per_info->is_photo_verification_required == 'n') ? 'selected' : '' }}>{{ __('adminstaticword.No') }}</option>
+											</select>
+									</div>
+							</div>
+						</div>
+
 						<div class="row d-none">
 							<div class="col-md-6">
 								<div class="form-group mb-3">
