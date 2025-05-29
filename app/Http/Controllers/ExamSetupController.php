@@ -1460,46 +1460,78 @@ class ExamSetupController extends Controller
   public function schedule_exam_update(Request $request)
   {
     if($request->post()) {
-      $startTime = $request->start_time;
-      $endTime = $request->end_at;
+      $startTime = Carbon::parse($request->start_time);
+      $end_time_duration = 360;
+      $endTime = $startTime->copy()->addMinutes($end_time_duration);
       $examinationId = $request->examination_id;
       $clientId = Auth::user()->client_id;
 
+
       $validator = Validator::make($request->all(), [
-          'start_time' => 'required|date',
-          'end_at' => [
-              'required',
-              'date',
-              'after:start_time',
-              function ($attribute, $value, $fail) use ($startTime, $endTime, $examinationId, $clientId) {
-                  $assignedTeachers = DB::table('adm_tran_assign_exam_teacher')
-                      ->where('examination_id', $examinationId)
-                      ->where('client_id', $clientId)
-                      ->count();
-
-                  $availableSlots = DB::select("
-                      SELECT COUNT(*) AS total
-                      FROM adm_tran_omp_details AS od
-                      LEFT JOIN adm_tran_omp_examination AS oe
-                          ON od.omp_details_id = oe.omp_details_id
-                          AND DATE_ADD(
-                              STR_TO_DATE(SUBSTRING_INDEX(oe.zoom_created_at, 'Z', 1), '%Y-%m-%dT%H:%i:%s'),
-                              INTERVAL oe.zoom_duration MINUTE
-                          ) BETWEEN STR_TO_DATE('" .$startTime. "', '%Y-%m-%d %H:%i:%s')
-                              AND STR_TO_DATE('" .$endTime. "', '%Y-%m-%d %H:%i:%s')
-                      WHERE oe.omp_examination_id IS NULL
-                  ");
-
-                  $availableCount = $availableSlots[0]->total ? $availableSlots[0]->total : 0;
-
-                  if ($availableCount < $assignedTeachers) {
-                      $fail('Available exam slots (' . $availableCount . ') are fewer than the number of assigned teachers (' . $assignedTeachers . ').');
-                  }
-              },
-          ],
-      ], [
-          'end_at.after' => 'End time should be greater than Start time',
+        'start_time' => 'required|date',
       ]);
+
+      $validator->after(function ($validator) use ($startTime, $endTime, $examinationId, $clientId) {
+          $assignedTeachers = DB::table('adm_tran_assign_exam_teacher')
+              ->where('examination_id', $examinationId)
+              ->where('client_id', $clientId)
+              ->count();
+      
+              $availableSlots = DB::select("
+              SELECT COUNT(*) AS total
+              FROM adm_tran_omp_details AS od
+              LEFT JOIN adm_tran_omp_examination AS oe
+                  ON od.omp_details_id = oe.omp_details_id
+                  AND DATE_ADD(
+                      STR_TO_DATE(SUBSTRING_INDEX(oe.zoom_created_at, 'Z', 1), '%Y-%m-%dT%H:%i:%s'),
+                      INTERVAL oe.zoom_duration MINUTE
+                  ) BETWEEN STR_TO_DATE('" . $startTime->format('Y-m-d H:i:s') . "', '%Y-%m-%d %H:%i:%s')
+                      AND STR_TO_DATE('" . $endTime->format('Y-m-d H:i:s') . "', '%Y-%m-%d %H:%i:%s')
+              WHERE oe.omp_examination_id IS NULL
+          ");
+
+          $availableCount = $availableSlots[0]->total ? $availableSlots[0]->total : 0;
+
+          if ($availableCount < $assignedTeachers) {
+            $validator->errors()->add('start_time', 'Available exam slots (' . $availableCount . ') are fewer than the number of assigned teachers (' . $assignedTeachers . ').');
+        }
+      });
+
+      // $validator = Validator::make($request->all(), [
+      //     'start_time' => 'required|date',
+      //     'end_at' => [
+      //         'required',
+      //         'date',
+      //         'after:start_time',
+      //         function ($attribute, $value, $fail) use ($startTime, $endTime, $examinationId, $clientId) {
+      //             $assignedTeachers = DB::table('adm_tran_assign_exam_teacher')
+      //                 ->where('examination_id', $examinationId)
+      //                 ->where('client_id', $clientId)
+      //                 ->count();
+
+      //             $availableSlots = DB::select("
+      //                 SELECT COUNT(*) AS total
+      //                 FROM adm_tran_omp_details AS od
+      //                 LEFT JOIN adm_tran_omp_examination AS oe
+      //                     ON od.omp_details_id = oe.omp_details_id
+      //                     AND DATE_ADD(
+      //                         STR_TO_DATE(SUBSTRING_INDEX(oe.zoom_created_at, 'Z', 1), '%Y-%m-%dT%H:%i:%s'),
+      //                         INTERVAL oe.zoom_duration MINUTE
+      //                     ) BETWEEN STR_TO_DATE('" .$startTime. "', '%Y-%m-%d %H:%i:%s')
+      //                         AND STR_TO_DATE('" .$endTime. "', '%Y-%m-%d %H:%i:%s')
+      //                 WHERE oe.omp_examination_id IS NULL
+      //             ");
+
+      //             $availableCount = $availableSlots[0]->total ? $availableSlots[0]->total : 0;
+
+      //             if ($availableCount < $assignedTeachers) {
+      //                 $fail('Available exam slots (' . $availableCount . ') are fewer than the number of assigned teachers (' . $assignedTeachers . ').');
+      //             }
+      //         },
+      //     ],
+      // ], [
+      //     'end_at.after' => 'End time should be greater than Start time',
+      // ]);
 
       if ($validator->fails()) {
           return response()->json(['errors' => $validator->errors()]);
@@ -1514,13 +1546,13 @@ class ExamSetupController extends Controller
         // $data->save();
         $ins_data = array(
           'examination_id' => $request->examination_id,
-          'start_time' => date('Y-m-d H:i:s', strtotime($request->start_time)),
-          'end_time' => date('Y-m-d H:i:s', strtotime($request->end_at)),
+          'start_time' => $startTime->format('Y-m-d H:i:s'),
+          'end_time' => $endTime->format('Y-m-d H:i:s'),
+          'max_instruction_page_time' => $request->max_instruction_page_time,
+          'max_answer_sheet_upload_time' => $request->max_answer_sheet_upload_time,
           'client_id' => Auth::user()->client_id
         );
-        // dd($ins_data['start_time']);
         $exam_start_time = gmdate('Y-m-d\TH:i:s\Z', strtotime($ins_data['start_time']));
-        // dd($exam_start_time);
 
         $addSchedule = ExamLessonPlanSchedule::insertGetId($ins_data);
 
@@ -1538,8 +1570,8 @@ class ExamSetupController extends Controller
 					$is_update = ExaminationModel::where('adm_tran_examination.examination_id',$request->examination_id)->update(['examination_step_complete'=>'on']);
 				}
         ActivityLog::create_activity_log('update', 'Exam', $request->examination_id); 
-        $startTime = date('Y-m-d H:i:s', strtotime($request->start_time));
-        $endTime = date('Y-m-d H:i:s', strtotime($request->end_at));
+        $startTime = $startTime->format('Y-m-d H:i:s');
+        $endTime = $endTime->format('Y-m-d H:i:s');
 
         $ompExams = DB::select("
             SELECT
@@ -1558,18 +1590,6 @@ class ExamSetupController extends Controller
             WHERE oe.omp_examination_id IS NULL
         ");
 
-        // $omp_details = OMPDetailsModel::join('adm_mst_omp as omp', 'omp.omp_id', 'adm_tran_omp_details.omp_id')
-        // ->where('adm_tran_omp_details.client_id', Auth::user()->client_id)
-        // ->where('adm_tran_omp_details.is_active', 'y')
-        // ->select(
-        //     'adm_tran_omp_details.zoom_account_id',
-        //     'adm_tran_omp_details.zoom_client_id',
-        //     'adm_tran_omp_details.zoom_client_secret',
-        //     'adm_tran_omp_details.omp_id',
-        //     'adm_tran_omp_details.zoom_user_id',
-        //     'adm_tran_omp_details.omp_details_id'
-        // )
-        // ->first();
         foreach ($ompExams as $exam) {
           $ompDetails = OMPDetailsModel::join('adm_mst_omp as omp', 'omp.omp_id', '=', 'adm_tran_omp_details.omp_id')
               ->where('adm_tran_omp_details.client_id', Auth::user()->client_id)
