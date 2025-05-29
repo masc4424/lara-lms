@@ -139,7 +139,8 @@ class StudentExaminationModel extends Model
 		adm_tran_examination.publish_time, 
 		asgn_exm.assign_exam_student_id,		
 		elps.start_time as exam_start_time,		
-		asgn_exm.is_paused,		
+		asgn_exm.is_paused,	
+		asgn_exm.is_excalate,			
 		COALESCE(asgn_exm.time_elapsed,0), 
 		asgn_exm.attendence_status_in_centre, 
 		

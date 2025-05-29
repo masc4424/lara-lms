@@ -122,8 +122,27 @@
 							</div>
 						</div>
 
+						<div class="row">
+							<div class="col-sm-6">
+								<div class="form-group mb-3">
+									<label>{{ __('adminstaticword.is_live_streaming_required') }} <span class="text-danger">*</span> </label>
+									<select class="form-control select2" name="is_live_streaming_required" style="width: 100%;">
+										<option value="y" >{{ __('adminstaticword.Yes') }}</option>
+										<option value="n" >{{ __('adminstaticword.No') }}</option>
+									</select>
+								</div>
+							</div>
 
-
+							<div class="col-sm-6">
+								<div class="form-group mb-3">
+									<label>{{ __('adminstaticword.is_photo_verification_required') }} <span class="text-danger">*</span> </label>
+									<select class="form-control select2" name="is_photo_verification_required" style="width: 100%;">
+										<option value="y" >{{ __('adminstaticword.Yes') }}</option>
+										<option value="n" >{{ __('adminstaticword.No') }}</option>
+									</select>
+								</div>
+							</div>
+						</div>
 
 						<div class="col-md-12">
 							<div class="form-group mb-3">

@@ -123,6 +123,8 @@
                         <th>{{ __('adminstaticword.Name') }}</th>
                         <th>{{ __('adminstaticword.EmailId') }} </th>
                         <th>{{ __('adminstaticword.Mobile') }}</th>
+                        <th>{{ __('adminstaticword.is_live_streaming_required') }} </th>
+                        <th>{{ __('adminstaticword.is_photo_verification_required') }}</th>
                         <th>{{ __('adminstaticword.Action') }}</th>
                       </tr>
                     </thead>

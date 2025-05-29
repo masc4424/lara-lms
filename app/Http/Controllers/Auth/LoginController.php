@@ -13,6 +13,7 @@ use Spatie\Activitylog\Contracts\Activity;
 use Illuminate\Validation\ValidationException;
 use App\Setting;
 use DB;
+use File;
 use Illuminate\Http\Request;
 use App\ClientModel;
 
@@ -40,6 +41,88 @@ class LoginController extends Controller
      *
      * @var string
      */
+    // public function authenticated(Request $request)
+    // {
+
+
+    //     Artisan::call('cache:clear');
+
+    //     $gsetting = Setting::first();
+
+    //     if(Auth::User())
+    //     {
+    //         $result = User::select('users.last_login_role', 'cr.role_name')
+    //         //->join('roles as r', 'r.name', '=', 'users.last_login_role') 
+    //         ->join('roles as r', DB::raw('BINARY r.name'), '=', DB::raw('BINARY users.last_login_role')) // Modified by AMIT
+    //         ->join('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'r.client_role_id')
+    //         ->where('users.id', Auth::User()->id);
+
+    //         if($result->count() > 0)
+    //         {
+    //             session(['current_role' => $result->first()->role_name]);
+    //         }
+    //         else
+    //         {
+    //            session(['current_role' => 'Client']); 
+    //         }
+    //     } 
+
+    //     if(Auth::User())
+    //     {
+    //         if(!Auth::User()->last_login_auth_struct && DB::table('adm_tran_academic_struct')->where('client_id',Auth::User()->client_id)->count() > 0) 
+    //         {
+    //             $last_account_structure_id = DB::table('adm_tran_academic_struct')->where('client_id',Auth::User()->client_id)->orderBy('academic_struct_id','asc')->first()->academic_struct_id;
+    //             DB::table('users')->where('id',Auth::User()->id)->update(['last_login_auth_struct'=>$last_account_structure_id]);
+    //         }
+    //         DB::select('call parent_to_child_account_structure('.Auth::User()->id.')');
+    //         $client = DB::table('adm_mst_client')->where('client_id',Auth::User()->client_id)->first();
+
+    //         if (Auth::User()->status == 1 && $client->is_active=='y')
+    //         {
+    //             // return redirect()->route('admin.index');
+    //             // if(Auth::User()->first_login == 'n')
+    //             // {
+    //             //    return redirect()->route('admin.index'); 
+    //             // }
+    //             // else
+    //             // {
+    //             //     return redirect('password/reset');
+    //             // }
+
+    //             // if user verified or not
+    //             if (Auth::User()->verified == 1) {
+    //               if(Auth::User()->suppot_user_type == 'c') {
+    //                 return redirect()->route('admin.index');
+    //               } else if ($request->has('webcam_image') && $request->input('webcam_image')) {
+    //                 $webcam_image = $request->input('webcam_image');
+    //                 $compareWebcamImageWithProfileImage = User::compareWebcamImageWithProfileImage($webcam_image);
+    //                 if($compareWebcamImageWithProfileImage == '1') {
+    //                   return redirect()->route('admin.index');
+    //                 } else {
+    //                   Auth::logout();
+    //                   return redirect()->route('login')->withErrors(['email' => 'Your Profile image does not matched with your image!']);
+    //                 }
+    //               } else {
+    //                 Auth::logout();
+    //                 return redirect()->route('login')->withErrors(['email' => 'Unable to access your camera!']);
+    //               }
+    //             } else {
+    //                 Auth::logout();
+    //                 return redirect()->route('login')->withErrors(['email' => 'Your Email has not been verified!']);
+    //             }
+    //         }
+    //         else{
+    //             Auth::logout();
+    //             return redirect()->route('login')->withErrors(['email' => 'Your Account has been deactivated !']); 
+    //         }
+    //     }
+    //     else
+    //     {
+    //         Auth::logout();
+    //         return redirect()->route('login');  
+    //     }
+    // }
+
     public function authenticated()
     {
 

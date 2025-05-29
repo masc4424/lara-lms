@@ -174,7 +174,11 @@
 <script>
 var page = "{{__('adminstaticword.Examination')}}",
     ajaxUrl = "{{route('myexams.show')}}",
-    ajaxUpdateStatusUrl = "{{route('course.change_status')}}";
+    ajaxUpdateStatusUrl = "{{route('course.change_status')}}",
+    getExamMeetingDetails = "{{route('myexams.meet')}}",
+    zoomPage = "{{route('myexams.showProcMeeting')}}",
+    clearZoomSession = "{{route('myexams.clearsession')}}";
+
 </script>
 <script src='{{asset(theme."assets/page/student/examination.js?v=".time())}}'></script>
 @endsection
