@@ -1,229 +1,758 @@
 BEGIN
-
-SET @var_gc_marking_scheme_header_id = (
-    SELECT gc_marking_scheme_header_id
-    FROM adm_gc_marking_scheme_course
-    WHERE course_id = var_active_course_id
-    LIMIT 1
-);
-
-
-
-
-drop table if exists temp_mc_info;
-CREATE TEMPORARY TABLE temp_mc_info
-
+ 
+DROP TEMPORARY TABLE IF EXISTS temp_op_table;
+ 
+CREATE TEMPORARY TABLE temp_op_table
+ 
 SELECT
-    
-    msc.gc_marking_scheme_header_id,
-    msc.course_id,
-    mc.tran_gc_marking_scheme_id,
-    mc.nevigate_type,
-    mc.examination_name_id,
-    mc.custom_name,
-    mc.custom_nevigate_id,
-    mc.weightage
-    
+ 
+    bid.api_import_details_id,bih.api_import_header_id,bih.module_name
+ 
 FROM
-    `adm_gc_marking_scheme_course` AS msc
-    JOIN adm_tran_gc_marking_scheme as mc on mc.gc_marking_scheme_header_id = msc.gc_marking_scheme_header_id
-    
+ 
+    `adm_tran_api_import_details` as bid
+ 
+    JOIN adm_tran_api_import_header as bih on bih.api_import_header_id = bid.api_import_header_id
+ 
 WHERE
-    msc.course_id = var_active_course_id;    
-
+ 
+   CASE
+ 
+    WHEN var_api_import_header_id = 0 THEN bid.api_import_details_id = var_api_import_details_api
+ 
+    WHEN var_api_import_details_api = 0 THEN bid.api_import_header_id = var_api_import_header_id
+ 
+    ELSE
+ 
+    bid.api_import_header_id = var_api_import_header_id
+ 
+    AND bid.api_import_details_id = var_api_import_details_api
+ 
+    END
+ 
+    ;
  
     
-
-
-
-
-
-drop table if exists temp_exam_list;
-CREATE TEMPORARY TABLE temp_exam_list
-
-SELECT
-    c.id,
-    cc.media_title as exam_name,
-    ec.total_marks,
-    e.exam_type,
-    e.examination_id
-FROM
-    `courses` AS c
-JOIN adm_tran_course_structure AS cs
-ON
-    cs.course_id = c.id
-JOIN adm_tran_course_structure_content_session AS cscs
-ON
-    cscs.course_structure_id = cs.course_structure_id
-JOIN adm_tran_course_content AS cc
-ON
-    cc.course_content_id = cscs.course_content_id
-JOIN adm_tran_examination AS e
-ON
-    e.examination_id = cc.media_content AND (e.result_process_status = 'c' or e.exam_type='q')
-JOIN adm_mst_examination_configuration AS ec
-ON
-    ec.examination_configuration_id = e.exam_configuration_id AND ec.is_graded_exam
+    select module_name,api_import_header_id INTO @staff,@api_import_header_id from temp_op_table LIMIT 1;
+    
+    
+    
+    
+    UPDATE
+    adm_tran_api_import_details
+SET
+ c1 = IF(c1 = '', NULL, c1),
+c2 = IF(c2 = '', NULL, c2),
+c3 = IF(c3 = '', NULL, c3),
+c4 = IF(c4 = '', NULL, c4),
+c5 = IF(c5 = '', NULL, c5),
+c6 = IF(c6 = '', NULL, c6),
+c7 = IF(c7 = '', NULL, c7),
+c8 = IF(c8 = '', NULL, c8),
+c9 = IF(c9 = '', NULL, c9),
+c10 = IF(c10 = '', NULL, c10),
+c11 = IF(c11 = '', NULL, c11),
+c12 = IF(c12 = '', NULL, c12),
+c13 = IF(c13 = '', NULL, c13),
+c14 = IF(c14 = '', NULL, c14),
+c15 = IF(c15 = '', NULL, c15),
+c16 = IF(c16 = '', NULL, c16),
+c17 = IF(c17 = '', NULL, c17),
+c18 = IF(c18 = '', NULL, c18),
+c19 = IF(c19 = '', NULL, c19),
+c20 = IF(c20 = '', NULL, c20),
+c21 = IF(c21 = '', NULL, c21),
+c22 = IF(c22 = '', NULL, c22),
+c23 = IF(c23 = '', NULL, c23),
+c24 = IF(c24 = '', NULL, c24),
+c25 = IF(c25 = '', NULL, c25),
+c26 = IF(c26 = '', NULL, c26),
+c27 = IF(c27 = '', NULL, c27),
+c28 = IF(c28 = '', NULL, c28),
+c29 = IF(c29 = '', NULL, c29),
+c30 = IF(c30 = '', NULL, c30),
+c31 = IF(c31 = '', NULL, c31),
+c32 = IF(c32 = '', NULL, c32),
+c33 = IF(c33 = '', NULL, c33),
+c34 = IF(c34 = '', NULL, c34),
+c35 = IF(c35 = '', NULL, c35),
+c36 = IF(c36 = '', NULL, c36),
+c37 = IF(c37 = '', NULL, c37),
+c38 = IF(c38 = '', NULL, c38),
+c39 = IF(c39 = '', NULL, c39),
+c40 = IF(c40 = '', NULL, c40),
+c41 = IF(c41 = '', NULL, c41),
+c42 = IF(c42 = '', NULL, c42),
+c43 = IF(c43 = '', NULL, c43),
+c44 = IF(c44 = '', NULL, c44),
+c45 = IF(c45 = '', NULL, c45),
+c46 = IF(c46 = '', NULL, c46),
+c47 = IF(c47 = '', NULL, c47),
+c48 = IF(c48 = '', NULL, c48),
+c49 = IF(c49 = '', NULL, c49),
+c50 = IF(c50 = '', NULL, c50),
+c51 = IF(c51 = '', NULL, c51),
+c52 = IF(c52 = '', NULL, c52),
+c53 = IF(c53 = '', NULL, c53),
+c54 = IF(c54 = '', NULL, c54),
+c55 = IF(c55 = '', NULL, c55),
+c56 = IF(c56 = '', NULL, c56),
+c57 = IF(c57 = '', NULL, c57),
+c58 = IF(c58 = '', NULL, c58),
+c59 = IF(c59 = '', NULL, c59),
+c60 = IF(c60 = '', NULL, c60),
+c61 = IF(c61 = '', NULL, c61),
+c62 = IF(c62 = '', NULL, c62),
+c63 = IF(c63 = '', NULL, c63),
+c64 = IF(c64 = '', NULL, c64),
+c65 = IF(c65 = '', NULL, c65),
+c66 = IF(c66 = '', NULL, c66),
+c67 = IF(c67 = '', NULL, c67),
+c68 = IF(c68 = '', NULL, c68),
+c69 = IF(c69 = '', NULL, c69),
+c70 = IF(c70 = '', NULL, c70)
+    
+    
 WHERE
-    c.id = var_active_course_id
+    `api_import_header_id` = @api_import_header_id;
+ 
+DELETE t1.* FROM adm_trn_api_import_validation_ind_status as t1
+ 
+      JOIN temp_op_table on temp_op_table.api_import_details_id = t1.api_import_details_id;
+
+
+ 
+    DROP TEMPORARY TABLE IF EXISTS temp_validation;
+ 
+    CREATE TEMPORARY TABLE temp_validation
+ 
+    SELECT t1.field_name, t2.validation_query
+ 
+    FROM `adm_trn_bulk_import_validation` AS t1
+ 
+    JOIN `adm_mst_bulk_import_validation_rule` AS t2
+
+    
+    ON t1.rule_id = t2.rule_id 
+
+    JOIN `adm_tran_api_import_header` as bih 
+    ON bih.client_id = t1.client_id 
+    AND bih.`api_import_header_id` = @api_import_header_id
+
+    WHERE t1.module_name = @staff
+    ;
 
 
 
 
-union
 
-SELECT
-    ec.integrated_course_id as id,
-    e.name as exam_name, 
-    ec.total_marks,
-    e.exam_type,
-    e.examination_id
+    SELECT COUNT(*) into @have_check_validation FROM temp_validation;
+
+    IF @have_check_validation != 0 THEN
+
+
+        set @case_state := ' ,case ';
+     
+        set @sub_sql := '';
+        while (SELECT COUNT(*) FROM temp_validation) do
+     
+        begin
+     
+       SELECT field_name,validation_query INTO @field_name,@validation_query FROM temp_validation LIMIT 1;
+     
+     
+        set @sub_sql := CONCAT(@sub_sql,@case_state,"WHEN t3.field_name = '",@field_name,"' then bid.",@field_name);
+     
+        set @case_state := ' ';
+     
+        DELETE FROM temp_validation WHERE field_name = @field_name
+     
+        and validation_query = @validation_query;
+     
+        end;
+     
+        end while;
+
+     
+     
+        set @sub_sql := CONCAT(@sub_sql,' ELSE null end as col_val');
+
+
+     
+        
+     
+     
+        
+     
+
+
+
+
+    DROP TEMPORARY TABLE IF EXISTS temp_validation_result;  
+     
+    set @tst = CONCAT("
+     
+    CREATE TEMPORARY TABLE temp_validation_result
+     
+    select
+     
+    t5.*
+    ,CASE
+     
+        WHEN  (t5.validation_query = 'IS NULL' AND t5.col_val is not null)   THEN 'Valid'
+     
+           WHEN  t5.col_val  REGEXP t5.validation_query THEN 'Valid'
+     
+          ELSE 'Invalid'
+     
+        END AS result_status
+     
+        FROM(
+     
+    SELECT
+     
+        bid.api_import_details_id ,bid.api_import_header_id,record_status,t3.*",@sub_sql,"
+     
+        from(
+     
+          select t1.field_name,t1.rule_id,t1.fieldvalidation_id,t2.validation_query
+     
+    FROM `adm_trn_bulk_import_validation` AS t1
+    JOIN adm_tran_api_import_header as bih on bih.client_id = t1.client_id and bih.`api_import_header_id` = '",@api_import_header_id,"'
+
+     
+    JOIN `adm_mst_bulk_import_validation_rule` AS t2
+     
+    ON t1.rule_id = t2.rule_id WHERE t1.module_name = '",@staff,"'
+     
+      ) as t3
+    JOIN  adm_tran_api_import_details  as bid on 1=1
+     
+    JOIN temp_op_table on bid.api_import_details_id = temp_op_table.api_import_details_id) as t5");
+    
+     
+    UPDATE `adm_tran_api_import_header` SET `process_status` = 'vf' WHERE api_import_header_id = @api_import_header_id;
+     
+    PREPARE stmt FROM @tst;
+     
+    EXECUTE stmt;
+    
+
+    INSERT INTO adm_trn_api_import_validation_ind_status (`field_name`, `status`, `api_import_details_id`, `fieldvalidation_id`)
+     
+    SELECT
+     
+    
+     
+    vr.field_name as field_name
+     
+    ,'y' as status
+     
+    ,vr.api_import_details_id as api_import_details_id
+     
+    ,vr.  fieldvalidation_id as fieldvalidation_id
+    from  temp_validation_result as vr
+     
+    where vr.result_status = 'Invalid';
+
+END IF;
+
+
+
+
+
+
+/*List value  validation*/
+
+CASE(@staff)
+WHEN 'staff' THEN
+
+/*Gender Check*/
+
+DELETE
+    ivis.*
 FROM
-    `adm_tran_examination` as e
-    JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id =e.exam_configuration_id
- WHERE 
-    ec.is_graded_exam = 'y' 
-    and ec.integrated_course_id = var_active_course_id
-
-
-
-union
-
-SELECT
-    c.id AS id,
-    en.name as exam_name,
-    ec.total_marks,
-    e.exam_type,
-    e.examination_id
-FROM
-    `adm_tran_examination` AS e
-JOIN adm_mst_examination_configuration AS ec
+    `adm_tran_api_import_details` AS bid
+LEFT JOIN adm_mst_gender AS cr
 ON
-    ec.examination_configuration_id = e.exam_configuration_id
-
-JOIN adm_tran_examination_schedule_details AS esd
+    cr.name = bid.c4
+LEFT JOIN adm_trn_api_import_validation_ind_status AS ivis
 ON
-    esd.examination_schedule_details_id = ec.examination_schedule_details_id
-
-
-JOIN adm_tran_examination_schedule as es on es.examination_schedule_id = esd.examination_schedule_id   
-
-JOIN courses as c on c.mst_courses_id = esd.mst_courses_id and c.term_id = es.term_id
-
-JOIN adm_mst_examination_name AS en
-ON
-    en.examination_name_id = ec.examination_name_id
+    ivis.api_import_details_id = bid.api_import_details_id AND ivis.field_name = 'c4'
 WHERE
-    ec.is_graded_exam = 'y' 
-    AND c.id = var_active_course_id; 
+    `api_import_header_id` = @api_import_header_id AND cr.gender_id IS NOT NULL AND ivis.status IS NOT NULL;
+
+/*Role Check*/
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_api_import_details` AS bid
+LEFT JOIN adm_trn_client_role AS cr
+ON
+    cr.role_name = bid.c8
+LEFT JOIN adm_trn_api_import_validation_ind_status AS ivis
+ON
+    ivis.api_import_details_id = bid.api_import_details_id AND ivis.field_name = 'c8'
+WHERE
+    `api_import_header_id` = @api_import_header_id AND cr.client_role_id IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+/*Account Check*/
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_api_import_details` AS bid
+LEFT JOIN adm_tran_academic_struct AS cr
+ON
+    cr.name = bid.c10
+LEFT JOIN adm_trn_api_import_validation_ind_status AS ivis
+ON
+    ivis.api_import_details_id = bid.api_import_details_id AND ivis.field_name = 'c10'
+WHERE
+    `api_import_header_id` = @api_import_header_id AND cr.name IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+
+WHEN 'teacher' THEN
+
+
+/*Gender Check*/
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_api_import_details` AS bid
+LEFT JOIN adm_mst_gender AS cr
+ON
+    cr.name = bid.c4
+LEFT JOIN adm_trn_api_import_validation_ind_status AS ivis
+ON
+    ivis.api_import_details_id = bid.api_import_details_id AND ivis.field_name = 'c4'
+WHERE
+    `api_import_header_id` = @api_import_header_id AND cr.gender_id IS NOT NULL AND ivis.status IS NOT NULL;
+
+/*Role Check*/
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_api_import_details` AS bid
+LEFT JOIN adm_trn_client_role AS cr
+ON
+    cr.role_name = bid.c9
+LEFT JOIN adm_trn_api_import_validation_ind_status AS ivis
+ON
+    ivis.api_import_details_id = bid.api_import_details_id AND ivis.field_name = 'c9'
+WHERE
+    `api_import_header_id` = @api_import_header_id AND cr.client_role_id IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+/*Account Check*/
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_api_import_details` AS bid
+LEFT JOIN adm_tran_academic_struct AS cr
+ON
+    cr.name = bid.c10
+LEFT JOIN adm_trn_api_import_validation_ind_status AS ivis
+ON
+    ivis.api_import_details_id = bid.api_import_details_id AND ivis.field_name = 'c10'
+WHERE
+    `api_import_header_id` = @api_import_header_id AND cr.name IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+
+WHEN 'student' THEN
+
+
+
+/*Gender Check*/
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_api_import_details` AS bid
+LEFT JOIN adm_mst_gender AS cr
+ON
+    cr.name = bid.c4
+LEFT JOIN adm_trn_api_import_validation_ind_status AS ivis
+ON
+    ivis.api_import_details_id = bid.api_import_details_id AND ivis.field_name = 'c4'
+WHERE
+    `api_import_header_id` = @api_import_header_id AND cr.gender_id IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+/*Un Program*/
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_api_import_details` AS bid
+LEFT JOIN adm_mst_university_program AS cr
+ON
+    cr.name = bid.c8
+LEFT JOIN adm_trn_api_import_validation_ind_status AS ivis
+ON
+    ivis.api_import_details_id = bid.api_import_details_id AND ivis.field_name = 'c8'
+WHERE
+    `api_import_header_id` = @api_import_header_id AND cr.name IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+
+/*Admission Term*/
+
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_api_import_details` AS bid
+LEFT JOIN adm_trn_term AS cr
+ON
+    cr.term_name = bid.c9
+LEFT JOIN adm_trn_api_import_validation_ind_status AS ivis
+ON
+    ivis.api_import_details_id = bid.api_import_details_id AND ivis.field_name = 'c9'
+WHERE
+    `api_import_header_id` = @api_import_header_id AND cr.term_name IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+
+/*Semester*/
+
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_api_import_details` AS bid
+LEFT JOIN adm_mst_program AS cr
+ON
+    cr.name = bid.c10
+LEFT JOIN adm_trn_api_import_validation_ind_status AS ivis
+ON
+    ivis.api_import_details_id = bid.api_import_details_id AND ivis.field_name = 'c10'
+WHERE
+    `api_import_header_id` = @api_import_header_id AND cr.name IS NOT NULL AND ivis.status IS NOT NULL;
 
 
 
 
-drop table if exists temp_header_info;
-CREATE TEMPORARY TABLE temp_header_info
-select 
-temp_mc_info.tran_gc_marking_scheme_id,
-temp_mc_info.gc_marking_scheme_header_id,
-temp_mc_info.course_id,
-temp_mc_info.nevigate_type, 
-temp_mc_info.examination_name_id,
-temp_mc_info.custom_nevigate_id,
-temp_mc_info.weightage, 
-if(temp_mc_info.nevigate_type='c',temp_mc_info.custom_name,temp_exam_list.exam_name) as hader_name,
-if(temp_mc_info.nevigate_type='c',temp_mc_info.custom_name,
-    CASE temp_mc_info.nevigate_type
-    WHEN 'q' THEN 'Quiz'
-    WHEN 'a' THEN 'Assessment'
-    WHEN 'e' THEN 'Examination'
-    WHEN 'stu' THEN 'Student'
-    WHEN 'tot' THEN 'Total Marks'
-    WHEN 'gre' THEN 'Grade'
-    else '' end ) as mc_hader_name,
+/*Section*/
 
-
-temp_exam_list.examination_id,
-temp_exam_list.total_marks
-
-from temp_mc_info
-left JOIN temp_exam_list on temp_exam_list.exam_type = temp_mc_info.nevigate_type
-ORDER BY FIELD(temp_mc_info.nevigate_type, 'stu','q', 'a', 'e', 'c','tot','gre');
+DELETE
+    ivis.*
+FROM
+    `adm_tran_api_import_details` AS bid
+LEFT JOIN adm_mst_section AS cr
+ON
+    cr.name = bid.c11
+LEFT JOIN adm_trn_api_import_validation_ind_status AS ivis
+ON
+    ivis.api_import_details_id = bid.api_import_details_id AND ivis.field_name = 'c11'
+WHERE
+    `api_import_header_id` = @api_import_header_id AND cr.name IS NOT NULL AND ivis.status IS NOT NULL;
 
 
 
+WHEN 'program' THEN
+
+
+
+/*Department*/
+
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_api_import_details` AS bid
+LEFT JOIN adm_tran_academic_struct AS cr
+ON
+    cr.name = bid.c7
+LEFT JOIN adm_trn_api_import_validation_ind_status AS ivis
+ON
+    ivis.api_import_details_id = bid.api_import_details_id AND ivis.field_name = 'c7'
+WHERE
+    `api_import_header_id` = @api_import_header_id AND cr.name IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+
+/*Level Of Study*/
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_api_import_details` AS bid
+LEFT JOIN adm_mst_award AS cr
+ON
+    cr.name = bid.c2
+LEFT JOIN adm_trn_api_import_validation_ind_status AS ivis
+ON
+    ivis.api_import_details_id = bid.api_import_details_id AND ivis.field_name = 'c2'
+WHERE
+    `api_import_header_id` = @api_import_header_id AND cr.name IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+/*Degree Type*/
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_api_import_details` AS bid
+LEFT JOIN adm_mst_degree_type AS cr
+ON
+    cr.name = bid.c3
+LEFT JOIN adm_trn_api_import_validation_ind_status AS ivis
+ON
+    ivis.api_import_details_id = bid.api_import_details_id AND ivis.field_name = 'c3'
+WHERE
+    `api_import_header_id` = @api_import_header_id AND cr.name IS NOT NULL AND ivis.status IS NOT NULL;
+
+/*Duration*/
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_api_import_details` AS bid
+LEFT JOIN adm_mst_program AS cr
+ON
+    cr.name = bid.c5
+LEFT JOIN adm_trn_api_import_validation_ind_status AS ivis
+ON
+    ivis.api_import_details_id = bid.api_import_details_id AND ivis.field_name = 'c5'
+WHERE
+    `api_import_header_id` = @api_import_header_id AND cr.name IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+/* program End */
+
+WHEN 'course_master' THEN
+
+
+/* Template */
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_api_import_details` AS bid
+LEFT JOIN adm_tran_course_template_header AS cr
+ON
+    cr.name = bid.c4
+LEFT JOIN adm_trn_api_import_validation_ind_status AS ivis
+ON
+    ivis.api_import_details_id = bid.api_import_details_id AND ivis.field_name = 'c4'
+WHERE
+    `api_import_header_id` = @api_import_header_id AND cr.name IS NOT NULL AND ivis.status IS NOT NULL;
+
+/* Level Of Study */
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_api_import_details` AS bid
+LEFT JOIN adm_mst_award AS cr
+ON
+    cr.name = bid.c5
+LEFT JOIN adm_trn_api_import_validation_ind_status AS ivis
+ON
+    ivis.api_import_details_id = bid.api_import_details_id AND ivis.field_name = 'c5'
+WHERE
+    `api_import_header_id` = @api_import_header_id AND cr.name IS NOT NULL AND ivis.status IS NOT NULL;
+
+/* Course Type */
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_api_import_details` AS bid
+LEFT JOIN adm_mst_course_type AS cr
+ON
+    cr.name = bid.c6
+LEFT JOIN adm_trn_api_import_validation_ind_status AS ivis
+ON
+    ivis.api_import_details_id = bid.api_import_details_id AND ivis.field_name = 'c6'
+WHERE
+    `api_import_header_id` = @api_import_header_id AND cr.name IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+/* Account */
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_api_import_details` AS bid
+LEFT JOIN adm_tran_academic_struct AS cr
+ON
+    cr.name = bid.c15
+LEFT JOIN adm_trn_api_import_validation_ind_status AS ivis
+ON
+    ivis.api_import_details_id = bid.api_import_details_id AND ivis.field_name = 'c15'
+WHERE
+    `api_import_header_id` = @api_import_header_id AND cr.name IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+WHEN 'question' THEN
+
+/* Question Type */
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_api_import_details` AS bid
+LEFT JOIN adm_mst_question_type AS qt
+ON
+    qt.name = bid.c10
+LEFT JOIN adm_trn_api_import_validation_ind_status AS ivis
+ON
+    ivis.api_import_details_id = bid.api_import_details_id AND ivis.field_name = 'c10'
+WHERE
+    `api_import_header_id` = @api_import_header_id AND qt.name IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+
+WHEN 'student_profile_image' THEN
+/* student_profile_image */
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_api_import_details` AS bid
+
+JOIN adm_trn_api_import_validation_ind_status AS ivis
+ON
+    ivis.api_import_details_id = bid.api_import_details_id AND ivis.field_name = 'c1'
+JOIN adm_trn_bulk_import_validation as biv 
+   on 
+   biv.fieldvalidation_id = ivis.fieldvalidation_id and biv.rule_id = 8  
+LEFT JOIN users AS cr
+ON
+    cr.identification_number = bid.c1
+WHERE
+    `api_import_header_id` = @api_import_header_id AND cr.identification_number IS NOT NULL AND ivis.status IS NOT NULL;
+
+/* profile image Exist */
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_api_import_details` AS bid
+
+JOIN adm_trn_api_import_validation_ind_status AS ivis
+ON
+    ivis.api_import_details_id = bid.api_import_details_id AND ivis.field_name = 'c1'
+JOIN adm_trn_bulk_import_validation as biv 
+   on 
+   biv.fieldvalidation_id = ivis.fieldvalidation_id and biv.rule_id = 9  
+left JOIN users AS cr
+ON
+    cr.identification_number = bid.c1
+WHERE
+    `api_import_header_id` = @api_import_header_id AND cr.identification_number IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_api_import_details` AS bid
+
+JOIN adm_trn_api_import_validation_ind_status AS ivis
+ON
+    ivis.api_import_details_id = bid.api_import_details_id AND ivis.field_name = 'c1'
+JOIN adm_trn_bulk_import_validation as biv 
+   on 
+   biv.fieldvalidation_id = ivis.fieldvalidation_id and biv.rule_id = 9  
+JOIN users AS cr
+ON
+    cr.identification_number = bid.c1 and cr.user_img is null
+WHERE
+    `api_import_header_id` = @api_import_header_id AND cr.identification_number IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+/*is image name equality identification number*/
+ 
+DELETE
+    ivis.*
+FROM
+    `adm_tran_api_import_details` AS bid
+ 
+JOIN adm_trn_api_import_validation_ind_status AS ivis
+ON
+    ivis.api_import_details_id = bid.api_import_details_id AND ivis.field_name = 'c2' and 
+     bid.c2 LIKE CONCAT('%', bid.c1, '%')
+    JOIN adm_trn_bulk_import_validation as biv 
+   on 
+   biv.fieldvalidation_id = ivis.fieldvalidation_id and biv.rule_id = 10  
+
+WHERE
+    `api_import_header_id` = @api_import_header_id;
 
 
 
 
-drop table if exists temp_basic_cal_data;
-CREATE TEMPORARY TABLE temp_basic_cal_data
-select cs.user_id,if(temp_header_info.nevigate_type = 'c',temp_header_info.weightage,temp_header_info.total_marks) as igd_total_marks,
 
-case temp_header_info.nevigate_type 
-when 'gre' then acsg.name
-when 'tot' then acsg.actual_get_score
-when 'stu' THEN CONCAT(u.full_name,' | ',u.identification_number)
+
 else
-igd.get_score
-
-end as igd_get_score,
-temp_header_info.* from temp_header_info
-JOIN adm_tran_course_student as cs on cs.course_id=var_active_course_id and 1=1
-JOIN users as u on u.id = cs.user_id
-left JOIN adm_tran_ind_grade_book as igd on CASE temp_header_info.nevigate_type
-when 'c'  then temp_header_info.tran_gc_marking_scheme_id = igd.tran_gc_marking_scheme_id
-else igd.examination_id = temp_header_info.examination_id
-end
-and igd.course_id = temp_header_info.course_id and igd.student_id = cs.user_id 
-left JOIN adm_tran_active_course_student_grade as acsg on 
-acsg.gc_marking_scheme_header_id = temp_header_info.gc_marking_scheme_header_id
-and acsg.course_id=temp_header_info.course_id
-and acsg.student_id=cs.user_id and (temp_header_info.nevigate_type = 'gre' or temp_header_info.nevigate_type = 'tot') 
-
-ORDER BY cs.user_id,FIELD(temp_header_info.nevigate_type, 'stu','q', 'a', 'e', 'c','tot','gre')
-;
-
-select * from temp_basic_cal_data;
+select 'satyajit' as name;
+end CASE;
 
 
 
-delete acsg.* from adm_tran_active_course_student_grade as acsg
-JOIN(    
-select t1.*,fmd.name,fmd.client_id from( 
-select gc_marking_scheme_header_id,course_id,user_id,
-sum(coalesce(mc_actual_get_score,0)) as actual_get_score
-from(
-select user_id,sum(igd_total_marks) as total_marks,
-sum(igd_get_score) as get_score,tran_gc_marking_scheme_id,gc_marking_scheme_header_id,course_id,
-weightage, sum(igd_get_score)/sum(igd_total_marks)*weightage as mc_actual_get_score
-from temp_basic_cal_data 
-GROUP by tran_gc_marking_scheme_id,user_id) as t1 GROUP by user_id 
-) as t1 
-JOIN adm_mst_result_formate_marks_divition as fmd on fmd.course_id=t1.course_id
-and t1.actual_get_score between fmd.marks_from and fmd.marks_to
-) as t2 on t2.course_id = acsg.course_id and t2.user_id = acsg.student_id;
+
+/*List value  validation End*/
 
 
-INSERT INTO `adm_tran_active_course_student_grade`(
-    `gc_marking_scheme_header_id`,
-    `course_id`,
-    `student_id`,
-    `actual_get_score`,
-    `name`,
-    `client_id`,
-    `created_by`
-)
-select t1.*,fmd.name,fmd.client_id,fmd.client_id as created_by  from( 
-select gc_marking_scheme_header_id,course_id,user_id,sum(coalesce(mc_actual_get_score,0)) as actual_get_score
-from(
-select user_id,sum(igd_total_marks) as total_marks,
-sum(igd_get_score) as get_score,tran_gc_marking_scheme_id,gc_marking_scheme_header_id,course_id,
-weightage, sum(igd_get_score)/sum(igd_total_marks)*weightage as mc_actual_get_score
-from temp_basic_cal_data 
-GROUP by tran_gc_marking_scheme_id,user_id) as t1 GROUP by user_id 
-) as t1 
-JOIN adm_mst_result_formate_marks_divition as fmd on fmd.course_id=t1.course_id
-and t1.actual_get_score between fmd.marks_from and fmd.marks_to;
+update adm_tran_api_import_details
+
+    set record_status = 'n'
+    where api_import_details_id = var_api_import_details_api;
+
+update adm_tran_api_import_details as bid
+ 
+LEFT JOIN(
+ 
+SELECT
+ 
+    ivis.*
+ 
+FROM
+ 
+    `adm_trn_api_import_validation_ind_status` AS ivis
+ 
+JOIN adm_trn_bulk_import_validation AS biv
+ 
+ON
+ 
+    biv.fieldvalidation_id = ivis.fieldvalidation_id AND biv.status = 'y'
+
+    JOIN adm_tran_api_import_header as bih on bih.client_id = biv.client_id and bih.`api_import_header_id` = @api_import_header_id
 
 
+    ) as t1 on t1.api_import_details_id = bid.api_import_details_id
+ 
+    set bid.record_status = 'y'
+ 
+    WHERE bid.api_import_header_id = @api_import_header_id and t1.api_import_details_id is null;
+
+update adm_tran_api_import_header as bih
+ 
+left JOIN(
+ 
+SELECT
+ 
+    *
+ 
+FROM
+ 
+    `adm_tran_api_import_details`
+ 
+WHERE
+ 
+    `api_import_header_id` = @api_import_header_id and `record_status` = 'n') as t1 on t1.`api_import_header_id` = bih.api_import_header_id
+ 
+    set bih.process_status = 'vs'
+ 
+    WHERE t1.api_import_header_id is null and bih.api_import_header_id = @api_import_header_id;    
+ 
 END
