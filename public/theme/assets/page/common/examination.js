@@ -11,6 +11,7 @@ onlineExam = new function() {
   this.examPaused = $('#exam_panel').data('paused'),
   this.examProctoring = $('#exam_panel').data('proctoring'),
   this.examRoute = $('#exam_panel').data('exam-route'),
+  this.dashboardRoute = $('#leave_exam').data('href'),
   this.isNavigation = $('#exam_panel').data('qnavigation'),
   this.hasManualSubmit = $('#exam_panel').data('manual-submit'),
   this.qtnCurrent = '';
@@ -1037,7 +1038,7 @@ onlineExam.htmlElement.leaveTime.on('click', function() {
     confirmButtonText: 'Ok'
   }).then((result) => {
     if (result.isConfirmed) {
-      window.location.href = onlineExam.examRoute;
+      window.location.href = onlineExam.dashboardRoute;
     }
   });
 });
