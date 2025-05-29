@@ -150,17 +150,20 @@ class AnswerSheetUploadController extends Controller
 
         $new_qua = '
             <tr>
-              <td class="border">' . $i . '</td>
-              <td class="border">
-                <div>
-                  <div class="fallback">
-                    <input name="file['.$group_id.'][]" id="image-' . $i . '" type="file"/>
-                  </div>
-                </div> 
+              <td class="text-center border">' . $i . '</td>
+              <td>
+                <div class="d-flex justify-content-between input-group file-upload-wrapper">
+                  <input type="file" name="file[{{$groupId}}][]" class="form-control form-control-sm file-input" />
+                  <button type="button" class="btn btn-instruction btn-sm remove-file" title="Remove file" style="display: none;">
+                    <i class="fa fa-times"></i>
+                  </button>
+                </div>
               </td>
-              <td class="align-content-center border text-center">
-                <button type="button" class="btn btn-primary btn-sm"> <i class="fa fa-eye"></i> View</button>
-              </td>
+              <!-- <td class="text-center">
+                <button type="button" class="btn btn-sm btn-primary">
+                  <i class="fa fa-eye"></i>
+                </button>
+              </td> -->
             </tr>
         ';
 

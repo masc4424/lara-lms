@@ -131,6 +131,15 @@ $(function () {
       }
     });
 
+    document.querySelectorAll('.accordion-button').forEach(button => {
+      button.addEventListener('click', () => {
+        const icon = button.querySelector('.accordion-toggle-icon');
+        const isExpanded = button.getAttribute('aria-expanded') === 'true';
 
+        setTimeout(() => {
+          icon.innerHTML = isExpanded ? '&#8250;' : '&#8250;';
+        }, 200);
+      });
+    });
   });
 });
