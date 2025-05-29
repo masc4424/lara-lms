@@ -2270,3 +2270,9 @@ Route::prefix('exam-enrollment')->group(function () {
 });
 
 
+/*==== Start Answer Sheet Upload ===*/
+Route::prefix('answer_sheet')->group(function () {
+    Route::any('/answersheet_login/{exam_id}', 'AnswerSheetUploadController@answersheet_login')->name('answer_sheet.login');
+    Route::any('/answersheet_view/{assign_exam_student_id}','AnswerSheetUploadController@answersheet_view')->name('answer_sheet.answersheet_view');
+});
+/*==== End Answer Sheet Upload ===*/
