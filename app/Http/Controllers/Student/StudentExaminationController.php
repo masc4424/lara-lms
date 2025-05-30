@@ -1401,7 +1401,7 @@ class StudentExaminationController extends Controller
   
     public function clearZoomSession()
     {
-        session()->forget(['success', 'sdkKey', 'sdkSecret', 'meetingId', 'passWord', 'userId', 'userName', 'role']);
+        session()->forget(['success', 'sdkKey', 'sdkSecret', 'meetingId', 'passWord']);
         return response()->json(['success' => true]);
     }
 
