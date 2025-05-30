@@ -143,17 +143,22 @@ class StudentExaminationController extends Controller
                 })
                 ->addColumn('answer_upload_send_link', function($row){               
 
-
-                     $action = '<a href="javascript:void(0)" data-action="'.Route("myexams.send_link_to_student",["exam_id" => $row->examination_id]).'")" class="btn btn-primary waves-effect waves-light btn-sm send_link_to_student">Send Link</a>';
+                    if($row->is_answer_sheet_upload == 'y') {
+                        $action = '<span class="badge bg-label-success">Uploaded</span>';
+                    } else {
+                        $action = '<a href="javascript:void(0)" data-action="'.Route("myexams.send_link_to_student",["exam_id" => $row->examination_id]).'")" class="btn btn-primary waves-effect waves-light btn-sm send_link_to_student">Send Link</a>';
+                    }
 
                     return $action;
                 })
 
                 ->addColumn('answer_upload_send_link_desktup', function($row){               
 
-
-                     $action = '<a  href="'.Route("answer_sheet.answersheet_view",$row->assign_exam_student_id).'")" class="btn btn-primary waves-effect waves-light btn-sm ">Click</a>';
-
+                    if($row->is_answer_sheet_upload == 'y') {
+                        $action = '<a href="'.Route("answer_sheet.answersheet_view",$row->assign_exam_student_id).'" class="btn bg-label-success waves-effect waves-light btn-sm">Show Answer</a>';
+                    } else {
+                        $action = '<a href="'.Route("answer_sheet.answersheet_view",$row->assign_exam_student_id).'" class="btn btn-primary waves-effect waves-light btn-sm">Click</a>';
+                    }
                     return $action;
                 })
 
