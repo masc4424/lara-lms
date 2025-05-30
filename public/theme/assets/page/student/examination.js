@@ -17,15 +17,14 @@ $(function () {
       columns: [
         {data: 'examination_id', width: '5%'},
         {data: 'exam_name', name: 'exam_name', width: '10%'},
+        {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"},
+        {data: 'answer_upload_send_link', name: 'answer_upload_send_link', width: '20%'},
+        {data: 'answer_upload_send_link_desktup', name: 'answer_upload_send_link_desktup', width: '20%'},
         {data: 'exam_scheduled_status', name: 'exam_scheduled_status'},
         {data: 'exam_type', name: 'exam_type'},
         {data: 'schedule', name: 'schedule', width: '15%'},
         {data: 'duration', name: 'duration', width: '15%'},
         {data: 'total_marks', name: 'total_marks', width: '20%'},
-        {data: 'answer_upload_send_link', name: 'answer_upload_send_link', width: '20%'},
-        {data: 'answer_upload_send_link_desktup', name: 'answer_upload_send_link_desktup', width: '20%'},
-        
-        {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs  : [
         {
@@ -50,7 +49,7 @@ $(function () {
           }
         },
         {
-          targets: 2,
+          targets: 5,
           render: function (data, type, full, meta) {
             var $status_number = full['exam_scheduled_status'];
             var $status = {
@@ -69,7 +68,7 @@ $(function () {
           }
         },
         { 
-          targets: 4 , 
+          targets: 5, 
           orderable:  false,
         }
       ],
