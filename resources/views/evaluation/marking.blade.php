@@ -333,7 +333,7 @@ use App\Helpers\ImageHelper;
   <div class="col-md-4">
     <div class="d-flex mb-2">
       <a href="{{ $download_complete_answer_file }}" class="btn btn-primary me-2" download>Download</a>
-      <a href="#sectional-download" class="btn btn-primary">Sectional Download</a>
+      <a href="#" class="btn btn-primary" onclick="document.getElementById('sectional-download').scrollIntoView({ behavior: 'smooth' }); return false;">Sectional Download</a>
     </div>
     <div class="marks-division-container">
       <div class="card mb-2">
@@ -497,7 +497,7 @@ use App\Helpers\ImageHelper;
           $key++;
           $groupId = $examination_group_val->examination_configuration_details_id;
         @endphp
-          <div class="card accordion-item border rounded mb-3 shadow-sm">
+          <div class="card accordion-item border rounded mb-3 shadow-sm mt-3">
             <h2 class="accordion-header mb-0" id="heading-{{ $groupId }}">
               <button
                 class="accordion-button collapsed accordion-button d-flex justify-content-between align-items-center w-100 p-3"
@@ -508,7 +508,6 @@ use App\Helpers\ImageHelper;
                 aria-controls="accordionPayment-{{$groupId}}">
                 <span class="fw-semibold">{{ $examination_group_val->group_name }}</span>
              
-                <span class="accordion-toggle-icon ms-auto">&#8250;</span>
               </button>
             </h2>
 
