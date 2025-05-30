@@ -14,9 +14,6 @@
 		</div>
 		<div class="col-md-3 col-sm-12">
 			<div class="row">
-				<div class="col-md-2">
-					<button type="button" class="btn btn-custom-primary btn-question-action btn-instruction mb-2" id="instruction"><i class="fa fa-info-circle"></i></button>
-				</div>
 				<div class="col-md-5 px-2">
 					@if($exam_settings->schedule_type=='pt')
 					<button type="button" class="btn btn-custom-primary btn-block btn-question-action-2 mb-2" id="pause_time"><i class="fa fa-pause mr-1"></i>{{ __('frontstaticword.PauseExam') }}</button>

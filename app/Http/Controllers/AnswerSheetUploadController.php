@@ -153,28 +153,39 @@ class AnswerSheetUploadController extends Controller
             }
             if(count($uploadedFiles) > 0)
             {
-                Auth::logout(); // Log out the user
-                $request->session()->invalidate();
-                $request->session()->regenerateToken();
-
-                //return redirect('/login'); // Redirect to login or home
-                return redirect()->route('answer_sheet.login', ['exam_id' => base64_encode($examination_id)])
-                 ->with('success', 'Files uploaded successfully.');
+              Auth::logout(); // Log out the user
+              $request->session()->invalidate();
+              $request->session()->regenerateToken();
+              return redirect()->route('login')->with('status', 'Files uploaded successfully.');
             }
             else
             {
-                Auth::logout(); // Log out the user
-                $request->session()->invalidate();
-                $request->session()->regenerateToken();
-                //return redirect()->back()->with('error', 'No valid file uploaded.');
-                return redirect()->route('answer_sheet.login', ['exam_id' => base64_encode($examination_id)]);
+              Auth::logout(); // Log out the user
+              $request->session()->invalidate();
+              $request->session()->regenerateToken();
+              return redirect()->route('login')->with('status', 'Files uploaded successfully.');
             }
             
         }
         else
         {
-          $answer_sheet_page_remaining_seconds = AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)->first()->answer_sheet_page_remaining_seconds;
+          $assign_exam_student_data = AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)->first();
+          $answer_sheet_page_remaining_seconds = $assign_exam_student_data->answer_sheet_page_remaining_seconds;
+
+          if($assign_exam_student_data->is_answer_sheet_upload == 'y') {
+            Auth::logout(); // Log out the user
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+            return redirect()->route('login')->withErrors(['email' => 'You have already uploaded your answer sheets']);
+          }
+
           if(!is_null($answer_sheet_page_remaining_seconds)) {
+            if($answer_sheet_page_remaining_seconds == 0) {
+              Auth::logout(); // Log out the user
+              $request->session()->invalidate();
+              $request->session()->regenerateToken();
+              return redirect()->route('login')->withErrors(['email' => 'Answer Sheet uploading time expires']);
+            }
             $max_answer_sheet_upload_time = $answer_sheet_page_remaining_seconds;
           } else {
             $max_answer_sheet_upload_time = ($exam_info->max_answer_sheet_upload_time) ?  (int)$exam_info->max_answer_sheet_upload_time*60 : 300;
