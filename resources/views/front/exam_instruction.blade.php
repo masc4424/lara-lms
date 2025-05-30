@@ -18,7 +18,7 @@
 					</div>
 					<div class="col-md-6 mt-2">
 						<div class="exam-information text-center">
-							<p><strong class="text-uppercase">{{$exam_info['name']}}</strong> - <span id="ins_timer">{{$ins_duration}}</span></p>
+							<p><strong class="text-uppercase mr-3">{{$exam_info['name']}}</strong> <i class="fa fa-clock me-1"></i> <span id="ins_timer">{{$ins_duration}}</span></p>
 						</div>
 					</div>
 					<div class="col-md-3 mt-3 mt-md-0 text-md-right text-sm-center">
@@ -42,6 +42,7 @@
 				<div class="exam_instruction_container card-text">
 					@include('front.AIS_exam_instruction_popup', [$exam_session])
 				</div>
+				<div class="" id ="zoom_exam_div"></div>
 				<div class="exam-action-btn fixed-footer-button-group mt-3 bg-default">
 					<div class="row">
 						<div class="col-md-9 col-sm-12">
@@ -58,7 +59,6 @@
 			</div>
 		</div>
 	</div>
-	<div class="" id ="zoom_exam_div"></div>
 </section>
 
 <div class="clearfix"></div>
@@ -71,6 +71,7 @@
 </script>
 @include('theme.scripts')
 <script>
+var INSTRUCT_PAGE_AJAX_INTERVAL = '{{INSTRUCT_PAGE_AJAX_INTERVAL}}';
 $(document).ready(function() {
     // Auto-load Zoom meeting when page loads
     loadZoomMeeting();
@@ -162,21 +163,41 @@ function startTimer() {
   var remainingSeconds = (minutes * 60) + seconds;
   var interval = setInterval(function() {
     if (remainingSeconds <= 0) {
+      instrctionTimeSave();
       $('#ins_timer').html("0:00");
       clearInterval(interval);
+      $('.process-examination').submit();
+    }
+    if(remainingSeconds%INSTRUCT_PAGE_AJAX_INTERVAL==0) {
+      instrctionTimeSave();
     }
     $('#ins_timer').html(formatTime(remainingSeconds));
     remainingSeconds--;
   }, 1000);
 }
 
-  function formatTime(totalSeconds) {
-    var minutes = Math.floor(totalSeconds/60);
-    var seconds = totalSeconds % 60;
-        seconds = (seconds<10) ? '0'+seconds : seconds;
-    return minutes+':'+seconds;
-  }
+function formatTime(totalSeconds) {
+  var minutes = Math.floor(totalSeconds/60);
+  var seconds = totalSeconds % 60;
+      seconds = (seconds<10) ? '0'+seconds : seconds;
+  return minutes+':'+seconds;
+}
 
+function instrctionTimeSave() {
+  $.ajax({
+    url: APP_URL+'/instrction-timer-save',
+    headers: {'X-CSRF-Token': $('meta[name="csrf-token"]').attr('content')},
+    type: 'POST',
+    success: function (data) {
+      
+    },
+    error: function(xhr) {// if error occured
+      if (xhr.status === 429) {
+        Swal.fire({title: 'Warning!',text: "Server has not responding. Please contact to your Administrator or try again later.",icon: 'warning',confirmButtonText: 'Ok',allowOutsideClick: false,allowEscapeKey: false});
+      }
+    },
+  })
+}
 // Handle form submission for starting exam
 $(document).on('submit', '.process-examination', function(e) {
     // Let the form submit normally - Zoom is already loaded

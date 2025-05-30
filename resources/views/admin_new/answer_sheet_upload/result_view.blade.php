@@ -155,7 +155,13 @@
     <div class="alert alert-success">
         {{ session('success') }}
     </div>
-@endif
+  @endif
+
+  @if(session('error'))
+      <div class="alert alert-danger">
+          {{ session('error') }}
+      </div>
+  @endif
 
   <div class="card-body border rounded mx-3">
     <div class="d-flex justify-content-between align-items-center mb-2">
@@ -164,7 +170,7 @@
         <small class="text-muted">Time Left to Upload Answer sheet</small>
       </div>
       <div class="text-muted" style="font-size: 14px;">
-        <i class="fa fa-clock me-1"></i> 05:00:00
+        <i class="fa fa-clock me-1"></i> <span id="ins_timer">{{$ins_duration}}</span>
       </div>
     </div>
 
@@ -212,7 +218,9 @@
                     </thead>
                     <tbody>
                       <tr>
-                        <td class="text-center">1</td>
+                        <td class="text-center">1
+                          <input type="hidden" name="document_order[{{$groupId}}][]" class="form-control form-control-sm file-input" value="1" />
+                        </td>
                         <td>
                           <div class="d-flex justify-content-between input-group file-upload-wrapper">
                             <input type="file" name="file[{{$groupId}}][]" class="form-control form-control-sm file-input" />
@@ -254,6 +262,8 @@
 <script src='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables-bootstrap5.min.js")}}'></script>
 <script src='{{asset(theme."assets/vendor/libs/@form-validation/umd/plugin-bootstrap5/index.min.js")}}'></script>
 <script>
+  var INSTRUCT_PAGE_AJAX_INTERVAL = '{{INSTRUCT_PAGE_AJAX_INTERVAL}}';
+  var ASSIGN_ID = '{{$assign_exam_student_id}}';
   $(document).on('change', '.file-input', function () {
     const fileInput = $(this);
     const removeBtn = fileInput.siblings('.remove-file');
@@ -269,6 +279,79 @@
     const fileInput = $(this).siblings('.file-input');
     fileInput.val('');
     $(this).hide();
+  });
+
+  $(document).on('change', '.file-input', function () {
+    const allowedExtensions = ['pdf', 'docx', 'jpg', 'jpeg', 'png'];
+
+    const files = this.files;
+    if (files.length > 0) {
+      for (let i = 0; i < files.length; i++) {
+        const fileName = files[i].name;
+        const fileExtension = fileName.split('.').pop().toLowerCase();
+
+        if (!allowedExtensions.includes(fileExtension)) {
+         // alert('Unsupported file type: ' + fileName);
+          Swal.fire({
+              title: 'Warning',
+              html:  ('Unsupported file type: ' + fileName + '<br />Only support file type is: ' + allowedExtensions),
+              icon: 'warning',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            });
+          $(this).val(''); // Clear the invalid file
+          return;
+        }
+      }
+    }
+  });
+  function startTimer() {
+    var fulltime = $('#ins_timer').html();
+    var timer = fulltime.split(':');
+    var minutes = parseInt(timer[0],10);
+    var seconds = parseInt(timer[1],10);
+    var remainingSeconds = (minutes * 60) + seconds;
+    var interval = setInterval(function() {
+      if (remainingSeconds <= 0) {
+        answerSheetTimeSave();
+        $('#ins_timer').html("0:00");
+        clearInterval(interval);
+        $('#formAuthentication').submit();
+      }
+      if(remainingSeconds%INSTRUCT_PAGE_AJAX_INTERVAL==0) {
+        answerSheetTimeSave();
+      }
+      $('#ins_timer').html(formatTime(remainingSeconds));
+      remainingSeconds--;
+    }, 1000);
+  }
+
+  function formatTime(totalSeconds) {
+    var minutes = Math.floor(totalSeconds/60);
+    var seconds = totalSeconds % 60;
+        seconds = (seconds<10) ? '0'+seconds : seconds;
+    return minutes+':'+seconds;
+  }
+
+  function answerSheetTimeSave() {
+    $.ajax({
+      url: APP_URL+'/answer_sheet/answer-sheet-timer-save/'+ASSIGN_ID,
+      headers: {'X-CSRF-Token': $('meta[name="csrf-token"]').attr('content')},
+      type: 'POST',
+      success: function (data) {
+        
+      },
+      error: function(xhr) {// if error occured
+        if (xhr.status === 429) {
+          Swal.fire({title: 'Warning!',text: "Server has not responding. Please contact to your Administrator or try again later.",icon: 'warning',confirmButtonText: 'Ok',allowOutsideClick: false,allowEscapeKey: false});
+        }
+      },
+    })
+  }
+  $(document).ready(function() {
+    startTimer();
   });
 </script>
 

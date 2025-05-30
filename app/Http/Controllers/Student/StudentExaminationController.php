@@ -59,7 +59,7 @@ class StudentExaminationController extends Controller
         {
             $exams =  $exams->where('aes.student_id', $userId);
         } 
-        $data['exams'] =  $exams->pluck('e.name','e.examination_id')->all();
+        $data['exams'] =  $exams->pluck('e.name','e.examination_id','aes.assign_exam_student_id')->all();
         // if(Auth::user()->role != '2') {
         //     return redirect()->route('exam_setup');
         // }
@@ -140,6 +140,21 @@ class StudentExaminationController extends Controller
                 ->addColumn('total_marks', function($row){               
                     $total_marks = number_format($row->total_marks);
                     return $total_marks;
+                })
+                ->addColumn('answer_upload_send_link', function($row){               
+
+
+                     $action = '<a href="javascript:void(0)" data-action="'.Route("myexams.send_link_to_student",["exam_id" => $row->examination_id]).'")" class="btn btn-primary waves-effect waves-light btn-sm send_link_to_student">Send Link</a>';
+
+                    return $action;
+                })
+
+                ->addColumn('answer_upload_send_link_desktup', function($row){               
+
+
+                     $action = '<a  href="'.Route("answer_sheet.answersheet_view",$row->assign_exam_student_id).'")" class="btn btn-primary waves-effect waves-light btn-sm ">Click</a>';
+
+                    return $action;
                 })
 
                 ->addColumn('action', function($row){
@@ -223,7 +238,7 @@ class StudentExaminationController extends Controller
                 })
 
                 
-                ->rawColumns(['action','exam_type','schedule'])
+                ->rawColumns(['action','exam_type','schedule','answer_upload_send_link','answer_upload_send_link_desktup'])
                 ->make(true);
         } else {
             $program_id = isset($request->program_id) ? $request->program_id : NULL;
@@ -1418,7 +1433,6 @@ class StudentExaminationController extends Controller
                     'message' => 'Successfully verified'
                 ]);
             } else {
-                Auth::logout();
                 return response()->json([
                     'success' => false,
                     'message' => 'Your Profile image does not matched with your image!'
