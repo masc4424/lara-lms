@@ -1433,7 +1433,6 @@ class StudentExaminationController extends Controller
                     'message' => 'Successfully verified'
                 ]);
             } else {
-                Auth::logout();
                 return response()->json([
                     'success' => false,
                     'message' => 'Your Profile image does not matched with your image!'

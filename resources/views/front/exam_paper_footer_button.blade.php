@@ -1,5 +1,5 @@
 <div class="exam-action-btn fixed-footer-button-group mt-3 bg-default">
-	<div class="row">
+	<div class="row mb-5">
 		<div class="col-md-2 col-sm-12 text-md-left">
 			<button type="button" class="btn btn-primary btn-question-action btn-prev-next mb-2 mr-1" id="prev"><i class="fa fa-chevron-left mr-2"></i> {{ __('frontstaticword.Previous') }}</button>
 		</div>
@@ -8,14 +8,6 @@
 			<button type="button" class="btn btn-custom-primary btn-question-action mb-2 mr-1" id="clear_answer"><i class="fa fa-eraser mr-1"></i> {{ __('frontstaticword.ClearResponse') }}</button>
 			<button type="button" class="btn btn-custom-primary btn-question-action btn-calculator mb-2 mr-1" id="calculator"><i class="fa fa-calculator mr-1"></i></button>
 		</div>
-
-		<div class="col-md-1 col-sm-12 text-md-right">
-			<button type="button" class="btn btn-custom-primary btn-block btn-question-action-2 mb-2" data-exam-id="{{$exam_settings->examination_id}}" data-student_id="{{Auth::User()->id}}" id="questionReview">{{ __('frontstaticword.Review') }}</button>
-		</div>
-
-
-
-
 
 		<div class="col-md-2 col-sm-12 text-md-right">
 			<button type="button" class="btn btn-primary btn-question-action btn-prev-next mb-2 mr-1" id="next">{{ __('frontstaticword.Next') }} <i class="fa fa-chevron-right ml-2"></i></button>
