@@ -37,6 +37,9 @@ use App\User;
 use Carbon\Carbon;
 use App\Helpers\ImageHelper;
 
+use Mpdf\Mpdf;
+use Illuminate\Support\Facades\View;
+
 
 
 class AnswerSheetUploadController extends Controller
@@ -119,22 +122,42 @@ class AnswerSheetUploadController extends Controller
             ->where('adm_tran_examination.examination_id',$examination_id)
             ->select('ecd.group_name','ecd.examination_configuration_details_id','ecd.examination_configuration_id')->get();
 
-        
+        $exam_and_userdetails = DB::table('adm_tran_assign_exam_student as aes')
+                ->join('adm_tran_examination as e', 'aes.examination_id', '=', 'e.examination_id')
+                ->join('adm_tran_examination_lesson_plan_schedule as elps', 'elps.examination_id', '=', 'e.examination_id')
+                ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
+                ->join('users as u', 'u.id', '=', 'aes.student_id')
+                ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
+                ->leftJoin('courses as c', 'c.id', '=', 'ecd.course_id')
+                ->where('aes.assign_exam_student_id', $assign_exam_student_id)
+                ->groupBy('e.examination_id', 'e.name', 'u.full_name', 'c.title', 'elps.start_time', 'e.duration')
+                ->select(
+                    'e.name as exam_name',
+                    'u.full_name',
+                    'c.title',
+                    'elps.start_time',
+                    'e.duration',
+                    'e.examination_id'
+                )
+                ->first();
 
+        $this->data['exam_and_userdetails'] = $exam_and_userdetails;
 
         if($request->isMethod('post')) {
 
             DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->update(['is_answer_sheet_upload'=>'y']);
 
 
-            $uploadedFiles = [];
+            $uploadedFiles = 0;
             if($request->has('file')) {
                 $documentOrders = $request->input('document_order');
                 foreach($request->file('file') as $groupId => $fileArray) {
                     foreach ($fileArray as $index => $file) {
                          if (is_file($file) && $file->isValid()) {
                                 $path = ImageHelper::file_upload_with_prefix($file,'student_exam_answer_sheet_individual_upload',uniqid());
-                                $uploadedFiles[$groupId][] = $path;
+                                //$uploadedFiles[$groupId][] = $path;
+
+                                $uploadedFiles += 1;
 
                                     $order = $documentOrders[$groupId][$index] ?? 0;
 
@@ -151,8 +174,9 @@ class AnswerSheetUploadController extends Controller
                      }
                 }
             }
-            if(count($uploadedFiles) > 0)
+            if($uploadedFiles > 0)
             {
+                $this->create_pdf($assign_exam_student_id);
               Auth::logout(); // Log out the user
               $request->session()->invalidate();
               $request->session()->regenerateToken();
@@ -241,5 +265,78 @@ class AnswerSheetUploadController extends Controller
         ';
 
         return response($new_qua);
+    }
+
+    public function create_pdf($assign_exam_student_id = null)
+    {
+        if($assign_exam_student_id == null)
+        {
+            return false;
+        }
+        // assign_exam_student_id of table adm_tran_student_exam_answer_sheet_individual_upload
+        $assign_exam_student_id = $assign_exam_student_id;
+        //fetch individual upload from adm_tran_student_exam_answer_sheet_individual_upload    
+        $individual_upload = DB::table('adm_tran_student_exam_answer_sheet_individual_upload')->where('assign_exam_student_id',$assign_exam_student_id)->orderBy('examination_configuration_details_id','asc')->orderBy('document_order','asc')->get();
+        $output = [];
+
+        //dd($individual_upload );
+        $uploadsList = array();
+        $client_id = 0;
+        if(isset($individual_upload) && count($individual_upload)>0){
+          //collect image category wise
+          foreach ($individual_upload as $item) {
+              $key = $item->examination_configuration_details_id;
+              $file = $item->document_name;
+              $client_id = $item->client_id;
+
+              if (!isset($output[$key])) {
+                  $output[$key] = [];
+              }
+              $output[$key][] = $file;
+          }
+
+          // If you want comma-separated file names:
+          foreach ($output as $key => $files) {
+              $output[$key] = implode(',', $files);
+          }
+        }
+        else{
+          return;
+          //no upload data found
+        }
+
+        //generate PDF list wise 
+        foreach($output as $i => $items){
+          $fileName = explode(',',$items);
+          $this->generate_pdf($fileName,$assign_exam_student_id,$i,$client_id);
+        }
+        //echo "PDF GENERATED";    
+        return true;
+    }
+
+
+    public function generate_pdf($data,$assign_exam_student_id,$cat_id,$client_id){
+
+        $mpdf = new Mpdf();
+        $yourData = array();
+        $student_upload_path = '../public/lms_media/student_exam_answer_sheet_individual_upload';
+        $student_pdf_path = '../public/lms_media/student_exam_answer_sheet';
+
+        $html = View::make('exam-StudentCopy', ['data' => $data, 'path'=>$student_upload_path])->render();
+        $mpdf->WriteHTML($html);
+        $file_name = time().$assign_exam_student_id.'-'.$cat_id.'.pdf';
+        $savePath = storage_path($student_pdf_path.'/'.$file_name);
+        // Save the PDF to the specified path
+        $mpdf->Output($savePath, 'F');  // 'F' means file
+
+        //insert into table adm_tran_student_exam_answer_sheet
+        $subinput = array(
+        'assign_exam_student_id' => $assign_exam_student_id,
+        'examination_configuration_details_id' => $cat_id,
+        'document_name' =>  $file_name,
+        'client_id'  => $client_id
+        );
+        DB::table('adm_tran_student_exam_answer_sheet')->insert($subinput);
+        return true;
     }
 }
