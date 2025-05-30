@@ -142,6 +142,23 @@
           @endphp
         </div>    
       </div>
+
+      <div class="col-md-2 mb-4">
+        <div class="text-muted small">Complete Answer Sheet</div>
+        <div class="fw-semibold">
+          @if(isset($consolidated_file_data) && $consolidated_file_data['exists'])
+            <a href="{{ $consolidated_file_data['download_url'] }}" 
+               class="btn btn-primary btn-sm py-1 px-2"
+               download="{{ $consolidated_file_data['file_name'] }}"
+               target="_blank"
+               title="Download Complete Answer Sheet">
+              <i class="fa fa-download"></i> <small> Download All</small>
+            </a>
+          @else
+            <span class="text-muted small">Not Available</span>
+          @endif
+        </div>    
+      </div>
     </div>
   </div>
 
