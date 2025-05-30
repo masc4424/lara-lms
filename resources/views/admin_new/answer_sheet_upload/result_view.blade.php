@@ -140,7 +140,11 @@
       
       <div class="col-md-2 mb-4">
         <div class="text-muted small">Duration</div>
-        <div class="fw-semibold">{{$exam_and_userdetails->duration}}</div>    
+        <div class="fw-semibold">
+          @php
+            echo !empty($exam_and_userdetails->duration) ? (int)$exam_and_userdetails->duration.' Mins' : '--';
+          @endphp
+        </div>    
       </div>
 
       {{-- <div class="col-6 col-md-2 mb-4">

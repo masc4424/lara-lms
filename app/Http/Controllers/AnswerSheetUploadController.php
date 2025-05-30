@@ -282,6 +282,7 @@ class AnswerSheetUploadController extends Controller
         //dd($individual_upload );
         $uploadsList = array();
         $client_id = 0;
+        $all_item = [];
         if(isset($individual_upload) && count($individual_upload)>0){
           //collect image category wise
           foreach ($individual_upload as $item) {
@@ -299,6 +300,10 @@ class AnswerSheetUploadController extends Controller
           foreach ($output as $key => $files) {
               $output[$key] = implode(',', $files);
           }
+
+            foreach($individual_upload as $allitem){
+                $all_item[] = $allitem->document_name;
+            }
         }
         else{
           return;
@@ -310,7 +315,8 @@ class AnswerSheetUploadController extends Controller
           $fileName = explode(',',$items);
           $this->generate_pdf($fileName,$assign_exam_student_id,$i,$client_id);
         }
-        //echo "PDF GENERATED";    
+        //echo "PDF GENERATED";
+        $this->generate_all_pdf($all_item,$assign_exam_student_id);    
         return true;
     }
 
@@ -337,6 +343,28 @@ class AnswerSheetUploadController extends Controller
         'client_id'  => $client_id
         );
         DB::table('adm_tran_student_exam_answer_sheet')->insert($subinput);
+        return true;
+    }
+
+    public function generate_all_pdf($data,$assign_exam_student_id){
+
+        $mpdf = new Mpdf();
+        $yourData = array();
+        $student_upload_path = '../public/lms_media/student_exam_answer_sheet_individual_upload';
+        $student_pdf_path = '../public/lms_media/student_ans_files';
+
+        $html = View::make('exam-StudentCopy', ['data' => $data, 'path'=>$student_upload_path])->render();
+        $mpdf->WriteHTML($html);
+        $file_name = time().'-'.$assign_exam_student_id.'.pdf';
+        $savePath = storage_path($student_pdf_path.'/'.$file_name);
+        // Save the PDF to the specified path
+        $mpdf->Output($savePath, 'F');  // 'F' means file
+
+        //Update into table adm_tran_student_exam_answer_sheet
+        $subinput = array(
+        'all_question_one_file_upload' => $file_name    
+        );
+        DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->update($subinput);    
         return true;
     }
 }
