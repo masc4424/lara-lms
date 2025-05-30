@@ -581,3 +581,9 @@ function getLessonPlanexaminationStateForStudent($examination_id, $examination_l
     
     return  $sql_obj->first();
 }
+
+function formatSecondsToMinutesSeconds($seconds) {
+    $minutes = floor($seconds / 60);
+    $remainingSeconds = $seconds % 60;
+    return sprintf("%d:%02d", $minutes, $remainingSeconds);
+}

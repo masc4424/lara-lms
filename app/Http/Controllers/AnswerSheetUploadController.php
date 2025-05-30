@@ -108,6 +108,7 @@ class AnswerSheetUploadController extends Controller
         $assign_exam_student_details = AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->first();
         
         $examination_id = $assign_exam_student_details->examination_id;
+        $exam_info = DB::table('adm_tran_examination_lesson_plan_schedule')->where('examination_id',$examination_id)->first();
 
         $examination_group = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
             ->join('adm_mst_examination_configuration_details as ecd','ecd.examination_configuration_id','ec.examination_configuration_id')
@@ -151,12 +152,38 @@ class AnswerSheetUploadController extends Controller
         }
         else
         {
-            $this->data['examination_group'] = $examination_group;
-            $this->data['assign_exam_student_id'] = $assign_exam_student_id; 
-            return view(view_admin . '.answer_sheet_upload.result_view',$this->data); 
+          $answer_sheet_page_remaining_seconds = AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)->first()->answer_sheet_page_remaining_seconds;
+          if(!is_null($answer_sheet_page_remaining_seconds)) {
+            $max_answer_sheet_upload_time = $answer_sheet_page_remaining_seconds;
+          } else {
+            $max_answer_sheet_upload_time = ($exam_info->max_answer_sheet_upload_time) ?  (int)$exam_info->max_answer_sheet_upload_time*60 : 300;
+            $update_data = array(
+              'answer_sheet_page_remaining_seconds' => $max_answer_sheet_upload_time
+            );
+            AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)->update($update_data);
+          }
+          $ins_duration = formatSecondsToMinutesSeconds($max_answer_sheet_upload_time);
+          $this->data['examination_group'] = $examination_group;
+          $this->data['assign_exam_student_id'] = $assign_exam_student_id;
+          $this->data['ins_duration'] = $ins_duration;
+          return view(view_admin . '.answer_sheet_upload.result_view',$this->data); 
         }
-        
     }
+    
+    public function answerSheetTimerSave(Request $request, $assign_exam_student_id)
+    {
+      $assign_exam_student_data = AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)->first();
+      $answer_sheet_page_remaining_seconds = $assign_exam_student_data->answer_sheet_page_remaining_seconds;
+      $answer_sheet_page_remaining_seconds = $answer_sheet_page_remaining_seconds-INSTRUCT_PAGE_AJAX_INTERVAL;
+      if($answer_sheet_page_remaining_seconds>=0) {
+        $update_data = array(
+          'answer_sheet_page_remaining_seconds' => $answer_sheet_page_remaining_seconds,
+          'updated_by' => $assign_exam_student_data->student_id
+        );
+        AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)->update($update_data);
+      }
+    }
+
     public function getResultViewRow(Request $request)
     {
         $i = $request->input('i');
