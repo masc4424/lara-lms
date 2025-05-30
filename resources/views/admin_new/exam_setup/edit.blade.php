@@ -135,6 +135,28 @@
 							</div>
 						@endif
 
+						<div class="row">
+							<div class="col-sm-6">
+									<div class="form-group mb-3">
+											<label>{{ __('adminstaticword.is_live_streaming_required') }} <span class="text-danger">*</span> </label>
+											<select class="form-control select2" name="is_live_streaming_required" style="width: 100%;">
+													<option value="y" {{ (isset($per_info) && $per_info->is_live_streaming_required == 'y') ? 'selected' : '' }}>{{ __('adminstaticword.Yes') }}</option>
+													<option value="n" {{ (isset($per_info) && $per_info->is_live_streaming_required == 'n') ? 'selected' : '' }}>{{ __('adminstaticword.No') }}</option>
+											</select>
+									</div>
+							</div>
+
+							<div class="col-sm-6">
+									<div class="form-group mb-3">
+											<label>{{ __('adminstaticword.is_photo_verification_required') }} <span class="text-danger">*</span> </label>
+											<select class="form-control select2" name="is_photo_verification_required" style="width: 100%;">
+													<option value="y" {{ (isset($per_info) && $per_info->is_photo_verification_required == 'y') ? 'selected' : '' }}>{{ __('adminstaticword.Yes') }}</option>
+													<option value="n" {{ (isset($per_info) && $per_info->is_photo_verification_required == 'n') ? 'selected' : '' }}>{{ __('adminstaticword.No') }}</option>
+											</select>
+									</div>
+							</div>
+						</div>
+
 						<div class="row d-none">
 							<div class="col-md-6">
 								<div class="form-group mb-3">
@@ -155,6 +177,12 @@
 							<div class="form-group mb-3">
 								<label class="form-label" for="name">Full Marks<span class="text-danger">*</span></label>
 								<input type="text" name="total_marks" value="{{$per_info->total_marks}}" class="form-control" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" min="1" required>
+							</div>
+						</div>
+						<div class="col-md-12">
+							<div class="form-group mb-3">
+								<label class="form-label" for="mercy_misbehaviour">Mercy Misbehaviour</label>
+								<input type="number" name="mercy_misbehaviour" value="{{$per_info->mercy_misbehaviour}}" class="form-control" placeholder="" step="=2" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"  min="1">
 							</div>
 						</div>
 

@@ -304,8 +304,19 @@
 		</div>
 	</div>
 
+	<div class="" id ="zoom_exam_div"></div>
+
+
 <div class="clearfix"></div>
 @include('theme.scripts')
 <script src='{{asset(theme."assets/vendor/libs/ckeditor/ckeditor.js")}}'></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML" async></script>
 <script src='{{asset(theme."assets/page/common/examination.js?v=".time())}}'></script>
+<script>
+	var examId = @json($exam_id);
+	var assignExamStudentId = @json($assign_exam_data_id);
+	console.log('assignExamStudentId:',assignExamStudentId);
+	var getExamMeetingDetails = "{{route('myexams.meet')}}",
+			zoomPage = "{{route('myexams.showProcMeeting')}}",
+			clearZoomSession = "{{route('myexams.clearsession')}}";
+</script>

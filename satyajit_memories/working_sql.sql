@@ -612,6 +612,88 @@ WHERE
 
 
 
+/* start student_api */
+WHEN 'student_api' THEN
+
+/*Gender Check*/
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_api_import_details` AS bid
+LEFT JOIN adm_mst_gender AS ge
+ON
+    ge.erp_id = bid.c10
+LEFT JOIN adm_trn_api_import_validation_ind_status AS ivis
+ON
+    ivis.api_import_details_id = bid.api_import_details_id AND ivis.field_name = 'c10'
+
+    left join adm_trn_bulk_import_validation as iv on iv.fieldvalidation_id = ivis.fieldvalidation_id and iv.rule_id=6
+
+WHERE
+    `api_import_header_id` = @api_import_header_id AND ge.name IS NOT NULL AND ivis.status IS NOT NULL;
+
+/*Term Check*/
+DELETE
+    ivis.*
+FROM
+    `adm_tran_api_import_details` AS bid
+LEFT JOIN adm_trn_term AS trm
+ON
+    trm.erp_id = bid.c18
+LEFT JOIN adm_trn_api_import_validation_ind_status AS ivis
+ON
+    ivis.api_import_details_id = bid.api_import_details_id AND ivis.field_name = 'c18'
+
+    left join adm_trn_bulk_import_validation as iv on iv.fieldvalidation_id = ivis.fieldvalidation_id and iv.rule_id=6
+
+WHERE
+    `api_import_header_id` = @api_import_header_id AND trm.term_name IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+/*Un Program*/
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_api_import_details` AS bid
+LEFT JOIN adm_mst_university_program AS up
+ON
+    up.erp_id = bid.c19
+LEFT JOIN adm_trn_api_import_validation_ind_status AS ivis
+ON
+    ivis.api_import_details_id = bid.api_import_details_id AND ivis.field_name = 'c19'
+
+    left join adm_trn_bulk_import_validation as iv on iv.fieldvalidation_id = ivis.fieldvalidation_id and iv.rule_id=6
+WHERE
+    `api_import_header_id` = @api_import_header_id AND up.name IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+/*Semester*/
+
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_api_import_details` AS bid
+LEFT JOIN adm_mst_program AS p
+ON
+    p.erp_id = bid.c20
+LEFT JOIN adm_trn_api_import_validation_ind_status AS ivis
+ON
+    ivis.api_import_details_id = bid.api_import_details_id AND ivis.field_name = 'c20'
+
+    left join adm_trn_bulk_import_validation as iv on iv.fieldvalidation_id = ivis.fieldvalidation_id and iv.rule_id=6
+    
+WHERE
+    `api_import_header_id` = @api_import_header_id AND p.name IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+
+/* end student_api */
+
+
+
 WHEN 'student_profile_image' THEN
 /* student_profile_image */
 

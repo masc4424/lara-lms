@@ -2146,9 +2146,9 @@ class AjaxController extends Controller
         $schedule_id = isset($request['id']) ? $request['id'] : $request['examination_schedule'];
         $schedule_details = DB::table('adm_tran_examination_schedule_details as esd')
                               ->join('adm_tran_examination_schedule as es','es.examination_schedule_id','esd.examination_schedule_id')
-                              ->join('courses as c','c.id','esd.courses_id')
+                              ->join('adm_mst_courses as mc','mc.mst_courses_id','esd.mst_courses_id')
                               ->where('esd.examination_schedule_id',$schedule_id);
-        $schedule_details = $schedule_details->pluck('c.title as course_name','esd.examination_schedule_details_id')->all();
+        $schedule_details = $schedule_details->pluck('mc.course_name as course_name','esd.examination_schedule_details_id')->all();
         return response()->json($schedule_details);
     }
 

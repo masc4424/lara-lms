@@ -1337,4 +1337,6 @@ return [
     'ExitSurvey' => 'ExitSurvey',
     'Parent_Domain' => 'Parent Domain',
     'Child_Domain' => 'Child Domain',
+    'LiveStreaming' => 'Live Streaming',
+    'PhotoVerification' => 'Photo Verification',
 ];
