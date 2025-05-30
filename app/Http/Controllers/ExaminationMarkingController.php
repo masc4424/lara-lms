@@ -243,29 +243,80 @@ class ExaminationMarkingController extends Controller
     $examination_id = $assign_exam_student_details->examination_id;
 
     $examination_group = ExaminationModel::join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', 'adm_tran_examination.exam_configuration_id')
-      ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', 'ec.examination_configuration_id')
-      ->where('adm_tran_examination.examination_id', $examination_id)
-      ->select('ecd.group_name', 'ecd.examination_configuration_details_id', 'ecd.examination_configuration_id')
-      ->get();
+        ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', 'ec.examination_configuration_id')
+        ->leftJoin('adm_tran_student_exam_answer_sheet as seas', function($join) use($assignExamStudentId) {
+            $join->on('seas.examination_configuration_details_id', '=', 'ecd.examination_configuration_details_id')
+                 ->where('seas.assign_exam_student_id', '=', $assignExamStudentId)
+                 ->where('seas.is_active', '=', 'y');
+        })
+        ->where('adm_tran_examination.examination_id', $examination_id)
+        ->select(
+            'ecd.group_name', 
+            'ecd.examination_configuration_details_id', 
+            'ecd.examination_configuration_id',
+            'seas.document_name',
+            'seas.student_exam_answer_sheet_id'
+        )
+        ->get();
     
-    $exam_and_userdetails = DB::table('adm_tran_assign_exam_student as aes')
-      ->join('adm_tran_examination as e', 'aes.examination_id', '=', 'e.examination_id')
-      ->join('adm_tran_examination_lesson_plan_schedule as elps', 'elps.examination_id', '=', 'e.examination_id')
-      ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
-      ->join('users as u', 'u.id', '=', 'aes.student_id')
-      ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
-      ->leftJoin('courses as c', 'c.id', '=', 'ecd.course_id')
-      ->where('aes.assign_exam_student_id', $assignExamStudentId)
-      ->groupBy('e.examination_id', 'e.name', 'u.full_name', 'c.title', 'elps.start_time', 'e.duration')
-      ->select(
-          'e.name as exam_name',
-          'u.full_name',
-          'c.title',
-          'elps.start_time',
-          'e.duration',
-          'e.examination_id'
-      )
-      ->first();
+        $exam_and_userdetails = DB::table('adm_tran_assign_exam_student as aes')
+        ->join('adm_tran_examination as e', 'aes.examination_id', '=', 'e.examination_id')
+        ->join('adm_tran_examination_lesson_plan_schedule as elps', 'elps.examination_id', '=', 'e.examination_id')
+        ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
+        ->join('users as u', 'u.id', '=', 'aes.student_id')
+        ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
+        ->leftJoin('courses as c', 'c.id', '=', 'ecd.course_id')
+        ->where('aes.assign_exam_student_id', $assignExamStudentId)
+        ->groupBy('e.examination_id', 'e.name', 'u.full_name', 'c.title', 'elps.start_time', 'e.duration')
+        ->select(
+            'e.name as exam_name',
+            'u.full_name',
+            'c.title',
+            'elps.start_time',
+            'e.duration',
+            'e.examination_id'
+        )
+        ->first();
+
+        foreach($examination_group as $group) {
+          $group->download_url = '';
+          $group->file_type = '';
+          $group->file_name = '';
+          
+          if (!empty($group->document_name)) {
+              if (ImageHelper::file_exists_check('student_exam_answer_sheet/'.$group->document_name)) {
+                  $filePath = $group->document_name;
+                  $fileExtension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+                  
+                  $group->download_url = AWS_PATH_SHOW . '/student_exam_answer_sheet/' . $filePath;
+                  $group->file_type = $fileExtension;
+                  
+                  switch ($fileExtension) {
+                      case 'pdf':
+                          $group->file_name = $group->group_name . ' Answer Sheet (PDF)';
+                          break;
+                      case 'png':
+                      case 'jpg':
+                      case 'jpeg':
+                      case 'svg':
+                          $group->file_name = $group->group_name . ' Answer Sheet (Image)';
+                          break;
+                      case 'docx':
+                          $group->file_name = $group->group_name . ' Answer Sheet (Word)';
+                          break;
+                      case 'xlsx':
+                          $group->file_name = $group->group_name . ' Answer Sheet (Excel)';
+                          break;
+                      case 'ppt':
+                          $group->file_name = $group->group_name . ' Answer Sheet (PowerPoint)';
+                          break;
+                      default:
+                          $group->file_name = $group->group_name . ' Answer Sheet';
+                          break;
+                  }
+              }
+          }
+      }
     
     $this->data['exam_and_userdetails'] = $exam_and_userdetails;
     $this->data['examination_group'] = $examination_group;

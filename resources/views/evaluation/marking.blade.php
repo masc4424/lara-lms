@@ -332,9 +332,7 @@ use App\Helpers\ImageHelper;
   </div>
   <div class="col-md-4">
     <div class="d-flex mb-2">
-      @if($download_complete_answer_file)
-        <a href="{{ $download_complete_answer_file }}" class="btn btn-primary me-2" download>Download</a>
-      @endif      
+      <a href="{{ $download_complete_answer_file }}" class="btn btn-primary me-2" download>Download</a>
       <a href="#sectional-download" class="btn btn-primary">Sectional Download</a>
     </div>
     <div class="marks-division-container">
@@ -493,7 +491,7 @@ use App\Helpers\ImageHelper;
     </div>
 
     <div id="accordionPayment" class="accordion">
-      @if(isset($examination_group))
+      @if(isset($examination_group) && $examination_group->count() > 0)
         @foreach($examination_group as $key => $examination_group_val)
         @php
           $key++;
@@ -509,25 +507,40 @@ use App\Helpers\ImageHelper;
                 aria-expanded="false"
                 aria-controls="accordionPayment-{{$groupId}}">
                 <span class="fw-semibold">{{ $examination_group_val->group_name }}</span>
+             
                 <span class="accordion-toggle-icon ms-auto">&#8250;</span>
               </button>
             </h2>
 
             <div id="accordionPayment-{{$groupId}}" class="accordion-collapse collapse @if($key == 1) show @endif" aria-labelledby="heading-{{ $groupId }}" data-bs-parent="#accordionPayment">
               <div class="accordion-body px-4">
-                <div class="text-center py-4">
+                <div class="text-center py-1">
                   <h5 class="mb-3">{{ $examination_group_val->group_name }} Answer Sheet</h5>
-                  <p class="text-muted mb-4">Download the answer sheet for this section</p>
-                  <a href="" 
-                    class="btn btn-primary btn-lg">
-                    <i class="fa fa-download me-2"></i>Download Answer Sheet
-                  </a>
+                  
+                  @if(!empty($examination_group_val->download_url))
+                  
+                    <a href="{{ $examination_group_val->download_url }}" 
+                       class="btn btn-primary btn-sm py-2 mb-2"
+                       download="{{ $examination_group_val->file_name }}"
+                       target="_blank">
+                      <i class="fa fa-download px-2"></i><small>Download {{ $examination_group_val->file_name }}</small>
+                    </a>
+                  @else
+                    <p class="text-muted mb-4">No answer sheet available for this section</p>
+                
+                  @endif
                 </div>
               </div>
             </div>
           </div>
-
         @endforeach
+      @else
+        <div class="card border rounded mb-3 shadow-sm">
+          <div class="card-body text-center py-5">
+            <h5 class="mb-3">No Answer Sheets Found</h5>
+            <p class="text-muted">There are no answer sheets available for this exam.</p>
+          </div>
+        </div>
       @endif
     </div>
   </div>
