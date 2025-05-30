@@ -6,10 +6,12 @@
 
 onlineExam = new function() {
   this.examId = $('#exam_panel').data('exam-id'),
+  this.examAssignId = $('#exam_panel').data('assign-exam-id'),
   this.examConfig = $('#exam_panel').data('exam-type'),
   this.examPaused = $('#exam_panel').data('paused'),
   this.examProctoring = $('#exam_panel').data('proctoring'),
   this.examRoute = $('#exam_panel').data('exam-route'),
+  this.dashboardRoute = $('#leave_exam').data('href'),
   this.isNavigation = $('#exam_panel').data('qnavigation'),
   this.hasManualSubmit = $('#exam_panel').data('manual-submit'),
   this.qtnCurrent = '';
@@ -640,7 +642,7 @@ onlineExam = new function() {
           }
         });
 
-        form_data.append('assign_exam_student_id', assignExamStudentId);
+        form_data.append('assign_exam_student_id', onlineExam.examAssignId);
 
         $.ajax({
           url: APP_URL+'/save-answer',
@@ -679,7 +681,7 @@ onlineExam = new function() {
         })
       } else {
         var dataString = $("#examination_"+onlineExam.qtnCurrent).serialize();
-        dataString += '&assign_exam_student_id=' + encodeURIComponent(assignExamStudentId);
+        dataString += '&assign_exam_student_id=' + encodeURIComponent(onlineExam.examAssignId);
 
         $.ajax({
           url: APP_URL+'/save-answer',
@@ -1036,7 +1038,7 @@ onlineExam.htmlElement.leaveTime.on('click', function() {
     confirmButtonText: 'Ok'
   }).then((result) => {
     if (result.isConfirmed) {
-      window.location.href = onlineExam.examRoute;
+      window.location.href = onlineExam.dashboardRoute;
     }
   });
 });
@@ -1121,7 +1123,7 @@ const fullscreenController = {
 
   // Log activity to the server
   logActivity: function(activityType, activityDetails = '') {
-    if (typeof assignExamStudentId === 'undefined' || !assignExamStudentId) {
+    if (typeof onlineExam.examAssignId === 'undefined' || !onlineExam.examAssignId) {
       console.warn('Student ID not available for activity logging');
       return;
     }
@@ -1130,7 +1132,7 @@ const fullscreenController = {
       url: '/save-assign-exam-activity',
       method: 'POST',
       data: {
-        assign_exam_student_id: assignExamStudentId,
+        assign_exam_student_id: onlineExam.examAssignId,
         activity_details: `${activityType}: ${activityDetails}`,
         _token: $('meta[name="csrf-token"]').attr('content')
       },
@@ -1585,7 +1587,10 @@ $(document).ready(function() {
       $.ajax({
           url: getExamMeetingDetails,
           type: "GET",
-          data: { examination_id: examId },
+          data: { 
+            examination_id: examId,
+            assign_exam_student_id: assignExamStudentId
+          },
           success: function(response) {
               console.log("Meeting details stored in session");
               
@@ -1649,16 +1654,6 @@ $(document).ready(function() {
           },
           error: function(error) {
               console.log("Error loading meeting details:", error.responseJSON);
-              
-              // Show error message in the zoom container
-              $('#zoom_exam_div').html(
-                  '<div class="alert alert-warning text-center p-4">' +
-                  '<i class="fa fa-exclamation-triangle fa-2x mb-2"></i>' +
-                  '<p><strong>Unable to connect to proctoring session</strong></p>' +
-                  '<p>Please contact your administrator if this issue persists.</p>' +
-                  '<button class="btn btn-primary btn-sm" onclick="loadZoomMeeting()">Retry Connection</button>' +
-                  '</div>'
-              );
           }
       });
   }

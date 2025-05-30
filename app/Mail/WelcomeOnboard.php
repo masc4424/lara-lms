@@ -31,7 +31,7 @@ class WelcomeOnboard extends Mailable
     public function build()
     {
         return $this->markdown($this->user['action']=='bulk' ? 'email.UserOnboardBulk' : 'email.UserOnboardSingle')
-        ->subject('Welcome to Arivoo LMS')
+        ->subject('Welcome to Arivoo TestGUARD')
         ->with('user',$this->user);
     }
 }

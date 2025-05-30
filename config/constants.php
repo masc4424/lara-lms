@@ -46,7 +46,7 @@ if(!defined('view_student')) define('view_student','student_new');
 if(!defined('theme_student')) define('theme_student','student_optimized');
 if(!defined('teacher_student_view')) define('teacher_student_view','teacher_student_view');
 if(!defined('MAX_FILE_UPLOAD_SIZE')) define('MAX_FILE_UPLOAD_SIZE','300'); //300 MB Now
-
+if(!defined('INSTRUCT_PAGE_AJAX_INTERVAL')) define('INSTRUCT_PAGE_AJAX_INTERVAL','10');
 
 if(!defined('SLANGLANGUAGE')) define('SLANGLANGUAGE',json_encode(array('kill','fight','slap')));
 

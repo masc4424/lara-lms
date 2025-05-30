@@ -290,11 +290,12 @@
 							<div class="col-md-6">
 								<div class="form-group mb-2 {{$per_info->exam_template_type == 'ns' ? 'd-none' : ''}}" id="number_of_section_container">
 									<label class="form-label" for="number_of_section">Number of Section <span class="text-danger">*</span></label>
-									<select id="number_of_section" name="number_of_section" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Configuration') }} {{ __('adminstaticword.Type') }}"  {{$edit_mode}}>
+									<select id="" name="" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Configuration') }} {{ __('adminstaticword.Type') }}"  {{$edit_mode}}>
 										@for ($i = 2; $i <= 12; $i++)
 										<option value="{{$i}}" {{$number_of_section == $i ? 'selected' : ''}}>{{$i}}</option>
 										@endfor
 									</select>
+									<input type="hidden"  id="number_of_section" name="number_of_section" value="{{$number_of_section}}">
 								</div>
 							</div>
 						</div>

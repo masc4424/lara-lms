@@ -98,7 +98,7 @@ use App\Helpers\ImageHelper;
               Exam Content
           </button>
       </h2>
-      <div id="collapseOne" class="accordion-collapse collapse show" data-bs-parent="#accordionExample">
+      <div id="collapseOne" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
           <div class="accordion-body">
             <div class="row g-2">
               <div class="col-md-8">

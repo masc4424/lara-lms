@@ -162,6 +162,9 @@
           <th>{{ __('adminstaticword.Schedule') }}</th>
           <th>{{ __('adminstaticword.Duration') }}</th>
           <th>{{ __('adminstaticword.Total') }} {{ __('adminstaticword.Marks') }}</th>
+          <th>Send link for Answer sheet upload</th>
+          <th>Upload your Answer sheet</th>
+          
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>
@@ -180,6 +183,6 @@ var page = "{{__('adminstaticword.Examination')}}",
     clearZoomSession = "{{route('myexams.clearsession')}}";
 
 </script>
-<script src='{{asset(theme."assets/page/student/examination.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/student/examination.js")}}'></script>
 @endsection
 

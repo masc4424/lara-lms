@@ -142,6 +142,11 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::get('/clear-zoom-session', 'StudentExaminationController@clearZoomSession')->name('myexams.clearsession');
     Route::any('/examination-enrolment','ExamEnrolmentController@index')->name('examenrolment.show');
     Route::any('/examination-enrolment-form/{id?}','ExamEnrolmentController@examEnrolmentForm')->name('examenrolment.examEnrolmentForm');
+
+
+    Route::any('/send_link_to_student/{exam_id}', 'SendEmailAnswerUploadController@send_link_to_student')->name('myexams.send_link_to_student');
+
+
     /* Assignment */
     Route::prefix('assignments')->group(function () {
       Route::get('/','AssignmentExamController@index')->name('student.assignments');
@@ -222,6 +227,12 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::post('/submit',  'ExamEnrollmentController@submitSelectedCourses')->name('student.exam-enrollment.submit');
     Route::any('/delete/{id}','ExamEnrollmentController@delete')->name('student.exam-enrollment.delete');
   });
+
+  Route::any('/exam-result-view', 'ExaminationResultViewController@result_view')->name('myexams.exam_result_view');
+  Route::any('/getResultViewRow', 'ExaminationResultViewController@getResultViewRow')->name('ajax.getResultViewRow');
+
   
+
+
 });
 });

@@ -140,7 +140,9 @@ class StudentExaminationModel extends Model
 		asgn_exm.assign_exam_student_id,		
 		elps.start_time as exam_start_time,		
 		asgn_exm.is_paused,	
-		asgn_exm.is_excalate,			
+		asgn_exm.is_excalate,		
+		asgn_exm.is_live_streaming_required,		
+		asgn_exm.is_photo_verification_required,	
 		COALESCE(asgn_exm.time_elapsed,0), 
 		asgn_exm.attendence_status_in_centre, 
 		
