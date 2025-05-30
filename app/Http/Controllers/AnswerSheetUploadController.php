@@ -123,6 +123,10 @@ class AnswerSheetUploadController extends Controller
 
 
         if($request->isMethod('post')) {
+
+            DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->update(['is_answer_sheet_upload'=>'y']);
+
+
             $uploadedFiles = [];
             if($request->has('file')) {
                 $documentOrders = $request->input('document_order');
@@ -159,7 +163,11 @@ class AnswerSheetUploadController extends Controller
             }
             else
             {
-                return redirect()->back()->with('error', 'No valid file uploaded.');
+                Auth::logout(); // Log out the user
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+                //return redirect()->back()->with('error', 'No valid file uploaded.');
+                return redirect()->route('answer_sheet.login', ['exam_id' => base64_encode($examination_id)]);
             }
             
         }

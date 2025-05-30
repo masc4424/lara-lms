@@ -152,7 +152,7 @@ class StudentExaminationController extends Controller
                 ->addColumn('answer_upload_send_link_desktup', function($row){               
 
 
-                     $action = '<a  href="'.Route("answer_sheet.answersheet_view",$row->assign_exam_student_id).'")" class="btn btn-primary waves-effect waves-light btn-sm ">Send Link</a>';
+                     $action = '<a  href="'.Route("answer_sheet.answersheet_view",$row->assign_exam_student_id).'")" class="btn btn-primary waves-effect waves-light btn-sm ">Click</a>';
 
                     return $action;
                 })
