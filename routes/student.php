@@ -142,6 +142,11 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::get('/clear-zoom-session', 'StudentExaminationController@clearZoomSession')->name('myexams.clearsession');
     Route::any('/examination-enrolment','ExamEnrolmentController@index')->name('examenrolment.show');
     Route::any('/examination-enrolment-form/{id?}','ExamEnrolmentController@examEnrolmentForm')->name('examenrolment.examEnrolmentForm');
+
+
+    Route::any('/send_link_to_student/{exam_id}', 'SendEmailAnswerUploadController@send_link_to_student')->name('myexams.send_link_to_student');
+
+
     /* Assignment */
     Route::prefix('assignments')->group(function () {
       Route::get('/','AssignmentExamController@index')->name('student.assignments');
@@ -227,5 +232,7 @@ Route::middleware(['is_active', 'auth'])->group(function () {
   Route::any('/getResultViewRow', 'ExaminationResultViewController@getResultViewRow')->name('ajax.getResultViewRow');
 
   
+
+
 });
 });
