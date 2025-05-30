@@ -335,7 +335,7 @@ use App\Helpers\ImageHelper;
       @if($download_complete_answer_file)
         <a href="{{ $download_complete_answer_file }}" class="btn btn-primary me-2" download>Download</a>
       @endif      
-      <a href="" class="btn btn-primary">Sectional Download</a>
+      <a href="#sectional-download" class="btn btn-primary">Sectional Download</a>
     </div>
     <div class="marks-division-container">
       <div class="card mb-2">
@@ -480,6 +480,55 @@ use App\Helpers\ImageHelper;
           </div>
         @endif
       </form>
+    </div>
+  </div>
+</div>
+<div id="sectional-download" class="card mt-2">
+  <div class="card-body border rounded">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <div>
+        <div class="text-muted fw-semibold">Download Answer Sheets</div>
+        <small class="text-muted">Click on the download button to get the answer sheet for each section</small>
+      </div>
+    </div>
+
+    <div id="accordionPayment" class="accordion">
+      @if(isset($examination_group))
+        @foreach($examination_group as $key => $examination_group_val)
+        @php
+          $key++;
+          $groupId = $examination_group_val->examination_configuration_details_id;
+        @endphp
+          <div class="card accordion-item border rounded mb-3 shadow-sm">
+            <h2 class="accordion-header mb-0" id="heading-{{ $groupId }}">
+              <button
+                class="accordion-button collapsed accordion-button d-flex justify-content-between align-items-center w-100 p-3"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#accordionPayment-{{$groupId}}"
+                aria-expanded="false"
+                aria-controls="accordionPayment-{{$groupId}}">
+                <span class="fw-semibold">{{ $examination_group_val->group_name }}</span>
+                <span class="accordion-toggle-icon ms-auto">&#8250;</span>
+              </button>
+            </h2>
+
+            <div id="accordionPayment-{{$groupId}}" class="accordion-collapse collapse @if($key == 1) show @endif" aria-labelledby="heading-{{ $groupId }}" data-bs-parent="#accordionPayment">
+              <div class="accordion-body px-4">
+                <div class="text-center py-4">
+                  <h5 class="mb-3">{{ $examination_group_val->group_name }} Answer Sheet</h5>
+                  <p class="text-muted mb-4">Download the answer sheet for this section</p>
+                  <a href="" 
+                    class="btn btn-primary btn-lg">
+                    <i class="fa fa-download me-2"></i>Download Answer Sheet
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        @endforeach
+      @endif
     </div>
   </div>
 </div>
