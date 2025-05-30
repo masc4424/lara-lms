@@ -254,7 +254,7 @@
   </div>
 </section>
 <div class="d-flex justify-content-end mt-2 mb-2 me-4">
-  <button class="btn btn-primary mx-4 py-2 mb-4" type="submit">Confirm & Submit</button>
+  <button class="btn btn-primary mx-4 py-2 mb-4" type="submit">Preview</button>
 </div>
 </form>
 @include('theme.scripts')
