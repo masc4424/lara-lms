@@ -145,7 +145,7 @@ class AnswerSheetUploadController extends Controller
 
         if($request->isMethod('post')) {
 
-            DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->update(['is_answer_sheet_upload'=>'y']);
+           // DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->update(['is_answer_sheet_upload'=>'y']);
 
 
             $uploadedFiles = 0;
@@ -176,11 +176,13 @@ class AnswerSheetUploadController extends Controller
             }
             if($uploadedFiles > 0)
             {
-                $this->create_pdf($assign_exam_student_id);
-              Auth::logout(); // Log out the user
-              $request->session()->invalidate();
-              $request->session()->regenerateToken();
-              return redirect()->route('login')->with('status', 'Files uploaded successfully.');
+              //  $this->create_pdf($assign_exam_student_id);
+              //Auth::logout(); // Log out the user
+              //$request->session()->invalidate();
+              //$request->session()->regenerateToken();
+              //return redirect()->route('login')->with('status', 'Files uploaded successfully.');
+                return redirect()->route('answer_sheet.answersheet_final_view',$assign_exam_student_id);
+
             }
             else
             {
@@ -219,6 +221,12 @@ class AnswerSheetUploadController extends Controller
             AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)->update($update_data);
           }
           $ins_duration = formatSecondsToMinutesSeconds($max_answer_sheet_upload_time);
+
+
+            DB::table('adm_tran_student_exam_answer_sheet_individual_upload')
+            ->where('assign_exam_student_id', $assign_exam_student_id)
+            ->delete();
+
           $this->data['examination_group'] = $examination_group;
           $this->data['assign_exam_student_id'] = $assign_exam_student_id;
           $this->data['ins_duration'] = $ins_duration;
@@ -366,5 +374,100 @@ class AnswerSheetUploadController extends Controller
         );
         DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->update($subinput);    
         return true;
+    }
+
+    public function answersheet_final_view(Request $request,$assign_exam_student_id)
+    {
+        $assign_exam_student_details = AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->first();
+        
+        $examination_id = $assign_exam_student_details->examination_id;
+        $exam_info = DB::table('adm_tran_examination_lesson_plan_schedule')->where('examination_id',$examination_id)->first();
+
+        if (!Auth::check()) {
+            return redirect()->route('answer_sheet.login',base64_encode($examination_id));
+        }
+        $section_set = array();
+        $examination_group = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
+            ->join('adm_mst_examination_configuration_details as ecd','ecd.examination_configuration_id','ec.examination_configuration_id')
+            ->where('adm_tran_examination.examination_id',$examination_id)
+            ->select('ecd.group_name','ecd.examination_configuration_details_id','ecd.examination_configuration_id')->get();
+
+            
+
+                    
+
+                     $student_exam_answer_sheet_individual_upload_data = DB::table('adm_tran_student_exam_answer_sheet_individual_upload as seasiu')->where('seasiu.assign_exam_student_id',$assign_exam_student_id)->orderBy('document_order','ASC')->get();
+
+                     if (count($student_exam_answer_sheet_individual_upload_data) == 0) {
+                        return redirect()->route('answer_sheet.answersheet_view',$assign_exam_student_id);
+                    }
+
+
+
+                     if($student_exam_answer_sheet_individual_upload_data)
+                     {
+                         foreach($student_exam_answer_sheet_individual_upload_data as $key => $value)
+                         {
+                           $section_set[$value->examination_configuration_details_id][] = $value;
+                         }
+                    }
+
+                     $this->data['section_set'] = $section_set;
+
+
+
+        $exam_and_userdetails = DB::table('adm_tran_assign_exam_student as aes')
+                ->join('adm_tran_examination as e', 'aes.examination_id', '=', 'e.examination_id')
+                ->join('adm_tran_examination_lesson_plan_schedule as elps', 'elps.examination_id', '=', 'e.examination_id')
+                ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
+                ->join('users as u', 'u.id', '=', 'aes.student_id')
+                ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
+                ->leftJoin('courses as c', 'c.id', '=', 'ecd.course_id')
+                ->where('aes.assign_exam_student_id', $assign_exam_student_id)
+                ->groupBy('e.examination_id', 'e.name', 'u.full_name', 'c.title', 'elps.start_time', 'e.duration')
+                ->select(
+                    'e.name as exam_name',
+                    'u.full_name',
+                    'c.title',
+                    'elps.start_time',
+                    'e.duration',
+                    'e.examination_id'
+                )
+                ->first();
+
+        $this->data['exam_and_userdetails'] = $exam_and_userdetails;
+
+        
+          $assign_exam_student_data = AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)->first();
+          $answer_sheet_page_remaining_seconds = $assign_exam_student_data->answer_sheet_page_remaining_seconds;
+         
+          //$ins_duration = formatSecondsToMinutesSeconds($max_answer_sheet_upload_time);
+          $this->data['examination_group'] = $examination_group;
+          $this->data['assign_exam_student_id'] = $assign_exam_student_id;
+         // $this->data['ins_duration'] = $ins_duration;
+
+          return view(view_admin . '.answer_sheet_upload.result_final_view',$this->data); 
+        
+    }
+    public function answersheet_final_submit(Request $request)
+    {
+        if($request->isMethod('post')) {
+            $assign_exam_student_id = $request->input('assign_exam_student_id');
+            if(isset($assign_exam_student_id) && ($assign_exam_student_id!=""))
+            {
+                $check_uploaded_data_exist = DB::table('adm_tran_student_exam_answer_sheet_individual_upload as seasiu')
+                ->where('seasiu.assign_exam_student_id', $assign_exam_student_id)->count();
+                if($check_uploaded_data_exist > 0)
+                {
+                    DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->update(['is_answer_sheet_upload'=>'y']);
+
+                    $this->create_pdf($assign_exam_student_id);
+                    Auth::logout(); // Log out the user
+                  //$request->session()->invalidate();
+                  //$request->session()->regenerateToken();
+                    return redirect()->route('login')->with('status', 'Files uploaded successfully.');
+                }
+            }
+        }
     }
 }
