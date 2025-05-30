@@ -29,7 +29,7 @@
 					@if($exam_settings->schedule_type=='pt')
 					<button type="button" class="btn btn-custom-primary btn-block btn-question-action-2 mb-2" id="pause_time"><i class="fa fa-pause mr-1"></i>{{ __('frontstaticword.PauseExam') }}</button>
 					@elseif($exam_session['has_manual_submit']=='y' || Auth::User()->user_type != 's')
-					<button type="button" class="btn btn-custom-primary btn-block btn-question-action-2 mb-2" id="leave_exam" data-href="{{$exam_session['route_exam']}}"><i class="fa fa-sign-out fa-rotate-180 mr-1"></i> {{ __('frontstaticword.LeaveExam') }}</button>
+					<button type="button" class="btn btn-custom-primary btn-block btn-question-action-2 mb-2" id="leave_exam" data-href="{{route('myexams.show')}}"><i class="fa fa-sign-out fa-rotate-180 mr-1"></i> {{ __('frontstaticword.LeaveExam') }}</button>
 					@endif
 				</div>
         @if($exam_session['has_manual_submit']=='y')
