@@ -113,6 +113,12 @@ $met = App\Setting::first();
     							</div>
     							@endif
 
+                  @if (session('status'))
+                  <div class="alert alert-success align-items-center text-center" role="alert">
+                    {{ session('status') }}
+                  </div>
+                  @endif
+
                   @if(Session::has('error'))
                      @if(Session::has('errorDetail'))
                     <div class="alert alert-danger align-items-center text-center" role="alert">
