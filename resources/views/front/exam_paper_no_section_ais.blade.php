@@ -304,7 +304,7 @@
 		</div>
 	</div>
 
-	<div class="" id ="zoom_exam_div"></div>
+	<div class="" id ="zoom_exam_div" style="left: 100%;position: absolute;></div>
 
 
 <div class="clearfix"></div>

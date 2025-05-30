@@ -52,11 +52,11 @@ class SendEmailAnswerUploadController extends Controller
 	        ];
 
 	        $mail_status = Mail::to($mail_users[0])->send(new StudentViewSolutionOnboard($mail_data));
-	        if(isset($user->id))
-	        {
-	          AssignExamStudentModel::where('examination_id', '=', $examination_id)
-	        ->where('student_id', '=', $user->id)->update(['is_sent_mail'=>'y']);
-	        }
+	        // if(isset($user->id))
+	        // {
+	        //   AssignExamStudentModel::where('examination_id', '=', $examination_id)
+	        // ->where('student_id', '=', $user->id)->update(['is_sent_mail'=>'y']);
+	        // }
 	       
 	        return 1;
 	      }

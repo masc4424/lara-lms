@@ -170,7 +170,7 @@
         <small class="text-muted">Time Left to Upload Answer sheet</small>
       </div>
       <div class="text-muted" style="font-size: 14px;">
-        <i class="fa fa-clock me-1"></i> 05:00:00
+        <i class="fa fa-clock me-1"></i> <span id="ins_timer">{{$ins_duration}}</span>
       </div>
     </div>
 
@@ -262,6 +262,8 @@
 <script src='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables-bootstrap5.min.js")}}'></script>
 <script src='{{asset(theme."assets/vendor/libs/@form-validation/umd/plugin-bootstrap5/index.min.js")}}'></script>
 <script>
+  var INSTRUCT_PAGE_AJAX_INTERVAL = '{{INSTRUCT_PAGE_AJAX_INTERVAL}}';
+  var ASSIGN_ID = '{{$assign_exam_student_id}}';
   $(document).on('change', '.file-input', function () {
     const fileInput = $(this);
     const removeBtn = fileInput.siblings('.remove-file');
@@ -304,6 +306,52 @@
         }
       }
     }
+  });
+  function startTimer() {
+    var fulltime = $('#ins_timer').html();
+    var timer = fulltime.split(':');
+    var minutes = parseInt(timer[0],10);
+    var seconds = parseInt(timer[1],10);
+    var remainingSeconds = (minutes * 60) + seconds;
+    var interval = setInterval(function() {
+      if (remainingSeconds <= 0) {
+        answerSheetTimeSave();
+        $('#ins_timer').html("0:00");
+        clearInterval(interval);
+        $('#formAuthentication').submit();
+      }
+      if(remainingSeconds%INSTRUCT_PAGE_AJAX_INTERVAL==0) {
+        answerSheetTimeSave();
+      }
+      $('#ins_timer').html(formatTime(remainingSeconds));
+      remainingSeconds--;
+    }, 1000);
+  }
+
+  function formatTime(totalSeconds) {
+    var minutes = Math.floor(totalSeconds/60);
+    var seconds = totalSeconds % 60;
+        seconds = (seconds<10) ? '0'+seconds : seconds;
+    return minutes+':'+seconds;
+  }
+
+  function answerSheetTimeSave() {
+    $.ajax({
+      url: APP_URL+'/answer_sheet/answer-sheet-timer-save/'+ASSIGN_ID,
+      headers: {'X-CSRF-Token': $('meta[name="csrf-token"]').attr('content')},
+      type: 'POST',
+      success: function (data) {
+        
+      },
+      error: function(xhr) {// if error occured
+        if (xhr.status === 429) {
+          Swal.fire({title: 'Warning!',text: "Server has not responding. Please contact to your Administrator or try again later.",icon: 'warning',confirmButtonText: 'Ok',allowOutsideClick: false,allowEscapeKey: false});
+        }
+      },
+    })
+  }
+  $(document).ready(function() {
+    startTimer();
   });
 </script>
 

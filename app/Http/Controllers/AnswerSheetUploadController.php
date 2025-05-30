@@ -108,6 +108,7 @@ class AnswerSheetUploadController extends Controller
         $assign_exam_student_details = AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->first();
         
         $examination_id = $assign_exam_student_details->examination_id;
+        $exam_info = DB::table('adm_tran_examination_lesson_plan_schedule')->where('examination_id',$examination_id)->first();
 
         if (!Auth::check()) {
             return redirect()->route('answer_sheet.login',base64_encode($examination_id));
@@ -122,6 +123,10 @@ class AnswerSheetUploadController extends Controller
 
 
         if($request->isMethod('post')) {
+
+            DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->update(['is_answer_sheet_upload'=>'y']);
+
+
             $uploadedFiles = [];
             if($request->has('file')) {
                 $documentOrders = $request->input('document_order');
@@ -158,18 +163,48 @@ class AnswerSheetUploadController extends Controller
             }
             else
             {
-                return redirect()->back()->with('error', 'No valid file uploaded.');
+                Auth::logout(); // Log out the user
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+                //return redirect()->back()->with('error', 'No valid file uploaded.');
+                return redirect()->route('answer_sheet.login', ['exam_id' => base64_encode($examination_id)]);
             }
             
         }
         else
         {
-            $this->data['examination_group'] = $examination_group;
-            $this->data['assign_exam_student_id'] = $assign_exam_student_id; 
-            return view(view_admin . '.answer_sheet_upload.result_view',$this->data); 
+          $answer_sheet_page_remaining_seconds = AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)->first()->answer_sheet_page_remaining_seconds;
+          if(!is_null($answer_sheet_page_remaining_seconds)) {
+            $max_answer_sheet_upload_time = $answer_sheet_page_remaining_seconds;
+          } else {
+            $max_answer_sheet_upload_time = ($exam_info->max_answer_sheet_upload_time) ?  (int)$exam_info->max_answer_sheet_upload_time*60 : 300;
+            $update_data = array(
+              'answer_sheet_page_remaining_seconds' => $max_answer_sheet_upload_time
+            );
+            AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)->update($update_data);
+          }
+          $ins_duration = formatSecondsToMinutesSeconds($max_answer_sheet_upload_time);
+          $this->data['examination_group'] = $examination_group;
+          $this->data['assign_exam_student_id'] = $assign_exam_student_id;
+          $this->data['ins_duration'] = $ins_duration;
+          return view(view_admin . '.answer_sheet_upload.result_view',$this->data); 
         }
-        
     }
+    
+    public function answerSheetTimerSave(Request $request, $assign_exam_student_id)
+    {
+      $assign_exam_student_data = AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)->first();
+      $answer_sheet_page_remaining_seconds = $assign_exam_student_data->answer_sheet_page_remaining_seconds;
+      $answer_sheet_page_remaining_seconds = $answer_sheet_page_remaining_seconds-INSTRUCT_PAGE_AJAX_INTERVAL;
+      if($answer_sheet_page_remaining_seconds>=0) {
+        $update_data = array(
+          'answer_sheet_page_remaining_seconds' => $answer_sheet_page_remaining_seconds,
+          'updated_by' => $assign_exam_student_data->student_id
+        );
+        AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)->update($update_data);
+      }
+    }
+
     public function getResultViewRow(Request $request)
     {
         $i = $request->input('i');
