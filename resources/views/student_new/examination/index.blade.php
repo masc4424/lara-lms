@@ -162,8 +162,9 @@
           <th>{{ __('adminstaticword.Schedule') }}</th>
           <th>{{ __('adminstaticword.Duration') }}</th>
           <th>{{ __('adminstaticword.Total') }} {{ __('adminstaticword.Marks') }}</th>
-          <th>Click for Answer upload</th>
-          <th>Send link for Answer upload</th>
+          <th>Send link for Answer sheet upload</th>
+          <th>Upload your Answer sheet</th>
+          
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>
