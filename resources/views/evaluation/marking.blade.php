@@ -331,6 +331,12 @@ use App\Helpers\ImageHelper;
     </div>
   </div>
   <div class="col-md-4">
+    <div class="d-flex mb-2">
+      @if($download_complete_answer_file)
+        <a href="{{ $download_complete_answer_file }}" class="btn btn-primary me-2" download>Download</a>
+      @endif      
+      <a href="" class="btn btn-primary">Sectional Download</a>
+    </div>
     <div class="marks-division-container">
       <div class="card mb-2">
         <div class="card-body px-3">

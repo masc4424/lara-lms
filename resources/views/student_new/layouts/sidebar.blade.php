@@ -26,7 +26,7 @@
     </li>
   @endif
 
-  @if(permissionCheck(['student_course_list','All Permission']))
+  @if(permissionCheck(['student_exam_list','All Permission']))
   <li class="menu-item {{ Nav::isRoute('myexams.show') }}">
     <a href="{{route('myexams.show')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-clipboard-check" aria-hidden="true"></i>

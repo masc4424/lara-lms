@@ -254,6 +254,13 @@ class ExaminationMarkingController extends Controller
 
         $filePath =  $exam_summary->annoted_file;
         $fileExtension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+
+        $this->data['download_complete_answer_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+
+        $answerfilePath = $exam_summary->all_question_one_file_upload;
+        $answerfileExtension = strtolower(pathinfo($answerfilePath, PATHINFO_EXTENSION));
+
+
         switch ($fileExtension) {
           case 'pdf':
               $this->data['pdf_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
@@ -291,6 +298,8 @@ class ExaminationMarkingController extends Controller
 
         $filePath =  $exam_summary->all_question_one_file_upload;
         $fileExtension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+        $this->data['download_complete_answer_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+        // dd($this->data['download_complete_answer_file']);
         switch ($fileExtension) {
           case 'pdf':
               $this->data['pdf_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;

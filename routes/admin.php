@@ -2276,5 +2276,11 @@ Route::prefix('answer_sheet')->group(function () {
     Route::any('/answersheet_view/{assign_exam_student_id}','AnswerSheetUploadController@answersheet_view')->name('answer_sheet.answersheet_view');
     Route::any('/getResultViewRow', 'AnswerSheetUploadController@getResultViewRow')->name('answer_sheet.answersheetGetResultViewRow');
     Route::post('/answer-sheet-timer-save/{assign_exam_student_id}', 'AnswerSheetUploadController@answerSheetTimerSave')->name('answer_sheet.answerSheetTimerSave');
+
+
+    Route::any('/answersheet_final_view/{assign_exam_student_id}','AnswerSheetUploadController@answersheet_final_view')->name('answer_sheet.answersheet_final_view');
+
+    Route::any('/answersheet_final_submit','AnswerSheetUploadController@answersheet_final_submit')->name('answer_sheet.answersheet_final_submit');
+
 });
 /*==== End Answer Sheet Upload ===*/
