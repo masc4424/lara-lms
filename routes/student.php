@@ -145,6 +145,7 @@ Route::middleware(['is_active', 'auth'])->group(function () {
 
 
     Route::any('/send_link_to_student/{exam_id}', 'SendEmailAnswerUploadController@send_link_to_student')->name('myexams.send_link_to_student');
+    Route::any('/reupload_answersheet/{assign_exam_student_id}','StudentExaminationController@change_status')->name('answer_sheet.reupload_answersheet');
 
 
     /* Assignment */

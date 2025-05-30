@@ -14,6 +14,7 @@ $(function () {
         {data: 'marks', width: '10%'},
         {data: 'live_streaming', width: '10%', orderable: false, searchable: false},
         {data: 'photo_verification', width: '10%', orderable: false, searchable: false}, 
+        {data: 'apply_answersheet_upload', name: 'apply_answersheet_upload', width: '10%'},
         {data: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs  : [
@@ -293,4 +294,33 @@ $(document).on('click', '.change_live_streaming_status', function(e) {
       }
   });
 });
+
+    $(document).on('click', '.change-reupload-answersheet-approve-status', function() {
+        var id = $(this).data('id'),
+            status = $(this).data('inverse-status'),
+            ajaxUpdateStatusUrl = $(this).data('action');
+        if(id && status)
+        {
+        $.ajax({
+            headers: {
+            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            type:"post",
+            url: ajaxUpdateStatusUrl,
+            dataType : "json",
+            data: {id:id,status:status},
+            success:function(response){
+            if(response.error) {
+                toastr.error(response.error);
+            } else { 
+                toastr.success(response.success);
+                loadDT(dt_ajax_table, config);
+            }
+            },
+            error: function(XMLHttpRequest, textStatus, errorThrown) {
+            toastr.error("Something went wrong! Please try again");
+            }
+        });
+        }   
+    })
 });

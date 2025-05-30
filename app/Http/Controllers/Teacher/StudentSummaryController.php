@@ -89,7 +89,9 @@ class StudentSummaryController extends Controller
               DB::raw("SUM(rd.weightage) as student_marks"),
               DB::raw("CONCAT(SUM(rd.weightage), '/', t_s_status.marks) as marks"),
               'aes.is_live_streaming_required',    
-              'aes.is_photo_verification_required'
+              'aes.is_photo_verification_required',
+              'aes.is_answer_sheet_upload',
+              'aes.is_apply_for_reupload_answersheet',
           )
           ->where('tc_al.examination_id', $id);
           if(isset($search['value']) && $search['value']) {
@@ -184,6 +186,19 @@ class StudentSummaryController extends Controller
                        style="text-decoration: none;">
                        <span class="badge ' . $statusClass . ' cursor-pointer">' . $statusText . '</span>
                        </a>';
+            })
+
+            ->addColumn('apply_answersheet_upload', function($row) {
+              if ($row->is_answer_sheet_upload == 'y' && $row->is_apply_for_reupload_answersheet == 'y') {
+                  $action = '<a href="javascript:;" 
+                                  data-id="' . $row->assign_exam_student_id . '" 
+                                  data-inverse-status="n" 
+                                  data-action="' . route("answer_sheet.reupload_answersheet_approve", $row->assign_exam_student_id) . '" 
+                                  class="btn btn-primary waves-effect waves-light btn-sm change-reupload-answersheet-approve-status">Approve</a>';
+              } else {
+                  $action = '-';
+              }
+              return $action;
             })
               ->addColumn('action', function($row){
                 $btn = '<div class="d-inline-block">
@@ -402,7 +417,7 @@ class StudentSummaryController extends Controller
                 
               //   return $btn;
               })
-              ->rawColumns(['name','is_active','live_streaming','photo_verification','action'])
+              ->rawColumns(['name','is_active','live_streaming','photo_verification','apply_answersheet_upload','action'])
               ->make(true);
       }
       catch(Exception $e)
@@ -921,4 +936,35 @@ class StudentSummaryController extends Controller
         }
     }
   }
+
+  public function change_status(Request $request)
+  {
+    if ($request->ajax()) {
+      $validator = Validator::make($request->all(), [
+        'id' => 'required',
+        'status' => 'required',
+      ]);
+
+      if ($validator->fails()) {
+        return response()->json(['error' => trans('flash.UpdateError')]);
+      } else {
+          DB::beginTransaction();
+          try {
+            $data = AssignExamStudentModel::findOrFail($request->id);
+            $data->is_apply_for_reupload_answersheet = $request->status;
+            $data->is_answer_sheet_upload = 'n';
+
+            $data->save();
+            DB::commit();
+
+            $status_change = ['module' => __('adminstaticword.ApproveReanswersheetUpload'), 'title' => $data->term_name];
+            return response()->json(['success' => ($data->is_apply_for_reupload_answersheet == 'n') ? trans('flash.ReuploadAnswersheetApproveStatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+        } catch (Exception $e) {
+            DB::rollback();
+            return response()->json(['error' => 'Server error. Please try again later.']);
+        }
+      }
+    }
+  }
+
 }

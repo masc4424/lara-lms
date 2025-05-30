@@ -93,6 +93,7 @@
           <th>{{ __('adminstaticword.Score') }}</th>
           <th>{{ __('adminstaticword.LiveStreaming') }}</th>
           <th>{{ __('adminstaticword.PhotoVerification') }}</th>
+          <th>{{ __('adminstaticword.ApplyReanswersheetUpload') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>
