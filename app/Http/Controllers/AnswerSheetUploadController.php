@@ -109,6 +109,10 @@ class AnswerSheetUploadController extends Controller
         
         $examination_id = $assign_exam_student_details->examination_id;
 
+        if (!Auth::check()) {
+            return redirect()->route('answer_sheet.login',base64_encode($examination_id));
+        }
+
         $examination_group = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
             ->join('adm_mst_examination_configuration_details as ecd','ecd.examination_configuration_id','ec.examination_configuration_id')
             ->where('adm_tran_examination.examination_id',$examination_id)
@@ -120,17 +124,20 @@ class AnswerSheetUploadController extends Controller
         if($request->isMethod('post')) {
             $uploadedFiles = [];
             if($request->has('file')) {
+                $documentOrders = $request->input('document_order');
                 foreach($request->file('file') as $groupId => $fileArray) {
-                    foreach ($fileArray as $file) {
+                    foreach ($fileArray as $index => $file) {
                          if (is_file($file) && $file->isValid()) {
                                 $path = ImageHelper::file_upload_with_prefix($file,'student_exam_answer_sheet_individual_upload',uniqid());
                                 $uploadedFiles[$groupId][] = $path;
 
+                                    $order = $documentOrders[$groupId][$index] ?? 0;
 
                                     DB::table('adm_tran_student_exam_answer_sheet_individual_upload')->insert([
                                         'assign_exam_student_id' => $assign_exam_student_id,
                                         'examination_configuration_details_id' => $groupId,
                                         'document_name' => $path,
+                                        'document_order' => $order,
                                         'client_id' => Auth::user()->client_id,
                                         'created_by' => Auth::user()->id
                                     ]);
@@ -141,7 +148,13 @@ class AnswerSheetUploadController extends Controller
             }
             if(count($uploadedFiles) > 0)
             {
-                return redirect()->back()->with('success', 'Files uploaded successfully.');
+                Auth::logout(); // Log out the user
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                //return redirect('/login'); // Redirect to login or home
+                return redirect()->route('answer_sheet.login', ['exam_id' => base64_encode($examination_id)])
+                 ->with('success', 'Files uploaded successfully.');
             }
             else
             {
@@ -164,7 +177,7 @@ class AnswerSheetUploadController extends Controller
 
         $new_qua = '
             <tr>
-              <td class="text-center border">' . $i . '</td>
+              <td class="text-center border">' . $i . '<input type="hidden" name="document_order['.$group_id.'][]" class="form-control form-control-sm file-input" value="' . $i . '" /></td>
               <td>
                 <div class="d-flex justify-content-between input-group file-upload-wrapper">
                   <input type="file" name="file['.$group_id.'][]" class="form-control form-control-sm file-input" />

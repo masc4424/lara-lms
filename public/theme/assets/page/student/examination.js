@@ -16,12 +16,14 @@ $(function () {
       },
       columns: [
         {data: 'examination_id', width: '5%'},
-        {data: 'exam_name', name: 'exam_name', width: '20%'},
+        {data: 'exam_name', name: 'exam_name', width: '10%'},
         {data: 'exam_scheduled_status', name: 'exam_scheduled_status'},
         {data: 'exam_type', name: 'exam_type'},
-        {data: 'schedule', name: 'schedule', width: '20%'},
-        {data: 'duration', name: 'duration', width: '20%'},
+        {data: 'schedule', name: 'schedule', width: '15%'},
+        {data: 'duration', name: 'duration', width: '15%'},
         {data: 'total_marks', name: 'total_marks', width: '20%'},
+        {data: 'answer_upload_send_link', name: 'answer_upload_send_link', width: '20%'},
+        {data: 'answer_upload_send_link_desktup', name: 'answer_upload_send_link_desktup', width: '20%'},
         
         {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
       ],
@@ -213,6 +215,34 @@ $(function () {
   //       }
   //   });
   // });
+
+
+  $(document).on('click', '.send_link_to_student', function() {
+    var ajaxUpdateStatusUrl = $(this).data('action');
+    if(ajaxUpdateStatusUrl)
+    {
+      $.ajax({
+        headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type:"post",
+        url: ajaxUpdateStatusUrl,
+        dataType : "json",
+        success:function(response){
+          if(response.error) {
+            toastr.error(response.error);
+          } else { 
+            toastr.success(response.success);
+            //loadDT(dt_ajax_table, config);
+          }
+          //toastr.success('Mail send successfully.');
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+        //  toastr.error("Something went wrong! Please try again");
+        }
+      });
+    }   
+  });
 
 });
 

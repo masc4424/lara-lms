@@ -117,7 +117,7 @@
                               <a href="{{ $user['resetUrl'] }}" style="background-color:#C362FF;border-bottom:0px solid transparent;border-left:0px solid transparent;border-radius:50px;border-right:0px solid transparent;border-top:0px solid transparent;color:#ffffff;display:inline-block;font-family:'Roboto', Tahoma, Verdana, Segoe, sans-serif;font-size:16px;font-weight:undefined;mso-border-alt:none;padding-bottom:5px;padding-top:5px;text-align:center;text-decoration:none;width:auto;word-break:keep-all;" target="_blank">
                                 <span style="word-break: break-word; padding-left: 50px; padding-right: 50px; font-size: 16px; display: inline-block; letter-spacing: normal;">
                                   <span style="word-break: break-word; line-height: 32px;">
-                                    <strong>{{ __('email.view_solution_btn') }}</strong>
+                                    <strong>click for upload your Answer Sheet</strong>
                                   </span>
                                 </span>
                               </a>
