@@ -265,48 +265,48 @@
     </ul>
     <ul class="menu-sub">
       @if(permissionCheck(['teacher_reports_course_todays','teacher_reports_course_student','teacher_reports_course_instructor','reports_exam_list_attence','reports_exam_list_marks','All Permission']))
-      <li class="menu-item {{ Nav::isResource('report/course', NULL, 'active open') }}">
-        <a href="javascript:void(0);" class="menu-link menu-toggle">
-          <div data-i18n="Course">Course</div>
-        </a>
-        <ul class="menu-sub">
-          @if(permissionCheck(['teacher_reports_course_todays','All Permission']))
-          <li class="menu-item {{ Nav::isRoute('teacher.reports.course.todays') }}">
-            <a href="{{route('teacher.reports.course.todays')}}" class="menu-link">
-              <div data-i18n="Today's Classes">Today's Classes</div>
-            </a>
-          </li>
-          @endif
+        <li class="menu-item {{ Nav::isResource('report/course', NULL, 'active open') }}">
+          <a href="javascript:void(0);" class="menu-link menu-toggle">
+            <div data-i18n="Course">Course</div>
+          </a>
+          <ul class="menu-sub">
+            @if(permissionCheck(['teacher_reports_course_todays','All Permission']))
+            <li class="menu-item {{ Nav::isRoute('teacher.reports.course.todays') }}">
+              <a href="{{route('teacher.reports.course.todays')}}" class="menu-link">
+                <div data-i18n="Today's Classes">Today's Classes</div>
+              </a>
+            </li>
+            @endif
 
-          @if(permissionCheck(['teacher_reports_course_student','All Permission']))
-          <li class="menu-item {{ Nav::isRoute('teacher.reports.course.student') }}">
-            <a href="{{route('teacher.reports.course.student')}}" class="menu-link">
-              <div data-i18n="Enrolled Students">Enrolled Students</div>
-            </a>
-          </li>
-          @endif
+            @if(permissionCheck(['teacher_reports_course_student','All Permission']))
+            <li class="menu-item {{ Nav::isRoute('teacher.reports.course.student') }}">
+              <a href="{{route('teacher.reports.course.student')}}" class="menu-link">
+                <div data-i18n="Enrolled Students">Enrolled Students</div>
+              </a>
+            </li>
+            @endif
 
-          @if(permissionCheck(['teacher_reports_course_instructor','All Permission']))
-          <li class="menu-item {{ Nav::isRoute('teacher.reports.course.instractor') }}">
-            <a href="{{route('teacher.reports.course.instractor')}}" class="menu-link">
-              <div data-i18n="Co-Teachers">Co-Teachers</div>
-            </a>
-          </li>
-          @endif
+            @if(permissionCheck(['teacher_reports_course_instructor','All Permission']))
+            <li class="menu-item {{ Nav::isRoute('teacher.reports.course.instractor') }}">
+              <a href="{{route('teacher.reports.course.instractor')}}" class="menu-link">
+                <div data-i18n="Co-Teachers">Co-Teachers</div>
+              </a>
+            </li>
+            @endif
+            {{-- 
 
-          {{-- 
+            <li class="menu-item {{ Nav::isRoute('teacher.reports.course.attendance_list') }}">
+              <a href="{{route('teacher.reports.course.attendance_list')}}" class="menu-link">
+                <div data-i18n="Student Attendance">Student Attendance</div>
+              </a>
+            </li>
+            !--}}
 
-          <li class="menu-item {{ Nav::isRoute('teacher.reports.course.attendance_list') }}">
-            <a href="{{route('teacher.reports.course.attendance_list')}}" class="menu-link">
-              <div data-i18n="Student Attendance">Student Attendance</div>
-            </a>
-          </li>
-          !--}}
+            
 
-          
-
-        </ul>
-      </li>
+          </ul>
+        </li>
+      @endif
     </ul>
   </li>
   @endif
