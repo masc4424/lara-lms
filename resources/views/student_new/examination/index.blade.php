@@ -160,6 +160,7 @@
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
           <th>Send link for Answer sheet upload</th>
           <th>Upload your Answer sheet</th>
+          <th>Request for reupload answersheet</th>
           <th>{{ __('adminstaticword.Status') }}</th>
           <th>{{ __('adminstaticword.category') }}</th>
           <th>{{ __('adminstaticword.Schedule') }}</th>
