@@ -42,6 +42,7 @@
 				<div class="exam_instruction_container card-text">
 					@include('front.AIS_exam_instruction_popup', [$exam_session])
 				</div>
+				<div class="" id ="zoom_exam_div"></div>
 				<div class="exam-action-btn fixed-footer-button-group mt-3 bg-default">
 					<div class="row">
 						<div class="col-md-9 col-sm-12">
@@ -58,7 +59,6 @@
 			</div>
 		</div>
 	</div>
-	<div class="" id ="zoom_exam_div"></div>
 </section>
 
 <div class="clearfix"></div>
