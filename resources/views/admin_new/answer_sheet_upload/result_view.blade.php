@@ -120,27 +120,31 @@
     <div class="row justify-content-center">
       <div class="col-6 col-md-2 mb-4">
         <div class="text-muted small">Student Name</div>
-        <div class="fw-semibold">Ankit Yadav</div>      
+        <div class="fw-semibold">{{$exam_and_userdetails->full_name}}</div>      
       </div>
       
       <div class="col-6 col-md-2 mb-4">
         <div class="text-muted small">Exam</div>
-        <div class="fw-semibold">Unit Test 4</div> 
+        <div class="fw-semibold">{{$exam_and_userdetails->exam_name}}</div> 
       </div>
       
       <div class="col-6 col-md-2 mb-4">
         <div class="text-muted small">Subjects</div>
-        <div class="fw-semibold">English</div>    
+        <div class="fw-semibold">{{$exam_and_userdetails->title}}</div>    
       </div>
 
       <div class="col-6 col-md-2 mb-4">
         <div class="text-muted small">Start Time</div>
-        <div class="fw-semibold">02:00PM</div>  
+        <div class="fw-semibold">{{ \Carbon\Carbon::parse($exam_and_userdetails->start_time)->format('d-m-Y h:i A') }}</div>  
       </div>
       
       <div class="col-md-2 mb-4">
         <div class="text-muted small">Duration</div>
-        <div class="fw-semibold">2 hrs</div>    
+        <div class="fw-semibold">
+          @php
+            echo !empty($exam_and_userdetails->duration) ? (int)$exam_and_userdetails->duration.' Mins' : '--';
+          @endphp
+        </div>    
       </div>
 
       {{-- <div class="col-6 col-md-2 mb-4">
