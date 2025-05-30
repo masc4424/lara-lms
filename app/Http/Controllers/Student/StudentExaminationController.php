@@ -165,7 +165,7 @@ class StudentExaminationController extends Controller
                                         data-action="' . route("answer_sheet.reupload_answersheet", $row->assign_exam_student_id) . '" 
                                         class="btn btn-primary waves-effect waves-light btn-sm change-reupload-answersheet-status">Apply</a>';
                     } else {
-                        $action = '--';
+                        $action = '-';
                     }
                     return $action;
                 })
