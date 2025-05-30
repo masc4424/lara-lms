@@ -233,11 +233,12 @@ $(function () {
             toastr.error(response.error);
           } else { 
             toastr.success(response.success);
-            loadDT(dt_ajax_table, config);
+            //loadDT(dt_ajax_table, config);
           }
+          //toastr.success('Mail send successfully.');
         },
         error: function(XMLHttpRequest, textStatus, errorThrown) {
-          toastr.error("Something went wrong! Please try again");
+        //  toastr.error("Something went wrong! Please try again");
         }
       });
     }   

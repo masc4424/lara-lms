@@ -29,6 +29,8 @@ class SendEmailAnswerUploadController extends Controller
     	//$selectedStudent[] = 'sabir.ali@adamastechconsulting.com';
     	$selectedStudent[] = Auth::User()->email;
     	$mail_status = $this->viewSolutionSendSingleOnboardEmail($selectedStudent,$user_type,$exam_id);
+
+    	return response()->json(['success' => 'Mail send successfully.']);
     }
 
     public function viewSolutionSendSingleOnboardEmail($mail_users, $user_type='Student',$examination_id)
