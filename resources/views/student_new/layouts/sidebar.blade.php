@@ -49,7 +49,7 @@
     </li>
   @endif
 
-  {{-- @if(permissionCheck(['under_development','All Permission'])) --}}
+  @if(permissionCheck(['under_development','All Permission']))
   {{-- @if(permissionCheck(['student_exam_enrollment_action_button','All Permission'])) --}}
     <li class="menu-item {{ Nav::isRoute('student.exam-enrollment.index') }}">
       {{-- <a href="{{route('examenrolment.show')}}" class="menu-link"> --}}
@@ -58,7 +58,7 @@
         <div data-i18n="{{ __('adminstaticword.Examination_Enrollment') }}">{{ __('adminstaticword.Examination_Enrollment') }}</div>
       </a>
     </li>
-  {{-- @endif --}}
+  @endif
 
   <!-- <li class="menu-item {{ Nav::isRoute('student.routine.index') }}">
     <a href="{{route('student.routine.index')}}" class="menu-link">
