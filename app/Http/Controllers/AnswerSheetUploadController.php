@@ -493,7 +493,7 @@ class AnswerSheetUploadController extends Controller
 
         ->limit(10)->select('aes.assign_exam_student_id')->get();
 
-        DB::table('adm_tran_assign_exam_student as aes')->whereIn('aes.assign_exam_student_id',$assign_exam_student_list->pluck('aes.assign_exam_student_id'))->update(['aes.locking_date'=>now()]);
+        DB::table('adm_tran_assign_exam_student')->whereIn('assign_exam_student_id',$assign_exam_student_list->pluck('assign_exam_student_id'))->update(['locking_date'=>now()]);
 
         if(isset($assign_exam_student_list))
         {
