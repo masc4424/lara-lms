@@ -75,13 +75,13 @@
                 </div>
                 <div class="col-md-4">
                   <div class="upload-btn-wrapper d-none pull-right">
-                    <button type="button" class="btn btn-primary btn-question-action" id="btn_upload_modal" data-loading-text="<i class='fa fa-spinner fa-spin'></i> Uploading">
+                   {{-- <button type="button" class="btn btn-primary btn-question-action" id="btn_upload_modal" data-loading-text="<i class='fa fa-spinner fa-spin'></i> Uploading">
 											@if($all_question_one_file_upload)
 											<i class="fa fa-exchange mr-2"></i> Change file
 											@else
 											<i class="fa fa-upload mr-2"></i> Answer File
 											@endif	
-											</button>
+											</button> --}}
 									</div>
                 </div>
               </div>
