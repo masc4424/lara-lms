@@ -232,7 +232,10 @@ Route::middleware(['is_active', 'auth'])->group(function () {
   Route::any('/exam-result-view', 'ExaminationResultViewController@result_view')->name('myexams.exam_result_view');
   Route::any('/getResultViewRow', 'ExaminationResultViewController@getResultViewRow')->name('ajax.getResultViewRow');
 
-  
+  Route::prefix('answer_sheet')->group(function () {
+    Route::any('/answersheet_paper/{assign_exam_student_id}','AnswerSheetViewController@answersheet_paper')->name('studeanswer_sheet.answersheet_paper');
+    Route::any('/answersheet/download/{assign_exam_student_id}/{section_id}', 'AnswerSheetViewController@download_answer_sheet')->name('answersheet.download');
+  });
 
 
 });
