@@ -453,6 +453,12 @@ class AnswerSheetUploadController extends Controller
     {
         if($request->isMethod('post')) {
             $assign_exam_student_id = $request->input('assign_exam_student_id');
+            
+            DB::table('adm_tran_student_exam_answer_sheet')
+            ->where('assign_exam_student_id', $assign_exam_student_id)
+            ->delete();
+
+            
             if(isset($assign_exam_student_id) && ($assign_exam_student_id!=""))
             {
                 $check_uploaded_data_exist = DB::table('adm_tran_student_exam_answer_sheet_individual_upload as seasiu')
