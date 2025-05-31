@@ -286,7 +286,7 @@
   });
 
   $(document).on('change', '.file-input', function () {
-    const allowedExtensions = ['pdf', 'docx', 'jpg', 'jpeg', 'png'];
+    const allowedExtensions = ['jpg', 'jpeg', 'png'];
 
     const files = this.files;
     if (files.length > 0) {
