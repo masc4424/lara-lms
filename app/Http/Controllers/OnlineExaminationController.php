@@ -804,7 +804,8 @@ class OnlineExaminationController extends Controller
         }
         $data['publish_type'] = "i";
     } else {
-      $data['redirect_url'] = $this->route_exam;
+      // $data['redirect_url'] = $this->route_exam;
+      $data['redirect_url'] = route('myexams.show');
       $data['publish_type'] = "ba";
       $data['message'] = "Please come back once result is published by Admin!";
     }

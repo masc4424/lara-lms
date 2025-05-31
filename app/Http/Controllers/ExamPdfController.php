@@ -3,39 +3,39 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
+// use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Response;
-use Illuminate\Support\Facades\Gate;
+// use Illuminate\Support\Facades\Gate;
 
 use Auth;
-use Session;
+// use Session;
 use DB;
-use DataTables;
+// use DataTables;
 
-use App\ProgramModel;
-use App\Course;
-use App\ProgramCourseModel;
-use App\Terms;
-use App\MstCourse;
-use App\courseStudentTempModel;
-use App\AcademicGroupModel;
-use App\AcademicStructModel;
-use App\DegreeTypeModel;
-use App\SpecializationModel;
-use App\Models\ExamScheduleModel;
+// use App\ProgramModel;
+// use App\Course;
+// use App\ProgramCourseModel;
+// use App\Terms;
+// use App\MstCourse;
+// use App\courseStudentTempModel;
+// use App\AcademicGroupModel;
+// use App\AcademicStructModel;
+// use App\DegreeTypeModel;
+// use App\SpecializationModel;
+// use App\Models\ExamScheduleModel;
 
-use App\CourseTemplateHeaderModel;
-use App\CourseTemplateModel;
+// use App\CourseTemplateHeaderModel;
+// use App\CourseTemplateModel;
 
-use App\User;
-use App\State;
-use App\City;
-use App\Country;
+// use App\User;
+// use App\State;
+// use App\City;
+// use App\Country;
 
-use App\Models\VenueModel;
-use App\Models\ExamScheduleDetailsModel;
-use App\Models\ExamScheduleVenueModel;
-use App\Models\ActivityLog;
+// use App\Models\VenueModel;
+// use App\Models\ExamScheduleDetailsModel;
+// use App\Models\ExamScheduleVenueModel;
+// use App\Models\ActivityLog;
 
 
 use Mpdf\Mpdf;
@@ -53,9 +53,11 @@ class ExamPdfController extends Controller
     $individual_upload = DB::table('adm_tran_student_exam_answer_sheet_individual_upload')->where('assign_exam_student_id',$assign_exam_student_id)->orderBy('examination_configuration_details_id','asc')->orderBy('document_order','asc')->get();
     $output = [];
 
-    //dd($individual_upload );
+   
+
     $uploadsList = array();
     $client_id = 0;
+    $all_item = [];
     if(isset($individual_upload) && count($individual_upload)>0){
       //collect image category wise
       foreach ($individual_upload as $item) {
@@ -73,6 +75,10 @@ class ExamPdfController extends Controller
       foreach ($output as $key => $files) {
           $output[$key] = implode(',', $files);
       }
+
+      foreach($individual_upload as $allitem){
+        $all_item[] = $allitem->document_name;
+      }
     }
     else{
       return;
@@ -84,6 +90,9 @@ class ExamPdfController extends Controller
       $fileName = explode(',',$items);
       $this->generate_pdf($fileName,$assign_exam_student_id,$i,$client_id);
     }
+
+    $this->generate_all_pdf($all_item,$assign_exam_student_id);
+
     echo "PDF GENERATED";    
   }
 
@@ -113,6 +122,28 @@ class ExamPdfController extends Controller
 
   }
 
+
+  public function generate_all_pdf($data,$assign_exam_student_id){
+
+    $mpdf = new Mpdf();
+    $yourData = array();
+    $student_upload_path = '../public/lms_media/student_exam_answer_sheet_individual_upload';
+    $student_pdf_path = '../public/lms_media/student_ans_files';
+
+    $html = View::make('exam-StudentCopy', ['data' => $data, 'path'=>$student_upload_path])->render();
+    $mpdf->WriteHTML($html);
+    $file_name = time().'-'.$assign_exam_student_id.'.pdf';
+    $savePath = storage_path($student_pdf_path.'/'.$file_name);
+    // Save the PDF to the specified path
+    $mpdf->Output($savePath, 'F');  // 'F' means file
+
+    //Update into table adm_tran_student_exam_answer_sheet
+    $subinput = array(
+    'all_question_one_file_upload' => $file_name    
+    );
+    DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->update($subinput);    
+
+  }
 
 
 }

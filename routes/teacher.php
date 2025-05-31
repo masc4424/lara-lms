@@ -280,6 +280,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
   Route::get('proctoring-exam/{id}','ProctoringExamController@join_online_class')->name('teacher.proctoring.exam');
   Route::post('/photo-verification-status', 'StudentSummaryController@change_photo_verification_status')->name('teacher.change_photo_verification_status');
   Route::post('/live-streaming-status', 'StudentSummaryController@change_live_streaming_status')->name('teacher.change_live_streaming_status');
+  Route::any('/reupload_answersheet_approve/{assign_exam_student_id}','StudentSummaryController@change_status')->name('answer_sheet.reupload_answersheet_approve');
 
   /* Assignment */
   Route::prefix('assignments')->group(function () {

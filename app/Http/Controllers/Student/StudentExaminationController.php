@@ -91,7 +91,7 @@ class StudentExaminationController extends Controller
             }      
             $student_exams = StudentExaminationModel::get_student_examination($student_id,$search_param,'e');
             
-            //dd($student_exams);
+            // dd($student_exams);
 
             return DataTables::of($student_exams)
                 ->addIndexColumn()
@@ -143,17 +143,35 @@ class StudentExaminationController extends Controller
                 })
                 ->addColumn('answer_upload_send_link', function($row){               
 
-
-                     $action = '<a href="javascript:void(0)" data-action="'.Route("myexams.send_link_to_student",["exam_id" => $row->examination_id]).'")" class="btn btn-primary waves-effect waves-light btn-sm send_link_to_student">Send Link</a>';
+                    if($row->is_answer_sheet_upload == 'y') {
+                        $action = '<span class="badge bg-label-success">Uploaded</span>';
+                    } else {
+                        $action = '<a href="javascript:void(0)" data-action="'.Route("myexams.send_link_to_student",["exam_id" => $row->examination_id]).'")" class="btn btn-primary waves-effect waves-light btn-sm send_link_to_student">Send Link</a>';
+                    }
 
                     return $action;
                 })
 
                 ->addColumn('answer_upload_send_link_desktup', function($row){               
 
+                    if($row->is_answer_sheet_upload == 'y') {
+                        $action = '<a href="'.Route("studeanswer_sheet.answersheet_paper",$row->assign_exam_student_id).'" class="btn bg-label-success waves-effect waves-light btn-sm">Show Answer</a>';
+                    } else {
+                        $action = '<a href="'.Route("answer_sheet.answersheet_view",$row->assign_exam_student_id).'" class="btn btn-primary waves-effect waves-light btn-sm">Click</a>';
+                    }
+                    return $action;
+                })
 
-                     $action = '<a  href="'.Route("answer_sheet.answersheet_view",$row->assign_exam_student_id).'")" class="btn btn-primary waves-effect waves-light btn-sm ">Click</a>';
-
+                ->addColumn('reupload_answersheet', function($row) {
+                    if ($row->is_answer_sheet_upload == 'y' && $row->is_apply_for_reupload_answersheet == 'n') {
+                        $action = '<a href="javascript:;" 
+                                        data-id="' . $row->assign_exam_student_id . '" 
+                                        data-inverse-status="y" 
+                                        data-action="' . route("answer_sheet.reupload_answersheet", $row->assign_exam_student_id) . '" 
+                                        class="btn btn-primary waves-effect waves-light btn-sm change-reupload-answersheet-status">Apply</a>';
+                    } else {
+                        $action = '-';
+                    }
                     return $action;
                 })
 
@@ -238,7 +256,7 @@ class StudentExaminationController extends Controller
                 })
 
                 
-                ->rawColumns(['action','exam_type','schedule','answer_upload_send_link','answer_upload_send_link_desktup'])
+                ->rawColumns(['action','exam_type','schedule','answer_upload_send_link','answer_upload_send_link_desktup', 'reupload_answersheet'])
                 ->make(true);
         } else {
             $program_id = isset($request->program_id) ? $request->program_id : NULL;
@@ -1383,7 +1401,7 @@ class StudentExaminationController extends Controller
   
     public function clearZoomSession()
     {
-        session()->forget(['success', 'sdkKey', 'sdkSecret', 'meetingId', 'passWord', 'userId', 'userName', 'role']);
+        session()->forget(['success', 'sdkKey', 'sdkSecret', 'meetingId', 'passWord']);
         return response()->json(['success' => true]);
     }
 
@@ -1444,6 +1462,33 @@ class StudentExaminationController extends Controller
                 'success' => false,
                 'message' => $e->getMessage()
             ]);
+        }
+    }
+
+    public function change_status(Request $request)
+    {
+        if($request->ajax()) {
+            $validator = Validator::make($request->all(), [
+                'id' => 'required',
+                'status' => 'required',
+            ]);
+            if($validator->fails()) {
+                return response()->json(['error' => trans('flash.UpdateError')]);
+            } else {
+                DB::beginTransaction();
+                try {
+                    $data = AssignExamStudentModel::findOrFail($request->id);
+                    $data->is_apply_for_reupload_answersheet = $request->status;
+                    $data->save();
+                    DB::commit();
+                    $status_change = ['module'=>__('adminstaticword.is_apply_for_reupload_answersheet'),'title'=>$data->term_name];
+                    return response()->json(['success' => ($data->is_apply_for_reupload_answersheet == 'y') ? trans('flash.ReuploadAnswersheetStatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+                }   
+                catch(Exception $e) {   
+                    DB::rollback(); 
+                    return back();
+                }
+            }
         }
     }
 }

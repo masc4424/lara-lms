@@ -120,27 +120,31 @@
     <div class="row justify-content-center">
       <div class="col-6 col-md-2 mb-4">
         <div class="text-muted small">Student Name</div>
-        <div class="fw-semibold">Ankit Yadav</div>      
+        <div class="fw-semibold">{{$exam_and_userdetails->full_name}}</div>      
       </div>
       
       <div class="col-6 col-md-2 mb-4">
         <div class="text-muted small">Exam</div>
-        <div class="fw-semibold">Unit Test 4</div> 
+        <div class="fw-semibold">{{$exam_and_userdetails->exam_name}}</div> 
       </div>
       
       <div class="col-6 col-md-2 mb-4">
         <div class="text-muted small">Subjects</div>
-        <div class="fw-semibold">English</div>    
+        <div class="fw-semibold">{{$exam_and_userdetails->title}}</div>    
       </div>
 
       <div class="col-6 col-md-2 mb-4">
         <div class="text-muted small">Start Time</div>
-        <div class="fw-semibold">02:00PM</div>  
+        <div class="fw-semibold">{{ \Carbon\Carbon::parse($exam_and_userdetails->start_time)->format('d-m-Y h:i A') }}</div>  
       </div>
       
       <div class="col-md-2 mb-4">
         <div class="text-muted small">Duration</div>
-        <div class="fw-semibold">2 hrs</div>    
+        <div class="fw-semibold">
+          @php
+            echo !empty($exam_and_userdetails->duration) ? (int)$exam_and_userdetails->duration.' Mins' : '--';
+          @endphp
+        </div>    
       </div>
 
       {{-- <div class="col-6 col-md-2 mb-4">
@@ -250,7 +254,7 @@
   </div>
 </section>
 <div class="d-flex justify-content-end mt-2 mb-2 me-4">
-  <button class="btn btn-primary mx-4 py-2 mb-4" type="submit">Confirm & Submit</button>
+  <button class="btn btn-primary mx-4 py-2 mb-4" type="submit">Preview</button>
 </div>
 </form>
 @include('theme.scripts')
@@ -282,7 +286,7 @@
   });
 
   $(document).on('change', '.file-input', function () {
-    const allowedExtensions = ['pdf', 'docx', 'jpg', 'jpeg', 'png'];
+    const allowedExtensions = ['jpg', 'jpeg', 'png'];
 
     const files = this.files;
     if (files.length > 0) {
