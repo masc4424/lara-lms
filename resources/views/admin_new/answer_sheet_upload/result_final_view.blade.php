@@ -218,9 +218,9 @@
                         <td>
                           <div class="d-flex justify-content-between input-group file-upload-wrapper text-center">
                             
-                            @if($sec_val->document_name !='' && App\Helpers\ImageHelper::file_exists_check('\student_exam_answer_sheet_individual_upload/'.$sec_val->document_name))
-                              <img src="{{AWS_PATH_SHOW}}/\student_exam_answer_sheet_individual_upload/{{$sec_val->document_name}}" alt="Full Logo" class="img-fluid w-25 mx-auto">
-                            @endif
+                            
+                              <img src="{{AWS_PATH_SHOW}}/student_exam_answer_sheet_individual_upload/{{$sec_val->document_name}}" alt="Full Logo" class="img-fluid w-25 mx-auto">
+                         
                           </div>
                         </td>
                       </tr>
