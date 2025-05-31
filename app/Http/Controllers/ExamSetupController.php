@@ -2042,7 +2042,7 @@ class ExamSetupController extends Controller
                                   "topic": "'.($examinations->name ?? 'Exam').'",
                                   "type": 2,
                                   "start_time": "'.$exam_start_time.'",
-                                  "duration": "70",
+                                  "duration": "'.$end_time_duration.'",
                                   "timezone" : "Asia/Calcutta",
                                   "settings": {
                                       "host_video": true,

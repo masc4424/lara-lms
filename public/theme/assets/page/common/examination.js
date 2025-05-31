@@ -588,7 +588,7 @@ onlineExam = new function() {
       var isAnswered = $("input[name='answer_option["+cq+"]']").val();
         break;
       case 6:
-        var isAnswered = CKEDITOR.instances["answer_option"+cq].getData();
+        var isAnswered = '';//CKEDITOR.instances["answer_option"+cq].getData();
         break;
       case 12:
         var isAnswered = $('#audioPlayer_'+cq).attr("src");

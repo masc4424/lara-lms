@@ -2282,5 +2282,7 @@ Route::prefix('answer_sheet')->group(function () {
 
     Route::any('/answersheet_final_submit','AnswerSheetUploadController@answersheet_final_submit')->name('answer_sheet.answersheet_final_submit');
 
+    Route::any('/process_image_to_pdf','AnswerSheetUploadController@process_image_to_pdf')->name('answer_sheet.process_image_to_pdf');
+
 });
 /*==== End Answer Sheet Upload ===*/
