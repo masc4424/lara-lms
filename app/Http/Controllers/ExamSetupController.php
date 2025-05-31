@@ -1816,7 +1816,16 @@ class ExamSetupController extends Controller
   {
       if($request->post()) {
           $startTime = Carbon::parse($request->start_time);
-          $end_time_duration = 360;
+           // 'max_instruction_page_time' => $request->max_instruction_page_time,
+           //        'max_answer_sheet_upload_time' => $request->max_answer_sheet_upload_time,
+
+            $exam_info = DB::table('adm_tran_examination as e')
+
+            ->where('e.examination_id',$request->examination_id)
+            ->first();
+
+          $end_time_duration = $exam_info->duration+$request->max_instruction_page_time+$request->max_answer_sheet_upload_time+15;
+
           $endTime = $startTime->copy()->addMinutes($end_time_duration);
           $examinationId = $request->examination_id;
           $clientId = Auth::user()->client_id;
