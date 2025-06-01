@@ -167,6 +167,7 @@ class ExaminationContoller extends Controller
         AND omp.is_active = 'y'
 
       WHERE adm_tran_examination.exam_type = 'e'
+      group by adm_tran_examination.examination_id
      
               
       ");
