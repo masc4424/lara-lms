@@ -194,11 +194,17 @@ class AnswerSheetUploadController extends Controller
               Auth::logout(); // Log out the user
               $request->session()->invalidate();
               $request->session()->regenerateToken();
-              return redirect()->route('login')->with('status', 'Files uploaded successfully.');
+              return redirect()->route('login')->with('status', 'No File Uploaded.');
             }
           }
           else
           {
+            if (!$request->hasFile('pdf_file')) {
+              Auth::logout(); // Log out the user
+              $request->session()->invalidate();
+              $request->session()->regenerateToken();
+              return redirect()->route('login')->with('status', 'No PDF File Uploaded.');
+            }
             $pdf_file = $request->file('pdf_file');
             $path = ImageHelper::file_upload_with_prefix($pdf_file,'student_ans_files',uniqid());
              DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->update([
