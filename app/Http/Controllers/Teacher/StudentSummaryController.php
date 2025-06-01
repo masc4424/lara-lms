@@ -36,11 +36,11 @@ class StudentSummaryController extends Controller
         $t_s_status = DB::table('adm_tran_examination')
         ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
         ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
-        ->leftjoin('adm_tran_assign_exam_teacher as et', function ($join) {
+        ->join('adm_tran_assign_exam_teacher as et', function ($join) {
             $join->on('et.examination_id', '=', 'adm_tran_examination.examination_id')
                 ->where('et.teacher_id', Auth::User()->id);
         })
-        ->leftjoin('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+        ->join('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
 
           $join->on('elps.examination_id', '=', 'et.examination_id')
   
@@ -447,7 +447,7 @@ class StudentSummaryController extends Controller
       ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
       ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
       
-      ->leftjoin('adm_tran_assign_exam_teacher as aet', 'aet.examination_id', '=', 'e.examination_id')
+      ->join('adm_tran_assign_exam_teacher as aet', 'aet.examination_id', '=', 'e.examination_id')
       ->join('users', 'users.id', '=', 'aet.teacher_id')
       ->leftJoin('courses as c', 'c.id', '=', 'ecd.course_id')
       ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id', '=', 'e.examination_id')
@@ -466,7 +466,7 @@ class StudentSummaryController extends Controller
         $join->on('aes1.examination_id', '=', 'e.examination_id')
             ->whereNotNull('aes1.start_time');
       })
-     // ->where('aet.teacher_id', '=', Auth::User()->id)
+      ->where('aet.teacher_id', '=', Auth::User()->id)
       ->where('e.client_id', '=', Auth::User()->client_id)
       ->where('e.examination_id', '=', $id)
       ->groupBy('e.examination_id')
