@@ -139,9 +139,9 @@ class ExaminationContoller extends Controller
       ON
           ec.examination_configuration_id = adm_tran_examination.exam_configuration_id
       
-      JOIN adm_tran_assign_exam_teacher AS et
+      LEFT JOIN adm_tran_assign_exam_teacher AS et
       ON
-          et.examination_id = adm_tran_examination.examination_id AND et.teacher_id = ".Auth::User()->id."
+          et.examination_id = adm_tran_examination.examination_id 
       JOIN(SELECT
               tc_al.examination_id,
               GROUP_CONCAT(
@@ -167,6 +167,7 @@ class ExaminationContoller extends Controller
         AND omp.is_active = 'y'
 
       WHERE adm_tran_examination.exam_type = 'e'
+      group by adm_tran_examination.examination_id
      
               
       ");
