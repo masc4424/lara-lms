@@ -514,7 +514,7 @@ class AnswerSheetUploadController extends Controller
                 ->orwhere('aes.locking_date','<',$previous_date_andtime);
             })            
 
-        ->limit(5)->select('aes.assign_exam_student_id')->get();
+        ->limit(1)->select('aes.assign_exam_student_id')->get();
 
         DB::table('adm_tran_assign_exam_student')->whereIn('assign_exam_student_id',$assign_exam_student_list->pluck('assign_exam_student_id'))->update(['locking_date'=>now()]);
 
