@@ -174,7 +174,7 @@
       </div>
   @endif
 
-  <div class="card-body border rounded mx-3">
+  <div class="card-body border rounded mx-3 d-none">
     <div class="d-flex justify-content-between align-items-center mb-2">
       <div>
         <div class="text-muted fw-semibold">Download Answer Sheets</div>
