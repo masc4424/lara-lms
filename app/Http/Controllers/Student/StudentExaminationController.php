@@ -154,10 +154,17 @@ class StudentExaminationController extends Controller
 
                 ->addColumn('answer_upload_send_link_desktup', function($row){               
 
-                    if($row->is_answer_sheet_upload == 'y' && $row->is_process_image_to_pdf == 'y') {
+                    if(($row->is_answer_sheet_upload == 'y') && ($row->is_process_image_to_pdf == 'y' || $row->is_upload_one_pdf == 'y')) {
                         $action = '<a href="'.Route("studeanswer_sheet.answersheet_paper",$row->assign_exam_student_id).'" class="btn bg-label-success waves-effect waves-light btn-sm">Show Answer</a>';
                     } else {
-                        $action = '<a href="'.Route("answer_sheet.answersheet_view",$row->assign_exam_student_id).'" class="btn btn-primary waves-effect waves-light btn-sm">Click</a>';
+                        if(($row->is_answer_sheet_upload == 'y')) {
+                            $action = '<span class="badge bg-label-success">Uploaded</span>';
+                        }
+                        else
+                        {
+                            $action = '<a href="'.Route("answer_sheet.answersheet_view",$row->assign_exam_student_id).'" class="btn btn-primary waves-effect waves-light btn-sm">Click</a>';
+                        }
+                        
                     }
                     return $action;
                 })
