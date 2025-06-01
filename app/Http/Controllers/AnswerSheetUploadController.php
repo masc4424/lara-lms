@@ -194,11 +194,17 @@ class AnswerSheetUploadController extends Controller
               Auth::logout(); // Log out the user
               $request->session()->invalidate();
               $request->session()->regenerateToken();
-              return redirect()->route('login')->with('status', 'Files uploaded successfully.');
+              return redirect()->route('login')->with('status', 'No File Uploaded.');
             }
           }
           else
           {
+            if (!$request->hasFile('pdf_file')) {
+              Auth::logout(); // Log out the user
+              $request->session()->invalidate();
+              $request->session()->regenerateToken();
+              return redirect()->route('login')->with('status', 'No PDF File Uploaded.');
+            }
             $pdf_file = $request->file('pdf_file');
             $path = ImageHelper::file_upload_with_prefix($pdf_file,'student_ans_files',uniqid());
              DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->update([
@@ -508,22 +514,21 @@ class AnswerSheetUploadController extends Controller
         $datetime->modify('-6 hours');
         $previous_date_andtime = $datetime->format('Y-m-d H:i:s');
 
-        $assign_exam_student_list = Db::table('adm_tran_assign_exam_student as aes')->where('is_answer_sheet_upload','y')->where('is_process_image_to_pdf','n')->where('is_upload_one_pdf','n')->whereNull('all_question_one_file_upload')
+        $assign_exam_student_list = Db::table('adm_tran_assign_exam_student as aes')->where('is_answer_sheet_upload','y')->where('is_process_image_to_pdf','n')
             ->where(function($con) use ($previous_date_andtime){
                 $con->whereNull('aes.locking_date')
                 ->orwhere('aes.locking_date','<',$previous_date_andtime);
             })            
 
-        ->select('aes.assign_exam_student_id')->first();
+        ->limit(1)->select('aes.assign_exam_student_id')->get();
 
-
-
-        DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_list->assign_exam_student_id)->update(['locking_date'=>now()]);
-
+        DB::table('adm_tran_assign_exam_student')->whereIn('assign_exam_student_id',$assign_exam_student_list->pluck('assign_exam_student_id'))->update(['locking_date'=>now()]);
 
         if(isset($assign_exam_student_list))
         {
-          $this->create_pdf($assign_exam_student_list->assign_exam_student_id);
+            foreach ($assign_exam_student_list as $key => $value) {
+                $this->create_pdf($value->assign_exam_student_id);
+            }
         }
 
     }
