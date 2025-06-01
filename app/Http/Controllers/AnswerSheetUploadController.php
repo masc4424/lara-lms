@@ -147,6 +147,9 @@ class AnswerSheetUploadController extends Controller
 
         if($request->isMethod('post')) {
 
+          if($request->input('individual_img_check'))
+          {
+
            // DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->update(['is_answer_sheet_upload'=>'y']);
 
 
@@ -193,6 +196,25 @@ class AnswerSheetUploadController extends Controller
               $request->session()->regenerateToken();
               return redirect()->route('login')->with('status', 'Files uploaded successfully.');
             }
+          }
+          else
+          {
+            $pdf_file = $request->file('pdf_file');
+            $path = ImageHelper::file_upload_with_prefix($pdf_file,'student_ans_files',uniqid());
+             DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->update([
+                                        'all_question_one_file_upload' => $path,
+                                        'is_upload_one_pdf' => 'y',
+                                        'is_answer_sheet_upload' => 'y',
+                                        'updated_by' => Auth::user()->id
+                                    ]);
+
+              //Auth::logout(); // Log out the user
+              //$request->session()->invalidate();
+              //$request->session()->regenerateToken();
+              return redirect()->route('admin.index')->with('status', 'Files uploaded successfully.');
+             
+            //return redirect()->route('answer_sheet.answersheet_final_view',$assign_exam_student_id);
+          }
             
         }
         else
@@ -381,6 +403,7 @@ class AnswerSheetUploadController extends Controller
 
     public function answersheet_final_view(Request $request,$assign_exam_student_id)
     {
+
         $assign_exam_student_details = AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->first();
         
         $examination_id = $assign_exam_student_details->examination_id;
@@ -401,7 +424,7 @@ class AnswerSheetUploadController extends Controller
 
                      $student_exam_answer_sheet_individual_upload_data = DB::table('adm_tran_student_exam_answer_sheet_individual_upload as seasiu')->where('seasiu.assign_exam_student_id',$assign_exam_student_id)->orderBy('document_order','ASC')->get();
 
-                     if (count($student_exam_answer_sheet_individual_upload_data) == 0) {
+                     if ((count($student_exam_answer_sheet_individual_upload_data) == 0) && ($assign_exam_student_details->is_upload_one_pdf == 'n')) {
                         return redirect()->route('answer_sheet.answersheet_view',$assign_exam_student_id);
                     }
 

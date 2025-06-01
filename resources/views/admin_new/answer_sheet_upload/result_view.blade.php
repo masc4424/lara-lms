@@ -175,6 +175,29 @@
       </div>
       <div class="text-muted" style="font-size: 14px;">
         <i class="fa fa-clock me-1"></i> <span id="ins_timer">{{$ins_duration}}</span>
+        <br />
+        <small class="text-muted">Do you want to upload your Answer sheet image in section wise :</small>
+        <input type="checkbox" id="individual_img_check" name="individual_img_check" value="y">
+      </div>
+    </div>  
+
+  </div>
+  
+  <div class="card-body border rounded mx-3 mt-2" id="pdf_upload">
+    <div class="justify-content-between align-items-center mb-2">
+            <small class="text-muted"><b>Upload Answer sheet in PDF</b></small>
+             <input type="file" id="pdf_file" name="pdf_file" class="form-control form-control-sm" />
+    </div>
+  </div>
+
+  <div class="card-body border rounded mx-3 d-none" id="individual_image_upload">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <div>
+        <div class="text-muted fw-semibold">Upload Answer sheet</div>
+        <small class="text-muted">Time Left to Upload Answer sheet</small>
+      </div>
+      <div class="text-muted" style="font-size: 14px;">
+        <i class="fa fa-clock me-1"></i> <span id="ins_timer">{{$ins_duration}}</span>
       </div>
     </div>
 
@@ -356,6 +379,43 @@
   }
   $(document).ready(function() {
     startTimer();
+  });
+
+
+$('#individual_img_check').click(function() {
+    if ($(this).is(':checked')) {      
+       $('#individual_image_upload').removeClass('d-none');
+       $('#pdf_upload').addClass('d-none');
+    } else {
+       $('#individual_image_upload').addClass('d-none');
+       $('#pdf_upload').removeClass('d-none');
+    }
+});
+$(document).on('change', '#pdf_file', function () {
+    const allowedExtensions = ['pdf'];
+
+    const files = this.files;
+    if (files.length > 0) {
+      for (let i = 0; i < files.length; i++) {
+        const fileName = files[i].name;
+        const fileExtension = fileName.split('.').pop().toLowerCase();
+
+        if (!allowedExtensions.includes(fileExtension)) {
+         // alert('Unsupported file type: ' + fileName);
+          Swal.fire({
+              title: 'Warning',
+              html:  ('Unsupported file type: ' + fileName + '<br />Only support file type is: ' + allowedExtensions),
+              icon: 'warning',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            });
+          $(this).val(''); // Clear the invalid file
+          return;
+        }
+      }
+    }
   });
 </script>
 

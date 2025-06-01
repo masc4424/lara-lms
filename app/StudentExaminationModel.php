@@ -144,6 +144,8 @@ class StudentExaminationModel extends Model
 		asgn_exm.is_live_streaming_required,		
 		asgn_exm.is_photo_verification_required,
 		asgn_exm.is_answer_sheet_upload,
+		asgn_exm.is_process_image_to_pdf,
+		asgn_exm.is_upload_one_pdf,
 		asgn_exm.is_apply_for_reupload_answersheet,	
 		COALESCE(asgn_exm.time_elapsed,0), 
 		asgn_exm.attendence_status_in_centre, 
