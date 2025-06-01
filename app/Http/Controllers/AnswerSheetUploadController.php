@@ -208,10 +208,10 @@ class AnswerSheetUploadController extends Controller
                                         'updated_by' => Auth::user()->id
                                     ]);
 
-              Auth::logout(); // Log out the user
-              $request->session()->invalidate();
-              $request->session()->regenerateToken();
-              return redirect()->route('login')->with('status', 'Files uploaded successfully.');
+              //Auth::logout(); // Log out the user
+              //$request->session()->invalidate();
+              //$request->session()->regenerateToken();
+              return redirect()->route('admin.index')->with('status', 'Files uploaded successfully.');
              
             //return redirect()->route('answer_sheet.answersheet_final_view',$assign_exam_student_id);
           }
