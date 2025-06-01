@@ -163,8 +163,8 @@ class StudentExaminationController extends Controller
                         $action = '<a href="'.Route("studeanswer_sheet.answersheet_paper",$row->assign_exam_student_id).'" class="btn bg-label-success waves-effect waves-light btn-sm">Show Answer</a>';
                     } else {
                         if(($row->is_answer_sheet_upload == 'y')) {
-                            //$action = '<span class="badge bg-label-success">Uploaded</span>';
-                            $action = $row->is_answer_sheet_upload.','.$row->is_process_image_to_pdf.','.$row->is_upload_one_pdf;
+                            $action = '<span class="badge bg-label-success">Uploaded</span>';
+                            //$action = $row->is_answer_sheet_upload.','.$row->is_process_image_to_pdf.','.$row->is_upload_one_pdf;
                         }
                         else
                         {
