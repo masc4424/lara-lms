@@ -514,7 +514,7 @@ class AnswerSheetUploadController extends Controller
         $datetime->modify('-6 hours');
         $previous_date_andtime = $datetime->format('Y-m-d H:i:s');
 
-        $assign_exam_student_list = Db::table('adm_tran_assign_exam_student as aes')->where('is_answer_sheet_upload','y')->where('is_process_image_to_pdf','n')->where('is_upload_one_pdf','n')->whereNull('all_question_one_file_upload')->select('aes.assign_exam_student_id')->first();
+        $assign_exam_student_list = Db::table('adm_tran_assign_exam_student as aes')->join('adm_tran_student_exam_answer_sheet_individual_upload as easiu','easiu.assign_exam_student_id','aes.assign_exam_student_id')->where('aes.is_answer_sheet_upload','y')->where('aes.is_process_image_to_pdf','n')->where('aes.is_upload_one_pdf','n')->whereNull('aes.all_question_one_file_upload')->select('aes.assign_exam_student_id')->first();
 
 
         //DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_list->assign_exam_student_id)->update(['locking_date'=>now()]);
