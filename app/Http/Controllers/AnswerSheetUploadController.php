@@ -517,7 +517,6 @@ class AnswerSheetUploadController extends Controller
         ->select('aes.assign_exam_student_id')->first();
 
 
-
         DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_list->assign_exam_student_id)->update(['locking_date'=>now()]);
 
 
