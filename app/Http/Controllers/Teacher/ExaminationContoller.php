@@ -128,7 +128,11 @@ class ExaminationContoller extends Controller
       when t_s_status._status='c' THEN 'c'
       ELSE 'p' END AS is_active,
       ec.total_marks AS marks,
-      IFNULL(ec.duration,TIMESTAMPDIFF(minute, elps.start_time, elps.end_time)) as duration
+      IFNULL(ec.duration,TIMESTAMPDIFF(minute, elps.start_time, elps.end_time)) as duration,
+      ec.is_live_streaming_required,
+      ec.is_photo_verification_required,
+      omp.zoom_start_url,
+      et.assign_exam_teacher_id
       FROM
           `adm_tran_examination`
       JOIN adm_mst_examination_configuration AS ec
@@ -157,9 +161,13 @@ class ExaminationContoller extends Controller
                 OR elps.course_structure_content_session_id = et.course_structure_content_session_id
                 OR elps.examination_id = adm_tran_examination.examination_id
             )
-           
+      LEFT JOIN adm_tran_omp_examination AS omp
+        ON omp.examination_id = adm_tran_examination.examination_id
+        AND omp.assign_exam_teacher_id = et.assign_exam_teacher_id
+        AND omp.is_active = 'y'
 
       WHERE adm_tran_examination.exam_type = 'e'
+      group by adm_tran_examination.examination_id
      
               
       ");
@@ -208,7 +216,13 @@ class ExaminationContoller extends Controller
             <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Check Now</button>
 
             </a>';
+            if($row->is_live_streaming_required == 'y') {
+              $btn .= '<button type="button" class="btn btn-sm waves-effect waves-light proctoring_exam" id="zoom_exam_proc" data-examination_id="'.$row->examination_id.'" data-assign_teacher_id="'.$row->assign_exam_teacher_id.'" data-url="'.$row->zoom_start_url.'">
+                  <i class="fas fa-video text-primary"></i>
+                </button>';
+            }
           }
+          
 
         }
         elseif($row->is_active == 'p')
@@ -220,7 +234,13 @@ class ExaminationContoller extends Controller
             <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Check Now</button>
 
             </a>';
+            if($row->is_live_streaming_required == 'y') {
+              $btn .= '<button type="button" class="btn btn-sm waves-effect waves-light proctoring_exam" data-examination_id="'.$row->examination_id.'" data-assign_teacher_id="'.$row->assign_exam_teacher_id.'" data-url="'.$row->zoom_start_url.'">
+                  <i class="fas fa-video text-primary"></i>
+                </button>';
+            }
           }
+          
         }
         else
         {

@@ -585,6 +585,7 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::get('/exam-instruction', 'OnlineExaminationController@instruction')->name('myexams.instruction');
     Route::post('/processing-exam', 'OnlineExaminationController@processing_exam')->name('myexams.processing');
     Route::any('/start-exam', 'OnlineExaminationController@start_exam')->name('myexams.start');
+    Route::any('/save-assign-exam-activity', 'OnlineExaminationController@save_assign_exam_activity')->name('myexams.save_assign_exam_activity');
     Route::any('/init_student_exam_all_student/{id}', 'OnlineExaminationController@init_student_exam_all_student')->name('myexams.init_student_exam_all_student');
     Route::any('/resume-exam/{slug}/{id}/{custom_param?}', 'OnlineExaminationController@resume_exam')->name('myexams.resume_exam');
     Route::any('/reattempt-exam/{slug}/{id}/{custom_param?}', 'OnlineExaminationController@reattempt_exam')->name('myexams.reattempt_exam');
@@ -596,10 +597,14 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::post('/remove-answer-file', 'OnlineExaminationController@remove_answer_file')->name('myexams.remove_answer_file');
     Route::get('/get-proctoring-feedback','OnlineExaminationController@proctoring_feedback')->name('myexams.proctoring_feedback');
     Route::get('/end-exam', 'OnlineExaminationController@end_exam')->name('myexams.end');
+    Route::post('/instrction-timer-save', 'OnlineExaminationController@instructionTimerSave')->name('myexams.instructionTimerSave');
+
 
     Route::any('/evaluation-marking/{id}','ExaminationMarkingController@evaluation_marking')->name('examination.evaluation_marking');
     Route::any('/save-evaluation','ExaminationMarkingController@save_evaluation')->name('examination.save_evaluation');
     Route::any('/upload-evaluation-annotation','ExaminationMarkingController@upload_annotation')->name('examination.upload_annotation');
+
+    Route::any('/exam-pdf-generate/{id}','ExamPdfController@create_pdf')->name('examination.create_pdf');
 });
 
 Route::prefix('cron')->group(function (){

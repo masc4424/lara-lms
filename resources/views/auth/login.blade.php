@@ -113,6 +113,12 @@ $met = App\Setting::first();
     							</div>
     							@endif
 
+                  @if (session('status'))
+                  <div class="alert alert-success align-items-center text-center" role="alert">
+                    {{ session('status') }}
+                  </div>
+                  @endif
+
                   @if(Session::has('error'))
                      @if(Session::has('errorDetail'))
                     <div class="alert alert-danger align-items-center text-center" role="alert">
@@ -163,10 +169,15 @@ $met = App\Setting::first();
                             </a>
                         </div>  
                     </div>
+                    <!-- Webcam Image Hidden Field -->
+                    <input type="hidden" name="webcam_image" id="webcam_image">
                     <div class="mt-4">
                       <button class="btn btn-primary d-grid w-100 font-sans" type="submit">{{__('adminstaticword.Login')}}</button>
                     </div>
                   </form>
+
+                  <video id="video" width="320" height="240" autoplay style="display:none;"></video>
+                  <canvas id="canvas" width="320" height="240" style="display:none;"></canvas>
 
                   @if(isset($met) && $met->microsoft_login == 1 && $met->google_login_enable == 1)
                   <div class="fs mb-2 text-center">or sign in with</div>
@@ -220,10 +231,10 @@ $met = App\Setting::first();
               </div>
               <!-- /Login card -->
 
-              <div class="d-flex mt-5 justify-content-center log-app-icon">
+              <!-- <div class="d-flex mt-5 justify-content-center log-app-icon">
                 <a target="_blank" href="https://play.google.com/store/apps/details?id=com.app.arivoolms&pli=1"><img src="{{ url('/images/logo/download-google-play.png') }}" alt="auth-login-cover" /></a>
                 <a target="_blank" href="https://apps.apple.com/sa/app/arivoo-lms/id6478858129"><img src="{{ url('/images/logo/app-download-ios.png') }}" alt="auth-login-cover"/></a>
-              </div>
+              </div> -->
 
               <div class="d-flex mt-5">
                 <div class="col-4 a-lms-logo">
@@ -274,7 +285,7 @@ $met = App\Setting::first();
     <script src='{{asset(theme."assets/js/slick.min.js")}}'></script>
 
     <!-- Main JS -->
-    <script src='{{asset(theme."assets/js/main.js")}}'></script>
+    <script src='{{asset(theme."assets/js/main-auth.js")}}'></script>
 
     <!-- Page JS -->
     <script src='{{asset(theme."assets/js/pages-auth.js?v=".time())}}'></script>
@@ -285,8 +296,6 @@ $met = App\Setting::first();
             window.history.replaceState(null, null, window.location.href);
         }
     }
-</script>
-
-
+    </script>
   </body>
 </html>

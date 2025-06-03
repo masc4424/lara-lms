@@ -91,6 +91,9 @@
           <th>{{ __('adminstaticword.Student') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
           <th>{{ __('adminstaticword.Score') }}</th>
+          <th>{{ __('adminstaticword.LiveStreaming') }}</th>
+          <th>{{ __('adminstaticword.PhotoVerification') }}</th>
+          <th>{{ __('adminstaticword.ApplyReanswersheetUpload') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>
@@ -106,6 +109,8 @@
 var page = "{{__('adminstaticword.Examination')}}",
     ajaxUrl = "{{route('teacher.checkIndividualPaper',[$exam_details->exam_type,$id])}}",
     ajaxUpdateStatusUrl = "";
+    var updateEscalationUrl = "{{ route('teacher.update_escalation_status') }}";
+
 </script>
 <script src='{{asset(theme."assets/page/teacher/check_individual_paper.js?v=".time())}}'></script>
 @endsection
