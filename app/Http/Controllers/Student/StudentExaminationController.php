@@ -143,15 +143,17 @@ class StudentExaminationController extends Controller
                 })
                 ->addColumn('answer_upload_send_link', function($row){               
                     $action = '';
+                    $current_time = now();
+                    $is_elps_expired = $current_time > $row->end_at;
                     if($row->is_answer_sheet_upload == 'y') {
                         $action = '<span class="badge bg-label-success">Uploaded</span>';
                     } else {
-                        if($row->student_start_time)
+                        if($row->exam_start_time && !$is_elps_expired)
                         {
                             $action = '<a href="javascript:void(0)" data-action="'.Route("myexams.send_link_to_student",["exam_id" => $row->examination_id]).'")" class="btn btn-primary waves-effect waves-light btn-sm send_link_to_student">Send Link</a>';
+                        } elseif($is_elps_expired) {
+                            $action = '<span class="badge bg-label-danger">Expired</span>';
                         }
-
-                        
                     }
 
                     return $action;
@@ -159,22 +161,24 @@ class StudentExaminationController extends Controller
 
                 ->addColumn('answer_upload_send_link_desktup', function($row){               
                     $action = '';
+                    $current_time = now();
+                    $is_elps_expired =  $current_time > $row->end_at;
                     if(($row->is_answer_sheet_upload == 'y') && ($row->is_process_image_to_pdf == 'y' || $row->is_upload_one_pdf == 'y')) {
                         $action = '<a href="'.Route("studeanswer_sheet.answersheet_paper",$row->assign_exam_student_id).'" class="btn bg-label-success waves-effect waves-light btn-sm">Show Answer</a>';
                     } else {
                         if(($row->is_answer_sheet_upload == 'y')) {
                             $action = '<span class="badge bg-label-success">Uploaded</span>';
-                            //$action = $row->is_answer_sheet_upload.','.$row->is_process_image_to_pdf.','.$row->is_upload_one_pdf;
                         }
                         else
                         {
-                            if($row->student_start_time)
+                            if($row->exam_start_time && !$is_elps_expired)
                             {
-                            $action = '<a href="'.Route("answer_sheet.answersheet_view",$row->assign_exam_student_id).'" class="btn btn-primary waves-effect waves-light btn-sm">Click</a>';
+                                $action = '<a href="'.Route("answer_sheet.answersheet_view",$row->assign_exam_student_id).'" class="btn btn-primary waves-effect waves-light btn-sm">Click</a>';
+                            } elseif($is_elps_expired) {
+                                $action = '<span class="badge bg-label-danger">Expired</span>';
                             }
                         }
-                        
-                    }
+                    }   
                     return $action;
                 })
 
