@@ -31,7 +31,7 @@ class StudentViewSolutionOnboard extends Mailable
     public function build()
     {
         return $this->markdown($this->user['action']=='bulk' ? 'email.StudentViewSolutionOnboardBulk' : 'email.StudentViewSolutionOnboardSingle')
-        ->subject('Welcome to AIS')
+        ->subject('Welcome to Exam Management System')
         ->with('user',$this->user);
     }
 }

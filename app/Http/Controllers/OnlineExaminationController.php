@@ -93,6 +93,7 @@ class OnlineExaminationController extends Controller
 
   public function instruction(Request $request)
   {
+    $student_id = Auth::user()->id;
     $exam_session = Session::get('exam_session');
     $this->route_exam = $exam_session['route_exam'];
     if(empty($exam_session)) 
@@ -124,7 +125,7 @@ class OnlineExaminationController extends Controller
 										$join->on('elp.examination_lesson_plan_id','elps.examination_lesson_plan_id')
 										->where('elp.examination_id', $exam_id);
 									})
-    
+                  ->where('aes.student_id', $student_id)
                   ->where('adm_tran_examination.examination_id', $exam_session['examination_id'])
                   ->select(
                     'adm_tran_examination.examination_id',
@@ -167,14 +168,27 @@ class OnlineExaminationController extends Controller
                     'adm_tran_examination.created_by',
                     'adm_tran_examination.created_at',
                     'adm_tran_examination.updated_by',
-                    'adm_tran_examination.updated_at'
+                    'adm_tran_examination.updated_at',
+                    'aes.assign_exam_student_id'
                       )
     //->selectRaw("DB::raw(if('adm_tran_examination.start_time','adm_tran_examination.start_time', 'elps.start_time') as start_time)")
-    ->selectRaw("elps.start_time, elps.end_time as end_at, IFNULL(adm_tran_examination.duration, elps.duration) as duration")
-
+    ->selectRaw("elps.start_time, elps.end_time as end_at, elps.max_instruction_page_time, IFNULL(adm_tran_examination.duration, elps.duration) as duration")
     ->first();
     //dd($exam_session);
     $general_instruction = $exam_info->instruction;
+    $assign_exam_student_id = $exam_info->assign_exam_student_id;
+    $instruct_page_remaining_seconds = AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)->first()->instruct_page_remaining_seconds;
+    if(!is_null($instruct_page_remaining_seconds)) {
+      $max_instruction_page_time = $instruct_page_remaining_seconds;
+    } else {
+      $max_instruction_page_time = ($exam_info->max_instruction_page_time) ?  (int)$exam_info->max_instruction_page_time*60 : 300;
+      $update_data = array(
+        'instruct_page_remaining_seconds' => $max_instruction_page_time,
+        'updated_by' => $student_id
+      );
+      AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)->update($update_data);
+    }
+    $ins_duration = formatSecondsToMinutesSeconds($max_instruction_page_time);
     if($exam_session['exam_type']=='a') {
       $exam_config_details =  DB::table('adm_mst_examination_configuration_details as ecd')
                                   ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', 'ecd.examination_configuration_id')
@@ -184,9 +198,25 @@ class OnlineExaminationController extends Controller
                                     'ec.total_marks',
                                     'c.title'
                                   ]);
-      return view('front.assignment_instruction',compact('exam_session','exam_info','general_instruction','exam_config_details','exam_id'));
+      return view('front.assignment_instruction',compact('exam_session','exam_info','general_instruction','exam_config_details','exam_id','assign_exam_student_id'));
     } else {
-      return view('front.exam_instruction',compact('exam_session','exam_info','general_instruction','exam_id'));
+      return view('front.exam_instruction',compact('exam_session','exam_info','general_instruction','exam_id','assign_exam_student_id','ins_duration'));
+    }
+  }
+
+  public function instructionTimerSave(Request $request)
+  {
+    $student_id = Auth::user()->id;
+    $exam_session = Session::get('exam_session');
+    $examination_id = $exam_session['examination_id'];
+    $instruct_page_remaining_seconds = AssignExamStudentModel::where('examination_id', $examination_id)->where('student_id', $student_id)->first()->instruct_page_remaining_seconds;
+    $instruct_page_remaining_seconds = $instruct_page_remaining_seconds-INSTRUCT_PAGE_AJAX_INTERVAL;
+    if($instruct_page_remaining_seconds>=0) {
+      $update_data = array(
+        'instruct_page_remaining_seconds' => $instruct_page_remaining_seconds,
+        'updated_by' => $student_id
+      );
+      AssignExamStudentModel::where('examination_id', $examination_id)->where('student_id', $student_id)->update($update_data);
     }
   }
 
@@ -338,7 +368,7 @@ class OnlineExaminationController extends Controller
         $exam_config_details =  DB::table('adm_mst_examination_configuration')
                                   ->where('examination_configuration_id', '=', $exam_info->exam_configuration_id)
                                   ->first('total_marks');
-        return view('front.exam_paper_sectional_non_timed_ais',compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload','general_instruction','exam_config_details'));
+        return view('front.exam_paper_sectional_non_timed_ais',compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload','general_instruction','exam_config_details', 'exam_id', 'assign_exam_data_id'));
       }
       else
       {
@@ -354,7 +384,7 @@ class OnlineExaminationController extends Controller
         }
         $exam_session['duration'] = (int)$duration.':00';
         Session::put('exam_session',$exam_session);
-        return view('front.AIS_exam_paper_sectional_with_timed',compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload','general_instruction')); 
+        return view('front.AIS_exam_paper_sectional_with_timed',compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload','general_instruction', 'exam_id', 'assign_exam_data_id')); 
       }
     } else {
       $exam_info = ExaminationModel::find($exam_session['examination_id']);
@@ -368,7 +398,7 @@ class OnlineExaminationController extends Controller
                                   ]);
       //dd($exam_config_details);
       if($exam_session['exam_type'] == 'a') {
-        return view('front.assignment_paper_no_section_ais',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload','exam_info','general_instruction', 'exam_config_details'));
+        return view('front.assignment_paper_no_section_ais',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload','exam_info','general_instruction', 'exam_config_details','exam_id', 'assign_exam_data_id'));
       } else {
         return view('front.exam_paper_no_section_ais',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload','exam_info','general_instruction', 'exam_config_details', 'exam_id', 'assign_exam_data_id'));
       }
@@ -774,7 +804,8 @@ class OnlineExaminationController extends Controller
         }
         $data['publish_type'] = "i";
     } else {
-      $data['redirect_url'] = $this->route_exam;
+      // $data['redirect_url'] = $this->route_exam;
+      $data['redirect_url'] = route('myexams.show');
       $data['publish_type'] = "ba";
       $data['message'] = "Please come back once result is published by Admin!";
     }

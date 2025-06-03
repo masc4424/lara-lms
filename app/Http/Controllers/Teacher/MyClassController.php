@@ -907,10 +907,13 @@ class MyClassController extends Controller
     return response()->json(array('success' => true, 'html'=>$returnHTML) );        
   }
 
-  public function showMeeting(Request $request)
+  public function showMeeting()
   {
-      return view(view_teacher.'.myclass.zoom', [
-      ]);
+      $response = response()->view(view_teacher.'.myclass.zoom');
+      $response->headers->set('Cross-Origin-Embedder-Policy', 'require-corp');
+      $response->headers->set('Cross-Origin-Opener-Policy', 'same-origin');
+      
+      return $response;
   }
 
   public function clearZoomSession()
