@@ -14,6 +14,7 @@ $(function () {
         {data: 'marks', width: '10%'},
         {data: 'live_streaming', width: '10%', orderable: false, searchable: false},
         {data: 'photo_verification', width: '10%', orderable: false, searchable: false}, 
+        {data: 'apply_answersheet_upload', name: 'apply_answersheet_upload', width: '10%'},
         {data: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs  : [
@@ -58,6 +59,7 @@ $(function () {
     };
     loadDT(dt_ajax_table, config);
   });
+  
   $(document).on('click', '.escalate-btn', function(e) {
     e.preventDefault();
     
@@ -141,73 +143,184 @@ function resetButtonState(button, isEscalated) {
     }
 }
 
-$(document).on('click', '.change_photo_verification_status', function() {
-  var id = $(this).data('id'),
-      status = $(this).data('inverse-status'),
-      ajaxUpdateStatusUrl = $(this).data('action');
-      
-  if(id && status) {
-    $.ajax({
-      headers: {
-          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-      },
-      type: "post",
-      url: ajaxUpdateStatusUrl,
-      dataType: "json",
-      data: {id: id, status: status},
-      success: function(response) {
-          if(response.error) {
-            toastr.error(response.error);
-          } else { 
-              toastr.success(response.success);
-              if (typeof dt_ajax_table1 !== 'undefined' && typeof config1 !== 'undefined') {
-                loadDT(dt_ajax_table1, config1);
-              } else {
-                  location.reload();
+$(document).on('click', '.change_photo_verification_status', function(e) {
+  e.preventDefault();
+  
+  const button = $(this);
+  const id = button.data('id');
+  const status = button.data('inverse-status');
+  const ajaxUpdateStatusUrl = button.data('action');
+  
+  if (!id || !status) {
+      Swal.fire(
+          'Error!',
+          'Missing required data for status update',
+          'error'
+      );
+      return;
+  }
+  
+  const statusText = status === 'y' ? 'enable' : 'disable';
+  
+  Swal.fire({
+      title: 'Update Photo Verification Status',
+      text: `Are you sure you want to ${statusText} photo verification for this student?`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Yes, Update',
+      cancelButtonText: 'Cancel'
+  }).then((result) => {
+      if (result.isConfirmed) {
+          button.prop('disabled', true);
+          const originalHtml = button.html();
+          button.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Processing...');
+          
+          $.ajax({
+              headers: {
+                  'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+              },
+              type: "post",
+              url: ajaxUpdateStatusUrl,
+              dataType: "json",
+              data: {id: id, status: status},
+              success: function(response) {
+                  if (response.error) {
+                      Swal.fire(
+                          'Error!',
+                          response.error,
+                          'error'
+                      );
+                  } else {
+                      Swal.fire(
+                          'Success!',
+                          response.success,
+                          'success'
+                      ).then(() => {
+                          // Reload the DataTable to reflect updated status
+                          $(dt_ajax_table).DataTable().ajax.reload(null, false);
+                      });
+                  }
+              },
+              error: function(XMLHttpRequest, textStatus, errorThrown) {
+                  Swal.fire(
+                      'Error!',
+                      'Something went wrong! Please try again',
+                      'error'
+                  );
+              },
+              complete: function() {
+                  button.prop('disabled', false);
+                  button.html(originalHtml);
               }
-          }
-      },
-      error: function(XMLHttpRequest, textStatus, errorThrown) {
-        toastr.error("Something went wrong! Please try again");
+          });
       }
-    });
-  } else {
-      toastr.error("Missing required data for status update");
-  }   
+  });
 });
 
-$(document).on('click', '.change_live_streaming_status', function() {
-  var id = $(this).data('id'),
-      status = $(this).data('inverse-status'),
-      ajaxUpdateStatusUrl = $(this).data('action');
-      
-  if(id && status) {
-    $.ajax({
-      headers: {
-        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-      },
-      type: "post",
-      url: ajaxUpdateStatusUrl,
-      dataType: "json",
-      data: {id: id, status: status},
-      success: function(response) {
-          if(response.error) {
-            toastr.error(response.error);
-          } else { 
-              toastr.success(response.success);
-              if (typeof dt_ajax_table1 !== 'undefined' && typeof config1 !== 'undefined') {
-                loadDT(dt_ajax_table1, config1);
-              } else {
-                  location.reload();
+$(document).on('click', '.change_live_streaming_status', function(e) {
+  e.preventDefault();
+  
+  const button = $(this);
+  const id = button.data('id');
+  const status = button.data('inverse-status');
+  const ajaxUpdateStatusUrl = button.data('action');
+  
+  if (!id || !status) {
+      Swal.fire(
+          'Error!',
+          'Missing required data for status update',
+          'error'
+      );
+      return;
+  }
+  
+  const statusText = status === 'y' ? 'enable' : 'disable';
+  
+  Swal.fire({
+      title: 'Update Live Streaming Status',
+      text: `Are you sure you want to ${statusText} live streaming for this student?`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Yes, Update',
+      cancelButtonText: 'Cancel'
+  }).then((result) => {
+      if (result.isConfirmed) {
+          button.prop('disabled', true);
+          const originalHtml = button.html();
+          button.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Processing...');
+          
+          $.ajax({
+              headers: {
+                  'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+              },
+              type: "post",
+              url: ajaxUpdateStatusUrl,
+              dataType: "json",
+              data: {id: id, status: status},
+              success: function(response) {
+                  if (response.error) {
+                      Swal.fire(
+                          'Error!',
+                          response.error,
+                          'error'
+                      );
+                  } else {
+                      Swal.fire(
+                          'Success!',
+                          response.success,
+                          'success'
+                      ).then(() => {
+                          // Reload the DataTable to reflect updated status
+                          $(dt_ajax_table).DataTable().ajax.reload(null, false);
+                      });
+                  }
+              },
+              error: function(XMLHttpRequest, textStatus, errorThrown) {
+                  Swal.fire(
+                      'Error!',
+                      'Something went wrong! Please try again',
+                      'error'
+                  );
+              },
+              complete: function() {
+                  button.prop('disabled', false);
+                  button.html(originalHtml);
               }
-          }
-      },
-      error: function(XMLHttpRequest, textStatus, errorThrown) {
-        toastr.error("Something went wrong! Please try again");
+          });
       }
-    });
-  } else {
-      toastr.error("Missing required data for status update");
-  }   
+  });
 });
+
+    $(document).on('click', '.change-reupload-answersheet-approve-status', function() {
+        var id = $(this).data('id'),
+            status = $(this).data('inverse-status'),
+            ajaxUpdateStatusUrl = $(this).data('action');
+        if(id && status)
+        {
+        $.ajax({
+            headers: {
+            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            type:"post",
+            url: ajaxUpdateStatusUrl,
+            dataType : "json",
+            data: {id:id,status:status},
+            success:function(response){
+            if(response.error) {
+                toastr.error(response.error);
+            } else { 
+                toastr.success(response.success);
+                loadDT(dt_ajax_table, config);
+            }
+            },
+            error: function(XMLHttpRequest, textStatus, errorThrown) {
+            toastr.error("Something went wrong! Please try again");
+            }
+        });
+        }   
+    })
 });

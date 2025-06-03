@@ -1613,4 +1613,7 @@ return [
     'PhotoVerification' => 'Photo Verification',
     'is_live_streaming_required' => 'Live Streaming Required',
     'is_photo_verification_required' => 'Photo Verification Required',
+    'is_apply_for_reupload_answersheet' => 'Reupload Answersheet',
+    'ApplyReanswersheetUpload' => 'Apply for Re-answersheet Upload',
+    'ApproveReanswersheetUpload' => 'Re-answersheet Upload Approve',
 ];

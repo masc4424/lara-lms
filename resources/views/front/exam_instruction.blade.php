@@ -17,8 +17,8 @@
 						</div>
 					</div>
 					<div class="col-md-6 mt-2">
-						<div class="exam-information text-center text-uppercase">
-							<p><strong>{{$exam_info['name']}}</strong></p>
+						<div class="exam-information text-center">
+							<p><strong class="text-uppercase mr-3">{{$exam_info['name']}}</strong> <i class="fa fa-clock me-1"></i> <span id="ins_timer">{{$ins_duration}}</span></p>
 						</div>
 					</div>
 					<div class="col-md-3 mt-3 mt-md-0 text-md-right text-sm-center">
@@ -42,6 +42,7 @@
 				<div class="exam_instruction_container card-text">
 					@include('front.AIS_exam_instruction_popup', [$exam_session])
 				</div>
+				<div class="" id ="zoom_exam_div"></div>
 				<div class="exam-action-btn fixed-footer-button-group mt-3 bg-default">
 					<div class="row">
 						<div class="col-md-9 col-sm-12">
@@ -58,27 +59,31 @@
 			</div>
 		</div>
 	</div>
-	<div class="" id ="zoom_exam_div"></div>
 </section>
 
 <div class="clearfix"></div>
 <script>
 	var examId = @json($exam_id);
-var getExamMeetingDetails = "{{route('myexams.meet')}}",
-    zoomPage = "{{route('myexams.showProcMeeting')}}",
-    clearZoomSession = "{{route('myexams.clearsession')}}";
+	var examassignstudentId = @json($assign_exam_student_id);
+	var getExamMeetingDetails = "{{route('myexams.meet')}}",
+			zoomPage = "{{route('myexams.showProcMeeting')}}",
+			clearZoomSession = "{{route('myexams.clearsession')}}";
 </script>
 @include('theme.scripts')
 <script>
+var INSTRUCT_PAGE_AJAX_INTERVAL = '{{INSTRUCT_PAGE_AJAX_INTERVAL}}';
 $(document).ready(function() {
     // Auto-load Zoom meeting when page loads
     loadZoomMeeting();
-
+    startTimer();
     function loadZoomMeeting() {
         $.ajax({
             url: getExamMeetingDetails,
             type: "GET",
-            data: { examination_id: examId },
+            data: {
+								examination_id: examId,
+								assign_exam_student_id: examassignstudentId
+						},
             success: function(response) {
                 console.log("Meeting details stored in session");
                 
@@ -142,16 +147,6 @@ $(document).ready(function() {
             },
             error: function(error) {
                 console.log("Error loading meeting details:", error.responseJSON);
-                
-                // Show error message in the zoom container
-                $('#zoom_exam_div').html(
-                    '<div class="alert alert-warning text-center p-4">' +
-                    '<i class="fa fa-exclamation-triangle fa-2x mb-2"></i>' +
-                    '<p><strong>Unable to connect to proctoring session</strong></p>' +
-                    '<p>Please contact your administrator if this issue persists.</p>' +
-                    '<button class="btn btn-primary btn-sm" onclick="loadZoomMeeting()">Retry Connection</button>' +
-                    '</div>'
-                );
             }
         });
     }
@@ -160,6 +155,49 @@ $(document).ready(function() {
     window.loadZoomMeeting = loadZoomMeeting;
 });
 
+function startTimer() {
+  var fulltime = $('#ins_timer').html();
+  var timer = fulltime.split(':');
+  var minutes = parseInt(timer[0],10);
+  var seconds = parseInt(timer[1],10);
+  var remainingSeconds = (minutes * 60) + seconds;
+  var interval = setInterval(function() {
+    if (remainingSeconds <= 0) {
+      instrctionTimeSave();
+      $('#ins_timer').html("0:00");
+      clearInterval(interval);
+      $('.process-examination').submit();
+    }
+    if(remainingSeconds%INSTRUCT_PAGE_AJAX_INTERVAL==0) {
+      instrctionTimeSave();
+    }
+    $('#ins_timer').html(formatTime(remainingSeconds));
+    remainingSeconds--;
+  }, 1000);
+}
+
+function formatTime(totalSeconds) {
+  var minutes = Math.floor(totalSeconds/60);
+  var seconds = totalSeconds % 60;
+      seconds = (seconds<10) ? '0'+seconds : seconds;
+  return minutes+':'+seconds;
+}
+
+function instrctionTimeSave() {
+  $.ajax({
+    url: APP_URL+'/instrction-timer-save',
+    headers: {'X-CSRF-Token': $('meta[name="csrf-token"]').attr('content')},
+    type: 'POST',
+    success: function (data) {
+      
+    },
+    error: function(xhr) {// if error occured
+      if (xhr.status === 429) {
+        Swal.fire({title: 'Warning!',text: "Server has not responding. Please contact to your Administrator or try again later.",icon: 'warning',confirmButtonText: 'Ok',allowOutsideClick: false,allowEscapeKey: false});
+      }
+    },
+  })
+}
 // Handle form submission for starting exam
 $(document).on('submit', '.process-examination', function(e) {
     // Let the form submit normally - Zoom is already loaded

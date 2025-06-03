@@ -456,8 +456,8 @@ function enableStartExamButton() {
     if ($('#start-exam-btn').length === 0) {
         $('body').append(`
             <div class="position-fixed bottom-0 end-0 p-4" style="z-index: 1050;">
-                <button type="button" class="btn btn-success btn-lg shadow" id="start-exam-btn">
-                    <i class="fas fa-play me-2"></i>Start Examination
+                <button type="button" class="btn btn-primary" id="start-exam-btn">
+                    <i class="fas fa-play me-2"></i>Start Exam
                 </button>
             </div>
         `);
@@ -465,7 +465,7 @@ function enableStartExamButton() {
         $('#start-exam-btn').on('click', function() {
             if (isVerified) {
                 // Redirect to exam page or perform exam start action
-                window.location.href = '/admin/exam/start';
+                window.location.href = start_exam_url;
             } else {
                 alert('Please complete identity verification first.');
             }
