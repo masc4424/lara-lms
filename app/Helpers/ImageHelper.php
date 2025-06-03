@@ -475,14 +475,14 @@ class ImageHelper
         }
         
         // Delete the zip file from S3
-        Storage::disk('s3')->delete($tempZipPath);
+        // Storage::disk('s3')->delete($tempZipPath);
         
       } else {
         // Clean up on failure
         if (File::exists($tempLocalZipPath)) {
           File::delete($tempLocalZipPath);
         }
-        Storage::disk('s3')->delete($tempZipPath);
+        // Storage::disk('s3')->delete($tempZipPath);
         throw new \Exception("Failed to open the zip file.");
       }
   } else {
