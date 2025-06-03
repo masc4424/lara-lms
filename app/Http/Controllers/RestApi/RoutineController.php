@@ -176,7 +176,7 @@ class RoutineController extends BaseController
           $sectionErpIdStart++;
         }
         $customParamStart = 1;
-        for($i=47; $i<=51;$i++)
+        for($i=47; $i<=56;$i++)
         {
           $import_details[$key]['c'.$i] = (isset($value['param'.$customParamStart]) && $value['param'.$customParamStart] ? $value['param'.$customParamStart] : NULL);
           $customParamStart++;
