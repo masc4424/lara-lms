@@ -11,13 +11,17 @@
     <div class="form-check custom-option custom-option-icon">
       @if($media_type->special_case=='y')
         @if($media_type->code=='poll')
-        <a href="{{route('teacher.poll.create',[$id,$structure->course_structure_id])}}">
+          @if(permissionCheck(['teacher_course_content_poll_create','All Permission']))
+            <a href="{{route('teacher.poll.create',[$id,$structure->course_structure_id])}}">
+          @endif
         @elseif($media_type->code=='survey')
           @if(permissionCheck(['teacher_course_content_survey_create','All Permission']))
             <a href="{{route('teacher.survey.survey_create',[$id,$structure->course_structure_id])}}">
           @endif
         @else
-        <a href="{{route('teacher.course_contain_exam_setup.create',[$media_type->code,$id,$structure->course_structure_id])}}">
+          @if(permissionCheck(['teacher_course_content_quiz_or_assignment_create','All Permission']))
+            <a href="{{route('teacher.course_contain_exam_setup.create',[$media_type->code,$id,$structure->course_structure_id])}}">
+          @endif
         @endif
         <label class="form-check-label custom-option-content" data-action="{{route('teacher.course.content_data',[$id,$structure->course_structure_id])}}" 
             data-template-id="{{$structure->course_template_id}}" 

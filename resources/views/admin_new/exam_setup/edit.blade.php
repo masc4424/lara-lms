@@ -135,6 +135,28 @@
 							</div>
 						@endif
 
+						<div class="row">
+							<div class="col-sm-6">
+									<div class="form-group mb-3">
+											<label>{{ __('adminstaticword.is_live_streaming_required') }} <span class="text-danger">*</span> </label>
+											<select class="form-control select2" name="is_live_streaming_required" style="width: 100%;">
+													<option value="y" {{ (isset($per_info) && $per_info->is_live_streaming_required == 'y') ? 'selected' : '' }}>{{ __('adminstaticword.Yes') }}</option>
+													<option value="n" {{ (isset($per_info) && $per_info->is_live_streaming_required == 'n') ? 'selected' : '' }}>{{ __('adminstaticword.No') }}</option>
+											</select>
+									</div>
+							</div>
+
+							<div class="col-sm-6">
+									<div class="form-group mb-3">
+											<label>{{ __('adminstaticword.is_photo_verification_required') }} <span class="text-danger">*</span> </label>
+											<select class="form-control select2" name="is_photo_verification_required" style="width: 100%;">
+													<option value="y" {{ (isset($per_info) && $per_info->is_photo_verification_required == 'y') ? 'selected' : '' }}>{{ __('adminstaticword.Yes') }}</option>
+													<option value="n" {{ (isset($per_info) && $per_info->is_photo_verification_required == 'n') ? 'selected' : '' }}>{{ __('adminstaticword.No') }}</option>
+											</select>
+									</div>
+							</div>
+						</div>
+
 						<div class="row d-none">
 							<div class="col-md-6">
 								<div class="form-group mb-3">
@@ -155,6 +177,12 @@
 							<div class="form-group mb-3">
 								<label class="form-label" for="name">Full Marks<span class="text-danger">*</span></label>
 								<input type="text" name="total_marks" value="{{$per_info->total_marks}}" class="form-control" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" min="1" required>
+							</div>
+						</div>
+						<div class="col-md-12">
+							<div class="form-group mb-3">
+								<label class="form-label" for="mercy_misbehaviour">Mercy Misbehaviour</label>
+								<input type="number" name="mercy_misbehaviour" value="{{$per_info->mercy_misbehaviour}}" class="form-control" placeholder="" step="=2" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"  min="1">
 							</div>
 						</div>
 
@@ -262,11 +290,12 @@
 							<div class="col-md-6">
 								<div class="form-group mb-2 {{$per_info->exam_template_type == 'ns' ? 'd-none' : ''}}" id="number_of_section_container">
 									<label class="form-label" for="number_of_section">Number of Section <span class="text-danger">*</span></label>
-									<select id="number_of_section" name="number_of_section" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Configuration') }} {{ __('adminstaticword.Type') }}"  {{$edit_mode}}>
+									<select id="" name="" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Configuration') }} {{ __('adminstaticword.Type') }}"  {{$edit_mode}}>
 										@for ($i = 2; $i <= 12; $i++)
 										<option value="{{$i}}" {{$number_of_section == $i ? 'selected' : ''}}>{{$i}}</option>
 										@endfor
 									</select>
+									<input type="hidden"  id="number_of_section" name="number_of_section" value="{{$number_of_section}}">
 								</div>
 							</div>
 						</div>
@@ -288,8 +317,8 @@
 								<div class="form-group mb-2">
 									<label class="form-label" for="result_publish_type">{{ __('Result') }} {{ __('Type') }} <span class="text-danger">*</span></label>
 									<select id="result_publish_type" name="result_publish_type" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('Result') }} {{ __('Type') }}">
-									<option value="">Select {{ __('Result') }} {{ __('Type') }}</option>
-									<option value="i" {{$per_info->result_publish_type == "i" ? 'selected' : ''}}>{{ __('adminstaticword.Instance') }}</option>
+									<option value="">Select {{ __('Result') }} {{ __('Type') }}</option> 
+									{{-- <option value="i" {{$per_info->result_publish_type == "i" ? 'selected' : ''}}>{{ __('adminstaticword.Instance') }}</option> --}}
 									<option value="ba" {{$per_info->result_publish_type == "ba" ? 'selected' : ''}}>{{ __('adminstaticword.By') }} {{ __('adminstaticword.Admin') }}</option>
 									{{-- <option value="pd" {{$per_info->result_publish_type == "pd" ? 'selected' : ''}}>{{ __('adminstaticword.Fixed') }} {{ __('adminstaticword.Date') }}</option> !--}}
 									</select>

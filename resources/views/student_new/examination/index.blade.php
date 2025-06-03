@@ -152,17 +152,20 @@
 <!-- ====================== -->
 <div class="card">
   <div class="card-datatable table-responsive" data-ajax-url="{{route('myexams.show')}}" data-page="{{__('adminstaticword.Examination')}}">
-    <table class="datatables-ajax table">
+    <table class="datatables-ajax table nowrap">
       <thead>
         <tr>
           <th></th>
           <th>{{ __('adminstaticword.ExaminationName') }}</th>
+          <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+          <th>Send link for Answer sheet upload</th>
+          <th>Upload your Answer sheet</th>
+          <th>Request for reupload answersheet</th>
           <th>{{ __('adminstaticword.Status') }}</th>
           <th>{{ __('adminstaticword.category') }}</th>
           <th>{{ __('adminstaticword.Schedule') }}</th>
           <th>{{ __('adminstaticword.Duration') }}</th>
           <th>{{ __('adminstaticword.Total') }} {{ __('adminstaticword.Marks') }}</th>
-          <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>
     </table>
@@ -174,8 +177,12 @@
 <script>
 var page = "{{__('adminstaticword.Examination')}}",
     ajaxUrl = "{{route('myexams.show')}}",
-    ajaxUpdateStatusUrl = "{{route('course.change_status')}}";
+    ajaxUpdateStatusUrl = "{{route('course.change_status')}}",
+    getExamMeetingDetails = "{{route('myexams.meet')}}",
+    zoomPage = "{{route('myexams.showProcMeeting')}}",
+    clearZoomSession = "{{route('myexams.clearsession')}}";
+
 </script>
-<script src='{{asset(theme."assets/page/student/examination.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/student/examination.js")}}'></script>
 @endsection
 

@@ -51,6 +51,8 @@ $(document).on('click', '.item-edit', function() {
   $('#program_id' + row).closest('.form-group').addClass('select2-primary');
   $('#teacher_id' + row).closest('.form-group').addClass('select2-primary');
   $('#mentor' + row).closest('.form-group').addClass('select2-primary');
+
+  $(this).addClass('d-none');
 })
 
 function validateForm(id)

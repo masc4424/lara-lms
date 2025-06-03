@@ -196,7 +196,15 @@ $( document ).ready(function() {
       }
       eventCenter.innerHTML = '';
       if(eventToUpdate.extendedProps.location) {
-        eventCenter.innerHTML = '<hr style="opacity:0.5"><h6><i class="ti ti-map-pin me-1"></i> '+eventToUpdate.extendedProps.location+'</h6>';
+        if(eventToUpdate.extendedProps.routine_type != 'on')
+        {
+          eventCenter.innerHTML = '<hr style="opacity:0.5"><h6><i class="ti ti-map-pin me-1"></i> '+eventToUpdate.extendedProps.location+'</h6>';
+        }
+        else
+        {
+          eventCenter.innerHTML = '';
+        }
+        
       }
       eventInstructor.innerHTML = '';
       if(eventToUpdate.extendedProps.instructor_full_name) {

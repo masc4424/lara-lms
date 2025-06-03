@@ -856,6 +856,10 @@ Route::middleware(['ip_block'])->group(function () {
                     Route::any('/delete/{id}','ExamSetupController@delete')->name('exam_setup.delete');
                     
                     Route::any('/assign_student_exam/{id}','ExamSetupController@assignStudentExam')->name('exam_setup.assignStudentExam');
+                    Route::any('/assign_not_listed_students/{examination_id}','ExamSetupController@assignNotListedStudent')->name('exam_setup.assign_not_list_students');
+
+                    Route::post('/photo-verification-status', 'ExamSetupController@change_photo_verification_status')->name('exam_setup.change_photo_verification_status');
+                    Route::post('/live-streaming-status', 'ExamSetupController@change_live_streaming_status')->name('exam_setup.change_live_streaming_status');
 
                     //Route::any('/delete_assign_student_exam/{id}','ExamSetupController@DeleteAssignStudentExam')->name('exam_setup.deleteAssignStudentExam');
 
@@ -2268,3 +2272,19 @@ Route::prefix('exam-enrollment')->group(function () {
 });
 
 
+/*==== Start Answer Sheet Upload ===*/
+Route::prefix('answer_sheet')->group(function () {
+    Route::any('/answersheet_login/{exam_id}', 'AnswerSheetUploadController@answersheet_login')->name('answer_sheet.login');
+    Route::any('/answersheet_view/{assign_exam_student_id}','AnswerSheetUploadController@answersheet_view')->name('answer_sheet.answersheet_view');
+    Route::any('/getResultViewRow', 'AnswerSheetUploadController@getResultViewRow')->name('answer_sheet.answersheetGetResultViewRow');
+    Route::post('/answer-sheet-timer-save/{assign_exam_student_id}', 'AnswerSheetUploadController@answerSheetTimerSave')->name('answer_sheet.answerSheetTimerSave');
+
+
+    Route::any('/answersheet_final_view/{assign_exam_student_id}','AnswerSheetUploadController@answersheet_final_view')->name('answer_sheet.answersheet_final_view');
+
+    Route::any('/answersheet_final_submit','AnswerSheetUploadController@answersheet_final_submit')->name('answer_sheet.answersheet_final_submit');
+
+    Route::any('/process_image_to_pdf','AnswerSheetUploadController@process_image_to_pdf')->name('answer_sheet.process_image_to_pdf');
+
+});
+/*==== End Answer Sheet Upload ===*/
