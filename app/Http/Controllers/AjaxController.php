@@ -2487,7 +2487,8 @@ class AjaxController extends Controller
     {
         $scheduleId = $request->examination_schedule_id;
 
-        $courses = ExamScheduleDetailsModel::where('examination_schedule_id', $scheduleId)
+        // $courses = ExamScheduleDetailsModel::where('examination_schedule_id', $scheduleId)
+         $courses = ExamScheduleDetailsModel::where('adm_tran_examination_schedule_details.examination_schedule_id', $scheduleId)
             ->join('adm_tran_examination_schedule as es','es.examination_schedule_id','adm_tran_examination_schedule_details.examination_schedule_id') 
             ->join('courses', function($join){
              $join->on('courses.mst_courses_id','adm_tran_examination_schedule_details.mst_courses_id')
