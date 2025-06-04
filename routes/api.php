@@ -236,6 +236,12 @@ Route::prefix('arivoo-app')->group(function () {
       Route::get('get/{erp_id?}', 'RestApi\QuestionCategoryController@getQuestionCategory');
       Route::post('upsert', 'RestApi\QuestionCategoryController@upsertQuestionCategory');
     });
+
+		/* Partial Mark Rules*/
+    Route::prefix('partial_mark_rules')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\PartialMarkRulesController@getPartialMarkRules');
+      Route::post('upsert', 'RestApi\PartialMarkRulesController@upsertPartialMarkRules');
+    });
     
   });
 });
