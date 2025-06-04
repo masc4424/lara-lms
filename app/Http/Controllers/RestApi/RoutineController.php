@@ -477,8 +477,7 @@ class RoutineController extends BaseController
         } else {
         	$this->data['student_list'] = null;
         }
-
-
+        
         return $this->sendResponse($this->data, '', 'array');
       }
 
