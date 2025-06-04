@@ -242,6 +242,12 @@ Route::prefix('arivoo-app')->group(function () {
       Route::get('get/{erp_id?}', 'RestApi\PartialMarkRulesController@getPartialMarkRules');
       Route::post('upsert', 'RestApi\PartialMarkRulesController@upsertPartialMarkRules');
     });
+
+		/* Grading Scheme*/
+    Route::prefix('grading_scheme')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\GradingSchemeController@getGradingScheme');
+      Route::post('upsert', 'RestApi\GradingSchemeController@upsertGradingScheme');
+    });
     
   });
 });
