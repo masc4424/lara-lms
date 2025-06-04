@@ -11,25 +11,25 @@ use Illuminate\Support\Str;
 
 use App\Models\APIImportHeader;
 use App\Models\APIImportDetails;
-use App\ExaminationNameModel;
+use App\QuestionCategoriesModel;
 
 use DB;
 use Validator;
 use Carbon\Carbon;
 
-class ExaminationController extends BaseController
+class QuestionCategoryController extends BaseController
 {
 	protected $data;
 
-  public function getExaminations(Request $request, $erp_id=NULL)
+  public function getQuestionCategory(Request $request, $erp_id=NULL)
   {
     $lmsClientId = $this->getLmsClientId($request->header('x-api-key'));
     $lmsClientUserId = $this->getLmsUserId($request->header('x-api-key'));
     try {
       if($erp_id) {
-        $results = ExaminationNameModel::where('client_id',$lmsClientId)->where('erp_id',$erp_id)->first(['erp_id','name']);
+        $results = QuestionCategoriesModel::where('client_id',$lmsClientId)->where('erp_id',$erp_id)->first(['erp_id','name']);
       } else {
-        $results = ExaminationNameModel::where('client_id',$lmsClientId)->get(['erp_id','name']);
+        $results = QuestionCategoriesModel::where('client_id',$lmsClientId)->get(['erp_id','name']);
       }
       if($results) {
         return $this->sendResponse($results,'Record(s) fetched successfully', 'object');
@@ -42,7 +42,7 @@ class ExaminationController extends BaseController
     }
   }
 
-  public function upsertExaminations(Request $request)
+  public function upsertQuestionCategory(Request $request)
 	{
     $lmsClientId = $this->getLmsClientId($request->header('x-api-key'));
     $lmsClientUserId = $this->getLmsUserId($request->header('x-api-key'));
@@ -56,7 +56,7 @@ class ExaminationController extends BaseController
       }
       DB::beginTransaction();
       $header_data = [
-        "module_name" =>  "examination",
+        "module_name" =>  "question_categories",
         "status"      =>  1,
         "created_by"  => $lmsClientUserId,
         "client_id"   => $lmsClientId
@@ -96,7 +96,7 @@ class ExaminationController extends BaseController
             'client_id' => $lmsClientId,
             'erp_id'    => $val->c1,
           ];
-          $exists = ExaminationNameModel::where($match)->exists();
+          $exists = QuestionCategoriesModel::where($match)->exists();
           if ($exists) {
             // Perform update
             $update_data = [
@@ -104,7 +104,7 @@ class ExaminationController extends BaseController
               'updated_by'  => $lmsClientUserId
             ];
             //Update Records
-            ExaminationNameModel::updateExamTypeByErpId($update_data,$match);
+            QuestionCategoriesModel::updateQuestionCategoryByErpId($update_data,$match);
           } else {
             $insertData[] = [
               'name'        => $val->c2,
@@ -115,7 +115,7 @@ class ExaminationController extends BaseController
           }
         }
         //Insert Records
-        if($insertData) ExaminationNameModel::insertExamTypeByErpId($insertData);
+        if($insertData) QuestionCategoriesModel::insertQuestionCategoryByErpId($insertData);
       }
       //Response Set
       $response = APIImportDetails::responseSuccessFailure($transactionId);

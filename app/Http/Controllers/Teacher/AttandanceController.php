@@ -75,6 +75,7 @@ class AttandanceController extends Controller
           }
           if($is_insert)
           {
+            StudentAttendenceModel::syncAttendanceDataToUMS($routine_id);
             DB::commit();
             Session::flash('success', 'Attendance have been marked');
 

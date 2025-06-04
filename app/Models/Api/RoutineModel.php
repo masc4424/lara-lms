@@ -265,9 +265,7 @@ class RoutineModel extends Model
     public static function getClassStudents($routine_id)
     {
       return  DB::table('adm_tran_routine as r')
-
                 ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','r.routine_header_id')
-
                 ->join('adm_tran_course_student',function($join) use($routine_id) {
                   $join->on('r.course_id','adm_tran_course_student.course_id')
                       ->on('rhs.section_id','adm_tran_course_student.section_id')
@@ -294,6 +292,7 @@ class RoutineModel extends Model
                   'u.full_name',
                   'u.user_img',
                   'u.identification_number',
+                  'u.erp_id',
                   DB::raw("
                       CASE 
                           WHEN sa.attendence_type = '1' THEN 'Present'
