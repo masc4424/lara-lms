@@ -440,6 +440,9 @@ class StudentExaminationController extends Controller
                                 <ul class="dropdown-menu">
                                     <li><a class="dropdown-item" href="' . Route("studeanswer_sheet.answersheet_paper", $row->assign_exam_student_id) . '">
                                         <i class="fas fa-file-alt me-2"></i>View Answer Sheet
+                                    </a></li>
+                                    <li><a class="dropdown-item" href="' . route('myexams.view_exam_paper', $row->assign_exam_student_id) . '">
+                                        <i class="fas fa-question-circle me-2"></i>View Question Paper
                                     </a></li>';
                             
                             // Add reupload option ONLY if exam is not expired/over
@@ -503,13 +506,20 @@ class StudentExaminationController extends Controller
                         </button>';
                     }
                     else if ($is_expired) {
-                        $action = '<button class="btn btn-danger waves-effect waves-light btn-sm" disabled>
-                            Expired
-                        </button>';
+                        $action = '<div class="dropdown">
+                            <button class="btn btn-sm" type="button" data-bs-toggle="dropdown" style="border: none; background: none; padding: 5px;">
+                                <i class="fas fa-ellipsis-v"></i>
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="' . route('myexams.view_exam_paper', $row->assign_exam_student_id) . '">
+                                    <i class="fas fa-question-circle me-2"></i>View Question Paper
+                                </a></li>
+                            </ul>
+                        </div>';
                     }
                     else if ($row->exam_scheduled_status == 'upcoming') {
-                        $action = '<button class="btn btn-info waves-effect waves-light btn-sm" disabled>
-                            Upcoming
+                        $action = '<button class="btn btn-primary waves-effect waves-light btn-sm" disabled>
+                            Start
                         </button>';
                     }
 

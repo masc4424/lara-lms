@@ -24,9 +24,10 @@ $(function () {
             return (data) ? data : '-'
           }
         },
+       
         { 
-          targets: [2, 3], 
-          orderable:  false,
+        targets: [2, 3], 
+        orderable:  false,
         }
       ],
       order: [],
@@ -59,80 +60,6 @@ $(function () {
     };
     loadDT(dt_ajax_table, config);
   });
-  
-//   $(document).on('click', '.escalate-btn', function(e) {
-//     e.preventDefault();
-    
-//     const button = $(this);
-//     const studentId = button.data('student-id');
-//     const studentName = button.data('student-name');
-//     const isEscalated = button.data('is-escalated') || 'n';
-    
-//     let title, text, confirmButtonText;
-    
-//     if (isEscalated === 'y') {
-//         title = 'De-escalate Student';
-//         text = `Are you sure you want to de-escalate ${studentName} from runtime exam?`;
-//         confirmButtonText = 'Yes';
-//     } else {
-//         title = 'Escalate Student';
-//         text = `Escalating ${studentName} from runtime exam. Are you sure?`;
-//         confirmButtonText = 'Yes';
-//     }
-
-//     Swal.fire({
-//         title: title,
-//         text: text,
-//         icon: 'warning',
-//         showCancelButton: true,
-//         confirmButtonColor: '#3085d6',
-//         cancelButtonColor: '#d33',
-//         confirmButtonText: confirmButtonText,
-//         cancelButtonText: 'No'
-//     }).then((result) => {
-//         if (result.isConfirmed) {
-//             button.prop('disabled', true);
-//             button.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Processing...');
-            
-//             $.ajax({
-//                 url: updateEscalationUrl, 
-//                 method: 'POST',
-//                 data: {
-//                     assign_exam_student_id: studentId,
-//                     is_excalate: isEscalated === 'y' ? 'n' : 'y',
-//                     _token: $('meta[name="csrf-token"]').attr('content')
-//                 },
-//                 success: function(response) {
-//                     if (response.success) {
-//                         Swal.fire(
-//                             'Success!',
-//                             response.message,
-//                             'success'
-//                         ).then(() => {
-//                             $(dt_ajax_table).DataTable().ajax.reload(null, false);
-//                         });
-//                     } else {
-//                         Swal.fire(
-//                             'Error!',
-//                             response.message || 'Something went wrong!',
-//                             'error'
-//                         );
-//                         // Reset button state
-//                         resetButtonState(button, isEscalated);
-//                     }
-//                 },
-//                 error: function(xhr, status, error) {
-//                     Swal.fire(
-//                         'Error!',
-//                         'Failed to update escalation status. Please try again.',
-//                         'error'
-//                     );
-//                     resetButtonState(button, isEscalated);
-//                 }
-//             });
-//         }
-//     });
-// });
 
 function resetButtonState(button, isEscalated) {
     button.prop('disabled', false);
@@ -142,82 +69,6 @@ function resetButtonState(button, isEscalated) {
         button.html('Escalate');
     }
 }
-
-// $(document).on('click', '.change_photo_verification_status', function(e) {
-//   e.preventDefault();
-  
-//   const button = $(this);
-//   const id = button.data('id');
-//   const status = button.data('inverse-status');
-//   const ajaxUpdateStatusUrl = button.data('action');
-  
-//   if (!id || !status) {
-//       Swal.fire(
-//           'Error!',
-//           'Missing required data for status update',
-//           'error'
-//       );
-//       return;
-//   }
-  
-//   const statusText = status === 'y' ? 'enable' : 'disable';
-  
-//   Swal.fire({
-//       title: 'Update Photo Verification Status',
-//       text: `Are you sure you want to ${statusText} photo verification for this student?`,
-//       icon: 'warning',
-//       showCancelButton: true,
-//       confirmButtonColor: '#3085d6',
-//       cancelButtonColor: '#d33',
-//       confirmButtonText: 'Yes, Update',
-//       cancelButtonText: 'Cancel'
-//   }).then((result) => {
-//       if (result.isConfirmed) {
-//           button.prop('disabled', true);
-//           const originalHtml = button.html();
-//           button.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Processing...');
-          
-//           $.ajax({
-//               headers: {
-//                   'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-//               },
-//               type: "post",
-//               url: ajaxUpdateStatusUrl,
-//               dataType: "json",
-//               data: {id: id, status: status},
-//               success: function(response) {
-//                   if (response.error) {
-//                       Swal.fire(
-//                           'Error!',
-//                           response.error,
-//                           'error'
-//                       );
-//                   } else {
-//                       Swal.fire(
-//                           'Success!',
-//                           response.success,
-//                           'success'
-//                       ).then(() => {
-//                           // Reload the DataTable to reflect updated status
-//                           $(dt_ajax_table).DataTable().ajax.reload(null, false);
-//                       });
-//                   }
-//               },
-//               error: function(XMLHttpRequest, textStatus, errorThrown) {
-//                   Swal.fire(
-//                       'Error!',
-//                       'Something went wrong! Please try again',
-//                       'error'
-//                   );
-//               },
-//               complete: function() {
-//                   button.prop('disabled', false);
-//                   button.html(originalHtml);
-//               }
-//           });
-//       }
-//   });
-// });
 
 
 $(document).on('change', '.change_photo_verification_status', function(e) {
