@@ -164,9 +164,7 @@ class RoutineModel extends Model
       {
         $classes =  DB::table('adm_tran_routine as routine')
                       ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
-
                       ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','routine_head.routine_header_id')
-
                       ->join('users as u', 'u.id', 'routine_head.user_id')
                       ->join('courses','courses.id','routine.course_id')
                       ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
@@ -180,7 +178,7 @@ class RoutineModel extends Model
                       ->join('adm_trn_term as t','t.term_id','courses.term_id')
                       ->join('adm_mst_section as section', function($join) { // Updated (AMIT)
                         $join->on('section.section_id','rhs.section_id');
-                        //$join->on('cu.section_id', 'section.section_id');
+                        //$join->on('cu.section_id', 'rhs.section_id');
                       })
                       ->leftJoin('adm_tran_venue as venue','routine.location','venue.venue_id')
                       ->leftJoin('adm_trn_student_attendence as sa',function($join){
@@ -239,8 +237,8 @@ class RoutineModel extends Model
                         up.name as programName,
                         courses.id as courseId,
                         courses.title as courseName,
-                        section.section_id as sectionId,
-                        section.name as sectionName,
+                        GROUP_CONCAT(DISTINCT section.section_id ORDER BY section.section_id SEPARATOR ',') as sectionId,
+                        GROUP_CONCAT(DISTINCT section.name ORDER BY section.name SEPARATOR ', ') as sectionName,
                         FLOOR((TIME_TO_SEC(routine.end_time) - TIME_TO_SEC(routine.start_time))/60) as duration,
                         venue.name as location,
                         IF(routine.class_joining_link,routine.class_joining_link,'') as join_link, 
