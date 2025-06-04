@@ -225,16 +225,34 @@ Route::prefix('arivoo-app')->group(function () {
       Route::post('upsert', 'RestApi\ExamTypeController@upsertExamtype');
     });
 
-		/*Exam Type*/
+		/*Question Difficulty*/
     Route::prefix('question-difficulty')->group(function () {
       Route::get('get/{erp_id?}', 'RestApi\QuestionDifficultyController@getQuestionDifficulty');
       Route::post('upsert', 'RestApi\QuestionDifficultyController@upsertQuestionDifficulty');
     });
 
-		/*Examination*/
-    Route::prefix('examinations')->group(function () {
-      Route::get('get/{erp_id?}', 'RestApi\ExaminationController@getExaminations');
-      Route::post('upsert', 'RestApi\ExaminationController@upsertExaminations');
+		/*Question Category*/
+    Route::prefix('question_categories')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\QuestionCategoryController@getQuestionCategory');
+      Route::post('upsert', 'RestApi\QuestionCategoryController@upsertQuestionCategory');
+    });
+
+		/* Partial Mark Rules*/
+    Route::prefix('partial_mark_rules')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\PartialMarkRulesController@getPartialMarkRules');
+      Route::post('upsert', 'RestApi\PartialMarkRulesController@upsertPartialMarkRules');
+    });
+
+		/* Grading Scheme*/
+    Route::prefix('grading_scheme')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\GradingSchemeController@getGradingScheme');
+      Route::post('upsert', 'RestApi\GradingSchemeController@upsertGradingScheme');
+    });
+
+		/* Degree Type*/
+    Route::prefix('degree_type')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\DegreeTypeController@getDegreeType');
+      Route::post('upsert', 'RestApi\DegreeTypeController@upsertDegreeType');
     });
     
   });
