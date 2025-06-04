@@ -213,7 +213,7 @@ class ExaminationContoller extends Controller
 
             $btn = '<a href="'.route('teacher.checkIndividualPaper',['e',$row->examination_id, $row->examination_lesson_plan_schedule_id]).'">
 
-            <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Check Now</button>
+            <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Details</button>
 
             </a>';
             if($row->is_live_streaming_required == 'y') {
@@ -231,7 +231,7 @@ class ExaminationContoller extends Controller
 
             $btn .= '<a href="'.route('teacher.checkIndividualPaper',['e',$row->examination_id,$row->examination_lesson_plan_schedule_id]).'">
 
-            <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Check Now</button>
+            <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Details</button>
 
             </a>';
             if($row->is_live_streaming_required == 'y') {
