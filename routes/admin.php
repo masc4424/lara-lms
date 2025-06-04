@@ -2287,4 +2287,11 @@ Route::prefix('answer_sheet')->group(function () {
     Route::any('/process_image_to_pdf','AnswerSheetUploadController@process_image_to_pdf')->name('answer_sheet.process_image_to_pdf');
 
 });
+
+Route::prefix('live-exam')->group(function (){
+    Route::any('/today', 'LiveExamController@today')->name('live_exam.today');
+    Route::any('/upcoming', 'LiveExamController@upcoming')->name('live_exam.upcoming');
+    Route::any('/expired', 'LiveExamController@expired')->name('live_exam.expired');
+    Route::any('/attendence_exam/{examination_id}', 'LiveExamController@attendence_exam')->name('live_exam.attendence_exam');
+});
 /*==== End Answer Sheet Upload ===*/
