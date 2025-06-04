@@ -45,6 +45,247 @@ class StudentExaminationController extends Controller
      * 
      * @return array                                                                                        
      */
+    // public function index(Request $request)
+    // {
+    //     $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
+    //     $exams = DB::table('adm_tran_examination as e')
+    //     ->join('adm_mst_examination_configuration_details as ed','ed.examination_configuration_id','e.exam_configuration_id')
+    //     ->join('adm_tran_assign_exam_student as aes','aes.examination_id','e.examination_id')
+    //     ->join('users as u','aes.student_id','u.id')
+    //     //->where('ed.course_id', $id)
+    //     ->where('e.client_id', Auth::User()->client_id)
+    //     ->where('e.is_active', 'y');
+    //     if(Auth::User()->user_type == 's')
+    //     {
+    //         $exams =  $exams->where('aes.student_id', $userId);
+    //     } 
+    //     $data['exams'] =  $exams->pluck('e.name','e.examination_id','aes.assign_exam_student_id')->all();
+    //     // if(Auth::user()->role != '2') {
+    //     //     return redirect()->route('exam_setup');
+    //     // }
+        
+    //     // return view(view_student.'.examination.index', compact('current_datetime','student_exams'));
+    //     //dd($data['exams']);
+
+    //     if ($request->ajax()) 
+    //     {            
+    //         $student_id = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
+    //         $current_datetime = strtotime(date('Y-m-d H:i:s')); $search_param = array();
+    //         if(isset($request->examination_id) && !empty($request->examination_id)) {
+    //             $search_param['examination_id'] = $request->examination_id;
+    //         } 
+    //         if(isset($request->exam_type) && !empty($request->exam_type)) {
+    //             $search_param['exam_type'] = $request->exam_type;
+    //         } 
+    //         if(isset($request->exam_status) && !empty($request->exam_status)) {
+    //             $search_param['exam_status'] = $request->exam_status;
+    //         }
+    //         if(isset($request->university_program_id) && !empty($request->university_program_id)) {
+    //             $search_param['university_program_id'] = $request->university_program_id;
+    //         }
+    //         if(isset($request->program_id) && !empty($request->program_id)) {
+    //             $search_param['program_id'] = $request->program_id;
+    //         }
+    //         if(isset($request->course_id) && !empty($request->course_id)) {
+    //             $search_param['course_id'] = $request->course_id;
+    //         }      
+    //         $student_exams = StudentExaminationModel::get_student_examination($student_id,$search_param,'e');
+            
+    //         // dd($student_exams);
+
+    //         return DataTables::of($student_exams)
+    //             ->addIndexColumn()
+
+    //             ->addColumn('exam_type', function($row){
+    //                 $exam_type = 'N/A';
+    //                 if($row->exam_type == 'e'){
+    //                     $exam_type = 'Examination';
+    //                 } else if($row->exam_type == 'q'){
+    //                     $exam_type = 'Quiz';
+    //                 } else if($row->exam_type == 'a'){
+    //                     $exam_type = 'Assignment';
+    //                 }
+                    
+
+    //                 return $exam_type;
+    //             })
+    //             ->addColumn('schedule', function($row){
+    //                 if (empty($row->start_time) || empty($row->end_at)) {
+    //                     return '<span style="font-size: 13px;">Not Scheduled Yet</span>';
+    //                 }
+    //                 $schedule = '<span style="font-size: 13px;">'.date('d M Y h:iA', strtotime($row->start_time)) ."<br>". date('d M Y h:iA', strtotime($row->end_at)).'</span>';                    
+
+    //                 return $schedule;
+    //             })
+    //             // ->addColumn('duration', function($row){               
+    //             //     $duration = number_format($row->duration).' Min';
+    //             //     return $duration;
+    //             // })
+    //             ->addColumn('duration', function($row){               
+    //                 $minutes = (int) $row->duration;
+                
+    //                 if ($minutes >= 60) {
+    //                     $hours = floor($minutes / 60);
+    //                     $remainingMinutes = $minutes % 60;
+    //                     $duration = $hours . ' hr';
+    //                     if ($remainingMinutes > 0) {
+    //                         $duration .= ' ' . $remainingMinutes . ' min';
+    //                     }
+    //                 } else {
+    //                     $duration = $minutes . ' min';
+    //                 }
+                
+    //                 return $duration;
+    //             })
+    //             ->addColumn('total_marks', function($row){               
+    //                 $total_marks = number_format($row->total_marks);
+    //                 return $total_marks;
+    //             })
+    //             ->addColumn('answer_upload_send_link', function($row){               
+    //                 $action = '';
+    //                 $current_time = now();
+    //                 $is_elps_expired = $current_time > $row->end_at;
+    //                 if($row->is_answer_sheet_upload == 'y') {
+    //                     $action = '<span class="badge bg-label-success">Uploaded</span>';
+    //                 } else {
+    //                     if($row->exam_start_time && !$is_elps_expired)
+    //                     {
+    //                         $action = '<a href="javascript:void(0)" data-action="'.Route("myexams.send_link_to_student",["exam_id" => $row->examination_id]).'")" class="btn btn-primary waves-effect waves-light btn-sm send_link_to_student">Send Link</a>';
+    //                     } elseif($is_elps_expired) {
+    //                         $action = '<span class="badge bg-label-danger">Expired</span>';
+    //                     }
+    //                 }
+
+    //                 return $action;
+    //             })
+
+    //             ->addColumn('answer_upload_send_link_desktup', function($row){               
+    //                 $action = '';
+    //                 $current_time = now();
+    //                 $is_elps_expired =  $current_time > $row->end_at;
+    //                 if(($row->is_answer_sheet_upload == 'y') && ($row->is_process_image_to_pdf == 'y' || $row->is_upload_one_pdf == 'y')) {
+    //                     $action = '<a href="'.Route("studeanswer_sheet.answersheet_paper",$row->assign_exam_student_id).'" class="btn bg-label-success waves-effect waves-light btn-sm">Show Answer</a>';
+    //                 } else {
+    //                     if(($row->is_answer_sheet_upload == 'y')) {
+    //                         $action = '<span class="badge bg-label-success">Uploaded</span>';
+    //                     }
+    //                     else
+    //                     {
+    //                         if($row->exam_start_time && !$is_elps_expired)
+    //                         {
+    //                             $action = '<a href="'.Route("answer_sheet.answersheet_view",$row->assign_exam_student_id).'" class="btn btn-primary waves-effect waves-light btn-sm">Click</a>';
+    //                         } elseif($is_elps_expired) {
+    //                             $action = '<span class="badge bg-label-danger">Expired</span>';
+    //                         }
+    //                     }
+    //                 }   
+    //                 return $action;
+    //             })
+
+    //             ->addColumn('reupload_answersheet', function($row) {
+    //                 if ($row->is_answer_sheet_upload == 'y' && $row->is_apply_for_reupload_answersheet == 'n') {
+    //                     $action = '<a href="javascript:;" 
+    //                                     data-id="' . $row->assign_exam_student_id . '" 
+    //                                     data-inverse-status="y" 
+    //                                     data-action="' . route("answer_sheet.reupload_answersheet", $row->assign_exam_student_id) . '" 
+    //                                     class="btn btn-primary waves-effect waves-light btn-sm change-reupload-answersheet-status">Apply</a>';
+    //                 } else {
+    //                     $action = '-';
+    //                 }
+    //                 return $action;
+    //             })
+
+    //             ->addColumn('action', function($row){
+    //                 $action = 'N/A';
+    //                 // if($row->exam_scheduled_status == 'yet_to_start'){
+    //                 //     $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-0 "><button type="submit" id = "zoom_proc_exam" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm" data-examination-id="'.$row->examination_id.'">Start Exam</button></div></form>';
+    //                 // }
+    //                 // if($row->exam_scheduled_status == 'yet_to_start'){
+    //                 //     // Modified to redirect to examAuth with examination_id
+    //                 //     $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.examAuth").'">'.csrf_field().'
+    //                 //         <input type="hidden" name="examination_id" value="'.$row->examination_id.'">
+    //                 //         <input type="hidden" name="assign_exam_student_id" value="'.$row->assign_exam_student_id.'">
+    //                 //         <input type="hidden" name="exam_name" value="'.$row->name.'">
+    //                 //         <div class="text-right mt-0 ">
+    //                 //             <button type="submit" id="zoom_proc_exam" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm" data-exam-student-id="'.$row->assign_exam_student_id.'" data-examination-id="'.$row->examination_id.'">Start Exam</button>
+    //                 //         </div>
+    //                 //     </form>';
+    //                 // }
+    //                 if ($row->exam_scheduled_status == 'yet_to_start') {
+    //                     if ($row->is_photo_verification_required == 'n') {
+    //                         // If photo verification is not required, use the original preprocessing action
+    //                         $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="' . Route("myexams.preprocessing", ["slug" => str_slug($row->name), "id" => $row->examination_id]) . '">' . csrf_field() . '
+    //                             <div class="text-right mt-0 ">
+    //                                 <button type="submit" id="zoom_proc_exam" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm" data-examination-id="' . $row->examination_id . '">Start Exam</button>
+    //                             </div>
+    //                         </form>';
+    //                     } else {
+    //                         // If photo verification is required, use the examAuth action
+    //                         $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="' . Route("myexams.examAuth") . '">' . csrf_field() . '
+    //                             <input type="hidden" name="examination_id" value="' . $row->examination_id . '">
+    //                             <input type="hidden" name="assign_exam_student_id" value="' . $row->assign_exam_student_id . '">
+    //                             <input type="hidden" name="exam_name" value="' . $row->name . '">
+    //                             <div class="text-right mt-0 ">
+    //                                 <button type="submit" id="zoom_proc_exam" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm" data-exam-student-id="' . $row->assign_exam_student_id . '" data-examination-id="' . $row->examination_id . '">Start Exam</button>
+    //                             </div>
+    //                         </form>';
+    //                     }
+    //                 }
+    //                 else if ($row->is_excalate == 'y'){
+    //                     $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="">'.csrf_field().'<div class="text-right mt-0 "><button name="processed_examination" class="badge bg-label-danger">Escalated</button></div></form>';
+    //                 }
+    //                 else if($row->exam_scheduled_status == 'resume_exam'){
+    //                     $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-0 "><button type="submit" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm">Resume Exam</button></div></form>';
+    //                 }
+    //                 else if($row->exam_scheduled_status == 'expired'){
+    //                     $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="#")">'.csrf_field().'<div class="text-right mt-0 "><button type="button" name="processed_examination" class="btn btn-danger waves-effect waves-light btn-sm">Not Attempted</button></div></form>';
+    //                 }
+    //                 else if($row->exam_scheduled_status == 'upcoming'){
+    //                     $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="#")">'.csrf_field().'<div class="text-right mt-0 "><button type="button" name="processed_examination" class="btn btn-info waves-effect waves-light btn-sm">Upcoming</button></div></form>';
+    //                 }
+    //                 else if($row->exam_scheduled_status == 'completed'){
+    //                     if($row->result_publish_type == 'i' || $row->result_process_status == 'c'){
+    //                         if($row->exam_review_by_student=='y')
+    //                         {
+
+    //                             $action = '<div class="text-right mt-0 d-flex gap-2">
+    //                             <a href="'.route("myexams.result", $row->assign_exam_student_id).'" class="btn btn-primary waves-effect waves-light btn-sm me-auto" title="Show Result"><i class="fa fa-id-card-o"></i> Show Result</a>
+    //                             <a id="view-exam-paper" href="'.route('myexams.view_exam_paper', $row->assign_exam_student_id).'" class="btn btn-primary waves-effect waves-light btn-sm" title="View Exam Paper">View Exam Paper</a>
+    //                         </div>';
+
+    //                         }
+    //                         else
+    //                         {
+
+    //                             $action = '<div class="text-right mt-0 ">
+    //                             <a href="'.route("myexams.result",$row->assign_exam_student_id).'" class="btn btn-primary waves-effect waves-light btn-sm" title="Show Result"><i class="fa fa-id-card-o"></i> Show Result</a>
+    //                         </div>';
+
+    //                         }
+                            
+    //                     } else {
+    //                         $action = '<div class="text-right mt-0 ">
+    //                             <button type="button" class="btn btn-warning waves-effect waves-light btn-sm">Not yet published</button>
+    //                         </div>';
+    //                     }
+    //                 } else {
+    //                         $action = '<form class="pre-process-examination" name="pre_process_examination" method="post"" action="'.Route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-0 "><button type="submit" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm">Start Exam</button></div></form>';
+    //                 }
+
+    //                 return $action;
+    //             })
+
+                
+    //             ->rawColumns(['action','exam_type','schedule','answer_upload_send_link','answer_upload_send_link_desktup', 'reupload_answersheet'])
+    //             ->make(true);
+    //     } else {
+    //         $program_id = isset($request->program_id) ? $request->program_id : NULL;
+    //         $programs = ProgramModel::getStudentPrograms();
+    //         $university_program = UniversityProgramModel::getClientProgram();
+    //         return view(view_student.'.examination.index',compact('programs','program_id','university_program'));
+    //     }
+    // }
+
     public function index(Request $request)
     {
         $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
@@ -52,25 +293,22 @@ class StudentExaminationController extends Controller
         ->join('adm_mst_examination_configuration_details as ed','ed.examination_configuration_id','e.exam_configuration_id')
         ->join('adm_tran_assign_exam_student as aes','aes.examination_id','e.examination_id')
         ->join('users as u','aes.student_id','u.id')
-        //->where('ed.course_id', $id)
         ->where('e.client_id', Auth::User()->client_id)
         ->where('e.is_active', 'y');
+        
         if(Auth::User()->user_type == 's')
         {
-            $exams =  $exams->where('aes.student_id', $userId);
+            $exams = $exams->where('aes.student_id', $userId);
         } 
-        $data['exams'] =  $exams->pluck('e.name','e.examination_id','aes.assign_exam_student_id')->all();
-        // if(Auth::user()->role != '2') {
-        //     return redirect()->route('exam_setup');
-        // }
         
-        // return view(view_student.'.examination.index', compact('current_datetime','student_exams'));
-        //dd($data['exams']);
+        $data['exams'] = $exams->pluck('e.name','e.examination_id','aes.assign_exam_student_id')->all();
 
         if ($request->ajax()) 
         {            
             $student_id = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
-            $current_datetime = strtotime(date('Y-m-d H:i:s')); $search_param = array();
+            $current_datetime = strtotime(date('Y-m-d H:i:s')); 
+            $search_param = array();
+            
             if(isset($request->examination_id) && !empty($request->examination_id)) {
                 $search_param['examination_id'] = $request->examination_id;
             } 
@@ -89,194 +327,205 @@ class StudentExaminationController extends Controller
             if(isset($request->course_id) && !empty($request->course_id)) {
                 $search_param['course_id'] = $request->course_id;
             }      
-            $student_exams = StudentExaminationModel::get_student_examination($student_id,$search_param,'e');
             
-            // dd($student_exams);
+            $student_exams = StudentExaminationModel::get_student_examination($student_id,$search_param,'e');
 
             return DataTables::of($student_exams)
                 ->addIndexColumn()
-
+                ->addColumn('exam_name', function($row){
+                    // Get the actual exam name from adm_tran_examination table
+                    $examName = $row->exam_name ?? $row->name ?? 'N/A';
+                    $truncatedString = strlen($examName) > 50 ? substr($examName, 0, 20) . '...' : $examName;
+                    return '<span title="' . $examName . '">' . $truncatedString . '</span>';
+                })
                 ->addColumn('exam_type', function($row){
                     $exam_type = 'N/A';
                     if($row->exam_type == 'e'){
-                        $exam_type = 'Examination';
+                        $exam_type = '<span>Examination</span>';
                     } else if($row->exam_type == 'q'){
-                        $exam_type = 'Quiz';
+                        $exam_type = '<span>Quiz</span>';
                     } else if($row->exam_type == 'a'){
-                        $exam_type = 'Assignment';
+                        $exam_type = '<span>Assignment</span>';
                     }
-                    
-
                     return $exam_type;
                 })
                 ->addColumn('schedule', function($row){
                     if (empty($row->start_time) || empty($row->end_at)) {
-                        return '<span style="font-size: 13px;">Not Scheduled Yet</span>';
+                        return '<span style="font-size: 13px;" class="text-muted">Not Scheduled</span>';
                     }
-                    $schedule = '<span style="font-size: 13px;">'.date('d M Y h:iA', strtotime($row->start_time)) ."<br>". date('d M Y h:iA', strtotime($row->end_at)).'</span>';                    
-
+                    $schedule = '<div style="font-size: 13px;">
+                        '.date('d M Y h:iA', strtotime($row->start_time)) ."<br>
+                        ". date('d M Y h:iA', strtotime($row->end_at)).'
+                    </div>';                    
                     return $schedule;
                 })
-                // ->addColumn('duration', function($row){               
-                //     $duration = number_format($row->duration).' Min';
-                //     return $duration;
-                // })
-                ->addColumn('duration', function($row){               
-                    $minutes = (int) $row->duration;
-                
-                    if ($minutes >= 60) {
-                        $hours = floor($minutes / 60);
-                        $remainingMinutes = $minutes % 60;
-                        $duration = $hours . ' hr';
-                        if ($remainingMinutes > 0) {
-                            $duration .= ' ' . $remainingMinutes . ' min';
-                        }
-                    } else {
-                        $duration = $minutes . ' min';
-                    }
-                
-                    return $duration;
-                })
                 ->addColumn('total_marks', function($row){               
-                    $total_marks = number_format($row->total_marks);
-                    return $total_marks;
+                    return '<span>' . number_format($row->total_marks) . ' Marks</span>';
                 })
-                ->addColumn('answer_upload_send_link', function($row){               
-                    $action = '';
+                ->addColumn('student_status', function($row){
                     $current_time = now();
-                    $is_elps_expired = $current_time > $row->end_at;
-                    if($row->is_answer_sheet_upload == 'y') {
-                        $action = '<span class="badge bg-label-success">Uploaded</span>';
-                    } else {
-                        if($row->exam_start_time && !$is_elps_expired)
-                        {
-                            $action = '<a href="javascript:void(0)" data-action="'.Route("myexams.send_link_to_student",["exam_id" => $row->examination_id]).'")" class="btn btn-primary waves-effect waves-light btn-sm send_link_to_student">Send Link</a>';
-                        } elseif($is_elps_expired) {
-                            $action = '<span class="badge bg-label-danger">Expired</span>';
-                        }
+                    $is_expired = $current_time > $row->end_at;
+                    // dd($row->is_answer_sheet_upload);
+                    if ($row->is_answer_sheet_upload == 'y' && $is_expired) {
+                        return '<span class="badge bg-label-success">Completed</span>';
                     }
-
-                    return $action;
-                })
-
-                ->addColumn('answer_upload_send_link_desktup', function($row){               
-                    $action = '';
-                    $current_time = now();
-                    $is_elps_expired =  $current_time > $row->end_at;
-                    if(($row->is_answer_sheet_upload == 'y') && ($row->is_process_image_to_pdf == 'y' || $row->is_upload_one_pdf == 'y')) {
-                        $action = '<a href="'.Route("studeanswer_sheet.answersheet_paper",$row->assign_exam_student_id).'" class="btn bg-label-success waves-effect waves-light btn-sm">Show Answer</a>';
+                    else if($row->exam_scheduled_status == 'completed' && $row->is_answer_sheet_upload == 'y'){
+                        return '<span class="badge bg-label-info">File Uploaded</span>';
+                    } else if($row->exam_scheduled_status == 'completed' && $row->is_answer_sheet_upload == 'n'){
+                        return '<span class="badge bg-label-warning">Submitted</span>'; // Exam finished but answer sheet not uploaded
+                    } else if($row->exam_scheduled_status == 'resume_exam'){
+                        return '<span class="badge bg-label-success">Attempted</span>';
+                    } else if($row->is_excalate == 'y'){
+                        return '<span class="badge bg-label-danger">Escalated</span>';
+                    } else if($is_expired){
+                        return '<span class="badge bg-label-danger">Expired</span>';
+                    } else if($row->exam_scheduled_status == 'upcoming'){
+                        return '<span class="badge bg-label-info">Upcoming</span>';
                     } else {
-                        if(($row->is_answer_sheet_upload == 'y')) {
-                            $action = '<span class="badge bg-label-success">Uploaded</span>';
-                        }
-                        else
-                        {
-                            if($row->exam_start_time && !$is_elps_expired)
-                            {
-                                $action = '<a href="'.Route("answer_sheet.answersheet_view",$row->assign_exam_student_id).'" class="btn btn-primary waves-effect waves-light btn-sm">Click</a>';
-                            } elseif($is_elps_expired) {
-                                $action = '<span class="badge bg-label-danger">Expired</span>';
-                            }
-                        }
-                    }   
-                    return $action;
-                })
-
-                ->addColumn('reupload_answersheet', function($row) {
-                    if ($row->is_answer_sheet_upload == 'y' && $row->is_apply_for_reupload_answersheet == 'n') {
-                        $action = '<a href="javascript:;" 
-                                        data-id="' . $row->assign_exam_student_id . '" 
-                                        data-inverse-status="y" 
-                                        data-action="' . route("answer_sheet.reupload_answersheet", $row->assign_exam_student_id) . '" 
-                                        class="btn btn-primary waves-effect waves-light btn-sm change-reupload-answersheet-status">Apply</a>';
-                    } else {
-                        $action = '-';
+                        return '<span class="badge bg-label-secondary">Not Started</span>';
                     }
-                    return $action;
                 })
-
+                // Updated action column
                 ->addColumn('action', function($row){
-                    $action = 'N/A';
-                    // if($row->exam_scheduled_status == 'yet_to_start'){
-                    //     $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-0 "><button type="submit" id = "zoom_proc_exam" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm" data-examination-id="'.$row->examination_id.'">Start Exam</button></div></form>';
-                    // }
-                    // if($row->exam_scheduled_status == 'yet_to_start'){
-                    //     // Modified to redirect to examAuth with examination_id
-                    //     $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.examAuth").'">'.csrf_field().'
-                    //         <input type="hidden" name="examination_id" value="'.$row->examination_id.'">
-                    //         <input type="hidden" name="assign_exam_student_id" value="'.$row->assign_exam_student_id.'">
-                    //         <input type="hidden" name="exam_name" value="'.$row->name.'">
-                    //         <div class="text-right mt-0 ">
-                    //             <button type="submit" id="zoom_proc_exam" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm" data-exam-student-id="'.$row->assign_exam_student_id.'" data-examination-id="'.$row->examination_id.'">Start Exam</button>
-                    //         </div>
-                    //     </form>';
-                    // }
+                    $current_time = now();
+                    $is_expired = $current_time > $row->end_at;
+                    $action = '';
+
+                    // Start/Resume Exam Button Logic
                     if ($row->exam_scheduled_status == 'yet_to_start') {
+                        $buttonClass = 'btn-primary';
+                        $buttonText = 'Start Exam';
+                        $disabled = '';
+                        
+                        // Check if exam time has started
+                        if($current_time < $row->start_time) {
+                            $buttonClass = 'btn-secondary';
+                            $disabled = 'disabled';
+                        }
+                        
                         if ($row->is_photo_verification_required == 'n') {
-                            // If photo verification is not required, use the original preprocessing action
-                            $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="' . Route("myexams.preprocessing", ["slug" => str_slug($row->name), "id" => $row->examination_id]) . '">' . csrf_field() . '
-                                <div class="text-right mt-0 ">
-                                    <button type="submit" id="zoom_proc_exam" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm" data-examination-id="' . $row->examination_id . '">Start Exam</button>
-                                </div>
-                            </form>';
+                            $formAction = Route("myexams.preprocessing", ["slug" => str_slug($row->name), "id" => $row->examination_id]);
+                            $hiddenInputs = '';
                         } else {
-                            // If photo verification is required, use the examAuth action
-                            $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="' . Route("myexams.examAuth") . '">' . csrf_field() . '
+                            $formAction = Route("myexams.examAuth");
+                            $hiddenInputs = '
                                 <input type="hidden" name="examination_id" value="' . $row->examination_id . '">
                                 <input type="hidden" name="assign_exam_student_id" value="' . $row->assign_exam_student_id . '">
-                                <input type="hidden" name="exam_name" value="' . $row->name . '">
-                                <div class="text-right mt-0 ">
-                                    <button type="submit" id="zoom_proc_exam" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm" data-exam-student-id="' . $row->assign_exam_student_id . '" data-examination-id="' . $row->examination_id . '">Start Exam</button>
-                                </div>
-                            </form>';
+                                <input type="hidden" name="exam_name" value="' . $row->name . '">';
                         }
+                        
+                        $action = '<form class="pre-process-examination" method="post" action="' . $formAction . '">' 
+                                . csrf_field() . $hiddenInputs . '
+                            <button type="submit" class="btn ' . $buttonClass . ' waves-effect waves-light btn-sm" ' . $disabled . '>
+                                ' . $buttonText . '
+                            </button>
+                        </form>';
                     }
-                    else if ($row->is_excalate == 'y'){
-                        $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="">'.csrf_field().'<div class="text-right mt-0 "><button name="processed_examination" class="badge bg-label-danger">Escalated</button></div></form>';
+                    else if ($row->exam_scheduled_status == 'resume_exam') {
+                        $action = '<form class="pre-process-examination" method="post" action="' . Route("myexams.resume_exam", ["slug" => str_slug($row->name), "id" => $row->examination_id]) . '">' 
+                                . csrf_field() . '
+                            <button type="submit" class="btn btn-primary waves-effect waves-light btn-sm">
+                                Resume Exam
+                            </button>
+                        </form>';
                     }
-                    else if($row->exam_scheduled_status == 'resume_exam'){
-                        $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-0 "><button type="submit" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm">Resume Exam</button></div></form>';
-                    }
-                    else if($row->exam_scheduled_status == 'expired'){
-                        $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="#")">'.csrf_field().'<div class="text-right mt-0 "><button type="button" name="processed_examination" class="btn btn-danger waves-effect waves-light btn-sm">Not Attempted</button></div></form>';
-                    }
-                    else if($row->exam_scheduled_status == 'upcoming'){
-                        $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="#")">'.csrf_field().'<div class="text-right mt-0 "><button type="button" name="processed_examination" class="btn btn-info waves-effect waves-light btn-sm">Upcoming</button></div></form>';
-                    }
-                    else if($row->exam_scheduled_status == 'completed'){
-                        if($row->result_publish_type == 'i' || $row->result_process_status == 'c'){
-                            if($row->exam_review_by_student=='y')
-                            {
-
-                                $action = '<div class="text-right mt-0 d-flex gap-2">
-                                <a href="'.route("myexams.result", $row->assign_exam_student_id).'" class="btn btn-primary waves-effect waves-light btn-sm me-auto" title="Show Result"><i class="fa fa-id-card-o"></i> Show Result</a>
-                                <a id="view-exam-paper" href="'.route('myexams.view_exam_paper', $row->assign_exam_student_id).'" class="btn btn-primary waves-effect waves-light btn-sm" title="View Exam Paper">View Exam Paper</a>
-                            </div>';
-
-                            }
-                            else
-                            {
-
-                                $action = '<div class="text-right mt-0 ">
-                                <a href="'.route("myexams.result",$row->assign_exam_student_id).'" class="btn btn-primary waves-effect waves-light btn-sm" title="Show Result"><i class="fa fa-id-card-o"></i> Show Result</a>
-                            </div>';
-
+                    else if ($row->exam_scheduled_status == 'completed') {
+                        // Check if answer sheet is uploaded
+                        if($row->is_answer_sheet_upload == 'y') {
+                            // Answer sheet uploaded - Show dropdown with view options only
+                            $action = '<div class="dropdown">
+                                <button class="btn btn-sm" type="button" data-bs-toggle="dropdown" style="border: none; background: none; padding: 5px;">
+                                    <i class="fas fa-ellipsis-v"></i>
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="' . Route("studeanswer_sheet.answersheet_paper", $row->assign_exam_student_id) . '">
+                                        <i class="fas fa-file-alt me-2"></i>View Answer Sheet
+                                    </a></li>
+                                    <li><a class="dropdown-item" href="' . route('myexams.view_exam_paper', $row->assign_exam_student_id) . '">
+                                        <i class="fas fa-question-circle me-2"></i>View Question Paper
+                                    </a></li>';
+                            
+                            // Add reupload option ONLY if exam is not expired/over
+                            if(!$is_expired && $row->is_apply_for_reupload_answersheet == 'n') {
+                                $action .= '<li><a class="dropdown-item" href="javascript:;" 
+                                    data-id="' . $row->assign_exam_student_id . '" 
+                                    data-action="' . route("answer_sheet.reupload_answersheet", $row->assign_exam_student_id) . '" 
+                                    class="change-reupload-answersheet-status">
+                                    <i class="fas fa-redo me-2"></i>Request Re-upload
+                                </a></li>';
                             }
                             
+                            $action .= '</ul></div>';
+                            
+                            // Add result button if available
+                            if($row->result_publish_type == 'i' || $row->result_process_status == 'c'){
+                                $action .= ' <a href="' . route("myexams.result", $row->assign_exam_student_id) . '" 
+                                                class="btn btn-primary waves-effect waves-light btn-sm ms-1" title="Show Result">
+                                                <i class="fa fa-id-card-o"></i> Result
+                                            </a>';
+                            }
                         } else {
-                            $action = '<div class="text-right mt-0 ">
-                                <button type="button" class="btn btn-warning waves-effect waves-light btn-sm">Not yet published</button>
-                            </div>';
+                            // Answer sheet not uploaded
+                            if($is_expired) {
+                                // Exam is over/expired - Only show view options
+                                $action = '<div class="dropdown">
+                                    <button class="btn btn-danger waves-effect waves-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                        <i class="fas fa-ellipsis-v"></i>
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" href="' . route('myexams.view_exam_paper', $row->assign_exam_student_id) . '">
+                                            <i class="fas fa-question-circle me-2"></i>View Question Paper
+                                        </a></li>
+                                    </ul>
+                                </div>';
+                            } else {
+                                // Exam completed but not expired - Show upload options
+                                $action = '<div class="dropdown">
+                                    <button class="btn btn-warning waves-effect waves-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                        Upload Answer
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item send_link_to_student" href="javascript:void(0)" 
+                                            data-action="' . Route("myexams.send_link_to_student", ["exam_id" => $row->examination_id]) . '">
+                                            <i class="fas fa-link me-2"></i>Send Link
+                                        </a></li>
+                                        <li><a class="dropdown-item" href="' . Route("answer_sheet.answersheet_view", $row->assign_exam_student_id) . '">
+                                            <i class="fas fa-upload me-2"></i>Upload Answer Sheet
+                                        </a></li>
+                                        <li><a class="dropdown-item" href="' . route('myexams.view_exam_paper', $row->assign_exam_student_id) . '">
+                                            <i class="fas fa-question-circle me-2"></i>View Question Paper
+                                        </a></li>
+                                    </ul>
+                                </div>';
+                            }
                         }
-                    } else {
-                            $action = '<form class="pre-process-examination" name="pre_process_examination" method="post"" action="'.Route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-0 "><button type="submit" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm">Start Exam</button></div></form>';
+                    }
+                    else if ($row->is_excalate == 'y') {
+                        $action = '<button class="btn btn-danger waves-effect waves-light btn-sm" disabled>
+                            Escalated
+                        </button>';
+                    }
+                    else if ($is_expired) {
+                        $action = '<div class="dropdown">
+                            <button class="btn btn-sm" type="button" data-bs-toggle="dropdown" style="border: none; background: none; padding: 5px;">
+                                <i class="fas fa-ellipsis-v"></i>
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="' . route('myexams.view_exam_paper', $row->assign_exam_student_id) . '">
+                                    <i class="fas fa-question-circle me-2"></i>View Question Paper
+                                </a></li>
+                            </ul>
+                        </div>';
+                    }
+                    else if ($row->exam_scheduled_status == 'upcoming') {
+                        $action = '<button class="btn btn-primary waves-effect waves-light btn-sm" disabled>
+                            Start
+                        </button>';
                     }
 
                     return $action;
                 })
-
-                
-                ->rawColumns(['action','exam_type','schedule','answer_upload_send_link','answer_upload_send_link_desktup', 'reupload_answersheet'])
+                ->rawColumns(['exam_name', 'action', 'exam_type', 'schedule', 'total_marks', 'student_status'])
                 ->make(true);
         } else {
             $program_id = isset($request->program_id) ? $request->program_id : NULL;
