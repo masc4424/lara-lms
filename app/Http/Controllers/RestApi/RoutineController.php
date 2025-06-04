@@ -26,6 +26,8 @@ use App\RoutineHeaderModel;
 use App\RoutineModel;
 use App\SectionModel;
 
+use App\Helpers\ImageHelper;
+
 class RoutineController extends BaseController
 {
 	protected $data;
@@ -176,7 +178,7 @@ class RoutineController extends BaseController
           $sectionErpIdStart++;
         }
         $customParamStart = 1;
-        for($i=47; $i<=51;$i++)
+        for($i=47; $i<=56;$i++)
         {
           $import_details[$key]['c'.$i] = (isset($value['param'.$customParamStart]) && $value['param'.$customParamStart] ? $value['param'.$customParamStart] : NULL);
           $customParamStart++;
@@ -267,6 +269,13 @@ class RoutineController extends BaseController
             'client_id'=>$lmsClientId,
             'created_by'=>$lmsClientUserId,
           ];
+          $customParamStart = 1;
+          for($i=47; $i<=56;$i++)
+          {
+            $field = 'c'.$i;
+            $inputData['param'.$customParamStart] = $val->$field;
+            $customParamStart++;
+          }
         }
         if($inputData)
         {
@@ -364,6 +373,118 @@ class RoutineController extends BaseController
       } else {
         return $this->sendError('No Record found', 403);
       }
+    } catch (Exception $e) {
+        return $this->sendError('Something went wrong: ' . $e->getMessage(), 403);
+    }
+  }
+
+  public function getStudentListByClass(Request $request)
+  {
+    $lmsClientId = $this->getLmsClientId($request->header('x-api-key'));
+    $lmsClientUserId = $this->getLmsUserId($request->header('x-api-key'));
+    try {
+      $validator = Validator::make($request->all(), [
+				'startDate' => 'required',
+        'startTime'  => 'required',
+			]);
+      if($validator->fails()) 
+			{
+				return $this->sendError('Invalid Input', 403);
+			}
+      $startDate = Carbon::createFromFormat('d-m-Y',$request->get('startDate'))->format('Y-m-d');
+      $startTime = date("H:i:s", strtotime($request->get('startTime') . ' +1 seconds'));
+      $courseErpId = $request->has('courseErpId') ? $request->get('courseErpId') : NULL;
+      $teacherEmail = $request->has('teacherEmail') ? $request->get('teacherEmail') : NULL;
+      $sectionErpId = $request->has('sectionErpId') ? $request->get('sectionErpId') : NULL;
+      $param1 = $request->has('param1') ? $request->get('param1') : NULL;
+      $param2 = $request->has('param2') ? $request->get('param2') : NULL;
+      $param3 = $request->has('param3') ? $request->get('param3') : NULL;
+      $param4 = $request->has('param4') ? $request->get('param4') : NULL;
+      $param5 = $request->has('param5') ? $request->get('param5') : NULL;
+      $param6 = $request->has('param6') ? $request->get('param6') : NULL;
+      $param7 = $request->has('param7') ? $request->get('param7') : NULL;
+      $param8 = $request->has('param8') ? $request->get('param8') : NULL;
+      $param9 = $request->has('param9') ? $request->get('param9') : NULL;
+      $param10 = $request->has('param10') ? $request->get('param10') : NULL;
+      
+      $routineData = DB::table('adm_tran_routine as r')
+        ->join('adm_tran_routine_header as rh','rh.routine_header_id','r.routine_header_id')
+        ->join('users as u','u.id','r.user_id')
+        ->leftJoin('courses as c','c.id','r.course_id')
+        ->leftJoin('adm_mst_courses as cm','cm.mst_courses_id','c.mst_courses_id')
+        ->where('r.date',$startDate)
+        ->where('r.start_time',$startTime)
+        ->when($courseErpId, function ($query, $courseErpId) {
+          return $query->where('cm.erp_id', $courseErpId);
+        })
+        ->when($teacherEmail, function ($query, $teacherEmail) {
+          return $query->where('u.email', $teacherEmail);
+        })
+        ->when($param1, function ($query, $param1) {
+          return $query->where('rh.param1', $param1);
+        })
+        ->when($param2, function ($query, $param2) {
+          return $query->where('rh.param2', $param2);
+        })
+        ->when($param3, function ($query, $param3) {
+          return $query->where('rh.param3', $param3);
+        })
+        ->when($param4, function ($query, $param4) {
+          return $query->where('rh.param4', $param4);
+        })
+        ->when($param5, function ($query, $param5) {
+          return $query->where('rh.param5', $param5);
+        })
+        ->when($param6, function ($query, $param6) {
+          return $query->where('rh.param6', $param6);
+        })
+        ->when($param7, function ($query, $param7) {
+          return $query->where('rh.param7', $param7);
+        })
+        ->when($param8, function ($query, $param8) {
+          return $query->where('rh.param8', $param8);
+        })
+        ->when($param9, function ($query, $param9) {
+          return $query->where('rh.param9', $param9);
+        })
+        ->when($param10, function ($query, $param10) {
+          return $query->where('rh.param10', $param10);
+        })
+        ->select('r.*');
+      if($routineData->exists())
+      {
+        $classId = $routineData->first()->routine_id;
+        $result = RoutineModel::getClassStudents($classId);
+        $result_data = array();
+        foreach($result as $student)
+        {
+          if($student->user_img && ImageHelper::file_exists_check('profile_img/'.$student->user_img,$lmsClientId)) {
+            $user_img = AWS_PATH_SHOW.'/profile_img/'.$student->user_img;
+          } else {
+            $user_img = NULL;
+          }
+          $result_data[] = array(
+            "student_id" => (int)$student->user_id,
+            "student_uid" => (string)$student->identification_number,
+            "student_name" => (string)$student->full_name,
+            "student_image" => $user_img,
+            "present" => (string)$student->attendence_type
+          );
+        }
+
+        if(isset($result_data) && !empty($result_data)){
+        	$this->data['student_list'] = $result_data;
+        } else {
+        	$this->data['student_list'] = null;
+        }
+
+
+        return $this->sendResponse($this->data, '', 'array');
+      }
+
+
+
+
     } catch (Exception $e) {
         return $this->sendError('Something went wrong: ' . $e->getMessage(), 403);
     }
