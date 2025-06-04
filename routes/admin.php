@@ -2293,5 +2293,6 @@ Route::prefix('live-exam')->group(function (){
     Route::any('/upcoming', 'LiveExamController@upcoming')->name('live_exam.upcoming');
     Route::any('/expired', 'LiveExamController@expired')->name('live_exam.expired');
     Route::any('/attendence_exam/{examination_id}', 'LiveExamController@attendence_exam')->name('live_exam.attendence_exam');
+    Route::any('/exam-details/{examination_id}', 'LiveExamController@exam_details')->name('live_exam.exam_details');
 });
 /*==== End Answer Sheet Upload ===*/

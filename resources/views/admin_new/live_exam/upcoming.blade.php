@@ -1,4 +1,4 @@
-@extends(view_admin.'/layouts.master')
+@extends(theme_admin.'/layouts.master')
 @section('title', 'Live Examinations')
 @section('parent_url', 'javascript:void(0);')
 @section('parent_title', 'Examinations')

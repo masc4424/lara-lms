@@ -1,4 +1,4 @@
-@extends(view_admin.'/layouts.master')
+@extends(theme_admin.'/layouts.master')
 @section('title', 'Live Examinations')
 @section('parent_url', 'javascript:void(0);')
 @section('parent_title', 'Examinations')
@@ -193,6 +193,9 @@
               </td>
               <td><span class="badge bg-label-{{$value->status == 'Running' ? 'danger' : ($value->status== 'Upcoming' ? 'warning' : 'success')}}">{{$value->status}}</span></td>
               <td>
+                <a href="javascript:void(0)" aria-controls="offcanvasEnd" class="side_modal_open" data-action="{{ route('live_exam.exam_details') }}">
+                  <i class="ti ti-info-circle"></i>
+                </a>
                 @if(permissionCheck(['admin_report_exam_attendance', 'All Permission']))
                   <a href="{{route('live_exam.attendence_exam',$value->examination_id)}}" class="btn btn-icon btn-label-primary waves-effect">
                     <span class="ti ti-arrow-right mt-2"></span>
