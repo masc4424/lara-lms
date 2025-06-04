@@ -260,6 +260,12 @@ Route::prefix('arivoo-app')->group(function () {
       Route::get('get/{erp_id?}', 'RestApi\CourseTypeController@getCourseType');
       Route::post('upsert', 'RestApi\CourseTypeController@upsertCourseType');
     });
+
+		/* Course Categories*/
+		Route::prefix('course_categories')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\CourseCategoriesController@getCourseCategories');
+      Route::post('upsert', 'RestApi\CourseCategoriesController@upsertCourseCategories');
+    });
     
   });
 });
