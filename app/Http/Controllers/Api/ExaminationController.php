@@ -319,7 +319,8 @@ class ExaminationController extends BaseController
 				$examId = $request->examId;
 				$examStudentAssignedId = $request->has('examStudentAssignedId') ? $request->get('examStudentAssignedId') : NULL;
 				$answers = $request->has('answers') ? $request->get('answers') : NULL;
-				$examDetails = ExaminationModel::get_student_examination($studentId,$examId);
+        $examShortDetails = ExaminationModel::where('examination_id',$examId)->first();
+        $examDetails = StudentExaminationModel::get_student_examination($studentId, ['examination_id'=>$examId], $examShortDetails->exam_type)->first();
 				$current_datetime = date('Y-m-d H:i:s');
 				if(!empty($answers))
 				{
