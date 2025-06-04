@@ -155,10 +155,10 @@ class ImageHelper
     }
   }
 
-  public static function file_exists_check($filepath) 
+  public static function file_exists_check($filepath,$client_id=NULL) 
   {
-    $use_s3 = checkMailConfiguration('enable_s3_configuration');
-    $aws_sub_bucket = checkMailConfiguration('s3_sub_bucket');
+    $use_s3 = checkMailConfiguration('enable_s3_configuration',$client_id);
+    $aws_sub_bucket = checkMailConfiguration('s3_sub_bucket',$client_id);
     if(!$filepath)
     {
       return 0;

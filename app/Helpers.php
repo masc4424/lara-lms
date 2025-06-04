@@ -375,10 +375,13 @@
       return ($concatParts) ? implode(', ', $concatParts) : "' '";
     }
 
-    function checkMailConfiguration($key)
+    function checkMailConfiguration($key,$client_id=NULL)
     {
       $response = "n";
-      $settingsVariable = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id);
+      if(!$client_id) {
+        $client_id = Auth::user()->client_id;
+      }
+      $settingsVariable = DB::table('adm_client_settings_value')->where('client_id', $client_id);
       if($settingsVariable->exists()) {
         $response = (string)$settingsVariable->first()->{$key};
       }

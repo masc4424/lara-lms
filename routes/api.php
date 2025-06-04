@@ -216,6 +216,7 @@ Route::prefix('arivoo-app')->group(function () {
     Route::prefix('routine')->group(function () {
       Route::post('create', 'RestApi\RoutineController@createRoutine');
       Route::post('delete', 'RestApi\RoutineController@deleteRoutine');
+      Route::get('get-students', 'RestApi\RoutineController@getStudentListByClass');
     });
 
 		/*Exam Type*/
