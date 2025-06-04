@@ -248,6 +248,12 @@ Route::prefix('arivoo-app')->group(function () {
       Route::get('get/{erp_id?}', 'RestApi\GradingSchemeController@getGradingScheme');
       Route::post('upsert', 'RestApi\GradingSchemeController@upsertGradingScheme');
     });
+
+		/* Degree Type*/
+    Route::prefix('degree_type')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\DegreeTypeController@getDegreeType');
+      Route::post('upsert', 'RestApi\DegreeTypeController@upsertDegreeType');
+    });
     
   });
 });
