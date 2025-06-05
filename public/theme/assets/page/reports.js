@@ -37,21 +37,36 @@ $(function () {
               className: 'dropdown-item',
               exportOptions: {
                 columns: columns,
-                // prevent avatar to be display
                 format: {
                   body: function (inner, coldex, rowdex) {
                     if (inner.length <= 0) return inner;
-                    var el = $.parseHTML(inner);
-                    var result = '';
-                    $.each(el, function (index, item) {
-                      if (item.classList !== undefined && item.classList.contains('user-name')) {
-                        //result = result + item.lastChild.firstChild.textContent;
-                        result = result + item.querySelector('.emp_name').textContent;
-                      } else if (item.innerText === undefined) {
-                        result = result + item.textContent;
-                      } else result = result + item.innerText;
-                    });
-                    return result;
+                    
+                    // First try to find export-text class (hidden span)
+                    var $temp = $('<div>').html(inner);
+                    var exportText = $temp.find('.export-text').text().trim();
+                    if (exportText) {
+                      return exportText;
+                    }
+                    
+                    // Then try data-export-value attribute
+                    var exportValue = $temp.find('[data-export-value]').attr('data-export-value');
+                    if (exportValue) {
+                      return exportValue;
+                    }
+                    
+                    // Try to get badge text
+                    var badgeText = $temp.find('.badge').text().trim();
+                    if (badgeText) {
+                      return badgeText;
+                    }
+                    
+                    // Handle user-name class (your existing logic)
+                    if ($temp.find('.user-name').length > 0) {
+                      return $temp.find('.emp_name').text().trim();
+                    }
+                    
+                    // Fallback: return plain text
+                    return $temp.text().trim();
                   }
                 }
               }
