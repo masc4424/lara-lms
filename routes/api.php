@@ -267,9 +267,16 @@ Route::prefix('arivoo-app')->group(function () {
       Route::post('upsert', 'RestApi\CourseCategoriesController@upsertCourseCategories');
     });
 
+    /* Level of Study*/
 		Route::prefix('level_of_study')->group(function () {
       Route::get('get/{erp_id?}', 'RestApi\LevelOfStudyController@getLevelOfStudy');
       Route::post('upsert', 'RestApi\LevelOfStudyController@upsertLevelOfStudy');
+    });
+
+    /* Term Nature */
+		Route::prefix('term_nature')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\TermNatureController@getTermNature');
+      Route::post('upsert', 'RestApi\TermNatureController@upsertTermNature');
     });
     
   });
