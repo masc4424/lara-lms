@@ -94,14 +94,20 @@
           <td>{{ $value->{'Student Start'} ? date('Y-m-d H:i:s', strtotime($value->{'Student Start'})) : '--' }}</td>
           <td>{{ $value->{'Student End Time'} ? date('Y-m-d H:i:s', strtotime($value->{'Student End Time'})) : '--' }}</td>
           <td>
-            <span class="badge {{ $value->{'Upload Answer Sheet'} == 'Yes' ? 'bg-label-success' : 'bg-label-warning' }}">
+            <span class="badge {{ $value->{'Upload Answer Sheet'} == 'Yes' ? 'bg-label-success' : 'bg-label-warning' }}" 
+                  data-export-value="{{ $value->{'Upload Answer Sheet'} }}">
               {{ $value->{'Upload Answer Sheet'} }}
             </span>
+            <!-- Hidden span for export -->
+            <span class="d-none export-text">{{ $value->{'Upload Answer Sheet'} }}</span>
           </td>
           <td>
-            <span class="badge {{ $value->{'Attemp Exam'} == 'Present' ? 'bg-label-success' : 'bg-label-danger' }}">
+            <span class="badge {{ $value->{'Attemp Exam'} == 'Present' ? 'bg-label-success' : 'bg-label-danger' }}" 
+                  data-export-value="{{ $value->{'Attemp Exam'} }}">
               {{ $value->{'Attemp Exam'} }}
             </span>
+            <!-- Hidden span for export -->
+            <span class="d-none export-text">{{ $value->{'Attemp Exam'} }}</span>
           </td>
           <td>{{ $value->{'Invigilator Name'} }}</td>
           <td>{{ $value->{'Invigilator Email'} }}</td>
