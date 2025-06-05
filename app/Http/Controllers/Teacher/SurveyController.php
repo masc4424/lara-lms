@@ -239,11 +239,13 @@ class SurveyController extends Controller
                 ]) : '#'
             ]
         ];
+        $this->data['title'] = 'Create Survey';
 
         return view(view_teacher . '.survey.survey_create', $this->data);
     }
         public function addQuestion(Request $request, $id, $cid, $sid)
-    {   
+    {
+         
         $course_survey_headerModel = CourseSurveyHeaderModel::findOrFail($id);
         // dd($course_survey_headerModel);
         
@@ -400,8 +402,9 @@ class SurveyController extends Controller
         ];
 
         if ($cid) {
-            $this->data['course_title'] = Course::find($cid)->title;
+            $this->data['course_title'] = Course::find($cid)->title;            
         }
+        $this->data['title'] = 'Create Survey';  
 
         return view(view_teacher . '.survey.survey_add_question', $this->data);
     }
@@ -554,6 +557,7 @@ class SurveyController extends Controller
                     : route('teacher.course.exit_survey_settings', $course_survey_headerModel->course_survey_header_id)
             ]
         ];
+        $this->data['title'] = 'Create Survey';
         
         return view(view_teacher . '.survey.survey_settings', $this->data);
     }
