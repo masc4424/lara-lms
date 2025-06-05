@@ -188,6 +188,12 @@ class HomeController extends BaseController
 					"sectionName" => $class->sectionName,
 					"duration" => (string)$class->duration,
 					"location" => $class->location,
+          "latitude" => $class->latitude,
+          "longitude" => $class->longitude,
+          "distance" => $class->distance,
+          "lesson_plan_id" => $class->lesson_plan_id,
+          "lesson_plan_title" => $class->lesson_plan_title,
+          "lesson_plan_status" => $class->lesson_plan_status,
 					"join_link" => $class->join_link,
 					"record_link" => $class->record_link,
 					"teacherDetails" => 

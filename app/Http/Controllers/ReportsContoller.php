@@ -183,19 +183,34 @@ class ReportsContoller extends Controller
 
         if ($request->ajax()) {
             try {
-                $programs = UniversityProgramModel::getClientProgram();
+                //$programs = UniversityProgramModel::getClientProgram();
+
+                $client_id = Auth::User()->client_id;
+                $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+                $result = UniversityProgramModel::join('adm_tran_academic_struct as acs','acs.academic_struct_id','adm_mst_university_program.academic_struct_id')
+
+                ->where('adm_mst_university_program.client_id',$client_id)->where('adm_mst_university_program.is_active','y');
+                if(!empty($parentChildAccount))
+                {
+                $result = $result->whereIn('adm_mst_university_program.academic_struct_id',$parentChildAccount);
+                }
 
                 if($request->academic_struct_id)
                 {
-                    $programs = $programs->where('academic_struct_id',$request->academic_struct_id);
+                    $result = $result->where('adm_mst_university_program.academic_struct_id',$request->academic_struct_id);
                 }
 
                 if($request->university_program_id)
                 {
-                    $programs = $programs->where('university_program_id',$request->university_program_id);
+                    $result = $result->where('adm_mst_university_program.university_program_id',$request->university_program_id);
                 }
 
-                return DataTables::of($programs)
+
+                $result = $result->select('adm_mst_university_program.*','acs.name as dept_name')->get();
+
+                
+
+                return DataTables::of($result)
                     ->addIndexColumn()
                     ->addColumn('name', function($row) {
                         //$department = AcademicStructModel::find($row->academic_struct_id);

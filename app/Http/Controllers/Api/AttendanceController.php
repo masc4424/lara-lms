@@ -41,7 +41,7 @@ class AttendanceController extends BaseController
 			]);
       if($validator->fails()) 
 			{
-				return $this->sendError('Invalid Input', 403);
+				return $this->sendError($validator->errors(), 403);
 			}
       else
       {
@@ -67,6 +67,10 @@ class AttendanceController extends BaseController
           StudentAttendenceModel::where('routine_id',$classId)->delete();
           //Insert Attendance
           StudentAttendenceModel::insert($saveData);
+
+          //Call UMS API to Push Data
+          StudentAttendenceModel::syncAttendanceDataToUMS($classId);
+
           /*Activity Log Start*/
           $logInfo['referral_id'] = '-100';
           $logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;

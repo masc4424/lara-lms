@@ -25,7 +25,7 @@ use App\SpecializationModel;
 use App\Setting;
 use App\Models\UniversityProgramCourseModel;
 use App\CommonModel;
-
+use App\Models\ActivityLog;
 
 class SchoolController extends Controller
 {
@@ -64,7 +64,10 @@ class SchoolController extends Controller
               ->addColumn('action', function($row){
                 $btn = '';
                 if(permissionCheck(['department_list','All Permission'])){
-                  $btn = '<a href="'.route('school.DepartmentList',$row->school_id).'" class="btn btn-primary btn-sm"  data-title=" '. __('adminstaticword.School').'">'. __('adminstaticword.View').' '. __('adminstaticword.Department').'</a>';
+                  $btn.= '<a href="'.route('school.DepartmentList',$row->school_id).'" class="btn btn-primary btn-sm"  data-title=" '. __('adminstaticword.School').'">'. __('adminstaticword.View').' '. __('adminstaticword.Department').'</a>';
+                }
+                if(permissionCheck(['department_list','All Permission'])){
+                  $btn.= '<a href="javascript:void(0);" class="form-open ms-1"  data-title="'.$row->school_name.'" data-action="'.route('school.latlong',$row->school_id).'"><i class="text-primary ti ti-current-location"></i></a>';
                 }
                 return $btn;
               })
@@ -128,6 +131,47 @@ class SchoolController extends Controller
       $this->data['route_list'] = route('school.index');
       return view(theme_admin.'.school.department_list',$this->data);
     }
+  }
+
+  public function updateLatitudeLongitudeDistance(Request $request,$school_id)
+  {
+    if(!permissionCheck(['terms_update','All Permission'])) {
+      //return response()->json(['error' => trans('flash.NoPermission')]);
+    }
+		if($request->isMethod('post')) {
+			$rule  =  array(
+				'latitude' => 'required',
+				'longitude' => 'required',
+				'distance' => 'required',
+			);
+			$validator = Validator::make($request->all(),$rule);
+			if($validator->fails()) {
+				return \Response::json(['errors'=>$validator->errors()]);
+			} else {
+				DB::beginTransaction();
+				try {
+					$data = AcademicStructModel::findOrFail($school_id);
+					$input = array(
+						'latitude'        		=> $request->latitude,
+						'longitude'        		=> $request->longitude,
+            'distance'        		=> $request->distance,
+						'updated_by'					=> Auth::User()->id	
+					);
+					$data->update($input);
+          ActivityLog::create_activity_log('update', 'Centers', $school_id);
+					DB::commit();
+					return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Center')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$data->name])]);
+				}
+				catch(Exception $e) {
+					DB::rollback(); 
+					return back();
+				}
+			}
+		} else {
+			$this->data['row'] = AcademicStructModel::findOrFail($school_id);
+			$formHtml = view(theme_admin.'.academic_structure.form_latlong', $this->data)->render();
+			return \Response::json(['html'=>$formHtml, 'action'=>route('school.latlong', $school_id)]);
+		}
   }
 
 
