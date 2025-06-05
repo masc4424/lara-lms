@@ -266,7 +266,7 @@
 									<label class="form-label" for="result_publish_type">{{ __('Result') }} {{ __('Type') }} <span class="text-danger">*</span></label>
 									<select id="result_publish_type" name="result_publish_type" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('Result') }} {{ __('Type') }}">
 									<option value="">Select {{ __('Result') }} {{ __('Type') }}</option>
-									<option value="i" selected>{{ __('adminstaticword.Instance') }}</option>
+									{{-- <option value="i" selected>{{ __('adminstaticword.Instance') }}</option> --}}
 									<option value="ba" >{{ __('adminstaticword.By') }} {{ __('adminstaticword.Admin') }}</option>
 									<option value="pd" >{{ __('adminstaticword.Fixed') }} {{ __('adminstaticword.Date') }}</option>
 									</select>

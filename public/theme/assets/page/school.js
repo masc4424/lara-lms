@@ -138,37 +138,25 @@ $(function () {
   });
   $('#validation-form').validate({
     rules: {
-      title: {
+      latitude: {
         required: true,
       },
-      course_code: {
+      longitude: {
         required: true,
       },
-      academic_group_id: {
-        required: true,
-      },
-      academic_struct_id: {
-        required: true,
-      },
-      course_template_header_id: {
+      distance: {
         required: true,
       }
     },
     messages: {
-      title: {
-        required: "Please enter a title for the course",
+      latitude: {
+        required: "Please enter latitude of the center",
       },
-      course_code: {
-        required: "Please enter course code",
+      longitude: {
+        required: "Please enter longitude of the center",
       },
-      academic_group_id: {
-        required: "Select atleast one group",
-      },
-      academic_struct_id: {
-        required: "Select atleast one level",
-      },
-      course_template_header_id: {
-        required: "Choose one template",
+      distance: {
+        required: "Set the Minimum distance, teacher must be near coordinates to mark attendance.",
       }
     },
     errorElement: 'span',
@@ -210,7 +198,7 @@ $(function () {
           $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
           $('.modal[data-id="commonModal"] .modal-body').html(data.html);
           $('.modal[data-id="commonModal"]').modal('show');
-          loadModalSelect2();
+          loadTooltip();
         }
 
       },

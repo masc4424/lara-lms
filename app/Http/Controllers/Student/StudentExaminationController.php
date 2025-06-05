@@ -59,7 +59,7 @@ class StudentExaminationController extends Controller
         {
             $exams =  $exams->where('aes.student_id', $userId);
         } 
-        $data['exams'] =  $exams->pluck('e.name','e.examination_id')->all();
+        $data['exams'] =  $exams->pluck('e.name','e.examination_id','aes.assign_exam_student_id')->all();
         // if(Auth::user()->role != '2') {
         //     return redirect()->route('exam_setup');
         // }
@@ -91,7 +91,7 @@ class StudentExaminationController extends Controller
             }      
             $student_exams = StudentExaminationModel::get_student_examination($student_id,$search_param,'e');
             
-            //dd($student_exams);
+            // dd($student_exams);
 
             return DataTables::of($student_exams)
                 ->addIndexColumn()
@@ -141,22 +141,95 @@ class StudentExaminationController extends Controller
                     $total_marks = number_format($row->total_marks);
                     return $total_marks;
                 })
+                ->addColumn('answer_upload_send_link', function($row){               
+                    $action = '';
+                    $current_time = now();
+                    $is_elps_expired = $current_time > $row->end_at;
+                    if($row->is_answer_sheet_upload == 'y') {
+                        $action = '<span class="badge bg-label-success">Uploaded</span>';
+                    } else {
+                        if($row->exam_start_time && !$is_elps_expired)
+                        {
+                            $action = '<a href="javascript:void(0)" data-action="'.Route("myexams.send_link_to_student",["exam_id" => $row->examination_id]).'")" class="btn btn-primary waves-effect waves-light btn-sm send_link_to_student">Send Link</a>';
+                        } elseif($is_elps_expired) {
+                            $action = '<span class="badge bg-label-danger">Expired</span>';
+                        }
+                    }
+
+                    return $action;
+                })
+
+                ->addColumn('answer_upload_send_link_desktup', function($row){               
+                    $action = '';
+                    $current_time = now();
+                    $is_elps_expired =  $current_time > $row->end_at;
+                    if(($row->is_answer_sheet_upload == 'y') && ($row->is_process_image_to_pdf == 'y' || $row->is_upload_one_pdf == 'y')) {
+                        $action = '<a href="'.Route("studeanswer_sheet.answersheet_paper",$row->assign_exam_student_id).'" class="btn bg-label-success waves-effect waves-light btn-sm">Show Answer</a>';
+                    } else {
+                        if(($row->is_answer_sheet_upload == 'y')) {
+                            $action = '<span class="badge bg-label-success">Uploaded</span>';
+                        }
+                        else
+                        {
+                            if($row->exam_start_time && !$is_elps_expired)
+                            {
+                                $action = '<a href="'.Route("answer_sheet.answersheet_view",$row->assign_exam_student_id).'" class="btn btn-primary waves-effect waves-light btn-sm">Click</a>';
+                            } elseif($is_elps_expired) {
+                                $action = '<span class="badge bg-label-danger">Expired</span>';
+                            }
+                        }
+                    }   
+                    return $action;
+                })
+
+                ->addColumn('reupload_answersheet', function($row) {
+                    if ($row->is_answer_sheet_upload == 'y' && $row->is_apply_for_reupload_answersheet == 'n') {
+                        $action = '<a href="javascript:;" 
+                                        data-id="' . $row->assign_exam_student_id . '" 
+                                        data-inverse-status="y" 
+                                        data-action="' . route("answer_sheet.reupload_answersheet", $row->assign_exam_student_id) . '" 
+                                        class="btn btn-primary waves-effect waves-light btn-sm change-reupload-answersheet-status">Apply</a>';
+                    } else {
+                        $action = '-';
+                    }
+                    return $action;
+                })
 
                 ->addColumn('action', function($row){
                     $action = 'N/A';
                     // if($row->exam_scheduled_status == 'yet_to_start'){
                     //     $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-0 "><button type="submit" id = "zoom_proc_exam" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm" data-examination-id="'.$row->examination_id.'">Start Exam</button></div></form>';
                     // }
-                    if($row->exam_scheduled_status == 'yet_to_start'){
-                        // Modified to redirect to examAuth with examination_id
-                        $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.examAuth").'">'.csrf_field().'
-                            <input type="hidden" name="examination_id" value="'.$row->examination_id.'">
-                            <input type="hidden" name="assign_exam_student_id" value="'.$row->assign_exam_student_id.'">
-                            <input type="hidden" name="exam_name" value="'.$row->name.'">
-                            <div class="text-right mt-0 ">
-                                <button type="submit" id="zoom_proc_exam" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm" data-examination-id="'.$row->examination_id.'">Start Exam</button>
-                            </div>
-                        </form>';
+                    // if($row->exam_scheduled_status == 'yet_to_start'){
+                    //     // Modified to redirect to examAuth with examination_id
+                    //     $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.examAuth").'">'.csrf_field().'
+                    //         <input type="hidden" name="examination_id" value="'.$row->examination_id.'">
+                    //         <input type="hidden" name="assign_exam_student_id" value="'.$row->assign_exam_student_id.'">
+                    //         <input type="hidden" name="exam_name" value="'.$row->name.'">
+                    //         <div class="text-right mt-0 ">
+                    //             <button type="submit" id="zoom_proc_exam" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm" data-exam-student-id="'.$row->assign_exam_student_id.'" data-examination-id="'.$row->examination_id.'">Start Exam</button>
+                    //         </div>
+                    //     </form>';
+                    // }
+                    if ($row->exam_scheduled_status == 'yet_to_start') {
+                        if ($row->is_photo_verification_required == 'n') {
+                            // If photo verification is not required, use the original preprocessing action
+                            $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="' . Route("myexams.preprocessing", ["slug" => str_slug($row->name), "id" => $row->examination_id]) . '">' . csrf_field() . '
+                                <div class="text-right mt-0 ">
+                                    <button type="submit" id="zoom_proc_exam" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm" data-examination-id="' . $row->examination_id . '">Start Exam</button>
+                                </div>
+                            </form>';
+                        } else {
+                            // If photo verification is required, use the examAuth action
+                            $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="' . Route("myexams.examAuth") . '">' . csrf_field() . '
+                                <input type="hidden" name="examination_id" value="' . $row->examination_id . '">
+                                <input type="hidden" name="assign_exam_student_id" value="' . $row->assign_exam_student_id . '">
+                                <input type="hidden" name="exam_name" value="' . $row->name . '">
+                                <div class="text-right mt-0 ">
+                                    <button type="submit" id="zoom_proc_exam" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm" data-exam-student-id="' . $row->assign_exam_student_id . '" data-examination-id="' . $row->examination_id . '">Start Exam</button>
+                                </div>
+                            </form>';
+                        }
                     }
                     else if ($row->is_excalate == 'y'){
                         $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="">'.csrf_field().'<div class="text-right mt-0 "><button name="processed_examination" class="badge bg-label-danger">Escalated</button></div></form>';
@@ -203,7 +276,7 @@ class StudentExaminationController extends Controller
                 })
 
                 
-                ->rawColumns(['action','exam_type','schedule'])
+                ->rawColumns(['action','exam_type','schedule','answer_upload_send_link','answer_upload_send_link_desktup', 'reupload_answersheet'])
                 ->make(true);
         } else {
             $program_id = isset($request->program_id) ? $request->program_id : NULL;
@@ -1282,27 +1355,61 @@ class StudentExaminationController extends Controller
     public function getExamMeetingDetails(Request $request)
     {
         $examinationId = $request->query('examination_id');
-        $examination = DB::table('adm_tran_omp_examination')->where('examination_id', $examinationId)->first();
-    
-        if (!$examination) {
-            return response()->json(['error' => 'examination not found'], 404);
+        $assignExamStudentId = $request->query('assign_exam_student_id');
+        // dd($assignExamStudentId);
+
+        // Get the assign_exam_teacher_id for this student and exam
+        $assignExamTeacher = DB::table('adm_tran_assign_exam_teacher_student')
+            ->where('assign_exam_student_id', $assignExamStudentId)
+            ->where('examination_id', $examinationId)
+            ->first();
+        // dd($assignExamTeacher);
+
+        if (!$assignExamTeacher) {
+            return response()->json(['error' => 'assign_exam_teacher_student not found'], 404);
         }
-    
-        $zoomId = $examination->zoom_id; 
+
+        $assignExamTeacherId = $assignExamTeacher->assign_exam_teacher__id;
+        // dd($assignExamTeacherId);
+
+        // Now get the examination record, but also filter by assign_exam_teacher_id
+        $examination = DB::table('adm_tran_omp_examination')
+            ->where('examination_id', $examinationId)
+            ->where('assign_exam_teacher_id', $assignExamTeacherId)
+            ->first();
+
+        if (!$examination) {
+            return response()->json(['error' => 'examination not found or teacher mismatch'], 404);
+        }
+
+        $ompDetailsId = $examination->omp_details_id;
+        $ompDetails = DB::table('adm_tran_omp_details')
+            ->where('omp_details_id', $ompDetailsId)
+            ->first();
+
+        if (!$ompDetails) {
+            return response()->json(['error' => 'OMP details not found'], 404);
+        }
+
+        $sdkKey = $ompDetails->sdk_key;
+        $sdkSecret = $ompDetails->sdk_secret_key;
+        // dd($sdkKey);
+
+        $zoomId = $examination->zoom_id;
         $zoomPass = $examination->zoom_password;
         $user = Auth::user();
-    
+
         // Store meeting details in session
         session([
             'meetingId' => $zoomId,
-            'sdkKey' => 'oJQ4SagyQhSzS38QFPXfw',
-            'sdkSecret' => 'UfoKj5HnFKNqtM41l1kMde3vhkjGOitB',
+            'sdkKey' => $sdkKey,
+            'sdkSecret' => $sdkSecret,
             'userId' => $user->id,
-            'userName' => $user->fullname.'|'.$user->id,
+            'userName' => $user->fullname . '|' . $user->id,
             'passWord' => $zoomPass,
             'role' => 0,
         ]);
-    
+
         return response()->json(['success' => true]);
     }
 
@@ -1314,7 +1421,7 @@ class StudentExaminationController extends Controller
   
     public function clearZoomSession()
     {
-        session()->forget(['success', 'sdkKey', 'sdkSecret', 'meetingId', 'passWord', 'userId', 'userName', 'role']);
+        session()->forget(['success', 'sdkKey', 'sdkSecret', 'meetingId', 'passWord']);
         return response()->json(['success' => true]);
     }
 
@@ -1364,7 +1471,6 @@ class StudentExaminationController extends Controller
                     'message' => 'Successfully verified'
                 ]);
             } else {
-                Auth::logout();
                 return response()->json([
                     'success' => false,
                     'message' => 'Your Profile image does not matched with your image!'
@@ -1376,6 +1482,33 @@ class StudentExaminationController extends Controller
                 'success' => false,
                 'message' => $e->getMessage()
             ]);
+        }
+    }
+
+    public function change_status(Request $request)
+    {
+        if($request->ajax()) {
+            $validator = Validator::make($request->all(), [
+                'id' => 'required',
+                'status' => 'required',
+            ]);
+            if($validator->fails()) {
+                return response()->json(['error' => trans('flash.UpdateError')]);
+            } else {
+                DB::beginTransaction();
+                try {
+                    $data = AssignExamStudentModel::findOrFail($request->id);
+                    $data->is_apply_for_reupload_answersheet = $request->status;
+                    $data->save();
+                    DB::commit();
+                    $status_change = ['module'=>__('adminstaticword.is_apply_for_reupload_answersheet'),'title'=>$data->term_name];
+                    return response()->json(['success' => ($data->is_apply_for_reupload_answersheet == 'y') ? trans('flash.ReuploadAnswersheetStatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+                }   
+                catch(Exception $e) {   
+                    DB::rollback(); 
+                    return back();
+                }
+            }
         }
     }
 }

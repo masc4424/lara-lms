@@ -13,7 +13,7 @@
 }
 </style>
 <?php $nagative_marks = $exam_settings->negative_marks; ?>
-<section class="exam-instruction pb-3" id="exam_panel" data-exam-route="{{$exam_session['route_exam']}}" data-qnavigation="{{$exam_settings->question_navigation}}" data-exam-id="{{$exam_session['examination_id']}}" data-exam-type="st" data-paused="{{$exam_session['is_paused']}}" data-proctoring="{{$exam_session['is_proctoring_exam']}}" data-manual-submit="{{$exam_session['has_manual_submit']}}">
+<section class="exam-instruction pb-3" id="exam_panel" data-exam-route="{{$exam_session['route_exam']}}" data-qnavigation="{{$exam_settings->question_navigation}}" data-exam-id="{{$exam_session['examination_id']}}"  data-assign-exam-id="{{$exam_session['assign_exam_student_id']}}" data-exam-type="st" data-paused="{{$exam_session['is_paused']}}" data-proctoring="{{$exam_session['is_proctoring_exam']}}" data-manual-submit="{{$exam_session['has_manual_submit']}}">
 	<div class="bg-white">
 		<div class="card">
 			<div class="card-header bg-white">
@@ -145,6 +145,7 @@
 			</div>
 		</div>
 	</div>
+	<div class="" id ="zoom_exam_div" style="left: 100%;position: absolute;></div>
 </section>
 
 <!-- Modal -->
@@ -224,4 +225,13 @@
 <script src='{{asset(theme."assets/vendor/libs/ckeditor/ckeditor.js")}}'></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML"></script>
 <script src='{{asset(theme."assets/page/common/examination.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/common/exam_calculator.js?v=".time())}}'></script>
+<script>
+	var examId = @json($exam_id);
+	var assignExamStudentId = @json($assign_exam_data_id);
+	console.log('assignExamStudentId:',assignExamStudentId);
+	var getExamMeetingDetails = "{{route('myexams.meet')}}",
+			zoomPage = "{{route('myexams.showProcMeeting')}}",
+			clearZoomSession = "{{route('myexams.clearsession')}}";
+</script>
 @include('theme.bottom')

@@ -216,6 +216,7 @@ Route::prefix('arivoo-app')->group(function () {
     Route::prefix('routine')->group(function () {
       Route::post('create', 'RestApi\RoutineController@createRoutine');
       Route::post('delete', 'RestApi\RoutineController@deleteRoutine');
+      Route::get('get-students', 'RestApi\RoutineController@getStudentListByClass');
     });
 
 		/*Exam Type*/
@@ -224,10 +225,51 @@ Route::prefix('arivoo-app')->group(function () {
       Route::post('upsert', 'RestApi\ExamTypeController@upsertExamtype');
     });
 
-		/*Exam Type*/
+		/*Question Difficulty*/
     Route::prefix('question-difficulty')->group(function () {
       Route::get('get/{erp_id?}', 'RestApi\QuestionDifficultyController@getQuestionDifficulty');
       Route::post('upsert', 'RestApi\QuestionDifficultyController@upsertQuestionDifficulty');
+    });
+
+		/*Question Category*/
+    Route::prefix('question_categories')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\QuestionCategoryController@getQuestionCategory');
+      Route::post('upsert', 'RestApi\QuestionCategoryController@upsertQuestionCategory');
+    });
+
+		/* Partial Mark Rules*/
+    Route::prefix('partial_mark_rules')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\PartialMarkRulesController@getPartialMarkRules');
+      Route::post('upsert', 'RestApi\PartialMarkRulesController@upsertPartialMarkRules');
+    });
+
+		/* Grading Scheme*/
+    Route::prefix('grading_scheme')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\GradingSchemeController@getGradingScheme');
+      Route::post('upsert', 'RestApi\GradingSchemeController@upsertGradingScheme');
+    });
+
+		/* Degree Type*/
+    Route::prefix('degree_type')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\DegreeTypeController@getDegreeType');
+      Route::post('upsert', 'RestApi\DegreeTypeController@upsertDegreeType');
+    });
+
+		/* Course Type*/
+    Route::prefix('course_type')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\CourseTypeController@getCourseType');
+      Route::post('upsert', 'RestApi\CourseTypeController@upsertCourseType');
+    });
+
+		/* Course Categories*/
+		Route::prefix('course_categories')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\CourseCategoriesController@getCourseCategories');
+      Route::post('upsert', 'RestApi\CourseCategoriesController@upsertCourseCategories');
+    });
+
+		Route::prefix('level_of_study')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\LevelOfStudyController@getLevelOfStudy');
+      Route::post('upsert', 'RestApi\LevelOfStudyController@upsertLevelOfStudy');
     });
     
   });

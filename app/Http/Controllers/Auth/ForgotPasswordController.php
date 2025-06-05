@@ -77,6 +77,7 @@ class ForgotPasswordController extends Controller
         if(!$user) {
           return redirect()->back()->withErrors(['email'=>__('passwords.user')]);
         } else {
+          $client = DB::table('adm_mst_client')->where('client_id', $user->client_id)->first();
           // Create a password reset token for the user
           $token = Password::broker()->createToken($user); 
           $resetUrl = URL::temporarySignedRoute(
@@ -86,7 +87,7 @@ class ForgotPasswordController extends Controller
           );
           $mail_data = [
             'fname' => $user->fname,
-            'client_name'=> "Adamas University's",
+            'client_name'=> $client->name,
             'resetUrl' => $resetUrl
           ];
           try{
@@ -145,6 +146,7 @@ class ForgotPasswordController extends Controller
           if($user->verified == 0) {
             return redirect()->back()->withErrors(['email'=>__('passwords.verify')]);
           } else {
+            $client = DB::table('adm_mst_client')->where('client_id', $user->client_id)->first();
             // Create a password reset token for the user
             $token = Password::broker()->createToken($user); 
             $resetUrl = URL::temporarySignedRoute(
@@ -154,7 +156,7 @@ class ForgotPasswordController extends Controller
             );
             $mail_data = [
               'fname' => $user->fname,
-              'client_name'=> "Adamas University's",
+              'client_name'=> $client->name,
               'resetUrl' => $resetUrl
             ];
             try{
