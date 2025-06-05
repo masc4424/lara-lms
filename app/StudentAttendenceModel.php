@@ -19,7 +19,7 @@ class StudentAttendenceModel extends Model
       if(checkMailConfiguration('user_img_sync_with_ai') == 'w') {
         try {
           $client = new GuzzleHttp\Client();
-          $umsDomain = '';
+          $umsDomain = 'ums.domain/api/attendance/save';
           $apiEndpoint = 'api/attendance/save';
           $routineDetails = DB::table('adm_tran_routine as r')
                               ->join('users as u','u.id','r.user_id')
@@ -46,7 +46,8 @@ class StudentAttendenceModel extends Model
             ]),
             // Optional: Set headers if required
             'headers' => [
-              'api-key' => '*************'
+              'api-key' => '*************',
+              ''
             ],
           ]);
           $responseJson = json_decode($response->getBody()->getContents(),true);
