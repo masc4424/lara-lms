@@ -297,6 +297,12 @@ Route::prefix('arivoo-app')->group(function () {
       Route::post('upsert', 'RestApi\HolidayTypeController@upsertHolidayType');
     });
     
+    /* Section */
+		Route::prefix('section')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\SectionController@getSection');
+      Route::post('upsert', 'RestApi\SectionController@upsertSection');
+    });
+    
   });
 });
 
