@@ -290,6 +290,12 @@ Route::prefix('arivoo-app')->group(function () {
       Route::get('get/{erp_id?}', 'RestApi\POController@getPO');
       Route::post('upsert', 'RestApi\POController@upsertPO');
     });
+
+    /* Holiday Type */
+		Route::prefix('holiday_type')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\HolidayTypeController@getHolidayType');
+      Route::post('upsert', 'RestApi\HolidayTypeController@upsertHolidayType');
+    });
     
   });
 });
