@@ -36,6 +36,7 @@
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/typeahead-js/typeahead.min.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/spinkit/spinkit.min.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/leaflet/leaflet.css")}}' />
 
     @yield('stylesheets')
     <!-- Custom CSS -->
@@ -480,6 +481,24 @@
                 </div>
               </div>
 
+              <div class="modal fade" id="coordinateMapModal" data-bs-backdrop="static" tabindex="-1" aria-hidden="true" style="display: none;">
+                <div class="modal-dialog modal-lg modal-dialog-centered">
+                  <div class="modal-content">
+                    <div class="modal-header justify-content-center">
+                      <h5 class="modal-title text-center" id="coordinateMapModalLabel">Select Coordinates from Map</h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                      <div id="coordinateMap" style="height: 400px; width: 100%;"></div>
+                    </div>
+                    <div class="modal-footer justify-content-center">
+                      <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('adminstaticword.cancel') }}</button>
+                      <button type="button" id="useSelectedCoordinates" class="btn btn-primary" data-bs-dismiss="modal">Use Selected Coordinates</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
 
               <div class="offcanvas offcanvas-end side_modal w-50" data-id="common_sideModal" tabindex="-1" id="offcanvasEnd" aria-labelledby="offcanvasEndLabel" aria-modal="true" role="dialog">
                 <div class="side_modal_body" style="max-height: 100vh; overflow-y: auto;">
@@ -531,6 +550,8 @@
     <script src='{{asset(theme."assets/vendor/libs/typeahead-js/typeahead.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/js/menu.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/leaflet/leaflet.js")}}'></script>
+
 
     <!-- endbuild -->
 

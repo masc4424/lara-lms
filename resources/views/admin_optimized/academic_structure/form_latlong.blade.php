@@ -1,3 +1,9 @@
+<div class="text-center mb-3">
+  <a href="javascript:void(0);" id="openMapModal" class="coordinateMap">
+    <img src="{{ asset('images/lati_long/google_map.svg') }}" alt="Google Maps">
+    Go to Google maps to copy coordinates<i class="ti ti-arrow-up-right"></i>
+  </a>
+</div>
 <div class="row">
   <div class="col-md-6">
     <div class="form-group mb-3">
