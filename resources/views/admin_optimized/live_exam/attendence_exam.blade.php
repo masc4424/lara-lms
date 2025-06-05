@@ -12,7 +12,42 @@
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.min.css")}}' />
 @endsection
 @section('body') 
- 
+<div class="card mb-2 shadow">
+  <div class="card-body">
+    <div class="row">
+      <div class="col-md-2">
+        <h6>Exam</h6>
+        <span>{{ $exam_name }}</span>
+        
+      </div>
+      <div class="col-md-2">
+        <h6>Conducted On</h6>
+        <span>{{ \Carbon\Carbon::parse($conducted_on)->format('d-M-Y') }}</span>
+        
+      </div>
+      <div class="col-md-2">
+        <h6>Total Marks</h6>
+        <span>{{ $total_marks }}</span>
+        
+      </div>
+      <div class="col-md-2">
+        <h6>Total Questions</h6>
+        <span>{{ $total_number_question }}</span>
+        
+      </div>
+      <div class="col-md-2">
+        <h6>Duration</h6>
+        <span>{{ $duration }} mins</span>
+        
+      </div>
+      <div class="col-md-2">
+        <h6>Passing Marks</h6>
+        <span>{{ $pass_marks }}</span>
+        
+      </div>
+    </div>
+  </div>
+</div>
 <div class="card">
 <div class="card-datatable table-responsive">
 <table class="datatables-basic table">

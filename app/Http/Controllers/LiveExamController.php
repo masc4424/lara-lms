@@ -441,6 +441,10 @@ class LiveExamController extends Controller
                 e.duration AS `Duration`,
                 elps.start_time AS `Exam Shedule From`,
                 elps.end_time AS `Exam Shedule End At`,
+                sum(cd.pass_marks) as pass_marks,
+                ec.total_marks as total_marks,
+                sum(cd.max_attempt_question) as max_attempt_question,
+                sum(cd.total_number_question) as total_number_question,
                 CASE
                     WHEN NOW() BETWEEN elps.start_time AND elps.end_time THEN
                         IF(aes.start_time, IF(aes.end_at, 'c', 'on_going'), 'na')
@@ -454,6 +458,10 @@ class LiveExamController extends Controller
                 ON tc_al.assign_exam_student_id = aes.assign_exam_student_id
             JOIN adm_tran_examination AS e
                 ON e.examination_id = aes.examination_id
+            JOIN adm_mst_examination_configuration as ec 
+                ON ec.examination_configuration_id = e.exam_configuration_id
+            JOIN adm_mst_examination_configuration_details as cd 
+                ON cd.examination_configuration_id = ec.examination_configuration_id
             JOIN users AS u
                 ON u.id = aes.student_id AND u.user_type = 's'
             JOIN adm_tran_program_student AS ps
@@ -478,6 +486,13 @@ class LiveExamController extends Controller
             ORDER BY
                 u.full_name ASC
         ", [$examination_id]);
+
+        $this->data['exam_name'] = count($this->data['running_exam_list']) > 0 ? $this->data['running_exam_list'][0]->{"Exam Name"} : 'N/A';
+        $this->data['conducted_on'] = count($this->data['running_exam_list']) > 0 ? $this->data['running_exam_list'][0]->{"Exam Shedule From"} : 'N/A';
+        $this->data['total_marks'] = count($this->data['running_exam_list']) > 0 ? $this->data['running_exam_list'][0]->total_marks : 'N/A';
+        $this->data['total_number_question'] = count($this->data['running_exam_list']) > 0 ? $this->data['running_exam_list'][0]->total_number_question : 'N/A';
+        $this->data['duration'] = count($this->data['running_exam_list']) > 0 ? $this->data['running_exam_list'][0]->{"Duration"} : 'N/A';
+        $this->data['pass_marks'] = count($this->data['running_exam_list']) > 0 ? $this->data['running_exam_list'][0]->pass_marks : 'N/A';
      
         return view(theme_admin . '.live_exam.attendence_exam', $this->data);
     }
