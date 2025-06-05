@@ -344,7 +344,7 @@
   @endif
 
 
-  @if(permissionCheck(['question.index','library','testGuard','exam_series_index','exam_template','exam_setup','under_development','All Permission']))
+  @if(permissionCheck(['question.index','library','testGuard','exam_series_index','exam_template','exam_setup','under_development','live_exam','All Permission']))
   <li class="menu-item {{ Nav::hasSegment(['question','library','exam_template','exam-schedule','exam_setup','venue','exam_venue','student_venue','venue_foil','generate_admit_card','admit_card_print','schedule-exam-setup','schedule-exam-marks','generate_admit_card','admit_card_print','attendance_sheet_print','schedule_details_wise_paper_list','schedule-exam-setup-attendance','upload_ans_sheet','manual_result_entry','schedule-result-template','result_process','student_marksheet_print','exam-routine','sheet-matrix','result-template','schedule-exam-paper-allotment','evaluation','proctoring_list','proctoring_action_value','proctoring_response_value','exam-enrollment','live-exam'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-clipboard-list"></i>
@@ -643,13 +643,13 @@
       </li>
       @endif
 
-      {{-- @if(permissionCheck(['question.index','All Permission'])) --}}
+      @if(permissionCheck(['live_exam','All Permission']))
       <li class="menu-item {{ Nav::hasSegment('live-exam') }}">
         <a href="{{route('live_exam.today')}}" class="menu-link">
           <div data-i18n="Live Exam">Live Exam</div>
         </a>
       </li>
-      {{-- @endif --}}
+      @endif
 
 
      

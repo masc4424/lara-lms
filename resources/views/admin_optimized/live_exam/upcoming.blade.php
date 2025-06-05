@@ -205,11 +205,6 @@
                 <a href="javascript:void(0)" aria-controls="offcanvasEnd" class="side_modal_open" data-action="{{ route('live_exam.exam_details', $value->examination_id) }}">
                   <i class="ti ti-info-circle"></i>
                 </a>
-                @if(permissionCheck(['admin_report_exam_attendance', 'All Permission']))
-                  <a href="{{route('live_exam.attendence_exam',$value->examination_id)}}" class="btn btn-icon btn-label-primary waves-effect">
-                    <span class="ti ti-arrow-right mt-2"></span>
-                  </a>
-                @endif
               </td>
             </tr>
             @endforeach
