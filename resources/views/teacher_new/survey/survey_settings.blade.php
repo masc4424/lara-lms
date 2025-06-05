@@ -1,5 +1,5 @@
 @extends(view_teacher.'/layouts.master')
-{{-- @section('title', $title) --}}
+@section('title', $title)
 @section('parent_url', route('teacher.course.index'))
 @section('parent_title', __('adminstaticword.Course'))
 @section('body')

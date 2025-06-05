@@ -349,6 +349,10 @@
                 </div>
               @endif
             @endif
+          @else
+            <div class="mt-4 card academy-content shadow-none border p-2">
+              {!!$course_structure_content_session->media_content!!}
+            </div>
           @endif
         @elseif(isset($course_structure_content_session->media_path) && $course_structure_content_session->media_path)
           @php
