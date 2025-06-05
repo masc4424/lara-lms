@@ -284,6 +284,12 @@ Route::prefix('arivoo-app')->group(function () {
       Route::get('get/{erp_id?}', 'RestApi\TermTypeController@getTermType');
       Route::post('upsert', 'RestApi\TermTypeController@upsertTermType');
     });
+
+    /* PO */
+		Route::prefix('po')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\POController@getPO');
+      Route::post('upsert', 'RestApi\POController@upsertPO');
+    });
     
   });
 });
