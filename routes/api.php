@@ -302,6 +302,12 @@ Route::prefix('arivoo-app')->group(function () {
       Route::get('get/{erp_id?}', 'RestApi\SectionController@getSection');
       Route::post('upsert', 'RestApi\SectionController@upsertSection');
     });
+
+    /* Camera */
+		Route::prefix('camera')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\CameraController@getCamera');
+      Route::post('upsert', 'RestApi\CameraController@upsertCamera');
+    });
     
   });
 });
