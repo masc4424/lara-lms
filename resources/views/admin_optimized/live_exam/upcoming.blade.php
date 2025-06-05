@@ -238,6 +238,6 @@
   var title = '';
    $('#term_id').change()
 </script>
-<script src='{{asset(theme."assets/page/reports.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/live_exam.js?v=".time())}}'></script>
 @endsection
 

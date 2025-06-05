@@ -202,14 +202,16 @@
               </td>
               <td><span class="badge bg-label-{{$value->status == 'Running' ? 'danger' : ($value->status== 'Upcoming' ? 'warning' : 'success')}}">{{$value->status}}</span></td>
               <td>
-                <a href="javascript:void(0)" aria-controls="offcanvasEnd" class="side_modal_open" data-action="{{ route('live_exam.exam_details', $value->examination_id) }}">
-                  <i class="ti ti-info-circle"></i>
-                </a>
-                @if(permissionCheck(['admin_report_exam_attendance', 'All Permission']))
-                  <a href="{{route('live_exam.attendence_exam',$value->examination_id)}}" class="btn btn-icon btn-label-primary waves-effect">
-                    <span class="ti ti-arrow-right mt-2"></span>
+                <div class="d-flex">
+                  <a href="javascript:void(0)" aria-controls="offcanvasEnd" class="side_modal_open me-1 mt-2" data-action="{{ route('live_exam.exam_details', $value->examination_id) }}">
+                    <i class="ti ti-info-circle"></i>
                   </a>
-                @endif
+                  @if(permissionCheck(['live_exam_attendance', 'All Permission']))
+                    <a href="{{route('live_exam.attendence_exam',$value->examination_id)}}" class="btn btn-icon btn-label-primary waves-effect">
+                      <span class="ti ti-arrow-right mt-2"></span>
+                    </a>
+                  @endif
+                </div>
               </td>
             </tr>
             @endforeach
@@ -243,6 +245,6 @@
   var title = '';
    $('#term_id').change()
 </script>
-<script src='{{asset(theme."assets/page/reports.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/live_exam.js?v=".time())}}'></script>
 @endsection
 
