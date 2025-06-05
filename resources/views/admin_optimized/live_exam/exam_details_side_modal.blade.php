@@ -25,4 +25,19 @@
       <p>{{$examinations->total_number_question}}</p>
     </div>
   </div>
+  <div class="mb-2 mt-2">
+    <h6>Teacher Details</h6>
+  </div>
+  @foreach ($teachers as $teacher)
+  <div class="row">
+    <div class="col-md-6">
+      <span class="text-muted">Teacher Name</span>
+      <p>{{$teacher->teacher_name}}</p>
+    </div>
+    <div class="col-md-6">
+      <span class="text-muted">Students Assigned</span>
+      <p>{{$teacher->student_count}}</p>
+    </div>
+  </div>
+  @endforeach
 </div>
