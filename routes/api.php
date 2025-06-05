@@ -278,6 +278,12 @@ Route::prefix('arivoo-app')->group(function () {
       Route::get('get/{erp_id?}', 'RestApi\TermNatureController@getTermNature');
       Route::post('upsert', 'RestApi\TermNatureController@upsertTermNature');
     });
+
+    /* Term Type */
+		Route::prefix('term_type')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\TermTypeController@getTermType');
+      Route::post('upsert', 'RestApi\TermTypeController@upsertTermType');
+    });
     
   });
 });
