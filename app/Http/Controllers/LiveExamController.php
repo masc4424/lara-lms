@@ -92,7 +92,8 @@ class LiveExamController extends Controller
             $costom_condition .= " AND c.examination_name_id ='".$request->input('exam_type_id')."' ";
 
         }
-        $costom_condition .= " AND NOW() BETWEEN elps.start_time AND elps.end_time ";
+        //$costom_condition .= " AND NOW() BETWEEN elps.start_time AND elps.end_time ";
+        $costom_condition .= " AND DATE(elps.start_time) = CURDATE() ";
 
 
 
@@ -204,7 +205,8 @@ class LiveExamController extends Controller
             $costom_condition .= " AND c.examination_name_id ='".$request->input('exam_type_id')."' ";
 
         }
-        $costom_condition .= " AND now() <= elps.start_time ";
+        //$costom_condition .= " AND now() <= elps.start_time ";
+        $costom_condition .= " AND CURDATE() < DATE(elps.start_time)";
 
 
 
