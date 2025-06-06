@@ -817,7 +817,7 @@ Route::middleware(['ip_block'])->group(function () {
                     
                     Route::any('/edit/{id}','ExamSetupController@edit')->name('exam_setup.edit');
                     
-                    Route::get('/exam-configuration','ExamSetupController@examConfiguationAjax')->name('exam_setup.examConfiguationAjax');
+                    Route::any('/exam-configuration','ExamSetupController@examConfiguationAjax')->name('exam_setup.examConfiguationAjax');
 
                     Route::any('/assign-questionSelection/{id}/{cofig_dtail_id?}/{type?}','ExamSetupController@assignQuestionSelection')->name('exam_setup.assignQuestionSelection');
 
@@ -856,6 +856,8 @@ Route::middleware(['ip_block'])->group(function () {
                     Route::any('/delete/{id}','ExamSetupController@delete')->name('exam_setup.delete');
                     
                     Route::any('/assign_student_exam/{id}','ExamSetupController@assignStudentExam')->name('exam_setup.assignStudentExam');
+                    Route::any('/assign_not_listed_students/{examination_id}','ExamSetupController@assignNotListedStudent')->name('exam_setup.assign_not_list_students');
+
                     Route::post('/photo-verification-status', 'ExamSetupController@change_photo_verification_status')->name('exam_setup.change_photo_verification_status');
                     Route::post('/live-streaming-status', 'ExamSetupController@change_live_streaming_status')->name('exam_setup.change_live_streaming_status');
 
@@ -2284,5 +2286,13 @@ Route::prefix('answer_sheet')->group(function () {
 
     Route::any('/process_image_to_pdf','AnswerSheetUploadController@process_image_to_pdf')->name('answer_sheet.process_image_to_pdf');
 
+});
+
+Route::prefix('live-exam')->group(function (){
+    Route::any('/today', 'LiveExamController@today')->name('live_exam.today');
+    Route::any('/upcoming', 'LiveExamController@upcoming')->name('live_exam.upcoming');
+    Route::any('/expired', 'LiveExamController@expired')->name('live_exam.expired');
+    Route::any('/attendence_exam/{examination_id}', 'LiveExamController@attendence_exam')->name('live_exam.attendence_exam');
+    Route::any('/exam-details/{examination_id}', 'LiveExamController@exam_details')->name('live_exam.exam_details');
 });
 /*==== End Answer Sheet Upload ===*/

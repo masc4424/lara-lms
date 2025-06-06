@@ -296,6 +296,10 @@ class ExamSetupController extends Controller
                 return $btn;
               })
               ->addColumn('action', function($row){
+                  $current_datetime = date('Y-m-d H:i:s');
+                  $exam_ended = ($row->end_time && $current_datetime > $row->end_time);
+                  $exam_started = ($row->start_time && $current_datetime >= $row->start_time);
+                  
 
                 if($row->exam_method == 'off')
                 {
@@ -376,7 +380,7 @@ class ExamSetupController extends Controller
                       <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off']).'" class="text-primary dropdown-item">View Question Paper</a>';
                   }
 
-                  if(permissionCheck(['exam_setup.off_line_paper_delete','All Permission']))
+                  if(permissionCheck(['exam_setup.off_line_paper_delete','All Permission']) && !$exam_started)
                   {
                     $btn .=   '<div class="dropdown-divider"></div>
                     <form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->name.'" action="'.route("exam_setup.delete",$row->examination_id).'" method="post">
@@ -388,16 +392,18 @@ class ExamSetupController extends Controller
                    $btn .=   '</div>
                           </div>';
 
-                  if($row->off_line_examination_paper_status == 'i')
-                  {
-                    $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-                  }
-                  else
-                  {
-                    if(permissionCheck(['exam_setup.off_line_paper_reviewer','All Permission']))
-                    {
-                      $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-                    }
+                   if(!$exam_started) {
+                      if($row->off_line_examination_paper_status == 'i')
+                      {
+                        $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                      }
+                      else
+                      {
+                        if(permissionCheck(['exam_setup.off_line_paper_reviewer','All Permission']))
+                        {
+                          $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                        }
+                      }
                   }
 
                   return $btn;
@@ -483,8 +489,15 @@ class ExamSetupController extends Controller
 
                   if(permissionCheck(['exam_setup.view_student_result','All Permission'])) {
 
-                    $btn .=   '<div class="dropdown-divider"></div>
-                              <a href="'.route("myexams.adminResult",$row->examination_id).'" class="text-primary dropdown-item">Student Result</a>';                    
+                    // $btn .=   '<div class="dropdown-divider"></div>
+                    //           <a href="'.route("myexams.adminResult",$row->examination_id).'" class="text-primary dropdown-item">Student Result</a>';    
+                    if($exam_ended) {
+                        $btn .= '<div class="dropdown-divider"></div>
+                                <a href="'.route("myexams.adminResult",$row->examination_id).'" class="text-primary dropdown-item">Student Result</a>';
+                    } else {
+                        $btn .= '<div class="dropdown-divider"></div>
+                                <a href="javascript:void(0)" class="text-muted dropdown-item disabled" title="Available after exam ends">Student Result</a>';
+                    }                
                   
                   }
 
@@ -497,20 +510,40 @@ class ExamSetupController extends Controller
                                   <button type="submit" class="dropdown-item text-danger">Delete</button>
                                 </form>';
                   }
-                  if($row->result_publish_type=='ba' && $row->result_process_status!='c')
-                  {
-                    $current_datetime1 = date('Y-m-d H:i:s');
-                    if($current_datetime1 > $row->end_at)
+                  // if($row->result_publish_type=='ba' && $row->result_process_status!='c')
+                  // {
+                  //   $current_datetime1 = date('Y-m-d H:i:s');
+                  //   if($current_datetime1 > $row->end_at)
+                  //   {
+                  //     $btn .=   '<div class="dropdown-divider"></div>
+                  //             <a href="'.route("exam_setup.resultProcess",[$row->examination_id, $row->examination_lesson_plan_schedule_id]).'" class="text-warning dropdown-item">Result Process</button></a>';
+                  //   }
+                  // }
+                  // else
+                  // {
+                  //   $btn .=   '<div class="dropdown-divider"></div>
+                  //             <a href="javascript:void(0)" data-action="'.route("exam_setup.resultReProcess",[$row->examination_id, $row->examination_lesson_plan_schedule_id]).'" data-title="'.$row->name.'" data-examination-id="'.$row->examination_id.'" class="text-warning dropdown-item result-reprocess">Result Re-Process</button></a>';
+                  // }
+                   if($row->result_publish_type=='ba' && $row->result_process_status!='c')
                     {
-                      $btn .=   '<div class="dropdown-divider"></div>
-                              <a href="'.route("exam_setup.resultProcess",[$row->examination_id, $row->examination_lesson_plan_schedule_id]).'" class="text-warning dropdown-item">Result Process</button></a>';
+                        if($exam_ended) {
+                            $btn .= '<div class="dropdown-divider"></div>
+                                    <a href="'.route("exam_setup.resultProcess",[$row->examination_id, $row->examination_lesson_plan_schedule_id]).'" class="text-warning dropdown-item">Result Process</a>';
+                        } else {
+                            $btn .= '<div class="dropdown-divider"></div>
+                                    <a href="javascript:void(0)" class="text-muted dropdown-item disabled" title="Available after exam ends">Result Process</a>';
+                        }
                     }
-                  }
-                  else
-                  {
-                    $btn .=   '<div class="dropdown-divider"></div>
-                              <a href="javascript:void(0)" data-action="'.route("exam_setup.resultReProcess",[$row->examination_id, $row->examination_lesson_plan_schedule_id]).'" data-title="'.$row->name.'" data-examination-id="'.$row->examination_id.'" class="text-warning dropdown-item result-reprocess">Result Re-Process</button></a>';
-                  }
+                    else
+                    {
+                        if($exam_ended) {
+                            $btn .= '<div class="dropdown-divider"></div>
+                                    <a href="javascript:void(0)" data-action="'.route("exam_setup.resultReProcess",[$row->examination_id, $row->examination_lesson_plan_schedule_id]).'" data-title="'.$row->name.'" data-examination-id="'.$row->examination_id.'" class="text-warning dropdown-item result-reprocess">Result Re-Process</a>';
+                        } else {
+                            $btn .= '<div class="dropdown-divider"></div>
+                                    <a href="javascript:void(0)" class="text-muted dropdown-item disabled" title="Available after exam ends">Result Re-Process</a>';
+                        }
+                    }
 
                   if($row->result_process_status=='c')
                   {
@@ -525,7 +558,7 @@ class ExamSetupController extends Controller
                   //   <a href="javascript:;" class="dropdown-item text-primary change-is_proctoring_exam" data-id="'.$row->examination_id.'" data-action="'.route('proctoring.change_is_proctoring_exam').'" data-inverse-status="'.($row->is_proctoring_exam=='n' ? "y" : "n").'">'.($row->is_proctoring_exam=='n' ? "Set as Proctoring Exam" : "Remove Proctoring Exam").'</a>';
                   // }
 
-                  if(permissionCheck(['exam_setup.delete_exam','All Permission'])){
+                  if(permissionCheck(['exam_setup.delete_exam','All Permission']) && !$exam_started){
                             $btn .= '<div class="dropdown-divider"></div>
                                   <form class="form-exam-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->name.'" action="'.route('exam_setup.delete_exam',$row->examination_id).'" method="post">
                                   '.csrf_field().'
@@ -538,18 +571,19 @@ class ExamSetupController extends Controller
                   $btn .=   '</div>
                           </div>';
                   
-
-                  if(permissionCheck(['exam_setup.exam.prod_edit_exam','All Permission'])) {
-                        $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-                  }
-                  else
-                  {
-                    if($row->total_student == 0)
-                    {
-                      if($row->is_examination_paper_generate != 'on')
-                      {
-                        if(permissionCheck(['exam_setup.exam.edit','All Permission'])) {
+                  if(!$exam_started) {
+                    if(permissionCheck(['exam_setup.exam.prod_edit_exam','All Permission'])) {
                           $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                    }
+                    else
+                    {
+                      if($row->total_student == 0)
+                      {
+                        if($row->is_examination_paper_generate != 'on')
+                        {
+                          if(permissionCheck(['exam_setup.exam.edit','All Permission'])) {
+                            $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                          }
                         }
                       }
                     }
@@ -2473,6 +2507,137 @@ class ExamSetupController extends Controller
    
     return view(view_admin.'.exam_setup.assign_student_exam',$this->data);
   }
+
+  public function assignNotListedStudent(Request $request, $examination_id)
+  {
+      if ($request->isMethod('post')) {
+          try {
+              $request->validate([
+                  'student_id' => 'required|array|min:1',
+                  'student_id.*' => 'required|integer|exists:users,id'
+              ]);
+
+              $student_ids = $request->input('student_id');
+              $client_id = Auth::user()->client_id;
+              $created_by = Auth::user()->id;
+              $assigned_students = [];
+              $already_assigned = [];
+              $errors = [];
+
+              foreach ($student_ids as $student_id) {
+                  $existing_assignment = DB::table('adm_tran_assign_exam_student')
+                      ->where('examination_id', $examination_id)
+                      ->where('student_id', $student_id)
+                      ->where('client_id', $client_id)
+                      ->first();
+
+                  if ($existing_assignment) {
+                      $student = DB::table('users')->where('id', $student_id)->first();
+                      $already_assigned[] = $student->full_name ?? 'Student ID: ' . $student_id;
+                      continue;
+                  }
+
+                  $assign_exam_student_id = DB::table('adm_tran_assign_exam_student')->insertGetId([
+                      'examination_id' => $examination_id,
+                      'student_id' => $student_id,
+                      'client_id' => $client_id,
+                      'created_by' => $created_by,
+                      'created_at' => now(),
+                      'attendence_status' => 'i', 
+                      'attendence_status_in_centre' => 'i', 
+                      'is_result_publish' => 'n',
+                      'is_live_streaming_required' => 'y', 
+                      'is_photo_verification_required' => 'y', 
+                      'is_paused' => 'n', 
+                      'is_sent_mail' => 'n', 
+                      'is_excalate' => 'n', 
+                      'is_answer_sheet_upload' => 'n',
+                      'is_process_image_to_pdf' => 'n', 
+                      'is_apply_for_reupload_answersheet' => 'n', 
+                      'is_upload_one_pdf' => 'n' 
+                  ]);
+
+                  $assigned_teachers = DB::table('adm_tran_assign_exam_teacher')
+                      ->where('examination_id', $examination_id)
+                      ->where('client_id', $client_id)
+                      ->get();
+
+                  if ($assigned_teachers->count() == 1) {
+                      $teacher = $assigned_teachers->first();
+                      
+                      DB::table('adm_tran_assign_exam_teacher_student')->insert([
+                          'examination_id' => $examination_id,
+                          'assign_exam_teacher__id' => $teacher->assign_exam_teacher_id,
+                          'assign_exam_student_id' => $assign_exam_student_id,
+                          'paper_checking_status' => 'n', // default value
+                          'client_id' => $client_id,
+                          'created_by' => $created_by,
+                          'created_at' => now()
+                      ]);
+                  }
+
+                  $assigned_students[] = $student_id;
+              }
+
+              if (!empty($assigned_students)) {
+                  return \Response::json(['status' => 'true', 'redirect' => true, 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Students')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Students'])]);
+              } else {
+                  return response()->json([
+                      'error' => !empty($already_assigned) ? 
+                          'All selected students are already assigned to this exam.' : 
+                          'No students were assigned.'
+                  ]);
+              }
+
+          } catch (\Exception $e) {
+              return response()->json([
+                  'error' => 'Something went wrong: ' . $e->getMessage()
+              ]);
+          }
+      }
+      
+      else {
+          $examination_info = ExaminationModel::getInfo($examination_id);
+        
+          $students = DB::table('users as u')
+              ->select(
+                  'u.id',
+                  'u.full_name',
+                  'u.identification_number',
+                  'u.email'
+              )
+              ->leftJoin('adm_tran_assign_exam_student as aes', function($join) use ($examination_id) {
+                  $join->on('u.id', '=', 'aes.student_id')
+                      ->where('aes.examination_id', '=', $examination_id);
+              })
+              ->where('u.client_id', Auth::user()->client_id)
+              ->where('u.user_type', 's')
+              ->whereNull('aes.assign_exam_student_id')
+              ->get();
+          
+          // Format students for dropdown
+          $student_options = [];
+          foreach ($students as $student) {
+              $student_options[] = [
+                  'value' => $student->id,
+                  'text' => ($student->identification_number ?? 'N/A') . '/' . $student->full_name . '/' . $student->email
+              ];
+          }
+          
+          $formHtml = view(view_admin.'.exam_setup.assign_not_listed_student', [
+              'examination_id' => $examination_id,
+              'examination_info' => $examination_info,
+              'students' => $student_options
+          ])->render();
+          
+          return \Response::json([
+              'html' => $formHtml, 
+              'action' => route('exam_setup.assign_not_list_students', $examination_id)
+          ]);
+      }
+  }
+
+
 
 
   public function getSssignStudentExamAjax(Request $request,$examination_id)
@@ -4808,12 +4973,10 @@ class ExamSetupController extends Controller
     $this->data['student_info'] = $examinations;
 
 
-
-
 		$this->data['is_new'] = AssignExamTeacherStudentModel::where('examination_id',$primary_info->examination_id)->count() ? 'assing' : 'new';
 
 
-
+    $this->data['teacher_info'] = User::where('id',$this->data['primary_info']->teacher_id)->first();
 
 
 

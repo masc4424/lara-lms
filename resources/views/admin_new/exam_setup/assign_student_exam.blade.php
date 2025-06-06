@@ -1,7 +1,10 @@
 @extends(view_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="{{route('exam_setup')}}"> {{ __('adminstaticword.Examination').' '. __('adminstaticword.Center')}}</a>
+  <a href="javascript:(0)" class="text-black"> Examinations</a>
+</li>
+<li class="breadcrumb-item">
+  <a href="{{route('exam_setup')}}">Online Examination</a>
 </li>
 @endsection
 @section('title',$per_info->name)
@@ -110,7 +113,13 @@
                 {{csrf_field()}}
 
                 <input type="hidden" name="is_submit" value="delete">
-                <div class="d-flex justify-content-end mb-2">
+                <div class="d-flex justify-content-end mb-2 gap-3">
+                 
+                <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light student-form-open" 
+                    data-action="{{route('exam_setup.assign_not_list_students', $per_info->examination_id)}}" 
+                    data-title="{{ __('adminstaticword.Add') }} {{ __('adminstaticword.Students') }}">
+                      <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Add") }} {{ __("adminstaticword.Students") }}
+                  </a>
                   <button type="submit" name="submit" value="delete" class="btn btn-label-danger waves-effect waves-light float-end remove-student" disabled>
                     {{ __("adminstaticword.remove") }} {{ __("adminstaticword.Students") }}
                   </button>
