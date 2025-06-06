@@ -381,6 +381,10 @@ class StudentSummaryController extends Controller
 
   public function checkBulkPapers(Request $request, $exam_type, $id)
   {
+    if(!permissionCheck(['teacher_checkBulkPapers','All Permission']))
+    {
+      return redirect()->back()->withErrors(trans('flash.NoPermission'));
+    }
       $this->data['id'] = $id;
       if(!DB::table('adm_tran_examination')->where('examination_id',$id)->exists()) {
         return redirect()->route('admin.index')->withErrors('No examination found from this id');
