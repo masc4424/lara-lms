@@ -817,7 +817,7 @@ Route::middleware(['ip_block'])->group(function () {
                     
                     Route::any('/edit/{id}','ExamSetupController@edit')->name('exam_setup.edit');
                     
-                    Route::get('/exam-configuration','ExamSetupController@examConfiguationAjax')->name('exam_setup.examConfiguationAjax');
+                    Route::any('/exam-configuration','ExamSetupController@examConfiguationAjax')->name('exam_setup.examConfiguationAjax');
 
                     Route::any('/assign-questionSelection/{id}/{cofig_dtail_id?}/{type?}','ExamSetupController@assignQuestionSelection')->name('exam_setup.assignQuestionSelection');
 
