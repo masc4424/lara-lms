@@ -92,7 +92,8 @@ class LiveExamController extends Controller
             $costom_condition .= " AND c.examination_name_id ='".$request->input('exam_type_id')."' ";
 
         }
-        $costom_condition .= " AND NOW() BETWEEN elps.start_time AND elps.end_time ";
+        //$costom_condition .= " AND NOW() BETWEEN elps.start_time AND elps.end_time ";
+        $costom_condition .= " AND DATE(elps.start_time) = CURDATE() ";
 
 
 
@@ -204,7 +205,8 @@ class LiveExamController extends Controller
             $costom_condition .= " AND c.examination_name_id ='".$request->input('exam_type_id')."' ";
 
         }
-        $costom_condition .= " AND now() <= elps.start_time ";
+        //$costom_condition .= " AND now() <= elps.start_time ";
+        $costom_condition .= " AND CURDATE() < DATE(elps.start_time)";
 
 
 
@@ -385,11 +387,11 @@ class LiveExamController extends Controller
 
     public function attendence_exam(Request $request, $examination_id)
     {
-      if(!permissionCheck(['live_exam_attendance','All Permission']))
-      {
-        return redirect()->back()->withErrors(trans('flash.NoPermission'));
-      }
-
+        if(!permissionCheck(['live_exam_attendance','All Permission']))
+        {
+            return redirect()->back()->withErrors(trans('flash.NoPermission'));
+        }
+    
         $this->data['title'] = "Student Attendance Log";
         $this->data['examination_id'] = $examination_id;
      
@@ -419,74 +421,93 @@ class LiveExamController extends Controller
      
         $this->data['running_exam_list'] = DB::select("
             SELECT DISTINCT
-                e.name AS `Exam Name`,
-                up.name AS program,
-                p.name AS semester,
-                u.full_name AS `Student Name`,
-                u.email AS `Email`,
-                u.identification_number AS `Student ID`,
-                IF(aes.all_question_one_file_upload,'Yes','No') AS `Upload Answer Sheet`,
-                IF(aes.start_time,'Present','Absent') AS `Attemp Exam`,
-                aes.start_time AS `Student Start`,
-                aes.end_at AS `Student End Time`,
-                aes.is_answer_sheet_upload AS `Student Answer Sheet Upload`,
-                aes.is_apply_for_reupload_answersheet AS `Student Answer Sheet Reupload`,
-                aes.assign_exam_student_id AS assign_exam_student_id,
-                aes.is_excalate AS is_excalate,
-                aes.is_photo_verification_required AS is_photo_verification_required,
-                aes.is_live_streaming_required AS is_live_streaming_required,
-                tc_al.paper_checking_status AS is_active,
-                GROUP_CONCAT(DISTINCT u_.full_name SEPARATOR ', ') AS `Invigilator Name`,
-                GROUP_CONCAT(DISTINCT u_.email SEPARATOR ', ') AS `Invigilator Email`,
-                e.duration AS `Duration`,
-                elps.start_time AS `Exam Shedule From`,
-                elps.end_time AS `Exam Shedule End At`,
-                sum(cd.pass_marks) as pass_marks,
-                ec.total_marks as total_marks,
-                sum(cd.max_attempt_question) as max_attempt_question,
-                sum(cd.total_number_question) as total_number_question,
-                CASE
-                    WHEN NOW() BETWEEN elps.start_time AND elps.end_time THEN
-                        IF(aes.start_time, IF(aes.end_at, 'c', 'on_going'), 'na')
-                    WHEN elps.end_time < NOW() THEN
-                        IF(aes.start_time, IF(aes.end_at, 'c', 'In_com'), 'a')
-                    ELSE 'N_start'
-                END AS exam_status
-            FROM
-                `adm_tran_assign_exam_student` AS aes
-            JOIN adm_tran_assign_exam_teacher_student as tc_al
-                ON tc_al.assign_exam_student_id = aes.assign_exam_student_id
-            JOIN adm_tran_examination AS e
-                ON e.examination_id = aes.examination_id
-            JOIN adm_mst_examination_configuration as ec 
-                ON ec.examination_configuration_id = e.exam_configuration_id
-            JOIN adm_mst_examination_configuration_details as cd 
-                ON cd.examination_configuration_id = ec.examination_configuration_id
-            JOIN users AS u
-                ON u.id = aes.student_id AND u.user_type = 's'
-            JOIN adm_tran_program_student AS ps
-                ON ps.user_id = aes.student_id AND ps.is_active = 'y'
-            JOIN adm_mst_university_program AS up
-                ON up.university_program_id = ps.university_program_id
-            JOIN adm_mst_program AS p
-                ON p.program_id = ps.program_id
-            JOIN adm_tran_examination_lesson_plan_schedule AS elps
-                ON elps.examination_id = aes.examination_id
-            LEFT JOIN adm_tran_assign_exam_teacher AS aet 
-                ON aet.examination_id = aes.examination_id 
-            LEFT JOIN users AS u_ 
-                ON u_.id = aet.teacher_id
-            WHERE
-                aes.examination_id = ? " . $custom_condition . "
-            GROUP BY
-                aes.student_id, aes.examination_id, e.name, up.name, p.name, 
-                u.full_name, u.email, u.identification_number, 
-                aes.all_question_one_file_upload, aes.start_time, aes.end_at,
-                e.duration, elps.start_time, elps.end_time
+                main_data.*,
+                invigilator_data.invigilator_names AS `Invigilator Name`,
+                invigilator_data.invigilator_emails AS `Invigilator Email`
+            FROM (
+                SELECT DISTINCT
+                    e.name AS `Exam Name`,
+                    up.name AS program,
+                    p.name AS semester,
+                    u.full_name AS `Student Name`,
+                    u.email AS `Email`,
+                    u.identification_number AS `Student ID`,
+                    IF(aes.all_question_one_file_upload,'Yes','No') AS `Upload Answer Sheet`,
+                    IF(aes.start_time,'Present','Absent') AS `Attemp Exam`,
+                    aes.start_time AS `Student Start`,
+                    aes.end_at AS `Student End Time`,
+                    aes.is_answer_sheet_upload AS `Student Answer Sheet Upload`,
+                    aes.is_apply_for_reupload_answersheet AS `Student Answer Sheet Reupload`,
+                    aes.assign_exam_student_id AS assign_exam_student_id,
+                    aes.is_excalate AS is_excalate,
+                    aes.is_photo_verification_required AS is_photo_verification_required,
+                    aes.is_live_streaming_required AS is_live_streaming_required,
+                    tc_al.paper_checking_status AS is_active,
+                    e.duration AS `Duration`,
+                    elps.start_time AS `Exam Shedule From`,
+                    elps.end_time AS `Exam Shedule End At`,
+                    -- Get the sum of pass_marks and questions per exam (not per student)
+                    exam_config.pass_marks as pass_marks,
+                    exam_config.total_marks as total_marks,
+                    exam_config.max_attempt_question as max_attempt_question,
+                    exam_config.total_number_question as total_number_question,
+                    CASE
+                        WHEN NOW() BETWEEN elps.start_time AND elps.end_time THEN
+                            IF(aes.start_time, IF(aes.end_at, 'c', 'on_going'), 'na')
+                        WHEN elps.end_time < NOW() THEN
+                            IF(aes.start_time, IF(aes.end_at, 'c', 'In_com'), 'a')
+                        ELSE 'N_start'
+                    END AS exam_status,
+                    aes.examination_id
+                FROM
+                    `adm_tran_assign_exam_student` AS aes
+                JOIN adm_tran_assign_exam_teacher_student as tc_al
+                    ON tc_al.assign_exam_student_id = aes.assign_exam_student_id
+                JOIN adm_tran_examination AS e
+                    ON e.examination_id = aes.examination_id
+                JOIN adm_mst_examination_configuration as ec 
+                    ON ec.examination_configuration_id = e.exam_configuration_id
+                JOIN users AS u
+                    ON u.id = aes.student_id AND u.user_type = 's'
+                JOIN adm_tran_program_student AS ps
+                    ON ps.user_id = aes.student_id AND ps.is_active = 'y'
+                JOIN adm_mst_university_program AS up
+                    ON up.university_program_id = ps.university_program_id
+                JOIN adm_mst_program AS p
+                    ON p.program_id = ps.program_id
+                JOIN adm_tran_examination_lesson_plan_schedule AS elps
+                    ON elps.examination_id = aes.examination_id
+                -- Separate subquery for exam configuration to avoid duplication
+                JOIN (
+                    SELECT 
+                        ec.examination_configuration_id,
+                        ec.total_marks,
+                        SUM(cd.pass_marks) as pass_marks,
+                        SUM(cd.max_attempt_question) as max_attempt_question,
+                        SUM(cd.total_number_question) as total_number_question
+                    FROM adm_mst_examination_configuration as ec
+                    JOIN adm_mst_examination_configuration_details as cd 
+                        ON cd.examination_configuration_id = ec.examination_configuration_id
+                    GROUP BY ec.examination_configuration_id, ec.total_marks
+                ) as exam_config ON exam_config.examination_configuration_id = ec.examination_configuration_id
+                WHERE
+                    aes.examination_id = ? " . $custom_condition . "
+            ) as main_data
+            LEFT JOIN (
+                -- Get teachers assigned to specific students
+                SELECT 
+                    tc_al.assign_exam_student_id,
+                    GROUP_CONCAT(DISTINCT u_.full_name SEPARATOR ', ') AS invigilator_names,
+                    GROUP_CONCAT(DISTINCT u_.email SEPARATOR ', ') AS invigilator_emails
+                FROM adm_tran_assign_exam_teacher_student as tc_al
+                JOIN adm_tran_assign_exam_teacher AS aet ON aet.assign_exam_teacher_id = tc_al.assign_exam_teacher__id
+                LEFT JOIN users AS u_ ON u_.id = aet.teacher_id
+                GROUP BY tc_al.assign_exam_student_id
+            ) as invigilator_data ON invigilator_data.assign_exam_student_id = main_data.assign_exam_student_id
             ORDER BY
-                u.full_name ASC
+                main_data.`Student Name` ASC
         ", [$examination_id]);
-
+    
         $this->data['exam_name'] = count($this->data['running_exam_list']) > 0 ? $this->data['running_exam_list'][0]->{"Exam Name"} : 'N/A';
         $this->data['conducted_on'] = count($this->data['running_exam_list']) > 0 ? $this->data['running_exam_list'][0]->{"Exam Shedule From"} : 'N/A';
         $this->data['total_marks'] = count($this->data['running_exam_list']) > 0 ? $this->data['running_exam_list'][0]->total_marks : 'N/A';

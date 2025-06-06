@@ -29,6 +29,7 @@ Use App\StudentExaminationMatchingOptionModel;
 use DataTables;
 use App\ProgramModel;
 use App\UniversityProgramModel;
+use App\Models\ExamLessonPlan;
 
 use App\Helpers\ImageHelper;
 
@@ -309,6 +310,11 @@ class StudentExaminationController extends Controller
             $current_datetime = strtotime(date('Y-m-d H:i:s')); 
             $search_param = array();
             
+            // Handle tab filter  
+            if(isset($request->tab_filter) && !empty($request->tab_filter)) {
+                $search_param['tab_filter'] = $request->tab_filter;
+            }
+            
             if(isset($request->examination_id) && !empty($request->examination_id)) {
                 $search_param['examination_id'] = $request->examination_id;
             } 
@@ -333,10 +339,8 @@ class StudentExaminationController extends Controller
             return DataTables::of($student_exams)
                 ->addIndexColumn()
                 ->addColumn('exam_name', function($row){
-                    // Get the actual exam name from adm_tran_examination table
                     $examName = $row->exam_name ?? $row->name ?? 'N/A';
-                    $truncatedString = strlen($examName) > 50 ? substr($examName, 0, 20) . '...' : $examName;
-                    return '<span title="' . $examName . '">' . $truncatedString . '</span>';
+                    return '<div class="text-wrap" style="max-width: 200px;" title="' . htmlspecialchars($examName) . '">' . $examName . '</div>';
                 })
                 ->addColumn('exam_type', function($row){
                     $exam_type = 'N/A';
@@ -353,10 +357,18 @@ class StudentExaminationController extends Controller
                     if (empty($row->start_time) || empty($row->end_at)) {
                         return '<span style="font-size: 13px;" class="text-muted">Not Scheduled</span>';
                     }
-                    $schedule = '<div style="font-size: 13px;">
-                        '.date('d M Y h:iA', strtotime($row->start_time)) ."<br>
-                        ". date('d M Y h:iA', strtotime($row->end_at)).'
+
+                    $startDate = date('Y-m-d H:i:s', strtotime($row->start_time));
+                    $endDate = date('Y-m-d H:i:s', strtotime($row->end_at));
+
+                    $schedule = '<div 
+                        style="font-size: 13px;" 
+                        data-start_date="'.$startDate.'" 
+                        data-end_date="'.$endDate.'">
+                            '.date('d M Y h:iA', strtotime($row->start_time)) ."<br>
+                            ". date('d M Y h:iA', strtotime($row->end_at)).'
                     </div>';                    
+
                     return $schedule;
                 })
                 ->addColumn('total_marks', function($row){               
@@ -365,27 +377,44 @@ class StudentExaminationController extends Controller
                 ->addColumn('student_status', function($row){
                     $current_time = now();
                     $is_expired = $current_time > $row->end_at;
-                    // dd($row->is_answer_sheet_upload);
+                    $tooltip = '';
+                    $status = '';
+
                     if ($row->is_answer_sheet_upload == 'y' && $is_expired) {
-                        return '<span class="badge bg-label-success">Completed</span>';
+                        $status = 'Completed';
+                        $tooltip = 'Answer sheet uploaded and exam period is over';
                     }
-                    else if($row->exam_scheduled_status == 'completed' && $row->is_answer_sheet_upload == 'y'){
-                        return '<span class="badge bg-label-info">File Uploaded</span>';
-                    } else if($row->exam_scheduled_status == 'completed' && $row->is_answer_sheet_upload == 'n'){
-                        return '<span class="badge bg-label-warning">Submitted</span>'; // Exam finished but answer sheet not uploaded
-                    } else if($row->exam_scheduled_status == 'resume_exam'){
-                        return '<span class="badge bg-label-success">Attempted</span>';
-                    } else if($row->is_excalate == 'y'){
-                        return '<span class="badge bg-label-danger">Escalated</span>';
-                    } else if($is_expired){
-                        return '<span class="badge bg-label-danger">Expired</span>';
-                    } else if($row->exam_scheduled_status == 'upcoming'){
-                        return '<span class="badge bg-label-info">Upcoming</span>';
-                    } else {
-                        return '<span class="badge bg-label-secondary">Not Started</span>';
+                    else if ($row->exam_scheduled_status == 'completed' && $row->is_answer_sheet_upload == 'y') {
+                        $status = 'File Uploaded';
+                        $tooltip = 'Answer sheet uploaded';
                     }
+                    else if ($row->exam_scheduled_status == 'completed' && $row->is_answer_sheet_upload == 'n') {
+                        $status = 'Submitted';
+                        $tooltip = 'Exam completed but answer sheet not uploaded';
+                    }
+                    else if ($row->exam_scheduled_status == 'resume_exam') {
+                        $status = 'Attempted';
+                        $tooltip = 'Exam was attempted but not submitted yet';
+                    }
+                    else if ($row->is_excalate == 'y') {
+                        $status = 'Escalated';
+                        $tooltip = 'You are Escalated Please Connect with your Faculty Admin';
+                    }
+                    else if ($is_expired) {
+                        $status = 'Expired';
+                        $tooltip = 'The exam time is over and was not submitted';
+                    }
+                    else if ($row->exam_scheduled_status == 'upcoming') {
+                        $status = 'Upcoming';
+                        $tooltip = 'Exam is scheduled for a future time';
+                    }
+                    else {
+                        $status = 'Not Started';
+                        $tooltip = 'Exam has not yet been started';
+                    }
+
+                    return '<span class="badge bg-label-' . ($status == 'Escalated' || $status == 'Expired' ? 'danger' : ($status == 'Upcoming' ? 'info' : ($status == 'Submitted' ? 'warning' : 'success'))) . '" title="' . htmlspecialchars($tooltip) . '">' . $status . '</span>';
                 })
-                // Updated action column
                 ->addColumn('action', function($row){
                     $current_time = now();
                     $is_expired = $current_time > $row->end_at;
@@ -433,17 +462,26 @@ class StudentExaminationController extends Controller
                         // Check if answer sheet is uploaded
                         if($row->is_answer_sheet_upload == 'y') {
                             // Answer sheet uploaded - Show dropdown with view options only
-                            $action = '<div class="dropdown">
-                                <button class="btn btn-sm" type="button" data-bs-toggle="dropdown" style="border: none; background: none; padding: 5px;">
-                                    <i class="fas fa-ellipsis-v"></i>
-                                </button>
-                                <ul class="dropdown-menu">
-                                    <li><a class="dropdown-item" href="' . Route("studeanswer_sheet.answersheet_paper", $row->assign_exam_student_id) . '">
-                                        <i class="fas fa-file-alt me-2"></i>View Answer Sheet
-                                    </a></li>
-                                    <li><a class="dropdown-item" href="' . route('myexams.view_exam_paper', $row->assign_exam_student_id) . '">
-                                        <i class="fas fa-question-circle me-2"></i>View Question Paper
-                                    </a></li>';
+                            $action = '<div class="d-flex align-items-center justify-content-center">
+                                <div class="dropdown">
+                                    <button class="btn btn-sm d-flex align-items-center justify-content-center" type="button" data-bs-toggle="dropdown" style="border: none; background: none; padding: 8px; min-width: 30px; height: 30px;">
+                                        <i class="fas fa-ellipsis-v"></i>
+                                    </button>
+                                    <ul class="dropdown-menu">';
+                            
+                            // Add result option if available - Show it FIRST in dropdown
+                            if($row->result_publish_type == 'i' || $row->result_process_status == 'c'){
+                                $action .= '<li><a class="dropdown-item" href="' . route("myexams.result", $row->assign_exam_student_id) . '">
+                                            <i class="fa fa-id-card-o me-2"></i>View Result
+                                        </a></li>';
+                            }
+                            
+                            $action .= '<li><a class="dropdown-item" href="' . Route("studeanswer_sheet.answersheet_paper", $row->assign_exam_student_id) . '">
+                                            <i class="fas fa-file-alt me-2"></i>View Answer Sheet
+                                        </a></li>
+                                        <li><a class="dropdown-item" href="' . route('myexams.viewQuestionPaper', [$row->examination_id, 'woa']) . '" target="_blank">
+                                            <i class="fas fa-question-circle me-2"></i>View Question Paper
+                                        </a></li>';
                             
                             // Add reupload option ONLY if exam is not expired/over
                             if(!$is_expired && $row->is_apply_for_reupload_answersheet == 'n') {
@@ -455,28 +493,24 @@ class StudentExaminationController extends Controller
                                 </a></li>';
                             }
                             
-                            $action .= '</ul></div>';
-                            
-                            // Add result button if available
-                            if($row->result_publish_type == 'i' || $row->result_process_status == 'c'){
-                                $action .= ' <a href="' . route("myexams.result", $row->assign_exam_student_id) . '" 
-                                                class="btn btn-primary waves-effect waves-light btn-sm ms-1" title="Show Result">
-                                                <i class="fa fa-id-card-o"></i> Result
-                                            </a>';
-                            }
+                            $action .= '</ul>
+                                </div>
+                            </div>'; // Close the flex container
                         } else {
                             // Answer sheet not uploaded
                             if($is_expired) {
                                 // Exam is over/expired - Only show view options
-                                $action = '<div class="dropdown">
-                                    <button class="btn btn-danger waves-effect waves-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                                        <i class="fas fa-ellipsis-v"></i>
-                                    </button>
-                                    <ul class="dropdown-menu">
-                                        <li><a class="dropdown-item" href="' . route('myexams.view_exam_paper', $row->assign_exam_student_id) . '">
-                                            <i class="fas fa-question-circle me-2"></i>View Question Paper
-                                        </a></li>
-                                    </ul>
+                                $action = '<div class="d-flex align-items-center justify-content-center">
+                                    <div class="dropdown">
+                                        <button class="btn btn-sm d-flex align-items-center justify-content-center" type="button" data-bs-toggle="dropdown" style="border: none; background: none; padding: 8px; min-width: 30px; height: 30px;">
+                                            <i class="fas fa-ellipsis-v"></i>
+                                        </button>
+                                        <ul class="dropdown-menu">
+                                            <li><a class="dropdown-item" href="' . route('myexams.viewQuestionPaper', [$row->examination_id, 'woa']) . '" target="_blank">
+                                                <i class="fas fa-question-circle me-2"></i>View Question Paper
+                                            </a></li>
+                                        </ul>
+                                    </div>
                                 </div>';
                             } else {
                                 // Exam completed but not expired - Show upload options
@@ -492,7 +526,7 @@ class StudentExaminationController extends Controller
                                         <li><a class="dropdown-item" href="' . Route("answer_sheet.answersheet_view", $row->assign_exam_student_id) . '">
                                             <i class="fas fa-upload me-2"></i>Upload Answer Sheet
                                         </a></li>
-                                        <li><a class="dropdown-item" href="' . route('myexams.view_exam_paper', $row->assign_exam_student_id) . '">
+                                        <li><a class="dropdown-item" href="' . route('myexams.viewQuestionPaper', [$row->examination_id, 'woa']) . '" target="_blank">
                                             <i class="fas fa-question-circle me-2"></i>View Question Paper
                                         </a></li>
                                     </ul>
@@ -506,15 +540,17 @@ class StudentExaminationController extends Controller
                         </button>';
                     }
                     else if ($is_expired) {
-                        $action = '<div class="dropdown">
-                            <button class="btn btn-sm" type="button" data-bs-toggle="dropdown" style="border: none; background: none; padding: 5px;">
-                                <i class="fas fa-ellipsis-v"></i>
-                            </button>
-                            <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" href="' . route('myexams.view_exam_paper', $row->assign_exam_student_id) . '">
-                                    <i class="fas fa-question-circle me-2"></i>View Question Paper
-                                </a></li>
-                            </ul>
+                        $action = '<div class="d-flex align-items-center justify-content-center">
+                            <div class="dropdown">
+                                <button class="btn btn-sm d-flex align-items-center justify-content-center" type="button" data-bs-toggle="dropdown" style="border: none; background: none; padding: 8px; min-width: 30px; height: 30px;">
+                                    <i class="fas fa-ellipsis-v"></i>
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="' . route('myexams.viewQuestionPaper', [$row->examination_id, 'woa']) . '" target="_blank">
+                                        <i class="fas fa-question-circle me-2"></i>View Question Paper
+                                    </a></li>
+                                </ul>
+                            </div>
                         </div>';
                     }
                     else if ($row->exam_scheduled_status == 'upcoming') {
@@ -1385,6 +1421,13 @@ class StudentExaminationController extends Controller
         $this->data['examination_questions'] = $examination_questions;
 
         //dd($this->data['examination_question_groups']);
+        // dd([
+        //     'assign_student_exam_id' => $assign_student_exam_id,
+        //     'student_assign_exam_found' => true,
+        //     'examination_id' => $student_assign_exam->examination_id,
+        //     'student_id' => $student_assign_exam->student_id,
+        //     'all_attributes' => $student_assign_exam->toArray() // This will show all fields
+        // ]);
 
 
         return view(view_student.'.examination.view_exam_paper',$this->data);
@@ -1483,6 +1526,531 @@ class StudentExaminationController extends Controller
             }
         }
         return view('front.question_paper_template.t1',compact('exam_session','examination_question_groups','examination_questions'));
+    }
+
+    public function viewQuestionPaper(Request $request,$examination_id,$type,$question_set=null)
+    {
+
+        if($type == 'off')
+        {
+
+            
+            $this->data['examination_info']=$examination_info = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
+            ->join('adm_mst_examination_name as en','en.examination_name_id','ec.examination_name_id')
+            ->where('examination_id',$examination_id)
+            ->select('adm_tran_examination.*','en.name as examinamtion_name','ec.total_marks','ec.is_nat_exam_format')->first();
+
+            
+            $this->data['examination_question_groups']= $examination_question_groups = StudentExaminationModel::get_examination_question_group_admin($examination_info->examination_id);
+           
+            $section_details = array();
+            $sl_no=array();
+            $off_line_question_lebel_id=array();
+            $question_details = array();
+            // $examination_questions = array();
+            if(isset($examination_question_groups) && (count($examination_question_groups) > 0))
+            {
+
+                foreach($examination_question_groups as $key => $examination_question_groups_val)
+                {
+                    
+                    $section_details[$key]= $examination_question_groups_val;
+
+                    if(isset($examination_question_groups_val->examination_configuration_details_id))
+                    {
+                        $examination_configuration_details_id = $examination_question_groups_val->examination_configuration_details_id;
+
+
+                        if($this->data['examination_info']->is_nat_exam_format == "y")
+                        {
+                            $ecd_question= StudentExaminationModel::prepare_examination_questions_paper_admin_off_line_saffal($examination_info->examination_id,$examination_configuration_details_id,$question_set);
+                        }
+                        else
+                        {
+                            $ecd_question= StudentExaminationModel::prepare_examination_questions_paper_admin_off_line($examination_info->examination_id,$examination_configuration_details_id);
+                        }
+                        
+
+                        //dd($ecd_question);
+                        foreach($ecd_question as $key1=>$row_val)
+                        {
+
+
+                            //dd($row_val);
+                            
+                            $sl_no[$key][$row_val->off_line_question_sl_id] = [
+                            'sl_no'=>$row_val->sl_no,
+                            'question_sl_txt'=>$row_val->question_sl_txt,
+                            'marks_division'=>$row_val->marks_division,
+                            'total_marks'=>$row_val->total_marks,
+
+                            'off_line_question_sl_id' => $row_val->off_line_question_sl_id   
+                            ];
+
+
+
+                            $off_line_question_lebel_id[$key][$row_val->off_line_question_sl_id][$row_val->off_line_question_lebel_id] = [
+
+                                'lebel_order_no'=>$row_val->lebel_order_no,
+                                'lebel_txt'=>$row_val->lebel_txt,
+                                'lql_marks_division'=>$row_val->lql_marks_division,
+                                'lql_total_marks'=>$row_val->lql_total_marks,
+                                'add_on_opt'=>$row_val->add_on_opt,
+                                'off_line_question_lebel_id'=>$row_val->off_line_question_lebel_id
+
+                            ];
+
+                            if($row_val->paragraph_contain_id){
+
+                                $off_line_question_lebel_id[$key][$row_val->off_line_question_sl_id][$row_val->off_line_question_lebel_id]['contain'] = $row_val->contain;
+
+                            }
+                            else
+                            {
+                                 $off_line_question_lebel_id[$key][$row_val->off_line_question_sl_id][$row_val->off_line_question_lebel_id]['contain'] = null;
+                            }
+
+                            $question_details[$key][$row_val->off_line_question_sl_id][$row_val->off_line_question_lebel_id][] = $row_val;
+
+                        }
+
+
+
+
+                    }
+                               
+                }
+            }
+            
+
+            
+            $this->data['section_details']=$section_details;
+            $this->data['sl_no']=$sl_no;
+            $this->data['off_line_question_lebel_id']= $off_line_question_lebel_id;
+            $this->data['question_details'] = $question_details;
+            //dd($this->data['sl_no']);
+            $this->data['paper_question_sl_no']=0;
+            
+            if($this->data['examination_info']->is_nat_exam_format == "y"){
+                return view('front.question_paper_template.offline_paper_amit',$this->data);
+            } else {
+                return view('front.question_paper_template.offline_paper_avik',$this->data);
+            }
+            
+            
+        }
+        else if($type == 'doc')
+        {
+
+
+            $this->data['examination_info']=$examination_info = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
+            ->join('adm_mst_examination_name as en','en.examination_name_id','ec.examination_name_id')
+            ->where('examination_id',$examination_id)
+            ->select('adm_tran_examination.*','en.name as examinamtion_name','ec.total_marks','ec.is_nat_exam_format')->first();
+
+
+
+
+
+
+            $this->data['examination_question_groups']= $examination_question_groups = StudentExaminationModel::get_examination_question_group_admin($examination_info->examination_id);
+
+
+           
+            $section_details = array();
+            $sl_no=array();
+            $off_line_question_lebel_id=array();
+            $question_details = array();
+            // $examination_questions = array();
+            if(isset($examination_question_groups) && (count($examination_question_groups) > 0))
+            {
+
+                foreach($examination_question_groups as $key => $examination_question_groups_val)
+                {
+                    
+                    $section_details[$key]= $examination_question_groups_val;
+
+                    if(isset($examination_question_groups_val->examination_configuration_details_id))
+                    {
+                        $examination_configuration_details_id = $examination_question_groups_val->examination_configuration_details_id;
+                     
+                        $ecd_question= StudentExaminationModel::prepare_examination_questions_paper_admin_off_line($examination_info->examination_id,$examination_configuration_details_id);
+
+                        //dd($ecd_question);
+                        foreach($ecd_question as $key1=>$row_val)
+                        {
+
+
+                            //dd($row_val);
+                            
+                            $sl_no[$key][$row_val->off_line_question_sl_id] = [
+                            'sl_no'=>$row_val->sl_no,
+                            'question_sl_txt'=>$row_val->question_sl_txt,
+                            'marks_division'=>$row_val->marks_division,
+                            'total_marks'=>$row_val->total_marks,
+
+                            'off_line_question_sl_id' => $row_val->off_line_question_sl_id   
+                            ];
+
+
+
+                            $off_line_question_lebel_id[$key][$row_val->off_line_question_sl_id][$row_val->off_line_question_lebel_id] = [
+
+                                'lebel_order_no'=>$row_val->lebel_order_no,
+                                'lebel_txt'=>$row_val->lebel_txt,
+                                'lql_marks_division'=>$row_val->lql_marks_division,
+                                'lql_total_marks'=>$row_val->lql_total_marks,
+                                'add_on_opt'=>$row_val->add_on_opt,
+                                'off_line_question_lebel_id'=>$row_val->off_line_question_lebel_id
+
+                            ];
+
+                            if($row_val->paragraph_contain_id){
+
+                                $off_line_question_lebel_id[$key][$row_val->off_line_question_sl_id][$row_val->off_line_question_lebel_id]['contain'] = $row_val->contain;
+
+                            }
+                            else
+                            {
+                                 $off_line_question_lebel_id[$key][$row_val->off_line_question_sl_id][$row_val->off_line_question_lebel_id]['contain'] = null;
+                            }
+
+                            $question_details[$key][$row_val->off_line_question_sl_id][$row_val->off_line_question_lebel_id][] = $row_val;
+
+                        }
+
+
+
+
+                    }
+                               
+                }
+            }
+            
+
+            
+            $this->data['section_details']=$section_details;
+            $this->data['sl_no']=$sl_no;
+            $this->data['off_line_question_lebel_id']= $off_line_question_lebel_id;
+            $this->data['question_details'] = $question_details;
+
+            if($this->data['examination_info']->is_nat_exam_format == "y"){
+
+                return view('front.question_paper_template.offline_paper_word_amit',$this->data);
+                
+            } else {
+                
+                return view('front.question_paper_template.offline_paper_word_avik',$this->data);
+            }
+
+            //return view('front.question_paper_template.offline_paper_word_satyajit_test',$this->data);
+            
+        }
+
+
+        else if($type == 'doc_con_img')
+        {
+
+
+            $this->data['examination_info']=$examination_info = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
+            ->join('adm_mst_examination_name as en','en.examination_name_id','ec.examination_name_id')
+            ->where('examination_id',$examination_id)
+            ->select('adm_tran_examination.*','en.name as examinamtion_name','ec.total_marks','ec.is_nat_exam_format')->first();
+
+
+
+
+
+
+            $this->data['examination_question_groups']= $examination_question_groups = StudentExaminationModel::get_examination_question_group_admin($examination_info->examination_id);
+
+
+           
+            $section_details = array();
+            $sl_no=array();
+            $off_line_question_lebel_id=array();
+            $question_details = array();
+            // $examination_questions = array();
+            if(isset($examination_question_groups) && (count($examination_question_groups) > 0))
+            {
+
+                foreach($examination_question_groups as $key => $examination_question_groups_val)
+                {
+                    
+                    $section_details[$key]= $examination_question_groups_val;
+
+                    if(isset($examination_question_groups_val->examination_configuration_details_id))
+                    {
+                        $examination_configuration_details_id = $examination_question_groups_val->examination_configuration_details_id;
+                     
+                       
+
+
+                        if($this->data['examination_info']->is_nat_exam_format == "y")
+                        {
+                            $ecd_question= StudentExaminationModel::prepare_examination_questions_paper_admin_off_line_saffal($examination_info->examination_id,$examination_configuration_details_id,$question_set);
+                        }
+                        else
+                        {
+                            $ecd_question= StudentExaminationModel::prepare_examination_questions_paper_admin_off_line($examination_info->examination_id,$examination_configuration_details_id);
+                        }
+                        
+
+
+                        //dd($ecd_question);
+                        foreach($ecd_question as $key1=>$row_val)
+                        {
+
+
+                            //dd($row_val);
+                            
+                            $sl_no[$key][$row_val->off_line_question_sl_id] = [
+                            'sl_no'=>$row_val->sl_no,
+                            'question_sl_txt'=>$row_val->question_sl_txt,
+                            'marks_division'=>$row_val->marks_division,
+                            'total_marks'=>$row_val->total_marks,
+
+                            'off_line_question_sl_id' => $row_val->off_line_question_sl_id   
+                            ];
+
+
+
+                            $off_line_question_lebel_id[$key][$row_val->off_line_question_sl_id][$row_val->off_line_question_lebel_id] = [
+
+                                'lebel_order_no'=>$row_val->lebel_order_no,
+                                'lebel_txt'=>$row_val->lebel_txt,
+                                'lql_marks_division'=>$row_val->lql_marks_division,
+                                'lql_total_marks'=>$row_val->lql_total_marks,
+                                'add_on_opt'=>$row_val->add_on_opt,
+                                'off_line_question_lebel_id'=>$row_val->off_line_question_lebel_id
+
+                            ];
+
+                            if($row_val->paragraph_contain_id){
+
+                                $off_line_question_lebel_id[$key][$row_val->off_line_question_sl_id][$row_val->off_line_question_lebel_id]['contain'] = $row_val->contain;
+
+                            }
+                            else
+                            {
+                                 $off_line_question_lebel_id[$key][$row_val->off_line_question_sl_id][$row_val->off_line_question_lebel_id]['contain'] = null;
+                            }
+
+                            $question_details[$key][$row_val->off_line_question_sl_id][$row_val->off_line_question_lebel_id][] = $row_val;
+
+                        }
+
+
+
+
+                    }
+                               
+                }
+            }
+            
+
+            
+            $this->data['section_details']=$section_details;
+            $this->data['sl_no']=$sl_no;
+            $this->data['off_line_question_lebel_id']= $off_line_question_lebel_id;
+            $this->data['question_details'] = $question_details;
+
+            //return view('front.question_paper_template.offline_paper_word',$this->data);
+
+
+              $this->data['paper_question_sl_no']=0;
+            
+            if($this->data['examination_info']->is_nat_exam_format == "y"){
+                return view('front.question_paper_template.offline_paper_word_satyajit_test_net',$this->data);
+            } else {
+                return view('front.question_paper_template.offline_paper_word_avik_test',$this->data);
+            }
+
+
+            
+            
+        }
+
+        else if($type == 'preview')
+        {
+            
+
+            $this->data['examination_info']=$examination_info = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
+            ->join('adm_mst_examination_name as en','en.examination_name_id','ec.examination_name_id')
+            ->where('examination_id',$examination_id)
+            ->select('adm_tran_examination.*','en.name as examinamtion_name','ec.total_marks','ec.is_nat_exam_format')->first();
+
+            //dd( $this->data['examination_info']);
+
+
+
+
+
+
+            $this->data['examination_question_groups']= $examination_question_groups = StudentExaminationModel::get_examination_question_group_admin($examination_info->examination_id);
+
+            //dd($this->data['examination_question_groups']);
+
+
+           
+            $section_details = array();
+            $sl_no=array();
+            $off_line_question_lebel_id=array();
+            $question_details = array();
+            // $examination_questions = array();
+            if(isset($examination_question_groups) && (count($examination_question_groups) > 0))
+            {
+
+
+                foreach($examination_question_groups as $key => $examination_question_groups_val)
+                {
+                
+
+                    $section_details[$key]= $examination_question_groups_val;
+
+                    if(isset($examination_question_groups_val->examination_configuration_details_id))
+                    {
+
+
+
+                        $examination_configuration_details_id = $examination_question_groups_val->examination_configuration_details_id;
+
+                        //dd($examination_info->examination_id,$examination_configuration_details_id);
+                     
+                        $ecd_question= StudentExaminationModel::prepare_examination_questions_paper_admin_off_line($examination_info->examination_id,$examination_configuration_details_id);
+
+                        //dd($ecd_question);
+                        foreach($ecd_question as $key1=>$row_val)
+                        {
+
+
+                           
+                            
+                            $sl_no[$key][$row_val->off_line_question_sl_id] = [
+                            'sl_no'=>$row_val->sl_no,
+                            'question_sl_txt'=>$row_val->question_sl_txt,
+                            'marks_division'=>$row_val->marks_division,
+                            'total_marks'=>$row_val->total_marks,
+                            'option_columns_no' => $row_val->option_columns_no, 
+                            'off_line_question_sl_id' => $row_val->off_line_question_sl_id   
+                            ];
+
+
+
+                            $off_line_question_lebel_id[$key][$row_val->off_line_question_sl_id][$row_val->off_line_question_lebel_id] = [
+
+                                'lebel_order_no'=>$row_val->lebel_order_no,
+                                'lebel_txt'=>$row_val->lebel_txt,
+                                'lql_marks_division'=>$row_val->lql_marks_division,
+                                'lql_total_marks'=>$row_val->lql_total_marks,
+                                'add_on_opt'=>$row_val->add_on_opt,
+                                'off_line_question_lebel_id'=>$row_val->off_line_question_lebel_id
+
+                            ];
+
+                            if($row_val->paragraph_contain_id){
+
+                                $off_line_question_lebel_id[$key][$row_val->off_line_question_sl_id][$row_val->off_line_question_lebel_id]['contain'] = $row_val->contain;
+
+                            }
+                            else
+                            {
+                                 $off_line_question_lebel_id[$key][$row_val->off_line_question_sl_id][$row_val->off_line_question_lebel_id]['contain'] = null;
+                            }
+
+                            $question_details[$key][$row_val->off_line_question_sl_id][$row_val->off_line_question_lebel_id][] = $row_val;
+
+                        }
+
+                    }
+                               
+                }
+            }
+            
+
+            $this->data['section_details']=$section_details;
+            $this->data['sl_no']=$sl_no;
+
+            //dd($this->data['sl_no']);
+            $this->data['off_line_question_lebel_id']= $off_line_question_lebel_id;
+            $this->data['question_details'] = $question_details;
+
+
+            $this->data['loginrole'] = RoleModel::where('name',Auth::user()->last_login_role)->first();
+            $this->data['next_action_role'] = RoleModel::where('dependent_role_id',$this->data['loginrole']->id)->first();
+            //dd($this->data['next_action_role']);
+            if($this->data['examination_info']->is_nat_exam_format == "y"){
+                return view('front.question_paper_template.offline_paper_pre_view_amit',$this->data);
+            } else {
+                return view('front.question_paper_template.offline_paper_pre_view_avik',$this->data);
+            }
+            
+        }
+
+        else
+        {
+            $examination_info = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
+            ->join('adm_mst_examination_name as en','en.examination_name_id','ec.examination_name_id')
+            ->where('examination_id',$examination_id)
+            ->select('adm_tran_examination.*','en.name as examinamtion_name','ec.total_marks','ec.is_nat_exam_format')
+            ->first();
+
+         
+
+            $total_questions = ExaminationQuestionModel::where('examination_id', '=', $examination_info->examination_id)->count();
+         
+            
+            $exam_session = [
+            
+            'examination_id' => $examination_info->examination_id, 
+            'exam_name' => $examination_info->name,
+            'exam_instruction' => $examination_info->instruction,
+            'exam_date' => date('d-m-Y',strtotime($examination_info->start_time)),
+            'exam_meridiem' => (date('H',strtotime($examination_info->start_time))>12) ? 'Second Half' : 'First Half',
+            'total_questions' => $total_questions, 
+            'duration' => $examination_info->duration,
+            'full_marks' => $examination_info->total_marks
+            ];
+
+            $examination_question_groups = StudentExaminationModel::get_examination_question_group_admin($examination_info->examination_id);
+
+
+           // $examination_questions = array();
+            if(isset($examination_question_groups) && (count($examination_question_groups) > 0))
+            {
+
+                foreach($examination_question_groups as $key => $examination_question_groups_val)
+                {
+                    if(isset($examination_question_groups_val->examination_configuration_details_id))
+                    {
+                        $examination_configuration_details_id = $examination_question_groups_val->examination_configuration_details_id;
+                        $examination_question_groups[$key]->examination_questions = StudentExaminationModel::prepare_examination_questions_paper_admin($examination_info->examination_id,$examination_configuration_details_id);
+                    }
+                    else
+                    {
+                        $examination_question_groups[$key]->examination_questions = '';
+                    }              
+                }
+            }
+            /*else
+            {
+                $examination_question_groups[$key]->examination_questions = ''; // Commented error code
+            }*/
+            
+            
+            if ($examination_question_groups->isEmpty()) {
+                // Session::flash('error', "Question Not found");
+                return redirect()->back()->with('error', 'Question Not found');
+            }
+
+            $checkIsLessonPlanExam = ExamLessonPlan::where('examination_id', $examination_id)->count();
+            if($checkIsLessonPlanExam >= 1){
+                return view('front.question_paper_template.lesson_plan_question',compact('exam_session','examination_question_groups','examination_info','type'));
+            } else {
+                return view('front.question_paper_template.t1',compact('exam_session','examination_question_groups','examination_info','type'));
+            }        
+            
+        }        
     }
 
     public function exam_review(Request $request,$examination_id,$student_id)
@@ -1708,13 +2276,47 @@ class StudentExaminationController extends Controller
         ]);
     }
 
+    // public function verifyWebcamImage(Request $request)
+    // {
+    //     try {
+    //         $webcam_image = $request->input('webcam_image');
+    //         $compareResult = User::compareWebcamImageWithProfileImage($webcam_image);
+            
+    //         if ($compareResult == '1') {
+    //             return response()->json([
+    //                 'success' => true,
+    //                 'message' => 'Successfully verified'
+    //             ]);
+    //         } else {
+    //             return response()->json([
+    //                 'success' => false,
+    //                 'message' => 'Your Profile image does not matched with your image!'
+    //             ]);
+    //         }
+            
+    //     } catch (\Exception $e) {
+    //         return response()->json([
+    //             'success' => false,
+    //             'message' => $e->getMessage()
+    //         ]);
+    //     }
+    // }
+
     public function verifyWebcamImage(Request $request)
     {
         try {
             $webcam_image = $request->input('webcam_image');
-            $compareResult = User::compareWebcamImageWithProfileImage($webcam_image);
             
-            if ($compareResult == '1') {
+            if (!$webcam_image) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Webcam image not provided'
+                ]);
+            }
+            
+            $compareData = User::compareWebcamImageWithProfileImage2($webcam_image);
+            
+            if ($compareData['result'] == '1') {
                 return response()->json([
                     'success' => true,
                     'message' => 'Successfully verified'
@@ -1722,14 +2324,16 @@ class StudentExaminationController extends Controller
             } else {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Your Profile image does not matched with your image!'
+                    'message' => $compareData['error'] ?? 'Verification failed'
                 ]);
             }
             
         } catch (\Exception $e) {
+            \Log::error('Error in verifyWebcamImage: ' . $e->getMessage());
+            
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => 'Verification failed: ' . $e->getMessage()
             ]);
         }
     }

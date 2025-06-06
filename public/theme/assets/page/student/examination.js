@@ -7,12 +7,24 @@ $(function () {
   var dt_ajax_table = '.datatables-ajax',
       page = $('.card-datatable').data('page'),
       ajaxUrl = $('.card-datatable').data('ajax-url');
+    
+  function getCurrentTabFilter() {
+    return $('.tab-pane.active .card-datatable').data('filter') || 'today';
+  }
   
   if (dt_ajax_table.length) {
       var config = {
         url: ajaxUrl,
         language: {
           searchPlaceholder: "Search "+page.toLowerCase()+" here",
+        },
+        data: function(d) {
+          // Add tab filter to request data
+          d.tab_filter = getCurrentTabFilter();
+          d.examination_id = examination_id;
+          d.exam_type = exam_type;
+          d.exam_status = exam_status;
+          d.datatable = true;
         },
         columns: [
           {data: 'exam_name', name: 'exam_name', width: '25%'},
@@ -24,16 +36,50 @@ $(function () {
         ],
         columnDefs: [
           {
-            targets: 5, 
+            targets: 5,
             orderable: false,
             searchable: false
           }
         ],
-        order: [[1, 'desc']], // Order by schedule descending
+        order: [[1, 'desc']],
         responsive: true
       };
-      loadDT(dt_ajax_table, config);
+      
+      // Initialize DataTable for each tab content
+      $('.tab-pane').each(function() {
+        var tabId = $(this).attr('id');
+        var tabTable = $(this).find('.datatables-ajax');
+        if (tabTable.length) {
+          loadDT(tabTable, config);
+        }
+      });
   }
+
+    // Handle tab switching
+  $('#examTabs button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+    var target = $(e.target).attr('data-bs-target');
+    var tabFilter = $(target).find('.card-datatable').data('filter');
+    
+    // Reload DataTable for the active tab
+    var activeTable = $(target).find('.datatables-ajax');
+    if (activeTable.length && $.fn.DataTable.isDataTable(activeTable)) {
+      activeTable.DataTable().ajax.reload();
+    }
+  });
+
+  // Rest of your existing code...
+  $(document).on('click','#filter', function(){
+    examination_id = $('#exam_id').find(":selected").val();
+    exam_type = $('#exam_type').find(":selected").val();
+    exam_status = $('#exam_status').find(":selected").val();
+
+    // Reload active tab's DataTable
+    var activeTab = $('.tab-pane.active .datatables-ajax');
+    if (activeTab.length && $.fn.DataTable.isDataTable(activeTab)) {
+      activeTab.DataTable().ajax.reload();
+    }
+  });
+
 
   //==============================================//
 

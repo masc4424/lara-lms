@@ -4973,12 +4973,10 @@ class ExamSetupController extends Controller
     $this->data['student_info'] = $examinations;
 
 
-
-
 		$this->data['is_new'] = AssignExamTeacherStudentModel::where('examination_id',$primary_info->examination_id)->count() ? 'assing' : 'new';
 
 
-
+    $this->data['teacher_info'] = User::where('id',$this->data['primary_info']->teacher_id)->first();
 
 
 
