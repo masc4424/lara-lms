@@ -1217,7 +1217,13 @@ class StudentExaminationController extends Controller
         ->join('adm_mst_examination_name as en','en.examination_name_id','ec.examination_name_id')
         ->where('examination_id',$examination_id)
         ->select('adm_tran_examination.*','en.name as examinamtion_name','ec.total_marks')->first();
-
+        // dd($examination_info);
+        $scheduleDetail = DB::table('adm_tran_examination_lesson_plan_schedule')
+            ->where('examination_id', $examination_id)
+            ->first();
+        
+        $this->data['scheduleDetail'] = $scheduleDetail;
+        // dd($this->data['scheduleDetail']);
 
 
         $this->data['configeration_details_info'] =ExaminationConfigurationDetailsModel::where('examination_configuration_id',$examination_info->exam_configuration_id)->get();
