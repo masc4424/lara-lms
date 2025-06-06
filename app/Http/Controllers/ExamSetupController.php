@@ -296,6 +296,10 @@ class ExamSetupController extends Controller
                 return $btn;
               })
               ->addColumn('action', function($row){
+                  $current_datetime = date('Y-m-d H:i:s');
+                  $exam_ended = ($row->end_time && $current_datetime > $row->end_time);
+                  $exam_started = ($row->start_time && $current_datetime >= $row->start_time);
+                  
 
                 if($row->exam_method == 'off')
                 {
@@ -376,7 +380,7 @@ class ExamSetupController extends Controller
                       <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off']).'" class="text-primary dropdown-item">View Question Paper</a>';
                   }
 
-                  if(permissionCheck(['exam_setup.off_line_paper_delete','All Permission']))
+                  if(permissionCheck(['exam_setup.off_line_paper_delete','All Permission']) && !$exam_started)
                   {
                     $btn .=   '<div class="dropdown-divider"></div>
                     <form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->name.'" action="'.route("exam_setup.delete",$row->examination_id).'" method="post">
@@ -388,16 +392,18 @@ class ExamSetupController extends Controller
                    $btn .=   '</div>
                           </div>';
 
-                  if($row->off_line_examination_paper_status == 'i')
-                  {
-                    $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-                  }
-                  else
-                  {
-                    if(permissionCheck(['exam_setup.off_line_paper_reviewer','All Permission']))
-                    {
-                      $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-                    }
+                   if(!$exam_started) {
+                      if($row->off_line_examination_paper_status == 'i')
+                      {
+                        $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                      }
+                      else
+                      {
+                        if(permissionCheck(['exam_setup.off_line_paper_reviewer','All Permission']))
+                        {
+                          $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                        }
+                      }
                   }
 
                   return $btn;
@@ -483,8 +489,15 @@ class ExamSetupController extends Controller
 
                   if(permissionCheck(['exam_setup.view_student_result','All Permission'])) {
 
-                    $btn .=   '<div class="dropdown-divider"></div>
-                              <a href="'.route("myexams.adminResult",$row->examination_id).'" class="text-primary dropdown-item">Student Result</a>';                    
+                    // $btn .=   '<div class="dropdown-divider"></div>
+                    //           <a href="'.route("myexams.adminResult",$row->examination_id).'" class="text-primary dropdown-item">Student Result</a>';    
+                    if($exam_ended) {
+                        $btn .= '<div class="dropdown-divider"></div>
+                                <a href="'.route("myexams.adminResult",$row->examination_id).'" class="text-primary dropdown-item">Student Result</a>';
+                    } else {
+                        $btn .= '<div class="dropdown-divider"></div>
+                                <a href="javascript:void(0)" class="text-muted dropdown-item disabled" title="Available after exam ends">Student Result</a>';
+                    }                
                   
                   }
 
@@ -497,20 +510,40 @@ class ExamSetupController extends Controller
                                   <button type="submit" class="dropdown-item text-danger">Delete</button>
                                 </form>';
                   }
-                  if($row->result_publish_type=='ba' && $row->result_process_status!='c')
-                  {
-                    $current_datetime1 = date('Y-m-d H:i:s');
-                    if($current_datetime1 > $row->end_at)
+                  // if($row->result_publish_type=='ba' && $row->result_process_status!='c')
+                  // {
+                  //   $current_datetime1 = date('Y-m-d H:i:s');
+                  //   if($current_datetime1 > $row->end_at)
+                  //   {
+                  //     $btn .=   '<div class="dropdown-divider"></div>
+                  //             <a href="'.route("exam_setup.resultProcess",[$row->examination_id, $row->examination_lesson_plan_schedule_id]).'" class="text-warning dropdown-item">Result Process</button></a>';
+                  //   }
+                  // }
+                  // else
+                  // {
+                  //   $btn .=   '<div class="dropdown-divider"></div>
+                  //             <a href="javascript:void(0)" data-action="'.route("exam_setup.resultReProcess",[$row->examination_id, $row->examination_lesson_plan_schedule_id]).'" data-title="'.$row->name.'" data-examination-id="'.$row->examination_id.'" class="text-warning dropdown-item result-reprocess">Result Re-Process</button></a>';
+                  // }
+                   if($row->result_publish_type=='ba' && $row->result_process_status!='c')
                     {
-                      $btn .=   '<div class="dropdown-divider"></div>
-                              <a href="'.route("exam_setup.resultProcess",[$row->examination_id, $row->examination_lesson_plan_schedule_id]).'" class="text-warning dropdown-item">Result Process</button></a>';
+                        if($exam_ended) {
+                            $btn .= '<div class="dropdown-divider"></div>
+                                    <a href="'.route("exam_setup.resultProcess",[$row->examination_id, $row->examination_lesson_plan_schedule_id]).'" class="text-warning dropdown-item">Result Process</a>';
+                        } else {
+                            $btn .= '<div class="dropdown-divider"></div>
+                                    <a href="javascript:void(0)" class="text-muted dropdown-item disabled" title="Available after exam ends">Result Process</a>';
+                        }
                     }
-                  }
-                  else
-                  {
-                    $btn .=   '<div class="dropdown-divider"></div>
-                              <a href="javascript:void(0)" data-action="'.route("exam_setup.resultReProcess",[$row->examination_id, $row->examination_lesson_plan_schedule_id]).'" data-title="'.$row->name.'" data-examination-id="'.$row->examination_id.'" class="text-warning dropdown-item result-reprocess">Result Re-Process</button></a>';
-                  }
+                    else
+                    {
+                        if($exam_ended) {
+                            $btn .= '<div class="dropdown-divider"></div>
+                                    <a href="javascript:void(0)" data-action="'.route("exam_setup.resultReProcess",[$row->examination_id, $row->examination_lesson_plan_schedule_id]).'" data-title="'.$row->name.'" data-examination-id="'.$row->examination_id.'" class="text-warning dropdown-item result-reprocess">Result Re-Process</a>';
+                        } else {
+                            $btn .= '<div class="dropdown-divider"></div>
+                                    <a href="javascript:void(0)" class="text-muted dropdown-item disabled" title="Available after exam ends">Result Re-Process</a>';
+                        }
+                    }
 
                   if($row->result_process_status=='c')
                   {
@@ -525,7 +558,7 @@ class ExamSetupController extends Controller
                   //   <a href="javascript:;" class="dropdown-item text-primary change-is_proctoring_exam" data-id="'.$row->examination_id.'" data-action="'.route('proctoring.change_is_proctoring_exam').'" data-inverse-status="'.($row->is_proctoring_exam=='n' ? "y" : "n").'">'.($row->is_proctoring_exam=='n' ? "Set as Proctoring Exam" : "Remove Proctoring Exam").'</a>';
                   // }
 
-                  if(permissionCheck(['exam_setup.delete_exam','All Permission'])){
+                  if(permissionCheck(['exam_setup.delete_exam','All Permission']) && !$exam_started){
                             $btn .= '<div class="dropdown-divider"></div>
                                   <form class="form-exam-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->name.'" action="'.route('exam_setup.delete_exam',$row->examination_id).'" method="post">
                                   '.csrf_field().'
@@ -538,18 +571,19 @@ class ExamSetupController extends Controller
                   $btn .=   '</div>
                           </div>';
                   
-
-                  if(permissionCheck(['exam_setup.exam.prod_edit_exam','All Permission'])) {
-                        $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-                  }
-                  else
-                  {
-                    if($row->total_student == 0)
-                    {
-                      if($row->is_examination_paper_generate != 'on')
-                      {
-                        if(permissionCheck(['exam_setup.exam.edit','All Permission'])) {
+                  if(!$exam_started) {
+                    if(permissionCheck(['exam_setup.exam.prod_edit_exam','All Permission'])) {
                           $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                    }
+                    else
+                    {
+                      if($row->total_student == 0)
+                      {
+                        if($row->is_examination_paper_generate != 'on')
+                        {
+                          if(permissionCheck(['exam_setup.exam.edit','All Permission'])) {
+                            $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                          }
                         }
                       }
                     }
