@@ -394,11 +394,15 @@ $('#individual_img_check').click(function() {
 $(document).on('change', '#pdf_file', function () {
     const allowedExtensions = ['pdf'];
 
+    const maxSizeMB = 100;
+
     const files = this.files;
     if (files.length > 0) {
       for (let i = 0; i < files.length; i++) {
+        const file = files[i];
         const fileName = files[i].name;
         const fileExtension = fileName.split('.').pop().toLowerCase();
+        const fileSizeMB = file.size / (1024 * 1024);
 
         if (!allowedExtensions.includes(fileExtension)) {
          // alert('Unsupported file type: ' + fileName);
@@ -414,7 +418,21 @@ $(document).on('change', '#pdf_file', function () {
           $(this).val(''); // Clear the invalid file
           return;
         }
-      }
+       // Check file size
+          if (fileSizeMB > maxSizeMB) {
+            Swal.fire({
+              title: 'File Too Large',
+              html: `File <strong>${fileName}</strong> is ${(fileSizeMB).toFixed(2)} MB<br>Maximum allowed size is ${maxSizeMB} MB.`,
+              icon: 'warning',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            });
+            $(this).val(''); // Clear the oversized file
+            return;
+          }
+        }
     }
   });
 </script>
