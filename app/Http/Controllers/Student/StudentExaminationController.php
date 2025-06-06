@@ -2266,6 +2266,9 @@ class StudentExaminationController extends Controller
                 ->first();
         }
         // dd($exam_data);
+
+        AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)
+            ->update(['attendence_status_in_centre' => 'p']);
         
         return view(view_student.'.examination.exam_auth_webcam', [
             'examination_id' => $examination_id,
