@@ -27,7 +27,7 @@
       </div>
       <div class="col-md-2">
         <h6>Total Marks</h6>
-        <span>{{ $total_marks }}</span>
+        <span>{{ number_format($total_marks, 0) }}</span>
         
       </div>
       <div class="col-md-2">
@@ -37,7 +37,7 @@
       </div>
       <div class="col-md-2">
         <h6>Duration</h6>
-        <span>{{ $duration }} mins</span>
+        <span>{{ number_format($duration , 0)}} mins</span>
         
       </div>
       <div class="col-md-2">

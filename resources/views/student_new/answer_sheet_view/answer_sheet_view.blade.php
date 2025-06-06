@@ -143,7 +143,7 @@
         </div>    
       </div>
 
-      <div class="col-md-2 mb-4">
+     {{-- <div class="col-md-2 mb-4">
         <div class="text-muted small">Complete Answer Sheet</div>
         <div class="fw-semibold">
           @if(isset($consolidated_file_data) && $consolidated_file_data['exists'])
@@ -159,8 +159,45 @@
           @endif
         </div>    
       </div>
+    </div> --}}
+  </div>
+
+  </div>
+
+  <!-- PDF Viewer Section -->
+  @if(isset($consolidated_file_data) && $consolidated_file_data['exists'])
+  <div class="card-body border rounded mx-3 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <span>Complete Answer Sheet</span>
+    </div>
+    <hr>
+    <div class="pdf-viewer-container">
+      <iframe src="{{ $consolidated_file_data['download_url'] }}" 
+              width="100%" 
+              height="600px" 
+              style="border: 1px solid #dee2e6; border-radius: 0.375rem;">
+        <p class="text-center text-muted p-4">
+          Your browser does not support PDF viewing. 
+          <a href="{{ $consolidated_file_data['download_url'] }}" target="_blank" class="text-primary">
+            Click here to view the PDF in a new tab
+          </a>
+        </p>
+      </iframe>
     </div>
   </div>
+  @else
+  <div class="card-body border rounded mx-3 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <span>Complete Answer Sheet</span>
+    </div>
+    <hr>
+    <div class="text-center text-muted py-4">
+      <i class="fa fa-file-pdf-o fa-3x mb-3 text-muted"></i>
+      <p>No answer sheet available</p>
+    </div>
+  </div>
+  @endif
+
 
   @if(session('success'))
     <div class="alert alert-success">

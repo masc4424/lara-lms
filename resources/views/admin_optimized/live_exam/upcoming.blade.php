@@ -69,7 +69,7 @@
       role="tab"
       aria-controls="navs-top-profile"
       aria-selected="false">
-      Expired
+      Completed
     </a>
   </li>
 </ul>

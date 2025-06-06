@@ -69,7 +69,7 @@
       data-bs-target="#navs-top-course"
       aria-controls="navs-top-course"
       aria-selected="true">
-      Expired
+      Completed
     </button>
   </li>
 </ul>
