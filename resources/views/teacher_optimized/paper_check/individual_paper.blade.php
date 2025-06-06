@@ -29,11 +29,15 @@
     <div class="d-flex align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-2">
       <div>
         <h5 class="card-header">{{$exam_details->name}}</h5>
-        <p class="text-muted mt-1">{{$exam_details->title}} <i class="ti ti-point-filled fs-tiny"></i> {{(int)$exam_details->total_marks}} Marks <i class="ti ti-point-filled fs-tiny"></i> Published {{ \Carbon\Carbon::parse($exam_details->start_time)->diffForHumans() }}</p>
+        {{-- <p class="text-muted mt-1">{{$exam_details->title}} <i class="ti ti-point-filled fs-tiny"></i> {{(int)$exam_details->total_marks}} Marks <i class="ti ti-point-filled fs-tiny"></i> Published {{ \Carbon\Carbon::parse($exam_details->start_time)->diffForHumans() }}</p> --}}
       </div>
       
-      <div><span class="badge bg-label-warning">{{$result_details->total_student_result_publish}}/{{$exam_details->total_student}} Marked</span></div>
-      @if($exam_details->result_process_status != 'c' && now() > $exam_details->end_at && $exam_details->total_student_give_exam > 0 && $result_details->total_student_result_publish == $exam_details->total_student_give_exam)
+      <div>
+        <span class="badge {{ $result_details->total_student_result_publish == $exam_details->total_student ? 'bg-label-success' : 'bg-label-warning' }}">
+            {{ $result_details->total_student_result_publish }}/{{ $exam_details->total_student }} Marked
+        </span>
+      </div>      
+      {{-- @if($exam_details->result_process_status != 'c' && now() > $exam_details->end_at && $exam_details->total_student_give_exam > 0 && $result_details->total_student_result_publish == $exam_details->total_student_give_exam)
       <div>
         <form method="post" action="{{route('teacher.assignments.publish_result')}}">
           {{csrf_field()}}
@@ -44,7 +48,7 @@
       @elseif($exam_details->result_process_status != 'c')
       
       <div><button class="btn btn-secondary"><i class="ti ti-info-circle ti-sm me-1" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Ummarked assignments found" data-bs-original-title="Ummarked assignments found"></i> Publish result</button></div>
-      @endif
+      @endif --}}
     </div>
   </div>
 </div>
@@ -80,7 +84,9 @@
 
 <div class="btn-group" role="group" aria-label="Basic example">
   <button type="button" class="btn btn-primary waves-effect">Check Papers</button>
-  <a type="button" class="btn btn-label-primary waves-effect" href="{{route('teacher.checkBulkPapers',[$exam_details->exam_type,$id])}}">Question Level</a>
+  @if(permissionCheck(['teacher_checkBulkPapers', 'All Permission']))
+    <a type="button" class="btn btn-label-primary waves-effect" href="{{route('teacher.checkBulkPapers',[$exam_details->exam_type,$id])}}">Question Level</a>
+  @endif
 </div>
 
 <div class="card mt-3" id="image-view-section">
