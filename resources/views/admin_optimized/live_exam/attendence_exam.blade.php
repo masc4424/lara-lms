@@ -94,20 +94,16 @@
             @endif
 </td>
 <td>
-            @if($value->{'Upload Answer Sheet'} == 'Yes')
-<div class="">
-<small class="fs-5">{{ date('h:i A', strtotime($value->{'Student End Time'})) }}</small><br>
-<small class="text-muted">
-                  @if($value->{'Student End Time'})
-                    {{ date('Y-m-d', strtotime($value->{'Student End Time'})) }}
-                  @else
-                  <span>N/A</span>
-                  @endif
-</small>
-</div>
-            @else
-<span class="badge bg-label-warning">Not Uploaded</span>
-            @endif
+  @if($value->{'Upload Answer Sheet'} == 'Yes' && $value->{'Student End Time'})
+      <div class="">
+          <small class="fs-5">{{ date('h:i A', strtotime($value->{'Student End Time'})) }}</small><br>
+          <small class="text-muted">{{ date('Y-m-d', strtotime($value->{'Student End Time'})) }}</small>
+      </div>
+  @elseif($value->{'Upload Answer Sheet'} == 'Yes')
+      <span class="badge bg-label-success">Uploaded</span>
+  @else
+      <span class="badge bg-label-warning">Not Uploaded</span>
+  @endif
 </td>
 <td>
 <div>
