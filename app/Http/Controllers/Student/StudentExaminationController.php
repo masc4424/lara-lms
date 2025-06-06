@@ -309,6 +309,11 @@ class StudentExaminationController extends Controller
             $current_datetime = strtotime(date('Y-m-d H:i:s')); 
             $search_param = array();
             
+            // Handle tab filter  
+            if(isset($request->tab_filter) && !empty($request->tab_filter)) {
+                $search_param['tab_filter'] = $request->tab_filter;
+            }
+            
             if(isset($request->examination_id) && !empty($request->examination_id)) {
                 $search_param['examination_id'] = $request->examination_id;
             } 
@@ -333,10 +338,8 @@ class StudentExaminationController extends Controller
             return DataTables::of($student_exams)
                 ->addIndexColumn()
                 ->addColumn('exam_name', function($row){
-                    // Get the actual exam name from adm_tran_examination table
                     $examName = $row->exam_name ?? $row->name ?? 'N/A';
-                    $truncatedString = strlen($examName) > 50 ? substr($examName, 0, 20) . '...' : $examName;
-                    return '<span title="' . $examName . '">' . $truncatedString . '</span>';
+                    return '<div class="text-wrap" style="max-width: 200px;" title="' . htmlspecialchars($examName) . '">' . $examName . '</div>';
                 })
                 ->addColumn('exam_type', function($row){
                     $exam_type = 'N/A';
@@ -353,10 +356,18 @@ class StudentExaminationController extends Controller
                     if (empty($row->start_time) || empty($row->end_at)) {
                         return '<span style="font-size: 13px;" class="text-muted">Not Scheduled</span>';
                     }
-                    $schedule = '<div style="font-size: 13px;">
-                        '.date('d M Y h:iA', strtotime($row->start_time)) ."<br>
-                        ". date('d M Y h:iA', strtotime($row->end_at)).'
+
+                    $startDate = date('Y-m-d H:i:s', strtotime($row->start_time));
+                    $endDate = date('Y-m-d H:i:s', strtotime($row->end_at));
+
+                    $schedule = '<div 
+                        style="font-size: 13px;" 
+                        data-start_date="'.$startDate.'" 
+                        data-end_date="'.$endDate.'">
+                            '.date('d M Y h:iA', strtotime($row->start_time)) ."<br>
+                            ". date('d M Y h:iA', strtotime($row->end_at)).'
                     </div>';                    
+
                     return $schedule;
                 })
                 ->addColumn('total_marks', function($row){               
@@ -365,27 +376,44 @@ class StudentExaminationController extends Controller
                 ->addColumn('student_status', function($row){
                     $current_time = now();
                     $is_expired = $current_time > $row->end_at;
-                    // dd($row->is_answer_sheet_upload);
+                    $tooltip = '';
+                    $status = '';
+
                     if ($row->is_answer_sheet_upload == 'y' && $is_expired) {
-                        return '<span class="badge bg-label-success">Completed</span>';
+                        $status = 'Completed';
+                        $tooltip = 'Answer sheet uploaded and exam period is over';
                     }
-                    else if($row->exam_scheduled_status == 'completed' && $row->is_answer_sheet_upload == 'y'){
-                        return '<span class="badge bg-label-info">File Uploaded</span>';
-                    } else if($row->exam_scheduled_status == 'completed' && $row->is_answer_sheet_upload == 'n'){
-                        return '<span class="badge bg-label-warning">Submitted</span>'; // Exam finished but answer sheet not uploaded
-                    } else if($row->exam_scheduled_status == 'resume_exam'){
-                        return '<span class="badge bg-label-success">Attempted</span>';
-                    } else if($row->is_excalate == 'y'){
-                        return '<span class="badge bg-label-danger">Escalated</span>';
-                    } else if($is_expired){
-                        return '<span class="badge bg-label-danger">Expired</span>';
-                    } else if($row->exam_scheduled_status == 'upcoming'){
-                        return '<span class="badge bg-label-info">Upcoming</span>';
-                    } else {
-                        return '<span class="badge bg-label-secondary">Not Started</span>';
+                    else if ($row->exam_scheduled_status == 'completed' && $row->is_answer_sheet_upload == 'y') {
+                        $status = 'File Uploaded';
+                        $tooltip = 'Answer sheet uploaded';
                     }
+                    else if ($row->exam_scheduled_status == 'completed' && $row->is_answer_sheet_upload == 'n') {
+                        $status = 'Submitted';
+                        $tooltip = 'Exam completed but answer sheet not uploaded';
+                    }
+                    else if ($row->exam_scheduled_status == 'resume_exam') {
+                        $status = 'Attempted';
+                        $tooltip = 'Exam was attempted but not submitted yet';
+                    }
+                    else if ($row->is_excalate == 'y') {
+                        $status = 'Escalated';
+                        $tooltip = 'You are Escalated Please Connect with your Faculty Admin';
+                    }
+                    else if ($is_expired) {
+                        $status = 'Expired';
+                        $tooltip = 'The exam time is over and was not submitted';
+                    }
+                    else if ($row->exam_scheduled_status == 'upcoming') {
+                        $status = 'Upcoming';
+                        $tooltip = 'Exam is scheduled for a future time';
+                    }
+                    else {
+                        $status = 'Not Started';
+                        $tooltip = 'Exam has not yet been started';
+                    }
+
+                    return '<span class="badge bg-label-' . ($status == 'Escalated' || $status == 'Expired' ? 'danger' : ($status == 'Upcoming' ? 'info' : ($status == 'Submitted' ? 'warning' : 'success'))) . '" title="' . htmlspecialchars($tooltip) . '">' . $status . '</span>';
                 })
-                // Updated action column
                 ->addColumn('action', function($row){
                     $current_time = now();
                     $is_expired = $current_time > $row->end_at;
@@ -433,17 +461,26 @@ class StudentExaminationController extends Controller
                         // Check if answer sheet is uploaded
                         if($row->is_answer_sheet_upload == 'y') {
                             // Answer sheet uploaded - Show dropdown with view options only
-                            $action = '<div class="dropdown">
-                                <button class="btn btn-sm" type="button" data-bs-toggle="dropdown" style="border: none; background: none; padding: 5px;">
-                                    <i class="fas fa-ellipsis-v"></i>
-                                </button>
-                                <ul class="dropdown-menu">
-                                    <li><a class="dropdown-item" href="' . Route("studeanswer_sheet.answersheet_paper", $row->assign_exam_student_id) . '">
-                                        <i class="fas fa-file-alt me-2"></i>View Answer Sheet
-                                    </a></li>
-                                    <li><a class="dropdown-item" href="' . route('myexams.view_exam_paper', $row->assign_exam_student_id) . '">
-                                        <i class="fas fa-question-circle me-2"></i>View Question Paper
-                                    </a></li>';
+                            $action = '<div class="d-flex align-items-center justify-content-center">
+                                <div class="dropdown">
+                                    <button class="btn btn-sm d-flex align-items-center justify-content-center" type="button" data-bs-toggle="dropdown" style="border: none; background: none; padding: 8px; min-width: 30px; height: 30px;">
+                                        <i class="fas fa-ellipsis-v"></i>
+                                    </button>
+                                    <ul class="dropdown-menu">';
+                            
+                            // Add result option if available - Show it FIRST in dropdown
+                            if($row->result_publish_type == 'i' || $row->result_process_status == 'c'){
+                                $action .= '<li><a class="dropdown-item" href="' . route("myexams.result", $row->assign_exam_student_id) . '">
+                                            <i class="fa fa-id-card-o me-2"></i>View Result
+                                        </a></li>';
+                            }
+                            
+                            $action .= '<li><a class="dropdown-item" href="' . Route("studeanswer_sheet.answersheet_paper", $row->assign_exam_student_id) . '">
+                                            <i class="fas fa-file-alt me-2"></i>View Answer Sheet
+                                        </a></li>
+                                        <li><a class="dropdown-item" href="' . route('myexams.view_exam_paper', $row->assign_exam_student_id) . '">
+                                            <i class="fas fa-question-circle me-2"></i>View Question Paper
+                                        </a></li>';
                             
                             // Add reupload option ONLY if exam is not expired/over
                             if(!$is_expired && $row->is_apply_for_reupload_answersheet == 'n') {
@@ -455,28 +492,24 @@ class StudentExaminationController extends Controller
                                 </a></li>';
                             }
                             
-                            $action .= '</ul></div>';
-                            
-                            // Add result button if available
-                            if($row->result_publish_type == 'i' || $row->result_process_status == 'c'){
-                                $action .= ' <a href="' . route("myexams.result", $row->assign_exam_student_id) . '" 
-                                                class="btn btn-primary waves-effect waves-light btn-sm ms-1" title="Show Result">
-                                                <i class="fa fa-id-card-o"></i> Result
-                                            </a>';
-                            }
+                            $action .= '</ul>
+                                </div>
+                            </div>'; // Close the flex container
                         } else {
                             // Answer sheet not uploaded
                             if($is_expired) {
                                 // Exam is over/expired - Only show view options
-                                $action = '<div class="dropdown">
-                                    <button class="btn btn-danger waves-effect waves-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                                        <i class="fas fa-ellipsis-v"></i>
-                                    </button>
-                                    <ul class="dropdown-menu">
-                                        <li><a class="dropdown-item" href="' . route('myexams.view_exam_paper', $row->assign_exam_student_id) . '">
-                                            <i class="fas fa-question-circle me-2"></i>View Question Paper
-                                        </a></li>
-                                    </ul>
+                                $action = '<div class="d-flex align-items-center justify-content-center">
+                                    <div class="dropdown">
+                                        <button class="btn btn-sm d-flex align-items-center justify-content-center" type="button" data-bs-toggle="dropdown" style="border: none; background: none; padding: 8px; min-width: 30px; height: 30px;">
+                                            <i class="fas fa-ellipsis-v"></i>
+                                        </button>
+                                        <ul class="dropdown-menu">
+                                            <li><a class="dropdown-item" href="' . route('myexams.view_exam_paper', $row->assign_exam_student_id) . '">
+                                                <i class="fas fa-question-circle me-2"></i>View Question Paper
+                                            </a></li>
+                                        </ul>
+                                    </div>
                                 </div>';
                             } else {
                                 // Exam completed but not expired - Show upload options
@@ -506,15 +539,17 @@ class StudentExaminationController extends Controller
                         </button>';
                     }
                     else if ($is_expired) {
-                        $action = '<div class="dropdown">
-                            <button class="btn btn-sm" type="button" data-bs-toggle="dropdown" style="border: none; background: none; padding: 5px;">
-                                <i class="fas fa-ellipsis-v"></i>
-                            </button>
-                            <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" href="' . route('myexams.view_exam_paper', $row->assign_exam_student_id) . '">
-                                    <i class="fas fa-question-circle me-2"></i>View Question Paper
-                                </a></li>
-                            </ul>
+                        $action = '<div class="d-flex align-items-center justify-content-center">
+                            <div class="dropdown">
+                                <button class="btn btn-sm d-flex align-items-center justify-content-center" type="button" data-bs-toggle="dropdown" style="border: none; background: none; padding: 8px; min-width: 30px; height: 30px;">
+                                    <i class="fas fa-ellipsis-v"></i>
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="' . route('myexams.view_exam_paper', $row->assign_exam_student_id) . '">
+                                        <i class="fas fa-question-circle me-2"></i>View Question Paper
+                                    </a></li>
+                                </ul>
+                            </div>
                         </div>';
                     }
                     else if ($row->exam_scheduled_status == 'upcoming') {

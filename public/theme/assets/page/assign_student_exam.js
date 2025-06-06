@@ -108,7 +108,119 @@ $(function () {
     
   }
   // Get Form
-  $(document).on('click', '.student-form-open', function() {
+  // $(document).on('click', '.student-form-open', function() {
+  //   console.log('Button clicked');
+  //   var title = $(this).data('title'),
+  //       ajaxFormUrl = $(this).data('action');
+    
+  //   $.ajax({
+  //       headers: {
+  //           'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+  //       },
+  //       type: "get",
+  //       url: ajaxFormUrl,
+  //       dataType: "json",
+  //       beforeSend: function() {
+  //           $('.modal[data-id="commonModal"] .modal-title').html(title);
+  //           $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled', true);
+  //           $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+  //           $('.modal[data-id="commonModal"]').modal('show');
+  //       },
+  //       success: function(data) {
+  //           if (data.error) {
+  //               toastr.error(data.error);
+  //               $('.modal[data-id="commonModal"]').modal('hide');
+  //           } else {
+  //               $('.modal[data-id="commonModal"] form').attr('action', data.action);
+  //               $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled', false);
+  //               $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+  //               $('.modal[data-id="commonModal"]').modal('show');
+  //               loadModalSelect2();
+  //               loadDatePicker();
+                
+  //               // Add form submit handler for DataTable reload
+  //               $('.modal[data-id="commonModal"] form').off('submit').on('submit', function(e) {
+  //                   e.preventDefault();
+  //                   var form = $(this);
+  //                   var formData = new FormData(this);
+                    
+  //                   $.ajax({
+  //                       headers: {
+  //                           'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+  //                       },
+  //                       type: form.attr('method') || 'POST',
+  //                       url: form.attr('action'),
+  //                       data: formData,
+  //                       processData: false,
+  //                       contentType: false,
+  //                       dataType: "json",
+  //                       success: function(response) {
+  //                           if (response.success) {
+  //                               toastr.success(response.success);
+  //                               $('.modal[data-id="commonModal"]').modal('hide');
+                                
+  //                               // Reload DataTable after successful form submission
+  //                               if (typeof dt_ajax_table1 !== 'undefined' && typeof config1 !== 'undefined') {
+  //                                   loadDT(dt_ajax_table1, config1);
+  //                               }
+  //                           } else if (response.error) {
+  //                               toastr.error(response.error);
+  //                           }
+  //                       },
+  //                       error: function(xhr) {
+  //                           toastr.error("Something went wrong! Please try again");
+  //                       }
+  //                   });
+  //               });
+  //           }
+  //       },
+  //       error: function(XMLHttpRequest, textStatus, errorThrown) {
+  //           toastr.error("Something went wrong! Please try again");
+  //       }
+  //   });
+  // });
+
+  $('#validation-form').validate({
+    rules: {
+        'student_id[]': {
+            required: true,
+            minlength: 1
+        }
+    },
+    messages: {
+        'student_id[]': {
+            required: "Please select at least one student",
+            minlength: "Please select at least one student"
+        }
+    },
+    errorElement: 'span',
+    errorPlacement: function (error, element) {
+        error.addClass('invalid-feedback');
+        
+        // Special handling for select2 multiple dropdown
+        if (element.hasClass('select2')) {
+            error.insertAfter(element.next('.select2-container'));
+        } else {
+            element.closest('.form-group').append(error);
+        }
+    },
+    highlight: function (element, errorClass, validClass) {
+        $(element).addClass('is-invalid');
+        
+        if ($(element).hasClass('select2')) {
+            $(element).next('.select2-container').find('.select2-selection').addClass('is-invalid');
+        }
+    },
+    unhighlight: function (element, errorClass, validClass) {
+        $(element).removeClass('is-invalid');
+        
+        if ($(element).hasClass('select2')) {
+            $(element).next('.select2-container').find('.select2-selection').removeClass('is-invalid');
+        }
+    }
+});
+
+$(document).on('click', '.student-form-open', function() {
     console.log('Button clicked');
     var title = $(this).data('title'),
         ajaxFormUrl = $(this).data('action');
@@ -138,9 +250,52 @@ $(function () {
                 loadModalSelect2();
                 loadDatePicker();
                 
-                // Add form submit handler for DataTable reload
+                $('.modal[data-id="commonModal"] form').validate({
+                    rules: {
+                        'student_id[]': {
+                            required: true,
+                            minlength: 1
+                        }
+                    },
+                    messages: {
+                        'student_id[]': {
+                            required: "Please select at least one student",
+                            minlength: "Please select at least one student"
+                        }
+                    },
+                    errorElement: 'span',
+                    errorPlacement: function (error, element) {
+                        error.addClass('invalid-feedback');
+                        
+                        if (element.hasClass('select2')) {
+                            error.insertAfter(element.next('.select2-container'));
+                        } else {
+                            element.closest('.form-group').append(error);
+                        }
+                    },
+                    highlight: function (element, errorClass, validClass) {
+                        $(element).addClass('is-invalid');
+                        
+                        if ($(element).hasClass('select2')) {
+                            $(element).next('.select2-container').find('.select2-selection').addClass('is-invalid');
+                        }
+                    },
+                    unhighlight: function (element, errorClass, validClass) {
+                        $(element).removeClass('is-invalid');
+                        
+                        if ($(element).hasClass('select2')) {
+                            $(element).next('.select2-container').find('.select2-selection').removeClass('is-invalid');
+                        }
+                    }
+                });
+                
                 $('.modal[data-id="commonModal"] form').off('submit').on('submit', function(e) {
                     e.preventDefault();
+                    
+                    if (!$(this).valid()) {
+                        return false;
+                    }
+                    
                     var form = $(this);
                     var formData = new FormData(this);
                     
@@ -159,7 +314,6 @@ $(function () {
                                 toastr.success(response.success);
                                 $('.modal[data-id="commonModal"]').modal('hide');
                                 
-                                // Reload DataTable after successful form submission
                                 if (typeof dt_ajax_table1 !== 'undefined' && typeof config1 !== 'undefined') {
                                     loadDT(dt_ajax_table1, config1);
                                 }
@@ -168,7 +322,16 @@ $(function () {
                             }
                         },
                         error: function(xhr) {
-                            toastr.error("Something went wrong! Please try again");
+                            if (xhr.status === 422) {
+                                var errors = xhr.responseJSON.errors;
+                                if (errors) {
+                                    Object.keys(errors).forEach(function(key) {
+                                        toastr.error(errors[key][0]);
+                                    });
+                                }
+                            } else {
+                                toastr.error("Something went wrong! Please try again");
+                            }
                         }
                     });
                 });
@@ -178,7 +341,8 @@ $(function () {
             toastr.error("Something went wrong! Please try again");
         }
     });
-  });
+});
+  
 
 
   $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {

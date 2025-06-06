@@ -126,21 +126,79 @@
   </div>
 </div>
 
-<!-- Updated Table with Simplified Columns -->
+<!-- Updated Table with Tabs -->
 <div class="card">
-  <div class="card-datatable table-responsive" data-ajax-url="{{route('myexams.show')}}" data-page="{{__('adminstaticword.Examination')}}">
-    <table class="datatables-ajax table nowrap">
-      <thead>
-        <tr>
-          <th>{{ __('adminstaticword.ExaminationName') }}</th>
-          <th>{{ __('adminstaticword.Schedule') }}</th>
-          <th>{{ __('adminstaticword.category') }}</th>
-          <th>{{ __('adminstaticword.Total') }} {{ __('adminstaticword.Marks') }}</th>
-          <th>{{ __('adminstaticword.Status') }}</th>
-          <th class="text-center">{{ __('adminstaticword.Action') }}</th>
-        </tr>
-      </thead>
-    </table>
+  <div class="card-header">
+    <ul class="nav nav-tabs card-header-tabs" id="examTabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="today-tab" data-bs-toggle="tab" data-bs-target="#today" type="button" role="tab" aria-controls="today" aria-selected="true">
+          Today
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="upcoming-tab" data-bs-toggle="tab" data-bs-target="#upcoming" type="button" role="tab" aria-controls="upcoming" aria-selected="false">
+          Upcoming
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="expired-tab" data-bs-toggle="tab" data-bs-target="#expired" type="button" role="tab" aria-controls="expired" aria-selected="false">
+          Expired
+        </button>
+      </li>
+    </ul>
+  </div>
+  
+  <div class="tab-content" id="examTabsContent">
+    <div class="tab-pane fade show active" id="today" role="tabpanel" aria-labelledby="today-tab">
+      <div class="card-datatable table-responsive" data-ajax-url="{{route('myexams.show')}}" data-page="{{__('adminstaticword.Examination')}}" data-filter="today">
+        <table class="datatables-ajax table nowrap">
+          <thead>
+            <tr>
+              <th>{{ __('adminstaticword.ExaminationName') }}</th>
+              <th>{{ __('adminstaticword.Schedule') }}</th>
+              <th>{{ __('adminstaticword.category') }}</th>
+              <th>{{ __('adminstaticword.Total') }} {{ __('adminstaticword.Marks') }}</th>
+              <th>{{ __('adminstaticword.Status') }}</th>
+              <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+            </tr>
+          </thead>
+        </table>
+      </div>
+    </div>
+    
+    <div class="tab-pane fade" id="upcoming" role="tabpanel" aria-labelledby="upcoming-tab">
+      <div class="card-datatable table-responsive" data-ajax-url="{{route('myexams.show')}}" data-page="{{__('adminstaticword.Examination')}}" data-filter="upcoming">
+        <table class="datatables-ajax table nowrap">
+          <thead>
+            <tr>
+              <th>{{ __('adminstaticword.ExaminationName') }}</th>
+              <th>{{ __('adminstaticword.Schedule') }}</th>
+              <th>{{ __('adminstaticword.category') }}</th>
+              <th>{{ __('adminstaticword.Total') }} {{ __('adminstaticword.Marks') }}</th>
+              <th>{{ __('adminstaticword.Status') }}</th>
+              <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+            </tr>
+          </thead>
+        </table>
+      </div>
+    </div>
+    
+    <div class="tab-pane fade" id="expired" role="tabpanel" aria-labelledby="expired-tab">
+      <div class="card-datatable table-responsive" data-ajax-url="{{route('myexams.show')}}" data-page="{{__('adminstaticword.Examination')}}" data-filter="expired">
+        <table class="datatables-ajax table nowrap">
+          <thead>
+            <tr>
+              <th>{{ __('adminstaticword.ExaminationName') }}</th>
+              <th>{{ __('adminstaticword.Schedule') }}</th>
+              <th>{{ __('adminstaticword.category') }}</th>
+              <th>{{ __('adminstaticword.Total') }} {{ __('adminstaticword.Marks') }}</th>
+              <th>{{ __('adminstaticword.Status') }}</th>
+              <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+            </tr>
+          </thead>
+        </table>
+      </div>
+    </div>
   </div>
 </div>
 @endsection

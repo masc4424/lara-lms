@@ -191,19 +191,21 @@ class AnswerSheetUploadController extends Controller
             }
             else
             {
-              Auth::logout(); // Log out the user
-              $request->session()->invalidate();
-              $request->session()->regenerateToken();
-              return redirect()->route('login')->with('status', 'No File Uploaded.');
+              //Auth::logout(); // Log out the user
+              //$request->session()->invalidate();
+              //$request->session()->regenerateToken();
+              //return redirect()->route('login')->with('status', 'No File Uploaded.');
+              return redirect()->route('answer_sheet.answersheet_view',$assign_exam_student_id)->with('error', 'No File Uploaded.');
             }
           }
           else
           {
             if (!$request->hasFile('pdf_file')) {
-              Auth::logout(); // Log out the user
-              $request->session()->invalidate();
-              $request->session()->regenerateToken();
-              return redirect()->route('login')->with('status', 'No PDF File Uploaded.');
+              //Auth::logout(); // Log out the user
+              //$request->session()->invalidate();
+              //$request->session()->regenerateToken();
+              //return redirect()->route('login')->with('status', 'No PDF File Uploaded.');
+              return redirect()->route('answer_sheet.answersheet_view',$assign_exam_student_id)->with('error', 'No PDF File Uploaded.');
             }
             $pdf_file = $request->file('pdf_file');
             $path = ImageHelper::file_upload_with_prefix($pdf_file,'student_ans_files',uniqid());
