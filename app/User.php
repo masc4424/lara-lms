@@ -538,4 +538,84 @@ class User extends Authenticatable implements MustVerifyEmail
       return $result;
     }
 
+    public static function compareWebcamImageWithProfileImage2($base64WebCamImage)
+    {
+        $result = '0';
+        $errorMessage = null;
+        
+        if(Auth::User())
+        {
+            $proc_compare_data = [
+                'user_id' => Auth::User()->id,
+                'source_img' => $base64WebCamImage,
+                'target_img' => NULL
+            ];
+            $insertLogId = DB::table('proc_tran_compare')->insertGetId($proc_compare_data);
+            
+            if(Auth::User()->user_img) {
+                if($base64WebCamImage && ImageHelper::isBase64Image($base64WebCamImage))
+                {
+                    $base64ProfileImage = ImageHelper::getBase64Image(Auth::User()->user_img,'profile_img');
+                    DB::table('proc_tran_compare')->where('proc_tran_compare_id',$insertLogId)->update(['target_img'=>$base64ProfileImage]);
+                    
+                    if($base64ProfileImage && ImageHelper::isBase64Image($base64ProfileImage))
+                    {
+                        try {
+                            $client = new GuzzleHttp\Client();
+                            $response = $client->post('https://proctorcheck.adamastech.org/comparefaces', [
+                                'body' => json_encode(['source_image' => $base64WebCamImage, 'target_image' => $base64ProfileImage]),
+                                'headers' => [
+                                    'Content-Type' => 'application/json',
+                                ],
+                            ]);
+                            $responseJson = json_decode($response->getBody()->getContents(),true);
+                            
+                            if($responseJson) {
+                                // Check for specific error conditions
+                                if(isset($responseJson['error'])) {
+                                    $errorLower = strtolower($responseJson['error']);
+                                    if (strpos($errorLower, 'multiple') !== false || 
+                                        strpos($errorLower, 'more than one') !== false ||
+                                        strpos($errorLower, 'several') !== false) {
+                                        $errorMessage = 'Multiple people detected in the image. Please ensure only you are visible in the camera.';
+                                    } elseif (strpos($errorLower, 'no face') !== false || 
+                                            strpos($errorLower, 'face not found') !== false) {
+                                        $errorMessage = 'No face detected in the image. Please ensure your face is clearly visible.';
+                                    } else {
+                                        $errorMessage = $responseJson['error'];
+                                    }
+                                } elseif (isset($responseJson['face_count']) && $responseJson['face_count'] > 1) {
+                                    $errorMessage = 'Multiple people detected in the image. Please ensure only you are visible in the camera.';
+                                } elseif (isset($responseJson['match']) && $responseJson['match'] == 'true') {
+                                    $result = '1';
+                                } elseif (isset($responseJson['match']) && $responseJson['match'] == 'false') {
+                                    $errorMessage = 'Your profile image does not match with your current image!';
+                                } else {
+                                    $errorMessage = 'Face comparison service returned unexpected response.';
+                                }
+                            } else {
+                                $errorMessage = 'Face comparison service returned empty response.';
+                            }
+                        } catch (\Exception $e) {
+                            $errorMessage = 'Face comparison service error: ' . $e->getMessage();
+                        }
+                    } else {
+                        $errorMessage = 'Profile image could not be processed. Please update your profile image.';
+                    }
+                } else {
+                    $errorMessage = 'Webcam image is invalid or corrupted. Please try again.';
+                }
+            } else {
+                $errorMessage = 'No profile image found. Please upload a profile image first.';
+            }
+        } else {
+            $errorMessage = 'User not authenticated.';
+        }
+        
+        return [
+            'result' => $result,
+            'error' => $errorMessage
+        ];
+    }
+
 }
