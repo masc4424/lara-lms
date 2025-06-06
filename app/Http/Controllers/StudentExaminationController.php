@@ -1069,6 +1069,7 @@ class StudentExaminationController extends Controller
             $this->data['scheduleDetail'] = $scheduleDetail;
 
          
+            
 
             $total_questions = ExaminationQuestionModel::where('examination_id', '=', $examination_info->examination_id)->count();
          
