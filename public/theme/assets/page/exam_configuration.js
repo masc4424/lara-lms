@@ -135,7 +135,7 @@ $(function () {
 function getConfigurationData() {
 	$.ajax({
 		url: route_exam_config,
-		method: 'GET',
+		method: 'POST',
 		data: $("#validation-form").serialize(),
 		dataType:'json',
 		success: function (result) {

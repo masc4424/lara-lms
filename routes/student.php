@@ -19,6 +19,7 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::get('/exam-result/{id}', 'StudentExaminationController@exam_result')->name('myexams.result');
     Route::any('/view-exam-paper/{id}', 'StudentExaminationController@view_exam_paper')->name('myexams.view_exam_paper');
     Route::get('/print-view-exam-paper', 'StudentExaminationController@print_view_exam_paper')->name('myexams.print_view_exam_paper');
+    Route::get('/view-question-paper/{id}/{type}/{question_set?}', 'StudentExaminationController@viewQuestionPaper')->name('myexams.viewQuestionPaper');
     Route::get('/attandance','AttandanceController@attandance')->name('student.attandance');
     Route::any('/getsemesterbyprogram','CourseController@getsemesterbyprogram')->name('student.course.getsemesterbyprogram');
     Route::any('/getcoursebysemester','CourseController@getcoursebysemester')->name('student.course.getcoursebysemester');
