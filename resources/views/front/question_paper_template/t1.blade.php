@@ -73,6 +73,7 @@ body {
 		</div>
 		<div class="col-md-3">
 			<div class="my-1">Date : {{$exam_session['exam_date']}}</strong></div>
+			
 			<h6 class="my-1">Full Marks : {{round($examination_info->total_marks)}}</h6>
 		</div>
 	</div>

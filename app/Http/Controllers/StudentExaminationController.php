@@ -1063,6 +1063,7 @@ class StudentExaminationController extends Controller
             ->first();
 
          
+            
 
             $total_questions = ExaminationQuestionModel::where('examination_id', '=', $examination_info->examination_id)->count();
          
