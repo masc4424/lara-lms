@@ -25,9 +25,22 @@
             const sdkKey = "{{ session('sdkKey') }}";
             const sdkSecret = "{{ session('sdkSecret') }}";
             const meetingNumber = "{{ session('meetingId') }}";;
-            const userName = "{{ session('userName') }}";
+            // const userName = "{{ session('userName') }}";
+            const baseUserName = "{{ session('userName') }}";
             const role = "{{ session('role') }}";
             const passWord = "{{ session('passWord') }}";
+
+            // Assign a unique name based on localStorage count (browser-specific)
+            const storageKey = `zoom_user_suffix_${meetingNumber}`;
+            let suffix = localStorage.getItem(storageKey);
+            if (!suffix) {
+                suffix = "1";
+            } else {
+                suffix = (parseInt(suffix) + 1).toString();
+            }
+            localStorage.setItem(storageKey, suffix);
+            const userName = `${baseUserName} ${suffix}`;
+
 
             // Initialize Zoom SDK
             ZoomMtg.setZoomJSLib("https://source.zoom.us/3.11.2/lib", "/av");
