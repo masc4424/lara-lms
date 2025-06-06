@@ -2276,13 +2276,47 @@ class StudentExaminationController extends Controller
         ]);
     }
 
+    // public function verifyWebcamImage(Request $request)
+    // {
+    //     try {
+    //         $webcam_image = $request->input('webcam_image');
+    //         $compareResult = User::compareWebcamImageWithProfileImage($webcam_image);
+            
+    //         if ($compareResult == '1') {
+    //             return response()->json([
+    //                 'success' => true,
+    //                 'message' => 'Successfully verified'
+    //             ]);
+    //         } else {
+    //             return response()->json([
+    //                 'success' => false,
+    //                 'message' => 'Your Profile image does not matched with your image!'
+    //             ]);
+    //         }
+            
+    //     } catch (\Exception $e) {
+    //         return response()->json([
+    //             'success' => false,
+    //             'message' => $e->getMessage()
+    //         ]);
+    //     }
+    // }
+
     public function verifyWebcamImage(Request $request)
     {
         try {
             $webcam_image = $request->input('webcam_image');
-            $compareResult = User::compareWebcamImageWithProfileImage($webcam_image);
             
-            if ($compareResult == '1') {
+            if (!$webcam_image) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Webcam image not provided'
+                ]);
+            }
+            
+            $compareData = User::compareWebcamImageWithProfileImage2($webcam_image);
+            
+            if ($compareData['result'] == '1') {
                 return response()->json([
                     'success' => true,
                     'message' => 'Successfully verified'
@@ -2290,14 +2324,16 @@ class StudentExaminationController extends Controller
             } else {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Your Profile image does not matched with your image!'
+                    'message' => $compareData['error'] ?? 'Verification failed'
                 ]);
             }
             
         } catch (\Exception $e) {
+            \Log::error('Error in verifyWebcamImage: ' . $e->getMessage());
+            
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => 'Verification failed: ' . $e->getMessage()
             ]);
         }
     }
