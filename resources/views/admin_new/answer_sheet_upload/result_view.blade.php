@@ -185,7 +185,7 @@
   
   <div class="card-body border rounded mx-3 mt-2" id="pdf_upload">
     <div class="justify-content-between align-items-center mb-2">
-            <small class="text-muted"><b>Upload Answer sheet in PDF</b></small>
+            <small class="text-muted"><b>Upload Answer sheet in PDF</b> <strong>( Max file size: 100 MB )</strong></small>
              <input type="file" id="pdf_file" name="pdf_file" class="form-control form-control-sm" />
     </div>
   </div>
@@ -276,8 +276,9 @@
     
   </div>
 </section>
-<div class="d-flex justify-content-end mt-2 mb-2 me-4">
-  <button class="btn btn-primary mx-4 py-2 mb-4" type="submit">Preview</button>
+<div class="d-flex justify-content-between mb-2 me-4 mt-2 pl-3">
+  <a href="{{route('myexams.show')}}" class="btn btn-primary mb-4 py-2">Back</a>
+  <button class="btn btn-primary mb-4 mx-3 py-2" type="submit">Preview</button>
 </div>
 </form>
 @include('theme.scripts')

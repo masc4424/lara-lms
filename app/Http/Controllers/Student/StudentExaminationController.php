@@ -294,6 +294,7 @@ class StudentExaminationController extends Controller
         ->join('adm_mst_examination_configuration_details as ed','ed.examination_configuration_id','e.exam_configuration_id')
         ->join('adm_tran_assign_exam_student as aes','aes.examination_id','e.examination_id')
         ->join('users as u','aes.student_id','u.id')
+        ->leftJoin('adm_mst_examination_name as en', 'e.examination_name_id', '=', 'en.examination_name_id')
         ->where('e.client_id', Auth::User()->client_id)
         ->where('e.is_active', 'y');
         
@@ -303,6 +304,22 @@ class StudentExaminationController extends Controller
         } 
         
         $data['exams'] = $exams->pluck('e.name','e.examination_id','aes.assign_exam_student_id')->all();
+
+        // Get exam types for dropdown
+        $examTypes = DB::table('adm_mst_examination_name as en')
+            ->join('adm_tran_examination as e', 'e.examination_name_id', '=', 'en.examination_name_id')
+            ->join('adm_tran_assign_exam_student as aes', 'aes.examination_id', '=', 'e.examination_id')
+            ->where('e.client_id', Auth::User()->client_id)
+            ->where('e.is_active', 'y');
+            
+        if(Auth::User()->user_type == 's') {
+            $examTypes = $examTypes->where('aes.student_id', $userId);
+        }
+        
+        $examTypes = $examTypes->select('en.examination_name_id', 'en.name')
+            ->distinct()
+            ->orderBy('en.name')
+            ->get();
 
         if ($request->ajax()) 
         {            
@@ -343,15 +360,7 @@ class StudentExaminationController extends Controller
                     return '<div class="text-wrap" style="max-width: 200px;" title="' . htmlspecialchars($examName) . '">' . $examName . '</div>';
                 })
                 ->addColumn('exam_type', function($row){
-                    $exam_type = 'N/A';
-                    if($row->exam_type == 'e'){
-                        $exam_type = '<span>Examination</span>';
-                    } else if($row->exam_type == 'q'){
-                        $exam_type = '<span>Quiz</span>';
-                    } else if($row->exam_type == 'a'){
-                        $exam_type = '<span>Assignment</span>';
-                    }
-                    return $exam_type;
+                    return '<span>' . ($row->name ?? 'N/A') . '</span>'; // Use alias
                 })
                 ->addColumn('schedule', function($row){
                     if (empty($row->start_time) || empty($row->end_at)) {
@@ -567,7 +576,7 @@ class StudentExaminationController extends Controller
             $program_id = isset($request->program_id) ? $request->program_id : NULL;
             $programs = ProgramModel::getStudentPrograms();
             $university_program = UniversityProgramModel::getClientProgram();
-            return view(view_student.'.examination.index',compact('programs','program_id','university_program'));
+            return view(view_student.'.examination.index',compact('programs','program_id','university_program','examTypes'));
         }
     }
 

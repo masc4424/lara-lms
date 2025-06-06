@@ -90,7 +90,7 @@
               </div>
             </div>
 
-            <div class="col-md-2 mb-3">
+            {{-- <div class="col-md-2 mb-3">
               <div class="form-group">
                 <select id="exam_type" name="exam_type" class="form-select select2 filter_multi" data-placeholder="Select {{ __('adminstaticword.category') }}">
                   <option value="">Select Category</option>
@@ -99,6 +99,19 @@
                   <option value="a">{{ __('adminstaticword.Assignment') }}</option>
                 </select>
               </div>
+            </div> --}}
+
+            <div class="col-md-2 mb-3">               
+              <div class="form-group">                 
+                  <select id="exam_type" name="exam_type" class="form-select select2 filter_multi" data-placeholder="Select Exam Type">                   
+                      <option value="">Select Exam Type</option>
+                      @if(isset($examTypes) && count($examTypes) > 0)
+                          @foreach($examTypes as $examType)
+                              <option value="{{ $examType->examination_name_id }}">{{ $examType->name }}</option>
+                          @endforeach
+                      @endif                
+                  </select>               
+              </div>             
             </div>
 
             <div class="col-md-2 mb-3">
@@ -156,7 +169,8 @@
             <tr>
               <th>{{ __('adminstaticword.ExaminationName') }}</th>
               <th>{{ __('adminstaticword.Schedule') }}</th>
-              <th>{{ __('adminstaticword.category') }}</th>
+              <!-- <th>{{ __('adminstaticword.category') }}</th> -->
+              <th>Exam Type</th>
               <th>{{ __('adminstaticword.Total') }} {{ __('adminstaticword.Marks') }}</th>
               <th>{{ __('adminstaticword.Status') }}</th>
               <th class="text-center">{{ __('adminstaticword.Action') }}</th>
