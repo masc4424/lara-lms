@@ -1420,6 +1420,13 @@ class StudentExaminationController extends Controller
         $this->data['examination_questions'] = $examination_questions;
 
         //dd($this->data['examination_question_groups']);
+        // dd([
+        //     'assign_student_exam_id' => $assign_student_exam_id,
+        //     'student_assign_exam_found' => true,
+        //     'examination_id' => $student_assign_exam->examination_id,
+        //     'student_id' => $student_assign_exam->student_id,
+        //     'all_attributes' => $student_assign_exam->toArray() // This will show all fields
+        // ]);
 
 
         return view(view_student.'.examination.view_exam_paper',$this->data);
