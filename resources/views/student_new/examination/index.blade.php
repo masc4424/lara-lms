@@ -142,7 +142,7 @@
       </li>
       <li class="nav-item" role="presentation">
         <button class="nav-link" id="expired-tab" data-bs-toggle="tab" data-bs-target="#expired" type="button" role="tab" aria-controls="expired" aria-selected="false">
-          Expired
+          Completed
         </button>
       </li>
     </ul>
