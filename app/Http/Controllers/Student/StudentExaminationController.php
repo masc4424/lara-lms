@@ -429,6 +429,14 @@ class StudentExaminationController extends Controller
                     $is_expired = $current_time > $row->end_at;
                     $action = '';
 
+                    // FIRST CHECK: If student is escalated, block all actions
+                    if ($row->is_excalate == 'y') {
+                        $action = '<button class="btn btn-danger waves-effect waves-light btn-sm" disabled>
+                            Escalated
+                        </button>';
+                        return $action;
+                    }
+
                     // Start/Resume Exam Button Logic
                     if ($row->exam_scheduled_status == 'yet_to_start') {
                         $buttonClass = 'btn-primary';
@@ -542,11 +550,6 @@ class StudentExaminationController extends Controller
                                 </div>';
                             }
                         }
-                    }
-                    else if ($row->is_excalate == 'y') {
-                        $action = '<button class="btn btn-danger waves-effect waves-light btn-sm" disabled>
-                            Escalated
-                        </button>';
                     }
                     else if ($is_expired) {
                         $action = '<div class="d-flex align-items-center justify-content-center">
