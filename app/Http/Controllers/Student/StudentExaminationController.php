@@ -494,10 +494,10 @@ class StudentExaminationController extends Controller
                             
                             // Add reupload option ONLY if exam is not expired/over
                             if(!$is_expired && $row->is_apply_for_reupload_answersheet == 'n') {
-                                $action .= '<li><a class="dropdown-item" href="javascript:;" 
+                                $action .= '<li><a class="dropdown-item change-reupload-answersheet-status" href="javascript:;" 
                                     data-id="' . $row->assign_exam_student_id . '" 
-                                    data-action="' . route("answer_sheet.reupload_answersheet", $row->assign_exam_student_id) . '" 
-                                    class="change-reupload-answersheet-status">
+                                    data-inverse-status="y"
+                                    data-action="' . route("answer_sheet.reupload_answersheet", $row->assign_exam_student_id) . '">
                                     <i class="fas fa-redo me-2"></i>Request Re-upload
                                 </a></li>';
                             }
