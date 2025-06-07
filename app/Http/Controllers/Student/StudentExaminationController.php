@@ -1478,6 +1478,9 @@ class StudentExaminationController extends Controller
         'created_by'=>$student_id
         ];
         AssignExamStudentModel::insert($assign_exam_data);
+        $scheduleDetail = DB::table('adm_tran_examination_lesson_plan_schedule')
+            ->where('examination_id', $examination_id)
+            ->first();
         $current_exam = StudentExaminationModel::get_student_examination($student_id, $examination_id)->first();
         //dd($current_exam->toArray());
         $total_questions = ExaminationQuestionModel::where('examination_id', '=', $current_exam->examination_id)->count();
@@ -1534,7 +1537,7 @@ class StudentExaminationController extends Controller
                 }
             }
         }
-        return view('front.question_paper_template.t1',compact('exam_session','examination_question_groups','examination_questions'));
+        return view('front.question_paper_template.t1',compact('exam_session','examination_question_groups','examination_questions','scheduleDetail'));
     }
 
     public function viewQuestionPaper(Request $request,$examination_id,$type,$question_set=null)
@@ -1551,6 +1554,12 @@ class StudentExaminationController extends Controller
 
             
             $this->data['examination_question_groups']= $examination_question_groups = StudentExaminationModel::get_examination_question_group_admin($examination_info->examination_id);
+
+            $scheduleDetail = DB::table('adm_tran_examination_lesson_plan_schedule')
+            ->where('examination_id', $examination_id)
+            ->first();
+        
+            $this->data['scheduleDetail'] = $scheduleDetail;
            
             $section_details = array();
             $sl_no=array();
@@ -2021,6 +2030,10 @@ class StudentExaminationController extends Controller
             'full_marks' => $examination_info->total_marks
             ];
 
+            $scheduleDetail = DB::table('adm_tran_examination_lesson_plan_schedule')
+            ->where('examination_id', $examination_id)
+            ->first();
+
             $examination_question_groups = StudentExaminationModel::get_examination_question_group_admin($examination_info->examination_id);
 
 
@@ -2054,9 +2067,9 @@ class StudentExaminationController extends Controller
 
             $checkIsLessonPlanExam = ExamLessonPlan::where('examination_id', $examination_id)->count();
             if($checkIsLessonPlanExam >= 1){
-                return view('front.question_paper_template.lesson_plan_question',compact('exam_session','examination_question_groups','examination_info','type'));
+                return view('front.question_paper_template.lesson_plan_question',compact('exam_session','examination_question_groups','examination_info','type','scheduleDetail'));
             } else {
-                return view('front.question_paper_template.t1',compact('exam_session','examination_question_groups','examination_info','type'));
+                return view('front.question_paper_template.t1',compact('exam_session','examination_question_groups','examination_info','type','scheduleDetail'));
             }        
             
         }        
