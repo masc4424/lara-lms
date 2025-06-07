@@ -35,11 +35,11 @@ class LiveExamController extends Controller
 {
     public function today(Request $request)
     {
-      if(!permissionCheck(['live_exam','All Permission']))
-      {
-        return redirect()->back()->withErrors(trans('flash.NoPermission'));
-      }
-      
+        if(!permissionCheck(['live_exam','All Permission']))
+        {
+            return redirect()->back()->withErrors(trans('flash.NoPermission'));
+        }
+        
         $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
         $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
         $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
@@ -55,93 +55,82 @@ class LiveExamController extends Controller
         if($request->input('program_id'))
         {
             $costom_condition .= ' AND p.program_id='.$request->input('program_id');
-
         }
 
         if($request->input('course_id'))
         {
-
             $costom_condition .= ' AND c1.id='.$request->input('course_id');
-
         }
 
         if($request->input('term_id'))
         {
-
             $costom_condition .= ' AND c1.term_id = '.$request->input('term_id');
-
         }
-
 
         if($request->input('schedule_type'))
         {
-
             $costom_condition .= " AND ec.schedule_type ='".$request->input('schedule_type')."' ";
-
         }
 
         if($request->input('exam_template_type'))
         {
-
             $costom_condition .= " AND ec.exam_template_type ='".$request->input('exam_template_type')."' ";
-
         }
+        
         if($request->input('exam_type_id'))
         {
-
             $costom_condition .= " AND c.examination_name_id ='".$request->input('exam_type_id')."' ";
-
         }
-        //$costom_condition .= " AND NOW() BETWEEN elps.start_time AND elps.end_time ";
-        $costom_condition .= " AND DATE(elps.start_time) = CURDATE() ";
 
-
+        $costom_condition .= " AND CURDATE() BETWEEN DATE(elps.start_time) AND DATE(elps.end_time) ";
 
         $this->data['running_exam_list'] = DB::Select("
-
-        SELECT t1.*
-        ,COUNT(es.student_id) as total_student
-        ,SUM(IF(es.start_time,1,0)) as attendent_student
-        ,SUM(IF(es.end_at,1,0)) as submite_student
-        ,SUM(IF(es.all_question_one_file_upload IS NOT NULL AND es.all_question_one_file_upload != '' AND es.all_question_one_file_upload != 0, 1, 0)) as files_uploaded
-        FROM
-        (   
-            SELECT
-            c.examination_id,
-            en.name AS exam_type,
-            elps.start_time,
-            elps.end_time as end_at,
-            case
-                when NOW() BETWEEN elps.start_time AND elps.end_time then 'Running'
-                when now() <= elps.start_time then 'Upcoming'
-                when now() >= elps.end_time then 'Completed'
-                else 'no'
-            end as status,
-            c.name,
-            if(ec.schedule_type='nt','No timer',if(ec.schedule_type='npt' ,'No Pause Time','Pause Time')) as schedule_type,
-            if(ec.exam_template_type='ns','Non-Sectional',if(ec.exam_template_type='st' ,'Sectional With Time','Sectional with out time')) as exam_template_type,
-            ec.duration,
-            sum(cd.pass_marks) as pass_marks,
-            sum(cd.total_marks) as total_marks,
-            sum(cd.max_attempt_question) as max_attempt_question,
-            sum(cd.total_number_question) as total_number_question 
+            SELECT t1.*
+            ,COUNT(es.student_id) as total_student
+            ,SUM(IF(es.start_time,1,0)) as attendent_student
+            ,SUM(IF(es.end_at,1,0)) as submite_student
+            ,SUM(IF(es.all_question_one_file_upload IS NOT NULL AND es.all_question_one_file_upload != '' AND es.all_question_one_file_upload != 0, 1, 0)) as files_uploaded
             FROM
-            adm_tran_examination AS c
-            JOIN adm_mst_examination_name AS en ON en.examination_name_id = c.examination_name_id
-            JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id = c.exam_configuration_id
-            JOIN adm_mst_examination_configuration_details as cd on cd.examination_configuration_id = ec.examination_configuration_id
-            JOIN adm_tran_examination_lesson_plan_schedule as elps on elps.examination_id = c.examination_id
-            left JOIN courses as c1 on c1.id = cd.course_id
-            LEFT JOIN adm_mst_program as p on p.program_id = c1.program_id
-            WHERE c.exam_type = 'e' AND c.client_id = ".Auth::User()->client_id." ".$costom_condition." AND elps.start_time IS NOT NULL
-            GROUP BY
-            c.examination_id
-        ) as t1
+            (   
+                SELECT
+                c.examination_id,
+                en.name AS exam_type,
+                elps.start_time,
+                elps.end_time as end_at,
+                case
+                    when NOW() BETWEEN elps.start_time AND elps.end_time then 'Running'
+                    when now() <= elps.start_time then 'Upcoming'
+                    when now() >= elps.end_time then 'Completed'
+                    else 'no'
+                end as status,
+                c.name,
+                if(ec.schedule_type='nt','No timer',if(ec.schedule_type='npt' ,'No Pause Time','Pause Time')) as schedule_type,
+                if(ec.exam_template_type='ns','Non-Sectional',if(ec.exam_template_type='st' ,'Sectional With Time','Sectional with out time')) as exam_template_type,
+                ec.duration,
+                sum(cd.pass_marks) as pass_marks,
+                sum(cd.total_marks) as total_marks,
+                sum(cd.max_attempt_question) as max_attempt_question,
+                sum(cd.total_number_question) as total_number_question 
+                FROM
+                adm_tran_examination AS c
+                JOIN adm_mst_examination_name AS en ON en.examination_name_id = c.examination_name_id
+                JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id = c.exam_configuration_id
+                JOIN adm_mst_examination_configuration_details as cd on cd.examination_configuration_id = ec.examination_configuration_id
+                JOIN adm_tran_examination_lesson_plan_schedule as elps on elps.examination_id = c.examination_id
+                left JOIN courses as c1 on c1.id = cd.course_id
+                LEFT JOIN adm_mst_program as p on p.program_id = c1.program_id
+                WHERE c.exam_type = 'e' AND c.client_id = ".Auth::User()->client_id." ".$costom_condition." AND elps.start_time IS NOT NULL
+                GROUP BY
+                c.examination_id
+            ) as t1
 
-        LEFT JOIN (select aes.* from adm_tran_assign_exam_student as aes join users as u on u.id = aes.student_id and u.user_type='s') as es on es.examination_id = t1.examination_id
-        GROUP by t1.examination_id
-
+            LEFT JOIN (select aes.* from adm_tran_assign_exam_student as aes join users as u on u.id = aes.student_id and u.user_type='s') as es on es.examination_id = t1.examination_id
+            GROUP by t1.examination_id
         ");
+
+        if (empty($this->data['running_exam_list'])) {
+            $this->data['no_exams_message'] = 'No exams are scheduled for today.';
+        }
 
         return view(theme_admin.'.live_exam.today', $this->data);
     }
