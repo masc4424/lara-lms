@@ -1,4 +1,4 @@
-name: lms-arivoo
+name: testguard
 
 # Trigger deployment only on push to master branch
 on:
