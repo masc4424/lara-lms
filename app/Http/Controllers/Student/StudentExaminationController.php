@@ -1551,6 +1551,12 @@ class StudentExaminationController extends Controller
 
             
             $this->data['examination_question_groups']= $examination_question_groups = StudentExaminationModel::get_examination_question_group_admin($examination_info->examination_id);
+
+            $scheduleDetail = DB::table('adm_tran_examination_lesson_plan_schedule')
+            ->where('examination_id', $examination_id)
+            ->first();
+        
+            $this->data['scheduleDetail'] = $scheduleDetail;
            
             $section_details = array();
             $sl_no=array();

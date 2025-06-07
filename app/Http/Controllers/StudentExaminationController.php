@@ -1068,12 +1068,6 @@ class StudentExaminationController extends Controller
         
             $this->data['scheduleDetail'] = $scheduleDetail;
 
-         
-            $scheduleDetail = DB::table('adm_tran_examination_lesson_plan_schedule')
-            ->where('examination_id', $examination_id)
-            ->first();
-        
-            $this->data['scheduleDetail'] = $scheduleDetail;
 
             $total_questions = ExaminationQuestionModel::where('examination_id', '=', $examination_info->examination_id)->count();
          
