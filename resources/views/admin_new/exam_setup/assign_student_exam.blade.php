@@ -148,7 +148,8 @@
 
 
                 <div class="col-md-2">
-                  <select id="term_id" name="term_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="Select a Term">
+                  <select id="term_id" name="term_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Term')}}">
+                    <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Term')}}</option>
                     @foreach($terms as $term)
                     <option value="{{$term->term_id}}">{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
                     @endforeach
@@ -172,7 +173,7 @@
                     @endforeach
                   </select>
                 </div>
-                
+
                 <div class="col-md-2">
                   <select id="course_id" name="course_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}}" data-next-id="section_id" data-next-url="{{route('teacher.section_by_course')}}" data-next-value="section_id">
                     <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}}</option>
