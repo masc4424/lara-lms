@@ -11,8 +11,8 @@ $(function () {
       },
       columns: [
         {data: 'name', name: 'name', width: '25%'},
-        {data: 'schedule', name: 'schedule', width: '10%'},
-        {data: 'is_active', name: 'is_active', width: '20%'},
+        {data: 'schedule', name: 'schedule', width: '20%'},
+        {data: 'is_active', name: 'is_active', width: '15%'},
         {data: 'duration', name: 'duration', width: '10%'},
         {data: 'marks', name: 'marks', width: '10%'},
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
@@ -42,7 +42,7 @@ $(function () {
               return data;
             }
             return (
-              '<div class="status-incomplete"><span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span><i class="ti ti-alert-triangle ti-sm"></i></div><span class="badge bg-danger rounded-pill badge-center status-round">' + $status_count + '</span>'
+              '<div class="wrapper-status"><div class="status-incomplete"><span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span><i class="ti ti-alert-triangle ti-sm"></i></div><span class="badge bg-danger rounded-pill badge-center status-round">' + $status_count + '</span></div>'
             );
           }
         },

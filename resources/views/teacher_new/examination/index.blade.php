@@ -21,6 +21,10 @@
   {
     float: left;
   }
+  .wrapper-status
+  {
+    width: 140px;
+  }
 </style>
 @section('body')
 
