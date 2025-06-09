@@ -12,10 +12,10 @@ $(function () {
       columns: [
         {data: 'name', name: 'name', width: '25%'},
         {data: 'schedule', name: 'schedule', width: '20%'},
-        {data: 'is_active', name: 'is_active', width: '10%'},
+        {data: 'is_active', name: 'is_active', width: '15%'},
         {data: 'duration', name: 'duration', width: '10%'},
         {data: 'marks', name: 'marks', width: '10%'},
-        {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
+        {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs  : [
         {
@@ -32,6 +32,7 @@ $(function () {
           targets: 2,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
+            var $status_count = full['escalationRuploadcount'];
             var $status = {
               'c': { title: 'Marked for All', class: ' bg-label-success' },
               'n': { title: 'Incomplete', class: ' bg-label-danger' },
@@ -41,7 +42,7 @@ $(function () {
               return data;
             }
             return (
-              '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
+              '<div class="wrapper-status"><div class="status-incomplete"><span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span><i class="ti ti-alert-triangle ti-sm"></i></div><span class="badge bg-danger rounded-pill badge-center status-round">' + $status_count + '</span></div>'
             );
           }
         },

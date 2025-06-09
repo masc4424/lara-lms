@@ -132,7 +132,8 @@ class ExaminationContoller extends Controller
       ec.is_live_streaming_required,
       ec.is_photo_verification_required,
       omp.zoom_start_url,
-      et.assign_exam_teacher_id
+      et.assign_exam_teacher_id,
+      IFNULL(escalation_count.count, 0) as escalationRuploadcount
       FROM
           `adm_tran_examination`
       JOIN adm_mst_examination_configuration AS ec
@@ -165,6 +166,18 @@ class ExaminationContoller extends Controller
         ON omp.examination_id = adm_tran_examination.examination_id
         AND omp.assign_exam_teacher_id = et.assign_exam_teacher_id
         AND omp.is_active = 'y'
+
+         LEFT JOIN (
+        SELECT 
+            examination_id,
+            SUM(CASE WHEN is_excalate = 'y' OR is_apply_for_reupload_answersheet = 'y' THEN 1 ELSE 0 END) as count
+        FROM 
+            adm_tran_assign_exam_student 
+        GROUP BY 
+            examination_id
+    ) AS escalation_count
+        ON escalation_count.examination_id = adm_tran_examination.examination_id
+
 
       WHERE adm_tran_examination.exam_type = 'e'
       group by adm_tran_examination.examination_id
@@ -207,13 +220,14 @@ class ExaminationContoller extends Controller
 
       ->addColumn('action', function($row){
         $btn = '';
+
         if($row->is_active == 'n')
         {
           if (permissionCheck(['teacher_examinaton_list_resume_button','All Permission'])) {
 
-            $btn = '<a href="'.route('teacher.checkIndividualPaper',['e',$row->examination_id, $row->examination_lesson_plan_schedule_id]).'">
+            $btn = '<a href="'.route('teacher.checkIndividualPaper',['e',$row->examination_id, $row->examination_lesson_plan_schedule_id]).'" class="avatar-initial bg-label-primary rounded right-button">
 
-            <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Details</button>
+            <i class="ti ti-arrow-narrow-right ti-md"></i>
 
             </a>';
             if($row->is_live_streaming_required == 'y') {

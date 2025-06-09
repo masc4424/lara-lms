@@ -272,6 +272,15 @@ $(function () {
     }   
   })
 
+  $(document).on('click', '.show-conversion-toast', function(e) {
+      e.preventDefault();
+      
+      var message = $(this).data('message');
+      
+      // Using Toastr
+      toastr.success(message);
+  });
+
 });
 
 
