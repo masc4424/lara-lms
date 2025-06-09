@@ -314,6 +314,12 @@ Route::prefix('arivoo-app')->group(function () {
       Route::get('get/{erp_id?}', 'RestApi\RFIDController@getRFID');
       Route::post('upsert', 'RestApi\RFIDController@upsertRFID');
     });
+
+    /* Question Type */
+		Route::prefix('question_type')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\QuestionTypeController@getQuestionType');
+      Route::post('upsert', 'RestApi\QuestionTypeController@upsertQuestionType');
+    });
     
   });
 });
