@@ -321,6 +321,12 @@ Route::prefix('arivoo-app')->group(function () {
       Route::post('upsert', 'RestApi\QuestionTypeController@upsertQuestionType');
     });
 
+    /* FAQ */
+		Route::prefix('faq')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\FaqController@getFaq');
+      Route::post('upsert', 'RestApi\FaqController@upsertFaq');
+    });
+
     /* External Link */
 		Route::prefix('external_link')->group(function () {
       Route::get('get/{erp_id?}', 'RestApi\ExternalLinkController@getExternalLink');

@@ -15,4 +15,12 @@ class FaqCategoryModel extends Model
     protected $fillable = [
 		'faq_categories_id','name'
     ];
+
+  public static function getFaqCategoryIdByErpId($erp_id,$client_id)
+  {
+    if(!empty($erp_id)) {
+      return FaqCategoryModel::where('client_id',$client_id)->where('erp_id',$erp_id)->first('faq_categories_id')->faq_categories_id;
+    }
+    return NULL;
+  }
 }
