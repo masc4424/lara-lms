@@ -16,7 +16,7 @@ class StudentAttendenceModel extends Model
 
     public static function syncAttendanceDataToUMS($classId)
     {
-      if(checkMailConfiguration('user_img_sync_with_ai') == 'y') {
+      if(checkMailConfiguration('user_img_sync_with_ai') == 'w') {
         try {
           $client = new GuzzleHttp\Client();
           $umsDomain = 'ums.domain/api/attendance/save';
@@ -30,8 +30,8 @@ class StudentAttendenceModel extends Model
                               ->where('r.routine_id',$classId)
                               ->first(['r.*','rh.param1','rh.param2','rh.param3','rh.param4','rh.param5','rh.param6','rh.param7','rh.param8','rh.param9','rh.param10','mc.erp_id as courseErpId','u.email as teacherEmail','v.erp_id as venueErpId']);
           $classStudents = RoutineModel::getClassStudents($classId);
-          $classStudentsIds = collect($classStudents)->pluck('erp_id')->toArray();
-          $presentStudentIds = collect($classStudents)->where('attendence_type', 'Present')->pluck('erp_id')->values()->toArray();
+          $classStudentsIds = collect($classStudents)->pluck('user_id')->toArray();
+          $presentStudentIds = collect($classStudents)->where('attendence_type', 'Present')->pluck('user_id')->values()->toArray();
 
           $attendanceData = [
             'courseErpId' => $routineDetails->courseErpId,
@@ -59,13 +59,7 @@ class StudentAttendenceModel extends Model
 
           //Call API to post data
           $response = $client->post($umsDomain.$apiEndpoint, [
-            'body' => json_encode([
-              'teacher_id' => $routineDetails->teacher_id, 
-              'period_ids' => [$classId],
-              'attend_date' => $routineDetails->date,
-              'all_students'  => $classStudentsIds,
-              'students' => $presentStudentIds
-            ]),
+            'body' => json_encode($attendanceData),
             // Optional: Set headers if required
             'headers' => [
               'api-key' => '*************',
