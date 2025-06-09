@@ -294,6 +294,7 @@ class StudentExaminationController extends Controller
         ->join('adm_mst_examination_configuration_details as ed','ed.examination_configuration_id','e.exam_configuration_id')
         ->join('adm_tran_assign_exam_student as aes','aes.examination_id','e.examination_id')
         ->join('users as u','aes.student_id','u.id')
+        ->leftJoin('adm_mst_examination_name as en', 'e.examination_name_id', '=', 'en.examination_name_id')
         ->where('e.client_id', Auth::User()->client_id)
         ->where('e.is_active', 'y');
         
@@ -303,6 +304,22 @@ class StudentExaminationController extends Controller
         } 
         
         $data['exams'] = $exams->pluck('e.name','e.examination_id','aes.assign_exam_student_id')->all();
+
+        // Get exam types for dropdown
+        $examTypes = DB::table('adm_mst_examination_name as en')
+            ->join('adm_tran_examination as e', 'e.examination_name_id', '=', 'en.examination_name_id')
+            ->join('adm_tran_assign_exam_student as aes', 'aes.examination_id', '=', 'e.examination_id')
+            ->where('e.client_id', Auth::User()->client_id)
+            ->where('e.is_active', 'y');
+            
+        if(Auth::User()->user_type == 's') {
+            $examTypes = $examTypes->where('aes.student_id', $userId);
+        }
+        
+        $examTypes = $examTypes->select('en.examination_name_id', 'en.name')
+            ->distinct()
+            ->orderBy('en.name')
+            ->get();
 
         if ($request->ajax()) 
         {            
@@ -343,15 +360,7 @@ class StudentExaminationController extends Controller
                     return '<div class="text-wrap" style="max-width: 200px;" title="' . htmlspecialchars($examName) . '">' . $examName . '</div>';
                 })
                 ->addColumn('exam_type', function($row){
-                    $exam_type = 'N/A';
-                    if($row->exam_type == 'e'){
-                        $exam_type = '<span>Examination</span>';
-                    } else if($row->exam_type == 'q'){
-                        $exam_type = '<span>Quiz</span>';
-                    } else if($row->exam_type == 'a'){
-                        $exam_type = '<span>Assignment</span>';
-                    }
-                    return $exam_type;
+                    return '<span>' . ($row->name ?? 'N/A') . '</span>'; // Use alias
                 })
                 ->addColumn('schedule', function($row){
                     if (empty($row->start_time) || empty($row->end_at)) {
@@ -420,6 +429,14 @@ class StudentExaminationController extends Controller
                     $is_expired = $current_time > $row->end_at;
                     $action = '';
 
+                    // FIRST CHECK: If student is escalated, block all actions
+                    if ($row->is_excalate == 'y') {
+                        $action = '<button class="btn btn-danger waves-effect waves-light btn-sm" disabled>
+                            Escalated
+                        </button>';
+                        return $action;
+                    }
+
                     // Start/Resume Exam Button Logic
                     if ($row->exam_scheduled_status == 'yet_to_start') {
                         $buttonClass = 'btn-primary';
@@ -485,10 +502,10 @@ class StudentExaminationController extends Controller
                             
                             // Add reupload option ONLY if exam is not expired/over
                             if(!$is_expired && $row->is_apply_for_reupload_answersheet == 'n') {
-                                $action .= '<li><a class="dropdown-item" href="javascript:;" 
+                                $action .= '<li><a class="dropdown-item change-reupload-answersheet-status" href="javascript:;" 
                                     data-id="' . $row->assign_exam_student_id . '" 
-                                    data-action="' . route("answer_sheet.reupload_answersheet", $row->assign_exam_student_id) . '" 
-                                    class="change-reupload-answersheet-status">
+                                    data-inverse-status="y"
+                                    data-action="' . route("answer_sheet.reupload_answersheet", $row->assign_exam_student_id) . '">
                                     <i class="fas fa-redo me-2"></i>Request Re-upload
                                 </a></li>';
                             }
@@ -534,11 +551,6 @@ class StudentExaminationController extends Controller
                             }
                         }
                     }
-                    else if ($row->is_excalate == 'y') {
-                        $action = '<button class="btn btn-danger waves-effect waves-light btn-sm" disabled>
-                            Escalated
-                        </button>';
-                    }
                     else if ($is_expired) {
                         $action = '<div class="d-flex align-items-center justify-content-center">
                             <div class="dropdown">
@@ -567,7 +579,7 @@ class StudentExaminationController extends Controller
             $program_id = isset($request->program_id) ? $request->program_id : NULL;
             $programs = ProgramModel::getStudentPrograms();
             $university_program = UniversityProgramModel::getClientProgram();
-            return view(view_student.'.examination.index',compact('programs','program_id','university_program'));
+            return view(view_student.'.examination.index',compact('programs','program_id','university_program','examTypes'));
         }
     }
 
@@ -1469,6 +1481,9 @@ class StudentExaminationController extends Controller
         'created_by'=>$student_id
         ];
         AssignExamStudentModel::insert($assign_exam_data);
+        $scheduleDetail = DB::table('adm_tran_examination_lesson_plan_schedule')
+            ->where('examination_id', $examination_id)
+            ->first();
         $current_exam = StudentExaminationModel::get_student_examination($student_id, $examination_id)->first();
         //dd($current_exam->toArray());
         $total_questions = ExaminationQuestionModel::where('examination_id', '=', $current_exam->examination_id)->count();
@@ -1525,7 +1540,7 @@ class StudentExaminationController extends Controller
                 }
             }
         }
-        return view('front.question_paper_template.t1',compact('exam_session','examination_question_groups','examination_questions'));
+        return view('front.question_paper_template.t1',compact('exam_session','examination_question_groups','examination_questions','scheduleDetail'));
     }
 
     public function viewQuestionPaper(Request $request,$examination_id,$type,$question_set=null)
@@ -1542,6 +1557,12 @@ class StudentExaminationController extends Controller
 
             
             $this->data['examination_question_groups']= $examination_question_groups = StudentExaminationModel::get_examination_question_group_admin($examination_info->examination_id);
+
+            $scheduleDetail = DB::table('adm_tran_examination_lesson_plan_schedule')
+            ->where('examination_id', $examination_id)
+            ->first();
+        
+            $this->data['scheduleDetail'] = $scheduleDetail;
            
             $section_details = array();
             $sl_no=array();
@@ -2012,6 +2033,10 @@ class StudentExaminationController extends Controller
             'full_marks' => $examination_info->total_marks
             ];
 
+            $scheduleDetail = DB::table('adm_tran_examination_lesson_plan_schedule')
+            ->where('examination_id', $examination_id)
+            ->first();
+
             $examination_question_groups = StudentExaminationModel::get_examination_question_group_admin($examination_info->examination_id);
 
 
@@ -2045,9 +2070,9 @@ class StudentExaminationController extends Controller
 
             $checkIsLessonPlanExam = ExamLessonPlan::where('examination_id', $examination_id)->count();
             if($checkIsLessonPlanExam >= 1){
-                return view('front.question_paper_template.lesson_plan_question',compact('exam_session','examination_question_groups','examination_info','type'));
+                return view('front.question_paper_template.lesson_plan_question',compact('exam_session','examination_question_groups','examination_info','type','scheduleDetail'));
             } else {
-                return view('front.question_paper_template.t1',compact('exam_session','examination_question_groups','examination_info','type'));
+                return view('front.question_paper_template.t1',compact('exam_session','examination_question_groups','examination_info','type','scheduleDetail'));
             }        
             
         }        

@@ -1062,8 +1062,12 @@ class StudentExaminationController extends Controller
             ->select('adm_tran_examination.*','en.name as examinamtion_name','ec.total_marks','ec.is_nat_exam_format')
             ->first();
 
-         
-            
+            $scheduleDetail = DB::table('adm_tran_examination_lesson_plan_schedule')
+            ->where('examination_id', $examination_id)
+            ->first();
+        
+            $this->data['scheduleDetail'] = $scheduleDetail;
+
 
             $total_questions = ExaminationQuestionModel::where('examination_id', '=', $examination_info->examination_id)->count();
          
@@ -1113,9 +1117,9 @@ class StudentExaminationController extends Controller
 
             $checkIsLessonPlanExam = ExamLessonPlan::where('examination_id', $examination_id)->count();
             if($checkIsLessonPlanExam >= 1){
-                return view('front.question_paper_template.lesson_plan_question',compact('exam_session','examination_question_groups','examination_info','type'));
+                return view('front.question_paper_template.lesson_plan_question',compact('exam_session','examination_question_groups','examination_info','type', 'scheduleDetail'));
             } else {
-                return view('front.question_paper_template.t1',compact('exam_session','examination_question_groups','examination_info','type'));
+                return view('front.question_paper_template.t1',compact('exam_session','examination_question_groups','examination_info','type', 'scheduleDetail'));
             }        
             
         }        
