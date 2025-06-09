@@ -2504,6 +2504,12 @@ class ExamSetupController extends Controller
 
     
     $this->data['section_list'] = SectionModel::getClientSection();
+
+    $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
+
+    $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
+
+    $this->data['programs'] = ProgramModel::getClientProgram();
    
     return view(view_admin.'.exam_setup.assign_student_exam',$this->data);
   }
@@ -2771,6 +2777,21 @@ class ExamSetupController extends Controller
       $questions = $questions->where('adm_tran_examination.examination_id',$examination_id);
 
       $questions = $questions->where('u.client_id',Auth::User()->client_id);
+
+      if($request->input('term_id'))
+      {
+        $questions = $questions->where('tps.term_id',$request->input('term_id'));
+      }
+
+      if($request->input('program_id'))
+      {
+        $questions = $questions->where('tps.program_id',$request->input('program_id'));
+      }
+      
+      if($request->input('university_program_id'))
+      {
+        $questions = $questions->where('tps.university_program_id',$request->input('university_program_id'));
+      }
 
       if($request->input('course_id'))
       {
