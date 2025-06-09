@@ -134,14 +134,15 @@
           @endif
 
           <div class="px-3 py-2 d-flex align-items-center justify-content-between gap-2">
-            <span class="me-2">Escalate</span>
+            <span class="me-2 {{ $value->is_exam_schedule_ended == 'y' ? 'text-muted' : '' }}">Escalate</span>
             <label class="switch mb-0">
               <input type="checkbox"
                      class="switch-input escalate-toggle"
                      data-student-id="{{ $value->assign_exam_student_id }}"
                      data-student-name="{{ $value->{'Student Name'} }}"
-                     {{ $value->is_excalate == 'y' ? 'checked' : '' }}>
-              <span class="switch-toggle-slider">
+                     {{ $value->is_excalate == 'y' ? 'checked' : '' }}
+                     {{ $value->is_exam_schedule_ended == 'y' ? 'disabled' : '' }}>
+              <span class="switch-toggle-slider {{ $value->is_exam_schedule_ended == 'y' ? 'opacity-50' : '' }}">
                 <span class="switch-on"></span>
                 <span class="switch-off"></span>
               </span>
@@ -149,14 +150,15 @@
           </div>
 
           <div class="px-3 py-2 d-flex align-items-center justify-content-between gap-2">
-            <span class="me-2">Photo Verification</span>
+            <span class="me-2 {{ $value->is_exam_schedule_ended == 'y' ? 'text-muted' : '' }}">Photo Verification</span>
             <label class="switch mb-0">
               <input type="checkbox"
                      class="switch-input change_photo_verification_status"
                      data-id="{{ $value->assign_exam_student_id }}"
                      data-action="{{ route('teacher.change_photo_verification_status') }}"
-                     {{ $value->is_photo_verification_required == 'y' ? 'checked' : '' }}>
-              <span class="switch-toggle-slider">
+                     {{ $value->is_photo_verification_required == 'y' ? 'checked' : '' }}
+                     {{ $value->is_exam_schedule_ended == 'y' ? 'disabled' : '' }}>
+              <span class="switch-toggle-slider {{ $value->is_exam_schedule_ended == 'y' ? 'opacity-50' : '' }}">
                 <span class="switch-on"></span>
                 <span class="switch-off"></span>
               </span>
@@ -164,14 +166,15 @@
           </div>
 
           <div class="px-3 py-2 d-flex align-items-center justify-content-between gap-2">
-            <span class="me-2">Live Streaming</span>
+            <span class="me-2 {{ $value->is_exam_schedule_ended == 'y' ? 'text-muted' : '' }}">Live Streaming</span>
             <label class="switch mb-0">
               <input type="checkbox"
                      class="switch-input change_live_streaming_status"
                      data-id="{{ $value->assign_exam_student_id }}"
                      data-action="{{ route('teacher.change_live_streaming_status') }}"
-                     {{ $value->is_live_streaming_required == 'y' ? 'checked' : '' }}>
-              <span class="switch-toggle-slider">
+                     {{ $value->is_live_streaming_required == 'y' ? 'checked' : '' }}
+                     {{ $value->is_exam_schedule_ended == 'y' ? 'disabled' : '' }}>
+              <span class="switch-toggle-slider {{ $value->is_exam_schedule_ended == 'y' ? 'opacity-50' : '' }}">
                 <span class="switch-on"></span>
                 <span class="switch-off"></span>
               </span>

@@ -435,6 +435,7 @@ class LiveExamController extends Controller
                     e.duration AS `Duration`,
                     elps.start_time AS `Exam Shedule From`,
                     elps.end_time AS `Exam Shedule End At`,
+                    IF(elps.end_time < NOW(), 'y', 'n') AS `is_exam_schedule_ended`,
                     -- Get the sum of pass_marks and questions per exam (not per student)
                     exam_config.pass_marks as pass_marks,
                     exam_config.total_marks as total_marks,
