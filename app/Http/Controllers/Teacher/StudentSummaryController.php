@@ -56,6 +56,7 @@ class StudentSummaryController extends Controller
             'adm_tran_examination.examination_id',
             'adm_tran_examination.name',
             'elps.start_time as SCHEDULE',
+            'elps.end_time',
             'adm_tran_examination.result_process_status',
             DB::raw('ec.total_marks as marks'),
             DB::raw('SUM(ec.duration) as duration')
@@ -83,6 +84,7 @@ class StudentSummaryController extends Controller
               'tc_al.paper_checking_status as is_active',
               DB::raw("'-' as ranking"),
               't_s_status.marks as total_marks',
+              't_s_status.end_time',
               'aes.end_at',
               't_s_status.result_process_status',
               'aes.is_excalate',
@@ -201,6 +203,10 @@ class StudentSummaryController extends Controller
               return $action;
             })
               ->addColumn('action', function($row){
+                $isExamEnded = $row->end_time && now() > $row->end_time;
+                $disabledClass = $isExamEnded ? 'disabled opacity-50' : '';
+                $disabledAttr = $isExamEnded ? 'disabled' : '';
+                    
                 $btn = '<div class="d-inline-block">
                     <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
                         <i class="text-primary ti ti-dots-vertical"></i>
@@ -249,10 +255,11 @@ class StudentSummaryController extends Controller
                   <span class="me-2">Escalate</span>
                   <label class="switch mb-0">
                     <input type="checkbox"
-                           class="switch-input escalate-toggle"
-                           data-student-id="' . $row->assign_exam_student_id . '"
-                           data-student-name="' . $row->name . '"
-                           ' . ($row->is_excalate == 'y' ? 'checked' : '') . '>
+                              class="switch-input escalate-toggle"
+                              data-student-id="' . $row->assign_exam_student_id . '"
+                              data-student-name="' . $row->name . '"
+                              ' . ($row->is_excalate == 'y' ? 'checked' : '') . '
+                              ' . $disabledAttr . '>
                     <span class="switch-toggle-slider">
                       <span class="switch-on"></span>
                       <span class="switch-off"></span>
@@ -265,10 +272,11 @@ class StudentSummaryController extends Controller
                   <span class="me-2">Photo Verification</span>
                   <label class="switch mb-0">
                     <input type="checkbox"
-                           class="switch-input change_photo_verification_status"
-                           data-id="' . $row->assign_exam_student_id . '"
-                           data-action="' . route('teacher.change_photo_verification_status') . '"
-                           ' . ($row->is_photo_verification_required == 'y' ? 'checked' : '') . '>
+                        class="switch-input change_photo_verification_status"
+                        data-id="' . $row->assign_exam_student_id . '"
+                        data-action="' . route('teacher.change_photo_verification_status') . '"
+                        ' . ($row->is_photo_verification_required == 'y' ? 'checked' : '') . '
+                        ' . $disabledAttr . '>
                     <span class="switch-toggle-slider">
                       <span class="switch-on"></span>
                       <span class="switch-off"></span>
@@ -281,10 +289,11 @@ class StudentSummaryController extends Controller
                   <span class="me-2">Live Streaming</span>
                   <label class="switch mb-0">
                     <input type="checkbox"
-                           class="switch-input change_live_streaming_status"
-                           data-id="' . $row->assign_exam_student_id . '"
-                           data-action="' . route('teacher.change_live_streaming_status') . '"
-                           ' . ($row->is_live_streaming_required == 'y' ? 'checked' : '') . '>
+                      class="switch-input change_live_streaming_status"
+                      data-id="' . $row->assign_exam_student_id . '"
+                      data-action="' . route('teacher.change_live_streaming_status') . '"
+                      ' . ($row->is_live_streaming_required == 'y' ? 'checked' : '') . '
+                      ' . $disabledAttr . '>
                     <span class="switch-toggle-slider">
                       <span class="switch-on"></span>
                       <span class="switch-off"></span>

@@ -245,6 +245,17 @@ $(document).on('change', '.escalate-toggle', function(e) {
         }
     });
 });
+$(document).on('click', '.escalate-toggle:disabled, .change_photo_verification_status:disabled, .change_live_streaming_status:disabled', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    return false;
+});
+
+$(document).on('change', '.escalate-toggle:disabled, .change_photo_verification_status:disabled, .change_live_streaming_status:disabled', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    return false;
+});
 
     $(document).on('click', '.change-reupload-answersheet-approve-status', function() {
         var id = $(this).data('id'),
