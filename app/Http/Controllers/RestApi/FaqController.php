@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 
 use App\Models\APIImportHeader;
 use App\Models\APIImportDetails;
-use App\DegreeTypeModel;
+use App\FaqCategoryModel;
 use App\FaqModel;
 
 use DB;

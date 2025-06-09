@@ -19,7 +19,7 @@ class FaqCategoryModel extends Model
   public static function getFaqCategoryIdByErpId($erp_id,$client_id)
   {
     if(!empty($erp_id)) {
-      return FaqCategoryModel::where('client_id',$client_id)->where('erp_id',$erp_id)->first('faq_categories_id')->faq_categories_id;
+      return FaqCategoryModel::where('erp_id',$erp_id)->first('faq_categories_id')->faq_categories_id;
     }
     return NULL;
   }
