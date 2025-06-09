@@ -32,7 +32,7 @@ $(function () {
           targets: 2,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
-            var $status_count = '0';
+            var $status_count = full['escalationRuploadcount'];
             var $status = {
               'c': { title: 'Marked for All', class: ' bg-label-success' },
               'n': { title: 'Incomplete', class: ' bg-label-danger' },
