@@ -83,6 +83,7 @@ class LiveExamController extends Controller
         }
 
         $costom_condition .= " AND CURDATE() BETWEEN DATE(elps.start_time) AND DATE(elps.end_time) ";
+        $costom_condition .= " AND now() < elps.end_time ";
 
         $this->data['running_exam_list'] = DB::Select("
             SELECT t1.*
