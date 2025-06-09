@@ -7,7 +7,21 @@
 @endsection
 
 @section('title', 'Examination Center')
-
+<style type="text/css">
+  .right-button{
+    padding: 8px 4px 10px 7px;
+  }
+  .status-round{
+    width: 15px !important;
+    height: 15px !important;
+    font-size: 0.65em !important;
+    margin-left: -10px;
+  }
+  .status-incomplete
+  {
+    float: left;
+  }
+</style>
 @section('body')
 
 @if(Session::has('success'))
