@@ -308,6 +308,12 @@ Route::prefix('arivoo-app')->group(function () {
       Route::get('get/{erp_id?}', 'RestApi\CameraController@getCamera');
       Route::post('upsert', 'RestApi\CameraController@upsertCamera');
     });
+
+    /* RFID */
+		Route::prefix('rfid')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\RFIDController@getRFID');
+      Route::post('upsert', 'RestApi\RFIDController@upsertRFID');
+    });
     
   });
 });
