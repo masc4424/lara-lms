@@ -64,7 +64,7 @@ evaluation = new function() {
           data: $("#validation-form").serialize(),
           dataType: 'JSON',
           success: function (data) {
-            resolve(data.success);
+            resolve(data);
             saveme();
           },
           error: function(xhr) { //if error occured
@@ -172,8 +172,22 @@ $('.view-question').on('click', function() {
 $('.save-evaluation').on('click', function() {
   evaluation.saveEvaluation().then(
     function(value) {
-      if(value) {
-        Swal.fire({title: 'Success!', text: 'You have successfully evaluated marks', className: "swal-back", icon: 'success', confirmButtonText: 'Ok', showConfirmButton: true, showCancelButton: false})
+      if(value.success) {
+        Swal.fire({
+          title: 'Success!', 
+          text: 'You have successfully evaluated marks', 
+          className: "swal-back", 
+          icon: 'success', 
+          confirmButtonText: 'Ok', 
+          showConfirmButton: true, 
+          showCancelButton: false
+        }).then(function (result) {
+          if (result.value) {
+            if(value.redirect_url) {
+              window.location.href = value.redirect_url;
+            }
+          }
+        });
       }
     }
   );
