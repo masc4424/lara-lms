@@ -2,6 +2,7 @@
 
 namespace App;
 use Auth;
+use DB;
 
 use Illuminate\Database\Eloquent\Model;
 
@@ -19,7 +20,37 @@ class QuestionTypeModel extends Model
         return $result;
     }
 
-    
+    public static function getQuestionTypeIdByErpId($erp_id, $client_id)
+    {
+        if (!empty($erp_id)) {
+            $record = DB::table('adm_mst_question_type')
+                ->where('client_id', $client_id)
+                ->where('erp_id', $erp_id)
+                ->value('question_type_id');
+            return $record;
+        }
+        return null;
+    }
+
+    public static function updateQuestionTypeByErpId($update_data,$update_by) 
+    {
+        QuestionTypeModel::where([
+        'client_id' => $update_by['client_id'],
+        'erp_id' => $update_by['erp_id']
+        ])->update(
+        [
+        'name'                       => $update_data['name'],
+        'question_type_id'           => $update_data['question_type_id'],
+        'is_numeric_or_single_word'  => $update_data['is_numeric_or_single_word'],
+        'updated_by'                 => $update_data['updated_by']
+        ]
+        );
+    }
+
+    public static function insertQuestionTypeByErpId($insert_data) 
+    {
+        QuestionTypeModel::insert($insert_data);
+    }
 
 
 
