@@ -130,7 +130,10 @@ class StudentSummaryController extends Controller
                   $examinations = $examinations->orderBy('aes.is_excalate', 'ASC');
               }
           } else {
-              $examinations = $examinations->orderBy('tc_al.paper_checking_status', 'DESC');
+              $examinations = $examinations
+                  ->orderBy('aes.is_apply_for_reupload_answersheet', 'ASC')
+                  ->orderBy('aes.is_excalate', 'ASC')
+                  ->orderBy('tc_al.paper_checking_status', 'DESC');
           }
           $examinations = $examinations->get();
           return DataTables::of($examinations)
