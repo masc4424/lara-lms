@@ -19,7 +19,7 @@ $(function () {
       ],
         rowCallback: function (row, data, index) {
             if(data.is_excalate === "y") {
-                $(row).css('background-color', '#f8d7da');
+                $(row).addClass('table-danger');
             }
         },
       columnDefs  : [
