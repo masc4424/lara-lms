@@ -263,8 +263,8 @@ class ExaminationContoller extends Controller
           elseif($row->is_active == 'p')
           {
               if (permissionCheck(['teacher_examinaton_list_checknow_button','All Permission'])) {
-                  $btn .= '<a href="'.route('teacher.checkIndividualPaper',['e',$row->examination_id,$row->examination_lesson_plan_schedule_id]).'">
-                      <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Details</button>
+                  $btn .= '<a href="'.route('teacher.checkIndividualPaper',['e',$row->examination_id,$row->examination_lesson_plan_schedule_id]).'" class="avatar-initial bg-label-primary rounded right-button">
+                      <i class="ti ti-arrow-narrow-right ti-md"></i>
                   </a>';
                   
                   if($row->is_live_streaming_required == 'y') {
