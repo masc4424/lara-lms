@@ -17,6 +17,11 @@ $(function () {
         {data: 'apply_answersheet_upload', name: 'apply_answersheet_upload', width: '10%'},
         {data: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
       ],
+        rowCallback: function (row, data, index) {
+            if(data.is_excalate === "y") {
+                $(row).css('background-color', '#f8d7da');
+            }
+        },
       columnDefs  : [
         {
           targets: 2,
