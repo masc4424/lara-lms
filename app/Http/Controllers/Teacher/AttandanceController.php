@@ -36,6 +36,7 @@ class AttandanceController extends Controller
       ->groupBy('adm_tran_routine.routine_header_id')
 
       ->find($routine_id);
+      
       if($request->isMethod('post')) {
         $data = [
         'attendance.*' => 'required',

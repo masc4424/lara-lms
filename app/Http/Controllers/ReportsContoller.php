@@ -2411,7 +2411,7 @@ ON
     $this->data['course_list'] = Course::getClientCourse();
     $this->data['term_list'] = Terms::getClientTerms();
     
-
+    //dd($this->data['running_exam_list']);
     return view(view_admin.'.reports.todays_course', $this->data);
   }
 
@@ -2685,11 +2685,12 @@ ON
     return view(view_admin.'.reports.attendence_course', $this->data);
   }
 
-  public function attendence_routine_course_back(Request $request,$routine_id)
+  public function attendence_routine_course_back(Request $request,$routine_id, $section_id = null)
   {
 
 
-    $this->data['per_info']=$per_info = RoutineModel::join('courses as c','c.id','adm_tran_routine.course_id')->select('c.*','adm_tran_routine.date','routine_id')->find($routine_id);
+    $this->data['per_info']=$per_info = RoutineModel::join('courses as c','c.id','adm_tran_routine.course_id')
+    ->select('c.*','adm_tran_routine.date','routine_id')->find($routine_id);
 
 
     $this->data['title'] = $per_info->date." Attendence of ".$per_info->title;
@@ -2714,11 +2715,12 @@ ON
   }
 
 
-  public function attendence_routine_course(Request $request,$routine_id)
+  public function attendence_routine_course(Request $request,$routine_id, $section_id = null)
   {
 
 
-    $this->data['per_info']=$per_info = RoutineModel::join('courses as c','c.id','adm_tran_routine.course_id')->select('c.*','adm_tran_routine.date','routine_id')->find($routine_id);
+    $this->data['per_info']=$per_info = RoutineModel::join('courses as c','c.id','adm_tran_routine.course_id')
+    ->select('c.*','adm_tran_routine.date','routine_id')->find($routine_id);
 
 
     $this->data['title'] = $per_info->date." Attendence of ".$per_info->title;
@@ -2743,6 +2745,11 @@ ON
         {
             $costom_condition .= " AND u.email like '%".$request->input('email')."%'";
 
+        }
+
+        if($section_id != null){
+            //$costom_condition .= " AND cs.section_id like '%".$request->input('email')."%'";
+            $costom_condition .= ' AND cs.section_id = '.$section_id;
         }
 
         $this->data['running_exam_list'] = DB::Select("
