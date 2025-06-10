@@ -279,7 +279,7 @@ use Carbon\Carbon;
             <ul class="p-0 m-0">
               <li class="d-flex align-items-center align-items-md-stretch">
                 @if(!empty($value->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$value->user_img))
-                  <img src="{{AWS_PATH_SHOW}}/profile_img/{{$value->user_img}}" alt="{{$value->full_name}}" class="rounded-circle me-3" width="34" height="34">
+                  <img src="{{App\Helpers\ImageHelper::file_get_path('profile_img/'.$value->user_img)}}" alt="{{$value->full_name}}" class="rounded-circle me-3" width="34" height="34">
                 @else
                   <img src="{{ Avatar::create($value->full_name)->toBase64() }}" alt="{{$value->full_name}}" class="rounded-circle me-3" width="34" height="34">
                 @endif
