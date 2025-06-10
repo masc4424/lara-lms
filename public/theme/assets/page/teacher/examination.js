@@ -41,8 +41,17 @@ $(function () {
             if (typeof $status[$status_number] === 'undefined') {
               return data;
             }
+            
+            // Hide icon and badge if status_count is 0
+            var iconAndBadge = '';
+            if ($status_count > 0) {
+              iconAndBadge = '<i class="ti ti-alert-triangle ti-sm"></i></div><span class="badge bg-danger rounded-pill badge-center status-round">' + $status_count + '</span>';
+            } else {
+              iconAndBadge = '</div>';
+            }
+            
             return (
-              '<div class="wrapper-status"><div class="status-incomplete"><span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span><i class="ti ti-alert-triangle ti-sm"></i></div><span class="badge bg-danger rounded-pill badge-center status-round">' + $status_count + '</span></div>'
+              '<div class="wrapper-status"><div class="status-incomplete"><span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>' + iconAndBadge + '</div>'
             );
           }
         },
