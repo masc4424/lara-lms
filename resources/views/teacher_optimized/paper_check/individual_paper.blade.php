@@ -66,6 +66,8 @@
       <option value="name_desc">Name -- Z to A</option>
       <option value="score_asc">Score -- Low to High</option>
       <option value="score_desc">Score -- High to Low</option>
+      <option value="reupload_yes">Reupload Requests First</option>
+      <option value="escalated_yes">Escalated Students First</option>
     </select>
   </div>
   <div class="col-md-2 mb-4">

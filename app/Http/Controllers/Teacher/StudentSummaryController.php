@@ -123,6 +123,10 @@ class StudentSummaryController extends Controller
               $examinations = $examinations->orderBy('student_marks', 'ASC');
             } else if($sort_by == 'score_desc') {
               $examinations = $examinations->orderBy('student_marks', 'DESC');
+            } else if($sort_by == 'reupload_yes') {
+                $examinations = $examinations->orderBy('aes.is_apply_for_reupload_answersheet', 'DESC');
+            } else if($sort_by == 'escalated_yes') {
+                $examinations = $examinations->orderBy('aes.is_excalate', 'DESC');
             }
           } else {
             $examinations = $examinations->orderBy('tc_al.paper_checking_status', 'DESC');
