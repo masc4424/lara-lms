@@ -5085,8 +5085,7 @@ class ExamSetupController extends Controller
 
 
 
-
-
+    $this->data['teacher_info'] = User::where('id',$this->data['primary_info']->teacher_id)->first();
 
 
 		$this->data['dt_ajax_url'] = route('exam_setup.assignTeacherExamDetailsAjax',$assign_exam_teacher_id);

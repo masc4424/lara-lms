@@ -27,6 +27,7 @@ use Carbon\Carbon;
 use App\ExaminationModel;
 use App\ExaminationConfigurationModel;
 use App\Models\ExamLessonPlanSchedule;
+use App\Helpers\ImageHelper;
 class CourseContentController extends Controller
 {
 
