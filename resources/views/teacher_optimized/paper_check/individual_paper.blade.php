@@ -27,8 +27,13 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-2">
-      <div>
-        <h5 class="card-header">{{$exam_details->name}}</h5>
+      <div class="d-flex align-items-center">
+        <div class="d-flex align-items-center justify-content-start">
+          <a href="javascript:history.back()" class="btn p-0">
+            <i class="ti ti-arrow-left me-1"></i>
+          </a>
+        </div>
+        <h5 class="card-header text-center flex-grow-1 mb-0">{{$exam_details->name}}</h5>
         {{-- <p class="text-muted mt-1">{{$exam_details->title}} <i class="ti ti-point-filled fs-tiny"></i> {{(int)$exam_details->total_marks}} Marks <i class="ti ti-point-filled fs-tiny"></i> Published {{ \Carbon\Carbon::parse($exam_details->start_time)->diffForHumans() }}</p> --}}
       </div>
       
@@ -83,7 +88,7 @@
 </div>
 
 <div class="btn-group" role="group" aria-label="Basic example">
-  <button type="button" class="btn btn-primary waves-effect">Check Papers</button>
+  {{-- <button type="button" class="btn btn-primary waves-effect">Check Papers</button> --}}
   @if(permissionCheck(['teacher_checkBulkPapers', 'All Permission']))
     <a type="button" class="btn btn-label-primary waves-effect" href="{{route('teacher.checkBulkPapers',[$exam_details->exam_type,$id])}}">Question Level</a>
   @endif
