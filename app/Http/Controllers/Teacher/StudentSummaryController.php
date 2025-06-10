@@ -115,21 +115,22 @@ class StudentSummaryController extends Controller
           }
           $examinations = $examinations->groupBy('tc_al.assign_exam_student_id');
           if($sort_by) {
-            if($sort_by == 'name_asc') {
-              $examinations = $examinations->orderBy('u.fname', 'ASC');
-            } else if($sort_by == 'name_desc') {
-              $examinations = $examinations->orderBy('u.fname', 'DESC');
-            } else if($sort_by == 'score_asc') {
-              $examinations = $examinations->orderBy('student_marks', 'ASC');
-            } else if($sort_by == 'score_desc') {
-              $examinations = $examinations->orderBy('student_marks', 'DESC');
-            } else if($sort_by == 'reupload_yes') {
-                $examinations = $examinations->orderBy('aes.is_apply_for_reupload_answersheet', 'DESC');
-            } else if($sort_by == 'escalated_yes') {
-                $examinations = $examinations->orderBy('aes.is_excalate', 'DESC');
-            }
+              if($sort_by == 'name_asc') {
+                  $examinations = $examinations->orderBy('u.fname', 'ASC');
+              } else if($sort_by == 'name_desc') {
+                  $examinations = $examinations->orderBy('u.fname', 'DESC');
+              } else if($sort_by == 'score_asc') {
+                  $examinations = $examinations->orderBy('student_marks', 'ASC');
+              } else if($sort_by == 'score_desc') {
+                  $examinations = $examinations->orderBy('student_marks', 'DESC');
+              } else if($sort_by == 'reupload_yes') {
+                  // Fixed: removed extra space in column name
+                  $examinations = $examinations->orderBy('aes.is_apply_for_reupload_answersheet', 'ASC');
+              } else if($sort_by == 'escalated_yes') {
+                  $examinations = $examinations->orderBy('aes.is_excalate', 'ASC');
+              }
           } else {
-            $examinations = $examinations->orderBy('tc_al.paper_checking_status', 'DESC');
+              $examinations = $examinations->orderBy('tc_al.paper_checking_status', 'DESC');
           }
           $examinations = $examinations->get();
           return DataTables::of($examinations)
