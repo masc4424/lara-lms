@@ -93,7 +93,7 @@
           <div class="app-brand demo mt-4 mb-4">
             <a href="{{ route('admin.index') }}" class="app-brand-link">
               <span class="app-brand-logo demo" style="margin-left: -9px;">
-                <img title="{{ $project_title }}" src="@if($client_info->logomark && file_exists(AWS_PATH.'/client_logo/'.$client_info->logomark)) {{url('lms_media/client_logo/'.$client_info->logomark)}}?v={{RELEASE_VERSION}} @else {{url('images/logo/'.$gsetting->logo)}}?v={{RELEASE_VERSION}} @endif" alt="{{ $project_title }}"/>
+                <img title="{{ $project_title }}" src="@if($client_info->logomark && file_exists(AWS_PATH.'/client_logo/'.$client_info->logomark)) {{App\Helpers\ImageHelper::file_get_path('/client_logo/'.$client_info->logomark)}}?v={{RELEASE_VERSION}} @else {{url('images/logo/'.$gsetting->logo)}}?v={{RELEASE_VERSION}} @endif" alt="{{ $project_title }}"/>
               </span>
               <span class="app-brand-img demo menu-text fw-bold logo-img-container"><img title="{{ $project_title }}" src="@if($client_info->logo_2  && file_exists(AWS_PATH.'/client_logo/'.$client_info->logo_2)) {{url('lms_media/client_logo/'.$client_info->logo_2)}}?v={{RELEASE_VERSION}} @else {{url('images/logo/'.$gsetting->logo)}}?v={{RELEASE_VERSION}} @endif" alt="{{ $project_title }}" /></span>
             </a>
