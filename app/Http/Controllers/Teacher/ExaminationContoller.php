@@ -218,6 +218,12 @@ class ExaminationContoller extends Controller
     
     return DataTables::of($examinations)
       ->addIndexColumn()
+      ->addColumn('schedule', function($row){
+          $startTime = \Carbon\Carbon::parse($row->schedule)->format('M d, Y H:i');
+          $endTime = \Carbon\Carbon::parse($row->schedule_end)->format('M d, Y H:i');
+          
+          return '<div class=""><strong>Start:</strong> ' . $startTime . '</div><div class=""><strong>End:</strong> ' . $endTime . '</div>';
+      })
 
       ->addColumn('action', function($row){
           $btn = '';
@@ -299,7 +305,7 @@ class ExaminationContoller extends Controller
           
           return $btn;
       })
-       ->rawColumns(['duration','marks','action'])
+       ->rawColumns(['duration','marks','action','schedule'])
       ->make(true);
     } 
     else 

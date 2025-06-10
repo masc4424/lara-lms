@@ -29,6 +29,24 @@ $(function () {
           }
         },
         {
+          targets: 1, // Target the 'schedule' column
+          render: function (data, type, full, meta) {
+            // If you want to add custom formatting in JavaScript as well
+            return data; // This will use the formatted data from PHP
+            
+            // Alternative: Format in JavaScript (uncomment if needed)
+            // var startTime = new Date(full['schedule']).toLocaleDateString('en-US', {
+            //   month: 'short', day: 'numeric', year: 'numeric', 
+            //   hour: '2-digit', minute: '2-digit'
+            // });
+            // var endTime = new Date(full['schedule_end']).toLocaleDateString('en-US', {
+            //   month: 'short', day: 'numeric', year: 'numeric', 
+            //   hour: '2-digit', minute: '2-digit'
+            // });
+            // return startTime + ' - ' + endTime;
+          }
+        },
+        {
           targets: 2,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
