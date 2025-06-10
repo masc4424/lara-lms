@@ -527,7 +527,6 @@ class StudentExaminationController extends Controller
                             
                             // Check if PDF conversion is complete
                             $isPdfReady = ($examStudent->all_question_one_file_upload != null && 
-                                        $examStudent->is_upload_one_pdf == 'y' && 
                                         $examStudent->is_answer_sheet_upload == 'y');
 
                             // Answer sheet uploaded - Show dropdown with view options only
