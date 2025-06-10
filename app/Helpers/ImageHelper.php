@@ -173,6 +173,30 @@ class ImageHelper
     }
   }
 
+  public static function file_get_path($filepath = NULL, $client_id = NULL) 
+  {
+    if (!$filepath) {
+        return null;
+    }
+
+    if (!self::file_exists_check($filepath, $client_id)) {
+        return null;
+    }
+
+    $use_s3 = checkMailConfiguration('enable_s3_configuration', $client_id);
+    $aws_sub_bucket = checkMailConfiguration('s3_sub_bucket', $client_id);
+
+    if ($use_s3 == 'y') {
+        return Storage::disk('s3')->temporaryUrl(
+            $aws_sub_bucket . '/' . $filepath,
+            now()->addMinutes(10)
+        );
+    } else {
+        return AWS_PATH_SHOW . '/' . $filepath;
+    }
+  }
+
+
   public static function file_get_content($folder,$filename=NULL) 
   {
     $use_s3 = checkMailConfiguration('enable_s3_configuration');
