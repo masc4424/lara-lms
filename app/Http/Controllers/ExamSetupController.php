@@ -2303,6 +2303,28 @@ class ExamSetupController extends Controller
 
     $this->data['course_list'] = ExaminationModel::getExamCourse($examination_id);
 
+    $examSchedule = DB::table('adm_tran_examination_lesson_plan_schedule')
+                  ->where('examination_id', $examination_id)
+                  ->first();
+    // dd($examSchedule);  
+
+    $this->data['is_exam_ended'] = ''; // Default state
+
+    if ($examSchedule) {
+        $currentDateTime = now();
+        
+        if ($examSchedule->end_time) {
+            $examEndDateTime = Carbon::parse($examSchedule->end_time);
+            
+            // If current time is greater than end time, exam is completed
+            if ($currentDateTime->gt($examEndDateTime)) {
+                $this->data['is_exam_ended'] = 'completed';
+            }
+        }
+    }   
+    
+    // dd($this->data['is_exam_ended']);
+
     //dd($this->data['course_list']);
 
 

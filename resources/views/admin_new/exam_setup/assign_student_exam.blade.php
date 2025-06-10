@@ -234,7 +234,11 @@
                   <button type="reset" class="btn btn-outline-primary waves-effect">
                     Clear All
                   </button>
-                  <button type="submit" id="assignStudent" name="submit" value="submit" class="btn btn-secondary waves-effect" disabled>Assign</button>
+                  @if($is_exam_ended == 'completed')
+                    <a href="javascript:void(0)" class="btn btn-secondary waves-effect not-started">Assign</a>
+                  @else
+                    <button type="submit" id="assignStudent" name="submit" value="submit" class="btn btn-secondary waves-effect" disabled>Assign</button>
+                  @endif
                 </div>
               </form>
             </div>

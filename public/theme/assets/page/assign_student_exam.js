@@ -220,6 +220,10 @@ $(function () {
     }
 });
 
+$(document).on('click', '.not-started', function() {
+	toastr.error("Exam Has been ended cannot assign student into it.");
+});
+
 $(document).on('click', '.student-form-open', function() {
     console.log('Button clicked');
     var title = $(this).data('title'),
