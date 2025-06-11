@@ -201,9 +201,9 @@ use Carbon\Carbon;
           <div class="app-brand demo mt-4 mb-4">
             <a href="{{ route('admin.index') }}" class="app-brand-link">
               <span class="app-brand-logo demo">
-                <img title="{{ $project_title }}" src="@if($client_info->logomark && App\Helpers\ImageHelper::file_exists_check('client_logo/'.$client_info->logomark)) {{App\Helpers\ImageHelper::file_get_path('client_logo/'.$client_info->logomark)}} @else {{ url('images/logo/'.$gsetting->logomark) }} @endif" alt="{{ $project_title }}"/>
+                <img title="{{ $project_title }}" src="@if($client_info->logomark && App\Helpers\ImageHelper::file_exists_check('client_logo/'.$client_info->logomark)) {{ AWS_PATH_SHOW }}/client_logo/{{$client_info->logomark }} @else {{ url('images/logo/'.$gsetting->logomark) }} @endif" alt="{{ $project_title }}"/>
               </span>
-              <span class="app-brand-img demo menu-text fw-bold logo-img-container"><img title="{{ $project_title }}" src="@if($client_info->logo_2  && App\Helpers\ImageHelper::file_exists_check('client_logo/'.$client_info->logo_2)) {{App\Helpers\ImageHelper::file_get_path('client_logo/'.$client_info->logo_2)}} @else {{ url('images/logo/'.$gsetting->logo_2) }} @endif" alt="{{ $project_title }}" /></span>
+              <span class="app-brand-img demo menu-text fw-bold logo-img-container"><img title="{{ $project_title }}" src="@if($client_info->logo_2  && App\Helpers\ImageHelper::file_exists_check('client_logo/'.$client_info->logo_2)) {{ AWS_PATH_SHOW }}/client_logo/{{$client_info->logo_2 }} @else {{ url('images/logo/'.$gsetting->logo_2) }} @endif" alt="{{ $project_title }}" /></span>
             </a>
 
             <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto">
