@@ -210,3 +210,15 @@
   </div>
 </div>
 @endsection
+@section('scripts')
+  @if($course_structure_content_session->code == 'scorm')
+    <script>
+        window.scormConfig = {
+            courseStructureContentSessionId: {{ $course_structure_content_session_id }},
+            userId: {{ $user_id }},
+            itemId: '{{ $item_id }}'
+        };
+    </script>
+  @endif
+  <script src='{{asset(theme."assets/page/".$custom_js."?v=".RELEASE_VERSION)}}'></script>
+@endsection
