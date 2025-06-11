@@ -188,7 +188,7 @@
             <small class="text-muted"><b>Upload Answer sheet in PDF</b> <strong>( Max file size: 100 MB )</strong></small>
              <input type="file" id="pdf_file" name="pdf_file" class="form-control form-control-sm" />
 
-             <a class="view_pdf display-none" href="javascript:void(0)">View</a>
+             <a class="view_pdf display-none text-secondary font-weight-normal" href="javascript:void(0)">Click here to <b>view</b> the uploaded answer sheet.</a>
              <iframe id="pdf_iframe" style="width: 100%; height: 500px; display: none;" frameborder="0"></iframe>
     </div>
   </div>
