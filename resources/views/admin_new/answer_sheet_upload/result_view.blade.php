@@ -187,6 +187,9 @@
     <div class="justify-content-between align-items-center mb-2">
             <small class="text-muted"><b>Upload Answer sheet in PDF</b> <strong>( Max file size: 100 MB )</strong></small>
              <input type="file" id="pdf_file" name="pdf_file" class="form-control form-control-sm" />
+
+             <a class="view_pdf display-none" href="javascript:void(0)">View</a>
+             <iframe id="pdf_iframe" style="width: 100%; height: 500px; display: none;" frameborder="0"></iframe>
     </div>
   </div>
 
@@ -278,7 +281,7 @@
 </section>
 <div class="d-flex justify-content-between mb-2 me-4 mt-2 pl-3">
   <a href="{{route('myexams.show')}}" class="btn btn-primary mb-4 py-2">Back</a>
-  <button class="btn btn-primary mb-4 mx-3 py-2" type="submit">Preview</button>
+  <button class="btn btn-primary mb-4 mx-3 py-2" type="submit">Upload</button>
 </div>
 </form>
 @include('theme.scripts')
@@ -387,13 +390,18 @@ $('#individual_img_check').click(function() {
     if ($(this).is(':checked')) {      
        $('#individual_image_upload').removeClass('d-none');
        $('#pdf_upload').addClass('d-none');
+       $('#pdf_iframe').hide().attr('src', '');
     } else {
        $('#individual_image_upload').addClass('d-none');
        $('#pdf_upload').removeClass('d-none');
+
     }
 });
+let pdfUrl = null;
 $(document).on('change', '#pdf_file', function () {
     const allowedExtensions = ['pdf'];
+    //$('#pdf_iframe').hide().attr('src', '');
+    pdfUrl = null;
 
     const maxSizeMB = 100;
 
@@ -433,9 +441,30 @@ $(document).on('change', '#pdf_file', function () {
             $(this).val(''); // Clear the oversized file
             return;
           }
+          $('.view_pdf').show();
+          $('#pdf_iframe').hide().attr('src', '');
+          pdfUrl = URL.createObjectURL(file);
         }
     }
   });
+$('.view_pdf').on('click', function(e) {
+    e.preventDefault();
+    $('#pdf_iframe').hide().attr('src', '');
+    if (typeof pdfUrl !== 'undefined' && pdfUrl) {
+      $(this).hide();
+      $('#pdf_iframe').attr('src', pdfUrl).show();
+    } else {
+        Swal.fire({
+            title: 'No PDF Selected',
+            text: 'Please select a PDF file before clicking "View".',
+            icon: 'info',
+            customClass: {
+                confirmButton: 'btn btn-primary'
+            },
+            buttonsStyling: false
+        });
+    }
+});
 </script>
 
    
