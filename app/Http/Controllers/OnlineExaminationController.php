@@ -367,8 +367,12 @@ class OnlineExaminationController extends Controller
         $exam_info = ExaminationModel::find($exam_session['examination_id']);
         $exam_config_details =  DB::table('adm_mst_examination_configuration')
                                   ->where('examination_configuration_id', '=', $exam_info->exam_configuration_id)
-                                  ->first('total_marks');
-        return view('front.exam_paper_sectional_non_timed_ais',compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload','general_instruction','exam_config_details', 'exam_id', 'assign_exam_data_id'));
+                                  ->first(['total_marks', 'question_type']);
+          if($exam_config_details->question_type == 's') {
+            return view('front.exam_paper_sectional_non_timed_subjective_ais', compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload','general_instruction','exam_config_details', 'exam_id', 'assign_exam_data_id'));
+          } else {
+            return view('front.exam_paper_sectional_non_timed_ais', compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload','general_instruction','exam_config_details', 'exam_id', 'assign_exam_data_id'));
+          }
       }
       else
       {
@@ -394,6 +398,7 @@ class OnlineExaminationController extends Controller
                                   ->where('ecd.examination_configuration_id', '=', $exam_info->exam_configuration_id)
                                   ->first([
                                     'ec.total_marks',
+                                    'ec.question_type',
                                     'c.title'
                                   ]);
       //dd($exam_config_details);
