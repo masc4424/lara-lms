@@ -61,6 +61,32 @@
             <div class="tab-pane fade {{$is_new == 'assing' ? 'show active' : ''}}" id="nav-assigned-student" role="tabpanel">
               <div class="row g-2 mb-2">
 
+                <div class="col-md-2">
+                  <select id="term_id_for_assigned" name="term_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Term')}}">
+                    <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Term')}}</option>
+                    @foreach($terms as $term)
+                    <option value="{{$term->term_id}}">{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
+                    @endforeach
+                  </select>
+                </div>
+
+                <div class="col-md-2">
+                  <select id="university_program_id_for_assigned" name="university_program_id" class="form-select select2 filter_data"  data-next-url="{{ route('ajax.getTermCategoryByProgram_for_assigned_student') }}" data-next-id="program_id_for_assigned" data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Programs')}}">
+                    <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Programs')}}</option>
+                    @foreach($university_programs as $program)
+                    <option value="{{$program->university_program_id}}">{{$program->name}}</option>
+                    @endforeach
+                  </select>
+                </div>
+
+                <div class="col-md-2">
+                  <select id="program_id_for_assigned" name="program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Semesters')}}">
+                    <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Semesters')}}</option>
+                    @foreach($programs as $program)
+                    <option value="{{$program->program_id}}">{{$program->name}}</option>
+                    @endforeach
+                  </select>
+                </div>
 
                 <div class="col-md-2">
                   <select id="assign_student_course_id" name="assign_student_course_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}}" data-next-id="assign_student_section_id" data-next-url="{{route('ajax.section_by_course_for_search_student')}}" data-next-value="assign_student_section_id">

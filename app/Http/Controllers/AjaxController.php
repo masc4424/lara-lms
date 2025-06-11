@@ -2558,6 +2558,18 @@ class AjaxController extends Controller
         ->pluck('adm_mst_university_program.name','adm_mst_university_program.university_program_id');
         return response()->json($programs);
     }
+    public function getTermCategoryByProgram_for_assigned_student(Request $request)
+    {
+        $program_id = $request->university_program_id_for_assigned;
+        $program_details = DB::table('adm_mst_university_program')->where('client_id',Auth::User()->client_id)->where('university_program_id',$program_id)->first();
+        $duration = $program_details->duration;
+        $results = DB::table('adm_mst_program')
+                      ->where('client_id',Auth::User()->client_id)
+                      ->where('program_id','<=', $duration)
+                      ->orderBy('program_id','asc')
+                      ->pluck('name', 'program_id');
+        return response()->json($results);
+    }
     
 } 
 

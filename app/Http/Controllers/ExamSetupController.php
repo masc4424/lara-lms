@@ -2709,6 +2709,25 @@ class ExamSetupController extends Controller
               $questions =  $questions->where('ps.section_id_3',$request->input('section_id3'));
           } 
       }
+      else
+      {
+        $questions = $questions->join('adm_tran_program_student as tps','tps.user_id','u.id');
+      }
+
+      if($request->input('term_id'))
+      {
+        $questions = $questions->where('tps.term_id',$request->input('term_id'));
+      }
+
+      if($request->input('program_id'))
+      {
+        $questions = $questions->where('tps.program_id',$request->input('program_id'));
+      }
+      
+      if($request->input('university_program_id'))
+      {
+        $questions = $questions->where('tps.university_program_id',$request->input('university_program_id'));
+      }
       
 
       $questions = $questions->where('adm_tran_examination.examination_id',$examination_id);
