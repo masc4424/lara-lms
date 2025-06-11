@@ -131,14 +131,10 @@
 					</div>
 					<div class="col-md-2 mt-3 mt-md-0 text-md-right text-sm-center">
 						<div class="student-information">
-							<p>
-								@if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && @file_get_contents('images/user_img/'.Auth::user()['user_img']))
-									<img src="{{ url('/images/user_img/'.Auth::User()->user_img) }}" class="circle" alt="">
-								@else
-										<img src="{{ asset('images/default/user.jpg')}}"  class="circle" alt="">
-								@endif
-								<span class="ml-2">{{Auth::user()->fname}} {{Auth::user()->lname}}</span>
-							</p>
+              <p>
+                <img src="{{ Auth::user()->profile_image_url }}" alt class="circle" />
+                <span class="ml-2">{{ Auth::user()->full_name }}</span>
+              </p>
 						</div>
 					</div>
 				</div>
