@@ -157,6 +157,41 @@
 							</div>
 						</div>
 
+						<!-- Question Type -->
+						<div class="mb-3">
+								<label class="form-label fw-bold">Question Type:</label>
+								<div class="form-check form-check-inline">
+										<input class="form-check-input" type="radio" name="question_type" id="allType" value="at" 
+													{{ $per_info->question_type == 'at' ? 'checked' : '' }}>
+										<label class="form-check-label" for="allType">All Type</label>
+								</div>
+								<div class="form-check form-check-inline">
+										<input class="form-check-input" type="radio" name="question_type" id="subjective" value="s"
+													{{ $per_info->question_type == 's' ? 'checked' : '' }}>
+										<label class="form-check-label" for="subjective">Subjective</label>
+								</div>
+						</div>
+
+						<!-- Answer Sheet -->
+						<div class="mb-3">
+								<label class="form-label fw-bold">Answer Sheet:</label>
+								<div class="form-check form-check-inline">
+										<input class="form-check-input" type="radio" name="answer_sheet" id="uploadOnly" value="onf"
+													{{ $per_info->answer_sheet == 'onf' ? 'checked' : '' }}>
+										<label class="form-check-label" for="uploadOnly">Only Upload</label>
+								</div>
+								<div class="form-check form-check-inline">
+										<input class="form-check-input" type="radio" name="answer_sheet" id="useEditor" value="ue"
+													{{ $per_info->answer_sheet == 'ue' ? 'checked' : '' }}>
+										<label class="form-check-label" for="useEditor">Use Editor</label>
+								</div>
+								<div class="form-check form-check-inline">
+										<input class="form-check-input" type="radio" name="answer_sheet" id="both" value="bo"
+													{{ $per_info->answer_sheet == 'bo' ? 'checked' : '' }}>
+										<label class="form-check-label" for="both">Both</label>
+								</div>
+						</div>
+
 						<div class="row d-none">
 							<div class="col-md-6">
 								<div class="form-group mb-3">
