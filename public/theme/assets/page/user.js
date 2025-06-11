@@ -20,7 +20,7 @@ $(function () {
         {data: 'email', name: 'users.email', width: '20%'},
         {data: 'dob', name: 'dob', width: '10%'},
         {data: 'mobile', name: 'users.mobile', width: '10%'},
-        {data: 'verified', width: '10%', searchable: false},
+        {data: 'verified', width: '10%', searchable: false, class: 'text-center'},
         {data: 'status', width: '10%', searchable: false},
         {data: 'action', width: '10%', visible:isActionVisible, orderable: false, searchable: false, className: "text-center"}
       ],
@@ -62,14 +62,14 @@ $(function () {
           render: function (data, type, full, meta) {
             var $status_number = full['verified'];
             var $status = {
-              '1': { title: 'Done', class: ' bg-label-success' },
-              '0': { title: 'Pending', class: ' bg-label-warning' },
+              '1': { title: 'Done', class: 'ti-shield-check text-success' },
+              '0': { title: 'Pending', class: 'ti-shield-x text-danger' },
             };
             if (typeof $status[$status_number] === 'undefined') {
               return data;
             }
             return (
-              '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
+              '<i class="ti ' + $status[$status_number].class + ' fs-3"></i>'
             );
           }
         },

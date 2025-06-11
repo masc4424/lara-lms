@@ -493,11 +493,11 @@
                   <div>
                     {{$cpy_txt}}
                   </div>
-                  <div class="d-none d-lg-inline-block app-brand-img footer">
+                 {{-- <div class="d-none d-lg-inline-block app-brand-img footer">
                     <a href="https://arivoo.in/" target="__blank">
                       <img title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->footer_logo) }}" alt="{{ $project_title }}" />
                     </a>
-                  </div>
+                  </div> --}}
                 </div>
               </div>
             </footer>

@@ -102,7 +102,7 @@ $met = App\Setting::first();
                   <!-- Logo -->
                   <div class="justify-content-center mb-4 text-center">
                     <a href="{{ route('admin.index') }}" class="gap-2">
-                      <img title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->logo) }}" alt="{{ $project_title }}"/>
+                      <img style="width: 300px; height: auto;" title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->logo) }}" alt="{{ $project_title }}"/>
                       <p class="text-lms fw-bold ms-1 mt-2">{{ $project_title }}</p>
                     </a>
                   </div>

@@ -34,7 +34,7 @@
   </li>
   @endif
   <!-- Setup -->
-  @if(permissionCheck(['step_of_lms_list','master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_routine_categories','master_setup_degree_type','master_setup_result_formate_header','client_settings','venue_list', 'master_setup_partial_mark_rules','master_setup_course_categories','All Permission']))
+  @if(permissionCheck(['step_of_lms_list','master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_routine_categories','master_setup_course_categories','master_setup_degree_type','master_setup_result_formate_header','client_settings','venue_list','master_setup_partial_mark_rules','All Permission']))
   <li class="menu-item {{ Nav::hasSegment(['setup','faq'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-settings"></i>
@@ -53,7 +53,7 @@
       @endif
 
       <!-- Master Setup -->
-      @if(permissionCheck(['master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_degree_type','master_setup_routine_categories','master_setup_result_formate_header','master_setup_partial_mark_rules','master_setup_course_categories','master_setup_file_format','All Permission']))
+      @if(permissionCheck(['master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_degree_type','master_setup_result_formate_header','master_setup_routine_categories','master_setup_course_categories','master_setup_partial_mark_rules','master_setup_file_format','All Permission']))
       <li class="menu-item {{ Nav::hasSegment(['master-setup','faq_create','faq_edit','master_setupfaq_details'], 2, 'active open') }}">
         <a href="{{route('master_setup.index_group','examination')}}" class="menu-link">
           <i class="menu-icon tf-icons ti ti-settings"></i>
@@ -121,21 +121,12 @@
 
       <!-- Department -->
       @if(permissionCheck(['department_list','All Permission']))
-        @if(!Request::is('account-management/department/course/*'))
-          <li class="menu-item {{ Nav::hasSegment('department', 2, 'active open') }}">
-            <a href="{{route('department.index')}}" class="menu-link">
-              <i class="menu-icon tf-icons ti ti-click"></i>
-              <div data-i18n="{{ __('adminstaticword.Department') }}">{{ __('adminstaticword.Department') }}</div>
-            </a>
-          </li>
-          @else
-          <li class="menu-item">
-              <a href="{{ route('department.index') }}" class="menu-link">
-                  <i class="menu-icon tf-icons ti ti-click"></i>
-                  <div data-i18n="{{ __('adminstaticword.Department') }}">{{ __('adminstaticword.Department') }}</div>
-              </a>
-          </li>
-        @endif
+      <li class="menu-item {{ Nav::hasSegment('department', 2, 'active open') }}">
+        <a href="{{route('department.index')}}" class="menu-link">
+          <i class="menu-icon tf-icons ti ti-click"></i>
+          <div data-i18n="{{ __('adminstaticword.Department') }}">{{ __('adminstaticword.Department') }}</div>
+        </a>
+      </li>
       @endif
 
       
@@ -186,14 +177,14 @@
       </li>
       @endif
 
-    <!-- {{--  @if(permissionCheck(['term_list','All Permission'])) !--}}
+    {{--  @if(permissionCheck(['term_list','All Permission'])) !--}}
       <li class="menu-item {{ Nav::hasSegment(['terms_details'], 1, 'active open') }}">
         <a href="{{route('terms_details.index')}}" class="menu-link">
           <i class="menu-icon tf-icons ti ti-stack-2"></i>
           <div data-i18n="{{ __('adminstaticword.Terms') }} {{ __('adminstaticword.details') }}">{{ __('adminstaticword.Terms') }} {{ __('adminstaticword.details') }}</div>
         </a>
       </li>
-    {{--  @endif  !--}} -->
+    {{--  @endif  !--}}
 
   <!-- Users -->
   @if(permissionCheck(['staff_list','teacher_list','student_list','role_list','All Permission']))
@@ -335,7 +326,7 @@
       <li class="menu-item {{ Nav::isRoute(['routine.route_schedule', 'routine.create']) }}">
         <a href="{{route('routine.route_schedule')}}" class="menu-link">
           <i class="menu-icon tf-icons ti ti-calendar"></i>
-          <div data-i18n="{{ __('adminstaticword.Routine')}}">{{ __('adminstaticword.Routine')}}</div>
+          <div data-i18n="{{ __('adminstaticword.Routine')}} {{ __('adminstaticword.Schedule')}}">{{ __('adminstaticword.Routine')}} {{ __('adminstaticword.Schedule')}}</div>
         </a>
       </li>
       @endif
@@ -344,7 +335,7 @@
       <li class="menu-item {{ Nav::isRoute('routine.index') }}">
         <a href="{{route('routine.index')}}" class="menu-link">
           <i class="menu-icon tf-icons ti ti-calendar"></i>
-          <div data-i18n="{{ __('adminstaticword.Calendar') }}">{{ __('adminstaticword.Calendar') }}</div>
+          <div data-i18n="{{ __('adminstaticword.Routine') }}">{{ __('adminstaticword.Routine') }}</div>
         </a>
       </li>
       @endif
@@ -353,8 +344,8 @@
   @endif
 
 
-  @if(permissionCheck(['question.index','library','testGuard','exam_series_index','exam_template','exam_setup','under_development','All Permission']))
-  <li class="menu-item {{ Nav::hasSegment(['question','library','exam_template','exam-schedule','exam_setup','venue','exam_venue','student_venue','venue_foil','generate_admit_card','admit_card_print','schedule-exam-setup','schedule-exam-marks','generate_admit_card','admit_card_print','attendance_sheet_print','schedule_details_wise_paper_list','schedule-exam-setup-attendance','upload_ans_sheet','manual_result_entry','schedule-result-template','result_process','student_marksheet_print','exam-routine','sheet-matrix','result-template','schedule-exam-paper-allotment','evaluation','proctoring_list','proctoring_action_value','proctoring_response_value','exam-enrollment'], 1, 'active open') }}">
+  @if(permissionCheck(['question.index','library','testGuard','exam_series_index','exam_template','exam_setup','under_development','live_exam','All Permission']))
+  <li class="menu-item {{ Nav::hasSegment(['question','library','exam_template','exam-schedule','exam_setup','venue','exam_venue','student_venue','venue_foil','generate_admit_card','admit_card_print','schedule-exam-setup','schedule-exam-marks','generate_admit_card','admit_card_print','attendance_sheet_print','schedule_details_wise_paper_list','schedule-exam-setup-attendance','upload_ans_sheet','manual_result_entry','schedule-result-template','result_process','student_marksheet_print','exam-routine','sheet-matrix','result-template','schedule-exam-paper-allotment','evaluation','proctoring_list','proctoring_action_value','proctoring_response_value','exam-enrollment','live-exam'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-clipboard-list"></i>
       <div data-i18n="{{ __('adminstaticword.Examinations') }}">{{ __('adminstaticword.Examinations') }}</div>
@@ -652,6 +643,13 @@
       </li>
       @endif
 
+      @if(permissionCheck(['live_exam','All Permission']))
+      <li class="menu-item {{ Nav::hasSegment('live-exam') }}">
+        <a href="{{route('live_exam.today')}}" class="menu-link">
+          <div data-i18n="Live Exam">Live Exam</div>
+        </a>
+      </li>
+      @endif
 
 
      
@@ -661,12 +659,11 @@
   </li>
   @endif
 
-
-    <!-- Certificate and grading  -->
-    @if(permissionCheck(['certificate_list','marking_scheme_list','gradebook_list','marksheet_list','All Permission']))
+  <!-- Certificate and grading  -->
+  @if(permissionCheck(['certificate_list','marking_scheme_list','gradebook_list','marksheet_list','All Permission']))
     <li class="menu-item {{ Nav::hasSegment(['grading-certificate'], 1, 'active open') }}">
       <a href="javascript:void(0);" class="menu-link menu-toggle">
-        <i class="menu-icon tf-icons ti ti-award"></i>
+        <i class="menu-icon tf-icons ti ti-calendar-stats"></i>
         <div data-i18n="{{ __('adminstaticword.Results') }}">{{ __('adminstaticword.Results') }} </div>
       </a>
       <ul class="menu-sub">
@@ -708,7 +705,6 @@
       </ul>
     </li>
     @endif
-
 
   <!-- Announcement -->
   @if(permissionCheck(['announcement_list','All Permission']))
@@ -758,7 +754,7 @@
       @if(permissionCheck(['reports.teacher_activity_attandance','All Permission']))
 
       <li class="menu-item {{ Nav::isResource('report/teacher-activity') }}">
-          <a href="{{route('reports.teacher_activity_course_progress')}}" class="menu-link">
+          <a href="{{route('reports.teacher_activity_attandance')}}" class="menu-link">
             <div data-i18n="Teacher Activity">Teacher Activity</div>
           </a>
       </li>
@@ -778,14 +774,6 @@
       <li class="menu-item {{ Nav::isRoute('reports.course_teachers') }}">
           <a href="{{route('reports.course_teachers')}}" class="menu-link">
             <div data-i18n="Course Teachers">Course Teachers</div>
-          </a>
-      </li>
-      @endif
-
-      @if(permissionCheck(['reports_course_engagement','All Permission']))
-      <li class="menu-item {{ Nav::isRoute('reports.course_engagement_content') }}">
-          <a href="{{route('reports.course_engagement_content')}}" class="menu-link">
-            <div data-i18n="Course Engagement">Course Engagement</div>
           </a>
       </li>
       @endif
@@ -819,14 +807,14 @@
     {{--  @if(permissionCheck(['reports.export_absent_list','All Permission']))  !--}}
       {{-- <li class="menu-item {{ Nav::isRoute('reports.export_absent_list') }}"> --}}
 
-      {{-- @if(permissionCheck(['reports.student_course_allocation','All Permission']))  
+      @if(permissionCheck(['reports.student_course_allocation','All Permission']))  
         <li class="menu-item {{ Nav::isRoute('reports.student_course_allocation') }}">
 
             <a href="{{route('reports.student_course_allocation')}}" class="menu-link">
               <div data-i18n="Student Course Allocation">Student Course Allocation</div>
             </a>
         </li>
-      @endif  --}}
+      @endif  
    
       @if(permissionCheck(['meaning_of_permission','All Permission']))
 
@@ -963,13 +951,6 @@
 
         </ul>
       </li>
-      @if(permissionCheck(['under_development','All Permission']))
-        <li class="menu-item {{ Nav::isRoute('reports.class_allotment') }}">
-          <a href="{{route('reports.class_allotment')}}" class="menu-link">
-            <div data-i18n="Class Allotment">Class Allotment</div>
-          </a>
-        </li>
-      @endif
     </ul>
     @endif
   </li>
@@ -1019,15 +1000,6 @@
     </li>
   @endif
   
-  @if(permissionCheck(['admin_program_admission_list','All Permission']))
-  <li class="menu-item {{ Nav::isRoute('programadmission.index') || Nav::isRoute('programadmission.create') || Nav::isRoute('programadmission.edit') ? 'active' : '' }}">      
-    <a href="{{route('programadmission.index')}}" class="menu-link">
-        <i class="menu-icon tf-icons ti ti-school" aria-hidden="true"></i>
-        <div data-i18n="Admission for Program">Admission for Program</div>
-      </a>
-    </li>
-  @endif
-
   @if(permissionCheck(['discussion_list','All Permission']))
   <li class="menu-item {{ Nav::hasSegment('forum', 1, 'active open') }}">
     <a href="{{route('discussion_forum.index')}}" class="menu-link">
@@ -1036,7 +1008,7 @@
     </a>
   </li>
   @endif
-
+  
   @if(permissionCheck(['iplog_list','All Permission']))
     <li class="menu-item {{ Nav::hasSegment('iplog') }}">
       <a href="{{route('ip_logs.index')}}" class="menu-link">
@@ -1046,45 +1018,14 @@
     </li>
   @endif
   @foreach($customLinkList as $key => $value)
-    <li class="menu-item">
-      <a href="{{$value->custom_link}}" class="menu-link"
-        onmouseover="this.style.backgroundColor='{{ $value->set_color ?? '#7167E8' }}'; this.style.color='white'; this.querySelector('i').style.color='white';"
-        onmouseout="this.style.backgroundColor=''; this.style.color=''; this.querySelector('i').style.color='';">
-        <i class="menu-icon tf-icons ti ti-arrow-up-right" aria-hidden="true"></i>
-        <div data-i18n="{{$value->display_text}}">{{$value->display_text}}</div>
-      </a>
-    </li>
-  @endforeach
-
-  <!-- sso login -->
-  @if(permissionCheck(['under_development','All Permission']))
-  <li class="menu-item {{ Nav::hasSegment(['development_mode', 'api_configuration'], 1, 'active open') }}">
-    <a href="javascript:void(0);" class="menu-link menu-toggle gap-2">
-      <i class="menu-icon tf-icons ti ti-code"></i>
-      <div data-i18n="Development Mode">Development Mode</div>
-    </a>
-    <ul class="menu-sub">
-        <li class="menu-item {{ Nav::hasSegment(['development_mode'], 1) }}">
-          <a href="{{ route('developmentAppList') }}" class="menu-link">
-            <div data-i18n="App List">App List</div>
-          </a>
-        </li>
-        <li class="menu-item {{ Nav::hasSegment(['api_configuration'], 1) }}">
-          <a href="{{route('development_mode.api_configuration')}}" class="menu-link">
-            <div data-i18n="Api Configuration">Api Configuration</div>
-          </a>
-        </li>        
-      </ul>
-  </li>
-
   <li class="menu-item">
-    <a href="{{ route('lmssso') }}" class="menu-link" target="_blank">
-      <i class="menu-icon tf-icons ti ti-arrow-up-right"></i>
-      <!-- <div data-i18n="UMS Login">{{$client_info->name}}</div> -->
-      <div data-i18n="UMS Login">Portal</div>
+    <a href="{{$value->custom_link}}" class="menu-link"
+      onmouseover="this.style.backgroundColor='{{ $value->set_color ?? '#7167E8' }}'; this.style.color='white'; this.querySelector('i').style.color='white';"
+        onmouseout="this.style.backgroundColor=''; this.style.color=''; this.querySelector('i').style.color='';">
+      <i class="menu-icon tf-icons ti ti-arrow-up-right" aria-hidden="true"></i>
+      <div data-i18n="{{$value->display_text}}">{{$value->display_text}}</div>
     </a>
   </li>
-  @endif
-
-  
+  @endforeach
+ 
 </ul>
