@@ -494,5 +494,5 @@ $exam_method = $exam_method;
     </button>
 	</a> --}}
 
-	<button type="reset" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end" onclick="location.reload();">Clear All</button>
+	<button type="reset" class="btn btn-outline-primary cancel-subscription me-2 mt-3 waves-effect float-end" onclick="location.reload();">Clear All</button>
 </div>

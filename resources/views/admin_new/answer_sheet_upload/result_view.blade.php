@@ -185,7 +185,7 @@
   
   <div class="card-body border rounded mx-3 mt-2" id="pdf_upload">
     <div class="justify-content-between align-items-center mb-2">
-            <small class="text-muted"><b>Upload Answer sheet in PDF</b></small>
+            <small class="text-muted"><b>Upload Answer sheet in PDF</b> <strong>( Max file size: 100 MB )</strong></small>
              <input type="file" id="pdf_file" name="pdf_file" class="form-control form-control-sm" />
     </div>
   </div>
@@ -276,8 +276,9 @@
     
   </div>
 </section>
-<div class="d-flex justify-content-end mt-2 mb-2 me-4">
-  <button class="btn btn-primary mx-4 py-2 mb-4" type="submit">Preview</button>
+<div class="d-flex justify-content-between mb-2 me-4 mt-2 pl-3">
+  <a href="{{route('myexams.show')}}" class="btn btn-primary mb-4 py-2">Back</a>
+  <button class="btn btn-primary mb-4 mx-3 py-2" type="submit">Preview</button>
 </div>
 </form>
 @include('theme.scripts')
@@ -394,11 +395,15 @@ $('#individual_img_check').click(function() {
 $(document).on('change', '#pdf_file', function () {
     const allowedExtensions = ['pdf'];
 
+    const maxSizeMB = 100;
+
     const files = this.files;
     if (files.length > 0) {
       for (let i = 0; i < files.length; i++) {
+        const file = files[i];
         const fileName = files[i].name;
         const fileExtension = fileName.split('.').pop().toLowerCase();
+        const fileSizeMB = file.size / (1024 * 1024);
 
         if (!allowedExtensions.includes(fileExtension)) {
          // alert('Unsupported file type: ' + fileName);
@@ -414,7 +419,21 @@ $(document).on('change', '#pdf_file', function () {
           $(this).val(''); // Clear the invalid file
           return;
         }
-      }
+       // Check file size
+          if (fileSizeMB > maxSizeMB) {
+            Swal.fire({
+              title: 'File Too Large',
+              html: `File <strong>${fileName}</strong> is ${(fileSizeMB).toFixed(2)} MB<br>Maximum allowed size is ${maxSizeMB} MB.`,
+              icon: 'warning',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            });
+            $(this).val(''); // Clear the oversized file
+            return;
+          }
+        }
     }
   });
 </script>
