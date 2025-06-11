@@ -18,14 +18,7 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-4">
-      <h5 class="card-header">Teacher : {{$teacher_info->fname}} {{$teacher_info->lname}} ( {{$teacher_info->email}} )</h5>
-    </div>
-  </div>
-</div>
-<div class="row">
-  <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-4">
-      <h5 class="card-header">Assign Student</h5>
+      <h5 class="card-header">Satyajit Jana</h5>
     </div>
   </div>
 </div>

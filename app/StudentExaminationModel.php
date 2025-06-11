@@ -78,6 +78,18 @@ class StudentExaminationModel extends Model
 		if(isset($search_param['examination_id']) && !empty($search_param['examination_id'])) {
 			$sql_obj = $sql_obj->where('asgn_exm.examination_id', '=', $search_param['examination_id']);
 		}
+		if (isset($search_param['tab_filter']) && !empty($search_param['tab_filter'])) {
+				$current_date = date('Y-m-d');
+				
+				if ($search_param['tab_filter'] === 'upcoming') {
+						$sql_obj = $sql_obj->where(DB::raw('DATE(elps.start_time)'), '>', $current_date);
+				} elseif ($search_param['tab_filter'] === 'today') {
+						$sql_obj = $sql_obj->where(DB::raw('DATE(elps.start_time)'), '<=', $current_date)
+															->where(DB::raw('DATE(elps.end_time)'), '>=', $current_date);
+				} elseif ($search_param['tab_filter'] === 'expired') {
+						$sql_obj = $sql_obj->where(DB::raw('DATE(elps.end_time)'), '<', $current_date);
+				}
+		}
 		if(isset($search_param['exam_type']) && !empty($search_param['exam_type'])) {
 			$sql_obj = $sql_obj->where('adm_tran_examination.exam_type', '=', $search_param['exam_type']);
 		}
