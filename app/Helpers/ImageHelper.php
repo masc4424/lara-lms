@@ -127,8 +127,12 @@ class ImageHelper
       $fileData = base64_decode(preg_replace('#^data:image/\w+;base64,#i', '', $base64_string));
 
       if ($use_s3=='y') {
-        Storage::disk('s3')->put($aws_sub_bucket.'/'.$folder . '/' . $filename, $fileData);
-        return AWS_PATH_SHOW . '/' . $folder . '/' . $filename;
+        //Storage::disk('s3')->put($aws_sub_bucket.'/'.$folder . '/' . $filename, $fileData);
+        //return AWS_PATH_SHOW . '/' . $folder . '/' . $filename;
+        return Storage::disk('s3')->temporaryUrl(
+          $aws_sub_bucket . '/' . $folder . '/' . $filename,
+          now()->addMinutes(10)
+      );
       } else {
         $location = public_path('ckeditor') . '/';          
         file_put_contents($location . $filename, $fileData);
