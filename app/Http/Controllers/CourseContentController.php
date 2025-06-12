@@ -656,6 +656,8 @@ class CourseContentController extends Controller
         $this->data['scorm_item'] = $scormItem ? (array) $scormItem : null;
         $this->data['user_id'] = $userId;
         $this->data['item_id'] = $itemId;
+        $this->data['launch_url'] = $scormItem ? ($scormItem->launch_url ?: 'index_lms.html') : 'index_lms.html';
+
         $this->data['custom_js'] = 'scorm_player.js';
         
        
