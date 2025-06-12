@@ -75,7 +75,8 @@ Route::middleware(['is_active', 'auth'])->group(function () {
         Route::any('survey/{assign_exam_student_id}', 'CourseContentController@exit_survey')->name('student.course.exitsurvey');
         Route::get('survey_complete/{assign_exam_student_id}', 'CourseContentController@exit_survey_complete')->name('student.course.exit_survey_complete');
         Route::any('survey-complete/{assign_exam_student_id}', 'CourseContentController@survey')->name('student.course.survey');
-
+        Route::post('/save-scorm-progress', 'CourseContentController@saveScormProgress')->name('student.course.save-scorm-progress');
+        Route::post('/get-scorm-progress', 'CourseContentController@getScormProgress')->name('student.course.get-scorm-progress'); 
       });
 
       Route::any('/survey_exam/{id}','ExitSurveyController@survey_exam')->name('student.course.survey_exam');

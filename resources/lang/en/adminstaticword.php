@@ -1621,4 +1621,6 @@ return [
     'APIParamKey' => 'API Param Key',
     'APIParamValue' => 'API Param Value',
     'APIHeaders' => 'API Header',
+    'GPS' => 'GPS',
+    'GPSforattendance' => 'GPS for Attendance',
 ];

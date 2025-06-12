@@ -60,6 +60,7 @@ class ClientSettingsValueController extends Controller
           'activity_log_enable' => isset($request->activity_log_enable) ? 'y' : 'n',
           'activity_log_enable_with_third_party_api_enable' => isset($request->activity_log_enable_with_third_party_api_enable) ? 'y' : 'n',
           'lesson_plan_assesment_quiz_assign_student_manually' => isset($request->lesson_plan_assesment_quiz_assign_student_manually) ? 'y' : 'n',
+          'enable_gps_for_attendance' => isset($request->enable_gps_for_attendance) ? 'y' : 'n',
           'client_id'=>Auth::User()->client_id,
           'is_active'=>'y',
           'created_by'=>Auth::User()->id          

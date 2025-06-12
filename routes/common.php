@@ -604,6 +604,11 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::any('/save-evaluation','ExaminationMarkingController@save_evaluation')->name('examination.save_evaluation');
     Route::any('/upload-evaluation-annotation','ExaminationMarkingController@upload_annotation')->name('examination.upload_annotation');
 
+    Route::any('/scorm/preview/{id}/{content_session_id}','ScormPreviewController@preview')->name('scorm.preview');
+    Route::post('/course/save-scorm-progress', 'CourseContentController@saveScormProgress')->name('course.save-scorm-progress');
+    Route::post('/course/get-scorm-progress', 'CourseContentController@getScormProgress')->name('course.get-scorm-progress'); 
+
+
     Route::any('/exam-pdf-generate/{id}','ExamPdfController@create_pdf')->name('examination.create_pdf');
 });
 

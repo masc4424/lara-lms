@@ -54,6 +54,11 @@ class SchoolController extends Controller
         if($request->input('search.value')){
           $school = $school->get();
         }
+
+        $enableGps = DB::table('adm_client_settings_value')
+          ->where('client_id', Auth::user()->client_id)
+          ->value('enable_gps_for_attendance');
+
         //dd($school);
         return DataTables::of($school)
               ->addIndexColumn()
@@ -61,12 +66,12 @@ class SchoolController extends Controller
                 $name = '<a href="'.route('school.DepartmentList',$row->school_id).'" class=""  data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Details').'">'.$row->school_name.'</a>';
                 return $name;
               })
-              ->addColumn('action', function($row){
+              ->addColumn('action', function($row) use ($enableGps){
                 $btn = '';
                 if(permissionCheck(['department_list','All Permission'])){
                   $btn.= '<a href="'.route('school.DepartmentList',$row->school_id).'" class="btn btn-primary btn-sm"  data-title=" '. __('adminstaticword.School').'">'. __('adminstaticword.View').' '. __('adminstaticword.Department').'</a>';
                 }
-                if(permissionCheck(['department_list','All Permission'])){
+                if ($enableGps === 'y' && permissionCheck(['department_list','All Permission'])) {
                   $btn.= '<a href="javascript:void(0);" class="form-open ms-1"  data-title="'.$row->school_name.'" data-action="'.route('school.latlong',$row->school_id).'"><i class="text-primary ti ti-current-location"></i></a>';
                 }
                 return $btn;
