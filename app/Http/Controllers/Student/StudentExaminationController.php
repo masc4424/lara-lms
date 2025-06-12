@@ -410,7 +410,7 @@ class StudentExaminationController extends Controller
                     else if ($row->exam_scheduled_status == 'completed' && $row->is_answer_sheet_upload == 'y') {
                         // Check if student has requested re-upload
                         if ($row->is_apply_for_reupload_answersheet == 'y') {
-                            $status = 'Reupload';
+                            $status = 'Re-upload';
                             $tooltip = 'Re-upload request has been submitted, Please wait for the invigilator to approve it.';
                         }
                         // Check if files are still processing
