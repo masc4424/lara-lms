@@ -179,6 +179,12 @@ class CourseContentController extends Controller
     $this->data['structure_hierarchy'] = CourseStructureHelper::get_structure_tree($id, $structures->toArray(), array(), $contents->toArray(), $structure_hierarchy, $cid, 't');
     $navigation_contents = CourseStructureContentSessionModel::getCourseContentsByParentChildStructure('t', $id, $section_id);
     $this->data['content_navigation'] = CourseStructureHelper::get_content_navigation($id, $navigation_contents, $cid, 't');
+    $scormContent = DB::table('adm_tran_course_content')
+              ->where('course_content_id', $course_structure_content_session->course_content_id)
+              ->first();
+
+    $scormVersion = $scormContent ? ($scormContent->scorm_version ?: '1.2') : '1.2';
+    $this->data['scorm_version'] = $scormVersion; 
     if($course_structure_content_session->code == 'scorm') {
         $scormItem = DB::table('adm_tran_scorm_items')
             ->whereNotNull('launch_url')
