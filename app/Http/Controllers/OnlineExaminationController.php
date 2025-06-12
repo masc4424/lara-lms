@@ -799,6 +799,18 @@ class OnlineExaminationController extends Controller
     }
     AssignExamStudentModel::where('assign_exam_student_id', '=', $assign_exam_student_id)->update(['end_at'=>$current_datetime]);
     $result_publish_type = ExaminationModel::where('examination_id', '=', $examination_id)->first(['result_publish_type'])->result_publish_type;
+
+    // Get examination_configuration_id from examination table
+    $exam_configuration_id = ExaminationModel::where('examination_id', '=', $examination_id)
+        ->first(['exam_configuration_id'])
+        ->exam_configuration_id;
+    
+    // Get question_type from adm_mst_examination_configuration table
+    $question_type = DB::table('adm_mst_examination_configuration')
+        ->where('examination_configuration_id', '=', $exam_configuration_id)
+        ->first(['question_type'])
+        ->question_type;
+
     if($result_publish_type == 'i') {
         ExaminationResultDetailsModel::prepare_student_exam_result($assign_exam_student_id);
         // ActivityLog::create_activity_log('create', 'Exam Result Details', '-100');                                            
@@ -811,7 +823,12 @@ class OnlineExaminationController extends Controller
     } else {
       $data['redirect_url'] = (Auth::User()->user_type == 's') ? route('myexams.show') : $this->route_exam;
       $data['publish_type'] = "ba";
-      $data['message'] = "Please come back once result is published by Admin!";
+
+      if($question_type == 's') {
+          $data['message'] = "Please Upload the Answer sheet in the Exam listing page";
+      } else {
+          $data['message'] = "Please come back once result is published by Admin!";
+      }
     }
     // ActivityLog::create_activity_log('update', 'Assign Exam Student',$assign_exam_student_id);                                            
     return Response::json($data); 
