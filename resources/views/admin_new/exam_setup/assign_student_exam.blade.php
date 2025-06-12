@@ -68,6 +68,7 @@
             <div class="tab-pane fade {{$is_new == 'assing' ? 'show active' : ''}}" id="nav-assigned-student" role="tabpanel">
               <div class="row g-2 mb-2">
 
+                @if(permissionCheck(['assign_student_term','All Permission']))
                 <div class="col-md-2">
                   <select id="term_id_for_assigned" name="term_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Term')}}">
                     <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Term')}}</option>
@@ -76,7 +77,9 @@
                     @endforeach
                   </select>
                 </div>
+                @endif
 
+                @if(permissionCheck(['assign_student_university_program','All Permission']))
                 <div class="col-md-2">
                   <select id="university_program_id_for_assigned" name="university_program_id" class="form-select select2 filter_data"  data-next-url="{{ route('ajax.getTermCategoryByProgram_for_assigned_student') }}" data-next-id="program_id_for_assigned" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Programs')}}">
                     <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Programs')}}</option>
@@ -85,7 +88,9 @@
                     @endforeach
                   </select>
                 </div>
+                @endif
 
+                @if(permissionCheck(['assign_student_program','All Permission']))
                 <div class="col-md-2">
                   <select id="program_id_for_assigned" name="program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Semesters')}}">
                     <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Semesters')}}</option>
@@ -94,7 +99,9 @@
                     @endforeach
                   </select>
                 </div>
+                @endif
 
+                @if(permissionCheck(['assign_student_course','All Permission']))
                 <div class="col-md-2">
                   <select id="assign_student_course_id" name="assign_student_course_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}}" data-next-id="assign_student_section_id" data-next-url="{{route('ajax.section_by_course_for_search_student')}}" data-next-value="assign_student_section_id">
                     <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}}</option>
@@ -108,6 +115,8 @@
                   
                   </select>
                 </div>
+                @endif
+
                 @if(permissionCheck(['assign_student_school_type','All Permission']))
                   <div class="col-md-2">
                     <select id="assign_student_section_id" name="assign_student_section_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} School {{__('adminstaticword.Type')}}">
@@ -119,6 +128,7 @@
                   </div>
                 @endif
 
+                @if(permissionCheck(['assign_student_section','All Permission']))
                 <div class="col-md-3">
                   <select id="assign_student_section_id2" name="assign_student_section_id2" class="form-select select2 " data-allow-clear="true" data-placeholder="All Section" style="width:100%">
                     <option value="">Select Section</option>
@@ -127,7 +137,9 @@
                       @endforeach
                   </select>
                 </div>
+                @endif
 
+                @if(permissionCheck(['assign_student_stream','All Permission']))
                 <div class="col-md-3">
                   <select id="assign_student_section_id3" name="assign_student_section_id3" class="form-select select2 " data-allow-clear="true" data-placeholder="All Stream" style="width:100%">
                     <option value="">Select Stream</option>
@@ -136,6 +148,7 @@
                       @endforeach
                   </select>
                 </div>
+                @endif
 
                 <div class="col-md-2 mt-1">
                   <label  name="assign_student_search" id="assign_student_search" class="btn btn-primary waves-effect waves-light m-1">Search</label>
@@ -185,6 +198,7 @@
               <div class="row g-2 mb-2">
 
 
+                @if(permissionCheck(['assign_student_term','All Permission']))
                 <div class="col-md-2">
                   <select id="term_id" name="term_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Term')}}">
                     <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Term')}}</option>
@@ -193,7 +207,9 @@
                     @endforeach
                   </select>
                 </div>
+                @endif
 
+                @if(permissionCheck(['assign_student_university_program','All Permission']))
                 <div class="col-md-2">
                   <select id="university_program_id" name="university_program_id" class="form-select select2 filter_data"  data-next-url="{{ route('ajax.getTermCategoryByProgram') }}" data-next-id="program_id" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Programs')}}">
                     <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Programs')}}</option>
@@ -202,7 +218,9 @@
                     @endforeach
                   </select>
                 </div>
+                @endif
 
+                @if(permissionCheck(['assign_student_program','All Permission']))
                 <div class="col-md-2">
                   <select id="program_id" name="program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Semesters')}}">
                     <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Semesters')}}</option>
@@ -211,7 +229,9 @@
                     @endforeach
                   </select>
                 </div>
+                @endif
 
+                @if(permissionCheck(['assign_student_course','All Permission']))
                 <div class="col-md-2">
                   <select id="course_id" name="course_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}}" data-next-id="section_id" data-next-url="{{route('teacher.section_by_course')}}" data-next-value="section_id">
                     <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}}</option>
@@ -220,7 +240,9 @@
                     @endforeach
                   </select>
                 </div>
+                @endif
 
+                @if(permissionCheck(['assign_student_school_type','All Permission']))
                 <div class="col-md-2">
                   <select id="section_id" name="section_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} School {{__('adminstaticword.Type')}}">
                     <option value="">Select Section</option>
@@ -229,7 +251,9 @@
                       @endforeach
                   </select>
                 </div>
+                @endif
 
+                @if(permissionCheck(['assign_student_section','All Permission']))
                 <div class="col-md-3">
                   <select id="section_id2" name="section_id2" class="form-select select2 " data-allow-clear="true" data-placeholder="All Section" style="width:100%">
                     <option value="">Select Section</option>
@@ -238,7 +262,9 @@
                       @endforeach
                   </select>
                 </div>
+                @endif
 
+                @if(permissionCheck(['assign_student_stream','All Permission']))
                 <div class="col-md-3">
                   <select id="section_id3" name="section_id3" class="form-select select2 " data-allow-clear="true" data-placeholder="All Stream" style="width:100%">
                     <option value="">Select Stream</option>
@@ -247,6 +273,7 @@
                       @endforeach
                   </select>
                 </div>
+                @endif
 
                 <div class="col-md-2 mt-1">
                   <label  name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</label>
