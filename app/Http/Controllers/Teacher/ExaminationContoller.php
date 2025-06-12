@@ -254,8 +254,8 @@ class ExaminationContoller extends Controller
                       } else {
                           // Disable button before start time or after end time
                           if($currentTime->lt($startTime)) {
-                              $btn .= '<button type="button" class="btn btn-sm" disabled title="Exam starts at '.$startTime->format('M d, Y H:i').'">
-                                  <i class="fas fa-video text-warning"></i>
+                              $btn .= '<button type="button" class="border-0 btn btn-sm" disabled title="Exam starts at '.$startTime->format('M d, Y H:i').'">
+                                  <i class="fas fa-video text-muted"></i>
                               </button>';
                           } else {
                               $btn .= '<button type="button" class="border-0 btn btn-sm" disabled title="Exam ended at '.$endTime->format('M d, Y H:i').'">
