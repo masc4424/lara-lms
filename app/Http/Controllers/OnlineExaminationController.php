@@ -15,6 +15,7 @@ use Session;
 use DB;
 use Auth;
 use Avatar;
+use Carbon\Carbon;
 
 use App\ExaminationModel;
 use App\ExaminationConfigurationDetailsModel;
@@ -275,8 +276,29 @@ class OnlineExaminationController extends Controller
     $examination_name = ExaminationModel::where('examination_id', $exam_session['examination_id'])
                                    ->value('name');
     $examination_duration = ExaminationModel::where('examination_id', $exam_session['examination_id'])
-                                ->value('duration');
+    ->value('duration');
     // dd($examination_duration);
+
+    $examination_start_time = DB::table('adm_tran_examination_lesson_plan_schedule')
+                                  ->where('examination_id', '=', $exam_session['examination_id'])
+                                  ->value('start_time');
+    // dd($examination_start_time);
+
+    $current_time = now();
+    $exam_end_time = Carbon::parse($examination_start_time)->addMinutes($examination_duration);
+
+    $remaining_seconds = $current_time->diffInSeconds($exam_end_time, false);
+
+    if ($remaining_seconds <= 0) {
+        // Exam has already expired
+        $remaining_time = "00:00";
+    } else {
+        // Format remaining time as MM:SS
+        $minutes = floor($remaining_seconds / 60);
+        $seconds = $remaining_seconds % 60;
+        $remaining_time = sprintf("%d:%02d", $minutes, $seconds);
+    }
+
     $this->route_exam = $exam_session['route_exam'];
     $custom_param = isset($exam_session['custom_param']) ? $exam_session['custom_param'] : null;
     $exam_type = $exam_session['exam_type'];
@@ -311,6 +333,7 @@ class OnlineExaminationController extends Controller
       'exam_type'                     => $exam_session['exam_type'],
       'total_questions'               => $exam_session['total_questions'], 
       'duration'                      => $duration_in_minutes.':'.$duration_in_seconds,
+      'exam_duration_current'         => $remaining_time,
       'is_paused'                     => $exam_session['is_paused'],
       'exam_start_time'               => $current_datetime,
       'route_exam'                    => $this->route_exam,
