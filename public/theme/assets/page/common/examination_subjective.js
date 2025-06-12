@@ -790,18 +790,20 @@ onlineExam = new function() {
         type: 'GET',
         dataType: 'JSON',
         success: function (data) {
+          // url2= data.upload_exam_url;
+          // console.log(url2)
           if(data.publish_type == "ba"){
               Swal.fire({
                 title: 'Success!',
                 text: data.message, 
                 icon: 'success',
                 showCancelButton: false,
-                confirmButtonText: 'Back',
+                confirmButtonText: 'Upload',
                 allowOutsideClick: false, // Prevent closing by clicking outside
                 allowEscapeKey: false     // Prevent closing with ESC key
               }).then((result) => {
                 if (result.isConfirmed) {
-                  window.location.href = data.redirect_url;
+                  window.location.href = data.upload_exam_url;
                 }
               })
               // Removed the automatic timer

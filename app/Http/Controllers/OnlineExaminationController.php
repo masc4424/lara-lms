@@ -861,7 +861,8 @@ class OnlineExaminationController extends Controller
       $data['publish_type'] = "ba";
 
       if($question_type == 's') {
-          $data['message'] = "Please Upload the Answer sheet in the Exam listing page";
+          $data['upload_exam_url']= route('answer_sheet.answersheet_view',$assign_exam_student_id);
+          $data['message'] = "Please Upload the Answer sheet.";
       } else {
           $data['message'] = "Please come back once result is published by Admin!";
       }
