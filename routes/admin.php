@@ -42,6 +42,10 @@ Route::get('/apps/edit-form', 'ClientAppController@getAppDetails')->name('apps.g
 Route::post('/app_update', 'ClientAppController@updateApp')->name('app.update');
 Route::get('app/form', 'ClientAppController@getAppForm')->name('getAppForm');
 Route::any('/check-api-configuration', 'ClientAppController@checkApiConfiguration')->name('oauth.checkApiConfiguration');
+Route::any('/external-api-edit/{external_api_code}', 'ClientAppController@update')->name('external_api.edit');
+Route::get('/load-param-row', 'ClientAppController@loadParamRow')->name('param.row');
+Route::any('/external-api-delete/{external_api_code}', 'ClientAppController@delete')->name('external_api.delete');
+
 Route::get('/api-configuration', 'ApiConfigurationController@api_configuration')->name('development_mode.api_configuration');
 Route::get('/api-configuration/configuration/{slug?}', 'ApiConfigurationController@configuration')->name('development_mode.configuration');
 Route::any('/api-configuration/configuration-save', 'ApiConfigurationController@configurationSave')->name('development_mode.configuration_save');
@@ -1182,6 +1186,8 @@ Route::middleware(['ip_block'])->group(function () {
                         Route::any('undo-content','CourseContentController@undo_content')->name('course.undo_content');
                         Route::post('/change-content-status','CourseContentController@change_content_status')->name('course.content_change_status');
                         Route::post('/update-order','CourseStructureOrderingController@updateOrder')->name('course.update_order');
+                        Route::post('/course/save-scorm-progress', 'CourseContentController@saveScormProgress')->name('course.save-scorm-progress');
+                        Route::post('/course/get-scorm-progress', 'CourseContentController@getScormProgress')->name('course.get-scorm-progress');     
                     });
 
                     Route::prefix('students')->group(function (){
