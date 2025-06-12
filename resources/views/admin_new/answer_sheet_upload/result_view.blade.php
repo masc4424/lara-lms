@@ -281,7 +281,7 @@
 </section>
 <div class="d-flex justify-content-between mb-2 me-4 mt-2 pl-3">
   <a href="{{route('myexams.show')}}" class="btn btn-primary mb-4 py-2">Back</a>
-  <button class="btn btn-primary mb-4 mx-3 py-2" type="submit">Upload</button>
+  <button class="btn btn-primary mb-4 mx-3 py-2" type="submit">Upload & Submit</button>
 </div>
 </form>
 @include('theme.scripts')
