@@ -8,6 +8,8 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
 use Laravel\Passport\ClientRepository;
+use Illuminate\Support\Facades\Validator;
+
 
 use GuzzleHttp;
 
@@ -21,7 +23,7 @@ class ClientAppController extends Controller
         $title = 'Development Mode';
     
         // Fixed app types
-        $appTypes = ['sso', 'rest_api'];
+        $appTypes = ['sso', 'rest_api', 'external_api'];
     
         // Always default to 'sso' and 's'
         $selectedAppType = 'sso';
@@ -29,6 +31,7 @@ class ClientAppController extends Controller
     
         // Title for display
         $defaultTitle = 'SSO App Credentials';
+
     
         // Fetch apps for default selection
         $apps = $this->getApps($selectedAppType, $selectedType);
@@ -52,10 +55,28 @@ class ClientAppController extends Controller
     {
         $appType = $request->app_type;
         $type = $request->type;
-        
+
         $apps = $this->getApps($appType, $type);
 
-        $title = $appType === 'sso' ? 'SSO App Credentials' : 'REST API App Credentials';
+        if ($appType === 'external_api') {
+            $apps = $apps->groupBy('external_api_header_id')->map(function ($group) {
+                $first = $group->first();
+                
+                $parameters = $group->map(function ($item) {
+                    return [
+                        'param_key' => $item->param_key,
+                        'param_value' => $item->param_value
+                    ];
+                })->toArray();
+                
+                $first->parameters = $parameters;
+                
+                return $first;
+            })->values();
+        }
+
+        // $title = $appType === 'sso' ? 'SSO App Credentials' : 'REST API App Credentials';
+
         // dd($title);
 
         $hasSenderApps = DB::table('oauth_clients')
@@ -65,7 +86,7 @@ class ClientAppController extends Controller
             ->exists();
             
         return response()->json([
-            'html' => view(theme_admin . '.app_list.app_cards', compact('apps', 'title', 'hasSenderApps'))->render(),
+            'html' => view(theme_admin . '.app_list.app_cards', compact('apps', 'hasSenderApps', 'appType'))->render(),
             'hasSenderApps' => $hasSenderApps
         ]);
     }
@@ -73,59 +94,150 @@ class ClientAppController extends Controller
     /**
      * Helper method to get apps
      */
+    // private function getApps($appType, $type)
+    // {
+    //     $clientId = Auth::user()->client_id;
+    
+    //     return DB::table('oauth_clients as ca')
+    //         ->join('adm_mst_client as amc', 'ca.lms_client_id', '=', 'amc.client_id')
+    //         ->leftJoin('adm_mst_client as amr', 'ca.receiver_code', '=', 'amr.code') // Join for receiver client name
+    //         ->selectRaw("
+    //             amc.name as client_name,
+    //             COALESCE(amr.name, 'NA') as receiver_client_name, -- Get receiver name or fallback to 'N/A'
+    //             ca.id,
+    //             ca.name,
+    //             ca.lms_client_id,
+    //             ca.secret,
+    //             ca.app_type,
+    //             ca.type,
+    //             ca.reciver_secret,
+    //             ca.reciever,
+    //             CASE
+    //               WHEN ca.type = 's' THEN amc.code
+    //               WHEN ca.type = 'r' THEN COALESCE(ca.receiver_code, 'N/A')
+    //               ELSE 'N/A'
+    //             END as client_code,
+    //             CASE 
+    //               WHEN ca.redirect IS NULL OR ca.redirect = '' THEN 'N/A' 
+    //               ELSE ca.redirect 
+    //             END as redirect
+    //         ")
+    //         ->where('ca.lms_client_id', $clientId)
+    //         ->where('ca.app_type', $appType)
+    //         ->where('ca.type', $type)
+    //         ->get()
+    //         ->map(function ($app) {
+    //             // Inject action buttons
+    //             $app->actions = '
+    //                 <div>
+    //                     <a href="javascript:void(0)" class="dropdown-item test-api"
+    //                         data-id="'.$app->id.'" data-secret="'.$app->secret.'" data-name="'.$app->name.'">
+    //                         <i class="ti ti-api me-1"></i> Test API
+    //                     </a>
+    //                     <a href="javascript:void(0)" class="dropdown-item" 
+    //                     data-id="'.$app->id.'" data-title="'.$app->name.'" data-app_type="'.$app->app_type.'" data-type="'.$app->type.'">
+    //                         <i class="ti ti-edit me-1"></i> Edit
+    //                     </a>
+    //                     <a href="javascript:void(0)" class="dropdown-item text-danger delete-app"
+    //                         data-id="'.$app->id.'" data-title="'.$app->name.'">
+    //                         <i class="ti ti-trash me-1"></i> Delete
+    //                     </a>
+    //                 </div>
+    //             ';
+    //             return $app;
+    //         });
+    // }  
+    
     private function getApps($appType, $type)
     {
         $clientId = Auth::user()->client_id;
     
-        return DB::table('oauth_clients as ca')
-            ->join('adm_mst_client as amc', 'ca.lms_client_id', '=', 'amc.client_id')
-            ->leftJoin('adm_mst_client as amr', 'ca.receiver_code', '=', 'amr.code') // Join for receiver client name
-            ->selectRaw("
-                amc.name as client_name,
-                COALESCE(amr.name, 'NA') as receiver_client_name, -- Get receiver name or fallback to 'N/A'
-                ca.id,
-                ca.name,
-                ca.lms_client_id,
-                ca.secret,
-                ca.app_type,
-                ca.type,
-                ca.reciver_secret,
-                ca.reciever,
-                CASE
-                  WHEN ca.type = 's' THEN amc.code
-                  WHEN ca.type = 'r' THEN COALESCE(ca.receiver_code, 'N/A')
-                  ELSE 'N/A'
-                END as client_code,
-                CASE 
-                  WHEN ca.redirect IS NULL OR ca.redirect = '' THEN 'N/A' 
-                  ELSE ca.redirect 
-                END as redirect
-            ")
-            ->where('ca.lms_client_id', $clientId)
-            ->where('ca.app_type', $appType)
-            ->where('ca.type', $type)
-            ->get()
-            ->map(function ($app) {
-                // Inject action buttons
-                $app->actions = '
-                    <div>
-                        <a href="javascript:void(0)" class="dropdown-item test-api"
-                            data-id="'.$app->id.'" data-secret="'.$app->secret.'" data-name="'.$app->name.'">
-                            <i class="ti ti-api me-1"></i> Test API
+        if ($appType === 'external_api') {
+            $apps = DB::table('adm_mst_external_api_header as aeh')
+                ->leftjoin('adm_tran_external_api_details as atead', 'aeh.external_api_code', '=', 'atead.external_api_code')
+                ->leftjoin('adm_tran_external_api_parameters as ateap', 'atead.external_api_details_id', '=', 'ateap.external_api_details_id')
+                ->select(
+                    'aeh.external_api_name',
+                    'aeh.external_api_code',
+                    'aeh.external_api_header_id',
+                    'atead.api_domain_name',
+                    'atead.api_endpoint',
+                    'ateap.param_key',
+                    'ateap.param_value'
+                )
+                ->get()
+                ->map(function ($app) {
+                    $app->actions = '
+                        <a href="javascript:void(0);" class="dropdown-item item-edit form-open"
+                            data-action="' . route("external_api.edit", $app->external_api_code) . '"
+                            data-title="' . __('adminstaticword.Edit') . '">
+                            <i class="ti ti-pencil text-primary me-1"></i> Edit
                         </a>
-                        <a href="javascript:void(0)" class="dropdown-item" 
-                        data-id="'.$app->id.'" data-title="'.$app->name.'" data-app_type="'.$app->app_type.'" data-type="'.$app->type.'">
-                            <i class="ti ti-edit me-1"></i> Edit
-                        </a>
-                        <a href="javascript:void(0)" class="dropdown-item text-danger delete-app"
-                            data-id="'.$app->id.'" data-title="'.$app->name.'">
-                            <i class="ti ti-trash me-1"></i> Delete
-                        </a>
-                    </div>
-                ';
-                return $app;
-            });
-    }    
+                        <a href="javascript:void(0);" class="dropdown-item form-delete"
+                            data-action="' . route("external_api.delete", $app->external_api_code) . '"
+                            data-title="' . __('adminstaticword.delete') . '"
+                            data-code="' . $app->external_api_code . '">
+                            <i class="ti ti-trash text-danger me-1"></i> Delete
+                        </a>';
+                    return $app;
+                });
+            return $apps;
+        } else {
+            $query = DB::table('oauth_clients as ca')
+                ->join('adm_mst_client as amc', 'ca.lms_client_id', '=', 'amc.client_id')
+                ->leftJoin('adm_mst_client as amr', 'ca.receiver_code', '=', 'amr.code') // Join for receiver client name
+                ->selectRaw("
+                    amc.name as client_name,
+                    COALESCE(amr.name, 'NA') as receiver_client_name, -- Get receiver name or fallback to 'N/A'
+                    ca.id,
+                    ca.name,
+                    ca.lms_client_id,
+                    ca.secret,
+                    ca.app_type,
+                    ca.type,
+                    ca.reciver_secret,
+                    ca.reciever,
+                    CASE
+                    WHEN ca.type = 's' THEN amc.code
+                    WHEN ca.type = 'r' THEN COALESCE(ca.receiver_code, 'N/A')
+                    ELSE 'N/A'
+                    END as client_code,
+                    CASE 
+                    WHEN ca.redirect IS NULL OR ca.redirect = '' THEN 'N/A' 
+                    ELSE ca.redirect 
+                    END as redirect
+                ");
+
+            $query->where('ca.lms_client_id', $clientId)
+                ->where('ca.app_type', $appType)
+                ->where('ca.type', $type);
+
+            $apps = $query->get()
+                ->map(function ($app) {
+                    // Inject action buttons
+                    $app->actions = '
+                        <div>
+                            <a href="javascript:void(0)" class="dropdown-item test-api"
+                                data-id="'.$app->id.'" data-secret="'.$app->secret.'" data-name="'.$app->name.'">
+                                <i class="ti ti-api me-1"></i> Test API
+                            </a>
+                            <a href="javascript:void(0)" class="dropdown-item" 
+                            data-id="'.$app->id.'" data-title="'.$app->name.'" data-app_type="'.$app->app_type.'" data-type="'.$app->type.'">
+                                <i class="ti ti-edit me-1"></i> Edit
+                            </a>
+                            <a href="javascript:void(0)" class="dropdown-item text-danger delete-app"
+                                data-id="'.$app->id.'" data-title="'.$app->name.'">
+                                <i class="ti ti-trash me-1"></i> Delete
+                            </a>
+                        </div>
+                    ';
+                    return $app;
+                });
+
+            return $apps;
+        }
+
+    }
 
     public function getAppForm(Request $request)
     {
@@ -554,6 +666,296 @@ class ClientAppController extends Controller
         }
       }
       
+    }
+
+    // public function update(Request $request, $external_api_code)
+    // {
+
+    //     if ($request->isMethod('post')) {
+    //         $rules = [
+    //             'api_domain_name' => 'required',
+    //             'api_endpoint' => 'required',
+    //             'param_key' => 'required|array',
+    //             'param_value' => 'required|array',
+    //             'param_key.*' => 'required',
+    //             'param_value.*' => 'required',
+    //         ];
+
+    //         $validator = Validator::make($request->all(), $rules);
+
+    //         if ($validator->fails()) {
+    //             return \Response::json(['errors' => $validator->errors()]);
+    //         }
+
+    //         DB::beginTransaction();
+    //         try {
+    //             $detailsRow = DB::table('adm_tran_external_api_details')
+    //                 ->where('external_api_code', $external_api_code)
+    //                 ->first();
+
+    //             if ($detailsRow) {
+    //                 DB::table('adm_tran_external_api_details')
+    //                     ->where('external_api_code', $external_api_code)
+    //                     ->update([
+    //                         'api_domain_name' => $request->api_domain_name,
+    //                         'api_endpoint' => $request->api_endpoint,
+    //                         'updated_by' => Auth::id()
+    //                     ]);
+    //                 $externalApiDetailsId = $detailsRow->external_api_details_id;
+    //             } else {
+    //                 $externalApiDetailsId = DB::table('adm_tran_external_api_details')->insertGetId([
+    //                     'api_domain_name' => $request->api_domain_name,
+    //                     'api_endpoint' => $request->api_endpoint,
+    //                     'external_api_code' => $external_api_code,
+    //                     'created_by' => Auth::id()
+    //                 ]);
+    //             }
+
+    //             if (is_array($request->param_key)) {
+    //                 foreach ($request->param_key as $index => $key) {
+    //                     $value = $request->param_value[$index];
+
+    //                     $existingParam = DB::table('adm_tran_external_api_parameters')
+    //                         ->where('external_api_details_id', $externalApiDetailsId)
+    //                         ->where('param_key', $key)
+    //                         ->first();
+
+    //                     if ($existingParam) {
+    //                         DB::table('adm_tran_external_api_parameters')
+    //                             ->where('external_api_details_id', $externalApiDetailsId)
+    //                             ->where('param_key', $key)
+    //                             ->update([
+    //                                 'param_value' => $value,
+    //                                 'updated_by' => Auth::id()
+    //                             ]);
+    //                     } else {
+    //                         DB::table('adm_tran_external_api_parameters')->insert([
+    //                             'external_api_details_id' => $externalApiDetailsId,
+    //                             'param_key' => $key,
+    //                             'param_value' => $value,
+    //                             'created_by' => Auth::id()
+    //                         ]);
+    //                     }
+    //                 }
+    //             }
+
+    //             DB::commit();
+
+    //             return \Response::json([
+    //                 'status' => true,
+    //                 'redirect_url' => route('developmentAppList'),
+    //                 'success' => trans('flash.Updated', ['module' => 'External API']),
+    //                 'success_details' => trans('flash.UpdatedSuccessfully', ['title' => $external_api_code])
+    //             ]);
+    //         } catch (\Exception $e) {
+    //             DB::rollback();
+    //             return response()->json([
+    //                 'error' => true,
+    //                 'message' => 'Something went wrong!',
+    //                 'debug' => $e->getMessage()
+    //             ], 500);
+    //         }
+    //     } else {
+    //         $this->data['row'] = DB::table('adm_tran_external_api_details')
+    //             ->where('external_api_code', $external_api_code)
+    //             ->first();
+
+    //         $this->data['param'] = [];
+
+    //         if (!empty($this->data['row'])) {
+    //             $this->data['param'] = DB::table('adm_tran_external_api_parameters')
+    //                 ->where('external_api_details_id', $this->data['row']->external_api_details_id)
+    //                 ->get();
+    //         }
+
+    //         $formHtml = view(theme_admin . '.app_list.external_api_edit_form', $this->data)->render();
+
+    //         return \Response::json([
+    //             'html' => $formHtml,
+    //             'action' => route('external_api.edit', $external_api_code)
+    //         ]);
+    //     }
+    // }
+
+    public function update(Request $request, $external_api_code)
+    {
+        if ($request->isMethod('post')) {
+            $rules = [
+                'api_domain_name' => 'required',
+                'api_endpoint' => 'required',
+                'param_key' => 'required|array',
+                'param_value' => 'required|array',
+                'param_key.*' => 'required',
+                'param_value.*' => 'required',
+            ];
+
+            $validator = Validator::make($request->all(), $rules);
+
+            if ($validator->fails()) {
+                return \Response::json(['errors' => $validator->errors()]);
+            }
+
+            DB::beginTransaction();
+            try {
+                $detailsRow = DB::table('adm_tran_external_api_details')
+                    ->where('external_api_code', $external_api_code)
+                    ->first();
+
+                if ($detailsRow) {
+                    DB::table('adm_tran_external_api_details')
+                        ->where('external_api_code', $external_api_code)
+                        ->update([
+                            'api_domain_name' => $request->api_domain_name,
+                            'api_endpoint' => $request->api_endpoint,
+                            'updated_by' => Auth::id()
+                        ]);
+                    $externalApiDetailsId = $detailsRow->external_api_details_id;
+                } else {
+                    $externalApiDetailsId = DB::table('adm_tran_external_api_details')->insertGetId([
+                        'api_domain_name' => $request->api_domain_name,
+                        'api_endpoint' => $request->api_endpoint,
+                        'external_api_code' => $external_api_code,
+                        'created_by' => Auth::id()
+                    ]);
+                }
+
+                if (is_array($request->param_key)) {
+                    $submittedParamIds = $request->param_id ?? [];
+                    $submittedKeys = $request->param_key;
+                    $submittedValues = $request->param_value;
+
+                    $existingIds = DB::table('adm_tran_external_api_parameters')
+                        ->where('external_api_details_id', $externalApiDetailsId)
+                        ->pluck('external_api_parameters_id')
+                        ->toArray();
+
+                    $processedIds = [];
+
+                    foreach ($submittedKeys as $index => $key) {
+                        $value = $submittedValues[$index];
+                        $paramId = $submittedParamIds[$index] ?? null;
+
+                        if ($paramId) {
+                            DB::table('adm_tran_external_api_parameters')
+                                ->where('external_api_parameters_id', $paramId)
+                                ->update([
+                                    'param_key' => $key,
+                                    'param_value' => $value,
+                                    'updated_by' => Auth::id()
+                                ]);
+
+                            $processedIds[] = $paramId;
+                        } else {
+                            $newId = DB::table('adm_tran_external_api_parameters')->insertGetId([
+                                'external_api_details_id' => $externalApiDetailsId,
+                                'param_key' => $key,
+                                'param_value' => $value,
+                                'created_by' => Auth::id()
+                            ]);
+                            $processedIds[] = $newId;
+                        }
+                    }
+
+                    $idsToDelete = array_diff($existingIds, $processedIds);
+                    if (!empty($idsToDelete)) {
+                        DB::table('adm_tran_external_api_parameters')
+                            ->whereIn('external_api_parameters_id', $idsToDelete)
+                            ->delete();
+                    }
+                }
+
+                DB::commit();
+
+                return \Response::json([
+                    'status' => true,
+                    'redirect_url' => route('developmentAppList'),
+                    'success' => trans('flash.Updated', ['module' => 'External API']),
+                    'success_details' => trans('flash.UpdatedSuccessfully', ['title' => $external_api_code])
+                ]);
+            } catch (\Exception $e) {
+                DB::rollback();
+                return response()->json([
+                    'error' => true,
+                    'message' => 'Something went wrong!',
+                    'debug' => $e->getMessage()
+                ], 500);
+            }
+        } else {
+            $this->data['row'] = DB::table('adm_tran_external_api_details')
+                ->where('external_api_code', $external_api_code)
+                ->first();
+
+            $this->data['param'] = [];
+
+            if (!empty($this->data['row'])) {
+                $this->data['param'] = DB::table('adm_tran_external_api_parameters')
+                    ->where('external_api_details_id', $this->data['row']->external_api_details_id)
+                    ->get();
+            }
+
+            $formHtml = view(theme_admin . '.app_list.external_api_edit_form', $this->data)->render();
+
+            return \Response::json([
+                'html' => $formHtml,
+                'action' => route('external_api.edit', $external_api_code)
+            ]);
+        }
+    }
+
+
+    public function loadParamRow(Request $request)
+    {
+        $html = view(theme_admin . '.app_list.param')->render();
+        return response()->json(['success' => true, 'html' => $html]);
+    }
+
+    public function delete(Request $request, $external_api_code)
+    {
+        if ($request->ajax()) {
+            DB::beginTransaction();
+
+            try {
+                $details = DB::table('adm_tran_external_api_details')
+                    ->where('external_api_code', $external_api_code)
+                    ->first();
+
+                if ($details) {
+                    DB::table('adm_tran_external_api_parameters')
+                        ->where('external_api_details_id', $details->external_api_details_id)
+                        ->delete();
+
+                    DB::table('adm_tran_external_api_details')
+                        ->where('external_api_code', $external_api_code)
+                        ->delete();
+
+                    DB::commit();
+
+                    return response()->json([
+                        'status' => true,
+                        'success' => trans('flash.Deleted', ['module' => 'External API']),
+                        'success_details' => trans('flash.DeletedSuccessfully', ['title' => $external_api_code])
+                    ]);
+                } else {
+                    return response()->json([
+                        'status' => false,
+                        'message' => 'External API not found.'
+                    ], 404);
+                }
+            } catch (\Exception $e) {
+                DB::rollback();
+
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Error deleting External API.',
+                    'debug' => $e->getMessage()
+                ], 500);
+            }
+        }
+
+        return response()->json([
+            'status' => false,
+            'message' => 'Invalid request type. Only AJAX requests are allowed.'
+        ], 400);
     }
 
 }
