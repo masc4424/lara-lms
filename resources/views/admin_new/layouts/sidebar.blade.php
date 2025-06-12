@@ -646,7 +646,7 @@
       @if(permissionCheck(['live_exam','All Permission']))
       <li class="menu-item {{ Nav::hasSegment('live-exam') }}">
         <a href="{{route('live_exam.today')}}" class="menu-link">
-          <div data-i18n="Live Exam">Live Exam</div>
+          <div data-i18n="Exam Details">Exam Details</div>
         </a>
       </li>
       @endif
