@@ -149,50 +149,63 @@
 							</div>
 
 							<div class="row">
-								<div class="col-sm-6">
-									<div class="form-group mb-3">
-										<label>{{ __('adminstaticword.is_live_streaming_required') }} <span class="text-danger">*</span> </label>
-										<select class="form-control select2" name="is_live_streaming_required" style="width: 100%;">
-											<option value="y" >{{ __('adminstaticword.Yes') }}</option>
-											<option value="n" >{{ __('adminstaticword.No') }}</option>
-										</select>
-									</div>
-								</div>
+									<!-- Offline Proctoring -->
+									<div class="col-sm-6">
+											<div class="form-group mb-3">
+													<label class="form-label fw-bold d-block">Offline Proctoring <span class="text-danger">*</span></label>
+													<div class="btn-group" role="group" aria-label="Offline Proctoring Toggle">
+															<input type="radio" class="btn-check" name="is_live_streaming_required" id="is_live_streaming_required1" value="y" checked>
+															<label class="btn btn-outline-primary btn-sm waves-effect" for="is_live_streaming_required1">{{ __('adminstaticword.Yes') }}</label>
 
-								<div class="col-sm-6">
-									<div class="form-group mb-3">
-										<label>{{ __('adminstaticword.is_photo_verification_required') }} <span class="text-danger">*</span> </label>
-										<select class="form-control select2" name="is_photo_verification_required" style="width: 100%;">
-											<option value="y" >{{ __('adminstaticword.Yes') }}</option>
-											<option value="n" >{{ __('adminstaticword.No') }}</option>
-										</select>
+															<input type="radio" class="btn-check" name="is_live_streaming_required" id="is_live_streaming_required2" value="n">
+															<label class="btn btn-outline-primary btn-sm waves-effect" for="is_live_streaming_required2">{{ __('adminstaticword.No') }}</label>
+													</div>
+											</div>
 									</div>
-								</div>
+
+									<!-- Image Verification -->
+									<div class="col-sm-6">
+											<div class="form-group mb-3">
+													<label class="form-label fw-bold d-block">Image Verification <span class="text-danger">*</span></label>
+													<div class="btn-group" role="group" aria-label="Image Verification Toggle">
+															<input type="radio" class="btn-check" name="is_photo_verification_required" id="is_photo_verification_required1" value="y" checked>
+															<label class="btn btn-outline-primary btn-sm waves-effect" for="is_photo_verification_required1">{{ __('adminstaticword.Yes') }}</label>
+
+															<input type="radio" class="btn-check" name="is_photo_verification_required" id="is_photo_verification_required2" value="n">
+															<label class="btn btn-outline-primary btn-sm waves-effect" for="is_photo_verification_required2">{{ __('adminstaticword.No') }}</label>
+													</div>
+											</div>
+									</div>
 							</div>
+
 
 							<!-- Question Type -->
 							<div class="mb-3">
 									<label class="form-label fw-bold">Question Type:</label>
 									<div class="form-check form-check-inline">
 											<input class="form-check-input" type="radio" name="question_type" id="allType" value="at" checked>
-											<label class="form-check-label" for="allType">All Type</label>
+											<label class="form-check-label" for="allType">Others</label>
 									</div>
 									<div class="form-check form-check-inline">
 											<input class="form-check-input" type="radio" name="question_type" id="subjective" value="s">
 											<label class="form-check-label" for="subjective">Subjective</label>
 									</div>
+									<div class="form-check form-check-inline">
+											<input class="form-check-input" type="radio" name="question_type" id="objective" value="ob">
+											<label class="form-check-label" for="objective">Objective</label>
+									</div>
 							</div>
 
 							<!-- Answer Sheet -->
 							<div class="mb-3">
-									<label class="form-label fw-bold">Answer Sheet:</label>
+									<label class="form-label fw-bold">Answer Type:</label>
 									<div class="form-check form-check-inline">
 											<input class="form-check-input" type="radio" name="answer_sheet" id="uploadOnly" value="onf" checked>
-											<label class="form-check-label" for="uploadOnly">Only Upload</label>
+											<label class="form-check-label" for="uploadOnly">Upload</label>
 									</div>
 									<div class="form-check form-check-inline">
 											<input class="form-check-input" type="radio" name="answer_sheet" id="useEditor" value="ue">
-											<label class="form-check-label" for="useEditor">Use Editor</label>
+											<label class="form-check-label" for="useEditor">Editor/Option</label>
 									</div>
 									<div class="form-check form-check-inline">
 											<input class="form-check-input" type="radio" name="answer_sheet" id="both" value="bo">
@@ -403,6 +416,29 @@ function offlinehideShow()
 	}
 	
 }
+</script>
+<script>
+$(document).ready(function () {
+    function updateAnswerOptions(questionType) {
+        if (questionType === 's') { // Subjective
+            $('#uploadOnly, #useEditor, #both').prop('disabled', false);
+        } else if (questionType === 'ob') { // Objective
+            $('#uploadOnly, #both').prop('disabled', true).prop('checked', false);
+            $('#useEditor').prop('disabled', false).prop('checked', true);
+        } else { // All Type
+            $('#uploadOnly, #useEditor, #both').prop('disabled', false);
+        }
+    }
+
+    // Initial check on page load
+    updateAnswerOptions($('input[name="question_type"]:checked').val());
+
+    // Bind change event
+    $('input[name="question_type"]').on('change', function () {
+        const selectedType = $(this).val();
+        updateAnswerOptions(selectedType);
+    });
+});
 </script>
 <script src='{{asset(theme."assets/page/exam_configuration.js?v=".time())}}'></script>
 @endsection  

@@ -403,7 +403,7 @@ class OnlineExaminationController extends Controller
         $exam_info = ExaminationModel::find($exam_session['examination_id']);
         $exam_config_details =  DB::table('adm_mst_examination_configuration')
                                   ->where('examination_configuration_id', '=', $exam_info->exam_configuration_id)
-                                  ->first(['total_marks', 'question_type']);
+                                  ->first(['total_marks', 'question_type', 'is_live_streaming_required']);
           if($exam_config_details->question_type == 's') {
             return view('front.exam_paper_sectional_non_timed_subjective_ais', compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload','general_instruction','exam_config_details', 'exam_id', 'assign_exam_data_id','examination_name', 'formate_duration'));
           } else {
