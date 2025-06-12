@@ -72,7 +72,11 @@ body {
 			</div>
 		</div>
 		<div class="col-md-3">
-			<div class="my-1">Date : <strong>{{ date('d-m-Y', strtotime($scheduleDetail->start_time)) }}</strong></div>
+			@if(isset($scheduleDetail) && !empty($scheduleDetail->start_time) && strtotime($scheduleDetail->start_time))
+					<div class="my-1">Date : <strong>{{ date('d-m-Y', strtotime($scheduleDetail->start_time)) }}</strong></div>
+			@else
+					<div class="my-1">Exam not scheduled</div>
+			@endif
 			
 			<h6 class="my-1">Full Marks : {{round($examination_info->total_marks)}}</h6>
 		</div>
