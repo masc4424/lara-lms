@@ -269,7 +269,7 @@
             $settings = ClientSettingsValueModel::where('client_id',Auth::user()->client_id)->first();
             if(!empty($settings) && !empty($settings->user_profile_default_image) && App\Helpers\ImageHelper::file_exists_check( 'user_profile_default_image/' . $settings->user_profile_default_image))
             {
-                $img = AWS_PATH_SHOW . '/user_profile_default_image/' . $settings->user_profile_default_image;
+                $img = App\Helpers\ImageHelper::file_get_path( 'user_profile_default_image/' . $settings->user_profile_default_image);
                 $html .= '<img src="'.$img.'" alt="user-avatar" class="d-block '.$external_class.' rounded" id="'.$id.'">';
             }
             else
