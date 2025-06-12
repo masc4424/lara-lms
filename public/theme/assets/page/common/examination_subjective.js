@@ -194,10 +194,23 @@ onlineExam = new function() {
   }
 
   this.formatTime = function(totalSeconds) {
-    var minutes = Math.floor(totalSeconds/60);
+    var hours = Math.floor(totalSeconds / 3600);
+    var minutes = Math.floor((totalSeconds % 3600) / 60);
     var seconds = totalSeconds % 60;
-        seconds = (seconds<10) ? '0'+seconds : seconds;
-    return minutes+'m '+seconds+'s';
+    
+    // Pad with leading zeros
+    seconds = (seconds < 10) ? '0' + seconds : seconds;
+    minutes = (minutes < 10) ? '0' + minutes : minutes;
+    hours = (hours < 10) ? '0' + hours : hours;
+    
+    // Return format based on duration
+    if (hours > 0) {
+      return hours + 'h ' + minutes + 'm ' + seconds + 's';
+    } else if (minutes > 0) {
+      return minutes + 'm ' + seconds + 's';
+    } else {
+      return seconds + 's';
+    }
   }
 
   this.internetCheck = function() {

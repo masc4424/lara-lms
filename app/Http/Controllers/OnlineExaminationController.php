@@ -272,6 +272,11 @@ class OnlineExaminationController extends Controller
     $current_datetime = date('Y-m-d H:i:s');
     $student_id = Auth::user()->id;
     $exam_session = Session::get('exam_session');
+    $examination_name = ExaminationModel::where('examination_id', $exam_session['examination_id'])
+                                   ->value('name');
+    $examination_duration = ExaminationModel::where('examination_id', $exam_session['examination_id'])
+                                ->value('duration');
+    // dd($examination_duration);
     $this->route_exam = $exam_session['route_exam'];
     $custom_param = isset($exam_session['custom_param']) ? $exam_session['custom_param'] : null;
     $exam_type = $exam_session['exam_type'];
@@ -314,6 +319,37 @@ class OnlineExaminationController extends Controller
       'has_manual_submit'             => $exam_session['has_manual_submit'],
       'custom_param'                  => $custom_param
     ];
+    // dd($exam_session);
+    function formatDuration($examination_duration) {
+      $totalSeconds = 0;
+      
+      if (is_numeric($examination_duration)) {
+          // If it's a numeric value, treat it as minutes and convert to seconds
+          $totalSeconds = (int)$examination_duration * 60;
+      } else {
+          // Handle time string formats (HH:MM:SS or MM:SS)
+          $parts = explode(':', $examination_duration);
+          if (count($parts) === 3) {
+              $totalSeconds = $parts[0] * 3600 + $parts[1] * 60 + $parts[2];
+          } elseif (count($parts) === 2) {
+              $totalSeconds = $parts[0] * 60 + $parts[1];
+          }
+      }
+      
+      $hours = floor($totalSeconds / 3600);
+      $minutes = floor(($totalSeconds % 3600) / 60);
+      $seconds = $totalSeconds % 60;
+      
+      if ($hours > 0) {
+          return $hours . 'h ' . $minutes . 'm';
+      } elseif ($minutes > 0) {
+          return $minutes . 'm';
+      } else {
+          return $seconds . 's';
+      }
+    }
+
+    $formate_duration = formatDuration($examination_duration);
     Session::put('exam_session',$exam_session);
     $general_instruction = $exam_session['exam_instruction'];
     $exam_settings = ExaminationModel::where('examination_id',$exam_session['examination_id'])
@@ -369,9 +405,9 @@ class OnlineExaminationController extends Controller
                                   ->where('examination_configuration_id', '=', $exam_info->exam_configuration_id)
                                   ->first(['total_marks', 'question_type']);
           if($exam_config_details->question_type == 's') {
-            return view('front.exam_paper_sectional_non_timed_subjective_ais', compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload','general_instruction','exam_config_details', 'exam_id', 'assign_exam_data_id'));
+            return view('front.exam_paper_sectional_non_timed_subjective_ais', compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload','general_instruction','exam_config_details', 'exam_id', 'assign_exam_data_id','examination_name', 'formate_duration'));
           } else {
-            return view('front.exam_paper_sectional_non_timed_ais', compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload','general_instruction','exam_config_details', 'exam_id', 'assign_exam_data_id'));
+            return view('front.exam_paper_sectional_non_timed_ais', compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload','general_instruction','exam_config_details', 'exam_id', 'assign_exam_data_id', 'examination_name', 'formate_duration'));
           }
       }
       else
@@ -388,7 +424,7 @@ class OnlineExaminationController extends Controller
         }
         $exam_session['duration'] = (int)$duration.':00';
         Session::put('exam_session',$exam_session);
-        return view('front.AIS_exam_paper_sectional_with_timed',compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload','general_instruction', 'exam_id', 'assign_exam_data_id')); 
+        return view('front.AIS_exam_paper_sectional_with_timed',compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload','general_instruction', 'exam_id', 'assign_exam_data_id', 'examination_name', 'formate_duration')); 
       }
     } else {
       $exam_info = ExaminationModel::find($exam_session['examination_id']);
@@ -403,9 +439,9 @@ class OnlineExaminationController extends Controller
                                   ]);
       //dd($exam_config_details);
       if($exam_session['exam_type'] == 'a') {
-        return view('front.assignment_paper_no_section_ais',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload','exam_info','general_instruction', 'exam_config_details','exam_id', 'assign_exam_data_id'));
+        return view('front.assignment_paper_no_section_ais',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload','exam_info','general_instruction', 'exam_config_details','exam_id', 'assign_exam_data_id', 'examination_name', 'formate_duration'));
       } else {
-        return view('front.exam_paper_no_section_ais',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload','exam_info','general_instruction', 'exam_config_details', 'exam_id', 'assign_exam_data_id'));
+        return view('front.exam_paper_no_section_ais',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload','exam_info','general_instruction', 'exam_config_details', 'exam_id', 'assign_exam_data_id', 'examination_name', 'formate_duration'));
       }
     }
   }

@@ -84,8 +84,8 @@
 	<div class="bg-white">
 		<div class="card">
 			<div class="card-header bg-white">
-      <div class="row">
-					<div class="col-md-3">
+        <div class="row g-2 mt-2">
+					<div class="col-md-2">
 						<div class="logo">
 							@php
 							$setting = App\Setting::first();
@@ -95,13 +95,15 @@
 							<!-- </a> -->
 						</div>
 					</div>
-					<div class="col-md-7 mt-2">
+					<div class="col-md-8">
 						<div class="exam-information">
               <div class="row gy-4 gy-sm-1">
                 <div class="col-md-8">
                   <div class="row">
                     <div class="col-md-6 border-end pr-2">
-                      <h5 class="mb-2">{{$exam_session['exam_name']}}</h5>
+                      <h4>{{ $examination_name }}</h4>
+                      <p class="mb-2">{{$exam_session['exam_name']}}</p>
+                      <p class="mb-2">{{ $formate_duration }}</p>
                     </div>
                     <div class="col-md-3 border-end pr-2 pl-2">
                       <h5 class="mb-2">{{(int)$exam_config_details->total_marks}}</h5>
@@ -129,7 +131,7 @@
               </div>
 						</div>
 					</div>
-					<div class="col-md-2 mt-3 mt-md-0 text-md-right text-sm-center">
+					<div class="col-md-2 text-md-right text-sm-center">
 						<div class="student-information">
               <p>
                 <img src="{{ Auth::user()->profile_image_url }}" alt class="circle" />
