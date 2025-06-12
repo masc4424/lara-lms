@@ -570,6 +570,8 @@ use App\Course;
 
         Route::any('/getUniversityProgramByDepartment','AjaxController@getUniversityProgramByDepartment')->name('ajax.getUniversityProgramByDepartment');
 
+        Route::any('/getTermCategoryByProgram_for_assigned_student','AjaxController@getTermCategoryByProgram_for_assigned_student')->name('ajax.getTermCategoryByProgram_for_assigned_student');
+
     
 
 

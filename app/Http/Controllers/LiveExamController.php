@@ -83,6 +83,7 @@ class LiveExamController extends Controller
         }
 
         $costom_condition .= " AND CURDATE() BETWEEN DATE(elps.start_time) AND DATE(elps.end_time) ";
+        $costom_condition .= " AND now() < elps.end_time ";
 
         $this->data['running_exam_list'] = DB::Select("
             SELECT t1.*
@@ -435,6 +436,7 @@ class LiveExamController extends Controller
                     e.duration AS `Duration`,
                     elps.start_time AS `Exam Shedule From`,
                     elps.end_time AS `Exam Shedule End At`,
+                    IF(elps.end_time < NOW(), 'y', 'n') AS `is_exam_schedule_ended`,
                     -- Get the sum of pass_marks and questions per exam (not per student)
                     exam_config.pass_marks as pass_marks,
                     exam_config.total_marks as total_marks,

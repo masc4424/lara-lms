@@ -220,6 +220,10 @@ $(function () {
     }
 });
 
+$(document).on('click', '.not-started', function() {
+	toastr.error("Exam Has been ended cannot assign student into it.");
+});
+
 $(document).on('click', '.student-form-open', function() {
     console.log('Button clicked');
     var title = $(this).data('title'),
@@ -359,7 +363,9 @@ $(document).on('click', '.student-form-open', function() {
   $(document).on('click', '#assign_student_search', function() {
 
     config1.data = {
-      //term_id : $('#term_id').val(),
+      term_id : $('#term_id_for_assigned').val(),
+      university_program_id : $('#university_program_id_for_assigned').val(),
+      program_id : $('#program_id_for_assigned').val(),
       course_id : $('#assign_student_course_id').val(),
       section_id : $('#assign_student_section_id').val(),
       section_id2 : $('#assign_student_section_id2').val(),
@@ -373,7 +379,9 @@ $(document).on('click', '.student-form-open', function() {
   $(document).on('click', '#search', function() {
 
     config2.data = {
-      //term_id : $('#term_id').val(),
+      term_id : $('#term_id').val(),
+      university_program_id : $('#university_program_id').val(),
+      program_id : $('#program_id').val(),
       course_id : $('#course_id').val(),
       section_id : $('#section_id').val(),
       section_id2 : $('#section_id2').val(),

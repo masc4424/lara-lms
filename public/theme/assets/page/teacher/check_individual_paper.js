@@ -17,6 +17,11 @@ $(function () {
         {data: 'apply_answersheet_upload', name: 'apply_answersheet_upload', width: '10%'},
         {data: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
       ],
+        rowCallback: function (row, data, index) {
+            if(data.is_excalate === "y") {
+                $(row).addClass('table-danger');
+            }
+        },
       columnDefs  : [
         {
           targets: 2,
@@ -244,6 +249,17 @@ $(document).on('change', '.escalate-toggle', function(e) {
             checkbox.prop('checked', !checkbox.is(':checked'));
         }
     });
+});
+$(document).on('click', '.escalate-toggle:disabled, .change_photo_verification_status:disabled, .change_live_streaming_status:disabled', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    return false;
+});
+
+$(document).on('change', '.escalate-toggle:disabled, .change_photo_verification_status:disabled, .change_live_streaming_status:disabled', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    return false;
 });
 
     $(document).on('click', '.change-reupload-answersheet-approve-status', function() {

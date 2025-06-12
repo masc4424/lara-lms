@@ -25,8 +25,9 @@
 
 <div class="row">
   <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-4">
-      <h5 class="card-header">Assign Student</h5>
+    <div class="d-flex align-items-md-end align-items-sm-start  justify-content-start flex-md-row flex-column mt-2 mb-4">
+      <a class="btn" href="{{route('exam_setup.assignTeacherExam',$primary_info->examination_id)}}"><i class="ti ti-arrow-left"></i></a>
+      <h5 class="card-header m-lg-2 mb-2">Assign Student</h5>
     </div>
   </div>
 </div>
@@ -185,7 +186,7 @@
                     <a href=""  class="btn btn-outline-primary waves-effect">
                       Clear All
                     </a>
-                    <button type="submit" name="submit" value="save" class="btn btn-secondary waves-effect">Save Question</button>
+                    <button type="submit" name="submit" value="save" class="btn btn-secondary waves-effect">Save</button>
                   </div>
                 </form>
 

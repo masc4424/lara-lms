@@ -111,7 +111,7 @@
 </div>
 </td>
 <td>
-  @if($value->{'Student Answer Sheet Upload'} == 'y' && $value->{'Student Answer Sheet Reupload'} == 'y')
+  @if($value->{'Student Answer Sheet Upload'} == 'n' && $value->{'Student Answer Sheet Reupload'} == 'n' && $value->{'Upload Answer Sheet'} == 'Yes')
       <span class="badge bg-label-success">Allowed</span>
   @else
       <span class="badge bg-label-danger">Not Allowed</span>

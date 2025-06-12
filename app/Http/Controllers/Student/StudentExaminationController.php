@@ -389,13 +389,38 @@ class StudentExaminationController extends Controller
                     $tooltip = '';
                     $status = '';
 
+                    // Get exam student data for PDF processing check
+                    $examStudent = DB::table('adm_tran_assign_exam_student')
+                        ->where('assign_exam_student_id', $row->assign_exam_student_id)
+                        ->first();
+                    
+                    $hasIndividualUploads = DB::table('adm_tran_student_exam_answer_sheet_individual_upload')
+                        ->where('assign_exam_student_id', $row->assign_exam_student_id)
+                        ->exists();
+                    
+                    // Check if PDF conversion is complete
+                    $isPdfReady = ($examStudent->all_question_one_file_upload != null && 
+                                $examStudent->is_upload_one_pdf == 'y' && 
+                                $examStudent->is_answer_sheet_upload == 'y');
+
                     if ($row->is_answer_sheet_upload == 'y' && $is_expired) {
                         $status = 'Completed';
                         $tooltip = 'Answer sheet uploaded and exam period is over';
                     }
                     else if ($row->exam_scheduled_status == 'completed' && $row->is_answer_sheet_upload == 'y') {
-                        $status = 'File Uploaded';
-                        $tooltip = 'Answer sheet uploaded';
+                        // Check if student has requested re-upload
+                        if ($row->is_apply_for_reupload_answersheet == 'y') {
+                            $status = 'Re-upload';
+                            $tooltip = 'Re-upload request has been submitted, Please wait for the invigilator to approve it.';
+                        }
+                        // Check if files are still processing
+                        else if ($hasIndividualUploads && !$isPdfReady) {
+                            $status = 'File Processing';
+                            $tooltip = 'Answer sheet files are being converted to PDF';
+                        } else {
+                            $status = 'File Uploaded';
+                            $tooltip = 'Answer sheet uploaded';
+                        }
                     }
                     else if ($row->exam_scheduled_status == 'completed' && $row->is_answer_sheet_upload == 'n') {
                         $status = 'Submitted';
@@ -422,7 +447,20 @@ class StudentExaminationController extends Controller
                         $tooltip = 'Exam has not yet been started';
                     }
 
-                    return '<span class="badge bg-label-' . ($status == 'Escalated' || $status == 'Expired' ? 'danger' : ($status == 'Upcoming' ? 'info' : ($status == 'Submitted' ? 'warning' : 'success'))) . '" title="' . htmlspecialchars($tooltip) . '">' . $status . '</span>';
+                    // Determine badge color based on status
+                    $badgeColor = 'success'; // default
+                    
+                    if ($status == 'Escalated' || $status == 'Expired') {
+                        $badgeColor = 'danger';
+                    } else if ($status == 'Upcoming') {
+                        $badgeColor = 'info';
+                    } else if ($status == 'Submitted' || $status == 'File Processing' || $status == 'Reupload') {
+                        $badgeColor = 'warning';
+                    } else if ($status == 'Completed' || $status == 'File Uploaded' || $status == 'Attempted' || $status == 'Not Started') {
+                        $badgeColor = 'success';
+                    }
+
+                    return '<span class="badge bg-label-' . $badgeColor . '" title="' . htmlspecialchars($tooltip) . '">' . $status . '</span>';
                 })
                 ->addColumn('action', function($row){
                     $current_time = now();
@@ -478,11 +516,24 @@ class StudentExaminationController extends Controller
                     else if ($row->exam_scheduled_status == 'completed') {
                         // Check if answer sheet is uploaded
                         if($row->is_answer_sheet_upload == 'y') {
+                            // NEW CHECK: Verify if PDF is ready or still in conversion process
+                            $examStudent = DB::table('adm_tran_assign_exam_student')
+                                ->where('assign_exam_student_id', $row->assign_exam_student_id)
+                                ->first();
+                            
+                            $hasIndividualUploads = DB::table('adm_tran_student_exam_answer_sheet_individual_upload')
+                                ->where('assign_exam_student_id', $row->assign_exam_student_id)
+                                ->exists();
+                            
+                            // Check if PDF conversion is complete
+                            $isPdfReady = ($examStudent->all_question_one_file_upload != null && 
+                                        $examStudent->is_answer_sheet_upload == 'y');
+
                             // Answer sheet uploaded - Show dropdown with view options only
                             $action = '<div class="d-flex align-items-center justify-content-center">
                                 <div class="dropdown">
-                                    <button class="btn btn-sm d-flex align-items-center justify-content-center" type="button" data-bs-toggle="dropdown" style="border: none; background: none; padding: 8px; min-width: 30px; height: 30px;">
-                                        <i class="fas fa-ellipsis-v"></i>
+                                    <button class="btn p-0 dropdown-toggle hide-arrow show" type="button" data-bs-toggle="dropdown">
+                                        <i class="ti ti-dots-vertical"></i>
                                     </button>
                                     <ul class="dropdown-menu">';
                             
@@ -492,11 +543,20 @@ class StudentExaminationController extends Controller
                                             <i class="fa fa-id-card-o me-2"></i>View Result
                                         </a></li>';
                             }
+
+                            if ($hasIndividualUploads && !$isPdfReady) {
+                                // Show conversion message instead of answer sheet link
+                                $action .= '<li><a class="dropdown-item show-conversion-toast" href="javascript:void(0)" data-message="Your answer sheet is being processed. Please wait for the conversion to complete.">
+                                                <i class="fas fa-file-alt me-2"></i>View Answer Sheet
+                                            </a></li>';
+                            } else {
+                                // Show normal View Answer Sheet link
+                                $action .= '<li><a class="dropdown-item" href="' . Route("studeanswer_sheet.answersheet_paper", $row->assign_exam_student_id) . '" target="_blank">
+                                                <i class="fas fa-file-alt me-2"></i>View Answer Sheet
+                                            </a></li>';
+                            }
                             
-                            $action .= '<li><a class="dropdown-item" href="' . Route("studeanswer_sheet.answersheet_paper", $row->assign_exam_student_id) . '">
-                                            <i class="fas fa-file-alt me-2"></i>View Answer Sheet
-                                        </a></li>
-                                        <li><a class="dropdown-item" href="' . route('myexams.viewQuestionPaper', [$row->examination_id, 'woa']) . '" target="_blank">
+                            $action .= '<li><a class="dropdown-item" href="' . route('myexams.viewQuestionPaper', [$row->examination_id, 'woa']) . '" target="_blank">
                                             <i class="fas fa-question-circle me-2"></i>View Question Paper
                                         </a></li>';
                             

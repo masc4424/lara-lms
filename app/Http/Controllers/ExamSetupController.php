@@ -761,6 +761,8 @@ class ExamSetupController extends Controller
         'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
         'examination_name_id' => 'required',
+        'question_type' => 'required',
+        'answer_sheet' => 'required',
       ]);
       if($request->has('publish_date') && $request->has('end_date'))
       {
@@ -874,6 +876,8 @@ class ExamSetupController extends Controller
           'attachment_allow_for_subjective_exam' => !empty($request->input('attachment_allow_for_subjective_exam')) ? 'y' : 'n',
           'is_live_streaming_required' => $request->input('is_live_streaming_required', 'y'),
           'is_photo_verification_required' => $request->input('is_photo_verification_required', 'y'),
+          'question_type' => $request->input('question_type', 'at'),
+          'answer_sheet' => $request->input('answer_sheet', 'onf'),
 
     		];
         //Insert exam configuration data and return insert id
@@ -1075,7 +1079,7 @@ class ExamSetupController extends Controller
   {
 
 
-    $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.examination_schedule_id','ec.examination_schedule_details_id','ec.number_of_set','ec.number_of_suffle_set','ec.attachment_allow_for_subjective_exam','ec.is_graded_exam', 'ec.integrated_course_id', 'ec.is_live_streaming_required', 'ec.is_photo_verification_required')->find($examination_id);
+    $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.examination_schedule_id','ec.examination_schedule_details_id','ec.number_of_set','ec.number_of_suffle_set','ec.attachment_allow_for_subjective_exam','ec.is_graded_exam', 'ec.integrated_course_id', 'ec.is_live_streaming_required', 'ec.is_photo_verification_required', 'ec.question_type', 'ec.answer_sheet')->find($examination_id);
 
     $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
 
@@ -1088,6 +1092,8 @@ class ExamSetupController extends Controller
         'question_navigation' => 'required',
         'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
+        'question_type' => 'required',
+        'answer_sheet' => 'required',
       ]);
 
       if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('examination_configuration_id','!=',$this->data['per_info']->examination_configuration_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
@@ -1177,6 +1183,8 @@ class ExamSetupController extends Controller
           'is_graded_exam' => $request->input('is_graded_exam') === 'y' ? 'y' : 'n',
           'is_live_streaming_required' => $request->input('is_live_streaming_required') === 'y' ? 'y' : 'n',
           'is_photo_verification_required' => $request->input('is_photo_verification_required') === 'y' ? 'y' : 'n',
+          'question_type' => $request->input('question_type', 'at'),
+          'answer_sheet' => $request->input('answer_sheet', 'onf'),
         ];
 
         // dd($examConfigurationData);
@@ -2303,6 +2311,28 @@ class ExamSetupController extends Controller
 
     $this->data['course_list'] = ExaminationModel::getExamCourse($examination_id);
 
+    $examSchedule = DB::table('adm_tran_examination_lesson_plan_schedule')
+                  ->where('examination_id', $examination_id)
+                  ->first();
+    // dd($examSchedule);  
+
+    $this->data['is_exam_ended'] = ''; // Default state
+
+    if ($examSchedule) {
+        $currentDateTime = now();
+        
+        if ($examSchedule->end_time) {
+            $examEndDateTime = Carbon::parse($examSchedule->end_time);
+            
+            // If current time is greater than end time, exam is completed
+            if ($currentDateTime->gt($examEndDateTime)) {
+                $this->data['is_exam_ended'] = 'completed';
+            }
+        }
+    }   
+    
+    // dd($this->data['is_exam_ended']);
+
     //dd($this->data['course_list']);
 
 
@@ -2504,6 +2534,12 @@ class ExamSetupController extends Controller
 
     
     $this->data['section_list'] = SectionModel::getClientSection();
+
+    $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
+
+    $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
+
+    $this->data['programs'] = ProgramModel::getClientProgram();
    
     return view(view_admin.'.exam_setup.assign_student_exam',$this->data);
   }
@@ -2673,6 +2709,30 @@ class ExamSetupController extends Controller
               $questions =  $questions->where('ps.section_id_3',$request->input('section_id3'));
           } 
       }
+      else
+      {
+        $questions = $questions->Join('adm_tran_program_student as ps',function($join)
+
+          {
+            $join->on('aes.student_id','ps.user_id')
+            ->where('ps.is_active','y');
+          });
+      }
+
+      if($request->input('term_id'))
+      {
+        $questions = $questions->where('ps.term_id',$request->input('term_id'));
+      }
+
+      if($request->input('program_id'))
+      {
+        $questions = $questions->where('ps.program_id',$request->input('program_id'));
+      }
+      
+      if($request->input('university_program_id'))
+      {
+        $questions = $questions->where('ps.university_program_id',$request->input('university_program_id'));
+      }
       
 
       $questions = $questions->where('adm_tran_examination.examination_id',$examination_id);
@@ -2771,6 +2831,21 @@ class ExamSetupController extends Controller
       $questions = $questions->where('adm_tran_examination.examination_id',$examination_id);
 
       $questions = $questions->where('u.client_id',Auth::User()->client_id);
+
+      if($request->input('term_id'))
+      {
+        $questions = $questions->where('tps.term_id',$request->input('term_id'));
+      }
+
+      if($request->input('program_id'))
+      {
+        $questions = $questions->where('tps.program_id',$request->input('program_id'));
+      }
+      
+      if($request->input('university_program_id'))
+      {
+        $questions = $questions->where('tps.university_program_id',$request->input('university_program_id'));
+      }
 
       if($request->input('course_id'))
       {

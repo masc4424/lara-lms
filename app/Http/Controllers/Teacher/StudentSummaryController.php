@@ -56,6 +56,7 @@ class StudentSummaryController extends Controller
             'adm_tran_examination.examination_id',
             'adm_tran_examination.name',
             'elps.start_time as SCHEDULE',
+            'elps.end_time',
             'adm_tran_examination.result_process_status',
             DB::raw('ec.total_marks as marks'),
             DB::raw('SUM(ec.duration) as duration')
@@ -83,6 +84,7 @@ class StudentSummaryController extends Controller
               'tc_al.paper_checking_status as is_active',
               DB::raw("'-' as ranking"),
               't_s_status.marks as total_marks',
+              't_s_status.end_time',
               'aes.end_at',
               't_s_status.result_process_status',
               'aes.is_excalate',
@@ -113,17 +115,25 @@ class StudentSummaryController extends Controller
           }
           $examinations = $examinations->groupBy('tc_al.assign_exam_student_id');
           if($sort_by) {
-            if($sort_by == 'name_asc') {
-              $examinations = $examinations->orderBy('u.fname', 'ASC');
-            } else if($sort_by == 'name_desc') {
-              $examinations = $examinations->orderBy('u.fname', 'DESC');
-            } else if($sort_by == 'score_asc') {
-              $examinations = $examinations->orderBy('student_marks', 'ASC');
-            } else if($sort_by == 'score_desc') {
-              $examinations = $examinations->orderBy('student_marks', 'DESC');
-            }
+              if($sort_by == 'name_asc') {
+                  $examinations = $examinations->orderBy('u.fname', 'ASC');
+              } else if($sort_by == 'name_desc') {
+                  $examinations = $examinations->orderBy('u.fname', 'DESC');
+              } else if($sort_by == 'score_asc') {
+                  $examinations = $examinations->orderBy('student_marks', 'ASC');
+              } else if($sort_by == 'score_desc') {
+                  $examinations = $examinations->orderBy('student_marks', 'DESC');
+              } else if($sort_by == 'reupload_yes') {
+                  // Fixed: removed extra space in column name
+                  $examinations = $examinations->orderBy('aes.is_apply_for_reupload_answersheet', 'ASC');
+              } else if($sort_by == 'escalated_yes') {
+                  $examinations = $examinations->orderBy('aes.is_excalate', 'ASC');
+              }
           } else {
-            $examinations = $examinations->orderBy('tc_al.paper_checking_status', 'DESC');
+              $examinations = $examinations
+                  ->orderBy('aes.is_apply_for_reupload_answersheet', 'ASC')
+                  ->orderBy('aes.is_excalate', 'ASC')
+                  ->orderBy('tc_al.paper_checking_status', 'DESC');
           }
           $examinations = $examinations->get();
           return DataTables::of($examinations)
@@ -201,21 +211,23 @@ class StudentSummaryController extends Controller
               return $action;
             })
               ->addColumn('action', function($row){
+                $isExamEnded = $row->end_time && now() > $row->end_time;
+                $disabledClass = $isExamEnded ? 'disabled opacity-50' : '';
+                $disabledAttr = $isExamEnded ? 'disabled' : '';
+                    
                 $btn = '<div class="d-inline-block">
                     <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
                         <i class="text-primary ti ti-dots-vertical"></i>
                     </a>
                     <div class="dropdown-menu dropdown-menu-end m-0 pe-4 w-25">';
                 
-                if($row->is_active == 'n')
-                {
-                    if($row->end_at)
-                    {
-                        $btn .= '<a class="dropdown-item ps-2" href="'.route('examination.evaluation_marking',$row->assign_exam_student_id).'">Mark Now</a>';
-                    }
-                    else
-                    {
+                if ($row->is_active == 'n') {
+                    if ($row->is_answer_sheet_upload == 'n' || !$row->end_at) {
+                        // ❌ Disable the button if no answer sheet uploaded or exam not ended
                         $btn .= '<a href="javascript:void(0);" class="dropdown-item ps-2 text-muted disabled">Mark Now</a>';
+                    } else {
+                        // ✅ Enable the button
+                        $btn .= '<a class="dropdown-item ps-2" href="' . route('examination.evaluation_marking', $row->assign_exam_student_id) . '">Mark Now</a>';
                     }
                 }
                 elseif($row->is_active == 'p')
@@ -249,10 +261,11 @@ class StudentSummaryController extends Controller
                   <span class="me-2">Escalate</span>
                   <label class="switch mb-0">
                     <input type="checkbox"
-                           class="switch-input escalate-toggle"
-                           data-student-id="' . $row->assign_exam_student_id . '"
-                           data-student-name="' . $row->name . '"
-                           ' . ($row->is_excalate == 'y' ? 'checked' : '') . '>
+                              class="switch-input escalate-toggle"
+                              data-student-id="' . $row->assign_exam_student_id . '"
+                              data-student-name="' . $row->name . '"
+                              ' . ($row->is_excalate == 'y' ? 'checked' : '') . '
+                              ' . $disabledAttr . '>
                     <span class="switch-toggle-slider">
                       <span class="switch-on"></span>
                       <span class="switch-off"></span>
@@ -265,10 +278,11 @@ class StudentSummaryController extends Controller
                   <span class="me-2">Photo Verification</span>
                   <label class="switch mb-0">
                     <input type="checkbox"
-                           class="switch-input change_photo_verification_status"
-                           data-id="' . $row->assign_exam_student_id . '"
-                           data-action="' . route('teacher.change_photo_verification_status') . '"
-                           ' . ($row->is_photo_verification_required == 'y' ? 'checked' : '') . '>
+                        class="switch-input change_photo_verification_status"
+                        data-id="' . $row->assign_exam_student_id . '"
+                        data-action="' . route('teacher.change_photo_verification_status') . '"
+                        ' . ($row->is_photo_verification_required == 'y' ? 'checked' : '') . '
+                        ' . $disabledAttr . '>
                     <span class="switch-toggle-slider">
                       <span class="switch-on"></span>
                       <span class="switch-off"></span>
@@ -281,10 +295,11 @@ class StudentSummaryController extends Controller
                   <span class="me-2">Live Streaming</span>
                   <label class="switch mb-0">
                     <input type="checkbox"
-                           class="switch-input change_live_streaming_status"
-                           data-id="' . $row->assign_exam_student_id . '"
-                           data-action="' . route('teacher.change_live_streaming_status') . '"
-                           ' . ($row->is_live_streaming_required == 'y' ? 'checked' : '') . '>
+                      class="switch-input change_live_streaming_status"
+                      data-id="' . $row->assign_exam_student_id . '"
+                      data-action="' . route('teacher.change_live_streaming_status') . '"
+                      ' . ($row->is_live_streaming_required == 'y' ? 'checked' : '') . '
+                      ' . $disabledAttr . '>
                     <span class="switch-toggle-slider">
                       <span class="switch-on"></span>
                       <span class="switch-off"></span>

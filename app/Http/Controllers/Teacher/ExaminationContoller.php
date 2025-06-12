@@ -123,6 +123,7 @@ class ExaminationContoller extends Controller
       `adm_tran_examination`.`name`,
       elps.start_time AS schedule,
       elps.examination_lesson_plan_schedule_id,
+      elps.end_time AS schedule_end,
       CASE 
       when t_s_status._status='n' THEN 'n'
       when t_s_status._status='c' THEN 'c'
@@ -132,7 +133,8 @@ class ExaminationContoller extends Controller
       ec.is_live_streaming_required,
       ec.is_photo_verification_required,
       omp.zoom_start_url,
-      et.assign_exam_teacher_id
+      et.assign_exam_teacher_id,
+      IFNULL(escalation_count.count, 0) as escalationRuploadcount
       FROM
           `adm_tran_examination`
       JOIN adm_mst_examination_configuration AS ec
@@ -165,6 +167,18 @@ class ExaminationContoller extends Controller
         ON omp.examination_id = adm_tran_examination.examination_id
         AND omp.assign_exam_teacher_id = et.assign_exam_teacher_id
         AND omp.is_active = 'y'
+
+         LEFT JOIN (
+        SELECT 
+            examination_id,
+            SUM(CASE WHEN is_excalate = 'y' OR is_apply_for_reupload_answersheet = 'y' THEN 1 ELSE 0 END) as count
+        FROM 
+            adm_tran_assign_exam_student 
+        GROUP BY 
+            examination_id
+    ) AS escalation_count
+        ON escalation_count.examination_id = adm_tran_examination.examination_id
+
 
       WHERE adm_tran_examination.exam_type = 'e'
       group by adm_tran_examination.examination_id
@@ -204,59 +218,94 @@ class ExaminationContoller extends Controller
     
     return DataTables::of($examinations)
       ->addIndexColumn()
+      ->addColumn('schedule', function($row){
+          $startTime = \Carbon\Carbon::parse($row->schedule)->format('M d, Y H:i');
+          $endTime = \Carbon\Carbon::parse($row->schedule_end)->format('M d, Y H:i');
+          
+          return '<div class=""><strong>Start:</strong> ' . $startTime . '</div><div class=""><strong>End:</strong> ' . $endTime . '</div>';
+      })
 
       ->addColumn('action', function($row){
-        $btn = '';
-        if($row->is_active == 'n')
-        {
-          if (permissionCheck(['teacher_examinaton_list_resume_button','All Permission'])) {
-
-            $btn = '<a href="'.route('teacher.checkIndividualPaper',['e',$row->examination_id, $row->examination_lesson_plan_schedule_id]).'">
-
-            <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Details</button>
-
-            </a>';
-            if($row->is_live_streaming_required == 'y') {
-              $btn .= '<button type="button" class="btn btn-sm waves-effect waves-light proctoring_exam" id="zoom_exam_proc" data-examination_id="'.$row->examination_id.'" data-assign_teacher_id="'.$row->assign_exam_teacher_id.'" data-url="'.$row->zoom_start_url.'">
-                  <i class="fas fa-video text-primary"></i>
-                </button>';
-            }
-          }
+          $btn = '';
           
-
-        }
-        elseif($row->is_active == 'p')
-        {
-          if (permissionCheck(['teacher_examinaton_list_checknow_button','All Permission'])) {
-
-            $btn .= '<a href="'.route('teacher.checkIndividualPaper',['e',$row->examination_id,$row->examination_lesson_plan_schedule_id]).'">
-
-            <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Details</button>
-
-            </a>';
-            if($row->is_live_streaming_required == 'y') {
-              $btn .= '<button type="button" class="btn btn-sm waves-effect waves-light proctoring_exam" data-examination_id="'.$row->examination_id.'" data-assign_teacher_id="'.$row->assign_exam_teacher_id.'" data-url="'.$row->zoom_start_url.'">
-                  <i class="fas fa-video text-primary"></i>
-                </button>';
-            }
-          }
+          // Get current time
+          $currentTime = now();
           
-        }
-        else
-        {
-          if (permissionCheck(['teacher_examinaton_list_viewresult_button','All Permission'])) {
+          // Parse the schedule start and end times from lesson plan schedule
+          $startTime = \Carbon\Carbon::parse($row->schedule);
+          $endTime = \Carbon\Carbon::parse($row->schedule_end);
+          
+          // Check if current time is within the exam window
+          $isExamActive = $currentTime->between($startTime, $endTime);
 
-            $btn .= '<a href="'.route('teacher.checkIndividualPaper',['e',$row->examination_id,$row->examination_lesson_plan_schedule_id]).'">
-
-            <button type="button" class="btn btn-info btn-sm waves-effect waves-light">View Result</button>
-
-            </a>';
+          if($row->is_active == 'n')
+          {
+              if (permissionCheck(['teacher_examinaton_list_resume_button','All Permission'])) {
+                  $btn = '<a href="'.route('teacher.checkIndividualPaper',['e',$row->examination_id, $row->examination_lesson_plan_schedule_id]).'" class="avatar-initial bg-label-primary rounded right-button">
+                      <i class="ti ti-arrow-narrow-right ti-md"></i>
+                  </a>';
+                  
+                  if($row->is_live_streaming_required == 'y') {
+                      if($isExamActive) {
+                          // Enable button during exam time
+                          $btn .= '<button type="button" class="btn btn-sm waves-effect waves-light proctoring_exam" id="zoom_exam_proc" data-examination_id="'.$row->examination_id.'" data-assign_teacher_id="'.$row->assign_exam_teacher_id.'" data-url="'.$row->zoom_start_url.'">
+                              <i class="fas fa-video text-primary"></i>
+                          </button>';
+                      } else {
+                          // Disable button before start time or after end time
+                          if($currentTime->lt($startTime)) {
+                              $btn .= '<button type="button" class="border-0 btn btn-sm" disabled title="Exam starts at '.$startTime->format('M d, Y H:i').'">
+                                  <i class="fas fa-video text-muted"></i>
+                              </button>';
+                          } else {
+                              $btn .= '<button type="button" class="border-0 btn btn-sm" disabled title="Exam ended at '.$endTime->format('M d, Y H:i').'">
+                                  <i class="fas fa-video text-muted"></i>
+                              </button>';
+                          }
+                      }
+                  }
+              }
           }
-        }
+          elseif($row->is_active == 'p')
+          {
+              if (permissionCheck(['teacher_examinaton_list_checknow_button','All Permission'])) {
+                  $btn .= '<a href="'.route('teacher.checkIndividualPaper',['e',$row->examination_id,$row->examination_lesson_plan_schedule_id]).'" class="avatar-initial bg-label-primary rounded right-button">
+                      <i class="ti ti-arrow-narrow-right ti-md"></i>
+                  </a>';
+                  
+                  if($row->is_live_streaming_required == 'y') {
+                      if($isExamActive) {
+                          // Enable button during exam time
+                          $btn .= '<button type="button" class="btn btn-sm waves-effect waves-light proctoring_exam" data-examination_id="'.$row->examination_id.'" data-assign_teacher_id="'.$row->assign_exam_teacher_id.'" data-url="'.$row->zoom_start_url.'">
+                              <i class="fas fa-video text-primary"></i>
+                          </button>';
+                      } else {
+                          // Disable button before start time or after end time
+                          if($currentTime->lt($startTime)) {
+                              $btn .= '<button type="button" class="btn btn-sm" disabled title="Exam starts at '.$startTime->format('M d, Y H:i').'">
+                                  <i class="fas fa-video text-warning"></i>
+                              </button>';
+                          } else {
+                              $btn .= '<button type="button" class="border-0 btn btn-sm" disabled title="Exam ended at '.$endTime->format('M d, Y H:i').'">
+                                  <i class="fas fa-video text-muted"></i>
+                              </button>';
+                          }
+                      }
+                  }
+              }
+          }
+          else
+          {
+              if (permissionCheck(['teacher_examinaton_list_viewresult_button','All Permission'])) {
+                  $btn .= '<a href="'.route('teacher.checkIndividualPaper',['e',$row->examination_id,$row->examination_lesson_plan_schedule_id]).'">
+                      <button type="button" class="btn btn-info btn-sm waves-effect waves-light">View Result</button>
+                  </a>';
+              }
+          }
           
           return $btn;
       })
-       ->rawColumns(['duration','marks','action'])
+       ->rawColumns(['duration','marks','action','schedule'])
       ->make(true);
     } 
     else 

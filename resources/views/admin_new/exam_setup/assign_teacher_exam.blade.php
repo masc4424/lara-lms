@@ -60,8 +60,9 @@
 
 <div class="row">
   <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-2">
-      <h5 class="card-header">{{__('adminstaticword.Assign')}} {{__('adminstaticword.User')}}</h5>
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center  flex-md-row flex-column mb-2">
+      <a class="btn" href="{{route('exam_setup')}}"><i class="ti ti-arrow-left"></i></a>
+      <h5 class="card-header m-lg-2 mb-2">{{__('adminstaticword.Assign')}} {{__('adminstaticword.User')}}</h5>
     </div>
   </div>
 </div>

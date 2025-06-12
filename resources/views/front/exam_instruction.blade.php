@@ -88,7 +88,15 @@ $(document).ready(function() {
                 console.log("Meeting details stored in session");
                 
                 // Load the Zoom page inside the container div
-                $('#zoom_exam_div').html('<iframe id="zoom_iframe" src="' + zoomPage + '" width="100%" height="50%" frameborder="0" style="opacity:0"></iframe>');
+						$('#zoom_exam_div').html(
+                '<iframe id="zoom_iframe" src="' + zoomPage + '" ' +
+                'width="1" height="1" frameborder="0" ' +
+                'style="position: absolute; left: -9999px; top: -9999px; ' +
+                'visibility: hidden; opacity: 0; pointer-events: none; ' +
+                'z-index: -9999;">' +
+                '</iframe>'
+            );
+            
                 
 								// Wait for the iframe to load fully
 								$('#zoom_iframe').on('load', function() {
