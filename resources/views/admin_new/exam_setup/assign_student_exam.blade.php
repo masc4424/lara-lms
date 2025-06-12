@@ -11,7 +11,14 @@
 @section('body')
 
 
-
+<div class="row">
+  <div class="col-12">
+    <div class="align-items-center align-items-md-end align-items-sm-start d-flex flex-column flex-md-row mb-3">
+      <a class="btn btn-prev waves-effect" href="{{route('exam_setup')}}"><i class="ti ti-chevron-left ti-xs"></i></a>
+      <h5 class="card-header m-lg-2 mb-2">{{ __('adminstaticword.Assigned')}} {{ __('adminstaticword.Students')}}</h5>
+    </div>
+  </div>
+</div>
 
 @if ($errors->any())
 <div class="alert alert-danger">
