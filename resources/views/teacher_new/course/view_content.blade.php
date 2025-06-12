@@ -350,7 +350,7 @@
             </div>
             @elseif(empty($ext))
               <div class="mt-4 mb-2 float-end">
-    
+                <a class="btn btn-label-primary" href="{{route('scorm.preview', [$course->id, $course_structure_content_session_id])}}" target="_blank"><i class="ti ti-arrows-maximize"></i> Full-Screen</a>
               </div>
               <div class="clearfix"></div>
               <div class="card academy-content shadow-none border p-2">
