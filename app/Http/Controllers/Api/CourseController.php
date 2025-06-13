@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\BaseController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\Crypt;
 use Laravel\Passport\Client;
 
 use DB;
@@ -110,7 +111,8 @@ class CourseController extends BaseController
 				}
         $content->media_path = (!empty($content->media_path) && ImageHelper::file_exists_check('course_content/'.$content->media_path)) ? AWS_PATH_SHOW.'/course_content/'.$content->media_path : NULL;
         if($content->code == 'scorm') {
-          $content->media_path = url('scorm/preview/'.$courseId.'/'.$contentId);
+          $encrypted_url = Crypt::encryptString($courseId.'/'.$contentId.'/'.$studentId);
+          $content->media_path = url('scorm/preview/'.$encrypted_url);
         }
 				$this->data = array(
 					'contentName' => $content->media_title,
