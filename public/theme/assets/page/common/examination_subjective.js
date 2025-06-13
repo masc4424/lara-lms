@@ -793,12 +793,13 @@ onlineExam = new function() {
           // url2= data.upload_exam_url;
           // console.log(url2)
           if(data.publish_type == "ba"){
+            var buttonText = data.button_text
               Swal.fire({
                 title: 'Success!',
                 text: data.message, 
                 icon: 'success',
                 showCancelButton: false,
-                confirmButtonText: 'Upload',
+                confirmButtonText: buttonText,
                 allowOutsideClick: false, // Prevent closing by clicking outside
                 allowEscapeKey: false     // Prevent closing with ESC key
               }).then((result) => {

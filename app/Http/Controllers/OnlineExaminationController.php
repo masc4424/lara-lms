@@ -883,11 +883,17 @@ class OnlineExaminationController extends Controller
       $data['redirect_url'] = (Auth::User()->user_type == 's') ? route('myexams.show') : $this->route_exam;
       $data['publish_type'] = "ba";
 
-      if($question_type == 's') {
-          $data['upload_exam_url']= route('answer_sheet.answersheet_view',$assign_exam_student_id);
+      if(Auth::User()->user_type == 'op') {
+          $data['upload_exam_url'] = route('exam_setup');
+          $data['message'] = "Admin!";
+          $data['button_text'] = "Submit";
+      } else if($question_type == 's') {
+          $data['upload_exam_url'] = route('answer_sheet.answersheet_view',$assign_exam_student_id);
           $data['message'] = "Please Upload the Answer sheet.";
+          $data['button_text'] = "Upload";
       } else {
           $data['message'] = "Please come back once result is published by Admin!";
+          $data['button_text'] = "OK";
       }
     }
     // ActivityLog::create_activity_log('update', 'Assign Exam Student',$assign_exam_student_id);                                            
