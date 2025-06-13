@@ -36,9 +36,19 @@
         
       </div>
       <div class="col-md-2">
-        <h6>Duration</h6>
-        <span>{{ number_format($duration , 0)}} mins</span>
-        
+          <h6>Duration</h6>
+          <span>
+              @php
+                  $totalMinutes = $duration;
+                  $hours = floor($totalMinutes / 60);
+                  $minutes = floor($totalMinutes % 60);
+                  $seconds = ($totalMinutes - floor($totalMinutes)) * 60;
+              @endphp
+              
+              @if($hours > 0){{ $hours }}h @endif
+              @if($minutes > 0){{ $minutes }}m @endif
+              @if($seconds > 0){{ number_format($seconds, 0) }}s @endif
+          </span>
       </div>
       <div class="col-md-2">
         <h6>Passing Marks</h6>
