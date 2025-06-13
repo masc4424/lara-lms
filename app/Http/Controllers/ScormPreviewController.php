@@ -216,7 +216,6 @@ public function preview(Request $request, $encrypted)
     $this->data['launch_url'] = $scormItem ? ($scormItem->launch_url ?: 'index_lms.html') : 'index_lms.html';
     $this->data['scorm_version'] = $scormVersion;  
 
-    $this->data['custom_js'] = 'scorm_player.js';
 
     return view('scorm.scorm_preview', $this->data);
 }

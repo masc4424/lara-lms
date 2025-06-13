@@ -665,7 +665,6 @@ class CourseContentController extends Controller
         $this->data['item_id'] = $itemId;
         $this->data['launch_url'] = $scormItem ? ($scormItem->launch_url ? $scormItem->launch_url : 'index_lms.html') : 'index_lms.html';
         $this->data['encrypted_url'] = Crypt::encryptString($id.'/'.$cid.'/'.$userId);
-        $this->data['custom_js'] = 'scorm_player.js';
         
        
         
