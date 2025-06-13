@@ -165,7 +165,7 @@ public function preview(Request $request, $encrypted)
 
     $scormVersion = $scormContent ? ($scormContent->scorm_version ?: '1.2') : '1.2';
 
-    $scormItem = DB::table('adm_tran_scorm_items')->whereNotNull('launch_url')->orderBy('scorm_items_id', 'asc')->first();
+    $scormItem = DB::table('adm_tran_scorm_items')->where('course_content_id', $course_structure_content_session->course_content_id)->whereNotNull('launch_url')->orderBy('scorm_items_id', 'asc')->first();
 
     $itemId = $scormItem ? ($scormItem->item_id ?: 'item_1') : 'item_1';
 
