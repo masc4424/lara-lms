@@ -352,6 +352,7 @@ class StudentExaminationController extends Controller
             }      
             
             $student_exams = StudentExaminationModel::get_student_examination($student_id,$search_param,'e');
+            // dd($student_exams);
 
             return DataTables::of($student_exams)
                 ->addIndexColumn()
@@ -421,6 +422,10 @@ class StudentExaminationController extends Controller
                             $status = 'File Uploaded';
                             $tooltip = 'Answer sheet uploaded';
                         }
+                    }
+                    else if ($row->exam_scheduled_status == 'completed' && $row->is_answer_sheet_upload == 'n' && $is_expired) {
+                        $status = 'Expired';
+                        $tooltip = 'Exam completed but answer sheet not uploaded';
                     }
                     else if ($row->exam_scheduled_status == 'completed' && $row->is_answer_sheet_upload == 'n') {
                         $status = 'Submitted';

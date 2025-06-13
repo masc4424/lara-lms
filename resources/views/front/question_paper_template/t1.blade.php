@@ -47,9 +47,20 @@ body {
 				{{--<div>No. of printed Q/Paper : 2 pgs</div> !--}}
 				{{-- <div>Q/Pattern : Answer Sheet</div> !--}}
 				<div>{{$examination_info->examinamtion_name}}</div>
-				@if($examination_info->duration)
-				<div>Writing Time : {{$examination_info->duration}}</div>
-				@endif
+					@if($examination_info->duration)
+					<div>Writing Time : 
+							@php
+									$totalMinutes = $examination_info->duration;
+									$hours = floor($totalMinutes / 60);
+									$minutes = floor($totalMinutes % 60);
+									$seconds = ($totalMinutes - floor($totalMinutes)) * 60;
+							@endphp
+							
+							@if($hours > 0){{ $hours }}h @endif
+							@if($minutes > 0){{ $minutes }}m @endif
+							@if($seconds > 0){{ number_format($seconds, 0) }}s @endif
+					</div>
+					@endif
 			</div>
 		</div>
 		<div class="col-md-6 mx-auto">
