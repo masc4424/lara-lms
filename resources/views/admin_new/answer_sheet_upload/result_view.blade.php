@@ -193,11 +193,11 @@
     </div>
   </div>
 
-  <div class="card-body border rounded mx-3 d-none" id="individual_image_upload">
+  <div class="card-body border rounded mx-3 mt-2 d-none" id="individual_image_upload">
     <div class="d-flex justify-content-between align-items-center mb-2">
       <div>
-        <div class="text-muted fw-semibold">Upload Answer sheet</div>
-        <small class="text-muted">Time Left to Upload Answer sheet</small>
+        {{--<div class="text-muted fw-semibold">Upload Answer sheet</div>
+        <small class="text-muted">Time Left to Upload Answer sheet</small>!--}}
       </div>
       <div class="text-muted" style="font-size: 14px;">
         <i class="fa fa-clock me-1"></i> <span id="ins_timer">{{$ins_duration}}</span>
