@@ -5,7 +5,7 @@
       <div class="col-md-12 text-center">
         <div class="d-flex justify-content-center flex-wrap">
           @if($exam_session['has_manual_submit'] == 'y' || Auth::User()->user_type != 's')
-            @if($exam_config_details->is_live_streaming_required == 'y')
+            @if($exam_config_details->is_live_streaming_required == 'n')
               <button type="button" class="btn btn-custom-primary btn-question-action-2 mb-2 mr-2" id="leave_exam" data-href="{{ route('myexams.show') }}">
                 <i class="fa fa-sign-out fa-rotate-180 mr-1"></i> {{ __('frontstaticword.LeaveExam') }}
               </button>

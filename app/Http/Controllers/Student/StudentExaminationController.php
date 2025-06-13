@@ -454,7 +454,7 @@ class StudentExaminationController extends Controller
                         $badgeColor = 'danger';
                     } else if ($status == 'Upcoming') {
                         $badgeColor = 'info';
-                    } else if ($status == 'Submitted' || $status == 'File Processing' || $status == 'Reupload') {
+                    } else if ($status == 'Submitted' || $status == 'File Processing' || $status == 'Re-upload') {
                         $badgeColor = 'warning';
                     } else if ($status == 'Completed' || $status == 'File Uploaded' || $status == 'Attempted' || $status == 'Not Started') {
                         $badgeColor = 'success';
