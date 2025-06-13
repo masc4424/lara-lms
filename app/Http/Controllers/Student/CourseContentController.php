@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Student;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Crypt;
 
 use App\Helpers\CourseStructureHelper;
 
@@ -452,6 +453,7 @@ class CourseContentController extends Controller
         $this->data['user_id'] = $userId;
         $this->data['item_id'] = $itemId;
         $this->data['launch_url'] = $scormItem ? ($scormItem->launch_url ?: 'index_lms.html') : 'index_lms.html';
+        $this->data['encrypted_url'] = Crypt::encryptString($id.'/'.$cid.'/'.$userId);
 
         $this->data['custom_js'] = 'scorm_player.js';
         
