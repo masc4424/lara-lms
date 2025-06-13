@@ -19,6 +19,7 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::get('/exam-result/{id}', 'StudentExaminationController@exam_result')->name('myexams.result');
     Route::any('/view-exam-paper/{id}', 'StudentExaminationController@view_exam_paper')->name('myexams.view_exam_paper');
     Route::get('/print-view-exam-paper', 'StudentExaminationController@print_view_exam_paper')->name('myexams.print_view_exam_paper');
+    Route::get('/view-question-paper/{id}/{type}/{question_set?}', 'StudentExaminationController@viewQuestionPaper')->name('myexams.viewQuestionPaper');
     Route::get('/attandance','AttandanceController@attandance')->name('student.attandance');
     Route::any('/getsemesterbyprogram','CourseController@getsemesterbyprogram')->name('student.course.getsemesterbyprogram');
     Route::any('/getcoursebysemester','CourseController@getcoursebysemester')->name('student.course.getcoursebysemester');
@@ -74,7 +75,8 @@ Route::middleware(['is_active', 'auth'])->group(function () {
         Route::any('survey/{assign_exam_student_id}', 'CourseContentController@exit_survey')->name('student.course.exitsurvey');
         Route::get('survey_complete/{assign_exam_student_id}', 'CourseContentController@exit_survey_complete')->name('student.course.exit_survey_complete');
         Route::any('survey-complete/{assign_exam_student_id}', 'CourseContentController@survey')->name('student.course.survey');
-
+        Route::post('/save-scorm-progress', 'CourseContentController@saveScormProgress')->name('student.course.save-scorm-progress');
+        Route::post('/get-scorm-progress', 'CourseContentController@getScormProgress')->name('student.course.get-scorm-progress'); 
       });
 
       Route::any('/survey_exam/{id}','ExitSurveyController@survey_exam')->name('student.course.survey_exam');

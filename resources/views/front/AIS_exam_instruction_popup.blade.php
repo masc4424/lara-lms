@@ -1,5 +1,17 @@
 <table class="table_exam_instruction" cellpadding="10" cellspacing="20">
 	<tr>
+		<td class="instruction-heading" colspan="2">General Instruction :-</td>
+	</tr>
+	<tr>
+		
+		<td colspan="2">
+			 {!! $general_instruction !!} 
+		{{-- 	{{$exam_session->instruction}} !--}}
+		<p class="mt-4">Please Read the Below Instructions also for better experience:</p>
+		</td>
+		
+	</tr>
+	<tr>
 		<td class="instruction-heading">Question Overview :-</td>
 		<td class="instruction-heading">Action Buttons :-</td>
 	</tr>
@@ -46,18 +58,10 @@
 				<tr>
 					<td><button type="button" class="btn btn-custom-primary btn-question-action btn-instruction mb-2 mr-1" style="cursor: default; pointer-events: none;"><i class="fa fa-info-circle"></i></button> Open Popup for examination instruction</td>
 				</tr>
+				<tr>
+					<td><button type="button" class="btn btn-custom-primary btn-question-action btn-calculator mb-2 mr-1" style="cursor: default; pointer-events: none;"><i class="fa fa-calculator mr-1"></i></button> Open Popup for Calculator</td>
+				</tr>
 			</table>
 		</td>
-	</tr>
-	<tr>
-		<td class="instruction-heading" colspan="2">General Instruction :-</td>
-	</tr>
-	<tr>
-		
-		<td colspan="2">
-			 {!! $general_instruction !!} 
-		{{-- 	{{$exam_session->instruction}} !--}}
-		</td>
-		
 	</tr>
 </table>

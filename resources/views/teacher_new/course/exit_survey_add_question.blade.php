@@ -3,7 +3,11 @@
 @section('parent_url', route('teacher.course.index'))
 @section('parent_title', __('adminstaticword.Course'))
 @section('body')
-
+<style type="text/css">
+    html, body {
+  overflow-x: hidden;
+}
+</style>
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
   <span class="alert-icon alert-icon-lg text-success me-2">

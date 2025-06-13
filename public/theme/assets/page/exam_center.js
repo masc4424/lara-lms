@@ -21,9 +21,9 @@ $(function () {
         {data: 'assign_student', name: 'assign_student', width: '10%'},
         {data: 'schedule_exam', name: 'schedule_exam', width: '22%'},
         {data: 'assign_teacher', name: 'assign_teacher', width: '10%'},
-        {data: 'is_proctoring_exam', name: 'is_proctoring_exam', width: '10%'},
+        // {data: 'is_proctoring_exam', name: 'is_proctoring_exam', width: '10%'},
         {data: 'examination_step_complete', name: 'examination_step_complete', width: '10%'},
-        {data: 'off_line_paper_truck', name: 'off_line_paper_truck', width: '13%'},
+        // {data: 'off_line_paper_truck', name: 'off_line_paper_truck', width: '13%'},
         {data: 'action', name: 'action', width: '17%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
@@ -39,24 +39,24 @@ $(function () {
         //     selectAllRender: '<input type="checkbox" class="form-check-input">'
         //   }
         // },
+        // {
+        //   targets: 4,
+        //   render: function (data, type, full, meta) {
+        //     var $status_number = full['is_proctoring_exam'];
+        //     var $status = {
+        //       'y': { title: 'YES', class: ' bg-label-success' },
+        //       'n': { title: 'No', class: ' bg-label-warning' }
+        //     };
+        //     if (typeof $status[$status_number] === 'undefined') {
+        //       return data;
+        //     }
+        //     return (
+        //       '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
+        //     );
+        //   }
+        // },
         {
           targets: 4,
-          render: function (data, type, full, meta) {
-            var $status_number = full['is_proctoring_exam'];
-            var $status = {
-              'y': { title: 'YES', class: ' bg-label-success' },
-              'n': { title: 'No', class: ' bg-label-warning' }
-            };
-            if (typeof $status[$status_number] === 'undefined') {
-              return data;
-            }
-            return (
-              '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
-            );
-          }
-        },
-        {
-          targets: 5,
           render: function (data, type, full, meta) {
             var $status_number = full['examination_step_complete'];
             var $status = {
@@ -73,28 +73,28 @@ $(function () {
           }
         },
 
-        {
-          targets: 6,
-          render: function (data, type, full, meta) {
-            var $status_number = full['off_line_examination_paper_status'];
-            var $status = {
-              'i': { title: 'Incomplete', class: ' bg-label-danger' },
-              'c': { title: 'Completed By Creater', class: ' bg-label-warning' },
-              'rp': { title: 'Under print Varification', class: ' bg-label-info' },
-              'wp': { title: 'Wait for print', class: ' bg-label-info' },
-              'p': { title: 'print complete', class: ' bg-label-success' },
-            };
-            if (typeof $status[$status_number] === 'undefined') {
-              return data;
-            }
-            return (
-              '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
-            );
-          }
-        },
+        // {
+        //   targets: 5,
+        //   render: function (data, type, full, meta) {
+        //     var $status_number = full['off_line_examination_paper_status'];
+        //     var $status = {
+        //       'i': { title: 'Incomplete', class: ' bg-label-danger' },
+        //       'c': { title: 'Completed By Creater', class: ' bg-label-warning' },
+        //       'rp': { title: 'Under print Varification', class: ' bg-label-info' },
+        //       'wp': { title: 'Wait for print', class: ' bg-label-info' },
+        //       'p': { title: 'print complete', class: ' bg-label-success' },
+        //     };
+        //     if (typeof $status[$status_number] === 'undefined') {
+        //       return data;
+        //     }
+        //     return (
+        //       '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
+        //     );
+        //   }
+        // },
 
         { 
-          targets: 7, 
+          targets: 5, 
           orderable:  false
         }
       ],

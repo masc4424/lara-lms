@@ -1616,4 +1616,11 @@ return [
     'is_apply_for_reupload_answersheet' => 'Reupload Answersheet',
     'ApplyReanswersheetUpload' => 'Apply for Re-answersheet Upload',
     'ApproveReanswersheetUpload' => 'Re-answersheet Upload Approve',
+    'APIDomainName' => 'API Domain Name',
+    'APIEndpoint' => 'API Endpoint',
+    'APIParamKey' => 'API Param Key',
+    'APIParamValue' => 'API Param Value',
+    'APIHeaders' => 'API Header',
+    'GPS' => 'GPS',
+    'GPSforattendance' => 'GPS for Attendance',
 ];

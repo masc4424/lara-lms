@@ -1,0 +1,29 @@
+name: testguard
+
+# Trigger deployment only on push to master branch
+on:
+  push:
+    branches:
+       sj_proctoringExam_20250524
+
+
+jobs:
+  deploy:
+    name: Deploy to EC2 on lms-arivoo-11-07-24 branch push
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout the files
+        uses: actions/checkout@v4
+
+      - name: Verify VPN Connection
+        run: ip a  # List network interfaces to verify VPN is connected
+
+      - name: Deploy to EC2
+        uses: easingthemes/ssh-deploy@main
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY_NEW }}
+          REMOTE_HOST: ${{ secrets.EC2_HOST_NEW }}
+          REMOTE_USER: ${{ secrets.EC2_USERNAME_NEW }}
+          TARGET: ${{ secrets.TARGET_DIR_TESTGUARD }}
+

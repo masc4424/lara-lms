@@ -46,6 +46,8 @@ class ExaminationMarkingController extends Controller
           'e.result_process_status',
           'ec.total_marks',
           'aes.assign_exam_student_id',
+          'aes.is_upload_one_pdf',
+          'aes.is_process_image_to_pdf',
           'e.question_paper_uploaded_file',
           'aes.all_question_one_file_upload',
           'aes.annoted_file',
@@ -543,16 +545,20 @@ class ExaminationMarkingController extends Controller
           ActivityLog::create_activity_log('create', 'Tab2 Details', $insertId); 
         }
       }        
-      
+      $exam_marking_back_url = Session::get('exam_marking_back_url');
       if($request->ajax()) 
       {
         $data['success'] = 1;
         $data['message'] = 'Marks Updated Successfully';
+        $data['redirect_url'] = $exam_marking_back_url;
       }
       else
       {
         Session::flash('success',trans('flash.Done',['module'=>__('adminstaticword.Evaluation')]));
         Session::flash('success_details',trans('flash.CompletedSuccessfully',['title'=> __('adminstaticword.Evaluation')]));
+        if($exam_marking_back_url) {
+          return redirect($exam_marking_back_url);
+        }
         return redirect()->route('examination.evaluation_marking',$assign_exam_student_id);
       }
       return Response::json($data);

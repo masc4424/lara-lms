@@ -111,58 +111,47 @@ class ReportsContoller extends Controller
 
         $this->data['running_exam_list'] = DB::Select("
 
-
         SELECT t1.*
         ,COUNT(es.student_id) as total_student
         ,SUM(IF(es.start_time,1,0)) as attendent_student
         ,SUM(IF(es.end_at,1,0)) as submite_student
+        ,SUM(IF(es.all_question_one_file_upload IS NOT NULL AND es.all_question_one_file_upload != '' AND es.all_question_one_file_upload != 0, 1, 0)) as files_uploaded
         FROM
         (   
-
-        SELECT
-        c.examination_id,
-        en.name AS exam_type,
-        
-        elps.start_time,
-        elps.end_time as end_at,
-        case
-
-        when NOW() BETWEEN elps.start_time AND elps.end_time then 'Running'
-
-        -- when CURDATE() BETWEEN  DATE_FORMAT(elps.start_time, '%Y-%m-%d') AND  DATE_FORMAT(elps.end_time, '%Y-%m-%d') then 'today'
-
-        when now() <= elps.start_time then 'Upcoming'
-
-        when now() >= elps.end_time then 'Completed'
-
-        
-        else 'no'
-        end as status,
-        c.name,
-        if(ec.schedule_type='nt','No timer',if(ec.schedule_type='npt' ,'No Pause Time','Pause Time')) as schedule_type,
-        if(ec.exam_template_type='ns','Non-Sectional',if(ec.exam_template_type='st' ,'Sectional With Time','Sectional with out time')) as exam_template_type,
-        ec.duration,
-        sum(cd.pass_marks) as pass_marks,
-        sum(cd.total_marks) as total_marks,
-        sum(cd.max_attempt_question) as max_attempt_question,
-        sum(cd.total_number_question) as total_number_question 
-        FROM
-        adm_tran_examination AS c
-        JOIN adm_mst_examination_name AS en ON en.examination_name_id = c.examination_name_id
-        JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id = c.exam_configuration_id
-        JOIN adm_mst_examination_configuration_details as cd on cd.examination_configuration_id = ec.examination_configuration_id
-        JOIN adm_tran_examination_lesson_plan_schedule as elps on elps.examination_id = c.examination_id
-        left JOIN courses as c1 on c1.id = cd.course_id
-        LEFT JOIN adm_mst_program as p on p.program_id = c1.program_id
-        WHERE c.exam_type = 'e' AND c.client_id = ".Auth::User()->client_id." ".$costom_condition." AND elps.start_time IS NOT NULL
-        GROUP BY
-        c.examination_id
-
+            SELECT
+            c.examination_id,
+            en.name AS exam_type,
+            elps.start_time,
+            elps.end_time as end_at,
+            case
+                when NOW() BETWEEN elps.start_time AND elps.end_time then 'Running'
+                when now() <= elps.start_time then 'Upcoming'
+                when now() >= elps.end_time then 'Completed'
+                else 'no'
+            end as status,
+            c.name,
+            if(ec.schedule_type='nt','No timer',if(ec.schedule_type='npt' ,'No Pause Time','Pause Time')) as schedule_type,
+            if(ec.exam_template_type='ns','Non-Sectional',if(ec.exam_template_type='st' ,'Sectional With Time','Sectional with out time')) as exam_template_type,
+            ec.duration,
+            sum(cd.pass_marks) as pass_marks,
+            sum(cd.total_marks) as total_marks,
+            sum(cd.max_attempt_question) as max_attempt_question,
+            sum(cd.total_number_question) as total_number_question 
+            FROM
+            adm_tran_examination AS c
+            JOIN adm_mst_examination_name AS en ON en.examination_name_id = c.examination_name_id
+            JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id = c.exam_configuration_id
+            JOIN adm_mst_examination_configuration_details as cd on cd.examination_configuration_id = ec.examination_configuration_id
+            JOIN adm_tran_examination_lesson_plan_schedule as elps on elps.examination_id = c.examination_id
+            left JOIN courses as c1 on c1.id = cd.course_id
+            LEFT JOIN adm_mst_program as p on p.program_id = c1.program_id
+            WHERE c.exam_type = 'e' AND c.client_id = ".Auth::User()->client_id." ".$costom_condition." AND elps.start_time IS NOT NULL
+            GROUP BY
+            c.examination_id
         ) as t1
 
         LEFT JOIN (select aes.* from adm_tran_assign_exam_student as aes join users as u on u.id = aes.student_id and u.user_type='s') as es on es.examination_id = t1.examination_id
         GROUP by t1.examination_id
-
 
         ");
 
@@ -1944,68 +1933,146 @@ ON
     
   }
 
-  public function attendence_exam(Request $request, $examination_id)
-  {
-    $this->data['title'] = "Student Attendance Log";
-    $this->data['examination_id'] = $examination_id;
+//   public function attendence_exam(Request $request, $examination_id)
+//   {
+//     $this->data['title'] = "Student Attendance Log";
+//     $this->data['examination_id'] = $examination_id;
 
-    $costom_condition = '';
+//     $costom_condition = '';
 
-    if ($request->input('mobile')) {
-    $costom_condition .= " AND u.mobile LIKE '%" . $request->input('mobile') . "%'";
-    }
+//     if ($request->input('mobile')) {
+//     $costom_condition .= " AND u.mobile LIKE '%" . $request->input('mobile') . "%'";
+//     }
 
-    if ($request->input('name')) {
-    $costom_condition .= " AND u.full_name LIKE '%" . $request->input('name') . "%'";
-    }
+//     if ($request->input('name')) {
+//     $costom_condition .= " AND u.full_name LIKE '%" . $request->input('name') . "%'";
+//     }
 
-    if ($request->input('status')) {
-    $costom_condition .= " AND (
-        CASE
-            WHEN NOW() BETWEEN elps.start_time AND elps.end_time THEN 
-                IF(es.start_time, IF(es.end_at, 'c', 'on_going'), 'na')
-            WHEN elps.end_time < NOW() THEN
-                IF(es.start_time, IF(es.end_at, 'c', 'In_com'), 'a')
-            ELSE 'N_start'
-        END
-    ) = '" . $request->input('status') . "'";
-    }
+//     if ($request->input('status')) {
+//     $costom_condition .= " AND (
+//         CASE
+//             WHEN NOW() BETWEEN elps.start_time AND elps.end_time THEN 
+//                 IF(es.start_time, IF(es.end_at, 'c', 'on_going'), 'na')
+//             WHEN elps.end_time < NOW() THEN
+//                 IF(es.start_time, IF(es.end_at, 'c', 'In_com'), 'a')
+//             ELSE 'N_start'
+//         END
+//     ) = '" . $request->input('status') . "'";
+//     }
 
-    $this->data['running_exam_list'] = DB::Select("
+//     $this->data['running_exam_list'] = DB::Select("
     
-    SELECT
-        s.system_generte_id,
-        es.start_time,
-        es.end_at,
-        CASE
-            WHEN NOW() BETWEEN elps.start_time AND elps.end_time THEN 
-                IF(es.start_time, IF(es.end_at, 'c', 'on_going'), 'na')
-            WHEN elps.end_time < NOW() THEN
-                IF(es.start_time, IF(es.end_at, 'c', 'In_com'), 'a')
-            ELSE 'N_start'
-        END AS exam_status,
-        u.*
-    FROM
-        adm_tran_assign_exam_student AS es
-    JOIN adm_tran_examination AS e 
-        ON e.examination_id = es.examination_id
-    INNER JOIN adm_tran_examination_lesson_plan_schedule AS elps 
-        ON (
-            elps.examination_id = es.examination_id 
-            OR elps.course_structure_content_session_id = es.course_structure_content_session_id 
-            OR elps.routine_lesson_plan_session_id = es.routine_lesson_plan_session_id
-            OR elps.course_survey_header_id = es.course_survey_header_id
-        )
-    JOIN users AS u 
-        ON es.student_id = u.id AND u.user_type = 's'
-    JOIN adm_student AS s 
-        ON u.id = s.user_id      
-    WHERE
-        es.examination_id = " . $examination_id . " " . $costom_condition
-    );
+//     SELECT
+//         s.system_generte_id,
+//         es.start_time,
+//         es.end_at,
+//         CASE
+//             WHEN NOW() BETWEEN elps.start_time AND elps.end_time THEN 
+//                 IF(es.start_time, IF(es.end_at, 'c', 'on_going'), 'na')
+//             WHEN elps.end_time < NOW() THEN
+//                 IF(es.start_time, IF(es.end_at, 'c', 'In_com'), 'a')
+//             ELSE 'N_start'
+//         END AS exam_status,
+//         u.*
+//     FROM
+//         adm_tran_assign_exam_student AS es
+//     JOIN adm_tran_examination AS e 
+//         ON e.examination_id = es.examination_id
+//     INNER JOIN adm_tran_examination_lesson_plan_schedule AS elps 
+//         ON (
+//             elps.examination_id = es.examination_id 
+//             OR elps.course_structure_content_session_id = es.course_structure_content_session_id 
+//             OR elps.routine_lesson_plan_session_id = es.routine_lesson_plan_session_id
+//             OR elps.course_survey_header_id = es.course_survey_header_id
+//         )
+//     JOIN users AS u 
+//         ON es.student_id = u.id AND u.user_type = 's'
+//     JOIN adm_student AS s 
+//         ON u.id = s.user_id      
+//     WHERE
+//         es.examination_id = " . $examination_id . " " . $costom_condition
+//     );
 
-    return view(view_admin . '.reports.attendence_exam', $this->data);
-  }
+//     return view(view_admin . '.reports.attendence_exam', $this->data);
+//   }
+
+    public function attendence_exam(Request $request, $examination_id)
+    {
+        $this->data['title'] = "Student Attendance Log";
+        $this->data['examination_id'] = $examination_id;
+
+        $custom_condition = '';
+
+        // Mobile filter
+        if ($request->input('mobile')) {
+            $mobile = $request->input('mobile');
+            $custom_condition .= " AND u.mobile LIKE '%" . $mobile . "%'";
+        }
+
+        // Name filter
+        if ($request->input('name')) {
+            $name = $request->input('name');
+            $custom_condition .= " AND u.full_name LIKE '%" . $name . "%'";
+        }
+
+        // Status filter
+        if ($request->input('status')) {
+            $status = $request->input('status');
+            if ($status == 'a') {
+                $custom_condition .= " AND aes.start_time IS NULL";
+            } elseif ($status == 'c') {
+                $custom_condition .= " AND aes.start_time IS NOT NULL";
+            }
+        }
+
+        $this->data['running_exam_list'] = DB::select("
+            SELECT DISTINCT
+                e.name AS `Exam Name`,
+                up.name AS program,
+                p.name AS semester,
+                u.full_name AS `Student Name`,
+                u.email AS `Email`,
+                u.identification_number AS `Student ID`,
+                IF(aes.all_question_one_file_upload,'Yes','No') AS `Upload Answer Sheet`,
+                IF(aes.start_time,'Present','Absent') AS `Attemp Exam`,
+                aes.start_time AS `Student Start`,
+                aes.end_at AS `Student End Time`,
+                GROUP_CONCAT(DISTINCT u_.full_name SEPARATOR ', ') AS `Invigilator Name`,
+                GROUP_CONCAT(DISTINCT u_.email SEPARATOR ', ') AS `Invigilator Email`,
+                e.duration AS `Duration`,
+                elps.start_time AS `Exam Shedule From`,
+                elps.end_time AS `Exam Shedule End At`
+            FROM
+                `adm_tran_assign_exam_student` AS aes
+            JOIN adm_tran_examination AS e
+                ON e.examination_id = aes.examination_id
+            JOIN users AS u
+                ON u.id = aes.student_id AND u.user_type = 's'
+            JOIN adm_tran_program_student AS ps
+                ON ps.user_id = aes.student_id AND ps.is_active = 'y'
+            JOIN adm_mst_university_program AS up
+                ON up.university_program_id = ps.university_program_id
+            JOIN adm_mst_program AS p
+                ON p.program_id = ps.program_id
+            JOIN adm_tran_examination_lesson_plan_schedule AS elps
+                ON elps.examination_id = aes.examination_id
+            LEFT JOIN adm_tran_assign_exam_teacher AS aet 
+                ON aet.examination_id = aes.examination_id 
+            LEFT JOIN users AS u_ 
+                ON u_.id = aet.teacher_id
+            WHERE
+                aes.examination_id = ? " . $custom_condition . "
+            GROUP BY
+                aes.student_id, aes.examination_id, e.name, up.name, p.name, 
+                u.full_name, u.email, u.identification_number, 
+                aes.all_question_one_file_upload, aes.start_time, aes.end_at,
+                e.duration, elps.start_time, elps.end_time
+            ORDER BY
+                u.full_name ASC
+        ", [$examination_id]);
+
+        return view(view_admin . '.reports.attendence_exam', $this->data);
+    }
 
 
   public function marks_exam(Request $request,$examination_id)
@@ -2411,7 +2478,7 @@ ON
     $this->data['course_list'] = Course::getClientCourse();
     $this->data['term_list'] = Terms::getClientTerms();
     
-
+    //dd($this->data['running_exam_list']);
     return view(view_admin.'.reports.todays_course', $this->data);
   }
 
@@ -2685,11 +2752,12 @@ ON
     return view(view_admin.'.reports.attendence_course', $this->data);
   }
 
-  public function attendence_routine_course_back(Request $request,$routine_id)
+  public function attendence_routine_course_back(Request $request,$routine_id, $section_id = null)
   {
 
 
-    $this->data['per_info']=$per_info = RoutineModel::join('courses as c','c.id','adm_tran_routine.course_id')->select('c.*','adm_tran_routine.date','routine_id')->find($routine_id);
+    $this->data['per_info']=$per_info = RoutineModel::join('courses as c','c.id','adm_tran_routine.course_id')
+    ->select('c.*','adm_tran_routine.date','routine_id')->find($routine_id);
 
 
     $this->data['title'] = $per_info->date." Attendence of ".$per_info->title;
@@ -2714,11 +2782,12 @@ ON
   }
 
 
-  public function attendence_routine_course(Request $request,$routine_id)
+  public function attendence_routine_course(Request $request,$routine_id, $section_id = null)
   {
 
 
-    $this->data['per_info']=$per_info = RoutineModel::join('courses as c','c.id','adm_tran_routine.course_id')->select('c.*','adm_tran_routine.date','routine_id')->find($routine_id);
+    $this->data['per_info']=$per_info = RoutineModel::join('courses as c','c.id','adm_tran_routine.course_id')
+    ->select('c.*','adm_tran_routine.date','routine_id')->find($routine_id);
 
 
     $this->data['title'] = $per_info->date." Attendence of ".$per_info->title;
@@ -2743,6 +2812,11 @@ ON
         {
             $costom_condition .= " AND u.email like '%".$request->input('email')."%'";
 
+        }
+
+        if($section_id != null){
+            //$costom_condition .= " AND cs.section_id like '%".$request->input('email')."%'";
+            $costom_condition .= ' AND cs.section_id = '.$section_id;
         }
 
         $this->data['running_exam_list'] = DB::Select("
