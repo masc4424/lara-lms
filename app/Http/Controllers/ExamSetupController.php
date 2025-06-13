@@ -3270,7 +3270,15 @@ class ExamSetupController extends Controller
 
       //$questions = $questions->select('users.id','users.fname','users.lname','users.email');
 
+      if($request->input('account_id'))
+      {
+        $questions = $questions->where('users.academic_struct_id',$request->input('account_id'));
+      }
 
+      if($request->input('role_id'))
+      {
+        $questions = $questions->where('users.role',$request->input('role_id'));
+      }
 
       $programs = $questions->selectRaw("users.id as user_id,concat(users.fname,' ',if(users.mname,users.mname,' '),' ',users.lname) as name,users.email")->get();
 
