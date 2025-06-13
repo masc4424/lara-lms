@@ -22,6 +22,7 @@ class ResultFormateMarksDivisionController extends Controller
 																					 ->where('adm_mst_result_formate_marks_divition.client_id', '=' , Auth::User()->client_id)
 																					 ->where('adm_mst_result_formate_marks_divition.result_formate_header_id', '=' , $hid)
                                            ->whereNull('adm_mst_result_formate_marks_divition.course_id')
+																					 ->groupBy('marks_from', 'marks_to', 'name', 'client_id')
                                            ->orderBy('adm_mst_result_formate_marks_divition.marks_to','desc')
 																					 ->select('adm_mst_result_formate_marks_divition.*','rfh.name as title')
                                            ->get();
