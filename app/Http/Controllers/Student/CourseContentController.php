@@ -364,7 +364,7 @@ class CourseContentController extends Controller
     $course_structure_content_session = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
     ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
     ->where('course_structure_content_session_id', '=' ,$cid)
-    ->first(['course_structure_content_session_id','course_structure_id','media_title','media_content','media_path','code']);
+    ->first(['course_structure_content_session_id','course_structure_id','adm_tran_course_content.course_content_id','media_title','media_content','media_path','code']);
     
     if(($course_structure_content_session->code=='quiz' || $course_structure_content_session->code=='assignment') && !getexaminationStateForStudent($course_structure_content_session->media_content,Auth::User()->id, $course_structure_content_session_id)) {
       return redirect()->route('admin.index')->withErrors(trans('flash.NoPermission'));
@@ -393,6 +393,12 @@ class CourseContentController extends Controller
     $this->data['structure_hierarchy'] = CourseStructureHelper::get_structure_tree($id, $structures->toArray(), array(), $contents->toArray(), $structure_hierarchy, $cid, 's');
     $navigation_contents = CourseStructureContentSessionModel::getCourseContentsByParentChildStructure('s', $id, $section_id);
     $this->data['content_navigation'] = CourseStructureHelper::get_content_navigation($id, $navigation_contents, $cid, 's');
+    $scormContent = DB::table('adm_tran_course_content')
+              ->where('course_content_id', $course_structure_content_session->course_content_id)
+              ->first();
+
+    $scormVersion = $scormContent ? ($scormContent->scorm_version ?: '1.2') : '1.2';
+    $this->data['scorm_version'] = $scormVersion; 
      if($course_structure_content_session->code == 'scorm') {
         $scormItem = DB::table('adm_tran_scorm_items')
             ->whereNotNull('launch_url')

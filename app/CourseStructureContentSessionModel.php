@@ -99,6 +99,7 @@ class CourseStructureContentSessionModel extends Model
                 'cscs.course_structure_id',
                 'cc.media_title',
                 'cc.media_content',
+                'cscs.course_content_id',
                 'cc.media_path',
                 'mt.code',
                 'mt.icon',

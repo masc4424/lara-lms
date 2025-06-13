@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use App\Helpers\CourseStructureHelper;
+use Illuminate\Support\Facades\Crypt;
 use Validator;
 use Auth;
 use DB;
@@ -596,7 +597,13 @@ class CourseContentController extends Controller
     
     $this->data['structure_hierarchy'] = CourseStructureHelper::get_structure_tree($id, $structures->toArray(), array(), $contents, $structure_hierarchy, $cid, 'op');    
     $this->data['content_navigation'] = CourseStructureHelper::get_content_navigation($id, $navigation_contents, $cid, 'op');
-     if($course_structure_content_session->code == 'scorm') {
+    $scormContent = DB::table('adm_tran_course_content')
+              ->where('course_content_id', $course_structure_content_session->course_content_id)
+              ->first();
+
+    $scormVersion = $scormContent ? ($scormContent->scorm_version ?: '1.2') : '1.2';
+    $this->data['scorm_version'] = $scormVersion; 
+    if($course_structure_content_session->code == 'scorm') {
         $scormItem = DB::table('adm_tran_scorm_items')
             // ->where('course_content_id', $cid) // Make sure this matches your database structure
             ->whereNotNull('launch_url')
@@ -657,7 +664,7 @@ class CourseContentController extends Controller
         $this->data['user_id'] = $userId;
         $this->data['item_id'] = $itemId;
         $this->data['launch_url'] = $scormItem ? ($scormItem->launch_url ?: 'index_lms.html') : 'index_lms.html';
-
+        $this->data['encrypted_url'] = Crypt::encryptString($id.'/'.$cid.'/'.$userId);
         $this->data['custom_js'] = 'scorm_player.js';
         
        
