@@ -605,7 +605,7 @@ class CourseContentController extends Controller
     $this->data['scorm_version'] = $scormVersion; 
     if($course_structure_content_session->code == 'scorm') {
         $scormItem = DB::table('adm_tran_scorm_items')
-            // ->where('course_content_id', $cid) // Make sure this matches your database structure
+            ->where('course_content_id', $course_structure_content_session->course_content_id) // Make sure this matches your database structure
             ->whereNotNull('launch_url')
             ->orderBy('scorm_items_id', 'asc')
             ->first();
@@ -658,14 +658,13 @@ class CourseContentController extends Controller
                 ->where('user_id', $userId)
                 ->first();
         }
-
+        //dd($scormItem);
         $this->data['scorm_tracking'] = $scormTracking ? (array) $scormTracking : null;
         $this->data['scorm_item'] = $scormItem ? (array) $scormItem : null;
         $this->data['user_id'] = $userId;
         $this->data['item_id'] = $itemId;
-        $this->data['launch_url'] = $scormItem ? ($scormItem->launch_url ?: 'index_lms.html') : 'index_lms.html';
+        $this->data['launch_url'] = $scormItem ? ($scormItem->launch_url ? $scormItem->launch_url : 'index_lms.html') : 'index_lms.html';
         $this->data['encrypted_url'] = Crypt::encryptString($id.'/'.$cid.'/'.$userId);
-        $this->data['custom_js'] = 'scorm_player.js';
         
        
         
