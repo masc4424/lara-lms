@@ -5,10 +5,12 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use App\Helpers\CourseStructureHelper;
+use Illuminate\Support\Facades\Crypt;
 use Validator;
 use Auth;
 use DB;
 use Session;
+use App\User;
 use App\Course;
 use App\CourseTemplateModel;
 use App\CourseStructureContentSessionModel;
@@ -131,66 +133,39 @@ class ScormPreviewController extends Controller
 //     return view('scorm.scorm_preview', $this->data);
 
 //   }
-public function preview(Request $request, $id, $cid)
+public function preview(Request $request, $encrypted)
 { 
-    if(!(Gate::check('All Permission') || Gate::check('course.structure')))
-    {
-        return redirect()->back()->withErrors(trans('flash.NoPermission'));
-    }
+    $decrypted = Crypt::decryptString($encrypted);
+    [$id, $cid, $userId] = explode('/', $decrypted);
 
-    $userId = Auth::user()->id;
-    $clientId = Auth::user()->client_id;
+    $user = User::find($userId);
+
+
+
+
+    // dd($decrypted);
+    // $plainString = '2/102/2204';
+    // $encrypted = Crypt::encryptString($plainString);
+    
+    $clientId = $user->client_id;
 
     $this->data['course_structure_content_session_id'] = $cid;
     $course_structure_content_session_id = $cid;
-
     $course = Course::where('id', $id)->where('client_id', $clientId)->firstOrFail();    
-    $parentChildAccountwithnull = CommonModel::parentChildAccountStructureWithNull(Auth::User()->last_login_auth_struct);
-    $sections_list = SectionModel::courseSection($id,null,$parentChildAccountwithnull);
-
-    $section_ids = [];
-    if(count($sections_list)>0 && $course->contain_seperation == 'n') {
-        foreach($sections_list as $each_section) {
-            $section_ids[] = $each_section->section_id;
-        }
-    }
-
-    $course_structure_content_session = CourseStructureContentSessionModel::getCourseContentBySections('op', $id, $cid, $section_ids);
-    if(!$course_structure_content_session) {
-        return redirect()->route('admin.index')->withErrors(trans('flash.NoPermission'));
-    }
-
-    $section_id = $course_structure_content_session->section_id;
-    $results = CourseStructureModel::getAllStructuresByLastNode($course_structure_content_session->course_structure_id);
-    $structure_hierarchy = array_map(function ($row) {
-        return $row->course_structure_id;
-    }, $results);    
-
+    $course_structure_content_session = CourseStructureContentSessionModel::join('adm_tran_course_content as cc','cc.course_content_id','adm_tran_course_structure_content_session.course_content_id')
+                                                                          ->where('adm_tran_course_structure_content_session.course_structure_content_session_id',$cid)
+                                                                          ->first();
     $this->data['row'] = $course;
     $this->data['title'] = __('adminstaticword.Contents');
     $this->data['course'] = $course;
     $this->data['course_structure_content_session'] = $course_structure_content_session;
-
-    $structures = CourseStructureModel::getCourseStructures('op', $id, $section_id);
-
-    $navigation_contents = CourseStructureContentSessionModel::getCourseContentsByParentChildStructure('op', $id, $section_id);
-    $contents = array_map(function ($item) {
-        return (array) $item;
-    }, $navigation_contents);
-    
-    $this->data['structure_hierarchy'] = CourseStructureHelper::get_structure_tree($id, $structures->toArray(), array(), $contents, $structure_hierarchy, $cid, 'op');    
-    $this->data['content_navigation'] = CourseStructureHelper::get_content_navigation($id, $navigation_contents, $cid, 'op');
-
     $scormContent = DB::table('adm_tran_course_content')
         ->where('course_content_id', $course_structure_content_session->course_content_id)
         ->first();
 
     $scormVersion = $scormContent ? ($scormContent->scorm_version ?: '1.2') : '1.2';
 
-    $scormItem = DB::table('adm_tran_scorm_items')
-        ->whereNotNull('launch_url')
-        ->orderBy('scorm_items_id', 'asc')
-        ->first();
+    $scormItem = DB::table('adm_tran_scorm_items')->whereNotNull('launch_url')->orderBy('scorm_items_id', 'asc')->first();
 
     $itemId = $scormItem ? ($scormItem->item_id ?: 'item_1') : 'item_1';
 
@@ -251,7 +226,7 @@ public function preview(Request $request, $id, $cid)
   public function getScormProgress(Request $request)
   {
       try {
-          $userId = Auth::user()->id;
+          $userId = $request->input('user_id');
           $courseStructureContentSessionId = $request->input('course_structure_content_session_id');
 
           if (!$courseStructureContentSessionId) {
@@ -282,7 +257,7 @@ public function preview(Request $request, $id, $cid)
   public function saveScormProgress(Request $request)
   {
       try {
-          $userId = Auth::user()->id;
+          $userId = $request->input('user_id');
           $courseStructureContentSessionId = $request->input('course_structure_content_session_id');
           $itemId = $request->input('item_id');
           $data = $request->input('data', '{}');
@@ -345,6 +320,8 @@ public function preview(Request $request, $id, $cid)
               'error' => $e->getMessage(),
               'trace' => $e->getTraceAsString()
           ]);
+
+          dd($e);
 
           return response()->json([
               'success' => false,

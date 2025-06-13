@@ -39,6 +39,9 @@ class CourseController extends BaseController
       $userType = Auth::user()->user_type;
 			$courseId = $request->courseId;
       $course = CourseModel::find($courseId);
+      if(!$course) {
+        return $this->sendError('Invalid Input', 403);
+      }
       $sectionId = NULL;
       if($course->contain_seperation == 'n')
       {
@@ -106,6 +109,9 @@ class CourseController extends BaseController
 					}
 				}
         $content->media_path = (!empty($content->media_path) && ImageHelper::file_exists_check('course_content/'.$content->media_path)) ? AWS_PATH_SHOW.'/course_content/'.$content->media_path : NULL;
+        if($content->code == 'scorm') {
+          $content->media_path = url('scorm/preview/'.$courseId.'/'.$contentId);
+        }
 				$this->data = array(
 					'contentName' => $content->media_title,
 					'contentType'	=> $content->code,

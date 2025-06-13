@@ -4,7 +4,6 @@
 $language = Session::get('changed_language'); //or 'english' //set the system language
 $rtl = array('ar','he','ur', 'arc', 'az', 'dv', 'ku', 'fa'); //make a list of rtl languages
 $met = App\Setting::first();
-$client_info = App\ClientModel::getPerInfo();
 @endphp
 
 <html lang="en" class="light-style layout-navbar-fixed layout-menu-fixed" @if (in_array($language,$rtl)) dir="rtl" @endif data-theme="theme" data-assets-path='{{asset(theme)}}' data-template="vertical-menu-template-no-customizer">
@@ -143,7 +142,7 @@ $client_info = App\ClientModel::getPerInfo();
                     {{ $cpy_txt }}
                   </div>
                   <div class="d-none d-lg-inline-block">
-                    {{ $project_title }} @if(Auth::user()->role != 2) (version {{ env('APP_VERSION') }}) @endif
+                    {{ $project_title }}
                   </div>
                 </div>
               </div>
@@ -190,7 +189,6 @@ $client_info = App\ClientModel::getPerInfo();
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.2.0/jspdf.umd.min.js"></script>
     <!-- Main JS -->
     <script>var APP_URL = {!! json_encode(url('/')) !!};</script>
-    <script src='{{asset(theme."assets/js/main.js?v=".time())}}'></script>
     @yield('scripts')
   </body>
 </html>

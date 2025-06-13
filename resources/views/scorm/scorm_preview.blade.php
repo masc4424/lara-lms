@@ -195,6 +195,7 @@
           },
           body: JSON.stringify({
               course_structure_content_session_id: window.scormConfig.courseStructureContentSessionId,
+              user_id:window.scormConfig.userId,
               item_id: window.scormConfig.itemId,
               data: JSON.stringify(scormData),
               status: status,
@@ -223,7 +224,8 @@
                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
             },
             body: JSON.stringify({
-                course_structure_content_session_id: window.scormConfig.courseStructureContentSessionId
+              course_structure_content_session_id: window.scormConfig.courseStructureContentSessionId,
+              user_id:window.scormConfig.userId
             })
         })
         .then(response => response.json())
@@ -292,7 +294,7 @@
             if (apiInitialized) {
                 saveScormProgress();
             }
-        }, 30000);
+        }, 10000);
         
         // Save progress when user leaves
         window.addEventListener('beforeunload', function() {

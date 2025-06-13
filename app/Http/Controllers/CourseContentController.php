@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use App\Helpers\CourseStructureHelper;
+use Illuminate\Support\Facades\Crypt;
 use Validator;
 use Auth;
 use DB;
@@ -663,7 +664,7 @@ class CourseContentController extends Controller
         $this->data['user_id'] = $userId;
         $this->data['item_id'] = $itemId;
         $this->data['launch_url'] = $scormItem ? ($scormItem->launch_url ?: 'index_lms.html') : 'index_lms.html';
-
+        $this->data['encrypted_url'] = Crypt::encryptString($id.'/'.$cid.'/'.$userId);
         $this->data['custom_js'] = 'scorm_player.js';
         
        
