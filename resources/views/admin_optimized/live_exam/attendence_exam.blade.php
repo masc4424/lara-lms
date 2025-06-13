@@ -118,69 +118,82 @@
   @endif
 </td>
 <td>
-  <div class="d-inline-block">
-      <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
-          <i class="text-primary ti ti-dots-vertical"></i>
-      </a>
-      <div class="dropdown-menu dropdown-menu-end m-0 pe-4 w-25">
+  <div class="dropdown">
+      <button type="button" class="btn p-0 dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
+          <i class="ti ti-dots-vertical"></i>
+      </button>
+      <div class="dropdown-menu p-2">
           @if($value->is_active == 'n')
               @if($value->{'Student End Time'})
-                  <a class="dropdown-item ps-2" href="{{ route('examination.evaluation_marking', $value->assign_exam_student_id) }}">Mark Now</a>
+                  <a class="dropdown-item" href="{{ route('examination.evaluation_marking', $value->assign_exam_student_id) }}">
+                      <i class="ti ti-edit me-2"></i>Mark Now
+                  </a>
               @else
-                  <a href="javascript:void(0);" class="dropdown-item ps-2 text-muted disabled">Mark Now</a>
+                  <a href="javascript:void(0);" class="dropdown-item text-muted disabled">
+                      <i class="ti ti-edit me-2"></i>Mark Now
+                  </a>
               @endif
           @elseif($value->is_active == 'p')
-              <a class="dropdown-item ps-2" href="{{ route('examination.evaluation_marking', $value->assign_exam_student_id) }}">Mark Now</a>
+              <a class="dropdown-item" href="{{ route('examination.evaluation_marking', $value->assign_exam_student_id) }}">
+                  <i class="ti ti-edit me-2"></i>Mark Now
+              </a>
           @endif
 
-          <div class="px-3 py-2 d-flex align-items-center justify-content-between gap-2">
-            <span class="me-2">Escalate</span>
-            <label class="switch mb-0">
-              <input type="checkbox"
-                     class="switch-input escalate-toggle"
-                     data-student-id="{{ $value->assign_exam_student_id }}"
-                     data-student-name="{{ $value->{'Student Name'} }}"
-                     {{ $value->is_excalate == 'y' ? 'checked' : '' }}>
-              <span class="switch-toggle-slider">
-                <span class="switch-on"></span>
-                <span class="switch-off"></span>
-              </span>
-            </label>
+          <div class="dropdown-divider"></div>
+
+          <div class="dropdown-item-text">
+              <div class="d-flex align-items-center justify-content-between">
+                  <span class="me-3">Escalate</span>
+                  <label class="switch switch-sm mb-0">
+                      <input type="checkbox"
+                            class="switch-input escalate-toggle"
+                            data-student-id="{{ $value->assign_exam_student_id }}"
+                            data-student-name="{{ $value->{'Student Name'} }}"
+                            {{ $value->is_excalate == 'y' ? 'checked' : '' }}>
+                      <span class="switch-toggle-slider">
+                          <span class="switch-on"></span>
+                          <span class="switch-off"></span>
+                      </span>
+                  </label>
+              </div>
           </div>
 
-          <div class="px-3 py-2 d-flex align-items-center justify-content-between gap-2">
-            <span class="me-2">Photo Verification</span>
-            <label class="switch mb-0">
-              <input type="checkbox"
-                     class="switch-input change_photo_verification_status"
-                     data-id="{{ $value->assign_exam_student_id }}"
-                     data-action="{{ route('teacher.change_photo_verification_status') }}"
-                     {{ $value->is_photo_verification_required == 'y' ? 'checked' : '' }}>
-              <span class="switch-toggle-slider">
-                <span class="switch-on"></span>
-                <span class="switch-off"></span>
-              </span>
-            </label>
+          <div class="dropdown-item-text">
+              <div class="d-flex align-items-center justify-content-between">
+                  <span class="me-3">Photo Verification</span>
+                  <label class="switch switch-sm mb-0">
+                      <input type="checkbox"
+                            class="switch-input change_photo_verification_status"
+                            data-id="{{ $value->assign_exam_student_id }}"
+                            data-action="{{ route('teacher.change_photo_verification_status') }}"
+                            {{ $value->is_photo_verification_required == 'y' ? 'checked' : '' }}>
+                      <span class="switch-toggle-slider">
+                          <span class="switch-on"></span>
+                          <span class="switch-off"></span>
+                      </span>
+                  </label>
+              </div>
           </div>
 
-          <div class="px-3 py-2 d-flex align-items-center justify-content-between gap-2">
-            <span class="me-2">Live Streaming</span>
-            <label class="switch mb-0">
-              <input type="checkbox"
-                     class="switch-input change_live_streaming_status"
-                     data-id="{{ $value->assign_exam_student_id }}"
-                     data-action="{{ route('teacher.change_live_streaming_status') }}"
-                     {{ $value->is_live_streaming_required == 'y' ? 'checked' : '' }}>
-              <span class="switch-toggle-slider">
-                <span class="switch-on"></span>
-                <span class="switch-off"></span>
-              </span>
-            </label>
+          <div class="dropdown-item-text">
+              <div class="d-flex align-items-center justify-content-between">
+                  <span class="me-3">Live Streaming</span>
+                  <label class="switch switch-sm mb-0">
+                      <input type="checkbox"
+                            class="switch-input change_live_streaming_status"
+                            data-id="{{ $value->assign_exam_student_id }}"
+                            data-action="{{ route('teacher.change_live_streaming_status') }}"
+                            {{ $value->is_live_streaming_required == 'y' ? 'checked' : '' }}>
+                      <span class="switch-toggle-slider">
+                          <span class="switch-on"></span>
+                          <span class="switch-off"></span>
+                      </span>
+                  </label>
+              </div>
           </div>
       </div>
   </div>
 </td>
-
 </tr>
         @endforeach 
 </tbody>
