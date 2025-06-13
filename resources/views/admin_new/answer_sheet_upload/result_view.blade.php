@@ -200,7 +200,7 @@
         <small class="text-muted">Time Left to Upload Answer sheet</small>!--}}
       </div>
       <div class="text-muted" style="font-size: 14px;">
-        <i class="fa fa-clock me-1"></i> <span id="ins_timer">{{$ins_duration}}</span>
+       {{-- <i class="fa fa-clock me-1"></i> <span id="ins_timer">{{$ins_duration}}</span> !--}}
       </div>
     </div>
 
