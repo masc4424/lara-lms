@@ -90,7 +90,8 @@ class StudentExaminationModel extends Model
 															->where(function($query) use ($current_datetime) {
 																	$query->where('elps.end_time', '>=', $current_datetime)
 																				->orWhere('asgn_exm.is_answer_sheet_upload', '!=', 'y');
-															});
+															})
+															->havingRaw("exam_scheduled_status != 'expired'");
 				} elseif ($search_param['tab_filter'] === 'expired') {
 						$sql_obj = $sql_obj->where(function($query) use ($current_datetime) {
 								$query->where(function($subQuery) use ($current_datetime) {
