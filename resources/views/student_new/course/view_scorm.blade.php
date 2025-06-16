@@ -246,7 +246,7 @@
           <div class="d-flex justify-content-between">
             <div class="d-flex">
               <a href="{{ route('student.course.content', $row->id) }}"><i class="ti ti-arrow-left ti-sm me-2"></i></a>
-              <h5>Scorm</h5>
+              <h5>{{$course_structure_content_session->media_title}}</h5>
              
             </div>
             <div>
