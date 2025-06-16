@@ -245,7 +245,7 @@ class CourseContentController extends Controller
         
        
         
-        return view(view_teacher.'.course.view_content', $this->data);
+        return view(view_teacher.'.course.view_scorm', $this->data);
     }
     else if($course_structure_content_session->code == 'poll')
     {
