@@ -158,6 +158,9 @@ onlineExam = new function() {
           onlineExam.saveAnswer().then(
             function(value) { 
               onlineExam.examProcess();
+
+              let redirectUrl = document.querySelector('[data-href]').getAttribute('data-href');
+              window.location.href = redirectUrl;
             }
           );
         }
