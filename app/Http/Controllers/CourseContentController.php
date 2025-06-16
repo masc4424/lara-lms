@@ -610,13 +610,6 @@ class CourseContentController extends Controller
             ->orderBy('scorm_items_id', 'asc')
             ->first();
 
-        // if (!$scormItem) {
-        //     $scormItem = DB::table('adm_tran_scorm_items')
-        //         ->whereNotNull('launch_url')
-        //         ->orderBy('scorm_items_id', 'asc')
-        //         ->first();
-        // }
-
         $itemId = $scormItem ? ($scormItem->item_id ?: 'item_1') : 'item_1';
         
         $scormTracking = DB::table('adm_tran_scorm_tracking_data')
@@ -668,7 +661,7 @@ class CourseContentController extends Controller
         
        
         
-        return view(theme_admin.'.course.view_content', $this->data);
+        return view(theme_admin.'.course.view_scorm', $this->data);
     }
     else if($course_structure_content_session->code == 'poll')
     {

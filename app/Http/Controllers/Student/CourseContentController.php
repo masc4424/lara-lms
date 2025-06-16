@@ -459,7 +459,7 @@ class CourseContentController extends Controller
         
        
         
-        return view(view_student.'.course.view_content', $this->data);
+        return view(view_student.'.course.view_scorm', $this->data);
     }
     else if($get_media_title->code == 'poll')
     {
