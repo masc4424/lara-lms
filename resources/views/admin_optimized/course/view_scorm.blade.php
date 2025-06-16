@@ -244,7 +244,7 @@
 
 
 <div class="row invoice-preview mt-3 scorm-container">
-  <div class="col-9 mb-md-0 ">
+  <div class="col-9 mb-md-0 p-0">
     <div class="scorm">
       <div class="card">
         <div class="card-header pb-1">
@@ -260,7 +260,7 @@
           </div>
         
         </div>
-        <div class="card-body">
+        <div class="card-body p-2">
           <div class="mt-4 mb-2 float-end">
                 <a class="btn btn-label-primary" href="{{route('scorm.preview', [$encrypted_url])}}" target="_blank"><i class="ti ti-arrows-maximize"></i> Full-Screen</a>
             </div>
