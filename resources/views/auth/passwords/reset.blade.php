@@ -54,6 +54,14 @@ $met = App\Setting::first();
     <!--! Template customizer & Theme config files MUST be included after core stylesheets and helpers.js in the <head> section -->
     <!--? Config:  Mandatory theme config file contain global vars & default theme options, Set your preferred theme option in this file.  -->
     <script src='{{asset(theme."assets/js/config.js")}}'></script>
+    <style>
+      .left-bg-img {
+        background: #3a2185 url('{{ asset("images/logo/" . $gsetting->bg_banner) }}');
+        background-size: 100%;
+        background-repeat: no-repeat;
+        background-position: bottom;
+      }
+    </style>
   </head>
 
   <body>

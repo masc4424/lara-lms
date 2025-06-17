@@ -281,6 +281,9 @@ Route::middleware(['ip_block'])->group(function () {
                     Route::prefix('client_settings')->group(function (){
                         Route::any('/', 'ClientSettingsValueController@index')->name('client_settings.index');
                     });
+                    Route::prefix('global-settings')->group(function (){
+                        Route::any('/', 'ClientGlobalSettingsController@create')->name('global-settings.create');
+                    });
                 });
 
                 /*==== Account Management ===*/
