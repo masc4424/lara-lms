@@ -928,6 +928,13 @@ Route::middleware(['ip_block'])->group(function () {
 
                 });
 
+                Route::prefix('slot')->group(function (){
+                    Route::get('/','SlotController@index')->name('slot');
+                    Route::any('/create','SlotController@create')->name('slot.create');
+                    Route::any('/assign_teacher_exam/{id}','SlotController@assignTeacherExam')->name('slot.assignTeacherSlot');
+                    Route::get('/get-assignment-row', 'SlotController@getAssignmentRow')->name('slot.getAssignmentRow');
+                });
+
             //Route::prefix('proctoring_exam')->group(function (){
                 Route::get('/proctoring_list','ExamSetupController@proctoring_list')->name('proctoring');
 
