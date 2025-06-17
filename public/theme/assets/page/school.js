@@ -433,6 +433,7 @@ $(function () {
       return true
     }
   });
+  
   $('#validation-form').validate({
     rules: {
       name: {
