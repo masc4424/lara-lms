@@ -1623,4 +1623,8 @@ return [
     'APIHeaders' => 'API Header',
     'GPS' => 'GPS',
     'GPSforattendance' => 'GPS for Attendance',
+    'Longitude' => 'Longitude',
+    'Latitude' => 'Latitude',
+    'distance' => 'Distance (in meter)',
+    'Distance' => 'Distance',
 ];
