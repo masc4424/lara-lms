@@ -31,8 +31,8 @@ class CourseContentScormImporter
             throw new \Exception("Failed to parse imsmanifest.xml.");
         }
         
-        $xml->registerXPathNamespace('adlcp', 'http://www.adlnet.org/xsd/adlcp_v1p3');
-        $xml->registerXPathNamespace('imsss', 'http://www.imsglobal.org/xsd/imsss');
+        // $xml->registerXPathNamespace('adlcp', 'http://www.adlnet.org/xsd/adlcp_v1p3');
+        // $xml->registerXPathNamespace('imsss', 'http://www.imsglobal.org/xsd/imsss');
 
         // Extract SCORM version
         $scormVersion = null;
