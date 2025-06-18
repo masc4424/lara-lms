@@ -182,6 +182,7 @@ class StudentExaminationModel extends Model
 		asgn_exm.attendence_status_in_centre, 
 		
 		elps.end_time as exam_end_at,
+		elps.max_instruction_page_time,
 
 		IFNULL(adm_tran_examination.duration,
 		TIMESTAMPDIFF(minute,  elps.start_time, elps.end_time)) as duration,

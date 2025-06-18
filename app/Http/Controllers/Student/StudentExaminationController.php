@@ -485,9 +485,18 @@ class StudentExaminationController extends Controller
                         $buttonClass = 'btn-primary';
                         $buttonText = 'Start Exam';
                         $disabled = '';
-                        
+
+                        // Calculate effective start time by subtracting instruction page time
+                        $instruction_time_minutes = $row->max_instruction_page_time ?? 0;
+                        $effective_start_time = date('Y-m-d H:i:s', strtotime($row->start_time . ' -' . $instruction_time_minutes . ' minutes'));
+
                         // Check if exam time has started
-                        if($current_time < $row->start_time) {
+                        // if($current_time < $row->start_time) {
+                        //     $buttonClass = 'btn-secondary';
+                        //     $disabled = 'disabled';
+                        // }
+
+                        if($current_time < $effective_start_time) {
                             $buttonClass = 'btn-secondary';
                             $disabled = 'disabled';
                         }
