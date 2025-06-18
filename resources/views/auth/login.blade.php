@@ -59,6 +59,14 @@ $met = App\Setting::first();
       {
         font-family: sans-serif;
       }
+      .left-bg-img {
+        background: #3a2185 url('{{ asset("images/logo/" . $gsetting->bg_banner) }}');
+        background-size: 100%;
+        background-repeat: no-repeat;
+        background-position: bottom;
+      }
+
+
     </style>
 
   </head>
@@ -238,7 +246,7 @@ $met = App\Setting::first();
 
               <div class="d-flex mt-5">
                 <div class="col-4 a-lms-logo">
-                  <img src="{{ url('/images/logo/Frame_15.png') }}" />
+                  <img src="{{ url('images/logo/'.$gsetting->footer_logo) }}" />
                 </div>
                 <div class="col-1 border-righti-left"></div>
                 <div class="col-7">
