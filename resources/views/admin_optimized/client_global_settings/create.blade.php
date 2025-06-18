@@ -10,7 +10,7 @@
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.min.css")}}' />
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" rel="stylesheet">
+  <link rel="stylesheet" href='{{asset("admin/css/media/cropper.css")}}' />
 
 @endsection
 @section('body')
@@ -274,7 +274,7 @@
 <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
 <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
 <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+<script src='{{asset("admin/js/media/cropper.js")}}'></script>
 
 @endsection
 @section('scripts')
