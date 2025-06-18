@@ -166,65 +166,118 @@ class SlotController extends Controller
 	}
 
   public function update(Request $request, $id)
-	{
-		if($request->isMethod('post')) {
-			$rule  =  array(
-				'name' => 'required',
-				'instruction_page_duration' => 'required',
-        'ans_sheet_upload_duration'=>'required',
-				'exam_start_at' => 'required',
-				'exam_end_at' => 'required'
-			);
-			$validator = Validator::make($request->all(),$rule);
-			if($validator->fails()) {
-				return \Response::json(['errors'=>$validator->errors()]);
-			} else {
-				DB::beginTransaction();
-				try {
-					$data = ExamSlotModel::findOrFail($id);
-					$input = array(
-						'name'        		            => $request->name,
-						'instruction_page_duration'   => $request->instruction_page_duration,
-						'ans_sheet_upload_duration' 	=> $request->ans_sheet_upload_duration,
-						'exam_start_at' 					    => Carbon::parse($request->exam_start_at),
-						'exam_end_at' 						    => Carbon::parse($request->exam_end_at),
-						'updated_by'					        => Auth::User()->id,
-					);
-					$data->update($input);
-          ActivityLog::create_activity_log('update', 'Exam Slot', $id);
-					DB::commit();
-					return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.slot')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$data->name])]);
-				}
-				catch(Exception $e) {
-					DB::rollback(); 
-					return back();
-				}
-			}
-		} else {
-      $this->data['row'] = ExamSlotModel::findOrFail($id);
-			$formHtml = view(theme_admin.'.slot.form', $this->data)->render();
-			return \Response::json(['html'=>$formHtml, 'action'=>route('slot.update', $id)]);
-		}
-	}
+  {
+    if ($request->isMethod('post')) {
+      $rule = array(
+        'name' => 'required',
+        'instruction_page_duration' => 'required',
+        'ans_sheet_upload_duration' => 'required',
+        'exam_start_at' => 'required',
+        'exam_end_at' => 'required'
+      );
+
+      $validator = Validator::make($request->all(), $rule);
+
+      if ($validator->fails()) {
+        return \Response::json(['errors' => $validator->errors()]);
+      } else {
+          DB::beginTransaction();
+
+          try {
+            $data = ExamSlotModel::findOrFail($id);
+
+            $exam_start_at = Carbon::parse($request->exam_start_at);
+            $exam_end_at = Carbon::parse($request->exam_end_at);
+
+            $input = array(
+              'name' => $request->name,
+              'instruction_page_duration' => $request->instruction_page_duration,
+              'ans_sheet_upload_duration' => $request->ans_sheet_upload_duration,
+              'exam_start_at' => $exam_start_at,
+              'exam_end_at' => $exam_end_at,
+              'updated_by' => Auth::user()->id,
+            );
+
+            $data->update($input);
+
+            $examinationIds = DB::table('adm_tran_examination')->where('exam_slot_id', $id)->pluck('examination_id');
+
+            if ($examinationIds->isNotEmpty()) {
+              DB::table('adm_tran_examination_lesson_plan_schedule')
+                  ->whereIn('examination_id', $examinationIds)
+                  ->update([
+                      'max_instruction_page_time' => $request->instruction_page_duration,
+                      'max_answer_sheet_upload_time' => $request->ans_sheet_upload_duration,
+                      'start_time' => $exam_start_at,
+                      'end_time' => $exam_end_at,
+                  ]);
+            }
+
+            ActivityLog::create_activity_log('update', 'Exam Slot', $id);
+            DB::commit();
+
+            return \Response::json([
+              'status' => 'true',
+              'success' => trans('flash.Updated', ['module' => __('adminstaticword.slot')]),
+              'success_details' => trans('flash.UpdatedSuccessfully', ['title' => $data->name])
+            ]);
+          } catch (\Exception $e) {
+              DB::rollback();
+              return back()->with('error', 'Something went wrong.');
+          }
+      }
+    } else {
+        $this->data['row'] = ExamSlotModel::findOrFail($id);
+        $formHtml = view(theme_admin . '.slot.form', $this->data)->render();
+        return \Response::json(['html' => $formHtml, 'action' => route('slot.update', $id)]);
+    }
+  }
 
   public function delete(Request $request, $id)
   {
-    if($request->ajax()) {
+    if ($request->ajax()) {
       DB::beginTransaction();
-			try {
-					$data = ExamSlotModel::findOrFail($id);
-					$old_data = $data;
-					$data->delete();
-          ActivityLog::create_activity_log('delete', 'Exam Slot', $id);
-					DB::commit();
-					return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.slot')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
-			}   
-			catch(Exception $e) {   
-					DB::rollback(); 
-					return back();
-			}
+      try {
+
+        // Get all examination IDs linked to the exam slot
+        $examinations = DB::table('adm_tran_examination')->where('exam_slot_id', $id)->pluck('examination_id');
+
+        // Delete from lesson plan schedules
+        DB::table('adm_tran_examination_lesson_plan_schedule')->whereIn('examination_id', $examinations)->delete();
+        
+        // Set exam_slot_id to null in examination
+        DB::table('adm_tran_examination')->where('exam_slot_id', $id)->update(['exam_slot_id' => null]);
+
+        // Find out invigilator related to the exam slot
+        $invigilatorIds = DB::table('adm_tran_exam_slot_invigilator')->where('exam_slot_id', $id)->pluck('exam_slot_invigilator_id');
+
+        // Delete related invigilator-student mappings
+        DB::table('adm_tran_exam_slot_invigilator_student')->whereIn('exam_slot_invigilator_id', $invigilatorIds)->delete();
+
+        // Delete from adm_tran_exam_slot_invigilator
+        DB::table('adm_tran_exam_slot_invigilator')->where('exam_slot_id', $id)->delete();
+
+        // Delete from exam slot
+        $data = ExamSlotModel::findOrFail($id);
+        $old_data = clone $data;
+        $data->delete();
+        ActivityLog::create_activity_log('delete', 'Exam Slot', $id);
+
+        DB::commit();
+
+        return \Response::json([
+          'status' => 'true',
+          'success' => trans('flash.Deleted', ['module' => __('adminstaticword.slot')]),
+          'success_details' => trans('flash.DeletedSuccessfully', ['title' => $old_data->name])
+        ]);
+      } catch (\Exception $e) {
+          DB::rollback();
+          // dd($e);
+          return \Response::json(['status' => 'false', 'error' => 'Something went wrong.'], 500);
+      }
     }
   }
+
 
   public function assignTeacherExam(Request $request,$exam_slot_id)
   {
