@@ -145,9 +145,9 @@
                                       <i class="ti ti-dots-vertical"></i>
                                     </a>
                                     <div class="dropdown-menu">
-                                      <a class="dropdown-item" href="{{route('slot.assignInvigilatorExamSlotDetails',$value->exam_slot_invigilator_id)}}">
+                                      {{-- <a class="dropdown-item" href="{{route('slot.assignInvigilatorExamSlotDetails',$value->exam_slot_invigilator_id)}}">
                                         <i class="ti ti-pencil me-1"></i> Edit
-                                      </a>
+                                      </a> --}}
                                       <a class="dropdown-item" href="{{route('slot.assignInvigilatorExamSlotDelete',$value->exam_slot_invigilator_id)}}"><i class="ti ti-trash me-1"></i> Delete</a>
                                     </div>
                                   </div>
