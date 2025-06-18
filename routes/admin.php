@@ -854,6 +854,8 @@ Route::middleware(['ip_block'])->group(function () {
                 
 
                     Route::any('/delete/{id}','ExamSetupController@delete')->name('exam_setup.delete');
+                    Route::any('/schedule_delete/{id}','ExamSetupController@schedule_delete')->name('exam_setup.schedule_delete');
+
                     
                     Route::any('/assign_student_exam/{id}','ExamSetupController@assignStudentExam')->name('exam_setup.assignStudentExam');
                     Route::any('/assign_not_listed_students/{examination_id}','ExamSetupController@assignNotListedStudent')->name('exam_setup.assign_not_list_students');
@@ -935,14 +937,13 @@ Route::middleware(['ip_block'])->group(function () {
                     Route::get('/','SlotController@index')->name('slot');
                     Route::any('/create','SlotController@create')->name('slot.create');
                     Route::any('/update/{id}','SlotController@update')->name('slot.update');
-                        Route::post('/delete/{id}','SlotController@delete')->name('slot.delete');
+                    Route::post('/delete/{id}','SlotController@delete')->name('slot.delete');
                     Route::any('/assign_invigilator_exam_slot/{id}','SlotController@assignTeacherExam')->name('slot.assignTeacherSlot');
                     Route::get('/get-assignment-row', 'SlotController@getAssignmentRow')->name('slot.getAssignmentRow');
                     Route::any('/getSssignInvigilatorExamSlotAjax/{id}','SlotController@getSssignTeacherExamAjax')->name('slot.getSssignTeacherExamAjax');
                     Route::any('/newSssignInvigilatorExamSlotAjax/{id}','SlotController@newSssignTeacherExamAjax')->name('slot.newSssignTeacherExamAjax');
                     Route::any('/assign_invigilator_exam_slot_delete_details/{id}','SlotController@assignTeacherExamDetails')->name('slot.assignInvigilatorExamSlotDetails');
                     Route::any('/assign_invigilator_exam_slot_delete/{id}','SlotController@assignTeacherExamDelete')->name('slot.assignInvigilatorExamSlotDelete');
-
                     Route::any('/assignInvigilatorExamSlotDetailsAjax/{id}','SlotController@assignTeacherExamDetailsAjax')->name('slot.assignInvigilatorExamSlotDetailsAjax');
                     Route::any('/newassignInvigilatorExamSlotDetailsAjax/{id}','SlotController@newassignTeacherExamDetailsAjax')->name('slot.newassignInvigilatorExamSlotDetailsAjax');
                 });
