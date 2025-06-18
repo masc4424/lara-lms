@@ -2690,7 +2690,6 @@ class ExamSetupController extends Controller
               $already_assigned = [];
               $errors = [];
 
-              // Get examination info to check if exam_slot_id exists
               $examination = DB::table('adm_tran_examination')
                   ->where('examination_id', $examination_id)
                   ->where('client_id', $client_id)
@@ -2729,7 +2728,6 @@ class ExamSetupController extends Controller
                       'is_upload_one_pdf' => 'n' 
                   ]);
 
-                  // Existing teacher assignment logic
                   $assigned_teachers = DB::table('adm_tran_assign_exam_teacher')
                       ->where('examination_id', $examination_id)
                       ->where('client_id', $client_id)
@@ -2749,8 +2747,6 @@ class ExamSetupController extends Controller
                       ]);
                   }
 
-                  // NEW INVIGILATOR ASSIGNMENT LOGIC
-                  // Check if exam_slot_id exists and invigilators are assigned
                   if ($examination && $examination->exam_slot_id) {
                       $invigilators = DB::table('adm_tran_exam_slot_invigilator')
                           ->where('exam_slot_id', $examination->exam_slot_id)
@@ -2762,10 +2758,8 @@ class ExamSetupController extends Controller
                           $selected_invigilator_id = null;
 
                           if ($invigilators->count() == 1) {
-                              // Only one invigilator, assign directly
                               $selected_invigilator_id = $invigilators->first()->exam_slot_invigilator_id;
                           } else {
-                              // Multiple invigilators, find the one with least students
                               $invigilator_student_counts = DB::table('adm_tran_exam_slot_invigilator as esi')
                                   ->leftJoin('adm_tran_exam_slot_invigilator_student as esis', 'esi.exam_slot_invigilator_id', '=', 'esis.exam_slot_invigilator_id')
                                   ->groupBy('esi.exam_slot_invigilator_id')
@@ -2773,13 +2767,11 @@ class ExamSetupController extends Controller
                                   ->get();
                                   
 
-                              // Find invigilator with minimum student count
                               $min_count = $invigilator_student_counts->min('student_count');
                               $selected_invigilator = $invigilator_student_counts->where('student_count', $min_count)->first();
                               $selected_invigilator_id = $selected_invigilator->exam_slot_invigilator_id;
                           }
 
-                          // Insert into adm_tran_exam_slot_invigilator_student
                           if ($selected_invigilator_id) {
                               DB::table('adm_tran_exam_slot_invigilator_student')->insert([
                                   'exam_slot_invigilator_id' => $selected_invigilator_id,
@@ -2792,7 +2784,6 @@ class ExamSetupController extends Controller
                           }
                       }
                   }
-                  // END OF NEW INVIGILATOR ASSIGNMENT LOGIC
 
                   $assigned_students[] = $student_id;
               }
@@ -2833,7 +2824,6 @@ class ExamSetupController extends Controller
               ->whereNull('aes.assign_exam_student_id')
               ->get();
           
-          // Format students for dropdown
           $student_options = [];
           foreach ($students as $student) {
               $student_options[] = [
