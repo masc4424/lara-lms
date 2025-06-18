@@ -86,4 +86,23 @@ class SectionModel extends Model
       }
       return NULL;
     }
+
+    public static function updateSectionByErpId($update_data,$update_by) 
+    {
+      SectionModel::where([
+        'client_id' => $update_by['client_id'],
+        'erp_id' => $update_by['erp_id']
+      ])->update(
+      [
+        'name'                => $update_data['name'],
+        'academic_struct_id'  => $update_data['academic_struct_id'],
+        'updated_by'          => $update_data['updated_by']
+      ]
+      );
+    }
+
+    public static function insertSectionByErpId($insert_data) 
+    {
+      SectionModel::insert($insert_data);
+    }
 }

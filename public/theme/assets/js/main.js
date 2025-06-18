@@ -1094,6 +1094,7 @@ function loadDT(table_id, config)
   if(typeof config.lengthChange === "undefined") config.lengthChange = true;
   if(typeof config.ordering === "undefined") config.ordering = true;
   if(typeof config.processing === "undefined") config.processing = true;
+  if(typeof config.rowCallback === "undefined") config.rowCallback = null;
   dtTable = $(table_id).dataTable({
     ajax: {
       url: config.url,
@@ -1103,7 +1104,8 @@ function loadDT(table_id, config)
         "Cache-Control": "max-age=300"
       }
     },
-    lengthMenu: [10, 25, 50, 100, 200, 300, 400, 500],
+    lengthMenu: [10, 20, 25, 50, 100, 200, 300, 400, 500],
+    pageLength: config.pageLength,
     processing    : config.processing,
     serverSide    : true,
     //stateSave     : true,
@@ -1121,6 +1123,7 @@ function loadDT(table_id, config)
     info          : config.info,
     ordering      : config.ordering,
     bDestroy      : true,
+    rowCallback   : config.rowCallback,
     initComplete  : function() {
       $(table_id).parents('.dataTables_wrapper').find('input[type="search"]').css({'display' : 'inline-block', 'font-size' : '0.9375rem' });
       var $sb =  $(table_id).parents('.dataTables_wrapper').find("input[type='search']");

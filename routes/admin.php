@@ -42,6 +42,10 @@ Route::get('/apps/edit-form', 'ClientAppController@getAppDetails')->name('apps.g
 Route::post('/app_update', 'ClientAppController@updateApp')->name('app.update');
 Route::get('app/form', 'ClientAppController@getAppForm')->name('getAppForm');
 Route::any('/check-api-configuration', 'ClientAppController@checkApiConfiguration')->name('oauth.checkApiConfiguration');
+Route::any('/external-api-edit/{external_api_code}', 'ClientAppController@update')->name('external_api.edit');
+Route::get('/load-param-row', 'ClientAppController@loadParamRow')->name('param.row');
+Route::any('/external-api-delete/{external_api_code}', 'ClientAppController@delete')->name('external_api.delete');
+
 Route::get('/api-configuration', 'ApiConfigurationController@api_configuration')->name('development_mode.api_configuration');
 Route::get('/api-configuration/configuration/{slug?}', 'ApiConfigurationController@configuration')->name('development_mode.configuration');
 Route::any('/api-configuration/configuration-save', 'ApiConfigurationController@configurationSave')->name('development_mode.configuration_save');
@@ -223,6 +227,11 @@ Route::middleware(['ip_block'])->group(function () {
                         Route::post('/change-status','ProgramController@change_status')->name('courseprogram.change_status');
                         Route::any('/assign-student/{id}','ProgramController@assignStudent')->name('courseprogram.assignStudent');
                         Route::any('/term-assign-student','ProgramController@assignStudentIntoTerm')->name('courseprogram.assignStudentIntoTerm');
+
+                        Route::any('/promote-student/{id}','ProgramController@promoteStudent')->name('courseprogram.promoteStudent');
+
+                        Route::any('/update_promote_student','ProgramController@updatePromoteStudent')->name('courseprogram.updatePromoteStudent');
+
                     });
                     
                     /*==== Venue ===*/
@@ -277,6 +286,9 @@ Route::middleware(['ip_block'])->group(function () {
                     Route::prefix('client_settings')->group(function (){
                         Route::any('/', 'ClientSettingsValueController@index')->name('client_settings.index');
                     });
+                    Route::prefix('global-settings')->group(function (){
+                        Route::any('/', 'ClientGlobalSettingsController@create')->name('global-settings.create');
+                    });
                 });
 
                 /*==== Account Management ===*/
@@ -315,6 +327,7 @@ Route::middleware(['ip_block'])->group(function () {
                     Route::prefix('centre')->group(function (){
                         Route::any('/','SchoolController@index')->name('school.index');
                         Route::any('/department/{school_id}','SchoolController@DepartmentList')->name('school.DepartmentList');
+                        Route::any('/update/latlong/{school_id}','SchoolController@updateLatitudeLongitudeDistance')->name('school.latlong');
                         // Route::any('/course/{program_id}','DepartmentController@courseList')->name('department.courseList');
                         // Route::any('/course/assign-new_course/{program_id}','DepartmentController@AssignNewCourse')->name('department.AssignNewCourse');
                         // Route::any('/course/assign-Course/assign-Course-program','DepartmentController@assignCourseToProgram')->name('universityprogram.assignCourseToProgram');
@@ -817,7 +830,7 @@ Route::middleware(['ip_block'])->group(function () {
                     
                     Route::any('/edit/{id}','ExamSetupController@edit')->name('exam_setup.edit');
                     
-                    Route::get('/exam-configuration','ExamSetupController@examConfiguationAjax')->name('exam_setup.examConfiguationAjax');
+                    Route::any('/exam-configuration','ExamSetupController@examConfiguationAjax')->name('exam_setup.examConfiguationAjax');
 
                     Route::any('/assign-questionSelection/{id}/{cofig_dtail_id?}/{type?}','ExamSetupController@assignQuestionSelection')->name('exam_setup.assignQuestionSelection');
 
@@ -856,6 +869,10 @@ Route::middleware(['ip_block'])->group(function () {
                     Route::any('/delete/{id}','ExamSetupController@delete')->name('exam_setup.delete');
                     
                     Route::any('/assign_student_exam/{id}','ExamSetupController@assignStudentExam')->name('exam_setup.assignStudentExam');
+                    Route::any('/assign_not_listed_students/{examination_id}','ExamSetupController@assignNotListedStudent')->name('exam_setup.assign_not_list_students');
+
+                    Route::post('/photo-verification-status', 'ExamSetupController@change_photo_verification_status')->name('exam_setup.change_photo_verification_status');
+                    Route::post('/live-streaming-status', 'ExamSetupController@change_live_streaming_status')->name('exam_setup.change_live_streaming_status');
 
                     //Route::any('/delete_assign_student_exam/{id}','ExamSetupController@DeleteAssignStudentExam')->name('exam_setup.deleteAssignStudentExam');
 
@@ -1177,6 +1194,8 @@ Route::middleware(['ip_block'])->group(function () {
                         Route::any('undo-content','CourseContentController@undo_content')->name('course.undo_content');
                         Route::post('/change-content-status','CourseContentController@change_content_status')->name('course.content_change_status');
                         Route::post('/update-order','CourseStructureOrderingController@updateOrder')->name('course.update_order');
+                        Route::post('/course/save-scorm-progress', 'CourseContentController@saveScormProgress')->name('course.save-scorm-progress');
+                        Route::post('/course/get-scorm-progress', 'CourseContentController@getScormProgress')->name('course.get-scorm-progress');     
                     });
 
                     Route::prefix('students')->group(function (){
@@ -1505,7 +1524,7 @@ Route::middleware(['ip_block'])->group(function () {
                         Route::any('/attendence-course/{course_id}','ReportsContoller@attendence_course')->name('reports.course.attendance');
 
 
-                        Route::any('/attendence-routine-course/{routine_id}','ReportsContoller@attendence_routine_course')->name('reports.course.routine_attendance');
+                        Route::any('/attendence-routine-course/{routine_id}/{section_id?}','ReportsContoller@attendence_routine_course')->name('reports.course.routine_attendance');
 
                     });
 
@@ -2268,3 +2287,27 @@ Route::prefix('exam-enrollment')->group(function () {
 });
 
 
+/*==== Start Answer Sheet Upload ===*/
+Route::prefix('answer_sheet')->group(function () {
+    Route::any('/answersheet_login/{exam_id}', 'AnswerSheetUploadController@answersheet_login')->name('answer_sheet.login');
+    Route::any('/answersheet_view/{assign_exam_student_id}','AnswerSheetUploadController@answersheet_view')->name('answer_sheet.answersheet_view');
+    Route::any('/getResultViewRow', 'AnswerSheetUploadController@getResultViewRow')->name('answer_sheet.answersheetGetResultViewRow');
+    Route::post('/answer-sheet-timer-save/{assign_exam_student_id}', 'AnswerSheetUploadController@answerSheetTimerSave')->name('answer_sheet.answerSheetTimerSave');
+
+
+    Route::any('/answersheet_final_view/{assign_exam_student_id}','AnswerSheetUploadController@answersheet_final_view')->name('answer_sheet.answersheet_final_view');
+
+    Route::any('/answersheet_final_submit','AnswerSheetUploadController@answersheet_final_submit')->name('answer_sheet.answersheet_final_submit');
+
+    Route::any('/process_image_to_pdf','AnswerSheetUploadController@process_image_to_pdf')->name('answer_sheet.process_image_to_pdf');
+
+});
+
+Route::prefix('live-exam')->group(function (){
+    Route::any('/today', 'LiveExamController@today')->name('live_exam.today');
+    Route::any('/upcoming', 'LiveExamController@upcoming')->name('live_exam.upcoming');
+    Route::any('/expired', 'LiveExamController@expired')->name('live_exam.expired');
+    Route::any('/attendence_exam/{examination_id}', 'LiveExamController@attendence_exam')->name('live_exam.attendence_exam');
+    Route::any('/exam-details/{examination_id}', 'LiveExamController@exam_details')->name('live_exam.exam_details');
+});
+/*==== End Answer Sheet Upload ===*/

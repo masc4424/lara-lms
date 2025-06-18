@@ -14,6 +14,7 @@ use Redirect;
 use Session;
 use QuestionModel;
 use App\ExaminationResultDetailsModel;
+use App\AssignExamStudentModel;
 use App\AssignExamTeacherStudentModel;
 use App\Models\ActivityLog;
 
@@ -55,6 +56,7 @@ class StudentSummaryController extends Controller
             'adm_tran_examination.examination_id',
             'adm_tran_examination.name',
             'elps.start_time as SCHEDULE',
+            'elps.end_time',
             'adm_tran_examination.result_process_status',
             DB::raw('ec.total_marks as marks'),
             DB::raw('SUM(ec.duration) as duration')
@@ -82,10 +84,16 @@ class StudentSummaryController extends Controller
               'tc_al.paper_checking_status as is_active',
               DB::raw("'-' as ranking"),
               't_s_status.marks as total_marks',
+              't_s_status.end_time',
               'aes.end_at',
               't_s_status.result_process_status',
+              'aes.is_excalate',
               DB::raw("SUM(rd.weightage) as student_marks"),
-              DB::raw("CONCAT(SUM(rd.weightage), '/', t_s_status.marks) as marks")
+              DB::raw("CONCAT(SUM(rd.weightage), '/', t_s_status.marks) as marks"),
+              'aes.is_live_streaming_required',    
+              'aes.is_photo_verification_required',
+              'aes.is_answer_sheet_upload',
+              'aes.is_apply_for_reupload_answersheet',
           )
           ->where('tc_al.examination_id', $id);
           if(isset($search['value']) && $search['value']) {
@@ -107,17 +115,25 @@ class StudentSummaryController extends Controller
           }
           $examinations = $examinations->groupBy('tc_al.assign_exam_student_id');
           if($sort_by) {
-            if($sort_by == 'name_asc') {
-              $examinations = $examinations->orderBy('u.fname', 'ASC');
-            } else if($sort_by == 'name_desc') {
-              $examinations = $examinations->orderBy('u.fname', 'DESC');
-            } else if($sort_by == 'score_asc') {
-              $examinations = $examinations->orderBy('student_marks', 'ASC');
-            } else if($sort_by == 'score_desc') {
-              $examinations = $examinations->orderBy('student_marks', 'DESC');
-            }
+              if($sort_by == 'name_asc') {
+                  $examinations = $examinations->orderBy('u.fname', 'ASC');
+              } else if($sort_by == 'name_desc') {
+                  $examinations = $examinations->orderBy('u.fname', 'DESC');
+              } else if($sort_by == 'score_asc') {
+                  $examinations = $examinations->orderBy('student_marks', 'ASC');
+              } else if($sort_by == 'score_desc') {
+                  $examinations = $examinations->orderBy('student_marks', 'DESC');
+              } else if($sort_by == 'reupload_yes') {
+                  // Fixed: removed extra space in column name
+                  $examinations = $examinations->orderBy('aes.is_apply_for_reupload_answersheet', 'ASC');
+              } else if($sort_by == 'escalated_yes') {
+                  $examinations = $examinations->orderBy('aes.is_excalate', 'ASC');
+              }
           } else {
-            $examinations = $examinations->orderBy('tc_al.paper_checking_status', 'DESC');
+              $examinations = $examinations
+                  ->orderBy('aes.is_apply_for_reupload_answersheet', 'ASC')
+                  ->orderBy('aes.is_excalate', 'ASC')
+                  ->orderBy('tc_al.paper_checking_status', 'DESC');
           }
           $examinations = $examinations->get();
           return DataTables::of($examinations)
@@ -128,9 +144,9 @@ class StudentSummaryController extends Controller
                           <small class="emp_post text-truncate text-muted">'.$row->email.'</small>
                         </div>';
               })
-              ->addColumn('marks', function($row) {
-                return formatNumber($row->marks);
-              })
+              // ->addColumn('marks', function($row) {
+              //   return formatNumber($row->marks);
+              // })
               ->addColumn('is_active', function($row){
                 if($row->is_active == 'n')
                 {
@@ -153,42 +169,152 @@ class StudentSummaryController extends Controller
                 } 
                 return $btn;
               })
+            //   ->addColumn('live_streaming', function($row) {
+            //     $statusClass = $row->is_live_streaming_required == 'y' ? 'bg-label-success' : 'bg-label-danger';
+            //     $statusText = $row->is_live_streaming_required == 'y' ? 'Required' : 'Not Required';
+            //     $inverseStatus = $row->is_live_streaming_required == 'y' ? 'n' : 'y';
+            //     $textColor = $row->is_live_streaming_required == 'y' ? 'text-danger' : 'text-primary';
+                
+            //     return '<a href="javascript:void(0);" class="change_live_streaming_status ' . $textColor . '" 
+            //            data-id="' . $row->assign_exam_student_id . '" 
+            //            data-action="' . route('teacher.change_live_streaming_status') . '" 
+            //            data-inverse-status="' . $inverseStatus . '" 
+            //            style="text-decoration: none;">
+            //            <span class="badge ' . $statusClass . ' cursor-pointer">' . $statusText . '</span>
+            //            </a>';
+            // })
+            // ->addColumn('photo_verification', function($row) {
+            //     $statusClass = $row->is_photo_verification_required == 'y' ? 'bg-label-success' : 'bg-label-danger';
+            //     $statusText = $row->is_photo_verification_required == 'y' ? 'Required' : 'Not Required';
+            //     $inverseStatus = $row->is_photo_verification_required == 'y' ? 'n' : 'y';
+            //     $textColor = $row->is_photo_verification_required == 'y' ? 'text-danger' : 'text-primary';
+                
+            //     return '<a href="javascript:void(0);" class="change_photo_verification_status ' . $textColor . '" 
+            //            data-id="' . $row->assign_exam_student_id . '" 
+            //            data-action="' . route('teacher.change_photo_verification_status') . '" 
+            //            data-inverse-status="' . $inverseStatus . '" 
+            //            style="text-decoration: none;">
+            //            <span class="badge ' . $statusClass . ' cursor-pointer">' . $statusText . '</span>
+            //            </a>';
+            // })
+
+            ->addColumn('apply_answersheet_upload', function($row) {
+              if ($row->is_answer_sheet_upload == 'y' && $row->is_apply_for_reupload_answersheet == 'y') {
+                  $action = '<a href="javascript:;" 
+                                  data-id="' . $row->assign_exam_student_id . '" 
+                                  data-inverse-status="n" 
+                                  data-action="' . route("answer_sheet.reupload_answersheet_approve", $row->assign_exam_student_id) . '" 
+                                  class="btn btn-primary waves-effect waves-light btn-sm change-reupload-answersheet-approve-status">Approve</a>';
+              } else {
+                  $action = '-';
+              }
+              return $action;
+            })
               ->addColumn('action', function($row){
+                $isExamEnded = $row->end_time && now() > $row->end_time;
+                $disabledClass = $isExamEnded ? 'disabled opacity-50' : '';
+                $disabledAttr = $isExamEnded ? 'disabled' : '';
+                    
+                $btn = '<div class="d-inline-block">
+                    <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="text-primary ti ti-dots-vertical"></i>
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-end m-0 pe-4 w-25">';
+                
                 if($row->is_active == 'n')
                 {
-                  if($row->end_at)
-                  {
-                    $btn = '<a href="'.route('examination.evaluation_marking',$row->assign_exam_student_id).'">
-                    <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Mark Now</button>
-                    </a>';
-                  }
-                  else
-                  {
-                    $btn = '<button type="button" class="btn btn-secondary btn-sm waves-effect waves-light">Mark Now</button>';
-                  }
+                    if($row->end_at)
+                    {
+                        $btn .= '<a class="dropdown-item ps-2" href="'.route('examination.evaluation_marking',$row->assign_exam_student_id).'">Mark Now</a>';
+                    }
+                    else
+                    {
+                        $btn .= '<a href="javascript:void(0);" class="dropdown-item ps-2 text-muted disabled">Mark Now</a>';
+                    }
                 }
                 elseif($row->is_active == 'p')
                 {
-                  $btn = ' <a href="'.route('examination.evaluation_marking',$row->assign_exam_student_id).'">
-                  <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Mark Now</button>
-                  </a>';
+                    $btn .= '<a class="dropdown-item ps-2" href="'.route('examination.evaluation_marking',$row->assign_exam_student_id).'">Mark Now</a>';
                 }
                 elseif($row->result_process_status == 'c')
                 {
-                  $btn = ' <a href="'.route('examination.evaluation_marking',$row->assign_exam_student_id).'">
-                  <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light">View Result</button>
-                </a>';
+                    $btn .= '<a class="dropdown-item ps-2" href="'.route('examination.evaluation_marking',$row->assign_exam_student_id).'">View Result</a>';
                 }
                 else
                 {
-                  $btn = ' <a href="'.route('examination.evaluation_marking',$row->assign_exam_student_id).'">
-                    <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light">Check Again</button>
-                  </a>';
+                    $btn .= '<a class="dropdown-item ps-2" href="'.route('examination.evaluation_marking',$row->assign_exam_student_id).'">Check Again</a>';
                 }
-                  
-                  return $btn;
+                
+                
+                // if($row->is_excalate == 'y') {
+                //     $btn .= '<a href="javascript:void(0);" class="dropdown-item escalate-btn text-warning" 
+                //            data-student-id="'.$row->assign_exam_student_id.'" 
+                //            data-student-name="'.$row->name.'"
+                //            data-is-escalated="y">De Escalate</a>';
+                // } else {
+                //     $btn .= '<a href="javascript:void(0);" class="dropdown-item escalate-btn text-danger" 
+                //            data-student-id="'.$row->assign_exam_student_id.'" 
+                //            data-student-name="'.$row->name.'"
+                //            data-is-escalated="n">Escalate</a>';
+                // }
+                
+                $btn .= '
+                <div class="px-3 py-2 d-flex align-items-center justify-content-between gap-2">
+                  <span class="me-2">Escalate</span>
+                  <label class="switch mb-0">
+                    <input type="checkbox"
+                              class="switch-input escalate-toggle"
+                              data-student-id="' . $row->assign_exam_student_id . '"
+                              data-student-name="' . $row->name . '"
+                              ' . ($row->is_excalate == 'y' ? 'checked' : '') . '
+                              ' . $disabledAttr . '>
+                    <span class="switch-toggle-slider">
+                      <span class="switch-on"></span>
+                      <span class="switch-off"></span>
+                    </span>
+                  </label>
+                </div>';
+              
+              $btn .= '
+                <div class="px-3 py-2 d-flex align-items-center justify-content-between gap-2">
+                  <span class="me-2">Photo Verification</span>
+                  <label class="switch mb-0">
+                    <input type="checkbox"
+                        class="switch-input change_photo_verification_status"
+                        data-id="' . $row->assign_exam_student_id . '"
+                        data-action="' . route('teacher.change_photo_verification_status') . '"
+                        ' . ($row->is_photo_verification_required == 'y' ? 'checked' : '') . '
+                        ' . $disabledAttr . '>
+                    <span class="switch-toggle-slider">
+                      <span class="switch-on"></span>
+                      <span class="switch-off"></span>
+                    </span>
+                  </label>
+                </div>';
+              
+              $btn .= '
+                <div class="px-3 py-2 d-flex align-items-center justify-content-between gap-2">
+                  <span class="me-2">Live Streaming</span>
+                  <label class="switch mb-0">
+                    <input type="checkbox"
+                      class="switch-input change_live_streaming_status"
+                      data-id="' . $row->assign_exam_student_id . '"
+                      data-action="' . route('teacher.change_live_streaming_status') . '"
+                      ' . ($row->is_live_streaming_required == 'y' ? 'checked' : '') . '
+                      ' . $disabledAttr . '>
+                    <span class="switch-toggle-slider">
+                      <span class="switch-on"></span>
+                      <span class="switch-off"></span>
+                    </span>
+                  </label>
+                </div>';
+                $btn .= '</div>
+                </div>';
+                
+                return $btn;
+
               })
-              ->rawColumns(['name','is_active','action'])
+              ->rawColumns(['name','is_active','apply_answersheet_upload','action'])
               ->make(true);
       }
       catch(Exception $e)
@@ -272,6 +398,10 @@ class StudentSummaryController extends Controller
 
   public function checkBulkPapers(Request $request, $exam_type, $id)
   {
+    if(!permissionCheck(['teacher_checkBulkPapers','All Permission']))
+    {
+      return redirect()->back()->withErrors(trans('flash.NoPermission'));
+    }
       $this->data['id'] = $id;
       if(!DB::table('adm_tran_examination')->where('examination_id',$id)->exists()) {
         return redirect()->route('admin.index')->withErrors('No examination found from this id');
@@ -568,4 +698,174 @@ class StudentSummaryController extends Controller
       }
     }
   }
+
+  public function updateEscalationStatus(Request $request)
+  {
+      try {
+          $assignExamStudentId = $request->assign_exam_student_id;
+          $isEscalate = $request->is_excalate; 
+          
+          // Validate inputs
+          if (!$assignExamStudentId || !in_array($isEscalate, ['y', 'n'])) {
+              return response()->json([
+                  'success' => false,
+                  'message' => 'Invalid parameters provided.'
+              ]);
+          }
+          
+          // Start database transaction
+          DB::beginTransaction();
+          
+          // Update the escalation status
+          $updated = DB::table('adm_tran_assign_exam_student')
+              ->where('assign_exam_student_id', $assignExamStudentId)
+              ->update([
+                  'is_excalate' => $isEscalate, // Fixed typo: was is_excalate
+                  'updated_at' => now()
+              ]);
+          
+          if (!$updated) {
+              DB::rollBack();
+              return response()->json([
+                  'success' => false,
+                  'message' => 'Failed to update escalation status.'
+              ]);
+          }
+          
+          // If de-escalating (is_excalate = 'n'), remove record from activity table
+          if ($isEscalate === 'n') {
+              $deleted = DB::table('adm_tran_assign_exam_student_activity')
+                  ->where('assign_exam_student_id', $assignExamStudentId)
+                  ->delete();
+              
+              // Log for debugging (optional)
+              \Log::info("Deleted {$deleted} records from activity table for student ID: {$assignExamStudentId}");
+          }
+          
+          // Commit the transaction
+          DB::commit();
+          
+          $message = $isEscalate === 'y' 
+              ? 'Student has been escalated successfully.' 
+              : 'Student has been de-escalated successfully.';
+              
+          return response()->json([
+              'success' => true,
+              'message' => $message
+          ]);
+          
+      } catch (Exception $e) {
+          // Rollback transaction on error
+          DB::rollBack();
+          
+          \Log::error('Escalation update error: ' . $e->getMessage());
+          
+          return response()->json([
+              'success' => false,
+              'message' => 'An error occurred while updating escalation status.'
+          ]);
+      }
+  }
+  public function change_photo_verification_status(Request $request)
+  {
+
+    if ($request->ajax()) {
+        $validator = Validator::make($request->all(), [
+            'id' => 'required|integer',
+            'status' => 'required|in:y,n',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['error' => trans('flash.UpdateError')]);
+        } else {
+            DB::beginTransaction();
+            try {
+                $data = AssignExamStudentModel::findOrFail($request->id);
+                $data->is_photo_verification_required = $request->status;
+                $data->save();
+
+                ActivityLog::create_activity_log('change photo verification status', 'Assign Exam Student', $request->id);
+
+                DB::commit();
+
+                $msgKey = $data->is_photo_verification_required === 'y' ? 'Photo verification required' : 'Photo verification not required';
+
+                return response()->json([
+                    'success' => $msgKey
+                ]);
+
+            } catch (\Exception $e) {
+                DB::rollback();
+                return response()->json(['error' => 'Something went wrong.']);
+            }
+        }
+    }
+  }
+
+  public function change_live_streaming_status(Request $request)
+  {
+    
+    if ($request->ajax()) {
+        $validator = Validator::make($request->all(), [
+            'id' => 'required|integer',
+            'status' => 'required|in:y,n',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['error' => trans('flash.UpdateError')]);
+        } else {
+            DB::beginTransaction();
+            try {
+                $data = AssignExamStudentModel::findOrFail($request->id);
+                $data->is_live_streaming_required = $request->status;
+                $data->save();
+
+                ActivityLog::create_activity_log('change live streaming status', 'Assign Exam Student', $request->id);
+
+                DB::commit();
+
+                $msgKey = $data->is_live_streaming_required === 'y' ? 'Live streaming required' : 'Live streaming not required';
+
+                return response()->json([
+                    'success' => $msgKey
+                ]);
+
+            } catch (\Exception $e) {
+                DB::rollback();
+                return response()->json(['error' => 'Something went wrong.']);
+            }
+        }
+    }
+  }
+
+  public function change_status(Request $request)
+  {
+    if ($request->ajax()) {
+      $validator = Validator::make($request->all(), [
+        'id' => 'required',
+        'status' => 'required',
+      ]);
+
+      if ($validator->fails()) {
+        return response()->json(['error' => trans('flash.UpdateError')]);
+      } else {
+          DB::beginTransaction();
+          try {
+            $data = AssignExamStudentModel::findOrFail($request->id);
+            $data->is_apply_for_reupload_answersheet = $request->status;
+            $data->is_answer_sheet_upload = 'n';
+
+            $data->save();
+            DB::commit();
+
+            $status_change = ['module' => __('adminstaticword.ApproveReanswersheetUpload'), 'title' => $data->term_name];
+            return response()->json(['success' => ($data->is_apply_for_reupload_answersheet == 'n') ? trans('flash.ReuploadAnswersheetApproveStatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+        } catch (Exception $e) {
+            DB::rollback();
+            return response()->json(['error' => 'Server error. Please try again later.']);
+        }
+      }
+    }
+  }
+
 }

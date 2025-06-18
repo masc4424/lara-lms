@@ -375,10 +375,13 @@
       return ($concatParts) ? implode(', ', $concatParts) : "' '";
     }
 
-    function checkMailConfiguration($key)
+    function checkMailConfiguration($key,$client_id=NULL)
     {
       $response = "n";
-      $settingsVariable = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id);
+      if(!$client_id) {
+        $client_id = Auth::user()->client_id;
+      }
+      $settingsVariable = DB::table('adm_client_settings_value')->where('client_id', $client_id);
       if($settingsVariable->exists()) {
         $response = (string)$settingsVariable->first()->{$key};
       }
@@ -580,4 +583,10 @@ function getLessonPlanexaminationStateForStudent($examination_id, $examination_l
     // dd($sql_obj->toSql(), $sql_obj->getBindings());
     
     return  $sql_obj->first();
+}
+
+function formatSecondsToMinutesSeconds($seconds) {
+    $minutes = floor($seconds / 60);
+    $remainingSeconds = $seconds % 60;
+    return sprintf("%d:%02d", $minutes, $remainingSeconds);
 }

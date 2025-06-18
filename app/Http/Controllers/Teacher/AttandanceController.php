@@ -36,6 +36,7 @@ class AttandanceController extends Controller
       ->groupBy('adm_tran_routine.routine_header_id')
 
       ->find($routine_id);
+      
       if($request->isMethod('post')) {
         $data = [
         'attendance.*' => 'required',
@@ -75,6 +76,7 @@ class AttandanceController extends Controller
           }
           if($is_insert)
           {
+            StudentAttendenceModel::syncAttendanceDataToUMS($routine_id);
             DB::commit();
             Session::flash('success', 'Attendance have been marked');
 

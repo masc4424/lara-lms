@@ -138,37 +138,25 @@ $(function () {
   });
   $('#validation-form').validate({
     rules: {
-      title: {
+      latitude: {
         required: true,
       },
-      course_code: {
+      longitude: {
         required: true,
       },
-      academic_group_id: {
-        required: true,
-      },
-      academic_struct_id: {
-        required: true,
-      },
-      course_template_header_id: {
+      distance: {
         required: true,
       }
     },
     messages: {
-      title: {
-        required: "Please enter a title for the course",
+      latitude: {
+        required: "Please enter latitude of the center",
       },
-      course_code: {
-        required: "Please enter course code",
+      longitude: {
+        required: "Please enter longitude of the center",
       },
-      academic_group_id: {
-        required: "Select atleast one group",
-      },
-      academic_struct_id: {
-        required: "Select atleast one level",
-      },
-      course_template_header_id: {
-        required: "Choose one template",
+      distance: {
+        required: "Set the Minimum distance, teacher must be near coordinates to mark attendance.",
       }
     },
     errorElement: 'span',
@@ -210,7 +198,9 @@ $(function () {
           $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
           $('.modal[data-id="commonModal"] .modal-body').html(data.html);
           $('.modal[data-id="commonModal"]').modal('show');
-          loadModalSelect2();
+          loadTooltip();
+
+          initializeCoordinateMap();
         }
 
       },
@@ -220,7 +210,209 @@ $(function () {
     });   
   })
 
+  // Map functionality - Handle coordinateMap class click
+  $(document).on('click', '.coordinateMap', function(e) {
+    e.preventDefault();
+    
+    // Show the existing coordinateMapModal
+    $('#coordinateMapModal').modal('show');
+    
+    // Initialize map after modal is shown
+    $('#coordinateMapModal').on('shown.bs.modal', function() {
+      // Only initialize if not already initialized
+      if (!$(this).data('map-initialized')) {
+        initializeLeafletMap();
+        $(this).data('map-initialized', true);
+      }
+    });
+    
+    // Reset initialization flag when modal is hidden
+    $('#coordinateMapModal').on('hidden.bs.modal', function() {
+      $(this).data('map-initialized', false);
+    });
+  });
+
+  // Map functionality
+  function initializeCoordinateMap() {
+    // Check if we have the coordinate form loaded
+    if ($('#latitude').length && $('#longitude').length) {
+      
+      // Open map modal function (keeping for backward compatibility)
+      $(document).off('click', '#openMapModal').on('click', '#openMapModal', function(e) {
+        e.preventDefault();
+        
+        // Show the existing coordinateMapModal
+        $('#coordinateMapModal').modal('show');
+        
+        // Initialize map after modal is shown
+        $('#coordinateMapModal').on('shown.bs.modal', function() {
+          // Only initialize if not already initialized
+          if (!$(this).data('map-initialized')) {
+            initializeLeafletMap();
+            $(this).data('map-initialized', true);
+          }
+        });
+        
+        // Reset initialization flag when modal is hidden
+        $('#coordinateMapModal').on('hidden.bs.modal', function() {
+          $(this).data('map-initialized', false);
+        });
+      });
+    }
+  }
+
+  // Initialize Leaflet map with circle functionality
+  function initializeLeafletMap() {
+    // Clear any existing map
+    if (window.coordinateMapInstance) {
+      window.coordinateMapInstance.remove();
+    }
+    
+    // Get existing coordinates
+    var existingLat = parseFloat($('#latitude').val()) || 22.5726; // Default to Kolkata
+    var existingLng = parseFloat($('#longitude').val()) || 88.3639;
+    var existingDistance = parseFloat($('#distance').val()) || 0;
+    
+    // Initialize map
+    var map = L.map('coordinateMap', {
+      attributionControl: false
+    }).setView([existingLat, existingLng], 13);
+
+    window.coordinateMapInstance = map; // Store reference for cleanup
+    
+    // Add tile layer
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19
+    }).addTo(map);
+    
+    var currentMarker = null;
+    var currentCircle = null;
+    
+    // Add existing marker and circle if coordinates exist
+    if ($('#latitude').val() && $('#longitude').val()) {
+      currentMarker = L.marker([existingLat, existingLng], {
+        draggable: true,
+        title: 'Current Location'
+      }).addTo(map);
+      
+      // Add circle if distance exists
+      if (existingDistance > 0) {
+        currentCircle = L.circle([existingLat, existingLng], {
+          color: '#ff7800',
+          fillColor: '#ffaa00',
+          fillOpacity: 0.3,
+          radius: existingDistance
+        }).addTo(map);
+      }
+      
+      updateCoordinateDisplay(existingLat, existingLng);
+      
+      // Handle marker drag
+      currentMarker.on('dragend', function(e) {
+        var position = e.target.getLatLng();
+        updateCoordinateDisplay(position.lat, position.lng);
+        updateCirclePosition(position.lat, position.lng);
+      });
+    }
+    
+    // Handle map clicks
+    map.on('click', function(e) {
+      if (currentMarker) {
+        map.removeLayer(currentMarker);
+      }
+      
+      currentMarker = L.marker([e.latlng.lat, e.latlng.lng], {
+        draggable: true,
+        title: 'Selected Location'
+      }).addTo(map);
+      
+      updateCoordinateDisplay(e.latlng.lat, e.latlng.lng);
+      updateCirclePosition(e.latlng.lat, e.latlng.lng);
+      
+      // Handle marker drag
+      currentMarker.on('dragend', function(e) {
+        var position = e.target.getLatLng();
+        updateCoordinateDisplay(position.lat, position.lng);
+        updateCirclePosition(position.lat, position.lng);
+      });
+    });
+    
+    // Distance input should already exist in the modal HTML
+    
+    // Set existing distance value in modal input
+    $('#modalDistance').val($('#distance').val());
+    
+    // Handle distance input change
+    $(document).off('input', '#modalDistance').on('input', '#modalDistance', function() {
+      var distance = parseFloat($(this).val());
+      var selectedLat = $('#coordinateMapModal').data('selectedLat');
+      var selectedLng = $('#coordinateMapModal').data('selectedLng');
+      
+      if (distance > 0 && selectedLat && selectedLng) {
+        updateCircle(selectedLat, selectedLng, distance);
+      } else if (currentCircle) {
+        map.removeLayer(currentCircle);
+        currentCircle = null;
+      }
+    });
+    
+    // Update coordinate display
+    function updateCoordinateDisplay(lat, lng) {
+      var latFixed = lat.toFixed(6);
+      var lngFixed = lng.toFixed(6);
+      
+      // Store coordinates temporarily in modal data
+      $('#coordinateMapModal').data('selectedLat', latFixed);
+      $('#coordinateMapModal').data('selectedLng', lngFixed);
+    }
+    
+    // Update circle position when marker is moved
+    function updateCirclePosition(lat, lng) {
+      var distance = parseFloat($('#modalDistance').val());
+      if (distance > 0) {
+        updateCircle(lat, lng, distance);
+      }
+    }
+    
+    // Update or create circle
+    function updateCircle(lat, lng, radius) {
+      if (currentCircle) {
+        map.removeLayer(currentCircle);
+      }
+      
+      if (radius > 0) {
+        currentCircle = L.circle([lat, lng], {
+          color: '#ff7800',
+          fillColor: '#ffaa00',
+          fillOpacity: 0.3,
+          radius: radius
+        }).addTo(map);
+        
+        // Fit map to show circle
+        map.fitBounds(currentCircle.getBounds());
+      }
+    }
+
+    // Force map resize after a short delay
+    setTimeout(function() {
+      map.invalidateSize();
+    }, 100);
+  }
+
+  // Use selected coordinates - Handle button click
+  $(document).on('click', '#useSelectedCoordinates', function() {
+    var selectedLat = $('#coordinateMapModal').data('selectedLat');
+    var selectedLng = $('#coordinateMapModal').data('selectedLng');
+    var selectedDistance = $('#modalDistance').val();
   
+    $('#latitude').val(selectedLat);
+    $('#longitude').val(selectedLng);
+    
+    // Update distance if provided
+    if (selectedDistance) {
+      $('#distance').val(selectedDistance);
+    }
+  });
 
   $(document).on('submit', '.form-delete', function(event) {
     event.preventDefault();

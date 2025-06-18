@@ -75,7 +75,7 @@
               <option value="">Select a {{ __('adminstaticword.Course')}} </option>
               @if(isset($course_list))
                 @foreach($course_list as $key => $value)
-                <option value="{{$value->id }}">{{$value->title}}</option>
+                <option value="{{$value->id }}">{{$value->title}} / {{$value->course_code}}</option>
                 @endforeach
               @endif
               

@@ -4494,7 +4494,11 @@ class ScheduleExamSetupController extends Controller
         $result = DB::table('adm_tran_examination_schedule as es')
         ->select('es.*', 'c.title', 'esd.examination_schedule_details_id')
         ->join('adm_tran_examination_schedule_details as esd', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
-        ->join('courses as c', 'c.id', '=', 'esd.courses_id')
+        ->join('courses as c', function ($join) {
+            $join->on('c.mst_courses_id', '=', 'esd.mst_courses_id')
+              ->on('c.term_id', '=', 'es.term_id');
+            })
+        // ->join('courses as c', 'c.id', '=', 'esd.courses_id')
         ->leftJoin('shedule_paper_allot_hod as spah', function ($join) use ($request) {
             $join->on('spah.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
                  ->where('spah.user_id', '=', $request->hod_user_id);
@@ -4621,7 +4625,11 @@ class ScheduleExamSetupController extends Controller
         $result = DB::table('adm_tran_examination_schedule as es')
         ->select('es.*', 'c.title', 'esd.examination_schedule_details_id')
         ->join('adm_tran_examination_schedule_details as esd', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
-        ->join('courses as c', 'c.id', '=', 'esd.courses_id')
+        ->join('courses as c', function ($join) {
+            $join->on('c.mst_courses_id', '=', 'esd.mst_courses_id')
+              ->on('c.term_id', '=', 'es.term_id');
+            })
+        // ->join('courses as c', 'c.id', '=', 'esd.courses_id')
         ->leftJoin('shedule_paper_allot_hod as spah', function ($join) use ($request) {
             $join->on('spah.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
             ->where('spah.user_id', '=', $request->hod_user_id);

@@ -1923,9 +1923,7 @@ class StudentController extends Controller
         ->whereNull('cs.course_student_id')
         ->select('c.id as course_id','c.title as course_name','c.term_id')
         ->get();
-
-        $section_set = array();
-
+                  $section_set = array();
                     $section_list_new = DB::table('adm_tran_program_student as ps')
                     ->join('adm_mst_university_program_course as upc', 'ps.university_program_id', '=', 'upc.university_program_id')
                     ->join('courses as c', function ($join) {

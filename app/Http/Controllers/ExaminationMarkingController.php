@@ -27,10 +27,12 @@ class ExaminationMarkingController extends Controller
     if(!permissionCheck(['exam_management','All Permission'])){
       //return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
+    $this->data['download_complete_answer_file'] = '';
     $teacherId = Auth::User()->id;
     $assignExamStudentId = $id;
     ExaminationModel::checkGrammer($assignExamStudentId);
     $exam_method = AssignExamStudentModel::join('adm_tran_examination as e', 'e.examination_id', '=', 'adm_tran_assign_exam_student.examination_id')->where('adm_tran_assign_exam_student.assign_exam_student_id',$assignExamStudentId)->first('e.exam_method')->exam_method;
+    
     if($exam_method == 'on') {
       $exam_summary = DB::table(function ($query) use($assignExamStudentId) {
         $query->select(
@@ -44,6 +46,8 @@ class ExaminationMarkingController extends Controller
           'e.result_process_status',
           'ec.total_marks',
           'aes.assign_exam_student_id',
+          'aes.is_upload_one_pdf',
+          'aes.is_process_image_to_pdf',
           'e.question_paper_uploaded_file',
           'aes.all_question_one_file_upload',
           'aes.annoted_file',
@@ -235,6 +239,89 @@ class ExaminationMarkingController extends Controller
         }
       }
     }
+
+    $assign_exam_student_details = AssignExamStudentModel::where('assign_exam_student_id', $assignExamStudentId)->first();
+        
+    $examination_id = $assign_exam_student_details->examination_id;
+
+    $examination_group = ExaminationModel::join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', 'adm_tran_examination.exam_configuration_id')
+        ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', 'ec.examination_configuration_id')
+        ->leftJoin('adm_tran_student_exam_answer_sheet as seas', function($join) use($assignExamStudentId) {
+            $join->on('seas.examination_configuration_details_id', '=', 'ecd.examination_configuration_details_id')
+                 ->where('seas.assign_exam_student_id', '=', $assignExamStudentId)
+                 ->where('seas.is_active', '=', 'y');
+        })
+        ->where('adm_tran_examination.examination_id', $examination_id)
+        ->select(
+            'ecd.group_name', 
+            'ecd.examination_configuration_details_id', 
+            'ecd.examination_configuration_id',
+            'seas.document_name',
+            'seas.student_exam_answer_sheet_id'
+        )
+        ->get();
+    
+        $exam_and_userdetails = DB::table('adm_tran_assign_exam_student as aes')
+        ->join('adm_tran_examination as e', 'aes.examination_id', '=', 'e.examination_id')
+        ->join('adm_tran_examination_lesson_plan_schedule as elps', 'elps.examination_id', '=', 'e.examination_id')
+        ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
+        ->join('users as u', 'u.id', '=', 'aes.student_id')
+        ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
+        ->leftJoin('courses as c', 'c.id', '=', 'ecd.course_id')
+        ->where('aes.assign_exam_student_id', $assignExamStudentId)
+        ->groupBy('e.examination_id', 'e.name', 'u.full_name', 'c.title', 'elps.start_time', 'e.duration')
+        ->select(
+            'e.name as exam_name',
+            'u.full_name',
+            'c.title',
+            'elps.start_time',
+            'e.duration',
+            'e.examination_id'
+        )
+        ->first();
+
+        foreach($examination_group as $group) {
+          $group->download_url = '';
+          $group->file_type = '';
+          $group->file_name = '';
+          
+          if (!empty($group->document_name)) {
+              if (ImageHelper::file_exists_check('student_exam_answer_sheet/'.$group->document_name)) {
+                  $filePath = $group->document_name;
+                  $fileExtension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+                  
+                  $group->download_url = AWS_PATH_SHOW . '/student_exam_answer_sheet/' . $filePath;
+                  $group->file_type = $fileExtension;
+                  
+                  switch ($fileExtension) {
+                      case 'pdf':
+                          $group->file_name = $group->group_name . ' Answer Sheet (PDF)';
+                          break;
+                      case 'png':
+                      case 'jpg':
+                      case 'jpeg':
+                      case 'svg':
+                          $group->file_name = $group->group_name . ' Answer Sheet (Image)';
+                          break;
+                      case 'docx':
+                          $group->file_name = $group->group_name . ' Answer Sheet (Word)';
+                          break;
+                      case 'xlsx':
+                          $group->file_name = $group->group_name . ' Answer Sheet (Excel)';
+                          break;
+                      case 'ppt':
+                          $group->file_name = $group->group_name . ' Answer Sheet (PowerPoint)';
+                          break;
+                      default:
+                          $group->file_name = $group->group_name . ' Answer Sheet';
+                          break;
+                  }
+              }
+          }
+      }
+    
+    $this->data['exam_and_userdetails'] = $exam_and_userdetails;
+    $this->data['examination_group'] = $examination_group;
     $this->data['exam_summary'] = $exam_summary;
     $this->data['exam_method'] = $exam_method;
     $this->data['question_file'] = '';
@@ -254,6 +341,11 @@ class ExaminationMarkingController extends Controller
 
         $filePath =  $exam_summary->annoted_file;
         $fileExtension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+
+        $answerfilePath = $exam_summary->all_question_one_file_upload;
+
+        $this->data['download_complete_answer_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $answerfilePath;
+
         switch ($fileExtension) {
           case 'pdf':
               $this->data['pdf_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
@@ -291,6 +383,8 @@ class ExaminationMarkingController extends Controller
 
         $filePath =  $exam_summary->all_question_one_file_upload;
         $fileExtension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+        $this->data['download_complete_answer_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+        // dd($this->data['download_complete_answer_file']);
         switch ($fileExtension) {
           case 'pdf':
               $this->data['pdf_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
@@ -451,16 +545,20 @@ class ExaminationMarkingController extends Controller
           ActivityLog::create_activity_log('create', 'Tab2 Details', $insertId); 
         }
       }        
-      
+      $exam_marking_back_url = Session::get('exam_marking_back_url');
       if($request->ajax()) 
       {
         $data['success'] = 1;
         $data['message'] = 'Marks Updated Successfully';
+        $data['redirect_url'] = $exam_marking_back_url;
       }
       else
       {
         Session::flash('success',trans('flash.Done',['module'=>__('adminstaticword.Evaluation')]));
         Session::flash('success_details',trans('flash.CompletedSuccessfully',['title'=> __('adminstaticword.Evaluation')]));
+        if($exam_marking_back_url) {
+          return redirect($exam_marking_back_url);
+        }
         return redirect()->route('examination.evaluation_marking',$assign_exam_student_id);
       }
       return Response::json($data);

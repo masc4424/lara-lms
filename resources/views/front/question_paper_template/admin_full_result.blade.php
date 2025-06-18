@@ -63,7 +63,7 @@ body {
 		</div>
 		<div class="col-md-7 mx-auto">
 			<div class="text-center">
-				<div class="logo">
+				<div class="logo" style="text-align: center !important;">
 					@php
 					$setting = App\Setting::first();
 					@endphp
@@ -72,7 +72,7 @@ body {
 					@else
 					<a href="{{ route('myexams.show') }}">
 					@endif
-					<img src="{{ asset('images/logo/rice_education.png') }}" class="img-fluid" alt="logo"> &nbsp;
+				{{--	<img src="{{ asset('images/logo/rice_education.png') }}" class="img-fluid" alt="logo"> &nbsp; --}}
 
 					<img src="{{ asset('images/logo/'.$setting->logo) }}" class="img-fluid" alt="logo">
 					
@@ -83,7 +83,9 @@ body {
 			</div>
 		</div>
 		<div class="col-md-3">
-			<div class="my-1">Date : {{date('d-m-Y',strtotime($examination_info->start_time))}}</div>
+			<div class="my-1">
+					Date : {{$scheduleDetail && $scheduleDetail->start_time ? date('d-m-Y',strtotime($scheduleDetail->start_time)) : date('d-m-Y',strtotime($examination_info->start_time))}}
+			</div>
 			<h6 class="my-1">Full Marks : {{round($examination_info->total_marks)}}</h6>
 		</div>
 	</div>

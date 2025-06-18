@@ -103,7 +103,7 @@
 
           <td>
             @if(permissionCheck(['admin_course_routine_attendance', 'All Permission']))
-              <a href="{{route('reports.course.routine_attendance',$value->routine_id)}}" class="btn-info"><i class="ti ti-eye me-1"></i></a>
+              <a href="{{route('reports.course.routine_attendance',['routine_id' => $value->routine_id, 'section_id' => $value->section_id])}}" class="btn-info"><i class="ti ti-eye me-1"></i></a>
             @endif
           </td>
          
