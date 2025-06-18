@@ -1582,41 +1582,53 @@ class ExamSetupController extends Controller
   public function schedule_exam_slot_create(Request $request)
   {
     $request->validate([
-        'examination_id' => 'required',
-        'exam_slot_id' => 'required',
+      'examination_id' => 'required',
+      'exam_slot_id' => 'required',
     ]);
+
     DB::beginTransaction();
+
     try {
-        DB::table('adm_tran_examination')
-            ->where('examination_id', $request->examination_id)
-            ->update([
-                'exam_slot_id' => $request->exam_slot_id,
-                'client_id'=>Auth::User()->client_id,
-                'updated_by' => Auth::User()->id,
-            ]);
+      DB::table('adm_tran_examination')
+          ->where('examination_id', $request->examination_id)
+          ->update([
+              'exam_slot_id' => $request->exam_slot_id,
+              'client_id' => Auth::user()->client_id,
+              'updated_by' => Auth::user()->id,
+          ]);
 
         $slot = DB::table('adm_tran_exam_slot')->where('exam_slot_id', $request->exam_slot_id)->first();
 
         DB::table('adm_tran_examination_lesson_plan_schedule')
-            ->updateOrInsert( 
+            ->updateOrInsert(
                 ['examination_id' => $request->examination_id],
-                [   
-                  'max_instruction_page_time' => $slot->instruction_page_duration,
-                  'max_answer_sheet_upload_time' => $slot->ans_sheet_upload_duration,
-                  'start_time' => $slot->exam_start_at,
-                  'end_time' => $slot->exam_end_at,
-                  'client_id' => Auth::user()->client_id,
-                  'updated_by' => Auth::user()->id,
-                  'updated_at' => now()
+                [
+                    'max_instruction_page_time' => $slot->instruction_page_duration,
+                    'max_answer_sheet_upload_time' => $slot->ans_sheet_upload_duration,
+                    'start_time' => $slot->exam_start_at,
+                    'end_time' => $slot->exam_end_at,
+                    'client_id' => Auth::user()->client_id,
+                    'updated_by' => Auth::user()->id,
+                    'updated_at' => now(),
                 ]
             );
+
         DB::commit();
-        return redirect()->back()->with('success', 'Exam slot and schedule updated successfully.');
+
+        return response()->json([
+          'status' => true,
+          'success' => trans('flash.Added', ['module' => 'Exam Slot']),
+          'success_details' => trans('flash.AddedSuccessfully', ['title' => 'Exam Slot']),
+        ]);
     } catch (\Exception $e) {
         DB::rollBack();
-        return redirect()->back()->with('error', 'Failed to update exam schedule: ' . $e->getMessage());
+        return response()->json([
+          'status' => false,
+          'error' => 'Failed to update exam schedule: ' . $e->getMessage()
+        ], 500);
     }
   }
+
 
 
   // public function schedule_exam_update(Request $request)
