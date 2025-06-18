@@ -227,6 +227,11 @@ Route::middleware(['ip_block'])->group(function () {
                         Route::post('/change-status','ProgramController@change_status')->name('courseprogram.change_status');
                         Route::any('/assign-student/{id}','ProgramController@assignStudent')->name('courseprogram.assignStudent');
                         Route::any('/term-assign-student','ProgramController@assignStudentIntoTerm')->name('courseprogram.assignStudentIntoTerm');
+
+                        Route::any('/promote-student/{id}','ProgramController@promoteStudent')->name('courseprogram.promoteStudent');
+
+                        Route::any('/update_promote_student','ProgramController@updatePromoteStudent')->name('courseprogram.updatePromoteStudent');
+
                     });
                     
                     /*==== Venue ===*/
