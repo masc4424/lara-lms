@@ -90,12 +90,14 @@
         </a>
       </li>
       @endif
+      @if(permissionCheck(['global.settings','All Permission']))
       <li class="menu-item {{ Nav::hasSegment('global-settings', 2, 'active open') }}">
         <a href="{{route('global-settings.create')}}" class="menu-link">
           <i class="menu-icon tf-icons ti ti-list-check"></i>
           <div data-i18n="{{ __('adminstaticword.Settings') }}">Global {{ __('adminstaticword.Settings') }}</div>
         </a>
       </li>
+      @endif
     </ul>
   </li>
   @endif
