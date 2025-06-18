@@ -2784,6 +2784,7 @@ class ExamSetupController extends Controller
                           }
                       }
                   }
+                  // END OF NEW INVIGILATOR ASSIGNMENT LOGIC
 
                   $assigned_students[] = $student_id;
               }
@@ -2824,6 +2825,7 @@ class ExamSetupController extends Controller
               ->whereNull('aes.assign_exam_student_id')
               ->get();
           
+          // Format students for dropdown
           $student_options = [];
           foreach ($students as $student) {
               $student_options[] = [
