@@ -45,6 +45,7 @@ class RoutineController extends BaseController
 			$result = RoutineModel::getClassDetails(Auth::user()->id, Auth::user()->user_type_mobile, $termId, $semesterId, $programId, $page, $limit, $keyword, $isComplete, $isForToday);
 			$this->data = array();
 			$this->data['numberOfPages'] =  ceil($result['total_record']/$limit);
+      $enable_gps = checkMailConfiguration('enable_gps_for_attendance',Auth::user()->client_id);
 			foreach($result['classes'] as $class)
 			{
 				$teacher_image = (!empty($class->teacher_image) && ImageHelper::file_exists_check('profile_img/'.$class->teacher_image)) ? AWS_PATH_SHOW.'/profile_img/'.$class->teacher_image : NULL;
@@ -64,9 +65,9 @@ class RoutineController extends BaseController
 					"sectionName" => $class->sectionName,
 					"duration" => (string)$class->duration,
 					"location" => $class->location,
-          "latitude" => $class->latitude,
-          "longitude" => $class->longitude,
-          "distance" => $class->distance,
+          "latitude" => ($enable_gps=='y') ? $class->latitude : "",
+          "longitude" => ($enable_gps=='y') ? $class->longitude : "",
+          "distance" => ($enable_gps=='y') ? $class->distance : "",
           "lesson_plan_id" => $class->lesson_plan_id,
           "lesson_plan_title" => $class->lesson_plan_title,
           "lesson_plan_status" => $class->lesson_plan_status,
