@@ -902,6 +902,9 @@ Route::middleware(['ip_block'])->group(function () {
                     Route::prefix('schedule-exam')->group(function (){
                         Route::any('/','ExamSetupController@schedule_exam')->name('exam_setup.schedule_exam');
                         Route::any('/update','ExamSetupController@schedule_exam_update')->name('exam_setup.schedule_exam.update');
+                        Route::any('/schedule_exam_slot','ExamSetupController@schedule_exam_slot')->name('exam_setup.schedule_exam_slot');
+                        Route::get('/get-slots-by-date', 'ExamSetupController@getSlotsByDate')->name('exam_setup.get_slots_by_date');
+                        Route::any('/slot_assign','ExamSetupController@schedule_exam_slot_create')->name('exam_setup.schedule_exam_slot.create');
                     });
 
                     Route::any('/result-process/{examination_id}/{elp_schedule_id?}','ExamSetupController@resultProcess')->name('exam_setup.resultProcess');
@@ -926,6 +929,22 @@ Route::middleware(['ip_block'])->group(function () {
                     Route::any('/getStudentExamAjaxForViewSolution/{id}','ExamSetupController@getStudentExamAjaxForViewSolution')->name('exam_setup.getStudentExamAjaxForViewSolution');
 
 
+                });
+
+                Route::prefix('slot')->group(function (){
+                    Route::get('/','SlotController@index')->name('slot');
+                    Route::any('/create','SlotController@create')->name('slot.create');
+                    Route::any('/update/{id}','SlotController@update')->name('slot.update');
+                        Route::post('/delete/{id}','SlotController@delete')->name('slot.delete');
+                    Route::any('/assign_invigilator_exam_slot/{id}','SlotController@assignTeacherExam')->name('slot.assignTeacherSlot');
+                    Route::get('/get-assignment-row', 'SlotController@getAssignmentRow')->name('slot.getAssignmentRow');
+                    Route::any('/getSssignInvigilatorExamSlotAjax/{id}','SlotController@getSssignTeacherExamAjax')->name('slot.getSssignTeacherExamAjax');
+                    Route::any('/newSssignInvigilatorExamSlotAjax/{id}','SlotController@newSssignTeacherExamAjax')->name('slot.newSssignTeacherExamAjax');
+                    Route::any('/assign_invigilator_exam_slot_delete_details/{id}','SlotController@assignTeacherExamDetails')->name('slot.assignInvigilatorExamSlotDetails');
+                    Route::any('/assign_invigilator_exam_slot_delete/{id}','SlotController@assignTeacherExamDelete')->name('slot.assignInvigilatorExamSlotDelete');
+
+                    Route::any('/assignInvigilatorExamSlotDetailsAjax/{id}','SlotController@assignTeacherExamDetailsAjax')->name('slot.assignInvigilatorExamSlotDetailsAjax');
+                    Route::any('/newassignInvigilatorExamSlotDetailsAjax/{id}','SlotController@newassignTeacherExamDetailsAjax')->name('slot.newassignInvigilatorExamSlotDetailsAjax');
                 });
 
             //Route::prefix('proctoring_exam')->group(function (){
