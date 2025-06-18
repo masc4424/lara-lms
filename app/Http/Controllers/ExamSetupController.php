@@ -2560,6 +2560,12 @@ class ExamSetupController extends Controller
               $already_assigned = [];
               $errors = [];
 
+              // Get examination info to check if exam_slot_id exists
+              $examination = DB::table('adm_tran_examination')
+                  ->where('examination_id', $examination_id)
+                  ->where('client_id', $client_id)
+                  ->first();
+
               foreach ($student_ids as $student_id) {
                   $existing_assignment = DB::table('adm_tran_assign_exam_student')
                       ->where('examination_id', $examination_id)
@@ -2593,6 +2599,7 @@ class ExamSetupController extends Controller
                       'is_upload_one_pdf' => 'n' 
                   ]);
 
+                  // Existing teacher assignment logic
                   $assigned_teachers = DB::table('adm_tran_assign_exam_teacher')
                       ->where('examination_id', $examination_id)
                       ->where('client_id', $client_id)
@@ -2611,6 +2618,51 @@ class ExamSetupController extends Controller
                           'created_at' => now()
                       ]);
                   }
+
+                  // NEW INVIGILATOR ASSIGNMENT LOGIC
+                  // Check if exam_slot_id exists and invigilators are assigned
+                  if ($examination && $examination->exam_slot_id) {
+                      $invigilators = DB::table('adm_tran_exam_slot_invigilator')
+                          ->where('exam_slot_id', $examination->exam_slot_id)
+                          ->where('client_id', $client_id)
+                          ->where('is_active', 'y')
+                          ->get();
+
+                      if ($invigilators->count() > 0) {
+                          $selected_invigilator_id = null;
+
+                          if ($invigilators->count() == 1) {
+                              // Only one invigilator, assign directly
+                              $selected_invigilator_id = $invigilators->first()->exam_slot_invigilator_id;
+                          } else {
+                              // Multiple invigilators, find the one with least students
+                              $invigilator_student_counts = DB::table('adm_tran_exam_slot_invigilator as esi')
+                                  ->leftJoin('adm_tran_exam_slot_invigilator_student as esis', 'esi.exam_slot_invigilator_id', '=', 'esis.exam_slot_invigilator_id')
+                                  ->groupBy('esi.exam_slot_invigilator_id')
+                                  ->select('esi.exam_slot_invigilator_id', DB::raw('COUNT(esis.exam_slot_invigilator_student_id) as student_count'))
+                                  ->get();
+                                  
+
+                              // Find invigilator with minimum student count
+                              $min_count = $invigilator_student_counts->min('student_count');
+                              $selected_invigilator = $invigilator_student_counts->where('student_count', $min_count)->first();
+                              $selected_invigilator_id = $selected_invigilator->exam_slot_invigilator_id;
+                          }
+
+                          // Insert into adm_tran_exam_slot_invigilator_student
+                          if ($selected_invigilator_id) {
+                              DB::table('adm_tran_exam_slot_invigilator_student')->insert([
+                                  'exam_slot_invigilator_id' => $selected_invigilator_id,
+                                  'assign_exam_student_id' => $assign_exam_student_id,
+                                  'client_id' => $client_id,
+                                  'is_active' => 'y',
+                                  'created_by' => $created_by,
+                                  'created_at' => now()
+                              ]);
+                          }
+                      }
+                  }
+                  // END OF NEW INVIGILATOR ASSIGNMENT LOGIC
 
                   $assigned_students[] = $student_id;
               }
@@ -2672,6 +2724,137 @@ class ExamSetupController extends Controller
           ]);
       }
   }
+
+  // public function assignNotListedStudent(Request $request, $examination_id)
+  // {
+  //     if ($request->isMethod('post')) {
+  //         try {
+  //             $request->validate([
+  //                 'student_id' => 'required|array|min:1',
+  //                 'student_id.*' => 'required|integer|exists:users,id'
+  //             ]);
+
+  //             $student_ids = $request->input('student_id');
+  //             $client_id = Auth::user()->client_id;
+  //             $created_by = Auth::user()->id;
+  //             $assigned_students = [];
+  //             $already_assigned = [];
+  //             $errors = [];
+
+  //             foreach ($student_ids as $student_id) {
+  //                 $existing_assignment = DB::table('adm_tran_assign_exam_student')
+  //                     ->where('examination_id', $examination_id)
+  //                     ->where('student_id', $student_id)
+  //                     ->where('client_id', $client_id)
+  //                     ->first();
+
+  //                 if ($existing_assignment) {
+  //                     $student = DB::table('users')->where('id', $student_id)->first();
+  //                     $already_assigned[] = $student->full_name ?? 'Student ID: ' . $student_id;
+  //                     continue;
+  //                 }
+
+  //                 $assign_exam_student_id = DB::table('adm_tran_assign_exam_student')->insertGetId([
+  //                     'examination_id' => $examination_id,
+  //                     'student_id' => $student_id,
+  //                     'client_id' => $client_id,
+  //                     'created_by' => $created_by,
+  //                     'created_at' => now(),
+  //                     'attendence_status' => 'i', 
+  //                     'attendence_status_in_centre' => 'i', 
+  //                     'is_result_publish' => 'n',
+  //                     'is_live_streaming_required' => 'y', 
+  //                     'is_photo_verification_required' => 'y', 
+  //                     'is_paused' => 'n', 
+  //                     'is_sent_mail' => 'n', 
+  //                     'is_excalate' => 'n', 
+  //                     'is_answer_sheet_upload' => 'n',
+  //                     'is_process_image_to_pdf' => 'n', 
+  //                     'is_apply_for_reupload_answersheet' => 'n', 
+  //                     'is_upload_one_pdf' => 'n' 
+  //                 ]);
+
+  //                 $assigned_teachers = DB::table('adm_tran_assign_exam_teacher')
+  //                     ->where('examination_id', $examination_id)
+  //                     ->where('client_id', $client_id)
+  //                     ->get();
+
+  //                 if ($assigned_teachers->count() == 1) {
+  //                     $teacher = $assigned_teachers->first();
+                      
+  //                     DB::table('adm_tran_assign_exam_teacher_student')->insert([
+  //                         'examination_id' => $examination_id,
+  //                         'assign_exam_teacher__id' => $teacher->assign_exam_teacher_id,
+  //                         'assign_exam_student_id' => $assign_exam_student_id,
+  //                         'paper_checking_status' => 'n', // default value
+  //                         'client_id' => $client_id,
+  //                         'created_by' => $created_by,
+  //                         'created_at' => now()
+  //                     ]);
+  //                 }
+
+  //                 $assigned_students[] = $student_id;
+  //             }
+
+  //             if (!empty($assigned_students)) {
+  //                 return \Response::json(['status' => 'true', 'redirect' => true, 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Students')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Students'])]);
+  //             } else {
+  //                 return response()->json([
+  //                     'error' => !empty($already_assigned) ? 
+  //                         'All selected students are already assigned to this exam.' : 
+  //                         'No students were assigned.'
+  //                 ]);
+  //             }
+
+  //         } catch (\Exception $e) {
+  //             return response()->json([
+  //                 'error' => 'Something went wrong: ' . $e->getMessage()
+  //             ]);
+  //         }
+  //     }
+      
+  //     else {
+  //         $examination_info = ExaminationModel::getInfo($examination_id);
+        
+  //         $students = DB::table('users as u')
+  //             ->select(
+  //                 'u.id',
+  //                 'u.full_name',
+  //                 'u.identification_number',
+  //                 'u.email'
+  //             )
+  //             ->leftJoin('adm_tran_assign_exam_student as aes', function($join) use ($examination_id) {
+  //                 $join->on('u.id', '=', 'aes.student_id')
+  //                     ->where('aes.examination_id', '=', $examination_id);
+  //             })
+  //             ->where('u.client_id', Auth::user()->client_id)
+  //             ->where('u.user_type', 's')
+  //             ->whereNull('aes.assign_exam_student_id')
+  //             ->get();
+          
+  //         // Format students for dropdown
+  //         $student_options = [];
+  //         foreach ($students as $student) {
+  //             $student_options[] = [
+  //                 'value' => $student->id,
+  //                 'text' => ($student->identification_number ?? 'N/A') . '/' . $student->full_name . '/' . $student->email
+  //             ];
+  //         }
+          
+  //         $formHtml = view(view_admin.'.exam_setup.assign_not_listed_student', [
+  //             'examination_id' => $examination_id,
+  //             'examination_info' => $examination_info,
+  //             'students' => $student_options
+  //         ])->render();
+          
+  //         return \Response::json([
+  //             'html' => $formHtml, 
+  //             'action' => route('exam_setup.assign_not_list_students', $examination_id)
+  //         ]);
+  //     }
+  // }
+
+
 
 
 
