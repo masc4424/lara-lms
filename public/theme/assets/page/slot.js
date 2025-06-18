@@ -13,9 +13,9 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
-        {data: 'slot_name', name: 'slot_name', width: '20%'},
-        {data: 'start_time', name: 'start_time', width: '20%'},
-        {data: 'end_time', name: 'end_time', width: '20%'},
+        {data: 'name', name: 'name', width: '20%'},
+        {data: 'exam_start_at', name: 'exam_start_at', width: '20%'},
+        {data: 'exam_end_at', name: 'exam_end_at', width: '20%'},
         {data: 'invigilators', name: 'invigilators', width: '20%'},
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],

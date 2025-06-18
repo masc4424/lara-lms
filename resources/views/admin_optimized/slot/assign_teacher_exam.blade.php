@@ -56,14 +56,14 @@
 
 <div class="row">
   <div class="col-12">
-    <div class="d-flex justify-content-between flex-md-row flex-column mb-4">
-      {{-- <a class="btn" href="{{route('slot')}}"><i class="ti ti-arrow-left"></i></a> --}}
-      <h5 class="card-header m-lg-2 mb-2">{{__('adminstaticword.Assign')}} {{__('adminstaticword.Invigilator')}}</h5>
-      <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
-        <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('slot.create')}}" data-title="{{ __('adminstaticword.Create') }} {{ __('adminstaticword.slot') }}">
-          <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Create") }} {{__('adminstaticword.slot')}}
-        </a>      
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap">
+      <div class="d-flex align-items-center">
+        <a class="btn" href="{{ route('slot') }}"><i class="ti ti-arrow-left"></i></a>
+        <h5 class="mb-0 mx-xxl-n3">{{ __('adminstaticword.Assign') }} {{ __('adminstaticword.Student') }} {{ __('adminstaticword.Invigilator') }}</h5>
       </div>
+      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open mt-2 mt-md-0" data-action="{{ route('slot.create') }}" data-title="{{ __('adminstaticword.Create') }} {{ __('adminstaticword.slot') }}">
+        <i class="ti ti-plus me-1"></i> {{ __('adminstaticword.Create') }} {{ __('adminstaticword.slot') }}
+      </a>
     </div>
   </div>
 </div>
@@ -108,49 +108,69 @@
                 <div class="col-md-12 col-xl-12">
                   <div class="card shadow-none bg-transparent border mb-3">
                     <div class="card-body">
-                      <h5 class="card-title">How do you want to assign students ? </h5>
+                      <h5 class="card-title">How do you prefer to assign student to the teacher ? </h5>
                       <div class="form-group mb-3" id="exam_config_type_container">
                         <div class="form-check form-check-inline">
-                          <input class="form-check-input calculate_process" type="radio" name="season" id="inlineRadio1" mata-student="{{$count_student}}" mata-teacher="{{count($teacher_info)}}"  value="Manually" checked>
+                          <input class="form-check-input calculate_process" type="radio" name="season" id="inlineRadio1" mata-student="" mata-teacher="{{count($teacher_info)}}"  value="Manually" checked>
                           <label class="form-check-label" for="inlineRadio1">Manually</label>
                         </div>
                         <div class="form-check form-check-inline">
-                          <input class="form-check-input calculate_process" type="radio" name="season" id="inlineRadio2" mata-student="{{$count_student}}" mata-teacher="{{count($teacher_info)}}"  value="Automatic">
+                          <input class="form-check-input calculate_process" type="radio" name="season" id="inlineRadio2" mata-student="" mata-teacher="{{count($teacher_info)}}"  value="Automatic">
                           <label class="form-check-label" for="inlineRadio2">Automatic</label>
                         </div>
                       </div>
                       <form id="exam_configuration_form" method="post" action="">
                         {{csrf_field()}}
-                        <div id="manual_assignment_section" class="mb-3">
-                          <div class="assignment-entry row gx-3 gy-2 align-items-center mb-2">
-                            <div class="col-md-5">
-                              <label class="form-label">Teacher</label>
-                              <select name="teachers[]" class="form-select select2">
-                                <option value="">Select</option>
-                                @foreach($teacher_info as $teacher)
-                                  <option value="{{ $teacher->id }}">{{ $teacher->name }}</option>
-                                @endforeach
-                              </select>
-                            </div>
-                            <div class="col-md-5">
-                              <label class="form-label">No. of students to be assigned</label>
-                              <input type="number" name="assigned_students[]" class="form-control" placeholder="Enter a number">
-                            </div>
-                            <div class="col-md-2 mt-auto">
-                              <button type="button" class="btn btn-label-secondary w-100"><i class="ti ti-eye"></i> View Students</button>
-                            </div>
-                          </div>
+                        <div class="table-responsive">
+                          <table class="table">
+                            <thead>
+                              <tr>
+                                <th>{{__('adminstaticword.Teacher')}} {{__('adminstaticword.Name')}}</th>
+                                <th>{{__('adminstaticword.StudentCount')}}</th>
+                                <th>{{__('adminstaticword.action')}}</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                            @if(count($teacher_info) > 0)
+                              @foreach($teacher_info as $key=>$value)
+                              <tr>
+                                <td>{{$value->fname}} {{$value->lname}} : [{{$value->id}}] <br>
+                                  <strong>Email:</strong> <small>{{$value->email}}</small>  <br>
+                                  {{-- <strong>Role:</strong> <small>{{$value->role_name}}</small> --}}
+                                </td>
+                                <td><input type="text" name="exam_slot_invigilator_student[{{$value->exam_slot_invigilator_id}}]"  value="{{$value->student_count}}" class="form-control assigned_student_amount w-75"></td>
+                                <td>
+                                  <div class="dropdown">
+                                    <a href="javascript:void(0);" class="btn p-0 dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
+                                      <i class="ti ti-dots-vertical"></i>
+                                    </a>
+                                    <div class="dropdown-menu">
+                                      <a class="dropdown-item" href="{{route('slot.assignInvigilatorExamSlotDetails',$value->exam_slot_invigilator_id)}}">
+                                        <i class="ti ti-pencil me-1"></i> Edit
+                                      </a>
+                                      <a class="dropdown-item" href="{{route('slot.assignInvigilatorExamSlotDelete',$value->exam_slot_invigilator_id)}}"><i class="ti ti-trash me-1"></i> Delete</a>
+                                    </div>
+                                  </div>
+                                </td>
+                              </tr>
+                              @endforeach
 
-                          <div id="more_assignment_entries" class="mt-3"></div>
+                            @else
 
-                          <div class="mt-2">
-                            <a href="javascript:void(0);" id="add_teacher_row" class="text-primary"> Add Teacher</a>
-                          </div>
+                              <tr>
+                                <td class="text-center" colspan="3"> No data available in table. </td>
+                              </tr>
+
+                            @endif 
+                            </tbody>
+                          </table>
                         </div>
-
+                        @if(count($teacher_info)>0)
                         <div class="float-end mt-3 mb-3">
-                          <button  type="submit" name="submit" value="submit" class="btn btn-label-success" title="">{{ __('adminstaticword.assign') }} {{ __('adminstaticword.Students') }}</button>
+                          <a href="{{route('slot.assignTeacherSlot',$per_info->exam_slot_id)}}" class="btn btn-outline-primary waves-effect">Clear All</a>&nbsp;
+                          <button type="submit" name="submit" value="submit" class="btn btn-primary" title="">{{ __('adminstaticword.Save') }}</button>
                         </div>
+                        @endif
                       </form>
                     </div>
                   </div>
@@ -159,7 +179,7 @@
             </div>
 
             <div class="tab-pane fade {{$is_new != 'assing' ? 'show active' : ''}}" id="navs-justified-profile" role="tabpanel">
-              <form id="exam_configuration_form" method="post" action="">
+              <form id="exam_configuration_form" method="post" action="{{route('slot.assignTeacherSlot',$per_info->exam_slot_id)}}">
                 {{csrf_field()}}
                 <div class="row mb-3">
                   <div class="col-md-4">
@@ -240,9 +260,8 @@ var page = "{{__('adminstaticword.Teacher')}}",
     ajaxUrl = "{!! $dt_ajax_url_new !!}",
     is_new = "{!! $is_new !!}",
     ajaxUpdateStatusUrl = "";
-    slotRow = "{{ route('slot.getAssignmentRow') }}";
 </script>
-<script src='{{asset(theme."assets/page/slot.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/assign_invigilator_exam_slot.js?v=".time())}}'></script>
 @endsection  
 
 

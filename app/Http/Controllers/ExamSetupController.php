@@ -203,8 +203,8 @@ class ExamSetupController extends Controller
                                         "adm_tran_examination.created_by",
                                         "adm_tran_examination.created_at",
                                         "adm_tran_examination.updated_by",
-                                        "adm_tran_examination.updated_at"
-                                        
+                                        "adm_tran_examination.updated_at",
+                                        "ec.is_live_streaming_required"
                                         )
                                       ->selectRaw('
                                         ec.is_nat_exam_format, 
@@ -270,13 +270,46 @@ class ExamSetupController extends Controller
                 }
                 return $btn;
               })
+              // ->addColumn('schedule_exam', function($row){
+              //   $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Schedule').' '.__('adminstaticword.Now').'</a>';
+              //   if($row->total_teacher) {
+              //     $btn = (($row->start_time && $row->end_time) ? '<div>'.date("d-M-Y",strtotime($row->start_time)).' at '.date("h:i A",strtotime($row->start_time)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_time)) == date("Y-m-d",strtotime($row->end_time))) ? 'same day' : date("d-M-Y",strtotime($row->end_time))).' at '.date("h:i A",strtotime($row->end_time)).'</small>' : '<a href="javascript:void(0);" class="btn btn-primary btn-sm form-open" data-id="'.$row->examination_id.'" data-action="'.route('exam_setup.schedule_exam').'" data-title="'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'">'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'</a>');
+              //   }
+              //   return $btn;
+              // })
               ->addColumn('schedule_exam', function($row){
-                $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Schedule').' '.__('adminstaticword.Now').'</a>';
-                if($row->total_teacher) {
-                  $btn = (($row->start_time && $row->end_time) ? '<div>'.date("d-M-Y",strtotime($row->start_time)).' at '.date("h:i A",strtotime($row->start_time)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_time)) == date("Y-m-d",strtotime($row->end_time))) ? 'same day' : date("d-M-Y",strtotime($row->end_time))).' at '.date("h:i A",strtotime($row->end_time)).'</small>' : '<a href="javascript:void(0);" class="btn btn-primary btn-sm form-open" data-id="'.$row->examination_id.'" data-action="'.route('exam_setup.schedule_exam').'" data-title="'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'">'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'</a>');
-                }
-                return $btn;
+                  $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Schedule').' '.__('adminstaticword.Now').'</a>';
+
+                  if($row->total_teacher) {
+                      if($row->start_time && $row->end_time) {
+                          $btn = '<div>'.date("d-M-Y",strtotime($row->start_time)).' at '.date("h:i A",strtotime($row->start_time)).'</div>
+                                  <small class="text-muted">
+                                      Ends on '. 
+                                      ((date("Y-m-d",strtotime($row->start_time)) == date("Y-m-d",strtotime($row->end_time))) 
+                                          ? 'same day' 
+                                          : date("d-M-Y",strtotime($row->end_time))
+                                      ).' at '.date("h:i A",strtotime($row->end_time)).'
+                                  </small>';
+                      } else {
+                          $route = ($row->is_live_streaming_required == 'y') 
+                                      ? route('exam_setup.schedule_exam_slot') 
+                                      : route('exam_setup.schedule_exam');
+
+                          $class = ($row->is_live_streaming_required == 'y') 
+                                      ? 'form-open-slot' 
+                                      : 'form-open';
+
+                          $btn = '<a href="javascript:void(0);" class="btn btn-primary btn-sm '.$class.'" 
+                                      data-id="'.$row->examination_id.'" 
+                                      data-action="'.$route.'" 
+                                      data-title="'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'">'.
+                                      __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'</a>';
+                      }
+                  }
+
+                  return $btn;
               })
+
               ->addColumn('assign_teacher', function($row){
 
               	$btn = '';
@@ -1500,6 +1533,91 @@ class ExamSetupController extends Controller
     $returnHTML = view(view_admin.'.exam_setup.schedule_exam', $this->data)->render();// or method that you prefere to return data + RENDER is the key here
     return response()->json(array('success' => true, 'html'=>$returnHTML, 'action' => route('exam_setup.schedule_exam.update')));
   }
+
+  public function schedule_exam_slot(Request $request)
+  {
+    $this->data['id'] = $request->id;
+    $returnHTML = view(view_admin.'.exam_setup.schedule_exam_slot', $this->data)->render();
+    return response()->json(array('success' => true, 'html'=>$returnHTML, 'action' => route('exam_setup.schedule_exam_slot.create')));
+  }
+
+  public function getSlotsByDate(Request $request)
+  {
+    $date = $request->input('date');
+
+    try {
+      $parsedDate = Carbon::parse($date)->format('Y-m-d');
+
+        $slots = DB::table('adm_tran_exam_slot')
+            ->whereDate('exam_start_at', $parsedDate)
+            ->where('is_active', 'y')
+            ->select('exam_slot_id as id', 'exam_start_at', 'exam_end_at', 'name')
+            ->orderBy('exam_start_at')
+            ->get();
+
+        $formattedSlots = $slots->map(function ($slot) {
+            return [
+                'id' => $slot->id,
+                'display' => $slot->name . ' ' .
+                    Carbon::parse($slot->exam_start_at)->format('d F Y (h:i A)') .
+                    ' To ' .
+                    Carbon::parse($slot->exam_end_at)->format('d F Y (h:i A)'),
+            ];
+        });
+
+        return response()->json([
+            'success' => true,
+            'slots' => $formattedSlots
+        ]);
+
+    } catch (\Exception $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Invalid date format.',
+            'debug' => $e->getMessage()
+        ]);
+    }
+  }
+
+  public function schedule_exam_slot_create(Request $request)
+  {
+    $request->validate([
+        'examination_id' => 'required',
+        'exam_slot_id' => 'required',
+    ]);
+    DB::beginTransaction();
+    try {
+        DB::table('adm_tran_examination')
+            ->where('examination_id', $request->examination_id)
+            ->update([
+                'exam_slot_id' => $request->exam_slot_id,
+                'client_id'=>Auth::User()->client_id,
+                'updated_by' => Auth::User()->id,
+            ]);
+
+        $slot = DB::table('adm_tran_exam_slot')->where('exam_slot_id', $request->exam_slot_id)->first();
+
+        DB::table('adm_tran_examination_lesson_plan_schedule')
+            ->updateOrInsert( 
+                ['examination_id' => $request->examination_id],
+                [   
+                  'max_instruction_page_time' => $slot->instruction_page_duration,
+                  'max_answer_sheet_upload_time' => $slot->ans_sheet_upload_duration,
+                  'start_time' => $slot->exam_start_at,
+                  'end_time' => $slot->exam_end_at,
+                  'client_id' => Auth::user()->client_id,
+                  'updated_by' => Auth::user()->id,
+                  'updated_at' => now()
+                ]
+            );
+        DB::commit();
+        return redirect()->back()->with('success', 'Exam slot and schedule updated successfully.');
+    } catch (\Exception $e) {
+        DB::rollBack();
+        return redirect()->back()->with('error', 'Failed to update exam schedule: ' . $e->getMessage());
+    }
+  }
+
 
   // public function schedule_exam_update(Request $request)
   // {

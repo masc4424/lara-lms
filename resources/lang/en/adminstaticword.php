@@ -1617,4 +1617,5 @@ return [
     'ApplyReanswersheetUpload' => 'Apply for Re-answersheet Upload',
     'ApproveReanswersheetUpload' => 'Re-answersheet Upload Approve',
     'Maximum' => 'Maximum',
+    'StudentCount' => 'No. of student to be asssigned',
 ];
