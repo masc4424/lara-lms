@@ -543,6 +543,14 @@ class ExamSetupController extends Controller
                                   <button type="submit" class="dropdown-item text-danger">Delete</button>
                                 </form>';
                   }
+                  if(!$exam_started)
+                  {
+                    $btn .=   '<div class="dropdown-divider"></div>
+                      <form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->name.'" action="'.route("exam_setup.schedule_delete",$row->examination_id).'" method="post">
+                      '.csrf_field().'
+                      <button type="submit" class="dropdown-item text-danger">Schedule Delete</button>
+                      </form>';
+                  }
                   // if($row->result_publish_type=='ba' && $row->result_process_status!='c')
                   // {
                   //   $current_datetime1 = date('Y-m-d H:i:s');
@@ -1464,6 +1472,42 @@ class ExamSetupController extends Controller
     {
       Session::flash('error',trans('flash.DeletedError'));
       return redirect(Route('exam_setup'));
+    }
+  }
+
+  public function schedule_delete(Request $request, $examination_id)
+  {
+    if ($request->isMethod('post')) {
+      DB::beginTransaction();
+
+      try {
+        DB::table('adm_tran_examination_lesson_plan_schedule')->where('examination_id', $examination_id)->delete();
+
+        $is_updated = DB::table('adm_tran_examination')->where('examination_id', $examination_id)->update(['exam_slot_id' => null]);
+
+        if ($is_updated) {
+          ActivityLog::create_activity_log('update', 'Exam Slot Cleared', $examination_id);
+          DB::commit();
+
+          if ($request->ajax()) {
+            return response()->json(['status' => true]);
+          } else {
+              Session::flash('success', trans('flash.DeletedSuccessfully'));
+              return redirect(Route('exam_setup'));
+          }
+        } else {
+            DB::rollback();
+            Session::flash('error', trans('flash.DeletedError'));
+            return redirect(Route('exam_setup'));
+        }
+      } catch (\Throwable $e) {
+          dd($e);
+          DB::rollback();
+          return back()->with('error', 'Something went wrong.');
+      }
+    } else {
+        Session::flash('error', trans('flash.DeletedError'));
+        return redirect(Route('exam_setup'));
     }
   }
 
