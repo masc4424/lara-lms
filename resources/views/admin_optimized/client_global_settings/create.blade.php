@@ -134,7 +134,7 @@
           <div class="row">
             <div class="col-md-6">
               <label class="switch">
-                <input type="checkbox" class="switch-input" name="google_login_enable" value="1" {{ !empty($settings->google_login_enable) && $settings->google_login_enable == '1' ? 'checked' : ''}}>
+                <input type="checkbox" class="switch-input" name="google_login_enable" value="1" >
                 <span class="switch-label px-0">{{ __('adminstaticword.GoogleLoginEnable') }}</span>
                 <span class="switch-toggle-slider mx-1">
                   <span class="switch-on"></span>
@@ -144,7 +144,7 @@
             </div>
             <div class="col-md-6">
               <label class="switch">
-                <input type="checkbox" class="switch-input" name="microsoft_login" value="1" {{ !empty($settings->microsoft_login) && $settings->microsoft_login == '1' ? 'checked' : ''}}>
+                <input type="checkbox" class="switch-input" name="microsoft_login" value="1">
                 <span class="switch-label px-0">{{ __('adminstaticword.MicrosoftLogin') }}</span>
                 <span class="switch-toggle-slider mx-1">
                   <span class="switch-on"></span>
