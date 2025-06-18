@@ -84,7 +84,7 @@
                 data-table="1"
                 aria-controls="navs-justified-home"
                 aria-selected="true">
-                {{ __('adminstaticword.Assigned')}} {{ __('adminstaticword.User')}}
+                {{ __('adminstaticword.Assigned')}} {{ __('adminstaticword.Student')}}
               </button>
             </li>
 
@@ -98,7 +98,7 @@
                 data-table="2"
                 aria-controls="navs-justified-profile"
                 aria-selected="false">
-                {{ __('adminstaticword.Add') }} {{ __('adminstaticword.User') }}
+                {{ __('adminstaticword.Add') }} {{ __('adminstaticword.Invigilator') }}
               </button>
             </li>
           </ul>
