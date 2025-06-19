@@ -574,6 +574,7 @@ class ExamSetupController extends Controller
                   // }
                    if($row->result_publish_type=='ba' && $row->result_process_status!='c')
                     {
+                      if(permissionCheck(['exam_setup.result_process','All Permission'])) {
                         if($exam_ended) {
                             $btn .= '<div class="dropdown-divider"></div>
                                     <a href="'.route("exam_setup.resultProcess",[$row->examination_id, $row->examination_lesson_plan_schedule_id]).'" class="text-warning dropdown-item">Result Process</a>';
@@ -581,9 +582,11 @@ class ExamSetupController extends Controller
                             $btn .= '<div class="dropdown-divider"></div>
                                     <a href="javascript:void(0)" class="text-muted dropdown-item disabled" title="Available after exam ends">Result Process</a>';
                         }
+                      }
                     }
                     else
                     {
+                      if(permissionCheck(['exam_setup.result_re_process','All Permission'])) {
                         if($exam_ended) {
                             $btn .= '<div class="dropdown-divider"></div>
                                     <a href="javascript:void(0)" data-action="'.route("exam_setup.resultReProcess",[$row->examination_id, $row->examination_lesson_plan_schedule_id]).'" data-title="'.$row->name.'" data-examination-id="'.$row->examination_id.'" class="text-warning dropdown-item result-reprocess">Result Re-Process</a>';
@@ -591,12 +594,15 @@ class ExamSetupController extends Controller
                             $btn .= '<div class="dropdown-divider"></div>
                                     <a href="javascript:void(0)" class="text-muted dropdown-item disabled" title="Available after exam ends">Result Re-Process</a>';
                         }
+                      }
                     }
 
                   if($row->result_process_status=='c')
                   {
-                    $btn .=   '<div class="dropdown-divider"></div>
+                    if(permissionCheck(['exam_setup.send_mail_for_view_solution','All Permission'])) {
+                      $btn .=   '<div class="dropdown-divider"></div>
                               <a href="'.route("exam_setup.send_mail_for_view_solution",$row->examination_id).'" class="text-primary dropdown-item">Send mail for view solution</a>';
+                    }
                   }
 
                   // if(permissionCheck(['exam_setup.set_as_proctoring','All Permission'])) {
@@ -2380,7 +2386,7 @@ class ExamSetupController extends Controller
                                       "participant_video": true,
                                       "cn_meeting": false,
                                       "in_meeting": false,
-                                      "join_before_host": false,
+                                      "join_before_host": true,
                                       "jbh_time": 0,
                                       "mute_upon_entry": false,
                                       "watermark": false,
@@ -2396,7 +2402,7 @@ class ExamSetupController extends Controller
                                       "allow_multiple_devices": false,
                                       "registrants_confirmation_email": false,
                                       "waiting_room": false,
-                                      "request_permission_to_unmute_participants": false,
+                                      "request_permission_to_unmute_participants": true,
                                       "registrants_email_notification": false,
                                       "meeting_authentication": false,
                                       "encryption_type": "enhanced_encryption",

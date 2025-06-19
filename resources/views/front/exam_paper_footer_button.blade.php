@@ -15,6 +15,9 @@
           <button type="button" class="btn btn-custom-primary btn-question-action btn-calculator mb-2 mr-2" id="calculator">
             <i class="fa fa-calculator mr-1"></i>
           </button>
+          <button type="button" class="btn btn-custom-primary btn-question-action btn-zoom mb-2 mr-2" id="zoom_enable">
+            <i class="fa fa-video-camera mr-1"></i>
+          </button>
 
           @if($exam_session['has_manual_submit'] == 'y')
             <button type="button" class="btn btn-primary btn-save-finish btn-question-action-2 mb-2 mr-2" id="save_finish">
