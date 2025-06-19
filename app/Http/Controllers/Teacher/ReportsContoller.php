@@ -549,6 +549,7 @@ ON
                                     sa.student_id) as t1
                                 INNER JOIN adm_tran_program_student ps ON
                                     ps.user_id = t1.student_id";
+            $report_query .= " GROUP BY t1.student_id";
             
             $this->data['report_data'] = DB::select($report_query);
             

@@ -26,7 +26,9 @@
     </li>
   @endif
 
-  @if(permissionCheck(['student_exam_list','All Permission']))
+  
+
+ @if(permissionCheck(['student_exam_list','All Permission']))
   <li class="menu-item {{ Nav::isRoute('myexams.show') }}">
     <a href="{{route('myexams.show')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-clipboard-check" aria-hidden="true"></i>
@@ -34,6 +36,15 @@
     </a>
   </li>
   @endif
+
+@if(permissionCheck(['simple_online_exam','All Permission']))
+  <li class="menu-item {{ Nav::isRoute('myexams.simple_online_exam') }}">
+    <a href="{{route('myexams.simple_online_exam')}}" class="menu-link">
+      <i class="menu-icon tf-icons ti ti-clipboard-check" aria-hidden="true"></i>
+      <div data-i18n="Online {{ __('adminstaticword.Examination') }}">Online {{ __('adminstaticword.Exam') }}</div>
+    </a>
+  </li>
+@endif
 
   @if(permissionCheck(['student_assignment_list','All Permission']))
   <li class="menu-item {{ Nav::hasSegment('assignments', 2, 'active open') }}">

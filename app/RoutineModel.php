@@ -352,6 +352,49 @@ class RoutineModel extends Model
         );
     }
 
+    public static function getClassStudents($routine_id)
+    {
+      return  DB::table('adm_tran_routine as r')
+
+                ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','r.routine_header_id')
+
+                ->join('adm_tran_course_student',function($join) use($routine_id) {
+                  $join->on('r.course_id','adm_tran_course_student.course_id')
+                      ->on('rhs.section_id','adm_tran_course_student.section_id')
+                      ->where('r.routine_id',$routine_id);
+                })
+                ->join('adm_mst_section as s','s.section_id','adm_tran_course_student.section_id')
+                ->leftJoin('adm_trn_student_attendence as sa',function($join) use($routine_id) {
+                  $join->on('sa.student_id','adm_tran_course_student.user_id')
+                       ->where('sa.routine_id',$routine_id);
+                })
+                ->join('courses as c','c.id','r.course_id')
+                ->join('users as u','u.id','adm_tran_course_student.user_id')
+                ->leftJoin('adm_tran_program_student as ps',function($join){
+                  $join->on('ps.user_id','adm_tran_course_student.user_id')
+                    ->on('ps.term_id','c.term_id');
+                })
+                ->leftjoin('adm_mst_program as p','p.program_id','ps.program_id')
+                ->groupBy('adm_tran_course_student.user_id')
+                ->orderBy('adm_tran_course_student.user_id')
+                ->select(
+                  'p.name as semester_name',
+                  's.name as section_name',
+                  'adm_tran_course_student.user_id',
+                  'u.full_name',
+                  'u.user_img',
+                  'u.identification_number',
+                  DB::raw("
+                      CASE 
+                          WHEN sa.attendence_type = '1' THEN 'Present'
+                          WHEN sa.attendence_type = '0' THEN 'Absent'
+                          ELSE 'Unmarked'
+                      END as attendence_type
+                  ")
+                )
+                ->get();
+    }
+
 
 
 }

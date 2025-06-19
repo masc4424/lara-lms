@@ -10,7 +10,7 @@ use App\CommonModel;
 class AcademicStructModel extends Model
 {
     protected $table = 'adm_tran_academic_struct';
-    protected $fillable = ['academic_group_id','academic_type_id','parent_academic_struct_id','depth','client_id','code', 'name','details', 'is_active', 'created_by','updated_by'];
+    protected $fillable = ['academic_group_id','academic_type_id','parent_academic_struct_id','depth','client_id','code', 'name','details', 'latitude', 'longitude', 'distance', 'is_active', 'created_by','updated_by'];
     protected $primaryKey = 'academic_struct_id';
     
     public Static function get_structures($client_id,$group_id=NULL,$depth=1)

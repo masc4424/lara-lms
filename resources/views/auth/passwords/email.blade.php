@@ -54,6 +54,14 @@ $met = App\Setting::first();
     <!--! Template customizer & Theme config files MUST be included after core stylesheets and helpers.js in the <head> section -->
     <!--? Config:  Mandatory theme config file contain global vars & default theme options, Set your preferred theme option in this file.  -->
     <script src='{{asset(theme."assets/js/config.js")}}'></script>
+    <style>
+      .left-bg-img {
+        background: #3a2185 url('{{ asset("images/logo/" . $gsetting->bg_banner) }}');
+        background-size: 100%;
+        background-repeat: no-repeat;
+        background-position: bottom;
+      }
+    </style>
   </head>
 
   <body>
@@ -159,7 +167,7 @@ $met = App\Setting::first();
 
               <div class="d-flex mt-5">
                 <div class="col-4 a-lms-logo">
-                  <img src="{{ url('/images/logo/Frame_15.png') }}" />
+                  <img src="{{ url('images/logo/'.$gsetting->footer_logo) }}" />
                 </div>
                 <div class="col-1 border-righti-left"></div>
                 <div class="col-7">

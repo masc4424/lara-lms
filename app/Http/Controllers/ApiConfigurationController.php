@@ -1310,6 +1310,7 @@ class ApiConfigurationController extends Controller
         $insertData['c18'] = $request->c18; //Term
         $insertData['c19'] = $request->c19; //program
         $insertData['c20'] = $request->c20; // term catagory
+        $insertData['c10'] = $request->c10; // Gender
 
      
         $insertData['updated_at'] = date('Y-m-d H:i:s');
@@ -2106,13 +2107,14 @@ class ApiConfigurationController extends Controller
           'fri' => $this->data['row']->c19,
           'sat' => $this->data['row']->c20
         ];
-        $this->data['sections'] = [];
+        $sections = [];
         for($i=21; $i<=46; $i++) {
           $field = 'c'.$i;
           if($this->data['row']->$field) {
-            $this->data['sections'][] = $this->data['row']->$field;
+            $sections[] = $this->data['row']->$field;
           }
         }
+        $this->data['sections'] = implode(',',$sections);
 
         $this->data['venues'] = VenueModel::where('client_id',Auth::User()->client_id)->get();
         $this->data['title'] = 'Update Routine';
@@ -3225,14 +3227,14 @@ class ApiConfigurationController extends Controller
             'c1' => 'First Name',
             'c2' => 'Middle Name',
             'c3' => 'Last Name',
-            'c4' => 'Gender',
-            'c5' => 'Email',
+            'c10' => 'Gender',
+            'c4' => 'Email',
             'c6' => 'Mobile No',
             'c7' => 'Date of Birth',
-            'c8' => 'Program',
-            'c9' => 'Admission Term',
-            'c10' => 'Semester',
-            'c11' => 'Section'
+            'c8' => 'Identification Number',
+            'c18' => 'Term',
+            'c19' => 'Program',
+            'c20' => 'Semester'
           );
       }
       elseif($slug == 'program')

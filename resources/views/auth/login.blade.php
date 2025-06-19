@@ -59,6 +59,14 @@ $met = App\Setting::first();
       {
         font-family: sans-serif;
       }
+      .left-bg-img {
+        background: #3a2185 url('{{ asset("images/logo/" . $gsetting->bg_banner) }}');
+        background-size: 100%;
+        background-repeat: no-repeat;
+        background-position: bottom;
+      }
+
+
     </style>
 
   </head>
@@ -102,7 +110,7 @@ $met = App\Setting::first();
                   <!-- Logo -->
                   <div class="justify-content-center mb-4 text-center">
                     <a href="{{ route('admin.index') }}" class="gap-2">
-                      <img style="width: 300px; height: auto;" title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->logo) }}" alt="{{ $project_title }}"/>
+                      <img title="{{ $project_title }}" class="{{$gsetting->logo_class}}" src="{{ url('images/logo/'.$gsetting->logo) }}" alt="{{ $project_title }}"/>
                       <p class="text-lms fw-bold ms-1 mt-2">{{ $project_title }}</p>
                     </a>
                   </div>
@@ -238,7 +246,7 @@ $met = App\Setting::first();
 
               <div class="d-flex mt-5">
                 <div class="col-4 a-lms-logo">
-                  <img src="{{ url('/images/logo/Frame_15.png') }}" />
+                  <img src="{{ url('images/logo/'.$gsetting->footer_logo) }}" />
                 </div>
                 <div class="col-1 border-righti-left"></div>
                 <div class="col-7">

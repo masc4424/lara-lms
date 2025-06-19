@@ -114,6 +114,8 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
                 Route::any('undo-content','CourseContentController@undo_content')->name('teacher.course.undo_content');
 				Route::post('/change-content-status','CourseContentController@change_content_status')->name('teacher.course.content_change_status');
 				Route::post('/change-structure-status','CourseContentController@change_structure_status')->name('teacher.course.structure_change_status');
+				Route::post('/course/save-scorm-progress', 'CourseContentController@saveScormProgress')->name('teacher.course.save-scorm-progress');
+             	Route::post('/course/get-scorm-progress', 'CourseContentController@getScormProgress')->name('teacher.course.get-scorm-progress'); 
 		});
 
 		// Route::prefix('students')->group(function (){

@@ -91,7 +91,10 @@ class ExaminationEvaluationController extends Controller
       })
 
       
-      ->join('courses as c', 'c.id', '=', 'esd.courses_id')
+      ->join('courses as c',function($join){
+        $join->on('c.mst_courses_id', '=', 'esd.mst_courses_id')
+        ->on('c.term_id','es.term_id');
+      })
       ->join('adm_tran_venue as v', 'v.venue_id', '=', 'adm_tran_exam_schedule_foil.venue_id')
 
 

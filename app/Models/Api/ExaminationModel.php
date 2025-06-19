@@ -92,7 +92,7 @@ class ExaminationModel extends Model
                           exm.publish_time, 
                           c.id as course_id, 
                           c.title as course_name, 
-                          cc.course_content_id,
+                          cscs.course_structure_content_session_id,
                           up.name as program_name,
                           asgn_exm.assign_exam_student_id,
                           asgn_exm.start_time as exam_start_time, 
@@ -141,6 +141,26 @@ class ExaminationModel extends Model
       $data = DB::table('adm_tran_examination')
                 ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
                 ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
+                
+               
+                ->leftjoin('adm_tran_assign_exam_teacher AS et', function ($join) use ($user_id) {
+                    $join->on('et.examination_id', '=', 'adm_tran_examination.examination_id')
+                        ->where('et.teacher_id', '=', $user_id);
+                }) // As discussed all the exam which is not assigned with teacher will be listed here. (Like: Quiz)
+
+                ->join('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+
+                  $join->on('elps.examination_id', '=', 'adm_tran_examination.examination_id')
+              
+                    ->orOn('elps.course_structure_content_session_id', '=', 'et.course_structure_content_session_id');
+              
+                    //->orOn('elps.routine_lesson_plan_session_id', '=', 'asgn_exm.routine_lesson_plan_session_id')                        
+                    //->orOn('elps.course_survey_header_id', '=', 'asgn_exm.course_survey_header_id');
+              
+                  })
+
+                
+                  
                 ->leftJoin(DB::raw('(
                     SELECT 
                         tc_al.examination_id, 
@@ -167,8 +187,8 @@ class ExaminationModel extends Model
                     'ec.examination_configuration_id',
                     'adm_tran_examination.examination_id',
                     'adm_tran_examination.name as exam_name',
-                    'adm_tran_examination.start_time',
-                    'adm_tran_examination.end_at',
+                    'elps.start_time',
+                    'elps.end_time as end_at',
                     'adm_tran_examination.exam_type',
                     'adm_tran_examination.exam_method',
                     't.term_name',
@@ -182,9 +202,9 @@ class ExaminationModel extends Model
                     DB::raw('SUM(ec.total_marks) as total_marks'),
                     DB::raw('SUM(ec.duration) as duration'),
                     DB::raw("CASE 
-                                WHEN adm_tran_examination.start_time > '$current_datetime' THEN 'upcoming'
-                                WHEN adm_tran_examination.start_time < '$current_datetime' AND adm_tran_examination.end_at < '$current_datetime' THEN 'completed'
-                                WHEN adm_tran_examination.start_time < '$current_datetime' AND adm_tran_examination.end_at > '$current_datetime' THEN 'Ongoing'
+                                WHEN elps.start_time > '$current_datetime' THEN 'upcoming'
+                                WHEN elps.start_time < '$current_datetime' AND elps.end_time < '$current_datetime' THEN 'completed'
+                                WHEN elps.start_time < '$current_datetime' AND elps.end_time > '$current_datetime' THEN 'Ongoing'
                             END as exam_status")
                 );
       $result['total_record'] = $data->count();
@@ -639,21 +659,57 @@ class ExaminationModel extends Model
               ->join("adm_tran_assign_exam_student as asgn_exm", "asgn_exm.examination_id", "=", "exm.examination_id")
               ->join("adm_mst_examination_name", "adm_mst_examination_name.examination_name_id", "=", "exm.examination_name_id")
               ->join("adm_mst_examination_configuration as exm_config", "exm_config.examination_configuration_id", "=", "exm.exam_configuration_id")
+              
+              
+              ->join('adm_tran_examination_lesson_plan_schedule as elps', function($join) use($examination_id) {
+									$join->on(function($on) {
+									$on->whereRaw('elps.routine_lesson_plan_session_id = asgn_exm.routine_lesson_plan_session_id')
+                  ->orWhereRaw('elps.course_structure_content_session_id = asgn_exm.course_structure_content_session_id')
+									->orWhereRaw('elps.examination_id = exm.examination_id');
+								})
+									
+                ->where(function($where) use($examination_id) {
+
+                    $where->where('elps.examination_id', $examination_id);
+                      //->orWhere('elps.course_structure_content_session_id', $custom_param)
+                      //->orWhere('elps.examination_lesson_plan_id', $custom_param);
+                    });
+                })
+
               ->where('asgn_exm.student_id', '=', $student_id)
-              ->where('asgn_exm.examination_id', '=', $examination_id)
-              ->selectRaw("exm.examination_id, exm.exam_configuration_id, exm.name as exam_name, exm.start_time, exm.have_grace_time, exm.grace_time, exm.end_at, exm.is_fixed_end_time, exm.instruction, exm.result_publish_type, exm.publish_time, asgn_exm.assign_exam_student_id,asgn_exm.start_time as exam_start_time, asgn_exm.is_paused, COALESCE(asgn_exm.time_elapsed,0), asgn_exm.end_at as exam_end_at,asgn_exm.time_elapsed,asgn_exm.total_time_elapsed,
-                IFNULL(exm.duration,TIMESTAMPDIFF(minute, exm.start_time, exm.end_at)) as duration,
-                IF(exm.duration, least((exm.duration-COALESCE(asgn_exm.total_time_elapsed,0)), TIMESTAMPDIFF(minute, '".$current_datetime."', exm.end_at)), (TIMESTAMPDIFF(minute, '".$current_datetime."', exm.end_at) - COALESCE(asgn_exm.total_time_elapsed,0))) as duration_pending,
-                adm_mst_examination_name.name,exm.exam_type,exm.exam_method,exm_config.exam_template_type,exm_config.total_marks,exm_config.schedule_type,exm.result_process_status")
-              ->selectRaw("CASE WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND exm.grace_time IS NULL AND '".$current_datetime."' BETWEEN exm.start_time AND exm.end_at) THEN 'yet_to_start'
-                WHEN(asgn_exm.start_time IS NOT NULL AND asgn_exm.end_at IS NULL AND exm.grace_time IS NULL AND '".$current_datetime."' BETWEEN exm.start_time AND exm.end_at) THEN 'resume_exam'
-                WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND exm.grace_time IS NOT NULL AND '".$current_datetime."' BETWEEN exm.start_time AND DATE_ADD(exm.start_time,INTERVAL exm.grace_time MINUTE)) THEN 'yet_to_start' 
-                WHEN(exm.start_time > '".$current_datetime."') THEN 'upcoming' 
-                WHEN(exm.start_time < '".$current_datetime."' AND asgn_exm.end_at IS NOT NULL) THEN 'completed' 
-                WHEN(asgn_exm.start_time IS NULL AND exm.grace_time IS NULL AND exm.end_at < '".$current_datetime."') THEN 'expired' 
-                WHEN(asgn_exm.start_time IS NULL AND exm.grace_time IS NOT NULL AND DATE_ADD(exm.start_time,INTERVAL exm.grace_time MINUTE) < '".$current_datetime."') THEN 'expired'
+              
+              ->selectRaw(
+                "exm.examination_id, 
+                exm.exam_configuration_id, 
+                exm.name as exam_name, 
+                elps.start_time, 
+                exm.have_grace_time, 
+                exm.grace_time, 
+                elps.end_time as end_at, 
+                exm.is_fixed_end_time, 
+                exm.instruction, 
+                exm.result_publish_type, 
+                exm.publish_time, 
+                asgn_exm.assign_exam_student_id,
+                asgn_exm.start_time as exam_start_time, 
+                asgn_exm.is_paused, 
+                COALESCE(asgn_exm.time_elapsed,0), 
+                asgn_exm.end_at as exam_end_at,
+                asgn_exm.time_elapsed,
+                asgn_exm.total_time_elapsed,
+                IFNULL(exm.duration,TIMESTAMPDIFF(minute, elps.start_time, elps.end_time)) as duration,
+                IF(exm.duration, least((exm.duration-COALESCE(asgn_exm.total_time_elapsed,0)), TIMESTAMPDIFF(minute, '".$current_datetime."', elps.end_time)), (TIMESTAMPDIFF(minute, '".$current_datetime."', elps.end_time) - COALESCE(asgn_exm.total_time_elapsed,0))) as duration_pending,
+                adm_mst_examination_name.name,exm.exam_type,exm.exam_method,exm_config.exam_template_type,exm_config.total_marks,exm_config.schedule_type,elps.result_process_status")
+              ->selectRaw("CASE 
+              WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND exm.grace_time IS NULL AND '".$current_datetime."' BETWEEN elps.start_time AND elps.end_time) THEN 'yet_to_start'
+                WHEN(asgn_exm.start_time IS NOT NULL AND asgn_exm.end_at IS NULL AND exm.grace_time IS NULL AND '".$current_datetime."' BETWEEN elps.start_time AND elps.end_time) THEN 'resume_exam'
+                WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND exm.grace_time IS NOT NULL AND '".$current_datetime."' BETWEEN elps.start_time AND DATE_ADD(elps.start_time,INTERVAL exm.grace_time MINUTE)) THEN 'yet_to_start' 
+                WHEN(elps.start_time > '".$current_datetime."') THEN 'upcoming' 
+                WHEN(elps.start_time < '".$current_datetime."' AND asgn_exm.end_at IS NOT NULL) THEN 'completed' 
+                WHEN(asgn_exm.start_time IS NULL AND exm.grace_time IS NULL AND elps.end_time < '".$current_datetime."') THEN 'expired' 
+                WHEN(asgn_exm.start_time IS NULL AND exm.grace_time IS NOT NULL AND DATE_ADD(elps.start_time,INTERVAL exm.grace_time MINUTE) < '".$current_datetime."') THEN 'expired'
                 END AS exam_scheduled_status")
-              ->orderBy('exm.start_time', 'ASC')
+              ->orderBy('elps.start_time', 'ASC')
               ->first();
   }
 
@@ -1006,7 +1062,7 @@ class ExaminationModel extends Model
                                    FROM
                                     (
                                       SELECT c.examination_id,IF(c.exam_type = 'e','Examination',IF(c.exam_type = 'q','Quiz','Assignment')) AS exam_type,
-                                            c.start_time,c.end_at,c.name,IF(ec.schedule_type = 'nt','No timer',IF(ec.schedule_type = 'npt','No Pause Time','Pause Time')) AS schedule_type,
+                                            elps.start_time,elps.end_time as end_at,c.name,IF(ec.schedule_type = 'nt','No timer',IF(ec.schedule_type = 'npt','No Pause Time','Pause Time')) AS schedule_type,
                                             IF(ec.exam_template_type = 'ns','Non-Sectional',IF(ec.exam_template_type = 'st','Sectional With Time','Sectional with out time')) AS exam_template_type,
                                             ec.duration,SUM(cd.pass_marks) AS pass_marks,SUM(cd.max_attempt_question) AS max_attempt_question,SUM(cd.total_number_question) AS total_number_question
                                       FROM
@@ -1017,6 +1073,20 @@ class ExaminationModel extends Model
                                       JOIN adm_mst_examination_configuration_details AS cd
                                       ON
                                           cd.examination_configuration_id = ec.examination_configuration_id
+
+                                      
+
+                                      Left Join adm_tran_course_content as cc ON cc.media_content = c.examination_id
+                                      Left Join adm_tran_course_structure_content_session AS cscs ON cscs.course_content_id = cc.course_content_id
+
+                                      JOIN adm_tran_examination_lesson_plan_schedule elps
+
+                                      ON (
+                                          elps.examination_id = c.examination_id
+                                          OR elps.course_structure_content_session_id = cscs.course_structure_content_session_id
+                                        )
+
+                                      
                                       LEFT JOIN courses AS c1
                                       ON
                                           c1.id = cd.course_id
