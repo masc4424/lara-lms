@@ -73,7 +73,7 @@ class StudentSummaryInvigilatorAdminController extends Controller
               ->addColumn('is_active', function($row){
                 if($row->is_active == 'n')
                 {
-                  if($row->end_at)
+                  if($row->end_time)
                   {
                     $btn = '<span class="badge bg-label-warning">Unmarked</span>';
                   }
@@ -140,7 +140,9 @@ class StudentSummaryInvigilatorAdminController extends Controller
                     */
                     
                     $btn .= '<a class="dropdown-item ps-2" href="'.route('admin.answer_sheet.answersheet_view', $row->assign_exam_student_id).'">Answer Sheet Upload</a>';
-                    
+                    if ($row->is_answer_sheet_upload == 'y') {
+                      $btn .= '<a class="dropdown-item ps-2" href="'.route('admin.answer_sheet.answersheet_paper', $row->assign_exam_student_id).'" target="_blank">View Answer Sheet</a>';
+                    }
                     $btn .= '
                     <div class="px-3 py-2 d-flex align-items-center justify-content-between gap-2">
                       <span class="me-2">Escalate</span>

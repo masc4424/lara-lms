@@ -2336,6 +2336,8 @@ Route::prefix('answer_sheet')->group(function () {
     Route::any('/answer_sheet_final_submit','AnswerSheetUploadAdminController@answersheet_final_submit')->name('admin.answer_sheet.answersheet_final_submit');
 
     Route::any('/process-image-To-pdf_','AnswerSheetUploadAdminController@process_image_to_pdf')->name('admin.answer_sheet.process_image_to_pdf');
+    Route::any('/answer_sheet_paper_admin/{assign_exam_student_id}','AnswerSheetUploadAdminController@answersheet_paper')->name('admin.answer_sheet.answersheet_paper');
+
 
 });
 Route::any('/live-exam-view-admin','AdminLiveExamController@indexLiveExam')->name('examination.index.live.exam');

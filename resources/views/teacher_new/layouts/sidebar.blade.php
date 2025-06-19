@@ -68,13 +68,13 @@
         </a>
       </li>
     @endif
-    {{-- @if(permissionCheck(['live_exam','All Permission'])) --}}
+    @if(permissionCheck(['live_exam','All Permission'])) 
       <li class="menu-item {{ Nav::isRoute('teacher.examination.index.live.exam') }} {{ Nav::isRoute('teacher.examination.student_summary.live') }} {{ Nav::isRoute('teacher.assessment') }}  {{ Nav::isResource('check-individual-paper-live/e') }} {{ Nav::isResource('check-bulk-papers-live/e') }}">
         <a href="{{route('teacher.examination.index.live.exam')}}" class="menu-link">
           <div data-i18n="Live exam">Live exam</div>
         </a>
       </li>
-    {{-- @endif --}}
+    @endif 
     @if(permissionCheck(['teacher_exam_evaluation','All Permission']))
       <li class="menu-item {{ Nav::isRoute('teacher.examination.evaluation') }} {{ Nav::isRoute('teacher.examination.evaluation_details') }}">
         <a href="{{route('teacher.examination.evaluation')}}" class="menu-link">

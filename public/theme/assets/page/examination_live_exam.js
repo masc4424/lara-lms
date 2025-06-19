@@ -19,7 +19,7 @@ $(function () {
           },
           columns: [
               {data: 'name', name: 'name', width: '25%'},
-              {data: 'schedule', name: 'schedule', width: '20%'},
+              {data: 'no_of_students', name: 'no_of_students', width: '15%'},
               {data: 'is_active', name: 'is_active', width: '15%'},
               {data: 'duration', name: 'duration', width: '10%'},
               {data: 'marks', name: 'marks', width: '10%'},
@@ -36,12 +36,12 @@ $(function () {
                       }
                   }
               },
-              {
-                  targets: 1,
-                  render: function (data, type, full, meta) {
-                      return data;
-                  }
-              },
+              // {
+              //     targets: 1,
+              //     render: function (data, type, full, meta) {
+              //         return data;
+              //     }
+              // },
               {
                   targets: 2,
                   render: function (data, type, full, meta) {
