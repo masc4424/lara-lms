@@ -2844,6 +2844,7 @@ class ExamSetupController extends Controller
   {
       if ($request->isMethod('post')) {
           try {
+            // dd(123);
               $request->validate([
                   'student_id' => 'required|array|min:1',
                   'student_id.*' => 'required|integer|exists:users,id'
@@ -2913,47 +2914,12 @@ class ExamSetupController extends Controller
                       ]);
                   }
 
-                  if ($examination && $examination->exam_slot_id) {
-                      $invigilators = DB::table('adm_tran_exam_slot_invigilator')
-                          ->where('exam_slot_id', $examination->exam_slot_id)
-                          ->where('client_id', $client_id)
-                          ->where('is_active', 'y')
-                          ->get();
 
-                      if ($invigilators->count() > 0) {
-                          $selected_invigilator_id = null;
-
-                          if ($invigilators->count() == 1) {
-                              $selected_invigilator_id = $invigilators->first()->exam_slot_invigilator_id;
-                          } else {
-                              $invigilator_student_counts = DB::table('adm_tran_exam_slot_invigilator as esi')
-                                  ->leftJoin('adm_tran_exam_slot_invigilator_student as esis', 'esi.exam_slot_invigilator_id', '=', 'esis.exam_slot_invigilator_id')
-                                  ->groupBy('esi.exam_slot_invigilator_id')
-                                  ->select('esi.exam_slot_invigilator_id', DB::raw('COUNT(esis.exam_slot_invigilator_student_id) as student_count'))
-                                  ->get();
-                                  
-
-                              $min_count = $invigilator_student_counts->min('student_count');
-                              $selected_invigilator = $invigilator_student_counts->where('student_count', $min_count)->first();
-                              $selected_invigilator_id = $selected_invigilator->exam_slot_invigilator_id;
-                          }
-
-                          if ($selected_invigilator_id) {
-                              DB::table('adm_tran_exam_slot_invigilator_student')->insert([
-                                  'exam_slot_invigilator_id' => $selected_invigilator_id,
-                                  'assign_exam_student_id' => $assign_exam_student_id,
-                                  'client_id' => $client_id,
-                                  'is_active' => 'y',
-                                  'created_by' => $created_by,
-                                  'created_at' => now()
-                              ]);
-                          }
-                      }
-                  }
                   // END OF NEW INVIGILATOR ASSIGNMENT LOGIC
 
                   $assigned_students[] = $student_id;
               }
+              ExaminationModel::assignStudentsToInvigilatorsByExamSlot($examination->exam_slot_id);
 
               if (!empty($assigned_students)) {
                   return \Response::json(['status' => 'true', 'redirect' => true, 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Students')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Students'])]);
