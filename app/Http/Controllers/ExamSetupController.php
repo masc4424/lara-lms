@@ -106,6 +106,7 @@ class ExamSetupController extends Controller
                                         $join->on('su.id','aes.student_id')
                                              ->where('su.user_type','s');
                                       })
+                                      ->leftJoin('adm_client_settings_value as csv', 'csv.client_id', '=', 'adm_tran_examination.client_id')
                                       ->leftJoin('adm_tran_examination_question as eq','eq.examination_id','adm_tran_examination.examination_id')
                                       
                                       ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps','adm_tran_examination.examination_id','elps.examination_id')
@@ -114,6 +115,7 @@ class ExamSetupController extends Controller
                                         $join->on('q.question_id','eq.question_id')
                                         ->whereIn('q.question_type_id',[6,12]);
                                       })
+                                      
                                       ->groupBy('adm_tran_examination.examination_id')
                                       ->where('adm_tran_examination.exam_type',$examType)
 
@@ -204,7 +206,8 @@ class ExamSetupController extends Controller
                                         "adm_tran_examination.created_at",
                                         "adm_tran_examination.updated_by",
                                         "adm_tran_examination.updated_at",
-                                        "ec.is_live_streaming_required"
+                                        "ec.is_live_streaming_required",
+                                        "csv.is_slot_specific_schedule"
                                         )
                                       ->selectRaw('
                                         ec.is_nat_exam_format, 
@@ -282,20 +285,20 @@ class ExamSetupController extends Controller
 
                   if($row->total_teacher) {
                       if($row->start_time && $row->end_time) {
-                          $btn = '<div>'.date("d-M-Y",strtotime($row->start_time)).' at '.date("h:i A",strtotime($row->start_time)).'</div>
+                          $btn = '<div>'.date("d-M-Y", strtotime($row->start_time)).' at '.date("h:i A", strtotime($row->start_time)).'</div>
                                   <small class="text-muted">
                                       Ends on '. 
-                                      ((date("Y-m-d",strtotime($row->start_time)) == date("Y-m-d",strtotime($row->end_time))) 
+                                      ((date("Y-m-d", strtotime($row->start_time)) == date("Y-m-d", strtotime($row->end_time))) 
                                           ? 'same day' 
-                                          : date("d-M-Y",strtotime($row->end_time))
-                                      ).' at '.date("h:i A",strtotime($row->end_time)).'
+                                          : date("d-M-Y", strtotime($row->end_time))
+                                      ).' at '.date("h:i A", strtotime($row->end_time)).'
                                   </small>';
                       } else {
-                          $route = ($row->is_live_streaming_required == 'y') 
+                          $route = ($row->is_slot_specific_schedule == 'y') 
                                       ? route('exam_setup.schedule_exam_slot') 
                                       : route('exam_setup.schedule_exam');
 
-                          $class = ($row->is_live_streaming_required == 'y') 
+                          $class = ($row->is_slot_specific_schedule == 'y') 
                                       ? 'form-open-slot' 
                                       : 'form-open';
 
@@ -309,6 +312,7 @@ class ExamSetupController extends Controller
 
                   return $btn;
               })
+
 
               ->addColumn('assign_teacher', function($row){
 
