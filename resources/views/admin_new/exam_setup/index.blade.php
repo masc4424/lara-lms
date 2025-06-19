@@ -450,6 +450,9 @@
 
 @endsection
 @section('scripts')
+<script>
+	var slotByDate = "{{ route('exam_setup.get_slots_by_date') }}";
+</script>
 <script src='{{asset(theme."assets/page/exam_center.js?v=".time())}}'></script>
 @endsection  
 

@@ -80,14 +80,31 @@ class StudentExaminationModel extends Model
 		}
 		if (isset($search_param['tab_filter']) && !empty($search_param['tab_filter'])) {
 				$current_date = date('Y-m-d');
-				
+				$current_datetime = date('Y-m-d H:i:s');
+				// dd($current_datetime);
 				if ($search_param['tab_filter'] === 'upcoming') {
 						$sql_obj = $sql_obj->where(DB::raw('DATE(elps.start_time)'), '>', $current_date);
 				} elseif ($search_param['tab_filter'] === 'today') {
 						$sql_obj = $sql_obj->where(DB::raw('DATE(elps.start_time)'), '<=', $current_date)
-															->where(DB::raw('DATE(elps.end_time)'), '>=', $current_date);
+															->where(DB::raw('DATE(elps.end_time)'), '>=', $current_date)
+															->where(function($query) use ($current_datetime) {
+																	$query->where('elps.end_time', '>=', $current_datetime)
+																				->orWhere('asgn_exm.is_answer_sheet_upload', '!=', 'y');
+															})
+															->havingRaw("exam_scheduled_status != 'expired'");
 				} elseif ($search_param['tab_filter'] === 'expired') {
-						$sql_obj = $sql_obj->where(DB::raw('DATE(elps.end_time)'), '<', $current_date);
+						$sql_obj = $sql_obj->where(function($query) use ($current_datetime) {
+								$query->where(function($subQuery) use ($current_datetime) {
+										// Condition 1: Exam time has expired AND answer sheet uploaded AND student has ended exam
+										$subQuery->where('elps.end_time', '<', $current_datetime)
+														->where('asgn_exm.is_answer_sheet_upload', 'y')
+														->whereNotNull('asgn_exm.end_at');
+								})
+								->orWhere(function($subQuery) use ($current_datetime) {
+										// Condition 2: Exam time has expired (regardless of answer sheet status)
+										$subQuery->where('elps.end_time', '<', $current_datetime);
+								});
+						});
 				}
 		}
 		if(isset($search_param['exam_type']) && !empty($search_param['exam_type'])) {
@@ -142,6 +159,7 @@ class StudentExaminationModel extends Model
 		//$sql_obj = $sql_obj->whereNotNull('adm_tran_elps.start_time');
 		$sql_obj = $sql_obj->selectRaw("adm_tran_examination.examination_id, adm_tran_examination.exam_configuration_id, adm_tran_examination.name as exam_name, ".$course_field." 
 		elps.start_time, 
+		elps.end_time,
 		adm_tran_examination.have_grace_time, adm_tran_examination.grace_time,
 		elps.end_time as end_at, 
 
@@ -164,6 +182,7 @@ class StudentExaminationModel extends Model
 		asgn_exm.attendence_status_in_centre, 
 		
 		elps.end_time as exam_end_at,
+		elps.max_instruction_page_time,
 
 		IFNULL(adm_tran_examination.duration,
 		TIMESTAMPDIFF(minute,  elps.start_time, elps.end_time)) as duration,
@@ -197,19 +216,20 @@ class StudentExaminationModel extends Model
 		end as duration_pending,
 
 		adm_mst_examination_name.name,adm_tran_examination.exam_type,exm_config.exam_review_by_student,exm_config.total_marks,exm_config.end_date,adm_tran_examination.result_process_status,adm_tran_examination.require_attendance_in_centre,adm_tran_examination.is_proctoring_exam,adm_tran_examination.has_manual_submit");
-		$sql_obj = $sql_obj->selectRaw("CASE WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND adm_tran_examination.grace_time IS NULL AND '".$current_datetime."' BETWEEN elps.start_time AND elps.end_time) THEN 'yet_to_start'
-		WHEN(asgn_exm.start_time IS NOT NULL AND asgn_exm.end_at IS NULL AND adm_tran_examination.grace_time IS NULL AND '".$current_datetime."' BETWEEN elps.start_time AND elps.end_time) THEN 'resume_exam'
-				WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND adm_tran_examination.grace_time IS NOT NULL AND '".$current_datetime."' BETWEEN elps.start_time AND DATE_ADD(elps.start_time,INTERVAL adm_tran_examination.grace_time MINUTE)) THEN 'yet_to_start' 
-				WHEN(elps.start_time > '".$current_datetime."') THEN 'upcoming' 
+		$sql_obj = $sql_obj->selectRaw("CASE 
+				WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND adm_tran_examination.grace_time IS NULL AND '".$current_datetime."' BETWEEN DATE_SUB(elps.start_time, INTERVAL COALESCE(elps.max_instruction_page_time, 0) MINUTE) AND elps.end_time) THEN 'yet_to_start'
+				WHEN(asgn_exm.start_time IS NOT NULL AND asgn_exm.end_at IS NULL AND adm_tran_examination.grace_time IS NULL AND '".$current_datetime."' BETWEEN elps.start_time AND elps.end_time) THEN 'resume_exam'
+				WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND adm_tran_examination.grace_time IS NOT NULL AND '".$current_datetime."' BETWEEN DATE_SUB(elps.start_time, INTERVAL COALESCE(elps.max_instruction_page_time, 0) MINUTE) AND DATE_ADD(elps.start_time,INTERVAL adm_tran_examination.grace_time MINUTE)) THEN 'yet_to_start' 
+				WHEN(DATE_SUB(elps.start_time, INTERVAL COALESCE(elps.max_instruction_page_time, 0) MINUTE) > '".$current_datetime."') THEN 'upcoming' 
 				WHEN(elps.start_time < '".$current_datetime."' AND asgn_exm.end_at IS NOT NULL) THEN 'completed' 
 				WHEN(asgn_exm.start_time IS NULL AND adm_tran_examination.grace_time IS NULL AND elps.end_time < '".$current_datetime."') THEN 'expired' 
 				WHEN(asgn_exm.start_time IS NULL AND adm_tran_examination.grace_time IS NOT NULL AND DATE_ADD(elps.start_time,INTERVAL adm_tran_examination.grace_time MINUTE) < '".$current_datetime."') THEN 'expired'
 		END AS exam_scheduled_status");
-    if($exam_type) {
+				if($exam_type) {
       $sql_obj->where('adm_tran_examination.exam_type',$exam_type);
     }
 		$sql_obj = $sql_obj->orderBy('exam_scheduled_status', 'DESC');
-		//dd($sql_obj->get());
+		// dd($sql_obj->get());
 		return  $sql_obj->get();
 	}
 

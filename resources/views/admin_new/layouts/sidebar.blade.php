@@ -353,7 +353,7 @@
 
 
   @if(permissionCheck(['question.index','library','testGuard','exam_series_index','exam_template','exam_setup','under_development','live_exam','All Permission']))
-  <li class="menu-item {{ Nav::hasSegment(['question','library','exam_template','exam-schedule','exam_setup','venue','exam_venue','student_venue','venue_foil','generate_admit_card','admit_card_print','schedule-exam-setup','schedule-exam-marks','generate_admit_card','admit_card_print','attendance_sheet_print','schedule_details_wise_paper_list','schedule-exam-setup-attendance','upload_ans_sheet','manual_result_entry','schedule-result-template','result_process','student_marksheet_print','exam-routine','sheet-matrix','result-template','schedule-exam-paper-allotment','evaluation','proctoring_list','proctoring_action_value','proctoring_response_value','exam-enrollment','live-exam'], 1, 'active open') }}">
+  <li class="menu-item {{ Nav::hasSegment(['question','library','exam_template','exam-schedule','exam_setup','venue','exam_venue','student_venue','venue_foil','generate_admit_card','admit_card_print','schedule-exam-setup','schedule-exam-marks','generate_admit_card','admit_card_print','attendance_sheet_print','schedule_details_wise_paper_list','schedule-exam-setup-attendance','upload_ans_sheet','manual_result_entry','schedule-result-template','result_process','student_marksheet_print','exam-routine','sheet-matrix','result-template','schedule-exam-paper-allotment','evaluation','proctoring_list','proctoring_action_value','proctoring_response_value','exam-enrollment','live-exam','slot'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-clipboard-list"></i>
       <div data-i18n="{{ __('adminstaticword.Examinations') }}">{{ __('adminstaticword.Examinations') }}</div>
@@ -446,6 +446,12 @@
         </ul>
       </li>
       @endif
+
+      <li class="menu-item {{ Nav::hasSegment('slot') }}">
+        <a href="{{route('slot')}}" class="menu-link">
+          <div data-i18n="{{__('adminstaticword.slot') }}">{{__('adminstaticword.slot') }}</div>
+        </a>
+      </li>
 
       @if(permissionCheck(['exam_setup','All Permission']))
       <li class="menu-item {{ Nav::hasSegment('exam_setup') }}">
@@ -654,10 +660,15 @@
       @if(permissionCheck(['live_exam','All Permission']))
       <li class="menu-item {{ Nav::hasSegment('live-exam') }}">
         <a href="{{route('live_exam.today')}}" class="menu-link">
-          <div data-i18n="Live Exam">Live Exam</div>
+          <div data-i18n="Exam Details">Exam Details</div>
         </a>
       </li>
       @endif
+      <li class="menu-item {{ Nav::hasSegment('live-exam-view') }}">
+        <a href="{{route('examination.index.live.exam')}}" class="menu-link">
+          <div data-i18n="Live exam">Live exam</div>
+        </a>
+      </li>
 
 
      

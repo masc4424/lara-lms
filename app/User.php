@@ -618,4 +618,12 @@ class User extends Authenticatable implements MustVerifyEmail
         ];
     }
 
+    public function getProfileImageUrlAttribute()
+    {
+        if ($this->user_img && \App\Helpers\ImageHelper::file_exists_check('profile_img/' . $this->user_img)) {
+            return AWS_PATH_SHOW . '/profile_img/' . $this->user_img;
+        }
+        return \Avatar::create($this->short_name)->toBase64();
+    }
+
 }
