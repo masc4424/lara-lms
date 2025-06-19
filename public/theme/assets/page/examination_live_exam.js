@@ -8,7 +8,7 @@ $(function () {
  function initializeDataTable(tableElement) {
     var invigilatorId = $(tableElement).data('invigilator-id');
       
-      if (initializedTables[slotId]) {
+      if (initializedTables[invigilatorId]) {
           return;
       }
       
