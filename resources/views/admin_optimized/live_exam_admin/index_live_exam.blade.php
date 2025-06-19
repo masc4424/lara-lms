@@ -169,7 +169,7 @@
         <div class="accordion-body">
           <div class="border rounded">
             <div class="card-datatable table-responsive">
-              <table class="datatables-ajax table" data-slot-id="{{ $slot->exam_slot_id }}">
+              <table class="datatables-ajax table" data-invigilator-id="{{ $slot->exam_slot_invigilator_id }}">
 
                 <thead>
                   <tr>

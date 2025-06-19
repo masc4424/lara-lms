@@ -5,15 +5,15 @@ $(function () {
   var dt_ajax_table = '.datatables-ajax';
   var initializedTables = {}; 
 
-  function initializeDataTable(tableElement) {
-      var slotId = $(tableElement).data('slot-id');
+ function initializeDataTable(tableElement) {
+    var invigilatorId = $(tableElement).data('invigilator-id');
       
       if (initializedTables[slotId]) {
           return;
       }
       
       var config = {
-          url: ajaxUrl + '?slot_id=' + slotId,
+          url: ajaxUrl + '?invigilator_id=' + invigilatorId,
           language: {
               searchPlaceholder: "Search " + page.toLowerCase() + " here",
           },
@@ -80,8 +80,10 @@ $(function () {
       loadDT($(tableElement), config);
       loadSelect2();
       
-      initializedTables[slotId] = true;
+      // initializedTables[slotId] = true;
+      initializedTables[invigilatorId] = true;
   }
+
 
  $(document).on('show.bs.collapse', '[id^="collapseSlot"]', function() {
     var $table = $(this).find(dt_ajax_table);

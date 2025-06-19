@@ -81,7 +81,7 @@ class AdminLiveExamController extends Controller
       $slots = collect($rawSlots);
       // dd($slots);
       if ($request->ajax()) {
-        $slotId = $request->slot_id;
+        $invigilatorId = $request->invigilator_id;
 
         $rawExaminations = DB::select("
           SELECT
@@ -135,9 +135,9 @@ class AdminLiveExamController extends Controller
           ) AS escalation_count
               ON escalation_count.examination_id = adm_tran_examination.examination_id
           WHERE adm_tran_examination.exam_type = 'e'
-            AND adm_tran_examination.exam_slot_id = ?
+            AND slot_invili.exam_slot_invigilator_id = ?
           GROUP BY adm_tran_examination.examination_id, slot_invili.exam_slot_invigilator_id
-      ", [$slotId]);
+      ", [$invigilatorId]);
 
         $examinations = collect($rawExaminations);
         
