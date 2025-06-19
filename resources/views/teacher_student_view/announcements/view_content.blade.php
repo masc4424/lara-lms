@@ -1,0 +1,159 @@
+@extends(teacher_student_view.'/layouts.master')
+@section('parent_url', $parent_page_url)
+@section('parent_title', __('adminstaticword.Student'). ' ' .__('adminstaticword.Course'). ' ' .__('adminstaticword.View'))
+@section('title', $title)
+@section('body')
+<div class="row invoice-preview mt-3">
+  <div class="col-9 mb-md-0 mb-4">
+    <div class="card invoice-preview-card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div class="d-flex">
+            <div class="w-px-30"><a href="{{$parent_page_url}}"><i class="ti ti-arrow-left ti-sm me-2"></i></a></div>
+            <div><h5>{{$course_structure_content_session->media_title}}</h5></div>
+          </div>
+          <div style="width:160px; text-align:right">{!!$content_navigation!!}</div>
+        </div>
+        @if($course_structure_content_session->media_content)
+          @if($course_structure_content_session->code=='video')
+          @php $embeddedURL = \App\Helpers\CourseStructureHelper::getYoutubeEmbedUrl($course_structure_content_session->media_content); @endphp
+          <div class="mt-4 card academy-content shadow-none border p-2">
+            <iframe width="100%" height="380px" src="{{$embeddedURL}}"></iframe>
+          </div>
+          @elseif($course_structure_content_session->code=='link')
+            <div class="mt-4 mb-2 float-end">
+              <a class="btn btn-label-primary" href="{!!$course_structure_content_session->media_content!!}" target="_blank">Open URL <i class="ti ti-arrow-up-right"></i></a>
+            </div>
+            <div class="clearfix"></div>
+            <div class="card academy-content shadow-none border p-1">
+              <iframe width="100%" height="480px" src="{!!$course_structure_content_session->media_content!!}"></iframe>
+            </div>
+          @else
+            <div class="mt-4 card academy-content shadow-none border p-2">
+              {!!$course_structure_content_session->media_content!!}
+            </div>
+          @endif
+          @elseif(isset($course_structure_content_session->media_path) && $course_structure_content_session->media_path)
+            @php
+              $media_path = basename($course_structure_content_session->media_path); // To get file name
+              $ext = pathinfo($media_path, PATHINFO_EXTENSION); // To get extension
+              $file_name = pathinfo($media_path, PATHINFO_FILENAME).'.'.$ext;
+            @endphp
+            @if(in_array($ext,['jpg','png','jpeg','jfif']))
+              <div class="mt-4 card academy-content shadow-none border p-2">
+                <img src="{{App\Helpers\ImageHelper::file_get_path('course_content/'.$course_structure_content_session->media_path)}}" style="width:100%; height:auto;">
+              </div>
+            @elseif(in_array($ext,['pdf']))
+              @if(!empty($course_structure_content_session->media_path) && App\Helpers\ImageHelper::file_exists_check('course_content/'.$course_structure_content_session->media_path))
+              <div class="mt-4 mb-2 float-end">
+                <a class="btn btn-label-primary" href="#" onclick="window.open('{{App\Helpers\ImageHelper::file_get_path('course_content/'.$course_structure_content_session->media_path)}}', '_blank', 'fullscreen=yes'); return false;">View <i class="menu-icon tf-icons ti ti-search" aria-hidden="true"></i></a>
+              </div>
+              <div class="clearfix"></div>
+              <div class="card academy-content shadow-none border p-1">
+                <object data="{{App\Helpers\ImageHelper::file_get_path('course_content/'.$course_structure_content_session->media_path)}}" type="application/{{$ext}}" width="100%" height="800px">
+                  <p class="fs-5 mt-3 text-center"> 
+                    Your browser does not support this content viewer. 
+                    <br/>
+                    <a class="btn btn-label-primary mt-3" href="#" onclick="window.open('{{App\Helpers\ImageHelper::file_get_path('course_content/'.$course_structure_content_session->media_path)}}', '_blank', 'fullscreen=yes'); return false;">View <i class="menu-icon tf-icons ti ti-search" aria-hidden="true"></i></a>
+                  </p>
+                </object>
+              </div>
+              @else
+                <img src="{{ asset('images/errors/obj404error.png') }}" alt="Login Limit Reached Illustration" class="d-block m-auto"><br>
+                <p class="text-center fs-4">File not found</p>
+              @endif
+            @elseif(in_array($ext,['txt']))
+              @if(!empty($course_structure_content_session->media_path) && App\Helpers\ImageHelper::file_exists_check('course_content/'.$course_structure_content_session->media_path))
+                <div class="mt-4 mb-2 float-end">
+                  <a class="btn btn-label-primary" href="#" onclick="window.open('{{App\Helpers\ImageHelper::file_get_path('course_content/'.$course_structure_content_session->media_path)}}', '_blank', 'fullscreen=yes'); return false;">View <i class="menu-icon tf-icons ti ti-search" aria-hidden="true"></i></a>
+                </div>
+                <div class="clearfix"></div>
+                <div class="card academy-content shadow-none border p-1">
+                  <object data="{{App\Helpers\ImageHelper::file_get_path('course_content/'.$course_structure_content_session->media_path)}}" type="text/plain" width="100%" height="800px">
+                    <p class="fs-5 mt-3 text-center"> 
+                      Your browser does not support this content viewer. 
+                      <br/>
+                      <a class="btn btn-label-primary mt-3" href="#" onclick="window.open('{{App\Helpers\ImageHelper::file_get_path('course_content/'.$course_structure_content_session->media_path)}}', '_blank', 'fullscreen=yes'); return false;">View <i class="menu-icon tf-icons ti ti-search" aria-hidden="true"></i></a>
+                    </p>
+                  </object>
+                </div>
+              @else
+                <img src="{{ asset('images/errors/obj404error.png') }}" alt="Login Limit Reached Illustration" class="d-block m-auto"><br>
+                <p class="text-center fs-4">File not found</p>
+              @endif
+            @elseif(in_array($ext,['mp3']))
+            <audio class="w-100 mt-4" id="plyr-audio-player" controls>
+              <source src="{{App\Helpers\ImageHelper::file_get_path('course_content/'.$course_structure_content_session->media_path)}}" type="audio/mp3">
+              Your browser does not support the video tag.
+            </audio>
+            @elseif(in_array($ext,['csv']))
+            @php        
+            $filePath = App\Helpers\ImageHelper::file_get_content('course_content',$course_structure_content_session->media_path);
+            $data = [];
+            if (($handle = fopen($filePath, 'r')) !== false) {
+                while (($row = fgetcsv($handle)) !== false) {
+                    $data[] = $row;
+                }
+                fclose($handle);
+            }
+            @endphp
+            <div class="d-flex flex-column flex-md-row gap-4 justify-content-md-between justify-content-start mb-0 mt-2">
+              <h5 class="card-header"></h5>                   
+              <a href="{{App\Helpers\ImageHelper::file_get_path('course_content/'.$course_structure_content_session->media_path)}}" class="btn btn-primary waves-light d-flex"><i class="ti ti-file-download"></i>Donwload as csv</a>
+            </div>
+            <div class="table-responsive text-nowrap mt-4">
+              <table cellpadding="0" cellspacing="0" border="0" class="table table-bordered">
+              @foreach ($data as $row)
+                <tr>
+                    @foreach ($row as $cell)
+                        <td>{{ $cell }}</td>
+                    @endforeach
+                </tr>
+              @endforeach
+              </table>
+            </div>
+          @elseif(in_array($ext,['xls','ppt','xlsm','doc','docx','xlsx']))
+            @php        
+            $filePath = App\Helpers\ImageHelper::file_get_path('course_content/'.$course_structure_content_session->media_path);
+            //$filePath = public_path('lms_media'.$filePath);
+
+            
+            @endphp
+            <div class="light-style">
+              <div class="light-style custom-option d-flex flex-column flex-md-row justify-content-md-between justify-content-start mb-0 mt-2 p-5">
+                <a href="{{App\Helpers\ImageHelper::file_get_path('course_content/'.$course_structure_content_session->media_path)}}" class="form-control btn waves-effect btn  waves-light d-flex"><i class="ti ti-file-download"></i>Download as {{$ext}}</a>
+              </div>
+            </div>
+            @elseif(in_array($ext,['mp4']))
+            <div class="mt-4 card academy-content shadow-none border p-2">
+              <video
+                class="w-100"
+                id="plyr-video-player"
+                playsinline
+                controls>
+                <source
+                  src="{{App\Helpers\ImageHelper::file_get_path('course_content/'.$course_structure_content_session->media_path)}}"
+                  type="video/mp4" />
+                  Your browser does not support the video tag.
+              </video>
+            </div>
+            @elseif(empty($ext))
+              <div class="mt-4 mb-2 float-end">
+                <a class="btn btn-label-primary" href="{{App\Helpers\ImageHelper::file_get_path('course_content/'.$course_structure_content_session->media_path)}}/story.html" target="_blank">FullScreen <i class="ti ti-arrows-maximize"></i></a>
+              </div>
+              <div class="clearfix"></div>
+              <div class="card academy-content shadow-none border p-2">
+              <iframe width="100%" height="480px" src="{{App\Helpers\ImageHelper::file_get_path('course_content/'.$course_structure_content_session->media_path)}}/story.html"></iframe>
+              </div>
+            @endif
+          @endif
+      </div>
+    </div>
+  </div>
+  <div class="col-3">
+    <div class="accordion stick-top accordion-bordered course-content-fixed" id="collapse0">
+      {!!$structure_hierarchy!!}      
+    </div>
+  </div>
+</div>
+@endsection

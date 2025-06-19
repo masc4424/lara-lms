@@ -8,7 +8,7 @@
 			<h5 class="question-heading text-uppercase">{{ __('frontstaticword.Question') }} {{ __('frontstaticword.No') }}: {{$sequence_number}}</h5>
 			<div class="question">{!! $question->question_txt !!}</div>
 			@if(!empty($question->question_img) && App\Helpers\ImageHelper::file_exists_check('question_file/'.$question->question_img))
-		    <audio class="mt-1 mb-2" id="audioPlayerQuestion_{{$sequence_number}}" src="{{AWS_PATH_SHOW}}/question_file/{{$question->question_img}}" controls></audio>
+		    <audio class="mt-1 mb-2" id="audioPlayerQuestion_{{$sequence_number}}" src="{{App\Helpers\ImageHelper::file_get_path('question_file/'.$question->question_img)}}" controls></audio>
 		    @endif
 		</div>
 		<div class="pull-right">
@@ -318,8 +318,8 @@
 							<div class="col-md-12">
 								<div class="answer-block2 mt-3">									
 					                  @if($question->desc_ans2 && App\Helpers\ImageHelper::file_exists_check('student_ans_files/'.$question->desc_ans2))
-					                  <audio id="audioPlayer_{{$sequence_number}}" src="{{AWS_PATH_SHOW}}/student_ans_files/{{$question->desc_ans2}}" controls></audio>
-					                  <input type="hidden" class="answer-option form-control" id="answer_option{{$sequence_number}}" name="answer_option[{{$sequence_number}}]" value="{{AWS_PATH_SHOW}}/student_ans_files/{{$question->desc_ans2}}"> 
+					                  <audio id="audioPlayer_{{$sequence_number}}" src="{{App\Helpers\ImageHelper::file_get_path('student_ans_files/'.$question->desc_ans2)}}" controls></audio>
+					                  <input type="hidden" class="answer-option form-control" id="answer_option{{$sequence_number}}" name="answer_option[{{$sequence_number}}]" value="{{App\Helpers\ImageHelper::file_get_path('student_ans_files/'.$question->desc_ans2)}}"> 
 					                  @else
 					                  <audio id="audioPlayer_{{$sequence_number}}" src="" controls style="display:none"></audio>
 					                  <input type="hidden" class="answer-option form-control" id="answer_option{{$sequence_number}}" name="answer_option[{{$sequence_number}}]" value=""> 

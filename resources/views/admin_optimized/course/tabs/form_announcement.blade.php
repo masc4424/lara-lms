@@ -42,7 +42,7 @@
     <div class="form-group">
       <label for="publish_on" class="form-label">Upload File</label>
       @if(isset($row) && $row->announcement_file!="" && App\Helpers\ImageHelper::file_exists_check('announcements/'.$row->announcement_file))
-      <a href="{{AWS_PATH_SHOW}}/announcements/{{$row->announcement_file}}" id="downloadLink"  class="btn btn-xs btn-primary waves-effect waves-light float-end mb-1" title="Download Attachment" target="_blank">
+      <a href="{{App\Helpers\ImageHelper::file_get_path('announcements/'.$row->announcement_file)}}" id="downloadLink"  class="btn btn-xs btn-primary waves-effect waves-light float-end mb-1" title="Download Attachment" target="_blank">
         <i class="ti ti-download"></i>
       </a>
       @endif

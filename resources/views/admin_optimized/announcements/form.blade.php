@@ -157,7 +157,7 @@
                       // Combine truncated name with the extension
                       $truncatedFilename = $name . '.' . $extension;
                   @endphp
-                  <a href="{{AWS_PATH_SHOW}}/announcements/{{$row->announcement_file}}" id="downloadLink"  class="btn btn-xs btn-primary waves-effect waves-light float-end mb-1" title="Download Attachment" target="_blank">
+                  <a href="{{App\Helpers\ImageHelper::file_get_path('announcements/'.$row->announcement_file)}}" id="downloadLink"  class="btn btn-xs btn-primary waves-effect waves-light float-end mb-1" title="Download Attachment" target="_blank">
                     <i class="ti ti-download"></i>
                   </a>
                   <p class = "float-end me-2 mb-0">{{ $truncatedFilename }}</p>

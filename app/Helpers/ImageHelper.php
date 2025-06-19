@@ -140,6 +140,71 @@ class ImageHelper
       }
   }
 
+  public static function getCkeditorFileUrl($filename, $client_id = null)
+  {
+      if (!$filename) {
+          return null;
+      }
+
+      $filepath = 'ckeditor/' . $filename;
+
+      // if (!self::file_exists_check($filepath, $client_id)) {
+      //     \Log::warning("CKEditor file not found: " . $filepath);
+      //     return null;
+      // }
+
+      $use_s3 = checkMailConfiguration('enable_s3_configuration', $client_id);
+      $aws_sub_bucket = checkMailConfiguration('s3_sub_bucket', $client_id);
+
+      if ($use_s3 === 'y') {
+          return Storage::disk('s3')->temporaryUrl(
+              $aws_sub_bucket . '/' . $filepath,
+              now()->addMinutes(10)
+          );
+      } else {
+          return URL::to('ckeditor/' . $filename);
+      }
+  }
+
+
+  public static function extractCKEditorFilenames($content)
+  {
+      $filepaths = [];
+  
+      //$pattern = '/src="[^"]*?(ckeditor\/cke-\d+\.[a-zA-Z0-9]+)"/';
+
+      $pattern = '/ckeditor\/(cke-[^\/\?\"]+\.png)/';
+  
+      preg_match_all($pattern, $content, $matches);
+  
+      if (!empty($matches[1])) {
+          $filepaths = array_unique($matches[1]); 
+      }
+  
+      return $filepaths;
+  }
+  
+  public static function regenerateCKEditorURLsInBlade($content, $client_id = null)
+  {
+      $filepaths = self::extractCKEditorFilenames($content);
+  
+      foreach ($filepaths as $filepath) {
+          $filename = basename($filepath); 
+  
+          $signedUrl = self::getCkeditorFileUrl($filename, $client_id);
+  
+          if ($signedUrl) {
+              $pattern = '/src="[^"]*?' . preg_quote($filepath, '/') . '(?:\?[^"]*)?"/';
+              $replacement = 'src="' . $signedUrl . '"';
+  
+              $content = preg_replace($pattern, $replacement, $content);
+          }
+      }
+  
+      return $content;
+  }
+  
+
   public static function file_remove($folder,$unlink_filename) 
   {
     $use_s3 = checkMailConfiguration('enable_s3_configuration');

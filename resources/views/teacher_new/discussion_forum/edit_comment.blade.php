@@ -11,7 +11,7 @@
                     <div class="user-avatar-wrapper-edit">
                         <div class="badge bg-label-success me-2 rounded-circle user-avatar-edit">
                             @if(!empty(Auth::user()->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/' . Auth::user()->user_img))
-                                <img src="{{ AWS_PATH_SHOW }}/profile_img/{{ Auth::user()->user_img }}" 
+                                <img src="{{ App\Helpers\ImageHelper::file_get_path('profile_img/'.Auth::user()->user_img) }}" 
                                     alt="User Avatar" 
                                     class="rounded-circle avatar_size_comment"
                                     style="height: 35px; width: 35px;">

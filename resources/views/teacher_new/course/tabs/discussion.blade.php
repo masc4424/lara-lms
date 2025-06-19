@@ -167,7 +167,7 @@
                     <div class="d-flex align-items-center">
 
                     @if(!empty($discussion->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$discussion->user_img))
-                        <img src="{{AWS_PATH_SHOW}}/profile_img/{{$discussion->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar">
+                        <img src="{{App\Helpers\ImageHelper::file_get_path('profile_img/'.$discussion->user_img)}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar">
                     @else
                         {!! default_user_profile_image($discussion->original_name[0],'avatar me-2 rounded-circle','uploadedAvatar') !!}
                     @endif
@@ -189,7 +189,7 @@
                 @if(!empty($discussion->img) && App\Helpers\ImageHelper::file_exists_check('forum_posts/'.$discussion->img))
                     <div class="d-flex justify-content-center mt-3 bg-label-secondary">
                         <div class="d-flex justify-content-center align-items-center w-100" style="max-width: 500px; max-height: 400px; overflow: hidden;">
-                            <img src="{{ AWS_PATH_SHOW }}/forum_posts/{{ $discussion->img }}" 
+                            <img src="{{ App\Helpers\ImageHelper::file_get_path('forum_posts/'.$discussion->img) }}" 
                                 alt="Post Image" 
                                 class="img-fluid mw-100 mh-100">
                         </div>
@@ -217,7 +217,7 @@
                     <div class="d-flex align-items-center">
                         @if($discussion->totalLikes > 0)
                             @if(!empty($discussion->likerImage) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$discussion->likerImage))
-                                <img src="{{AWS_PATH_SHOW}}/profile_img/{{$discussion->likerImage}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar"  style="width:20px; height:20px">
+                                <img src="{{App\Helpers\ImageHelper::file_get_path('profile_img/'.$discussion->likerImage)}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar"  style="width:20px; height:20px">
                             @else
                                 {!! default_user_profile_image($discussion->likerName[0],'avatar me-2 rounded-circle avatar_size','uploadedAvatar',) !!}
                             @endif

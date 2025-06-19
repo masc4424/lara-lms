@@ -288,7 +288,7 @@ class ExaminationMarkingController extends Controller
                   $filePath = $group->document_name;
                   $fileExtension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
                   
-                  $group->download_url = AWS_PATH_SHOW . '/student_exam_answer_sheet/' . $filePath;
+                  $group->download_url = ImageHelper::file_get_path('student_exam_answer_sheet/'.$filePath) ;
                   $group->file_type = $fileExtension;
                   
                   switch ($fileExtension) {
@@ -331,7 +331,7 @@ class ExaminationMarkingController extends Controller
 
     if(!empty($exam_summary->question_paper_uploaded_file)){
       if(ImageHelper::file_exists_check($exam_summary->question_paper_uploaded_file)){
-        $this->data['question_file'] = URL::to('/').AWS_PATH_SHOW.'/'.$exam_summary->question_paper_uploaded_file;
+        $this->data['question_file'] = URL::to('/'). ImageHelper::file_get_path('/'.$exam_summary->question_paper_uploaded_file);
       }
     }
     if(!empty($exam_summary->annoted_file)){
@@ -342,32 +342,32 @@ class ExaminationMarkingController extends Controller
 
         $answerfilePath = $exam_summary->all_question_one_file_upload;
 
-        $this->data['download_complete_answer_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $answerfilePath;
+        $this->data['download_complete_answer_file'] =  ImageHelper::file_get_path('student_ans_files/'.$answerfilePath);
 
         switch ($fileExtension) {
           case 'pdf':
-              $this->data['pdf_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+              $this->data['pdf_file'] = ImageHelper::file_get_path('student_ans_files/'.$filePath);
               break;
           case 'png':
-            $this->data['img_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+            $this->data['img_file'] = ImageHelper::file_get_path('student_ans_files/'.$filePath);
             break;
           case 'jpg':
-            $this->data['img_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+            $this->data['img_file'] = ImageHelper::file_get_path('student_ans_files/'.$filePath);
             break;
           case 'jpeg':
-            $this->data['img_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+            $this->data['img_file'] = ImageHelper::file_get_path('student_ans_files/'.$filePath);
             break;
           case 'svg':
-            $this->data['img_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+            $this->data['img_file'] = ImageHelper::file_get_path('student_ans_files/'.$filePath);
             break;
           case 'docx':
-              $this->data['docx_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+              $this->data['docx_file'] = ImageHelper::file_get_path('student_ans_files/'.$filePath);
               break;
           case 'xlsx':
-              $this->data['xlsx_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+              $this->data['xlsx_file'] = ImageHelper::file_get_path('student_ans_files/'.$filePath);
               break;
           case 'ppt':
-              $this->data['ppt_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+              $this->data['ppt_file'] = ImageHelper::file_get_path('student_ans_files/'.$filePath);
               break;
         }
        // $this->data['pdf_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
@@ -381,32 +381,32 @@ class ExaminationMarkingController extends Controller
 
         $filePath =  $exam_summary->all_question_one_file_upload;
         $fileExtension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
-        $this->data['download_complete_answer_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+        $this->data['download_complete_answer_file'] = ImageHelper::file_get_path('student_ans_files/'.$filePath);
         // dd($this->data['download_complete_answer_file']);
         switch ($fileExtension) {
           case 'pdf':
-              $this->data['pdf_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+              $this->data['pdf_file'] = ImageHelper::file_get_path('student_ans_files/'.$filePath);
               break;
           case 'png':
-            $this->data['img_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+            $this->data['img_file'] = ImageHelper::file_get_path('student_ans_files/'.$filePath);
             break;
           case 'jpg':
-            $this->data['img_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+            $this->data['img_file'] = ImageHelper::file_get_path('student_ans_files/'.$filePath);
             break;
           case 'jpeg':
-            $this->data['img_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+            $this->data['img_file'] = ImageHelper::file_get_path('student_ans_files/'.$filePath);
             break;
           case 'svg':
-            $this->data['img_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+            $this->data['img_file'] = ImageHelper::file_get_path('student_ans_files/'.$filePath);
             break;
           case 'docx':
-              $this->data['docx_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+              $this->data['docx_file'] = ImageHelper::file_get_path('student_ans_files/'.$filePath);
               break;
           case 'xlsx':
-              $this->data['xlsx_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+              $this->data['xlsx_file'] = ImageHelper::file_get_path('student_ans_files/'.$filePath);
               break;
           case 'ppt':
-              $this->data['ppt_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+              $this->data['ppt_file'] = ImageHelper::file_get_path('student_ans_files/'.$filePath);
               break;
         }
         
