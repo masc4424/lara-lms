@@ -17,7 +17,7 @@
 
 <div class="row">
   <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-4">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-2">
       <h5 class="card-header">Teacher : {{$teacher_info->fname}} {{$teacher_info->lname}} ( {{$teacher_info->email}} )</h5>
     </div>
   </div>
@@ -25,9 +25,9 @@
 
 <div class="row">
   <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start  justify-content-start flex-md-row flex-column mt-2 mb-4">
+    <div class="d-flex mx-xxl-n4 align-items-md-end align-items-sm-start  justify-content-start flex-md-row flex-column mb-2">
       <a class="btn" href="{{route('slot.assignTeacherSlot',$primary_info->exam_slot_id)}}"><i class="ti ti-arrow-left"></i></a>
-      <h5 class="card-header m-lg-2 mb-2">Assign Student</h5>
+      <h5 class="card-header mx-xxl-n3 m-lg-2 mb-2">Assign Student</h5>
     </div>
   </div>
 </div>
@@ -35,16 +35,10 @@
 <div class="row">
   <div class="col-12">
     <div class="card">
-    <!-- <h5 class="card-header">FormValidation</h5> -->
       <div class="card-body">
-
-
-
-     
         <div class="nav-align-top  mb-4">
           <ul class="nav nav-tabs nav-fill" role="tablist">
             <li class="nav-item">
-
               <button
                 type="button"
                 class="nav-link {{$is_new == 'assing' ? 'active' : ''}}"
@@ -57,7 +51,6 @@
                 <i class="tf-icons ti ti-home ti-xs me-1"></i> {{ __('adminstaticword.Already') }} {{ __('adminstaticword.Assign')}}
               </button>
             </li>
-
             <li class="nav-item">
               <button
                 type="button"
@@ -71,143 +64,75 @@
                 <i class="tf-icons ti ti-user ti-xs me-1"></i> {{ __('adminstaticword.New') }} {{ __('adminstaticword.Assign') }}
               </button>
             </li>
-            
           </ul>
           <div class="tab-content">
             <div class="tab-pane fade {{$is_new == 'assing' ? 'show active' : ''}}" id="navs-justified-home" role="tabpanel">
-
-
-              <form id="exam_configuration_form" method="post" action="{{route('slot.assignInvigilatorExamSlotDetails',$primary_info->exam_slot_invigilator_id)}}">
-              {{csrf_field()}}
-
-        
-
-
+              <form id="exam_configuration_form1" method="post" action="{{route('slot.assignInvigilatorExamSlotDetails',$primary_info->exam_slot_invigilator_id)}}">
+                {{csrf_field()}}
                 <div class="card-datatable table-responsive border">
                   <table class="datatables-ajax-1 table">
                     <thead>
-
-              
-
-
                       <tr>
-                        
-
-                        <th><input type="checkbox" name=""></th>
-
-               
+                        <th></th> 
                         <th>{{ __('adminstaticword.Name') }}</th>
                         <th>{{ __('adminstaticword.EmailId') }} </th>
                         <th>{{ __('adminstaticword.Mobile') }}</th>
-
                       </tr>
                     </thead>
                   </table>
                 </div>
-
                 <div class="demo-inline-spacing mb-3 float-end">
-
-
-                <a href="" class="btn btn-outline-primary waves-effect"> {{ __('adminstaticword.Reset') }}</a>&nbsp;
-                <button name="submit" value="delete" class="btn btn-label-danger" > {{ __('adminstaticword.remove') }}</button>
-
-
+                  <a href="" class="btn btn-outline-primary waves-effect"> {{ __('adminstaticword.Reset') }}</a>&nbsp;
+                  <button type="submit" name="submit" value="delete" class="btn btn-label-danger submit-btn">
+                    {{ __('adminstaticword.remove') }}
+                  </button>
                 </div>
-
-
-
               </form>
-
             </div>
             <div class="tab-pane fade {{$is_new != 'assing' ? 'show active' : ''}}" id="navs-justified-profile" role="tabpanel">
-
-              
-
-                <div class="row">
-
-                  <div class="col-12">
-
-                    <div class="d-flex  gap-2 mb-3">
-
-                      
-
-
-                         <div class="col-md-2">
-
-                        <select id="sort_by_e" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
-
-                          <option value="">Course</option>
-
-                        </select>
-
-                      </div>
-
-
-                         <div class="col-md-2">
-
-                        <select id="sort_by_e" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
-
-                          <option value="">Section</option>
-
-                        </select>
-
-                      </div>
-
-
-
+              <div class="row">
+                <div class="col-12">
+                  <div class="d-flex  gap-2 mb-3">
+                    <div class="col-md-2">
+                      <select id="sort_by_e" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
+                        <option value="">Course</option>
+                      </select>
                     </div>
-
+                    <div class="col-md-2">
+                      <select id="sort_by_e" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
+                        <option value="">Section</option>
+                      </select>
+                    </div>
                   </div>
-
                 </div>
-
-
-                <form id="exam_configuration_form" method="post" action="{{route('slot.assignInvigilatorExamSlotDetails',$primary_info->exam_slot_invigilator_id)}}">
+              </div>
+              <form id="exam_configuration_form" method="post" action="{{route('slot.assignInvigilatorExamSlotDetails',$primary_info->exam_slot_invigilator_id)}}">
                 {{csrf_field()}}
-
-                  <div class="card-datatable table-responsive border">
-                    <table class="datatables-ajax-2 table">
-                      <thead>
-                        <tr>
-                          
-
-                          <th><input type="checkbox" name=""></th>
-
-                          <th>{{ __('adminstaticword.Name') }}</th>
-                          <th>{{ __('adminstaticword.EmailId') }} </th>
-                          <th>{{ __('adminstaticword.Mobile') }}</th>
-
-                        </tr>
-                      </thead>
-                    </table>
-                  </div>
-
-                  <div class="demo-inline-spacing mb-3 float-end">
-                    <a href=""  class="btn btn-outline-primary waves-effect">
-                      Clear All
-                    </a>
-                    <button type="submit" name="submit" value="save" class="btn btn-secondary waves-effect">Save</button>
-                  </div>
-                </form>
-
-
-
-            </div>
-            
+                <div class="card-datatable table-responsive border">
+                  <table class="datatables-ajax-2 table">
+                    <thead>
+                      <tr>
+                        <th></th>
+                        <th>{{ __('adminstaticword.Name') }}</th>
+                        <th>{{ __('adminstaticword.EmailId') }} </th>
+                        <th>{{ __('adminstaticword.Mobile') }}</th>
+                      </tr>
+                    </thead>
+                  </table>
+                </div>
+                <div class="demo-inline-spacing mb-3 float-end">
+                  <a href=""  class="btn btn-outline-primary waves-effect">Clear All</a>
+                  <button type="submit" name="submit" value="save" class="btn btn-primary waves-effect">Save</button>
+                </div>
+              </form>
+            </div> 
           </div>
         </div>
-           
-      
-
-
-
-
       </div>
     </div>
   </div>
 </div>
 
- 
 @endsection
 
 @section('scripts')
@@ -217,10 +142,9 @@ var page = "{{__('adminstaticword.Semester')}}",
     ajaxUrl = "{!! $dt_ajax_url !!}",
     ajaxUrl2 = "{!! $dt_ajax_url_new !!}",
     is_new = "{!! $is_new !!}"
-    ajaxUpdateStatusUrl = "";
-    
+    ajaxUpdateStatusUrl = ""; 
 </script>
-<script src='{{asset(theme."assets/page/view_teacher_student.js")}}'></script>
+<script src='{{asset(theme."assets/page/view_teacher_student_slot.js")}}'></script>
 @endsection  
 
 

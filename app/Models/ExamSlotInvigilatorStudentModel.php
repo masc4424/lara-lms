@@ -16,5 +16,7 @@ class ExamSlotInvigilatorStudentModel extends Model
     'assign_exam_student_id',
     'client_id',
     'is_active',
+    'created_by',
+    'updated_by'
   ];
 }

@@ -166,65 +166,118 @@ class SlotController extends Controller
 	}
 
   public function update(Request $request, $id)
-	{
-		if($request->isMethod('post')) {
-			$rule  =  array(
-				'name' => 'required',
-				'instruction_page_duration' => 'required',
-        'ans_sheet_upload_duration'=>'required',
-				'exam_start_at' => 'required',
-				'exam_end_at' => 'required'
-			);
-			$validator = Validator::make($request->all(),$rule);
-			if($validator->fails()) {
-				return \Response::json(['errors'=>$validator->errors()]);
-			} else {
-				DB::beginTransaction();
-				try {
-					$data = ExamSlotModel::findOrFail($id);
-					$input = array(
-						'name'        		            => $request->name,
-						'instruction_page_duration'   => $request->instruction_page_duration,
-						'ans_sheet_upload_duration' 	=> $request->ans_sheet_upload_duration,
-						'exam_start_at' 					    => Carbon::parse($request->exam_start_at),
-						'exam_end_at' 						    => Carbon::parse($request->exam_end_at),
-						'updated_by'					        => Auth::User()->id,
-					);
-					$data->update($input);
-          ActivityLog::create_activity_log('update', 'Exam Slot', $id);
-					DB::commit();
-					return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.slot')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$data->name])]);
-				}
-				catch(Exception $e) {
-					DB::rollback(); 
-					return back();
-				}
-			}
-		} else {
-      $this->data['row'] = ExamSlotModel::findOrFail($id);
-			$formHtml = view(theme_admin.'.slot.form', $this->data)->render();
-			return \Response::json(['html'=>$formHtml, 'action'=>route('slot.update', $id)]);
-		}
-	}
+  {
+    if ($request->isMethod('post')) {
+      $rule = array(
+        'name' => 'required',
+        'instruction_page_duration' => 'required',
+        'ans_sheet_upload_duration' => 'required',
+        'exam_start_at' => 'required',
+        'exam_end_at' => 'required'
+      );
+
+      $validator = Validator::make($request->all(), $rule);
+
+      if ($validator->fails()) {
+        return \Response::json(['errors' => $validator->errors()]);
+      } else {
+          DB::beginTransaction();
+
+          try {
+            $data = ExamSlotModel::findOrFail($id);
+
+            $exam_start_at = Carbon::parse($request->exam_start_at);
+            $exam_end_at = Carbon::parse($request->exam_end_at);
+
+            $input = array(
+              'name' => $request->name,
+              'instruction_page_duration' => $request->instruction_page_duration,
+              'ans_sheet_upload_duration' => $request->ans_sheet_upload_duration,
+              'exam_start_at' => $exam_start_at,
+              'exam_end_at' => $exam_end_at,
+              'updated_by' => Auth::user()->id,
+            );
+
+            $data->update($input);
+
+            $examinationIds = DB::table('adm_tran_examination')->where('exam_slot_id', $id)->pluck('examination_id');
+
+            if ($examinationIds->isNotEmpty()) {
+              DB::table('adm_tran_examination_lesson_plan_schedule')
+                  ->whereIn('examination_id', $examinationIds)
+                  ->update([
+                      'max_instruction_page_time' => $request->instruction_page_duration,
+                      'max_answer_sheet_upload_time' => $request->ans_sheet_upload_duration,
+                      'start_time' => $exam_start_at,
+                      'end_time' => $exam_end_at,
+                  ]);
+            }
+
+            ActivityLog::create_activity_log('update', 'Exam Slot', $id);
+            DB::commit();
+
+            return \Response::json([
+              'status' => 'true',
+              'success' => trans('flash.Updated', ['module' => __('adminstaticword.slot')]),
+              'success_details' => trans('flash.UpdatedSuccessfully', ['title' => $data->name])
+            ]);
+          } catch (\Exception $e) {
+              DB::rollback();
+              return back()->with('error', 'Something went wrong.');
+          }
+      }
+    } else {
+        $this->data['row'] = ExamSlotModel::findOrFail($id);
+        $formHtml = view(theme_admin . '.slot.form', $this->data)->render();
+        return \Response::json(['html' => $formHtml, 'action' => route('slot.update', $id)]);
+    }
+  }
 
   public function delete(Request $request, $id)
   {
-    if($request->ajax()) {
+    if ($request->ajax()) {
       DB::beginTransaction();
-			try {
-					$data = ExamSlotModel::findOrFail($id);
-					$old_data = $data;
-					$data->delete();
-          ActivityLog::create_activity_log('delete', 'Exam Slot', $id);
-					DB::commit();
-					return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.slot')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
-			}   
-			catch(Exception $e) {   
-					DB::rollback(); 
-					return back();
-			}
+      try {
+
+        // Get all examination IDs linked to the exam slot
+        $examinations = DB::table('adm_tran_examination')->where('exam_slot_id', $id)->pluck('examination_id');
+
+        // Delete from lesson plan schedules
+        DB::table('adm_tran_examination_lesson_plan_schedule')->whereIn('examination_id', $examinations)->delete();
+        
+        // Set exam_slot_id to null in examination
+        DB::table('adm_tran_examination')->where('exam_slot_id', $id)->update(['exam_slot_id' => null]);
+
+        // Find out invigilator related to the exam slot
+        $invigilatorIds = DB::table('adm_tran_exam_slot_invigilator')->where('exam_slot_id', $id)->pluck('exam_slot_invigilator_id');
+
+        // Delete related invigilator-student mappings
+        DB::table('adm_tran_exam_slot_invigilator_student')->whereIn('exam_slot_invigilator_id', $invigilatorIds)->delete();
+
+        // Delete from adm_tran_exam_slot_invigilator
+        DB::table('adm_tran_exam_slot_invigilator')->where('exam_slot_id', $id)->delete();
+
+        // Delete from exam slot
+        $data = ExamSlotModel::findOrFail($id);
+        $old_data = clone $data;
+        $data->delete();
+        ActivityLog::create_activity_log('delete', 'Exam Slot', $id);
+
+        DB::commit();
+
+        return \Response::json([
+          'status' => 'true',
+          'success' => trans('flash.Deleted', ['module' => __('adminstaticword.slot')]),
+          'success_details' => trans('flash.DeletedSuccessfully', ['title' => $old_data->name])
+        ]);
+      } catch (\Exception $e) {
+          DB::rollback();
+          // dd($e);
+          return \Response::json(['status' => 'false', 'error' => 'Something went wrong.'], 500);
+      }
     }
   }
+
 
   public function assignTeacherExam(Request $request,$exam_slot_id)
   {
@@ -561,7 +614,6 @@ class SlotController extends Controller
 
       $assigned_teacher_student_array = $request->input('assigned_teacher_student');
 
-
       $total_assign_student = AssignExamStudentModel::where('examination_id',$examination_id)->count();
       $teacher_student_intrgrate = array_sum($assigned_teacher_student_array);
 
@@ -574,25 +626,19 @@ class SlotController extends Controller
          
       });
 
-    
       if ($validator->fails()) {
-
         if($request->ajax())
         {
           return response()->json([
-
             'error' => $validator->errors()->all()
-
           ]);
         }
         else
         {
-
           return redirect()
           ->back()
           ->withErrors($validator)
-          ->withInput();
-          
+          ->withInput(); 
         }
       }
 
@@ -677,37 +723,29 @@ class SlotController extends Controller
 
   public function assignTeacherExamDetails(Request $request, $exam_slot_invigilator_id)
   {
-    $this->data['primary_info']=$primary_info = ExamSlotInvigilatorModel::where('exam_slot_invigilator_id',$exam_slot_invigilator_id)->first();
-    $this->data['instruction_info'] = ExamSlotInvigilatorModel::getExamTeacherStudentCount($primary_info->exam_slot_id,$primary_info->exam_slot_invigilator_id);
+    $this->data['primary_info'] = $primary_info = ExamSlotInvigilatorModel::where('exam_slot_invigilator_id', $exam_slot_invigilator_id)->first();
+    $this->data['instruction_info'] = ExamSlotInvigilatorModel::getExamTeacherStudentCount($primary_info->exam_slot_id, $primary_info->exam_slot_invigilator_id);
 
-    if($request->isMethod('post')) {
+    if ($request->isMethod('post')) {
+      \Log::info('Submit value:', ['submit' => $request->input('submit')]);
 
-      if($request->input('submit') == 'delete')
-      {
+      if ($request->input('submit') == 'delete') {
         $validator = Validator::make($request->all(), [
-          'adm_tran_exam_slot_invigilator_student'=>'required'
+          'exam_slot_invigilator_student_id' => 'required',
         ]);
-      }
-      else
-      {
-        $validator = Validator::make($request->all(), [
-          'assign_exam_student_id' => 'required',
-        ]);
+      } else {
+          $validator = Validator::make($request->all(), [
+            'assign_exam_student_id' => 'required',
+          ]);
       }
 
       if ($validator->fails()) {
-        if($request->ajax())
-        {
+        if ($request->ajax()) {
           return response()->json([
             'error' => $validator->errors()->all()
           ]);
-        }
-        else
-        {
-          return redirect()
-          ->back()
-          ->withErrors($validator)
-          ->withInput();
+        } else {
+            return redirect()->back()->withErrors($validator)->withInput();
         }
       }
 
@@ -715,143 +753,134 @@ class SlotController extends Controller
         $saveData = array();
         $insertId = 0;
         $is_delete = 0;
-        $is_insert = 0;
 
-        $adm_tran_exam_slot_invigilator_student_id_array = $request->input('adm_tran_exam_slot_invigilator_student_id');
+        $exam_slot_invigilator_student_id_array = $request->input('exam_slot_invigilator_student_id');
         $assign_exam_student_id_array = $request->input('assign_exam_student_id');
+        
         DB::beginTransaction();
         $saveData = array();
 
-        if($request->input('submit') == 'delete')
-        {
-          foreach ($adm_tran_exam_slot_invigilator_student_id_array as $key => $value) 
-          {
+        if ($request->input('submit') == 'delete') {
+          foreach ($exam_slot_invigilator_student_id_array as $key => $value) {
             $deleteData = [
-              'assign_exam_teacher_student_id'=>$value,
+              'exam_slot_invigilator_student_id'=>$value,
             ];
             $is_delete = ExamSlotInvigilatorStudentModel::where($deleteData)->delete();
-            ActivityLog::create_activity_log('delete', 'Assign Exam Invigilator Student', $value);         
+            ActivityLog::create_activity_log('delete', 'Assign Exam Teacher Student', $value);         
           }
-        }
-        else
-        {
-          foreach ($assign_exam_student_id_array as $key => $value) {
-            $saveData[] = [
-            'exam_slot_id'              =>$primary_info->exam_slot_id,
-            'exam_slot_invigilator_id'  =>$exam_slot_invigilator_id,
-            'assign_exam_student_id'    =>$value,
-            'client_id'                 =>Auth::User()->client_id,
-            'created_by'                =>Auth::User()->id
-            ];
-          }
+        } else {            
+            foreach ($assign_exam_student_id_array as $key => $value) {
+              $saveData[] = [
+                'exam_slot_invigilator_id' => $exam_slot_invigilator_id,
+                'assign_exam_student_id' => $value,
+                'client_id' => Auth::User()->client_id,
+                'created_by' => Auth::User()->id,
+              ];
+            }
 
-          if(!empty($saveData))
-          {
-            $insertId = ExamSlotInvigilatorStudentModel::insert($saveData); 
-            ActivityLog::create_activity_log('create', 'Assign Exam Invigilator Student', '-100');         
-          }
+            if (!empty($saveData)) {                    
+              $insertId = ExamSlotInvigilatorStudentModel::insert($saveData);
+              ActivityLog::create_activity_log('create', 'Assign Exam Invigilator Student', '-100');
+            }
         }
 
-        if($insertId||$is_delete)
+        if ($insertId || $is_delete) 
         {
           DB::commit();
-          if($request->ajax())
-          {
-            return true;
+          if ($request->ajax()) {
+              return response()->json(['success' => true]);
+          } else {
+              Session::flash('success', trans('flash.AddedSuccessfully'));
+              return redirect(Route('slot.assignInvigilatorExamSlotDetails', $exam_slot_invigilator_id));
           }
-          else
-          {
-            Session::flash('success',trans('flash.AddedSuccessfully'));
-            return redirect(Route('slot.assignInvigilatorExamSlotDetails',$assign_exam_teacher_id));
-          }
+        } else {
+            DB::rollback();
+            Session::flash('error', trans('flash.AddErorr'));
+            return redirect(Route('slot.assignInvigilatorExamSlotDetails', $exam_slot_invigilator_id));
         }
-        else
-        {
-          Session::flash('error',trans('flash.AddErorr'));
-          return redirect(Route('slot.assignInvigilatorExamSlotDetails',$assign_exam_teacher_id));
-        }
-      }
-      catch(\Throwable  $e){ 
-        DB::rollback(); 
-        Session::flash('error',trans('flash.AddErorr'));
-        return redirect(Route('slot.assignInvigilatorExamSlotDetails',$assign_exam_teacher_id));
+      } catch (\Throwable $e) {
+          DB::rollback();
+          Session::flash('error', trans('flash.AddErorr') . ' - ' . $e->getMessage());
+          return redirect(Route('slot.assignInvigilatorExamSlotDetails', $exam_slot_invigilator_id));
       }
     }
 
     $examinations = new User;
     $examinations = $examinations->join('adm_tran_exam_slot_invigilator as esi','esi.user_id','users.id');
     $examinations = $examinations->join('adm_tran_exam_slot_invigilator_student as esis','esis.exam_slot_invigilator_id','esi.exam_slot_invigilator_id');
-
     $examinations = $examinations->join('adm_tran_exam_slot as es', 'es.exam_slot_id', 'esi.exam_slot_id');
-    // $examinations = $examinations->join('adm_tran_assign_exam_student as aes','aes.assign_exam_student_id','esis.assign_exam_student_id');
-    // $examinations = $examinations->join('users as u_student','u_student.id','aes.student_id');
-
-    // $examinations = $examinations->join('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
-    //   $join->on('elps.examination_id', '=', 'aes.examination_id')
-    //        ->orOn('elps.course_structure_content_session_id', '=', 'aes.course_structure_content_session_id')
-    //        ->orOn('elps.routine_lesson_plan_session_id', '=', 'aes.routine_lesson_plan_session_id')
-    //        ->orOn('elps.course_survey_header_id', '=', 'aes.course_survey_header_id');
-    // });
+    $examinations = $examinations->join('adm_tran_assign_exam_student as aes','aes.assign_exam_student_id','esis.assign_exam_student_id');
+    $examinations = $examinations->join('users as u_student','u_student.id','aes.student_id');
 
     $examinations = $examinations->where('esi.user_id',$primary_info->user_id);
     $examinations = $examinations->where('es.exam_slot_id',$primary_info->exam_slot_id);
-    // $examinations = $examinations->where('u_student.role',2);
+    $examinations = $examinations->where('u_student.role',2);
    
-    $examinations = $examinations->select('esis.exam_slot_invigilator_student_id' ,'es.name')->get();
+    $examinations = $examinations->select('esis.exam_slot_invigilator_student_id' ,'es.name','u_student.fname','u_student.lname','aes.start_time')->get();
 
     $this->data['student_info'] = $examinations;
 
-
     $this->data['is_new'] = ExamSlotInvigilatorStudentModel::whereIn('exam_slot_invigilator_id', function($query) use ($primary_info) {
-      $query->select('exam_slot_invigilator_id')->from('adm_tran_exam_slot_invigilator')->where('exam_slot_id', $primary_info->exam_slot_id);
+        $query->select('exam_slot_invigilator_id')->from('adm_tran_exam_slot_invigilator')->where('exam_slot_id', $primary_info->exam_slot_id);
     })->count() ? 'assign' : 'new';
 
-
     $this->data['teacher_info'] = User::where('id',$this->data['primary_info']->user_id)->first();
-
-
-
-
-		$this->data['dt_ajax_url'] = route('slot.assignInvigilatorExamSlotDetailsAjax',$exam_slot_invigilator_id);
-		$this->data['dt_ajax_url_new'] = route('slot.newassignInvigilatorExamSlotDetailsAjax',$primary_info->exam_slot_id);
+    $this->data['dt_ajax_url'] = route('slot.assignInvigilatorExamSlotDetailsAjax',$exam_slot_invigilator_id);
+    $this->data['dt_ajax_url_new'] = route('slot.newassignInvigilatorExamSlotDetailsAjax',$primary_info->exam_slot_id);
 
     return view(theme_admin.'.slot.view_teacher_student',$this->data);
   }
 
-  public function newassignTeacherExamDetailsAjax(Request $request,$exam_slot_id)
+  public function assignTeacherExamDetailsAjax(Request $request, $exam_slot_invigilator_id)
+  {
+    if($request->ajax()) 
+    {
+      $questions = new ExamSlotModel;
+      
+      $questions = $questions->join('adm_tran_examination as e', 'e.exam_slot_id', 'adm_tran_exam_slot.exam_slot_id');
+      $questions = $questions->join('adm_tran_assign_exam_student as aes', 'aes.examination_id', 'e.examination_id');
+      $questions = $questions->join('users as u', 'u.id', 'aes.student_id');
+      $questions = $questions->join('adm_tran_exam_slot_invigilator_student as esis', 'aes.assign_exam_student_id', 'esis.assign_exam_student_id');
+      $questions = $questions->where('esis.exam_slot_invigilator_id', $exam_slot_invigilator_id);
+      
+      $programs = $questions->selectRaw("u.id as user_id, concat(u.fname,' ',if(u.mname,u.mname,' '),' ',u.lname) as name, u.email, aes.assign_exam_student_id, u.mobile, esis.exam_slot_invigilator_student_id")->get();
+      
+      return DataTables::of($programs)
+        ->addIndexColumn()
+        ->addColumn('checkbox', function($row){
+            $btn = '<input type="checkbox" class="form-check-input all_select" name="exam_slot_invigilator_student_id[]" value="'.$row->exam_slot_invigilator_student_id.'">';
+            return $btn;
+        })
+        ->rawColumns(['checkbox'])
+        ->make(true);
+    }
+  }
+
+  public function newassignTeacherExamDetailsAjax(Request $request, $exam_slot_id)
   {
     if($request->ajax()) {
 
       $questions = new ExamSlotModel;
 
-      $questions = $questions->Join('adm_tran_assign_exam_student as aes','aes.examination_id','adm_tran_examination.examination_id');
+      $questions = $questions->join('adm_tran_examination as e','e.exam_slot_id','adm_tran_exam_slot.exam_slot_id');
+      $questions = $questions->Join('adm_tran_assign_exam_student as aes','aes.examination_id','e.examination_id');
       $questions = $questions->Join('users as u','u.id','aes.student_id');
       $questions = $questions->LeftJoin('adm_tran_exam_slot_invigilator_student as aets','aes.assign_exam_student_id','aets.assign_exam_student_id');
-      // $questions = $questions->where('aes.examination_id',$examination_id);
+      $questions = $questions->where('adm_tran_exam_slot.exam_slot_id', $exam_slot_id);
       $questions = $questions->whereNull('aets.assign_exam_student_id');
 
       $programs = $questions->selectRaw("u.id as user_id,concat(u.fname,' ',if(u.mname,u.mname,' '),' ',u.lname) as name,u.email,aes.assign_exam_student_id,u.mobile,aes.assign_exam_student_id")->get();
 
       return DataTables::of($programs)
-              ->addIndexColumn()
-              ->addColumn('checkbox', function($row){
-                    $btn = '<input type="checkbox" class="form-check-input all_select" name="assign_exam_student_id[]" value="'.$row->assign_exam_student_id.'">';
-
-
-                    
-                    return $btn;
-                })
-              
-              ->rawColumns(['checkbox'])
-              ->make(true);
-
-      
-
-      
-
+        ->addIndexColumn()
+        ->addColumn('checkbox', function($row){
+            $btn = '<input type="checkbox" class="form-check-input all_select" name="assign_exam_student_id[]" value="'.$row->assign_exam_student_id.'">';
+            return $btn;
+          })
+        ->rawColumns(['checkbox'])
+        ->make(true);
      return response()->json($records);
     }
-
   }
 
   public function assignTeacherExamDelete(Request $request, $exam_slot_invigilator_id)
