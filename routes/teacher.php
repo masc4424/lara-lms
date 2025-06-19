@@ -333,6 +333,10 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
     Route::get('/student_summary/{id}','ExaminationContoller@studentSummary')->name('teacher.examination.student_summary');
 	Route::get('/student_summary_live/{id}','LiveExamController@studentSummary')->name('teacher.examination.student_summary.live');
 
+	Route::any('/create-zoom-meeting', 'LiveExamController@createZoomMeeting')->name('teacher.create.zoom.meeting');
+	Route::get('/teacher/check-zoom-meeting', 'LiveExamController@checkZoomMeeting')->name('teacher.check.zoom.meeting');
+	Route::any('/exam/meeting-details/invigilator', 'LiveExamController@getExamMeetingDetailsByInvigilator')->name('myexams.meet.invigilator.get');
+
 		//Route::get('/student_summary/{id}','AssignmentExamController@studentSummary')->name('teacher.assignments.student_summary');
 	});
 
@@ -730,7 +734,6 @@ Route::get('teacher/assessment/{id}','TeacherController@assessment')->name('teac
 Route::any('teacher/assessment/add_feedback/{assign_exam_teacher_student_id}/{id}','TeacherController@addFeedback')->name('teacher.add_feedback');
 Route::any('teacher/assessment-store/{id}','TeacherController@assessmentStore')->name('teacher.assessment-store');
 Route::get('teacher/reports-analytics', 'TeacherController@reports_analytics')->name('teacher.reportsandanalytics');
-
 
 
 
