@@ -75,7 +75,7 @@ use App\PartialMarkRulesModel;
 use App\Models\ExamLessonPlanSchedule;
 use App\OMPDetailsModel;
 use App\OMPExaminationModel;
-
+use App\Models\ExamSlotInvigilatorStudentModel;
 class ExamSetupController extends Controller
 {
   
@@ -1485,6 +1485,12 @@ class ExamSetupController extends Controller
 
         $is_updated = DB::table('adm_tran_examination')->where('examination_id', $examination_id)->update(['exam_slot_id' => null]);
 
+        $assignExamStudentIds = DB::table('adm_tran_assign_exam_student')->where('examination_id', $examination_id)->pluck('assign_exam_student_id');
+
+        if ($assignExamStudentIds->isNotEmpty()) {
+          DB::table('adm_tran_exam_slot_invigilator_student')->whereIn('assign_exam_student_id', $assignExamStudentIds)->delete();
+        }
+
         if ($is_updated) {
           ActivityLog::create_activity_log('update', 'Exam Slot Cleared', $examination_id);
           DB::commit();
@@ -1492,7 +1498,7 @@ class ExamSetupController extends Controller
           if ($request->ajax()) {
             return response()->json(['status' => true]);
           } else {
-              Session::flash('success', trans('flash.DeletedSuccessfully'));
+              Session::flash('success', trans('flash.DeletedSuccessfully', ['title' => '']));
               return redirect(Route('exam_setup'));
           }
         } else {
@@ -1623,6 +1629,109 @@ class ExamSetupController extends Controller
     }
   }
 
+  // public function schedule_exam_slot_create(Request $request)
+  // {
+  //   $request->validate([
+  //     'examination_id' => 'required',
+  //     'exam_slot_id' => 'required',
+  //   ]);
+
+  //   DB::beginTransaction();
+
+  //   try {
+  //     $created_by = Auth::user()->id;
+
+  //     DB::table('adm_tran_examination')->where('examination_id', $request->examination_id)
+  //         ->update([
+  //           'exam_slot_id' => $request->exam_slot_id,
+  //           'client_id' => Auth::user()->client_id,
+  //           'updated_by' => Auth::user()->id,
+  //         ]);
+
+  //       $slot = DB::table('adm_tran_exam_slot')->where('exam_slot_id', $request->exam_slot_id)->first();
+
+  //       DB::table('adm_tran_examination_lesson_plan_schedule')
+  //           ->updateOrInsert(
+  //               ['examination_id' => $request->examination_id],
+  //               [
+  //                 'max_instruction_page_time' => $slot->instruction_page_duration,
+  //                 'max_answer_sheet_upload_time' => $slot->ans_sheet_upload_duration,
+  //                 'start_time' => $slot->exam_start_at,
+  //                 'end_time' => $slot->exam_end_at,
+  //                 'client_id' => Auth::user()->client_id,
+  //                 'updated_by' => Auth::user()->id,
+  //                 'updated_at' => now(),
+  //               ]
+  //           );
+
+  //       // ===== INVIGILATOR LOGIC STARTS HERE =====
+
+  //       $assign_exam_student_ids = DB::table('adm_tran_assign_exam_student')
+  //         ->where('examination_id', $request->examination_id)
+  //         ->where('client_id', Auth::user()->client_id)
+  //         ->pluck('assign_exam_student_id')
+  //         ->toArray();
+
+  //       $examination = DB::table('adm_tran_examination')->where('examination_id', $request->examination_id)->first();
+
+  //       if ($examination && $examination->exam_slot_id && count($assign_exam_student_ids) > 0) {
+  //         $invigilators = DB::table('adm_tran_exam_slot_invigilator')->where('exam_slot_id', $examination->exam_slot_id)->where('client_id', Auth::user()->client_id)->where('is_active', 'y')->get();
+
+  //         if ($invigilators->count() > 0) {
+  //           foreach ($assign_exam_student_ids as $assign_exam_student_id) 
+  //           {
+  //             $invigilator_student_counts = DB::table('adm_tran_exam_slot_invigilator as esi')
+  //               ->leftJoin('adm_tran_exam_slot_invigilator_student as esis', 'esi.exam_slot_invigilator_id', '=', 'esis.exam_slot_invigilator_id')
+  //               ->where('esi.exam_slot_id', $examination->exam_slot_id)
+  //               ->groupBy('esi.exam_slot_invigilator_id')
+  //               ->select('esi.exam_slot_invigilator_id', DB::raw('COUNT(esis.exam_slot_invigilator_student_id) as student_count'))
+  //               ->orderBy('student_count')
+  //               ->get();
+
+  //             $selected_invigilator = $invigilator_student_counts->first();
+
+  //             if ($selected_invigilator) {
+  //               try {
+  //                 DB::table('adm_tran_exam_slot_invigilator_student')->insert([
+  //                     'exam_slot_invigilator_id' => $selected_invigilator->exam_slot_invigilator_id,
+  //                     'assign_exam_student_id' => $assign_exam_student_id,
+  //                     'client_id' => Auth::user()->client_id,
+  //                     'is_active' => 'y',
+  //                     'created_by' => Auth::user()->id,
+  //                     'created_at' => now()
+  //                 ]);
+  //               } catch (\Exception $e) {
+  //                   \Log::error('Insert failed for student ID ' . $assign_exam_student_id . ': ' . $e->getMessage());
+  //               }
+  //             } else {
+  //                 \Log::warning('No invigilator selected for student ID ' . $assign_exam_student_id);
+  //             }
+  //           }
+  //         } else {
+  //             \Log::warning('No invigilators found for exam_slot_id ' . $examination->exam_slot_id);
+  //         }
+  //       } else {
+  //           \Log::warning('No assign_exam_student_ids found or exam_slot_id missing.');
+  //       }
+
+  //       // ===== INVIGILATOR LOGIC ENDS HERE =====
+
+  //       DB::commit();
+
+  //       return response()->json([
+  //         'status' => true,
+  //         'success' => trans('flash.Added', ['module' => 'Exam Slot']),
+  //         'success_details' => trans('flash.AddedSuccessfully', ['title' => 'Exam Slot']),
+  //       ]);
+  //   } catch (\Exception $e) {
+  //       DB::rollBack();
+  //       return response()->json([
+  //         'status' => false,
+  //         'error' => 'Failed to update exam schedule: ' . $e->getMessage()
+  //       ], 500);
+  //   }
+  // }
+
   public function schedule_exam_slot_create(Request $request)
   {
     $request->validate([
@@ -1637,7 +1746,7 @@ class ExamSetupController extends Controller
           ->where('examination_id', $request->examination_id)
           ->update([
               'exam_slot_id' => $request->exam_slot_id,
-              'client_id' => Auth::user()->client_id,
+              'client_id' =>Auth::user()->client_id,
               'updated_by' => Auth::user()->id,
           ]);
 
@@ -1647,16 +1756,16 @@ class ExamSetupController extends Controller
             ->updateOrInsert(
                 ['examination_id' => $request->examination_id],
                 [
-                    'max_instruction_page_time' => $slot->instruction_page_duration,
-                    'max_answer_sheet_upload_time' => $slot->ans_sheet_upload_duration,
-                    'start_time' => $slot->exam_start_at,
-                    'end_time' => $slot->exam_end_at,
-                    'client_id' => Auth::user()->client_id,
-                    'updated_by' => Auth::user()->id,
-                    'updated_at' => now(),
+                  'max_instruction_page_time' => $slot->instruction_page_duration,
+                  'max_answer_sheet_upload_time' => $slot->ans_sheet_upload_duration,
+                  'start_time' => $slot->exam_start_at,
+                  'end_time' => $slot->exam_end_at,
+                  'client_id' => Auth::user()->client_id,
+                  'updated_by' => Auth::user()->id,
                 ]
             );
 
+        ExaminationModel::assignStudentsToInvigilatorsByExamSlot($request->exam_slot_id);
         DB::commit();
 
         return response()->json([
@@ -1664,6 +1773,7 @@ class ExamSetupController extends Controller
           'success' => trans('flash.Added', ['module' => 'Exam Slot']),
           'success_details' => trans('flash.AddedSuccessfully', ['title' => 'Exam Slot']),
         ]);
+
     } catch (\Exception $e) {
         DB::rollBack();
         return response()->json([
@@ -1672,8 +1782,6 @@ class ExamSetupController extends Controller
         ], 500);
     }
   }
-
-
 
   // public function schedule_exam_update(Request $request)
   // {
@@ -2578,6 +2686,9 @@ class ExamSetupController extends Controller
             
             ];
             $is_delete = AssignExamStudentModel::where($deleteData)->delete();
+
+            ExamSlotInvigilatorStudentModel::where('assign_exam_student_id', $value)->delete();
+
             ActivityLog::create_activity_log('delete', 'Assign Exam Student', $value);         
             
           }
@@ -2633,6 +2744,10 @@ class ExamSetupController extends Controller
 
         if($insertId||$is_delete)
         {
+          if ($request->filled('exam_slot_id')) {
+            ExaminationModel::assignStudentsToInvigilatorsByExamSlot($request->exam_slot_id);
+          }
+
           if(!$is_delete) {  
             DB::statement("CALL exam_paper_alocation_exam_id(?)", [$examination_id]);
           }
