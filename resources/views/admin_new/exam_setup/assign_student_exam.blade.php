@@ -183,8 +183,17 @@
                   </select>
                 </div>
 
+                <div class="col-md-3">
+                  <select id="section_id3" name="section_id3" class="form-select select2 " data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} School {{__('adminstaticword.Type')}}" style="width:100%">
+                    <option value="">Select School {{__('adminstaticword.Type')}}</option>
+                      @foreach($sections as $section)
+                      <option value="{{$section->section_id}}" >{{$section->name}}</option>
+                      @endforeach
+                  </select>
+                </div>
+
                 <div class="col-md-2">
-                  <select id="section_id" name="section_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} School {{__('adminstaticword.Type')}}">
+                  <select id="section_id" name="section_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} Section">
                     <option value="">Select Section</option>
                       @foreach($sections as $section)
                       <option value="{{$section->section_id}}" >{{$section->name}}</option>
@@ -193,22 +202,15 @@
                 </div>
 
                 <div class="col-md-3">
-                  <select id="section_id2" name="section_id2" class="form-select select2 " data-allow-clear="true" data-placeholder="All Section" style="width:100%">
-                    <option value="">Select Section</option>
-                      @foreach($sections as $section)
-                      <option value="{{$section->section_id}}" >{{$section->name}}</option>
-                      @endforeach
-                  </select>
-                </div>
-
-                <div class="col-md-3">
-                  <select id="section_id3" name="section_id3" class="form-select select2 " data-allow-clear="true" data-placeholder="All Stream" style="width:100%">
+                  <select id="section_id2" name="section_id2" class="form-select select2 " data-allow-clear="true" data-placeholder="All Stream" style="width:100%">
                     <option value="">Select Stream</option>
                       @foreach($sections as $section)
                       <option value="{{$section->section_id}}" >{{$section->name}}</option>
                       @endforeach
                   </select>
                 </div>
+
+                
 
                 <div class="col-md-2 mt-1">
                   <label  name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</label>

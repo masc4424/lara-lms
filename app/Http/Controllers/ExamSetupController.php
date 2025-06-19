@@ -2866,10 +2866,7 @@ class ExamSetupController extends Controller
           $join->on('aes.student_id','u.id')
           ->where('aes.examination_id',$examination_id);
         });
-
-
-        
-        $questions = $questions->where('aes.examination_id',$examination_id);
+       
 
         $questions = $questions->where('u.client_id',Auth::User()->client_id);
 
