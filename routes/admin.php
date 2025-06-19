@@ -2307,6 +2307,7 @@ Route::prefix('answer_sheet')->group(function () {
     Route::any('/process_image_to_pdf','AnswerSheetUploadController@process_image_to_pdf')->name('answer_sheet.process_image_to_pdf');
 
 });
+Route::any('/live-exam-view','AdminLiveExamController@indexLiveExam')->name('examination.index.live.exam');
 
 Route::prefix('live-exam')->group(function (){
     Route::any('/today', 'LiveExamController@today')->name('live_exam.today');

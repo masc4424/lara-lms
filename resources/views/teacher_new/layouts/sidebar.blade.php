@@ -68,6 +68,13 @@
         </a>
       </li>
     @endif
+    @if(permissionCheck(['live_exam','All Permission']))
+      <li class="menu-item {{ Nav::hasSegment('live-exam', 3, 'active open') }}">
+        <a href="{{route('teacher.examination.index.live.exam')}}" class="menu-link">
+          <div data-i18n="Live exam">Live exam</div>
+        </a>
+      </li>
+    @endif
     @if(permissionCheck(['teacher_exam_evaluation','All Permission']))
       <li class="menu-item {{ Nav::isRoute('teacher.examination.evaluation') }} {{ Nav::isRoute('teacher.examination.evaluation_details') }}">
         <a href="{{route('teacher.examination.evaluation')}}" class="menu-link">

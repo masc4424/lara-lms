@@ -656,6 +656,11 @@
         </a>
       </li>
       @endif
+      <li class="menu-item {{ Nav::hasSegment('live-exam-view') }}">
+        <a href="{{route('examination.index.live.exam')}}" class="menu-link">
+          <div data-i18n="Live exam">Live exam</div>
+        </a>
+      </li>
 
 
      
