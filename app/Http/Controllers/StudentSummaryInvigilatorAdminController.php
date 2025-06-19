@@ -58,6 +58,7 @@ class StudentSummaryInvigilatorAdminController extends Controller
            
           )
           ->selectraw('"p" as is_active')
+          ->groupBy('esis.exam_slot_invigilator_student_id')
          ;
          
           $examinations = $examinations->get();
