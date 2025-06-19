@@ -3,15 +3,19 @@
 
         <div class="d-flex justify-content-between">
             <!-- Section Dropdown -->
-                <div id = "sectionDropdown" class="col-md-3 mt-3 mb-3">
+                  <div id = "sectionDropdown" class="col-md-3 mt-3 mb-3">
+                  @if(permissionCheck(['under_development','All Permission']))
+
                     <label for="selectedSection">Section<span class="text-danger mt-1">*</span></label>
                     <select id="selectedSection" name="selectedSection" class="form-select select2">
                         <option value="">Select Section</option>
                         @foreach($sections as $key=>$value)
-                        <option value="{{$value->section_id}}">{{$value->name}}</option>
+                        <option value="{{$value->section_id}}" {{ isset($section_id) && $section_id ==  $value->section_id ? 'selected' : '' }}>{{$value->name}}</option>
                         @endforeach
                     </select>
-                </div>
+                    @endif
+
+                  </div>
                 <div class="card col-md-4 pl-1" style="height: 39px; margin-top: 36px; width: 350px;">
                     <div class="d-flex mt-2">
                         <div class="d-flex justify-content-between gap-2">
@@ -228,6 +232,9 @@
         </div>
     </div>
 </div>
+<script>
+  var url = "{{route('teacher.gradebook.edit', ['cid' => $id, 'msh_id' => $msh_id])}}";
+</script>
 
 
 

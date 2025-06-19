@@ -54,6 +54,11 @@ use App\Helpers\ImageHelper;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\StaffReportExport;
 use App\Models\ActivityLog;
+use GuzzleHttp;
+use Laravel\Passport\Client;
+
+use App\Models\StudentProfileModel;
+
 class UserController extends Controller
 {
   public function __construct()
@@ -452,6 +457,20 @@ class UserController extends Controller
           $academicStructureUserRoleId = $academic_stc_user_role->academic_structure_user_role_id;
           ActivityLog::create_activity_log('create', 'Academic Structure User Role', $academicStructureUserRoleId);          
           DB::select('call parent_to_child_account_structure('.$insertId.')');
+
+
+          $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
+
+          // API call to sync user data to central domain start
+          if ($syncSetting) {
+            $response = User::syncUser($insertData); 
+            if ($response) {
+              User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
+            }
+          }
+          // API call to sync user data to central domain end
+          
+
           User::sendSingleOnboardEmail($mail_data);
           Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Staff')]));
           Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->full_name]));
@@ -469,9 +488,9 @@ class UserController extends Controller
         return back();
       }
     } else {
-      $this->data['cities'] = City::all();
-      $this->data['states'] = State::all();
-      $this->data['countries'] = Country::all();
+      $this->data['cities'] = AllCity::getAll();
+      $this->data['states'] = AllState::getAll();
+      $this->data['countries'] = AllCountry::getAll();
       $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
       //dd($this->data['role']);
       $this->data['title'] = __('adminstaticword.Add').' '.__('adminstaticword.Staff');
@@ -558,8 +577,13 @@ class UserController extends Controller
         $insertData['detail'] = $request->detail;
         $insertData['updated_at'] = date('Y-m-d H:i:s');
         $insertData['availability'] = $request->availability;
+
+        // dd($insertData);
+
         $isUpdate = $user->where('id',$id)->update($insertData);
         $insertId = $id;
+        //dd($user->toArray());
+        $insertData['email'] = $user->email;
         /* Employee Details */
         // $employeeData['employee_id']=$request->employee_id;
         // $employeeData['availability']=$request->availability;
@@ -601,6 +625,20 @@ class UserController extends Controller
         }
         if($isUpdate)
         {
+          // API call to sync user data to central domain start
+          $insertData['user_type'] = 'op';
+
+          $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
+
+          if ($syncSetting) {
+            $response = User::syncUser($insertData);
+
+            if ($response) {
+              User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
+            }
+          }
+          // API call to sync user data to central domain end
+          
           ActivityLog::create_activity_log('update', 'User', $insertId);          
           DB::commit(); 
           Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Staff')]));
@@ -1996,6 +2034,70 @@ class UserController extends Controller
         $this->data['parent_title'] = __('adminstaticword.Student');
         $this->data['profile_leftbar'] = view(view_student.'.user.profile_leftbar', $this->data)->render();
         return view(view_student.'.user.student_program_details',$this->data);
+      }
+    }
+  }
+
+  public function student_academic_details(Request $request)
+  {
+    if($request->ajax())
+      {
+        try
+        {
+          
+          
+        }
+        catch(Exception $e)
+        {
+          return null;
+        }
+      }
+      else
+      {
+      $id = Auth::user()->id;
+      
+      // if(Auth::User()->user_type=='s' && Auth::User()->suppot_user_type!='c')
+      // {
+      //   $user = $user->where('ps.is_active','y');
+      // }  
+
+      $this->data['user_type'] = Auth::User()->user_type;
+      $user = User::leftJoin('allcountry as conloc','conloc.id','users.country_id')
+                  ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
+                  ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
+                  ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
+                  ->leftJoin('adm_mst_program as p','p.program_id','ps.program_id')
+                  ->leftJoin('adm_trn_term as t',function($join){
+                      $join->on('t.term_id','=','ps.term_id')
+                          ->where('t.is_active','y');
+                  })
+                  ->where('users.id',$id);
+      if(Auth::User()->user_type=='s' && Auth::User()->suppot_user_type!='c')
+      {
+        $user = $user->where('ps.is_active','y');
+      }  
+      $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name')->first();
+
+      $account_role = AcademicStructureUserRoleModel::join('roles','roles.id','adm_trn_academic_structure_user_role.role_id')
+                                                  ->leftJoin('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'roles.client_role_id')
+                                                  ->where('adm_trn_academic_structure_user_role.user_id', $id)
+                                                  ->pluck('cr.role_name');
+      $this->data['roles'] = 'N/A';
+      if($account_role) {
+        $this->data['roles'] = implode(', ', $account_role->toArray());
+      }
+      
+      $profileData = StudentProfileModel::join('users as u','u.identification_number','adm_sync_student_profile_data.enrollment_no')->where('u.id',$id)->select('adm_sync_student_profile_data.*')->first();
+      $this->data['row'] = $user;
+      $this->data['profileData'] = $profileData;
+      $this->data['title'] = $user->full_name;
+      $this->data['is_student'] = ($this->data['row']->user_type == 's') ? true : false;
+      $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
+      if($this->data['row']->user_type=='s') {
+        $this->data['route_list'] = route('user.my_profile');
+        $this->data['parent_title'] = __('adminstaticword.Student');
+        $this->data['profile_leftbar'] = view(view_student.'.user.profile_leftbar', $this->data)->render();
+        return view(view_student.'.user.student_academic_details',$this->data);
       }
     }
   }

@@ -75,8 +75,13 @@ class ScheduleExamSetupController extends Controller
     if ($request->ajax()) 
     {
      
+
       $exam_schedule = ExamScheduleDetailsModel::join('adm_tran_examination_schedule AS es', 'adm_tran_examination_schedule_details.examination_schedule_id', 'es.examination_schedule_id');
-      $exam_schedule = $exam_schedule->join('courses as c','c.id','adm_tran_examination_schedule_details.courses_id');
+      $exam_schedule = $exam_schedule->join('courses as c', function($join){
+
+        $join->on('c.mst_courses_id','adm_tran_examination_schedule_details.mst_courses_id')
+        ->on('c.term_id','es.term_id');
+      });
       //$exam_schedule = $exam_schedule->join('adm_mst_program as p','p.program_id','c.program_id');
       $exam_schedule = $exam_schedule->join('adm_trn_term as t','t.term_id','c.term_id');
       //$exam_schedule = $exam_schedule->leftjoin('adm_mst_degree_type as dt','dt.degree_type_id','p.degree_type_id');
@@ -558,7 +563,6 @@ class ScheduleExamSetupController extends Controller
   public function Create(Request $request)
   {
 
-
     //$this->data['QuestionPaperMaster'] = QuestionPaperMasterModel::getInfo();
     $this->data['template_list']=ExaminationConfigurationModel::getSelectOption();
     $this->data['exam_name'] = ExaminationNameModel::getClientExaminationName();
@@ -567,7 +571,7 @@ class ScheduleExamSetupController extends Controller
     $this->data['schedule_details_id'] = $request->schedule_details_id;
 
     $this->data['schedule_details_perinfo'] = ExamScheduleDetailsModel::join('adm_tran_examination_schedule','adm_tran_examination_schedule.examination_schedule_id','adm_tran_examination_schedule_details.examination_schedule_id')
-    ->join('courses','courses.id','adm_tran_examination_schedule_details.courses_id')
+    ->join('courses','courses.mst_courses_id','adm_tran_examination_schedule_details.mst_courses_id')
     ->join('adm_mst_examination_name','adm_mst_examination_name.examination_name_id','adm_tran_examination_schedule.examination_name_id')
     ->where('examination_schedule_details_id',$request->schedule_details_id)
     ->first();
@@ -795,8 +799,11 @@ class ScheduleExamSetupController extends Controller
     //dd($request->examination_schedule_details_id);
 
     $this->data['schedule_details_perinfo'] = ExamScheduleDetailsModel::join('adm_tran_examination_schedule','adm_tran_examination_schedule.examination_schedule_id','adm_tran_examination_schedule_details.examination_schedule_id')
-    ->join('courses','courses.id','adm_tran_examination_schedule_details.courses_id')
-    ->join('adm_mst_examination_name','adm_mst_examination_name.examination_name_id','adm_tran_examination_schedule.examination_name_id')
+      ->join('courses',function($join){
+      $join->on('adm_tran_examination_schedule_details.mst_courses_id', 'courses.mst_courses_id')
+      ->on('adm_tran_examination_schedule.term_id','courses.term_id');
+      })
+      ->join('adm_mst_examination_name','adm_mst_examination_name.examination_name_id','adm_tran_examination_schedule.examination_name_id')
     ->where('examination_schedule_details_id',$request->examination_schedule_details_id)
     ->first();
 
@@ -1056,7 +1063,10 @@ class ScheduleExamSetupController extends Controller
     $this->data['exam_config_ajax_url'] = route('schedule_exam_setup.examConfiguationAjax');
 
     $this->data['schedule_details_perinfo'] = ExamScheduleDetailsModel::join('adm_tran_examination_schedule','adm_tran_examination_schedule.examination_schedule_id','adm_tran_examination_schedule_details.examination_schedule_id')
-    ->join('courses','courses.id','adm_tran_examination_schedule_details.courses_id')
+     ->join('courses', function($join){
+      $join->on('courses.mst_courses_id','adm_tran_examination_schedule_details.mst_courses_id')
+      ->on('adm_tran_examination_schedule.term_id','courses.term_id');
+      })
     ->join('adm_mst_examination_name','adm_mst_examination_name.examination_name_id','adm_tran_examination_schedule.examination_name_id')
     ->where('examination_schedule_details_id',$this->data['per_info']->examination_schedule_details_id)
     ->first();
@@ -1914,6 +1924,10 @@ class ScheduleExamSetupController extends Controller
    	if($request->ajax()) {
       $from_role_id = $request->from_role_id;
       $assign_role_id = $request->role_id;
+
+      if (empty($assign_role_id) || empty($examination_id)) {
+        return DataTables::of([])->make(true);
+      }
 
       $result = DB::table('users')
       ->select('users.id','users.fname','users.lname','users.email')
@@ -4480,7 +4494,11 @@ class ScheduleExamSetupController extends Controller
         $result = DB::table('adm_tran_examination_schedule as es')
         ->select('es.*', 'c.title', 'esd.examination_schedule_details_id')
         ->join('adm_tran_examination_schedule_details as esd', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
-        ->join('courses as c', 'c.id', '=', 'esd.courses_id')
+        ->join('courses as c', function ($join) {
+            $join->on('c.mst_courses_id', '=', 'esd.mst_courses_id')
+              ->on('c.term_id', '=', 'es.term_id');
+            })
+        // ->join('courses as c', 'c.id', '=', 'esd.courses_id')
         ->leftJoin('shedule_paper_allot_hod as spah', function ($join) use ($request) {
             $join->on('spah.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
                  ->where('spah.user_id', '=', $request->hod_user_id);
@@ -4607,7 +4625,11 @@ class ScheduleExamSetupController extends Controller
         $result = DB::table('adm_tran_examination_schedule as es')
         ->select('es.*', 'c.title', 'esd.examination_schedule_details_id')
         ->join('adm_tran_examination_schedule_details as esd', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
-        ->join('courses as c', 'c.id', '=', 'esd.courses_id')
+        ->join('courses as c', function ($join) {
+            $join->on('c.mst_courses_id', '=', 'esd.mst_courses_id')
+              ->on('c.term_id', '=', 'es.term_id');
+            })
+        // ->join('courses as c', 'c.id', '=', 'esd.courses_id')
         ->leftJoin('shedule_paper_allot_hod as spah', function ($join) use ($request) {
             $join->on('spah.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
             ->where('spah.user_id', '=', $request->hod_user_id);

@@ -54,7 +54,7 @@
         </a>
       </li>
       </li>
-      @if(permissionCheck(['under_development','All Permission']))
+      @if(permissionCheck(['teacher_course_discussion','All Permission']))
         <li class="nav-item">
           <a href="{{route('teacher.course.discussions',$row->id)}}" class="nav-link {{ Nav::isResource('teacher/course-mgt/discussions') }}" role="tab">
             Discussions
@@ -66,7 +66,7 @@
           Students
         </a>
       </li>
-      @if(permissionCheck(['under_development','All Permission'])) 
+      @if(permissionCheck(['teacher_course_lesson_plan','All Permission'])) 
       <li class="nav-item">
           <a href="{{route('teacher.course.lesson_plan', $row->id)}}" class="nav-link {{ Nav::isResource('teacher/course-mgt/lesson-plan') }}" role="tab">
               Lesson Plan

@@ -94,7 +94,7 @@
 
 	      		
 
-	          	<div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
+	          <div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
 							<label class="form-label" for="form-repeater-1-1">{{__('adminstaticword.Term')}} :
 								<i class="ti ti-help text-muted ti-xs" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Searching Parameter Only" data-bs-original-title="Searching Parameter Only" aria-describedby="tooltip587254"></i>
 							</label>
@@ -117,7 +117,7 @@
 	          </div>
 
 						@if(isset($course_program['course_array']) && $course_program['course_array']->isNotEmpty())	
-						<div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0 wizerd-input">
+							<div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0 wizerd-input">
 								<label class="form-label" for="form-repeater-1-1">{{ __('adminstaticword.Course')}} <span class="text-danger">*</span> :</label>
 								<select class="form-select course_id hierarch_tagging select2" name="courses_id[{{$course_difficulty_key+1}}]" id="course_id_{{$course_difficulty_key+1}}" data-row="{{$course_difficulty_key+1}}" data-placeholder="Select a {{ __('adminstaticword.Course')}}">
 								<option value="">Select a {{ __('adminstaticword.Course')}} </option>
@@ -152,7 +152,7 @@
 						
 						@endif
 
-						<div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
+							<div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
 	            	<label class="form-label" for="form-repeater-1-1">Examination :</label>
 								<select class="form-select examination select2" name="examination[{{$course_difficulty_key+1}}]" data-row="1">
 								<option value="null" selected >Select a {{ __('adminstaticword.Examination')}}</option>
@@ -163,7 +163,7 @@
 	          	</div>
 
 
-				{{--<div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
+						{{--<div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
 							<label class="form-label" for="form-repeater-1-1">{{ __('adminstaticword.Semester')}} :</label>
 
 
@@ -200,57 +200,82 @@
 								</select>
 							</div>--}}
 
-
-
-
 	      	</div>
 
-			<div id="dynamic_course_Structure_1">
+					{{-- //for adding blooms and CO as discussed with Avik da that whatever is working in Admin should be working in teacher --}}
+					<div id="dynamic_course_Structure_{{$course_difficulty_key+1}}"> 
 
-				<div class="row">
-					@php
-					$lable =0;
-					$label_col = 'label-'.$lable;
-					@endphp
-
-					@foreach($course_structure[$course_difficulty_key] as $cs_key=>$value)
-
-
-
-					<div class="col-md-4">
-						<div class="form-group">
-							<label  for="exampleInputDetails">{{$value->name}} :</label>
-							<select class="form-control js-example-basic-single course_struct_opt" id="label_{{$course_difficulty_key+1}}_{{$value->course_template_id}}" name="label[{{$course_difficulty_key+1}}][]"  data-row="{{$course_difficulty_key+1}}" data-child="{{$value->child_id}}" data-parent="{{$value->parent_course_template_id}}" data-course_template_id="{{$value->course_template_id}}" data-course="{{$course_difficulty_value->courses_id}}">
-
-								<option value="null" selected >No Data Selected</option>
-
-								@foreach($course_structure_opt[$course_difficulty_key][$cs_key] as $cso_key=>$cso_val)
-
-								
-
-
-
-								<option value="{{$cso_val->course_structure_id}}" {{$course_difficulty_value->$label_col == $cso_val->course_structure_id ? 'selected' :''}}>{{$cso_val->title}}</option>
-
-								@endforeach
-
-								
-
-							</select>
-						</div>	
+						<div class="row mb-3">
+							@php
+							$lable =0;
+							$label_col = 'label-'.$lable;
+							@endphp
+		
+							@foreach($course_structure[$course_difficulty_key] as $cs_key=>$value)
+		
+		
+		
+							<div class="col-md-4">
+								<div class="form-group">
+									<label class="form-label">{{$value->name}} :</label>
+									<select class="form-control select2 course_struct_opt" id="label_{{$course_difficulty_key+1}}_{{$value->course_template_id}}" name="label[{{$course_difficulty_key+1}}][]"  data-row="{{$course_difficulty_key+1}}" data-child="{{$value->child_id}}" data-parent="{{$value->parent_course_template_id}}" data-course_template_id="{{$value->course_template_id}}" data-course="{{$course_difficulty_value->courses_id}}">
+		
+										<option value="null" selected >No Data Selected</option>
+		
+										@foreach($course_structure_opt[$course_difficulty_key][$cs_key] as $cso_key=>$cso_val)
+		
+										
+		
+		
+		
+										<option value="{{$cso_val->course_structure_id}}" {{$course_difficulty_value->$label_col == $cso_val->course_structure_id ? 'selected' :''}}>{{$cso_val->title}}</option>
+		
+										@endforeach
+		
+										
+		
+									</select>
+								</div>	
+							</div>
+		
+							@php
+							$lable =$lable +1;
+							$label_col = 'label-'.$lable;
+							@endphp
+		
+							@endforeach
+		
+							@if(permissionCheck(['add_blooms_taxonomy','All Permission']))
+							<div class="col-md-4">
+								<div class="form-group mb-3">
+									<label class="form-label">Bloom's Taxonomy Level :</label>
+									<select class="form-select select2" id="btl_{{$course_difficulty_key+1}}" name="btl[{{$course_difficulty_key+1}}][]" data-row="{{$course_difficulty_key+1}}" multiple data-placeholder="No Data Selected">
+										@foreach($btl_array[$course_difficulty_key] as $value)
+										<option value="{{$value->blooms_taxonomy_level_id}}" @if(!empty($value->question_btl_tagging_id)) selected @endif>{{$value->name}}</option>
+										@endforeach
+									</select>
+								</div>	
+							</div>
+							@endif
+		
+		
+							@if(permissionCheck(['add_co','All Permission']))
+							<div class="col-md-4">
+								<div class="form-group mb-3">
+									<label class="form-label">CO : <a href="javascript:void(0);" data-action="{{route('ajax.getCoWithDesc')}}" class="form-open-co" data-rowid="{{$course_difficulty_key+1}}"><i class="ti ti-help text-muted"></i></a></label>
+									<select class="form-select select2" id="co_{{$course_difficulty_key+1}}" name="co[{{$course_difficulty_key+1}}][]" data-row="{{$course_difficulty_key+1}}" multiple data-placeholder="No Data Selected">
+										@foreach($co_array[$course_difficulty_key] as $value)
+										<option value="{{$value->co_id}}" @if(!empty($value->question_co_tagging_id)) selected @endif>CO{{$value->co_order}}</option>
+										@endforeach
+									</select>
+								</div>	
+							</div>
+							@endif
+		
+						</div>
+		
+		
 					</div>
-
-					@php
-					$lable =$lable +1;
-					$label_col = 'label-'.$lable;
-					@endphp
-
-					@endforeach
-
-				</div>
-
-
-			</div>
 
 		  	
 

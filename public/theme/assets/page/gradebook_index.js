@@ -127,6 +127,7 @@ $(function () {
       language: {
         searchPlaceholder: "Search here",
       },
+      searching: false,
       buttons: [
         {
           extend: 'collection',

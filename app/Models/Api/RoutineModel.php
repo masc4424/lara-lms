@@ -71,10 +71,13 @@ class RoutineModel extends Model
                     $temp_sql .= " AND (DATE(routine.date) > '$currentDate' OR (DATE(routine.date) = '$currentDate' AND TIME(routine.end_time) > '$currentTime'))";
                   }
                 }
-        $temp_sql .= " GROUP BY
-                    `routine`.`routine_id`
-                ORDER BY 
-                    CONCAT(routine.date,'T',routine_head.start_time) ASC";
+        $temp_sql .= " GROUP BY `routine`.`routine_id`";
+        if($isComplete == 'yes') {
+          $temp_sql .= " ORDER BY CONCAT(routine.date,'T',routine_head.start_time) DESC";
+        }
+        else {
+          $temp_sql .= " ORDER BY CONCAT(routine.date,'T',routine_head.start_time) ASC";
+        }
         DB::statement($temp_sql);
         
         $classes = DB::table('temp_op_table AS r')
@@ -89,7 +92,11 @@ class RoutineModel extends Model
                           ->on('r.user_id', '=', 'ps.user_id');
                   })
                   ->leftJoin('adm_mst_program AS program', 'r.program_id', '=', 'program.program_id')
+                  ->leftJoin('adm_mst_routine_lesson_plan_session as rlps','rlps.routine_id','r.routine_id')
+                  ->leftJoin('adm_tran_teacher_lesson_plan_course_session as tlpcs','tlpcs.teacher_lesson_plan_course_session_id','rlps.teacher_lesson_plan_course_session_id')
+                  ->leftJoin('adm_tran_lesson_plan as lp','lp.lesson_plan_id','tlpcs.lesson_plan_id')
                   ->leftJoin('adm_tran_venue AS venue', 'r.location', '=', 'venue.venue_id')
+                  ->leftJoin('adm_tran_academic_struct as center','center.academic_struct_id','venue.account_struct_id')
                   ->leftJoin('adm_trn_student_attendence AS sa', function ($join) use ($user_id) {
                       $join->on('sa.routine_id', '=', 'r.routine_id')
                           ->where('sa.student_id', '=', $user_id);
@@ -115,6 +122,12 @@ class RoutineModel extends Model
                       'section.name AS sectionName',
                       DB::raw("FLOOR((TIME_TO_SEC(r.end_time) - TIME_TO_SEC(r.start_time)) / 60) AS duration"),
                       'venue.name AS location',
+                      'center.latitude',
+                      'center.longitude',
+                      'center.distance',
+                      'lp.lesson_plan_id',
+                      'lp.module_title as lesson_plan_title',
+                      'rlps.partial_status as lesson_plan_status',
                       DB::raw("IF(r.class_joining_link, r.class_joining_link, '') AS join_link"),
                       DB::raw("'' AS record_link"),
                       'r.teacher_name',
@@ -138,7 +151,7 @@ class RoutineModel extends Model
           }
         } else {
           if($isComplete == 'yes') {
-            $classes = $classes->whereRaw("(DATE(r.date) < '$currentDate' OR TIME(r.end_time) < '$currentTime')");
+            $classes = $classes->whereRaw("(DATE(r.date) < '$currentDate' OR (DATE(r.date) = '$currentDate' AND TIME(r.end_time) < '$currentTime'))");
           } else if($isComplete == 'no') {
             $classes = $classes->whereRaw("(DATE(r.date) > '$currentDate' OR (DATE(r.date) = '$currentDate' AND TIME(r.end_time) > '$currentTime'))");
           }
@@ -161,9 +174,7 @@ class RoutineModel extends Model
       {
         $classes =  DB::table('adm_tran_routine as routine')
                       ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
-
                       ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','routine_head.routine_header_id')
-
                       ->join('users as u', 'u.id', 'routine_head.user_id')
                       ->join('courses','courses.id','routine.course_id')
                       ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
@@ -177,9 +188,13 @@ class RoutineModel extends Model
                       ->join('adm_trn_term as t','t.term_id','courses.term_id')
                       ->join('adm_mst_section as section', function($join) { // Updated (AMIT)
                         $join->on('section.section_id','rhs.section_id');
-                        //$join->on('cu.section_id', 'section.section_id');
+                        //$join->on('cu.section_id', 'rhs.section_id');
                       })
+                      ->leftJoin('adm_mst_routine_lesson_plan_session as rlps','rlps.routine_id','routine.routine_id')
+                      ->leftJoin('adm_tran_teacher_lesson_plan_course_session as tlpcs','tlpcs.teacher_lesson_plan_course_session_id','rlps.teacher_lesson_plan_course_session_id')
+                      ->leftJoin('adm_tran_lesson_plan as lp','lp.lesson_plan_id','tlpcs.lesson_plan_id')
                       ->leftJoin('adm_tran_venue as venue','routine.location','venue.venue_id')
+                      ->leftJoin('adm_tran_academic_struct as center','center.academic_struct_id','venue.account_struct_id')
                       ->leftJoin('adm_trn_student_attendence as sa',function($join){
                           $join->on('sa.routine_id','routine.routine_id');
                       })
@@ -205,7 +220,7 @@ class RoutineModel extends Model
           }
         } else {
           if($isComplete == 'yes') {
-            $classes = $classes->whereRaw("(DATE(routine.date) < '$currentDate' OR TIME(routine.end_time) < '$currentTime')");
+            $classes = $classes->whereRaw("(DATE(routine.date) < '$currentDate' OR (DATE(routine.date) = '$currentDate' AND TIME(routine.end_time) < '$currentTime'))");
           } else if($isComplete == 'no') {
             $classes = $classes->whereRaw("(DATE(routine.date) > '$currentDate' OR (DATE(routine.date) = '$currentDate' AND TIME(routine.end_time) > '$currentTime'))");
           }
@@ -236,18 +251,28 @@ class RoutineModel extends Model
                         up.name as programName,
                         courses.id as courseId,
                         courses.title as courseName,
-                        section.section_id as sectionId,
-                        section.name as sectionName,
+                        GROUP_CONCAT(DISTINCT section.section_id ORDER BY section.section_id SEPARATOR ',') as sectionId,
+                        GROUP_CONCAT(DISTINCT section.name ORDER BY section.name SEPARATOR ', ') as sectionName,
                         FLOOR((TIME_TO_SEC(routine.end_time) - TIME_TO_SEC(routine.start_time))/60) as duration,
                         venue.name as location,
+                        center.latitude,
+                        center.longitude,
+                        center.distance,
+                        lp.lesson_plan_id,
+                        lp.module_title as lesson_plan_title,
+                        rlps.partial_status as lesson_plan_status,
                         IF(routine.class_joining_link,routine.class_joining_link,'') as join_link, 
                         '' as record_link,
                         concat(u.fname,' ',u.lname) as teacher_name,
                         user_img as teacher_image
                     ")
-                    ->groupBy('routine.routine_id')
-                    ->orderByRaw("CONCAT(routine.date, 'T', routine_head.start_time) ASC");
-        
+                    ->groupBy('routine.routine_id');
+        if($isComplete == 'yes') {
+          $classes = $classes->orderByRaw("CONCAT(routine.date, 'T', routine_head.start_time) DESC");
+        }
+        else {
+          $classes = $classes->orderByRaw("CONCAT(routine.date, 'T', routine_head.start_time) ASC");
+        }
         $total_record = $classes->get();
         $data['total_record'] = $total_record->count();
         $classes = $classes->limit($limit)->offset(($page - 1) * $limit);
@@ -260,9 +285,7 @@ class RoutineModel extends Model
     public static function getClassStudents($routine_id)
     {
       return  DB::table('adm_tran_routine as r')
-
                 ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','r.routine_header_id')
-
                 ->join('adm_tran_course_student',function($join) use($routine_id) {
                   $join->on('r.course_id','adm_tran_course_student.course_id')
                       ->on('rhs.section_id','adm_tran_course_student.section_id')
@@ -289,6 +312,7 @@ class RoutineModel extends Model
                   'u.full_name',
                   'u.user_img',
                   'u.identification_number',
+                  'u.erp_id',
                   DB::raw("
                       CASE 
                           WHEN sa.attendence_type = '1' THEN 'Present'
@@ -355,6 +379,17 @@ class RoutineModel extends Model
                         ->leftJoin('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
                         ->leftJoin('adm_tran_assign_exam_teacher as aet', 'aet.examination_id', '=', 'e.examination_id')
                         ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id','e.examination_id')
+                        ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+
+                          $join->on('elps.examination_id', '=', 'aes.examination_id')
+                  
+                               ->orOn('elps.course_structure_content_session_id', '=', 'aes.course_structure_content_session_id')
+                  
+                               ->orOn('elps.routine_lesson_plan_session_id', '=', 'aes.routine_lesson_plan_session_id')
+                  
+                               ->orOn('elps.course_survey_header_id', '=', 'aes.course_survey_header_id');
+                  
+                        })
                         ->leftJoin('users as u', 'u.id', '=', 'aet.teacher_id')
                         ->where('e.client_id',$client_id)
                         ->where('aes.student_id',$user_id)
@@ -371,8 +406,8 @@ class RoutineModel extends Model
                           e.name as eventName,
                           IF(e.exam_method = 'on', 'Online', 'Offline') as eventMode,
                           '#28c76f' as eventColor,
-                          CONCAT(DATE_FORMAT(e.start_time, '%Y-%m-%d'), 'T', TIME_FORMAT(e.start_time, '%H:%i:%s')) as startDate,
-                          CONCAT(DATE_FORMAT(e.end_at, '%Y-%m-%d'), 'T', TIME_FORMAT(e.end_at, '%H:%i:%s')) as endDate,
+                          CONCAT(DATE_FORMAT(elps.start_time, '%Y-%m-%d'), 'T', TIME_FORMAT(elps.start_time, '%H:%i:%s')) as startDate,
+                          CONCAT(DATE_FORMAT(elps.end_time, '%Y-%m-%d'), 'T', TIME_FORMAT(elps.end_time, '%H:%i:%s')) as endDate,
                           NULL as location,
                           NULL as description,
                           NULL as isConducted,
@@ -429,6 +464,17 @@ class RoutineModel extends Model
                         ->leftJoin('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
                         ->leftJoin('adm_tran_assign_exam_teacher as aet', 'aet.examination_id', '=', 'e.examination_id')
                         ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id','e.examination_id')
+                        ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+
+                          $join->on('elps.examination_id', '=', 'aes.examination_id')
+                  
+                               ->orOn('elps.course_structure_content_session_id', '=', 'aes.course_structure_content_session_id')
+                  
+                               ->orOn('elps.routine_lesson_plan_session_id', '=', 'aes.routine_lesson_plan_session_id')
+                  
+                               ->orOn('elps.course_survey_header_id', '=', 'aes.course_survey_header_id');
+                  
+                      })
                         ->leftJoin('users as u', 'u.id', '=', 'aet.teacher_id')
                         ->where('e.client_id',$client_id)
                         ->where('aet.teacher_id',$user_id)
@@ -442,8 +488,8 @@ class RoutineModel extends Model
                           e.name as eventName,
                           IF(e.exam_method = 'on', 'Online', 'Offline') as eventMode,
                           '#28c76f' as eventColor,
-                          CONCAT(DATE_FORMAT(e.start_time, '%Y-%m-%d'), 'T', TIME_FORMAT(e.start_time, '%H:%i:%s')) as startDate,
-                          CONCAT(DATE_FORMAT(e.end_at, '%Y-%m-%d'), 'T', TIME_FORMAT(e.end_at, '%H:%i:%s')) as endDate,
+                          CONCAT(DATE_FORMAT(elps.start_time, '%Y-%m-%d'), 'T', TIME_FORMAT(elps.start_time, '%H:%i:%s')) as startDate,
+                          CONCAT(DATE_FORMAT(elps.end_time, '%Y-%m-%d'), 'T', TIME_FORMAT(elps.end_time, '%H:%i:%s')) as endDate,
                           NULL as location,
                           NULL as description,
                           NULL as isConducted,

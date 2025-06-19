@@ -54,6 +54,10 @@ class CourseMasterController extends Controller
     $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();   
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
+    // Fetch all course types from CourseTypeModel
+    $courseTypes = DB::table('adm_mst_course_type')->select('course_type_id', 'name')->get();
+    $this->data['course_types'] = $courseTypes;
+    // dd($courseTypes);
 
     if ($request->ajax()) {
       try {
@@ -124,8 +128,7 @@ class CourseMasterController extends Controller
                       
                       }
                       if(permissionCheck(['co_view','All Permission'])) {
-                      $btn.= '<a href="'.route('course.co',$row->mst_courses_id).'" class="dropdown-item" data-id="'.$row->id.'">Course Outcomes</a>
-                      <div class="dropdown-divider"></div>';
+                      $btn.= '<a href="'.route('course.co',$row->mst_courses_id).'" class="dropdown-item" data-id="'.$row->id.'">Course Outcomes</a><div class="dropdown-divider"></div>';
                       }
                       if(permissionCheck(['course_master_delete','All Permission'])) {
                       $btn.= '<form class="form-delete" id="form_delete_'.$row->mst_courses_id.'" data-title="'.$row->title.'" action="'.route("course-mst.destroy",$row->mst_courses_id).'" method="post">
@@ -256,9 +259,21 @@ class CourseMasterController extends Controller
       {
         $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       }
-      $this->data['course_type_list'] = CourseTypeModel::where('client_id', '=' ,Auth::User()->client_id)->get();
-      $this->data['award_list'] = AwardModel::where('client_id', '=' ,Auth::User()->client_id)->get();
-      $this->data['templates'] = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
+      // $this->data['course_type_list'] = CourseTypeModel::where('client_id', '=' ,Auth::User()->client_id)->get();
+      $this->data['course_type_list'] = CourseTypeModel::where('client_id', Auth::User()->client_id)
+        ->where('is_active', 'y')
+        ->get();
+
+      // $this->data['award_list'] = AwardModel::where('client_id', '=' ,Auth::User()->client_id)->get();
+      $this->data['award_list'] = AwardModel::where('client_id', Auth::User()->client_id)
+        ->where('is_active', 'y')
+        ->get();
+
+      // $this->data['templates'] = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
+      $this->data['templates'] = CourseTemplateHeaderModel::where('client_id', Auth::User()->client_id)
+        ->where('is_active', 'y')
+        ->get();
+
       $this->data['grading_schemes'] = ResultFormateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
       $formHtml = view(theme_admin.'.course_master.form_popup', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('course-mst.create')]);
@@ -356,9 +371,20 @@ class CourseMasterController extends Controller
 
       $this->data['departments'] = $departments ->get();
       
-      $this->data['course_type_list'] = CourseTypeModel::where('client_id', '=' ,Auth::User()->client_id)->get();
-      $this->data['award_list'] = AwardModel::where('client_id', '=' ,Auth::User()->client_id)->get();
-      $this->data['templates'] = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
+      // $this->data['course_type_list'] = CourseTypeModel::where('client_id', '=' ,Auth::User()->client_id)->get();
+      $this->data['course_type_list'] = CourseTypeModel::where('client_id', Auth::User()->client_id)
+        ->where('is_active', 'y')
+        ->get();
+      // $this->data['award_list'] = AwardModel::where('client_id', '=' ,Auth::User()->client_id)->get();
+      $this->data['award_list'] = AwardModel::where('client_id', Auth::User()->client_id)
+        ->where('is_active', 'y')
+        ->get();
+
+      // $this->data['templates'] = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
+      $this->data['templates'] = CourseTemplateHeaderModel::where('client_id', Auth::User()->client_id)
+        ->where('is_active', 'y')
+        ->get();
+
       $this->data['grading_schemes'] = ResultFormateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
       $formHtml = view(theme_admin.'.course_master.form_popup_edit', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('course-mst.edit',$id)]);
@@ -691,20 +717,25 @@ class CourseMasterController extends Controller
                     return '<div class="truncate_co_details">'.$row->description.'</div>';
                 })
                 
-                ->addColumn('action', function($row) {
-                  $btn = '<div class="d-inline-block">
-                          <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>';
-                      //     $btn .='<div class="dropdown-menu dropdown-menu-end m-0">';
+                ->addColumn('action', function($row) use ($course_id) {
+                  $btn = '<div class="d-inline-block">';
+                  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>';
+                           $btn .='<div class="dropdown-menu dropdown-menu-end m-0">';
 
                         //  $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->co_id.'" data-action="'.route('course.co.change_status_co').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
 
                      //     $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->co_id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Publish" : "Unpublish").'</a>';
 
+                           $btn.= '<form class="co-form-delete" id="form_delete_'.$course_id.'" data-title="CO'.$row->co_order.'" action="'.route("course.co.delete_co",[$course_id,$row->co_id]).'" method="post">
+                      '.csrf_field().'
+                      <button type="submit" class="dropdown-item text-danger">Delete</button>
+                      </form>';
 
-                    //    $btn .='</div>';
+
+                        $btn .='</div>';
 
                 if(permissionCheck(['co_update','All Permission'])) {
-                  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('course.co.edit_co',$row->co_id).'" ><i class="text-primary ti ti-pencil"></i></a>';
+                  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('course.co.active_course_copo_edit',[$course_id,$row->co_id]).'" ><i class="text-primary ti ti-pencil"></i></a>';
                 }
 
                   $btn .='</div>';
@@ -806,6 +837,142 @@ class CourseMasterController extends Controller
 
       $formHtml = view(theme_admin . '.course.tabs.course_outcomes_form',$this->data)->render();
       return response()->json(['html' => $formHtml, 'action' => route('course.co.co_create',$course_id)]);
+    }
+  }
+
+  public function active_course_copo_add(Request $request, $mst_courses_id)
+  {
+      $CO_query = DB::table('adm_mst_co')->selectRaw('COUNT(co_id) as total_co,MAX(co_order) as last_co_index')->where('mst_courses_id',$mst_courses_id);
+      $this->data['total_co'] = 0;
+      $this->data['last_co_index'] = 0;
+      if($CO_query->exists())
+      {
+        $CO_result = $CO_query->first();
+        $this->data['total_co'] = $CO_result->total_co;
+        $this->data['last_co_index'] = $CO_result->last_co_index;
+      }
+      if($request->ajax())
+      {
+        if($request->isMethod('post')) {
+          $rule  =  array(
+            'description' => 'required'
+          );
+          $validator = Validator::make($request->all(),$rule);
+          if($validator->fails()) {
+            return \Response::json(['errors'=>$validator->errors()]);
+          } else {
+            DB::beginTransaction();
+            try {
+              $co_input = [
+                'mst_courses_id' => $mst_courses_id,
+               // 'name'  => 'CO'.($this->data['last_co_index']+1),
+                'co_order' => ($this->data['last_co_index']+1),
+                'description' => $request->description,
+                'client_id' => Auth::User()->client_id,
+                'created_by' => Auth::User()->id
+              ];
+              $insertId = DB::table('adm_mst_co')->insertGetId($co_input);
+              if(!empty($request->co_blooms_taxonomy))
+              {
+                $co_blooms_inputs = [];
+                foreach($request->co_blooms_taxonomy as $co_blooms_taxonomy)
+                {
+                  $co_blooms_inputs[] = [
+                    'co_id' => $insertId,
+                    'blooms_taxonomy_level_id' => $co_blooms_taxonomy,
+                    'client_id' => Auth::User()->client_id,
+                    'created_by' => Auth::User()->id
+                  ];
+                }
+                if(count($co_blooms_inputs)>0) {
+                  DB::table('adm_mst_co_blooms_taxonomy')->insert($co_blooms_inputs);
+                }
+              }
+              ActivityLog::create_activity_log('create', 'CO', $insertId);
+              DB::commit();
+              return \Response::json(['status' => 'true', 'redirect_url' => route('course.co.active_course_copo_add',$mst_courses_id), 'success'=> trans('flash.Added',['module'=> 'CO']), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'CO'.($this->data['last_co_index']+1)])]);
+            }
+            catch(Exception $e) {
+              DB::rollback(); 
+              return back();
+            }
+          }
+        } else {
+          $this->data['blooms_taxonomy_levels'] = DB::table('adm_mst_blooms_taxonomy_level')->where('client_id',Auth::User()->client_id)->get(['blooms_taxonomy_level_id','name']);
+          $formHtml = view(theme_admin.'.course.tabs.form_co',$this->data)->render();
+          return \Response::json(['html'=>$formHtml, 'action'=>route('course.co.active_course_copo_add',$mst_courses_id)]);
+        }
+      }
+  }
+
+  public function active_course_copo_edit(Request $request, $mst_courses_id, $co_id)
+  {
+    //$course = Course::find($id);
+    if($request->ajax())
+    {
+      if($request->isMethod('post')) {
+        $rule  =  array(
+          'description' => 'required'
+        );
+        $validator = Validator::make($request->all(),$rule);
+        if($validator->fails()) {
+          return \Response::json(['errors'=>$validator->errors()]);
+        } else {
+          DB::beginTransaction();
+          try {
+            $co_input = [
+              'description' => $request->description,
+              'client_id' => Auth::User()->client_id,
+              'updated_by' => Auth::User()->id
+            ];
+            DB::table('adm_mst_co')->where('mst_courses_id',$mst_courses_id)->where('co_id',$co_id)->update($co_input);
+            $co_blooms_taxonomy = $request->input('co_blooms_taxonomy', []); // Get selected checkboxes
+
+            // Step 1: Insert or update selected degrees
+            $upsertData = [];
+            foreach ($co_blooms_taxonomy as $co_blooms_taxonom) {
+              $upsertData[] = [
+                'co_id' => $co_id,
+                'blooms_taxonomy_level_id' => $co_blooms_taxonom,
+                'client_id' => Auth::User()->client_id,
+                'created_by' => Auth::User()->id,
+                'updated_by' => Auth::User()->id
+              ];
+            }
+            // Use upsert to insert or update records
+            DB::table('adm_mst_co_blooms_taxonomy')->upsert($upsertData, ['client_id', 'co_id', 'blooms_taxonomy_level_id'],['updated_by']);
+
+            // Step 2: Delete degrees that were unchecked
+            DB::table('adm_mst_co_blooms_taxonomy')->where('client_id', Auth::User()->client_id)->where('co_id', $co_id)->whereNotIn('blooms_taxonomy_level_id', $co_blooms_taxonomy)->delete();
+            
+            ActivityLog::create_activity_log('update', 'CO', $co_id);
+            DB::commit();
+            return \Response::json(['status' => 'true', 'redirect_url' => route('course.co.active_course_copo_add',$mst_courses_id), 'success'=> trans('flash.Updated',['module'=> 'CO']), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=> $request->name])]);
+          }
+          catch(Exception $e) {
+            DB::rollback(); 
+            return back();
+          }
+        }
+      } else {
+        $this->data['course_co'] = DB::table('adm_mst_co as co')
+                                     ->leftJoin('adm_mst_co_blooms_taxonomy as co_blooms','co_blooms.co_id','co.co_id')
+                                     ->where('co.client_id',Auth::User()->client_id)
+                                     ->where('co.co_id',$co_id)
+                                     ->groupBy('co.co_id')
+                                     ->selectRaw("
+                                        co.co_id,
+                                        co.name,
+                                        co.co_order,
+                                        co.description,
+                                        GROUP_CONCAT(co_blooms.blooms_taxonomy_level_id SEPARATOR ',') AS blooms_taxonomy
+                                     ")
+                                     ->first();
+        //dd($this->data['course_co']);
+        $this->data['blooms_taxonomy_levels'] = DB::table('adm_mst_blooms_taxonomy_level')->where('client_id',Auth::User()->client_id)->get(['blooms_taxonomy_level_id','name']);
+        $formHtml = view(theme_admin.'.course.tabs.form_co',$this->data)->render();
+        return \Response::json(['html'=>$formHtml, 'action'=>route('course.co.active_course_copo_edit',[$mst_courses_id,$co_id])]);
+      }
     }
   }
 
@@ -932,5 +1099,55 @@ class CourseMasterController extends Controller
     
     return response()->json(['error' => 'Course type not found'], 404);
 }
+
+  public function delete_co(Request $request, $mst_courses_id, $co_id)
+  {
+    if($request->ajax()) {
+      DB::beginTransaction();
+      try {
+
+        //dd($request);
+
+
+        $data = DB::table('adm_mst_co as c')->where('c.co_id',$co_id)->first();
+        $old_data = $data;
+        DB::table('adm_mst_co_blooms_taxonomy')->where('co_id', $co_id)->delete();
+        DB::table('adm_mst_co')->where('co_id', $co_id)->delete();
+        $deleteId = $old_data->co_id;
+        ActivityLog::create_activity_log('delete', 'CO', $deleteId);
+        DB::commit();
+        DB::beginTransaction();
+        $result = DB::table('adm_mst_co as co')          
+        ->join('courses as c','c.mst_courses_id','co.mst_courses_id')
+        ->where('co.mst_courses_id',$mst_courses_id)
+        ->select('co.co_order','co.co_id','co.mst_courses_id')
+        ->orderBy('co.co_id','asc')
+        ->get();
+        //dd($result);
+        if(isset($result) && (count($result)>0))
+        {
+          foreach($result as $ind => $co_val)
+          {
+              if(isset($co_val->co_id))
+              {
+                  $newind = $ind + 1;
+                  $re = DB::table('adm_mst_co as co')
+                    ->where('co.co_id', $co_val->co_id)
+                    ->where('co.client_id', Auth::User()->client_id)
+                    ->where('co.mst_courses_id', $co_val->mst_courses_id)
+                    ->update(['co_order' => $newind]);
+              }
+          }
+        }
+        DB::commit();
+
+        return \Response::json(['status' => 'true', 'redirect_url' => route('course.co',$mst_courses_id), 'success'=> trans('flash.Deleted',['module'=>'CO']), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>'COs'])]);
+            }   
+            catch(Exception $e) {   
+                    DB::rollback(); 
+                    return back();
+            }
+    }
+  }
 
 }

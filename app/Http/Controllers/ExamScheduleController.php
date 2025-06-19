@@ -206,9 +206,9 @@ class ExamScheduleController extends Controller
 
           $createExamSheduleDetails = DB::select('call createExamSheduleDetails('.$ExamScheduleId.')');
 
-          $createExamSheduleDetails = DB::select('call sheduleStudentIntrigration('.$ExamScheduleId.')');
+          // $createExamSheduleDetails = DB::select('call sheduleStudentIntrigration('.$ExamScheduleId.')');
 
-          $createExamSheduleDetails = DB::select('call AutoApplicationScheduleExam('.$ExamScheduleId.')');
+          // $createExamSheduleDetails = DB::select('call AutoApplicationScheduleExam('.$ExamScheduleId.')');
 
           $examScheduleDetails = DB::table('adm_tran_examination_schedule_details')
           ->where('examination_schedule_id', $ExamScheduleId)
@@ -255,13 +255,18 @@ class ExamScheduleController extends Controller
       }
     } else {
       $this->data['title'] = __('adminstaticword.Schedule');
-      $this->data['terms'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      //$this->data['terms'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      $this->data['terms'] = Terms::getClientTerms();
       $this->data['schedules'] = ExamScheduleModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['schedule_names'] = ExaminationNameModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['award_list'] = AwardModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['degree_types'] = DegreeTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['programs'] = ProgramModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-      $this->data['university_program_list'] = UniversityProgramModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+      $this->data['university_program_list'] = UniversityProgramModel::getClientProgram($parentChildAccount);
+      // dd($parentChildAccount);
+      // dd($this->data['university_program_list']);
+      // dd(Auth::user()->client_id);
       return view(view_admin.'.exam_schedule.create',$this->data);
     }
   }
@@ -275,7 +280,6 @@ class ExamScheduleController extends Controller
 
    public function details(Request $request, $sid)
   {
-
 
       if ($request->isMethod('post')) {
           // Handle POST request logic here
@@ -414,7 +418,7 @@ class ExamScheduleController extends Controller
   
           $deleted = DB::table('adm_tran_examination_schedule_details')
                        ->where('examination_schedule_id', $scheduleId)
-                       ->where('courses_id', $courseId)
+                       ->where('mst_courses_id', $courseId)
                        ->delete();
   
           if (!$deleted) {
@@ -452,7 +456,7 @@ class ExamScheduleController extends Controller
               // dd('Validated data:', $validated);
               $existingSchedule = ExamScheduleDetailsModel::where([
                 'examination_schedule_id' => $request->schedule_id,
-                'courses_id' => $request->course_id
+                'mst_courses_id' => $request->course_id
               ])->first();
               // dd($existingSchedule);
 
@@ -464,7 +468,7 @@ class ExamScheduleController extends Controller
             
               $exam_schedule_details_data = [
                   'examination_schedule_id' => $request->schedule_id,
-                  'courses_id' => $request->course_id,
+                  'mst_courses_id' => $request->course_id,
                   'shedule_nature_id' => 1, 
                   'is_modified_schedule_details' => 'n',
                   'created_by' => Auth::id(),

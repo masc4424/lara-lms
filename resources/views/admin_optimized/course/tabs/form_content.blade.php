@@ -12,9 +12,17 @@
       <div class="form-check custom-option custom-option-icon">
         @if($media_type->special_case=='y')
           @if($media_type->code=='poll')
-          <a href="{{route('poll.create',[$id,$structure->course_structure_id])}}">
+            @if(permissionCheck(['course_content_poll_create','All Permission']))
+              <a href="{{route('poll.create',[$id,$structure->course_structure_id])}}">
+            @endif
+          @elseif($media_type->code=='survey')
+            @if(permissionCheck(['course_content_survey_create','All Permission']))
+              <a href="{{route('survey.survey_create',[$id,$structure->course_structure_id])}}">
+            @endif
           @else
-          <a href="{{route('course_contain_exam_setup.create',[$media_type->code,$id,$structure->course_structure_id])}}">
+            @if(permissionCheck(['course_content_quiz_or_assignment_create','All Permission']))
+              <a href="{{route('course_contain_exam_setup.create',[$media_type->code,$id,$structure->course_structure_id])}}">
+            @endif
           @endif
           <label class="form-check-label custom-option-content" data-action="{{route('course.content_data',[$id,$structure->course_structure_id])}}" 
               data-template-id="{{$structure->course_template_id}}" 
@@ -70,7 +78,7 @@
       </div>
     </div>
   </div>
-  @elseif(in_array($media_types->code,['document','audio']))
+  @elseif(in_array($media_types->code,['document','audio','scorm']))
   <div class="row g-2">
     <div class="col">
       <div class="form-group mb-3">
@@ -80,6 +88,9 @@
         @elseif($media_types->code=='audio')
         <label for="formFile" class="form-label">{{ __('adminstaticword.Upload') }} {{ __('adminstaticword.Audio') }}: <span class="text-danger">* </span> (File type allowed: MP3 | File Size: {{MAX_FILE_UPLOAD_SIZE}} MB)</label>
         <input class="form-control" type="file" id="formFile" name="media_path" accept="audio/*" onchange="validateFileSize(this)">
+        @elseif($media_types->code=='scorm')
+        <label for="formFile" class="form-label">{{ __('adminstaticword.Upload') }} Scorm File: <span class="text-danger">* </span> (File type allowed: zip | File Size: {{MAX_FILE_UPLOAD_SIZE}} MB)</label>
+        <input class="form-control" type="file" id="formFile" name="media_path" accept=".zip,application/zip,application/x-zip-compressed" onchange="validateFileSize(this)">
         @endif
       </div>
     </div>

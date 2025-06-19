@@ -52,7 +52,7 @@ class MytaskController extends Controller
                             ->addIndexColumn()
                             ->addColumn('end_date', function($row){
                               if($row->exam_type == 'e'){
-                                  $btn = date("d/m/Y",strtotime($row->end_at));
+                                  $btn = date("d/m/Y",strtotime($row->end_time));
                               } else if($row->exam_type == 'q'){
                                  $btn = date("d/m/Y",strtotime($row->end_date));
                               } else if($row->exam_type == 'a'){
@@ -91,35 +91,50 @@ class MytaskController extends Controller
                               {
                                   $action .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="#")">'.csrf_field().'<div class="text-right mt-0 "><button type="button" name="processed_examination" class="dropdown-item">Upcoming</button></div></form>';
                               }
-                              else if($row->exam_scheduled_status == 'completed')
-                              {
-                                  if($row->result_publish_type == 'i' || $row->result_process_status == 'c')
-                                  {
-                                      if($row->exam_review_by_student=='y')
-                                      {
-
-                                          $action .= '
-                                          <a href="'.route("myexams.result", $row->assign_exam_student_id).'" class="dropdown-item" title="Show Result"><i class="fa fa-id-card-o"></i> Show Result</a>
-                                          <div class="dropdown-divider"></div>
-                                          <a id="view-exam-paper" href="'.route('myexams.view_exam_paper', $row->assign_exam_student_id).'" class="dropdown-item" title="View Exam Paper">View '.$exam_type.' Paper</a>
-                                      ';
-
-                                      }
-                                      else
-                                      {
-
-                                          $action .= '<div class="text-right mt-0 ">
-                                          <a href="'.route("myexams.result",$row->assign_exam_student_id).'" class="dropdown-item" title="Show Result"><i class="fa fa-id-card-o"></i> Show Result</a>
-                                      </div>';
-
-                                      }
-                                      
-                                  } else {
-                                      $action .= '<div class="text-right mt-0 ">
-                                          <button type="button" class="dropdown-item">Not yet published</button>
-                                      </div>';
-                                  }
+                              else if ($row->exam_scheduled_status == 'completed') {
+                                if ($row->result_publish_type == 'i' || $row->result_process_status == 'c') {
+                                    if ($row->exam_type == 'a') {
+                                        if ($row->exam_review_by_student == 'y') {
+                                            $action = '<div class="text-right mt-0 d-flex gap-2">
+                                                <a href="' . route("myassignment.result", $row->assign_exam_student_id) . '" class="btn btn-primary waves-effect waves-light btn-sm me-auto" title="Show Result">
+                                                    <i class="fa fa-id-card-o"></i> Show Result
+                                                </a>
+                                                <a id="view-exam-paper" href="' . route('myexams.view_exam_paper', $row->assign_exam_student_id) . '" class="btn btn-primary waves-effect waves-light btn-sm" title="View Assignment Paper">
+                                                    View Assignment Paper
+                                                </a>
+                                            </div>';
+                                        } else {
+                                            $action = '<div class="text-right mt-0">
+                                                <a href="' . route("myassignment.result", $row->assign_exam_student_id) . '" class="btn btn-primary waves-effect waves-light btn-sm" title="Show Result">
+                                                    <i class="fa fa-id-card-o"></i> Show Result
+                                                </a>
+                                            </div>';
+                                        }
+                                    } else {
+                                        if ($row->exam_review_by_student == 'y') {
+                                            $action = '<div class="text-right mt-0 d-flex gap-2">
+                                                <a href="' . route("myexams.result", $row->assign_exam_student_id) . '" class="btn btn-primary waves-effect waves-light btn-sm me-auto" title="Show Result">
+                                                    <i class="fa fa-id-card-o"></i> Show Result
+                                                </a>
+                                                <a id="view-exam-paper" href="' . route('myexams.view_exam_paper', $row->assign_exam_student_id) . '" class="btn btn-primary waves-effect waves-light btn-sm" title="View Exam Paper">
+                                                    View ' . $exam_type . ' Paper
+                                                </a>
+                                            </div>';
+                                        } else {
+                                            $action = '<div class="text-right mt-0">
+                                                <a href="' . route("myexams.result", $row->assign_exam_student_id) . '" class="btn btn-primary waves-effect waves-light btn-sm" title="Show Result">
+                                                    <i class="fa fa-id-card-o"></i> Show Result
+                                                </a>
+                                            </div>';
+                                        }
+                                    }
+                                } else {
+                                    $action = '<div class="text-right mt-0">
+                                        <button type="button" class="btn btn-secondary waves-effect waves-light btn-sm">Not yet published</button>
+                                    </div>';
+                                }
                               }
+                            
                               else
                               {
                                       $action .= '<form class="pre-process-examination" name="pre_process_examination" method="post"" action="'.Route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-0 "><button type="submit" name="processed_examination" class="dropdown-item">Start '.$exam_type.'</button></div></form>';

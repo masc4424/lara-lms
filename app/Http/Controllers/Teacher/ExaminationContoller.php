@@ -106,6 +106,8 @@ class ExaminationContoller extends Controller
 
   public function index(Request $request)
   {
+
+
     // if(!permissionCheck(['exam_management','All Permission'])){
     //   return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     // }
@@ -119,21 +121,26 @@ class ExaminationContoller extends Controller
       ec.examination_configuration_id,
       adm_tran_examination.examination_id,
       `adm_tran_examination`.`name`,
-      adm_tran_examination.start_time AS schedule,
+      elps.start_time AS schedule,
+      elps.examination_lesson_plan_schedule_id,
+      elps.end_time AS schedule_end,
       CASE 
       when t_s_status._status='n' THEN 'n'
       when t_s_status._status='c' THEN 'c'
       ELSE 'p' END AS is_active,
-      ROUND(SUM(ec.total_marks)) AS marks,
-      IFNULL(ec.duration,TIMESTAMPDIFF(minute, adm_tran_examination.start_time, adm_tran_examination.end_at)) as duration
+      ec.total_marks AS marks,
+      IFNULL(ec.duration,TIMESTAMPDIFF(minute, elps.start_time, elps.end_time)) as duration,
+      ec.is_live_streaming_required,
+      ec.is_photo_verification_required,
+      omp.zoom_start_url,
+      et.assign_exam_teacher_id,
+      IFNULL(escalation_count.count, 0) as escalationRuploadcount
       FROM
           `adm_tran_examination`
       JOIN adm_mst_examination_configuration AS ec
       ON
           ec.examination_configuration_id = adm_tran_examination.exam_configuration_id
-      JOIN adm_mst_examination_configuration_details AS ecd
-      ON
-          ecd.examination_configuration_id = ec.examination_configuration_id
+      
       JOIN adm_tran_assign_exam_teacher AS et
       ON
           et.examination_id = adm_tran_examination.examination_id AND et.teacher_id = ".Auth::User()->id."
@@ -149,15 +156,40 @@ class ExaminationContoller extends Controller
           ) AS t_s_status
       ON
           t_s_status.examination_id = adm_tran_examination.examination_id
-      WHERE adm_tran_examination.exam_type = 'e'
-      GROUP BY
-          adm_tran_examination.examination_id;
 
+      JOIN adm_tran_examination_lesson_plan_schedule AS elps
+            ON (
+                elps.routine_lesson_plan_session_id = et.routine_lesson_plan_session_id
+                OR elps.course_structure_content_session_id = et.course_structure_content_session_id
+                OR elps.examination_id = adm_tran_examination.examination_id
+            )
+      LEFT JOIN adm_tran_omp_examination AS omp
+        ON omp.examination_id = adm_tran_examination.examination_id
+        AND omp.assign_exam_teacher_id = et.assign_exam_teacher_id
+        AND omp.is_active = 'y'
+
+         LEFT JOIN (
+        SELECT 
+            examination_id,
+            SUM(CASE WHEN is_excalate = 'y' OR is_apply_for_reupload_answersheet = 'y' THEN 1 ELSE 0 END) as count
+        FROM 
+            adm_tran_assign_exam_student 
+        GROUP BY 
+            examination_id
+    ) AS escalation_count
+        ON escalation_count.examination_id = adm_tran_examination.examination_id
+
+
+      WHERE adm_tran_examination.exam_type = 'e'
+      group by adm_tran_examination.examination_id
+     
               
       ");
-              
+          
+         
       $examinations = collect($rawExaminations);
 
+   
       if($request->exam_name) {
         $search = strtolower($request->exam_name);
         $examinations = $examinations->filter(function($item) use ($search) {
@@ -186,47 +218,94 @@ class ExaminationContoller extends Controller
     
     return DataTables::of($examinations)
       ->addIndexColumn()
+      ->addColumn('schedule', function($row){
+          $startTime = \Carbon\Carbon::parse($row->schedule)->format('M d, Y H:i');
+          $endTime = \Carbon\Carbon::parse($row->schedule_end)->format('M d, Y H:i');
+          
+          return '<div class=""><strong>Start:</strong> ' . $startTime . '</div><div class=""><strong>End:</strong> ' . $endTime . '</div>';
+      })
 
       ->addColumn('action', function($row){
-        $btn = '';
-        if($row->is_active == 'n')
-        {
-          if (permissionCheck(['teacher_examinaton_list_resume_button','All Permission'])) {
+          $btn = '';
+          
+          // Get current time
+          $currentTime = now();
+          
+          // Parse the schedule start and end times from lesson plan schedule
+          $startTime = \Carbon\Carbon::parse($row->schedule);
+          $endTime = \Carbon\Carbon::parse($row->schedule_end);
+          
+          // Check if current time is within the exam window
+          $isExamActive = $currentTime->between($startTime, $endTime);
 
-            $btn = '<a href="'.route("teacher.examination.student_summary",$row->examination_id).'">
-
-            <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Check Now</button>
-
-            </a>';
+          if($row->is_active == 'n')
+          {
+              if (permissionCheck(['teacher_examinaton_list_resume_button','All Permission'])) {
+                  $btn = '<a href="'.route('teacher.checkIndividualPaper',['e',$row->examination_id, $row->examination_lesson_plan_schedule_id]).'" class="avatar-initial bg-label-primary rounded right-button">
+                      <i class="ti ti-arrow-narrow-right ti-md"></i>
+                  </a>';
+                  
+                  if($row->is_live_streaming_required == 'y') {
+                      if($isExamActive) {
+                          // Enable button during exam time
+                          $btn .= '<button type="button" class="btn btn-sm waves-effect waves-light proctoring_exam" id="zoom_exam_proc" data-examination_id="'.$row->examination_id.'" data-assign_teacher_id="'.$row->assign_exam_teacher_id.'" data-url="'.$row->zoom_start_url.'">
+                              <i class="fas fa-video text-primary"></i>
+                          </button>';
+                      } else {
+                          // Disable button before start time or after end time
+                          if($currentTime->lt($startTime)) {
+                              $btn .= '<button type="button" class="btn btn-sm" disabled title="Exam starts at '.$startTime->format('M d, Y H:i').'">
+                                  <i class="fas fa-video text-warning"></i>
+                              </button>';
+                          } else {
+                              $btn .= '<button type="button" class="border-0 btn btn-sm" disabled title="Exam ended at '.$endTime->format('M d, Y H:i').'">
+                                  <i class="fas fa-video text-muted"></i>
+                              </button>';
+                          }
+                      }
+                  }
+              }
           }
-
-        }
-        elseif($row->is_active == 'p')
-        {
-          if (permissionCheck(['teacher_examinaton_list_checknow_button','All Permission'])) {
-
-            $btn .= '<a href="'.route("teacher.examination.student_summary",$row->examination_id).'">
-
-            <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Check Now</button>
-
-            </a>';
+          elseif($row->is_active == 'p')
+          {
+              if (permissionCheck(['teacher_examinaton_list_checknow_button','All Permission'])) {
+                  $btn .= '<a href="'.route('teacher.checkIndividualPaper',['e',$row->examination_id,$row->examination_lesson_plan_schedule_id]).'" class="avatar-initial bg-label-primary rounded right-button">
+                      <i class="ti ti-arrow-narrow-right ti-md"></i>
+                  </a>';
+                  
+                  if($row->is_live_streaming_required == 'y') {
+                      if($isExamActive) {
+                          // Enable button during exam time
+                          $btn .= '<button type="button" class="btn btn-sm waves-effect waves-light proctoring_exam" data-examination_id="'.$row->examination_id.'" data-assign_teacher_id="'.$row->assign_exam_teacher_id.'" data-url="'.$row->zoom_start_url.'">
+                              <i class="fas fa-video text-primary"></i>
+                          </button>';
+                      } else {
+                          // Disable button before start time or after end time
+                          if($currentTime->lt($startTime)) {
+                              $btn .= '<button type="button" class="btn btn-sm" disabled title="Exam starts at '.$startTime->format('M d, Y H:i').'">
+                                  <i class="fas fa-video text-warning"></i>
+                              </button>';
+                          } else {
+                              $btn .= '<button type="button" class="border-0 btn btn-sm" disabled title="Exam ended at '.$endTime->format('M d, Y H:i').'">
+                                  <i class="fas fa-video text-muted"></i>
+                              </button>';
+                          }
+                      }
+                  }
+              }
           }
-        }
-        else
-        {
-          if (permissionCheck(['teacher_examinaton_list_viewresult_button','All Permission'])) {
-
-            $btn .= '<a href="'.route("teacher.examination.student_summary",$row->examination_id).'">
-
-            <button type="button" class="btn btn-info btn-sm waves-effect waves-light">View Result</button>
-
-            </a>';
+          else
+          {
+              if (permissionCheck(['teacher_examinaton_list_viewresult_button','All Permission'])) {
+                  $btn .= '<a href="'.route('teacher.checkIndividualPaper',['e',$row->examination_id,$row->examination_lesson_plan_schedule_id]).'">
+                      <button type="button" class="btn btn-info btn-sm waves-effect waves-light">View Result</button>
+                  </a>';
+              }
           }
-        }
           
           return $btn;
       })
-       ->rawColumns(['duration','marks','action'])
+       ->rawColumns(['duration','marks','action','schedule'])
       ->make(true);
     } 
     else 
@@ -444,6 +523,7 @@ class ExaminationContoller extends Controller
         ORDER BY t1.is_active DESC
       ;"         
     );
+    // dd($examinations);
     return DataTables::of($examinations)
       ->addIndexColumn()
       ->addColumn('name', function($row) {
@@ -518,31 +598,40 @@ class ExaminationContoller extends Controller
       //$this->data['courses'] = Course::all();
       $this->data['id'] = $id;
       $this->data['exam_details'] = DB::table('adm_tran_examination as e')
-        ->selectRaw("
-          e.examination_id,
-          e.name,
-          e.start_time,
-          e.end_at,
-          e.status,
-          e.result_publish_type,
-          e.result_process_status,
-          ec.total_marks,
-          'English' as title, 
-         
-          COUNT(DISTINCT aes.student_id) AS total_student
-      ")
-      ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
-      ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
-     
-      ->join('adm_tran_assign_exam_teacher as aet', 'aet.examination_id', '=', 'e.examination_id')
-      ->join('users', 'users.id', '=', 'aet.teacher_id')
-      ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id', '=', 'e.examination_id')
-      ->where('aet.teacher_id', '=', Auth::User()->id)
-      ->where('e.client_id', '=', Auth::User()->client_id)
-      ->where('e.examination_id', '=', $id)
-      ->groupBy('e.examination_id')
-      ->first();
+          ->selectRaw("
+              e.examination_id,
+              e.name,
+              elps.start_time,
+              elps.end_time,
+              e.status,
+              e.result_publish_type,
+              e.result_process_status,
+              ec.total_marks,
+              'English' as title, 
+              COUNT(DISTINCT aets.assign_exam_student_id) AS total_student
+          ")
+          ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
+          ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
+          ->join('adm_tran_assign_exam_teacher as aet', 'aet.examination_id', '=', 'e.examination_id')
+          ->join('users', 'users.id', '=', 'aet.teacher_id')
+          ->leftJoin('adm_tran_assign_exam_student as aes', 'aes.examination_id', '=', 'e.examination_id')
+          ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
 
+            $join->on('elps.examination_id', '=', 'aes.examination_id')
+    
+                 ->orOn('elps.course_structure_content_session_id', '=', 'aes.course_structure_content_session_id')
+    
+                 ->orOn('elps.routine_lesson_plan_session_id', '=', 'aes.routine_lesson_plan_session_id')
+    
+                 ->orOn('elps.course_survey_header_id', '=', 'aes.course_survey_header_id');
+    
+         })
+          ->leftJoin('adm_tran_assign_exam_teacher_student as aets', 'aets.assign_exam_student_id', '=', 'aes.assign_exam_student_id') 
+          ->where('aet.teacher_id', '=', Auth::User()->id)
+          ->where('e.client_id', '=', Auth::User()->client_id)
+          ->where('e.examination_id', '=', $id)
+          ->groupBy('e.examination_id')
+          ->first();      
       //dd($this->data['exam_details']);
 
       $this->data['result_details'] =  DB::table('adm_tran_assign_exam_teacher_student as aets')->where('aets.examination_id',$id)
@@ -579,13 +668,16 @@ class ExaminationContoller extends Controller
       FROM
           adm_tran_assign_exam_teacher_student AS tc_al
           JOIN adm_tran_assign_exam_student as aes on aes.assign_exam_student_id = tc_al.assign_exam_student_id
+          INNER JOIN adm_tran_examination_lesson_plan_schedule as elps on (elps.examination_id = aes.examination_id or elps.course_structure_content_session_id = aes.course_structure_content_session_id or  elps.routine_lesson_plan_session_id = aes.routine_lesson_plan_session_id
+          or elps.course_survey_header_id = aes.course_survey_header_id)  
+
           JOIN users as u on u.id = aes.student_id
       JOIN(
           SELECT
               ec.examination_configuration_id,
               adm_tran_examination.examination_id,
               `adm_tran_examination`.`name`,
-              adm_tran_examination.start_time AS SCHEDULE,
+              elps.start_time AS SCHEDULE,
               SUM(ec.total_marks) AS marks,
               SUM(ec.duration) AS duration
           FROM
@@ -737,7 +829,7 @@ class ExaminationContoller extends Controller
               ec.examination_configuration_id,
               adm_tran_examination.examination_id,
               `adm_tran_examination`.`name`,
-              adm_tran_examination.start_time AS SCHEDULE,
+              elps.start_time AS SCHEDULE,
               SUM(ec.total_marks) AS marks,
               SUM(ec.duration) AS duration
           FROM
@@ -751,6 +843,11 @@ class ExaminationContoller extends Controller
           JOIN adm_tran_assign_exam_teacher AS et
           ON
               et.examination_id = adm_tran_examination.examination_id AND et.teacher_id = ".Auth::User()->id." 
+          JOIN adm_tran_examination_lesson_plan_schedule as elps 
+            ON (elps.examination_id = et.examination_id
+                OR elps.course_structure_content_session_id = et.course_structure_content_session_id
+                OR elps.routine_lesson_plan_session_id = et.routine_lesson_plan_session_id
+                )
           GROUP BY
               adm_tran_examination.examination_id
           HAVING
@@ -865,12 +962,12 @@ class ExaminationContoller extends Controller
     return \Response::json(['countExaminationPaperCheck'=>$countExaminationPaperCheck, 'countStudentExamGiven' => $countStudentExamGiven]);
   }
 
-  public function result_process(Request $request,$examination_id)
+  public function result_process(Request $request,$examination_id,$examination_lesson_plan_schedule_id = null)
   {
     if($request->ajax()) {
       DB::beginTransaction();
 			try {
-        ExaminationResultDetailsModel::prepare_exam_result($examination_id);
+        ExaminationResultDetailsModel::prepare_exam_result($examination_id,$examination_lesson_plan_schedule_id);
         return \Response::json(['status' => 'true', 'success'=> 'Examination Result', 'success_details'=> 'Result has been published successfully']);
 			}   
 			catch(Exception $e) {   

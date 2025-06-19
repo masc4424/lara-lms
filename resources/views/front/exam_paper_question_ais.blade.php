@@ -134,11 +134,11 @@
             @endif
 						@break
 					@case(6)
-						<div class="row">
+						<!-- <div class="row">
 							<div class="col-md-12">
 								<textarea id="answer_option{{$sequence_number}}" name="answer_option[{{$sequence_number}}]" rows="2" class="answer-option form-control editor" placeholder="">{{$question->desc_ans1}}</textarea>
 							</div>
-						</div>
+						</div> -->
 						@break
 					@case(7)
 						<div class="row">

@@ -72,6 +72,7 @@ class ProgramExport implements FromCollection, WithHeadings, WithEvents
             'Code',
             'Duration',
             'Description',
+            'Erp Id',
         ];
     }
 

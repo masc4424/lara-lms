@@ -196,7 +196,7 @@
             <h2 class="accordion-header d-flex align-items-center">
                 <i class="ti ti-stack-2 ti-sm ms-3"></i>
                 <button type="button" class="accordion-button px-2 collapsed" data-bs-toggle="collapse" data-bs-target="#collapse{{ $key4 }}" aria-expanded="true">
-                    {{ $course->title }}
+                    {{ $course->course_name }}
                 </button>
                 <button type="button" 
                       class="btn btn-label-danger waves-effect btn-sm me-2 delete-course" 

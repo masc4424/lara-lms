@@ -11,6 +11,7 @@ use DB;
 use Auth;
 use Session;
 use Validator;
+use Carbon\Carbon;
 
 use App\Course;
 use App\RoutineModel;
@@ -20,6 +21,8 @@ use App\User;
 use App\UniversityProgramModel;
 use App\CommonModel;
 use DataTables;
+
+use App\Models\LessonPlan;
 
 class ReportsContoller extends Controller
 {
@@ -546,6 +549,7 @@ ON
                                     sa.student_id) as t1
                                 INNER JOIN adm_tran_program_student ps ON
                                     ps.user_id = t1.student_id";
+            $report_query .= " GROUP BY t1.student_id";
             
             $this->data['report_data'] = DB::select($report_query);
             
@@ -1438,34 +1442,39 @@ ON
 
     $this->data['running_exam_list'] = DB::Select("
 
-
     SELECT
-    es.start_time,
-    es.end_at,
-    CASE
-        WHEN NOW() BETWEEN e.start_time and e.end_at THEN 
-        if(es.start_time,
-           IF(es.end_at,'c','on_going')
-           ,'na')
-         WHEN e.end_at < NOW() THEN
-         if(es.start_time,
-           IF(es.end_at,'c','In_com')
-           ,'a'
-           )
-         ELSE
-         'N_start'
-         
-    END AS exam_status,
-    u.*
+        es.start_time,
+        es.end_at,
+        CASE
+            WHEN NOW() BETWEEN elps.start_time AND elps.end_time THEN 
+                IF(es.start_time,
+                   IF(es.end_at, 'c', 'on_going'),
+                   'na')
+            WHEN elps.end_time < NOW() THEN
+                IF(es.start_time,
+                   IF(es.end_at, 'c', 'In_com'),
+                   'a')
+            ELSE
+                'N_start'
+        END AS exam_status,
+        u.*
     FROM
         `adm_tran_assign_exam_student` AS es
-    JOIN adm_tran_examination as e on e.examination_id = es.examination_id    
+    JOIN adm_tran_examination AS e 
+        ON e.examination_id = es.examination_id
+    INNER JOIN adm_tran_examination_lesson_plan_schedule AS elps 
+        ON (
+            elps.examination_id = es.examination_id 
+            OR elps.course_structure_content_session_id = es.course_structure_content_session_id 
+            OR elps.routine_lesson_plan_session_id = es.routine_lesson_plan_session_id
+            OR elps.course_survey_header_id = es.course_survey_header_id
+        )
     JOIN users AS u
-    ON
-        es.student_id = u.id and u.user_type = 's'
+        ON es.student_id = u.id AND u.user_type = 's'
     WHERE
-        es.examination_id = ".$examination_id." ".$costom_condition
-    );
+        es.examination_id = ".$examination_id." ".$costom_condition."
+    ");
+
 
     return view(view_teacher.'.reports.attendence_exam', $this->data);
   }
@@ -1908,6 +1917,7 @@ public function todays_course(Request $request)
             r.end_time,
             r.routine_type,
             r.location,
+            v.name AS venue_name,
             c.title,
             u.fname,
             u.mname,
@@ -1921,14 +1931,16 @@ public function todays_course(Request $request)
             LEFT JOIN `adm_tran_routine_header` AS trh ON trh.routine_header_id = r.routine_header_id
             LEFT JOIN `adm_tran_routine_header_section` AS trhs ON trhs.routine_header_id = trh.routine_header_id
             JOIN adm_mst_section AS se ON se.section_id = trhs.section_id
+            LEFT JOIN adm_tran_venue AS v ON v.venue_id = r.location
             WHERE r.date = CURDATE() 
             $costom_condition
-            AND r.client_id = " . Auth::user()->client_id
-    );
+            AND r.client_id = " . Auth::user()->client_id."
+            GROUP BY r.routine_id
+    ");
 
     $this->data['program_list'] = ProgramModel::getClientProgram();
     $this->data['course_list'] = Course::getTeacherCourses();
-    $this->data['term_list'] = Terms::getClientTerms();
+    $this->data['term_list'] = Terms::getUserTerms('t');
 
     return view(view_teacher.'.reports.todays_course', $this->data);
 }
@@ -1970,7 +1982,7 @@ public function todays_course(Request $request)
     ,c.title
     -- ,se.name as section
     ,p.name as program
-    ,count(cs.user_id) as student
+    ,COUNT(DISTINCT cs.user_id) as student
 
     FROM
     `courses` as c
@@ -2262,17 +2274,27 @@ WHERE
             u.email,
             IF(
                 sa.student_attendence_id,
-                if(sa.attendence_type,'p','a'),
+                if(sa.attendence_type='1','p','a'),
                 'N_start'
             ) AS status
         FROM
             `adm_tran_routine` AS r
+        JOIN adm_tran_routine_header as rh
+        ON
+            r.routine_header_id = rh.routine_header_id
+        JOIN adm_tran_routine_header_section as rhs
+        ON
+            rhs.routine_header_id = rh.routine_header_id
         JOIN courses AS c
         ON
             c.id = r.course_id
+        JOIN adm_mst_section as section
+        ON
+            rhs.section_id = section.section_id
         JOIN adm_tran_course_student AS cs
         ON
-            cs.course_id = c.id
+            cs.course_id = r.course_id
+            AND cs.section_id = rhs.section_id
         JOIN users AS u
         ON
             u.id = cs.user_id and u.user_type = 's'
@@ -2295,66 +2317,202 @@ WHERE
     return view(view_teacher.'.reports.running_exam', $this->data);
   }
 
+    // public function class_allotment_report(Request $request)
+    // {
+    //   $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+    //   if ($request->ajax()) 
+    //   {
+    //     $report_data =  Course::where('courses.client_id', '=' , Auth::User()->client_id)
+    //                           ->Join('adm_trn_course_user as cu','cu.course_id','courses.id')
+    //                           ->Join('adm_trn_term as t','t.term_id','courses.term_id')
+    //                           ->Join('adm_mst_program as p','p.program_id','courses.program_id')
+    //                           ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
+    //                           ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
+    //                           ->join('users as u','cu.user_id','u.id')
+    //                           ->where('cu.user_id',Auth::User()->id)
+    //                           // Apply condition if 'term' filter is provided
+    //                           ->when($request->term_id, function($q) use ($request) {
+    //                             $q->where('courses.term_id',$request->term_id);
+    //                           })
+    //                           // University Program Filter
+    //                           ->when($request->university_program_id, function($q) use ($request) {
+    //                             $q->where('upc.university_program_id', $request->university_program_id);
+    //                           })                                
+                            
+    //                           // Course Filter
+    //                           ->when($request->course_id, function($q) use ($request) {
+    //                             $q->where('courses.id', $request->course_id);
+    //                            })
+                            
+    //                            // Program (Semester) Filter
+    //                            ->when($request->program_id, function($q) use ($request) {
+    //                             $q->where('courses.program_id', $request->program_id);
+    //                            })
+                            
+    //                           // Apply condition if 'Account' filter is provided
+    //                           ->when($parentChildAccount, function($q) use ($parentChildAccount) {
+    //                             $q->whereIn('courses.academic_struct_id',$parentChildAccount);
+    //                           })
+    //                           ->orderBy('p.name','asc')
+    //                           ->selectRaw("
+    //                             'Odd Term 2024' AS term,
+    //                             'B.Tech (Electrical Engineering)' AS program,
+    //                             p.name AS semester,
+    //                             courses.title,
+    //                             '3' AS weekly,
+    //                             '5' AS monthly,
+    //                             '9' AS term_wise
+    //                           ");
+    //     return DataTables::of($report_data)
+    //                     ->addIndexColumn()
+    //                     ->make(true);
+    //   }
+      
+    //   $this->data['title'] = "Class Allotment";
+    //   $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+    //   $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
+    //   $this->data['section_id'] = isset($request->section_id) ? $request->section_id : NULL;
+    //   $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
+    //   $this->data['programs'] = ProgramModel::getClientProgram();
+    //   $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
+
+    //   return view(view_teacher.'.reports.class_allotment', $this->data);
+    // }
+
     public function class_allotment_report(Request $request)
+{
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+    if ($request->ajax()) 
     {
-      $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
-      if ($request->ajax()) 
-      {
         $report_data =  Course::where('courses.client_id', '=' , Auth::User()->client_id)
-                              ->Join('adm_trn_course_user as cu','cu.course_id','courses.id')
-                              ->Join('adm_trn_term as t','t.term_id','courses.term_id')
-                              ->Join('adm_mst_program as p','p.program_id','courses.program_id')
-                              ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
-                              ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
-                              ->join('users as u','cu.user_id','u.id')
-                              ->where('cu.user_id',Auth::User()->id)
-                              // Apply condition if 'term' filter is provided
-                              ->when($request->term_id, function($q) use ($request) {
+                            ->Join('adm_trn_course_user as cu','cu.course_id','courses.id')
+                            ->Join('adm_trn_term as t','t.term_id','courses.term_id')
+                            ->Join('adm_mst_program as p','p.program_id','courses.program_id')
+                            ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
+                            ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
+                            ->join('users as u','cu.user_id','u.id')
+                            ->where('cu.user_id',Auth::User()->id)
+                            // Apply condition if 'term' filter is provided
+                            ->when($request->term_id, function($q) use ($request) {
                                 $q->where('courses.term_id',$request->term_id);
-                              })
-                              // University Program Filter
-                              ->when($request->university_program_id, function($q) use ($request) {
+                            })
+                            // University Program Filter
+                            ->when($request->university_program_id, function($q) use ($request) {
                                 $q->where('upc.university_program_id', $request->university_program_id);
-                              })                                
+                            })                                
                             
-                              // Course Filter
-                              ->when($request->course_id, function($q) use ($request) {
+                            // Course Filter
+                            ->when($request->course_id, function($q) use ($request) {
                                 $q->where('courses.id', $request->course_id);
-                               })
+                            })
                             
-                               // Program (Semester) Filter
-                               ->when($request->program_id, function($q) use ($request) {
+                            // Program (Semester) Filter
+                            ->when($request->program_id, function($q) use ($request) {
                                 $q->where('courses.program_id', $request->program_id);
-                               })
+                            })
                             
-                              // Apply condition if 'Account' filter is provided
-                              ->when($parentChildAccount, function($q) use ($parentChildAccount) {
+                            // Apply condition if 'Account' filter is provided
+                            ->when($parentChildAccount, function($q) use ($parentChildAccount) {
                                 $q->whereIn('courses.academic_struct_id',$parentChildAccount);
-                              })
-                              ->orderBy('p.name','asc')
-                              ->selectRaw("
-                                'Odd Term 2024' AS term,
-                                'B.Tech (Electrical Engineering)' AS program,
+                            })
+                            ->orderBy('p.name','asc')
+                            ->selectRaw("
+                                t.term_name AS term,
+                                up.name AS program,
                                 p.name AS semester,
                                 courses.title,
-                                '3' AS weekly,
-                                '5' AS monthly,
-                                '9' AS term_wise
-                              ");
-        return DataTables::of($report_data)
+                                courses.id AS course_id,
+                                t.term_id
+                            ")
+                            ->get(); // Add get() to execute the query
+
+        $processedData = [];
+        foreach ($report_data as $item) {
+            $currentDate = Carbon::now();
+            $weekStart = Carbon::now()->subDays(7);
+            $monthStart = Carbon::now()->subDays(30);
+            $termStart = null;
+            $termEnd = null;
+            
+            $termDates = Terms::where('term_id', $item->term_id)->first();
+            if ($termDates) {
+                $termStart = Carbon::parse($termDates->start_date);
+                $termEnd = Carbon::parse($termDates->end_date);
+            }
+            
+            $weeklyClasses = DB::table('adm_tran_routine')
+                ->where('course_id', $item->course_id)
+                ->where('user_id', Auth::User()->id)
+                ->where('routine_categories', 'Classes')
+                ->where('is_active', 'y')
+                ->whereBetween('date', [$weekStart->format('Y-m-d'), $currentDate->format('Y-m-d')])
+                ->count();
+            
+            $monthlyClasses = DB::table('adm_tran_routine')
+                ->where('course_id', $item->course_id)
+                ->where('user_id', Auth::User()->id)
+                ->where('routine_categories', 'Classes')
+                ->where('is_active', 'y')
+                ->whereBetween('date', [$monthStart->format('Y-m-d'), $currentDate->format('Y-m-d')])
+                ->count();
+            
+            $termWiseClasses = 0;
+            if ($termStart && $termEnd) {
+                $termWiseClasses = DB::table('adm_tran_routine')
+                    ->where('course_id', $item->course_id)
+                    ->where('user_id', Auth::User()->id)
+                    ->where('routine_categories', 'Classes')
+                    ->where('is_active', 'y')
+                    ->whereBetween('date', [$termStart->format('Y-m-d'), $termEnd->format('Y-m-d')])
+                    ->count();
+            }
+            
+            // Create a new array with all required data
+            $processedData[] = [
+                'term' => $item->term,
+                'program' => $item->program,
+                'semester' => $item->semester,
+                'title' => $item->title,
+                'weekly' => $weeklyClasses,
+                'monthly' => $monthlyClasses,
+                'term_wise' => $termWiseClasses
+            ];
+        }
+        
+        return DataTables::of($processedData)
                         ->addIndexColumn()
                         ->make(true);
-      }
-      
-      $this->data['title'] = "Class Allotment";
-      $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
-      $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
-      $this->data['section_id'] = isset($request->section_id) ? $request->section_id : NULL;
-      $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
-      $this->data['programs'] = ProgramModel::getClientProgram();
-      $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
+    }
+    
+    $this->data['title'] = "Class Allotment";
+    $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+    $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
+    $this->data['section_id'] = isset($request->section_id) ? $request->section_id : NULL;
+    $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
+    $this->data['programs'] = ProgramModel::getClientProgram();
+    $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
 
-      return view(view_teacher.'.reports.class_allotment', $this->data);
+    return view(view_teacher.'.reports.class_allotment', $this->data);
+}
+
+    public function lesson_plan(Request $request)
+    {
+        $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+        $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
+        $this->data['user_id'] = Auth::User()->id;
+        
+        if ($request->term_id && $request->course_id) {
+            // dd($this->data['user_id'], $request->term_id, $request->course_id);
+            $this->data['lesson_plans_list'] = LessonPlan::teacher_report_lesson_plan(
+                $this->data['user_id'], $request->term_id, $request->course_id
+            );
+        }
+
+
+        $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
+            // dd($this->data['lesson_plans_list']);
+
+        return view(view_teacher.'.reports.lesson_plan', $this->data);
     }
 
 }

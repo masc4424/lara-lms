@@ -1,0 +1,14 @@
+<?php
+
+namespace App;
+
+use Illuminate\Database\Eloquent\Model;
+use Auth;
+
+class ExaminationScheduleApplication extends Model
+{
+
+    protected $table = 'adm_tran_examination_schedule_application';
+    protected $primaryKey = 'examination_schedule_application_id';
+    protected $fillable = ['examination_schedule_id','student_id', 'registration_no', 'is_mig_student', 'client_id', 'is_active', 'is_approved', 'reviewer_lebel_id', 'reviewer_id', 'application_status', 'ready_for_exam_enrolement','created_by','created_at','updated_by','updated_at']; 
+}

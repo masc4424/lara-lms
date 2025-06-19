@@ -118,28 +118,43 @@
           <th>End Time</th>
           <th>Exam Started</th>
           <th>Exam Submitted</th>
+          <th>Files Uploaded</th> <!-- New column -->
           <th>Details</th>
         </tr>
       </thead>
       <tbody>
-
         @foreach($running_exam_list as $key=>$value)
         <tr>
           <td>{{ \Illuminate\Support\Str::limit($value->name, 50, '...') }}</td>
           <td>{{$value->exam_type}}</td>
           <td><span class="badge bg-label-{{$value->status == 'Running' ? 'danger' : ($value->status== 'Upcoming' ? 'warning' : 'success')}}">{{$value->status}}</span></td>
-          <td><div class="d-flex flex-column"><span class="emp_name text-truncate">{{ (new DateTime($value->start_time))->format('H:i:s')
-
-            }}</span><small class="emp_post text-truncate text-muted">on {{ (new DateTime($value->start_time))->format('d:M:Y')
-
-            }}</small></div></div></td>
-          <td><div class="d-flex flex-column"><span class="emp_name text-truncate">{{ (new DateTime($value->end_at))->format('H:i:s')
-
-            }}</span><small class="emp_post text-truncate text-muted">on {{ (new DateTime($value->end_at))->format('d:M:Y')
-
-            }}</small></div></div></td>
-          <td><div class="d-flex justify-content-start align-items-center">{{$value->attendent_student}} <sub>/{{$value->total_student}}  </sub></div></td>
-          <td><div class="d-flex justify-content-start align-items-center">{{$value->submite_student}}</div></td>
+          <td>
+            <div class="d-flex flex-column">
+              <span class="emp_name text-truncate">{{ (new DateTime($value->start_time))->format('H:i:s') }}</span>
+              <small class="emp_post text-truncate text-muted">on {{ (new DateTime($value->start_time))->format('d:M:Y') }}</small>
+            </div>
+          </td>
+          <td>
+            <div class="d-flex flex-column">
+              <span class="emp_name text-truncate">{{ (new DateTime($value->end_at))->format('H:i:s') }}</span>
+              <small class="emp_post text-truncate text-muted">on {{ (new DateTime($value->end_at))->format('d:M:Y') }}</small>
+            </div>
+          </td>
+          <td>
+            <div class="d-flex justify-content-start align-items-center">
+              {{$value->attendent_student}} <sub>/{{$value->total_student}}</sub>
+            </div>
+          </td>
+          <td>
+            <div class="d-flex justify-content-start align-items-center">{{$value->submite_student}}</div>
+          </td>
+          <!-- New Files Uploaded column -->
+          <td>
+            <div class="d-flex justify-content-start align-items-center">
+              <span>{{$value->files_uploaded}}</span>
+              <sub>/{{$value->total_student}}</sub>
+            </div>
+          </td>
           <td>
             @if(permissionCheck(['admin_report_exam_attendance', 'All Permission']))
               <a href="{{route('reports.exam.attendence',$value->examination_id)}}" class="btn btn-icon btn-label-primary waves-effect">
@@ -149,38 +164,6 @@
           </td>
         </tr>
         @endforeach
-
-        {{-- 
-        <tr>
-          <td>Media & Communication</td>
-          <td>Half Yearly Exam</td>
-          <td><span class="badge bg-label-warning">Upcoming</span></td>
-          <td><div class="d-flex flex-column"><span class="emp_name text-truncate">12:00 PM</span><small class="emp_post text-truncate text-muted">on 23-Sep-2023</small></div></div></td>
-          <td><div class="d-flex flex-column"><span class="emp_name text-truncate">3:00 PM</span><small class="emp_post text-truncate text-muted">on 23-Sep-2023</small></div></div></td>
-          <td><div class="d-flex justify-content-start align-items-center">60 <sub>/60  </sub></div></td>
-          <td><div class="d-flex justify-content-start align-items-center">09</div></td>
-          <td>
-            <a href="{{route('reports.examination_attendance',1)}}" class="btn btn-icon btn-label-primary waves-effect">
-              <span class="ti ti-arrow-right"></span>
-            </a>
-          </td>
-        </tr>
-        <tr>
-          <td>Media & Communication</td>
-          <td>Half Yearly Exam</td>
-          <td><span class="badge bg-label-success">Completed</span></td>
-          <td><div class="d-flex flex-column"><span class="emp_name text-truncate">12:00 PM</span><small class="emp_post text-truncate text-muted">on 23-Sep-2023</small></div></div></td>
-          <td><div class="d-flex flex-column"><span class="emp_name text-truncate">3:00 PM</span><small class="emp_post text-truncate text-muted">on 23-Sep-2023</small></div></div></td>
-          <td><div class="d-flex justify-content-start align-items-center">60 <sub>/60  </sub></div></td>
-          <td><div class="d-flex justify-content-start align-items-center">09</div></td>
-          <td>
-            <a href="{{route('reports.examination_attendance',1)}}" class="btn btn-icon btn-label-primary waves-effect">
-              <span class="ti ti-arrow-right"></span>
-            </a>
-          </td>
-        </tr>
-
-        !--}}
       </tbody>
     </table>
   </div>
@@ -188,7 +171,7 @@
 @endsection
 @section('scripts')
 <script>
-  var columns = [0,1,2,3,4,5,6];
+  var columns = [0,1,2,3,4,5,6,7];
   var title = '';
    $('#term_id').change()
 </script>

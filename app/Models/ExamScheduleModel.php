@@ -23,8 +23,9 @@ class ExamScheduleModel extends Model
 
 
       $result = ExamScheduleModel::select(
-        'courses.title as title',
-        'courses.id as course_id',
+        'adm_mst_courses.title as title',
+        'adm_mst_courses.course_name as course_name',
+        'adm_mst_courses.mst_courses_id as course_id',
         'adm_mst_university_program.university_program_id as u_program_id',
         'adm_mst_university_program.name as program_name',
         'adm_tran_academic_struct.name as dept_name',
@@ -32,9 +33,9 @@ class ExamScheduleModel extends Model
         'adm_tran_examination_schedule.*'
     )
     ->join('adm_tran_examination_schedule_details', 'adm_tran_examination_schedule_details.examination_schedule_id', '=', 'adm_tran_examination_schedule.examination_schedule_id')
-    ->join('courses', 'courses.id', '=', 'adm_tran_examination_schedule_details.courses_id')
+    ->join('adm_mst_courses', 'adm_mst_courses.mst_courses_id', '=', 'adm_tran_examination_schedule_details.mst_courses_id')
     
-    ->join('adm_mst_university_program_course', 'adm_mst_university_program_course.mst_courses_id', '=', 'courses.mst_courses_id')
+    ->join('adm_mst_university_program_course', 'adm_mst_university_program_course.mst_courses_id', '=', 'adm_mst_courses.mst_courses_id')
     ->join('adm_mst_university_program_course_semester as upcs','upcs.university_program_course_id','adm_mst_university_program_course.university_program_course_id')
     ->join('adm_mst_university_program', 'adm_mst_university_program.university_program_id', '=', 'adm_mst_university_program_course.university_program_id')
 

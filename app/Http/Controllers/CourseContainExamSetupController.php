@@ -70,6 +70,17 @@ class CourseContainExamSetupController extends Controller
       $examinations = ExaminationModel::leftJoin('adm_tran_assign_exam_teacher as aet','aet.examination_id','adm_tran_examination.examination_id')
       ->leftJoin('users','users.id','aet.teacher_id')
                                       ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id','adm_tran_examination.examination_id')
+                                      ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+
+                                        $join->on('elps.examination_id', '=', 'aes.examination_id')
+                                
+                                             ->orOn('elps.course_structure_content_session_id', '=', 'aes.course_structure_content_session_id')
+                                
+                                             ->orOn('elps.routine_lesson_plan_session_id', '=', 'aes.routine_lesson_plan_session_id')
+                                
+                                             ->orOn('elps.course_survey_header_id', '=', 'aes.course_survey_header_id');
+                                
+                                      })
                                       ->leftJoin('adm_tran_examination_question as eq','eq.examination_id','adm_tran_examination.examination_id')
                                       ->leftJoin('adm_tran_assign_exam_student as aes1',function($join){
                                       	$join->on('aes1.examination_id','adm_tran_examination.examination_id')
@@ -102,11 +113,11 @@ class CourseContainExamSetupController extends Controller
 
 																      if($request->sort_by){
 																        if($request->sort_by == 'date_asc') {
-																          $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'asc');
+																          $examinations = $examinations->orderBy('elps.start_time', 'asc');
 																        } else if($request->sort_by == 'date_dsc') {
-																          $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'desc');
+																          $examinations = $examinations->orderBy('elps.start_time', 'desc');
 																        } else {
-																          $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'desc');
+																          $examinations = $examinations->orderBy('elps.start_time', 'desc');
 																        }
 																      }
 
@@ -324,17 +335,19 @@ class CourseContainExamSetupController extends Controller
     return redirect(Route('course_contain_exam_setup'));
   }
 
-  public function create(Request $request)
+  public function create(Request $request, $type=NULL, $cid=NULL, $lid=NULL)
   {
+    // dd($cid);
     
     $slug = $request->segments();
+    // dd($request->all());
     
     //$this->data['QuestionPaperMaster'] = QuestionPaperMasterModel::getInfo();
     $this->data['template_list']=ExaminationConfigurationModel::getSelectOption();
     $this->data['exam_name'] = ExaminationNameModel::getClientExaminationName();
     if($request->isMethod('post')) {
 
-
+      // dd($request->all());
       
       $validator = Validator::make($request->all(), [
         'course_id' => 'required',
@@ -422,6 +435,7 @@ class CourseContainExamSetupController extends Controller
         //dd($publish_time);
 
         $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
+        $integratedCourseId = $request->input('is_graded_exam') === 'y' ? $cid : NULL;
 
     		$examConfigurationData = [
     			'examination_name_id'=>$request->input('examination_name_id'),
@@ -443,7 +457,8 @@ class CourseContainExamSetupController extends Controller
           'map_template_id'=>$request->input('template_name'),
 
           'total_marks'=>$request->input('total_marks'),
-          'integrated_course_id'=>NULL,
+          // 'integrated_course_id'=>NULL,
+          'integrated_course_id' => $integratedCourseId,
 
           'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_date'))) : null,
           'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d H:i:s', strtotime($request->input('end_date'))) : null,
@@ -597,10 +612,11 @@ class CourseContainExamSetupController extends Controller
   	//return view(theme_admin.'.course_quiz.create',$this->data);
   }
 
-  public function createAssignment(Request $request){
+  public function createAssignment(Request $request, $type=NULL, $cid=NULL, $lid=NULL){
+    // dd($cid);
     $slug = $request->segments();
     if($request->isMethod('post')) {
-      //dd($request->all());
+      // dd($request->all());
       $validator = Validator::make($request->all(), [
         'course_id' => 'required',
         'exam_template_type' => 'required',
@@ -611,6 +627,7 @@ class CourseContainExamSetupController extends Controller
         'publish_date' => 'required',
         'end_date' => 'required',
       ]);
+      // dd($request->all());
       
       $publishDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('publish_date'));
       $endDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('end_date'));
@@ -683,6 +700,7 @@ class CourseContainExamSetupController extends Controller
         //dd($publish_time);
 
         $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
+        $integratedCourseId = $request->input('is_graded_exam') === 'y' ? $cid : NULL;
 
     		$examConfigurationData = [
     			'examination_name_id'=>$request->input('examination_name_id'),
@@ -693,7 +711,7 @@ class CourseContainExamSetupController extends Controller
     			'question_navigation'=>$request->input('question_navigation'),
     			
           'shuffle_question'=>'n',
-    			'exam_review_by_student'=>'n',
+    			
 
           'have_grace_time'=>!empty($request->input('have_grace_time'))?$request->input('have_grace_time'):'off',
           'grace_time'=>(!empty($request->input('have_grace_time')) && $request->input('have_grace_time')=='on')?$request->input('grace_time'):null,
@@ -704,7 +722,8 @@ class CourseContainExamSetupController extends Controller
           'map_template_id'=>$request->input('template_name'),
 
           'total_marks'=>$request->input('total_marks'),
-          'integrated_course_id'=>NULL,
+          // 'integrated_course_id'=>NULL,
+          'integrated_course_id' => $integratedCourseId, //as discussed with satyajit da, Amit da this will be nullable in future. and need to modify grading scheme SP
 
           'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_date'))) : null,
           'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d H:i:s', strtotime($request->input('end_date'))) : null,
@@ -718,10 +737,11 @@ class CourseContainExamSetupController extends Controller
           'attachment_allow_for_subjective_exam' => !empty($request->input('attachment_allow_for_subjective_exam')) ? 'y' : 'n',
 
     		];
+        // dd($examConfigurationData);
+
         //Insert exam configuration data and return insert id
         $examConfigurationId = ExaminationConfigurationModel::insertGetId($examConfigurationData);
         ActivityLog::create_activity_log('create', 'Exam Configuration', $examConfigurationId);
-
 
         // $publish_time = $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null;
         // dd($publish_time);
@@ -871,6 +891,7 @@ class CourseContainExamSetupController extends Controller
  
   public function edit(Request $request,$examination_id = null,$cid = null,$lid = null)
   {
+    // dd($cid);
     $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.publish_date','ec.end_date','ec.submission_type','ec.attachment_allow_for_subjective_exam','ec.is_graded_exam')->find($examination_id);
 
     //dd($this->data['per_info']);
@@ -962,7 +983,8 @@ class CourseContainExamSetupController extends Controller
       DB::beginTransaction();
       try {
 
-
+        $integratedCourseId = $request->input('is_graded_exam') === 'y' ? $cid : NULL;
+        // dd('integratedCourseId =', $integratedCourseId);
         //Set exam configuration data
         $examConfigurationData = [
           'examination_name_id'=>$request->input('examination_name_id'),
@@ -985,7 +1007,8 @@ class CourseContainExamSetupController extends Controller
           //'is_template'=>'y',
           'is_graded_exam' => $request->input('is_graded_exam'),
 
-          'total_marks'=>$request->input('total_marks'),          
+          'total_marks'=>$request->input('total_marks'),
+          'integrated_course_id' => $integratedCourseId,          
           //'map_template_id'=>$request->input('template_name'),
           'duration' =>$sum_of_duration,
           'client_id'=>Auth::User()->client_id,
@@ -1151,6 +1174,7 @@ class CourseContainExamSetupController extends Controller
     }
 
     if($this->data['per_info']->exam_type == 'q') {
+      // dd(123);
       $this->data['exam_type_text'] = __('adminstaticword.Quiz');
       return view(theme_admin.'.course_quiz.edit',$this->data);
     } else if($this->data['per_info']->exam_type == 'a') {
@@ -1176,6 +1200,7 @@ class CourseContainExamSetupController extends Controller
         }
       }
       //dd($this->data['examination_configuration_details']);
+      $this->data['cid'] = $cid;
       return view(theme_admin.'.course_quiz.edit-assignment',$this->data);
     }
     
@@ -1183,6 +1208,7 @@ class CourseContainExamSetupController extends Controller
 
 
   public function assignmentEdit(Request $request,$examination_id = null,$cid = null,$lid = null){
+    // dd($cid);
     
     $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.publish_date','ec.end_date','ec.submission_type')->find($examination_id);
 
@@ -1266,7 +1292,7 @@ class CourseContainExamSetupController extends Controller
       DB::beginTransaction();
       try {
 
-
+        $integratedCourseId = $request->input('is_graded_exam') === 'y' ? $cid : NULL;
         //Set exam configuration data
         $examConfigurationData = [
           'examination_name_id'=>$request->input('examination_name_id'),
@@ -1277,7 +1303,7 @@ class CourseContainExamSetupController extends Controller
           'question_navigation'=>$request->input('question_navigation'),
           
           'shuffle_question'=>'n',
-    			'exam_review_by_student'=>'n',
+    			
 
           'have_grace_time'=>!empty($request->input('have_grace_time'))?$request->input('have_grace_time'):'off',
           'grace_time'=>(!empty($request->input('have_grace_time')) && $request->input('have_grace_time')=='on')?$request->input('grace_time'):null,
@@ -1289,6 +1315,7 @@ class CourseContainExamSetupController extends Controller
 
 
           'total_marks'=>$request->input('total_marks'),
+          'integrated_course_id' => $integratedCourseId,
           
           //'map_template_id'=>$request->input('template_name'),
           'duration' =>$sum_of_duration,
@@ -2800,7 +2827,7 @@ class CourseContainExamSetupController extends Controller
    /*End teacher Assign*/
   public function assignQuestionSelection(Request $request, $examination_id = null, $cid=null, $lid = null, $examination_configuration_details_id=null, $type=null)
   {
-    //dd($type);
+    //dd(123);
     $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->find($examination_id);
     $examination_configuration_id = $this->data['per_info']->examination_configuration_id;
 
@@ -3198,14 +3225,18 @@ class CourseContainExamSetupController extends Controller
 
 
           $exam_course_exam = DB::select('call cour_exam_examascontain('.$examination_id.','.$cid.','.$lid.','.Auth::User()->id.')');
+          
+          DB::select('CALL exam_paper_alocation_exam_id(?)', [$examination_id]);
 
-          $updateDate = DB::table('adm_tran_examination as ate')
-                      ->join('adm_mst_examination_configuration as amec', 'ate.exam_configuration_id', '=', 'amec.examination_configuration_id')
-                      ->where('ate.examination_id', $examination_id)
-                      ->update([
-                          'ate.start_time' => DB::raw('amec.publish_date'),
-                          'ate.end_at' => DB::raw('amec.end_date')
-                      ]);       
+
+          // Date will be update from SP //
+          /*$updateDate = DB::table('adm_tran_examination as ate')
+            ->join('adm_mst_examination_configuration as amec', 'ate.exam_configuration_id', '=', 'amec.examination_configuration_id')
+            ->where('ate.examination_id', $examination_id)
+            ->update([
+                'ate.start_time' => DB::raw('amec.publish_date'),
+                'ate.end_at' => DB::raw('amec.end_date')
+            ]); */     
           
           ActivityLog::create_activity_log('update', 'Exam', $examination_id);         
           DB::commit();
@@ -3238,7 +3269,7 @@ class CourseContainExamSetupController extends Controller
       }
       catch(\Throwable  $e){ 
 
-      	//dd($e);
+      	dd($e);
         DB::rollback(); 
 
 
@@ -4101,6 +4132,7 @@ class CourseContainExamSetupController extends Controller
 
   public function reAllocateStudentExam(Request $request, $examination_id, $cid, $lid){ //  Quiz & Assignment
     $exam_course_exam = DB::select('call cour_exam_examascontain('.$examination_id.','.$cid.','.$lid.','.Auth::User()->id.')');
+    DB::select('CALL exam_paper_alocation_exam_id(?)', [$examination_id]);
     Session::flash('success',"Student Assigned Successfully");
     return redirect()->back();
   }

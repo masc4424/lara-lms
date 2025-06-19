@@ -1,0 +1,99 @@
+@extends(view_admin.'/layouts.master')
+@section('parent_url', $bulk_action_url)
+@section('parent_title', 'Api Configuration')
+@section('title',"$title")
+@section('body')
+
+@if(Session::has('success'))
+<div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
+  <span class="alert-icon alert-icon-lg text-success me-2">
+    <i class="ti ti-check ti-sm"></i>
+  </span>
+  <div class="d-flex flex-column ps-1">
+    <h5 class="alert-heading mb-2">{{Session::get('success')}}</h5>
+    @if(Session::has('success_details'))
+    <p class="mb-0 text-black-50">
+      {{Session::get('success_details')}}
+    </p>
+    @php Session::forget('success_details'); @endphp
+    @endif
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+</div>
+@php Session::forget('success'); @endphp
+@endif
+
+<div class="row">
+  <div class="col-12">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+      <h5 class="card-header">{{ ucfirst($title) }}</h5>
+      
+    </div>
+  </div>
+</div>
+
+
+
+<form action="{{route('development_mode.individualData')}}">
+  <input type="hidden" name="bulk_import_header_id" value="{{ $bulk_import_header_id }}">
+  <input type="hidden" name="slug" value="{{ $title }}">
+  <div class="card">
+
+    <div class="row">
+      <div class="col-12">
+        <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+          <div class="col-md-6">
+          
+          </div>
+
+         
+          
+          
+        </div>
+      </div>
+    </div>
+
+    <div class="card-datatable table-responsive">
+      <table class="datatables-ajax table">
+        <thead>
+          <tr>
+            <th></th>
+            <th>{{ __('adminstaticword.title') }}</th>
+
+           <th>{{ __('adminstaticword.Holiday') }} {{ __('adminstaticword.Type') }}</th>
+
+           <th>{{ __('adminstaticword.StartsOn') }}</th>
+           <th>{{ __('adminstaticword.EndsOn') }}</th>
+
+           <th>{{ __('adminstaticword.BulkActionUploadeddataError') }}</th>
+
+         
+            <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+          </tr>
+        </thead>
+      </table>
+    </div>
+  </div>
+  <div class="col-12">
+        
+ 
+
+        <a href="{{ route('development_mode.view_log',$slug) }}" class="btn btn-default waves-effect waves-light float-end mt-3 me-3">{{ __("adminstaticword.Back") }}</a>
+  </div>
+
+          
+
+
+</form>
+@endsection
+
+@section('scripts')
+<script>
+var page = "{{ $title }}",
+    ajaxUrl = "{{ $route_list }}";
+   
+    
+</script>
+<script src='{{asset(theme."assets/page/uploaded_data_log_holiday.js")}}'></script>
+
+@endsection

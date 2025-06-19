@@ -1,5 +1,6 @@
 'use strict';
 var myDropzone; // Declare globally
+let FormValidation2;
 $(function() {
   $('#download_template').attr('disabled',true);
   var question_type_id = $('#question_type_id').val();
@@ -220,6 +221,20 @@ $(function () {
       success:function(data){   
         $('#dynamic_course_mapping').append(data);
         loadSelect2();
+        // Ensure DOM is updated before adding the field
+        setTimeout(function () {
+          const fieldName = `courses_id[${i}]`;
+
+          if (FormValidation2 && $(`[name="${fieldName}"]`).length) {
+            FormValidation2.addField(fieldName, {
+              validators: {
+                notEmpty: {
+                  message: `Please choose one course`
+                }
+              }
+            });
+          }
+        }, 100);
       },
       error: function(XMLHttpRequest, textStatus, errorThrown) {
         console.log(XMLHttpRequest);
@@ -472,16 +487,9 @@ $(function () {
     });
 
     // Personal info
-    const FormValidation2 = FormValidation.formValidation(wizardValidationFormStep2, {
+       FormValidation2 = FormValidation.formValidation(wizardValidationFormStep2, {
       fields: {
         'courses_id[1]': {
-          validators: {
-            notEmpty: {
-              message: 'Please choose one course'
-            }
-          }
-        },
-        'courses_id[2]': {
           validators: {
             notEmpty: {
               message: 'Please choose one course'
@@ -745,6 +753,53 @@ $(function () {
     });
   }
 })();
+
+(function($) {
+  // Get Form
+$(document).on('click', '.form-open-co', function() {
+  var rowid = $(this).data('rowid'),
+      ajaxFormUrl = $(this).data('action');
+    var newrowid = 'course_id_' + rowid;
+    var selectedOption = $('#' + newrowid + ' option:selected');
+    var course_id = selectedOption.val();
+    var title = selectedOption.text();
+  $.ajax({
+    headers: {
+    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+    },
+    type:"get",
+    url: ajaxFormUrl,
+    dataType : "json",
+    data: {course_id:course_id,row:rowid},
+    beforeSend:function(){ 
+      $('.modal[data-id="commonModal"] .modal-title').html(title);
+      $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true).hide();
+      $('.modal[data-id="commonModal"] .modal-footer button[type="button"]').prop('disabled',true).hide();
+      $('.modal[data-id="commonModal"] .modal-body').addClass('mt-lg-n3');
+      $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+      $('.modal[data-id="commonModal"]').modal('show');
+    },
+    success:function(data){
+      if(data.error) {
+        toastr.error(data.error);
+        $('.modal[data-id="commonModal"]').modal('hide');
+      } else {
+        $('.modal[data-id="commonModal"] form').attr('action',data.action)
+       // $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
+        $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+       //$('.modal[data-id="commonModal"] .modal-body').html('123');
+        $('.modal[data-id="commonModal"]').modal('show');
+        //loadModalSelect2();
+        //loadDatePicker();
+      }
+
+    },
+    error: function(XMLHttpRequest, textStatus, errorThrown) {
+      toastr.error("Something went wrong! Please try again");
+    }
+  });   
+});
+})(jQuery);
 
 function QuestionDropzone(){
   //var myDropzone;

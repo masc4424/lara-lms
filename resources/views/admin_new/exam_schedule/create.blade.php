@@ -99,16 +99,12 @@
             <div class="col-md-4">
               <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Term') }} <span class="text-danger">*</span></label>
               <div class="form-group mb-3">
-                <select id="term_id" name="term_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Term') }}">
-                  @if(count($terms) > 0)
-                      <option value="{{ $terms->first()->term_id }}" selected>{{ $terms->first()->term_name }}</option>
-                  @else
-                      <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Term') }}</option>
-                  @endif
+                <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Term') }}" data-next-id="program_id" data-next-url="{{route('ajax.getProgramListByTerm')}}" data-success-next-id="university_program_id" data-success-next-url="{{route('ajax.getUniversityProgramByTermOrDepartment')}}" required>
+                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Term') }}</option>
                   @foreach($terms as $key => $value)
-                      @if($key !== 0)
+                    
                           <option value="{{ $value->term_id }}">{{ $value->term_name }}</option>
-                      @endif
+                    
                   @endforeach
                 </select>
               </div>
@@ -117,11 +113,12 @@
             <div class="col-md-4">
               <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Semester') }}</label>
               <div class="form-group mb-3">
-                <select id="program_id" name="program_id" class="form-select filter_data select2" data-next-id="academic_struct_id" data-next-url="{{route('ajax.getAcademicStructureByProgram')}}" data-next-value="" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Semester') }}" >
+                <select id="program_id" name="program_ids[]" class="form-select filter_data select2" data-next-id="academic_struct_id" data-next-url="{{route('ajax.getAcademicStructureByProgram')}}" data-next-value="" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Semester') }}" multiple>
+                {{-- <select id="program_id" name="program_id" class="form-select filter_data select2" data-next-id="academic_struct_id" data-next-url="{{route('ajax.getAcademicStructureByProgram')}}" data-next-value="" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Semester') }}" > --}}
                   <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Semester') }}</option>
-                  @foreach($programs as $value)
+                {{--      @foreach($programs as $value)
                   <option value="{{$value->program_id}}">{{$value->name}}</option>
-                  @endforeach
+                  @endforeach !--}}
                 </select>
               </div>
             </div>
@@ -130,8 +127,7 @@
             <div class="col-md-4">
               <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Award') }} </label>
               <div class="form-group mb-3">
-                <select id="award_id" name="award_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Award') }}" >
-                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Award') }}</option>
+                <select id="award_id" name="award_ids[]" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Award') }}" multiple>                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Award') }}</option>
                   @foreach($award_list as $award)
                   <option value="{{$award->award_id}}">{{$award->name}}</option>
                   @endforeach
@@ -139,7 +135,7 @@
               </div>
             </div>
 
-            <!-- <div class="col-md-4">
+             <div class="col-md-4">
               <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Degree_Type') }} </label>
               <div class="form-group mb-3">
                 <select id="degree_type_id" name="degree_type_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Degree_Type') }}" >
@@ -149,17 +145,16 @@
                   @endforeach
                 </select>
               </div>
-            </div> -->
+            </div>
         
             <div class="col-md-4">
               <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Program') }} </label>
               <div class="form-group mb-3">
-                <select id="university_program_id" name="university_program_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}" >
-                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}</option>
+                <select id="university_program_id" name="university_program_ids[]" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}" multiple>                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}</option>
 
-                  @foreach($university_program_list as $value)
+            {{--      @foreach($university_program_list as $value)
                   <option value="{{$value->university_program_id}}">{{$value->name}}</option>
-                  @endforeach
+                  @endforeach !--}}
 
                 </select>
               </div>

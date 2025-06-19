@@ -1,4 +1,4 @@
-@extends(theme_student.'/layouts.master')
+@extends(view_student.'/layouts.master')
 @section('title', __('adminstaticword.Assignments'))
 @section('stylesheets')
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables.bootstrap5.min.css")}}' />

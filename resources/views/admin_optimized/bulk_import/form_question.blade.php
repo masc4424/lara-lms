@@ -10,6 +10,17 @@
 @section('title', 'Edit Question')
 @section('body')
 
+@php
+  if(isset($qt_id) && ($qt_id != ""))
+  {
+    $c10_field = $qt_id;
+  }
+  else
+  {
+    $c10_field = $row->c10;
+  }
+@endphp
+
 @if ($errors->any())
 <div class="alert alert-danger">
     <strong>Whoops!</strong> There were some problems with your input.<br><br>
@@ -31,22 +42,47 @@
 
 <div class="row">
   <div class="col-12">
+        <div class="card">
+          <form id="validation-form-q-type" class="g-3" method="post" enctype="multipart/form-data">
+          {{ csrf_field() }}
+            <div class="card-body pb-0">
+              <div class="row">
+                <div class="col-12">
+                  <h6>{{ __('adminstaticword.BasicInformation') }}</h6>
+                  <hr class="mt-0" />
+                </div>
+              </div>
+
+           
+
+              <div class="row">
+                <div class="col-md-12">
+                  <label for="select2Basic" class="mt-2 mb-4 form-label">{{ __('adminstaticword.question_type') }}</label>
+                  <select name="question_type" id="question_type" class="form-select select2" data-allow-clear="true" required>
+                    <option value="none" selected disabled hidden> 
+                    Select a type of question
+                    </option>
+                    @foreach($question_type_option as $key=>$value)
+                    <option value="{{$value->name}}" 
+                      @if(isset($c10_field) && ($c10_field == trim($value->name))) 
+                      selected
+                      @else
+                      @endif>{{$value->name}}</option>
+                    @endforeach
+                  </select>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+
     <form id="validation-form" class="g-3" method="post" enctype="multipart/form-data">
       {{ csrf_field() }}
 
       <input class="form-control" type="hidden" name="question_type_id"  value="{!! $row->question_type_id !!}" />
 
 
-      <div class="card">
-        @if(isset($row))
-        <div class="card-body pb-0">
-          <div class="col-12">
-            <h6>{{ __('adminstaticword.BasicInformation') }}</h6>
-            <hr class="mt-0" />
-          </div>
-          
-        </div>
-        @endif
+      <div class="card">        
         <!-- <h5 class="card-header">FormValidation</h5> -->
         <div class="card-body">
           @if(!isset($row))
@@ -57,19 +93,9 @@
           @endif
 
 
-          <div class="row">
-            <div class="col-md-12">
-              <label for="select2Basic" class="mt-2 mb-4 form-label">{{ __('adminstaticword.question_type') }}</label>
-              <select name="c10" id="c10" class="form-select select2" data-allow-clear="true" required>
-                <option value="none" selected disabled hidden> 
-                Select a type of question
-                </option>
-                @foreach($question_type_option as $key=>$value)
-                <option value="{{$value->name}}" @if($row->c10 == $value->name ) selected @endif>{{$value->name}}</option>
-                @endforeach
-              </select>
-            </div>
-          </div> 
+           
+
+          <input type="hidden" name="c10" value="@if(isset($qt_id)){{$qt_id}}@else{{$row->c10}}@endif">
           
           
           <div class="row">
@@ -109,11 +135,15 @@
                                   $isTrueOpt1 = $isTrueOpt2 = $isTrueOpt3 = $isTrueOpt4 = 0;
                                   $isTrueOpt = 0;
 
-                                  if($row->c10 == 'MCQ (Multiple Choice Questions)'){
+
+                                  
+
+
+                                  if($c10_field == 'MCQ (Multiple Choice Questions)'){
                                     if($row->c6 =='Option '.$i){
                                       $isTrueOpt = 1;
                                     }
-                                  }elseif($row->c10 == 'MSQ (Multiple Select Questions)'){
+                                  }elseif($c10_field == 'MSQ (Multiple Select Questions)'){
                                     if($row->c6 =='Option '.$i || $row->c7 =='Option '.$i || $row->c8 =='Option '.$i || $row->c9 =='Option '.$i){
                                       $isTrueOpt = 1;
                                     }  
@@ -127,7 +157,7 @@
                                       <textarea name="option[]" id="editor{{$i}}" class="form-control text-editor clear_txt height-34" placeholder="Enter option 1" required>{!! $row->$j !!}</textarea>
                                     </td>
                                     <td> 
-                                      @if($row->c10 == 'MSQ (Multiple Select Questions)')
+                                      @if($c10_field == 'MSQ (Multiple Select Questions)')
                                         <input class="form-check-input" type="checkbox" name="is_correct[]" id="inlineRadio{{$i}}" value="Option {{$i}}" @if($isTrueOpt == 1) checked @endif />
                                       @else
                                       <input class="form-check-input" type="radio" name="is_correct" id="inlineRadio{{$i}}" value="Option {{$i}}" @if($isTrueOpt == 1) checked @endif />
@@ -161,6 +191,15 @@
             </div>
           </div>
 
+          <div class="row">
+            <div class="col-md-4">
+              <div class="form-group mb-3">
+                <label class="form-label" for="marks">Erp ID</label>
+                <input type="text" value="{!! $row->c12 !!}" id="c12" name="c12" class="form-control" required>
+              </div>
+            </div>
+          </div>
+
 
           {{--<div class="row">
             <div class="col-md-12">
@@ -184,7 +223,7 @@
    
 
       <div class="col-12">
-        <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">
+        <button class="btn btn-primary mt-3 waves-effect waves-light float-end button_submit" type="submit">
           @if(!empty($row)) Save Changes @else Save @endif
         </button>
         <a href="{{ $route_list }}" class="btn btn-label-primary waves-effect me-2 mt-3 float-end">{{ __('adminstaticword.cancel') }}</a>
@@ -209,6 +248,16 @@
   var editorID = $(this).attr('id');
   initCkeditor(editorID);
   //CKEDITOR.instances[editorID].destroy();
+});
+</script>
+<script type="text/javascript">
+$(document).on('change','#question_type', function () {
+  var question_type = $(this).val();
+  var id = '{{$id}}';
+  var url = "{{ route('bulkimport.bulkEdit_question', ['id_placeholder', 'type_placeholder']) }}";
+    url = url.replace('id_placeholder', id).replace('type_placeholder', question_type);
+  $('.button_submit').prop('disabled', true);
+  window.location.href = url;
 });
 </script>
 @endsection
