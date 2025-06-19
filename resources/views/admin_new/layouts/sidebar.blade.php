@@ -55,7 +55,7 @@
       <!-- Master Setup -->
       @if(permissionCheck(['master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_degree_type','master_setup_result_formate_header','master_setup_routine_categories','master_setup_course_categories','master_setup_partial_mark_rules','master_setup_file_format','All Permission']))
       <li class="menu-item {{ Nav::hasSegment(['master-setup','faq_create','faq_edit','master_setupfaq_details'], 2, 'active open') }}">
-        <a href="{{route('master_setup.index')}}" class="menu-link">
+        <a href="{{route('master_setup.index_group','examination')}}" class="menu-link">
           <i class="menu-icon tf-icons ti ti-settings"></i>
           <div data-i18n="{{ __('adminstaticword.master_setup') }}">{{ __('adminstaticword.master_setup') }}</div>
         </a>
@@ -87,6 +87,14 @@
         <a href="{{route('client_settings.index')}}" class="menu-link">
           <i class="menu-icon tf-icons ti ti-list-check"></i>
           <div data-i18n="{{ __('adminstaticword.Settings') }}">{{ __('adminstaticword.Settings') }} {{ __('adminstaticword.Variable') }}</div>
+        </a>
+      </li>
+      @endif
+      @if(permissionCheck(['global.settings','All Permission']))
+      <li class="menu-item {{ Nav::hasSegment('global-settings', 2, 'active open') }}">
+        <a href="{{route('global-settings.create')}}" class="menu-link">
+          <i class="menu-icon tf-icons ti ti-list-check"></i>
+          <div data-i18n="{{ __('adminstaticword.Settings') }}">Global {{ __('adminstaticword.Settings') }}</div>
         </a>
       </li>
       @endif

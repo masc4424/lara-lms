@@ -66,7 +66,9 @@ class ExamRoutineController extends Controller
                           ->join('adm_tran_examination_schedule as schedule', 'details.examination_schedule_id', '=', 'schedule.examination_schedule_id')
                           ->leftjoin('courses',function($join) use($parentChildAccount)
                           {
-                            $join->on('details.courses_id','courses.id');
+                            // $join->on('details.courses_id','courses.id');
+                            $join->on('courses.mst_courses_id', '=', 'details.mst_courses_id')
+                              ->on('courses.term_id', '=', 'schedule.term_id');
 
                             if(!empty($parentChildAccount))
                             {
@@ -81,7 +83,8 @@ class ExamRoutineController extends Controller
                           if($request->course)
                           {
 
-                            $exam_event =  $exam_event->where('details.course_id',$request->course);
+                            // $exam_event =  $exam_event->where('details.course_id',$request->course);
+                            $exam_event =  $exam_event->where('details.mst_courses_id',$request->course);
 
                           }
                           $exam_event =  $exam_event->where('slot.client_id',Auth::User()->client_id);

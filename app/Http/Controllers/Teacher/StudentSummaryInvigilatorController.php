@@ -117,84 +117,86 @@ class StudentSummaryInvigilatorController extends Controller
                     </a>
                     <div class="dropdown-menu dropdown-menu-end m-0 pe-4 w-25">';
                 
-                if ($row->is_active == 'n') {
-                    if ($row->is_answer_sheet_upload == 'n' || !$row->end_at) {
-                        $btn .= '<a href="javascript:void(0);" class="dropdown-item ps-2 text-muted disabled">Mark Now</a>';
-                    } else {
-                        $btn .= '<a class="dropdown-item ps-2" href="' . route('examination.evaluation_marking', $row->assign_exam_student_id) . '">Mark Now</a>';
+                    /*
+                    if ($row->is_active == 'n') {
+                        if ($row->is_answer_sheet_upload == 'n' || !$row->end_at) {
+                            $btn .= '<a href="javascript:void(0);" class="dropdown-item ps-2 text-muted disabled">Mark Now</a>';
+                        } else {
+                            $btn .= '<a class="dropdown-item ps-2" href="' . route('examination.evaluation_marking', $row->assign_exam_student_id) . '">Mark Now</a>';
+                        }
                     }
-                }
-                elseif($row->is_active == 'p')
-                {
-                    $btn .= '<a class="dropdown-item ps-2" href="'.route('examination.evaluation_marking',$row->assign_exam_student_id).'">Mark Now</a>';
-                }
-                elseif($row->result_process_status == 'c')
-                {
-                    $btn .= '<a class="dropdown-item ps-2" href="'.route('examination.evaluation_marking',$row->assign_exam_student_id).'">View Result</a>';
-                }
-                else
-                {
-                    $btn .= '<a class="dropdown-item ps-2" href="'.route('examination.evaluation_marking',$row->assign_exam_student_id).'">Check Again</a>';
-                }
-                
-                
-              
-                $btn .= '
-                <div class="px-3 py-2 d-flex align-items-center justify-content-between gap-2">
-                  <span class="me-2">Escalate</span>
-                  <label class="switch mb-0">
-                    <input type="checkbox"
-                              class="switch-input escalate-toggle"
-                              data-student-id="' . $row->assign_exam_student_id . '"
-                              data-student-name="' . $row->name . '"
-                              ' . ($row->is_excalate == 'y' ? 'checked' : '') . '
-                              ' . $disabledAttr . '>
-                    <span class="switch-toggle-slider">
-                      <span class="switch-on"></span>
-                      <span class="switch-off"></span>
-                    </span>
-                  </label>
-                </div>';
-              
-              $btn .= '
-                <div class="px-3 py-2 d-flex align-items-center justify-content-between gap-2">
-                  <span class="me-2">Photo Verification</span>
-                  <label class="switch mb-0">
-                    <input type="checkbox"
-                        class="switch-input change_photo_verification_status"
-                        data-id="' . $row->assign_exam_student_id . '"
-                        data-action="' . route('teacher.change_photo_verification_status.live') . '"
-                        ' . ($row->is_photo_verification_required == 'y' ? 'checked' : '') . '
-                        ' . $disabledAttr . '>
-                    <span class="switch-toggle-slider">
-                      <span class="switch-on"></span>
-                      <span class="switch-off"></span>
-                    </span>
-                  </label>
-                </div>';
-              
-              $btn .= '
-                <div class="px-3 py-2 d-flex align-items-center justify-content-between gap-2">
-                  <span class="me-2">Live Streaming</span>
-                  <label class="switch mb-0">
-                    <input type="checkbox"
-                      class="switch-input change_live_streaming_status"
-                      data-id="' . $row->assign_exam_student_id . '"
-                      data-action="' . route('teacher.change_live_streaming_status.live') . '"
-                      ' . ($row->is_live_streaming_required == 'y' ? 'checked' : '') . '
-                      ' . $disabledAttr . '>
-                    <span class="switch-toggle-slider">
-                      <span class="switch-on"></span>
-                      <span class="switch-off"></span>
-                    </span>
-                  </label>
-                </div>';
-                $btn .= '</div>
-                </div>';
-                
-                return $btn;
+                    elseif($row->is_active == 'p')
+                    {
+                        $btn .= '<a class="dropdown-item ps-2" href="'.route('examination.evaluation_marking',$row->assign_exam_student_id).'">Mark Now</a>';
+                    }
+                    elseif($row->result_process_status == 'c')
+                    {
+                        $btn .= '<a class="dropdown-item ps-2" href="'.route('examination.evaluation_marking',$row->assign_exam_student_id).'">View Result</a>';
+                    }
+                    else
+                    {
+                        $btn .= '<a class="dropdown-item ps-2" href="'.route('examination.evaluation_marking',$row->assign_exam_student_id).'">Check Again</a>';
+                    }
+                    */
+                    
+                    $btn .= '<a class="dropdown-item ps-2" href="'.route('teacher.answer_sheet.answersheet_view', $row->assign_exam_student_id).'">Answer Sheet Upload</a>';
+                    
+                    $btn .= '
+                    <div class="px-3 py-2 d-flex align-items-center justify-content-between gap-2">
+                      <span class="me-2">Escalate</span>
+                      <label class="switch mb-0">
+                        <input type="checkbox"
+                                  class="switch-input escalate-toggle"
+                                  data-student-id="' . $row->assign_exam_student_id . '"
+                                  data-student-name="' . $row->name . '"
+                                  ' . ($row->is_excalate == 'y' ? 'checked' : '') . '
+                                  ' . $disabledAttr . '>
+                        <span class="switch-toggle-slider">
+                          <span class="switch-on"></span>
+                          <span class="switch-off"></span>
+                        </span>
+                      </label>
+                    </div>';
+                  
+                  $btn .= '
+                    <div class="px-3 py-2 d-flex align-items-center justify-content-between gap-2">
+                      <span class="me-2">Photo Verification</span>
+                      <label class="switch mb-0">
+                        <input type="checkbox"
+                            class="switch-input change_photo_verification_status"
+                            data-id="' . $row->assign_exam_student_id . '"
+                            data-action="' . route('teacher.change_photo_verification_status.live') . '"
+                            ' . ($row->is_photo_verification_required == 'y' ? 'checked' : '') . '
+                            ' . $disabledAttr . '>
+                        <span class="switch-toggle-slider">
+                          <span class="switch-on"></span>
+                          <span class="switch-off"></span>
+                        </span>
+                      </label>
+                    </div>';
+                  
+                  $btn .= '
+                    <div class="px-3 py-2 d-flex align-items-center justify-content-between gap-2">
+                      <span class="me-2">Live Streaming</span>
+                      <label class="switch mb-0">
+                        <input type="checkbox"
+                          class="switch-input change_live_streaming_status"
+                          data-id="' . $row->assign_exam_student_id . '"
+                          data-action="' . route('teacher.change_live_streaming_status.live') . '"
+                          ' . ($row->is_live_streaming_required == 'y' ? 'checked' : '') . '
+                          ' . $disabledAttr . '>
+                        <span class="switch-toggle-slider">
+                          <span class="switch-on"></span>
+                          <span class="switch-off"></span>
+                        </span>
+                      </label>
+                    </div>';
+                    $btn .= '</div>
+                    </div>';
+                    
+                    return $btn;
 
-              })
+    })
               ->rawColumns(['name','is_active','apply_answersheet_upload','action'])
               ->make(true);
       }

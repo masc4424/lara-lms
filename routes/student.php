@@ -75,7 +75,8 @@ Route::middleware(['is_active', 'auth'])->group(function () {
         Route::any('survey/{assign_exam_student_id}', 'CourseContentController@exit_survey')->name('student.course.exitsurvey');
         Route::get('survey_complete/{assign_exam_student_id}', 'CourseContentController@exit_survey_complete')->name('student.course.exit_survey_complete');
         Route::any('survey-complete/{assign_exam_student_id}', 'CourseContentController@survey')->name('student.course.survey');
-
+        Route::post('/save-scorm-progress', 'CourseContentController@saveScormProgress')->name('student.course.save-scorm-progress');
+        Route::post('/get-scorm-progress', 'CourseContentController@getScormProgress')->name('student.course.get-scorm-progress'); 
       });
 
       Route::any('/survey_exam/{id}','ExitSurveyController@survey_exam')->name('student.course.survey_exam');
@@ -136,6 +137,9 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     });
     Route::any('/exam_review/{id}/{student_id}','StudentExaminationController@exam_review')->name('myexams.exam_review');
     Route::any('/examination','StudentExaminationController@index')->name('myexams.show');
+
+    Route::any('/simple_online_exam','StudentExaminationController@simple_online_exam')->name('myexams.simple_online_exam');
+    
     Route::any('/get_exam_meeting_details', 'StudentExaminationController@getExamMeetingDetails')->name('myexams.meet');
     Route::any('/examAuth', 'StudentExaminationController@examAuth')->name('myexams.examAuth');
     Route::post('/verify-webcam-image', 'StudentExaminationController@verifyWebcamImage')->name('verify.webcam.image');

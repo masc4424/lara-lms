@@ -1,0 +1,131 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\ClientSettingsValueModel;
+use Auth;
+use Validator;
+use DB;
+use Session;
+use App\Models\ActivityLog;
+use App\Helpers\ImageHelper;
+
+class ClientGlobalSettingsController extends Controller
+{
+      public function create(Request $request)
+    {
+        if ($request->isMethod('post')) {
+            
+            $validatedData = $request->validate([
+                'project_title' => 'nullable',
+                'logo_class' => 'nullable',
+                'logo' => 'nullable|image|mimes:png,jpeg,jpg,gif|max:2048',
+                'bg_banner' => 'nullable|image|mimes:png,jpeg,jpg|max:2048',
+                'footer_logo' => 'nullable|image|mimes:png,jpeg,jpg|max:2048',
+                'favicon' => 'nullable|image|mimes:png,jpeg,jpg,gif,ico|max:2048',
+                'google_login_enable' => 'nullable',
+                'microsoft_login' => 'nullable',
+                'ipblock' => 'nullable',
+                'start_time' => 'nullable',
+                'end_at' => 'nullable',
+                'maintenance_mode' => 'nullable',
+                'ipblock_enable' => 'nullable',
+                'support_email' => 'nullable',
+                'support_phone' => 'nullable',
+                'aws_url' => 'nullable',
+                'aws_bucket' => 'nullable',
+            ]);
+
+            try {
+                $settingsData = [];
+                
+                $settingsData['project_title'] = $request->input('project_title');
+                $settingsData['logo_class'] = $request->input('logo_class');
+                $settingsData['ipblock'] = $request->input('ipblock');
+                $settingsData['support_email'] = $request->input('support_email');
+                $settingsData['support_phone'] = $request->input('support_phone');
+                $settingsData['aws_url'] = $request->input('aws_url');
+                $settingsData['aws_bucket'] = $request->input('aws_bucket');
+
+                if ($request->filled('start_time')) {
+                    $settingsData['start_time'] = \Carbon\Carbon::createFromFormat('d-m-Y H:i', $request->start_time)->format('Y-m-d H:i:s');
+                }
+                if ($request->filled('end_at')) {
+                    $settingsData['end_at'] = \Carbon\Carbon::createFromFormat('d-m-Y H:i', $request->end_at)->format('Y-m-d H:i:s');
+                }
+
+                $settingsData['google_login_enable'] = $request->has('google_login_enable') ? 1 : 0;
+                $settingsData['microsoft_login'] = $request->has('microsoft_login') ? 1 : 0;
+                $settingsData['maintenance_mode'] = $request->has('maintenance_mode') ? 'y' : 'n';
+                $settingsData['ipblock_enable'] = $request->has('ipblock_enable') ? 1 : 0;
+
+                $imageFields = ['logo', 'bg_banner', 'footer_logo', 'favicon'];
+                
+                foreach ($imageFields as $field) {
+                    if ($request->hasFile($field)) {
+                        $file = $request->file($field);
+                        if ($file->isValid()) {
+                            $filename = $file->getClientOriginalName();
+                            
+                            $destinationPath = public_path('images/logo');
+                            
+                            if (!file_exists($destinationPath)) {
+                                mkdir($destinationPath, 0755, true);
+                            }
+                            
+                            $file->move($destinationPath, $filename);
+                            
+                            $settingsData[$field] = $filename;
+                        }
+                    }
+                }
+
+                // Insert or update settings
+                $existingSettings = DB::table('settings')->first();
+                
+                if ($existingSettings) {
+                    // Update existing record
+                    $settingsData['updated_at'] = now();
+                    DB::table('settings')->where('id', $existingSettings->id)->update($settingsData);
+                } else {
+                    // Insert new record
+                    $settingsData['created_at'] = now();
+                    $settingsData['updated_at'] = now();
+                    DB::table('settings')->insert($settingsData);
+                }
+                $settingsData['created_at'] = now();
+                $settingsData['updated_at'] = now();
+            
+                // DB::table('settings')->insert($settingsData);
+
+                return redirect()->back()->with('success', __('adminstaticword.SettingsSaved'));
+                
+            } catch (\Exception $e) {
+                dd($e);
+                return redirect()->back()->with('error', __('adminstaticword.SomethingWentWrong'))->withInput();
+            }
+            
+        } else {
+
+            $settings = DB::table('settings')->first();
+        
+            $dimensions = [];
+            if ($settings) {
+                $dimensions = [
+                    'logo' => $settings->logo_dimension ?? '',
+                    'bg_banner' => $settings->bg_banner_dimension ?? '',
+                    'footer_logo' => $settings->footer_logo_dimension ?? '',
+                    'favicon' => $settings->favicon_dimension ?? '',
+                    'preloader_logo' => $settings->preloader_logo_dimension ?? '' // if you have this field
+                ];
+            }
+            
+            $this->data['title'] = __('adminstaticword.Settings');
+            $this->data['dimensions'] = $dimensions;
+            $this->data['settings'] = $settings;
+
+            return view(theme_admin.'.client_global_settings.create', $this->data);
+        }
+    }
+}

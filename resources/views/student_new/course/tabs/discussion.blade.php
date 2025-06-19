@@ -7,7 +7,7 @@
             class="btn rounded-pill {{ request('filter', 'All') == 'All' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2">
             <small>All</small>
         </a>
-        @if(permissionCheck(['filter_discussion_by_you','All Permission']) )
+        @if(permissionCheck(['student_course_discussion_filter_discussion_by_you','All Permission']) )
             <a href="{{ route('student.course.discussions', ['id' => $id, 'filter' => 'By You']) }}" 
                 class="btn rounded-pill {{ request('filter') == 'By You' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2 filter-btn">
                 <small>By You</small>
@@ -36,7 +36,7 @@
             class="btn rounded-pill {{ request('filter', 'All') == 'All' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2">
             <small>All</small>
         </a>
-        @if(permissionCheck(['filter_discussion_by_you','All Permission']) )
+        @if(permissionCheck(['student_course_discussion_filter_discussion_by_you','All Permission']) )
             <a href="{{ route('student.course.discussions', ['id' => $id, 'filter' => 'By You']) }}" 
                 class="btn rounded-pill {{ request('filter') == 'By You' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2 filter-btn">
                 <small>By You</small>
@@ -92,7 +92,7 @@
                 </span>
             </div>
         
-            @if(permissionCheck(['discussion_create','All Permission']))
+            @if(permissionCheck(['student_course_discussion_create','All Permission']))
                 <a href="{{ route('student.course.create_discussion', $row->id) }}" class="btn btn-primary">
                     <i class="fas fa-plus"></i> New Discussion
                 </a>
@@ -102,7 +102,7 @@
 @else
     <div class="d-flex justify-content-between align-items-center mt-3">
         <h5>Explore Discussions</h5>
-        @if(permissionCheck(['discussion_create','All Permission']))
+        @if(permissionCheck(['student_course_discussion_create','All Permission']))
             <a href="{{ route('student.course.create_discussion', $row->id) }}" class="btn btn-primary mb-3"><i class="fas fa-plus"></i> New Discussion</a>
         @endif
     </div>
@@ -113,7 +113,7 @@
             <small>All</small>
         </a>
 
-        @if(permissionCheck(['filter_discussion_by_you','All Permission']) )
+        @if(permissionCheck(['student_course_discussion_filter_discussion_by_you','All Permission']) )
             <a href="{{ route('student.course.discussions', ['id' => $id, 'filter' => 'By You']) }}" 
                 class="btn rounded-pill {{ request('filter') == 'By You' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2 filter-btn">
                 <small>By You</small>
@@ -137,15 +137,15 @@
                         {{ strlen($discussion->name) > 70 ? substr($discussion->name, 0, 70) . '...' : $discussion->name }}
                     </h5>
                     <!-- Dropdown Menu -->
-                    @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_delete','All Permission']) || permissionCheck(['discussion_edit','All Permission']))
+                    @if($discussion->created_by == Auth::id() || permissionCheck(['student_course_discussion_delete','All Permission']) || permissionCheck(['student_course_discussion_edit','All Permission']))
                         <span id="dropdownMenuButton{{ $discussion->forum_post_id }}" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;">
                             <i class="fa fa-ellipsis-h"></i>
                         </span>
                         <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton{{ $discussion->forum_post_id }}">
-                            @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_edit','All Permission']))
+                            @if($discussion->created_by == Auth::id() || permissionCheck(['student_course_discussion_edit','All Permission']))
                                 <li><a class="dropdown-item btn  waves-effect waves-light form-open" href="{{ route('student.course.edit_discussion', ['cid'=>$id,'id' => $discussion->forum_post_id]) }}" data-title="Edit Discussion"><i class="fa fa-pencil"></i> Edit</a></li>
                             @endif
-                            @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_delete','All Permission']))
+                            @if($discussion->created_by == Auth::id() || permissionCheck(['student_course_discussion_delete','All Permission']))
                                 <li>
                                     <form class="form-delete" id="form_delete_{{ $discussion->forum_post_id }}" 
                                         data-title="{{ $discussion->name }}" 
@@ -214,7 +214,7 @@
                 </p>
 
                 <!-- <small class="text-muted">Moupriya Das & 999 others</small> -->
-                @if(permissionCheck(['view_likers','All Permission']))
+                @if(permissionCheck(['student_course_discussion_view_likers','All Permission']))
                     <div class="d-flex align-items-center">
                         @if($discussion->totalLikes > 0)
                             @if(!empty($discussion->likerImage) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$discussion->likerImage))
@@ -233,7 +233,7 @@
 
                 <div class="d-flex gap-4 align-items-center">
 
-                    @if(permissionCheck(['follow_post','All Permission']))
+                    @if(permissionCheck(['student_course_discussion_follow_post','All Permission']))
                         <a href="javascript:void(0);" 
                             class="me-3 follow-btn {{ $discussion->user_has_followed ? 'badge bg-label-warning p-2 px-3 rounded-pill text-warning' : '' }}" 
                             data-forum-id="{{ $discussion->forum_post_id }}">
@@ -241,7 +241,7 @@
                         </a>
                     @endif
 
-                    @if(permissionCheck(['like_post','All Permission']))
+                    @if(permissionCheck(['student_course_discussion_like_post','All Permission']))
                         @if($discussion->user_has_liked)
                             <a href="javascript:void(0);" class="badge bg-label-warning like-btn me-3 p-2 px-3 rounded-pill" data-forum-id="{{ $discussion->forum_post_id }}">
                                 <i class="fa fa-thumbs-up"></i>
@@ -254,7 +254,7 @@
                         @endif
                     @endif
 
-                    @if(permissionCheck(['view_post_comments','All Permission']))
+                    @if(permissionCheck(['student_course_discussion_view_post_comments','All Permission']))
                         <a href="{{ route('student.course.commentpage', ['cid'=>$id, 'id' => $discussion->forum_post_id]) }}" 
                             class="">
                             <small>{{ $discussion->total_command }} Comments</small>
@@ -262,7 +262,7 @@
                     @endif
                 </div>
                 <div class="mt-3">
-                    @if(permissionCheck(['view_post_comments','All Permission']))
+                    @if(permissionCheck(['student_course_discussion_view_post_comments','All Permission']))
                         <a href="{{ route('student.course.commentpage', ['cid'=>$id, 'id' => $discussion->forum_post_id]) }}" 
                             class="btn btn-primary">
                             Comment

@@ -76,6 +76,9 @@ use App\Models\ExamLessonPlanSchedule;
 use App\OMPDetailsModel;
 use App\OMPExaminationModel;
 use App\Models\ExamSlotInvigilatorStudentModel;
+
+use App\ProgramStudentModel;
+
 class ExamSetupController extends Controller
 {
   
@@ -106,6 +109,7 @@ class ExamSetupController extends Controller
                                         $join->on('su.id','aes.student_id')
                                              ->where('su.user_type','s');
                                       })
+                                      ->leftJoin('adm_client_settings_value as csv', 'csv.client_id', '=', 'adm_tran_examination.client_id')
                                       ->leftJoin('adm_tran_examination_question as eq','eq.examination_id','adm_tran_examination.examination_id')
                                       
                                       ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps','adm_tran_examination.examination_id','elps.examination_id')
@@ -114,6 +118,7 @@ class ExamSetupController extends Controller
                                         $join->on('q.question_id','eq.question_id')
                                         ->whereIn('q.question_type_id',[6,12]);
                                       })
+                                      
                                       ->groupBy('adm_tran_examination.examination_id')
                                       ->where('adm_tran_examination.exam_type',$examType)
 
@@ -204,7 +209,8 @@ class ExamSetupController extends Controller
                                         "adm_tran_examination.created_at",
                                         "adm_tran_examination.updated_by",
                                         "adm_tran_examination.updated_at",
-                                        "ec.is_live_streaming_required"
+                                        "ec.is_live_streaming_required",
+                                        "csv.is_slot_specific_schedule"
                                         )
                                       ->selectRaw('
                                         ec.is_nat_exam_format, 
@@ -282,20 +288,20 @@ class ExamSetupController extends Controller
 
                   if($row->total_teacher) {
                       if($row->start_time && $row->end_time) {
-                          $btn = '<div>'.date("d-M-Y",strtotime($row->start_time)).' at '.date("h:i A",strtotime($row->start_time)).'</div>
+                          $btn = '<div>'.date("d-M-Y", strtotime($row->start_time)).' at '.date("h:i A", strtotime($row->start_time)).'</div>
                                   <small class="text-muted">
                                       Ends on '. 
-                                      ((date("Y-m-d",strtotime($row->start_time)) == date("Y-m-d",strtotime($row->end_time))) 
+                                      ((date("Y-m-d", strtotime($row->start_time)) == date("Y-m-d", strtotime($row->end_time))) 
                                           ? 'same day' 
-                                          : date("d-M-Y",strtotime($row->end_time))
-                                      ).' at '.date("h:i A",strtotime($row->end_time)).'
+                                          : date("d-M-Y", strtotime($row->end_time))
+                                      ).' at '.date("h:i A", strtotime($row->end_time)).'
                                   </small>';
                       } else {
-                          $route = ($row->is_live_streaming_required == 'y') 
+                          $route = ($row->is_slot_specific_schedule == 'y') 
                                       ? route('exam_setup.schedule_exam_slot') 
                                       : route('exam_setup.schedule_exam');
 
-                          $class = ($row->is_live_streaming_required == 'y') 
+                          $class = ($row->is_slot_specific_schedule == 'y') 
                                       ? 'form-open-slot' 
                                       : 'form-open';
 
@@ -309,6 +315,7 @@ class ExamSetupController extends Controller
 
                   return $btn;
               })
+
 
               ->addColumn('assign_teacher', function($row){
 
@@ -2140,8 +2147,8 @@ class ExamSetupController extends Controller
   {
       if($request->post()) {
           $startTime = Carbon::parse($request->start_time);
-           // 'max_instruction_page_time' => $request->max_instruction_page_time,
-           //        'max_answer_sheet_upload_time' => $request->max_answer_sheet_upload_time,
+            //'max_instruction_page_time' => $request->max_instruction_page_time,
+             //      'max_answer_sheet_upload_time' => $request->max_answer_sheet_upload_time,
 
             $exam_info = DB::table('adm_tran_examination as e')
 
@@ -2157,7 +2164,7 @@ class ExamSetupController extends Controller
           $validator = Validator::make($request->all(), [
               'start_time' => 'required|date',
           ]);
-
+/*
           $validator->after(function ($validator) use ($startTime, $endTime, $examinationId, $clientId) {
               $assignedTeachers = DB::table('adm_tran_assign_exam_teacher')
                   ->where('examination_id', $examinationId)
@@ -2183,7 +2190,7 @@ class ExamSetupController extends Controller
                   $validator->errors()->add('start_time', 'Available exam slots (' . $availableCount . ') are fewer than the number of assigned teachers (' . $assignedTeachers . ').');
               }
           });
-
+*/
           if ($validator->fails()) {
               return response()->json(['errors' => $validator->errors()]);
           }
@@ -3273,6 +3280,10 @@ class ExamSetupController extends Controller
 
   	if($request->ajax()) {
 
+
+      if($request->input('course_id'))
+      {
+
       $questions = new ExaminationModel;
 
       $questions = $questions->leftJoin('adm_mst_examination_configuration_details as ecd','ecd.examination_configuration_id','adm_tran_examination.exam_configuration_id');
@@ -3345,6 +3356,67 @@ class ExamSetupController extends Controller
 
       $programs = $questions->selectRaw("u.id as user_id,concat(u.fname,' ',if(u.mname,u.mname,' '),' ',u.lname) as name,u.email,u.mobile")->get();
 
+
+      }
+      else
+      {
+        $questions = DB::table('adm_tran_program_student as tps');        
+        
+        $questions = $questions->join('users as u','u.id','tps.user_id');
+        $questions = $questions->leftJoin('adm_tran_assign_exam_student as aes',function($join) use($examination_id){
+          $join->on('aes.student_id','u.id')
+          ->where('aes.examination_id',$examination_id);
+        });
+       
+
+        $questions = $questions->where('u.client_id',Auth::User()->client_id);
+
+        if($request->input('term_id'))
+        {
+          $questions = $questions->where('tps.term_id',$request->input('term_id'));
+        }
+
+        if($request->input('program_id'))
+        {
+          $questions = $questions->where('tps.program_id',$request->input('program_id'));
+        }
+        
+        if($request->input('university_program_id'))
+        {
+          $questions = $questions->where('tps.university_program_id',$request->input('university_program_id'));
+        }
+
+        
+        if($request->input('section_id'))
+        {
+          $questions = $questions->where('tps.section_id',$request->input('section_id'));
+        }
+
+
+
+            if($request->input('section_id2'))
+            {
+                $questions =  $questions->where('tps.section_id_2',$request->input('section_id2'));
+            }
+            if($request->input('section_id3'))
+            {
+                $questions =  $questions->where('tps.section_id_3',$request->input('section_id3'));
+            }
+
+
+
+
+        $questions = $questions->whereNull('aes.student_id');
+        $questions = $questions->groupBy('u.id');
+
+
+
+        $questions = $questions->where('u.user_type','s');
+
+
+
+        $programs = $questions->selectRaw("u.id as user_id,concat(u.fname,' ',if(u.mname,u.mname,' '),' ',u.lname) as name,u.email,u.mobile")->get();
+      }
 
       
 
@@ -5523,7 +5595,7 @@ class ExamSetupController extends Controller
 		$this->data['is_new'] = AssignExamTeacherStudentModel::where('examination_id',$primary_info->examination_id)->count() ? 'assing' : 'new';
 
 
-    $this->data['teacher_info'] = User::where('id',$this->data['primary_info']->teacher_id)->first();
+
 
 
 

@@ -135,7 +135,7 @@
               </div>
             </div>
 
-            <!-- <div class="col-md-4">
+             <div class="col-md-4">
               <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Degree_Type') }} </label>
               <div class="form-group mb-3">
                 <select id="degree_type_id" name="degree_type_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Degree_Type') }}" >
@@ -145,7 +145,7 @@
                   @endforeach
                 </select>
               </div>
-            </div> -->
+            </div>
         
             <div class="col-md-4">
               <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Program') }} </label>

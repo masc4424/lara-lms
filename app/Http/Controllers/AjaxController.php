@@ -1503,6 +1503,25 @@ class AjaxController extends Controller
         return $course_users;
     }
 
+    public function getErpTeacherBySections(Request $request)
+    {
+        $course_id =$request->input('course_id');
+        $section_id =$request->input('section_id');
+        $course_users = DB::table('adm_trn_course_user as cu')
+                          ->join('courses as c','c.id','cu.course_id')
+                          ->join('adm_mst_courses as mc','mc.mst_courses_id','c.mst_courses_id')
+                          ->join('adm_mst_section as s','s.section_id','cu.section_id')
+                          ->join('users','users.id','cu.user_id')
+                          ->where('cu.client_id',Auth::user()->client_id)
+                          ->where('mc.erp_id',$course_id);
+        if($section_id)
+        {
+          $course_users = $course_users->whereIn('s.erp_id',$section_id);
+        }
+        $course_users = $course_users->groupBy('users.id')->pluck('users.full_name','users.email')->all();
+        return $course_users;
+    }
+
     public function getCourseByProgramTerm(Request $request)
     {
 
@@ -2127,9 +2146,9 @@ class AjaxController extends Controller
         $schedule_id = isset($request['id']) ? $request['id'] : $request['examination_schedule'];
         $schedule_details = DB::table('adm_tran_examination_schedule_details as esd')
                               ->join('adm_tran_examination_schedule as es','es.examination_schedule_id','esd.examination_schedule_id')
-                              ->join('courses as c','c.id','esd.courses_id')
+                              ->join('adm_mst_courses as mc','mc.mst_courses_id','esd.mst_courses_id')
                               ->where('esd.examination_schedule_id',$schedule_id);
-        $schedule_details = $schedule_details->pluck('c.title as course_name','esd.examination_schedule_details_id')->all();
+        $schedule_details = $schedule_details->pluck('mc.course_name as course_name','esd.examination_schedule_details_id')->all();
         return response()->json($schedule_details);
     }
 
@@ -2210,7 +2229,7 @@ class AjaxController extends Controller
         $term_id = $request->input('term_id');
         $department_id = $request->input('department_id');
         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
-        $programs = UniversityProgramModel::Join('adm_tran_academic_struct1 as as','as.academic_struct_id','adm_mst_university_program.academic_struct_id')
+        $programs = UniversityProgramModel::Join('adm_tran_academic_struct as as','as.academic_struct_id','adm_mst_university_program.academic_struct_id')
         ->join('adm_mst_university_program_course as upc', 'upc.university_program_id', 'adm_mst_university_program.university_program_id')
         ->join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id')        
         ->where('adm_mst_university_program.client_id', '=' , Auth::User()->client_id);
@@ -2452,7 +2471,11 @@ class AjaxController extends Controller
         $scheduleId = $request->examination_schedule_details_id;
 
         $courses = ExamScheduleDetailsModel::where('examination_schedule_details_id', $scheduleId)
-            ->join('courses', 'courses.id', '=', 'adm_tran_examination_schedule_details.courses_id')
+            ->join('adm_tran_examination_schedule as es','es.examination_schedule_id','adm_tran_examination_schedule_details.examination_schedule_id') 
+            ->join('courses',function($join){
+             $join->on('adm_tran_examination_schedule_details.mst_courses_id', 'courses.mst_courses_id')
+             ->on('es.term_id','courses.term_id');
+            })
             ->select('courses.id', 'courses.title')
             ->get();
 
@@ -2464,8 +2487,13 @@ class AjaxController extends Controller
     {
         $scheduleId = $request->examination_schedule_id;
 
-        $courses = ExamScheduleDetailsModel::where('examination_schedule_id', $scheduleId)
-            ->join('courses', 'courses.id', '=', 'adm_tran_examination_schedule_details.courses_id')
+        // $courses = ExamScheduleDetailsModel::where('examination_schedule_id', $scheduleId)
+         $courses = ExamScheduleDetailsModel::where('adm_tran_examination_schedule_details.examination_schedule_id', $scheduleId)
+            ->join('adm_tran_examination_schedule as es','es.examination_schedule_id','adm_tran_examination_schedule_details.examination_schedule_id') 
+            ->join('courses', function($join){
+             $join->on('courses.mst_courses_id','adm_tran_examination_schedule_details.mst_courses_id')
+             ->on('es.term_id','courses.term_id');
+            })
             ->pluck('courses.title', 'adm_tran_examination_schedule_details.examination_schedule_details_id');
 
         return response()->json($courses);

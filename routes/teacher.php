@@ -114,6 +114,8 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
                 Route::any('undo-content','CourseContentController@undo_content')->name('teacher.course.undo_content');
 				Route::post('/change-content-status','CourseContentController@change_content_status')->name('teacher.course.content_change_status');
 				Route::post('/change-structure-status','CourseContentController@change_structure_status')->name('teacher.course.structure_change_status');
+				Route::post('/course/save-scorm-progress', 'CourseContentController@saveScormProgress')->name('teacher.course.save-scorm-progress');
+             	Route::post('/course/get-scorm-progress', 'CourseContentController@getScormProgress')->name('teacher.course.get-scorm-progress'); 
 		});
 
 		// Route::prefix('students')->group(function (){
@@ -522,6 +524,22 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 			Route::any('/view_response/{id}/{cid}/{sid}','SurveyController@view_response')->name('teacher.survey.survey_view_response');
 			Route::any('/preview/{id}/{cid}/{sid}','SurveyController@preview')->name('teacher.survey.survey_preview');
 						
+	});
+
+
+	Route::prefix('answer_sheet')->group(function () {
+		Route::any('/answer-sheet_login/{exam_id}', 'AnswerSheetUploadTeacherController@answersheet_login')->name('teacher.answer_sheet.login');
+		Route::any('/answersheet_view_teacher/{assign_exam_student_id}','AnswerSheetUploadTeacherController@answersheet_view')->name('teacher.answer_sheet.answersheet_view');
+		Route::any('/getResultViewRow_new', 'AnswerSheetUploadTeacherController@getResultViewRow')->name('teacher.answer_sheet.answersheetGetResultViewRow');
+		Route::post('/answer_sheet_timer_save/{assign_exam_student_id}', 'AnswerSheetUploadTeacherController@answerSheetTimerSave')->name('teacher.answer_sheet.answerSheetTimerSave');
+
+
+		Route::any('/answer_sheet_final_view/{assign_exam_student_id}','AnswerSheetUploadTeacherController@answersheet_final_view')->name('teacher.answer_sheet.answersheet_final_view');
+
+		Route::any('/answer_sheet_final_submit','AnswerSheetUploadTeacherController@answersheet_final_submit')->name('teacher.answer_sheet.answersheet_final_submit');
+
+		Route::any('/process-image-To-pdf_','AnswerSheetUploadTeacherController@process_image_to_pdf')->name('teacher.answer_sheet.process_image_to_pdf');
+
 	});
 
 	/* Bulk import */

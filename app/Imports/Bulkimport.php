@@ -127,7 +127,10 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
             'c10' => trim($row['semester']),
             'c11' => trim($row['section']),
             'c12'=> trim($row['identification_number']),
-            'c13'=> trim($row['erp_id']),
+            'c13'=> trim($row['account']),
+            'c14'=> trim($row['erp_id']),
+            'c15'=> trim($row['custom_value_1']),
+            'c16'=> trim($row['custom_value_2'])
             //'rand_upload_lock'=> rand()
             // Add more columns as needed
             ]);
