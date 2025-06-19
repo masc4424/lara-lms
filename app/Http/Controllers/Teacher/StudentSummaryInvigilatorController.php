@@ -48,6 +48,7 @@ class StudentSummaryInvigilatorController extends Controller
             'u.email',
             'aes.assign_exam_student_id',
             'aes.is_answer_sheet_upload',
+            'aes.all_question_one_file_upload',
             'aes.is_apply_for_reupload_answersheet',
             'e.result_process_status',
             'aes.is_excalate',
@@ -141,7 +142,7 @@ class StudentSummaryInvigilatorController extends Controller
                     */
                     
                     $btn .= '<a class="dropdown-item ps-2" href="'.route('teacher.answer_sheet.answersheet_view', $row->assign_exam_student_id).'">Answer Sheet Upload</a>';
-                    if ($row->is_answer_sheet_upload == 'y') {
+                    if ($row->is_answer_sheet_upload == 'y' && $row->all_question_one_file_upload != NULL) {
                       $btn .= '<a class="dropdown-item ps-2" href="'.route('teacher.answer_sheet.answersheet_paper', $row->assign_exam_student_id).'" target="_blank">View Answer Sheet</a>';
                     }
 
