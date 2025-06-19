@@ -172,9 +172,13 @@
               <small class="text-muted">on {{ \Carbon\Carbon::parse($slot->exam_end_at)->format('d-M-Y') }}</small>
             </div>
 
-            <div class="me-2">
-              <i class="fas fa-video"></i>
-            </div>
+            @foreach($slots as $row)
+                <a href="" target="_blank" class="btn d-flex align-items-center text-decoration-none create-zoom-meeting" data-invigilator-id="{{ $row->exam_slot_invigilator_id }}">
+                    <div class="me-4">
+                        <i class="fas fa-video fs-4 text-primary"></i>
+                    </div>
+                </a>
+            @endforeach
           </div>
 
         </button>
@@ -189,7 +193,8 @@
                 <thead>
                   <tr>
                     <th>{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Name') }}</th>
-                    <th>{{ __('adminstaticword.Schedule') }}</th>
+                  
+                    <th class="text-center">{{ __('adminstaticword.Student') }} Count</th>
                     <th>{{ __('adminstaticword.Status') }}</th>
                     <th>{{ __('adminstaticword.Duration') }}</th>
                     <th>{{ __('adminstaticword.Marks') }}</th>
@@ -209,66 +214,168 @@
 
 @section('scripts')
 <script>
-var page = "{{__('adminstaticword.Examination')}}",
-    ajaxUrl = "{{route('teacher.examination.index.live.exam')}}",
-    ajaxUpdateStatusUrl = "";
+  var page = "{{__('adminstaticword.Examination')}}",
+      ajaxUrl = "{{route('teacher.examination.index.live.exam')}}",
+      ajaxUpdateStatusUrl = "";
 </script>
 <script src='{{asset(theme."assets/page/teacher/examination_live_exam.js?v=".time())}}'></script>
 <script>
+  var getExamMeetingDetails = "{{route('myexams.meet.invigilator.get')}}";
+      zoomPage = "{{route('teacher.myclass.showMeeting')}}",
+      clearZoomSession = "{{route('myexams.clearsession')}}",
+      createZoomMeetingUrl = "{{route('teacher.create.zoom.meeting')}}",
+      checkZoomMeetingUrl = "{{route('teacher.check.zoom.meeting')}}";
 
-  var zoomPage = "{{ route('teacher.myclass.showMeeting') }}";
-  var zoomfstJoin = "{{ route('teacher.proctoring.exam', ':examination_id') }}";
-  var clearZoomSession = "{{ route('teacher.myclass.zoom.session') }}";
+  $(document).ready(function() {
+      // Handle create/join zoom meeting click
+      $(document).on('click', '.create-zoom-meeting', function(e) {
+          e.preventDefault();
+          
+          var invigilatorId = $(this).data('invigilator-id');
+          var button = $(this);
+          var originalContent = button.html();
+          
+          // Show loading state
+          button.prop('disabled', true);
+          button.html('<div class="me-4"><i class="fas fa-spinner fa-spin fs-4 text-primary"></i></div><span>Checking Meeting...</span>');
+          
+          // First check if meeting exists
+          checkExistingMeeting(invigilatorId, button, originalContent);
+      });
 
-  $(document).on('click', '#zoom_exam_proc', function(e) {
-      e.preventDefault(); 
-      
-      let examinationId = $(this).data('examination_id');
-      let zoomStartUrl = $(this).data('url');
-      var zoomJoinUrl = zoomfstJoin.replace(':examination_id', examinationId);
-      let $this = $(this);
-      
-      $this.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>');
-      
-      $.ajax({
-          url: zoomJoinUrl,
-          type: "GET",
-          success: function(response) {
-              console.log("Join response:", response);
-              $this.prop('disabled', false).html('<i class="fas fa-video text-primary"></i>');
-              
-              if(response.success && response.redirect) {
-                  console.log("Opening Zoom page:", zoomPage);
+      function checkExistingMeeting(invigilatorId, button, originalContent) {
+          $.ajax({
+              url: checkZoomMeetingUrl,
+              type: 'GET',
+              data: {
+                  exam_slot_invigilator_id: invigilatorId
+              },
+              success: function(response) {
+                  if (response.success && response.meeting_exists) {
+                      // Meeting exists, store details and proceed
+                      storeMeetingDetailsAndJoin(response.meeting_details, button, originalContent);
+                  } else {
+                      // Meeting doesn't exist, create new one
+                      createNewZoomMeeting(invigilatorId, button, originalContent);
+                  }
+              },
+              error: function(xhr, status, error) {
+                  // If check fails, try to create new meeting
+                  createNewZoomMeeting(invigilatorId, button, originalContent);
+              }
+          });
+      }
+
+      function createNewZoomMeeting(invigilatorId, button, originalContent) {
+          button.html('<div class="me-4"><i class="fas fa-spinner fa-spin fs-4 text-primary"></i></div><span>Creating Meeting...</span>');
+          
+          $.ajax({
+              url: createZoomMeetingUrl,
+              type: 'POST',
+              data: {
+                  exam_slot_invigilator_id: invigilatorId,
+                  _token: $('meta[name="csrf-token"]').attr('content')
+              },
+              success: function(response) {
+                  if (response.success) {
+                      storeMeetingDetailsAndJoin(response, button, originalContent);
+                  } else {
+                      showErrorMessage(response.message || 'Failed to create meeting');
+                      resetButton(button, originalContent);
+                  }
+              },
+              error: function(xhr, status, error) {
+                  var errorMessage = 'An error occurred while creating the meeting.';
+                  if (xhr.responseJSON && xhr.responseJSON.message) {
+                      errorMessage = xhr.responseJSON.message;
+                  } else if (xhr.responseJSON && xhr.responseJSON.errors) {
+                      errorMessage = Object.values(xhr.responseJSON.errors).join(', ');
+                  }
+                  showErrorMessage(errorMessage);
+                  resetButton(button, originalContent);
+              }
+          });
+      }
+
+      function storeMeetingDetailsAndJoin(meetingDetails, button, originalContent) {
+          // Get the invigilator ID from the button's data attribute
+          var invigilatorId = button.data('invigilator-id');
+          
+          // Store meeting details in session
+          $.ajax({
+              url: getExamMeetingDetails,
+              type: "POST",
+              data: { 
+                  exam_slot_invigilator_id: invigilatorId,
+                  meeting_details: meetingDetails,
+                  _token: $('meta[name="csrf-token"]').attr('content')
+              },
+              success: function(response) {
+                  console.log("Meeting details stored in session");
+                  
+                  // Open zoom meeting
                   window.open(zoomPage, "_blank");
                   
+                  // Clear session after 2 minutes
                   setTimeout(function() {
                       $.ajax({
                           url: clearZoomSession,
                           type: "GET",
                           success: function() {
                               console.log("Zoom session cleared");
-                          },
-                          error: function() {
-                              console.log("Error clearing zoom session");
+                              resetButton(button, originalContent);
                           }
                       });
                   }, 2 * 60 * 1000);
-              } else {
-                  alert(response.message || "Failed to join meeting");
+                  
+                  showSuccessMessage('Meeting ready! Opening Zoom...');
+              },
+              error: function(error) {
+                  console.log("Error storing meeting details:", error.responseJSON);
+                  showErrorMessage('Failed to prepare meeting session');
+                  resetButton(button, originalContent);
               }
-          },
-          error: function(xhr, status, error) {
-              console.log("AJAX Error Details:", xhr);
-              $this.prop('disabled', false).html('<i class="fas fa-video text-primary"></i>');
-              
-              let errorMessage = "Failed to join meeting";
-              if(xhr.responseJSON && xhr.responseJSON.message) {
-                  errorMessage = xhr.responseJSON.message;
-              }
-              alert(errorMessage);
-          }
-      });
-  });
+          });
+      }
 
+      function resetButton(button, originalContent) {
+          button.prop('disabled', false);
+          button.html(originalContent);
+          button.removeClass('btn-success').addClass('text-decoration-none');
+      }
+
+      function showSuccessMessage(message) {
+          // Use your existing notification system or create alerts
+          if (typeof toastr !== 'undefined') {
+              toastr.success(message);
+          } else {
+              var html = '<div class="alert alert-success alert-dismissible fade show" role="alert">';
+              html += '<strong>Success!</strong> ' + message;
+              html += '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>';
+              html += '</div>';
+              
+              $('.content-wrapper').prepend(html);
+              setTimeout(function() {
+                  $('.alert-success').fadeOut();
+              }, 5000);
+          }
+      }
+
+      function showErrorMessage(message) {
+          if (typeof toastr !== 'undefined') {
+              toastr.error(message);
+          } else {
+              var html = '<div class="alert alert-danger alert-dismissible fade show" role="alert">';
+              html += '<strong>Error!</strong> ' + message;
+              html += '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>';
+              html += '</div>';
+              
+              $('.content-wrapper').prepend(html);
+              setTimeout(function() {
+                  $('.alert-danger').fadeOut();
+              }, 5000);
+          }
+      }
+  });
 </script>
 @endsection

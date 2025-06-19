@@ -42,108 +42,103 @@ class AdminLiveExamController extends Controller
     public function indexLiveExam(Request $request)
     {
         $rawSlots = DB::select("
-            SELECT 
-            es.exam_slot_id,
-            es.name AS slot_name,
-            es.instruction_page_duration,
-            es.ans_sheet_upload_duration,
-            es.exam_start_at,
-            es.exam_end_at,
-            esi.exam_slot_invigilator_id,
-            esi.user_id AS invigilator_user_id,
-            u.full_name AS invigilator_full_name,
-            u.fname AS invigilator_first_name,
-            u.lname AS invigilator_last_name,
-            COUNT(esis.assign_exam_student_id) AS total_students
-            FROM 
-                adm_tran_exam_slot AS es
-            JOIN 
-                adm_tran_exam_slot_invigilator AS esi 
-                ON esi.exam_slot_id = es.exam_slot_id 
-                AND esi.is_active = 'y'
-                
-            JOIN 
-                users AS u 
-                ON u.id = esi.user_id 
-            JOIN 
-                adm_tran_exam_slot_invigilator_student AS esis 
-                ON esis.exam_slot_invigilator_id = esi.exam_slot_invigilator_id 
-                AND esis.is_active = 'y'
-            WHERE 
-                es.is_active = 'y'
-                AND esi.user_id = ? 
-                
-            GROUP BY 
-                esi.exam_slot_invigilator_id
-        ",
-                [Auth::user()->id]);
+          SELECT 
+          es.exam_slot_id,
+          es.name AS slot_name,
+          es.instruction_page_duration,
+          es.ans_sheet_upload_duration,
+          es.exam_start_at,
+          es.exam_end_at,
+          esi.exam_slot_invigilator_id,
+          esi.user_id AS invigilator_user_id,
+          u.full_name AS invigilator_full_name,
+          u.fname AS invigilator_first_name,
+          u.lname AS invigilator_last_name,
+          COUNT(esis.assign_exam_student_id) AS total_students
+          FROM 
+              adm_tran_exam_slot AS es
+          JOIN 
+              adm_tran_exam_slot_invigilator AS esi 
+              ON esi.exam_slot_id = es.exam_slot_id 
+              AND esi.is_active = 'y'
+              
+          JOIN 
+              users AS u 
+              ON u.id = esi.user_id 
+          JOIN 
+              adm_tran_exam_slot_invigilator_student AS esis 
+              ON esis.exam_slot_invigilator_id = esi.exam_slot_invigilator_id 
+              AND esis.is_active = 'y'
+          WHERE 
+              es.is_active = 'y'
+             
+              
+          GROUP BY 
+              esi.exam_slot_invigilator_id
+      ",
+              );
 
-        $slots = collect($rawSlots);
-        // dd($slots);
-        if ($request->ajax()) {
+      $slots = collect($rawSlots);
+      // dd($slots);
+      if ($request->ajax()) {
         $slotId = $request->slot_id;
 
         $rawExaminations = DB::select("
+          SELECT
+              ec.examination_configuration_id,
+              adm_tran_examination.examination_id,
+              adm_tran_examination.name,
+              adm_tran_examination.exam_slot_id,
+              elps.start_time AS schedule,
+              CASE 
+                  WHEN t_s_status._status = 'n' THEN 'n'
+                  WHEN t_s_status._status = 'c' THEN 'c'
+                  ELSE 'p'
+              END AS is_active,
+              elps.examination_lesson_plan_schedule_id,
+              elps.end_time AS schedule_end,
+              ec.total_marks AS marks,
+              COUNT(sis.exam_slot_invigilator_student_id) AS no_of_students,
+              slot_invili.exam_slot_invigilator_id,
+              IFNULL(ec.duration, TIMESTAMPDIFF(minute, elps.start_time, elps.end_time)) AS duration,
+              IFNULL(escalation_count.count, 0) AS escalationRuploadcount
+          FROM adm_tran_examination
+          JOIN adm_mst_examination_configuration AS ec
+              ON ec.examination_configuration_id = adm_tran_examination.exam_configuration_id
+          JOIN adm_tran_exam_slot AS slot
+              ON slot.exam_slot_id = adm_tran_examination.exam_slot_id
+          JOIN adm_tran_exam_slot_invigilator AS slot_invili
+              ON slot_invili.exam_slot_id = slot.exam_slot_id
+          JOIN adm_tran_exam_slot_invigilator_student AS sis
+              ON sis.exam_slot_invigilator_id = slot_invili.exam_slot_invigilator_id
+          LEFT JOIN (
+              SELECT
+                  tc_al.examination_id,
+                  GROUP_CONCAT(DISTINCT paper_checking_status SEPARATOR ', ') AS _status
+              FROM adm_tran_assign_exam_teacher_student AS tc_al
+              GROUP BY tc_al.examination_id
+          ) AS t_s_status
+              ON t_s_status.examination_id = adm_tran_examination.examination_id
+          JOIN adm_tran_examination_lesson_plan_schedule AS elps
+              ON elps.examination_id = adm_tran_examination.examination_id
+          LEFT JOIN (
+              SELECT 
+                  examination_id,
+                  SUM(
+                      CASE 
+                          WHEN is_excalate = 'y' OR is_apply_for_reupload_answersheet = 'y' 
+                          THEN 1 ELSE 0 
+                      END
+                  ) AS count
+              FROM adm_tran_assign_exam_student 
+              GROUP BY examination_id
+          ) AS escalation_count
+              ON escalation_count.examination_id = adm_tran_examination.examination_id
+          WHERE adm_tran_examination.exam_type = 'e'
+            AND adm_tran_examination.exam_slot_id = ?
+          GROUP BY adm_tran_examination.examination_id, slot_invili.exam_slot_invigilator_id
+      ", [$slotId]);
 
-            SELECT
-            ec.examination_configuration_id,
-            adm_tran_examination.examination_id,
-            `adm_tran_examination`.`name`,
-            adm_tran_examination.exam_slot_id,
-            elps.start_time AS schedule,
-            CASE 
-            when t_s_status._status='n' THEN 'n'
-            when t_s_status._status='c' THEN 'c'
-            ELSE 'p' END AS is_active,
-            elps.examination_lesson_plan_schedule_id,
-            elps.end_time AS schedule_end,
-            ec.total_marks AS marks,
-            IFNULL(ec.duration,TIMESTAMPDIFF(minute, elps.start_time, elps.end_time)) as duration,
-
-            IFNULL(escalation_count.count, 0) as escalationRuploadcount
-            FROM
-                `adm_tran_examination`
-            JOIN adm_mst_examination_configuration AS ec
-            ON
-                ec.examination_configuration_id = adm_tran_examination.exam_configuration_id
-
-            JOIN(SELECT
-                    tc_al.examination_id,
-                    GROUP_CONCAT(
-                        DISTINCT `paper_checking_status` SEPARATOR ', '
-                    ) AS _status
-            FROM
-                `adm_tran_assign_exam_teacher_student` AS tc_al
-            GROUP BY
-                tc_al.examination_id
-                ) AS t_s_status
-            ON
-                t_s_status.examination_id = adm_tran_examination.examination_id
-
-            JOIN adm_tran_examination_lesson_plan_schedule AS elps
-                    ON (
-                        elps.examination_id = adm_tran_examination.examination_id
-                    )
-
-                LEFT JOIN (
-                SELECT 
-                    examination_id,
-                    SUM(CASE WHEN is_excalate = 'y' OR is_apply_for_reupload_answersheet = 'y' THEN 1 ELSE 0 END) as count
-                FROM 
-                    adm_tran_assign_exam_student 
-                GROUP BY 
-                    examination_id
-            ) AS escalation_count
-                ON escalation_count.examination_id = adm_tran_examination.examination_id
-
-
-            WHERE adm_tran_examination.exam_type = 'e'
-                AND adm_tran_examination.exam_slot_id = ? 
-            group by adm_tran_examination.examination_id
-            
-                    
-            ", [$slotId]);
-        
         $examinations = collect($rawExaminations);
         
 
@@ -193,7 +188,9 @@ class AdminLiveExamController extends Controller
             
             $isExamActive = $currentTime->between($startTime, $endTime);
             if (permissionCheck(['teacher_examinaton_list_checknow_button','All Permission'])) {
-                    $btn .= '<a href="'.route('teacher.checkIndividualPaper.live',['e',$row->examination_id,$row->examination_lesson_plan_schedule_id]).'" class="avatar-initial bg-label-primary rounded right-button">
+                    $btn .= '<a href="'.route('checkIndividualPaper.live',[ 'exam_type' => 'e',
+                          'id' => $row->examination_id,
+                          'slot_invigilator_id' => $row->exam_slot_invigilator_id]).'" class="avatar-initial bg-label-primary rounded right-button p-2">
                         <i class="ti ti-arrow-narrow-right ti-md"></i>
                     </a>';
                     
@@ -388,165 +385,12 @@ class AdminLiveExamController extends Controller
       $this->data['result_details'] =  DB::table('adm_tran_assign_exam_teacher_student as aets')->where('aets.examination_id',$id)
                             ->selectRaw('SUM(IF(aets.paper_checking_status = "c", 1, 0)) as total_student_result_publish')
                             ->first();
-      return view(view_teacher.'.examination.student_exam_live',$this->data);
+      return view(view_teacher.'.live_exam_admin.student_exam_live',$this->data);
     }  
 
   }
 
-  public function studentSummary1(Request $request,$id)
-  {
 
-
-
-    if ($request->ajax()) {
-     
-      try
-      {
-        sleep(1);
-      
-
-    $examinations = DB::select("
-
-          SELECT
-        tc_al.assign_exam_teacher_student_id
-        ,CONCAT(u.fname,' ',if(u.mname,CONCAT(u.mname,' '),''),u.lname) as name
-          ,u.email
-          ,tc_al.paper_checking_status as is_active
-          ,'-' as ranking
-          ,'-' as marks
-          ,aes.end_at
-          
-      FROM
-          adm_tran_assign_exam_teacher_student AS tc_al
-          JOIN adm_tran_assign_exam_student as aes on aes.assign_exam_student_id = tc_al.assign_exam_student_id
-          INNER JOIN adm_tran_examination_lesson_plan_schedule as elps on (elps.examination_id = aes.examination_id or elps.course_structure_content_session_id = aes.course_structure_content_session_id or  elps.routine_lesson_plan_session_id = aes.routine_lesson_plan_session_id
-          or elps.course_survey_header_id = aes.course_survey_header_id)  
-
-          JOIN users as u on u.id = aes.student_id
-      JOIN(
-          SELECT
-              ec.examination_configuration_id,
-              adm_tran_examination.examination_id,
-              `adm_tran_examination`.`name`,
-              elps.start_time AS SCHEDULE,
-              SUM(ec.total_marks) AS marks,
-              SUM(ec.duration) AS duration
-          FROM
-              `adm_tran_examination`
-          JOIN adm_mst_examination_configuration AS ec
-          ON
-              ec.examination_configuration_id = adm_tran_examination.exam_configuration_id
-          JOIN adm_mst_examination_configuration_details AS ecd
-          ON
-              ecd.examination_configuration_id = ec.examination_configuration_id
-          JOIN adm_tran_assign_exam_teacher AS et
-          ON
-              et.examination_id = adm_tran_examination.examination_id AND et.teacher_id = ".Auth::User()->id." 
-          GROUP BY
-              adm_tran_examination.examination_id
-          HAVING
-              adm_tran_examination.examination_id = ".$id." 
-      ) AS t_s_status
-      ON
-          t_s_status.examination_id = tc_al.examination_id
-      WHERE
-          tc_al.examination_id = ".$id." ;"
-   
-
-            
-    );
-
-
-
-    //dd($examinations);
-
-    return DataTables::of($examinations)
-      ->addIndexColumn()
-
- 
-
-      ->addColumn('action', function($row){
-        if($row->is_active == 'n')
-        {
-
-          if($row->end_at)
-          {
-
-            $btn = ' <a href="'.route("teacher.assessment",$row->assign_exam_teacher_student_id).'">
-
-            <button type="button" class="btn rounded-pill btn-warning waves-effect waves-light">Check Paper</button>
-
-            </a>';
-
-
-          }
-          else
-          {
-            $btn = '<span class="badge  bg-label-danger">Not submitted</span>';
-
-          }
-
-         
-        }
-        elseif($row->is_active == 'p')
-        {
-
-
-          $btn = ' <a href="'.route("teacher.assessment",$row->assign_exam_teacher_student_id).'">
-
-          <button type="button" class="btn rounded-pill btn-primary  waves-effect waves-light">Check Now</button>
-
-          </a>';
-
-
-        }
-        else
-        {
-
-          $btn = ' <a href="'.route("teacher.assessment",$row->assign_exam_teacher_student_id).'">
-
-          <button type="button" class="btn rounded-pill btn-info waves-effect waves-light">View Result</button>
-
-          </a>';
-        }
-          
-          return $btn;
-      })
-       ->rawColumns(['action'])
-      ->make(true);
-    }
-    catch(Exception $e)
-    {
-      return null;
-    }
-    } 
-    else 
-    {
-      /*
-      if(!(Gate::check('All Permission') || Gate::check('course.program.index')))
-      {
-        return redirect()->back()->withErrors(trans('flash.NoPermission'));
-      }
-      */
-
-      //$this->data['alloted_papers']=User::getAllotedPapers(Auth::User()->id);
-
-      //$this->data['complete_papers']=User::getCompletePapers(Auth::User()->id);
-
-      //$this->data['not_complete_papers']=User::getNotCompletePapers(Auth::User()->id);
-
-
-      //$this->data['course_list'] = Course::getTeacherAssignCourse(Auth::User()->id);
-
-      //$this->data['examination_list'] = ExaminationModel::getUserExamination(Auth::User()->id);
-
-      $this->data['courses'] = Course::all();
-      $this->data['id'] = $id;
-      return view(view_teacher.'.examination.student_exam',$this->data);
-      //return view(view_admin.'.course_program.index', $this->data);
-    }  
-
-  }
 
   public function studentSummary_from_mytask(Request $request,$id)
   {
@@ -695,8 +539,7 @@ class AdminLiveExamController extends Controller
       $this->data['courses'] = Course::all();
       $this->data['id'] = $id;
       $this->data['mytask_url'] = route('teacher.mytask.index');
-      return view(view_teacher.'.examination.student_exam_from_mytask_live',$this->data);
-      //return view(view_admin.'.course_program.index', $this->data);
+      return view(theme_admin.'.live_exam_admin.student_exam_from_mytask_live',$this->data);
     }  
 
   }

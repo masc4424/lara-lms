@@ -2309,6 +2309,21 @@ Route::prefix('answer_sheet')->group(function () {
 
 });
 Route::any('/live-exam-view','AdminLiveExamController@indexLiveExam')->name('examination.index.live.exam');
+Route::get('check-individual-paper-live/{exam_type}/{id}/{slot_invigilator_id}','StudentSummaryInvigilatorAdminController@checkIndividualPaper')->name('checkIndividualPaper.live');
+Route::any('update-escalation-status-live','StudentSummaryInvigilatorAdminController@updateEscalationStatus')->name('update_escalation_status.live');
+Route::get('check-bulk-papers-live/{exam_type}/{id}','StudentSummaryInvigilatorAdminController@checkBulkPapers')->name('checkBulkPapers.live');
+Route::get('check-edit-bulk-papers-live/{exam_type}/{id}','StudentSummaryInvigilatorAdminController@checkEditBulkPapers')->name('checkEditBulkPapers.live');
+Route::post('save-bulk-papers-live/{exam_type}/{id}','StudentSummaryInvigilatorAdminController@saveBulkPapers')->name('saveBulkPapers.live');
+Route::post('/photo-verification-status-live', 'StudentSummaryInvigilatorAdminController@change_photo_verification_status')->name('change_photo_verification_status.live');
+Route::post('/live-streaming-status-live', 'StudentSummaryInvigilatorAdminController@change_live_streaming_status')->name('change_live_streaming_status.live');
+Route::any('/reupload_answersheet_approve_live/{assign_exam_student_id}','StudentSummaryInvigilatorAdminController@change_status')->name('admin_answer_sheet.reupload_answersheet_approve.live');
+Route::get('/student_summary_live/{id}','AdminLiveExamController@studentSummary')->name('examination.student_summary.live');
+Route::get('/student_summary_from_mytask_live/{id}','AdminLiveExamController@studentSummary_from_mytask')->name('examination.student_summary_from_mytask.live');
+Route::get('/confirm-paper-checked-live/{id}','AdminLiveExamController@confirm_paper_checked')->name('examination.confirm_paper_checked.live');
+Route::post('/result-process-live/{id}/{elp_schedule_id?}','AdminLiveExamController@result_process')->name('examination.result_process.live');
+
+
+
 
 Route::prefix('live-exam')->group(function (){
     Route::any('/today', 'LiveExamController@today')->name('live_exam.today');
