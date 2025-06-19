@@ -121,7 +121,7 @@
                   <option value="completed">{{ __('adminstaticword.Completed') }}</option>
                   <option value="upcoming">{{ __('adminstaticword.Upcoming') }}</option>
                   <option value="expired">{{ __('adminstaticword.Expired') }}</option>
-                  <option value="yet_to_start">{{ __('adminstaticword.Yettostart') }}</option>
+                 {{-- <option value="yet_to_start">{{ __('adminstaticword.Yettostart') }}</option> --}}
                 </select>
               </div>
             </div>

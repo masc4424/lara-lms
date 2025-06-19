@@ -57,6 +57,16 @@ $(function () {
       }
   });
 
+  $(document).on('click', '#search', function() {
+
+    config1.data = {
+      account_id : $('#account').val(),
+     // role_id : $('#role').val(),
+      datatable:true
+    };
+    loadDT(dt_ajax_table1, config1);
+  });
+
   // Change Status
   $(document).on('click', '.change-status', function() {
     var id = $(this).data('id');
