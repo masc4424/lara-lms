@@ -179,6 +179,7 @@ class OnlineExaminationController extends Controller
     $general_instruction = $exam_info->instruction;
     $assign_exam_student_id = $exam_info->assign_exam_student_id;
     $instruct_page_remaining_seconds = AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)->first()->instruct_page_remaining_seconds;
+    $exam_start_time = $exam_info->start_time;
     if(!is_null($instruct_page_remaining_seconds)) {
       $max_instruction_page_time = $instruct_page_remaining_seconds;
     } else {
@@ -199,9 +200,9 @@ class OnlineExaminationController extends Controller
                                     'ec.total_marks',
                                     'c.title'
                                   ]);
-      return view('front.assignment_instruction',compact('exam_session','exam_info','general_instruction','exam_config_details','exam_id','assign_exam_student_id'));
+      return view('front.assignment_instruction',compact('exam_session','exam_info','general_instruction','exam_config_details','exam_id','assign_exam_student_id', 'exam_start_time'));
     } else {
-      return view('front.exam_instruction',compact('exam_session','exam_info','general_instruction','exam_id','assign_exam_student_id','ins_duration'));
+      return view('front.exam_instruction',compact('exam_session','exam_info','general_instruction','exam_id','assign_exam_student_id','ins_duration', 'exam_start_time'));
     }
   }
 

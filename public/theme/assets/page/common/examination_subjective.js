@@ -1600,87 +1600,304 @@ $(document).on('keydown', function(e) {
 
 console.log('Fullscreen security with copy protection initialized. Developer unlock: Ctrl+Alt+D');
 
+// $(document).ready(function() {
+//   // Auto-load Zoom meeting when page loads
+//   loadZoomMeeting();
+
+//   function loadZoomMeeting() {
+//       $.ajax({
+//           url: getExamMeetingDetails,
+//           type: "GET",
+//           data: { 
+//             examination_id: examId,
+//             assign_exam_student_id: assignExamStudentId
+//           },
+//           success: function(response) {
+//               console.log("Meeting details stored in session");
+              
+//               // Load the Zoom page inside the container div
+//               $('#zoom_exam_div').html('<iframe id="zoom_iframe" src="' + zoomPage + '" width="100%" height="50%" frameborder="0" style="min-height: 100px; opacity:0"></iframe>');
+              
+//               // Wait for the iframe to load fully
+//               $('#zoom_iframe').on('load', function() {
+//                 console.log("Iframe loaded");
+
+//                 // First, try to click buttons1 after 10 seconds
+//                 setTimeout(() => {
+//                   try {
+//                     const iframe = document.getElementById('zoom_iframe');
+//                     const iframeContentWindow = iframe.contentWindow;
+//                     const buttons1 = iframeContentWindow.document.getElementsByClassName('join-audio-by-voip__join-btn');
+//                     console.log("Buttons1 found:", buttons1.length);
+
+//                     if (buttons1.length > 0) {
+//                       buttons1[0].click();
+//                       console.log("Button1 clicked!");
+
+//                       // Now, after Button1 is clicked, wait 2 seconds and click buttons
+//                       setTimeout(() => {
+//                         try {
+//                           const buttons = iframeContentWindow.document.getElementsByClassName('send-video-container__btn');
+//                           console.log("Buttons found:", buttons.length);
+
+//                           if (buttons.length > 0) {
+//                             buttons[0].click();
+//                             console.log("Button clicked!");
+//                           } else {
+//                             console.log("Button not found inside iframe.");
+//                           }
+//                         } catch (e) {
+//                           console.error("Error accessing iframe content (buttons):", e);
+//                         }
+//                       }, 2000); // Wait 2 seconds after Button1 click
+//                     } else {
+//                       console.log("Button1 not found inside iframe.");
+//                     }
+//                   } catch (e) {
+//                     console.error("Error accessing iframe content (buttons1):", e);
+//                   }
+//                 }, 10000); // Wait 10 seconds before clicking Button1
+//               });
+
+//               // Set up automatic session clearing after 2 minutes
+//               setTimeout(function() {
+//                   $.ajax({
+//                       url: clearZoomSession,
+//                       type: "GET",
+//                       success: function() {
+//                           console.log("Zoom session cleared");
+//                       },
+//                       error: function(error) {
+//                           console.log("Error clearing zoom session:", error);
+//                       }
+//                   });
+//               }, 2 * 60 * 1000); // 2 minutes
+//           },
+//           error: function(error) {
+//               console.log("Error loading meeting details:", error.responseJSON);
+//           }
+//       });
+//   }
+
+//   // Make loadZoomMeeting available globally for retry button
+//   window.loadZoomMeeting = loadZoomMeeting;
+// });
+
 $(document).ready(function() {
-  // Auto-load Zoom meeting when page loads
-  loadZoomMeeting();
-
-  function loadZoomMeeting() {
-      $.ajax({
-          url: getExamMeetingDetails,
-          type: "GET",
-          data: { 
-            examination_id: examId,
-            assign_exam_student_id: assignExamStudentId
-          },
-          success: function(response) {
-              console.log("Meeting details stored in session");
-              
-              // Load the Zoom page inside the container div
-              $('#zoom_exam_div').html('<iframe id="zoom_iframe" src="' + zoomPage + '" width="100%" height="50%" frameborder="0" style="min-height: 100px; opacity:0"></iframe>');
-              
-              // Wait for the iframe to load fully
-              $('#zoom_iframe').on('load', function() {
-                console.log("Iframe loaded");
-
-                // First, try to click buttons1 after 10 seconds
-                setTimeout(() => {
-                  try {
-                    const iframe = document.getElementById('zoom_iframe');
-                    const iframeContentWindow = iframe.contentWindow;
-                    const buttons1 = iframeContentWindow.document.getElementsByClassName('join-audio-by-voip__join-btn');
-                    console.log("Buttons1 found:", buttons1.length);
-
-                    if (buttons1.length > 0) {
-                      buttons1[0].click();
-                      console.log("Button1 clicked!");
-
-                      // Now, after Button1 is clicked, wait 2 seconds and click buttons
-                      setTimeout(() => {
-                        try {
-                          const buttons = iframeContentWindow.document.getElementsByClassName('send-video-container__btn');
-                          console.log("Buttons found:", buttons.length);
-
-                          if (buttons.length > 0) {
-                            buttons[0].click();
-                            console.log("Button clicked!");
-                          } else {
-                            console.log("Button not found inside iframe.");
-                          }
-                        } catch (e) {
-                          console.error("Error accessing iframe content (buttons):", e);
-                        }
-                      }, 2000); // Wait 2 seconds after Button1 click
+    let isZoomVisible = false;
+    let isDragging = false;
+    let dragStartX, dragStartY, modalStartX, modalStartY;
+    let isZoomLoaded = false;
+    
+    // Initialize Bootstrap modal
+    const zoomModal = new bootstrap.Modal(document.getElementById('zoom_popup_modal'), {
+        backdrop: false,
+        keyboard: false
+    });
+    
+    // Auto-load Zoom meeting when page loads
+    loadZoomMeeting();
+    
+    // Dragging functionality
+    $('#zoom_popup_header').on('mousedown', function(e) {
+        isDragging = true;
+        const modalDialog = $('#zoom_modal_dialog');
+        
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        modalStartX = parseInt(modalDialog.css('left'), 10) || 50;
+        modalStartY = parseInt(modalDialog.css('top'), 10) || 50;
+        
+        modalDialog.addClass('opacity-75');
+        
+        $(document).on('mousemove', function(e) {
+            if (isDragging) {
+                const deltaX = e.clientX - dragStartX;
+                const deltaY = e.clientY - dragStartY;
+                
+                const newLeft = Math.max(0, modalStartX + deltaX);
+                const newTop = Math.max(0, modalStartY + deltaY);
+                
+                modalDialog.css({
+                    left: newLeft + 'px',
+                    top: newTop + 'px'
+                });
+            }
+        });
+        
+        $(document).on('mouseup', function() {
+            if (isDragging) {
+                isDragging = false;
+                modalDialog.removeClass('opacity-75');
+                $(document).off('mousemove mouseup');
+            }
+        });
+        
+        e.preventDefault();
+    });
+    
+    // Zoom enable/disable button click
+    $('#zoom_enable').click(function() {
+        if (!isZoomVisible) {
+            // Show zoom popup
+            zoomModal.show();
+            
+            // If zoom isn't loaded yet, load it now
+            if (!isZoomLoaded) {
+                loadZoomMeeting();
+            } else {
+                // Just show the existing iframe with full height
+                $('#zoom_iframe').css({
+                    'opacity': '1',
+                    'height': '100%'
+                });
+            }
+            
+            isZoomVisible = true;
+            $('#zoom_button_text').text('Hide Zoom Meeting');
+        } else {
+            // Hide zoom popup
+            hideZoomPopup();
+        }
+    });
+    
+    // Close button click
+    $('#zoom_popup_close').click(function() {
+        hideZoomPopup();
+    });
+    
+    // Handle modal hidden event
+    $('#zoom_popup_modal').on('hidden.bs.modal', function() {
+        isZoomVisible = false;
+        $('#zoom_button_text').text('Start Zoom Meeting');
+    });
+    
+    function hideZoomPopup() {
+        zoomModal.hide();
+        
+        // Hide iframe when modal is closed
+        const iframe = $('#zoom_iframe');
+        if (iframe.length > 0) {
+            iframe.css({
+                'width': '100%',
+                'height': '50%',
+                'min-height': '100px',
+                'opacity': '0',
+                'frameborder': '0'
+            });
+        }
+        
+        isZoomVisible = false;
+        $('#zoom_button_text').text('Start Zoom Meeting');
+    }
+    
+    function loadZoomMeeting() {
+        // Prevent multiple loads
+        if (isZoomLoaded) {
+            console.log("Zoom already loaded, showing existing iframe");
+            $('#zoom_iframe').css('opacity', '1');
+            return;
+        }
+        
+        $.ajax({
+            url: getExamMeetingDetails,
+            type: "GET",
+            data: { 
+                examination_id: examId,
+                assign_exam_student_id: assignExamStudentId
+            },
+            success: function(response) {
+                console.log("Meeting details stored in session");
+                
+                // Load the Zoom page inside the container div with hidden iframe initially
+                $('#zoom_exam_div').html('<iframe id="zoom_iframe" src="' + zoomPage + '" width="100%" height="50%" frameborder="0" style="min-height: 100px; opacity: 0; transition: opacity 0.3s ease, height 0.3s ease;"></iframe>');
+                
+                // Wait for the iframe to load fully
+                $('#zoom_iframe').on('load', function() {
+                    console.log("Iframe loaded");
+                    isZoomLoaded = true;
+                    
+                    // Only show iframe if modal is visible, otherwise keep it hidden for background loading
+                    if (isZoomVisible) {
+                        setTimeout(() => {
+                            $('#zoom_iframe').css({
+                                'opacity': '1',
+                                'height': '100%'
+                            });
+                            console.log("Iframe made visible with full height");
+                        }, 1000);
                     } else {
-                      console.log("Button1 not found inside iframe.");
+                        console.log("Iframe loaded in background, keeping hidden with 50% height until modal opens");
                     }
-                  } catch (e) {
-                    console.error("Error accessing iframe content (buttons1):", e);
-                  }
-                }, 10000); // Wait 10 seconds before clicking Button1
-              });
+                    
+                    // First, try to click buttons1 after 10 seconds
+                    setTimeout(() => {
+                        try {
+                            const iframe = document.getElementById('zoom_iframe');
+                            const iframeContentWindow = iframe.contentWindow;
+                            const buttons1 = iframeContentWindow.document.getElementsByClassName('join-audio-by-voip__join-btn');
+                            console.log("Buttons1 found:", buttons1.length);
 
-              // Set up automatic session clearing after 2 minutes
-              setTimeout(function() {
-                  $.ajax({
-                      url: clearZoomSession,
-                      type: "GET",
-                      success: function() {
-                          console.log("Zoom session cleared");
-                      },
-                      error: function(error) {
-                          console.log("Error clearing zoom session:", error);
-                      }
-                  });
-              }, 2 * 60 * 1000); // 2 minutes
-          },
-          error: function(error) {
-              console.log("Error loading meeting details:", error.responseJSON);
-          }
-      });
-  }
+                            if (buttons1.length > 0) {
+                                buttons1[0].click();
+                                console.log("Button1 clicked!");
 
-  // Make loadZoomMeeting available globally for retry button
-  window.loadZoomMeeting = loadZoomMeeting;
+                                // Now, after Button1 is clicked, wait 2 seconds and click buttons
+                                setTimeout(() => {
+                                    try {
+                                        const buttons = iframeContentWindow.document.getElementsByClassName('send-video-container__btn');
+                                        console.log("Buttons found:", buttons.length);
+
+                                        if (buttons.length > 0) {
+                                            buttons[0].click();
+                                            console.log("Button clicked!");
+                                        } else {
+                                            console.log("Button not found inside iframe.");
+                                        }
+                                    } catch (e) {
+                                        console.error("Error accessing iframe content (buttons):", e);
+                                    }
+                                }, 2000); // Wait 2 seconds after Button1 click
+                            } else {
+                                console.log("Button1 not found inside iframe.");
+                            }
+                        } catch (e) {
+                            console.error("Error accessing iframe content (buttons1):", e);
+                        }
+                    }, 10000); // Wait 10 seconds before clicking Button1
+                });
+
+                // Handle iframe load error
+                $('#zoom_iframe').on('error', function() {
+                    console.error("Iframe failed to load");
+                    $('#zoom_exam_div').html('<div class="alert alert-danger">Failed to load Zoom meeting. Please try again.</div>');
+                    isZoomLoaded = false;
+                });
+
+                // Set up automatic session clearing after 2 minutes
+                setTimeout(function() {
+                    $.ajax({
+                        url: clearZoomSession,
+                        type: "GET",
+                        success: function() {
+                            console.log("Zoom session cleared");
+                        },
+                        error: function(error) {
+                            console.log("Error clearing zoom session:", error);
+                        }
+                    });
+                }, 2 * 60 * 1000); // 2 minutes
+            },
+            error: function(error) {
+                console.log("Error loading meeting details:", error.responseJSON);
+                $('#zoom_exam_div').html('<div class="alert alert-danger">Error loading meeting details. Please try again.</div>');
+                isZoomLoaded = false;
+            }
+        });
+    }
+    
+    // Make loadZoomMeeting available globally for retry button
+    window.loadZoomMeeting = loadZoomMeeting;
 });
 
 // Handle form submission for starting exam

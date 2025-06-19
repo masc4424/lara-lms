@@ -75,7 +75,7 @@
                             userName: userName,
                             success: function(res) {
                                 console.log("Join success", res);
-                                document.getElementById('zoomMeetingContainer').style.display = 'none';
+                                // document.getElementById('zoomMeetingContainer').style.display = 'none';
                                 
                                 // Auto-enable camera and microphone
                                 setTimeout(function() {
