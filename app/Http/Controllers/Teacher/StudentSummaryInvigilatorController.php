@@ -53,7 +53,8 @@ class StudentSummaryInvigilatorController extends Controller
             'aes.is_excalate',
             'aes.is_photo_verification_required',
             'aes.is_live_streaming_required',
-            'aes.end_at',
+            'es.exam_end_at as end_time',
+
            
           )
           ->selectraw('"p" as is_active')

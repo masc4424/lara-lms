@@ -79,7 +79,7 @@
 </div>
 
 <div class="btn-group" role="group" aria-label="Basic example">
-  <a type="button" class="btn btn-label-primary waves-effect" href="{{route('teacher.checkIndividualPaper.live',[$exam_details->exam_type,$id])}}">Check Papers</a>
+  <a type="button" class="btn btn-label-primary waves-effect" href="{{route('teacher.checkIndividualPaper.live',[$exam_details->exam_type,$id,$slot_invigilator_id])}}">Check Papers</a>
   <button type="button" class="btn btn-primary waves-effect">Question Level</button>
 </div>
 
