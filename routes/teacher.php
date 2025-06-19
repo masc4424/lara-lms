@@ -273,7 +273,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 	});
 
   Route::get('check-individual-paper/{exam_type}/{id}/{elps_id?}','StudentSummaryController@checkIndividualPaper')->name('teacher.checkIndividualPaper');
-  Route::get('check-individual-paper-live/{exam_type}/{id}/{elps_id}','StudentSummaryInvigilatorController@checkIndividualPaper')->name('teacher.checkIndividualPaper.live');
+  Route::get('check-individual-paper-live/{exam_type}/{id}/{slot_invigilator_id}','StudentSummaryInvigilatorController@checkIndividualPaper')->name('teacher.checkIndividualPaper.live');
 
   Route::any('update-escalation-status','StudentSummaryController@updateEscalationStatus')->name('teacher.update_escalation_status');
   Route::any('update-escalation-status-live','StudentSummaryInvigilatorController@updateEscalationStatus')->name('teacher.update_escalation_status.live');
