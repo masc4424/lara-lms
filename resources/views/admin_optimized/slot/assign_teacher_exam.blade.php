@@ -108,8 +108,18 @@
                 <div class="col-md-12 col-xl-12">
                   <div class="card shadow-none bg-transparent border mb-3">
                     <div class="card-body">
-                      <h5 class="card-title">How do you prefer to assign student to the teacher ? </h5>
-                      <div class="form-group mb-3" id="exam_config_type_container">
+                      <div class="d-flex justify-content-end float end">
+                        {{-- <h5 class="card-title">How do you prefer to assign student to the teacher ? </h5> --}}
+                        <form method="POST" action="{{ route('slot.refresh') }}" style="display: inline;">
+                            @csrf
+                            <input type="hidden" name="exam_slot_id" value="{{ $per_info->exam_slot_id }}">
+                            <button type="submit" class="btn btn-label-primary waves-effect waves-light float-end mt-2 mb-4 mt-md-0">
+                                <i class="ti ti-refresh"></i>
+                                Refresh
+                            </button>
+                        </form>
+                      </div>
+                      {{-- <div class="form-group mb-3" id="exam_config_type_container">
                         <div class="form-check form-check-inline">
                           <input class="form-check-input calculate_process" type="radio" name="season" id="inlineRadio1" mata-student="" mata-teacher="{{count($teacher_info)}}"  value="Manually" checked>
                           <label class="form-check-label" for="inlineRadio1">Manually</label>
@@ -118,7 +128,7 @@
                           <input class="form-check-input calculate_process" type="radio" name="season" id="inlineRadio2" mata-student="" mata-teacher="{{count($teacher_info)}}"  value="Automatic">
                           <label class="form-check-label" for="inlineRadio2">Automatic</label>
                         </div>
-                      </div>
+                      </div> --}}
                       <form id="exam_configuration_form" method="post" action="">
                         {{csrf_field()}}
                         <div class="table-responsive">
@@ -165,12 +175,12 @@
                             </tbody>
                           </table>
                         </div>
-                        @if(count($teacher_info)>0)
+                        {{-- @if(count($teacher_info)>0)
                         <div class="float-end mt-3 mb-3">
                           <a href="{{route('slot.assignTeacherSlot',$per_info->exam_slot_id)}}" class="btn btn-outline-primary waves-effect">Clear All</a>&nbsp;
                           <button type="submit" name="submit" value="submit" class="btn btn-primary" title="">{{ __('adminstaticword.Save') }}</button>
                         </div>
-                        @endif
+                        @endif --}}
                       </form>
                     </div>
                   </div>
