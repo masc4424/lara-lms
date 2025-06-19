@@ -2307,7 +2307,22 @@ Route::prefix('answer_sheet')->group(function () {
     Route::any('/process_image_to_pdf','AnswerSheetUploadController@process_image_to_pdf')->name('answer_sheet.process_image_to_pdf');
 
 });
-Route::any('/live-exam-view','AdminLiveExamController@indexLiveExam')->name('examination.index.live.exam');
+
+Route::prefix('answer_sheet')->group(function () {
+    Route::any('/login_answer-sheet/{exam_id}', 'AnswerSheetUploadAdminController@answersheet_login')->name('admin.answer_sheet.login');
+    Route::any('/answersheet_view_admin/{assign_exam_student_id}','AnswerSheetUploadAdminController@answersheet_view')->name('admin.answer_sheet.answersheet_view');
+    Route::any('/getResultViewRow_admin', 'AnswerSheetUploadAdminController@getResultViewRow')->name('admin.answer_sheet.answersheetGetResultViewRow');
+    Route::post('/admin_answer_sheet_timer_save/{assign_exam_student_id}', 'AnswerSheetUploadAdminController@answerSheetTimerSave')->name('admin.answer_sheet.answerSheetTimerSave');
+
+
+    Route::any('/answer_sheet_final_view/{assign_exam_student_id}','AnswerSheetUploadAdminController@answersheet_final_view')->name('admin.answer_sheet.answersheet_final_view');
+
+    Route::any('/answer_sheet_final_submit','AnswerSheetUploadAdminController@answersheet_final_submit')->name('admin.answer_sheet.answersheet_final_submit');
+
+    Route::any('/process-image-To-pdf_','AnswerSheetUploadAdminController@process_image_to_pdf')->name('admin.answer_sheet.process_image_to_pdf');
+
+});
+Route::any('/live-exam-view-admin','AdminLiveExamController@indexLiveExam')->name('examination.index.live.exam');
 Route::get('check-individual-paper-live/{exam_type}/{id}/{slot_invigilator_id}','StudentSummaryInvigilatorAdminController@checkIndividualPaper')->name('checkIndividualPaper.live');
 Route::any('update-escalation-status-live','StudentSummaryInvigilatorAdminController@updateEscalationStatus')->name('update_escalation_status.live');
 Route::get('check-bulk-papers-live/{exam_type}/{id}','StudentSummaryInvigilatorAdminController@checkBulkPapers')->name('checkBulkPapers.live');

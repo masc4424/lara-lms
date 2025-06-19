@@ -520,6 +520,22 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 						
 	});
 
+
+	Route::prefix('answer_sheet')->group(function () {
+		Route::any('/answer-sheet_login/{exam_id}', 'AnswerSheetUploadTeacherController@answersheet_login')->name('teacher.answer_sheet.login');
+		Route::any('/answersheet_view_teacher/{assign_exam_student_id}','AnswerSheetUploadTeacherController@answersheet_view')->name('teacher.answer_sheet.answersheet_view');
+		Route::any('/getResultViewRow_new', 'AnswerSheetUploadTeacherController@getResultViewRow')->name('teacher.answer_sheet.answersheetGetResultViewRow');
+		Route::post('/answer_sheet_timer_save/{assign_exam_student_id}', 'AnswerSheetUploadTeacherController@answerSheetTimerSave')->name('teacher.answer_sheet.answerSheetTimerSave');
+
+
+		Route::any('/answer_sheet_final_view/{assign_exam_student_id}','AnswerSheetUploadTeacherController@answersheet_final_view')->name('teacher.answer_sheet.answersheet_final_view');
+
+		Route::any('/answer_sheet_final_submit','AnswerSheetUploadTeacherController@answersheet_final_submit')->name('teacher.answer_sheet.answersheet_final_submit');
+
+		Route::any('/process-image-To-pdf_','AnswerSheetUploadTeacherController@process_image_to_pdf')->name('teacher.answer_sheet.process_image_to_pdf');
+
+	});
+
 	/* Bulk import */
 	Route::prefix('bulk-import')->group(function (){
 		Route::any('/','BulkImportContoller@index')->name('teacher.bulkimport.index');
@@ -730,9 +746,6 @@ Route::get('teacher/assessment/{id}','TeacherController@assessment')->name('teac
 Route::any('teacher/assessment/add_feedback/{assign_exam_teacher_student_id}/{id}','TeacherController@addFeedback')->name('teacher.add_feedback');
 Route::any('teacher/assessment-store/{id}','TeacherController@assessmentStore')->name('teacher.assessment-store');
 Route::get('teacher/reports-analytics', 'TeacherController@reports_analytics')->name('teacher.reportsandanalytics');
-
-
-
 
 
 
