@@ -155,13 +155,15 @@ var page = "{{__('adminstaticword.Examination')}}",
 <script>
 
   var zoomPage = "{{ route('teacher.myclass.showMeeting') }}";
-  var zoomfstJoin = "{{ route('teacher.proctoring.exam', ':examination_id') }}";
+  // var zoomfstJoin = "{{ route('teacher.proctoring.exam', ':examination_id') }}";
+  var zoomfstJoin = "{{ route('teacher.proctoring.exam', [':examination_id', ':assign_teacher_id']) }}";
   var clearZoomSession = "{{ route('teacher.myclass.zoom.session') }}";
 
   $(document).on('click', '#zoom_exam_proc', function(e) {
       e.preventDefault(); 
       
       let examinationId = $(this).data('examination_id');
+      let assignTeacherId = $(this).data('assign_teacher_id');
       let zoomStartUrl = $(this).data('url');
       var zoomJoinUrl = zoomfstJoin.replace(':examination_id', examinationId);
       let $this = $(this);
@@ -170,7 +172,11 @@ var page = "{{__('adminstaticword.Examination')}}",
       
       $.ajax({
           url: zoomJoinUrl,
-          type: "GET",
+          type: "POST",
+          data: {
+            assign_teacher_id: assignTeacherId,
+            _token: $('meta[name="csrf-token"]').attr('content') // Add CSRF token
+          },
           success: function(response) {
               console.log("Join response:", response);
               $this.prop('disabled', false).html('<i class="fas fa-video text-primary"></i>');

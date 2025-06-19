@@ -19,8 +19,11 @@
 @section('body')
 <div class="row">
   <div class="col-12">
-      <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-          <h4 class="card-header">New Exam Enrollment</h4>
+      <div class="d-flex gap-1 justify-content-start mb-3">
+            <a href="{{ session('back_url', route('exam-enrollment.index')) }}">
+              <img src="{{ asset('images/discussion/arrow-left.svg') }}" alt="arrow">
+            </a>
+        <h4 class="card-header">New Exam Enrollment</h4>
       </div>
   </div>
 </div>

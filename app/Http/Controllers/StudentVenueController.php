@@ -59,7 +59,7 @@ class StudentVenueController extends Controller
             ->selectRaw('v.name as venue_name')
             ->join('adm_mst_examination_name as en', 'en.examination_name_id', '=', 'es.examination_name_id')
             ->join('adm_tran_examination_schedule_details as esd', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
-            ->join('courses as c', 'c.id', '=', 'esd.courses_id')
+            ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'esd.mst_courses_id')
             ->Join('adm_tran_exam_schedule_venue as esv', 'esv.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
             ->leftJoin('adm_tran_venue as v', 'v.venue_id', '=', 'esv.venue_id')
             //->groupBy('esd.examination_schedule_details_id')
@@ -111,7 +111,7 @@ class StudentVenueController extends Controller
             $result = DB::table('adm_tran_examination_schedule_details as esd')
                     ->join('adm_tran_examination_schedule_application as esa', 'esd.examination_schedule_id', '=', 'esa.examination_schedule_id')
                     ->join('adm_tran_examination_schedule_applicnt_course as esac', function ($join) {
-                        $join->on('esac.courses_id', '=', 'esd.courses_id')
+                        $join->on('esac.mst_courses_id', '=', 'esd.mst_courses_id')
                             ->on('esa.examination_schedule_application_id', '=', 'esac.examination_schedule_application_id');
                     })
                     ->select('esa.*')
@@ -202,7 +202,7 @@ class StudentVenueController extends Controller
                       $join->on('esa.registration_no', '=', 'ess.registration_no');
                     })
                     ->join('adm_tran_examination_schedule_details as esd', function($join) use($examination_schedule_details_id) {
-                      $join->on('esd.courses_id', '=', 'esac.courses_id');
+                      $join->on('esd.mst_courses_id', '=', 'esac.mst_courses_id');
                       $join->where('esd.examination_schedule_details_id', '=', $examination_schedule_details_id);
                     })
                     ->leftJoin('adm_mst_venue_selection as vs', function($join) {
@@ -314,7 +314,7 @@ class StudentVenueController extends Controller
                       $join->on('esa.registration_no', '=', 'ess.registration_no');
                     })
                     ->join('adm_tran_examination_schedule_details as esd', function($join) use($examination_schedule_details_id) {
-                      $join->on('esd.courses_id', '=', 'esac.courses_id');
+                      $join->on('esd.mst_courses_id', '=', 'esac.mst_courses_id');
                       $join->where('esd.examination_schedule_details_id', '=', $examination_schedule_details_id);
                     })
                     ->leftJoin('adm_mst_venue_selection as vs', function($join) {

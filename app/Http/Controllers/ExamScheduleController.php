@@ -418,7 +418,7 @@ class ExamScheduleController extends Controller
   
           $deleted = DB::table('adm_tran_examination_schedule_details')
                        ->where('examination_schedule_id', $scheduleId)
-                       ->where('courses_id', $courseId)
+                       ->where('mst_courses_id', $courseId)
                        ->delete();
   
           if (!$deleted) {
@@ -456,7 +456,7 @@ class ExamScheduleController extends Controller
               // dd('Validated data:', $validated);
               $existingSchedule = ExamScheduleDetailsModel::where([
                 'examination_schedule_id' => $request->schedule_id,
-                'courses_id' => $request->course_id
+                'mst_courses_id' => $request->course_id
               ])->first();
               // dd($existingSchedule);
 
@@ -468,7 +468,7 @@ class ExamScheduleController extends Controller
             
               $exam_schedule_details_data = [
                   'examination_schedule_id' => $request->schedule_id,
-                  'courses_id' => $request->course_id,
+                  'mst_courses_id' => $request->course_id,
                   'shedule_nature_id' => 1, 
                   'is_modified_schedule_details' => 'n',
                   'created_by' => Auth::id(),

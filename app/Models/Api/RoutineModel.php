@@ -92,7 +92,11 @@ class RoutineModel extends Model
                           ->on('r.user_id', '=', 'ps.user_id');
                   })
                   ->leftJoin('adm_mst_program AS program', 'r.program_id', '=', 'program.program_id')
+                  ->leftJoin('adm_mst_routine_lesson_plan_session as rlps','rlps.routine_id','r.routine_id')
+                  ->leftJoin('adm_tran_teacher_lesson_plan_course_session as tlpcs','tlpcs.teacher_lesson_plan_course_session_id','rlps.teacher_lesson_plan_course_session_id')
+                  ->leftJoin('adm_tran_lesson_plan as lp','lp.lesson_plan_id','tlpcs.lesson_plan_id')
                   ->leftJoin('adm_tran_venue AS venue', 'r.location', '=', 'venue.venue_id')
+                  ->leftJoin('adm_tran_academic_struct as center','center.academic_struct_id','venue.account_struct_id')
                   ->leftJoin('adm_trn_student_attendence AS sa', function ($join) use ($user_id) {
                       $join->on('sa.routine_id', '=', 'r.routine_id')
                           ->where('sa.student_id', '=', $user_id);
@@ -118,6 +122,12 @@ class RoutineModel extends Model
                       'section.name AS sectionName',
                       DB::raw("FLOOR((TIME_TO_SEC(r.end_time) - TIME_TO_SEC(r.start_time)) / 60) AS duration"),
                       'venue.name AS location',
+                      'center.latitude',
+                      'center.longitude',
+                      'center.distance',
+                      'lp.lesson_plan_id',
+                      'lp.module_title as lesson_plan_title',
+                      'rlps.partial_status as lesson_plan_status',
                       DB::raw("IF(r.class_joining_link, r.class_joining_link, '') AS join_link"),
                       DB::raw("'' AS record_link"),
                       'r.teacher_name',
@@ -164,9 +174,7 @@ class RoutineModel extends Model
       {
         $classes =  DB::table('adm_tran_routine as routine')
                       ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
-
                       ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','routine_head.routine_header_id')
-
                       ->join('users as u', 'u.id', 'routine_head.user_id')
                       ->join('courses','courses.id','routine.course_id')
                       ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
@@ -180,9 +188,13 @@ class RoutineModel extends Model
                       ->join('adm_trn_term as t','t.term_id','courses.term_id')
                       ->join('adm_mst_section as section', function($join) { // Updated (AMIT)
                         $join->on('section.section_id','rhs.section_id');
-                        //$join->on('cu.section_id', 'section.section_id');
+                        //$join->on('cu.section_id', 'rhs.section_id');
                       })
+                      ->leftJoin('adm_mst_routine_lesson_plan_session as rlps','rlps.routine_id','routine.routine_id')
+                      ->leftJoin('adm_tran_teacher_lesson_plan_course_session as tlpcs','tlpcs.teacher_lesson_plan_course_session_id','rlps.teacher_lesson_plan_course_session_id')
+                      ->leftJoin('adm_tran_lesson_plan as lp','lp.lesson_plan_id','tlpcs.lesson_plan_id')
                       ->leftJoin('adm_tran_venue as venue','routine.location','venue.venue_id')
+                      ->leftJoin('adm_tran_academic_struct as center','center.academic_struct_id','venue.account_struct_id')
                       ->leftJoin('adm_trn_student_attendence as sa',function($join){
                           $join->on('sa.routine_id','routine.routine_id');
                       })
@@ -239,10 +251,16 @@ class RoutineModel extends Model
                         up.name as programName,
                         courses.id as courseId,
                         courses.title as courseName,
-                        section.section_id as sectionId,
-                        section.name as sectionName,
+                        GROUP_CONCAT(DISTINCT section.section_id ORDER BY section.section_id SEPARATOR ',') as sectionId,
+                        GROUP_CONCAT(DISTINCT section.name ORDER BY section.name SEPARATOR ', ') as sectionName,
                         FLOOR((TIME_TO_SEC(routine.end_time) - TIME_TO_SEC(routine.start_time))/60) as duration,
                         venue.name as location,
+                        center.latitude,
+                        center.longitude,
+                        center.distance,
+                        lp.lesson_plan_id,
+                        lp.module_title as lesson_plan_title,
+                        rlps.partial_status as lesson_plan_status,
                         IF(routine.class_joining_link,routine.class_joining_link,'') as join_link, 
                         '' as record_link,
                         concat(u.fname,' ',u.lname) as teacher_name,
@@ -267,9 +285,7 @@ class RoutineModel extends Model
     public static function getClassStudents($routine_id)
     {
       return  DB::table('adm_tran_routine as r')
-
                 ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','r.routine_header_id')
-
                 ->join('adm_tran_course_student',function($join) use($routine_id) {
                   $join->on('r.course_id','adm_tran_course_student.course_id')
                       ->on('rhs.section_id','adm_tran_course_student.section_id')
@@ -296,6 +312,7 @@ class RoutineModel extends Model
                   'u.full_name',
                   'u.user_img',
                   'u.identification_number',
+                  'u.erp_id',
                   DB::raw("
                       CASE 
                           WHEN sa.attendence_type = '1' THEN 'Present'

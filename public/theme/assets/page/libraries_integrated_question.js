@@ -18,10 +18,10 @@ $(function () {
         searchPlaceholder: "Search "+page1.toLowerCase()+" here",
       },
       columns: [
-        {data: 'library_integrate_question_id', name: 'library_integrate_question_id', width: '10%'},
-        {data: 'question', name: 'question', width: '40%'},
+        {data: 'library_integrate_question_id', name: 'library_integrate_question_id', width: '5%'},
+        {data: 'question', name: 'question', width: '50%'},
         {data: 'question_type', name: 'question_type', width: '25%'},
-        {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"},
+        {data: 'action', name: 'action', width: '15%', orderable: false, searchable: false, className: "text-center"},
       ],
       columnDefs  : [
         {
@@ -50,10 +50,10 @@ $(function () {
         searchPlaceholder: "Search "+page2.toLowerCase()+" here",
       },
       columns: [
-        {data: 'question_id', name: 'question_id', width: '10%'},
-        {data: 'question', name: 'question', width: '40%'},
+        {data: 'question_id', name: 'question_id', width: '5%'},
+        {data: 'question', name: 'question', width: '50%'},
         {data: 'question_type', name: 'question_type', width: '25%'},
-        {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"},
+        {data: 'action', name: 'action', width: '15%', orderable: false, searchable: false, className: "text-center"},
       ],
       columnDefs  : [
         {

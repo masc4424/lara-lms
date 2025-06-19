@@ -54,7 +54,10 @@ class ExamVenueController extends Controller
         ->selectRaw('GROUP_CONCAT(v.name) as venue_name')
         ->join('adm_mst_examination_name as en', 'en.examination_name_id', '=', 'es.examination_name_id')
         ->join('adm_tran_examination_schedule_details as esd', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
-        ->join('courses as c', 'c.id', '=', 'esd.courses_id')
+        ->join('courses as c',function($join){
+             $join->on('esd.mst_courses_id','c.mst_courses_id')
+             ->on('es.term_id','c.term_id');
+            })
         ->leftJoin('adm_tran_exam_schedule_venue as esv', 'esv.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
         ->leftJoin('adm_tran_venue as v', 'v.venue_id', '=', 'esv.venue_id')
         ->groupBy('esd.examination_schedule_details_id');
@@ -100,6 +103,7 @@ class ExamVenueController extends Controller
   }
   public function assign_exam_venue(Request $request, $id)
   {
+
       if($request->ajax())
       {
         try
@@ -133,7 +137,11 @@ class ExamVenueController extends Controller
 
         $this->data['paper'] = ExamScheduleDetailsModel::query()
         ->select('adm_tran_examination_schedule_details.*', 'c.title')
-        ->join('courses as c', 'c.id', '=', 'adm_tran_examination_schedule_details.courses_id')
+        ->join('adm_tran_examination_schedule as es','es.examination_schedule_id','adm_tran_examination_schedule_details.examination_schedule_id')
+        ->join('courses as c',function($join){
+             $join->on('adm_tran_examination_schedule_details.mst_courses_id','c.mst_courses_id')
+             ->on('es.term_id','c.term_id');
+            })
         ->where('adm_tran_examination_schedule_details.examination_schedule_details_id', $id)
         ->get();
 

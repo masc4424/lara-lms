@@ -10,6 +10,8 @@
 @section('hasCollapsedMenu', 'layout-menu-collapsed')
 @section('title', $title)
 @section('body')
+
+
 <div class="row invoice-preview mt-3">
   <div class="col-9 mb-md-0 mb-4">
     <div class="card invoice-preview-card">
@@ -181,13 +183,13 @@
             </video>
             </div>
             @elseif(empty($ext))
-            <div class="mt-4 mb-2 float-end">
-              <a class="btn btn-label-primary" href="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}/story.html" target="_blank"><i class="ti ti-arrows-maximize"></i> Full-Screen</a>
-            </div>
-            <div class="clearfix"></div>
-            <div class="card academy-content shadow-none border p-2">
-            <iframe width="100%" height="480px" src="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}/story.html"></iframe>
-            </div>
+              <div class="mt-4 mb-2 float-end">
+                <a class="btn btn-label-primary" href="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}/{{ $launch_url }}" target="_blank"><i class="ti ti-arrows-maximize"></i> Full-Screen</a>
+              </div>
+              <div class="clearfix"></div>
+              <div class="card academy-content shadow-none border p-2">
+              <iframe width="100%" height="480px" src="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}/{{ $launch_url }}"></iframe>
+              </div>
             @endif
           @endif
       </div>
