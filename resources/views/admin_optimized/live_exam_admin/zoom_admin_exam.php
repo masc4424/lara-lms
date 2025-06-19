@@ -21,10 +21,15 @@
     <div id="zmmtg-root"></div>
 
     <script>
+        // Define meeting details in a separate script block
+        window.meetingDetailsData = <?php echo $meetingDetailsJson ?? 'null'; ?>;
+    </script>
+
+    <script>
         $(document).ready(function () {
-            // Get meeting details from PHP - passed directly from controller
-            const meetingDetails = @json($meetingDetails ?? []);
-            
+            // Get meeting details from window object
+            var meetingDetails = window.meetingDetailsData;
+
             // Validate that we have the required meeting details
             if (!meetingDetails || !meetingDetails.sdkKey || !meetingDetails.meetingId) {
                 console.error('Missing required meeting details');
@@ -39,7 +44,7 @@
             const userName = meetingDetails.userName || 'Guest User';
             const role = meetingDetails.role || 0;
             const passWord = meetingDetails.passWord || '';
-            
+
             console.log('Meeting Number:', meetingNumber);
             console.log('User Name:', userName);
             console.log('Role:', role);
@@ -47,7 +52,7 @@
             // Initialize Zoom SDK
             ZoomMtg.setZoomJSLib("https://source.zoom.us/3.11.2/lib", "/av");
             ZoomMtg.preLoadWasm(); // Load WebAssembly
-           
+
             function generateSignature(sdkKey, sdkSecret, meetingNumber, role) {
                 const iat = Math.round(new Date().getTime() / 1000) - 30;
                 const exp = iat + 60 * 60 * 2; // 2 hours expiration
@@ -113,7 +118,7 @@
                     console.error("Failed to start meeting:", error);
                     alert('Failed to start meeting. Please try again.');
                 }
-            }, 2000); // Add delay to ensure resources load properly
+            }, 2000);
         });
     </script>
 </body>
