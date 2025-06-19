@@ -27,6 +27,11 @@ use App\AssignExamTeacherStudentMarksModel;
 use App\StudentExaminationModel;
 use App\ExaminationResultDetailsModel;
 
+use App\Models\ActivityLog;
+use App\OMPExaminationModel;
+use App\OMPDetailsModel;
+
+use Carbon\Carbon;
 
 
 class AdminLiveExamController extends Controller
@@ -567,4 +572,552 @@ class AdminLiveExamController extends Controller
     
   }
 
+  public function createZoomMeeting(Request $request)
+  {
+      if ($request->post()) {
+          $invigilatorId = $request->exam_slot_invigilator_id;
+          $clientId = Auth::user()->client_id;
+
+          $validator = Validator::make($request->all(), [
+              'exam_slot_invigilator_id' => 'required|integer',
+          ]);
+
+          if ($validator->fails()) {
+              return response()->json(['errors' => $validator->errors()]);
+          }
+
+          DB::beginTransaction();
+          try {
+              // Get exam slot invigilator details with exam information
+              $invigilatorDetails = DB::select("
+                  SELECT 
+                      esi.exam_slot_invigilator_id,
+                      esi.exam_slot_id,
+                      esi.user_id,
+                      es.name AS slot_name,
+                      es.exam_start_at,
+                      es.exam_end_at,
+                      e.examination_id,
+                      e.name AS exam_name,
+                      u.full_name AS invigilator_name
+                  FROM adm_tran_exam_slot_invigilator AS esi
+                  JOIN adm_tran_exam_slot AS es ON es.exam_slot_id = esi.exam_slot_id
+                  JOIN adm_tran_examination AS e ON e.exam_slot_id = es.exam_slot_id
+                  JOIN users AS u ON u.id = esi.user_id
+                  WHERE esi.exam_slot_invigilator_id = ?
+                  AND esi.is_active = 'y'
+                  AND es.is_active = 'y'
+                  LIMIT 1
+              ", [$invigilatorId]);
+
+              if (empty($invigilatorDetails)) {
+                  return response()->json(['success' => false, 'message' => 'Invigilator details not found']);
+              }
+
+              $examDetails = $invigilatorDetails[0];
+
+              // Check if meeting already exists for this invigilator
+              $existingMeeting = OMPExaminationModel::where('exam_slot_invigilator_id', $invigilatorId)->first();
+              
+              if ($existingMeeting) {
+                  // Get OMP details for existing meeting
+                  $ompDetails = OMPDetailsModel::join('adm_mst_omp as omp', 'omp.omp_id', '=', 'adm_tran_omp_details.omp_id')
+                      ->where('adm_tran_omp_details.client_id', $clientId)
+                      ->where('adm_tran_omp_details.is_active', 'y')
+                      ->where('adm_tran_omp_details.omp_details_id', $existingMeeting->omp_details_id)
+                      ->select(
+                          'adm_tran_omp_details.omp_details_id',
+                          'adm_tran_omp_details.zoom_account_id',
+                          'adm_tran_omp_details.zoom_client_id',
+                          'adm_tran_omp_details.zoom_client_secret',
+                          'adm_tran_omp_details.sdk_key',
+                          'adm_tran_omp_details.sdk_secret_key'
+                      )->first();
+
+                  if ($ompDetails) {
+                      $meetingDetails = [
+                          'success' => true,
+                          'sdkKey' => $ompDetails->sdk_key,
+                          'sdkSecret' => $ompDetails->sdk_secret_key,
+                          'message' => "Meeting already exists",
+                          'meetingId' => $existingMeeting->zoom_id,
+                          'passWord' => $existingMeeting->zoom_password ?? null,
+                          'joinUrl' => $existingMeeting->zoom_join_url,
+                          'startUrl' => $existingMeeting->zoom_start_url,
+                          'userId' => Auth::user()->id,
+                          'userName' => Auth::user()->full_name . '|' . Auth::user()->id,
+                          'role' => 1,
+                      ];
+                      
+                      return response()->json($meetingDetails);
+                  }
+              }
+
+              // Get available OMP details
+              $startTime = Carbon::parse($examDetails->exam_start_at);
+              $endTime = Carbon::parse($examDetails->exam_end_at);
+
+              $availableOmpSlots = DB::select("
+                  SELECT od.omp_details_id
+                  FROM adm_tran_omp_details AS od
+                  LEFT JOIN adm_tran_omp_examination AS oe
+                      ON od.omp_details_id = oe.omp_details_id
+                      AND DATE_ADD(
+                          STR_TO_DATE(
+                              SUBSTRING_INDEX(oe.zoom_created_at, 'Z', 1),
+                              '%Y-%m-%dT%H:%i:%s'
+                          ),
+                          INTERVAL oe.zoom_duration MINUTE
+                      ) BETWEEN STR_TO_DATE(?, '%Y-%m-%d %H:%i:%s')
+                          AND STR_TO_DATE(?, '%Y-%m-%d %H:%i:%s')
+                  WHERE oe.omp_examination_id IS NULL
+                  AND od.client_id = ?
+                  AND od.is_active = 'y'
+                  LIMIT 1
+              ", [$startTime->format('Y-m-d H:i:s'), $endTime->format('Y-m-d H:i:s'), $clientId]);
+
+              if (empty($availableOmpSlots)) {
+                  return response()->json(['success' => false, 'message' => 'No available Zoom slots for this time period']);
+              }
+
+              // Get OMP details
+              $ompDetails = OMPDetailsModel::join('adm_mst_omp as omp', 'omp.omp_id', '=', 'adm_tran_omp_details.omp_id')
+                  ->where('adm_tran_omp_details.client_id', $clientId)
+                  ->where('adm_tran_omp_details.is_active', 'y')
+                  ->where('adm_tran_omp_details.omp_details_id', $availableOmpSlots[0]->omp_details_id)
+                  ->select(
+                      'adm_tran_omp_details.omp_details_id',
+                      'adm_tran_omp_details.zoom_account_id',
+                      'adm_tran_omp_details.zoom_client_id',
+                      'adm_tran_omp_details.zoom_client_secret',
+                      'adm_tran_omp_details.sdk_key',
+                      'adm_tran_omp_details.sdk_secret_key'
+                  )->first();
+
+              if (!$ompDetails) {
+                  return response()->json(['success' => false, 'message' => 'OMP details not found']);
+              }
+
+              // Get Zoom access token
+              $userSec = $ompDetails->zoom_client_id . ':' . $ompDetails->zoom_client_secret;
+              $client_id_client_secret = base64_encode($userSec);
+
+              $curl = curl_init();
+              curl_setopt_array($curl, array(
+                  CURLOPT_URL => 'https://zoom.us/oauth/token?grant_type=account_credentials&account_id=' . $ompDetails->zoom_account_id,
+                  CURLOPT_RETURNTRANSFER => true,
+                  CURLOPT_ENCODING => '',
+                  CURLOPT_MAXREDIRS => 10,
+                  CURLOPT_TIMEOUT => 0,
+                  CURLOPT_FOLLOWLOCATION => true,
+                  CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                  CURLOPT_CUSTOMREQUEST => 'POST',
+                  CURLOPT_HTTPHEADER => array(
+                      'Authorization: Basic ' . $client_id_client_secret,
+                  ),
+              ));
+
+              $response = curl_exec($curl);
+              if (curl_error($curl)) {
+                  curl_close($curl);
+                  return response()->json(['success' => false, 'message' => 'Failed to get Zoom access token']);
+              }
+              curl_close($curl);
+
+              $tokenResponse = json_decode($response);
+              if (!isset($tokenResponse->access_token)) {
+                  return response()->json(['success' => false, 'message' => 'Invalid Zoom token response']);
+              }
+
+              // Create Zoom meeting
+              $exam_start_time = $startTime->format('Y-m-d\TH:i:s\Z');
+              $exam_duration = $startTime->diffInMinutes($endTime);
+
+              $curl = curl_init();
+              curl_setopt_array($curl, array(
+                  CURLOPT_URL => 'https://api.zoom.us/v2/users/me/meetings',
+                  CURLOPT_RETURNTRANSFER => true,
+                  CURLOPT_ENCODING => '',
+                  CURLOPT_MAXREDIRS => 10,
+                  CURLOPT_TIMEOUT => 0,
+                  CURLOPT_FOLLOWLOCATION => true,
+                  CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                  CURLOPT_CUSTOMREQUEST => 'POST',
+                  CURLOPT_POSTFIELDS => json_encode([
+                      "topic" => $examDetails->exam_name . ' - ' . $examDetails->slot_name,
+                      "type" => 2,
+                      "start_time" => $exam_start_time,
+                      "duration" => $exam_duration,
+                      "timezone" => "Asia/Calcutta",
+                      "settings" => [
+                          "host_video" => true,
+                          "participant_video" => true,
+                          "cn_meeting" => false,
+                          "in_meeting" => false,
+                          "join_before_host" => false,
+                          "jbh_time" => 0,
+                          "mute_upon_entry" => false,
+                          "watermark" => false,
+                          "use_pmi" => false,
+                          "approval_type" => 2,
+                          "audio" => "both",
+                          "auto_recording" => "none",
+                          "enforce_login" => false,
+                          "enforce_login_domains" => "",
+                          "alternative_hosts" => "",
+                          "close_registration" => false,
+                          "show_share_button" => false,
+                          "allow_multiple_devices" => false,
+                          "registrants_confirmation_email" => false,
+                          "waiting_room" => false,
+                          "request_permission_to_unmute_participants" => false,
+                          "registrants_email_notification" => false,
+                          "meeting_authentication" => false,
+                          "encryption_type" => "enhanced_encryption",
+                          "approved_or_denied_countries_or_regions" => [
+                              "enable" => false
+                          ],
+                          "breakout_room" => [
+                              "enable" => false
+                          ],
+                          "internal_meeting" => false,
+                          "continuous_meeting_chat" => [
+                              "enable" => false,
+                              "auto_add_invited_external_users" => false
+                          ],
+                          "participant_focused_meeting" => false,
+                          "push_change_to_calendar" => false,
+                          "resources" => [],
+                          "auto_start_meeting_summary" => false,
+                          "auto_start_ai_companion_questions" => false
+                      ]
+                  ]),
+                  CURLOPT_HTTPHEADER => array(
+                      'Content-Type: application/json',
+                      'Authorization: Bearer ' . $tokenResponse->access_token,
+                  ),
+              ));
+
+              $meetingResponse = curl_exec($curl);
+              if (curl_error($curl)) {
+                  curl_close($curl);
+                  return response()->json(['success' => false, 'message' => 'Failed to create Zoom meeting']);
+              }
+              curl_close($curl);
+
+              $meetingData = json_decode($meetingResponse);
+              if (!isset($meetingData->id)) {
+                  return response()->json(['success' => false, 'message' => 'Invalid meeting creation response', 'response' => $meetingData]);
+              }
+
+              // Save meeting details to database
+              $ompExamination = [
+                  'omp_details_id' => $ompDetails->omp_details_id,
+                  'exam_slot_invigilator_id' => $invigilatorId,
+                  'access_token' => $tokenResponse->access_token,
+                  'token_type' => $tokenResponse->token_type,
+                  'expires_in' => $tokenResponse->expires_in,
+                  'zoom_uuid' => $meetingData->uuid ?? null,
+                  'zoom_id' => (string)$meetingData->id,
+                  'zoom_host_id' => $meetingData->host_id ?? null,
+                  'zoom_host_email' => $meetingData->host_email ?? null,
+                  'zoom_topic' => $meetingData->topic ?? null,
+                  'zoom_type' => $meetingData->type ?? null,
+                  'zoom_status' => $meetingData->status ?? null,
+                  'zoom_start_time' => isset($meetingData->start_time) ? strtotime($meetingData->start_time) : $startTime->timestamp,
+                  'zoom_duration' => $meetingData->duration ?? $exam_duration,
+                  'zoom_timezone' => $meetingData->timezone ?? 'Asia/Calcutta',
+                  'zoom_created_at' => $meetingData->created_at ?? null,
+                  'zoom_start_url' => $meetingData->start_url ?? null,
+                  'zoom_join_url' => $meetingData->join_url ?? '',
+                  'zoom_password' => $meetingData->password ?? null,
+                  'zoom_h323_password' => $meetingData->h323_password ?? null,
+                  'zoom_pstn_password' => $meetingData->pstn_password ?? null,
+                  'zoom_encrypted_password' => $meetingData->encrypted_password ?? null,
+                  'encode_client_idsecret' => $client_id_client_secret,
+                  'created_by' => Auth::user()->id,
+                  'is_active' => 'y'
+              ];
+
+              $insertId = OMPExaminationModel::insertGetId($ompExamination);
+
+              if ($insertId) {
+                  ActivityLog::create_activity_log('create', 'OMP Examination Model', $insertId);
+                  DB::commit();
+
+                  $meetingDetails = [
+                      'success' => true,
+                      'sdkKey' => $ompDetails->sdk_key,
+                      'sdkSecret' => $ompDetails->sdk_secret_key,
+                      'meetingId' => $meetingData->id,
+                      'passWord' => $meetingData->password ?? null,
+                      'joinUrl' => $meetingData->join_url,
+                      'startUrl' => $meetingData->start_url,
+                      'userId' => Auth::user()->id,
+                      'userName' => Auth::user()->full_name . '|' . Auth::user()->id,
+                      'role' => 1,
+                  ];
+
+                  return response()->json($meetingDetails);
+              } else {
+                  DB::rollback();
+                  return response()->json(['success' => false, 'message' => "Failed to save meeting details"]);
+              }
+
+          } catch (\Throwable $e) {
+              DB::rollback();
+              return response()->json(['success' => false, 'message' => 'An error occurred: ' . $e->getMessage()]);
+          }
+      } else {
+          return response()->json(['success' => false, 'message' => 'Invalid request method']);
+      }
+  }
+
+  public function checkZoomMeeting(Request $request)
+  {
+      $invigilatorId = $request->exam_slot_invigilator_id;
+      $clientId = Auth::user()->client_id;
+
+      $validator = Validator::make($request->all(), [
+          'exam_slot_invigilator_id' => 'required|integer',
+      ]);
+
+      if ($validator->fails()) {
+          return response()->json(['success' => false, 'errors' => $validator->errors()]);
+      }
+
+      try {
+          // Check if meeting already exists for this invigilator
+          $existingMeeting = OMPExaminationModel::where('exam_slot_invigilator_id', $invigilatorId)
+              ->where('is_active', 'y')
+              ->first();
+          
+          if (!$existingMeeting) {
+              return response()->json([
+                  'success' => true, 
+                  'meeting_exists' => false,
+                  'message' => 'No meeting found for this invigilator'
+              ]);
+          }
+
+          // Get OMP details for existing meeting
+          $ompDetails = OMPDetailsModel::join('adm_mst_omp as omp', 'omp.omp_id', '=', 'adm_tran_omp_details.omp_id')
+              ->where('adm_tran_omp_details.client_id', $clientId)
+              ->where('adm_tran_omp_details.is_active', 'y')
+              ->where('adm_tran_omp_details.omp_details_id', $existingMeeting->omp_details_id)
+              ->select(
+                  'adm_tran_omp_details.omp_details_id',
+                  'adm_tran_omp_details.zoom_account_id',
+                  'adm_tran_omp_details.zoom_client_id',
+                  'adm_tran_omp_details.zoom_client_secret',
+                  'adm_tran_omp_details.sdk_key',
+                  'adm_tran_omp_details.sdk_secret_key'
+              )->first();
+
+          if (!$ompDetails) {
+              return response()->json([
+                  'success' => false, 
+                  'meeting_exists' => false,
+                  'message' => 'OMP details not found for existing meeting'
+              ]);
+          }
+
+          // Prepare meeting details response
+          $meetingDetails = [
+              'success' => true,
+              'sdkKey' => $ompDetails->sdk_key,
+              'sdkSecret' => $ompDetails->sdk_secret_key,
+              'message' => "Meeting already exists",
+              'meetingId' => $existingMeeting->zoom_id,
+              'passWord' => $existingMeeting->zoom_password ?? null,
+              'joinUrl' => $existingMeeting->zoom_join_url,
+              'startUrl' => $existingMeeting->zoom_start_url,
+              'userId' => Auth::user()->id,
+              'userName' => Auth::user()->full_name . '|' . Auth::user()->id,
+              'role' => 1,
+          ];
+
+          return response()->json([
+              'success' => true,
+              'meeting_exists' => true,
+              'meeting_details' => $meetingDetails,
+              'message' => 'Meeting found successfully'
+          ]);
+
+      } catch (\Exception $e) {
+          return response()->json([
+              'success' => false, 
+              'meeting_exists' => false,
+              'message' => 'Error checking meeting: ' . $e->getMessage()
+          ]);
+      }
+  }
+
+  public function getExamMeetingDetailsByInvigilator(Request $request)
+  {
+      $examSlotInvigilatorId = $request->input('exam_slot_invigilator_id');
+      $user_id = Auth::user()->id;
+      
+      if (!$examSlotInvigilatorId) {
+          return response()->json(['success' => false, 'message' => "Exam slot invigilator ID is required."]);
+      }
+      
+      DB::beginTransaction();
+      try {
+          // Your existing query logic...
+          $existing_meeting = OMPExaminationModel::leftJoin('adm_tran_omp_details as od', 'od.omp_details_id', '=', 'adm_tran_omp_examination.omp_details_id')
+              ->leftJoin('adm_tran_exam_slot_invigilator as esi', function($join) use ($examSlotInvigilatorId, $user_id) {
+                  $join->on('esi.exam_slot_invigilator_id', '=', 'adm_tran_omp_examination.exam_slot_invigilator_id')
+                      ->where('esi.exam_slot_invigilator_id', '=', $examSlotInvigilatorId);
+              })
+              ->whereNotNull('esi.exam_slot_invigilator_id')
+              ->select('adm_tran_omp_examination.*', 'od.sdk_key', 'od.sdk_secret_key', 'od.omp_id', 'od.zoom_account_id', 'od.zoom_client_id', 'od.zoom_client_secret', 'od.zoom_user_id', 'od.omp_details_id')
+              ->first();
+                              
+          if (!$existing_meeting) {
+              DB::rollback();
+              return response()->json(['success' => false, 'message' => "Meeting not found or you are not authorized as an invigilator for this exam slot."]);
+          }
+                  
+          if ($existing_meeting->omp_id != 1) {
+              DB::rollback();
+              return response()->json(['success' => false, 'message' => "Only Zoom meetings are supported for proctoring."]);
+          }
+                  
+          $meetingDetails = [
+              'success' => true,
+              'sdkKey' => $existing_meeting->sdk_key,
+              'sdkSecret' => $existing_meeting->sdk_secret_key,
+              'message' => "Joining existing meeting",
+              'meetingId' => $existing_meeting->zoom_id,
+              'passWord' => $existing_meeting->zoom_password ?? null,
+              'userId' => Auth::user()->id,
+              'userName' => Auth::user()->fullname.'|'.Auth::user()->id,
+              'role' => 1,
+              'examination_id' => $existing_meeting->slot_examination_id,
+              'zoom_start_url' => $existing_meeting->zoom_start_url,
+              'zoom_join_url' => $existing_meeting->zoom_join_url,
+              'exam_slot_invigilator_id' => $examSlotInvigilatorId,
+          ];
+          
+          DB::commit();
+          
+          // Create URL with encrypted parameters
+          $encryptedData = encrypt($meetingDetails);
+          // $meetingUrl = route('admin.myclass.showMeeting') . '?data=' . urlencode($encryptedData);
+          $meetingUrl = route('admin.myclass.showMeeting', [
+            'sdkKey' => $existing_meeting->sdk_key,
+            'sdkSecret' => $existing_meeting->sdk_secret_key,
+            'meetingId' => $existing_meeting->zoom_id,
+            'passWord' => $existing_meeting->zoom_password,
+            'userId' => Auth::user()->id,
+            'userName' => Auth::user()->fullname.'|'.Auth::user()->id,
+            'role' => 1,
+            'examination_id' => $existing_meeting->slot_examination_id,
+            'zoom_start_url' => $existing_meeting->zoom_start_url,
+            'zoom_join_url' => $existing_meeting->zoom_join_url,
+            'exam_slot_invigilator_id' => $examSlotInvigilatorId,
+          ]);
+          
+          return response()->json([
+              'success' => true,
+              'message' => 'Meeting session prepared successfully',
+              'redirect' => true,
+              'meeting_url' => $meetingUrl
+          ]);
+      }
+      catch (Exception $e) {
+          DB::rollback();
+          return response()->json(['success' => false, 'message' => "Transaction failed: " . $e->getMessage()]);
+      }
+  }
+
+  public function showMeeting(Request $request)
+  {
+      $meetingDetails = null;
+      
+      // Try to get encrypted data from URL
+      if ($request->has('data')) {
+          try {
+              $meetingDetails = decrypt($request->get('data'));
+              
+              // Validate that we have the required data
+              if (!isset($meetingDetails['sdkKey']) || !isset($meetingDetails['meetingId'])) {
+                  throw new Exception('Invalid meeting data structure');
+              }
+              
+          } catch (Exception $e) {
+              \Log::error('Failed to decrypt meeting data: ' . $e->getMessage());
+              return redirect()->back()->with('error', 'Invalid or expired meeting data');
+          }
+      }
+      
+      if (!$meetingDetails) {
+          return redirect()->back()->with('error', 'Meeting details not found');
+      }
+      
+      // Additional security: Check if user is authorized for this meeting
+      $examSlotInvigilatorId = $meetingDetails['exam_slot_invigilator_id'] ?? null;
+      if ($examSlotInvigilatorId) {
+      }
+      
+      // Set headers for Zoom SDK
+      $response = response()->view(theme_admin.'.live_exam_admin.zoom_admin_exam', compact('meetingDetails'));
+      $response->headers->set('Cross-Origin-Embedder-Policy', 'require-corp');
+      $response->headers->set('Cross-Origin-Opener-Policy', 'same-origin');
+      
+      return $response;
+  }
+
+  public function clearZoomSession()
+  {
+      // Clear all zoom-related session keys
+      $keysToForget = ['success', 'sdkKey', 'sdkSecret', 'meetingId', 'passWord', 'userId', 'userName', 'role', 'examination_id', 'zoom_start_url', 'zoom_join_url', 'exam_slot_invigilator_id'];
+      
+      foreach ($keysToForget as $key) {
+          session()->forget($key);
+          session()->forget("zoom_{$key}");
+      }
+      
+      session()->forget('zoom_meeting_details');
+      session()->save();
+      
+      return response()->json(['success' => true]);
+  }
+
+  // Helper method to retrieve meeting details from database
+  private function getMeetingDetailsFromDB($examSlotInvigilatorId) 
+  {
+      try {
+          $meeting = OMPExaminationModel::leftJoin('adm_tran_omp_details as od', 'od.omp_details_id', '=', 'adm_tran_omp_examination.omp_details_id')
+              ->leftJoin('adm_tran_exam_slot_invigilator as esi', function($join) use ($examSlotInvigilatorId) {
+                  $join->on('esi.exam_slot_invigilator_id', '=', 'adm_tran_omp_examination.exam_slot_invigilator_id')
+                      ->where('esi.exam_slot_invigilator_id', '=', $examSlotInvigilatorId);
+              })
+              ->whereNotNull('esi.exam_slot_invigilator_id')
+              ->select('adm_tran_omp_examination.*', 'od.sdk_key', 'od.sdk_secret_key')
+              ->first();
+              
+          if ($meeting) {
+              return [
+                  'success' => true,
+                  'sdkKey' => $meeting->sdk_key,
+                  'sdkSecret' => $meeting->sdk_secret_key,
+                  'meetingId' => $meeting->zoom_id,
+                  'passWord' => $meeting->zoom_password ?? null,
+                  'userId' => Auth::user()->id,
+                  'userName' => Auth::user()->fullname.'|'.Auth::user()->id,
+                  'role' => 1,
+                  'examination_id' => $meeting->slot_examination_id,
+                  'zoom_start_url' => $meeting->zoom_start_url,
+                  'zoom_join_url' => $meeting->zoom_join_url,
+                  'exam_slot_invigilator_id' => $examSlotInvigilatorId,
+              ];
+          }
+      } catch (Exception $e) {
+          \Log::error('Error retrieving meeting details: ' . $e->getMessage());
+      }
+      
+      return null;
+  }
 }

@@ -157,9 +157,11 @@
               <small class="text-muted">on {{ \Carbon\Carbon::parse($slot->exam_end_at)->format('d-M-Y') }}</small>
             </div>
 
-            <div class="me-2">
-              <i class="fas fa-video"></i>
-            </div>
+                <a href="" target="_blank" class="btn d-flex align-items-center text-decoration-none create-admin-zoom-meeting" data-invigilator-id="{{ $slot->exam_slot_invigilator_id }}">
+                    <div class="me-4">
+                        <i class="fas fa-video fs-4 text-primary"></i>
+                    </div>
+                </a>
           </div>
 
         </button>
@@ -201,69 +203,159 @@
 @endsection
 @section('scripts')
 <script>
-var page = "{{__('adminstaticword.Examination')}}",
-    ajaxUrl = "{{route('examination.index.live.exam')}}",
-    ajaxUpdateStatusUrl = "";
+  var page = "{{__('adminstaticword.Examination')}}",
+      ajaxUrl = "{{route('examination.index.live.exam')}}";
+      
+  var getExamMeetingDetails = @json(route('admin.myexams.meet.invigilator.get'));
+  var zoomPage = @json(route('admin.myclass.showMeeting'));
+  var createZoomMeetingUrl = @json(route('admin.create.zoom.meeting'));
+  var checkZoomMeetingUrl = @json(route('admin.check.zoom.meeting'));
 </script>
-<script src='{{asset(theme."assets/page/teacher/examination_live_exam.js?v=".time())}}'></script>
 <script>
-
-  var zoomPage = "{{ route('teacher.myclass.showMeeting') }}";
-  var zoomfstJoin = "{{ route('teacher.proctoring.exam', ':examination_id') }}";
-  var clearZoomSession = "{{ route('teacher.myclass.zoom.session') }}";
-
-  $(document).on('click', '#zoom_exam_proc', function(e) {
-      e.preventDefault(); 
-      
-      let examinationId = $(this).data('examination_id');
-      let zoomStartUrl = $(this).data('url');
-      var zoomJoinUrl = zoomfstJoin.replace(':examination_id', examinationId);
-      let $this = $(this);
-      
-      $this.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>');
-      
-      $.ajax({
-          url: zoomJoinUrl,
-          type: "GET",
-          success: function(response) {
-              console.log("Join response:", response);
-              $this.prop('disabled', false).html('<i class="fas fa-video text-primary"></i>');
-              
-              if(response.success && response.redirect) {
-                  console.log("Opening Zoom page:", zoomPage);
-                  window.open(zoomPage, "_blank");
-                  
-                  setTimeout(function() {
-                      $.ajax({
-                          url: clearZoomSession,
-                          type: "GET",
-                          success: function() {
-                              console.log("Zoom session cleared");
-                          },
-                          error: function() {
-                              console.log("Error clearing zoom session");
-                          }
-                      });
-                  }, 2 * 60 * 1000);
-              } else {
-                  alert(response.message || "Failed to join meeting");
-              }
-          },
-          error: function(xhr, status, error) {
-              console.log("AJAX Error Details:", xhr);
-              $this.prop('disabled', false).html('<i class="fas fa-video text-primary"></i>');
-              
-              let errorMessage = "Failed to join meeting";
-              if(xhr.responseJSON && xhr.responseJSON.message) {
-                  errorMessage = xhr.responseJSON.message;
-              }
-              alert(errorMessage);
-          }
+  $(document).ready(function() {
+      // Handle create/join zoom meeting click
+      $(document).on('click', '.create-admin-zoom-meeting', function(e) {
+          e.preventDefault();
+          
+          var invigilatorId = $(this).data('invigilator-id');
+          var button = $(this);
+          var originalContent = button.html();
+          
+          // Show loading state
+          button.prop('disabled', true);
+          button.html('<div class="me-4"><i class="fas fa-spinner fa-spin fs-4 text-primary"></i></div><span>Checking Meeting...</span>');
+          
+          // First check if meeting exists
+          checkExistingMeeting(invigilatorId, button, originalContent);
       });
-  });
 
+      function checkExistingMeeting(invigilatorId, button, originalContent) {
+          $.ajax({
+              url: checkZoomMeetingUrl,
+              type: 'GET',
+              data: {
+                  exam_slot_invigilator_id: invigilatorId
+              },
+              success: function(response) {
+                  if (response.success && response.meeting_exists) {
+                      // Meeting exists, get meeting details and join
+                      getMeetingDetailsAndJoin(invigilatorId, button, originalContent);
+                  } else {
+                      // Meeting doesn't exist, create new one
+                      createNewZoomMeeting(invigilatorId, button, originalContent);
+                  }
+              },
+              error: function(xhr, status, error) {
+                  // If check fails, try to create new meeting
+                  createNewZoomMeeting(invigilatorId, button, originalContent);
+              }
+          });
+      }
+
+      function createNewZoomMeeting(invigilatorId, button, originalContent) {
+          button.html('<div class="me-4"><i class="fas fa-spinner fa-spin fs-4 text-primary"></i></div><span>Creating Meeting...</span>');
+          
+          $.ajax({
+              url: createZoomMeetingUrl,
+              type: 'POST',
+              data: {
+                  exam_slot_invigilator_id: invigilatorId,
+                  _token: $('meta[name="csrf-token"]').attr('content')
+              },
+              success: function(response) {
+                  if (response.success) {
+                      // After creating meeting, get the details and join
+                      getMeetingDetailsAndJoin(invigilatorId, button, originalContent);
+                  } else {
+                      showErrorMessage(response.message || 'Failed to create meeting');
+                      resetButton(button, originalContent);
+                  }
+              },
+              error: function(xhr, status, error) {
+                  var errorMessage = 'An error occurred while creating the meeting.';
+                  if (xhr.responseJSON && xhr.responseJSON.message) {
+                      errorMessage = xhr.responseJSON.message;
+                  } else if (xhr.responseJSON && xhr.responseJSON.errors) {
+                      errorMessage = Object.values(xhr.responseJSON.errors).join(', ');
+                  }
+                  showErrorMessage(errorMessage);
+                  resetButton(button, originalContent);
+              }
+          });
+      }
+
+      // Simplified function - directly get meeting details and open meeting
+      function getMeetingDetailsAndJoin(invigilatorId, button, originalContent) {
+          button.html('<div class="me-4"><i class="fas fa-spinner fa-spin fs-4 text-primary"></i></div><span>Preparing Meeting...</span>');
+          
+          $.ajax({
+              url: getExamMeetingDetails,
+              type: "POST",
+              data: { 
+                  exam_slot_invigilator_id: invigilatorId,
+                  _token: $('meta[name="csrf-token"]').attr('content')
+              },
+              success: function(response) {
+                  if (response.success && response.meeting_url) {
+                      // Open the meeting URL directly - no session dependencies
+                      window.open(response.meeting_url, "_blank");
+                      showSuccessMessage('Meeting ready! Opening Zoom...');
+                      resetButton(button, originalContent);
+                  } else {
+                      showErrorMessage(response.message || 'Failed to prepare meeting');
+                      resetButton(button, originalContent);
+                  }
+              },
+              error: function(xhr, status, error) {
+                  console.log("Error preparing meeting:", xhr.responseJSON);
+                  var errorMessage = 'Failed to prepare meeting session';
+                  if (xhr.responseJSON && xhr.responseJSON.message) {
+                      errorMessage = xhr.responseJSON.message;
+                  }
+                  showErrorMessage(errorMessage);
+                  resetButton(button, originalContent);
+              }
+          });
+      }
+
+      function resetButton(button, originalContent) {
+          button.prop('disabled', false);
+          button.html(originalContent);
+          button.removeClass('btn-success').addClass('text-decoration-none');
+      }
+
+      function showSuccessMessage(message) {
+          if (typeof toastr !== 'undefined') {
+              toastr.success(message);
+          } else {
+              var html = '<div class="alert alert-success alert-dismissible fade show" role="alert">';
+              html += '<strong>Success!</strong> ' + message;
+              html += '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>';
+              html += '</div>';
+              
+              $('.content-wrapper').prepend(html);
+              setTimeout(function() {
+                  $('.alert-success').fadeOut();
+              }, 5000);
+          }
+      }
+
+      function showErrorMessage(message) {
+          if (typeof toastr !== 'undefined') {
+              toastr.error(message);
+          } else {
+              var html = '<div class="alert alert-danger alert-dismissible fade show" role="alert">';
+              html += '<strong>Error!</strong> ' + message;
+              html += '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>';
+              html += '</div>';
+              
+              $('.content-wrapper').prepend(html);
+              setTimeout(function() {
+                  $('.alert-danger').fadeOut();
+              }, 5000);
+          }
+      }
+  });
 </script>
-@endsection
-@section('scripts')
 <script src='{{asset(theme."assets/page/examination_live_exam.js?v=".RELEASE_VERSION)}}'></script>
 @endsection
