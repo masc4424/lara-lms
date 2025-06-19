@@ -149,8 +149,7 @@ class StudentSummaryInvigilatorAdminController extends Controller
                                   class="switch-input escalate-toggle"
                                   data-student-id="' . $row->assign_exam_student_id . '"
                                   data-student-name="' . $row->name . '"
-                                  ' . ($row->is_excalate == 'y' ? 'checked' : '') . '
-                                  ' . $disabledAttr . '>
+                                  ' . ($row->is_excalate == 'y' ? 'checked' : '') . '>
                         <span class="switch-toggle-slider">
                           <span class="switch-on"></span>
                           <span class="switch-off"></span>
@@ -166,8 +165,7 @@ class StudentSummaryInvigilatorAdminController extends Controller
                             class="switch-input change_photo_verification_status"
                             data-id="' . $row->assign_exam_student_id . '"
                             data-action="' . route('change_photo_verification_status.live') . '"
-                            ' . ($row->is_photo_verification_required == 'y' ? 'checked' : '') . '
-                            ' . $disabledAttr . '>
+                            ' . ($row->is_photo_verification_required == 'y' ? 'checked' : '') . '>
                         <span class="switch-toggle-slider">
                           <span class="switch-on"></span>
                           <span class="switch-off"></span>
@@ -183,8 +181,7 @@ class StudentSummaryInvigilatorAdminController extends Controller
                           class="switch-input change_live_streaming_status"
                           data-id="' . $row->assign_exam_student_id . '"
                           data-action="' . route('change_live_streaming_status.live') . '"
-                          ' . ($row->is_live_streaming_required == 'y' ? 'checked' : '') . '
-                          ' . $disabledAttr . '>
+                          ' . ($row->is_live_streaming_required == 'y' ? 'checked' : '') . '>
                         <span class="switch-toggle-slider">
                           <span class="switch-on"></span>
                           <span class="switch-off"></span>
@@ -210,48 +207,11 @@ class StudentSummaryInvigilatorAdminController extends Controller
       //$this->data['courses'] = Course::all();
       $this->data['id'] = $id;
       $this->data['slot_invigilator_id'] = $slot_invigilator_id;
-      $this->data['exam_details'] = DB::table('adm_tran_examination as e')
-        ->selectRaw("
-          e.examination_id,
-          e.name,
-          e.exam_type,
-          elps.start_time,
-          elps.end_time as end_at,
-          e.status,
-          e.result_publish_type,
-          e.result_process_status,
-          ec.total_marks,
-          c.title,
-          COUNT(DISTINCT aes.student_id) AS total_student,
-          COUNT(DISTINCT aes1.student_id) AS total_student_give_exam
-      ")
-      ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
-      ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
-      
-      ->join('adm_tran_assign_exam_teacher as aet', 'aet.examination_id', '=', 'e.examination_id')
-      ->join('users', 'users.id', '=', 'aet.teacher_id')
-      ->leftJoin('courses as c', 'c.id', '=', 'ecd.course_id')
-      ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id', '=', 'e.examination_id')
-      ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
-
-        $join->on('elps.examination_id', '=', 'aes.examination_id')
- 
-             ->orOn('elps.course_structure_content_session_id', '=', 'aes.course_structure_content_session_id')
-
-             ->orOn('elps.routine_lesson_plan_session_id', '=', 'aes.routine_lesson_plan_session_id')
-
-             ->orOn('elps.course_survey_header_id', '=', 'aes.course_survey_header_id');
-
-      })
-      ->leftJoin('adm_tran_assign_exam_student as aes1', function ($join) {
-        $join->on('aes1.examination_id', '=', 'e.examination_id')
-            ->whereNotNull('aes1.start_time');
-      })
-    
-      ->where('e.examination_id', '=', $id)
-      ->groupBy('e.examination_id')
-      ->first();
-
+      $this->data['exam_details'] = DB::table('adm_tran_exam_slot as s')
+        ->join('adm_tran_exam_slot_invigilator as si', 'si.exam_slot_id', '=', 's.exam_slot_id')
+        ->where('si.exam_slot_invigilator_id', $slot_invigilator_id)
+        ->select('s.*')
+        ->first();
 
 
       

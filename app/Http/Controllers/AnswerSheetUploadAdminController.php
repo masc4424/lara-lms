@@ -110,14 +110,13 @@ class AnswerSheetUploadAdminController extends Controller
     }
     public function answersheet_view(Request $request,$assign_exam_student_id)
     {
+      // dd(1234);
         $assign_exam_student_details = AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->first();
-        
+        // dd($assign_exam_student_details); 
         $examination_id = $assign_exam_student_details->examination_id;
+        // dd($examination_id);
         $exam_info = DB::table('adm_tran_examination_lesson_plan_schedule')->where('examination_id',$examination_id)->first();
-
-        if (!Auth::check()) {
-            return redirect()->route('admin.answer_sheet.login',base64_encode($examination_id));
-        }
+        // dd($exam_info);
 
         $examination_group = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
             ->join('adm_mst_examination_configuration_details as ecd','ecd.examination_configuration_id','ec.examination_configuration_id')
@@ -146,6 +145,7 @@ class AnswerSheetUploadAdminController extends Controller
         $this->data['exam_and_userdetails'] = $exam_and_userdetails;
 
         if($request->isMethod('post')) {
+          // dd(1234);
 
           if($request->input('individual_img_check'))
           {
@@ -230,38 +230,8 @@ class AnswerSheetUploadAdminController extends Controller
           $assign_exam_student_data = AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)->first();
           $answer_sheet_page_remaining_seconds = $assign_exam_student_data->answer_sheet_page_remaining_seconds;
 
-          if($assign_exam_student_data->is_answer_sheet_upload == 'y') {
-            Auth::logout(); // Log out the user
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-            return redirect()->route('login')->withErrors(['email' => 'You have already uploaded your answer sheets']);
-          }
-
-          if(!is_null($answer_sheet_page_remaining_seconds)) {
-            if($answer_sheet_page_remaining_seconds == 0) {
-              Auth::logout(); // Log out the user
-              $request->session()->invalidate();
-              $request->session()->regenerateToken();
-              return redirect()->route('login')->withErrors(['email' => 'Answer Sheet uploading time expires']);
-            }
-            $max_answer_sheet_upload_time = $answer_sheet_page_remaining_seconds;
-          } else {
-            $max_answer_sheet_upload_time = ($exam_info->max_answer_sheet_upload_time) ?  (int)$exam_info->max_answer_sheet_upload_time*60 : 300;
-            $update_data = array(
-              'answer_sheet_page_remaining_seconds' => $max_answer_sheet_upload_time
-            );
-            AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)->update($update_data);
-          }
-          $ins_duration = formatSecondsToMinutesSeconds($max_answer_sheet_upload_time);
-
-
-            DB::table('adm_tran_student_exam_answer_sheet_individual_upload')
-            ->where('assign_exam_student_id', $assign_exam_student_id)
-            ->delete();
-
           $this->data['examination_group'] = $examination_group;
           $this->data['assign_exam_student_id'] = $assign_exam_student_id;
-          $this->data['ins_duration'] = $ins_duration;
           return view(view_admin . '.answer_sheet_upload_admin.result_view',$this->data); 
         }
     }
