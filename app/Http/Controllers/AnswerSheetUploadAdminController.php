@@ -105,7 +105,7 @@ class AnswerSheetUploadAdminController extends Controller
         else
         {
             $this->data['newexam_id'] = base64_encode($exam_id); 
-            return view(view_teacher.'.answer_sheet_upload.answer_sheet_login',$this->data);
+            return view(view_admin.'.answer_sheet_upload_admin.answer_sheet_login',$this->data);
         }
     }
     public function answersheet_view(Request $request,$assign_exam_student_id)
@@ -262,7 +262,7 @@ class AnswerSheetUploadAdminController extends Controller
           $this->data['examination_group'] = $examination_group;
           $this->data['assign_exam_student_id'] = $assign_exam_student_id;
           $this->data['ins_duration'] = $ins_duration;
-          return view(view_teacher . '.answer_sheet_upload.result_view',$this->data); 
+          return view(view_admin . '.answer_sheet_upload_admin.result_view',$this->data); 
         }
     }
     
@@ -480,7 +480,7 @@ class AnswerSheetUploadAdminController extends Controller
           $this->data['assign_exam_student_id'] = $assign_exam_student_id;
          // $this->data['ins_duration'] = $ins_duration;
 
-          return view(view_teacher . '.answer_sheet_upload.result_final_view',$this->data); 
+          return view(view_admin . '.answer_sheet_upload_admin.result_final_view',$this->data); 
         
     }
     public function answersheet_final_submit(Request $request)
