@@ -383,7 +383,10 @@ class SlotController extends Controller
           if(!empty($saveData))
           {
             $insertId = ExamSlotInvigilatorModel::insert($saveData);
-            ActivityLog::create_activity_log('create', 'Assign Exam Slot Invigilator', $insertId);         
+
+            ActivityLog::create_activity_log('create', 'Assign Exam Slot Invigilator', $insertId);
+            
+            ExaminationModel::assignStudentsToInvigilatorsByExamSlot($exam_slot_id);
           }
         }
 
@@ -903,6 +906,13 @@ class SlotController extends Controller
       return redirect(Route('slot.assignTeacherSlot',$per_info->exam_slot_id));
     }  
   }
+
+  public function refreshSlot(Request $request)
+  {
+    ExaminationModel::assignStudentsToInvigilatorsByExamSlot($request->exam_slot_id);   
+    return redirect(Route('slot.assignTeacherSlot', $request->exam_slot_id));
+  }
+
 
   public function getAssignmentRow(Request $request)
   {

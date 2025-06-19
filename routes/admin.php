@@ -946,6 +946,7 @@ Route::middleware(['ip_block'])->group(function () {
                     Route::any('/assign_invigilator_exam_slot_delete/{id}','SlotController@assignTeacherExamDelete')->name('slot.assignInvigilatorExamSlotDelete');
                     Route::any('/assignInvigilatorExamSlotDetailsAjax/{id}','SlotController@assignTeacherExamDetailsAjax')->name('slot.assignInvigilatorExamSlotDetailsAjax');
                     Route::any('/newassignInvigilatorExamSlotDetailsAjax/{id}','SlotController@newassignTeacherExamDetailsAjax')->name('slot.newassignInvigilatorExamSlotDetailsAjax');
+                    Route::post('/invigilator_student_refresh', 'SlotController@refreshSlot')->name('slot.refresh');                
                 });
 
             //Route::prefix('proctoring_exam')->group(function (){

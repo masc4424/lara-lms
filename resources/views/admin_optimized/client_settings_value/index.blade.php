@@ -173,6 +173,19 @@
                 </div>
               </div>
             </div>
+
+            <div class="col-md-6 col-xs-12">
+              <h6>{{__('adminstaticword.slot')}} {{__('adminstaticword.Specific')}} {{__('adminstaticword.schedule')}}</h6>
+              <hr class="mt-0">
+              <div class="demo-inline-spacing mt-1">
+                <div class="list-group">
+                  <label class="list-group-item">
+                    <input class="form-check-input me-1" type="checkbox" name="is_slot_specific_schedule" value="1" @if(isset($settings->is_slot_specific_schedule) && ($settings->is_slot_specific_schedule =='y')) checked @endif>
+                    {{__('adminstaticword.Enable')}} {{__('adminstaticword.slot')}} {{__('adminstaticword.Specific')}} {{__('adminstaticword.schedule')}}
+                  </label>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
