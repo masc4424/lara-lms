@@ -53,7 +53,8 @@ class StudentSummaryInvigilatorController extends Controller
             'aes.is_excalate',
             'aes.is_photo_verification_required',
             'aes.is_live_streaming_required',
-            'aes.end_at',
+            'es.exam_end_at as end_time',
+
            
           )
           ->selectraw('"p" as is_active')
@@ -118,10 +119,8 @@ class StudentSummaryInvigilatorController extends Controller
                 
                 if ($row->is_active == 'n') {
                     if ($row->is_answer_sheet_upload == 'n' || !$row->end_at) {
-                        // ❌ Disable the button if no answer sheet uploaded or exam not ended
                         $btn .= '<a href="javascript:void(0);" class="dropdown-item ps-2 text-muted disabled">Mark Now</a>';
                     } else {
-                        // ✅ Enable the button
                         $btn .= '<a class="dropdown-item ps-2" href="' . route('examination.evaluation_marking', $row->assign_exam_student_id) . '">Mark Now</a>';
                     }
                 }

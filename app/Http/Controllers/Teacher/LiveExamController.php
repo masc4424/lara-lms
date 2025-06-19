@@ -209,7 +209,9 @@ class LiveExamController extends Controller
           
           $isExamActive = $currentTime->between($startTime, $endTime);
           if (permissionCheck(['teacher_examinaton_list_checknow_button','All Permission'])) {
-                  $btn .= '<a href="'.route('teacher.checkIndividualPaper.live',['e',$row->examination_id,$row->examination_lesson_plan_schedule_id]).'" class="avatar-initial bg-label-primary rounded right-button">
+                  $btn .= '<a href="'.route('teacher.checkIndividualPaper.live',[ 'exam_type' => 'e',
+            'id' => $row->examination_id,
+            'slot_invigilator_id' => $row->exam_slot_invigilator_id]).'" class="avatar-initial bg-label-primary rounded right-button">
                       <i class="ti ti-arrow-narrow-right ti-md"></i>
                   </a>';
                   

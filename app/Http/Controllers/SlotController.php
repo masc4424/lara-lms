@@ -891,14 +891,14 @@ class SlotController extends Controller
       $is_deleted = ExamSlotInvigilatorModel::deleteAssignTeacherData($exam_slot_invigilator_id);
       if($is_deleted)
       {
+        ExaminationModel::assignStudentsToInvigilatorsByExamSlot($per_info->exam_slot_id);
         ActivityLog::create_activity_log('delete', 'Assign Exam Slot Invigilator', $exam_slot_invigilator_id);         
         DB::commit();
         Session::flash('success',trans('flash.DeletedSuccessfully',['title'=>__('adminstaticword.User')]));
         return redirect(Route('slot.assignTeacherSlot',$per_info->exam_slot_id));
       }
     }catch(\Throwable  $e){ 
-      DB::rollback();
-      
+      DB::rollback();  
       Session::flash('delete',trans('flash.DeletedError'));
       return redirect(Route('slot.assignTeacherSlot',$per_info->exam_slot_id));
     }  

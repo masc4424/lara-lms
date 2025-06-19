@@ -1,7 +1,7 @@
 @extends(theme_admin.'/layouts.master')
 @section('breadcrumbs')
 @endsection
-@section('title', __('adminstaticword.Terms'))
+@section('title', 'Live Exam')
 @section('stylesheets')
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables.bootstrap5.min.css")}}' />
@@ -198,6 +198,71 @@
   <script src='{{asset(theme."assets/vendor/libs/pickr/pickr.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
+@endsection
+@section('scripts')
+<script>
+var page = "{{__('adminstaticword.Examination')}}",
+    ajaxUrl = "{{route('examination.index.live.exam')}}",
+    ajaxUpdateStatusUrl = "";
+</script>
+<script src='{{asset(theme."assets/page/teacher/examination_live_exam.js?v=".time())}}'></script>
+<script>
+
+  var zoomPage = "{{ route('teacher.myclass.showMeeting') }}";
+  var zoomfstJoin = "{{ route('teacher.proctoring.exam', ':examination_id') }}";
+  var clearZoomSession = "{{ route('teacher.myclass.zoom.session') }}";
+
+  $(document).on('click', '#zoom_exam_proc', function(e) {
+      e.preventDefault(); 
+      
+      let examinationId = $(this).data('examination_id');
+      let zoomStartUrl = $(this).data('url');
+      var zoomJoinUrl = zoomfstJoin.replace(':examination_id', examinationId);
+      let $this = $(this);
+      
+      $this.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>');
+      
+      $.ajax({
+          url: zoomJoinUrl,
+          type: "GET",
+          success: function(response) {
+              console.log("Join response:", response);
+              $this.prop('disabled', false).html('<i class="fas fa-video text-primary"></i>');
+              
+              if(response.success && response.redirect) {
+                  console.log("Opening Zoom page:", zoomPage);
+                  window.open(zoomPage, "_blank");
+                  
+                  setTimeout(function() {
+                      $.ajax({
+                          url: clearZoomSession,
+                          type: "GET",
+                          success: function() {
+                              console.log("Zoom session cleared");
+                          },
+                          error: function() {
+                              console.log("Error clearing zoom session");
+                          }
+                      });
+                  }, 2 * 60 * 1000);
+              } else {
+                  alert(response.message || "Failed to join meeting");
+              }
+          },
+          error: function(xhr, status, error) {
+              console.log("AJAX Error Details:", xhr);
+              $this.prop('disabled', false).html('<i class="fas fa-video text-primary"></i>');
+              
+              let errorMessage = "Failed to join meeting";
+              if(xhr.responseJSON && xhr.responseJSON.message) {
+                  errorMessage = xhr.responseJSON.message;
+              }
+              alert(errorMessage);
+          }
+      });
+  });
+
+</script>
 @endsection
 @section('scripts')
 <script src='{{asset(theme."assets/page/examination_live_exam.js?v=".RELEASE_VERSION)}}'></script>
