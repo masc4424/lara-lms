@@ -2361,5 +2361,10 @@ Route::prefix('live-exam')->group(function (){
     Route::any('/expired', 'LiveExamController@expired')->name('live_exam.expired');
     Route::any('/attendence_exam/{examination_id}', 'LiveExamController@attendence_exam')->name('live_exam.attendence_exam');
     Route::any('/exam-details/{examination_id}', 'LiveExamController@exam_details')->name('live_exam.exam_details');
+    Route::any('/create-zoom-meeting-admin', 'AdminLiveExamController@createZoomMeeting')->name('admin.create.zoom.meeting');
+    Route::get('/check-zoom-meeting-admin', 'AdminLiveExamController@checkZoomMeeting')->name('admin.check.zoom.meeting');
+    Route::any('/exam/meeting-details/invigilator/admin', 'AdminLiveExamController@getExamMeetingDetailsByInvigilator')->name('admin.myexams.meet.invigilator.get');
+    Route::get('/zoom-meeting-admin', 'AdminLiveExamController@showMeeting')->name('admin.myclass.showMeeting');
+    Route::get('/clear-zoom-session-admin', 'AdminLiveExamController@clearZoomSession')->name('admin.myclass.zoom.session');
 });
 /*==== End Answer Sheet Upload ===*/

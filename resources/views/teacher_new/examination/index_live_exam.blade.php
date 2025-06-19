@@ -172,13 +172,11 @@
               <small class="text-muted">on {{ \Carbon\Carbon::parse($slot->exam_end_at)->format('d-M-Y') }}</small>
             </div>
 
-            @foreach($slots as $row)
-                <a href="" target="_blank" class="btn d-flex align-items-center text-decoration-none create-zoom-meeting" data-invigilator-id="{{ $row->exam_slot_invigilator_id }}">
+                <a href="" target="_blank" class="btn d-flex align-items-center text-decoration-none create-zoom-meeting" data-invigilator-id="{{ $slot->exam_slot_invigilator_id }}">
                     <div class="me-4">
                         <i class="fas fa-video fs-4 text-primary"></i>
                     </div>
                 </a>
-            @endforeach
           </div>
 
         </button>

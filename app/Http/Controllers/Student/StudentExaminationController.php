@@ -2487,7 +2487,15 @@ class StudentExaminationController extends Controller
             if (!$createMeetingResponse['success']) {
                 return response()->json(['error' => $createMeetingResponse['message']], 500);
             }
-            $examination = (object) $createMeetingResponse['meeting'];
+
+            // ✅ Re-fetch the meeting from DB instead of using return data
+            $examination = DB::table('adm_tran_omp_examination')
+                ->where('exam_slot_invigilator_id', $invigilatorId)
+                ->first();
+
+            if (!$examination) {
+                return response()->json(['error' => 'Meeting created but not found'], 500);
+            }
         }
 
         $ompDetails = DB::table('adm_tran_omp_details')
@@ -2510,7 +2518,9 @@ class StudentExaminationController extends Controller
             'role' => 0,
         ]);
 
-        return response()->json(['success' => true]);
+        return response()->json([
+            'success' => true
+        ]);
     }
 
     private function createZoomMeetingIfNotExists($invigilatorId)
