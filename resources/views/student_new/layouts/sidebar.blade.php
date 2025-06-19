@@ -37,8 +37,8 @@
   </li>
   @endif
 
- @if(permissionCheck(['simple_online_exam','All Permission']))
-  <li class="menu-item {{ Nav::isRoute('myexams.show') }}">
+@if(permissionCheck(['simple_online_exam','All Permission']))
+  <li class="menu-item {{ Nav::isRoute('myexams.simple_online_exam') }}">
     <a href="{{route('myexams.simple_online_exam')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-clipboard-check" aria-hidden="true"></i>
       <div data-i18n="Online {{ __('adminstaticword.Examination') }}">Online {{ __('adminstaticword.Exam') }}</div>
