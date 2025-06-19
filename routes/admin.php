@@ -867,6 +867,8 @@ Route::middleware(['ip_block'])->group(function () {
                 
 
                     Route::any('/delete/{id}','ExamSetupController@delete')->name('exam_setup.delete');
+                    Route::any('/schedule_delete/{id}','ExamSetupController@schedule_delete')->name('exam_setup.schedule_delete');
+
                     
                     Route::any('/assign_student_exam/{id}','ExamSetupController@assignStudentExam')->name('exam_setup.assignStudentExam');
                     Route::any('/assign_not_listed_students/{examination_id}','ExamSetupController@assignNotListedStudent')->name('exam_setup.assign_not_list_students');
@@ -915,6 +917,9 @@ Route::middleware(['ip_block'])->group(function () {
                     Route::prefix('schedule-exam')->group(function (){
                         Route::any('/','ExamSetupController@schedule_exam')->name('exam_setup.schedule_exam');
                         Route::any('/update','ExamSetupController@schedule_exam_update')->name('exam_setup.schedule_exam.update');
+                        Route::any('/schedule_exam_slot','ExamSetupController@schedule_exam_slot')->name('exam_setup.schedule_exam_slot');
+                        Route::get('/get-slots-by-date', 'ExamSetupController@getSlotsByDate')->name('exam_setup.get_slots_by_date');
+                        Route::any('/slot_assign','ExamSetupController@schedule_exam_slot_create')->name('exam_setup.schedule_exam_slot.create');
                     });
 
                     Route::any('/result-process/{examination_id}/{elp_schedule_id?}','ExamSetupController@resultProcess')->name('exam_setup.resultProcess');
@@ -939,6 +944,22 @@ Route::middleware(['ip_block'])->group(function () {
                     Route::any('/getStudentExamAjaxForViewSolution/{id}','ExamSetupController@getStudentExamAjaxForViewSolution')->name('exam_setup.getStudentExamAjaxForViewSolution');
 
 
+                });
+
+                Route::prefix('slot')->group(function (){
+                    Route::get('/','SlotController@index')->name('slot');
+                    Route::any('/create','SlotController@create')->name('slot.create');
+                    Route::any('/update/{id}','SlotController@update')->name('slot.update');
+                    Route::post('/delete/{id}','SlotController@delete')->name('slot.delete');
+                    Route::any('/assign_invigilator_exam_slot/{id}','SlotController@assignTeacherExam')->name('slot.assignTeacherSlot');
+                    Route::get('/get-assignment-row', 'SlotController@getAssignmentRow')->name('slot.getAssignmentRow');
+                    Route::any('/getSssignInvigilatorExamSlotAjax/{id}','SlotController@getSssignTeacherExamAjax')->name('slot.getSssignTeacherExamAjax');
+                    Route::any('/newSssignInvigilatorExamSlotAjax/{id}','SlotController@newSssignTeacherExamAjax')->name('slot.newSssignTeacherExamAjax');
+                    Route::any('/assign_invigilator_exam_slot_delete_details/{id}','SlotController@assignTeacherExamDetails')->name('slot.assignInvigilatorExamSlotDetails');
+                    Route::any('/assign_invigilator_exam_slot_delete/{id}','SlotController@assignTeacherExamDelete')->name('slot.assignInvigilatorExamSlotDelete');
+                    Route::any('/assignInvigilatorExamSlotDetailsAjax/{id}','SlotController@assignTeacherExamDetailsAjax')->name('slot.assignInvigilatorExamSlotDetailsAjax');
+                    Route::any('/newassignInvigilatorExamSlotDetailsAjax/{id}','SlotController@newassignTeacherExamDetailsAjax')->name('slot.newassignInvigilatorExamSlotDetailsAjax');
+                    Route::post('/invigilator_student_refresh', 'SlotController@refreshSlot')->name('slot.refresh');                
                 });
 
             //Route::prefix('proctoring_exam')->group(function (){
@@ -2303,11 +2324,47 @@ Route::prefix('answer_sheet')->group(function () {
 
 });
 
+Route::prefix('answer_sheet')->group(function () {
+    Route::any('/login_answer-sheet/{exam_id}', 'AnswerSheetUploadAdminController@answersheet_login')->name('admin.answer_sheet.login');
+    Route::any('/answersheet_view_admin/{assign_exam_student_id}','AnswerSheetUploadAdminController@answersheet_view')->name('admin.answer_sheet.answersheet_view');
+    Route::any('/getResultViewRow_admin', 'AnswerSheetUploadAdminController@getResultViewRow')->name('admin.answer_sheet.answersheetGetResultViewRow');
+    Route::post('/admin_answer_sheet_timer_save/{assign_exam_student_id}', 'AnswerSheetUploadAdminController@answerSheetTimerSave')->name('admin.answer_sheet.answerSheetTimerSave');
+
+
+    Route::any('/answer_sheet_final_view/{assign_exam_student_id}','AnswerSheetUploadAdminController@answersheet_final_view')->name('admin.answer_sheet.answersheet_final_view');
+
+    Route::any('/answer_sheet_final_submit','AnswerSheetUploadAdminController@answersheet_final_submit')->name('admin.answer_sheet.answersheet_final_submit');
+
+    Route::any('/process-image-To-pdf_','AnswerSheetUploadAdminController@process_image_to_pdf')->name('admin.answer_sheet.process_image_to_pdf');
+
+});
+Route::any('/live-exam-view-admin','AdminLiveExamController@indexLiveExam')->name('examination.index.live.exam');
+Route::get('check-individual-paper-live/{exam_type}/{id}/{slot_invigilator_id}','StudentSummaryInvigilatorAdminController@checkIndividualPaper')->name('checkIndividualPaper.live');
+Route::any('update-escalation-status-live','StudentSummaryInvigilatorAdminController@updateEscalationStatus')->name('update_escalation_status.live');
+Route::get('check-bulk-papers-live/{exam_type}/{id}','StudentSummaryInvigilatorAdminController@checkBulkPapers')->name('checkBulkPapers.live');
+Route::get('check-edit-bulk-papers-live/{exam_type}/{id}','StudentSummaryInvigilatorAdminController@checkEditBulkPapers')->name('checkEditBulkPapers.live');
+Route::post('save-bulk-papers-live/{exam_type}/{id}','StudentSummaryInvigilatorAdminController@saveBulkPapers')->name('saveBulkPapers.live');
+Route::post('/photo-verification-status-live', 'StudentSummaryInvigilatorAdminController@change_photo_verification_status')->name('change_photo_verification_status.live');
+Route::post('/live-streaming-status-live', 'StudentSummaryInvigilatorAdminController@change_live_streaming_status')->name('change_live_streaming_status.live');
+Route::any('/reupload_answersheet_approve_live/{assign_exam_student_id}','StudentSummaryInvigilatorAdminController@change_status')->name('admin_answer_sheet.reupload_answersheet_approve.live');
+Route::get('/student_summary_live/{id}','AdminLiveExamController@studentSummary')->name('examination.student_summary.live');
+Route::get('/student_summary_from_mytask_live/{id}','AdminLiveExamController@studentSummary_from_mytask')->name('examination.student_summary_from_mytask.live');
+Route::get('/confirm-paper-checked-live/{id}','AdminLiveExamController@confirm_paper_checked')->name('examination.confirm_paper_checked.live');
+Route::post('/result-process-live/{id}/{elp_schedule_id?}','AdminLiveExamController@result_process')->name('examination.result_process.live');
+
+
+
+
 Route::prefix('live-exam')->group(function (){
     Route::any('/today', 'LiveExamController@today')->name('live_exam.today');
     Route::any('/upcoming', 'LiveExamController@upcoming')->name('live_exam.upcoming');
     Route::any('/expired', 'LiveExamController@expired')->name('live_exam.expired');
     Route::any('/attendence_exam/{examination_id}', 'LiveExamController@attendence_exam')->name('live_exam.attendence_exam');
     Route::any('/exam-details/{examination_id}', 'LiveExamController@exam_details')->name('live_exam.exam_details');
+    Route::any('/create-zoom-meeting-admin', 'AdminLiveExamController@createZoomMeeting')->name('admin.create.zoom.meeting');
+    Route::get('/check-zoom-meeting-admin', 'AdminLiveExamController@checkZoomMeeting')->name('admin.check.zoom.meeting');
+    Route::any('/exam/meeting-details/invigilator/admin', 'AdminLiveExamController@getExamMeetingDetailsByInvigilator')->name('admin.myexams.meet.invigilator.get');
+    Route::get('/zoom-meeting-admin', 'AdminLiveExamController@showMeeting')->name('admin.myclass.showMeeting');
+    Route::get('/clear-zoom-session-admin', 'AdminLiveExamController@clearZoomSession')->name('admin.myclass.zoom.session');
 });
 /*==== End Answer Sheet Upload ===*/

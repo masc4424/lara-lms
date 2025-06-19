@@ -45,7 +45,7 @@
 
   @if(permissionCheck(['question.index','teacher_exam_management','teacher_exam_evaluation','All Permission']))
   <!-- User -->
-  <li class="menu-item {{ Nav::hasSegment(['question','exam_template','examination','exam_setup'], 2, 'active open') }}  {{ Nav::isResource('check-individual-paper/e') ? 'active open' : '' }}  {{ Nav::isResource('check-bulk-papers/e') ? 'active open' : '' }}">
+  <li class="menu-item {{ Nav::hasSegment(['question','exam_template','examination','exam_setup'], 2, 'active open') }}  {{ Nav::isResource('check-individual-paper/e') ? 'active open' : '' }}  {{ Nav::isResource('check-bulk-papers/e') ? 'active open' : '' }} {{ Nav::isRoute('teacher.examination.index.live.exam') ? 'active open' : '' }} {{ Nav::isRoute('teacher.examination.student_summary.live' ? 'active open' : '') }} {{ Nav::isRoute('teacher.assessment' ? 'active open' : '') }}  {{ Nav::isResource('check-individual-paper-live/e' ? 'active open' : '') }} {{ Nav::isResource('check-bulk-papers-live/e' ? 'active open' : '') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-clipboard-list"></i>
       <div data-i18n="{{ __('adminstaticword.Examinations') }}">{{ __('adminstaticword.Examinations') }}</div>
@@ -68,6 +68,13 @@
         </a>
       </li>
     @endif
+    {{-- @if(permissionCheck(['live_exam','All Permission'])) --}}
+      <li class="menu-item {{ Nav::isRoute('teacher.examination.index.live.exam') }} {{ Nav::isRoute('teacher.examination.student_summary.live') }} {{ Nav::isRoute('teacher.assessment') }}  {{ Nav::isResource('check-individual-paper-live/e') }} {{ Nav::isResource('check-bulk-papers-live/e') }}">
+        <a href="{{route('teacher.examination.index.live.exam')}}" class="menu-link">
+          <div data-i18n="Live exam">Live exam</div>
+        </a>
+      </li>
+    {{-- @endif --}}
     @if(permissionCheck(['teacher_exam_evaluation','All Permission']))
       <li class="menu-item {{ Nav::isRoute('teacher.examination.evaluation') }} {{ Nav::isRoute('teacher.examination.evaluation_details') }}">
         <a href="{{route('teacher.examination.evaluation')}}" class="menu-link">

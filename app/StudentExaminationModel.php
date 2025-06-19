@@ -80,14 +80,31 @@ class StudentExaminationModel extends Model
 		}
 		if (isset($search_param['tab_filter']) && !empty($search_param['tab_filter'])) {
 				$current_date = date('Y-m-d');
-				
+				$current_datetime = date('Y-m-d H:i:s');
+				// dd($current_datetime);
 				if ($search_param['tab_filter'] === 'upcoming') {
 						$sql_obj = $sql_obj->where(DB::raw('DATE(elps.start_time)'), '>', $current_date);
 				} elseif ($search_param['tab_filter'] === 'today') {
 						$sql_obj = $sql_obj->where(DB::raw('DATE(elps.start_time)'), '<=', $current_date)
-															->where(DB::raw('DATE(elps.end_time)'), '>=', $current_date);
+															->where(DB::raw('DATE(elps.end_time)'), '>=', $current_date)
+															->where(function($query) use ($current_datetime) {
+																	$query->where('elps.end_time', '>=', $current_datetime)
+																				->orWhere('asgn_exm.is_answer_sheet_upload', '!=', 'y');
+															})
+															->havingRaw("exam_scheduled_status != 'expired'");
 				} elseif ($search_param['tab_filter'] === 'expired') {
-						$sql_obj = $sql_obj->where(DB::raw('DATE(elps.end_time)'), '<', $current_date);
+						$sql_obj = $sql_obj->where(function($query) use ($current_datetime) {
+								$query->where(function($subQuery) use ($current_datetime) {
+										// Condition 1: Exam time has expired AND answer sheet uploaded AND student has ended exam
+										$subQuery->where('elps.end_time', '<', $current_datetime)
+														->where('asgn_exm.is_answer_sheet_upload', 'y')
+														->whereNotNull('asgn_exm.end_at');
+								})
+								->orWhere(function($subQuery) use ($current_datetime) {
+										// Condition 2: Exam time has expired (regardless of answer sheet status)
+										$subQuery->where('elps.end_time', '<', $current_datetime);
+								});
+						});
 				}
 		}
 		if(isset($search_param['exam_type']) && !empty($search_param['exam_type'])) {
@@ -142,6 +159,7 @@ class StudentExaminationModel extends Model
 		//$sql_obj = $sql_obj->whereNotNull('adm_tran_elps.start_time');
 		$sql_obj = $sql_obj->selectRaw("adm_tran_examination.examination_id, adm_tran_examination.exam_configuration_id, adm_tran_examination.name as exam_name, ".$course_field." 
 		elps.start_time, 
+		elps.end_time,
 		adm_tran_examination.have_grace_time, adm_tran_examination.grace_time,
 		elps.end_time as end_at, 
 
@@ -209,7 +227,7 @@ class StudentExaminationModel extends Model
       $sql_obj->where('adm_tran_examination.exam_type',$exam_type);
     }
 		$sql_obj = $sql_obj->orderBy('exam_scheduled_status', 'DESC');
-		//dd($sql_obj->get());
+		// dd($sql_obj->get());
 		return  $sql_obj->get();
 	}
 
