@@ -76,6 +76,8 @@ use App\Models\ExamLessonPlanSchedule;
 use App\OMPDetailsModel;
 use App\OMPExaminationModel;
 
+use App\ProgramStudentModel;
+
 class ExamSetupController extends Controller
 {
   
@@ -1850,8 +1852,8 @@ class ExamSetupController extends Controller
   {
       if($request->post()) {
           $startTime = Carbon::parse($request->start_time);
-           // 'max_instruction_page_time' => $request->max_instruction_page_time,
-           //        'max_answer_sheet_upload_time' => $request->max_answer_sheet_upload_time,
+            //'max_instruction_page_time' => $request->max_instruction_page_time,
+             //      'max_answer_sheet_upload_time' => $request->max_answer_sheet_upload_time,
 
             $exam_info = DB::table('adm_tran_examination as e')
 
@@ -1867,7 +1869,7 @@ class ExamSetupController extends Controller
           $validator = Validator::make($request->all(), [
               'start_time' => 'required|date',
           ]);
-
+/*
           $validator->after(function ($validator) use ($startTime, $endTime, $examinationId, $clientId) {
               $assignedTeachers = DB::table('adm_tran_assign_exam_teacher')
                   ->where('examination_id', $examinationId)
@@ -1893,7 +1895,7 @@ class ExamSetupController extends Controller
                   $validator->errors()->add('start_time', 'Available exam slots (' . $availableCount . ') are fewer than the number of assigned teachers (' . $assignedTeachers . ').');
               }
           });
-
+*/
           if ($validator->fails()) {
               return response()->json(['errors' => $validator->errors()]);
           }
@@ -2777,6 +2779,10 @@ class ExamSetupController extends Controller
 
   	if($request->ajax()) {
 
+
+      if($request->input('course_id'))
+      {
+
       $questions = new ExaminationModel;
 
       $questions = $questions->leftJoin('adm_mst_examination_configuration_details as ecd','ecd.examination_configuration_id','adm_tran_examination.exam_configuration_id');
@@ -2849,6 +2855,67 @@ class ExamSetupController extends Controller
 
       $programs = $questions->selectRaw("u.id as user_id,concat(u.fname,' ',if(u.mname,u.mname,' '),' ',u.lname) as name,u.email,u.mobile")->get();
 
+
+      }
+      else
+      {
+        $questions = DB::table('adm_tran_program_student as tps');        
+        
+        $questions = $questions->join('users as u','u.id','tps.user_id');
+        $questions = $questions->leftJoin('adm_tran_assign_exam_student as aes',function($join) use($examination_id){
+          $join->on('aes.student_id','u.id')
+          ->where('aes.examination_id',$examination_id);
+        });
+       
+
+        $questions = $questions->where('u.client_id',Auth::User()->client_id);
+
+        if($request->input('term_id'))
+        {
+          $questions = $questions->where('tps.term_id',$request->input('term_id'));
+        }
+
+        if($request->input('program_id'))
+        {
+          $questions = $questions->where('tps.program_id',$request->input('program_id'));
+        }
+        
+        if($request->input('university_program_id'))
+        {
+          $questions = $questions->where('tps.university_program_id',$request->input('university_program_id'));
+        }
+
+        
+        if($request->input('section_id'))
+        {
+          $questions = $questions->where('tps.section_id',$request->input('section_id'));
+        }
+
+
+
+            if($request->input('section_id2'))
+            {
+                $questions =  $questions->where('tps.section_id_2',$request->input('section_id2'));
+            }
+            if($request->input('section_id3'))
+            {
+                $questions =  $questions->where('tps.section_id_3',$request->input('section_id3'));
+            }
+
+
+
+
+        $questions = $questions->whereNull('aes.student_id');
+        $questions = $questions->groupBy('u.id');
+
+
+
+        $questions = $questions->where('u.user_type','s');
+
+
+
+        $programs = $questions->selectRaw("u.id as user_id,concat(u.fname,' ',if(u.mname,u.mname,' '),' ',u.lname) as name,u.email,u.mobile")->get();
+      }
 
       
 

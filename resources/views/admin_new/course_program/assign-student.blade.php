@@ -28,7 +28,7 @@
 @endif
 
 <div class="nav-align-top mb-2">
-    {{-- 
+    
     <div class="card text-center">
         <div class="card-header py-2">
             <ul class="nav nav-pills nav-fill" role="tablist">
@@ -47,7 +47,7 @@
             </ul>
         </div>
     </div>
-    !--}}
+    
     <div class="tab-content px-0 bg-transparent shadow-none py-1">
 
         <div class="tab-pane fade show active" id="examination_list" role="tabpanel">

@@ -162,14 +162,45 @@
                 <label class="form-label" for="formValidationName">Identification Number</label>
                 <input type="text" id="c12" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Identification Number" name="c12"  maxlength="32" @if(!empty($row->c12)) value="{{$row->c12}}" @else value="{{old('c12')}}" @endif />
               </div>
-            </div> 
+            </div>
+
+            <div class="col-md-4">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Account') }}</label>
+                <select id="c13" name="c13" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}">
+                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}</option>
+                  @if(isset($academic_structure) && !empty($academic_structure))
+
+                 
+
+                    @foreach($academic_structure as $strc)
+                    <option value="{{$strc->name}}" {{(isset($row) && ($strc->name==$row->c13)) ? 'selected="selected"' : ''}}>{{$strc->name}}</option>
+                    @endforeach
+                  @endif
+                </select>
+              </div>
+            </div>
 
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">Erp Id</label>
-                <input type="text" id="c13" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Erp ID" name="c13"  maxlength="32" @if(!empty($row->c13)) value="{{$row->c13}}" @else value="{{old('c13')}}" @endif />
+                <input type="text" id="c14" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Erp ID" name="c14"  maxlength="32" @if(!empty($row->c14)) value="{{$row->c14}}" @else value="{{old('c14')}}" @endif />
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName"> Custom Value 1</label>
+                <input type="text" id="c15" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Custom Value 1" name="c15"  maxlength="32" @if(!empty($row->c15)) value="{{$row->c15}}" @else value="{{old('c15')}}" @endif />
               </div>
             </div> 
+
+            <div class="col-md-4">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Custom Value 2</label>
+                <input type="text" id="c16" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Custom Value 2" name="c16"  maxlength="32" @if(!empty($row->c16)) value="{{$row->c16}}" @else value="{{old('c16')}}" @endif />
+              </div>
+            </div>  
 
 
             

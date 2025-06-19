@@ -489,6 +489,11 @@
                       <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
+                      <div class="distance-input-container mb-3">
+                        <label class="form-label" for="modalDistance">Distance (meters)</label>
+                        <input type="number" id="modalDistance" class="form-control" placeholder="Enter distance in meters" min="0" step="1">
+                        <small class="text-muted">Enter the radius to display a circle around the selected location</small>
+                      </div>
                       <div id="coordinateMap" style="height: 400px; width: 100%;"></div>
                     </div>
                     <div class="modal-footer justify-content-center">

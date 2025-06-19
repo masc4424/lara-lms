@@ -1623,4 +1623,18 @@ return [
     'APIHeaders' => 'API Header',
     'GPS' => 'GPS',
     'GPSforattendance' => 'GPS for Attendance',
+    'Longitude' => 'Longitude',
+    'Latitude' => 'Latitude',
+    'distance' => 'Distance (in meter)',
+    'Distance' => 'Distance',
+    'Background' => 'Background',
+    'Banner' => 'Banner',
+    'GoogleLoginEnable' => 'Google Login',
+    'MicrosoftLogin' => 'Microsoft Login',
+    'MaintenanceMode' => 'Maintenance Mode',
+    'SupportEmail' => 'Support Email',
+    'SupportPhone' => 'Support Phone',
+    'AWSBucket' => 'AWS Bucket',
+    'SettingsSaved' => 'Settings Saved',
+
 ];
