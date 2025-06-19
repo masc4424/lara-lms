@@ -468,6 +468,7 @@ $('#search').on('click', function(e) {
     let start_on = $('#start_on').val();
     let end_at = $('#end_at').val();
     let topics = $('#topics').val();
+    document.getElementById("arivooLoader").style.display = "flex";
 
     $.ajax({
         url: url,
@@ -480,10 +481,25 @@ $('#search').on('click', function(e) {
             ajax: true // Add this to ensure the ajax parameter is sent
         },
         success: function(response) {
-            $('#discussion-container').html($(response).find('#discussion-container').html());
+            let newContent = $(response).find('#discussion-container').html();
+            if ($.trim(newContent) === '') {
+                $('#discussion-container').html(`
+ 
+                    <div class="card text-center mt-3">
+                        <div class="card-body d-flex flex-column align-items-center justify-content-center pb-2">
+                            <h5>No Discussion Found</h5>
+                            <img src="${assetUrl}" alt="No discussions found" class="img-fluid mb-4" style="width: 100px;">
+                        </div>
+                    </div>
+                `);
+            } else {
+                $('#discussion-container').html(newContent);
+            }
+            document.getElementById("arivooLoader").style.display = "none";
         },
         error: function() {
             alert('Something went wrong!');
+            document.getElementById("arivooLoader").style.display = "none";
         }
     });
 });

@@ -68,13 +68,15 @@
 
                           </select>
                       </div>
-                      <div class="col-md-6 mb-2">
-                          <label for="section_id">Section </label>
-                          <select id="section_id" name="section_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="All">
-                            <option value="">All</option>
+                      {{-- @if(permissionCheck(['under_development','All Permission'])) --}}
+                        <div class="col-md-6 mb-2">
+                          <label for="section_id">Section <span class="text-danger">*</span></label>
+                          <select id="section_id" name="section_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select Section" required>
+                            <option value="">Select Section</option>
 
                           </select>
-                      </div>
+                        </div>
+                      {{-- @endif --}}
                   </div>
                   <div class="justify-content-center mt-3 text-center">
                       <a href="{{route('grading-certificate.gradebook.index')}}" class="btn btn-label-primary waves-effect">Reset</a>
@@ -87,14 +89,14 @@
     </form>
     @if(isset($header_data) && !empty($header_data) && isset($msh_details) && !empty($msh_details))
       <div class="d-flex align-items-center mt-3 mb-3 gap-3">
-        <div class="col-md-3">
+        {{-- <div class="col-md-3">
           <select id="selectedSection" name="selectedSection" class="form-select select2">
             <option value="">Select Section</option>
             @foreach($sections as $key=>$value)
             <option value="{{$value->section_id}}">{{$value->name}}</option>
             @endforeach
           </select>
-        </div>
+        </div> --}}
 
         @foreach($instructors as $instructor)
         <div class="d-flex align-items-center rounded-3 bg-white px-3 py-2">
@@ -237,15 +239,15 @@
 
                               @if($value->nevigate_type == 'c')
                                   @if(isset($percent) && $percent == 'yes')
-                                      {{ $value->igd_get_score != null ? number_format(($value->igd_get_score*100)/$value->weightage, 1) .'%' : "--/".number_format($value->weightage,1) }}
+                                      {{ $value->igd_get_score != null ? number_format(($value->igd_get_score*100)/$value->weightage, 1) .'%' : "-" }} {{-- removed this "--/".number_format($value->weightage,1) because of a bug 1142 in admin arivoo bug tracker admin --}}
                                   @else
                                       {!! $value->igd_get_score != null ? '<div style="font-size: 18px; display: inline-block;"><strong>'.number_format($value->igd_get_score,1).'</strong></div><span>/'.number_format($value->weightage,1).'</span>' : "-" !!}
                                   @endif
                               @else
                                   @if(isset($percent) && $percent == 'yes')
-                                      {{ $value->igd_get_score != null ? number_format(($value->igd_get_score*100)/$value->total_marks, 1) .'%' : "--/".number_format($value->total_marks,1) }}
+                                      {{ $value->igd_get_score != null ? number_format(($value->igd_get_score*100)/$value->total_marks, 1) .'%' : "-" }} {{-- removed this "--/".number_format($value->total_marks,1) because of a bug 1142 in admin arivoo bug tracker admin --}}
                                   @else
-                                      {!! $value->igd_get_score != null ? '<div style="font-size: 18px; display: inline-block;"><strong>'.number_format($value->igd_get_score,1).'</strong></div><span>/'.number_format($value->total_marks,1).'</span>' : "-/".number_format($value->total_marks,1) !!}
+                                      {!! $value->igd_get_score != null ? '<div style="display: inline-block;"><strong>'.number_format($value->igd_get_score,1).'</strong></div><span>/'.number_format($value->total_marks,1).'</span>' : "-" !!}  {{-- removed this "-/".number_format($value->total_marks,1) because of a bug 1142 in admin arivoo bug tracker admin --}}
                                   @endif
 
                               @endif

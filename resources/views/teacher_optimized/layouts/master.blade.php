@@ -306,7 +306,7 @@ use Carbon\Carbon;
                           </div>
                           <div class="flex-grow-1">
                             <span class="fw-medium d-block">{{Auth::User()['full_name']}}</span>
-                            <small class="text-muted">{{session('current_role')}}</small>
+                            <small class="text-muted">{{$lastRoleName}}</small>
                           </div>
                         </div>
                       </a>
@@ -417,6 +417,20 @@ use Carbon\Carbon;
                 </div>
               </div>
 
+              <div class="modal fade" data-id="quesviewmodal" data-bs-backdrop="static" tabindex="-1" style="display: none;" aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-centered">
+                  <div class="modal-header justify-content-center">
+                    <h5 class="modal-title text-center" id="backDropModalTitle"></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                  </div>
+                  <div class="modal-body">     
+                  </div>
+                  <div class="modal-footer justify-content-center">
+                    
+                  </div>
+                </div>
+              </div>
+
 
               <div class="offcanvas offcanvas-end side_modal" data-id="common_sideModal" tabindex="-1" id="offcanvasEnd" aria-labelledby="offcanvasEndLabel" aria-modal="true" role="dialog">
                 <div class="side_modal_body" style="max-height: 100vh; overflow-y: auto;">
@@ -436,11 +450,11 @@ use Carbon\Carbon;
                   <div>
                     {{$cpy_txt}}
                   </div>
-                  <div class="d-none d-lg-inline-block app-brand-img footer">
+                  {{-- <div class="d-none d-lg-inline-block app-brand-img footer">
                     <a href="https://arivoo.in/" target="__blank">
                       <img title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->footer_logo) }}" alt="{{ $project_title }}" />
                     </a>
-                  </div>
+                  </div> --}}
                 </div>
               </div>
             </footer>

@@ -320,7 +320,7 @@
                             </div>
                             <div class="flex-grow-1">
                               <span class="fw-medium d-block">{{Auth::User()['full_name']}}</span>
-                              <small class="text-muted">{{session('current_role')}}</small>
+                              <small class="text-muted">{{$lastRoleName}}</small>
                             </div>
                           </div>
                         </a>
@@ -463,6 +463,27 @@
                 </div>
               </div>
             </div>
+
+            <div class="modal fade" data-id="discardModal" data-bs-backdrop="static" tabindex="-1" style="display: none;" aria-hidden="true">
+              <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content">
+                  <div class="modal-header justify-content-center">
+                    <h5 class="modal-title text-center" id="discardModalTitle"></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                  </div>
+                  <div class="modal-body">
+                    
+                  </div>
+                  <div class="modal-footer justify-content-center">
+                    <button type="submit" class="btn btn-primary waves-effect waves-light">{{ __('adminstaticword.Submit') }}</button>
+                    <button type="button" class="btn btn-label-primary waves-effect" data-bs-dismiss="modal">
+                      {{ __('adminstaticword.cancel') }}
+                    </button>
+                    
+                  </div>
+                </div>
+              </div>
+            </div>
             <!-- / Content -->
             <!-- Footer -->
             <footer class="content-footer footer bg-footer-theme">
@@ -472,11 +493,11 @@
                   <div>
                     {{$cpy_txt}}
                   </div>
-                  <div class="d-none d-lg-inline-block app-brand-img footer">
+                 {{-- <div class="d-none d-lg-inline-block app-brand-img footer">
                     <a href="https://arivoo.in/" target="__blank">
                       <img title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->footer_logo) }}" alt="{{ $project_title }}" />
                     </a>
-                  </div>
+                  </div> --}}
                 </div>
               </div>
             </footer>

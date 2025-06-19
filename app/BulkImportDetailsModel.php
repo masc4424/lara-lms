@@ -59,8 +59,11 @@ class BulkImportDetailsModel extends Model
             else if($slug=='course_master')
             {
                 $columns = Schema::getColumnListing('adm_mst_courses');
-            } 
-
+            }
+            else if($slug=='gender')
+            {
+                $columns = Schema::getColumnListing('adm_mst_gender');
+            }
             else
             {
                
@@ -116,6 +119,12 @@ class BulkImportDetailsModel extends Model
                         {
                         
                             $sql= "SELECT count(mst_courses_id) as match_row  FROM `adm_mst_courses` WHERE mst_courses_id LIKE '".$qu_val->$field_name."'";
+
+                        }
+                        else if($slug=='gender')
+                        {
+                        
+                            $sql= "SELECT count(gender_id) as match_row  FROM `adm_mst_gender` WHERE gender_id LIKE '".$qu_val->$field_name."'";
 
                         }
                     }

@@ -53,7 +53,7 @@
           <div class="row justify-content-center1">
 
             <div class="col-md-3 mb-4">
-              <select id="academic_struct_id" name="academic_struct_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Department') }}">
+              <select id="department_id" name="academic_struct_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Department') }}" data-next-id="university_program_id" data-next-url="{{route('ajax.getUniversityProgramByDepartment')}}">
                 <option value="">{{ __('adminstaticword.Department') }}</option>
                 @foreach($departments as $department)
                 <option value="{{$department->academic_struct_id}}">{{$department->name}}</option>
@@ -62,20 +62,20 @@
             </div>
 
             <div class="col-md-3 mb-3">
-              <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.Programs')}}">
+              <select id="university_program_id" name="university_program_id" class="form-select select2"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.Programs')}}">
                 <option value="">{{__('adminstaticword.Programs')}}</option>
-                @foreach($programs as $program)
+          {{--      @foreach($programs as $program)
                 <option value="{{$program->university_program_id}}">{{$program->name}}</option>
-                @endforeach
+                @endforeach  !--}}
               </select>
             </div>
 
-            <div class="col-md-3 mb-3">
+        {{--    <div class="col-md-3 mb-3">
               <select id="hod" name="hod" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.HOD')}}">
                 <option value="">{{__('adminstaticword.HOD')}}</option>
                 
               </select>
-            </div>
+            </div> !--}}
 
           </div>
           <div class="justify-content-center mt-3 text-center">

@@ -107,12 +107,23 @@ class RoutineContoller extends Controller
       ->leftJoin('adm_mst_program', 'adm_mst_program.program_id', '=', 'courses.program_id')
       ->leftJoin('adm_tran_assign_exam_teacher', 'adm_tran_assign_exam_teacher.examination_id', '=', 'adm_tran_examination.examination_id')
       ->leftJoin('adm_tran_assign_exam_student','adm_tran_assign_exam_student.examination_id','adm_tran_examination.examination_id')
+      ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+
+        $join->on('elps.examination_id', '=', 'adm_tran_assign_exam_student.examination_id')
+
+             ->orOn('elps.course_structure_content_session_id', '=', 'adm_tran_assign_exam_student.course_structure_content_session_id')
+
+             ->orOn('elps.routine_lesson_plan_session_id', '=', 'adm_tran_assign_exam_student.routine_lesson_plan_session_id')
+
+             ->orOn('elps.course_survey_header_id', '=', 'adm_tran_assign_exam_student.course_survey_header_id');
+
+      })
       ->leftJoin('users', 'users.id', '=', 'adm_tran_assign_exam_teacher.teacher_id')
       ->selectRaw("
         adm_tran_examination.examination_id AS id,
         adm_tran_examination.name AS title,
-        CONCAT(DATE_FORMAT(adm_tran_examination.start_time, '%Y-%m-%d'), 'T', TIME_FORMAT(adm_tran_examination.start_time, '%H:%i:%s')) AS start,
-        CONCAT(DATE_FORMAT(adm_tran_examination.end_at, '%Y-%m-%d'), 'T', TIME_FORMAT(adm_tran_examination.end_at, '%H:%i:%s')) AS end,
+        CONCAT(DATE_FORMAT(elps.start_time, '%Y-%m-%d'), 'T', TIME_FORMAT(elps.start_time, '%H:%i:%s')) AS start,
+        CONCAT(DATE_FORMAT(elps.end_time, '%Y-%m-%d'), 'T', TIME_FORMAT(elps.end_time, '%H:%i:%s')) AS end,
         GROUP_CONCAT(DISTINCT users.fname) AS instructor_name,
         GROUP_CONCAT(DISTINCT users.full_name) AS instructor_full_name,
         adm_tran_examination.exam_method AS routine_type,
@@ -177,66 +188,6 @@ class RoutineContoller extends Controller
       $this->data['parent_title'] = __('adminstaticword.Routine');
       $this->data['route_list'] = route('routine.index');
       return view(view_student.'.routine.join_online_class',$this->data);
-      
-    }
-
-    public function live_lesson_plan(Request $request, $id)
-    {
-      $userId = Auth::user()->id;
-      $routine_details = RoutineModel::find($id);
-      $this->data['routine_details_info'] = OMPRoutineModel::where('routine_id',$id)->first();
-
-      if($routine_details->online_platform == 3 && !empty($routine_details->class_joining_link))
-      {
-        return redirect($routine_details->class_joining_link);
-      }
-      
-      $this->data['title'] = 'My Classes';
-      $this->data['parent_title'] = __('adminstaticword.Routine');
-      $this->data['route_list'] = route('routine.index');
-      return view(view_student.'.routine.live_lesson_plan',$this->data);
-      
-    }
-
-    public function pre_lesson_plan(Request $request, $id)
-    {
-      $userId = Auth::user()->id;
-      $routine_details = RoutineModel::find($id);
-      $this->data['routine_details_info'] = OMPRoutineModel::where('routine_id',$id)->first();
-      
-      $this->data['title'] = 'My Classes';
-      $this->data['parent_title'] = __('adminstaticword.Routine');
-      $this->data['route_list'] = route('routine.index');
-      return view(view_student.'.routine.pre_lesson_plan',$this->data);
-      
-    }
-
-    public function completed_lesson_plan(Request $request, $id)
-    {
-      $userId = Auth::user()->id;
-      $routine_details = RoutineModel::find($id);
-      $this->data['routine_details_info'] = OMPRoutineModel::where('routine_id',$id)->first();
-
-      if($routine_details->online_platform == 3 && !empty($routine_details->class_joining_link))
-      {
-        return redirect($routine_details->class_joining_link);
-      }
-      
-      $this->data['title'] = 'My Classes';
-      $this->data['parent_title'] = __('adminstaticword.Routine');
-      $this->data['route_list'] = route('routine.index');
-      return view(view_student.'.routine.completed_lesson_plan',$this->data);
-      
-    }
-
-    public function view_leaderboard(Request $request)
-    {
-      $userId = Auth::user()->id;
-      
-      $this->data['title'] = 'My Classes';
-      $this->data['parent_title'] = __('adminstaticword.Routine');
-      $this->data['route_list'] = route('routine.index');
-      return view(view_student.'.routine.view_leaderboard',$this->data);
       
     }
 }

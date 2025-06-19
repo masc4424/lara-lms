@@ -8,6 +8,7 @@ return [
     'Scheduled' => ':module Scheduled',
     'Published' => ':module Published',
     'Assigned' => ':module Assigned',
+    'Promote' => ':module Promote',
     'Successfully' => ':module Successfully',
     'Done' => ':module Done',
     'Copied' => ':module Copied',
@@ -16,6 +17,7 @@ return [
     'AddedSuccessfully' => 'You have successfully added :title',
     'AddedOneOrMoreSuccessfully' => 'You have successfully added one or more :title',
     'AssignedSuccessfully'    => 'You have successfully assigned :nos student(s)',
+    'PromoteSuccessfully'    => 'You have successfully promote :nos student(s)',
     'UpdatedSuccessfully' => 'You have successfully updated :title',
     'UpdatedSuccessfullyClientInfo' => 'You have successfully updated Client Information for :title',
     'UpdatedSuccessfullyAccessCred' => 'You have successfully updated Access Credentials for :title',
@@ -32,7 +34,8 @@ return [
     'StatusUnpublished'        => ':module - :title is unpublished',
     'ScheduledSuccessfully'    => ':title has been scheduled on :date',
     'PublishedSuccessfully'    => ':title is published on :date',
-
+    'ReuploadAnswersheetStatusActive' => ':module - :title on',
+    'ReuploadAnswersheetApproveStatusActive' => ':module - :title successfully',
     'DuplicateEmail' => 'Email already exists in this system. Please try with different Email',
 
     'CreatedSuccessfully' => 'Created Successfully',

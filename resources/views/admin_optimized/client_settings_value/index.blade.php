@@ -143,6 +143,49 @@
                 </div>
               </div>
             </div>
+
+            <div class="col-md-6 col-xs-12">
+              <h6>{{__('adminstaticword.ActivityLog')}} {{__('adminstaticword.Configuration')}}</h6>
+              <hr class="mt-0">
+              <div class="demo-inline-spacing mt-1">
+                <div class="list-group">
+                  <label class="list-group-item">
+                    <input class="form-check-input me-1" type="checkbox" name="activity_log_enable" value="1" @if(isset($settings->activity_log_enable) && ($settings->activity_log_enable =='y')) checked @endif>
+                    {{__('adminstaticword.EnableActivityLog')}}
+                  </label>
+                  <label class="list-group-item">
+                    <input class="form-check-input me-1" type="checkbox" name="activity_log_enable_with_third_party_api_enable" value="1" @if(isset($settings->activity_log_enable_with_third_party_api_enable) && ($settings->activity_log_enable_with_third_party_api_enable =='y')) checked @endif>
+                    {{__('adminstaticword.EnableActivityLog')}} {{__('adminstaticword.ThirdPartyApiEnable')}}
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6 col-xs-12">
+              <h6>{{__('adminstaticword.LessonPlan')}} {{__('adminstaticword.Configuration')}}</h6>
+              <hr class="mt-0">
+              <div class="demo-inline-spacing mt-1">
+                <div class="list-group">
+                  <label class="list-group-item">
+                    <input class="form-check-input me-1" type="checkbox" name="lesson_plan_assesment_quiz_assign_student_manually" value="1" @if(isset($settings->lesson_plan_assesment_quiz_assign_student_manually) && ($settings->lesson_plan_assesment_quiz_assign_student_manually =='y')) checked @endif>
+                    {{__('adminstaticword.Enable')}} {{__('adminstaticword.LessonplanManually')}}
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6 col-xs-12">
+              <h6>{{__('adminstaticword.GPS')}} {{__('adminstaticword.Configuration')}}</h6>
+              <hr class="mt-0">
+              <div class="demo-inline-spacing mt-1">
+                <div class="list-group">
+                  <label class="list-group-item">
+                    <input class="form-check-input me-1" type="checkbox" name="enable_gps_for_attendance" value="1" @if(isset($settings->enable_gps_for_attendance) && ($settings->enable_gps_for_attendance =='y')) checked @endif>
+                    {{__('adminstaticword.Enable')}} {{__('adminstaticword.GPSforattendance')}}
+                  </label>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>

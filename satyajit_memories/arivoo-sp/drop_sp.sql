@@ -70,3 +70,7 @@ DROP PROCEDURE active_course_grade_book_info;
 DROP PROCEDURE active_course_indi_grade_book_info;
 DROP PROCEDURE auto_course_student_grade;
 
+DROP PROCEDURE prepare_exam_through_course_survey;
+
+DROP PROCEDURE lessonplan_routine_assign_teacher_student;
+

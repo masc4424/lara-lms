@@ -1,3 +1,7 @@
+<div class="col-md">
+  <a href="{{route('teacher.course.copo',$id)}}" class="btn bg-label-primary rounded-pill mt-3">Mapping</a>
+  <a href="{{route('teacher.course.active_course_copo_add',$id)}}" class="btn bg-label-primary rounded-pill mt-3">COs</a>
+</div>
   <div class="col-md">
     @php $i = 1; @endphp
     @foreach($result1 as $key=>$value)

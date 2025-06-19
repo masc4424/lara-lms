@@ -13,8 +13,10 @@ $(function () {
       dom: '<"card-header flex-column flex-md-row"<"head-label text-center"><"dt-action-buttons text-end pt-3 pt-md-0"B>><"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-center justify-content-md-end"f>>t<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
       displayLength: 10,
       lengthMenu: [10, 25, 50, 75, 100, 200],
-      searching:false,
-      bLengthChange:false,
+      language: {
+        searchPlaceholder: "Search course here",
+      },
+      searching: true,
       buttons: [
         {
           extend: 'collection',
@@ -173,4 +175,44 @@ $(function () {
   } else if($('#term_id').val()) {
     $('#term_id').change()
   }
+
+  $(document).ready(function () {
+    $('#teacher_id').change(function () {
+      var teacher_id = $(this).val();
+
+      if (teacher_id) {
+          $.ajax({
+            url: lessonPlanVars.fetchUrl,
+            type: "GET",
+            data: {
+              teacher_id: teacher_id,
+              term_id: lessonPlanVars.term_id,
+              course_id: lessonPlanVars.course_id
+            },
+            success: function(response) {
+              if (response.success) {
+                  var table = $('.datatables-basic').DataTable();
+                  table.clear();
+                  var newData = [];
+                  $.each(response.lesson_plans_list.details, function(index, plan) {
+                      newData.push([
+                          plan.lessonplan_name,
+                          plan.planned_on,
+                          plan.completed_on,
+                          `<span class="btn ${plan.btn_class}">${plan.status}</span>`
+                      ]);
+                  });
+                  table.rows.add(newData).draw();
+              } else {
+                  alert('Failed to fetch lesson plan');
+              }
+          },
+          error: function() {
+              alert('An error occurred while fetching lesson plan.');
+          }
+        });
+      }
+    });
+  });
+
 });

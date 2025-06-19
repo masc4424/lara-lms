@@ -61,7 +61,7 @@ function fetchStudentProgess(student_id, course_id){
     },
     type:"post",
     url: std_progress_url,
-    data:{student_id:student_id,course_id:course_id},
+    data:{student_id:student_id,course_id:course_id,section_id:section_id},
     dataType : "json",
     beforeSend:function(){ 
       // loader

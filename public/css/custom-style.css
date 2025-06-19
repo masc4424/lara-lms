@@ -700,6 +700,11 @@ table .instruction-heading {
     width: 40px;
 }
 
+.btn.btn-calculator {
+    padding: 6px 11px;
+    width: 40px;
+}
+
 .btn.btn-question-action:disabled {
     opacity: 0.4;
 }

@@ -47,7 +47,47 @@ class Handler extends ExceptionHandler
      */
     public function render($request, Throwable $exception)
     {
-        return parent::render($request, $exception);
+      // Only apply to API routes or requests expecting JSON
+      if ($request->is('api/*') || $request->expectsJson()) 
+      {
+        if ($exception instanceof MethodNotAllowedHttpException) {
+            return response()->json([
+                'status' => (string)405,
+                'message' => 'HTTP method not allowed.'
+            ], 200);
+        }
+
+        if ($exception instanceof NotFoundHttpException || $exception instanceof ModelNotFoundException) {
+            return response()->json([
+                'status' => (string)404,
+                'message' => 'Resource not found.'
+            ], 200);
+        }
+
+        if ($exception instanceof ValidationException) {
+            return response()->json([
+                'status' => (string)422,
+                'message' => 'Validation failed.',
+                'errors' => $exception->errors()
+            ], 200);
+        }
+
+        if ($exception instanceof AuthenticationException) {
+          return response()->json([
+              'status' => (string)401,
+              'message' => $exception->getMessage(),
+              'data'    => (object)[],
+          ], 200);
+        }
+
+        // // Default catch-all
+        // return response()->json([
+        //     'status' => (string)500,
+        //     'message' => 'Something went wrong.',
+        //     'error' => $exception->getMessage()
+        // ], 200);
+      }
+      return parent::render($request, $exception);
     }
 
     protected function unauthenticated($request, AuthenticationException $exception)

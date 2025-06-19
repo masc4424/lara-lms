@@ -16,6 +16,7 @@ $(function () {
             language: {
                 searchPlaceholder: "Search " + page.toLowerCase() + " here",
             },
+            searching: false,
             columns: [
                 { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
                 { data: 'name', name: 'name' },
@@ -69,7 +70,9 @@ $(function () {
 
         // Handle search button click
         $(document).on('click', '#search', function () {
-            table.ajax.url(ajaxUrl + "?academic_struct_id=" + $('#academic_struct_id').val()).load();
+            table.ajax.url(ajaxUrl + "?academic_struct_id=" + $('#department_id').val() + "&university_program_id=" + $('#university_program_id').val()).load();
         });
     }
+
+    loadSelect2();
 });

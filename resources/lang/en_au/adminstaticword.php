@@ -1391,6 +1391,20 @@ return [
     'Actual' => 'Actual',
     'SemesterType' => 'Term Type',
     'Elective' => 'Elective',
+    'ExitSurvey' => 'ExitSurvey',
+    'Parent_Domain' => 'Parent Domain',
+    'Child_Domain' => 'Child Domain',
+    'LiveStreaming' => 'Live Streaming',
+    'PhotoVerification' => 'Photo Verification',
+    'Background' => 'Background',
+    'Banner' => 'Banner',
+    'GoogleLoginEnable' => 'Google Login',
+    'MicrosoftLogin' => 'Microsoft Login',
+    'MaintenanceMode' => 'Maintenance Mode',
+    'SupportEmail' => 'Support Email',
+    'SupportPhone' => 'Support Phone',
+    'AWSBucket' => 'AWS Bucket',
+    'SettingsSaved' => 'Settings Saved',
 
 
 

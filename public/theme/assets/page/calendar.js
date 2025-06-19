@@ -182,7 +182,7 @@ $( document ).ready(function() {
           btnJoin.innerHTML = '<button href="" class="btn btn-primary btn-sm btn-toggle-sidebar waves-effect waves-light me-2" id="adminZoomMeet" data-routine_id="'+eventToUpdate.id+'">Join</button>';
         } else if(endDiff>0 && routineCategory=='Class') {
           if(eventToUpdate.extendedProps.is_conducted=='n') {
-            btnJoin.innerHTML = '<button class="btn btn-primary btn-sm waves-effect waves-light me-2">Not Conducted</button>';
+            btnJoin.innerHTML = '<button class="btn btn-secondary btn-sm waves-effect waves-light me-2 disabled">View Recording</button>'; // as per QA bug no. 1168 Arivoo bug tracker (Admin)
           } else {
             btnJoin.innerHTML = '<button class="btn btn-primary btn-sm btn-download-recording-event waves-effect waves-light me-2" data-id="'+eventToUpdate.id+'" data-action="'+eventToUpdate.extendedProps.downloadRecordingLink+'">Download Recording</button>';
             // btnJoin.innerHTML = '<button class="btn btn-primary btn-sm btn-view-recording-event waves-effect waves-light me-2" data-id="'+eventToUpdate.id+'">View Recording</button>';
@@ -196,7 +196,15 @@ $( document ).ready(function() {
       }
       eventCenter.innerHTML = '';
       if(eventToUpdate.extendedProps.location) {
-        eventCenter.innerHTML = '<hr style="opacity:0.5"><h6><i class="ti ti-map-pin me-1"></i> '+eventToUpdate.extendedProps.location+'</h6>';
+        if(eventToUpdate.extendedProps.routine_type != 'on')
+        {
+          eventCenter.innerHTML = '<hr style="opacity:0.5"><h6><i class="ti ti-map-pin me-1"></i> '+eventToUpdate.extendedProps.location+'</h6>';
+        }
+        else
+        {
+          eventCenter.innerHTML = '';
+        }
+        
       }
       eventInstructor.innerHTML = '';
       if(eventToUpdate.extendedProps.instructor_full_name) {

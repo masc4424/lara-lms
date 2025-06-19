@@ -7,6 +7,12 @@
             class="btn rounded-pill {{ request('filter', 'All') == 'All' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2">
             <small>All</small>
         </a>
+        @if(permissionCheck(['teacher_course_discussion_filter_discussion_by_you','All Permission']) )
+            <a href="{{ route('teacher.course.discussions', ['id' => $id, 'filter' => 'By You']) }}" 
+                class="btn rounded-pill {{ request('filter') == 'By You' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2 filter-btn">
+                <small>By You</small>
+            </a>
+        @endif
 
         <a href="{{ route('teacher.course.discussions', ['id' => $id, 'filter' => 'Following']) }}" 
             class="btn rounded-pill {{ request('filter') == 'Following' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2 filter-btn">
@@ -17,6 +23,35 @@
     <div class="card text-center mt-3">
         <div class="card-body d-flex flex-column align-items-center justify-content-center pb-2">
             <h5>You currently don’t follow any discussions.</h5>
+            <img src="{{ asset('images/discussion/no_follow.png') }}" alt="No followed discussions" class="img-fluid mb-4" style="width: 100px;">
+            
+        </div>
+    </div>
+@elseif($discussions->isEmpty() && request('filter') == 'By You')
+    <div class="d-flex justify-content-between align-items-center mb-1">
+        <h5>Explore Discussions</h5>
+    </div>
+    <div class="d-inline">
+        <a href="{{ route('teacher.course.discussions', ['id' => $id, 'filter' => 'All']) }}" 
+            class="btn rounded-pill {{ request('filter', 'All') == 'All' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2">
+            <small>All</small>
+        </a>
+        @if(permissionCheck(['teacher_course_discussion_filter_discussion_by_you','All Permission']) )
+            <a href="{{ route('teacher.course.discussions', ['id' => $id, 'filter' => 'By You']) }}" 
+                class="btn rounded-pill {{ request('filter') == 'By You' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2 filter-btn">
+                <small>By You</small>
+            </a>
+        @endif
+
+        <a href="{{ route('teacher.course.discussions', ['id' => $id, 'filter' => 'Following']) }}" 
+            class="btn rounded-pill {{ request('filter') == 'Following' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2 filter-btn">
+            <small>Following</small>
+        </a>
+
+    </div>
+    <div class="card text-center mt-3">
+        <div class="card-body d-flex flex-column align-items-center justify-content-center pb-2">
+            <h5>No Discussion Found</h5>
             <img src="{{ asset('images/discussion/no_follow.png') }}" alt="No followed discussions" class="img-fluid mb-4" style="width: 100px;">
             
         </div>
@@ -56,16 +91,19 @@
                     Or Anything Else
                 </span>
             </div>
-        
-            <a href="{{ route('teacher.course.create_discussion', $row->id) }}" class="btn btn-primary">
-                <i class="fas fa-plus"></i> New Discussion
-            </a>
+            @if(permissionCheck(['teacher_course_discussion_create','All Permission']))
+                <a href="{{ route('teacher.course.create_discussion', $row->id) }}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> New Discussion
+                </a>
+            @endif
         </div>
     </div>
 @else
     <div class="d-flex justify-content-between align-items-center mt-3">
         <h5>Explore Discussions</h5>
-        <a href="{{ route('teacher.course.create_discussion', $row->id) }}" class="btn btn-primary mb-3"><i class="fas fa-plus"></i> New Discussion</a>
+        @if(permissionCheck(['teacher_course_discussion_create','All Permission']))
+            <a href="{{ route('teacher.course.create_discussion', $row->id) }}" class="btn btn-primary mb-3"><i class="fas fa-plus"></i> New Discussion</a>
+        @endif
     </div>
    
     <div class="d-inline">
@@ -74,10 +112,13 @@
             <small>All</small>
         </a>
 
-        <a href="{{ route('teacher.course.discussions', ['id' => $id, 'filter' => 'By You']) }}" 
-            class="btn rounded-pill {{ request('filter') == 'By You' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2 filter-btn">
-            <small>By You</small>
-        </a>
+        @if(permissionCheck(['teacher_course_discussion_filter_discussion_by_you','All Permission']) )
+            <a href="{{ route('teacher.course.discussions', ['id' => $id, 'filter' => 'By You']) }}" 
+                class="btn rounded-pill {{ request('filter') == 'By You' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2 filter-btn">
+                <small>By You</small>
+            </a>
+        @endif
+
         <a href="{{ route('teacher.course.discussions', ['id' => $id, 'filter' => 'Following']) }}" 
             class="btn rounded-pill {{ request('filter') == 'Following' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2 filter-btn">
             <small>Following</small>
@@ -95,15 +136,15 @@
                         {{ strlen($discussion->name) > 70 ? substr($discussion->name, 0, 70) . '...' : $discussion->name }}
                     </h5>
                     <!-- Dropdown Menu -->
-                    @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_delete','All Permission']) || permissionCheck(['discussion_edit','All Permission']))
+                    @if($discussion->created_by == Auth::id() || permissionCheck(['teacher_course_discussion_delete','All Permission']) || permissionCheck(['teacher_course_discussion_edit','All Permission']))
                         <span id="dropdownMenuButton{{ $discussion->forum_post_id }}" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;">
                             <i class="fa fa-ellipsis-h"></i>
                         </span>
                         <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton{{ $discussion->forum_post_id }}">
-                            @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_edit','All Permission']))
+                            @if($discussion->created_by == Auth::id() || permissionCheck(['teacher_course_discussion_edit','All Permission']))
                                 <li><a class="dropdown-item btn  waves-effect waves-light form-open" href="{{ route('teacher.course.edit_discussion', ['cid'=>$id,'id' => $discussion->forum_post_id]) }}" data-title="Edit Discussion"><i class="fa fa-pencil"></i> Edit</a></li>
                             @endif
-                            @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_delete','All Permission']))
+                            @if($discussion->created_by == Auth::id() || permissionCheck(['teacher_course_discussion_delete','All Permission']))
                                 <li>
                                     <form class="form-delete" id="form_delete_{{ $discussion->forum_post_id }}" 
                                         data-title="{{ $discussion->name }}" 
@@ -172,49 +213,60 @@
                 </p>
 
                 <!-- <small class="text-muted">Moupriya Das & 999 others</small> -->
-                <div class="d-flex align-items-center">
-                    @if($discussion->totalLikes > 0)
-                        @if(!empty($discussion->likerImage) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$discussion->likerImage))
-                            <img src="{{AWS_PATH_SHOW}}/profile_img/{{$discussion->likerImage}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar"  style="width:20px; height:20px">
-                        @else
-                            {!! default_user_profile_image($discussion->likerName[0],'avatar me-2 rounded-circle avatar_size','uploadedAvatar',) !!}
+                @if(permissionCheck(['teacher_course_discussion_view_likers','All Permission']))
+                    <div class="d-flex align-items-center">
+                        @if($discussion->totalLikes > 0)
+                            @if(!empty($discussion->likerImage) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$discussion->likerImage))
+                                <img src="{{AWS_PATH_SHOW}}/profile_img/{{$discussion->likerImage}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar"  style="width:20px; height:20px">
+                            @else
+                                {!! default_user_profile_image($discussion->likerName[0],'avatar me-2 rounded-circle avatar_size','uploadedAvatar',) !!}
+                            @endif
                         @endif
-                    @endif
-                    <small class="text-black liked-users-{{ $discussion->forum_post_id }}">
-                        {{ $discussion->likedUsersText }}
-                    </small>
-                </div>
+                        <small class="text-black liked-users-{{ $discussion->forum_post_id }}">
+                            {{ $discussion->likedUsersText }}
+                        </small>
+                    </div>
+                @endif
 
 
                 <hr />
 
                 <div class="d-flex gap-4 align-items-center">
-                    <a href="javascript:void(0);" 
-                        class="me-3 follow-btn {{ $discussion->user_has_followed ? 'badge bg-label-warning p-2 px-3 rounded-pill text-warning' : '' }}" 
-                        data-forum-id="{{ $discussion->forum_post_id }}">
-                        <small class="{{ $discussion->user_has_followed ? 'text-warning' : 'text-body' }}">{{ $discussion->user_has_followed ? 'Followed' : 'Follow' }}</small>
-                    </a>
-                    @if($discussion->user_has_liked)
-                        <a href="javascript:void(0);" class="badge bg-label-warning like-btn me-3 p-2 px-3 rounded-pill" data-forum-id="{{ $discussion->forum_post_id }}">
-                            <i class="fa fa-thumbs-up"></i>
-                                <small>Liked</small>
-                        </a>
-                    @else
-                        <a href="javascript:void(0);" class="text-secondary me-3 like-btn" data-forum-id="{{ $discussion->forum_post_id }}">
-                            <i class="text-black fs-5 ti ti-thumb-up"></i>
+                    @if(permissionCheck(['teacher_course_discussion_follow_post','All Permission']))
+                        <a href="javascript:void(0);" 
+                            class="me-3 follow-btn {{ $discussion->user_has_followed ? 'badge bg-label-warning p-2 px-3 rounded-pill text-warning' : '' }}" 
+                            data-forum-id="{{ $discussion->forum_post_id }}">
+                            <small class="{{ $discussion->user_has_followed ? 'text-warning' : 'text-body' }}">{{ $discussion->user_has_followed ? 'Followed' : 'Follow' }}</small>
                         </a>
                     @endif
-                    <a href="{{ route('teacher.course.commentpage', ['cid'=>$id, 'id' => $discussion->forum_post_id]) }}" 
-                        class="">
-                        <small>{{ $discussion->total_command }} Comments</small>
-                    </a>
+
+                    @if(permissionCheck(['teacher_course_discussion_like_post','All Permission']))
+                        @if($discussion->user_has_liked)
+                            <a href="javascript:void(0);" class="badge bg-label-warning like-btn me-3 p-2 px-3 rounded-pill" data-forum-id="{{ $discussion->forum_post_id }}">
+                                <i class="fa fa-thumbs-up"></i>
+                                    <small>Liked</small>
+                            </a>
+                        @else
+                            <a href="javascript:void(0);" class="text-secondary me-3 like-btn" data-forum-id="{{ $discussion->forum_post_id }}">
+                                <i class="text-black fs-5 ti ti-thumb-up"></i>
+                            </a>
+                        @endif
+                    @endif
+
+                    @if(permissionCheck(['teacher_course_discussion_view_post_comments','All Permission']))
+                        <a href="{{ route('teacher.course.commentpage', ['cid'=>$id, 'id' => $discussion->forum_post_id]) }}" 
+                            class="">
+                            <small>{{ $discussion->total_command }} Comments</small>
+                        </a>
+                    @endif
                 </div>
                 <div class="mt-3">
-                <a href="{{ route('teacher.course.commentpage', ['cid'=>$id, 'id' => $discussion->forum_post_id]) }}" 
-                    class="btn btn-primary">
-                    Comment
-                </a>
-
+                    @if(permissionCheck(['teacher_course_discussion_view_post_comments','All Permission']))
+                        <a href="{{ route('teacher.course.commentpage', ['cid'=>$id, 'id' => $discussion->forum_post_id]) }}" 
+                            class="btn btn-primary">
+                            Comment
+                        </a>
+                    @endif
                    <div class="personal-reply-box"></div>
 
                 </div>

@@ -1,7 +1,10 @@
 @extends(view_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="{{route('exam_setup')}}"> {{ __('adminstaticword.Examination').' '. __('adminstaticword.Center')}}</a>
+  <a href="javascript:(0)" class="text-black"> Examinations</a>
+</li>
+<li class="breadcrumb-item">
+  <a href="{{route('exam_setup')}}">Online Examination</a>
 </li>
 @endsection
 @section('title',$per_info->name)
@@ -57,6 +60,8 @@
           <div class="tab-content px-0">
             <div class="tab-pane fade {{$is_new == 'assing' ? 'show active' : ''}}" id="nav-assigned-student" role="tabpanel">
               <div class="row g-2 mb-2">
+
+
                 <div class="col-md-2">
                   <select id="assign_student_course_id" name="assign_student_course_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}}" data-next-id="assign_student_section_id" data-next-url="{{route('ajax.section_by_course_for_search_student')}}" data-next-value="assign_student_section_id">
                     <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}}</option>
@@ -110,7 +115,13 @@
                 {{csrf_field()}}
 
                 <input type="hidden" name="is_submit" value="delete">
-                <div class="d-flex justify-content-end mb-2">
+                <div class="d-flex justify-content-end mb-2 gap-3">
+                 
+                <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light student-form-open" 
+                    data-action="{{route('exam_setup.assign_not_list_students', $per_info->examination_id)}}" 
+                    data-title="{{ __('adminstaticword.Add') }} {{ __('adminstaticword.Students') }}">
+                      <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Add") }} {{ __("adminstaticword.Students") }}
+                  </a>
                   <button type="submit" name="submit" value="delete" class="btn btn-label-danger waves-effect waves-light float-end remove-student" disabled>
                     {{ __("adminstaticword.remove") }} {{ __("adminstaticword.Students") }}
                   </button>
@@ -123,6 +134,8 @@
                         <th>{{ __('adminstaticword.Name') }}</th>
                         <th>{{ __('adminstaticword.EmailId') }} </th>
                         <th>{{ __('adminstaticword.Mobile') }}</th>
+                        <th>{{ __('adminstaticword.is_live_streaming_required') }} </th>
+                        <th>{{ __('adminstaticword.is_photo_verification_required') }}</th>
                         <th>{{ __('adminstaticword.Action') }}</th>
                       </tr>
                     </thead>
@@ -132,6 +145,35 @@
             </div>
             <div class="tab-pane fade {{$is_new != 'assing' ? 'show active' : ''}}" id="nav-new-assign" role="tabpanel">
               <div class="row g-2 mb-2">
+
+
+                <div class="col-md-2">
+                  <select id="term_id" name="term_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Term')}}">
+                    <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Term')}}</option>
+                    @foreach($terms as $term)
+                    <option value="{{$term->term_id}}">{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
+                    @endforeach
+                  </select>
+                </div>
+
+                <div class="col-md-2">
+                  <select id="university_program_id" name="university_program_id" class="form-select select2 filter_data"  data-next-url="{{ route('ajax.getTermCategoryByProgram') }}" data-next-id="program_id" data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Programs')}}">
+                    <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Programs')}}</option>
+                    @foreach($university_programs as $program)
+                    <option value="{{$program->university_program_id}}">{{$program->name}}</option>
+                    @endforeach
+                  </select>
+                </div>
+
+                <div class="col-md-2">
+                  <select id="program_id" name="program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Semesters')}}">
+                    <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Semesters')}}</option>
+                    @foreach($programs as $program)
+                    <option value="{{$program->program_id}}">{{$program->name}}</option>
+                    @endforeach
+                  </select>
+                </div>
+
                 <div class="col-md-2">
                   <select id="course_id" name="course_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}}" data-next-id="section_id" data-next-url="{{route('teacher.section_by_course')}}" data-next-value="section_id">
                     <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}}</option>
@@ -141,8 +183,17 @@
                   </select>
                 </div>
 
+                <div class="col-md-3">
+                  <select id="section_id3" name="section_id3" class="form-select select2 " data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} School {{__('adminstaticword.Type')}}" style="width:100%">
+                    <option value="">Select School {{__('adminstaticword.Type')}}</option>
+                      @foreach($sections as $section)
+                      <option value="{{$section->section_id}}" >{{$section->name}}</option>
+                      @endforeach
+                  </select>
+                </div>
+
                 <div class="col-md-2">
-                  <select id="section_id" name="section_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} School {{__('adminstaticword.Type')}}">
+                  <select id="section_id" name="section_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} Section">
                     <option value="">Select Section</option>
                       @foreach($sections as $section)
                       <option value="{{$section->section_id}}" >{{$section->name}}</option>
@@ -151,22 +202,15 @@
                 </div>
 
                 <div class="col-md-3">
-                  <select id="section_id2" name="section_id2" class="form-select select2 " data-allow-clear="true" data-placeholder="All Section" style="width:100%">
-                    <option value="">Select Section</option>
-                      @foreach($sections as $section)
-                      <option value="{{$section->section_id}}" >{{$section->name}}</option>
-                      @endforeach
-                  </select>
-                </div>
-
-                <div class="col-md-3">
-                  <select id="section_id3" name="section_id3" class="form-select select2 " data-allow-clear="true" data-placeholder="All Stream" style="width:100%">
+                  <select id="section_id2" name="section_id2" class="form-select select2 " data-allow-clear="true" data-placeholder="All Stream" style="width:100%">
                     <option value="">Select Stream</option>
                       @foreach($sections as $section)
                       <option value="{{$section->section_id}}" >{{$section->name}}</option>
                       @endforeach
                   </select>
                 </div>
+
+                
 
                 <div class="col-md-2 mt-1">
                   <label  name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</label>
@@ -192,7 +236,11 @@
                   <button type="reset" class="btn btn-outline-primary waves-effect">
                     Clear All
                   </button>
-                  <button type="submit" id="assignStudent" name="submit" value="submit" class="btn btn-secondary waves-effect" disabled>Assign</button>
+                  @if($is_exam_ended == 'completed')
+                    <a href="javascript:void(0)" class="btn btn-secondary waves-effect not-started">Assign</a>
+                  @else
+                    <button type="submit" id="assignStudent" name="submit" value="submit" class="btn btn-secondary waves-effect" disabled>Assign</button>
+                  @endif
                 </div>
               </form>
             </div>

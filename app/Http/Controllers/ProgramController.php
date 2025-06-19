@@ -25,6 +25,11 @@ use App\SpecializationModel;
 use App\Setting;
 use App\SemesterTypeModel;
 use App\Models\ActivityLog;
+use App\CommonModel;
+use App\UniversityProgramModel;
+use App\ProgramStudentModel;
+use App\SectionModel;
+
 class ProgramController extends Controller
 {
   /**
@@ -87,6 +92,9 @@ class ProgramController extends Controller
                             $btn.= '<a href="'.route('courseprogram.assignStudent',$row->program_id).'" class="dropdown-item change-status"  data-action="'.route('courseprogram.assignStudent',$row->program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Semester').'">Assign Student</a>
                             <div class="dropdown-divider"></div>';
                             }
+
+                            $btn.= '<a href="'.route('courseprogram.promoteStudent',$row->program_id).'" class="dropdown-item change-status"  data-action="'.route('courseprogram.promoteStudent',$row->program_id).'" data-title="Promote Student">Promote Student</a>
+                            <div class="dropdown-divider"></div>';
 
                           
                             
@@ -832,7 +840,8 @@ class ProgramController extends Controller
       $this->data['program_term'] = Terms::getProgramTerms($id);
       $this->data['programs'] = ProgramModel::getClientProgram();
       $this->data['term_list'] = Terms::where(['client_id'=> Auth::User()->client_id])->get();
-      return view(theme_admin.'.course_program.assign-student', $this->data);
+      return view(view_admin.'.course_program.assign-student', $this->data);
+      //return view(theme_admin.'.course_program.assign-student', $this->data);
     }
   }
 
@@ -903,6 +912,136 @@ class ProgramController extends Controller
           ActivityLog::create_activity_log('create', 'Course Student', '-100');         
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Assigned',['module'=>__('adminstaticword.Student')]), 'success_details'=> trans('flash.AssignedSuccessfully',['nos'=>count($request->user_id)])]);
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      }
+    }
+
+  }
+
+  public function promoteStudent(Request $request, $id = null){
+    $this->data['id'] = $id;
+
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+    if ($request->ajax()) {
+      try
+      {
+        //dd($request->exam_type);
+        $students = ProgramStudentModel::join('users','adm_tran_program_student.user_id', '=', 'users.id');
+
+          if($request->term_id){
+            $students = $students->where('adm_tran_program_student.term_id','=', $request->term_id);
+          }
+          if($request->program_id){
+            $students = $students->where('adm_tran_program_student.program_id','=', $request->program_id);
+          }
+          if($request->university_program_id){
+            $students = $students->where('adm_tran_program_student.university_program_id','=', $request->university_program_id);
+          }
+
+          $students = $students->where('adm_tran_program_student.is_active','y');
+          $students = $students->where('adm_tran_program_student.client_id',Auth::User()->client_id);
+
+        $students = $students->select( 'users.id as user_id','users.full_name','users.email','adm_tran_program_student.program_student_id')->groupBy('users.id');
+        if($request->search['value'])
+        {
+          $students = $students->get();
+        }
+        return DataTables::of($students)
+              ->addIndexColumn()
+              ->addColumn('action', function($row){
+                  $btn = '';
+                  return $btn;
+              })
+              ->rawColumns(['action'])
+              ->make(true);
+      }
+      catch(Exception $e)
+      {
+        return null;
+      }        
+    } else {
+      // if(!permissionCheck(['semester_assign_students','All Permission'])) {
+      //   return redirect()->back()->withErrors(trans('flash.NoPermission'));
+      // }
+
+      $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
+
+      $this->data['active_term'] = Terms::getClientTerms(Auth::User()->client_id);
+      $this->data['program_term'] = Terms::getProgramTerms($id);
+      $this->data['programs'] = ProgramModel::getClientProgram();
+      $this->data['term_list'] = Terms::where(['client_id'=> Auth::User()->client_id])->get();
+
+
+      $section_list = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y');
+      if(!empty($parentChildAccount))
+      {
+        $section_list = $section_list->where(function($con) use($parentChildAccount){
+        $con->whereIn('academic_struct_id',$parentChildAccount)
+        ->orWhereNull('academic_struct_id');
+        });
+      }
+      $section_list = $section_list->get();
+      $this->data['sections'] = $section_list;
+
+      return view(view_admin.'.course_program.promote-student', $this->data);
+      //return view(theme_admin.'.course_program.assign-student', $this->data);
+    }
+  }
+
+  public function updatePromoteStudent(Request $request){
+    $input = array();
+    if($request->isMethod('post')) {      
+      $rule  =  array(
+        'program_term_id' => 'required',
+        //'course_id' => 'required',
+        'section_id' => 'required',
+        'u_program_id' => 'required'
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        return \Response::json(['errors'=>$validator->errors()]);
+      } else {
+        DB::beginTransaction();
+        try {
+          //dd($request);
+          foreach($request->program_student_id as $program_student_id)
+          {
+
+            $selectData = ProgramStudentModel::where('program_student_id',$program_student_id)
+            ->first();
+
+            if(isset($selectData))
+            {
+              $subinput = array(
+                'academic_struct_id'    =>  $selectData->academic_struct_id,                
+                'user_id'               =>  $selectData->user_id,
+                'program_id'            =>  $selectData->program_id,                
+                'roll_no'               =>  $selectData->roll_no,
+                'promote_from'          =>  $selectData->promote_from,
+                'client_id'             =>  Auth::User()->client_id,
+                'is_active'             =>  'y',
+                'created_by'            =>  Auth::User()->id,                
+                'erp_id'                =>  $selectData->erp_id,
+                
+                'university_program_id' =>  $request->u_program_id,
+                'term_id'               =>  $request->program_term_id,
+                'section_id'            =>  $request->section_id,
+                'section_id_2'          =>  $request->section_id_2,
+                'section_id_3'          =>  $request->section_id_3,
+              );
+              //dd($subinput);
+              $insertProgramId = ProgramStudentModel::insertGetId($subinput);
+
+              $uodateRecord = DB::table('adm_tran_program_student')->where('program_student_id',$program_student_id)->update(['is_active' => 'n']);
+            }         
+          }     
+          DB::commit();
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Promote',['module'=>__('adminstaticword.Student')]), 'success_details'=> trans('flash.PromoteSuccessfully',['nos'=>count($request->program_student_id)])]);
         }
         catch(Exception $e) {
           DB::rollback(); 

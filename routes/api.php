@@ -29,7 +29,16 @@ Route::prefix('arivoo')->group(function (){
 	Route::post('getAppVersion','Api\Auth\LoginController@getAppVersion');
 
 	/* Microsoft Authendication */
+  Route::post('preMSLoginInfo', 'Api\Auth\MicrosoftAuthController@preMSLoginInfo');
 	Route::post('mslogin', 'Api\Auth\MicrosoftAuthController@mslogin');
+
+  /* Google Authendication */
+  Route::post('preGoogleLoginInfo', 'Api\Auth\GoogleAuthController@preGoogleLoginInfo');
+	Route::post('googlelogin', 'Api\Auth\GoogleAuthController@googlelogin');
+
+  /* Apple Authendication */
+  Route::post('preAppleLoginInfo', 'Api\Auth\AppleAuthController@preAppleLoginInfo');
+	Route::post('applelogin', 'Api\Auth\AppleAuthController@applelogin');
 
 	Route::group(['middleware' => ['oauth:api']], function (){
 		/* Spash Screen */
@@ -63,12 +72,15 @@ Route::prefix('arivoo')->group(function (){
     Route::get('getCourseStudents','Api\CourseController@getCourseStudents');
 
 		/* Lesson Plan */
-		// Route::get('getAllLessonPlans','Api\LessonplanController@getAllLessonPlans');
+		Route::get('getAllLessonPlans','Api\LessonplanController@getAllLessonPlans');
+    Route::get('getLessonPlansByClass','Api\LessonplanController@getLessonPlansByClass');
 		Route::post('addLessonPlan','Api\LessonplanController@addLessonPlan');
 		Route::post('removeLessonPlan','Api\LessonplanController@removeLessonPlan');
 		Route::post('markCompleteLessonPlan','Api\LessonplanController@markCompleteLessonPlan');
 		Route::post('markIncompleteLessonPlan','Api\LessonplanController@markIncompleteLessonPlan');
-		Route::get('startLessonQuiz','Api\LessonplanController@startLessonQuiz');
+		Route::get('getLessonPlanExamDetails','Api\LessonplanController@getLessonPlanExamDetails');
+    Route::post('startLessonQuizOrAssignment','Api\LessonplanController@startLessonQuizOrAssignment');
+    Route::get('getLessonPlanExamStudents','Api\LessonplanController@getLessonPlanExamStudents');
 
     /* Poll & Servey */
     Route::get('getPoll','Api\PollController@getPoll');
@@ -83,6 +95,7 @@ Route::prefix('arivoo')->group(function (){
 		Route::post('saveExamAnswered','Api\ExaminationController@saveExamAnswered');
 		Route::post('saveExamAnsweredFile','Api\ExaminationController@saveExamAnsweredFile');
 		Route::get('getExaminationResult','Api\ExaminationController@getExaminationResult');
+    Route::get('getQuizQuestionAnswer','Api\ExaminationController@getQuizQuestionAnswer');
 
 		/* Report API */
 		Route::post('getExaminationReport','Api\ReportController@getExaminationReport');
@@ -153,6 +166,172 @@ Route::prefix('arivoo-testguard')->group(function (){
 
     /* Submit Result and Save */
     Route::post('saveExamAnswered','TestGuardApi\ExaminationController@saveExamAnswered');
+    
+  });
+});
+
+Route::prefix('arivoo-app')->group(function () {
+  Route::group(['middleware' => ['check.client.secret:api']], function (){
+    Route::get('checkAppConfiguration', 'RestApi\BaseController@checkAppConfiguration');
+		//SSO Login
+		Route::get('lmsssoTokenValidation', 'RestApi\SsoLoginRestController@lmsssoTokenValidation');
+
+    //Internal Calling API
+    Route::post('syncUserDataToCentralDomain', 'RestApi\UserController@syncUserDataToCentralDomain');
+		Route::post('user/createStaff', 'RestApi\UserController@createStaff');
+		Route::post('user/createStudent', 'RestApi\UserController@createStudent');
+		Route::post('user/createStudentAPI', 'RestApi\StudentController@createStudentAPI');
+
+    /*Term*/
+    Route::prefix('terms')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\TermController@getTerms');
+      Route::post('upsert', 'RestApi\TermController@upsertTerms');
+    });
+
+    /*Gender*/
+    Route::prefix('genders')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\GenderController@getGenders');
+      Route::post('upsert', 'RestApi\GenderController@upsertGenders');
+    });
+
+    /*Program*/
+    Route::prefix('programs')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\ProgramController@getPrograms');
+      Route::post('upsert', 'RestApi\ProgramController@upsertPrograms');
+    });
+
+    /*Course*/
+    Route::prefix('courses')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\CourseController@getCourses');
+      Route::post('upsert', 'RestApi\CourseController@upsertCourses');
+    });
+
+    /*Routine Category*/
+    Route::prefix('routine-categories')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\RoutineCategoryController@getRoutineCategories');
+      Route::post('upsert', 'RestApi\RoutineCategoryController@upsertRoutineCategories');
+    });
+
+    /*Routine*/
+    Route::prefix('routine')->group(function () {
+      Route::post('create', 'RestApi\RoutineController@createRoutine');
+      Route::post('delete', 'RestApi\RoutineController@deleteRoutine');
+      Route::get('get-students', 'RestApi\RoutineController@getStudentListByClass');
+    });
+
+		/*Exam Type*/
+    Route::prefix('examType')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\ExamTypeController@getExamTypes');
+      Route::post('upsert', 'RestApi\ExamTypeController@upsertExamtype');
+    });
+
+		/*Question Difficulty*/
+    Route::prefix('question-difficulty')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\QuestionDifficultyController@getQuestionDifficulty');
+      Route::post('upsert', 'RestApi\QuestionDifficultyController@upsertQuestionDifficulty');
+    });
+
+		/*Question Category*/
+    Route::prefix('question_categories')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\QuestionCategoryController@getQuestionCategory');
+      Route::post('upsert', 'RestApi\QuestionCategoryController@upsertQuestionCategory');
+    });
+
+		/* Partial Mark Rules*/
+    Route::prefix('partial_mark_rules')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\PartialMarkRulesController@getPartialMarkRules');
+      Route::post('upsert', 'RestApi\PartialMarkRulesController@upsertPartialMarkRules');
+    });
+
+		/* Grading Scheme*/
+    Route::prefix('grading_scheme')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\GradingSchemeController@getGradingScheme');
+      Route::post('upsert', 'RestApi\GradingSchemeController@upsertGradingScheme');
+    });
+
+		/* Degree Type*/
+    Route::prefix('degree_type')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\DegreeTypeController@getDegreeType');
+      Route::post('upsert', 'RestApi\DegreeTypeController@upsertDegreeType');
+    });
+
+		/* Course Type*/
+    Route::prefix('course_type')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\CourseTypeController@getCourseType');
+      Route::post('upsert', 'RestApi\CourseTypeController@upsertCourseType');
+    });
+
+		/* Course Categories*/
+		Route::prefix('course_categories')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\CourseCategoriesController@getCourseCategories');
+      Route::post('upsert', 'RestApi\CourseCategoriesController@upsertCourseCategories');
+    });
+
+    /* Level of Study*/
+		Route::prefix('level_of_study')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\LevelOfStudyController@getLevelOfStudy');
+      Route::post('upsert', 'RestApi\LevelOfStudyController@upsertLevelOfStudy');
+    });
+
+    /* Term Nature */
+		Route::prefix('term_nature')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\TermNatureController@getTermNature');
+      Route::post('upsert', 'RestApi\TermNatureController@upsertTermNature');
+    });
+
+    /* Term Type */
+		Route::prefix('term_type')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\TermTypeController@getTermType');
+      Route::post('upsert', 'RestApi\TermTypeController@upsertTermType');
+    });
+
+    /* PO */
+		Route::prefix('po')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\POController@getPO');
+      Route::post('upsert', 'RestApi\POController@upsertPO');
+    });
+
+    /* Holiday Type */
+		Route::prefix('holiday_type')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\HolidayTypeController@getHolidayType');
+      Route::post('upsert', 'RestApi\HolidayTypeController@upsertHolidayType');
+    });
+    
+    /* Section */
+		Route::prefix('section')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\SectionController@getSection');
+      Route::post('upsert', 'RestApi\SectionController@upsertSection');
+    });
+
+    /* Camera */
+		Route::prefix('camera')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\CameraController@getCamera');
+      Route::post('upsert', 'RestApi\CameraController@upsertCamera');
+    });
+
+    /* RFID */
+		Route::prefix('rfid')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\RFIDController@getRFID');
+      Route::post('upsert', 'RestApi\RFIDController@upsertRFID');
+    });
+
+    /* Question Type */
+		Route::prefix('question_type')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\QuestionTypeController@getQuestionType');
+      Route::post('upsert', 'RestApi\QuestionTypeController@upsertQuestionType');
+    });
+
+    /* FAQ */
+		Route::prefix('faq')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\FaqController@getFaq');
+      Route::post('upsert', 'RestApi\FaqController@upsertFaq');
+    });
+
+    /* External Link */
+		Route::prefix('external_link')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\ExternalLinkController@getExternalLink');
+      Route::post('upsert', 'RestApi\ExternalLinkController@upsertExternalLink');
+    });
     
   });
 });

@@ -13,6 +13,8 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use App\RoleModel;
 use App\ProgramModel;
 use App\SectionModel;
+use App\AcademicStructModel;
+use App\CommonModel;
 use DB;
 use Auth;
 
@@ -22,9 +24,13 @@ class StudentExport implements FromCollection,WithHeadings,WithEvents
     protected  $selects;
     protected  $row_count;
     protected  $column_count;
+    protected $academic_structure_arr;
+    protected $academic_account_array;
 
-    public function __construct($program_id)
+    public function __construct($academic_structure_id)
     {
+
+       
      
         $client_id=Auth::user()->client_id;
 
@@ -83,6 +89,20 @@ class StudentExport implements FromCollection,WithHeadings,WithEvents
 
         $this->section_array = $section;
 
+        $this->academic_structure_arr = array();
+        $academic_structure = AcademicStructModel::get_acccount_structure();
+        $academic_structure_arr__ = array();
+        
+        if(!empty($academic_structure))
+        {
+            foreach($academic_structure as $value)
+            { 
+               $academic_structure_arr__[]=$value->name;
+            }
+        }
+
+        $this->academic_structure_arr = $academic_structure_arr__;
+
         
 
         $selects=[  //selects should have column_name and options
@@ -90,9 +110,8 @@ class StudentExport implements FromCollection,WithHeadings,WithEvents
             ['columns_name'=>'H','options'=>'DepartmentList'],
             ['columns_name'=>'I','options'=>$terms_arr],
             ['columns_name'=>'J','options'=>'semester_list'],
-
-            ['columns_name'=>'K','options'=>'SectionList']
-            //['columns_name'=>'K','options'=>$section]
+            ['columns_name'=>'K','options'=>'SectionList'],
+            ['columns_name'=>'M','options'=>'AccountList']
           
         ];
 
@@ -123,7 +142,11 @@ class StudentExport implements FromCollection,WithHeadings,WithEvents
             'Admission Term',
             'Semester',
             'Section',
-            'Identification Number'
+            'Identification Number',
+            'Account',
+            'Erp Id',
+            'Custom Value 1',
+            'Custom Value 2'          
         ];
     }
 
@@ -144,6 +167,8 @@ class StudentExport implements FromCollection,WithHeadings,WithEvents
                 $this->addNamedRange($event->sheet->getDelegate(), 'semester_list', $this->semester_array);
 
                 $this->addNamedRange($event->sheet->getDelegate(), 'SectionList', $this->section_array);
+
+                $this->addNamedRange($event->sheet->getDelegate(), 'AccountList', $this->academic_structure_arr);
 
                 foreach ($this->selects as $select) {
                     $drop_column = $select['columns_name'];

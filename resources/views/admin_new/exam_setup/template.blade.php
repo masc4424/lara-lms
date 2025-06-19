@@ -122,8 +122,27 @@
 							</div>
 						</div>
 
+						<div class="row">
+							<div class="col-sm-6">
+								<div class="form-group mb-3">
+									<label>{{ __('adminstaticword.is_live_streaming_required') }} <span class="text-danger">*</span> </label>
+									<select class="form-control select2" name="is_live_streaming_required" style="width: 100%;">
+										<option value="y" >{{ __('adminstaticword.Yes') }}</option>
+										<option value="n" >{{ __('adminstaticword.No') }}</option>
+									</select>
+								</div>
+							</div>
 
-
+							<div class="col-sm-6">
+								<div class="form-group mb-3">
+									<label>{{ __('adminstaticword.is_photo_verification_required') }} <span class="text-danger">*</span> </label>
+									<select class="form-control select2" name="is_photo_verification_required" style="width: 100%;">
+										<option value="y" >{{ __('adminstaticword.Yes') }}</option>
+										<option value="n" >{{ __('adminstaticword.No') }}</option>
+									</select>
+								</div>
+							</div>
+						</div>
 
 						<div class="col-md-12">
 							<div class="form-group mb-3">
@@ -168,6 +187,14 @@
 								</div>
 							</div>
 
+						</div>
+						<div class="col-md-12 mt-2">
+							<div class="form-group mb-3 online_off_line">
+							<div class="form-check-inline">
+								<input class="form-check-input me-1" type="checkbox" name="has_manual_submit" id="has_manual_submit" value="y" checked/>
+								<label class="form-check-label" for="has_manual_submit"> {{ __('adminstaticword.has_manual_submit') }} ?</label>
+							</div>
+							</div>
 						</div>
 
 						<div class="col-md-12">
@@ -239,7 +266,7 @@
 									<label class="form-label" for="result_publish_type">{{ __('Result') }} {{ __('Type') }} <span class="text-danger">*</span></label>
 									<select id="result_publish_type" name="result_publish_type" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('Result') }} {{ __('Type') }}">
 									<option value="">Select {{ __('Result') }} {{ __('Type') }}</option>
-									<option value="i" selected>{{ __('adminstaticword.Instance') }}</option>
+									{{-- <option value="i" selected>{{ __('adminstaticword.Instance') }}</option> --}}
 									<option value="ba" >{{ __('adminstaticword.By') }} {{ __('adminstaticword.Admin') }}</option>
 									<option value="pd" >{{ __('adminstaticword.Fixed') }} {{ __('adminstaticword.Date') }}</option>
 									</select>

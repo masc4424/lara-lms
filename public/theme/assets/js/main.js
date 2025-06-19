@@ -1057,13 +1057,13 @@ function initCkeditor(editor,height)
     removeDialogTabs: 'image:Link;image:advanced',
     allowedContent:true,
     image_previewText:CKEDITOR.tools.repeat(' ',1),
-    on :
-    {
-        instanceReady : function( ev )
-        {
-            this.focus();
-        }
-    }
+    // on :
+    // {
+    //     instanceReady : function( ev )
+    //     {
+    //         this.focus();
+    //     }
+    // }
   });
   CKEDITOR.config.coreStyles_subscript = {
     element: 'sub',
@@ -1094,6 +1094,7 @@ function loadDT(table_id, config)
   if(typeof config.lengthChange === "undefined") config.lengthChange = true;
   if(typeof config.ordering === "undefined") config.ordering = true;
   if(typeof config.processing === "undefined") config.processing = true;
+  if(typeof config.rowCallback === "undefined") config.rowCallback = null;
   dtTable = $(table_id).dataTable({
     ajax: {
       url: config.url,
@@ -1103,7 +1104,8 @@ function loadDT(table_id, config)
         "Cache-Control": "max-age=300"
       }
     },
-    lengthMenu: [10, 25, 50, 100, 200, 300, 400, 500],
+    lengthMenu: [10, 20, 25, 50, 100, 200, 300, 400, 500],
+    pageLength: config.pageLength,
     processing    : config.processing,
     serverSide    : true,
     //stateSave     : true,
@@ -1112,7 +1114,7 @@ function loadDT(table_id, config)
     paging        : config.paging,
     lengthChange  : config.lengthChange,
     searchDelay   : 100,
-    searching     : config.searching,        
+    searching     : false,        
     order         : config.order,
     language      : config.language,
     columns       : config.columns,
@@ -1121,6 +1123,7 @@ function loadDT(table_id, config)
     info          : config.info,
     ordering      : config.ordering,
     bDestroy      : true,
+    rowCallback   : config.rowCallback,
     initComplete  : function() {
       $(table_id).parents('.dataTables_wrapper').find('input[type="search"]').css({'display' : 'inline-block', 'font-size' : '0.9375rem' });
       var $sb =  $(table_id).parents('.dataTables_wrapper').find("input[type='search']");
@@ -1175,7 +1178,7 @@ function loadStaticDT(table_id, config)
     paging        : config.paging,
     lengthChange  : config.lengthChange,
     searchDelay   : 100,
-    searching     : config.searching,        
+    searching     : false,        
     order         : config.order,
     language      : config.language,
     columnDefs    : config.columnDefs,
@@ -1234,7 +1237,7 @@ function loadDatePicker()
         wrap: true,
         enable: [
           {
-            from: "01-01-1980",
+            from: "01-01-1940",
             to: "today" // 7 days from now
           }
         ],
@@ -1531,4 +1534,24 @@ function ajaxError(msg) {
   {
     return msg;
   }
+}
+
+function convertTo24Hour(timeStr) {
+  // Convert "08:00 PM" -> "20:00"
+  const [time, modifier] = timeStr.split(" ");
+  let [hours, minutes] = time.split(":");
+  if (hours === "12") hours = "00";
+  if (modifier === "PM") hours = parseInt(hours, 10) + 12;
+  return `${String(hours).padStart(2, "0")}:${minutes}`;
+}
+
+function formatAMPM(date) {
+  let hours = date.getHours();
+  let minutes = date.getMinutes();
+  const ampm = hours >= 12 ? "PM" : "AM";
+  hours = hours % 12;
+  hours = hours ? hours : 12; // the hour '0' should be '12'
+  hours = hours < 10 ? "0" + hours : hours;
+  minutes = minutes < 10 ? "0" + minutes : minutes;
+  return hours + ":" + minutes + " " + ampm;
 }

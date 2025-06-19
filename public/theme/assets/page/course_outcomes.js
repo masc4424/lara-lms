@@ -245,4 +245,50 @@ $(function () {
     });    
   });
 
+  $(document).on('submit', '.co-form-delete', function(event) {
+    event.preventDefault();
+    var termText = $(this).data('title'),
+        data = $(this).serialize(),
+        action = $(this).attr('action');
+    Swal.fire({
+      title: 'Are you sure you want to delete '+termText+' ? Removing it will also remove COs mapped in the courses assigned.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Remove it',
+      cancelButtonText: 'No, Don’t Remove',
+      customClass: {
+        confirmButton: 'btn btn-label-secondary',
+        cancelButton: 'btn btn-primary me-3'
+      },
+      buttonsStyling: false
+    }).then(function (result) {
+      if (result.value) {
+        $.ajax({
+          url: action,
+          data: data,
+          type: 'POST',
+          success: function(response) {
+            if(response.error) {
+              toastr.error(response.error);
+            } else {
+              loadDT(dt_ajax_table, config);
+              Swal.fire({
+                title: response.success,
+                text:  response.success_details,
+                icon: 'success',
+                customClass: {
+                  confirmButton: 'btn btn-primary'
+                },
+                buttonsStyling: false
+              }); 
+            }
+          },
+          error: function(XMLHttpRequest, textStatus, errorThrown) {
+            toastr.error("Something went wrong! Please try again");
+          }
+        });
+      }
+    });    
+  });
+
 });

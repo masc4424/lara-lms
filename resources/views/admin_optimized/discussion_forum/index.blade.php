@@ -52,11 +52,88 @@
     <div class="d-flex justify-content-between align-items-center mb-1">
         <h5>Explore Discussions</h5>
     </div>
+    <div class="row g-2 mb-3">
+            
+        <div class="accordion mt-2" id="accordionExample">
+            <div class="card accordion-item">
+            <h2 class="accordion-header" id="headingTwo">
+                <button
+                type="button"
+                class="accordion-button collapsed"
+                data-bs-toggle="collapse"
+                data-bs-target="#accordionTwo"
+                aria-expanded="true"
+                aria-controls="accordionTwo">
+                Advance Search
+                </button>
+            </h2>
+            <div
+                id="accordionTwo"
+                class="accordion-collapse collapse"
+                aria-labelledby="headingTwo"
+                data-bs-parent="#accordionExample">
+                <div class="accordion-body">
+                <div class="row justify-content-center1">
+
+                    <div class="col-md-3">
+                        <label for="creator" class="form-label">Select Creator</label>
+                        <select id="creator" name="creator" class="form-select select2" data-allow-clear="true" data-placeholder="Select Creator" style="width:100%">
+                            <option value="">Select Creator</option>
+                            @foreach($creators as $creator)
+                                <option value="{{ $creator->id }}" {{ request('creator') == $creator->id ? 'selected' : '' }}>
+                                    {{ $creator->full_name }}
+                                </option>
+                            @endforeach
+                        </select>   
+                    </div>
+
+                    <!-- Created From Date -->
+                    <div class="col-md-3 mb-4 form-group">
+                        <label for="start_on" class="form-label">Created From</label>
+                        <div class="input-group datepicker" id="datepickerStart">
+                            <input type="text" id="start_on" name="start_on" class="form-control" placeholder="DD-MM-YYYY" value="{{isset($row) ? date('d-m-Y H:i:s', strtotime($row->start_on)) : ''}}" autocomplete="off" data-input>
+                            <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
+                        </div>
+                    </div>
+
+                    <!-- Created To Date -->
+                    <div class="col-md-3 mb-4 form-group">
+                        <label for="end_at" class="form-label">Created To</label>
+                        <div class="input-group datepicker" id="datepickerEnd">
+                            <input type="text" id="end_at" name="end_at" class="form-control" placeholder="DD-MM-YYYY" value="{{isset($row) ? date('d-m-Y H:i:s', strtotime($row->end_at)) : ''}}" autocomplete="off" data-input>
+                            <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label for="topics" class="form-label">Topic</label>
+                        <input type="text" id="topics" name="topics" class="form-control" placeholder="Topic" autocomplete="off">
+                    </div>
+
+                </div>
+                <div class="justify-content-center mt-3 text-center">
+                    <a href="" class="btn btn-label-primary waves-effect reset">
+                    Reset
+                    </a>
+                    <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1" data-url="{{ route('discussion_forum.index') }}">Search</button>
+                </div>
+                </div>
+            </div>
+            </div>
+        </div>
+
+    </div>
     <div class="d-inline">
         <a href="{{ route('discussion_forum.index', ['filter' => 'All']) }}" 
             class="btn rounded-pill {{ request('filter', 'All') == 'All' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2">
             <small>All</small>
         </a>
+        @if(permissionCheck(['filter_discussion_by_you','All Permission']) )
+            <a href="{{ route('discussion_forum.index', ['filter' => 'By You']) }}" 
+                class="btn rounded-pill {{ request('filter') == 'By You' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2 filter-btn">
+                <small>By You</small>
+            </a>
+        @endif
 
         <a href="{{ route('discussion_forum.index', ['filter' => 'Following']) }}" 
             class="btn rounded-pill {{ request('filter') == 'Following' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2 filter-btn">
@@ -67,6 +144,106 @@
     <div class="card text-center mt-3">
         <div class="card-body d-flex flex-column align-items-center justify-content-center pb-2">
             <h5>You currently don’t follow any discussions.</h5>
+            <img src="{{ asset('images/discussion/no_follow.png') }}" alt="No followed discussions" class="img-fluid mb-4" style="width: 100px;">
+            
+        </div>
+    </div>
+@elseif($discussions->isEmpty() && request('filter') == 'By You')
+    <div class="d-flex justify-content-between align-items-center mb-1">
+        <h5>Explore Discussions</h5>
+    </div>
+    <div class="row g-2 mb-3">
+            
+        <div class="accordion mt-2" id="accordionExample">
+            <div class="card accordion-item">
+            <h2 class="accordion-header" id="headingTwo">
+                <button
+                type="button"
+                class="accordion-button collapsed"
+                data-bs-toggle="collapse"
+                data-bs-target="#accordionTwo"
+                aria-expanded="true"
+                aria-controls="accordionTwo">
+                Advance Search
+                </button>
+            </h2>
+            <div
+                id="accordionTwo"
+                class="accordion-collapse collapse"
+                aria-labelledby="headingTwo"
+                data-bs-parent="#accordionExample">
+                <div class="accordion-body">
+                <div class="row justify-content-center1">
+
+                    <div class="col-md-3">
+                        <label for="creator" class="form-label">Select Creator</label>
+                        <select id="creator" name="creator" class="form-select select2" data-allow-clear="true" data-placeholder="Select Creator" style="width:100%">
+                            <option value="">Select Creator</option>
+                            @foreach($creators as $creator)
+                                <option value="{{ $creator->id }}" {{ request('creator') == $creator->id ? 'selected' : '' }}>
+                                    {{ $creator->full_name }}
+                                </option>
+                            @endforeach
+                        </select>   
+                    </div>
+
+                    <!-- Created From Date -->
+                    <div class="col-md-3 mb-4 form-group">
+                        <label for="start_on" class="form-label">Created From</label>
+                        <div class="input-group datepicker" id="datepickerStart">
+                            <input type="text" id="start_on" name="start_on" class="form-control" placeholder="DD-MM-YYYY" value="{{isset($row) ? date('d-m-Y H:i:s', strtotime($row->start_on)) : ''}}" autocomplete="off" data-input>
+                            <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
+                        </div>
+                    </div>
+
+                    <!-- Created To Date -->
+                    <div class="col-md-3 mb-4 form-group">
+                        <label for="end_at" class="form-label">Created To</label>
+                        <div class="input-group datepicker" id="datepickerEnd">
+                            <input type="text" id="end_at" name="end_at" class="form-control" placeholder="DD-MM-YYYY" value="{{isset($row) ? date('d-m-Y H:i:s', strtotime($row->end_at)) : ''}}" autocomplete="off" data-input>
+                            <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label for="topics" class="form-label">Topic</label>
+                        <input type="text" id="topics" name="topics" class="form-control" placeholder="Topic" autocomplete="off">
+                    </div>
+
+                </div>
+                <div class="justify-content-center mt-3 text-center">
+                    <a href="" class="btn btn-label-primary waves-effect reset">
+                    Reset
+                    </a>
+                    <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1" data-url="{{ route('discussion_forum.index') }}">Search</button>
+                </div>
+                </div>
+            </div>
+            </div>
+        </div>
+
+    </div>
+    <div class="d-inline">
+        <a href="{{ route('discussion_forum.index', ['filter' => 'All']) }}" 
+            class="btn rounded-pill {{ request('filter', 'All') == 'All' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2">
+            <small>All</small>
+        </a>
+        @if(permissionCheck(['filter_discussion_by_you','All Permission']) )
+            <a href="{{ route('discussion_forum.index', ['filter' => 'By You']) }}" 
+                class="btn rounded-pill {{ request('filter') == 'By You' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2 filter-btn">
+                <small>By You</small>
+            </a>
+        @endif
+
+        <a href="{{ route('discussion_forum.index', ['filter' => 'Following']) }}" 
+            class="btn rounded-pill {{ request('filter') == 'Following' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2 filter-btn">
+            <small>Following</small>
+        </a>
+
+    </div>
+    <div class="card text-center mt-3">
+        <div class="card-body d-flex flex-column align-items-center justify-content-center pb-2">
+            <h5>No Discussion Found</h5>
             <img src="{{ asset('images/discussion/no_follow.png') }}" alt="No followed discussions" class="img-fluid mb-4" style="width: 100px;">
             
         </div>
@@ -198,10 +375,13 @@
             <small>All</small>
         </a>
 
-        <a href="{{ route('discussion_forum.index', ['filter' => 'By You']) }}" 
-            class="btn rounded-pill {{ request('filter') == 'By You' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2 filter-btn">
-            <small>By You</small>
-        </a>
+        @if(permissionCheck(['filter_discussion_by_you','All Permission']) )
+            <a href="{{ route('discussion_forum.index', ['filter' => 'By You']) }}" 
+                class="btn rounded-pill {{ request('filter') == 'By You' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2 filter-btn">
+                <small>By You</small>
+            </a>
+        @endif
+
         <a href="{{ route('discussion_forum.index', ['filter' => 'Following']) }}" 
             class="btn rounded-pill {{ request('filter') == 'Following' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2 filter-btn">
             <small>Following</small>
@@ -339,11 +519,13 @@
                             </a>
                         @endif
                     @endif
-                    <a href="{{ route('discussion_forum.commentpage', ['id' => $discussion->forum_post_id]) }}" 
-                        class="">
-                        <small> {{ $discussion->total_command }} Comments</small>
-                    </a>
-                  
+                    @if(permissionCheck(['view_post_comments','All Permission']))
+                        <a href="{{ route('discussion_forum.commentpage', ['id' => $discussion->forum_post_id]) }}" 
+                            class="">
+                            <small> {{ $discussion->total_command }} Comments</small>
+                        </a>
+                    @endif
+                    
                 </div>
                 <div class="mt-3">
                 @if(permissionCheck(['view_post_comments','All Permission']))
@@ -386,6 +568,7 @@
         var emojiCSS = "{{ asset('vendor/emojionearea/emojionearea.css') }}";
         var emojiJS = "{{ asset('theme/assets/page/emojionearea/emojionearea.js') }}";
         var AWS_PATH_SHOW = "{{ AWS_PATH_SHOW }}/profile_img/";
+        var assetUrl = "{{ asset('images/discussion/no_follow.png') }}";
         console.log('AWS_PATH_SHOW', AWS_PATH_SHOW);
    </script>
    <script>
