@@ -539,8 +539,11 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::any('/answer_sheet_final_submit','AnswerSheetUploadTeacherController@answersheet_final_submit')->name('teacher.answer_sheet.answersheet_final_submit');
 
 		Route::any('/process-image-To-pdf_','AnswerSheetUploadTeacherController@process_image_to_pdf')->name('teacher.answer_sheet.process_image_to_pdf');
+		Route::any('/answer_sheet_paper/{assign_exam_student_id}','AnswerSheetTeacherViewController@answersheet_paper')->name('teacher.answer_sheet.answersheet_paper');
+    	Route::any('/answer_sheet/download/{assign_exam_student_id}/{section_id}', 'AnswerSheetTeacherViewController@download_answer_sheet')->name('teacher.answersheet.download');
 
 	});
+	 
 
 	/* Bulk import */
 	Route::prefix('bulk-import')->group(function (){

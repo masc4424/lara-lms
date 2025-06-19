@@ -130,7 +130,7 @@
 @section('scripts')
 <script>
 var page = "{{__('adminstaticword.Examination')}}",
-    ajaxUrl = "{{route('checkIndividualPaper.live',[$exam_details->exam_type,$id,$slot_invigilator_id])}}",
+    ajaxUrl = "{{route('checkIndividualPaper.live',['e',$id,$slot_invigilator_id])}}",
     ajaxUpdateStatusUrl = "";
     var updateEscalationUrl = "{{ route('update_escalation_status.live') }}";
 

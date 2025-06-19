@@ -5,21 +5,21 @@ $(function () {
   var dt_ajax_table = '.datatables-ajax';
   var initializedTables = {}; 
 
-  function initializeDataTable(tableElement) {
-      var slotId = $(tableElement).data('slot-id');
+ function initializeDataTable(tableElement) {
+    var invigilatorId = $(tableElement).data('invigilator-id');
       
-      if (initializedTables[slotId]) {
+      if (initializedTables[invigilatorId]) {
           return;
       }
       
       var config = {
-          url: ajaxUrl + '?slot_id=' + slotId,
+          url: ajaxUrl + '?invigilator_id=' + invigilatorId,
           language: {
               searchPlaceholder: "Search " + page.toLowerCase() + " here",
           },
           columns: [
               {data: 'name', name: 'name', width: '25%'},
-              {data: 'schedule', name: 'schedule', width: '20%'},
+              {data: 'no_of_students', name: 'no_of_students', width: '15%'},
               {data: 'is_active', name: 'is_active', width: '15%'},
               {data: 'duration', name: 'duration', width: '10%'},
               {data: 'marks', name: 'marks', width: '10%'},
@@ -36,12 +36,12 @@ $(function () {
                       }
                   }
               },
-              {
-                  targets: 1,
-                  render: function (data, type, full, meta) {
-                      return data;
-                  }
-              },
+              // {
+              //     targets: 1,
+              //     render: function (data, type, full, meta) {
+              //         return data;
+              //     }
+              // },
               {
                   targets: 2,
                   render: function (data, type, full, meta) {
@@ -80,8 +80,10 @@ $(function () {
       loadDT($(tableElement), config);
       loadSelect2();
       
-      initializedTables[slotId] = true;
+      // initializedTables[slotId] = true;
+      initializedTables[invigilatorId] = true;
   }
+
 
  $(document).on('show.bs.collapse', '[id^="collapseSlot"]', function() {
     var $table = $(this).find(dt_ajax_table);

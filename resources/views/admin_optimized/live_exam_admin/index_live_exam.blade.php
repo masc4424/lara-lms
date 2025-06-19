@@ -157,7 +157,7 @@
               <small class="text-muted">on {{ \Carbon\Carbon::parse($slot->exam_end_at)->format('d-M-Y') }}</small>
             </div>
 
-                <a href="" target="_blank" class="btn d-flex align-items-center text-decoration-none create-admin-zoom-meeting" data-invigilator-id="{{ $slot->exam_slot_invigilator_id }}">
+                <a href="" class="btn d-flex align-items-center text-decoration-none create-admin-zoom-meeting" data-invigilator-id="{{ $slot->exam_slot_invigilator_id }}">
                     <div class="me-4">
                         <i class="fas fa-video fs-4 text-primary"></i>
                     </div>
@@ -171,12 +171,12 @@
         <div class="accordion-body">
           <div class="border rounded">
             <div class="card-datatable table-responsive">
-              <table class="datatables-ajax table" data-slot-id="{{ $slot->exam_slot_id }}">
+              <table class="datatables-ajax table" data-invigilator-id="{{ $slot->exam_slot_invigilator_id }}">
 
                 <thead>
                   <tr>
                     <th>{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Name') }}</th>
-                    <th>{{ __('adminstaticword.Schedule') }}</th>
+                    <th>{{ __('adminstaticword.Student') }} Count</th>
                     <th>{{ __('adminstaticword.Status') }}</th>
                     <th>{{ __('adminstaticword.Duration') }}</th>
                     <th>{{ __('adminstaticword.Marks') }}</th>
@@ -205,11 +205,11 @@
 <script>
   var page = "{{__('adminstaticword.Examination')}}",
       ajaxUrl = "{{route('examination.index.live.exam')}}";
-      
-  var getExamMeetingDetails = @json(route('admin.myexams.meet.invigilator.get'));
-  var zoomPage = @json(route('admin.myclass.showMeeting'));
-  var createZoomMeetingUrl = @json(route('admin.create.zoom.meeting'));
-  var checkZoomMeetingUrl = @json(route('admin.check.zoom.meeting'));
+
+  var getExamMeetingDetails = "{{route('admin.myexams.meet.invigilator.get')}}";
+      zoomPage = "{{route('admin.myclass.showMeeting')}}",
+      createZoomMeetingUrl = "{{route('admin.create.zoom.meeting')}}",
+      checkZoomMeetingUrl = "{{route('admin.check.zoom.meeting')}}";
 </script>
 <script>
   $(document).ready(function() {

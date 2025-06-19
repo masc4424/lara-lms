@@ -86,7 +86,7 @@ class AdminLiveExamController extends Controller
       $slots = collect($rawSlots);
       // dd($slots);
       if ($request->ajax()) {
-        $slotId = $request->slot_id;
+        $invigilatorId = $request->invigilator_id;
 
         $rawExaminations = DB::select("
           SELECT
@@ -140,9 +140,9 @@ class AdminLiveExamController extends Controller
           ) AS escalation_count
               ON escalation_count.examination_id = adm_tran_examination.examination_id
           WHERE adm_tran_examination.exam_type = 'e'
-            AND adm_tran_examination.exam_slot_id = ?
+            AND slot_invili.exam_slot_invigilator_id = ?
           GROUP BY adm_tran_examination.examination_id, slot_invili.exam_slot_invigilator_id
-      ", [$slotId]);
+      ", [$invigilatorId]);
 
         $examinations = collect($rawExaminations);
         
@@ -1004,20 +1004,20 @@ class AdminLiveExamController extends Controller
           
           // Create URL with encrypted parameters
           $encryptedData = encrypt($meetingDetails);
-          // $meetingUrl = route('admin.myclass.showMeeting') . '?data=' . urlencode($encryptedData);
-          $meetingUrl = route('admin.myclass.showMeeting', [
-            'sdkKey' => $existing_meeting->sdk_key,
-            'sdkSecret' => $existing_meeting->sdk_secret_key,
-            'meetingId' => $existing_meeting->zoom_id,
-            'passWord' => $existing_meeting->zoom_password,
-            'userId' => Auth::user()->id,
-            'userName' => Auth::user()->fullname.'|'.Auth::user()->id,
-            'role' => 1,
-            'examination_id' => $existing_meeting->slot_examination_id,
-            'zoom_start_url' => $existing_meeting->zoom_start_url,
-            'zoom_join_url' => $existing_meeting->zoom_join_url,
-            'exam_slot_invigilator_id' => $examSlotInvigilatorId,
-          ]);
+          $meetingUrl = route('admin.myclass.showMeeting') . '?data=' . urlencode($encryptedData);
+          // $meetingUrl = route('admin.myclass.showMeeting', [
+          //   'sdkKey' => $existing_meeting->sdk_key,
+          //   'sdkSecret' => $existing_meeting->sdk_secret_key,
+          //   'meetingId' => $existing_meeting->zoom_id,
+          //   'passWord' => $existing_meeting->zoom_password,
+          //   'userId' => Auth::user()->id,
+          //   'userName' => Auth::user()->fullname.'|'.Auth::user()->id,
+          //   'role' => 1,
+          //   'examination_id' => $existing_meeting->slot_examination_id,
+          //   'zoom_start_url' => $existing_meeting->zoom_start_url,
+          //   'zoom_join_url' => $existing_meeting->zoom_join_url,
+          //   'exam_slot_invigilator_id' => $examSlotInvigilatorId,
+          // ]);
           
           return response()->json([
               'success' => true,
@@ -1036,12 +1036,11 @@ class AdminLiveExamController extends Controller
   {
       $meetingDetails = null;
       
-      // Try to get encrypted data from URL
+      // Your existing logic...
       if ($request->has('data')) {
           try {
               $meetingDetails = decrypt($request->get('data'));
               
-              // Validate that we have the required data
               if (!isset($meetingDetails['sdkKey']) || !isset($meetingDetails['meetingId'])) {
                   throw new Exception('Invalid meeting data structure');
               }
@@ -1056,13 +1055,13 @@ class AdminLiveExamController extends Controller
           return redirect()->back()->with('error', 'Meeting details not found');
       }
       
-      // Additional security: Check if user is authorized for this meeting
-      $examSlotInvigilatorId = $meetingDetails['exam_slot_invigilator_id'] ?? null;
-      if ($examSlotInvigilatorId) {
-      }
+      // Pre-encode the JSON safely
+      $meetingDetailsJson = json_encode($meetingDetails, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
       
       // Set headers for Zoom SDK
-      $response = response()->view(theme_admin.'.live_exam_admin.zoom_admin_exam', compact('meetingDetails'));
+      $response = response()->view(theme_admin.'.live_exam_admin.zoom_admin_exam', [
+          'meetingDetailsJson' => $meetingDetailsJson
+      ]);
       $response->headers->set('Cross-Origin-Embedder-Policy', 'require-corp');
       $response->headers->set('Cross-Origin-Opener-Policy', 'same-origin');
       

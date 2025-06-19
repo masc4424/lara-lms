@@ -171,11 +171,8 @@
     <div class="d-flex justify-content-between align-items-center mb-2">
       <div>
         <div class="text-muted fw-semibold">Upload Answer sheet</div>
-        <small class="text-muted">Time Left to Upload Answer sheet</small>
       </div>
       <div class="text-muted" style="font-size: 14px;">
-        <i class="fa fa-clock me-1"></i> <span id="ins_timer">{{$ins_duration}}</span>
-        <br />
         <small class="text-muted">Do you want to upload your Answer sheet image in section wise :</small>
         <input type="checkbox" id="individual_img_check" name="individual_img_check" value="y">
       </div>
