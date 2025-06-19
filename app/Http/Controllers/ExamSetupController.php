@@ -1852,8 +1852,8 @@ class ExamSetupController extends Controller
   {
       if($request->post()) {
           $startTime = Carbon::parse($request->start_time);
-           // 'max_instruction_page_time' => $request->max_instruction_page_time,
-           //        'max_answer_sheet_upload_time' => $request->max_answer_sheet_upload_time,
+            //'max_instruction_page_time' => $request->max_instruction_page_time,
+             //      'max_answer_sheet_upload_time' => $request->max_answer_sheet_upload_time,
 
             $exam_info = DB::table('adm_tran_examination as e')
 
@@ -1869,7 +1869,7 @@ class ExamSetupController extends Controller
           $validator = Validator::make($request->all(), [
               'start_time' => 'required|date',
           ]);
-
+/*
           $validator->after(function ($validator) use ($startTime, $endTime, $examinationId, $clientId) {
               $assignedTeachers = DB::table('adm_tran_assign_exam_teacher')
                   ->where('examination_id', $examinationId)
@@ -1895,7 +1895,7 @@ class ExamSetupController extends Controller
                   $validator->errors()->add('start_time', 'Available exam slots (' . $availableCount . ') are fewer than the number of assigned teachers (' . $assignedTeachers . ').');
               }
           });
-
+*/
           if ($validator->fails()) {
               return response()->json(['errors' => $validator->errors()]);
           }
