@@ -499,10 +499,8 @@ class LessonPlanModel extends Model
         qo.option_value,
         qo.is_correct,
         t.num_student,
-        COUNT(t1.assign_exam_student_id) num_ans_ind_opt_student,
-        (
-            COUNT(t1.assign_exam_student_id) * 100 / t.num_student
-          ) AS give_opt_percentage,
+        COUNT(t1.assign_exam_student_id) as num_ans_ind_opt_student,
+        (COUNT(t1.assign_exam_student_id) * 100 / t.num_student) as give_opt_percentage,
         elps.start_time,
         elps.end_time,
         elps.duration
