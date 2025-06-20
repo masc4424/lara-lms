@@ -24,10 +24,10 @@
     <div class="form-group mb-3">
       <label class="form-label" for="formValidationName">{{ __('adminstaticword.SchoolType') }}</label>
       <div class="form-group">
-        <select id="section_id" name="section_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.School') }} {{__('Type')}}" >
+        <select id="section_id_3" name="section_id_3" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.School') }} {{__('Type')}}" >
           <option value="">Select {{ __('adminstaticword.School') }} {{__('Type')}}</option>
            @foreach($sections as $section)
-          <option value="{{$section->section_id}}" {{(isset($row) && ($section->section_id==$row->section_id)) ? 'selected="selected"' : ''}}>{{$section->name}}</option>
+          <option value="{{$section->section_id}}" {{(isset($row) && ($section->section_id==$row->section_id_3)) ? 'selected="selected"' : ''}}>{{$section->name}}</option>
           @endforeach
         </select>
       </div>
@@ -37,10 +37,10 @@
     <div class="form-group mb-3">
       <label class="form-label" for="formValidationName">{{ __('adminstaticword.Section') }}</label>
       <div class="form-group">
-        <select id="section_id_2" name="section_id_2" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Section') }}" >
+        <select id="section_id" name="section_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Section') }}" >
           <option value="">Select {{ __('adminstaticword.Section') }}</option>
           @foreach($sections as $section)
-          <option value="{{$section->section_id}}" {{(isset($row) && ($section->section_id==$row->section_id_2)) ? 'selected="selected"' : ''}}>{{$section->name}}</option>
+          <option value="{{$section->section_id}}" {{(isset($row) && ($section->section_id==$row->section_id)) ? 'selected="selected"' : ''}}>{{$section->name}}</option>
           @endforeach
         </select>
       </div>
@@ -50,10 +50,10 @@
     <div class="form-group mb-3">
       <label class="form-label" for="formValidationName">{{ __('adminstaticword.Stream') }}</label>
       <div class="form-group">
-        <select id="section_id_3" name="section_id_3" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Stream') }}" >
+        <select id="section_id_2" name="section_id_2" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Stream') }}" >
           <option value="">Select {{ __('adminstaticword.Stream') }}</option>
           @foreach($sections as $section)
-          <option value="{{$section->section_id}}" {{(isset($row) && ($section->section_id==$row->section_id_3)) ? 'selected="selected"' : ''}}>{{$section->name}}</option>
+          <option value="{{$section->section_id}}" {{(isset($row) && ($section->section_id==$row->section_id_2)) ? 'selected="selected"' : ''}}>{{$section->name}}</option>
           @endforeach
         </select>
       </div>
