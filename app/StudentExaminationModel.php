@@ -78,20 +78,31 @@ class StudentExaminationModel extends Model
 		if(isset($search_param['examination_id']) && !empty($search_param['examination_id'])) {
 			$sql_obj = $sql_obj->where('asgn_exm.examination_id', '=', $search_param['examination_id']);
 		}
+
 		if (isset($search_param['tab_filter']) && !empty($search_param['tab_filter'])) {
 				$current_date = date('Y-m-d');
 				$current_datetime = date('Y-m-d H:i:s');
-				// dd($current_datetime);
+				
 				if ($search_param['tab_filter'] === 'upcoming') {
 						$sql_obj = $sql_obj->where(DB::raw('DATE(elps.start_time)'), '>', $current_date);
+						
 				} elseif ($search_param['tab_filter'] === 'today') {
 						$sql_obj = $sql_obj->where(DB::raw('DATE(elps.start_time)'), '<=', $current_date)
 															->where(DB::raw('DATE(elps.end_time)'), '>=', $current_date)
 															->where(function($query) use ($current_datetime) {
-																	$query->where('elps.end_time', '>=', $current_datetime)
-																				->orWhere('asgn_exm.is_answer_sheet_upload', '!=', 'y');
+																	// Only show if exam is still active OR answer sheet not uploaded AND exam not expired
+																	$query->where(function($subQuery) use ($current_datetime) {
+																			// Exam is still running
+																			$subQuery->where('elps.end_time', '>=', $current_datetime);
+																	})
+																	->orWhere(function($subQuery) use ($current_datetime) {
+																			// Exam ended but answer sheet not uploaded AND student hasn't ended exam
+																			$subQuery->where('asgn_exm.is_answer_sheet_upload', '!=', 'y')
+																							->whereNull('asgn_exm.end_at');
+																	});
 															})
 															->havingRaw("exam_scheduled_status != 'expired'");
+															
 				} elseif ($search_param['tab_filter'] === 'expired') {
 						$sql_obj = $sql_obj->where(function($query) use ($current_datetime) {
 								$query->where(function($subQuery) use ($current_datetime) {
@@ -101,8 +112,9 @@ class StudentExaminationModel extends Model
 														->whereNotNull('asgn_exm.end_at');
 								})
 								->orWhere(function($subQuery) use ($current_datetime) {
-										// Condition 2: Exam time has expired (regardless of answer sheet status)
-										$subQuery->where('elps.end_time', '<', $current_datetime);
+										// Condition 2: Exam time has expired AND student has ended exam (regardless of upload status)
+										$subQuery->where('elps.end_time', '<', $current_datetime)
+														->whereNotNull('asgn_exm.end_at');
 								});
 						});
 				}
