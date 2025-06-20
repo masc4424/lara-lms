@@ -152,12 +152,11 @@ class AssignmentExamController extends Controller
               ->addColumn('action', function($row){
               	$btn = '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                            <div class="dropdown-menu dropdown-menu-end m-0">
-                                <a href="'.route('teacher.checkIndividualPaper',['a',$row->examination_id]).'" class="dropdown-item">View Submissions</a>';
-                                if ($row->result_process_status != 'c' && 
-                                  now() > $row->end_at && 
-                                  $row->total_student_give_exam > 0 && 
-                                  $row->total_student_result_publish == $row->total_student_give_exam) {
+                            <div class="dropdown-menu dropdown-menu-end m-0">';
+                                if($row->result_process_status != 'c' && now() > $row->end_at && $row->total_student_give_exam > 0) {
+                                  $btn .= '<a href="'.route('teacher.checkIndividualPaper',['a',$row->examination_id]).'" class="dropdown-item">View Submissions</a>';
+                                }
+                                if ($row->result_process_status != 'c' && now() > $row->end_at && $row->total_student_give_exam > 0 && $row->total_student_result_publish == $row->total_student_give_exam) {
                                   
                                   $btn .= '<div class="dropdown-divider"></div>
                                           <a href="javascript:void(0);" class="dropdown-item publish-result" 

@@ -172,19 +172,34 @@ class ReportsContoller extends Controller
 
         if ($request->ajax()) {
             try {
-                $programs = UniversityProgramModel::getClientProgram();
+                //$programs = UniversityProgramModel::getClientProgram();
+
+                $client_id = Auth::User()->client_id;
+                $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+                $result = UniversityProgramModel::join('adm_tran_academic_struct as acs','acs.academic_struct_id','adm_mst_university_program.academic_struct_id')
+
+                ->where('adm_mst_university_program.client_id',$client_id)->where('adm_mst_university_program.is_active','y');
+                if(!empty($parentChildAccount))
+                {
+                $result = $result->whereIn('adm_mst_university_program.academic_struct_id',$parentChildAccount);
+                }
 
                 if($request->academic_struct_id)
                 {
-                    $programs = $programs->where('academic_struct_id',$request->academic_struct_id);
+                    $result = $result->where('adm_mst_university_program.academic_struct_id',$request->academic_struct_id);
                 }
 
                 if($request->university_program_id)
                 {
-                    $programs = $programs->where('university_program_id',$request->university_program_id);
+                    $result = $result->where('adm_mst_university_program.university_program_id',$request->university_program_id);
                 }
 
-                return DataTables::of($programs)
+
+                $result = $result->select('adm_mst_university_program.*','acs.name as dept_name')->get();
+
+                
+
+                return DataTables::of($result)
                     ->addIndexColumn()
                     ->addColumn('name', function($row) {
                         //$department = AcademicStructModel::find($row->academic_struct_id);
@@ -2463,7 +2478,7 @@ ON
     $this->data['course_list'] = Course::getClientCourse();
     $this->data['term_list'] = Terms::getClientTerms();
     
-
+    //dd($this->data['running_exam_list']);
     return view(view_admin.'.reports.todays_course', $this->data);
   }
 
@@ -2737,11 +2752,12 @@ ON
     return view(view_admin.'.reports.attendence_course', $this->data);
   }
 
-  public function attendence_routine_course_back(Request $request,$routine_id)
+  public function attendence_routine_course_back(Request $request,$routine_id, $section_id = null)
   {
 
 
-    $this->data['per_info']=$per_info = RoutineModel::join('courses as c','c.id','adm_tran_routine.course_id')->select('c.*','adm_tran_routine.date','routine_id')->find($routine_id);
+    $this->data['per_info']=$per_info = RoutineModel::join('courses as c','c.id','adm_tran_routine.course_id')
+    ->select('c.*','adm_tran_routine.date','routine_id')->find($routine_id);
 
 
     $this->data['title'] = $per_info->date." Attendence of ".$per_info->title;
@@ -2766,11 +2782,12 @@ ON
   }
 
 
-  public function attendence_routine_course(Request $request,$routine_id)
+  public function attendence_routine_course(Request $request,$routine_id, $section_id = null)
   {
 
 
-    $this->data['per_info']=$per_info = RoutineModel::join('courses as c','c.id','adm_tran_routine.course_id')->select('c.*','adm_tran_routine.date','routine_id')->find($routine_id);
+    $this->data['per_info']=$per_info = RoutineModel::join('courses as c','c.id','adm_tran_routine.course_id')
+    ->select('c.*','adm_tran_routine.date','routine_id')->find($routine_id);
 
 
     $this->data['title'] = $per_info->date." Attendence of ".$per_info->title;
@@ -2795,6 +2812,11 @@ ON
         {
             $costom_condition .= " AND u.email like '%".$request->input('email')."%'";
 
+        }
+
+        if($section_id != null){
+            //$costom_condition .= " AND cs.section_id like '%".$request->input('email')."%'";
+            $costom_condition .= ' AND cs.section_id = '.$section_id;
         }
 
         $this->data['running_exam_list'] = DB::Select("

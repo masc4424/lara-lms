@@ -729,7 +729,9 @@ class LibraryController extends Controller
     // $this->data['course_list'] = LibraryCourseModel::getCourseList($library_id);
 
     $this->data['course_list'] = LibraryCourseModel::getMstCourseList($library_id);
-
+    if(count($this->data['course_list']) == 0) {
+      $this->data['course_list'] = Course::getClientCourse();
+    }
 
     $this->data['dt_ajax_url'] = route('library.integrated-question-ajax',[$library_id,'assing']);
     $this->data['dt_ajax_url_new'] = route('library.integrated-question-ajax',[$library_id,'new']);

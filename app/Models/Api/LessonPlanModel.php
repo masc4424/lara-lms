@@ -34,7 +34,7 @@ class LessonPlanModel extends Model
       LEFT JOIN adm_mst_routine_lesson_plan_session AS rlps ON rlps.teacher_lesson_plan_course_session_id = tlpcs.teacher_lesson_plan_course_session_id
       LEFT JOIN adm_tran_lesson_plan_cos AS lpc ON lpc.lesson_plan_id = lp.lesson_plan_id AND lpc.lesson_plan_units_id IS NULL
       LEFT JOIN adm_mst_co as co on co.co_id = lpc.co_id
-      WHERE tlpc.user_id = $userId AND tlpc.mst_courses_id = $mstCoursesId GROUP BY lp.lesson_plan_id) as t1
+      WHERE tlpc.user_id = $userId AND tlpc.mst_courses_id = $mstCoursesId GROUP BY lp.lesson_plan_id, lpc.co_id) as t1
       LEFT JOIN (
         SELECT
           tlpcs.lesson_plan_id
@@ -499,10 +499,8 @@ class LessonPlanModel extends Model
         qo.option_value,
         qo.is_correct,
         t.num_student,
-        COUNT(t1.assign_exam_student_id) num_ans_ind_opt_student,
-        (
-            COUNT(t1.assign_exam_student_id) * 100 / t.num_student
-          ) AS give_opt_percentage,
+        COUNT(t1.assign_exam_student_id) as num_ans_ind_opt_student,
+        (COUNT(t1.assign_exam_student_id) * 100 / t.num_student) as give_opt_percentage,
         elps.start_time,
         elps.end_time,
         elps.duration

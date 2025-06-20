@@ -281,6 +281,7 @@
               </div>
               <form id="exam_configuration_form" method="post" action="{{route('exam_setup.assignStudentExam',$per_info->examination_id)}}">
                 {{csrf_field()}}
+                <input type="hidden" name="exam_slot_id" value="{{ $per_info->exam_slot_id }}">
 
                 <div class="card-datatable table-responsive border">
                   <table class="datatables-ajax-2 table">
@@ -328,9 +329,4 @@ var page = "{{__('adminstaticword.Student')}}",
     
 </script>
 <script src='{{asset(theme."assets/page/assign_student_exam.js")}}'></script>
-@endsection  
-
-
-
-  
-
+@endsection

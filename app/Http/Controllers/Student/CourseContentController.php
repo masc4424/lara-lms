@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Student;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Crypt;
 
 use App\Helpers\CourseStructureHelper;
 
@@ -364,7 +365,7 @@ class CourseContentController extends Controller
     $course_structure_content_session = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
     ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
     ->where('course_structure_content_session_id', '=' ,$cid)
-    ->first(['course_structure_content_session_id','course_structure_id','media_title','media_content','media_path','code']);
+    ->first(['course_structure_content_session_id','course_structure_id','adm_tran_course_content.course_content_id','media_title','media_content','media_path','code']);
     
     if(($course_structure_content_session->code=='quiz' || $course_structure_content_session->code=='assignment') && !getexaminationStateForStudent($course_structure_content_session->media_content,Auth::User()->id, $course_structure_content_session_id)) {
       return redirect()->route('admin.index')->withErrors(trans('flash.NoPermission'));
@@ -393,7 +394,74 @@ class CourseContentController extends Controller
     $this->data['structure_hierarchy'] = CourseStructureHelper::get_structure_tree($id, $structures->toArray(), array(), $contents->toArray(), $structure_hierarchy, $cid, 's');
     $navigation_contents = CourseStructureContentSessionModel::getCourseContentsByParentChildStructure('s', $id, $section_id);
     $this->data['content_navigation'] = CourseStructureHelper::get_content_navigation($id, $navigation_contents, $cid, 's');
-    if($get_media_title->code == 'poll')
+    $scormContent = DB::table('adm_tran_course_content')
+              ->where('course_content_id', $course_structure_content_session->course_content_id)
+              ->first();
+
+    $scormVersion = $scormContent ? ($scormContent->scorm_version ?: '1.2') : '1.2';
+    $this->data['scorm_version'] = $scormVersion; 
+     if($course_structure_content_session->code == 'scorm') {
+        $scormItem = DB::table('adm_tran_scorm_items')
+            ->where('course_content_id', $course_structure_content_session->course_content_id) 
+            ->whereNotNull('launch_url')
+            ->orderBy('scorm_items_id', 'asc')
+            ->first();
+
+        $itemId = $scormItem ? ($scormItem->item_id ?: 'item_1') : 'item_1';
+        
+        $scormTracking = DB::table('adm_tran_scorm_tracking_data')
+            ->where('course_structure_content_session_id', $cid)
+            ->where('user_id', $userId)
+            ->first();
+
+        if (!$scormTracking) {
+            $defaultData = json_encode([
+                'cmi.core.lesson_status' => 'not attempted',
+                'cmi.core.lesson_location' => '',
+                'cmi.suspend_data' => '',
+                'cmi.core.score.raw' => '',
+                'cmi.core.score.max' => '100',
+                'cmi.core.score.min' => '0',
+                'cmi.core.exit' => '',
+                'cmi.core.session_time' => '0000:00:00',
+                'cmi.core.total_time' => '0000:00:00'
+            ]);
+            
+            DB::table('adm_tran_scorm_tracking_data')->insert([
+                'course_structure_content_session_id' => $cid,
+                'user_id' => $userId,
+                'item_id' => $itemId,
+                'data' => $defaultData,
+                'status' => 'not attempted',
+                'progress' => '0',
+                'suspend_data' => '',
+                'location' => '',
+                'created_by' => $userId,
+                'created_at' => now(),
+                'updated_by' => $userId,
+                'updated_at' => now(),
+                'last_accessed' => now()
+            ]);
+            
+            $scormTracking = DB::table('adm_tran_scorm_tracking_data')
+                ->where('course_structure_content_session_id', $cid)
+                ->where('user_id', $userId)
+                ->first();
+        }
+
+        $this->data['scorm_tracking'] = $scormTracking ? (array) $scormTracking : null;
+        $this->data['scorm_item'] = $scormItem ? (array) $scormItem : null;
+        $this->data['user_id'] = $userId;
+        $this->data['item_id'] = $itemId;
+        $this->data['launch_url'] = $scormItem ? ($scormItem->launch_url ?: 'index_lms.html') : 'index_lms.html';
+        $this->data['encrypted_url'] = Crypt::encryptString($id.'/'.$cid.'/'.$userId);
+
+        
+       
+        
+        return view(view_student.'.course.view_scorm', $this->data);
+    }
+    else if($get_media_title->code == 'poll')
     {
       $this->data['total_students_by_course'] = CourseStudentModel::where('client_id',$clientId)->where('course_id',$id)->count();
       $pollSettings = PollSettingsModel::where('poll_settings_id',$course_structure_content_session->media_content)->first();
@@ -481,6 +549,108 @@ class CourseContentController extends Controller
     {
       return view(view_student.'.course.view_content', $this->data);
     }
+  }
+
+    public function getScormProgress(Request $request)
+  {
+      try {
+          $userId = Auth::user()->id;
+          $courseStructureContentSessionId = $request->input('course_structure_content_session_id');
+
+          if (!$courseStructureContentSessionId) {
+              return response()->json(['success' => false, 'message' => 'Missing course structure content session ID'], 400);
+          }
+
+          $tracking = DB::table('adm_tran_scorm_tracking_data')
+              ->where('course_structure_content_session_id', $courseStructureContentSessionId)
+              ->where('user_id', $userId)
+              ->first();
+          
+
+          return response()->json($tracking ?: []);
+      } catch (\Exception $e) {
+          \Log::error('SCORM Progress Retrieve Error:', [
+              'error' => $e->getMessage(),
+              'trace' => $e->getTraceAsString()
+          ]);
+          
+          return response()->json([
+              'success' => false, 
+              'message' => 'Failed to retrieve progress: ' . $e->getMessage()
+          ], 500);
+      }
+  }
+  
+
+  public function saveScormProgress(Request $request)
+  {
+      try {
+          $userId = Auth::user()->id;
+          $courseStructureContentSessionId = $request->input('course_structure_content_session_id');
+          $itemId = $request->input('item_id');
+          $data = $request->input('data', '{}');
+          $status = $request->input('status', 'incomplete');
+          $score = $request->input('score');
+          $progress = $request->input('progress', '0');
+          $suspendData = $request->input('suspend_data', '');
+          $location = $request->input('location', '');
+
+          $exists = DB::table('adm_tran_scorm_tracking_data')
+              ->where('course_structure_content_session_id', $courseStructureContentSessionId)
+              ->where('user_id', $userId)
+              ->exists();
+
+          $now = now();
+
+          if ($exists) {
+              DB::table('adm_tran_scorm_tracking_data')
+                  ->where('course_structure_content_session_id', $courseStructureContentSessionId)
+                  ->where('user_id', $userId)
+                  ->update([
+                      'data' => $data,
+                      'status' => $status,
+                      'score' => $score,
+                      'progress' => $progress,
+                      'suspend_data' => $suspendData,
+                      'location' => $location,
+                      'updated_by' => $userId,
+                      'updated_at' => $now,
+                      'last_accessed' => $now
+                  ]);
+          } else {
+              DB::table('adm_tran_scorm_tracking_data')->insert([
+                  'course_structure_content_session_id' => $courseStructureContentSessionId,
+                  'user_id' => $userId,
+                  'item_id' => $itemId,
+                  'data' => $data,
+                  'status' => $status,
+                  'score' => $score,
+                  'progress' => $progress,
+                  'suspend_data' => $suspendData,
+                  'location' => $location,
+                  'created_by' => $userId,
+                  'created_at' => $now,
+                  'updated_by' => $userId,
+                  'updated_at' => $now,
+                  'last_accessed' => $now
+              ]);
+          }
+
+          return response()->json([
+              'success' => true,
+              'message' => 'Progress saved successfully'
+          ]);
+      } catch (\Exception $e) {
+          \Log::error('SCORM Save Progress Error:', [
+              'error' => $e->getMessage(),
+              'trace' => $e->getTraceAsString()
+          ]);
+
+          return response()->json([
+              'success' => false,
+              'message' => 'Failed to save progress: ' . $e->getMessage()
+          ], 500);
+      }
   }
   public function survey(Request $request, $assign_exam_student_id)
   {

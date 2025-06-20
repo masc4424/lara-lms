@@ -179,6 +179,7 @@ class OnlineExaminationController extends Controller
     $general_instruction = $exam_info->instruction;
     $assign_exam_student_id = $exam_info->assign_exam_student_id;
     $instruct_page_remaining_seconds = AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)->first()->instruct_page_remaining_seconds;
+    $exam_start_time = $exam_info->start_time;
     if(!is_null($instruct_page_remaining_seconds)) {
       $max_instruction_page_time = $instruct_page_remaining_seconds;
     } else {
@@ -199,9 +200,9 @@ class OnlineExaminationController extends Controller
                                     'ec.total_marks',
                                     'c.title'
                                   ]);
-      return view('front.assignment_instruction',compact('exam_session','exam_info','general_instruction','exam_config_details','exam_id','assign_exam_student_id'));
+      return view('front.assignment_instruction',compact('exam_session','exam_info','general_instruction','exam_config_details','exam_id','assign_exam_student_id', 'exam_start_time'));
     } else {
-      return view('front.exam_instruction',compact('exam_session','exam_info','general_instruction','exam_id','assign_exam_student_id','ins_duration'));
+      return view('front.exam_instruction',compact('exam_session','exam_info','general_instruction','exam_id','assign_exam_student_id','ins_duration', 'exam_start_time'));
     }
   }
 
@@ -880,14 +881,21 @@ class OnlineExaminationController extends Controller
         }
         $data['publish_type'] = "i";
     } else {
-      $data['redirect_url'] = (Auth::User()->user_type == 's') ? route('myexams.show') : $this->route_exam;
+      // $data['redirect_url'] = (Auth::User()->user_type == 's') ? route('myexams.show') : $this->route_exam;
+      $data['redirect_url'] = $this->route_exam;
       $data['publish_type'] = "ba";
 
-      if($question_type == 's') {
-          $data['upload_exam_url']= route('answer_sheet.answersheet_view',$assign_exam_student_id);
+      if(Auth::User()->user_type == 'op') {
+          $data['upload_exam_url'] = route('exam_setup');
+          $data['message'] = "Admin!";
+          $data['button_text'] = "Submit";
+      } else if($question_type == 's') {
+          $data['upload_exam_url'] = route('answer_sheet.answersheet_view',$assign_exam_student_id);
           $data['message'] = "Please Upload the Answer sheet.";
+          $data['button_text'] = "Upload";
       } else {
           $data['message'] = "Please come back once result is published by Admin!";
+          $data['button_text'] = "OK";
       }
     }
     // ActivityLog::create_activity_log('update', 'Assign Exam Student',$assign_exam_student_id);                                            

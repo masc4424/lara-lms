@@ -116,7 +116,7 @@ if($marking_scheme->total_weightage == "100.00"){
           @else
             @if(permissionCheck(['marking_scheme_apply_to_course','All Permission']))
 
-              <a href="{{route('grading-certificate.marking-scheme.course_apply', $marking_scheme->gc_marking_scheme_header_id)}}" class="btn btn-primary btn-sm w-100">Apply To Course <i class="ti ti-chevron-right me-1"></i></a>
+              <a href="{{route('grading-certificate.marking-scheme.course_apply', $marking_scheme->gc_marking_scheme_header_id)}}" class="btn btn-label-primary btn-sm w-100">Apply To Course <i class="ti ti-chevron-right me-1"></i></a>
             @endif
           @endif
         </div>

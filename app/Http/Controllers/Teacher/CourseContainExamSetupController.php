@@ -352,6 +352,8 @@ class CourseContainExamSetupController extends Controller
         'question_navigation' => 'required',
         // 'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
+        'publish_date' => 'required',
+        'end_date' => 'required'
       ]);
 
       // if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
@@ -580,6 +582,8 @@ class CourseContainExamSetupController extends Controller
         'question_navigation' => 'required',
         //'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
+        'publish_date' => 'required',
+        'end_date' => 'required'
       ]);
 
       // if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())

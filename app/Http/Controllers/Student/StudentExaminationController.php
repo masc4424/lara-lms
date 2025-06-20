@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Response;
-use Carbon;
+// use Carbon;
 use Session;
 use DB;
 use Auth;
@@ -37,6 +37,10 @@ use App\Terms;
 
 use App\StudentExaminationFinalModel;
 use App\User;
+use App\Models\ActivityLog;
+use App\OMPExaminationModel;
+use App\OMPDetailsModel;
+use Carbon\Carbon;
 
 ////// AMIT SHEE ====
 class StudentExaminationController extends Controller
@@ -485,9 +489,18 @@ class StudentExaminationController extends Controller
                         $buttonClass = 'btn-primary';
                         $buttonText = 'Start Exam';
                         $disabled = '';
-                        
+
+                        // Calculate effective start time by subtracting instruction page time
+                        $instruction_time_minutes = $row->max_instruction_page_time ?? 0;
+                        $effective_start_time = date('Y-m-d H:i:s', strtotime($row->start_time . ' -' . $instruction_time_minutes . ' minutes'));
+
                         // Check if exam time has started
-                        if($current_time < $row->start_time) {
+                        // if($current_time < $row->start_time) {
+                        //     $buttonClass = 'btn-secondary';
+                        //     $disabled = 'disabled';
+                        // }
+
+                        if($current_time < $effective_start_time) {
                             $buttonClass = 'btn-secondary';
                             $disabled = 'disabled';
                         }
@@ -645,6 +658,143 @@ class StudentExaminationController extends Controller
             $programs = ProgramModel::getStudentPrograms();
             $university_program = UniversityProgramModel::getClientProgram();
             return view(view_student.'.examination.index',compact('programs','program_id','university_program','examTypes'));
+        }
+    }
+
+
+
+    public function simple_online_exam(Request $request)
+    {
+        $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
+        $exams = DB::table('adm_tran_examination as e')
+        ->join('adm_mst_examination_configuration_details as ed','ed.examination_configuration_id','e.exam_configuration_id')
+        ->join('adm_tran_assign_exam_student as aes','aes.examination_id','e.examination_id')
+        ->join('users as u','aes.student_id','u.id')
+        //->where('ed.course_id', $id)
+        ->where('e.client_id', Auth::User()->client_id)
+        ->where('e.is_active', 'y');
+        if(Auth::User()->user_type == 's')
+        {
+            $exams =  $exams->where('aes.student_id', $userId);
+        } 
+        $data['exams'] =  $exams->pluck('e.name','e.examination_id')->all();
+        // if(Auth::user()->role != '2') {
+        //     return redirect()->route('exam_setup');
+        // }
+        
+        // return view(view_student.'.examination.index', compact('current_datetime','student_exams'));
+        //dd($data['exams']);
+
+        if ($request->ajax()) 
+        {            
+            $student_id = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
+            $current_datetime = strtotime(date('Y-m-d H:i:s')); $search_param = array();
+            if(isset($request->examination_id) && !empty($request->examination_id)) {
+                $search_param['examination_id'] = $request->examination_id;
+            } 
+            if(isset($request->exam_type) && !empty($request->exam_type)) {
+                $search_param['exam_type'] = $request->exam_type;
+            } 
+            if(isset($request->exam_status) && !empty($request->exam_status)) {
+                $search_param['exam_status'] = $request->exam_status;
+            }
+            if(isset($request->university_program_id) && !empty($request->university_program_id)) {
+                $search_param['university_program_id'] = $request->university_program_id;
+            }
+            if(isset($request->program_id) && !empty($request->program_id)) {
+                $search_param['program_id'] = $request->program_id;
+            }
+            if(isset($request->course_id) && !empty($request->course_id)) {
+                $search_param['course_id'] = $request->course_id;
+            }      
+            $student_exams = StudentExaminationModel::get_student_examination($student_id,$search_param,'e');
+            
+            //dd($student_exams);
+
+            return DataTables::of($student_exams)
+                ->addIndexColumn()
+
+                ->addColumn('exam_type', function($row){
+                    $exam_type = 'N/A';
+                    if($row->exam_type == 'e'){
+                        $exam_type = 'Examination';
+                    } else if($row->exam_type == 'q'){
+                        $exam_type = 'Quiz';
+                    } else if($row->exam_type == 'a'){
+                        $exam_type = 'Assignment';
+                    }
+                    
+
+                    return $exam_type;
+                })
+                ->addColumn('schedule', function($row){
+                    $schedule = '<span style="font-size: 13px;">'.date('d M Y h:iA', strtotime($row->start_time)) ."<br>". date('d M Y h:iA', strtotime($row->end_at)).'</span>';                    
+
+                    return $schedule;
+                })
+                ->addColumn('duration', function($row){               
+                    $duration = number_format($row->duration).' Min';
+                    return $duration;
+                })
+                ->addColumn('total_marks', function($row){               
+                    $total_marks = number_format($row->total_marks);
+                    return $total_marks;
+                })
+
+                ->addColumn('action', function($row){
+                    $action = 'N/A';
+                    if($row->exam_scheduled_status == 'yet_to_start'){
+                        $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-0 "><button type="submit" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm">Start Exam</button></div></form>';
+                    }
+                    else if($row->exam_scheduled_status == 'resume_exam'){
+                        $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-0 "><button type="submit" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm">Resume Exam</button></div></form>';
+                    }
+                    else if($row->exam_scheduled_status == 'expired'){
+                        $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="#")">'.csrf_field().'<div class="text-right mt-0 "><button type="button" name="processed_examination" class="btn btn-danger waves-effect waves-light btn-sm">Not Attempted</button></div></form>';
+                    }
+                    else if($row->exam_scheduled_status == 'upcoming'){
+                        $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="#")">'.csrf_field().'<div class="text-right mt-0 "><button type="button" name="processed_examination" class="btn btn-info waves-effect waves-light btn-sm">Upcoming</button></div></form>';
+                    }
+                    else if($row->exam_scheduled_status == 'completed'){
+                        if($row->result_publish_type == 'i' || $row->result_process_status == 'c'){
+                            if($row->exam_review_by_student=='y')
+                            {
+
+                                $action = '<div class="text-right mt-0 d-flex gap-2">
+                                <a href="'.route("myexams.result", $row->assign_exam_student_id).'" class="btn btn-primary waves-effect waves-light btn-sm me-auto" title="Show Result"><i class="fa fa-id-card-o"></i> Show Result</a>
+                                <a id="view-exam-paper" href="'.route('myexams.view_exam_paper', $row->assign_exam_student_id).'" class="btn btn-primary waves-effect waves-light btn-sm" title="View Exam Paper">View Exam Paper</a>
+                            </div>';
+
+                            }
+                            else
+                            {
+
+                                $action = '<div class="text-right mt-0 ">
+                                <a href="'.route("myexams.result",$row->assign_exam_student_id).'" class="btn btn-primary waves-effect waves-light btn-sm" title="Show Result"><i class="fa fa-id-card-o"></i> Show Result</a>
+                            </div>';
+
+                            }
+                            
+                        } else {
+                            $action = '<div class="text-right mt-0 ">
+                                <button type="button" class="btn btn-warning waves-effect waves-light btn-sm">Not yet published</button>
+                            </div>';
+                        }
+                    } else {
+                            $action = '<form class="pre-process-examination" name="pre_process_examination" method="post"" action="'.Route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-0 "><button type="submit" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm">Start Exam</button></div></form>';
+                    }
+
+                    return $action;
+                })
+
+                
+                ->rawColumns(['action','exam_type','schedule'])
+                ->make(true);
+        } else {
+            $program_id = isset($request->program_id) ? $request->program_id : NULL;
+            $programs = ProgramModel::getStudentPrograms();
+            $university_program = UniversityProgramModel::getClientProgram();
+            return view(view_student.'.examination.simple_online_exam',compact('programs','program_id','university_program'));
         }
     }
 
@@ -2259,65 +2409,392 @@ class StudentExaminationController extends Controller
 
   
 
+    // public function getExamMeetingDetails(Request $request)
+    // {
+    //     $examinationId = $request->query('examination_id');
+    //     $assignExamStudentId = $request->query('assign_exam_student_id');
+    //     // dd($assignExamStudentId);
+
+    //     // Get the assign_exam_teacher_id for this student and exam
+    //     $assignExamTeacher = DB::table('adm_tran_assign_exam_teacher_student')
+    //         ->where('assign_exam_student_id', $assignExamStudentId)
+    //         ->where('examination_id', $examinationId)
+    //         ->first();
+    //     // dd($assignExamTeacher);
+
+    //     if (!$assignExamTeacher) {
+    //         return response()->json(['error' => 'assign_exam_teacher_student not found'], 404);
+    //     }
+
+    //     $assignExamTeacherId = $assignExamTeacher->assign_exam_teacher__id;
+    //     // dd($assignExamTeacherId);
+
+    //     // Now get the examination record, but also filter by assign_exam_teacher_id
+    //     $examination = DB::table('adm_tran_omp_examination')
+    //         ->where('examination_id', $examinationId)
+    //         ->where('assign_exam_teacher_id', $assignExamTeacherId)
+    //         ->first();
+
+    //     if (!$examination) {
+    //         return response()->json(['error' => 'examination not found or teacher mismatch'], 404);
+    //     }
+
+    //     $ompDetailsId = $examination->omp_details_id;
+    //     $ompDetails = DB::table('adm_tran_omp_details')
+    //         ->where('omp_details_id', $ompDetailsId)
+    //         ->first();
+
+    //     if (!$ompDetails) {
+    //         return response()->json(['error' => 'OMP details not found'], 404);
+    //     }
+
+    //     $sdkKey = $ompDetails->sdk_key;
+    //     $sdkSecret = $ompDetails->sdk_secret_key;
+    //     // dd($sdkKey);
+
+    //     $zoomId = $examination->zoom_id;
+    //     $zoomPass = $examination->zoom_password;
+    //     $user = Auth::user();
+
+    //     // Store meeting details in session
+    //     session([
+    //         'meetingId' => $zoomId,
+    //         'sdkKey' => $sdkKey,
+    //         'sdkSecret' => $sdkSecret,
+    //         'userId' => $user->id,
+    //         'userName' => $user->fullname . '|' . $user->id,
+    //         'passWord' => $zoomPass,
+    //         'role' => 0,
+    //     ]);
+
+    //     return response()->json(['success' => true]);
+    // }
+
     public function getExamMeetingDetails(Request $request)
     {
         $examinationId = $request->query('examination_id');
         $assignExamStudentId = $request->query('assign_exam_student_id');
-        // dd($assignExamStudentId);
 
-        // Get the assign_exam_teacher_id for this student and exam
-        $assignExamTeacher = DB::table('adm_tran_assign_exam_teacher_student')
+        $examSlotInvigilator = DB::table('adm_tran_exam_slot_invigilator_student')
             ->where('assign_exam_student_id', $assignExamStudentId)
-            ->where('examination_id', $examinationId)
             ->first();
-        // dd($assignExamTeacher);
 
-        if (!$assignExamTeacher) {
-            return response()->json(['error' => 'assign_exam_teacher_student not found'], 404);
+        if (!$examSlotInvigilator) {
+            return response()->json(['error' => 'Exam slot invigilator not found'], 404);
         }
 
-        $assignExamTeacherId = $assignExamTeacher->assign_exam_teacher__id;
-        // dd($assignExamTeacherId);
+        $invigilatorId = $examSlotInvigilator->exam_slot_invigilator_id;
 
-        // Now get the examination record, but also filter by assign_exam_teacher_id
+        // Try to get the examination using invigilator ID
         $examination = DB::table('adm_tran_omp_examination')
-            ->where('examination_id', $examinationId)
-            ->where('assign_exam_teacher_id', $assignExamTeacherId)
+            ->where('exam_slot_invigilator_id', $invigilatorId)
             ->first();
 
+        // If no meeting exists, create one
         if (!$examination) {
-            return response()->json(['error' => 'examination not found or teacher mismatch'], 404);
+            $createMeetingResponse = $this->createZoomMeetingIfNotExists($invigilatorId);
+            if (!$createMeetingResponse['success']) {
+                return response()->json(['error' => $createMeetingResponse['message']], 500);
+            }
+
+            // ✅ Re-fetch the meeting from DB instead of using return data
+            $examination = DB::table('adm_tran_omp_examination')
+                ->where('exam_slot_invigilator_id', $invigilatorId)
+                ->first();
+
+            if (!$examination) {
+                return response()->json(['error' => 'Meeting created but not found'], 500);
+            }
         }
 
-        $ompDetailsId = $examination->omp_details_id;
         $ompDetails = DB::table('adm_tran_omp_details')
-            ->where('omp_details_id', $ompDetailsId)
+            ->where('omp_details_id', $examination->omp_details_id)
             ->first();
 
         if (!$ompDetails) {
             return response()->json(['error' => 'OMP details not found'], 404);
         }
 
-        $sdkKey = $ompDetails->sdk_key;
-        $sdkSecret = $ompDetails->sdk_secret_key;
-        // dd($sdkKey);
-
-        $zoomId = $examination->zoom_id;
-        $zoomPass = $examination->zoom_password;
         $user = Auth::user();
 
-        // Store meeting details in session
         session([
-            'meetingId' => $zoomId,
-            'sdkKey' => $sdkKey,
-            'sdkSecret' => $sdkSecret,
+            'meetingId' => $examination->zoom_id,
+            'sdkKey' => $ompDetails->sdk_key,
+            'sdkSecret' => $ompDetails->sdk_secret_key,
             'userId' => $user->id,
             'userName' => $user->fullname . '|' . $user->id,
-            'passWord' => $zoomPass,
+            'passWord' => $examination->zoom_password,
             'role' => 0,
         ]);
 
-        return response()->json(['success' => true]);
+        return response()->json([
+            'success' => true
+        ]);
+    }
+
+    private function createZoomMeetingIfNotExists($invigilatorId)
+    {
+        $clientId = Auth::user()->client_id;
+
+        DB::beginTransaction();
+        try {
+            if (!is_numeric($invigilatorId)) {
+                return ['success' => false, 'message' => 'Invalid invigilator ID'];
+            }
+
+            $invigilatorDetails = DB::select("
+                SELECT 
+                    esi.exam_slot_invigilator_id,
+                    esi.exam_slot_id,
+                    esi.user_id,
+                    es.name AS slot_name,
+                    es.exam_start_at,
+                    es.exam_end_at,
+                    e.examination_id,
+                    e.name AS exam_name,
+                    u.full_name AS invigilator_name
+                FROM adm_tran_exam_slot_invigilator AS esi
+                JOIN adm_tran_exam_slot AS es ON es.exam_slot_id = esi.exam_slot_id
+                JOIN adm_tran_examination AS e ON e.exam_slot_id = es.exam_slot_id
+                JOIN users AS u ON u.id = esi.user_id
+                WHERE esi.exam_slot_invigilator_id = ?
+                AND esi.is_active = 'y'
+                AND es.is_active = 'y'
+                LIMIT 1
+            ", [$invigilatorId]);
+
+            if (empty($invigilatorDetails)) {
+                return ['success' => false, 'message' => 'Invigilator details not found'];
+            }
+
+            $examDetails = $invigilatorDetails[0];
+
+            $existingMeeting = OMPExaminationModel::where('exam_slot_invigilator_id', $invigilatorId)->first();
+            if ($existingMeeting) {
+                $ompDetails = OMPDetailsModel::join('adm_mst_omp as omp', 'omp.omp_id', '=', 'adm_tran_omp_details.omp_id')
+                    ->where('adm_tran_omp_details.client_id', $clientId)
+                    ->where('adm_tran_omp_details.is_active', 'y')
+                    ->where('adm_tran_omp_details.omp_details_id', $existingMeeting->omp_details_id)
+                    ->select(
+                        'adm_tran_omp_details.sdk_key',
+                        'adm_tran_omp_details.sdk_secret_key'
+                    )->first();
+
+                if ($ompDetails) {
+                    return [
+                        'success' => true,
+                        'sdkKey' => $ompDetails->sdk_key,
+                        'sdkSecret' => $ompDetails->sdk_secret_key,
+                        'message' => "Meeting already exists",
+                        'meetingId' => $existingMeeting->zoom_id,
+                        'passWord' => $existingMeeting->zoom_password ?? null,
+                        'joinUrl' => $existingMeeting->zoom_join_url,
+                        'startUrl' => $existingMeeting->zoom_start_url,
+                        'userId' => Auth::user()->id,
+                        'userName' => Auth::user()->full_name . '|' . Auth::user()->id,
+                        'role' => 1,
+                    ];
+                }
+            }
+
+            $startTime = Carbon::parse($examDetails->exam_start_at);
+            $endTime = Carbon::parse($examDetails->exam_end_at);
+
+            $availableOmpSlots = DB::select("
+                SELECT od.omp_details_id
+                FROM adm_tran_omp_details AS od
+                LEFT JOIN adm_tran_omp_examination AS oe
+                    ON od.omp_details_id = oe.omp_details_id
+                    AND DATE_ADD(
+                        STR_TO_DATE(
+                            SUBSTRING_INDEX(oe.zoom_created_at, 'Z', 1),
+                            '%Y-%m-%dT%H:%i:%s'
+                        ),
+                        INTERVAL oe.zoom_duration MINUTE
+                    ) BETWEEN STR_TO_DATE(?, '%Y-%m-%d %H:%i:%s')
+                        AND STR_TO_DATE(?, '%Y-%m-%d %H:%i:%s')
+                WHERE oe.omp_examination_id IS NULL
+                AND od.client_id = ?
+                AND od.is_active = 'y'
+                LIMIT 1
+            ", [$startTime->format('Y-m-d H:i:s'), $endTime->format('Y-m-d H:i:s'), $clientId]);
+
+            if (empty($availableOmpSlots)) {
+                return ['success' => false, 'message' => 'No available Zoom slots for this time period'];
+            }
+
+            $ompDetails = OMPDetailsModel::join('adm_mst_omp as omp', 'omp.omp_id', '=', 'adm_tran_omp_details.omp_id')
+                ->where('adm_tran_omp_details.client_id', $clientId)
+                ->where('adm_tran_omp_details.is_active', 'y')
+                ->where('adm_tran_omp_details.omp_details_id', $availableOmpSlots[0]->omp_details_id)
+                ->select(
+                    'adm_tran_omp_details.omp_details_id',
+                    'adm_tran_omp_details.zoom_account_id',
+                    'adm_tran_omp_details.zoom_client_id',
+                    'adm_tran_omp_details.zoom_client_secret',
+                    'adm_tran_omp_details.sdk_key',
+                    'adm_tran_omp_details.sdk_secret_key'
+                )->first();
+
+            if (!$ompDetails) {
+                return ['success' => false, 'message' => 'OMP details not found'];
+            }
+
+            $userSec = $ompDetails->zoom_client_id . ':' . $ompDetails->zoom_client_secret;
+            $client_id_client_secret = base64_encode($userSec);
+
+            $curl = curl_init();
+            curl_setopt_array($curl, array(
+                CURLOPT_URL => 'https://zoom.us/oauth/token?grant_type=account_credentials&account_id=' . $ompDetails->zoom_account_id,
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_CUSTOMREQUEST => 'POST',
+                CURLOPT_HTTPHEADER => array(
+                    'Authorization: Basic ' . $client_id_client_secret,
+                ),
+            ));
+
+            $response = curl_exec($curl);
+            if (curl_error($curl)) {
+                curl_close($curl);
+                return ['success' => false, 'message' => 'Failed to get Zoom access token'];
+            }
+            curl_close($curl);
+
+            $tokenResponse = json_decode($response);
+            if (!isset($tokenResponse->access_token)) {
+                return ['success' => false, 'message' => 'Invalid Zoom token response'];
+            }
+
+            $exam_start_time = $startTime->format('Y-m-d\TH:i:s\Z');
+            $exam_duration = $startTime->diffInMinutes($endTime);
+
+            $curl = curl_init();
+            curl_setopt_array($curl, array(
+                CURLOPT_URL => 'https://api.zoom.us/v2/users/me/meetings',
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_CUSTOMREQUEST => 'POST',
+                CURLOPT_POSTFIELDS => json_encode([
+                    "topic" => $examDetails->exam_name . ' - ' . $examDetails->slot_name,
+                    "type" => 2,
+                    "start_time" => $exam_start_time,
+                    "duration" => $exam_duration,
+                    "timezone" => "Asia/Calcutta",
+                    "settings" => [
+                        "host_video" => true,
+                        "participant_video" => true,
+                        "cn_meeting" => false,
+                        "in_meeting" => false,
+                        "join_before_host" => false,
+                        "jbh_time" => 0,
+                        "mute_upon_entry" => false,
+                        "watermark" => false,
+                        "use_pmi" => false,
+                        "approval_type" => 2,
+                        "audio" => "both",
+                        "auto_recording" => "none",
+                        "enforce_login" => false,
+                        "enforce_login_domains" => "",
+                        "alternative_hosts" => "",
+                        "close_registration" => false,
+                        "show_share_button" => false,
+                        "allow_multiple_devices" => false,
+                        "registrants_confirmation_email" => false,
+                        "waiting_room" => false,
+                        "request_permission_to_unmute_participants" => false,
+                        "registrants_email_notification" => false,
+                        "meeting_authentication" => false,
+                        "encryption_type" => "enhanced_encryption",
+                        "approved_or_denied_countries_or_regions" => [
+                            "enable" => false
+                        ],
+                        "breakout_room" => [
+                            "enable" => false
+                        ],
+                        "internal_meeting" => false,
+                        "continuous_meeting_chat" => [
+                            "enable" => false,
+                            "auto_add_invited_external_users" => false
+                        ],
+                        "participant_focused_meeting" => false,
+                        "push_change_to_calendar" => false,
+                        "resources" => [],
+                        "auto_start_meeting_summary" => false,
+                        "auto_start_ai_companion_questions" => false
+                    ]
+                ]),
+                CURLOPT_HTTPHEADER => array(
+                    'Content-Type: application/json',
+                    'Authorization: Bearer ' . $tokenResponse->access_token,
+                ),
+            ));
+
+            $meetingResponse = curl_exec($curl);
+            if (curl_error($curl)) {
+                curl_close($curl);
+                return ['success' => false, 'message' => 'Failed to create Zoom meeting'];
+            }
+            curl_close($curl);
+
+            $meetingData = json_decode($meetingResponse);
+            if (!isset($meetingData->id)) {
+                return ['success' => false, 'message' => 'Invalid meeting creation response', 'response' => $meetingData];
+            }
+
+            $ompExamination = [
+                'omp_details_id' => $ompDetails->omp_details_id,
+                'exam_slot_invigilator_id' => $invigilatorId,
+                'access_token' => $tokenResponse->access_token,
+                'token_type' => $tokenResponse->token_type,
+                'expires_in' => $tokenResponse->expires_in,
+                'zoom_uuid' => $meetingData->uuid ?? null,
+                'zoom_id' => (string)$meetingData->id,
+                'zoom_host_id' => $meetingData->host_id ?? null,
+                'zoom_host_email' => $meetingData->host_email ?? null,
+                'zoom_topic' => $meetingData->topic ?? null,
+                'zoom_type' => $meetingData->type ?? null,
+                'zoom_status' => $meetingData->status ?? null,
+                'zoom_start_time' => isset($meetingData->start_time) ? strtotime($meetingData->start_time) : $startTime->timestamp,
+                'zoom_duration' => $meetingData->duration ?? $exam_duration,
+                'zoom_timezone' => $meetingData->timezone ?? 'Asia/Calcutta',
+                'zoom_created_at' => $meetingData->created_at ?? null,
+                'zoom_start_url' => $meetingData->start_url ?? null,
+                'zoom_join_url' => $meetingData->join_url ?? '',
+                'zoom_password' => $meetingData->password ?? null,
+                'zoom_h323_password' => $meetingData->h323_password ?? null,
+                'zoom_pstn_password' => $meetingData->pstn_password ?? null,
+                'zoom_encrypted_password' => $meetingData->encrypted_password ?? null,
+                'encode_client_idsecret' => $client_id_client_secret,
+                'created_by' => Auth::user()->id,
+                'is_active' => 'y'
+            ];
+
+            $insertId = OMPExaminationModel::insertGetId($ompExamination);
+
+            if ($insertId) {
+                ActivityLog::create_activity_log('create', 'OMP Examination Model', $insertId);
+                DB::commit();
+
+                return [
+                    'success' => true,
+                    'sdkKey' => $ompDetails->sdk_key,
+                    'sdkSecret' => $ompDetails->sdk_secret_key,
+                    'meetingId' => $meetingData->id,
+                    'passWord' => $meetingData->password ?? null,
+                    'joinUrl' => $meetingData->join_url,
+                    'startUrl' => $meetingData->start_url,
+                    'userId' => Auth::user()->id,
+                    'userName' => Auth::user()->full_name . '|' . Auth::user()->id,
+                    'role' => 1,
+                ];
+            } else {
+                DB::rollback();
+                return ['success' => false, 'message' => "Failed to save meeting details"];
+            }
+
+        } catch (\Throwable $e) {
+            DB::rollback();
+            return ['success' => false, 'message' => 'An error occurred: ' . $e->getMessage()];
+        }
     }
 
     public function showProcMeeting(Request $request)

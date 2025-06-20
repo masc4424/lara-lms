@@ -54,6 +54,14 @@ $met = App\Setting::first();
     <!--! Template customizer & Theme config files MUST be included after core stylesheets and helpers.js in the <head> section -->
     <!--? Config:  Mandatory theme config file contain global vars & default theme options, Set your preferred theme option in this file.  -->
     <script src='{{asset(theme."assets/js/config.js")}}'></script>
+    <style>
+      .left-bg-img {
+        background: #3a2185 url('{{ asset("images/logo/" . $gsetting->bg_banner) }}');
+        background-size: 100%;
+        background-repeat: no-repeat;
+        background-position: bottom;
+      }
+    </style>
   </head>
 
   <body>
@@ -96,7 +104,7 @@ $met = App\Setting::first();
                     <!-- Logo -->
                     <div class="justify-content-center text-center">
                       <a href="{{ route('admin.index') }}" class="gap-2">
-                        <img title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->logo) }}" alt="{{ $project_title }}"/>
+                        <img title="{{ $project_title }}" class="{{$gsetting->logo_class}}" src="{{ url('images/logo/'.$gsetting->logo) }}" alt="{{ $project_title }}"/>
                         <div class="text-lms fw-bold mt-2">{{ $project_title }}</div>
                       </a>
                     </div>

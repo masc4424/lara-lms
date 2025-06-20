@@ -10,6 +10,9 @@
 @section('hasCollapsedMenu', 'layout-menu-collapsed')
 @section('title', $title)
 @section('body')
+@if($course_structure_content_session->code == 'scorm')
+
+@endif
 
 @php
   $survey_expiration_info = null;
@@ -349,6 +352,10 @@
                 </div>
               @endif
             @endif
+          @else
+            <div class="mt-4 card academy-content shadow-none border p-2">
+              {!!$course_structure_content_session->media_content!!}
+            </div>
           @endif
         @elseif(isset($course_structure_content_session->media_path) && $course_structure_content_session->media_path)
           @php
@@ -454,11 +461,11 @@
             </div>
             @elseif(empty($ext))
               <div class="mt-4 mb-2 float-end">
-                <a class="btn btn-label-primary" href="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}/story.html" target="_blank"><i class="ti ti-arrows-maximize"></i> Full-Screen</a>
+                <a class="btn btn-label-primary" href="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}/{{ $launch_url }}" target="_blank"><i class="ti ti-arrows-maximize"></i> Full-Screen</a>
               </div>
               <div class="clearfix"></div>
               <div class="card academy-content shadow-none border p-2">
-              <iframe width="100%" height="480px" src="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}/story.html"></iframe>
+              <iframe width="100%" height="480px" src="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}/{{ $launch_url }}"></iframe>
               </div>
             @endif
           
@@ -476,4 +483,4 @@
     </div>
   </div>
 </div>
-@endsection 
+@endsection

@@ -306,7 +306,7 @@
 			</div>
 		</div>
 	</div>
-	<div class="" id ="zoom_exam_div" style="left: 100%;position: absolute;"></div>
+	<!-- <div class="" id ="zoom_exam_div" style="left: 100%;position: absolute;"></div> -->
 </section>
 
 <!-- Modal -->
@@ -437,6 +437,24 @@
 			</div>
 		</div>
 	</div>
+</div>
+
+<!-- Zoom Bootstrap Modal as Draggable Popup -->
+<div class="modal fade" id="zoom_popup_modal" tabindex="-1" data-bs-backdrop="false" data-bs-keyboard="false">
+    <div class="modal-dialog modal-xl position-absolute" id="zoom_modal_dialog" style="top: 50px; left: 50px; margin: 0; max-width: 800px; width: 800px;">
+        <div class="modal-content">
+            <div class="modal-header bg-light" id="zoom_popup_header" style="cursor: move; user-select: none;">
+                <h5 class="modal-title">
+                    <i class="fa-solid fa-video"></i>
+                    Zoom Meeting
+                </h5>
+                <button type="button" class="btn-close" id="zoom_popup_close" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0" style="height: 500px; position: relative;">
+                <div id="zoom_exam_div" class="h-100" style="position: relative; overflow: hidden;"></div>
+            </div>
+        </div>
+    </div>
 </div>
 
 <div class="clearfix"></div>
