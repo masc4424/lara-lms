@@ -77,6 +77,7 @@
             <li class="nav-item">
               <button
                 type="button"
+                id="add-invigilator-btn"
                 class="nav-link {{$is_new != 'assing' ? 'active' : ''}}"
                 role="tab"
                 data-bs-toggle="tab"
@@ -147,7 +148,7 @@
                                       <a class="dropdown-item" href="{{route('slot.assignInvigilatorExamSlotDetails',$value->exam_slot_invigilator_id)}}">
                                         <i class="ti ti-pencil me-1"></i> Edit
                                       </a>
-                                      <a class="dropdown-item" href="{{route('slot.assignInvigilatorExamSlotDelete',$value->exam_slot_invigilator_id)}}"><i class="ti ti-trash me-1"></i> Delete</a>
+                                      <a class="dropdown-item" href="{{ route('slot.assignInvigilatorExamSlotDelete', $value->exam_slot_invigilator_id) }}?type=assigned"><i class="ti ti-trash me-1"></i> Delete</a>
                                     </div>
                                   </div>
                                 </td>

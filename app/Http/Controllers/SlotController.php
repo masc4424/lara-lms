@@ -430,7 +430,16 @@ class SlotController extends Controller
     $this->data['dt_ajax_url_new'] = route('slot.newSssignTeacherExamAjax',$exam_slot_id);
     $this->data['accounts'] = AcademicStructModel::get_structures(Auth::user()->client_id);
     $this->data['role_list'] = ClientRoleModel::getCLientRole();
-    $this->data['is_new'] = ExamSlotInvigilatorModel::where('exam_slot_id',$exam_slot_id)->count() ? 'new' : 'assing';
+    // $this->data['is_new'] = ExamSlotInvigilatorModel::where('exam_slot_id',$exam_slot_id)->count() ? 'new' : 'assing';
+
+    $type = $request->query('type');
+
+    if ($type === 'assigned') {
+      $this->data['is_new'] = 'assing';
+    } else {
+      $this->data['is_new'] = ExamSlotInvigilatorModel::where('exam_slot_id', $exam_slot_id)->count() ? 'new' : 'assing';
+    }
+
     
     return view(theme_admin.'.slot.assign_teacher_exam',$this->data);
   }
@@ -470,12 +479,6 @@ class SlotController extends Controller
 			  ->addColumn('action', function($row){
 			      $btn = '<div class="d-inline-block">
 			                <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-			                <div class="dropdown-menu dropdown-menu-end m-0">
-			                  <form class="form-delete" id="form_delete_'.$row->user_id.'" data-title="'.$row->name.'" action="'.route("courseprogram.delete",$row->user_id).'" method="post">
-			                  '.csrf_field().'
-			                  <button type="submit" class="dropdown-item text-danger">Delete</button>
-			                  </form>
-			                </div>
 			              </div>';
 			      
 			      return $btn;
@@ -898,7 +901,7 @@ class SlotController extends Controller
         ActivityLog::create_activity_log('delete', 'Assign Exam Slot Invigilator', $exam_slot_invigilator_id);         
         DB::commit();
         Session::flash('success',trans('flash.DeletedSuccessfully',['title'=>__('adminstaticword.User')]));
-        return redirect(Route('slot.assignTeacherSlot',$per_info->exam_slot_id));
+        return redirect()->route('slot.assignTeacherSlot', ['id' => $per_info->exam_slot_id, 'type' => 'assigned']);
       }
     }catch(\Throwable  $e){ 
       DB::rollback();  
