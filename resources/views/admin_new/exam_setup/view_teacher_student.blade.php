@@ -18,7 +18,7 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-4">
-      <h5 class="card-header">Teacher : {{$teacher_info->fname}} {{$teacher_info->lname}} ( {{$teacher_info->email}} )</h5>
+      <h5 class="card-header">Teacher : {{$instruction_info->fname}} {{$instruction_info->lname}} ( {{$instruction_info->email}} )</h5>
     </div>
   </div>
 </div>
@@ -77,7 +77,7 @@
             <div class="tab-pane fade {{$is_new == 'assing' ? 'show active' : ''}}" id="navs-justified-home" role="tabpanel">
 
 
-              <form id="exam_configuration_form" method="post" action="{{route('exam_setup.assignTeacherExamDetails',$primary_info->assign_exam_teacher_id)}}">
+              <form id="exam_configuration_form1" method="post" action="{{route('exam_setup.assignTeacherExamDetails',$primary_info->assign_exam_teacher_id)}}">
               {{csrf_field()}}
 
         
@@ -109,7 +109,7 @@
 
 
                 <a href="" class="btn btn-outline-primary waves-effect"> {{ __('adminstaticword.Reset') }}</a>&nbsp;
-                <button name="submit" value="delete" class="btn btn-label-danger" > {{ __('adminstaticword.remove') }}</button>
+                <button name="submit" type="submit" value="delete" class="btn btn-label-danger submit-btn" > {{ __('adminstaticword.remove') }}</button>
 
 
                 </div>

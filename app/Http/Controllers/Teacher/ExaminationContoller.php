@@ -245,25 +245,25 @@ class ExaminationContoller extends Controller
                       <i class="ti ti-arrow-narrow-right ti-md"></i>
                   </a>';
                   
-                  if($row->is_live_streaming_required == 'y') {
-                      if($isExamActive) {
-                          // Enable button during exam time
-                          $btn .= '<button type="button" class="btn btn-sm waves-effect waves-light proctoring_exam" id="zoom_exam_proc" data-examination_id="'.$row->examination_id.'" data-assign_teacher_id="'.$row->assign_exam_teacher_id.'" data-url="'.$row->zoom_start_url.'">
-                              <i class="fas fa-video text-primary"></i>
-                          </button>';
-                      } else {
-                          // Disable button before start time or after end time
-                          if($currentTime->lt($startTime)) {
-                              $btn .= '<button type="button" class="border-0 btn btn-sm" disabled title="Exam starts at '.$startTime->format('M d, Y H:i').'">
-                                  <i class="fas fa-video text-muted"></i>
-                              </button>';
-                          } else {
-                              $btn .= '<button type="button" class="border-0 btn btn-sm" disabled title="Exam ended at '.$endTime->format('M d, Y H:i').'">
-                                  <i class="fas fa-video text-muted"></i>
-                              </button>';
-                          }
-                      }
-                  }
+                  // if($row->is_live_streaming_required == 'y') {
+                  //     if($isExamActive) {
+                  //         // Enable button during exam time
+                  //         $btn .= '<button type="button" class="btn btn-sm waves-effect waves-light proctoring_exam" id="zoom_exam_proc" data-examination_id="'.$row->examination_id.'" data-assign_teacher_id="'.$row->assign_exam_teacher_id.'" data-url="'.$row->zoom_start_url.'">
+                  //             <i class="fas fa-video text-primary"></i>
+                  //         </button>';
+                  //     } else {
+                  //         // Disable button before start time or after end time
+                  //         if($currentTime->lt($startTime)) {
+                  //             $btn .= '<button type="button" class="border-0 btn btn-sm" disabled title="Exam starts at '.$startTime->format('M d, Y H:i').'">
+                  //                 <i class="fas fa-video text-muted"></i>
+                  //             </button>';
+                  //         } else {
+                  //             $btn .= '<button type="button" class="border-0 btn btn-sm" disabled title="Exam ended at '.$endTime->format('M d, Y H:i').'">
+                  //                 <i class="fas fa-video text-muted"></i>
+                  //             </button>';
+                  //         }
+                  //     }
+                  // }
               }
           }
           elseif($row->is_active == 'p')
