@@ -181,7 +181,7 @@
                           <input type="hidden" name="exam_slot_id" value="{{ $per_info->exam_slot_id }}">
                           <button type="submit" class="btn btn-label-primary waves-effect waves-light float-end mt-2 mb-4 mt-md-0">
                               <i class="ti ti-refresh"></i>
-                              Refresh
+                              Auto Assign
                           </button>
                       </form>
                   </div>
