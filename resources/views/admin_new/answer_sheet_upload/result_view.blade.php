@@ -86,6 +86,10 @@
   .btn-instruction i {
     pointer-events: none;
   }
+  .form-check .form-check-input {
+      width: 15px;
+      height: 23px;
+    }
 
 </style>
 
@@ -297,23 +301,7 @@
     </div>
   </div>
 
-  <div class="card-body py-2">
-    <div class="row">
-      <div class="col-12">
-        <div class="p-2 bg-white border rounded">
-          <div class="d-flex align-items-center">
-            <div class="form-check m-0">
-              <input type="checkbox" id="individual_img_check" name="individual_img_check" value="y" class="form-check-input">
-              <label class="form-check-label text-muted small ms-2" for="individual_img_check">
-                <i class="fas fa-images me-1"></i>
-                If you are unable to generate PDF then please select the checkbox
-              </label>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+  
 
 
   <div class="card-body border rounded mx-3 mt-2 d-none" id="individual_image_upload">
@@ -401,11 +389,32 @@
 
     
   </div>
+  
 </section>
 <div class="d-flex justify-content-between mb-2 me-4 mt-2 pl-3">
   <a href="{{route('myexams.show')}}" class="btn btn-primary mb-4 py-2">Back</a>
   <button class="btn btn-primary mb-4 mx-3 py-2" type="submit">Upload & Submit</button>
 </div>
+
+<div class="card-body py-2">
+    <div class="row">
+      <div class="col-12">
+        <div class="p-2 bg-white">
+          <div class="d-flex align-items-center">
+            <div class="form-check m-0">
+              <input type="checkbox" id="individual_img_check" name="individual_img_check" value="y" class="form-check-input">
+              <label class="form-check-label text-muted small ms-2" for="individual_img_check">
+                <i class="fas fa-images me-1"></i>
+                <small>
+                    If you are unable to generate PDF then please select the checkbox
+                </small>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </form>
 @include('theme.scripts')
 <script>

@@ -141,6 +141,14 @@ class AnswerSheetUploadTeacherController extends Controller
                     'e.examination_id'
                 )
                 ->first();
+        $slot_invigilator_data = DB::table('adm_tran_assign_exam_student as aes')
+            ->join('adm_tran_exam_slot_invigilator_student as esis', 'esis.assign_exam_student_id', '=', 'aes.assign_exam_student_id')
+            ->where('aes.assign_exam_student_id', $assign_exam_student_id)
+            ->select('esis.exam_slot_invigilator_id')
+            ->first();
+
+        $slot_invigilator_id = $slot_invigilator_data ? $slot_invigilator_data->exam_slot_invigilator_id : 1; // default to 1 if not found
+
 
         $this->data['exam_and_userdetails'] = $exam_and_userdetails;
 
@@ -219,8 +227,13 @@ class AnswerSheetUploadTeacherController extends Controller
               //Auth::logout(); // Log out the user
               //$request->session()->invalidate();
               //$request->session()->regenerateToken();
-              return redirect()->route('admin.index')->with('status', 'Files uploaded successfully.');
-             
+              // return redirect()->route('admin.index')->with('status', 'Files uploaded successfully.');
+              return redirect()->route('teacher.checkIndividualPaper.live', [
+                'exam_type' => 'e', 
+                'id' => $examination_id, 
+                'slot_invigilator_id' => $slot_invigilator_id 
+            ])->with('status', 'Files uploaded successfully.');
+                        
             //return redirect()->route('answer_sheet.answersheet_final_view',$assign_exam_student_id);
           }
             

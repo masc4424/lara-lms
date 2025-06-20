@@ -123,6 +123,10 @@ class LiveExamController extends Controller
     JOIN adm_tran_exam_slot_invigilator_student AS sis
     ON 
         sis.exam_slot_invigilator_id = slot_invili.exam_slot_invigilator_id
+    JOIN adm_tran_assign_exam_student AS aes
+    ON
+        aes.assign_exam_student_id = sis.assign_exam_student_id
+        AND adm_tran_examination.examination_id = aes.examination_id
       LEFT JOIN(SELECT
               tc_al.examination_id,
               GROUP_CONCAT(

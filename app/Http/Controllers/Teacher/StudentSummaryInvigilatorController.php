@@ -41,8 +41,12 @@ class StudentSummaryInvigilatorController extends Controller
           ->where('esi.exam_slot_invigilator_id',$slot_invigilator_id );
          })
          ->join('adm_tran_exam_slot_invigilator_student AS esis', 'esis.exam_slot_invigilator_id', 'esi.exam_slot_invigilator_id')
-         ->join('adm_tran_assign_exam_student AS aes', 'aes.assign_exam_student_id','esis.assign_exam_student_id')
+         ->join('adm_tran_assign_exam_student AS aes', function($join) use($id, $slot_invigilator_id){
+          $join->on('aes.assign_exam_student_id','esis.assign_exam_student_id')
+          ->on('e.examination_id', '=', 'aes.examination_id');
+         })
          ->join('users AS u', 'u.id','aes.student_id')
+         ->where('e.examination_id', $id)
          ->select(
             'u.full_name as name',
             'u.email',
