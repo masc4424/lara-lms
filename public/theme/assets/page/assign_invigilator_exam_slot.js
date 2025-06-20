@@ -266,4 +266,15 @@ $(function () {
       $(element).removeClass('is-invalid');
     }
   });
+
+  $('#add-invigilator-btn').on('click', function() {
+        // Get current URL
+        const url = new URL(window.location);
+        
+        // Remove the 'type' parameter
+        url.searchParams.delete('type');
+        
+        // Update the URL without page refresh
+        window.history.replaceState({}, '', url);
+    });
 });
