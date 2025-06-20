@@ -430,7 +430,7 @@ class SlotController extends Controller
     $this->data['dt_ajax_url_new'] = route('slot.newSssignTeacherExamAjax',$exam_slot_id);
     $this->data['accounts'] = AcademicStructModel::get_structures(Auth::user()->client_id);
     $this->data['role_list'] = ClientRoleModel::getCLientRole();
-    $this->data['is_new'] = ExamSlotInvigilatorModel::where('exam_slot_id',$exam_slot_id)->count() ? 'assing' : 'new';
+    $this->data['is_new'] = ExamSlotInvigilatorModel::where('exam_slot_id',$exam_slot_id)->count() ? 'new' : 'assing';
     
     return view(theme_admin.'.slot.assign_teacher_exam',$this->data);
   }

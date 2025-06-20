@@ -59,7 +59,7 @@
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap">
       <div class="d-flex align-items-center">
         <a class="btn" href="{{ route('slot') }}"><i class="ti ti-arrow-left"></i></a>
-        <h5 class="mb-0 mx-xxl-n3">{{ __('adminstaticword.Assign') }} {{ __('adminstaticword.Student') }} {{ __('adminstaticword.Invigilator') }}</h5>
+        <h5 class="mb-0 mx-xxl-n3">{{ __('adminstaticword.assign') }}</h5>
       </div>
       <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open mt-2 mt-md-0" data-action="{{ route('slot.create') }}" data-title="{{ __('adminstaticword.Create') }} {{ __('adminstaticword.slot') }}">
         <i class="ti ti-plus me-1"></i> {{ __('adminstaticword.Create') }} {{ __('adminstaticword.slot') }}
@@ -77,20 +77,6 @@
             <li class="nav-item">
               <button
                 type="button"
-                class="nav-link {{$is_new == 'assing' ? 'active' : ''}}"
-                role="tab"
-                data-bs-toggle="tab"
-                data-bs-target="#navs-justified-home"
-                data-table="1"
-                aria-controls="navs-justified-home"
-                aria-selected="true">
-                {{ __('adminstaticword.Assigned')}} {{ __('adminstaticword.Student')}}
-              </button>
-            </li>
-
-            <li class="nav-item">
-              <button
-                type="button"
                 class="nav-link {{$is_new != 'assing' ? 'active' : ''}}"
                 role="tab"
                 data-bs-toggle="tab"
@@ -101,6 +87,19 @@
                 {{ __('adminstaticword.Add') }} {{ __('adminstaticword.Invigilator') }}
               </button>
             </li>
+            <li class="nav-item">
+              <button
+                type="button"
+                class="nav-link {{$is_new == 'assing' ? 'active' : ''}}"
+                role="tab"
+                data-bs-toggle="tab"
+                data-bs-target="#navs-justified-home"
+                data-table="1"
+                aria-controls="navs-justified-home"
+                aria-selected="true">
+                {{ __('adminstaticword.Student')}}  {{ __('adminstaticword.Assigned')}}
+              </button>
+            </li>    
           </ul>
           <div class="tab-content px-0">
             <div class="tab-pane fade {{$is_new == 'assing' ? 'show active' : ''}}" id="navs-justified-home" role="tabpanel">
@@ -108,17 +107,7 @@
                 <div class="col-md-12 col-xl-12">
                   <div class="card shadow-none bg-transparent border mb-3">
                     <div class="card-body">
-                      <div class="d-flex justify-content-end float end">
-                        {{-- <h5 class="card-title">How do you prefer to assign student to the teacher ? </h5> --}}
-                        <form method="POST" action="{{ route('slot.refresh') }}" style="display: inline;">
-                            @csrf
-                            <input type="hidden" name="exam_slot_id" value="{{ $per_info->exam_slot_id }}">
-                            <button type="submit" class="btn btn-label-primary waves-effect waves-light float-end mt-2 mb-4 mt-md-0">
-                                <i class="ti ti-refresh"></i>
-                                Refresh
-                            </button>
-                        </form>
-                      </div>
+                      
                       {{-- <div class="form-group mb-3" id="exam_config_type_container">
                         <div class="form-check form-check-inline">
                           <input class="form-check-input calculate_process" type="radio" name="season" id="inlineRadio1" mata-student="" mata-teacher="{{count($teacher_info)}}"  value="Manually" checked>
@@ -148,7 +137,7 @@
                                   <strong>Email:</strong> <small>{{$value->email}}</small>  <br>
                                   {{-- <strong>Role:</strong> <small>{{$value->role_name}}</small> --}}
                                 </td>
-                                <td><input type="text" name="exam_slot_invigilator_student[{{$value->exam_slot_invigilator_id}}]"  value="{{$value->student_count}}" class="form-control assigned_student_amount w-75"></td>
+                                <td>{{$value->student_count}}</td>
                                 <td>
                                   <div class="dropdown">
                                     <a href="javascript:void(0);" class="btn p-0 dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
@@ -183,6 +172,17 @@
                         @endif --}}
                       </form>
                     </div>
+                  </div>
+                  <div class="d-flex justify-content-end float end">
+                    {{-- <h5 class="card-title">How do you prefer to assign student to the teacher ? </h5> --}}
+                      <form method="POST" action="{{ route('slot.refresh') }}" style="display: inline;">
+                          @csrf
+                          <input type="hidden" name="exam_slot_id" value="{{ $per_info->exam_slot_id }}">
+                          <button type="submit" class="btn btn-label-primary waves-effect waves-light float-end mt-2 mb-4 mt-md-0">
+                              <i class="ti ti-refresh"></i>
+                              Refresh
+                          </button>
+                      </form>
                   </div>
                 </div>
               </div>
