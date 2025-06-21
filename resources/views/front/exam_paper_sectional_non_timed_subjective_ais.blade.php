@@ -110,8 +110,11 @@
                       <p class="fw-medium mb-0 text-secondary">Total Marks</p>
                     </div>
                     @if($exam_settings->schedule_type !='nt')
-                    <div class="col-md-3 pl-2">
+                   {{-- <div class="col-md-3 pl-2">
                       <span class="badge bg-label-danger" id="exam_timer_container">Expiring in <span id="exam_timer">{{$exam_session['exam_duration_current']}}</span></span>
+                    </div> --}}
+                    <div class="col-md-3 pl-2">
+                      <span class="badge bg-label-danger" id="exam_timer_container">Expiring in <span id="exam_timer">{{$exam_session['duration']}}</span></span>
                     </div>
                     @endif
                   </div>
