@@ -2674,7 +2674,7 @@ class StudentExaminationController extends Controller
                 CURLOPT_RETURNTRANSFER => true,
                 CURLOPT_CUSTOMREQUEST => 'POST',
                 CURLOPT_POSTFIELDS => json_encode([
-                    "topic" => $examDetails->exam_name . ' - ' . $examDetails->slot_name,
+                    "topic" => $examDetails->slot_name,
                     "type" => 2,
                     "start_time" => $exam_start_time,
                     "duration" => $exam_duration,

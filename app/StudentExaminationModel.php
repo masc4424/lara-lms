@@ -19,7 +19,15 @@ class StudentExaminationModel extends Model
 	public Static function get_student_examination($student_id,$search_param=array(),$exam_type=NULL, $custom_param = null)
 	{
 		// Code updated by satyajit for lesson plan //
-		$current_datetime = date('Y-m-d H:i:s');
+		// $current_datetime = date('Y-m-d H:i:s');
+    $timezone = new \DateTimeZone('Asia/Kolkata');
+    $current_datetime_obj = new \DateTime('now', $timezone);
+    $current_datetime = $current_datetime_obj->format('Y-m-d H:i:s');
+    $current_date = $current_datetime_obj->format('Y-m-d');
+		// dd([
+		// 'current_datetime' => $current_datetime,
+		// 'current_date' => $current_date
+    // ]);
 		$exam_id = isset($search_param['examination_id']) && !empty($search_param['examination_id']) ? $search_param['examination_id'] : null;
 
 		$sql_obj = 	ExaminationModel::join("adm_tran_assign_exam_student as asgn_exm", "asgn_exm.examination_id", "=", "adm_tran_examination.examination_id")
