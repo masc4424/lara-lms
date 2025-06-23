@@ -1276,17 +1276,22 @@ const fullscreenController = {
   preventCopy: function() {
     // Disable text selection
     document.onselectstart = function() {
-      if (fullscreenController.isLocked) return false;
+      if (fullscreenController.isLocked && !isFormElement(e.target)) return false;
     };
     
     document.onmousedown = function() {
-      if (fullscreenController.isLocked) return false;
+     if (fullscreenController.isLocked && !isFormElement(e.target)) return false;
     };
 
     // Disable drag
     document.ondragstart = function() {
-      if (fullscreenController.isLocked) return false;
+      if (fullscreenController.isLocked && !isFormElement(e.target)) return false;
     };
+
+    function isFormElement(el) {
+      const tag = el.tagName.toLowerCase();
+      return tag === 'input' || tag === 'textarea' || el.isContentEditable;
+    }
 
     // Apply CSS to prevent text selection
     if (this.isLocked) {
