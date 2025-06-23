@@ -789,6 +789,9 @@ class ClientAppController extends Controller
                 'param_value.*' => 'required',
             ];
 
+            $title = DB::table('adm_mst_external_api_header')->where('external_api_code', $external_api_code)->first();
+            $externalApititle = $title->external_api_name;
+
             $validator = Validator::make($request->all(), $rules);
 
             if ($validator->fails()) {
@@ -807,6 +810,7 @@ class ClientAppController extends Controller
                         ->update([
                             'api_domain_name' => $request->api_domain_name,
                             'api_endpoint' => $request->api_endpoint,
+                            'client_id' => Auth::user()->client_id,
                             'updated_by' => Auth::id()
                         ]);
                     $externalApiDetailsId = $detailsRow->external_api_details_id;
@@ -815,6 +819,7 @@ class ClientAppController extends Controller
                         'api_domain_name' => $request->api_domain_name,
                         'api_endpoint' => $request->api_endpoint,
                         'external_api_code' => $external_api_code,
+                        'client_id' => Auth::user()->client_id,
                         'created_by' => Auth::id()
                     ]);
                 }
@@ -868,9 +873,8 @@ class ClientAppController extends Controller
 
                 return \Response::json([
                     'status' => true,
-                    'redirect_url' => route('developmentAppList'),
                     'success' => trans('flash.Updated', ['module' => 'External API']),
-                    'success_details' => trans('flash.UpdatedSuccessfully', ['title' => $external_api_code])
+                    'success_details' => trans('flash.UpdatedSuccessfully', ['title' => $externalApititle])
                 ]);
             } catch (\Exception $e) {
                 DB::rollback();
