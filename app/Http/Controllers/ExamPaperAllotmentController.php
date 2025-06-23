@@ -1820,7 +1820,7 @@ class ExamPaperAllotmentController extends Controller
 
             $getAuthStructureByCourse = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id', 'adm_tran_examination.exam_configuration_id')
             ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', 'ec.examination_schedule_details_id')
-            ->join('courses','courses.id','esd.courses_id')
+            ->join('courses','courses.mst_courses_id','esd.mst_courses_id')
             ->where('adm_tran_examination.examination_id',$examination_id)
             ->first('courses.academic_struct_id','courses.academic_group_id');
 
