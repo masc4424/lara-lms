@@ -482,7 +482,7 @@ class LessonPlanModel extends Model
     ];
   }
 
-  public Static function getLessonPlanReviewDetails($userType,$examinationLessonPlanId,$teacherLessonPlanCourseSessionId,$courseId)
+  public Static function getLessonPlanReviewDetails($userType,$examinationLessonPlanId,$teacherLessonPlanCourseSessionId,$courseId, $join="JOIN")
   {
     $lessonPlanExamReviewDetails = collect(DB::select("SELECT
         elp.examination_id,
@@ -525,7 +525,7 @@ class LessonPlanModel extends Model
       JOIN adm_mst_question_type AS qt
       ON
         q.question_type_id = qt.question_type_id
-      LEFT JOIN adm_tran_examination_lesson_plan_schedule AS elps
+      $join adm_tran_examination_lesson_plan_schedule AS elps
       ON
         elps.routine_lesson_plan_session_id = rlps.routine_lesson_plan_session_id AND elps.examination_lesson_plan_id = $examinationLessonPlanId
       LEFT JOIN(

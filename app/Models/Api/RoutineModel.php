@@ -310,6 +310,7 @@ class RoutineModel extends Model
                   's.name as section_name',
                   'adm_tran_course_student.user_id',
                   'u.full_name',
+                  'u.email',
                   'u.user_img',
                   'u.identification_number',
                   'u.erp_id',

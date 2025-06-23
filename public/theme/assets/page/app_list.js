@@ -693,27 +693,30 @@ $(function () {
         type: 'POST',
         data: formData,
         success: function(response) {
-            if (response.status && response.redirect_url) {
-                window.location.href = response.redirect_url;
-            } else if (response.success_details) {
-                toastr.success(response.success_details);
-                $('.modal[data-id="commonModal"]').modal('hide');
-            } else {
-                toastr.success("Updated successfully");
-                $('.modal[data-id="commonModal"]').modal('hide');
-            }
+          if (response.status && response.redirect_url) {
+            window.location.href = response.redirect_url;
+          } else {
+              $('.modal[data-id="commonModal"]').modal('hide');
+              Swal.fire({
+                icon: 'success',
+                title: 'Success!',
+                text: response.success_details || 'Updated successfully',
+                confirmButtonText: 'OK'
+              });
+          }
         },
         error: function(xhr) {
-            if (xhr.responseJSON && xhr.responseJSON.errors) {
-                $.each(xhr.responseJSON.errors, function(key, value) {
-                    toastr.error(value[0]);
-                });
-            } else {
-                toastr.error("Something went wrong!");
-            }
+          if (xhr.responseJSON && xhr.responseJSON.errors) {
+              $.each(xhr.responseJSON.errors, function(key, value) {
+                  toastr.error(value[0]);
+              });
+          } else {
+              toastr.error("Something went wrong!");
+          }
         }
     });
   });
+
 
   $(document).on('click', '.form-delete', function () {
     const externalApiCode = $(this).data('code');
