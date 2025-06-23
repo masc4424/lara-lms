@@ -86,6 +86,10 @@
   .btn-instruction i {
     pointer-events: none;
   }
+  .form-check .form-check-input {
+      width: 15px;
+      height: 23px;
+    }
 
 </style>
 
@@ -176,28 +180,138 @@
       <div class="text-muted" style="font-size: 14px;">
         <i class="fa fa-clock me-1"></i> <span id="ins_timer">{{$ins_duration}}</span>
         <br />
-        <small class="text-muted">Do you want to upload your Answer sheet image in section wise :</small>
-        <input type="checkbox" id="individual_img_check" name="individual_img_check" value="y">
+       {{-- <small class="text-muted">Do you want to upload your Answer sheet image in section wise :</small>
+        <input type="checkbox" id="individual_img_check" name="individual_img_check" value="y"> --}}
       </div>
     </div>  
 
   </div>
   
-  <div class="card-body border rounded mx-3 mt-2" id="pdf_upload">
+ {{-- <div class="card-body border rounded mx-3 mt-2" id="pdf_upload">
     <div class="justify-content-between align-items-center mb-2">
             <small class="text-muted"><b>Upload Answer sheet in PDF</b> <strong>( Max file size: 100 MB )</strong></small>
              <input type="file" id="pdf_file" name="pdf_file" class="form-control form-control-sm" />
+
+             <a class="view_pdf display-none text-secondary font-weight-normal" href="javascript:void(0)">Click here to <b>view</b> the uploaded answer sheet.</a>
+             <iframe id="pdf_iframe" style="width: 100%; height: 500px; display: none;" frameborder="0"></iframe>
+    </div>
+  </div> --}}
+
+  <div class="card-body border rounded mx-3 mt-2" id="pdf_upload">
+    <div class="row">
+      <div class="col-12">
+        <div class="card border-0 bg-light">
+          <div class="card-header text-white d-flex align-items-center">
+            <h6 class="mb-0 fw-semibold">Upload Answer Sheet in PDF Format</h6>
+          </div>
+          <div class="card-body">
+            <div class="row align-items-center">
+              <div class="col-md-8">
+                <div class="mb-3">
+                  <label for="pdf_file" class="form-label fw-semibold text-dark">
+                    <i class="fas fa-upload me-1"></i>
+                    Select PDF File
+                  </label>
+                  <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0">
+                      <i class="fas fa-file-pdf text-danger"></i>
+                    </span>
+                    <input type="file" 
+                          id="pdf_file" 
+                          name="pdf_file" 
+                          class="form-control border-start-0 ps-0"
+                          accept=".pdf"
+                          style="border-left: none !important;" />
+                  </div>
+                  <div class="form-text text-muted">
+                    <i class="fas fa-info-circle me-1"></i>
+                    Only PDF files are accepted. Maximum file size: <strong>100 MB</strong>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4 text-center">
+                <div class="upload-status border border-2 border-dashed p-4 rounded bg-light" id="drop_zone" style="cursor: pointer; transition: all 0.3s ease;">
+                  <div class="d-flex flex-column align-items-center">
+                    <div class="upload-icon mb-2">
+                      <i class="fas fa-cloud-upload-alt text-primary" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <small class="text-muted">Drag & drop or click to select</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- File Info Section -->
+            <div class="mt-3 d-none" id="file_info">
+              <div class="alert alert-info d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center">
+                  <i class="fas fa-file-pdf text-danger me-2" style="font-size: 1.5rem;"></i>
+                  <div>
+                    <h6 class="mb-0" id="file_name">filename.pdf</h6>
+                    <small class="text-muted" id="file_size">0 MB</small>
+                  </div>
+                </div>
+                <button type="button" class="border-0 btn btn-outline-danger btn-sm" id="remove_file">
+                  <i class="fas fa-times"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- File Preview Section -->
+            <div class="mt-4">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="mb-0 text-dark">
+                  <i class="fas fa-eye me-1"></i>
+                  File Preview
+                </h6>
+              </div>
+              
+              <div class="pdf-preview-container">
+                <iframe id="pdf_iframe" 
+                        class="w-100 border rounded shadow-sm" 
+                        style="height: 500px; display: none;" 
+                        frameborder="0">
+                </iframe>
+                
+                <!-- Default preview placeholder -->
+                <div id="pdf_placeholder" class="text-center py-5 border rounded bg-light">
+                  <i class="fas fa-file-pdf text-muted mb-3 mx-2" style="font-size: 3rem;"></i>
+                  <h6 class="text-muted">No PDF selected</h6>
+                  <p class="text-muted mb-0">Upload a PDF file to see the preview here</p>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Progress Bar -->
+            <div class="mt-3 d-none" id="upload_progress">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <small class="text-muted">Processing...</small>
+                <small class="text-muted" id="progress_percent">0%</small>
+              </div>
+              <div class="progress" style="height: 8px;">
+                <div class="progress-bar bg-primary progress-bar-striped progress-bar-animated" 
+                    role="progressbar" 
+                    style="width: 0%" 
+                    id="progress_bar"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="card-body border rounded mx-3 d-none" id="individual_image_upload">
+  
+
+
+  <div class="card-body border rounded mx-3 mt-2 d-none" id="individual_image_upload">
     <div class="d-flex justify-content-between align-items-center mb-2">
       <div>
-        <div class="text-muted fw-semibold">Upload Answer sheet</div>
-        <small class="text-muted">Time Left to Upload Answer sheet</small>
+        {{--<div class="text-muted fw-semibold">Upload Answer sheet</div>
+        <small class="text-muted">Time Left to Upload Answer sheet</small>!--}}
       </div>
       <div class="text-muted" style="font-size: 14px;">
-        <i class="fa fa-clock me-1"></i> <span id="ins_timer">{{$ins_duration}}</span>
+       {{-- <i class="fa fa-clock me-1"></i> <span id="ins_timer">{{$ins_duration}}</span> !--}}
       </div>
     </div>
 
@@ -275,11 +389,32 @@
 
     
   </div>
+  
 </section>
 <div class="d-flex justify-content-between mb-2 me-4 mt-2 pl-3">
   <a href="{{route('myexams.show')}}" class="btn btn-primary mb-4 py-2">Back</a>
-  <button class="btn btn-primary mb-4 mx-3 py-2" type="submit">Preview</button>
+  <button class="btn btn-primary mb-4 mx-3 py-2" type="submit">Upload & Submit</button>
 </div>
+
+<div class="card-body py-2">
+    <div class="row">
+      <div class="col-12">
+        <div class="p-2 bg-white">
+          <div class="d-flex align-items-center">
+            <div class="form-check m-0">
+              <input type="checkbox" id="individual_img_check" name="individual_img_check" value="y" class="form-check-input">
+              <label class="form-check-label text-muted small ms-2" for="individual_img_check">
+                <i class="fas fa-images me-1"></i>
+                <small>
+                    If you are unable to generate PDF then please select the checkbox
+                </small>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </form>
 @include('theme.scripts')
 <script>
@@ -387,55 +522,211 @@ $('#individual_img_check').click(function() {
     if ($(this).is(':checked')) {      
        $('#individual_image_upload').removeClass('d-none');
        $('#pdf_upload').addClass('d-none');
+       $('#pdf_iframe').hide().attr('src', '');
     } else {
        $('#individual_image_upload').addClass('d-none');
        $('#pdf_upload').removeClass('d-none');
+
     }
 });
+// let pdfUrl = null;
+// $(document).on('change', '#pdf_file', function () {
+//     const allowedExtensions = ['pdf'];
+//     //$('#pdf_iframe').hide().attr('src', '');
+//     pdfUrl = null;
+
+//     const maxSizeMB = 100;
+
+//     const files = this.files;
+//     if (files.length > 0) {
+//       for (let i = 0; i < files.length; i++) {
+//         const file = files[i];
+//         const fileName = files[i].name;
+//         const fileExtension = fileName.split('.').pop().toLowerCase();
+//         const fileSizeMB = file.size / (1024 * 1024);
+
+//         if (!allowedExtensions.includes(fileExtension)) {
+//          // alert('Unsupported file type: ' + fileName);
+//           Swal.fire({
+//               title: 'Warning',
+//               html:  ('Unsupported file type: ' + fileName + '<br />Only support file type is: ' + allowedExtensions),
+//               icon: 'warning',
+//               customClass: {
+//                 confirmButton: 'btn btn-primary'
+//               },
+//               buttonsStyling: false
+//             });
+//           $(this).val(''); // Clear the invalid file
+//           return;
+//         }
+//        // Check file size
+//           if (fileSizeMB > maxSizeMB) {
+//             Swal.fire({
+//               title: 'File Too Large',
+//               html: `File <strong>${fileName}</strong> is ${(fileSizeMB).toFixed(2)} MB<br>Maximum allowed size is ${maxSizeMB} MB.`,
+//               icon: 'warning',
+//               customClass: {
+//                 confirmButton: 'btn btn-primary'
+//               },
+//               buttonsStyling: false
+//             });
+//             $(this).val(''); // Clear the oversized file
+//             return;
+//           }
+//           $('.view_pdf').show();
+//           $('#pdf_iframe').hide().attr('src', '');
+//           pdfUrl = URL.createObjectURL(file);
+//         }
+//     }
+//   });
+
+let pdfUrl = null;
+
 $(document).on('change', '#pdf_file', function () {
     const allowedExtensions = ['pdf'];
-
     const maxSizeMB = 100;
-
     const files = this.files;
-    if (files.length > 0) {
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const fileName = files[i].name;
-        const fileExtension = fileName.split('.').pop().toLowerCase();
-        const fileSizeMB = file.size / (1024 * 1024);
+    
+    // Reset iframe and URL
+    $('#pdf_iframe').hide().attr('src', '');
+    $('#pdf_placeholder').show();
+    if (pdfUrl) {
+        URL.revokeObjectURL(pdfUrl);
+        pdfUrl = null;
+    }
 
-        if (!allowedExtensions.includes(fileExtension)) {
-         // alert('Unsupported file type: ' + fileName);
-          Swal.fire({
-              title: 'Warning',
-              html:  ('Unsupported file type: ' + fileName + '<br />Only support file type is: ' + allowedExtensions),
-              icon: 'warning',
-              customClass: {
-                confirmButton: 'btn btn-primary'
-              },
-              buttonsStyling: false
-            });
-          $(this).val(''); // Clear the invalid file
-          return;
-        }
-       // Check file size
-          if (fileSizeMB > maxSizeMB) {
-            Swal.fire({
-              title: 'File Too Large',
-              html: `File <strong>${fileName}</strong> is ${(fileSizeMB).toFixed(2)} MB<br>Maximum allowed size is ${maxSizeMB} MB.`,
-              icon: 'warning',
-              customClass: {
-                confirmButton: 'btn btn-primary'
-              },
-              buttonsStyling: false
-            });
-            $(this).val(''); // Clear the oversized file
-            return;
-          }
+    if (files.length > 0) {
+        for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            const fileName = file.name;
+            const fileExtension = fileName.split('.').pop().toLowerCase();
+            const fileSizeMB = file.size / (1024 * 1024);
+
+            // Check file type
+            if (!allowedExtensions.includes(fileExtension)) {
+                Swal.fire({
+                    title: 'Warning',
+                    html: ('Unsupported file type: ' + fileName + '<br />Only support file type is: ' + allowedExtensions),
+                    icon: 'warning',
+                    customClass: {
+                        confirmButton: 'btn btn-primary'
+                    },
+                    buttonsStyling: false
+                });
+                $(this).val('');
+                return;
+            }
+
+            // Check file size
+            if (fileSizeMB > maxSizeMB) {
+                Swal.fire({
+                    title: 'File Too Large',
+                    html: `File <strong>${fileName}</strong> is ${(fileSizeMB).toFixed(2)} MB<br>Maximum allowed size is ${maxSizeMB} MB.`,
+                    icon: 'warning',
+                    customClass: {
+                        confirmButton: 'btn btn-primary'
+                    },
+                    buttonsStyling: false
+                });
+                $(this).val('');
+                return;
+            }
+
+            // File is valid - create URL and show PDF immediately
+            pdfUrl = URL.createObjectURL(file);
+            $('#pdf_placeholder').hide();
+            $('#pdf_iframe').attr('src', pdfUrl).show();
         }
     }
-  });
+});
+ 
+  
+$('.view_pdf').on('click', function(e) {
+    e.preventDefault();
+    $('#pdf_iframe').hide().attr('src', '');
+    if (typeof pdfUrl !== 'undefined' && pdfUrl) {
+      $(this).hide();
+      $('#pdf_iframe').attr('src', pdfUrl).show();
+    } else {
+        Swal.fire({
+            title: 'No PDF Selected',
+            text: 'Please select a PDF file before clicking "View".',
+            icon: 'info',
+            customClass: {
+                confirmButton: 'btn btn-primary'
+            },
+            buttonsStyling: false
+        });
+    }
+});
+$(document).ready(function() {
+    const fileInput = $('#pdf_file');
+    const dropZone = $('#drop_zone');
+    const fileInfo = $('#file_info');
+    
+    // Drop zone click event
+    dropZone.on('click', function() {
+        fileInput.click();
+    });
+    
+    // Drag and drop events
+    dropZone.on('dragover dragenter', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        $(this).removeClass('bg-light border-secondary').addClass('bg-primary bg-opacity-10 border-primary');
+    });
+    
+    dropZone.on('dragleave', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        $(this).removeClass('bg-primary bg-opacity-10 border-primary').addClass('bg-light border-secondary');
+    });
+    
+    dropZone.on('drop', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        $(this).removeClass('bg-primary bg-opacity-10 border-primary').addClass('bg-light border-secondary');
+        
+        const files = e.originalEvent.dataTransfer.files;
+        if (files.length > 0) {
+            const dt = new DataTransfer();
+            dt.items.add(files[0]);
+            fileInput[0].files = dt.files;
+            fileInput.trigger('change');
+        }
+    });
+    
+    // Remove file button
+    $('#remove_file').on('click', function() {
+        fileInput.val('');
+        fileInfo.addClass('d-none');
+        $('#pdf_iframe').hide().attr('src', '');
+        $('#pdf_placeholder').show();
+        if (typeof pdfUrl !== 'undefined' && pdfUrl) {
+            URL.revokeObjectURL(pdfUrl);
+            pdfUrl = null;
+        }
+    });
+    
+    // Update file info when file is selected
+    fileInput.on('change', function() {
+        const files = this.files;
+        if (files.length > 0) {
+            const file = files[0];
+            const fileName = file.name;
+            const fileSizeMB = (file.size / (1024 * 1024)).toFixed(2);
+            
+            $('#file_name').text(fileName);
+            $('#file_size').text(fileSizeMB + ' MB');
+            fileInfo.removeClass('d-none');
+        }
+    });
+    
+    // Prevent default drag behaviors
+    $(document).on('dragover drop', function(e) {
+        e.preventDefault();
+    });
+});
 </script>
 
    

@@ -45,6 +45,8 @@ class ExaminationMarkingController extends Controller
           'e.exam_type',
           'e.result_process_status',
           'ec.total_marks',
+          'ec.question_type',
+          'ec.answer_sheet',
           'aes.assign_exam_student_id',
           'aes.is_upload_one_pdf',
           'aes.is_process_image_to_pdf',

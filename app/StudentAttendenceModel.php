@@ -4,6 +4,7 @@ namespace App;
 
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Api\RoutineModel;
+use Auth;
 
 use DB;
 use GuzzleHttp;
@@ -16,11 +17,14 @@ class StudentAttendenceModel extends Model
 
     public static function syncAttendanceDataToUMS($classId)
     {
-      if(checkMailConfiguration('user_img_sync_with_ai') == 'w') {
+      $external_api_query = DB::table('adm_tran_external_api_details')->where('external_api_code','R-ATTN');
+      if($external_api_query->exists()) {
         try {
           $client = new GuzzleHttp\Client();
-          $umsDomain = 'ums.domain/api/attendance/save';
-          $apiEndpoint = 'api/attendance/save';
+          $external_api_details = $external_api_query->first();
+          $external_api_params = DB::table('adm_tran_external_api_parameters')->where('external_api_details_id',$external_api_details->external_api_details_id)->get();
+          $umsDomain = $external_api_details->api_domain_name;
+          $apiEndpoint = $external_api_details->api_endpoint;
           $routineDetails = DB::table('adm_tran_routine as r')
                               ->join('adm_tran_routine_header as rh','rh.routine_header_id','r.routine_header_id')
                               ->join('users as u','u.id','r.user_id')
@@ -30,8 +34,8 @@ class StudentAttendenceModel extends Model
                               ->where('r.routine_id',$classId)
                               ->first(['r.*','rh.param1','rh.param2','rh.param3','rh.param4','rh.param5','rh.param6','rh.param7','rh.param8','rh.param9','rh.param10','mc.erp_id as courseErpId','u.email as teacherEmail','v.erp_id as venueErpId']);
           $classStudents = RoutineModel::getClassStudents($classId);
-          $classStudentsIds = collect($classStudents)->pluck('user_id')->toArray();
-          $presentStudentIds = collect($classStudents)->where('attendence_type', 'Present')->pluck('user_id')->values()->toArray();
+          $classStudentsIds = collect($classStudents)->pluck('email')->toArray();
+          $presentStudentIds = collect($classStudents)->where('attendence_type', 'Present')->pluck('email')->values()->toArray();
 
           $attendanceData = [
             'courseErpId' => $routineDetails->courseErpId,
@@ -55,18 +59,38 @@ class StudentAttendenceModel extends Model
             'students'    => $presentStudentIds
           ];
 
+          //Insert Log
+          $insertLog = [
+            'external_api_details_id' => $external_api_details->external_api_details_id,
+            'request_set'             => json_encode($attendanceData),
+            'created_by'              => Auth::User()->id
+          ];
+
+          $external_api_calllog_id = DB::table('adm_tran_external_api_calllog')->insertGetId($insertLog);
+
           dd($attendanceData);
 
+          $headers = [];
+          foreach($external_api_params as $param) {
+            $headers[$param->param_key] = $param->param_value;
+          }
+
           //Call API to post data
-          $response = $client->post($umsDomain.$apiEndpoint, [
+          $response = $client->post($umsDomain.'/'.$apiEndpoint, [
             'body' => json_encode($attendanceData),
             // Optional: Set headers if required
-            'headers' => [
-              'api-key' => '*************',
-              ''
-            ],
+            'headers' => $headers,
           ]);
           $responseJson = json_decode($response->getBody()->getContents(),true);
+
+          $updateLog = [
+            'response_set'            => json_encode($responseJson),
+            'status'                  => 's',
+            'updated_by'              => Auth::User()->id
+          ];
+
+          DB::table('adm_tran_external_api_calllog')->where('external_api_calllog_id',$external_api_calllog_id)->update($updateLog);
+
           dd($responseJson);
         } catch (\Exception $e) {
           // Handle exception
