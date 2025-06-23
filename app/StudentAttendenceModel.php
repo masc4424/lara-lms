@@ -16,11 +16,14 @@ class StudentAttendenceModel extends Model
 
     public static function syncAttendanceDataToUMS($classId)
     {
-      if(checkMailConfiguration('user_img_sync_with_ai') == 'w') {
+      $external_api_query = DB::table('adm_tran_external_api_details')->where('external_api_code','R-ATTN');
+      if($external_api_query->exists()) {
         try {
           $client = new GuzzleHttp\Client();
-          $umsDomain = 'ums.domain/api/attendance/save';
-          $apiEndpoint = 'api/attendance/save';
+          $external_api_details = $external_api_query->first();
+          $external_api_params = DB::table('adm_tran_external_api_parameters')->where('external_api_details_id',$external_api_details->external_api_details_id)->get();
+          $umsDomain = $external_api_details->api_domain_name;
+          $apiEndpoint = $external_api_details->api_endpoint;
           $routineDetails = DB::table('adm_tran_routine as r')
                               ->join('adm_tran_routine_header as rh','rh.routine_header_id','r.routine_header_id')
                               ->join('users as u','u.id','r.user_id')
@@ -57,14 +60,16 @@ class StudentAttendenceModel extends Model
 
           dd($attendanceData);
 
+          $headers = [];
+          foreach($external_api_params as $param) {
+            $headers[$param->param_key] = $param->param_value;
+          }
+
           //Call API to post data
-          $response = $client->post($umsDomain.$apiEndpoint, [
+          $response = $client->post($umsDomain.'/'.$apiEndpoint, [
             'body' => json_encode($attendanceData),
             // Optional: Set headers if required
-            'headers' => [
-              'api-key' => '*************',
-              ''
-            ],
+            'headers' => $headers,
           ]);
           $responseJson = json_decode($response->getBody()->getContents(),true);
           dd($responseJson);
