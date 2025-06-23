@@ -666,7 +666,7 @@ class LessonPlanModel extends Model
         JOIN `adm_tran_examination_question` AS eq ON eq.examination_id = elp.examination_id
         JOIN `adm_tran_assign_exam_student` AS aes ON aes.examination_id = elp.examination_id AND aes.routine_lesson_plan_session_id = $routineLessonPlanSessionId
         JOIN `users` AS u ON u.id = aes.student_id
-        LEFT JOIN `adm_tran_result_details` AS rd ON rd.assign_exam_student_id = aes.assign_exam_student_id
+        LEFT JOIN `adm_tran_result_details` AS rd ON rd.assign_exam_student_id = aes.assign_exam_student_id AND eq.question_id = rd.question_id
         WHERE elp.examination_lesson_plan_id = $examinationLessonPlanId
         GROUP BY aes.assign_exam_student_id;
     "));
