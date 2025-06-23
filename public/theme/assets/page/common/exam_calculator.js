@@ -5,7 +5,7 @@ const calculatorHTML = `
 
       <div class="modal-header bg-primary text-white">
         <h5 class="modal-title" id="calculatorModalLabel">Scientific Calculator</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close" style="cursor: pointer;">X</button>
       </div>
 
       <div class="modal-body">
@@ -213,3 +213,7 @@ function makeDraggable() {
     }
   }
 }
+
+$(document).on('click', '.btn-close', function() {
+  $('#calculatorModal').modal('hide');
+});

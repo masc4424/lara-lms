@@ -87,6 +87,52 @@ $(document).ready(function() {
     nextArrow: '<button class="slider-next slick-arrow" type="button"><i class="fa-solid fa-chevron-right"></i></button>',
     infinite:false
   });
+
+    // When input field gets focus or value changes
+    $('.student-marks').on('focus input change', function() {
+        var questionId = $(this).data('question-id');
+        var button = $('.btn-question[data-question-id="' + questionId + '"]');
+        
+        // First, deactivate all other buttons on focus
+        if (event.type === 'focus') {
+            $('.btn-question').removeClass('btn-primary').addClass('btn-outline-secondary');
+        }
+        
+        // Then activate the current button
+        button.removeClass('btn-outline-secondary btn-label-success')
+               .addClass('btn-primary');
+    });
+    
+    // Optional: Remove active state when input loses focus and is empty
+    $('.student-marks').on('blur', function() {
+        var questionId = $(this).data('question-id');
+        var inputValue = $(this).val();
+        var button = $('.btn-question[data-question-id="' + questionId + '"]');
+        
+        // If input is empty, revert to original state
+        if (!inputValue || inputValue.trim() === '') {
+            button.removeClass('btn-primary')
+                   .addClass('btn-outline-secondary');
+        }
+    });
+    
+    // Handle direct button clicks
+    $('.btn-question').on('click', function() {
+        var questionId = $(this).data('question-id');
+        var button = $(this);
+        
+        // Toggle button state
+        if (button.hasClass('btn-primary')) {
+            button.removeClass('btn-primary')
+                   .addClass('btn-outline-secondary');
+        } else {
+            button.removeClass('btn-outline-secondary')
+                   .addClass('btn-primary');
+        }
+        
+        // Optional: Focus on corresponding input field
+        $('.student-marks[data-question-id="' + questionId + '"]').focus();
+    });
 });
 
 $('input[name="view_type"]').on('change', function() {

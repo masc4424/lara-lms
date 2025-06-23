@@ -237,4 +237,26 @@ $(function () {
       $(element).removeClass('is-invalid');
     }
   });
+
+  let clickedButtonValue = null;
+
+  $(document).on('click', '.submit-btn', function () {
+    clickedButtonValue = 'delete';
+  });
+
+  $('#exam_configuration_form1').on('submit', function(e) {
+    if ($('input[name="assign_exam_teacher_student_id[]"]:checked').length === 0) {
+      e.preventDefault();
+      return;
+    }
+    if (clickedButtonValue) {
+      $(this).append(
+        $('<input>').attr({
+          type: 'hidden',
+          name: 'submit',
+          value: clickedButtonValue
+        })
+      );
+    }
+  });
 });

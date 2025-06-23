@@ -185,14 +185,14 @@
       </li>
       @endif
 
-    {{--  @if(permissionCheck(['term_list','All Permission'])) !--}}
+     @if(permissionCheck(['terms_details','All Permission'])) 
       <li class="menu-item {{ Nav::hasSegment(['terms_details'], 1, 'active open') }}">
         <a href="{{route('terms_details.index')}}" class="menu-link">
           <i class="menu-icon tf-icons ti ti-stack-2"></i>
           <div data-i18n="{{ __('adminstaticword.Terms') }} {{ __('adminstaticword.details') }}">{{ __('adminstaticword.Terms') }} {{ __('adminstaticword.details') }}</div>
         </a>
       </li>
-    {{--  @endif  !--}}
+     @endif  
 
   <!-- Users -->
   @if(permissionCheck(['staff_list','teacher_list','student_list','role_list','All Permission']))
@@ -654,7 +654,7 @@
       @if(permissionCheck(['live_exam','All Permission']))
       <li class="menu-item {{ Nav::hasSegment('live-exam') }}">
         <a href="{{route('live_exam.today')}}" class="menu-link">
-          <div data-i18n="Live Exam">Live Exam</div>
+          <div data-i18n="Exam Details">Exam Details</div>
         </a>
       </li>
       @endif

@@ -136,25 +136,78 @@
 						@endif
 
 						<div class="row">
-							<div class="col-sm-6">
-									<div class="form-group mb-3">
-											<label>{{ __('adminstaticword.is_live_streaming_required') }} <span class="text-danger">*</span> </label>
-											<select class="form-control select2" name="is_live_streaming_required" style="width: 100%;">
-													<option value="y" {{ (isset($per_info) && $per_info->is_live_streaming_required == 'y') ? 'selected' : '' }}>{{ __('adminstaticword.Yes') }}</option>
-													<option value="n" {{ (isset($per_info) && $per_info->is_live_streaming_required == 'n') ? 'selected' : '' }}>{{ __('adminstaticword.No') }}</option>
-											</select>
-									</div>
-							</div>
+								<!-- Offline Proctoring -->
+								<div class="col-sm-6">
+										<div class="form-group mb-3">
+												<label class="form-label fw-bold d-block">{{ __('adminstaticword.is_live_streaming_required') }} <span class="text-danger">*</span></label>
+												<div class="btn-group" role="group" aria-label="Offline Proctoring Toggle">
+														<input type="radio" class="btn-check" name="is_live_streaming_required" id="is_live_streaming_required1" value="y"
+																{{ (isset($per_info) && $per_info->is_live_streaming_required == 'y') ? 'checked' : '' }}>
+														<label class="btn btn-outline-primary btn-sm waves-effect" for="is_live_streaming_required1">{{ __('adminstaticword.Yes') }}</label>
 
-							<div class="col-sm-6">
-									<div class="form-group mb-3">
-											<label>{{ __('adminstaticword.is_photo_verification_required') }} <span class="text-danger">*</span> </label>
-											<select class="form-control select2" name="is_photo_verification_required" style="width: 100%;">
-													<option value="y" {{ (isset($per_info) && $per_info->is_photo_verification_required == 'y') ? 'selected' : '' }}>{{ __('adminstaticword.Yes') }}</option>
-													<option value="n" {{ (isset($per_info) && $per_info->is_photo_verification_required == 'n') ? 'selected' : '' }}>{{ __('adminstaticword.No') }}</option>
-											</select>
-									</div>
-							</div>
+														<input type="radio" class="btn-check" name="is_live_streaming_required" id="is_live_streaming_required2" value="n"
+																{{ (isset($per_info) && $per_info->is_live_streaming_required == 'n') ? 'checked' : '' }}>
+														<label class="btn btn-outline-primary btn-sm waves-effect" for="is_live_streaming_required2">{{ __('adminstaticword.No') }}</label>
+												</div>
+										</div>
+								</div>
+
+								<!-- Image Verification -->
+								<div class="col-sm-6">
+										<div class="form-group mb-3">
+												<label class="form-label fw-bold d-block">{{ __('adminstaticword.is_photo_verification_required') }} <span class="text-danger">*</span></label>
+												<div class="btn-group" role="group" aria-label="Image Verification Toggle">
+														<input type="radio" class="btn-check" name="is_photo_verification_required" id="is_photo_verification_required1" value="y"
+																{{ (isset($per_info) && $per_info->is_photo_verification_required == 'y') ? 'checked' : '' }}>
+														<label class="btn btn-outline-primary btn-sm waves-effect" for="is_photo_verification_required1">{{ __('adminstaticword.Yes') }}</label>
+
+														<input type="radio" class="btn-check" name="is_photo_verification_required" id="is_photo_verification_required2" value="n"
+																{{ (isset($per_info) && $per_info->is_photo_verification_required == 'n') ? 'checked' : '' }}>
+														<label class="btn btn-outline-primary btn-sm waves-effect" for="is_photo_verification_required2">{{ __('adminstaticword.No') }}</label>
+												</div>
+										</div>
+								</div>
+						</div>
+
+
+						<!-- Question Type -->
+						<div class="mb-3">
+								<label class="form-label fw-bold">Question Type:</label>
+								<div class="form-check form-check-inline">
+										<input class="form-check-input" type="radio" name="question_type" id="allType" value="at" 
+													{{ $per_info->question_type == 'at' ? 'checked' : '' }}>
+										<label class="form-check-label" for="allType">Others</label>
+								</div>
+								<div class="form-check form-check-inline">
+										<input class="form-check-input" type="radio" name="question_type" id="subjective" value="s"
+													{{ $per_info->question_type == 's' ? 'checked' : '' }}>
+										<label class="form-check-label" for="subjective">Subjective</label>
+								</div>
+								<div class="form-check form-check-inline">
+										<input class="form-check-input" type="radio" name="question_type" id="objective" value="ob"
+													{{ $per_info->question_type == 'ob' ? 'checked' : '' }}>
+										<label class="form-check-label" for="objective">Objective</label>
+								</div>
+						</div>
+
+						<!-- Answer Sheet -->
+						<div class="mb-3">
+								<label class="form-label fw-bold">Answer Type:</label>
+								<div class="form-check form-check-inline">
+										<input class="form-check-input" type="radio" name="answer_sheet" id="uploadOnly" value="onf"
+													{{ $per_info->answer_sheet == 'onf' ? 'checked' : '' }}>
+										<label class="form-check-label" for="uploadOnly">Upload</label>
+								</div>
+								<div class="form-check form-check-inline">
+										<input class="form-check-input" type="radio" name="answer_sheet" id="useEditor" value="ue"
+													{{ $per_info->answer_sheet == 'ue' ? 'checked' : '' }}>
+										<label class="form-check-label" for="useEditor">Editor/Option</label>
+								</div>
+								<div class="form-check form-check-inline">
+										<input class="form-check-input" type="radio" name="answer_sheet" id="both" value="bo"
+													{{ $per_info->answer_sheet == 'bo' ? 'checked' : '' }}>
+										<label class="form-check-label" for="both">Both</label>
+								</div>
 						</div>
 
 						<div class="row d-none">
@@ -406,5 +459,33 @@ $(window).on('load', function() {
 });
 </script>
 @endif
+<script>
+$(document).ready(function () {
+    function updateAnswerOptions(questionType) {
+        if (questionType === 's') { // Subjective
+            $('#uploadOnly, #useEditor, #both').prop('disabled', false);
+        } else if (questionType === 'ob') { // Objective
+            $('#uploadOnly, #both')
+                .prop('disabled', true)
+                .prop('checked', false);
+            $('#useEditor')
+                .prop('disabled', false)
+                .prop('checked', true);
+        } else { // All Type or Others
+            $('#uploadOnly, #useEditor, #both').prop('disabled', false);
+        }
+    }
+
+    // Initial setup for edit mode
+    let initialQuestionType = $('input[name="question_type"]:checked').val();
+    updateAnswerOptions(initialQuestionType);
+
+    // Handle change event
+    $('input[name="question_type"]').on('change', function () {
+        const selectedType = $(this).val();
+        updateAnswerOptions(selectedType);
+    });
+});
+</script>
 <script src='{{asset(theme."assets/page/exam_configuration.js?v=".time())}}'></script>
 @endsection  
