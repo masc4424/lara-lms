@@ -102,11 +102,19 @@ use App\Helpers\ImageHelper;
         </li>
         @endif
         @if($exam_method=='on')
-        <li class="nav-item" role="presentation">
-          <button type="button" class="nav-link @if(!$pdf_file && !$ppt_file && !$docx_file && !$xlsx_file && !$img_file) active @endif" role="tab" data-bs-toggle="tab" data-bs-target="#navs-pills-justified-text" aria-controls="navs-pills-justified-home" aria-selected="true">
-            <i class="tf-icons ti ti-text ti-xs me-1"></i> Text response
-          </button>
-        </li>
+          @if(isset($exam_summary->question_type) && $exam_summary->question_type == 'at')
+          <li class="nav-item" role="presentation">
+            <button type="button" class="nav-link @if(!$pdf_file && !$ppt_file && !$docx_file && !$xlsx_file && !$img_file) active @endif" role="tab" data-bs-toggle="tab" data-bs-target="#navs-pills-justified-text" aria-controls="navs-pills-justified-home" aria-selected="true">
+              <i class="tf-icons ti ti-text ti-xs me-1"></i> Text response
+            </button>
+          </li>
+          @elseif(isset($exam_summary->answer_sheet) && $exam_summary->answer_sheet == 'ue')
+          <li class="nav-item" role="presentation">
+            <button type="button" class="nav-link @if(!$pdf_file && !$ppt_file && !$docx_file && !$xlsx_file && !$img_file) active @endif" role="tab" data-bs-toggle="tab" data-bs-target="#navs-pills-justified-text" aria-controls="navs-pills-justified-home" aria-selected="true">
+              <i class="tf-icons ti ti-text ti-xs me-1"></i> Text response
+            </button>
+          </li>
+          @endif
         @endif
         @if($exam_summary->question_paper_uploaded_file)
         <li class="nav-item" role="presentation">

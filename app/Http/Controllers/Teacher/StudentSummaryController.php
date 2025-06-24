@@ -221,15 +221,13 @@ class StudentSummaryController extends Controller
                     </a>
                     <div class="dropdown-menu dropdown-menu-end m-0 pe-4 w-25">';
                 
-                if($row->is_active == 'n')
-                {
-                    if($row->end_at)
-                    {
-                        $btn .= '<a class="dropdown-item ps-2" href="'.route('examination.evaluation_marking',$row->assign_exam_student_id).'">Mark Now</a>';
-                    }
-                    else
-                    {
+                if ($row->is_active == 'n') {
+                    if ($row->is_answer_sheet_upload == 'n' || !$row->end_at) {
+                        // ❌ Disable the button if no answer sheet uploaded or exam not ended
                         $btn .= '<a href="javascript:void(0);" class="dropdown-item ps-2 text-muted disabled">Mark Now</a>';
+                    } else {
+                        // ✅ Enable the button
+                        $btn .= '<a class="dropdown-item ps-2" href="' . route('examination.evaluation_marking', $row->assign_exam_student_id) . '">Mark Now</a>';
                     }
                 }
                 elseif($row->is_active == 'p')

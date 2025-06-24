@@ -75,6 +75,9 @@ use App\PartialMarkRulesModel;
 use App\Models\ExamLessonPlanSchedule;
 use App\OMPDetailsModel;
 use App\OMPExaminationModel;
+use App\Models\ExamSlotInvigilatorStudentModel;
+
+use App\ProgramStudentModel;
 
 class ExamSetupController extends Controller
 {
@@ -106,6 +109,7 @@ class ExamSetupController extends Controller
                                         $join->on('su.id','aes.student_id')
                                              ->where('su.user_type','s');
                                       })
+                                      ->leftJoin('adm_client_settings_value as csv', 'csv.client_id', '=', 'adm_tran_examination.client_id')
                                       ->leftJoin('adm_tran_examination_question as eq','eq.examination_id','adm_tran_examination.examination_id')
                                       
                                       ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps','adm_tran_examination.examination_id','elps.examination_id')
@@ -114,6 +118,7 @@ class ExamSetupController extends Controller
                                         $join->on('q.question_id','eq.question_id')
                                         ->whereIn('q.question_type_id',[6,12]);
                                       })
+                                      
                                       ->groupBy('adm_tran_examination.examination_id')
                                       ->where('adm_tran_examination.exam_type',$examType)
 
@@ -203,8 +208,9 @@ class ExamSetupController extends Controller
                                         "adm_tran_examination.created_by",
                                         "adm_tran_examination.created_at",
                                         "adm_tran_examination.updated_by",
-                                        "adm_tran_examination.updated_at"
-                                        
+                                        "adm_tran_examination.updated_at",
+                                        "ec.is_live_streaming_required",
+                                        "csv.is_slot_specific_schedule"
                                         )
                                       ->selectRaw('
                                         ec.is_nat_exam_format, 
@@ -270,13 +276,47 @@ class ExamSetupController extends Controller
                 }
                 return $btn;
               })
+              // ->addColumn('schedule_exam', function($row){
+              //   $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Schedule').' '.__('adminstaticword.Now').'</a>';
+              //   if($row->total_teacher) {
+              //     $btn = (($row->start_time && $row->end_time) ? '<div>'.date("d-M-Y",strtotime($row->start_time)).' at '.date("h:i A",strtotime($row->start_time)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_time)) == date("Y-m-d",strtotime($row->end_time))) ? 'same day' : date("d-M-Y",strtotime($row->end_time))).' at '.date("h:i A",strtotime($row->end_time)).'</small>' : '<a href="javascript:void(0);" class="btn btn-primary btn-sm form-open" data-id="'.$row->examination_id.'" data-action="'.route('exam_setup.schedule_exam').'" data-title="'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'">'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'</a>');
+              //   }
+              //   return $btn;
+              // })
               ->addColumn('schedule_exam', function($row){
-                $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Schedule').' '.__('adminstaticword.Now').'</a>';
-                if($row->total_teacher) {
-                  $btn = (($row->start_time && $row->end_time) ? '<div>'.date("d-M-Y",strtotime($row->start_time)).' at '.date("h:i A",strtotime($row->start_time)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_time)) == date("Y-m-d",strtotime($row->end_time))) ? 'same day' : date("d-M-Y",strtotime($row->end_time))).' at '.date("h:i A",strtotime($row->end_time)).'</small>' : '<a href="javascript:void(0);" class="btn btn-primary btn-sm form-open" data-id="'.$row->examination_id.'" data-action="'.route('exam_setup.schedule_exam').'" data-title="'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'">'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'</a>');
-                }
-                return $btn;
+                  $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Schedule').' '.__('adminstaticword.Now').'</a>';
+
+                  if($row->total_teacher) {
+                      if($row->start_time && $row->end_time) {
+                          $btn = '<div>'.date("d-M-Y", strtotime($row->start_time)).' at '.date("h:i A", strtotime($row->start_time)).'</div>
+                                  <small class="text-muted">
+                                      Ends on '. 
+                                      ((date("Y-m-d", strtotime($row->start_time)) == date("Y-m-d", strtotime($row->end_time))) 
+                                          ? 'same day' 
+                                          : date("d-M-Y", strtotime($row->end_time))
+                                      ).' at '.date("h:i A", strtotime($row->end_time)).'
+                                  </small>';
+                      } else {
+                          $route = ($row->is_slot_specific_schedule == 'y') 
+                                      ? route('exam_setup.schedule_exam_slot') 
+                                      : route('exam_setup.schedule_exam');
+
+                          $class = ($row->is_slot_specific_schedule == 'y') 
+                                      ? 'form-open-slot' 
+                                      : 'form-open';
+
+                          $btn = '<a href="javascript:void(0);" class="btn btn-primary btn-sm '.$class.'" 
+                                      data-id="'.$row->examination_id.'" 
+                                      data-action="'.$route.'" 
+                                      data-title="'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'">'.
+                                      __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'</a>';
+                      }
+                  }
+
+                  return $btn;
               })
+
+
               ->addColumn('assign_teacher', function($row){
 
               	$btn = '';
@@ -510,6 +550,14 @@ class ExamSetupController extends Controller
                                   <button type="submit" class="dropdown-item text-danger">Delete</button>
                                 </form>';
                   }
+                  if(!$exam_started)
+                  {
+                    $btn .=   '<div class="dropdown-divider"></div>
+                      <form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->name.'" action="'.route("exam_setup.schedule_delete",$row->examination_id).'" method="post">
+                      '.csrf_field().'
+                      <button type="submit" class="dropdown-item text-danger">Schedule Delete</button>
+                      </form>';
+                  }
                   // if($row->result_publish_type=='ba' && $row->result_process_status!='c')
                   // {
                   //   $current_datetime1 = date('Y-m-d H:i:s');
@@ -526,6 +574,7 @@ class ExamSetupController extends Controller
                   // }
                    if($row->result_publish_type=='ba' && $row->result_process_status!='c')
                     {
+                      if(permissionCheck(['exam_setup.result_process','All Permission'])) {
                         if($exam_ended) {
                             $btn .= '<div class="dropdown-divider"></div>
                                     <a href="'.route("exam_setup.resultProcess",[$row->examination_id, $row->examination_lesson_plan_schedule_id]).'" class="text-warning dropdown-item">Result Process</a>';
@@ -533,9 +582,11 @@ class ExamSetupController extends Controller
                             $btn .= '<div class="dropdown-divider"></div>
                                     <a href="javascript:void(0)" class="text-muted dropdown-item disabled" title="Available after exam ends">Result Process</a>';
                         }
+                      }
                     }
                     else
                     {
+                      if(permissionCheck(['exam_setup.result_re_process','All Permission'])) {
                         if($exam_ended) {
                             $btn .= '<div class="dropdown-divider"></div>
                                     <a href="javascript:void(0)" data-action="'.route("exam_setup.resultReProcess",[$row->examination_id, $row->examination_lesson_plan_schedule_id]).'" data-title="'.$row->name.'" data-examination-id="'.$row->examination_id.'" class="text-warning dropdown-item result-reprocess">Result Re-Process</a>';
@@ -543,12 +594,15 @@ class ExamSetupController extends Controller
                             $btn .= '<div class="dropdown-divider"></div>
                                     <a href="javascript:void(0)" class="text-muted dropdown-item disabled" title="Available after exam ends">Result Re-Process</a>';
                         }
+                      }
                     }
 
                   if($row->result_process_status=='c')
                   {
-                    $btn .=   '<div class="dropdown-divider"></div>
+                    if(permissionCheck(['exam_setup.send_mail_for_view_solution','All Permission'])) {
+                      $btn .=   '<div class="dropdown-divider"></div>
                               <a href="'.route("exam_setup.send_mail_for_view_solution",$row->examination_id).'" class="text-primary dropdown-item">Send mail for view solution</a>';
+                    }
                   }
 
                   // if(permissionCheck(['exam_setup.set_as_proctoring','All Permission'])) {
@@ -761,6 +815,8 @@ class ExamSetupController extends Controller
         'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
         'examination_name_id' => 'required',
+        'question_type' => 'required',
+        'answer_sheet' => 'required',
       ]);
       if($request->has('publish_date') && $request->has('end_date'))
       {
@@ -874,6 +930,8 @@ class ExamSetupController extends Controller
           'attachment_allow_for_subjective_exam' => !empty($request->input('attachment_allow_for_subjective_exam')) ? 'y' : 'n',
           'is_live_streaming_required' => $request->input('is_live_streaming_required', 'y'),
           'is_photo_verification_required' => $request->input('is_photo_verification_required', 'y'),
+          'question_type' => $request->input('question_type', 'at'),
+          'answer_sheet' => $request->input('answer_sheet', 'onf'),
 
     		];
         //Insert exam configuration data and return insert id
@@ -1075,7 +1133,7 @@ class ExamSetupController extends Controller
   {
 
 
-    $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.examination_schedule_id','ec.examination_schedule_details_id','ec.number_of_set','ec.number_of_suffle_set','ec.attachment_allow_for_subjective_exam','ec.is_graded_exam', 'ec.integrated_course_id', 'ec.is_live_streaming_required', 'ec.is_photo_verification_required')->find($examination_id);
+    $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.examination_schedule_id','ec.examination_schedule_details_id','ec.number_of_set','ec.number_of_suffle_set','ec.attachment_allow_for_subjective_exam','ec.is_graded_exam', 'ec.integrated_course_id', 'ec.is_live_streaming_required', 'ec.is_photo_verification_required', 'ec.question_type', 'ec.answer_sheet')->find($examination_id);
 
     $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
 
@@ -1088,6 +1146,8 @@ class ExamSetupController extends Controller
         'question_navigation' => 'required',
         'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
+        'question_type' => 'required',
+        'answer_sheet' => 'required',
       ]);
 
       if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('examination_configuration_id','!=',$this->data['per_info']->examination_configuration_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
@@ -1177,6 +1237,8 @@ class ExamSetupController extends Controller
           'is_graded_exam' => $request->input('is_graded_exam') === 'y' ? 'y' : 'n',
           'is_live_streaming_required' => $request->input('is_live_streaming_required') === 'y' ? 'y' : 'n',
           'is_photo_verification_required' => $request->input('is_photo_verification_required') === 'y' ? 'y' : 'n',
+          'question_type' => $request->input('question_type', 'at'),
+          'answer_sheet' => $request->input('answer_sheet', 'onf'),
         ];
 
         // dd($examConfigurationData);
@@ -1426,6 +1488,48 @@ class ExamSetupController extends Controller
     }
   }
 
+  public function schedule_delete(Request $request, $examination_id)
+  {
+    if ($request->isMethod('post')) {
+      DB::beginTransaction();
+
+      try {
+        DB::table('adm_tran_examination_lesson_plan_schedule')->where('examination_id', $examination_id)->delete();
+
+        $is_updated = DB::table('adm_tran_examination')->where('examination_id', $examination_id)->update(['exam_slot_id' => null]);
+
+        $assignExamStudentIds = DB::table('adm_tran_assign_exam_student')->where('examination_id', $examination_id)->pluck('assign_exam_student_id');
+
+        if ($assignExamStudentIds->isNotEmpty()) {
+          DB::table('adm_tran_exam_slot_invigilator_student')->whereIn('assign_exam_student_id', $assignExamStudentIds)->delete();
+        }
+
+        if ($is_updated) {
+          ActivityLog::create_activity_log('update', 'Exam Slot Cleared', $examination_id);
+          DB::commit();
+
+          if ($request->ajax()) {
+            return response()->json(['status' => true]);
+          } else {
+              Session::flash('success', trans('flash.DeletedSuccessfully', ['title' => '']));
+              return redirect(Route('exam_setup'));
+          }
+        } else {
+            DB::rollback();
+            Session::flash('error', trans('flash.DeletedError'));
+            return redirect(Route('exam_setup'));
+        }
+      } catch (\Throwable $e) {
+          dd($e);
+          DB::rollback();
+          return back()->with('error', 'Something went wrong.');
+      }
+    } else {
+        Session::flash('error', trans('flash.DeletedError'));
+        return redirect(Route('exam_setup'));
+    }
+  }
+
   public function examConfiguationAjax(Request $request)
   {
     $this->data = array(
@@ -1491,6 +1595,205 @@ class ExamSetupController extends Controller
     $this->data['id'] = $request->id;
     $returnHTML = view(view_admin.'.exam_setup.schedule_exam', $this->data)->render();// or method that you prefere to return data + RENDER is the key here
     return response()->json(array('success' => true, 'html'=>$returnHTML, 'action' => route('exam_setup.schedule_exam.update')));
+  }
+
+  public function schedule_exam_slot(Request $request)
+  {
+    $this->data['id'] = $request->id;
+    $returnHTML = view(view_admin.'.exam_setup.schedule_exam_slot', $this->data)->render();
+    return response()->json(array('success' => true, 'html'=>$returnHTML, 'action' => route('exam_setup.schedule_exam_slot.create')));
+  }
+
+  public function getSlotsByDate(Request $request)
+  {
+    $date = $request->input('date');
+
+    try {
+      $parsedDate = Carbon::parse($date)->format('Y-m-d');
+
+        $slots = DB::table('adm_tran_exam_slot')
+            ->whereDate('exam_start_at', $parsedDate)
+            ->where('is_active', 'y')
+            ->select('exam_slot_id as id', 'exam_start_at', 'exam_end_at', 'name')
+            ->orderBy('exam_start_at')
+            ->get();
+
+        $formattedSlots = $slots->map(function ($slot) {
+            return [
+                'id' => $slot->id,
+                'display' => $slot->name . ' ' .
+                    Carbon::parse($slot->exam_start_at)->format('d F Y (h:i A)') .
+                    ' To ' .
+                    Carbon::parse($slot->exam_end_at)->format('d F Y (h:i A)'),
+            ];
+        });
+
+        return response()->json([
+            'success' => true,
+            'slots' => $formattedSlots
+        ]);
+
+    } catch (\Exception $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Invalid date format.',
+            'debug' => $e->getMessage()
+        ]);
+    }
+  }
+
+  // public function schedule_exam_slot_create(Request $request)
+  // {
+  //   $request->validate([
+  //     'examination_id' => 'required',
+  //     'exam_slot_id' => 'required',
+  //   ]);
+
+  //   DB::beginTransaction();
+
+  //   try {
+  //     $created_by = Auth::user()->id;
+
+  //     DB::table('adm_tran_examination')->where('examination_id', $request->examination_id)
+  //         ->update([
+  //           'exam_slot_id' => $request->exam_slot_id,
+  //           'client_id' => Auth::user()->client_id,
+  //           'updated_by' => Auth::user()->id,
+  //         ]);
+
+  //       $slot = DB::table('adm_tran_exam_slot')->where('exam_slot_id', $request->exam_slot_id)->first();
+
+  //       DB::table('adm_tran_examination_lesson_plan_schedule')
+  //           ->updateOrInsert(
+  //               ['examination_id' => $request->examination_id],
+  //               [
+  //                 'max_instruction_page_time' => $slot->instruction_page_duration,
+  //                 'max_answer_sheet_upload_time' => $slot->ans_sheet_upload_duration,
+  //                 'start_time' => $slot->exam_start_at,
+  //                 'end_time' => $slot->exam_end_at,
+  //                 'client_id' => Auth::user()->client_id,
+  //                 'updated_by' => Auth::user()->id,
+  //                 'updated_at' => now(),
+  //               ]
+  //           );
+
+  //       // ===== INVIGILATOR LOGIC STARTS HERE =====
+
+  //       $assign_exam_student_ids = DB::table('adm_tran_assign_exam_student')
+  //         ->where('examination_id', $request->examination_id)
+  //         ->where('client_id', Auth::user()->client_id)
+  //         ->pluck('assign_exam_student_id')
+  //         ->toArray();
+
+  //       $examination = DB::table('adm_tran_examination')->where('examination_id', $request->examination_id)->first();
+
+  //       if ($examination && $examination->exam_slot_id && count($assign_exam_student_ids) > 0) {
+  //         $invigilators = DB::table('adm_tran_exam_slot_invigilator')->where('exam_slot_id', $examination->exam_slot_id)->where('client_id', Auth::user()->client_id)->where('is_active', 'y')->get();
+
+  //         if ($invigilators->count() > 0) {
+  //           foreach ($assign_exam_student_ids as $assign_exam_student_id) 
+  //           {
+  //             $invigilator_student_counts = DB::table('adm_tran_exam_slot_invigilator as esi')
+  //               ->leftJoin('adm_tran_exam_slot_invigilator_student as esis', 'esi.exam_slot_invigilator_id', '=', 'esis.exam_slot_invigilator_id')
+  //               ->where('esi.exam_slot_id', $examination->exam_slot_id)
+  //               ->groupBy('esi.exam_slot_invigilator_id')
+  //               ->select('esi.exam_slot_invigilator_id', DB::raw('COUNT(esis.exam_slot_invigilator_student_id) as student_count'))
+  //               ->orderBy('student_count')
+  //               ->get();
+
+  //             $selected_invigilator = $invigilator_student_counts->first();
+
+  //             if ($selected_invigilator) {
+  //               try {
+  //                 DB::table('adm_tran_exam_slot_invigilator_student')->insert([
+  //                     'exam_slot_invigilator_id' => $selected_invigilator->exam_slot_invigilator_id,
+  //                     'assign_exam_student_id' => $assign_exam_student_id,
+  //                     'client_id' => Auth::user()->client_id,
+  //                     'is_active' => 'y',
+  //                     'created_by' => Auth::user()->id,
+  //                     'created_at' => now()
+  //                 ]);
+  //               } catch (\Exception $e) {
+  //                   \Log::error('Insert failed for student ID ' . $assign_exam_student_id . ': ' . $e->getMessage());
+  //               }
+  //             } else {
+  //                 \Log::warning('No invigilator selected for student ID ' . $assign_exam_student_id);
+  //             }
+  //           }
+  //         } else {
+  //             \Log::warning('No invigilators found for exam_slot_id ' . $examination->exam_slot_id);
+  //         }
+  //       } else {
+  //           \Log::warning('No assign_exam_student_ids found or exam_slot_id missing.');
+  //       }
+
+  //       // ===== INVIGILATOR LOGIC ENDS HERE =====
+
+  //       DB::commit();
+
+  //       return response()->json([
+  //         'status' => true,
+  //         'success' => trans('flash.Added', ['module' => 'Exam Slot']),
+  //         'success_details' => trans('flash.AddedSuccessfully', ['title' => 'Exam Slot']),
+  //       ]);
+  //   } catch (\Exception $e) {
+  //       DB::rollBack();
+  //       return response()->json([
+  //         'status' => false,
+  //         'error' => 'Failed to update exam schedule: ' . $e->getMessage()
+  //       ], 500);
+  //   }
+  // }
+
+  public function schedule_exam_slot_create(Request $request)
+  {
+    $request->validate([
+      'examination_id' => 'required',
+      'exam_slot_id' => 'required',
+    ]);
+
+    DB::beginTransaction();
+
+    try {
+      DB::table('adm_tran_examination')
+          ->where('examination_id', $request->examination_id)
+          ->update([
+              'exam_slot_id' => $request->exam_slot_id,
+              'client_id' =>Auth::user()->client_id,
+              'updated_by' => Auth::user()->id,
+          ]);
+
+        $slot = DB::table('adm_tran_exam_slot')->where('exam_slot_id', $request->exam_slot_id)->first();
+
+        DB::table('adm_tran_examination_lesson_plan_schedule')
+            ->updateOrInsert(
+                ['examination_id' => $request->examination_id],
+                [
+                  'max_instruction_page_time' => $slot->instruction_page_duration,
+                  'max_answer_sheet_upload_time' => $slot->ans_sheet_upload_duration,
+                  'start_time' => $slot->exam_start_at,
+                  'end_time' => $slot->exam_end_at,
+                  'client_id' => Auth::user()->client_id,
+                  'updated_by' => Auth::user()->id,
+                ]
+            );
+
+        ExaminationModel::assignStudentsToInvigilatorsByExamSlot($request->exam_slot_id);
+        DB::commit();
+
+        return response()->json([
+          'status' => true,
+          'success' => trans('flash.Added', ['module' => 'Exam Slot']),
+          'success_details' => trans('flash.AddedSuccessfully', ['title' => 'Exam Slot']),
+        ]);
+
+    } catch (\Exception $e) {
+        DB::rollBack();
+        return response()->json([
+          'status' => false,
+          'error' => 'Failed to update exam schedule: ' . $e->getMessage()
+        ], 500);
+    }
   }
 
   // public function schedule_exam_update(Request $request)
@@ -1850,8 +2153,8 @@ class ExamSetupController extends Controller
   {
       if($request->post()) {
           $startTime = Carbon::parse($request->start_time);
-           // 'max_instruction_page_time' => $request->max_instruction_page_time,
-           //        'max_answer_sheet_upload_time' => $request->max_answer_sheet_upload_time,
+            //'max_instruction_page_time' => $request->max_instruction_page_time,
+             //      'max_answer_sheet_upload_time' => $request->max_answer_sheet_upload_time,
 
             $exam_info = DB::table('adm_tran_examination as e')
 
@@ -1867,7 +2170,7 @@ class ExamSetupController extends Controller
           $validator = Validator::make($request->all(), [
               'start_time' => 'required|date',
           ]);
-
+/*
           $validator->after(function ($validator) use ($startTime, $endTime, $examinationId, $clientId) {
               $assignedTeachers = DB::table('adm_tran_assign_exam_teacher')
                   ->where('examination_id', $examinationId)
@@ -1893,7 +2196,7 @@ class ExamSetupController extends Controller
                   $validator->errors()->add('start_time', 'Available exam slots (' . $availableCount . ') are fewer than the number of assigned teachers (' . $assignedTeachers . ').');
               }
           });
-
+*/
           if ($validator->fails()) {
               return response()->json(['errors' => $validator->errors()]);
           }
@@ -2083,7 +2386,7 @@ class ExamSetupController extends Controller
                                       "participant_video": true,
                                       "cn_meeting": false,
                                       "in_meeting": false,
-                                      "join_before_host": false,
+                                      "join_before_host": true,
                                       "jbh_time": 0,
                                       "mute_upon_entry": false,
                                       "watermark": false,
@@ -2099,7 +2402,7 @@ class ExamSetupController extends Controller
                                       "allow_multiple_devices": false,
                                       "registrants_confirmation_email": false,
                                       "waiting_room": false,
-                                      "request_permission_to_unmute_participants": false,
+                                      "request_permission_to_unmute_participants": true,
                                       "registrants_email_notification": false,
                                       "meeting_authentication": false,
                                       "encryption_type": "enhanced_encryption",
@@ -2396,6 +2699,9 @@ class ExamSetupController extends Controller
             
             ];
             $is_delete = AssignExamStudentModel::where($deleteData)->delete();
+
+            ExamSlotInvigilatorStudentModel::where('assign_exam_student_id', $value)->delete();
+
             ActivityLog::create_activity_log('delete', 'Assign Exam Student', $value);         
             
           }
@@ -2451,6 +2757,10 @@ class ExamSetupController extends Controller
 
         if($insertId||$is_delete)
         {
+          if ($request->filled('exam_slot_id')) {
+            ExaminationModel::assignStudentsToInvigilatorsByExamSlot($request->exam_slot_id);
+          }
+
           if(!$is_delete) {  
             DB::statement("CALL exam_paper_alocation_exam_id(?)", [$examination_id]);
           }
@@ -2540,6 +2850,7 @@ class ExamSetupController extends Controller
   {
       if ($request->isMethod('post')) {
           try {
+            // dd(123);
               $request->validate([
                   'student_id' => 'required|array|min:1',
                   'student_id.*' => 'required|integer|exists:users,id'
@@ -2551,6 +2862,11 @@ class ExamSetupController extends Controller
               $assigned_students = [];
               $already_assigned = [];
               $errors = [];
+
+              $examination = DB::table('adm_tran_examination')
+                  ->where('examination_id', $examination_id)
+                  ->where('client_id', $client_id)
+                  ->first();
 
               foreach ($student_ids as $student_id) {
                   $existing_assignment = DB::table('adm_tran_assign_exam_student')
@@ -2604,8 +2920,12 @@ class ExamSetupController extends Controller
                       ]);
                   }
 
+
+                  // END OF NEW INVIGILATOR ASSIGNMENT LOGIC
+
                   $assigned_students[] = $student_id;
               }
+              ExaminationModel::assignStudentsToInvigilatorsByExamSlot($examination->exam_slot_id);
 
               if (!empty($assigned_students)) {
                   return \Response::json(['status' => 'true', 'redirect' => true, 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Students')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Students'])]);
@@ -2665,6 +2985,137 @@ class ExamSetupController extends Controller
       }
   }
 
+  // public function assignNotListedStudent(Request $request, $examination_id)
+  // {
+  //     if ($request->isMethod('post')) {
+  //         try {
+  //             $request->validate([
+  //                 'student_id' => 'required|array|min:1',
+  //                 'student_id.*' => 'required|integer|exists:users,id'
+  //             ]);
+
+  //             $student_ids = $request->input('student_id');
+  //             $client_id = Auth::user()->client_id;
+  //             $created_by = Auth::user()->id;
+  //             $assigned_students = [];
+  //             $already_assigned = [];
+  //             $errors = [];
+
+  //             foreach ($student_ids as $student_id) {
+  //                 $existing_assignment = DB::table('adm_tran_assign_exam_student')
+  //                     ->where('examination_id', $examination_id)
+  //                     ->where('student_id', $student_id)
+  //                     ->where('client_id', $client_id)
+  //                     ->first();
+
+  //                 if ($existing_assignment) {
+  //                     $student = DB::table('users')->where('id', $student_id)->first();
+  //                     $already_assigned[] = $student->full_name ?? 'Student ID: ' . $student_id;
+  //                     continue;
+  //                 }
+
+  //                 $assign_exam_student_id = DB::table('adm_tran_assign_exam_student')->insertGetId([
+  //                     'examination_id' => $examination_id,
+  //                     'student_id' => $student_id,
+  //                     'client_id' => $client_id,
+  //                     'created_by' => $created_by,
+  //                     'created_at' => now(),
+  //                     'attendence_status' => 'i', 
+  //                     'attendence_status_in_centre' => 'i', 
+  //                     'is_result_publish' => 'n',
+  //                     'is_live_streaming_required' => 'y', 
+  //                     'is_photo_verification_required' => 'y', 
+  //                     'is_paused' => 'n', 
+  //                     'is_sent_mail' => 'n', 
+  //                     'is_excalate' => 'n', 
+  //                     'is_answer_sheet_upload' => 'n',
+  //                     'is_process_image_to_pdf' => 'n', 
+  //                     'is_apply_for_reupload_answersheet' => 'n', 
+  //                     'is_upload_one_pdf' => 'n' 
+  //                 ]);
+
+  //                 $assigned_teachers = DB::table('adm_tran_assign_exam_teacher')
+  //                     ->where('examination_id', $examination_id)
+  //                     ->where('client_id', $client_id)
+  //                     ->get();
+
+  //                 if ($assigned_teachers->count() == 1) {
+  //                     $teacher = $assigned_teachers->first();
+                      
+  //                     DB::table('adm_tran_assign_exam_teacher_student')->insert([
+  //                         'examination_id' => $examination_id,
+  //                         'assign_exam_teacher__id' => $teacher->assign_exam_teacher_id,
+  //                         'assign_exam_student_id' => $assign_exam_student_id,
+  //                         'paper_checking_status' => 'n', // default value
+  //                         'client_id' => $client_id,
+  //                         'created_by' => $created_by,
+  //                         'created_at' => now()
+  //                     ]);
+  //                 }
+
+  //                 $assigned_students[] = $student_id;
+  //             }
+
+  //             if (!empty($assigned_students)) {
+  //                 return \Response::json(['status' => 'true', 'redirect' => true, 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Students')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Students'])]);
+  //             } else {
+  //                 return response()->json([
+  //                     'error' => !empty($already_assigned) ? 
+  //                         'All selected students are already assigned to this exam.' : 
+  //                         'No students were assigned.'
+  //                 ]);
+  //             }
+
+  //         } catch (\Exception $e) {
+  //             return response()->json([
+  //                 'error' => 'Something went wrong: ' . $e->getMessage()
+  //             ]);
+  //         }
+  //     }
+      
+  //     else {
+  //         $examination_info = ExaminationModel::getInfo($examination_id);
+        
+  //         $students = DB::table('users as u')
+  //             ->select(
+  //                 'u.id',
+  //                 'u.full_name',
+  //                 'u.identification_number',
+  //                 'u.email'
+  //             )
+  //             ->leftJoin('adm_tran_assign_exam_student as aes', function($join) use ($examination_id) {
+  //                 $join->on('u.id', '=', 'aes.student_id')
+  //                     ->where('aes.examination_id', '=', $examination_id);
+  //             })
+  //             ->where('u.client_id', Auth::user()->client_id)
+  //             ->where('u.user_type', 's')
+  //             ->whereNull('aes.assign_exam_student_id')
+  //             ->get();
+          
+  //         // Format students for dropdown
+  //         $student_options = [];
+  //         foreach ($students as $student) {
+  //             $student_options[] = [
+  //                 'value' => $student->id,
+  //                 'text' => ($student->identification_number ?? 'N/A') . '/' . $student->full_name . '/' . $student->email
+  //             ];
+  //         }
+          
+  //         $formHtml = view(view_admin.'.exam_setup.assign_not_listed_student', [
+  //             'examination_id' => $examination_id,
+  //             'examination_info' => $examination_info,
+  //             'students' => $student_options
+  //         ])->render();
+          
+  //         return \Response::json([
+  //             'html' => $formHtml, 
+  //             'action' => route('exam_setup.assign_not_list_students', $examination_id)
+  //         ]);
+  //     }
+  // }
+
+
+
 
 
 
@@ -2700,6 +3151,30 @@ class ExamSetupController extends Controller
           {
               $questions =  $questions->where('ps.section_id_3',$request->input('section_id3'));
           } 
+      }
+      else
+      {
+        $questions = $questions->Join('adm_tran_program_student as ps',function($join)
+
+          {
+            $join->on('aes.student_id','ps.user_id')
+            ->where('ps.is_active','y');
+          });
+      }
+
+      if($request->input('term_id'))
+      {
+        $questions = $questions->where('ps.term_id',$request->input('term_id'));
+      }
+
+      if($request->input('program_id'))
+      {
+        $questions = $questions->where('ps.program_id',$request->input('program_id'));
+      }
+      
+      if($request->input('university_program_id'))
+      {
+        $questions = $questions->where('ps.university_program_id',$request->input('university_program_id'));
       }
       
 
@@ -2777,6 +3252,10 @@ class ExamSetupController extends Controller
 
   	if($request->ajax()) {
 
+
+      if($request->input('course_id'))
+      {
+
       $questions = new ExaminationModel;
 
       $questions = $questions->leftJoin('adm_mst_examination_configuration_details as ecd','ecd.examination_configuration_id','adm_tran_examination.exam_configuration_id');
@@ -2849,6 +3328,67 @@ class ExamSetupController extends Controller
 
       $programs = $questions->selectRaw("u.id as user_id,concat(u.fname,' ',if(u.mname,u.mname,' '),' ',u.lname) as name,u.email,u.mobile")->get();
 
+
+      }
+      else
+      {
+        $questions = DB::table('adm_tran_program_student as tps');        
+        
+        $questions = $questions->join('users as u','u.id','tps.user_id');
+        $questions = $questions->leftJoin('adm_tran_assign_exam_student as aes',function($join) use($examination_id){
+          $join->on('aes.student_id','u.id')
+          ->where('aes.examination_id',$examination_id);
+        });
+       
+
+        $questions = $questions->where('u.client_id',Auth::User()->client_id);
+
+        if($request->input('term_id'))
+        {
+          $questions = $questions->where('tps.term_id',$request->input('term_id'));
+        }
+
+        if($request->input('program_id'))
+        {
+          $questions = $questions->where('tps.program_id',$request->input('program_id'));
+        }
+        
+        if($request->input('university_program_id'))
+        {
+          $questions = $questions->where('tps.university_program_id',$request->input('university_program_id'));
+        }
+
+        
+        if($request->input('section_id'))
+        {
+          $questions = $questions->where('tps.section_id',$request->input('section_id'));
+        }
+
+
+
+            if($request->input('section_id2'))
+            {
+                $questions =  $questions->where('tps.section_id_2',$request->input('section_id2'));
+            }
+            if($request->input('section_id3'))
+            {
+                $questions =  $questions->where('tps.section_id_3',$request->input('section_id3'));
+            }
+
+
+
+
+        $questions = $questions->whereNull('aes.student_id');
+        $questions = $questions->groupBy('u.id');
+
+
+
+        $questions = $questions->where('u.user_type','s');
+
+
+
+        $programs = $questions->selectRaw("u.id as user_id,concat(u.fname,' ',if(u.mname,u.mname,' '),' ',u.lname) as name,u.email,u.mobile")->get();
+      }
 
       
 
@@ -3238,7 +3778,15 @@ class ExamSetupController extends Controller
 
       //$questions = $questions->select('users.id','users.fname','users.lname','users.email');
 
+      if($request->input('account_id'))
+      {
+        $questions = $questions->where('users.academic_struct_id',$request->input('account_id'));
+      }
 
+      if($request->input('role_id'))
+      {
+        $questions = $questions->where('users.role',$request->input('role_id'));
+      }
 
       $programs = $questions->selectRaw("users.id as user_id,concat(users.fname,' ',if(users.mname,users.mname,' '),' ',users.lname) as name,users.email")->get();
 

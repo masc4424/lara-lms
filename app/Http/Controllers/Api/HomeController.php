@@ -165,6 +165,7 @@ class HomeController extends BaseController
       $isForToday = $request->has('isForToday') ? $request->get('isForToday') : 'yes';
 			$result = RoutineModel::getClassDetails(Auth::user()->id, Auth::user()->user_type_mobile, $termId, $semesterId, $programId, $page, $limit, $keyword, $isComplete, $isForToday);
       $this->data['today_total_class'] = $result['total_record'];
+      $enable_gps = checkMailConfiguration('enable_gps_for_attendance',Auth::user()->client_id);
       if($result['total_record']==0)
       {
         $result = RoutineModel::getClassDetails(Auth::user()->id, Auth::user()->user_type_mobile, $termId, $semesterId, $programId, $page, 3, $keyword, 'no', 'no');
@@ -188,9 +189,9 @@ class HomeController extends BaseController
 					"sectionName" => $class->sectionName,
 					"duration" => (string)$class->duration,
 					"location" => $class->location,
-          "latitude" => $class->latitude,
-          "longitude" => $class->longitude,
-          "distance" => $class->distance,
+          "latitude" => ($enable_gps=='y') ? $class->latitude : "",
+          "longitude" => ($enable_gps=='y') ? $class->longitude : "",
+          "distance" => ($enable_gps=='y') ? $class->distance : "",
           "lesson_plan_id" => $class->lesson_plan_id,
           "lesson_plan_title" => $class->lesson_plan_title,
           "lesson_plan_status" => $class->lesson_plan_status,
