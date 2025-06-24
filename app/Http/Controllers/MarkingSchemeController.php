@@ -331,8 +331,8 @@ class MarkingSchemeController extends Controller
       $this->data['title'] = __('adminstaticword.Settings');
       $this->data['custom_js'] = 'course_marking_rubric.js';
       $this->data['tran_gc_marking_scheme_id'] = $tran_gc_marking_scheme_id;
-      $this->data['tab_content'] = view(view_teacher.'.course.tabs.form_rubric', $this->data)->render();
-      return view(view_teacher.'.course.form', $this->data);
+      // $this->data['tab_content'] = view(view_teacher.'.course.tabs.form_rubric', $this->data)->render();
+      return view(view_teacher.'.marking-scheme.create_rubric', $this->data);
     }
   }
 
