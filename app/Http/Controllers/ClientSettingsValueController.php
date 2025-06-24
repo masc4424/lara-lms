@@ -62,6 +62,7 @@ class ClientSettingsValueController extends Controller
           'lesson_plan_assesment_quiz_assign_student_manually' => isset($request->lesson_plan_assesment_quiz_assign_student_manually) ? 'y' : 'n',
           'is_slot_specific_schedule' => isset($request->is_slot_specific_schedule) ? 'y' : 'n',
           'enable_gps_for_attendance' => isset($request->enable_gps_for_attendance) ? 'y' : 'n',
+          'exam_screen_name' => $request->exam_screen_name,
           'client_id'=>Auth::User()->client_id,
           'is_active'=>'y',
           'created_by'=>Auth::User()->id          

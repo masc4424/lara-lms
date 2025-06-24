@@ -198,6 +198,21 @@
                 </div>
               </div>
             </div>
+
+            <div class="col-md-6 col-xs-12">
+              <h6>Exam Screen Type</h6>
+              <hr class="mt-0">
+              <div class="demo-inline-spacing mt-1">
+                <div class="list-group">
+                  <select id="exam_screen_name" name="exam_screen_name" class="form-select select2" data-allow-clear="true" data-placeholder="Select Exam Screen Name" >
+                    <option value="">Select Exam Screen Name</option>
+                    <option value="soe" {{(isset($settings->exam_screen_name) && ($settings->exam_screen_name=='soe')) ? 'selected="selected"' : ''}}> Simple Online Exam</option>
+                    <option value="soa" {{(isset($settings->exam_screen_name) && ($settings->exam_screen_name=='soa')) ? 'selected="selected"' : ''}}> Simple Online Assessment</option>
+                    <option value="vels_exam" {{(isset($settings->exam_screen_name) && ($settings->exam_screen_name=='vels_exam')) ? 'selected="selected"' : ''}}> VELS Exam</option>
+                  </select>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
