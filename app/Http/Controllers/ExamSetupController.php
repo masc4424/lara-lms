@@ -5817,9 +5817,11 @@ class ExamSetupController extends Controller
           {
             $questions = $questions->where('tqt.question_difficulty_id',$request->input('question_difficulty_id'));
           }
-          if($request->input('course_id'))
+          if($request->input('course_id') && $request->input('term_id'))
           {
-            $questions = $questions->where('tqt.courses_id',$request->input('course_id'));
+            $course_id = DB::table('courses')->where('term_id',$request->input('term_id'))
+              ->where('mst_courses_id',$request->input('course_id'))->first()->id;
+            $questions = $questions->where('tqt.courses_id',$course_id);
           }
           if($request->input('examination_name_id'))
           {
