@@ -815,7 +815,7 @@ class ExamSetupController extends Controller
         'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
         'examination_name_id' => 'required',
-        'question_type' => 'required',
+        // 'question_type' => 'required',
         'answer_sheet' => 'required',
       ]);
       if($request->has('publish_date') && $request->has('end_date'))
@@ -930,7 +930,7 @@ class ExamSetupController extends Controller
           'attachment_allow_for_subjective_exam' => !empty($request->input('attachment_allow_for_subjective_exam')) ? 'y' : 'n',
           'is_live_streaming_required' => $request->input('is_live_streaming_required', 'y'),
           'is_photo_verification_required' => $request->input('is_photo_verification_required', 'y'),
-          'question_type' => $request->input('question_type', 'at'),
+          // 'question_type' => $request->input('question_type', 'at'),
           'answer_sheet' => $request->input('answer_sheet', 'onf'),
 
     		];
@@ -1146,7 +1146,7 @@ class ExamSetupController extends Controller
         'question_navigation' => 'required',
         'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
-        'question_type' => 'required',
+        // 'question_type' => 'required',
         'answer_sheet' => 'required',
       ]);
 
@@ -1237,7 +1237,7 @@ class ExamSetupController extends Controller
           'is_graded_exam' => $request->input('is_graded_exam') === 'y' ? 'y' : 'n',
           'is_live_streaming_required' => $request->input('is_live_streaming_required') === 'y' ? 'y' : 'n',
           'is_photo_verification_required' => $request->input('is_photo_verification_required') === 'y' ? 'y' : 'n',
-          'question_type' => $request->input('question_type', 'at'),
+          // 'question_type' => $request->input('question_type', 'at'),
           'answer_sheet' => $request->input('answer_sheet', 'onf'),
         ];
 
