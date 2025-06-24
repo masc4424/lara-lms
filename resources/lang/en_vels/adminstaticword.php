@@ -1644,5 +1644,7 @@ return [
     'ReviewSave' => 'Review Save',
     'Performance' => 'Performance',
     'Marks' => 'Marks',
+    'Indicator' => 'Indicator',
+    'custom_marks' => 'Custom Marks',
 
 ];

@@ -329,7 +329,7 @@ class MarkingSchemeController extends Controller
       // $cor = Course::find($id);
       // $this->data['row'] = $cor;
       $this->data['title'] = __('adminstaticword.Settings');
-      $this->data['custom_js'] = 'course_marking_rubric.js';
+      $this->data['custom_js'] = 'create_rubric.js';
       $this->data['active_tab'] = 1;
       $this->data['tran_gc_marking_scheme_id'] = $tran_gc_marking_scheme_id;
       $markingScheme = DB::table('adm_tran_gc_marking_scheme')->where('tran_gc_marking_scheme_id', $this->data['tran_gc_marking_scheme_id'])->first();
@@ -339,11 +339,11 @@ class MarkingSchemeController extends Controller
       return view(theme_admin . '.marking-scheme.create_rubric', $this->data);
     }
   }
-  public function rubric_performance_indicators(Request $request, $id, $tran_gc_marking_scheme_id=null)
+  public function rubric_performance_indicators(Request $request, $tran_gc_marking_scheme_id=null)
   {
     if($request->isMethod('post')) {
       $request->validate([
-        'course_id' => 'required',
+        // 'course_id' => 'required',
         'tran_gc_marking_scheme_id' => 'required',
         'criterion_name' => 'required',
         'criterion_point' => 'required',
@@ -354,7 +354,7 @@ class MarkingSchemeController extends Controller
         $data = [];
         foreach ($request->criterion_name as $key => $name) {
           $data[] = [
-            'course_id' => $request->course_id,
+            // 'course_id' => $request->course_id,
             'tran_gc_marking_scheme_id' => $request->tran_gc_marking_scheme_id,
             'name' => $name,
             'points' => $request->criterion_point[$key],
@@ -382,11 +382,11 @@ class MarkingSchemeController extends Controller
     }
     else
     {
-      $this->data['id'] = $id;
-      $cor = Course::find($id);
-      $this->data['row'] = $cor;
+      // $this->data['id'] = $id;
+      // $cor = Course::find($id);
+      // $this->data['row'] = $cor;
       $this->data['title'] = __('adminstaticword.Settings');
-      $this->data['custom_js'] = 'course_marking_rubric.js';
+      // $this->data['custom_js'] = 'create_rubric.js';
       $this->data['active_tab'] = 2;
       $this->data['tran_gc_marking_scheme_id'] = $tran_gc_marking_scheme_id;
       $markingScheme = DB::table('adm_tran_gc_marking_scheme')->where('tran_gc_marking_scheme_id', $this->data['tran_gc_marking_scheme_id'])->first();
@@ -395,6 +395,130 @@ class MarkingSchemeController extends Controller
       // $this->data['tab_content'] = view(view_teacher.'.course.tabs.form_rubric', $this->data)->render();
       return view(theme_admin.'.marking-scheme.rubric_performance_indicators', $this->data);
     }
+  }
+
+  public function rubric_score_mapping(Request $request, $tran_gc_marking_scheme_id=null)
+  {
+    if($request->isMethod('post')) {
+      $request->validate([
+        // 'course_id' => 'required',
+        'tran_gc_marking_scheme_id' => 'required',
+        'criterion_name' => 'required',
+        'criterion_point' => 'required',
+        'criterion_description' => 'required',
+      ]);
+
+      try {           
+        $data = [];
+        foreach ($request->criterion_name as $key => $name) {
+          $data[] = [
+            // 'course_id' => $request->course_id,
+            'tran_gc_marking_scheme_id' => $request->tran_gc_marking_scheme_id,
+            'name' => $name,
+            'points' => $request->criterion_point[$key],
+            'description' => $request->criterion_description[$key],
+            'client_id' => Auth::user()->client_id,
+            'created_by' => Auth::user()->id,
+          ];
+        }
+
+        // dd($data);
+        DB::table('adm_tran_rubric')->insert($data);
+
+        return response()->json([
+          'success' => true,
+          'message' => 'Rubric saved successfully',
+          'redirect_url' => route('teacher.course.evaluation_marking', $request->course_id)
+        ]);
+
+      } catch (\Exception $e) {
+          return response()->json([
+            'status' => 'error',
+            'message' => 'Error saving rubric criteria: ' . $e->getMessage()
+          ], 500);
+      }
+    }
+    else
+    {
+      // $this->data['id'] = $id;
+      // $cor = Course::find($id);
+      // $this->data['row'] = $cor;
+      $this->data['title'] = __('adminstaticword.Settings');
+      $this->data['custom_js'] = 'create_rubric.js';
+      $this->data['active_tab'] = 3;
+      $this->data['tran_gc_marking_scheme_id'] = $tran_gc_marking_scheme_id;
+      $markingScheme = DB::table('adm_tran_gc_marking_scheme')->where('tran_gc_marking_scheme_id', $this->data['tran_gc_marking_scheme_id'])->first();
+      $this->data['marking_scheme'] = $markingScheme;
+
+      // $this->data['tab_content'] = view(view_teacher.'.course.tabs.form_rubric', $this->data)->render();
+      return view(theme_admin.'.marking-scheme.rubric_score_mapping', $this->data);
+    }
+  }
+
+  public function rubric_review_save(Request $request, $tran_gc_marking_scheme_id=null)
+  {
+    if($request->isMethod('post')) {
+      $request->validate([
+        // 'course_id' => 'required',
+        'tran_gc_marking_scheme_id' => 'required',
+        'criterion_name' => 'required',
+        'criterion_point' => 'required',
+        'criterion_description' => 'required',
+      ]);
+
+      try {           
+        $data = [];
+        foreach ($request->criterion_name as $key => $name) {
+          $data[] = [
+            // 'course_id' => $request->course_id,
+            'tran_gc_marking_scheme_id' => $request->tran_gc_marking_scheme_id,
+            'name' => $name,
+            'points' => $request->criterion_point[$key],
+            'description' => $request->criterion_description[$key],
+            'client_id' => Auth::user()->client_id,
+            'created_by' => Auth::user()->id,
+          ];
+        }
+
+        // dd($data);
+        DB::table('adm_tran_rubric')->insert($data);
+
+        return response()->json([
+          'success' => true,
+          'message' => 'Rubric saved successfully',
+          'redirect_url' => route('teacher.course.evaluation_marking', $request->course_id)
+        ]);
+
+      } catch (\Exception $e) {
+          return response()->json([
+            'status' => 'error',
+            'message' => 'Error saving rubric criteria: ' . $e->getMessage()
+          ], 500);
+      }
+    }
+    else
+    {
+      // $this->data['id'] = $id;
+      // $cor = Course::find($id);
+      // $this->data['row'] = $cor;
+      $this->data['title'] = __('adminstaticword.Settings');
+      $this->data['custom_js'] = 'create_rubric.js';
+      $this->data['active_tab'] = 4;
+      $this->data['tran_gc_marking_scheme_id'] = $tran_gc_marking_scheme_id;
+      $markingScheme = DB::table('adm_tran_gc_marking_scheme')->where('tran_gc_marking_scheme_id', $this->data['tran_gc_marking_scheme_id'])->first();
+      $this->data['marking_scheme'] = $markingScheme;
+
+      // $this->data['tab_content'] = view(view_teacher.'.course.tabs.form_rubric', $this->data)->render();
+      return view(theme_admin.'.marking-scheme.rubric_review_save', $this->data);
+    }
+  }
+    public function addIndicatorRow()
+  {
+    return response()->view(theme_admin.'.marking-scheme.add_indicator_row');
+  }
+   public function addPerformanceRow()
+  {
+    return response()->view(theme_admin.'.marking-scheme.add_criteria_row');
   }
 
   public function remove_course(Request $request, $mch_id)

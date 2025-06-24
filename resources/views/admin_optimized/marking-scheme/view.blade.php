@@ -4,7 +4,7 @@
   <a href="javascript:void(0);" class="text-black">Results</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">{{__('adminstaticword.MarkingScheme')}}</a>
+  <a href="{{ route('grading-certificate.marking-scheme') }}" class="text-black">{{__('adminstaticword.MarkingScheme')}}</a>
 </li>
 @endsection
 @section('title', __('adminstaticword.view'))

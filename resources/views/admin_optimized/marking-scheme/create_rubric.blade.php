@@ -4,10 +4,10 @@
   <a href="javascript:void(0);" class="text-black">Results</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">{{__('adminstaticword.MarkingScheme')}}</a>
+  <a href="{{ route('grading-certificate.marking-scheme') }}" class="text-black">{{__('adminstaticword.MarkingScheme')}}</a>
 </li>
 @endsection
-@section('title', __('adminstaticword.view'))
+@section('title', __('adminstaticword.custom_marks'))
 @section('stylesheets')
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables.bootstrap5.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.min.css")}}' />
@@ -84,7 +84,7 @@
   <form class="col">
     <div class="card flex-fill p-4 shadow-none">
       <div class="form-group mb-3">
-        <label for="total_marks">Total Marks</label>
+        <label for="total_marks"><small>Total Marks</small></label>
         <input type="number" class="form-control" id="total_marks" name="total_marks">
         <small class="text-muted">Sum of Performance maximum marks can not be greater than total marks <span class="text-danger">*</span></small>
       </div>
@@ -99,17 +99,17 @@
                 </a>
               </p>
             </div>
-            <div class="col-md-6">
-              <label>{{ __('adminstaticword.Performance') }} {{ __('adminstaticword.Title') }}</label>
+            <div class="col-md-6 mb-2">
+              <label><small>{{ __('adminstaticword.Performance') }} {{ __('adminstaticword.Title') }}</small></label>
               <input type="text" class="form-control" value="" />
             </div>
-            <div class="col-md-6">
-              <label>{{ __('adminstaticword.Performance') }} {{ __('adminstaticword.Marks') }}</label>
+            <div class="col-md-6 mb-2">
+              <label><small>{{ __('adminstaticword.Performance') }} {{ __('adminstaticword.Marks') }}</small></label>
               <input type="number" class="form-control" value="" />
             </div>
           </div>
           <div class="col-md-12 mb-2">
-            <label>{{ __('adminstaticword.Description') }}</label>
+            <label><small>{{ __('adminstaticword.Description') }}</small></label>
             <textarea class="form-control" rows="3"></textarea>
           </div>
         </div>
@@ -118,10 +118,10 @@
       <button type="button" class="btn btn-label-primary btn-sm w-px-100" id="add-performance-row"><i class="ti ti-plus"></i> Add</button>
 
       <div class="d-flex justify-content-between gap-3 mt-3">
-        <a href="" type="reset" class="btn btn-label-primary text-left reset" data-url="">
+        <button type="reset" class="btn btn-label-primary text-left reset" data-url="">
           <i class="fa fa-long-arrow-left" aria-hidden="true"></i> {{ __('adminstaticword.Previous') }}
-        </a>
-        <a href="" type="submit" class="btn btn-md btn-primary btn-question-action" name="submit" value="submit">
+        </button>
+        <a href="{{ route('marking_scheme.performance_indicators', ['tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id]) }}" type="submit" class="btn btn-md btn-primary btn-question-action" name="submit" value="submit">
           {{ __('adminstaticword.Next') }}  <i class="fa fa-long-arrow-right" aria-hidden="true"></i>
         </a>
       </div>
@@ -137,6 +137,8 @@
   <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
 @endsection
 @section('scripts')
-
-<script src='{{asset(theme."assets/page/marking-scheme-apply-course.js?v=".RELEASE_VERSION)}}'></script>
+<script>
+  var performanceRow = "{{ route('marking_scheme.add_performance_row') }}";
+</script>
+<script src='{{asset(theme."assets/page/create_rubric.js")}}'></script>
 @endsection

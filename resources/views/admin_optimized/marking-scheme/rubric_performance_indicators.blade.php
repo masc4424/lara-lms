@@ -1,0 +1,134 @@
+@extends(theme_admin.'/layouts.master')
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);" class="text-black">Results</a>
+</li>
+<li class="breadcrumb-item">
+  <a href="{{ route('grading-certificate.marking-scheme') }}" class="text-black">{{__('adminstaticword.MarkingScheme')}}</a>
+</li>
+@endsection
+@section('title', __('adminstaticword.view'))
+@section('stylesheets')
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-select-bs5/select.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.min.css")}}' />
+@endsection
+@section('body')
+@if(Session::has('success'))
+<div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
+  <span class="alert-icon alert-icon-lg text-success me-2">
+    <i class="ti ti-check ti-sm"></i>
+  </span>
+  <div class="d-flex flex-column ps-1">
+    <h5 class="alert-heading mb-2">{{Session::get('success')}}</h5>
+    @if(Session::has('success_details'))
+    <p class="mb-0 text-black-50">
+      {{Session::get('success_details')}}
+    </p>
+    @php Session::forget('success_details'); @endphp
+    @endif
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+</div>
+@php Session::forget('success'); @endphp
+
+@elseif(Session::has('error'))
+<div class="alert alert-danger alert-dismissible d-flex align-items-baseline" role="alert">
+  <span class="alert-icon alert-icon-lg text-danger me-2">
+    <i class="ti ti-check ti-sm"></i>
+  </span>
+  <div class="d-flex flex-column ps-1">
+    <h5 class="alert-heading mb-2">{{Session::get('error')}}</h5>
+    @if(Session::has('success_details'))
+    <p class="mb-0 text-black-50">
+      {{Session::get('success_details')}}
+    </p>
+    @php Session::forget('success_details'); @endphp
+    @endif
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+</div>
+@php Session::forget('error'); @endphp
+
+
+@endif
+@if ($errors->any())
+<div class="alert alert-danger">
+    <strong>Whoops!</strong> There were some problems with your input.<br><br>
+    <ul>
+        @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
+        @endforeach
+    </ul>
+</div>
+@endif
+<div class="bg-white rounded p-3 d-flex flex-wrap gap-4 align-items-center mb-4">
+  
+  <div>
+    <span class="text-muted fw-normal">Rubric For</span> 
+    <span class="fw-semibold text-dark">{{ $marking_scheme->custom_name }}</span>
+  </div>
+  <div>
+    <span class="text-muted fw-normal">Weightage</span> 
+    <span class="fw-semibold text-dark">{{ $marking_scheme->weightage ?? 0 }}%</span>
+  </div>
+</div>
+
+<div class="d-flex flex-md-row flex-column gap-1">
+  @include('admin_optimized.marking-scheme.sidebar')
+  <form class="col">
+    <div class="card flex-fill p-4 shadow-none">
+      <div id="indicator-container">
+        <div class="border rounded indicator-block mb-3 p-3">
+          <div class="row">
+            <div class="col-md-12">
+              <p class="text-end mb-0">
+                <a href="javascript:void(0)" class="btn-icon btn-label-primary rounded-pill w-auto h-auto remove-row">
+                  <i class="ti ti-x m-1"></i>
+                </a>
+              </p>
+            </div>
+            <div class="col-md-12 mb-2">
+              <label><small>{{ __('adminstaticword.Indicator') }} {{ __('adminstaticword.Name') }}</small></label>
+              <input type="text" class="form-control" name="indicator_title[]" />
+            </div>
+            <div class="col-md-12 mb-2">
+              <label><small>{{ __('adminstaticword.Description') }}</small></label>
+              <textarea class="form-control" rows="3" name="indicator_description[]"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-sm btn-label-primary w-px-100" id="add-indicator-btn"><i class="ti ti-plus"></i> Add</button>
+
+      <div class="d-flex justify-content-between gap-3 mt-3">
+        <a href="{{route('marking_scheme.create_rubric', ['tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id])}}" class="btn btn-label-primary text-left reset">
+          <i class="fa fa-long-arrow-left" aria-hidden="true"></i> {{ __('adminstaticword.Previous') }}
+        </a>
+        <a href="{{ route('marking_scheme.score_mapping', ['tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id]) }}" type="submit" class="btn btn-md btn-primary btn-question-action" name="submit" value="submit">
+          {{ __('adminstaticword.Next') }}  <i class="fa fa-long-arrow-right" aria-hidden="true"></i>
+        </a>
+      </div>
+    </div>
+  </form>
+</div>
+@endsection
+@section('scriptsLib')
+  <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables-bootstrap5.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
+@endsection
+@section('scripts')
+<script>
+  var indicatorRow = "{{ route('marking_scheme.add_indicator_row') }}";
+</script>
+<script src='{{asset(theme."assets/page/create_rubric.js")}}'></script>
+@endsection
