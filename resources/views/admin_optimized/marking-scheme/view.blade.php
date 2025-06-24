@@ -131,7 +131,7 @@
                   </div>
                   
                   <button class="btn btn-sm btn-label-success mx-2">{{$val['weightage']}}%</button>
-                    <a href="" data-title="Add Rubric" class="me-2">
+                    <a href="{{ route('marking_scheme.create_rubric', ['tran_gc_marking_scheme_id' => $val['tran_gc_marking_scheme_id']]) }}" data-title="Add Rubric" class="me-2">
                         <span class="badge badge-center rounded-pill bg-primary bg-glow"><i class="ti ti-plus"></i></span>
                     </a>
                   <a class="side_modal_open" data-action="{{route("grading-certificate.marking-scheme.scheme-details-info", $val['tran_gc_marking_scheme_id'])}}?nevigate_type={{$val['nevigate_type']}}">

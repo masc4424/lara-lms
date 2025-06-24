@@ -1182,6 +1182,12 @@ return [
     'Actual' => 'Actual',
     'SemesterType' => 'Term Type',
     'Elective' => 'Elective',
+    'EvaluationCriteria' => 'Evaluation Criteria',
+    'PerformanceIndicators' => 'Performance Indicators',
+    'ScoreMapping' => 'Score Mapping',
+    'ReviewSave' => 'Review Save',
+    'Performance' => 'Performance',
+    'Marks' => 'Marks',
 
 
 ];

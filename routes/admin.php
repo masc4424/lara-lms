@@ -2137,7 +2137,7 @@ Route::middleware(['ip_block'])->group(function () {
 
                     Route::any('/scheme-details-info/{id?}', 'MarkingSchemeController@schemeDetailsInfo')->name('grading-certificate.marking-scheme.scheme-details-info');
                     Route::any('/view/{id?}', 'MarkingSchemeController@view')->name('grading-certificate.marking-scheme.view');
-                    Route::any('/create_rubric/{id?}', 'MarkingSchemeController@create_rubric')->name('course.create_rubric');
+                    Route::any('/create_rubric/{tran_gc_marking_scheme_id?}', 'MarkingSchemeController@create_rubric')->name('marking_scheme.create_rubric');
 
                 });
 

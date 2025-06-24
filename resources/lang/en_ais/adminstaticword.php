@@ -1348,4 +1348,10 @@ return [
     'SupportPhone' => 'Support Phone',
     'AWSBucket' => 'AWS Bucket',
     'SettingsSaved' => 'Settings Saved',
+    'EvaluationCriteria' => 'Evaluation Criteria',
+    'PerformanceIndicators' => 'Performance Indicators',
+    'ScoreMapping' => 'Score Mapping',
+    'ReviewSave' => 'Review Save',
+    'Performance' => 'Performance',
+    'Marks' => 'Marks',
 ];
