@@ -246,6 +246,96 @@ class MarkingSchemeController extends Controller
       return view(theme_admin . '.marking-scheme.apply_course', $this->data);
   }
 
+  public function view(Request $request, $mch_id, $type=null)
+  {
+
+      $assignedcoursescount = MarkingSchemeCourse::where('gc_marking_scheme_header_id', $mch_id)->count();
+
+    
+      $this->data['mc_details'] = MarkingScheme::getMarschemeDetails($mch_id);
+      
+
+      //dd($this->data['marking_schemes']);
+
+      $this->data['dt_ajax_url'] = route('grading-certificate.marking-scheme.course_apply',[$mch_id,'assing']);
+      $this->data['dt_ajax_url_new'] = route('grading-certificate.marking-scheme.course_apply',[$mch_id,'new']);
+
+      $courseCount = DB::table('adm_gc_marking_scheme_course')
+      ->where('is_active', 'y') 
+        ->count();
+
+      $this->data['active'] = $courseCount ? 'assing' : 'new';
+      $this->data['assignedcoursescount'] = $assignedcoursescount;
+      $this->data['semester'] = ProgramModel::getClientProgram();
+      $this->data['lest_term_id']=$lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->count() ? Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id : -1;
+      $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+      $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
+      $this->data['programs'] = ProgramModel::getClientProgram();
+      $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
+      $this->data['mch_id'] = $mch_id;
+
+      $markingSchemeName = DB::table('adm_mst_gc_marking_scheme_header')
+      ->where('gc_marking_scheme_header_id', $mch_id)
+      ->value('name');
+      $this->data['markingSchemeName'] = $markingSchemeName;
+
+      return view(theme_admin . '.marking-scheme.view', $this->data);
+  }
+
+   public function create_rubric(Request $request, $tran_gc_marking_scheme_id=null)
+  {
+    if($request->isMethod('post')) {
+      $request->validate([
+        'course_id' => 'required',
+        'tran_gc_marking_scheme_id' => 'required',
+        'criterion_name' => 'required',
+        'criterion_point' => 'required',
+        'criterion_description' => 'required',
+      ]);
+
+      try {           
+        $data = [];
+        foreach ($request->criterion_name as $key => $name) {
+          $data[] = [
+            'course_id' => $request->course_id,
+            'tran_gc_marking_scheme_id' => $request->tran_gc_marking_scheme_id,
+            'name' => $name,
+            'points' => $request->criterion_point[$key],
+            'description' => $request->criterion_description[$key],
+            'client_id' => Auth::user()->client_id,
+            'created_by' => Auth::user()->id,
+          ];
+        }
+
+        // dd($data);
+        DB::table('adm_tran_rubric')->insert($data);
+
+        return response()->json([
+          'success' => true,
+          'message' => 'Rubric saved successfully',
+          'redirect_url' => route('teacher.course.evaluation_marking', $request->course_id)
+        ]);
+
+      } catch (\Exception $e) {
+          return response()->json([
+            'status' => 'error',
+            'message' => 'Error saving rubric criteria: ' . $e->getMessage()
+          ], 500);
+      }
+    }
+    else
+    {
+      $this->data['id'] = $id;
+      $cor = Course::find($id);
+      $this->data['row'] = $cor;
+      $this->data['title'] = __('adminstaticword.Settings');
+      $this->data['custom_js'] = 'course_marking_rubric.js';
+      $this->data['tran_gc_marking_scheme_id'] = $tran_gc_marking_scheme_id;
+      $this->data['tab_content'] = view(view_teacher.'.course.tabs.form_rubric', $this->data)->render();
+      return view(view_teacher.'.course.form', $this->data);
+    }
+  }
+
   public function remove_course(Request $request, $mch_id)
   {
     $courses = MarkingSchemeCourse::where('gc_marking_scheme_header_id', $mch_id)
