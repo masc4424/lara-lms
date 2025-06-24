@@ -56,7 +56,7 @@
 		<td colspan="2">
 
 
-			{!! $general_instruction !!}
+			{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $general_instruction) !!}
 
 		{{--	<p>1. Candidate will be given 10 Multiple Choice Question.</p>
 			<p>2. Total 120 minutes will be given for answering all the question. Once 120 minutes are over, the system will redirected to final submission.</p>

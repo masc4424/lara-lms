@@ -68,7 +68,7 @@
         $file_name = pathinfo($media_path, PATHINFO_FILENAME).'.'.$ext;
         if(in_array($ext,['jpg','png','jpeg']))
         {
-          $file_name = '<img src="'.AWS_PATH_SHOW.'/'.$row->media_path.'" class="w-100">';
+          $file_name = '<img src="' . App\Helpers\ImageHelper::file_get_path($row->media_path) . '" class="w-100">';
         }
       }
       @endphp
@@ -96,7 +96,7 @@
         if(in_array($ext,['mp4']))
         { 
           $file_name = '<video class="w-100" controls>
-            <source src="'.AWS_PATH_SHOW.'/'.$row->media_path.'" type="video/mp4">
+            <source src="' . App\Helpers\ImageHelper::file_get_path($row->media_path) . '" type="video/mp4">
             {{ __('adminstaticword.browserdoesnotsupport') }}
           </video>';
         }

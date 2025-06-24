@@ -128,7 +128,7 @@
 					<div class="form-group mb-3">
 
 						<label for="exampleInputDetails">Exam Instructions</label>
-						<textarea id="editor20" name="description" rows="2" class="form-control clear_txt editor" placeholder=" "> {!! $per_info->description !!} </textarea>
+						<textarea id="editor20" name="description" rows="2" class="form-control clear_txt editor" placeholder=" "> {!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $per_info->description ) !!} </textarea>
 					</div>
 				</div>
 

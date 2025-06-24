@@ -25,7 +25,7 @@
     <div class="col-12 mb-md-0 mb-4">
       <div class="card invoice-preview-card">
         <div class="card-body announcements-container">
-          {!!$row->description!!}
+          {!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade($row->description) !!}
         </div>
       </div>
     </div>

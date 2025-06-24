@@ -74,7 +74,7 @@
     <div class="col">
       <div class="form-group mb-3">
         <label class="form-label" for="detail">{{ __('adminstaticword.Content') }}</label>
-        <textarea rows="3" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}" id="detail" name="media_content">{{isset($row) ? $row->media_content : ''}}</textarea>
+        <textarea rows="3" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}" id="detail" name="media_content">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade(isset($row) ? $row->media_content : '') !!}</textarea>
       </div>
     </div>
   </div>

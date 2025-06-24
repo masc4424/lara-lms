@@ -84,6 +84,10 @@
               <iframe width="100%" height="480px" src="{!!$course_structure_content_session->media_content!!}"></iframe>
               @endif
             </div>
+          @elseif($course_structure_content_session->code=='page')
+            <div class="mt-4 card academy-content shadow-none border p-2">
+              {!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade($course_structure_content_session->media_content) !!}
+            </div>
           @else
             <div class="mt-4 card academy-content shadow-none border p-2">
               {!!$course_structure_content_session->media_content!!}

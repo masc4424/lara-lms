@@ -25,7 +25,7 @@
 <div class="col-md-12">
   <div class="form-group mb-3">
     <label class="form-label" for="detail">{{ __('adminstaticword.Label_name') }}</label>
-    <textarea  rows="8" class="form-control text-editor" id="editor1" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}"  name="lebel_txt">{!! $row->lebel_txt !!}</textarea>
+    <textarea  rows="8" class="form-control text-editor" id="editor1" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}"  name="lebel_txt">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $row->lebel_txt) !!}</textarea>
   </div>
 </div>
 
