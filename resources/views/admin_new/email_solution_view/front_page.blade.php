@@ -63,7 +63,22 @@ $met = App\Setting::first();
         font-family: sans-serif;
       }
     </style>
+    @if($exam_screen_nameSetting->exam_screen_name != 'vels_exam')
+    <style type="text/css">
+      .font-sans
+      {
+        font-family: sans-serif;
+      }
+      .left-bg-img {
+        background: #3a2185 url('{{ asset("images/logo/" . $gsetting->bg_banner) }}');
+        background-size: 100%;
+        background-repeat: no-repeat;
+        background-position: bottom;
+      }
 
+
+    </style>
+    @endif
   </head>
 
   <body>

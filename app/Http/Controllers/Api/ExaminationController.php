@@ -871,6 +871,7 @@ class ExaminationController extends BaseController
 			{
 				$questionGroups = ExaminationModel::get_examination_question_group($examDetails->assign_exam_student_id);
 				$questions = ExaminationModel::prepare_examination_questions($studentId,$examDetails->assign_exam_student_id);
+				//dd($questions);
 				$questionGroupLists = [];
 				foreach($questionGroups as $questionGroup)
 				{
