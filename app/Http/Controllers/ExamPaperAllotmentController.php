@@ -76,7 +76,10 @@ class ExamPaperAllotmentController extends Controller
       $current_datetime = date('Y-m-d H:i:s');
 
       $exam_schedule = ExamScheduleDetailsModel::join('adm_tran_examination_schedule AS es', 'adm_tran_examination_schedule_details.examination_schedule_id', 'es.examination_schedule_id');
-      $exam_schedule = $exam_schedule->join('courses as c','c.id','adm_tran_examination_schedule_details.courses_id');
+      $exam_schedule = $exam_schedule->join('courses as c',function($join){
+             $join->on('adm_tran_examination_schedule_details.mst_courses_id', 'c.mst_courses_id')
+             ->on('es.term_id','c.term_id');
+            });
       $exam_schedule = $exam_schedule->join('adm_mst_program as p','p.program_id','c.program_id');
       $exam_schedule = $exam_schedule->join('adm_trn_term as t','t.term_id','c.term_id');
       //$exam_schedule = $exam_schedule->leftjoin('adm_mst_degree_type as dt','dt.degree_type_id','p.degree_type_id');
@@ -240,7 +243,7 @@ class ExamPaperAllotmentController extends Controller
 
 
           $examinations = $examinations->select('adm_tran_examination.*','qpc.name as set_name')
-          ->selectRaw('aes.start_time as assigned_start_time, aes.end_at as assigned_end_time, ec.is_nat_exam_format, CASE WHEN adm_tran_examination.end_at < NOW() THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete, CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher, GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
+          ->selectRaw('aes.start_time as assigned_start_time, aes.end_at as assigned_end_time, ec.is_nat_exam_format,  CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher, GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
           ->get();
 
   
@@ -688,7 +691,10 @@ class ExamPaperAllotmentController extends Controller
     $this->data['schedule_details_id'] = $request->schedule_details_id;
 
     $this->data['schedule_details_perinfo'] = ExamScheduleDetailsModel::join('adm_tran_examination_schedule','adm_tran_examination_schedule.examination_schedule_id','adm_tran_examination_schedule_details.examination_schedule_id')
-    ->join('courses','courses.id','adm_tran_examination_schedule_details.courses_id')
+     ->join('courses',function($join){
+             $join->on('adm_tran_examination_schedule_details.mst_courses_id', 'courses.mst_courses_id')
+             ->on('adm_tran_examination_schedule.term_id','courses.term_id');
+            })
     ->join('adm_mst_examination_name','adm_mst_examination_name.examination_name_id','adm_tran_examination_schedule.examination_name_id')
     ->where('examination_schedule_details_id',$request->schedule_details_id)
     ->first();
@@ -917,7 +923,10 @@ class ExamPaperAllotmentController extends Controller
     //dd($request->examination_schedule_details_id);
 
     $this->data['schedule_details_perinfo'] = ExamScheduleDetailsModel::join('adm_tran_examination_schedule','adm_tran_examination_schedule.examination_schedule_id','adm_tran_examination_schedule_details.examination_schedule_id')
-    ->join('courses','courses.id','adm_tran_examination_schedule_details.courses_id')
+    ->join('courses',function($join){
+             $join->on('adm_tran_examination_schedule_details.mst_courses_id', 'courses.mst_courses_id')
+             ->on('adm_tran_examination_schedule.term_id','courses.term_id');
+            })
     ->join('adm_mst_examination_name','adm_mst_examination_name.examination_name_id','adm_tran_examination_schedule.examination_name_id')
     ->where('examination_schedule_details_id',$request->examination_schedule_details_id)
     ->first();
@@ -1184,7 +1193,10 @@ class ExamPaperAllotmentController extends Controller
     $this->data['exam_config_ajax_url'] = route('schedule_exam_setup.examConfiguationAjax');
 
     $this->data['schedule_details_perinfo'] = ExamScheduleDetailsModel::join('adm_tran_examination_schedule','adm_tran_examination_schedule.examination_schedule_id','adm_tran_examination_schedule_details.examination_schedule_id')
-    ->join('courses','courses.id','adm_tran_examination_schedule_details.courses_id')
+    ->join('courses',function($join){
+             $join->on('adm_tran_examination_schedule_details.mst_courses_id', 'courses.mst_courses_id')
+             ->on('adm_tran_examination_schedule.term_id','courses.term_id');
+            })
     ->join('adm_mst_examination_name','adm_mst_examination_name.examination_name_id','adm_tran_examination_schedule.examination_name_id')
     ->where('examination_schedule_details_id',$this->data['per_info']->examination_schedule_details_id)
     ->first();
@@ -1808,7 +1820,7 @@ class ExamPaperAllotmentController extends Controller
 
             $getAuthStructureByCourse = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id', 'adm_tran_examination.exam_configuration_id')
             ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', 'ec.examination_schedule_details_id')
-            ->join('courses','courses.id','esd.courses_id')
+            ->join('courses','courses.mst_courses_id','esd.mst_courses_id')
             ->where('adm_tran_examination.examination_id',$examination_id)
             ->first('courses.academic_struct_id','courses.academic_group_id');
 

@@ -42,8 +42,8 @@
     <table class="datatables-ajax table">
       <thead>
         <tr>
-          <th></th>
-          <th>{{ __('adminstaticword.BulkActionFilesUploaded') }}</th>
+         
+          
           <th>{{ __('adminstaticword.Total') }}  {{ __('adminstaticword.Rows') }}/{{ __('adminstaticword.Errors') }}/{{ __('adminstaticword.Uploaded') }}</th>
           <th>{{ __('adminstaticword.BulkActionUploadedBy') }}</th>
           <th>{{ __('adminstaticword.BulkActionFilesUploadedOn') }}</th>

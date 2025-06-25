@@ -7,55 +7,227 @@ $(function () {
 	loadDateTimePickerDisablePreviousDay();
 	initCkeditor('instruction',285);
 	getConfigurationData();
+	// Add this function to validate marks calculation
+	function validateMarksCalculation() {
+		var isValid = true;
+		var errorMessages = [];
+		
+		// Get total marks value
+		var totalMarks = parseFloat($('input[name="total_marks"]').val()) || 0;
+		var totalCalculatedMarks = 0;
+		var sectionDetails = [];
+		
+		// Check each section - handle both data-index and array-based naming
+		$('.total-number-question').each(function() {
+			var index = $(this).attr('data-index');
+			var totalQuestions = parseFloat($(this).val()) || 0;
+			
+			// Handle different naming patterns for have_same_marks
+			var haveSameMarks;
+			if (index !== undefined) {
+				// For sections with data-index attribute
+				haveSameMarks = $('input[name="have_same_marks[' + index + ']"]:checked').val();
+			} else {
+				// For dynamically generated sections, find the closest section container
+				var sectionContainer = $(this).closest('.card-body');
+				haveSameMarks = sectionContainer.find('input[name^="have_same_marks"]:checked').val();
+				
+				// Extract index from the input name if available
+				var nameAttr = $(this).attr('name');
+				if (nameAttr) {
+					var match = nameAttr.match(/\[(\d+)\]/);
+					if (match) {
+						index = match[1];
+					}
+				}
+			}
+			
+			if (haveSameMarks === 'on') {
+				var marksPerQuestion;
+				if (index !== undefined) {
+					marksPerQuestion = parseFloat($('input[name="question_marks[' + index + ']"]').val()) || 0;
+				} else {
+					// Find question_marks input in the same section
+					var sectionContainer = $(this).closest('.card-body');
+					marksPerQuestion = parseFloat(sectionContainer.find('input[name^="question_marks"]').val()) || 0;
+				}
+				
+				var calculatedMarks = totalQuestions * marksPerQuestion;
+				totalCalculatedMarks += calculatedMarks;
+				
+				var sectionName = index !== undefined ? 'Section ' + (parseInt(index) + 1) : 'Section';
+				sectionDetails.push({
+					name: sectionName,
+					questions: totalQuestions,
+					marksPerQuestion: marksPerQuestion,
+					totalMarks: calculatedMarks,
+					index: index
+				});
+			}
+		});
+		
+		// Additional validation for all sections regardless of class
+		$('input[name^="total_number_question"]').each(function() {
+			var nameAttr = $(this).attr('name');
+			var match = nameAttr.match(/\[(\d+)\]/);
+			if (match) {
+				var index = match[1];
+				var totalQuestions = parseFloat($(this).val()) || 0;
+				var haveSameMarks = $('input[name="have_same_marks[' + index + ']"]:checked').val();
+				
+				if (haveSameMarks === 'on') {
+					var marksPerQuestion = parseFloat($('input[name="question_marks[' + index + ']"]').val()) || 0;
+					var calculatedMarks = totalQuestions * marksPerQuestion;
+					
+					// Check if this section is already processed
+					var sectionName = 'Section ' + (parseInt(index) + 1);
+					var alreadyProcessed = sectionDetails.some(function(section) {
+						return section.name === sectionName;
+					});
+					
+					if (!alreadyProcessed) {
+						totalCalculatedMarks += calculatedMarks;
+						sectionDetails.push({
+							name: sectionName,
+							questions: totalQuestions,
+							marksPerQuestion: marksPerQuestion,
+							totalMarks: calculatedMarks,
+							index: index
+						});
+					}
+				}
+			}
+		});
+		
+		// Check if total calculated marks exceed the exam total marks
+		if (totalCalculatedMarks > totalMarks) {
+			isValid = false;
+			
+			// Create detailed error message
+			var detailsHtml = '<strong>Total calculated marks (' + totalCalculatedMarks + ') exceed exam total marks (' + totalMarks + ')</strong><br><br>';
+			detailsHtml += '<strong>Section breakdown:</strong><ul style="text-align: left; margin: 10px 0;">';
+			
+			sectionDetails.forEach(function(section) {
+				detailsHtml += '<li>' + section.name + ': ' + section.questions + ' questions × ' + section.marksPerQuestion + ' marks = ' + section.totalMarks + ' marks</li>';
+				
+				// Add visual indicator to all sections
+				if (section.index !== undefined) {
+					$('input[name="question_marks[' + section.index + ']"]').addClass('is-invalid');
+				}
+			});
+			
+			detailsHtml += '</ul>';
+			detailsHtml += '<strong>Total: ' + totalCalculatedMarks + ' marks (Exceeds by ' + (totalCalculatedMarks - totalMarks) + ' marks)</strong>';
+			
+			errorMessages.push(detailsHtml);
+		} else {
+			// Remove visual indicators if valid
+			sectionDetails.forEach(function(section) {
+				if (section.index !== undefined) {
+					$('input[name="question_marks[' + section.index + ']"]').removeClass('is-invalid');
+				}
+			});
+		}
+		
+		// Show error if validation fails
+		if (!isValid) {
+			Swal.fire({
+				title: 'Marks Calculation Error',
+				html: errorMessages.join('<br>'),
+				icon: 'error',
+				customClass: {
+					confirmButton: 'btn btn-primary'
+				},
+				buttonsStyling: false,
+				width: '600px'
+			}).then(function() {
+				// Re-enable the submit button after SweetAlert is closed
+				$('button[type="submit"]').prop('disabled', false);
+			});
+		}
+		
+		return isValid;
+	}
 	// validation
   $.validator.setDefaults({
     submitHandler: function(form){
-			for(var instanceName in CKEDITOR.instances) {
-				CKEDITOR.instances[ instanceName ].updateElement();
-			}
-      var data = $(form).serialize();
-      $.ajax({
-        url: $(form).attr('action'),
-        data: data,
-        type: 'POST',
-        success: function(response) {
-          $('.modal[data-id="commonModal"]').modal('hide');
-          if(response.errors) {
-            Swal.fire({
-              title: 'Warning',
-              html:  ajaxError(response.errors),
-              icon: 'warning',
-              customClass: {
-                confirmButton: 'btn btn-primary'
-              },
-              buttonsStyling: false
-            });
-          } else {
-            Swal.fire({
-              title: response.success,
-              text:  response.success_details,
-              icon: 'success',
-              customClass: {
-                confirmButton: 'btn btn-primary'
-              },
-              buttonsStyling: false
-            }).then(function (result) {
-      				if (result.value) {
-      					window.location.href=response.redirect_url;
-      				}
-      			});
-          }
-        },
-        complete: function() {
-            $(form).find('button[type="submit"]').prop('disabled',false);
-        },
-        error: function(XMLHttpRequest, textStatus, errorThrown) {
-          toastr.error("Something went wrong! Please try again");
-          $(form).find('button[type="submit"]').prop('disabled',false);
-        }
-      });
+			// Validate marks calculation before proceeding
+			if (!validateMarksCalculation()) {
+				return false; // Prevent form submission
+			}			
+
+      Swal.fire({
+			  title: 'Are you sure?',
+			  text: "After this step, you won’t be able to change the configuration. Make sure everything looks good before you continue.",
+			  icon: 'question',
+			  showCancelButton: true,
+			  confirmButtonText: 'Yes, proceed',
+			  cancelButtonText: 'Cancel',
+			  customClass: {
+			    confirmButton: 'btn btn-primary',
+			    cancelButton: 'btn btn-secondary'
+			  },
+			  buttonsStyling: false
+			}).then(function(result) {
+				if(result.isConfirmed)
+				{
+					for(var instanceName in CKEDITOR.instances) {
+						CKEDITOR.instances[ instanceName ].updateElement();
+					}
+      				var data = $(form).serialize();
+
+				      $.ajax({
+				        url: $(form).attr('action'),
+				        data: data,
+				        type: 'POST',
+				        success: function(response) {
+				          $('.modal[data-id="commonModal"]').modal('hide');
+				          if(response.errors) {
+				            Swal.fire({
+				              title: 'Warning',
+				              html:  ajaxError(response.errors),
+				              icon: 'warning',
+				              customClass: {
+				                confirmButton: 'btn btn-primary'
+				              },
+				              buttonsStyling: false
+				            });
+				          } else {
+				            Swal.fire({
+				              title: response.success,
+				              text:  response.success_details,
+				              icon: 'success',
+				              customClass: {
+				                confirmButton: 'btn btn-primary'
+				              },
+				              buttonsStyling: false
+				            }).then(function (result) {
+				      				if (result.value) {
+				      					window.location.href=response.redirect_url;
+				      				}
+				      			});
+				          }
+				        },
+				        complete: function() {
+				            $(form).find('button[type="submit"]').prop('disabled',false);
+				        },
+				        error: function(XMLHttpRequest, textStatus, errorThrown) {
+				          toastr.error("Something went wrong! Please try again");
+				          $(form).find('button[type="submit"]').prop('disabled',false);
+				        }
+				      });
+
+				}
+				else
+				{
+					$('.float-end').prop('disabled', false);					
+				}
+			});
+
+
     }
   });
+
   $('#validation-form').validate({
     rules: {
       title: {
@@ -72,7 +244,11 @@ $(function () {
       },
       course_template_header_id: {
         required: true,
-      }
+      },
+			total_marks: {
+					required: true,
+					min: 1
+			}
     },
     messages: {
       title: {
@@ -89,7 +265,11 @@ $(function () {
       },
       course_template_header_id: {
         required: "Choose one template",
-      }
+      },
+			total_marks: {
+					required: "Please enter total marks",
+					min: "Total marks must be at least 1"
+			}
     },
     errorElement: 'span',
     errorPlacement: function (error, element) {
@@ -101,14 +281,86 @@ $(function () {
     },
     unhighlight: function (element, errorClass, validClass) {
       $(element).removeClass('is-invalid');
-    }
+    },
+		submitHandler: function(form) {
+			// Validate marks calculation before proceeding
+			if (!validateMarksCalculation()) {
+					return false; // Prevent form submission
+			}
+			
+			// If validation passes, show confirmation dialog
+			Swal.fire({
+					title: 'Are you sure?',
+					text: "After this step, you won't be able to change the configuration. Make sure everything looks good before you continue.",
+					icon: 'question',
+					showCancelButton: true,
+					confirmButtonText: 'Yes, proceed',
+					cancelButtonText: 'Cancel',
+					customClass: {
+							confirmButton: 'btn btn-primary',
+							cancelButton: 'btn btn-secondary'
+					},
+					buttonsStyling: false
+			}).then(function(result) {
+					if(result.isConfirmed) {
+							// Proceed with form submission
+							for(var instanceName in CKEDITOR.instances) {
+									CKEDITOR.instances[instanceName].updateElement();
+							}
+							var data = $(form).serialize();
+
+							$.ajax({
+									url: $(form).attr('action'),
+									data: data,
+									type: 'POST',
+									success: function(response) {
+											$('.modal[data-id="commonModal"]').modal('hide');
+											if(response.errors) {
+													Swal.fire({
+															title: 'Warning',
+															html: ajaxError(response.errors),
+															icon: 'warning',
+															customClass: {
+																	confirmButton: 'btn btn-primary'
+															},
+															buttonsStyling: false
+													});
+											} else {
+													Swal.fire({
+															title: response.success,
+															text: response.success_details,
+															icon: 'success',
+															customClass: {
+																	confirmButton: 'btn btn-primary'
+															},
+															buttonsStyling: false
+													}).then(function (result) {
+															if (result.value) {
+																	window.location.href = response.redirect_url;
+															}
+													});
+											}
+									},
+									complete: function() {
+											$(form).find('button[type="submit"]').prop('disabled', false);
+									},
+									error: function(XMLHttpRequest, textStatus, errorThrown) {
+											toastr.error("Something went wrong! Please try again");
+											$(form).find('button[type="submit"]').prop('disabled', false);
+									}
+							});
+					} else {
+							$('.float-end').prop('disabled', false);
+					}
+			});
+		}
   });
 });
 
 function getConfigurationData() {
 	$.ajax({
 		url: route_exam_config,
-		method: 'GET',
+		method: 'POST',
 		data: $("#validation-form").serialize(),
 		dataType:'json',
 		success: function (result) {

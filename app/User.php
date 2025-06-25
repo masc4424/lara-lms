@@ -23,6 +23,7 @@ use Hash;
 use GuzzleHttp;
 use Laravel\Passport\Client;
 use Illuminate\Support\Facades\Log;
+use App\Helpers\ImageHelper;
 
 
 
@@ -440,10 +441,12 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     
-    public static function syncUser(array $data)
+    public static function syncUser(array $data, $lmsClientId=NULL)
     {
-      $lmsClientId = Auth::user()->client_id;
-
+      if(empty($lmsClientId)) {
+        $lmsClientId = Auth::user()->client_id;
+      }
+      
       $client = new GuzzleHttp\Client();
 
       $auth_client = Client::where('lms_client_id', $lmsClientId)
@@ -485,5 +488,142 @@ class User extends Authenticatable implements MustVerifyEmail
 
       return json_decode((string) $response->getBody(), true);
     } 
+
+    public static function compareWebcamImageWithProfileImage($base64WebCamImage)
+    {
+      $result = '0';
+      if(Auth::User())
+      {
+        $proc_compare_data = [
+          'user_id' => Auth::User()->id,
+          'source_img' => $base64WebCamImage,
+          'target_img' => NULL
+        ];
+        $insertLogId =  DB::table('proc_tran_compare')->insertGetId($proc_compare_data);
+        if(Auth::User()->user_img) {
+          if($base64WebCamImage && ImageHelper::isBase64Image($base64WebCamImage))
+          {
+            $base64ProfileImage = ImageHelper::getBase64Image(Auth::User()->user_img,'profile_img');
+            DB::table('proc_tran_compare')->where('proc_tran_compare_id',$insertLogId)->update(['target_img'=>$base64ProfileImage]);
+            if($base64ProfileImage && ImageHelper::isBase64Image($base64ProfileImage))
+            {
+              try {
+                $client = new GuzzleHttp\Client();
+                $response = $client->post('https://proctorcheck.adamastech.org/comparefaces', [
+                  'body' => json_encode(['source_image' => $base64WebCamImage, 'target_image' => $base64ProfileImage]),
+                  // Optional: Set headers if required
+                  'headers' => [
+                    'Content-Type' => 'application/json',
+                  ],
+                ]);
+                $responseJson = json_decode($response->getBody()->getContents(),true);
+                if($responseJson && $responseJson['match'] == 'true') {
+                  $result = '1';
+                }
+              } catch (\Exception $e) {
+                $result = '0';
+              }
+            }
+          } 
+        }
+        // Save
+        // $imageData = base64_decode($imageData);
+        // $fileName = 'login_' . rand() . '_' . now()->format('Ymd_His') . '.png';
+        // $folder = public_path('webcam_logins');
+        // if (!File::exists($folder)) {
+        //     File::makeDirectory($folder, 0755, true);
+        // }
+        // File::put($folder . '/' . $fileName, $imageData);
+      }
+      return $result;
+    }
+
+    public static function compareWebcamImageWithProfileImage2($base64WebCamImage)
+    {
+        $result = '0';
+        $errorMessage = null;
+        
+        if(Auth::User())
+        {
+            $proc_compare_data = [
+                'user_id' => Auth::User()->id,
+                'source_img' => $base64WebCamImage,
+                'target_img' => NULL
+            ];
+            $insertLogId = DB::table('proc_tran_compare')->insertGetId($proc_compare_data);
+            
+            if(Auth::User()->user_img) {
+                if($base64WebCamImage && ImageHelper::isBase64Image($base64WebCamImage))
+                {
+                    $base64ProfileImage = ImageHelper::getBase64Image(Auth::User()->user_img,'profile_img');
+                    DB::table('proc_tran_compare')->where('proc_tran_compare_id',$insertLogId)->update(['target_img'=>$base64ProfileImage]);
+                    
+                    if($base64ProfileImage && ImageHelper::isBase64Image($base64ProfileImage))
+                    {
+                        try {
+                            $client = new GuzzleHttp\Client();
+                            $response = $client->post('https://proctorcheck.adamastech.org/comparefaces', [
+                                'body' => json_encode(['source_image' => $base64WebCamImage, 'target_image' => $base64ProfileImage]),
+                                'headers' => [
+                                    'Content-Type' => 'application/json',
+                                ],
+                            ]);
+                            $responseJson = json_decode($response->getBody()->getContents(),true);
+                            
+                            if($responseJson) {
+                                // Check for specific error conditions
+                                if(isset($responseJson['error'])) {
+                                    $errorLower = strtolower($responseJson['error']);
+                                    if (strpos($errorLower, 'multiple') !== false || 
+                                        strpos($errorLower, 'more than one') !== false ||
+                                        strpos($errorLower, 'several') !== false) {
+                                        $errorMessage = 'Multiple people detected in the image. Please ensure only you are visible in the camera.';
+                                    } elseif (strpos($errorLower, 'no face') !== false || 
+                                            strpos($errorLower, 'face not found') !== false) {
+                                        $errorMessage = 'No face detected in the image. Please ensure your face is clearly visible.';
+                                    } else {
+                                        $errorMessage = $responseJson['error'];
+                                    }
+                                } elseif (isset($responseJson['face_count']) && $responseJson['face_count'] > 1) {
+                                    $errorMessage = 'Multiple people detected in the image. Please ensure only you are visible in the camera.';
+                                } elseif (isset($responseJson['match']) && $responseJson['match'] == 'true') {
+                                    $result = '1';
+                                } elseif (isset($responseJson['match']) && $responseJson['match'] == 'false') {
+                                    $errorMessage = 'Your profile image does not match with your current image!';
+                                } else {
+                                    $errorMessage = 'Face comparison service returned unexpected response.';
+                                }
+                            } else {
+                                $errorMessage = 'Face comparison service returned empty response.';
+                            }
+                        } catch (\Exception $e) {
+                            $errorMessage = 'Face comparison service error: ' . $e->getMessage();
+                        }
+                    } else {
+                        $errorMessage = 'Profile image could not be processed. Please update your profile image.';
+                    }
+                } else {
+                    $errorMessage = 'Webcam image is invalid or corrupted. Please try again.';
+                }
+            } else {
+                $errorMessage = 'No profile image found. Please upload a profile image first.';
+            }
+        } else {
+            $errorMessage = 'User not authenticated.';
+        }
+        
+        return [
+            'result' => $result,
+            'error' => $errorMessage
+        ];
+    }
+
+    public function getProfileImageUrlAttribute()
+    {
+        if ($this->user_img && \App\Helpers\ImageHelper::file_exists_check('profile_img/' . $this->user_img)) {
+            return AWS_PATH_SHOW . '/profile_img/' . $this->user_img;
+        }
+        return \Avatar::create($this->short_name)->toBase64();
+    }
 
 }

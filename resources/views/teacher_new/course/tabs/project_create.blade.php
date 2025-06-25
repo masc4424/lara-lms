@@ -75,19 +75,22 @@
             <input type="text" name="title" id="title" class="form-control" placeholder="Enter here" value="">
           </div>
           <div class="col-md-6">
-            <label for="title" class="form-label">Total Marks <span class="text-danger">*</span></label>
-            <input type="text" name="title" id="title" class="form-control" placeholder="" value="">
+            <label for="total_marks" class="form-label">Total Marks <span class="text-danger">*</span></label>
+            <input type="number" name="total_marks" id="total_marks" class="form-control" placeholder="" value="">
           </div>
         </div>
         <label for="brief" class="form-label">Brief <span class="text-danger">*</span></label>
-        <textarea name="brief" id="brief" class="form-control" placeholder="Start typing here..."></textarea>
+        <textarea name="brief" rows="7" id="brief" class="form-control" placeholder="Start typing here..."></textarea>
       </div>
       <div class="col-md-6 mb-3">
-        <div class="border border-dashed p-5 rounded text-center">
-          <i class="bg-label-secondary btn fs-4 ti ti-upload"></i>
-          <p class="mb-3">Drop files here or click to upload</p>
-          <small class="text-muted">Only 1 file allowed</small>
-        </div>
+        <div class="dropzone needsclick" id="dropzone-multi">
+            <div class="dz-message needsclick text-black">Drop files here or click to upload
+              <span class="note needsclick">Only 1 file allowed</span>
+            </div>
+            <div class="fallback">
+              <input name="file" id="image" type="file"/>
+            </div>
+          </div> 
       </div>
     </div>
   </div>

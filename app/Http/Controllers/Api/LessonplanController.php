@@ -11,6 +11,7 @@ use DB;
 use Validator;
 use Hash;
 use App\StudentExaminationModel;
+use App\RoutineModel;
 use App\Models\ActivityLog;
 use App\Models\Api\LessonPlanModel;
 use App\Models\Api\RoutineLessonPlanSession;
@@ -134,6 +135,15 @@ class LessonplanController extends BaseController
 			}
 			else
 			{
+        $classDetails = RoutineModel::find($request->classId);
+        $targetDateTime = new \DateTime("$classDetails->date $classDetails->start_time");
+        // Get the current datetime
+        $currentDateTime = new \DateTime();
+        if($currentDateTime > $targetDateTime)
+        {
+          return $this->sendError('You cannot delete this Lesson Plan.Class already started.', 403);
+        }
+
 				$lessonplan = RoutineLessonPlanSession::where('teacher_lesson_plan_course_session_id', $request->lessonPlanCourseSessionId)
             ->where('routine_id', $request->classId)
             ->first();
@@ -284,6 +294,9 @@ class LessonplanController extends BaseController
       $teacherLessonPlanCourseSessionId = $routineLessonPlanSession->teacher_lesson_plan_course_session_id;
       $courseId = $routineLessonPlanSession->course_id;
       $getAllLessonPlan = LessonPlanModel::getLessonPlanReviewDetails($userType,$examinationLessonPlanId,$teacherLessonPlanCourseSessionId,$courseId);
+      if(!$getAllLessonPlan) {
+        $getAllLessonPlan = LessonPlanModel::getLessonPlanReviewDetails($userType,$examinationLessonPlanId,$teacherLessonPlanCourseSessionId,$courseId,'LEFT JOIN');
+      }
       return $this->sendResponse($getAllLessonPlan,'', 'object');
     }
   }

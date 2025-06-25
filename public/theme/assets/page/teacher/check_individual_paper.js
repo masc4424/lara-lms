@@ -9,11 +9,19 @@ $(function () {
         searchPlaceholder: "Search student here",
       },
       columns: [
-        {data: 'name', name: 'u.fname', width: '25%'},
+        {data: 'name', name: 'u.fname', width: '20%'},
         {data: 'is_active', width: '10%'},
-        {data: 'marks', width: '10%'},
+        // {data: 'marks', width: '10%'},
+        // {data: 'live_streaming', width: '10%', orderable: false, searchable: false},
+        // {data: 'photo_verification', width: '10%', orderable: false, searchable: false}, 
+        {data: 'apply_answersheet_upload', name: 'apply_answersheet_upload', width: '10%'},
         {data: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
       ],
+        rowCallback: function (row, data, index) {
+            if(data.is_excalate === "y") {
+                $(row).addClass('table-danger');
+            }
+        },
       columnDefs  : [
         {
           targets: 2,
@@ -21,12 +29,14 @@ $(function () {
             return (data) ? data : '-'
           }
         },
+       
         { 
-          targets: 3, 
-          orderable:  false,
+        targets: [2, 3], 
+        orderable:  false,
         }
       ],
-      order: []
+      order: [],
+      pageLength: 20
     };
     loadDT(dt_ajax_table, config);
     loadSelect2();
@@ -55,4 +65,229 @@ $(function () {
     };
     loadDT(dt_ajax_table, config);
   });
+
+function resetButtonState(button, isEscalated) {
+    button.prop('disabled', false);
+    if (isEscalated === 'y') {
+        button.html('De Escalate');
+    } else {
+        button.html('Escalate');
+    }
+}
+
+
+$(document).on('change', '.change_photo_verification_status', function(e) {
+    const checkbox = $(this);
+    const id = checkbox.data('id');
+    const ajaxUpdateStatusUrl = checkbox.data('action');
+    
+    // Fix: When checked = required ('y'), when unchecked = not required ('n')
+    const newStatus = checkbox.is(':checked') ? 'y' : 'n';
+    const statusText = newStatus === 'y' ? 'enable' : 'disable';
+    
+    Swal.fire({
+        title: 'Update Photo Verification Status',
+        text: `Are you sure you want to ${statusText} photo verification for this student?`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, Update',
+        cancelButtonText: 'Cancel'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            checkbox.prop('disabled', true);
+            
+            $.ajax({
+                headers: {
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                },
+                type: "post",
+                url: ajaxUpdateStatusUrl,
+                dataType: "json",
+                data: { 
+                    id: id, 
+                    status: newStatus 
+                },
+                success: function(response) {
+                    if (response.error) {
+                        Swal.fire('Error!', response.error, 'error');
+                        // Revert checkbox state
+                        checkbox.prop('checked', !checkbox.is(':checked'));
+                    } else {
+                        Swal.fire('Success!', response.success, 'success')
+                            .then(() => {
+                                $(dt_ajax_table).DataTable().ajax.reload(null, false);
+                            });
+                    }
+                },
+                error: function() {
+                    Swal.fire('Error!', 'Something went wrong! Please try again', 'error');
+                    // Revert checkbox state
+                    checkbox.prop('checked', !checkbox.is(':checked'));
+                },
+                complete: function() {
+                    checkbox.prop('disabled', false);
+                }
+            });
+        } else {
+            // User cancelled - revert checkbox state
+            checkbox.prop('checked', !checkbox.is(':checked'));
+        }
+    });
+});
+
+$(document).on('change', '.change_live_streaming_status', function(e) {
+    const checkbox = $(this);
+    const id = checkbox.data('id');
+    const ajaxUpdateStatusUrl = checkbox.data('action');
+    const newStatus = checkbox.is(':checked') ? 'y' : 'n';
+    const statusText = newStatus === 'y' ? 'enable' : 'disable';
+    
+    Swal.fire({
+        title: 'Update Live Streaming Status',
+        text: `Are you sure you want to ${statusText} live streaming for this student?`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, Update',
+        cancelButtonText: 'Cancel'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            checkbox.prop('disabled', true);
+            
+            $.ajax({
+                headers: {
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                },
+                type: "post",
+                url: ajaxUpdateStatusUrl,
+                dataType: "json",
+                data: { 
+                    id: id, 
+                    status: newStatus 
+                },
+                success: function(response) {
+                    if (response.error) {
+                        Swal.fire('Error!', response.error, 'error');
+                        checkbox.prop('checked', !checkbox.is(':checked'));
+                    } else {
+                        Swal.fire('Success!', response.success, 'success')
+                            .then(() => {
+                                $(dt_ajax_table).DataTable().ajax.reload(null, false);
+                            });
+                    }
+                },
+                error: function() {
+                    Swal.fire('Error!', 'Something went wrong! Please try again', 'error');
+                    checkbox.prop('checked', !checkbox.is(':checked'));
+                },
+                complete: function() {
+                    checkbox.prop('disabled', false);
+                }
+            });
+        } else {
+            checkbox.prop('checked', !checkbox.is(':checked'));
+        }
+    });
+});
+
+// Escalate Toggle
+$(document).on('change', '.escalate-toggle', function(e) {
+    const checkbox = $(this);
+    const studentId = checkbox.data('student-id');
+    const studentName = checkbox.data('student-name');
+    const newStatus = checkbox.is(':checked') ? 'y' : 'n';
+    
+    let title, text;
+    if (newStatus === 'y') {
+        title = 'Escalate Student';
+        text = `Escalating ${studentName} from runtime exam. Are you sure?`;
+    } else {
+        title = 'De-escalate Student';
+        text = `Are you sure you want to de-escalate ${studentName} from runtime exam?`;
+    }
+    
+    Swal.fire({
+        title: title,
+        text: text,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes',
+        cancelButtonText: 'No'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            checkbox.prop('disabled', true);
+            
+            $.ajax({
+                url: updateEscalationUrl,
+                method: 'POST',
+                data: {
+                    assign_exam_student_id: studentId,
+                    is_excalate: newStatus,
+                    _token: $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function(response) {
+                    if (response.success) {
+                        Swal.fire('Success!', response.message, 'success')
+                            .then(() => {
+                                $(dt_ajax_table).DataTable().ajax.reload(null, false);
+                            });
+                    } else {
+                        Swal.fire('Error!', response.message || 'Something went wrong!', 'error');
+                        checkbox.prop('checked', !checkbox.is(':checked'));
+                    }
+                },
+                error: function(xhr, status, error) {
+                    Swal.fire('Error!', 'Failed to update escalation status. Please try again.', 'error');
+                    checkbox.prop('checked', !checkbox.is(':checked'));
+                },
+                complete: function() {
+                    checkbox.prop('disabled', false);
+                }
+            });
+        } else {
+            checkbox.prop('checked', !checkbox.is(':checked'));
+        }
+    });
+});
+$(document).on('click', '.escalate-toggle:disabled, .change_photo_verification_status:disabled, .change_live_streaming_status:disabled', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    return false;
+});
+
+$(document).on('change', '.escalate-toggle:disabled, .change_photo_verification_status:disabled, .change_live_streaming_status:disabled', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    return false;
+});
+
+    $(document).on('click', '.change-reupload-answersheet-approve-status', function() {
+        var id = $(this).data('id'),
+            status = $(this).data('inverse-status'),
+            ajaxUpdateStatusUrl = $(this).data('action');
+        if(id && status)
+        {
+        $.ajax({
+            headers: {
+            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            type:"post",
+            url: ajaxUpdateStatusUrl,
+            dataType : "json",
+            data: {id:id,status:status},
+            success:function(response){
+            if(response.error) {
+                toastr.error(response.error);
+            } else { 
+                toastr.success(response.success);
+                loadDT(dt_ajax_table, config);
+            }
+            },
+            error: function(XMLHttpRequest, textStatus, errorThrown) {
+            toastr.error("Something went wrong! Please try again");
+            }
+        });
+        }   
+    })
 });

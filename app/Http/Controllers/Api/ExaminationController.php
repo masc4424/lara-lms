@@ -319,7 +319,8 @@ class ExaminationController extends BaseController
 				$examId = $request->examId;
 				$examStudentAssignedId = $request->has('examStudentAssignedId') ? $request->get('examStudentAssignedId') : NULL;
 				$answers = $request->has('answers') ? $request->get('answers') : NULL;
-				$examDetails = ExaminationModel::get_student_examination($studentId,$examId);
+        $examShortDetails = ExaminationModel::where('examination_id',$examId)->first();
+        $examDetails = StudentExaminationModel::get_student_examination($studentId, ['examination_id'=>$examId], $examShortDetails->exam_type)->first();
 				$current_datetime = date('Y-m-d H:i:s');
 				if(!empty($answers))
 				{
@@ -439,15 +440,40 @@ class ExaminationController extends BaseController
 		}
 		try {
 			$examId = $request->examId;
-			$examStudentAssignedId = $request->examStudentAssignedId;
 			$studentId = Auth::User()->id;
+      $examinationLessonPlanId = $request->has('examinationLessonPlanId') ? $request->get('examinationLessonPlanId') : NULL;
+      $classId = $request->has('classId') ? $request->get('classId') : NULL;
+      $examStudentAssignedId = $request->has('examStudentAssignedId') ? $request->get('examStudentAssignedId') : NULL;
+      if($classId && $examinationLessonPlanId)
+      {
+        $examStudentAssigned =  DB::table('adm_tran_assign_exam_student AS aes')
+                                  ->join('adm_mst_routine_lesson_plan_session AS rlps','rlps.routine_lesson_plan_session_id','aes.routine_lesson_plan_session_id')
+                                  ->join('adm_mst_examination_lesson_plan AS elp','elp.examination_id','aes.examination_id')
+                                  ->where('elp.examination_lesson_plan_id',$examinationLessonPlanId)
+                                  ->where('rlps.routine_id',$classId)
+                                  ->where('aes.examination_id',$examId)
+                                  ->where('aes.student_id',$studentId)
+                                  ->select('aes.*');
+        if($examStudentAssigned->exists()) {
+          $examStudentAssignedId = $examStudentAssigned->first()->assign_exam_student_id;
+        } else {
+          return $this->sendError('Invalid Input', 403);
+        }      
+      }
 			$examDetails = ExaminationModel::get_student_examination($studentId,$examId);
+			//dd($examDetails);
 			$examPerformanceInfo = DB::table('adm_tran_assign_exam_student as aes')
+												->join('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+													$join->on('elps.examination_id', '=', 'aes.examination_id')
+														->orOn('elps.course_structure_content_session_id', '=', 'aes.course_structure_content_session_id')
+														->orOn('elps.routine_lesson_plan_session_id', '=', 'aes.routine_lesson_plan_session_id')
+														->orOn('elps.course_survey_header_id', '=', 'aes.course_survey_header_id');
+												})
 												->join('adm_tran_examination as e','e.examination_id','aes.examination_id')
 												->join('adm_mst_examination_name as c','c.examination_name_id','e.examination_name_id')
 												->join('users as u','u.id','aes.student_id')
 												->where('aes.assign_exam_student_id',$examStudentAssignedId)
-												->select('aes.assign_exam_student_id','e.name','e.start_time','c.name','u.fname','u.lname','u.email','aes.is_result_publish','e.result_publish_type','e.result_process_status','aes.end_at','e.examination_id')
+												->select('aes.assign_exam_student_id','e.name','elps.start_time','c.name','u.fname','u.lname','u.email','aes.is_result_publish','e.result_publish_type','e.result_process_status','aes.end_at','e.examination_id')
 												->first();
 			$resultData = [];
 			$resultStatus = "inprogress";
@@ -845,6 +871,7 @@ class ExaminationController extends BaseController
 			{
 				$questionGroups = ExaminationModel::get_examination_question_group($examDetails->assign_exam_student_id);
 				$questions = ExaminationModel::prepare_examination_questions($studentId,$examDetails->assign_exam_student_id);
+				//dd($questions);
 				$questionGroupLists = [];
 				foreach($questionGroups as $questionGroup)
 				{

@@ -54,6 +54,14 @@ $met = App\Setting::first();
     <!--! Template customizer & Theme config files MUST be included after core stylesheets and helpers.js in the <head> section -->
     <!--? Config:  Mandatory theme config file contain global vars & default theme options, Set your preferred theme option in this file.  -->
     <script src='{{asset(theme."assets/js/config.js")}}'></script>
+    <style>
+      .left-bg-img {
+        background: #3a2185 url('{{ asset("images/logo/" . $gsetting->bg_banner) }}');
+        background-size: 100%;
+        background-repeat: no-repeat;
+        background-position: bottom;
+      }
+    </style>
   </head>
 
   <body>
@@ -92,10 +100,20 @@ $met = App\Setting::first();
               <div class="card">
                 <div class="card-body">
                   <!-- Logo -->
-                  <div class="justify-content-center text-center">
-                    <a href="{{ route('admin.index') }}" class="gap-2">
-                      <img title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->logo) }}" alt="{{ $project_title }}"/>
-                      <div class="text-lms fw-bold mt-2">{{ $project_title }}</div>
+                  <div class="d-flex justify-content-center text-center">
+                    <a href="{{ route('admin.index') }}" class="text-decoration-none">
+                      <div class="d-flex flex-column align-items-center">
+                        <div class="rounded overflow-hidden mx-auto" style="width: 320px; height: 104px;">
+                          <img 
+                            title="{{ $project_title }}" 
+                            src="{{ url('images/logo/'.$gsetting->logo) }}" 
+                            alt="{{ $project_title }}"
+                            class="w-100 h-100"
+                            style="object-fit: contain;"
+                          />
+                        </div>
+                        <div class="text-lms fw-bold mt-2">{{ $project_title }}</div>
+                      </div>
                     </a>
                   </div>
     							<h5 class="mb-3 pt-2 text-center">{{ __('frontstaticword.ForgotPassword') }} 🔒</h5>
@@ -142,14 +160,14 @@ $met = App\Setting::first();
               </div>
 
 
-              <div class="d-flex mt-5 justify-content-center log-app-icon">
+              <!-- <div class="d-flex mt-5 justify-content-center log-app-icon">
               <a target="_blank" href="https://play.google.com/store/apps/details?id=com.app.arivoolms&pli=1"><img src="{{ url('/images/logo/download-google-play.png') }}" alt="auth-login-cover" /></a>
                 <a target="_blank" href="https://apps.apple.com/sa/app/arivoo-lms/id6478858129"><img src="{{ url('/images/logo/app-download-ios.png') }}" alt="auth-login-cover"/></a>
-              </div>
+              </div> -->
 
               <div class="d-flex mt-5">
                 <div class="col-4 a-lms-logo">
-                  <img src="{{ url('/images/logo/Frame_15.png') }}" />
+                  <img src="{{ url('images/logo/'.$gsetting->footer_logo) }}" />
                 </div>
                 <div class="col-1 border-righti-left"></div>
                 <div class="col-7">

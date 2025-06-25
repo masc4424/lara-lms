@@ -549,6 +549,7 @@ ON
                                     sa.student_id) as t1
                                 INNER JOIN adm_tran_program_student ps ON
                                     ps.user_id = t1.student_id";
+            $report_query .= " GROUP BY t1.student_id";
             
             $this->data['report_data'] = DB::select($report_query);
             
@@ -1441,34 +1442,39 @@ ON
 
     $this->data['running_exam_list'] = DB::Select("
 
-
     SELECT
-    es.start_time,
-    es.end_at,
-    CASE
-        WHEN NOW() BETWEEN e.start_time and e.end_at THEN 
-        if(es.start_time,
-           IF(es.end_at,'c','on_going')
-           ,'na')
-         WHEN e.end_at < NOW() THEN
-         if(es.start_time,
-           IF(es.end_at,'c','In_com')
-           ,'a'
-           )
-         ELSE
-         'N_start'
-         
-    END AS exam_status,
-    u.*
+        es.start_time,
+        es.end_at,
+        CASE
+            WHEN NOW() BETWEEN elps.start_time AND elps.end_time THEN 
+                IF(es.start_time,
+                   IF(es.end_at, 'c', 'on_going'),
+                   'na')
+            WHEN elps.end_time < NOW() THEN
+                IF(es.start_time,
+                   IF(es.end_at, 'c', 'In_com'),
+                   'a')
+            ELSE
+                'N_start'
+        END AS exam_status,
+        u.*
     FROM
         `adm_tran_assign_exam_student` AS es
-    JOIN adm_tran_examination as e on e.examination_id = es.examination_id    
+    JOIN adm_tran_examination AS e 
+        ON e.examination_id = es.examination_id
+    INNER JOIN adm_tran_examination_lesson_plan_schedule AS elps 
+        ON (
+            elps.examination_id = es.examination_id 
+            OR elps.course_structure_content_session_id = es.course_structure_content_session_id 
+            OR elps.routine_lesson_plan_session_id = es.routine_lesson_plan_session_id
+            OR elps.course_survey_header_id = es.course_survey_header_id
+        )
     JOIN users AS u
-    ON
-        es.student_id = u.id and u.user_type = 's'
+        ON es.student_id = u.id AND u.user_type = 's'
     WHERE
-        es.examination_id = ".$examination_id." ".$costom_condition
-    );
+        es.examination_id = ".$examination_id." ".$costom_condition."
+    ");
+
 
     return view(view_teacher.'.reports.attendence_exam', $this->data);
   }
@@ -1928,12 +1934,13 @@ public function todays_course(Request $request)
             LEFT JOIN adm_tran_venue AS v ON v.venue_id = r.location
             WHERE r.date = CURDATE() 
             $costom_condition
-            AND r.client_id = " . Auth::user()->client_id
-    );
+            AND r.client_id = " . Auth::user()->client_id."
+            GROUP BY r.routine_id
+    ");
 
     $this->data['program_list'] = ProgramModel::getClientProgram();
     $this->data['course_list'] = Course::getTeacherCourses();
-    $this->data['term_list'] = Terms::getClientTerms();
+    $this->data['term_list'] = Terms::getUserTerms('t');
 
     return view(view_teacher.'.reports.todays_course', $this->data);
 }
@@ -2272,12 +2279,22 @@ WHERE
             ) AS status
         FROM
             `adm_tran_routine` AS r
+        JOIN adm_tran_routine_header as rh
+        ON
+            r.routine_header_id = rh.routine_header_id
+        JOIN adm_tran_routine_header_section as rhs
+        ON
+            rhs.routine_header_id = rh.routine_header_id
         JOIN courses AS c
         ON
             c.id = r.course_id
+        JOIN adm_mst_section as section
+        ON
+            rhs.section_id = section.section_id
         JOIN adm_tran_course_student AS cs
         ON
-            cs.course_id = c.id
+            cs.course_id = r.course_id
+            AND cs.section_id = rhs.section_id
         JOIN users AS u
         ON
             u.id = cs.user_id and u.user_type = 's'

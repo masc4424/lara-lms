@@ -102,11 +102,19 @@ use App\Helpers\ImageHelper;
         </li>
         @endif
         @if($exam_method=='on')
-        <li class="nav-item" role="presentation">
-          <button type="button" class="nav-link @if(!$pdf_file && !$ppt_file && !$docx_file && !$xlsx_file && !$img_file) active @endif" role="tab" data-bs-toggle="tab" data-bs-target="#navs-pills-justified-text" aria-controls="navs-pills-justified-home" aria-selected="true">
-            <i class="tf-icons ti ti-text ti-xs me-1"></i> Text response
-          </button>
-        </li>
+          @if(isset($exam_summary->question_type) && $exam_summary->question_type == 'at')
+          <li class="nav-item" role="presentation">
+            <button type="button" class="nav-link @if(!$pdf_file && !$ppt_file && !$docx_file && !$xlsx_file && !$img_file) active @endif" role="tab" data-bs-toggle="tab" data-bs-target="#navs-pills-justified-text" aria-controls="navs-pills-justified-home" aria-selected="true">
+              <i class="tf-icons ti ti-text ti-xs me-1"></i> Text response
+            </button>
+          </li>
+          @elseif(isset($exam_summary->answer_sheet) && $exam_summary->answer_sheet == 'ue')
+          <li class="nav-item" role="presentation">
+            <button type="button" class="nav-link @if(!$pdf_file && !$ppt_file && !$docx_file && !$xlsx_file && !$img_file) active @endif" role="tab" data-bs-toggle="tab" data-bs-target="#navs-pills-justified-text" aria-controls="navs-pills-justified-home" aria-selected="true">
+              <i class="tf-icons ti ti-text ti-xs me-1"></i> Text response
+            </button>
+          </li>
+          @endif
         @endif
         @if($exam_summary->question_paper_uploaded_file)
         <li class="nav-item" role="presentation">
@@ -331,6 +339,12 @@ use App\Helpers\ImageHelper;
     </div>
   </div>
   <div class="col-md-4">
+    <div class="d-flex mb-2">
+      <a href="{{ $download_complete_answer_file }}" class="btn btn-primary me-2" download>Download</a>
+      @if(isset($exam_summary->is_process_image_to_pdf) && $exam_summary->is_process_image_to_pdf == 'y')
+        <a href="#" class="btn btn-primary" onclick="document.getElementById('sectional-download').scrollIntoView({ behavior: 'smooth' }); return false;">Sectional Download</a>
+      @endif  
+    </div>
     <div class="marks-division-container">
       <div class="card mb-2">
         <div class="card-body px-3">
@@ -477,6 +491,71 @@ use App\Helpers\ImageHelper;
     </div>
   </div>
 </div>
+@if(isset($exam_summary->is_process_image_to_pdf) && $exam_summary->is_process_image_to_pdf == 'y')
+  <div id="sectional-download" class="card mt-2">
+    <div class="card-body border rounded">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <div>
+          <div class="text-muted fw-semibold">Download Answer Sheets</div>
+          <small class="text-muted">Click on the download button to get the answer sheet for each section</small>
+        </div>
+      </div>
+
+      <div id="accordionPayment" class="accordion">
+        @if(isset($examination_group) && $examination_group->count() > 0)
+          @foreach($examination_group as $key => $examination_group_val)
+          @php
+            $key++;
+            $groupId = $examination_group_val->examination_configuration_details_id;
+          @endphp
+            <div class="card accordion-item border rounded mb-3 shadow-sm mt-3">
+              <h2 class="accordion-header mb-0" id="heading-{{ $groupId }}">
+                <button
+                  class="accordion-button collapsed accordion-button d-flex justify-content-between align-items-center w-100 p-3"
+                  type="button"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#accordionPayment-{{$groupId}}"
+                  aria-expanded="false"
+                  aria-controls="accordionPayment-{{$groupId}}">
+                  <span class="fw-semibold">{{ $examination_group_val->group_name }}</span>
+              
+                </button>
+              </h2>
+
+              <div id="accordionPayment-{{$groupId}}" class="accordion-collapse collapse @if($key == 1) show @endif" aria-labelledby="heading-{{ $groupId }}" data-bs-parent="#accordionPayment">
+                <div class="accordion-body px-4">
+                  <div class="text-center py-1">
+                    <h5 class="mb-3">{{ $examination_group_val->group_name }} Answer Sheet</h5>
+                    
+                    @if(!empty($examination_group_val->download_url))
+                    
+                      <a href="{{ $examination_group_val->download_url }}" 
+                        class="btn btn-primary btn-sm py-2 mb-2"
+                        download="{{ $examination_group_val->file_name }}"
+                        target="_blank">
+                        <i class="fa fa-download px-2"></i><small>Download {{ $examination_group_val->file_name }}</small>
+                      </a>
+                    @else
+                      <p class="text-muted mb-4">No answer sheet available for this section</p>
+                  
+                    @endif
+                  </div>
+                </div>
+              </div>
+            </div>
+          @endforeach
+        @else
+          <div class="card border rounded mb-3 shadow-sm">
+            <div class="card-body text-center py-5">
+              <h5 class="mb-3">No Answer Sheets Found</h5>
+              <p class="text-muted">There are no answer sheets available for this exam.</p>
+            </div>
+          </div>
+        @endif
+      </div>
+    </div>
+  </div>
+@endif
 @endsection
 @section('scripts')
 @if($pdf_file)

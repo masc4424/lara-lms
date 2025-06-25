@@ -73,7 +73,8 @@ class MarksEntryController extends Controller
         
     LEFT JOIN adm_tran_assign_exam_student as aes on aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id and aes.attendence_status ="p"
 
-    join courses as c on c.id = esd.courses_id 
+    join courses as c on c.mst_courses_id = esd.mst_courses_id and c.term_id = es.term_id 
+
     join adm_tran_venue as v on v.venue_id = adm_tran_exam_schedule_foil.venue_id 
 
     WHERE
@@ -169,9 +170,8 @@ t2.tab2_id,t2.theory_marks
     ON
         aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id 
         
-    JOIN courses AS c
-    ON
-        c.id = esd.courses_id
+    join courses as c on c.mst_courses_id = esd.mst_courses_id and c.term_id = es.term_id 
+    
     JOIN adm_tran_venue AS v
     ON
         v.venue_id = adm_tran_exam_schedule_foil.venue_id

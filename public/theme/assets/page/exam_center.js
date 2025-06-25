@@ -21,9 +21,9 @@ $(function () {
         {data: 'assign_student', name: 'assign_student', width: '10%'},
         {data: 'schedule_exam', name: 'schedule_exam', width: '22%'},
         {data: 'assign_teacher', name: 'assign_teacher', width: '10%'},
-        {data: 'is_proctoring_exam', name: 'is_proctoring_exam', width: '10%'},
+        // {data: 'is_proctoring_exam', name: 'is_proctoring_exam', width: '10%'},
         {data: 'examination_step_complete', name: 'examination_step_complete', width: '10%'},
-        {data: 'off_line_paper_truck', name: 'off_line_paper_truck', width: '13%'},
+        // {data: 'off_line_paper_truck', name: 'off_line_paper_truck', width: '13%'},
         {data: 'action', name: 'action', width: '17%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
@@ -39,24 +39,24 @@ $(function () {
         //     selectAllRender: '<input type="checkbox" class="form-check-input">'
         //   }
         // },
+        // {
+        //   targets: 4,
+        //   render: function (data, type, full, meta) {
+        //     var $status_number = full['is_proctoring_exam'];
+        //     var $status = {
+        //       'y': { title: 'YES', class: ' bg-label-success' },
+        //       'n': { title: 'No', class: ' bg-label-warning' }
+        //     };
+        //     if (typeof $status[$status_number] === 'undefined') {
+        //       return data;
+        //     }
+        //     return (
+        //       '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
+        //     );
+        //   }
+        // },
         {
           targets: 4,
-          render: function (data, type, full, meta) {
-            var $status_number = full['is_proctoring_exam'];
-            var $status = {
-              'y': { title: 'YES', class: ' bg-label-success' },
-              'n': { title: 'No', class: ' bg-label-warning' }
-            };
-            if (typeof $status[$status_number] === 'undefined') {
-              return data;
-            }
-            return (
-              '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
-            );
-          }
-        },
-        {
-          targets: 5,
           render: function (data, type, full, meta) {
             var $status_number = full['examination_step_complete'];
             var $status = {
@@ -73,28 +73,28 @@ $(function () {
           }
         },
 
-        {
-          targets: 6,
-          render: function (data, type, full, meta) {
-            var $status_number = full['off_line_examination_paper_status'];
-            var $status = {
-              'i': { title: 'Incomplete', class: ' bg-label-danger' },
-              'c': { title: 'Completed By Creater', class: ' bg-label-warning' },
-              'rp': { title: 'Under print Varification', class: ' bg-label-info' },
-              'wp': { title: 'Wait for print', class: ' bg-label-info' },
-              'p': { title: 'print complete', class: ' bg-label-success' },
-            };
-            if (typeof $status[$status_number] === 'undefined') {
-              return data;
-            }
-            return (
-              '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
-            );
-          }
-        },
+        // {
+        //   targets: 5,
+        //   render: function (data, type, full, meta) {
+        //     var $status_number = full['off_line_examination_paper_status'];
+        //     var $status = {
+        //       'i': { title: 'Incomplete', class: ' bg-label-danger' },
+        //       'c': { title: 'Completed By Creater', class: ' bg-label-warning' },
+        //       'rp': { title: 'Under print Varification', class: ' bg-label-info' },
+        //       'wp': { title: 'Wait for print', class: ' bg-label-info' },
+        //       'p': { title: 'print complete', class: ' bg-label-success' },
+        //     };
+        //     if (typeof $status[$status_number] === 'undefined') {
+        //       return data;
+        //     }
+        //     return (
+        //       '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
+        //     );
+        //   }
+        // },
 
         { 
-          targets: 7, 
+          targets: 5, 
           orderable:  false
         }
       ],
@@ -464,8 +464,82 @@ $(function () {
     });    
   });
 
+  $(document).on('click', '.form-open-slot', function() {
+    var id = $(this).data('id'),
+        title = $(this).data('title'),
+        ajaxFormUrl = $(this).data('action');
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: ajaxFormUrl,
+      data:{id:id},
+      dataType : "json",
+      beforeSend:function(){ 
+        $('.modal[data-id="commonModal"] .modal-title').html(title);
+        $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
+        $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="commonModal"]').modal('show');
+      },
+      success:function(data){
+        if(data.error) {
+          toastr.error(data.error);
+          $('.modal[data-id="commonModal"]').modal('hide');
+        } else {
+          $('.modal[data-id="commonModal"] form').attr('action',data.action)
+          $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
+          $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+          $('.modal[data-id="commonModal"]').modal('show');
+          loadDatePicker();
+        }
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });   
+  })
+
 });
 $(document).ready(function() {
 $('#sort_by').select2();
 $('#status').select2();
+});
+
+$(document).ready(function() {
+    $(document).on('change', '#end_date', function() {
+        var selectedDate = $(this).val();
+        console.log('Date selected:', selectedDate);
+        
+        if (selectedDate) {
+            $.ajax({
+                url: slotByDate,
+                type: 'GET',
+                data: {
+                    date: selectedDate,
+                    _token: $('meta[name="csrf-token"]').attr('content')
+                },
+                beforeSend: function() {
+                    console.log('Sending AJAX request...');
+                },
+                success: function(response) {
+                    console.log('Success response:', response);
+                    let $slotSelect = $('#exam_slot_id');
+                    $slotSelect.empty().append('<option value="">Select Slot</option>');
+                    
+                    if(response.success && response.slots.length > 0){
+                        $.each(response.slots, function(index, slot) {
+                            $slotSelect.append('<option value="' + slot.id + '">' + slot.display + '</option>');
+                        });
+                    } else {
+                        $slotSelect.append('<option value="">No slots available</option>');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.log('AJAX Error:', {xhr: xhr, status: status, error: error});
+                    console.log('Response Text:', xhr.responseText);
+                }
+            });
+        }
+    });
 });

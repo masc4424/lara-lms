@@ -33,8 +33,10 @@
              role="tab">
             @if($appType == 'rest_api')
               REST API App
-            @else
+            @elseif($appType == 'sso')
               {{ strtoupper($appType) }} App
+            @else
+                External API
             @endif
           </a>
         </li>
@@ -45,7 +47,8 @@
 </div>
 
 <!-- Sender/Receiver Filter -->
-<div class="row">
+@if($selectedAppType !== 'external_api')
+<div class="row" id="senderReceiverFilter">
   <div class="col-12 mb-3">
     <div class="d-flex justify-content-between align-items-center">
       <!-- Sender/Receiver Buttons -->
@@ -69,6 +72,7 @@
     </div>
   </div>
 </div>
+@endif
 
 <!-- Apps Container -->
 <div class="row" id="appsContainer">
@@ -97,7 +101,9 @@
   var getEditFormRoute = "{{ route('apps.getEditForm') }}";
   var updateAppRoute = "{{ route('app.update') }}";
   var getAppFormRoute = "{{ route('getAppForm') }}";
+  var getParam = "{{ route('param.row') }}";
   var initialTitle = '{{ $title }}';
   var hasSenderApp = @json($hasSenderApp);
 </script>
+
 @endsection

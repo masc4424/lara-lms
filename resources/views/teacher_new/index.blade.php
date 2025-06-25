@@ -44,7 +44,7 @@ use Carbon\Carbon;
       <div class="col-md-6 col-sm-6 col-xs-12 mb-1">
         <div class="card">
           <div class="card-body">
-            <a href="{{route('student.index')}}">
+            <a href="javascript:void();">
               <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
                 <div>
                   <h4 class="mb-2">{{$teacher_attendence}}%</h4>
@@ -109,6 +109,8 @@ use Carbon\Carbon;
                         @endphp
                         @if(($current_time > $start_time)&&($current_time < $end_time))
                         <td><span class="badge bg-label-danger me-1">Ongoing</span></td>
+                        @elseif($current_time > $end_time && $value->is_conducted == 'n')
+                        <td><span class="badge bg-label-warning me-1">Not Conducted</span></td>
                         @elseif(($current_time > $end_time))
                         <td><span class="badge bg-label-success me-1">Finished</span></td>
                         @elseif(($current_time < $start_time))
@@ -225,6 +227,7 @@ use Carbon\Carbon;
                               @else
                                   <div class="d-flex gap-1 align-items-center">
                                     <span class="badge bg-label-secondary me-1">Not Conducted</span>
+                                    <a class="badge bg-label-secondary" href="javascript:void(0)" style="float: right">View Recording</a>
                                     @if($value->hasLessonPlan)
                                         <a class="btn btn-sm waves-effect rounded-circle bg-label-primary" href="{{route('teacher.myclass.lessonplan', $value->routine_id)}}" style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>
                                     @else
@@ -357,7 +360,7 @@ use Carbon\Carbon;
         }
         @endphp
           @if($value->exam_type == 'e')
-          <p>Due Date : {{date('d-m-Y',strtotime($value->end_at))}}  </p>
+          <p>Due Date : {{date('d-m-Y',strtotime($value->end_time))}}  </p>
           @else
             <p>Due Date : {{date('d-m-Y',strtotime($value->end_date))}}</p>
           @endif

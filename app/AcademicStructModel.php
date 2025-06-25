@@ -10,7 +10,7 @@ use App\CommonModel;
 class AcademicStructModel extends Model
 {
     protected $table = 'adm_tran_academic_struct';
-    protected $fillable = ['academic_group_id','academic_type_id','parent_academic_struct_id','depth','client_id','code', 'name','details', 'is_active', 'created_by','updated_by'];
+    protected $fillable = ['academic_group_id','academic_type_id','parent_academic_struct_id','depth','client_id','code', 'name','details', 'latitude', 'longitude', 'distance', 'is_active', 'created_by','updated_by'];
     protected $primaryKey = 'academic_struct_id';
     
     public Static function get_structures($client_id,$group_id=NULL,$depth=1)
@@ -166,5 +166,15 @@ class AcademicStructModel extends Model
         }
         $sql_obj .= "ORDER BY struct_name, as1.parent_academic_struct_id";
         return  DB::select($sql_obj);
+    }
+
+    public static function getAccountIdByErpId($erp_id,$client_id)
+    {
+      if(!empty($erp_id)) {
+        if(AcademicStructModel::where('client_id',$client_id)->where('erp_id',$erp_id)->exists()) {
+          return AcademicStructModel::where('client_id',$client_id)->where('erp_id',$erp_id)->first('academic_struct_id')->academic_struct_id;
+        }
+      }
+      return NULL;
     }
 }

@@ -7,7 +7,25 @@
 @endsection
 
 @section('title', 'Examination Center')
-
+<style type="text/css">
+  .right-button{
+    padding: 8px 4px 10px 7px;
+  }
+  .status-round{
+    width: 15px !important;
+    height: 15px !important;
+    font-size: 0.65em !important;
+    margin-left: -10px;
+  }
+  .status-incomplete
+  {
+    float: left;
+  }
+  .wrapper-status
+  {
+    width: 140px;
+  }
+</style>
 @section('body')
 
 @if(Session::has('success'))
@@ -134,4 +152,84 @@ var page = "{{__('adminstaticword.Examination')}}",
     ajaxUpdateStatusUrl = "";
 </script>
 <script src='{{asset(theme."assets/page/teacher/examination.js?v=".time())}}'></script>
+<script>
+
+  var zoomPage = "{{ route('teacher.myclass.showMeeting') }}";
+  // var zoomfstJoin = "{{ route('teacher.proctoring.exam', ':examination_id') }}";
+  var zoomfstJoin = "{{ route('teacher.proctoring.exam', [':examination_id', ':assign_teacher_id']) }}";
+  var clearZoomSession = "{{ route('teacher.myclass.zoom.session') }}";
+
+  $(document).on('click', '#zoom_exam_proc', function(e) {
+      e.preventDefault(); 
+      
+      let examinationId = $(this).data('examination_id');
+      let assignTeacherId = $(this).data('assign_teacher_id');
+      let zoomStartUrl = $(this).data('url');
+      var zoomJoinUrl = zoomfstJoin.replace(':examination_id', examinationId);
+      let $this = $(this);
+      
+      $this.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>');
+      
+      $.ajax({
+          url: zoomJoinUrl,
+          type: "POST",
+          data: {
+            assign_teacher_id: assignTeacherId,
+            _token: $('meta[name="csrf-token"]').attr('content') // Add CSRF token
+          },
+          success: function(response) {
+              console.log("Join response:", response);
+              $this.prop('disabled', false).html('<i class="fas fa-video text-primary"></i>');
+              
+              if(response.success && response.redirect) {
+                  console.log("Opening Zoom page:", zoomPage);
+                  window.open(zoomPage, "_blank");
+                  
+                  setTimeout(function() {
+                      $.ajax({
+                          url: clearZoomSession,
+                          type: "GET",
+                          success: function() {
+                              console.log("Zoom session cleared");
+                          },
+                          error: function() {
+                              console.log("Error clearing zoom session");
+                          }
+                      });
+                  }, 2 * 60 * 1000);
+              } else {
+                  alert(response.message || "Failed to join meeting");
+              }
+          },
+          error: function(xhr, status, error) {
+              console.log("AJAX Error Details:", xhr);
+              $this.prop('disabled', false).html('<i class="fas fa-video text-primary"></i>');
+              
+              let errorMessage = "Failed to join meeting";
+              if(xhr.responseJSON && xhr.responseJSON.message) {
+                  errorMessage = xhr.responseJSON.message;
+              }
+              alert(errorMessage);
+          }
+      });
+  });
+
+  // $(document).on('click', '#zoom_exam_proc', function(e) {
+  //   e.preventDefault();
+    
+  //   let examinationId = $(this).data('examination_id');
+  //   let zoomStartUrl = $(this).data('url');
+    
+  //   // Check if zoom start URL is available
+  //   if (!zoomStartUrl) {
+  //       alert("No proctoring session available for this examination");
+  //       return;
+  //   }
+    
+  //   console.log("Opening Zoom URL:", zoomStartUrl);
+    
+  //   // Directly open the zoom start URL in a new window
+  //   window.open(zoomStartUrl, "_blank");
+  // });
+</script>
 @endsection

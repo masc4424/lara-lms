@@ -458,10 +458,15 @@ class UserController extends Controller
           ActivityLog::create_activity_log('create', 'Academic Structure User Role', $academicStructureUserRoleId);          
           DB::select('call parent_to_child_account_structure('.$insertId.')');
 
+
+          $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
+
           // API call to sync user data to central domain start
-          $response = User::syncUser($insertData); 
-          if ($response) {
-            User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
+          if ($syncSetting) {
+            $response = User::syncUser($insertData); 
+            if ($response) {
+              User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
+            }
           }
           // API call to sync user data to central domain end
           
@@ -623,10 +628,14 @@ class UserController extends Controller
           // API call to sync user data to central domain start
           $insertData['user_type'] = 'op';
 
-          $response = User::syncUser($insertData);
+          $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
 
-          if ($response) {
-            User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
+          if ($syncSetting) {
+            $response = User::syncUser($insertData);
+
+            if ($response) {
+              User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
+            }
           }
           // API call to sync user data to central domain end
           

@@ -13,6 +13,7 @@
 @section('hasCollapsedMenu', 'layout-menu-collapsed')
 @section('title', $title)
 @section('body')
+
 <div class="row invoice-preview mt-3">
   <div class="col-9 mb-md-0 mb-4">
     <div class="card invoice-preview-card">
@@ -39,7 +40,11 @@
               @endif
           </div>  
           <div class="d-flex mt-4 justify-content-center">
-            @php $exam_status = getexaminationState($course_structure_content_session->media_content); @endphp
+            @php 
+            //dd($course_structure_content_session->media_content);
+            $exam_status = getexaminationState($course_structure_content_session->media_content,Auth::User()->id,$course_structure_content_session_id); 
+            //dd($exam_status);
+            @endphp
             @if(isset($exam_status) && $exam_status)
               @if($exam_status->exam_scheduled_status=='completed')
 
@@ -61,6 +66,12 @@
               @endif
             @endif
             </div>
+          @elseif($course_structure_content_session->code=='survey')
+              <div class="d-flex mt-5 justify-content-center">
+                <a href="{{ route('survey.survey_view_response', ['id' => $course_structure_content_session->media_content, 'cid' => $course, 'sid' => $course_structure_content_session->course_structure_id]) }}" class="btn btn-label-primary btn-sm me-1 d-inline-flex px-4 waves-effect">
+                  <i class="ti ti-hand-move ti-sm me-1"></i> View response
+                </a>
+              </div>
           @elseif($course_structure_content_session->code=='link')
             @php $embeddedURL = \App\Helpers\CourseStructureHelper::getYoutubeEmbedUrl($course_structure_content_session->media_content); @endphp
             <div class="mt-4 mb-2 float-end">
@@ -128,10 +139,10 @@
               <p class="text-center fs-4">File not found</p>
             @endif
           @elseif(in_array($ext,['mp3']))
-          <audio class="w-100 mt-4" id="plyr-audio-player" controls>
-            <source src="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}" type="audio/mp3">
-            Your browser does not support the video tag.
-          </audio>
+            <audio class="w-100 mt-4" id="plyr-audio-player" controls>
+              <source src="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}" type="audio/mp3">
+              Your browser does not support the video tag.
+            </audio>
           @elseif(in_array($ext,['csv']))
             @php        
             $filePath = App\Helpers\ImageHelper::file_get_content('course_content',$course_structure_content_session->media_path);
@@ -168,18 +179,37 @@
               </div>
             </div>
           @elseif(in_array($ext,['mp4']))
-          <div class="mt-4 card academy-content shadow-none border p-2">
-            <video
-              class="w-100"
-              id="plyr-video-player"
-              playsinline
-              controls>
-              <source
-                src="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}"
-                type="video/mp4" />
-                Your browser does not support the video tag.
-            </video>
-          </div>
+            <div class="mt-4 card academy-content shadow-none border p-2">
+              <video
+                class="w-100"
+                id="plyr-video-player"
+                playsinline
+                controls>
+                <source
+                  src="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}"
+                  type="video/mp4" />
+                  Your browser does not support the video tag.
+              </video>
+            </div>
+             {{-- @elseif(empty($ext))
+              <div class="mt-4 mb-2 float-end">
+                <a class="btn btn-label-primary" href="{{route('scorm.preview', [$encrypted_url])}}" target="_blank"><i class="ti ti-arrows-maximize"></i> Full-Screen</a>
+              </div>
+              <div class="clearfix"></div>
+              <div class="card academy-content shadow-none border p-2">
+                <div id="scormContainer" style="display: none;">
+                  <!-- Iframe will be inserted here dynamically -->
+                </div>
+              </div>
+            @endif --}}
+          @elseif(empty($ext))
+            <div class="mt-4 mb-2 float-end">
+              <a class="btn btn-label-primary" href="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}/{{ $launch_url }}" target="_blank"><i class="ti ti-arrows-maximize"></i> Full-Screen</a>
+            </div>
+            <div class="clearfix"></div>
+            <div class="card academy-content shadow-none border p-2">
+            <iframe width="100%" height="480px" src="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}/{{ $launch_url }}"></iframe>
+            </div>
           @endif
         @endif
       </div>

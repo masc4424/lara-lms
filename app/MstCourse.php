@@ -60,7 +60,8 @@ class MstCourse extends Model
      'l',
      't',
      'p',
-     'section_create_methode'
+     'section_create_methode',
+     'erp_id'
     ];
 
     
@@ -162,6 +163,46 @@ class MstCourse extends Model
         $courses = $courses->select(['adm_mst_courses.mst_courses_id', 'adm_mst_courses.course_code', 'adm_mst_courses.title', 'adm_mst_courses.is_active','adm_mst_courses.academic_struct_id','atas.name as account_name']);
 
         return MstCourse::all();
+    }
+
+    public static function getCourseIdByErpId($erp_id,$client_id)
+    {
+      if(!empty($erp_id)) {
+        if(MstCourse::where('client_id',$client_id)->where('erp_id',$erp_id)->exists()) {
+          return MstCourse::where('client_id',$client_id)->where('erp_id',$erp_id)->first('mst_courses_id')->mst_courses_id;
+        }
+      }
+      return NULL;
+    }
+
+    public static function insertCourseByErpId($insert_data) 
+    {
+      MstCourse::insert($insert_data);
+    }
+    
+    public static function updateCourseByErpId($update_data,$update_by) 
+    {
+      MstCourse::where([
+          'client_id' => $update_by['client_id'],
+          'erp_id' => $update_by['erp_id']
+        ])->update(
+        [
+          'title'                     => $update_data['name'],
+          'name'                      => $update_data['name'],
+          'course_name'               => $update_data['name'],
+          'course_code'               => $update_data['course_code'],
+          'course_credits'            => $update_data['course_credits'],
+          'is_elective_course'        => $update_data['is_elective_course'],
+          'course_template_header_id' => $update_data['course_template_header_id'],
+          'course_type_id'            => $update_data['course_type_id'],
+          'academic_struct_id'        => $update_data['academic_struct_id'],
+          'department_id'             => $update_data['department_id'],
+          'award_id'                  => $update_data['award_id'],
+          'l'                         => $update_data['l'],
+          't'                         => $update_data['t'],
+          'p'                         => $update_data['p']
+        ]
+      );
     }
     
 

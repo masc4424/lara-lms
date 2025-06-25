@@ -57,9 +57,9 @@
             <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Semester") }}
           </a>
         @endif
-        @if(permissionCheck(['bulkimport','All Permission']))
+    {{--    @if(permissionCheck(['bulkimport','All Permission']))
           <a href="{{route('bulkimport.index')}}" class="btn btn-label-primary waves-effect waves-light"><i class="ti ti-upload me-1"></i> Bulk Upload</a>
-        @endif
+        @endif  !--}}
       </div>
     </div>
   </div>

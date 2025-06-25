@@ -126,6 +126,7 @@ class MarksheetController extends Controller
     ->leftJoin('adm_tran_marksheet_course_student as ams', 'ats.program_student_id', '=', 'ams.program_student_id')
     ->leftJoin('users as u', 'ats.user_id', '=', 'u.id')
     ->leftJoin('adm_mst_program as ap', 'ats.program_id', '=', 'ap.program_id')
+		->groupBy('u.id')
     ->where('ats.university_program_id', $university_program_id)
     ->where('ats.program_id', $program_id);
 
@@ -311,11 +312,11 @@ class MarksheetController extends Controller
 			$sgpa = ($total_credits > 0) ? ($sgp / $total_credits) : 0;
 	
 			$this->data['gradecardprint'] = [
-        'total_credits' => $total_credits,
-        'sgp' => number_format($sgp, 2),
-        'sgpa' => number_format($sgpa, 2),
-        'cgpa' => 'N/A'
-    	];
+		        'total_credits' => $total_credits,
+		        'sgp' => number_format($sgp, 2),
+		        'sgpa' => number_format($sgpa, 2),
+		       	'cgpa' => 'N/A'
+		    ];
 
 			$this->data['semester'] = ProgramModel::where('program_id', $student->program_id)->first();
 			$this->data['program'] = UniversityProgramModel::where('university_program_id', $student->university_program_id)->first();

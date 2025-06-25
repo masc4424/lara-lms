@@ -38,6 +38,7 @@
 <p class="mt-xl-n3 mx-4">{{ $course->course_name }}</p>
 <form method="POST" id="validation-form" action="{{ route('teacher.lesson_plan.create_lesson_plan', $tlpc_id) }}">
     @csrf
+    <input type="hidden" id="mst_courses_id" value="{{ $mst_courses_id }}">
     <div class="card mb-3">
         <div class="card-body">
             <div class="row">
@@ -46,7 +47,9 @@
                     <input type="text" name="module_title" id="module_title" class="form-control" placeholder="Enter module title">
                 </div>
                 <div class="form-group col-md-6">
-                    <label class="form-label">COs <i class="ti ti-help text-muted"></i></label>
+                    <label class="form-label">COs 
+                        <a href="javascript:void(0);" data-action="{{route('ajax.getCoDesc')}}" class="form-open-co-desc" data-title="Course Outcomes"><i class="ti ti-help text-muted"></i></a>
+                    </label>
                     <select class="form-select select2" name="co_id[]" data-placeholder="No Data Selected" multiple>
                         @foreach($cos as $co)
                             <option value="{{$co->co_id}}">{{$co->name}}</option>
@@ -55,7 +58,7 @@
                 </div>
                 <div class="form-group col-md-6 mb-3">
                     <label for="learning_outcome" class="form-label">Learning Outcome <span class="text-danger">*</span></label>
-                    <input type="text" name="learning_outcome" id="learning_outcome" class="form-control" placeholder="Enter learning outcome">
+                    <textarea rows="1" name="learning_outcome" id="learning_outcome" class="form-control" placeholder="Enter learning outcome"></textarea>
                 </div>
                 <div class="form-group col-md-6 mb-3">
                     <label for="blooms_taxonomy_level_id" class="form-label">Module Blooms Taxonomy</label>
@@ -85,7 +88,7 @@
                             </div>
                             <div class="form-group col-md-8 mb-3">
                                 <label for="learning_outcome" class="form-label">Learning Outcome <span class="text-danger">*</span></label>
-                                <input type="text" name="unit_learning_outcome[]" class="form-control" placeholder="Enter learning outcome">
+                                <textarea rows="1" name="unit_learning_outcome[]" class="form-control" placeholder="Enter learning outcome"></textarea>
                             </div>
                             <div class="form-group col-md-4">
                                 <label class="form-label">Unit Blooms Taxonomy</label>

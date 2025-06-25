@@ -183,7 +183,8 @@ $( document ).ready(function() {
           btnJoin.innerHTML = '<button href="" class="btn btn-primary btn-sm btn-toggle-sidebar waves-effect waves-light me-2" id="joinMeetZoomcalender" data-routine_id="'+eventToUpdate.id+'">Join</button>';
         } else if(endDiff>0 && routineCategory=='Class') {
           if(eventToUpdate.extendedProps.is_conducted=='n') {
-            btnJoin.innerHTML = '<button class="btn btn-primary btn-sm waves-effect waves-light me-2">Not Conducted</button>';
+            // btnJoin.innerHTML = '<button class="btn btn-primary btn-sm waves-effect waves-light me-2">Not Conducted</button>';
+            btnJoin.innerHTML = '<button class="btn btn-secondary btn-sm waves-effect waves-light me-2 disabled">View Recording</button>'; //As per QA Teacher bug number 376
           } else {
             btnJoin.innerHTML = '<button class="btn btn-primary btn-sm btn-view-recording-event waves-effect waves-light me-2" data-id="'+eventToUpdate.id+'">View Recording</button>';
           }
@@ -201,7 +202,7 @@ $( document ).ready(function() {
       } else {
         eventTime.innerHTML = moment(eventToUpdate.start).format('DD MMMM YYYY')+' - '+moment(eventToUpdate.end).format('DD MMMM YYYY')+' ('+moment(eventToUpdate.start).format('h:mm a')+' - '+moment(eventToUpdate.end).format('h:mm a')+')'
       }
-      if(eventToUpdate.extendedProps.location) {
+      if(eventToUpdate.extendedProps.location && eventToUpdate.extendedProps.routine_type == 'off') {
         eventCenter.innerHTML = '<hr style="opacity:0.5"><h6><i class="ti ti-map-pin me-1"></i> '+eventToUpdate.extendedProps.location+'</h6>';
       }
       eventInstructor.innerHTML = '';

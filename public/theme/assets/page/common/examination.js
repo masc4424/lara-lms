@@ -6,10 +6,12 @@
 
 onlineExam = new function() {
   this.examId = $('#exam_panel').data('exam-id'),
+  this.examAssignId = $('#exam_panel').data('assign-exam-id'),
   this.examConfig = $('#exam_panel').data('exam-type'),
   this.examPaused = $('#exam_panel').data('paused'),
   this.examProctoring = $('#exam_panel').data('proctoring'),
   this.examRoute = $('#exam_panel').data('exam-route'),
+  this.dashboardRoute = $('#leave_exam').data('href'),
   this.isNavigation = $('#exam_panel').data('qnavigation'),
   this.hasManualSubmit = $('#exam_panel').data('manual-submit'),
   this.qtnCurrent = '';
@@ -586,7 +588,7 @@ onlineExam = new function() {
       var isAnswered = $("input[name='answer_option["+cq+"]']").val();
         break;
       case 6:
-        var isAnswered = CKEDITOR.instances["answer_option"+cq].getData();
+        var isAnswered = '';//CKEDITOR.instances["answer_option"+cq].getData();
         break;
       case 12:
         var isAnswered = $('#audioPlayer_'+cq).attr("src");
@@ -639,6 +641,9 @@ onlineExam = new function() {
             form_data.append(element.name, element.value);
           }
         });
+
+        form_data.append('assign_exam_student_id', onlineExam.examAssignId);
+
         $.ajax({
           url: APP_URL+'/save-answer',
           headers: {'X-CSRF-Token': $('meta[name="csrf-token"]').attr('content')},
@@ -648,6 +653,10 @@ onlineExam = new function() {
           data: form_data,
           dataType: 'JSON',
           success: function (data) {
+            if(data.force_leave === true) {
+              window.location.href = data.redirect_url;
+              return; // Exit the function
+            }
             if(data.success == 1) {
               $("[data-question-btn-id='"+onlineExam.qtnCurrent+"']").removeClass('btn-not-answered').addClass('btn-answered');
               $('.exam_question_container.active').removeClass('qtn-not-answered').addClass('qtn-answered');
@@ -671,13 +680,20 @@ onlineExam = new function() {
           },
         })
       } else {
+        var dataString = $("#examination_"+onlineExam.qtnCurrent).serialize();
+        dataString += '&assign_exam_student_id=' + encodeURIComponent(onlineExam.examAssignId);
+
         $.ajax({
           url: APP_URL+'/save-answer',
           headers: {'X-CSRF-Token': $('meta[name="csrf-token"]').attr('content')},
           type: 'POST',
-          data: $("#examination_"+onlineExam.qtnCurrent).serialize(),
+          data: dataString,
           dataType: 'JSON',
           success: function (data) {
+            if(data.force_leave === true) {
+              window.location.href = data.redirect_url;
+              return; // Exit the function
+            }
             if(data.success == 1) {
               $("[data-question-btn-id='"+onlineExam.qtnCurrent+"']").removeClass('btn-not-answered').addClass('btn-answered');
               $('.exam_question_container.active').removeClass('qtn-not-answered').addClass('qtn-answered');
@@ -1022,7 +1038,7 @@ onlineExam.htmlElement.leaveTime.on('click', function() {
     confirmButtonText: 'Ok'
   }).then((result) => {
     if (result.isConfirmed) {
-      window.location.href = onlineExam.examRoute;
+      window.location.href = onlineExam.dashboardRoute;
     }
   });
 });
@@ -1096,4 +1112,563 @@ $(document).on('click','#questionReview',function() {
               });
       }
     );
+});
+
+// Fullscreen control object with copy protection and activity logging
+const fullscreenController = {
+  isLocked: true,
+  developerKeySequence: [],
+  requiredSequence: ['Shift', 'Alt', 'd'], // Shift+Alt+D to unlock
+  sequenceTimeout: null,
+
+  // Log activity to the server
+  logActivity: function(activityType, activityDetails = '') {
+    if (typeof onlineExam.examAssignId === 'undefined' || !onlineExam.examAssignId) {
+      console.warn('Student ID not available for activity logging');
+      return;
+    }
+
+    $.ajax({
+      url: '/save-assign-exam-activity',
+      method: 'POST',
+      data: {
+        assign_exam_student_id: onlineExam.examAssignId,
+        activity_details: `${activityType}: ${activityDetails}`,
+        _token: $('meta[name="csrf-token"]').attr('content')
+      },
+      success: function(response) {
+        console.log('Activity logged:', response);
+      },
+      error: function(xhr, status, error) {
+        console.error('Failed to log activity:', error);
+      }
+    });
+  },
+
+  // Enter fullscreen with error handling
+  enterFullscreen: function() {
+    const element = document.documentElement;
+    
+    // Check if fullscreen is supported
+    if (!element.requestFullscreen && !element.webkitRequestFullscreen && !element.msRequestFullscreen) {
+      console.warn('Fullscreen API not supported');
+      return;
+    }
+    
+    try {
+      if (element.requestFullscreen) {
+        element.requestFullscreen().catch(err => {
+          console.warn('Fullscreen request failed:', err);
+          this.showFullscreenPrompt();
+        });
+      } else if (element.webkitRequestFullscreen) {
+        element.webkitRequestFullscreen();
+      } else if (element.msRequestFullscreen) {
+        element.msRequestFullscreen();
+      }
+    } catch (err) {
+      console.warn('Fullscreen error:', err);
+      this.showFullscreenPrompt();
+    }
+  },
+
+  // Show prompt for manual fullscreen activation
+  showFullscreenPrompt: function() {
+    Swal.fire({
+      title: 'Fullscreen Required',
+      text: 'This examination requires fullscreen mode for security. Please click "Enter Fullscreen" to continue.',
+      icon: 'warning',
+      confirmButtonText: 'Enter Fullscreen',
+      allowOutsideClick: false,
+      allowEscapeKey: false
+    }).then(() => {
+      this.enterFullscreen();
+    });
+  },
+
+  // Exit fullscreen (only for developer)
+  exitFullscreen: function() {
+    if (document.exitFullscreen) {
+      document.exitFullscreen();
+    } else if (document.webkitExitFullscreen) {
+      document.webkitExitFullscreen();
+    } else if (document.msExitFullscreen) {
+      document.msExitFullscreen();
+    }
+  },
+
+  // Check if currently in fullscreen
+  isFullscreen: function() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement || 
+              document.msFullscreenElement || document.fullScreen || 
+              document.webkitIsFullScreen);
+  },
+
+  // Force back to fullscreen and log the violation
+  forceFullscreen: function() {
+    if (!this.isFullscreen() && this.isLocked) {
+      // Log the fullscreen exit activity
+      this.logActivity('FULLSCREEN_EXIT', 'User exited fullscreen mode during exam');
+      
+      setTimeout(() => {
+        this.enterFullscreen();
+        Swal.fire({
+          title: 'Exam Security Alert!',
+          text: 'You must remain in fullscreen mode during the examination. This violation has been logged.',
+          icon: 'warning',
+          confirmButtonText: 'Continue Exam',
+          allowOutsideClick: false,
+          allowEscapeKey: false
+        });
+      }, 100);
+    }
+  },
+
+  // Handle key sequence for developer unlock
+  handleKeySequence: function(e) {
+    // Check for Shift+Alt+D combination
+    if (e.shiftKey && e.altKey && (e.key === 'd' || e.key === 'D')) {
+      e.preventDefault();
+      this.isLocked = false;
+      this.developerKeySequence = [];
+      this.logActivity('DEVELOPER_MODE', 'Developer mode activated');
+      Swal.fire({
+        title: 'Developer Mode Activated',
+        text: 'Fullscreen lock and copy protection have been disabled.',
+        icon: 'info',
+        confirmButtonText: 'OK'
+      });
+      return;
+    }
+    
+    // Original sequence-based approach as backup
+    this.developerKeySequence.push(e.key);
+    
+    // Clear timeout and set new one
+    if (this.sequenceTimeout) {
+      clearTimeout(this.sequenceTimeout);
+    }
+    
+    this.sequenceTimeout = setTimeout(() => {
+      this.developerKeySequence = [];
+    }, 2000); // Reset sequence after 2 seconds
+
+    // Check if sequence matches
+    if (this.developerKeySequence.length >= this.requiredSequence.length) {
+      const lastKeys = this.developerKeySequence.slice(-this.requiredSequence.length);
+      const matches = this.requiredSequence.every((key, index) => key === lastKeys[index]);
+      
+      if (matches) {
+        this.isLocked = false;
+        this.developerKeySequence = [];
+        this.logActivity('DEVELOPER_MODE', 'Developer mode activated via key sequence');
+        Swal.fire({
+          title: 'Developer Mode Activated',
+          text: 'Fullscreen lock and copy protection have been disabled.',
+          icon: 'info',
+          confirmButtonText: 'OK'
+        });
+      }
+    }
+  },
+
+  // Copy protection functions
+  preventCopy: function() {
+    // Disable text selection
+    document.onselectstart = function() {
+      if (fullscreenController.isLocked && !isFormElement(e.target)) return false;
+    };
+    
+    document.onmousedown = function() {
+     if (fullscreenController.isLocked && !isFormElement(e.target)) return false;
+    };
+
+    // Disable drag
+    document.ondragstart = function() {
+      if (fullscreenController.isLocked && !isFormElement(e.target)) return false;
+    };
+
+    function isFormElement(el) {
+      const tag = el.tagName.toLowerCase();
+      return tag === 'input' || tag === 'textarea' || el.isContentEditable;
+    }
+
+    // Apply CSS to prevent text selection
+    if (this.isLocked) {
+      document.body.style.userSelect = 'none';
+      document.body.style.webkitUserSelect = 'none';
+      document.body.style.mozUserSelect = 'none';
+      document.body.style.msUserSelect = 'none';
+      document.body.style.webkitTouchCallout = 'none';
+      document.body.style.webkitTapHighlightColor = 'transparent';
+    }
+  },
+
+  // Show copy attempt warning and log it
+  showCopyWarning: function() {
+    this.logActivity('COPY_ATTEMPT', 'User attempted to copy content during exam');
+    Swal.fire({
+      title: 'Security Violation!',
+      text: 'Copying content is not allowed during the examination. This attempt has been logged.',
+      icon: 'error',
+      confirmButtonText: 'Continue Exam',
+      allowOutsideClick: false,
+      allowEscapeKey: false
+    });
+  },
+
+  // Initialize copy protection
+  initCopyProtection: function() {
+    this.preventCopy();
+
+    // Override clipboard functions
+    const originalExecCommand = document.execCommand;
+    document.execCommand = function(command) {
+      if (fullscreenController.isLocked && 
+          (command === 'copy' || command === 'cut' || command === 'selectAll')) {
+        fullscreenController.showCopyWarning();
+        return false;
+      }
+      return originalExecCommand.apply(document, arguments);
+    };
+
+    // Override clipboard API
+    if (navigator.clipboard) {
+      const originalWriteText = navigator.clipboard.writeText;
+      const originalWrite = navigator.clipboard.write;
+      const originalReadText = navigator.clipboard.readText;
+      const originalRead = navigator.clipboard.read;
+
+      navigator.clipboard.writeText = function() {
+        if (fullscreenController.isLocked) {
+          fullscreenController.showCopyWarning();
+          return Promise.reject(new Error('Copy operation blocked'));
+        }
+        return originalWriteText.apply(navigator.clipboard, arguments);
+      };
+
+      navigator.clipboard.write = function() {
+        if (fullscreenController.isLocked) {
+          fullscreenController.showCopyWarning();
+          return Promise.reject(new Error('Copy operation blocked'));
+        }
+        return originalWrite.apply(navigator.clipboard, arguments);
+      };
+
+      navigator.clipboard.readText = function() {
+        if (fullscreenController.isLocked) {
+          return Promise.reject(new Error('Paste operation blocked'));
+        }
+        return originalReadText.apply(navigator.clipboard, arguments);
+      };
+
+      navigator.clipboard.read = function() {
+        if (fullscreenController.isLocked) {
+          return Promise.reject(new Error('Paste operation blocked'));
+        }
+        return originalRead.apply(navigator.clipboard, arguments);
+      };
+    }
+  },
+
+  // Disable copy protection (for developer mode)
+  disableCopyProtection: function() {
+    document.onselectstart = null;
+    document.onmousedown = null;
+    document.ondragstart = null;
+    
+    document.body.style.userSelect = '';
+    document.body.style.webkitUserSelect = '';
+    document.body.style.mozUserSelect = '';
+    document.body.style.msUserSelect = '';
+    document.body.style.webkitTouchCallout = '';
+    document.body.style.webkitTapHighlightColor = '';
+  }
+};
+
+// Initialize fullscreen on page load
+$(document).ready(function() {
+  // Initialize copy protection
+  fullscreenController.initCopyProtection();
+
+  // Show immediate fullscreen prompt since auto-fullscreen requires user interaction
+  fullscreenController.showFullscreenPrompt();
+
+  // Prevent common exit methods
+  $(document).on('keydown', function(e) {
+    // Block copy/paste/cut shortcuts when locked
+    if (fullscreenController.isLocked) {
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'c' || e.key === 'C' || 
+          e.key === 'v' || e.key === 'V' || e.key === 'x' || e.key === 'X' || 
+          e.key === 'a' || e.key === 'A' || e.key === 's' || e.key === 'S' ||
+          e.key === 'p' || e.key === 'P')) {
+        e.preventDefault();
+        e.stopPropagation();
+        fullscreenController.showCopyWarning();
+        return false;
+      }
+    }
+
+    // Block ESC key if locked and log attempt
+    if (e.key === 'Escape' && fullscreenController.isLocked) {
+      e.preventDefault();
+      e.stopPropagation();
+      fullscreenController.logActivity('ESC_KEY_ATTEMPT', 'User pressed ESC key during exam');
+      return false;
+    }
+
+    // Block F11 key if locked and log attempt
+    if (e.key === 'F11' && fullscreenController.isLocked) {
+      e.preventDefault();
+      e.stopPropagation();
+      fullscreenController.logActivity('F11_KEY_ATTEMPT', 'User pressed F11 key during exam');
+      return false;
+    }
+
+    // Block Alt+Tab, Alt+F4, Windows key, etc.
+    if (fullscreenController.isLocked) {
+      if ((e.altKey && (e.key === 'Tab' || e.key === 'F4')) || 
+          e.key === 'Meta' || e.key === 'Super') {
+        e.preventDefault();
+        e.stopPropagation();
+        fullscreenController.logActivity('WINDOW_SWITCH_ATTEMPT', `User pressed ${e.key} during exam`);
+        return false;
+      }
+    }
+
+    // Handle developer key sequence
+    fullscreenController.handleKeySequence(e);
+  });
+
+  // Monitor for copy events
+  $(document).on('copy cut', function(e) {
+    if (fullscreenController.isLocked) {
+      e.preventDefault();
+      e.stopPropagation();
+      fullscreenController.showCopyWarning();
+      return false;
+    }
+  });
+
+  // Monitor for paste events
+  $(document).on('paste', function(e) {
+    if (fullscreenController.isLocked) {
+      e.preventDefault();
+      e.stopPropagation();
+      fullscreenController.logActivity('PASTE_ATTEMPT', 'User attempted to paste content during exam');
+      return false;
+    }
+  });
+
+  // Monitor fullscreen changes - THIS IS THE KEY FUNCTION FOR LOGGING FULLSCREEN EXITS
+  $(document).on('fullscreenchange webkitfullscreenchange msfullscreenchange', function() {
+    setTimeout(() => {
+      fullscreenController.forceFullscreen();
+    }, 100);
+  });
+
+  // Handle window focus/blur events
+  $(window).on('blur', function() {
+    if (fullscreenController.isLocked) {
+      fullscreenController.logActivity('WINDOW_BLUR', 'User switched away from exam window');
+      setTimeout(() => {
+        window.focus();
+        fullscreenController.forceFullscreen();
+      }, 100);
+    }
+  });
+
+  // Prevent right-click context menu
+  $(document).on('contextmenu', function(e) {
+    if (fullscreenController.isLocked) {
+      e.preventDefault();
+      fullscreenController.logActivity('RIGHT_CLICK_ATTEMPT', 'User attempted right-click during exam');
+      return false;
+    }
+  });
+
+  // Handle visibility change (when user switches tabs)
+  $(document).on('visibilitychange', function() {
+    if (document.hidden && fullscreenController.isLocked) {
+      fullscreenController.logActivity('TAB_SWITCH', 'User switched to another tab during exam');
+      setTimeout(() => {
+        window.focus();
+        fullscreenController.forceFullscreen();
+      }, 100);
+    }
+  });
+
+  // Additional security: Monitor window resize
+  $(window).on('resize', function() {
+    if (fullscreenController.isLocked && !fullscreenController.isFullscreen()) {
+      setTimeout(() => {
+        fullscreenController.forceFullscreen();
+      }, 100);
+    }
+  });
+
+  // Additional check if somehow fullscreen wasn't activated
+  setTimeout(() => {
+    if (!fullscreenController.isFullscreen() && fullscreenController.isLocked) {
+      fullscreenController.showFullscreenPrompt();
+    }
+  }, 3000);
+
+  // Handle developer mode unlock
+  $(document).on('keydown', function(e) {
+    // When developer mode is activated, also disable copy protection
+    const originalIsLocked = fullscreenController.isLocked;
+    setTimeout(() => {
+      if (originalIsLocked && !fullscreenController.isLocked) {
+        fullscreenController.disableCopyProtection();
+      }
+    }, 100);
+  });
+});
+
+// Override the browser's beforeunload to prevent accidental closing
+window.addEventListener('beforeunload', function(e) {
+  if (fullscreenController.isLocked) {
+    fullscreenController.logActivity('PAGE_UNLOAD_ATTEMPT', 'User attempted to leave exam page');
+    const confirmationMessage = 'Are you sure you want to leave the exam? Your progress may be lost.';
+    e.returnValue = confirmationMessage;
+    return confirmationMessage;
+  }
+});
+
+// Disable common developer tools shortcuts when locked
+$(document).on('keydown', function(e) {
+  if (fullscreenController.isLocked) {
+    // Block F12, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+U
+    if (e.key === 'F12' || 
+        (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J')) ||
+        (e.ctrlKey && e.key === 'U')) {
+      e.preventDefault();
+      e.stopPropagation();
+      fullscreenController.logActivity('DEV_TOOLS_ATTEMPT', `User attempted to open developer tools with ${e.key}`);
+      return false;
+    }
+  }
+});
+
+// Additional protection: Monitor for print attempts
+window.addEventListener('beforeprint', function(e) {
+  if (fullscreenController.isLocked) {
+    e.preventDefault();
+    fullscreenController.logActivity('PRINT_ATTEMPT', 'User attempted to print during exam');
+    Swal.fire({
+      title: 'Print Disabled',
+      text: 'Printing is not allowed during the examination. This attempt has been logged.',
+      icon: 'warning',
+      confirmButtonText: 'Continue Exam'
+    });
+    return false;
+  }
+});
+
+// Disable screenshot shortcuts
+$(document).on('keydown', function(e) {
+  if (fullscreenController.isLocked) {
+    // Block Print Screen, Alt+Print Screen, Windows+Print Screen
+    if (e.key === 'PrintScreen' || 
+        (e.altKey && e.key === 'PrintScreen') ||
+        ((e.metaKey || e.key === 'Meta') && e.key === 'PrintScreen')) {
+      e.preventDefault();
+      e.stopPropagation();
+      fullscreenController.logActivity('SCREENSHOT_ATTEMPT', 'User attempted to take screenshot during exam');
+      fullscreenController.showCopyWarning();
+      return false;
+    }
+  }
+});
+
+console.log('Fullscreen security with copy protection initialized. Developer unlock: Ctrl+Alt+D');
+
+$(document).ready(function() {
+  // Auto-load Zoom meeting when page loads
+  loadZoomMeeting();
+
+  function loadZoomMeeting() {
+      $.ajax({
+          url: getExamMeetingDetails,
+          type: "GET",
+          data: { 
+            examination_id: examId,
+            assign_exam_student_id: assignExamStudentId
+          },
+          success: function(response) {
+              console.log("Meeting details stored in session");
+              
+              // Load the Zoom page inside the container div
+              $('#zoom_exam_div').html('<iframe id="zoom_iframe" src="' + zoomPage + '" width="100%" height="50%" frameborder="0" style="min-height: 100px; opacity:0"></iframe>');
+              
+              // Wait for the iframe to load fully
+              $('#zoom_iframe').on('load', function() {
+                console.log("Iframe loaded");
+
+                // First, try to click buttons1 after 10 seconds
+                setTimeout(() => {
+                  try {
+                    const iframe = document.getElementById('zoom_iframe');
+                    const iframeContentWindow = iframe.contentWindow;
+                    const buttons1 = iframeContentWindow.document.getElementsByClassName('join-audio-by-voip__join-btn');
+                    console.log("Buttons1 found:", buttons1.length);
+
+                    if (buttons1.length > 0) {
+                      buttons1[0].click();
+                      console.log("Button1 clicked!");
+
+                      // Now, after Button1 is clicked, wait 2 seconds and click buttons
+                      setTimeout(() => {
+                        try {
+                          const buttons = iframeContentWindow.document.getElementsByClassName('send-video-container__btn');
+                          console.log("Buttons found:", buttons.length);
+
+                          if (buttons.length > 0) {
+                            buttons[0].click();
+                            console.log("Button clicked!");
+                          } else {
+                            console.log("Button not found inside iframe.");
+                          }
+                        } catch (e) {
+                          console.error("Error accessing iframe content (buttons):", e);
+                        }
+                      }, 2000); // Wait 2 seconds after Button1 click
+                    } else {
+                      console.log("Button1 not found inside iframe.");
+                    }
+                  } catch (e) {
+                    console.error("Error accessing iframe content (buttons1):", e);
+                  }
+                }, 10000); // Wait 10 seconds before clicking Button1
+              });
+
+              // Set up automatic session clearing after 2 minutes
+              setTimeout(function() {
+                  $.ajax({
+                      url: clearZoomSession,
+                      type: "GET",
+                      success: function() {
+                          console.log("Zoom session cleared");
+                      },
+                      error: function(error) {
+                          console.log("Error clearing zoom session:", error);
+                      }
+                  });
+              }, 2 * 60 * 1000); // 2 minutes
+          },
+          error: function(error) {
+              console.log("Error loading meeting details:", error.responseJSON);
+          }
+      });
+  }
+
+  // Make loadZoomMeeting available globally for retry button
+  window.loadZoomMeeting = loadZoomMeeting;
+});
+
+// Handle form submission for starting exam
+$(document).on('submit', '.process-examination', function(e) {
+  // Let the form submit normally - Zoom is already loaded
+  console.log("Starting exam...");
 });

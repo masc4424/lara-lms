@@ -165,6 +165,7 @@ class HomeController extends BaseController
       $isForToday = $request->has('isForToday') ? $request->get('isForToday') : 'yes';
 			$result = RoutineModel::getClassDetails(Auth::user()->id, Auth::user()->user_type_mobile, $termId, $semesterId, $programId, $page, $limit, $keyword, $isComplete, $isForToday);
       $this->data['today_total_class'] = $result['total_record'];
+      $enable_gps = checkMailConfiguration('enable_gps_for_attendance',Auth::user()->client_id);
       if($result['total_record']==0)
       {
         $result = RoutineModel::getClassDetails(Auth::user()->id, Auth::user()->user_type_mobile, $termId, $semesterId, $programId, $page, 3, $keyword, 'no', 'no');
@@ -188,6 +189,12 @@ class HomeController extends BaseController
 					"sectionName" => $class->sectionName,
 					"duration" => (string)$class->duration,
 					"location" => $class->location,
+          "latitude" => ($enable_gps=='y') ? $class->latitude : "",
+          "longitude" => ($enable_gps=='y') ? $class->longitude : "",
+          "distance" => ($enable_gps=='y') ? $class->distance : "",
+          "lesson_plan_id" => $class->lesson_plan_id,
+          "lesson_plan_title" => $class->lesson_plan_title,
+          "lesson_plan_status" => $class->lesson_plan_status,
 					"join_link" => $class->join_link,
 					"record_link" => $class->record_link,
 					"teacherDetails" => 
@@ -219,6 +226,7 @@ class HomeController extends BaseController
 			$limit = $request->has('limit') ? $request->get('limit') : 20;
       $examTypes = ['q','a'];
 			$results = ExaminationModel::getExaminations(Auth::user()->id, Auth::user()->user_type, $programId, $semesterId, $termId, $courseId, $examTypes, $page, $limit);
+			//dd($results);
 			$this->data = array();
 			foreach($results['examLists'] as $result)
 			{
@@ -246,6 +254,7 @@ class HomeController extends BaseController
             "examType" => $result->exam_type,
             "examTypeName" => $examTypeName,
             "courseId" => (int)$result->course_id,
+						"courseContentId" => (int)$result->course_structure_content_session_id,
             "courseName" => $result->course_name,
             "programName" => $result->program_name,
             "examStart"		=> $result->start_time,

@@ -10,6 +10,8 @@
 @section('hasCollapsedMenu', 'layout-menu-collapsed')
 @section('title', $title)
 @section('body')
+
+
 <div class="row invoice-preview mt-3">
   <div class="col-9 mb-md-0 mb-4">
     <div class="card invoice-preview-card">
@@ -36,16 +38,27 @@
               @endif
             </div> 
             <div class="d-flex mt-5 justify-content-center">
-            @php $exam_status = getexaminationState($course_structure_content_session->media_content,Auth::User()->id); @endphp
+            @php 
+
+            $exam_status = getexaminationState($course_structure_content_session->media_content,Auth::User()->id,$course_structure_content_session_id);            
+
+            
+            @endphp
             @if($exam_status && $exam_status->exam_scheduled_status=='resume_exam')
-            <form class="pre-process-examination" name="pre_process_examination" method="post" action="{{route('myexams.resume_exam',['slug' => str_slug($course_structure_content_session->media_title), 'id' => $course_structure_content_session->media_content])}}">{{csrf_field()}}<button type="submit" name="processed_examination" class="btn btn-label-primary btn-sm me-1 d-inline-flex px-4 waves-effect"><i class="ti ti-arrow-right ti-sm me-1"></i> Resume {{ucfirst($course_structure_content_session->code)}}</button></form>
+            <form class="pre-process-examination" name="pre_process_examination" method="post" action="{{route('myexams.resume_exam',['slug' => str_slug($course_structure_content_session->media_title), 'id' => $course_structure_content_session->media_content,'custom_param' => $course_structure_content_session_id])}}">{{csrf_field()}}<button type="submit" name="processed_examination" class="btn btn-label-primary btn-sm me-1 d-inline-flex px-4 waves-effect"><i class="ti ti-arrow-right ti-sm me-1"></i> Resume {{ucfirst($course_structure_content_session->code)}}</button></form>
             @else
-            <form class="pre-process-examination" name="pre_process_examination" method="post" action="{{route('myexams.preprocessing',['slug' => str_slug($course_structure_content_session->media_title), 'id' => $course_structure_content_session->media_content])}}">{{csrf_field()}}<button type="submit" name="processed_examination" class="btn btn-label-primary btn-sm me-1 d-inline-flex px-4 waves-effect"><i class="ti ti-arrow-right ti-sm me-1"></i> Start {{ucfirst($course_structure_content_session->code)}}</button></form>
+            <form class="pre-process-examination" name="pre_process_examination" method="post" action="{{route('myexams.preprocessing',['slug' => str_slug($course_structure_content_session->media_title), 'id' => $course_structure_content_session->media_content,'custom_param' => $course_structure_content_session_id])}}">{{csrf_field()}}<button type="submit" name="processed_examination" class="btn btn-label-primary btn-sm me-1 d-inline-flex px-4 waves-effect"><i class="ti ti-arrow-right ti-sm me-1"></i> Start {{ucfirst($course_structure_content_session->code)}}</button></form>
             @endif
             @if($exam_status && $exam_status->exam_scheduled_status=='completed' && $exam_status->exam_type=='a')
             <a href="{{route('teacher.examination.student_summary',$course_structure_content_session->media_content)}}" class="btn btn-label-success btn-sm me-1 d-inline-flex px-4 waves-effect"><i class="ti ti-eye ti-sm me-1"></i> Check Paper</a>
             @endif
             </div>
+            @elseif($course_structure_content_session->code=='survey')
+              <div class="d-flex mt-5 justify-content-center">
+                <a href="{{ route('teacher.survey.survey_view_response', ['id' => $course_structure_content_session->media_content, 'cid' => $course, 'sid' => $course_structure_content_session->course_structure_id]) }}" class="btn btn-label-primary btn-sm me-1 d-inline-flex px-4 waves-effect">
+                  <i class="ti ti-hand-move ti-sm me-1"></i> View response
+                </a>
+              </div>
           @elseif($course_structure_content_session->code=='link')
             @php $embeddedURL = \App\Helpers\CourseStructureHelper::getYoutubeEmbedUrl($course_structure_content_session->media_content); @endphp
             <div class="mt-4 mb-2 float-end">
@@ -169,6 +182,14 @@
                 Your browser does not support the video tag.
             </video>
             </div>
+            @elseif(empty($ext))
+              <div class="mt-4 mb-2 float-end">
+                <a class="btn btn-label-primary" href="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}/{{ $launch_url }}" target="_blank"><i class="ti ti-arrows-maximize"></i> Full-Screen</a>
+              </div>
+              <div class="clearfix"></div>
+              <div class="card academy-content shadow-none border p-2">
+              <iframe width="100%" height="480px" src="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}/{{ $launch_url }}"></iframe>
+              </div>
             @endif
           @endif
       </div>

@@ -213,9 +213,9 @@
 								<th>{{ __('adminstaticword.Students') }}</th>
 								<th>{{ __('adminstaticword.Schedule') }}</th>
 								<th>{{ __('adminstaticword.Teachers') }}</th>
-								<th>{{ __('adminstaticword.is_proctoring_exam') }}</th>
+								{{-- <th>{{ __('adminstaticword.is_proctoring_exam') }}</th> --}}
 								<th>{{ __('adminstaticword.Status') }}</th>
-								<th>{{ __('adminstaticword.offLinePaperTruck') }}</th>
+								{{-- <th>{{ __('adminstaticword.offLinePaperTruck') }}</th> --}}
 								<th >{{ __('adminstaticword.Action') }}</th>
 							</tr>
 						</thead>
@@ -450,6 +450,9 @@
 
 @endsection
 @section('scripts')
+<script>
+	var slotByDate = "{{ route('exam_setup.get_slots_by_date') }}";
+</script>
 <script src='{{asset(theme."assets/page/exam_center.js?v=".time())}}'></script>
 @endsection  
 

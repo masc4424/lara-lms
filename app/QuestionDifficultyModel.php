@@ -57,5 +57,23 @@ class QuestionDifficultyModel extends Model
         return $sql;
     }
 
+    public static function updateQuestionDeficultyByErpId($update_data,$update_by) 
+    {
+        QuestionDifficultyModel::where([
+            'client_id' => $update_by['client_id'],
+            'erp_id' => $update_by['erp_id']
+        ])->update(
+        [
+            'name'        => $update_data['name'],
+            'updated_by'  => $update_data['updated_by']
+        ]
+        );
+    }
+
+    public static function insertQuestionDeficultyByErpId($insert_data) 
+    {
+        QuestionDifficultyModel::insert($insert_data);
+    }
+
 
 }

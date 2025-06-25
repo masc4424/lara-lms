@@ -24,18 +24,18 @@
         $(document).ready(function () {
             const sdkKey = "{{ session('sdkKey') }}";
             const sdkSecret = "{{ session('sdkSecret') }}";
-            const meetingNumber = "{{ session('meetingId') }}";;
+            const meetingNumber = "{{ session('meetingId') }}";
             const userName = "{{ session('userName') }}";
             const role = "{{ session('role') }}";
             const passWord = "{{ session('passWord') }}";
 
             // Initialize Zoom SDK
             ZoomMtg.setZoomJSLib("https://source.zoom.us/3.11.2/lib", "/av");
-            ZoomMtg.preLoadWasm(); // Load WebAssembly
+            ZoomMtg.preLoadWasm();
            
             function generateSignature(sdkKey, sdkSecret, meetingNumber, role) {
                 const iat = Math.round(new Date().getTime() / 1000) - 30;
-                const exp = iat + 60 * 60 * 2; // 2 hours expiration
+                const exp = iat + 60 * 60 * 2;
 
                 const oHeader = { alg: "HS256", typ: "JWT" };
                 const oPayload = {
@@ -57,9 +57,9 @@
 
                 ZoomMtg.init({
                     leaveUrl: "/dashboard",
-                    isSupportAV: true,
                     success: function () {
                         console.log("Zoom Initialized");
+                        
                         ZoomMtg.join({
                             sdkKey: sdkKey,
                             signature: signature,
@@ -67,21 +67,21 @@
                             passWord: passWord,
                             userName: userName,
                             success: function(res) {
-                                console.log("Join success", res);
+                                console.log("Join success:", res);
                             },
                             error: function(err) {
-                                console.error("Join error", err);
+                                console.error("Join error:", err);
                             }
                         });
                     },
                     error: function(err) {
-                        console.error("Init error", err);
+                        console.error("Init error:", err);
                     }
                 });
             }
 
-            // Automatically start Zoom meeting
-            setTimeout(startMeeting, 2000); // Add delay to ensure resources load properly
+            // Start the meeting
+            startMeeting();
         });
     </script>
 </body>

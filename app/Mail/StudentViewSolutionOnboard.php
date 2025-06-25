@@ -7,6 +7,10 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
+use DB;
+
+use Illuminate\Support\Facades\Auth;
+
 class StudentViewSolutionOnboard extends Mailable
 {
     use Queueable, SerializesModels;
@@ -30,8 +34,23 @@ class StudentViewSolutionOnboard extends Mailable
      */
     public function build()
     {
+
+        $exam_screen_nameSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->first();
+
+        if($exam_screen_nameSetting->exam_screen_name == 'vels_exam')
+        {
+            $subject = 'Welcome to Exam Management System';
+        }
+        else
+        {
+            $subject = 'Welcome to Arivoo LMS';
+        }
+
         return $this->markdown($this->user['action']=='bulk' ? 'email.StudentViewSolutionOnboardBulk' : 'email.StudentViewSolutionOnboardSingle')
-        ->subject('Welcome to AIS')
-        ->with('user',$this->user);
+        ->subject($subject)
+        ->with([
+                'user',$this->user,
+                'exam_screen_nameSetting' => $exam_screen_nameSetting
+                ]);
     }
 }

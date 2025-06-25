@@ -13,6 +13,8 @@ $(function () {
   if ($(dt_app_table).length > 0) {
     var currentAppType = $('#appTypeTabs .nav-link.active').data('app-type') || 'sso';
     var currentType = $('.type-filter.btn-primary').data('type') || 's';
+
+    setDynamicTitle(currentAppType);
     
     // Initialize with the default app type and type
     loadFilteredApps(currentAppType, currentType);
@@ -31,12 +33,40 @@ $(function () {
     $(this).addClass('active');
     
     currentAppType = $(this).data('app-type');
-    currentType = $('.type-filter.btn-primary').data('type') || 's';
+    setDynamicTitle(currentAppType);
+    if (currentAppType === 'external_api') {
+      $('#senderReceiverFilter').hide();
+      $('#addNewApp').show();
+      currentType = 'external_api';
+    } else {
+      $('#senderReceiverFilter').show();
+      currentType = $('.type-filter.btn-primary').data('type') || 's';
+    }
+    // if (currentAppType === 'external_api') {
+    //   // Hide sender/receiver filter for external_api
+    //   $('#senderReceiverFilter').hide();
+    //   // Show the external API add button
+    //   $('#addNewApp').show();
+    //   currentType = 'external_api'; // Set a default type for external API
+      
+    //   // Update the title for external API
+    //   $('#dynamicTitle').text('External API Credentials');
+    // } else {
+    //   // Show sender/receiver filter for other app types
+    //   $('#senderReceiverFilter').show();
+    //   currentType = $('.type-filter.btn-primary').data('type') || 's';
+      
+    //   // Set dynamic title based on appType
+    //   const title = currentAppType === 'sso' ? 'SSO App Credentials' : 'REST API App Credentials';
+    //   $('#dynamicTitle').text(title);
+    // }
 
     console.log('currentType', currentType);
     console.log('currentAppType', currentAppType);
     loadFilteredApps(currentAppType, currentType);
   });
+
+  
   
   // Sender/Receiver filter click
   $(document).on('click', '.type-filter', function() {
@@ -49,6 +79,24 @@ $(function () {
     console.log('currentAppType', currentAppType);
     loadFilteredApps(currentAppType, currentType);
   });
+
+  function setDynamicTitle(appType) {
+    let title;
+    switch(appType) {
+      case 'external_api':
+        title = 'External API Configuration';
+        break;
+      case 'sso':
+        title = 'SSO App Credentials';
+        break;
+      case 'rest_api':
+        title = 'REST API App Credentials';
+        break;
+      default:
+        title = 'App Credentials';
+    }
+    $('#dynamicTitle').text(title);
+  }
 
   // Handle Test API click
   $(document).on('click', '.test-api', function () {
@@ -286,6 +334,7 @@ $(function () {
   });
 
   // Define validation rules for app registration form
+
   function initAppFormValidation(formId) {
     $(formId).validate({
       rules: {
@@ -309,13 +358,6 @@ $(function () {
             return $('#type').val() === 'r';
           }
         },
-        // receiver_code: {
-        //   required: function() {
-        //     return $('#receiverType').val() === 'others';
-        //   },
-        //   minlength: 3,
-        //   maxlength: 50
-        // }
         receiver_code: {
           required: function() {
             const receiverTypeValue = $('#receiverType').val();
@@ -324,6 +366,12 @@ $(function () {
           minlength: 3,
           maxlength: 50
         },
+        // Add validation for API domain name
+        api_domain_name: {
+          required: true,
+          validDomain: true
+        }
+
       },
       messages: {
         app_name: {
@@ -356,6 +404,11 @@ $(function () {
           },
           minlength: "Receiver code should be at least 3 characters long",
           maxlength: "Receiver code cannot exceed 50 characters"
+        },
+        // Add custom message for API domain name
+        api_domain_name: {
+          required: "Please enter the API domain name",
+          validDomain: "Please enter a valid domain name (e.g., example.com, api.domain.com)"
         }
       },
       errorElement: 'span',
@@ -372,6 +425,27 @@ $(function () {
     });
   }
 
+  // Add real-time validation for API domain name
+  $(document).on('input blur', '#api_domain_name', function() {
+    const input = $(this);
+    const value = input.val().trim();
+    const pattern = /^([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}$/;
+    
+    input.removeClass('border-primary is-invalid');
+    input.siblings('.valid-feedback, .invalid-feedback').remove();
+    
+    if (value === '') {
+      return;
+    }
+    
+    if (pattern.test(value)) {
+      input.addClass('border-primary');
+    } else {
+      input.addClass('is-invalid');
+      input.after('<div class="invalid-feedback">Please enter a valid domain name (e.g., example.com, api.domain.com)</div>');
+    }
+  });
+  
   // Function to load filtered apps
   function loadFilteredApps(appType, type) {
     // Show the loader
@@ -380,9 +454,11 @@ $(function () {
     // Optionally clear container while loading
     $('#appsContainer').empty();
 
+    setDynamicTitle(appType);
+
     // Set dynamic title based on appType
-    const title = appType === 'sso' ? 'SSO App Credentials' : 'REST API App Credentials';
-    $('#dynamicTitle').text(title);
+    // const title = appType === 'sso' ? 'SSO App Credentials' : 'REST API App Credentials';
+    // $('#dynamicTitle').text(title);
   
     $.ajax({
       url: fetchFilteredApps,
@@ -568,6 +644,130 @@ $(function () {
       }
     });
   }
+
+  $(document).on('click', '.form-open', function() {
+    var title = $(this).data('title'),
+        ajaxFormUrl = $(this).data('action');
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: ajaxFormUrl,
+      dataType : "json",
+      beforeSend:function(){ 
+        $('.modal[data-id="commonModal"] .modal-title').html(title);
+        $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
+        $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="commonModal"]').modal('show');
+      },
+      success:function(data){
+        if(data.error) {
+          toastr.error(data.error);
+          $('.modal[data-id="commonModal"]').modal('hide');
+        } else {
+          $('.modal[data-id="commonModal"] form').attr('action',data.action)
+          $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
+          $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+          $('.modal[data-id="commonModal"]').modal('show');
+          loadModalSelect2();
+          loadDatePicker();
+        }
+
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });   
+  })
+
+  $(document).on('submit', '.modal[data-id="commonModal"] form', function(e) {
+    e.preventDefault();
+
+    var $form = $(this),
+        formAction = $form.attr('action'),
+        formData = $form.serialize();
+
+    $.ajax({
+        url: formAction,
+        type: 'POST',
+        data: formData,
+        success: function(response) {
+          if (response.status && response.redirect_url) {
+            window.location.href = response.redirect_url;
+          } else {
+              $('.modal[data-id="commonModal"]').modal('hide');
+              Swal.fire({
+                icon: 'success',
+                title: 'Success!',
+                text: response.success_details || 'Updated successfully',
+                confirmButtonText: 'OK'
+              });
+          }
+        },
+        error: function(xhr) {
+          if (xhr.responseJSON && xhr.responseJSON.errors) {
+              $.each(xhr.responseJSON.errors, function(key, value) {
+                  toastr.error(value[0]);
+              });
+          } else {
+              toastr.error("Something went wrong!");
+          }
+        }
+    });
+  });
+
+
+  $(document).on('click', '.form-delete', function () {
+    const externalApiCode = $(this).data('code');
+
+    Swal.fire({
+        title: 'Are you sure you want to delete this API details ?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Yes',
+        cancelButtonText: 'No',
+        customClass: {
+          confirmButton: 'btn btn-primary me-3',
+          cancelButton: 'btn btn-label-secondary'
+        },
+        buttonsStyling: false
+    }).then((result) => {
+      if (result.isConfirmed) {
+        $.ajax({
+          url: '/external-api-delete/' + externalApiCode,
+          method: 'POST',
+          data: {
+              _token: $('meta[name="csrf-token"]').attr('content')
+          },
+          success: function(response) 
+          {
+            if(response.error) {
+              toastr.error(response.error);
+            } else {
+              Swal.fire({
+                title: response.success,
+                text: response.success_details,
+                icon: 'success',
+                customClass: {
+                  confirmButton: 'btn btn-primary'
+                },
+                buttonsStyling: false
+              }).then(() => {
+                  location.reload();
+              });
+            }
+          },
+          error: function(XMLHttpRequest, textStatus, errorThrown) {
+            toastr.error("Something went wrong! Please try again");
+          }
+        });
+      }
+    });
+  });
+
+
+
 });
 
 // Function to copy text to clipboard
@@ -644,3 +844,48 @@ function showCopyNotification(message) {
     }, 300);
   }, 2000);
 }
+
+function toggleRemoveButtons() {
+  const totalRows = $('#param-container .param-row').length;
+  const removeButtons = $('.remove-param');
+
+  if (totalRows <= 1) {
+    removeButtons.prop('disabled', true);
+  } else {
+    removeButtons.prop('disabled', false);
+  }
+}
+
+$(document).ready(function () {
+  toggleRemoveButtons();
+});
+
+$(document).on('click', '#add-param-btn', function () {
+  const paramCount = $('#param-container .input-group').length;
+
+  if (paramCount >= 5) {
+    toastr.error('You can only add up to 5 parameter rows.');
+    return;
+  }
+
+  $.ajax({
+    url: getParam,
+    type: 'GET',
+    success: function (response) {
+      if (response.html) {
+        $('#param-container').append(response.html);
+        toggleRemoveButtons();
+      }
+    },
+    error: function (xhr, status, error) {
+      console.error("Error loading param row:", error);
+      console.error("Response:", xhr.responseText);
+    }
+  });
+});
+
+$(document).on('click', '.remove-param', function () {
+  $(this).closest('.param-row').remove();
+  toggleRemoveButtons();
+});
+

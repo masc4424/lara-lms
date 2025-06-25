@@ -352,7 +352,7 @@ class ExaminationModel extends Model
 
 		public Static function getClientExaminationCount($client_id)
 		{
-
+			
 			$parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
 
@@ -382,6 +382,12 @@ class ExaminationModel extends Model
 
 			$current_datetime = date('Y-m-d H:i:s');
 			return  DB::table('adm_tran_examination as e')
+								->join('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+
+									$join->on('elps.examination_id', '=', 'e.examination_id');
+							
+
+								})
 								->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
 								->joinSub($subQuery, 't1', function ($join) {
 								$join->on('t1.examination_configuration_id', '=', 'ec.examination_configuration_id');
@@ -389,15 +395,15 @@ class ExaminationModel extends Model
 
 								->where('e.client_id', $client_id)
 								->where('e.exam_type', 'e')
-								->whereNotNull('e.start_time')
+								->whereNotNull('elps.start_time')
 								->where(function ($query) {
 										$query->where(function ($query) {
 												$query->whereNotNull('e.grace_time')
-														->whereRaw('NOW() BETWEEN e.start_time AND DATE_ADD(e.start_time, INTERVAL e.grace_time MINUTE)');
+														->whereRaw('NOW() BETWEEN elps.start_time AND DATE_ADD(elps.start_time, INTERVAL e.grace_time MINUTE)');
 										})
 										->orWhere(function ($query) {
 												$query->whereNull('e.grace_time')
-														->where('e.start_time', '<=', DB::raw('NOW()'));
+														->where('elps.start_time', '<=', DB::raw('NOW()'));
 										});
 								})
 								->whereNull('ec.examination_schedule_id')
@@ -511,5 +517,56 @@ class ExaminationModel extends Model
     return $coun;
 	}
 
+	public static function assignStudentsToInvigilatorsByExamSlot($exam_slot_id)
+	{
+		$examinations = DB::table('adm_tran_examination')
+			->where('exam_slot_id', $exam_slot_id)
+			->where('client_id', Auth::user()->client_id)
+			->pluck('examination_id');
 
+		$assign_exam_student_ids = DB::table('adm_tran_assign_exam_student as aes')
+		 	->leftJoin('adm_tran_exam_slot_invigilator_student as esis', 'esis.assign_exam_student_id', 'aes.assign_exam_student_id')
+			->whereIn('aes.examination_id', $examinations)
+			->whereNull('esis.assign_exam_student_id')
+			->where('aes.client_id', Auth::user()->client_id)
+			->pluck('aes.assign_exam_student_id');
+
+		$invigilators = DB::table('adm_tran_exam_slot_invigilator')
+			->where('exam_slot_id', $exam_slot_id)
+			->where('client_id', Auth::user()->client_id)
+			->where('is_active', 'y')
+			->get();
+
+			if($assign_exam_student_ids && $invigilators){
+				foreach ($assign_exam_student_ids as $assign_exam_student_id) {
+					$invigilator_student_counts = DB::table('adm_tran_exam_slot_invigilator as esi')
+						->leftJoin('adm_tran_exam_slot_invigilator_student as esis', 'esi.exam_slot_invigilator_id', '=', 'esis.exam_slot_invigilator_id')
+						->where('esi.exam_slot_id', $exam_slot_id)
+						->groupBy('esi.exam_slot_invigilator_id')
+						->select('esi.exam_slot_invigilator_id', DB::raw('COUNT(esis.exam_slot_invigilator_student_id) as student_count'))
+						->orderBy('student_count')
+						->get();
+
+					$selected_invigilator = $invigilator_student_counts->first();
+
+					if ($selected_invigilator) {
+						try {
+							DB::table('adm_tran_exam_slot_invigilator_student')->insert([
+									'exam_slot_invigilator_id' => $selected_invigilator->exam_slot_invigilator_id,
+									'assign_exam_student_id' => $assign_exam_student_id,
+									'client_id' => Auth::user()->client_id,
+									'is_active' => 'y',
+									'created_by' => Auth::user()->id,
+							]);
+						} catch (\Exception $e) {
+								\Log::error("Insert failed for student ID $assign_exam_student_id: " . $e->getMessage());
+						}
+					} else {
+							\Log::warning("No invigilator available for student ID: $assign_exam_student_id");
+					}
+				}
+			}
+
+		
+	}
 }

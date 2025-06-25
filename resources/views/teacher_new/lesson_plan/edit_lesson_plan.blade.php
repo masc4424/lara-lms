@@ -38,6 +38,8 @@
 <p class="mt-xl-n3 mx-4">{{ $course->course_name }}</p>
 <form method="POST" id="validation-form" action="{{ route('teacher.lesson_plan.edit_lesson_plan', [$tlpc_id, $id]) }}">
     @csrf
+    <input type="hidden" id="mst_courses_id" value="{{ $mst_courses_id }}">
+    <input type="hidden" id="lesson_plan_id" value="{{ $id }}">
     <div class="card mb-3">
         <div class="card-body">
             <div class="row">
@@ -46,16 +48,18 @@
                     <input type="text" name="module_title" id="module_title" class="form-control" placeholder="Enter module title" value="{{ $lesson_plan->module_title }}">
                 </div>
                 <div class="form-group col-md-6">
-                    <label class="form-label">COs <i class="ti ti-help text-muted"></i></label>
+                    <label class="form-label">COs 
+                        <a href="javascript:void(0);" data-action="{{route('ajax.getCoDesc')}}" class="form-open-co-desc" data-title="Course Outcomes"><i class="ti ti-help text-muted"></i></a>
+                    </label>
                     <select class="form-select select2" name="co_id[]" data-placeholder="No Data Selected" multiple>
-                        @foreach($cos as $co)
-                            <option value="{{ $co->co_id }}" {{ in_array($co->co_id, $lesson_plan_cos->pluck('co_id')->toArray()) ? 'selected' : '' }}>{{ $co->name }}</option>
+                        @foreach($lesson_plan_cos as $co)
+                            <option value="{{ $co->co_id }}" {{ $co->lesson_plan_cos_id ? 'selected' : '' }}>{{ $co->name }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="form-group col-md-6 mb-3">
                     <label for="learning_outcome" class="form-label">Learning Outcome <span class="text-danger">*</span></label>
-                    <input type="text" name="learning_outcome" id="learning_outcome" class="form-control" placeholder="Enter learning outcome" value="{{ $lesson_plan->learning_outcome }}">
+                    <textarea rows="1" name="learning_outcome" id="learning_outcome" class="form-control" placeholder="Enter learning outcome">{{ old('learning_outcome', $lesson_plan->learning_outcome) }}</textarea>
                 </div>
                 <div class="form-group col-md-6 mb-3">
                     <label for="blooms_taxonomy_level_id" class="form-label">Module Blooms Taxonomy</label>
@@ -89,7 +93,7 @@
                             </div>
                             <div class="form-group col-md-8 mb-3">
                                 <label for="learning_outcome_{{ $index }}" class="form-label">Learning Outcome <span class="text-danger">*</span></label>
-                                <input type="text" name="unit_learning_outcome[]" class="form-control" placeholder="Enter learning outcome" value="{{ $unit->learning_outcome }}">
+                                <textarea rows="1" name="unit_learning_outcome[]" class="form-control" placeholder="Enter learning outcome">{{ old('learning_outcome', $unit->learning_outcome) }}</textarea>
                             </div>
                             <div class="form-group col-md-4">
                                 <label class="form-label">Unit Blooms Taxonomy</label>

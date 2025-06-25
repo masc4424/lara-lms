@@ -74,7 +74,7 @@ class LibraryController extends Controller
       ->WhereNotNull('lcs.library_course_id');
     }
     $exam_templates = $exam_templates->where('adm_mst_library.client_id',Auth::User()->client_id);
-    $programs = $exam_templates->selectRaw("adm_mst_library.*")->groupBy('lcs.library_id');
+    $programs = $exam_templates->selectRaw("adm_mst_library.*")->groupBy('adm_mst_library.library_id');
                           
       return DataTables::of($programs)
               ->addIndexColumn()
@@ -729,7 +729,9 @@ class LibraryController extends Controller
     // $this->data['course_list'] = LibraryCourseModel::getCourseList($library_id);
 
     $this->data['course_list'] = LibraryCourseModel::getMstCourseList($library_id);
-
+    if(count($this->data['course_list']) == 0) {
+      $this->data['course_list'] = Course::getClientCourse();
+    }
 
     $this->data['dt_ajax_url'] = route('library.integrated-question-ajax',[$library_id,'assing']);
     $this->data['dt_ajax_url_new'] = route('library.integrated-question-ajax',[$library_id,'new']);
