@@ -67,39 +67,43 @@
     </ul>
 </div>
 @endif
-<div class="bg-white rounded p-3 d-flex flex-wrap gap-4 align-items-center mb-4">
-  
-  <div>
-    <span class="text-muted fw-normal">Rubric For</span> 
-    <span class="fw-semibold text-dark">{{ $marking_scheme->custom_name }}</span>
+<div class="bg-white rounded p-3 d-flex flex-wrap justify-content-between align-items-center mb-4">
+  <div class="d-flex flex-wrap gap-4 align-items-center">
+    <div>
+      <span class="text-muted fw-normal">Rubric For</span> 
+      <span class="fw-semibold text-dark">{{ $marking_scheme->custom_name }}</span>
+    </div>
+    <div>
+      <span class="text-muted fw-normal">Weightage</span> 
+      <span class="fw-semibold text-dark">{{ $marking_scheme->weightage ?? 0 }}%</span>
+    </div>
   </div>
+
   <div>
-    <span class="text-muted fw-normal">Weightage</span> 
-    <span class="fw-semibold text-dark">{{ $marking_scheme->weightage ?? 0 }}%</span>
+    @if($is_complete == 'y')
+      <span class="badge bg-label-success">Completed</span>
+    @else
+      <span class="badge bg-label-danger">Not Completed</span>
+    @endif
   </div>
 </div>
 
 <div class="d-flex flex-md-row flex-column gap-1">
   @include('admin_optimized.marking-scheme.sidebar')
-  <form class="col">
+  <form class="col" id="indicator-form" method="POST" action="{{ route('marking_scheme.performance_indicators', $tran_gc_marking_scheme_id) }}">
+    @csrf
+    <input type="hidden" name="tran_gc_marking_scheme_id" value="{{ $tran_gc_marking_scheme_id }}">
     <div class="card flex-fill p-4 shadow-none">
       <div id="indicator-container">
-        <div class="border rounded indicator-block mb-3 p-3">
+        <div class="border rounded indicator-block mb-3 p-3" id="default-indicator">
           <div class="row">
-            <div class="col-md-12">
-              <p class="text-end mb-0">
-                <a href="javascript:void(0)" class="btn-icon btn-label-primary rounded-pill w-auto h-auto remove-row">
-                  <i class="ti ti-x m-1"></i>
-                </a>
-              </p>
-            </div>
             <div class="col-md-12 mb-2">
               <label><small>{{ __('adminstaticword.Indicator') }} {{ __('adminstaticword.Name') }}</small></label>
-              <input type="text" class="form-control" name="indicator_title[]" />
+              <input type="text" class="form-control" name="indicator_title[]" value="Poor" readonly />
             </div>
             <div class="col-md-12 mb-2">
               <label><small>{{ __('adminstaticword.Description') }}</small></label>
-              <textarea class="form-control" rows="3" name="indicator_description[]"></textarea>
+              <textarea class="form-control" rows="3" name="indicator_description[]" readonly>0</textarea>
             </div>
           </div>
         </div>
@@ -111,9 +115,9 @@
         <a href="{{route('marking_scheme.create_rubric', ['tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id])}}" class="btn btn-label-primary text-left reset">
           <i class="fa fa-long-arrow-left" aria-hidden="true"></i> {{ __('adminstaticword.Previous') }}
         </a>
-        <a href="{{ route('marking_scheme.score_mapping', ['tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id]) }}" type="submit" class="btn btn-md btn-primary btn-question-action" name="submit" value="submit">
+        <button type="submit" class="btn btn-md btn-primary btn-question-action" name="submit" value="submit">
           {{ __('adminstaticword.Next') }}  <i class="fa fa-long-arrow-right" aria-hidden="true"></i>
-        </a>
+        </button>
       </div>
     </div>
   </form>

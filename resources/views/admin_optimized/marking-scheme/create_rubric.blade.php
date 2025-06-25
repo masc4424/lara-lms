@@ -81,8 +81,9 @@
 
 <div class="d-flex flex-md-row flex-column gap-1">
   @include('admin_optimized.marking-scheme.sidebar')
-  <form class="col" method="POST" action="{{ route('marking_scheme.create_rubric', $tran_gc_marking_scheme_id) }}">
+  <form class="col" id="rubric-form" method="POST" action="{{ route('marking_scheme.create_rubric', $tran_gc_marking_scheme_id) }}">
     @csrf
+    <input type="hidden" name="tran_gc_marking_scheme_id" value="{{ $tran_gc_marking_scheme_id }}">
     <div class="card flex-fill p-4 shadow-none">
       <div class="form-group mb-3">
         <label for="total_marks"><small>Total Marks</small></label>
@@ -111,7 +112,7 @@
           </div>
           <div class="col-md-12 mb-2">
             <label><small>{{ __('adminstaticword.Description') }}</small></label>
-            <textarea class="form-control" rows="3"></textarea>
+            <textarea class="form-control" name="criterion_description[]" rows="3"></textarea>
           </div>
         </div>
       </div>

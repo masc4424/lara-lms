@@ -9,15 +9,15 @@
     </div>
     <div class="col-md-6 mb-2">
       <label><small>{{ __('adminstaticword.Performance') }} {{ __('adminstaticword.Title') }}</small></label>
-      <input type="text" name="performance_title[]" class="form-control" />
+      <input type="text" class="form-control" name="criterion_name[]" value="" />
     </div>
     <div class="col-md-6 mb-2">
       <label><small>{{ __('adminstaticword.Maximum') }} {{ __('adminstaticword.Marks') }}</small></label>
-      <input type="number" name="performance_marks[]" class="form-control" />
+      <input type="number" class="form-control" name="criterion_point[]" value="" />
     </div>
   </div>
   <div class="col-md-12 mb-2">
     <label><small>{{ __('adminstaticword.Description') }}</small></label>
-    <textarea name="performance_description[]" class="form-control" rows="3"></textarea>
+    <textarea class="form-control" name="criterion_description[]" rows="3"></textarea>
   </div>
 </div>
