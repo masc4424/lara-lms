@@ -1394,6 +1394,8 @@ class ClientController extends Controller
     }
     else
     {
+      $id = Auth::user()->id;
+      $this->data['row'] = User::findorfail($id);
       $this->data['settings'] = ClientSettingsValueModel::where('client_id',$this->data['client_per_info']->client_id)->first();
       $this->data['route_list'] = route('client.index');
       $this->data['title'] = __('adminstaticword.Settings');

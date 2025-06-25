@@ -20,7 +20,10 @@
 </div>
 @php Session::forget('success'); @endphp
 @endif
+@section('stylesheets')
+  <link rel="stylesheet" href='{{asset("admin/css/media/cropper.css")}}' />
 
+@endsection
 @php
 
 use Carbon\Carbon;
@@ -86,12 +89,20 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                   @endif
                                   <input value="{{ old('course_default_image')}}"  name="course_default_image" type="file" class="form-control" placeholder="" />
                                 </div>
-                                <div class="col-6 col-md-6">
+                                {{-- <div class="col-6 col-md-6">
                                   <label class="form-label mb-1" for="user_profile_default_image">User profile default image:</label><br>
                                   @if(isset($settings->user_profile_default_image) && ($settings->user_profile_default_image !='') && App\Helpers\ImageHelper::file_exists_check('user_profile_default_image/'.$settings->user_profile_default_image))
                                     <img src="{{AWS_PATH_SHOW}}/user_profile_default_image/{{$settings->user_profile_default_image}}" style="max-height:100px;" alt="logo" class="mb-2"><br>
                                   @endif
                                   <input value=""  name="user_profile_default_image" type="file" class="form-control" placeholder="" />
+                                </div> --}}
+                                <div class="d-flex align-items-start align-items-sm-center gap-4">
+                                  @if(!empty($settings->user_profile_default_image) && App\Helpers\ImageHelper::file_exists_check('user_profile_default_image/'.$settings->user_profile_default_image))
+                                    <img src="{{AWS_PATH_SHOW}}/user_profile_default_image/{{$settings->user_profile_default_image}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
+                                  @else
+                                  <img src="{{ Avatar::create($row->short_name)->toBase64() }}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
+                                  @endif
+                                  {!! App\Helpers\ImageHelper::UploadForm('Add Image','Allowed JPG, GIF or PNG. Max size of 800K','upload','user_profile_default_image','image/png, image/jpeg', 'Reset', '200px', '300px', 'account-file-input') !!}
                                 </div>
                               </div>
                             </fieldset>  
@@ -234,6 +245,7 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
 @endsection
 
 @section('scripts')
+<script src='{{asset("admin/js/media/cropper.js")}}'></script>
 <script src='{{asset(theme."assets/page/client.js?v=".time())}}'></script>
 <script>
 $('.reset').click(function(e){

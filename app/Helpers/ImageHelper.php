@@ -579,6 +579,25 @@ class ImageHelper
     }
     
   }
+
+
+  public static function UploadForm($buttonText, $helpText, $inputId, $inputName, $acceptTypes, $resetText = 'Reset', $height = null, $width = null, $inputClass = 'account-file-input')
+  {
+      $html = '<div class="button-wrapper" data-height="' . $height . '" data-width="' . $width . '" data-input-class="' . $inputClass . '">
+          <label for="' . $inputId . '" class="btn btn-primary me-2 mb-3 waves-effect waves-light" tabindex="0">
+              <span class="d-none d-sm-block">' . $buttonText . '</span>
+              <i class="ti ti-upload d-block d-sm-none"></i>
+              <input type="file" id="' . $inputId . '" name="' . $inputName . '" class="' . $inputClass . '" hidden="" accept="' . $acceptTypes . '">
+          </label>
+          <button type="button" class="btn btn-label-secondary account-image-reset mb-3 waves-effect">
+              <i class="ti ti-refresh-dot d-block d-sm-none"></i>
+              <span class="d-none d-sm-block">' . $resetText . '</span>
+          </button>
+          <div class="text-muted">' . $helpText . '</div>
+      </div>';
+      
+      return $html;
+  }
   
 }
 ?>
