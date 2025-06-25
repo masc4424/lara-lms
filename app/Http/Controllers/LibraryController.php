@@ -74,7 +74,7 @@ class LibraryController extends Controller
       ->WhereNotNull('lcs.library_course_id');
     }
     $exam_templates = $exam_templates->where('adm_mst_library.client_id',Auth::User()->client_id);
-    $programs = $exam_templates->selectRaw("adm_mst_library.*")->groupBy('lcs.library_id');
+    $programs = $exam_templates->selectRaw("adm_mst_library.*")->groupBy('adm_mst_library.library_id');
                           
       return DataTables::of($programs)
               ->addIndexColumn()
