@@ -55,6 +55,7 @@ class ClientSettingsValueController extends Controller
           'notification_mail' => isset($request->notification_mail) ? 'y' : 'n',
           'user_img_sync_with_ai' => isset($request->user_img_sync_with_ai) ? 'y' : 'n',
           'user_attendance_with_ai' => isset($request->user_attendance_with_ai) ? 'y' : 'n',
+          'ai_image_proctoring' => isset($request->ai_image_proctoring) ? 'y' : 'n',
           'ckeditor_image_upload_as_base64' => isset($request->ckeditor_image_upload_as_base64) ? 'y' : 'n',
           'enable_s3_configuration' => isset($request->enable_s3_configuration) ? 'y' : 'n',
           'activity_log_enable' => isset($request->activity_log_enable) ? 'y' : 'n',

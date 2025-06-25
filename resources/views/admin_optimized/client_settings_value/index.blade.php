@@ -116,6 +116,10 @@
                     <input class="form-check-input me-1" type="checkbox" name="user_attendance_with_ai" value="1" @if(isset($settings->user_attendance_with_ai) && ($settings->user_attendance_with_ai =='y')) checked @endif>
                     {{__('adminstaticword.user_attendance_with_ai')}}
                   </label>
+                  <label class="list-group-item">
+                    <input class="form-check-input me-1" type="checkbox" name="ai_image_proctoring" value="1" @if(isset($settings->ai_image_proctoring) && ($settings->ai_image_proctoring =='y')) checked @endif>
+                    AI Image Proctoring
+                  </label>
                 </div>
               </div>
             </div>
@@ -208,7 +212,7 @@
                     <option value="">Select Exam Screen Name</option>
                     <option value="soe" {{(isset($settings->exam_screen_name) && ($settings->exam_screen_name=='soe')) ? 'selected="selected"' : ''}}> Simple Online Exam</option>
                     <option value="soa" {{(isset($settings->exam_screen_name) && ($settings->exam_screen_name=='soa')) ? 'selected="selected"' : ''}}> Simple Online Assessment</option>
-                    <option value="vels_exam" {{(isset($settings->exam_screen_name) && ($settings->exam_screen_name=='vels_exam')) ? 'selected="selected"' : ''}}> VELS Exam</option>
+                    <option value="zoom_livestream_exam" {{(isset($settings->exam_screen_name) && ($settings->exam_screen_name=='zoom_livestream_exam')) ? 'selected="selected"' : ''}}> Zoom Livestream Exam</option>
                   </select>
                 </div>
               </div>
