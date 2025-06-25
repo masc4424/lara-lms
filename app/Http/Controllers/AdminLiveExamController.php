@@ -44,181 +44,441 @@ class AdminLiveExamController extends Controller
      */
 
 
-    public function indexLiveExam(Request $request)
-    {
-        $rawSlots = DB::select("
-          SELECT 
-          es.exam_slot_id,
-          es.name AS slot_name,
-          es.instruction_page_duration,
-          es.ans_sheet_upload_duration,
-          es.exam_start_at,
-          es.exam_end_at,
-          esi.exam_slot_invigilator_id,
-          esi.user_id AS invigilator_user_id,
-          u.full_name AS invigilator_full_name,
-          u.fname AS invigilator_first_name,
-          u.lname AS invigilator_last_name,
-          COUNT(esis.assign_exam_student_id) AS total_students
-          FROM 
-              adm_tran_exam_slot AS es
-          JOIN 
-              adm_tran_exam_slot_invigilator AS esi 
-              ON esi.exam_slot_id = es.exam_slot_id 
-              AND esi.is_active = 'y'
+    // public function indexLiveExam(Request $request)
+    // {
+    //     $rawSlots = DB::select("
+    //       SELECT 
+    //       es.exam_slot_id,
+    //       es.name AS slot_name,
+    //       es.instruction_page_duration,
+    //       es.ans_sheet_upload_duration,
+    //       es.exam_start_at,
+    //       es.exam_end_at,
+    //       esi.exam_slot_invigilator_id,
+    //       esi.user_id AS invigilator_user_id,
+    //       u.full_name AS invigilator_full_name,
+    //       u.fname AS invigilator_first_name,
+    //       u.lname AS invigilator_last_name,
+    //       COUNT(esis.assign_exam_student_id) AS total_students
+    //       FROM 
+    //           adm_tran_exam_slot AS es
+    //       JOIN 
+    //           adm_tran_exam_slot_invigilator AS esi 
+    //           ON esi.exam_slot_id = es.exam_slot_id 
+    //           AND esi.is_active = 'y'
               
-          JOIN 
-              users AS u 
-              ON u.id = esi.user_id 
-          JOIN 
-              adm_tran_exam_slot_invigilator_student AS esis 
-              ON esis.exam_slot_invigilator_id = esi.exam_slot_invigilator_id 
-              AND esis.is_active = 'y'
-          WHERE 
-              es.is_active = 'y'
+    //       JOIN 
+    //           users AS u 
+    //           ON u.id = esi.user_id 
+    //       JOIN 
+    //           adm_tran_exam_slot_invigilator_student AS esis 
+    //           ON esis.exam_slot_invigilator_id = esi.exam_slot_invigilator_id 
+    //           AND esis.is_active = 'y'
+    //       WHERE 
+    //           es.is_active = 'y'
              
               
-          GROUP BY 
-              esi.exam_slot_invigilator_id
-      ",
-              );
+    //       GROUP BY 
+    //           esi.exam_slot_invigilator_id
+    //   ",
+    //           );
 
-      $slots = collect($rawSlots);
-      // dd($slots);
-      if ($request->ajax()) {
-        $invigilatorId = $request->invigilator_id;
+    //   $slots = collect($rawSlots);
+    //   // dd($slots);
+    //   if ($request->ajax()) {
+    //     $invigilatorId = $request->invigilator_id;
 
-        $rawExaminations = DB::select("
-          SELECT
-              ec.examination_configuration_id,
-              adm_tran_examination.examination_id,
-              adm_tran_examination.name,
-              adm_tran_examination.exam_slot_id,
-              elps.start_time AS schedule,
-              CASE 
-                  WHEN t_s_status._status = 'n' THEN 'n'
-                  WHEN t_s_status._status = 'c' THEN 'c'
-                  ELSE 'p'
-              END AS is_active,
-              elps.examination_lesson_plan_schedule_id,
-              elps.end_time AS schedule_end,
-              ec.total_marks AS marks,
-              COUNT(sis.exam_slot_invigilator_student_id) AS no_of_students,
-              slot_invili.exam_slot_invigilator_id,
-              IFNULL(ec.duration, TIMESTAMPDIFF(minute, elps.start_time, elps.end_time)) AS duration,
-              IFNULL(escalation_count.count, 0) AS escalationRuploadcount
-          FROM adm_tran_examination
-          JOIN adm_mst_examination_configuration AS ec
-              ON ec.examination_configuration_id = adm_tran_examination.exam_configuration_id
-          JOIN adm_tran_exam_slot AS slot
-              ON slot.exam_slot_id = adm_tran_examination.exam_slot_id
-          JOIN adm_tran_exam_slot_invigilator AS slot_invili
-              ON slot_invili.exam_slot_id = slot.exam_slot_id
-          JOIN adm_tran_exam_slot_invigilator_student AS sis
-              ON sis.exam_slot_invigilator_id = slot_invili.exam_slot_invigilator_id
-          JOIN adm_tran_assign_exam_student AS aes
-            ON
-                aes.assign_exam_student_id = sis.assign_exam_student_id
-                AND adm_tran_examination.examination_id = aes.examination_id
-          LEFT JOIN (
-              SELECT
-                  tc_al.examination_id,
-                  GROUP_CONCAT(DISTINCT paper_checking_status SEPARATOR ', ') AS _status
-              FROM adm_tran_assign_exam_teacher_student AS tc_al
-              GROUP BY tc_al.examination_id
-          ) AS t_s_status
-              ON t_s_status.examination_id = adm_tran_examination.examination_id
-          JOIN adm_tran_examination_lesson_plan_schedule AS elps
-              ON elps.examination_id = adm_tran_examination.examination_id
-          LEFT JOIN (
-              SELECT 
-                  examination_id,
-                  SUM(
-                      CASE 
-                          WHEN is_excalate = 'y' OR is_apply_for_reupload_answersheet = 'y' 
-                          THEN 1 ELSE 0 
-                      END
-                  ) AS count
-              FROM adm_tran_assign_exam_student 
-              GROUP BY examination_id
-          ) AS escalation_count
-              ON escalation_count.examination_id = adm_tran_examination.examination_id
-          WHERE adm_tran_examination.exam_type = 'e'
-            AND slot_invili.exam_slot_invigilator_id = ?
-          GROUP BY adm_tran_examination.examination_id, slot_invili.exam_slot_invigilator_id
-      ", [$invigilatorId]);
+    //     $rawExaminations = DB::select("
+    //       SELECT
+    //           ec.examination_configuration_id,
+    //           adm_tran_examination.examination_id,
+    //           adm_tran_examination.name,
+    //           adm_tran_examination.exam_slot_id,
+    //           elps.start_time AS schedule,
+    //           CASE 
+    //               WHEN t_s_status._status = 'n' THEN 'n'
+    //               WHEN t_s_status._status = 'c' THEN 'c'
+    //               ELSE 'p'
+    //           END AS is_active,
+    //           elps.examination_lesson_plan_schedule_id,
+    //           elps.end_time AS schedule_end,
+    //           ec.total_marks AS marks,
+    //           COUNT(sis.exam_slot_invigilator_student_id) AS no_of_students,
+    //           slot_invili.exam_slot_invigilator_id,
+    //           IFNULL(ec.duration, TIMESTAMPDIFF(minute, elps.start_time, elps.end_time)) AS duration,
+    //           IFNULL(escalation_count.count, 0) AS escalationRuploadcount
+    //       FROM adm_tran_examination
+    //       JOIN adm_mst_examination_configuration AS ec
+    //           ON ec.examination_configuration_id = adm_tran_examination.exam_configuration_id
+    //       JOIN adm_tran_exam_slot AS slot
+    //           ON slot.exam_slot_id = adm_tran_examination.exam_slot_id
+    //       JOIN adm_tran_exam_slot_invigilator AS slot_invili
+    //           ON slot_invili.exam_slot_id = slot.exam_slot_id
+    //       JOIN adm_tran_exam_slot_invigilator_student AS sis
+    //           ON sis.exam_slot_invigilator_id = slot_invili.exam_slot_invigilator_id
+    //       JOIN adm_tran_assign_exam_student AS aes
+    //         ON
+    //             aes.assign_exam_student_id = sis.assign_exam_student_id
+    //             AND adm_tran_examination.examination_id = aes.examination_id
+    //       LEFT JOIN (
+    //           SELECT
+    //               tc_al.examination_id,
+    //               GROUP_CONCAT(DISTINCT paper_checking_status SEPARATOR ', ') AS _status
+    //           FROM adm_tran_assign_exam_teacher_student AS tc_al
+    //           GROUP BY tc_al.examination_id
+    //       ) AS t_s_status
+    //           ON t_s_status.examination_id = adm_tran_examination.examination_id
+    //       JOIN adm_tran_examination_lesson_plan_schedule AS elps
+    //           ON elps.examination_id = adm_tran_examination.examination_id
+    //       LEFT JOIN (
+    //           SELECT 
+    //               examination_id,
+    //               SUM(
+    //                   CASE 
+    //                       WHEN is_excalate = 'y' OR is_apply_for_reupload_answersheet = 'y' 
+    //                       THEN 1 ELSE 0 
+    //                   END
+    //               ) AS count
+    //           FROM adm_tran_assign_exam_student 
+    //           GROUP BY examination_id
+    //       ) AS escalation_count
+    //           ON escalation_count.examination_id = adm_tran_examination.examination_id
+    //       WHERE adm_tran_examination.exam_type = 'e'
+    //         AND slot_invili.exam_slot_invigilator_id = ?
+    //       GROUP BY adm_tran_examination.examination_id, slot_invili.exam_slot_invigilator_id
+    //   ", [$invigilatorId]);
 
-        $examinations = collect($rawExaminations);
+    //     $examinations = collect($rawExaminations);
         
 
 
-        if($request->exam_name) {
-            $search = strtolower($request->exam_name);
-            $examinations = $examinations->filter(function($item) use ($search) {
-                return str_contains(strtolower($item->name), $search);
-            });
-        }
+    //     if($request->exam_name) {
+    //         $search = strtolower($request->exam_name);
+    //         $examinations = $examinations->filter(function($item) use ($search) {
+    //             return str_contains(strtolower($item->name), $search);
+    //         });
+    //     }
 
-        if($request->status) {
-            $examinations = $examinations->filter(function($item) use ($request) {
-                return $item->is_active === $request->status;
-            });
-        }
+    //     if($request->status) {
+    //         $examinations = $examinations->filter(function($item) use ($request) {
+    //             return $item->is_active === $request->status;
+    //         });
+    //     }
 
-        if ($request->sort_by) {
-        if ($request->sort_by == 'date_asc') {
-            $examinations = $examinations->sortBy('schedule'); 
-        } elseif ($request->sort_by == 'date_dsc') {
-            $examinations = $examinations->sortByDesc('schedule'); 
-        } else {
-            $examinations = $examinations->sortByDesc('schedule'); 
-        }
-        } else {
-        $examinations = $examinations->sortByDesc('schedule') 
-            ->sortByDesc('examination_id'); 
-        }
+    //     if ($request->sort_by) {
+    //     if ($request->sort_by == 'date_asc') {
+    //         $examinations = $examinations->sortBy('schedule'); 
+    //     } elseif ($request->sort_by == 'date_dsc') {
+    //         $examinations = $examinations->sortByDesc('schedule'); 
+    //     } else {
+    //         $examinations = $examinations->sortByDesc('schedule'); 
+    //     }
+    //     } else {
+    //     $examinations = $examinations->sortByDesc('schedule') 
+    //         ->sortByDesc('examination_id'); 
+    //     }
         
-        return DataTables::of($examinations)
-        ->addIndexColumn()
-        ->addColumn('schedule', function($row){
-            $startTime = \Carbon\Carbon::parse($row->schedule)->format('M d, Y H:i');
-            $endTime = \Carbon\Carbon::parse($row->schedule_end)->format('M d, Y H:i');
+    //     return DataTables::of($examinations)
+    //     ->addIndexColumn()
+    //     ->addColumn('schedule', function($row){
+    //         $startTime = \Carbon\Carbon::parse($row->schedule)->format('M d, Y H:i');
+    //         $endTime = \Carbon\Carbon::parse($row->schedule_end)->format('M d, Y H:i');
             
-            return '<div class=""><strong>Start:</strong> ' . $startTime . '</div><div class=""><strong>End:</strong> ' . $endTime . '</div>';
-        })
+    //         return '<div class=""><strong>Start:</strong> ' . $startTime . '</div><div class=""><strong>End:</strong> ' . $endTime . '</div>';
+    //     })
 
-        ->addColumn('action', function($row){
-            $btn = '';
+    //     ->addColumn('action', function($row){
+    //         $btn = '';
             
-            $currentTime = now();
+    //         $currentTime = now();
             
-            $startTime = \Carbon\Carbon::parse($row->schedule);
-            $endTime = \Carbon\Carbon::parse($row->schedule_end);
+    //         $startTime = \Carbon\Carbon::parse($row->schedule);
+    //         $endTime = \Carbon\Carbon::parse($row->schedule_end);
             
-            $isExamActive = $currentTime->between($startTime, $endTime);
-            if (permissionCheck(['teacher_examinaton_list_checknow_button','All Permission'])) {
-                    $btn .= '<a href="'.route('checkIndividualPaper.live',[ 'exam_type' => 'e',
-                          'id' => $row->examination_id,
-                          'slot_invigilator_id' => $row->exam_slot_invigilator_id]).'" class="avatar-initial bg-label-primary rounded right-button p-2">
-                        <i class="ti ti-arrow-narrow-right ti-md"></i>
-                    </a>';
+    //         $isExamActive = $currentTime->between($startTime, $endTime);
+    //         if (permissionCheck(['teacher_examinaton_list_checknow_button','All Permission'])) {
+    //                 $btn .= '<a href="'.route('checkIndividualPaper.live',[ 'exam_type' => 'e',
+    //                       'id' => $row->examination_id,
+    //                       'slot_invigilator_id' => $row->exam_slot_invigilator_id]).'" class="avatar-initial bg-label-primary rounded right-button p-2">
+    //                     <i class="ti ti-arrow-narrow-right ti-md"></i>
+    //                 </a>';
                     
                     
+    //             }
+    //         return $btn;
+    //     })
+    //     ->rawColumns(['duration','marks','action','schedule'])
+    //     ->make(true);
+    //     } 
+    //     else 
+    //     { 
+    //     $this->data['slots'] = $slots;
+    //     $this->data['courses'] = Course::all();
+    //     return view(theme_admin.'.live_exam_admin.index_live_exam',$this->data);
+    //     }  
+    // }
+
+    public function indexLiveExam(Request $request)
+    {
+        // Handle tab filtering for slots
+        if ($request->has('tab_filter') && $request->ajax() && !$request->has('invigilator_id')) {
+            $tabFilter = $request->tab_filter;
+            $currentDate = now()->format('Y-m-d');
+            
+            $rawSlots = DB::select("
+            SELECT 
+            es.exam_slot_id,
+            es.name AS slot_name,
+            es.instruction_page_duration,
+            es.ans_sheet_upload_duration,
+            es.exam_start_at,
+            es.exam_end_at,
+            esi.exam_slot_invigilator_id,
+            esi.user_id AS invigilator_user_id,
+            u.full_name AS invigilator_full_name,
+            u.fname AS invigilator_first_name,
+            u.lname AS invigilator_last_name,
+            COUNT(esis.assign_exam_student_id) AS total_students
+            FROM 
+                adm_tran_exam_slot AS es
+            JOIN 
+                adm_tran_exam_slot_invigilator AS esi 
+                ON esi.exam_slot_id = es.exam_slot_id 
+                AND esi.is_active = 'y'
+                
+            JOIN 
+                users AS u 
+                ON u.id = esi.user_id 
+            JOIN 
+                adm_tran_exam_slot_invigilator_student AS esis 
+                ON esis.exam_slot_invigilator_id = esi.exam_slot_invigilator_id 
+                AND esis.is_active = 'y'
+            WHERE 
+                es.is_active = 'y'
+                " . $this->getTabFilterCondition($tabFilter) . "
+                
+            GROUP BY 
+                esi.exam_slot_invigilator_id
+            ORDER BY es.exam_start_at ASC
+            ");
+
+            $slots = collect($rawSlots);
+            // dd($slots);
+            
+            $html = '';
+            foreach($slots as $key => $slot) {
+                try {
+                    $html .= view(theme_admin.'.live_exam_admin.exam_slot_list', [
+                        'slot' => $slot,
+                        'key' => $key,
+                        'tabFilter' => $tabFilter // 👈 Pass it here
+                    ])->render();
+                } catch (\Throwable $e) {
+                    \Log::error("Blade rendering error for slot {$key}: " . $e->getMessage());
+                    $html .= "<div class='alert alert-danger'>Error loading slot: {$e->getMessage()}</div>";
                 }
-            return $btn;
-        })
-        ->rawColumns(['duration','marks','action','schedule'])
-        ->make(true);
+            }
+            
+            return response()->json(['html' => $html]);
+        }
+
+        // Original slot query for initial load
+        $rawSlots = DB::select("
+        SELECT 
+        es.exam_slot_id,
+        es.name AS slot_name,
+        es.instruction_page_duration,
+        es.ans_sheet_upload_duration,
+        es.exam_start_at,
+        es.exam_end_at,
+        esi.exam_slot_invigilator_id,
+        esi.user_id AS invigilator_user_id,
+        u.full_name AS invigilator_full_name,
+        u.fname AS invigilator_first_name,
+        u.lname AS invigilator_last_name,
+        COUNT(esis.assign_exam_student_id) AS total_students
+        FROM 
+            adm_tran_exam_slot AS es
+        JOIN 
+            adm_tran_exam_slot_invigilator AS esi 
+            ON esi.exam_slot_id = es.exam_slot_id 
+            AND esi.is_active = 'y'
+            
+        JOIN 
+            users AS u 
+            ON u.id = esi.user_id 
+        JOIN 
+            adm_tran_exam_slot_invigilator_student AS esis 
+            ON esis.exam_slot_invigilator_id = esi.exam_slot_invigilator_id 
+            AND esis.is_active = 'y'
+        WHERE 
+            es.is_active = 'y'
+            AND DATE(es.exam_start_at) = CURDATE()
+            
+        GROUP BY 
+            esi.exam_slot_invigilator_id
+        ORDER BY es.exam_start_at ASC
+        ");
+
+        $slots = collect($rawSlots);
+        // dd($slots);
+
+        // Handle DataTable AJAX for examinations
+        if ($request->ajax() && $request->has('invigilator_id')) {
+            $invigilatorId = $request->invigilator_id;
+
+            $rawExaminations = DB::select("
+            SELECT
+                ec.examination_configuration_id,
+                adm_tran_examination.examination_id,
+                adm_tran_examination.name,
+                adm_tran_examination.exam_slot_id,
+                elps.start_time AS schedule,
+                CASE 
+                    WHEN t_s_status._status = 'n' THEN 'n'
+                    WHEN t_s_status._status = 'c' THEN 'c'
+                    ELSE 'p'
+                END AS is_active,
+                elps.examination_lesson_plan_schedule_id,
+                elps.end_time AS schedule_end,
+                ec.total_marks AS marks,
+                COUNT(sis.exam_slot_invigilator_student_id) AS no_of_students,
+                slot_invili.exam_slot_invigilator_id,
+                IFNULL(ec.duration, TIMESTAMPDIFF(minute, elps.start_time, elps.end_time)) AS duration,
+                IFNULL(escalation_count.count, 0) AS escalationRuploadcount
+            FROM adm_tran_examination
+            JOIN adm_mst_examination_configuration AS ec
+                ON ec.examination_configuration_id = adm_tran_examination.exam_configuration_id
+            JOIN adm_tran_exam_slot AS slot
+                ON slot.exam_slot_id = adm_tran_examination.exam_slot_id
+            JOIN adm_tran_exam_slot_invigilator AS slot_invili
+                ON slot_invili.exam_slot_id = slot.exam_slot_id
+            JOIN adm_tran_exam_slot_invigilator_student AS sis
+                ON sis.exam_slot_invigilator_id = slot_invili.exam_slot_invigilator_id
+            JOIN adm_tran_assign_exam_student AS aes
+                ON
+                    aes.assign_exam_student_id = sis.assign_exam_student_id
+                    AND adm_tran_examination.examination_id = aes.examination_id
+            LEFT JOIN (
+                SELECT
+                    tc_al.examination_id,
+                    GROUP_CONCAT(DISTINCT paper_checking_status SEPARATOR ', ') AS _status
+                FROM adm_tran_assign_exam_teacher_student AS tc_al
+                GROUP BY tc_al.examination_id
+            ) AS t_s_status
+                ON t_s_status.examination_id = adm_tran_examination.examination_id
+            JOIN adm_tran_examination_lesson_plan_schedule AS elps
+                ON elps.examination_id = adm_tran_examination.examination_id
+            LEFT JOIN (
+                SELECT 
+                    examination_id,
+                    SUM(
+                        CASE 
+                            WHEN is_excalate = 'y' OR is_apply_for_reupload_answersheet = 'y' 
+                            THEN 1 ELSE 0 
+                        END
+                    ) AS count
+                FROM adm_tran_assign_exam_student 
+                GROUP BY examination_id
+            ) AS escalation_count
+                ON escalation_count.examination_id = adm_tran_examination.examination_id
+            WHERE adm_tran_examination.exam_type = 'e'
+                AND slot_invili.exam_slot_invigilator_id = ?
+            GROUP BY adm_tran_examination.examination_id, slot_invili.exam_slot_invigilator_id
+        ", [$invigilatorId]);
+
+            $examinations = collect($rawExaminations);
+
+            if($request->exam_name) {
+                $search = strtolower($request->exam_name);
+                $examinations = $examinations->filter(function($item) use ($search) {
+                    return str_contains(strtolower($item->name), $search);
+                });
+            }
+
+            if($request->status) {
+                $examinations = $examinations->filter(function($item) use ($request) {
+                    return $item->is_active === $request->status;
+                });
+            }
+
+            if ($request->sort_by) {
+                if ($request->sort_by == 'date_asc') {
+                    $examinations = $examinations->sortBy('schedule'); 
+                } elseif ($request->sort_by == 'date_dsc') {
+                    $examinations = $examinations->sortByDesc('schedule'); 
+                } else {
+                    $examinations = $examinations->sortByDesc('schedule'); 
+                }
+            } else {
+                $examinations = $examinations->sortByDesc('schedule') 
+                    ->sortByDesc('examination_id'); 
+            }
+            
+            return DataTables::of($examinations)
+            ->addIndexColumn()
+            ->addColumn('schedule', function($row){
+                $startTime = \Carbon\Carbon::parse($row->schedule)->format('M d, Y H:i');
+                $endTime = \Carbon\Carbon::parse($row->schedule_end)->format('M d, Y H:i');
+                
+                return '<div class=""><strong>Start:</strong> ' . $startTime . '</div><div class=""><strong>End:</strong> ' . $endTime . '</div>';
+            })
+            ->addColumn('action', function($row){
+                $btn = '';
+                
+                $currentTime = now();
+                
+                $startTime = \Carbon\Carbon::parse($row->schedule);
+                $endTime = \Carbon\Carbon::parse($row->schedule_end);
+                
+                $isExamActive = $currentTime->between($startTime, $endTime);
+                if (permissionCheck(['teacher_examinaton_list_checknow_button','All Permission'])) {
+                        $btn .= '<a href="'.route('checkIndividualPaper.live',[ 'exam_type' => 'e',
+                            'id' => $row->examination_id,
+                            'slot_invigilator_id' => $row->exam_slot_invigilator_id]).'" class="avatar-initial bg-label-primary rounded right-button p-2">
+                            <i class="ti ti-arrow-narrow-right ti-md"></i>
+                        </a>';
+                }
+                return $btn;
+            })
+            ->rawColumns(['duration','marks','action','schedule'])
+            ->make(true);
         } 
         else 
         { 
-        $this->data['slots'] = $slots;
-        $this->data['courses'] = Course::all();
-        return view(theme_admin.'.live_exam_admin.index_live_exam',$this->data);
+            $this->data['slots'] = $slots;
+            $this->data['courses'] = Course::all();
+            return view(theme_admin.'.live_exam_admin.index_live_exam',$this->data);
         }  
     }
 
- 
+    private function getTabFilterCondition($tabFilter)
+    {
+        $now = now();
+        $startOfDay = $now->copy()->startOfDay()->format('Y-m-d H:i:s');
+        $endOfDay = $now->copy()->endOfDay()->format('Y-m-d H:i:s');
+
+        switch($tabFilter) {
+            case 'today':
+                return " AND (
+                    (es.exam_start_at BETWEEN '{$startOfDay}' AND '{$endOfDay}')
+                    OR (es.exam_end_at BETWEEN '{$startOfDay}' AND '{$endOfDay}')
+                    OR (es.exam_start_at < '{$startOfDay}' AND es.exam_end_at > '{$endOfDay}')
+                )";
+
+            case 'upcoming':
+                // Exams starting after now
+                return " AND es.exam_start_at > '{$now->format('Y-m-d H:i:s')}'";
+
+            case 'completed':
+                // Exams that already ended
+                return " AND es.exam_end_at < '{$now->format('Y-m-d H:i:s')}'";
+
+            default:
+                return " AND es.exam_start_at BETWEEN '{$startOfDay}' AND '{$endOfDay}'";
+        }
+    }
+
     public function studentSummary(Request $request,$id)
   {
 
