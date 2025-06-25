@@ -815,7 +815,7 @@ class ExamSetupController extends Controller
         'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
         'examination_name_id' => 'required',
-        'question_type' => 'required',
+        // 'question_type' => 'required',
         'answer_sheet' => 'required',
       ]);
       if($request->has('publish_date') && $request->has('end_date'))
@@ -930,7 +930,7 @@ class ExamSetupController extends Controller
           'attachment_allow_for_subjective_exam' => !empty($request->input('attachment_allow_for_subjective_exam')) ? 'y' : 'n',
           'is_live_streaming_required' => $request->input('is_live_streaming_required', 'y'),
           'is_photo_verification_required' => $request->input('is_photo_verification_required', 'y'),
-          'question_type' => $request->input('question_type', 'at'),
+          // 'question_type' => $request->input('question_type', 'at'),
           'answer_sheet' => $request->input('answer_sheet', 'onf'),
 
     		];
@@ -1133,7 +1133,7 @@ class ExamSetupController extends Controller
   {
 
 
-    $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.examination_schedule_id','ec.examination_schedule_details_id','ec.number_of_set','ec.number_of_suffle_set','ec.attachment_allow_for_subjective_exam','ec.is_graded_exam', 'ec.integrated_course_id', 'ec.is_live_streaming_required', 'ec.is_photo_verification_required', 'ec.question_type', 'ec.answer_sheet')->find($examination_id);
+    $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.examination_schedule_id','ec.examination_schedule_details_id','ec.number_of_set','ec.number_of_suffle_set','ec.attachment_allow_for_subjective_exam','ec.is_graded_exam', 'ec.integrated_course_id', 'ec.is_live_streaming_required', 'ec.is_photo_verification_required', 'ec.answer_sheet')->find($examination_id);
 
     $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
 
@@ -1146,7 +1146,7 @@ class ExamSetupController extends Controller
         'question_navigation' => 'required',
         'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
-        'question_type' => 'required',
+        // 'question_type' => 'required',
         'answer_sheet' => 'required',
       ]);
 
@@ -1237,7 +1237,7 @@ class ExamSetupController extends Controller
           'is_graded_exam' => $request->input('is_graded_exam') === 'y' ? 'y' : 'n',
           'is_live_streaming_required' => $request->input('is_live_streaming_required') === 'y' ? 'y' : 'n',
           'is_photo_verification_required' => $request->input('is_photo_verification_required') === 'y' ? 'y' : 'n',
-          'question_type' => $request->input('question_type', 'at'),
+          // 'question_type' => $request->input('question_type', 'at'),
           'answer_sheet' => $request->input('answer_sheet', 'onf'),
         ];
 
