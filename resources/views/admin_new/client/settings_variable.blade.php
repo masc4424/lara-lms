@@ -100,20 +100,51 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
 
                                 <div class="d-flex align-items-start align-items-sm-center gap-4">
                                   @if(!empty($settings->course_default_image) && App\Helpers\ImageHelper::file_exists_check('course_default_image/'.$settings->course_default_image))
-                                    <img src="{{AWS_PATH_SHOW}}/course_default_image/{{$settings->course_default_image}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
+                                    <img src="{{AWS_PATH_SHOW}}/course_default_image/{{$settings->course_default_image}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedCourseAvatar">
                                   @else
                                   <img src="{{ Avatar::create($row->short_name)->toBase64() }}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
                                   @endif
-                                  {!! App\Helpers\ImageHelper::UploadForm('Add Image','Allowed JPG, GIF or PNG. Max size of 800K','upload','course_default_image','image/png, image/jpeg', 'Reset', '200px', '300px', 'account-file-input','account-image-reset') !!}
+                                  @php
+                                      $options = [
+                                          'button_text' => 'Add Image',
+                                          'help_text' => 'Allowed JPG, GIF or PNG. Max size of 800K',
+                                          'input_id' => 'courseUpload',
+                                          'input_name' => 'course_default_image',
+                                          'accept_types' => 'image/png, image/jpeg',
+                                          'reset_text' => 'Reset',
+                                          'height' => '200px',
+                                          'width' => '300px',
+                                          'input_class' => 'account-file-input',
+                                          'reset_class' => 'account-image-reset'
+                                      ];
+                                  @endphp
+
+                                  {!! App\Helpers\ImageHelper::UploadForm($options) !!}
                                 </div>
 
                                 <div class="d-flex align-items-start align-items-sm-center gap-4">
                                   @if(!empty($settings->user_profile_default_image) && App\Helpers\ImageHelper::file_exists_check('user_profile_default_image/'.$settings->user_profile_default_image))
-                                    <img src="{{AWS_PATH_SHOW}}/user_profile_default_image/{{$settings->user_profile_default_image}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
+                                    <img src="{{AWS_PATH_SHOW}}/user_profile_default_image/{{$settings->user_profile_default_image}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedUserProfileAvatar">
                                   @else
                                   <img src="{{ Avatar::create($row->short_name)->toBase64() }}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
                                   @endif
-                                  {!! App\Helpers\ImageHelper::UploadForm('Add Image','Allowed JPG, GIF or PNG. Max size of 800K','upload','user_profile_default_image','image/png, image/jpeg', 'Reset', '200px', '300px', 'account-file-input','account-image-reset') !!}
+                                  @php
+                                      $options = [
+                                          'button_text' => 'Add Photo',
+                                          'help_text' => 'Allowed JPG, GIF or PNG. Max size of 800K',
+                                          'input_id' => 'userUpload',
+                                          'input_name' => 'user_profile_default_image',
+                                          'accept_types' => 'image/png, image/jpeg',
+                                          'reset_text' => 'Reset',
+                                          'height' => '200px',
+                                          'width' => '300px',
+                                          'input_class' => 'account-file-input',
+                                          'reset_class' => 'account-image-reset'
+                                      ];
+                                  @endphp
+
+                                  {!! App\Helpers\ImageHelper::UploadForm($options) !!}
+
                                 </div>
                               </div>
                             </fieldset>  

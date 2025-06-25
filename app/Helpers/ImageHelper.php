@@ -581,13 +581,24 @@ class ImageHelper
   }
 
 
- public static function UploadForm($buttonText, $helpText, $inputId, $inputName, $acceptTypes, $resetText, $height, $width, $inputClass, $resetClass )
+public static function UploadForm(array $options)
 {
+    $buttonText   = $options['button_text'];
+    $helpText     = $options['help_text'];
+    $inputId      = $options['input_id'];
+    $inputName    = $options['input_name'];
+    $acceptTypes  = $options['accept_types'];
+    $resetText    = $options['reset_text'];
+    $height       = $options['height'];
+    $width        = $options['width'];
+    $inputClass   = $options['input_class'];
+    $resetClass   = $options['reset_class'];
+
     $html = '<div class="button-wrapper" data-height="' . $height . '" data-width="' . $width . '" data-input-class="' . $inputClass . '" data-reset-class="' . $resetClass . '">
         <label for="' . $inputId . '" class="btn btn-primary me-2 mb-3 waves-effect waves-light" tabindex="0">
             <span class="d-none d-sm-block">' . $buttonText . '</span>
             <i class="ti ti-upload d-block d-sm-none"></i>
-            <input type="file" id="' . $inputId . '" name="' . $inputName . '" class="' . $inputClass . '" hidden="" accept="' . $acceptTypes . '">
+            <input type="file" id="' . $inputId . '" name="' . $inputName . '" class="' . $inputClass . '" hidden accept="' . $acceptTypes . '">
         </label>
         <button type="button" class="btn btn-label-secondary ' . $resetClass . ' mb-3 waves-effect">
             <i class="ti ti-refresh-dot d-block d-sm-none"></i>
@@ -595,9 +606,10 @@ class ImageHelper
         </button>
         <div class="text-muted">' . $helpText . '</div>
     </div>';
-    
+
     return $html;
 }
+
   
 }
 ?>
