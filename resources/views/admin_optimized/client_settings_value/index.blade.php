@@ -213,6 +213,21 @@
                 </div>
               </div>
             </div>
+
+            <div class="col-md-6 col-xs-12">
+              <h6>Section Create Method</h6>
+              <hr class="mt-0">
+              <div class="demo-inline-spacing mt-1">
+                <div class="list-group">
+                  <select id="section_create_method" name="section_create_method" class="form-select select2" data-allow-clear="true" data-placeholder="Select Section Create Method" >
+                    <option value="">Select Section Create Method</option>
+                    <option value="by_program_name" {{(isset($settings->section_create_method) && ($settings->section_create_method=='by_program_name')) ? 'selected="selected"' : ''}}> By Program Name</option>
+                    <option value="by_account_name" {{(isset($settings->section_create_method) && ($settings->section_create_method=='by_account_name')) ? 'selected="selected"' : ''}}> By Account Name</option>
+                    <option value="custom" {{(isset($settings->section_create_method) && ($settings->section_create_method=='custom')) ? 'selected="selected"' : ''}}> Custom</option>
+                  </select>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
