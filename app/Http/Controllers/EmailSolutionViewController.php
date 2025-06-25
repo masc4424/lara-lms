@@ -160,7 +160,7 @@ class EmailSolutionViewController extends Controller
         }
         else
         {
-            $this->data['exam_screen_nameSetting'] = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->first();
+           // $this->data['exam_screen_nameSetting'] = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->first();
             $this->data['newexam_id'] = base64_encode($exam_id); 
             return view(view_admin.'.email_solution_view.front_page',$this->data);
         }
