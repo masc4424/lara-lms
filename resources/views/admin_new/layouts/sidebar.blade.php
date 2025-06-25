@@ -1048,6 +1048,7 @@
   @endforeach
 
   <!-- sso login -->
+  <!-- Code re-back from history after removed -->
   @if(permissionCheck(['under_development','All Permission']))
   <li class="menu-item {{ Nav::hasSegment(['development_mode', 'api_configuration'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle gap-2">
