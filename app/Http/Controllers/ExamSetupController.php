@@ -799,9 +799,6 @@ class ExamSetupController extends Controller
 
   public function Create(Request $request)
   {
-
-
-
     //$this->data['QuestionPaperMaster'] = QuestionPaperMasterModel::getInfo();
     $this->data['template_list']=ExaminationConfigurationModel::getSelectOption();
     $this->data['exam_name'] = ExaminationNameModel::getClientExaminationName();
@@ -1072,6 +1069,7 @@ class ExamSetupController extends Controller
       }
     }
     $this->data['title']="Create new question paper";
+    $this->data['ai_image_proctoring'] = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->value('ai_image_proctoring');
     $this->data['course_list'] = Course::getInfo();
     $this->data['client_courses'] = Course::getClientCourse();
     $this->data['exam_type'] = $request->type;
@@ -1115,6 +1113,7 @@ class ExamSetupController extends Controller
     $this->data['exam_type_arr'] = ['e'=>'e','q'=>'q','a'=>'a'];
 
     $this->data['exam_type_text'] = __('adminstaticword.exam');
+    $this->data['ai_image_proctoring'] = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->value('ai_image_proctoring');
 
     if($this->data['per_info']->exam_type == 'q') {
       $this->data['exam_type_text'] = __('adminstaticword.Quiz');
@@ -1417,6 +1416,7 @@ class ExamSetupController extends Controller
     $this->data['exam_type_text'] = __('adminstaticword.exam');
 
     $this->data['exam_name'] = ExaminationNameModel::getClientExaminationName();
+    $this->data['ai_image_proctoring'] = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->value('ai_image_proctoring');
 
     if($this->data['per_info']->exam_type == 'q') {
       $this->data['exam_type_text'] = __('adminstaticword.Quiz');
