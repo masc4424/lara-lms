@@ -1563,6 +1563,7 @@ let currentInput = null;
 let currentWrapper = null;
 let cropWidth = 300;
 let cropHeight = 300;
+const originalImages = new Map();
 
 $(document).on('change', function(e) {
     const wrapper = $(e.target).closest('.button-wrapper');
@@ -1599,8 +1600,11 @@ function handleFileUpload(e) {
     currentInput = $input;
     currentWrapper = $input.closest('.button-wrapper');
     
-    cropHeight = currentWrapper.data('height') ? parseInt(currentWrapper.data('height')) : 300;
-    cropWidth = currentWrapper.data('width') ? parseInt(currentWrapper.data('width')) : 300;
+    const heightData = currentWrapper.data('height');
+    const widthData = currentWrapper.data('width');
+
+    cropHeight = heightData ? parseInt(heightData.toString().replace('px', '')) : 300;
+    cropWidth = widthData ? parseInt(widthData.toString().replace('px', '')) : 300;
 
     const reader = new FileReader();
     reader.onload = function(event) {
@@ -1610,22 +1614,51 @@ function handleFileUpload(e) {
     reader.readAsDataURL(file);
 }
 
-// Handle reset button click
-$(document).on('click', '.account-image-reset', function() {
-    const wrapper = $(this).closest('.button-wrapper');
-    const inputClass = wrapper.data('input-class');
-    const fileInput = wrapper.find('.' + inputClass);
-    
-    fileInput.val('');
-    
-    const inputId = fileInput.attr('id');
+$('.button-wrapper').each(function() {
+    const wrapper = $(this);
+    const inputId = wrapper.find('input[type="file"]').attr('id');
     const targetImage = findTargetImage(inputId, wrapper);
     
-    if (targetImage && targetImage.length) {
-        // You can set a default image here or revert to original
-        // targetImage.attr('src', 'path/to/default/image.jpg');
+    if (targetImage && targetImage.length > 0) {
+        originalImages.set(inputId, targetImage.attr('src'));
     }
 });
+
+
+$(document).on('click', function(e) {
+    const wrapper = $(e.target).closest('.button-wrapper');
+    const resetClass = wrapper.data('reset-class');
+    
+    if (resetClass) {
+        const clickedElement = $(e.target);
+        const isResetButton = clickedElement.hasClass(resetClass) || 
+                             clickedElement.closest('.' + resetClass).length > 0;
+        
+        if (isResetButton) {
+            e.preventDefault();
+            e.stopPropagation();
+            handleImageReset(wrapper);
+        }
+    }
+});
+
+function handleImageReset(wrapper) {
+    const inputId = wrapper.find('input[type="file"]').attr('id');
+    const fileInput = wrapper.find('input[type="file"]');
+    const targetImage = findTargetImage(inputId, wrapper);
+    const resetButton = wrapper.find(`.${wrapper.data('reset-class')}`);
+    
+    if (targetImage && targetImage.length > 0) {
+        fileInput.val('');
+        
+        const originalSrc = originalImages.get(inputId);
+        if (originalSrc) {
+            targetImage.attr('src', originalSrc);
+        }
+        
+        resetButton.addClass('d-none');
+    }
+}
 
 function createCropperModal() {
     $('#imageCropModal').remove();
@@ -1724,12 +1757,10 @@ function showCropperModal(imageSrc) {
     $('#imageCropModal').on('shown.bs.modal', function() {
         const image = document.getElementById('cropperImage');
         
-        // Destroy existing cropper if any
         if (currentCropper) {
             currentCropper.destroy();
         }
 
-        // Initialize new cropper with fixed aspect ratio
         currentCropper = new Cropper(image, {
             aspectRatio: cropWidth / cropHeight,
             viewMode: 1,
@@ -1740,8 +1771,8 @@ function showCropperModal(imageSrc) {
             guides: true,
             center: true,
             highlight: false,
-            cropBoxMovable: false,  // Fixed crop box
-            cropBoxResizable: false, // Fixed crop box
+            cropBoxMovable: false,  
+            cropBoxResizable: false,
             toggleDragModeOnDblclick: false,
             minCropBoxWidth: cropWidth,
             minCropBoxHeight: cropHeight,
@@ -1752,7 +1783,6 @@ function showCropperModal(imageSrc) {
         });
     });
 
-    // Clean up on modal hide
     $('#imageCropModal').on('hidden.bs.modal', function() {
         if (currentCropper) {
             currentCropper.destroy();
@@ -1826,7 +1856,10 @@ function updateImagePreview(imageSrc) {
             height: cropHeight + 'px'
         };
         targetImage.css(styles);
+        
+        const resetClass = currentWrapper.data('reset-class');
+        const resetButton = currentWrapper.find(`.${resetClass}`);
+        resetButton.removeClass('d-none');
     }
 }
-
 
