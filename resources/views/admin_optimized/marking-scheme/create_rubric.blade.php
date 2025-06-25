@@ -81,7 +81,8 @@
 
 <div class="d-flex flex-md-row flex-column gap-1">
   @include('admin_optimized.marking-scheme.sidebar')
-  <form class="col">
+  <form class="col" method="POST" action="{{ route('marking_scheme.create_rubric', $tran_gc_marking_scheme_id) }}">
+    @csrf
     <div class="card flex-fill p-4 shadow-none">
       <div class="form-group mb-3">
         <label for="total_marks"><small>Total Marks</small></label>
@@ -101,11 +102,11 @@
             </div>
             <div class="col-md-6 mb-2">
               <label><small>{{ __('adminstaticword.Performance') }} {{ __('adminstaticword.Title') }}</small></label>
-              <input type="text" class="form-control" value="" />
+              <input type="text" class="form-control" name="criterion_name[]" value="" />
             </div>
             <div class="col-md-6 mb-2">
               <label><small>{{ __('adminstaticword.Performance') }} {{ __('adminstaticword.Marks') }}</small></label>
-              <input type="number" class="form-control" value="" />
+              <input type="number" class="form-control" name="criterion_point[]" value="" />
             </div>
           </div>
           <div class="col-md-12 mb-2">
@@ -121,9 +122,9 @@
         <button type="reset" class="btn btn-label-primary text-left reset" data-url="">
           <i class="fa fa-long-arrow-left" aria-hidden="true"></i> {{ __('adminstaticword.Previous') }}
         </button>
-        <a href="{{ route('marking_scheme.performance_indicators', ['tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id]) }}" type="submit" class="btn btn-md btn-primary btn-question-action" name="submit" value="submit">
-          {{ __('adminstaticword.Next') }}  <i class="fa fa-long-arrow-right" aria-hidden="true"></i>
-        </a>
+        <button type="submit" class="btn btn-md btn-primary btn-question-action" name="submit" value="submit">
+            {{ __('adminstaticword.Next') }}  <i class="fa fa-long-arrow-right" aria-hidden="true"></i>
+        </button>
       </div>
     </div>
   </form>

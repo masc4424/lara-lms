@@ -286,34 +286,44 @@ class MarkingSchemeController extends Controller
   {
     if($request->isMethod('post')) {
       $request->validate([
-        // 'course_id' => 'required',
-        'tran_gc_marking_scheme_id' => 'required',
-        'criterion_name' => 'required',
-        'criterion_point' => 'required',
-        'criterion_description' => 'required',
+          'tran_gc_marking_scheme_id' => 'required',
+          'total_marks' => 'required',
+          'criterion_name' => 'required',
+          'criterion_point' => 'required', 
+          'criterion_description' => 'required',
       ]);
 
-      try {           
-        $data = [];
-        foreach ($request->criterion_name as $key => $name) {
-          $data[] = [
-            // 'course_id' => $request->course_id,
+      try {
+        // First, insert total marks into adm_tran_gc_marking_scheme_ind_total_custom_marks
+        $totalMarksId = DB::table('adm_tran_gc_marking_scheme_ind_total_custom_marks')->insertGetId([
             'tran_gc_marking_scheme_id' => $request->tran_gc_marking_scheme_id,
-            'name' => $name,
-            'points' => $request->criterion_point[$key],
-            'description' => $request->criterion_description[$key],
+            'gc_marking_scheme_course_id' => null,
+            'points' => $request->total_marks,
             'client_id' => Auth::user()->client_id,
             'created_by' => Auth::user()->id,
-          ];
+        ]);
+
+        // Then insert performance data into adm_tran_rubric
+        $data = [];
+        foreach ($request->criterion_name as $key => $name) {
+            $data[] = [
+                'tran_gc_marking_scheme_id' => $request->tran_gc_marking_scheme_id,
+                'gc_marking_scheme_ind_total_custom_marks_id' => $totalMarksId,
+                'name' => $name,
+                'points' => $request->criterion_point[$key],
+                'description' => $request->criterion_description[$key],
+                'orders' => $key + 1,
+                'client_id' => Auth::user()->client_id,
+                'created_by' => Auth::user()->id,
+            ];
         }
 
-        // dd($data);
         DB::table('adm_tran_rubric')->insert($data);
 
         return response()->json([
-          'success' => true,
-          'message' => 'Rubric saved successfully',
-          'redirect_url' => route('teacher.course.evaluation_marking', $request->course_id)
+            'success' => true,
+            'message' => 'Rubric saved successfully',
+            'redirect_url' => route('marking_scheme.performance_indicators', $request->tran_gc_marking_scheme_id)
         ]);
 
       } catch (\Exception $e) {
