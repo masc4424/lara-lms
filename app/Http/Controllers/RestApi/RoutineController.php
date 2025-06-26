@@ -421,7 +421,6 @@ class RoutineController extends BaseController
 				$update_id = APIImportDetails::updateTransactionIdWithOutAPI(['headerID' => $headerID, 'updated_by'=>$lmsClientUserId, 'rand_no'=>$rand_number_is_unique]);
         //dd($rand_number_is_unique);
 				$getSuccessDataSet = APIImportDetails::getSuccessDataSet(['rand_no' => $rand_number_is_unique]);	
-				dd($getSuccessDataSet);
         if(isset($getSuccessDataSet) && !empty($getSuccessDataSet))
         {
           $inputData = [];
