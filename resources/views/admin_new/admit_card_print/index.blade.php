@@ -88,7 +88,7 @@
                 </select>
               </div>
               <div class="col-md-6 mb-4">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Schedule') }}<span class="text-danger">*</span></label>
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Schedule') }} <span class="text-danger">*</span></label>
                 <select id="examination_schedule_details_id" name="examination_schedule_details_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select">
                   <option value="">Select</option>
                 </select>

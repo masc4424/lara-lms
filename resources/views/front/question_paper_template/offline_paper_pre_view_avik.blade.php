@@ -85,7 +85,7 @@ $met = App\Setting::first();
                     <div class="d-flex">
                       <div class="w-px-75 text-center"></div>
                       <div class="ms-4 me-3">
-                        <a href="javascript:void(0);" class="form-open" data-id="3" data-action="{{route('myexams.questionPaperTemplateSlEdit',$question_new_val['off_line_question_sl_id'])}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Semester') }}">
+                        <a href="javascript:void(0);" class="form-open" data-id="3" data-action="{{route('myexams.questionPaperTemplateSlEdit',$question_new_val['off_line_question_sl_id'])}}" data-title="{{ __('adminstaticword.Question') }} {{ __('adminstaticword.Label') }}">
                           <i class="fa fa-pen" aria-hidden="true" ></i>
                         </a>
                       </div>
@@ -111,7 +111,7 @@ $met = App\Setting::first();
                       <div class="d-flex">
                         <div class="w-px-75 text-center">{!! $off_line_question_lebel_id_val['lql_marks_division'] !!}</div>
                         <div class="ms-4 me-3">
-                          <a href="javascript:void(0);" class="form-open" data-id="3" data-action="{{route('myexams.questionPaperTemplateLabelEdit',$off_line_question_lebel_id_val['off_line_question_lebel_id'])}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Semester') }}">
+                          <a href="javascript:void(0);" class="form-open" data-id="3" data-action="{{route('myexams.questionPaperTemplateLabelEdit',$off_line_question_lebel_id_val['off_line_question_lebel_id'])}}" data-title="{{ __('adminstaticword.Question') }} {{ __('adminstaticword.Label') }}">
                             <i class="fa fa-pen" aria-hidden="true" ></i>
                           </a>
                         </div>

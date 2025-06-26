@@ -104,6 +104,18 @@ class ExamPaperAllotmentController extends Controller
       $exam_schedule = $exam_schedule->groupBy('adm_tran_examination_schedule_details.examination_schedule_details_id');
       $exam_schedule = $exam_schedule->where('t.is_active', 'y');
 
+      if($request->sort_by){
+        if($request->sort_by == 'date_asc') {
+          $exam_schedule = $exam_schedule->orderBy('adm_tran_examination_schedule_details.created_at', 'asc');
+        } else if($request->sort_by == 'date_dsc') {
+          $exam_schedule = $exam_schedule->orderBy('adm_tran_examination_schedule_details.created_at', 'desc');
+        } else {
+          $exam_schedule = $exam_schedule->orderBy('adm_tran_examination_schedule_details.created_at', 'desc');
+        }
+      }
+      if($request->input('exam_name')) {
+        $exam_schedule = $exam_schedule->where('es.schedule_title', 'like', '%' . $request->input('exam_name') . '%');
+      }
       if ($request->input('search.value')) {
         $exam_schedule = $exam_schedule->get();
       }

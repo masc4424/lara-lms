@@ -43,10 +43,9 @@ $(function () {
   $(document).on('click', '#search', function() {
     config.data = {
  
-      exam_name: $('#exam_name').val(),
+      examination_schedule: $('#examination_schedule').val(),
       sort_by : $('#sort_by').val(),
       status : $('#status').val(),
-      exam_type : exam_type,
     
       datatable:true
     };
