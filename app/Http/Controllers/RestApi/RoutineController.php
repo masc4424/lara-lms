@@ -76,6 +76,7 @@ class RoutineController extends BaseController
           'c19'                 => in_array('fri', $weekDays) ? 'fri' : null,
           'c20'                 => in_array('sat', $weekDays) ? 'sat' : null,
           'created_by'          => $lmsClientUserId,
+          'is_active'           => 'n'
         ];
         $sectionErpIdStart = 0;
         for($i=21; $i<=46;$i++)
