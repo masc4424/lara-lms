@@ -505,7 +505,6 @@ class RoutineController extends BaseController
           }
           if($inputData)
           {
-            dd($inputData);
             $routineInsertId = RoutineHeaderModel::insertGetId($inputData);
             if($routineInsertId)
             {
