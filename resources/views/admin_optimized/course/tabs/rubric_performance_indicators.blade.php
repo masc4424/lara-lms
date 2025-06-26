@@ -157,8 +157,8 @@
   <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
 @endsection
 @section('scripts')
-{{-- <script>
-  var indicatorRow = "{{ route('course.marking_scheme.add_indicator_row') }}";
-</script> --}}
+<script>
+  var indicatorRow = "{{ route('course.marking_scheme.add_indicator_row', ['id' => $id, 'tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id]) }}";
+</script>
 <script src='{{asset(theme."assets/page/".$custom_js."?v=".time())}}'></script>
 @endsection

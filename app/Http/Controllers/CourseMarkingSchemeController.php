@@ -585,13 +585,19 @@ class CourseMarkingSchemeController extends Controller
       return view(theme_admin.'.course.tabs.rubric_review_save', $this->data);
     }
   }
-    public function addIndicatorRow()
+    public function addIndicatorRow(Request $request, $id, $tran_gc_marking_scheme_id=null)
   {
-    return response()->view(theme_admin.'.course.tabs.add_indicator_row');
+      $this->data['id'] = $id;
+        
+      $this->data['tran_gc_marking_scheme_id'] = $tran_gc_marking_scheme_id;
+    return response()->view(theme_admin.'.course.tabs.add_indicator_row', $this->data);
   }
  
-    public function addPerformanceRow()
+    public function addPerformanceRow(Request $request, $id, $tran_gc_marking_scheme_id=null)
   {
-    return response()->view(theme_admin.'.course.tabs.add_criteria_row');
+        $this->data['id'] = $id;
+        
+        $this->data['tran_gc_marking_scheme_id'] = $tran_gc_marking_scheme_id;
+    return response()->view(theme_admin.'.course.tabs.add_criteria_row', $this->data);
   }
 }

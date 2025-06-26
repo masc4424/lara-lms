@@ -174,7 +174,7 @@
 @endsection
 @section('scripts')
 <script>
-  var performanceRow = "{{ route('course.marking_scheme.add_performance_row') }}";
+  var performanceRow = "{{ route('course.marking_scheme.add_performance_row', ['id' => $id, 'tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id]) }}";
 </script>
 <script src='{{asset(theme."assets/page/".$custom_js."?v=".time())}}'></script>
 @endsection

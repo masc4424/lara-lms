@@ -1316,8 +1316,8 @@ Route::middleware(['ip_block'])->group(function () {
                         Route::any('/performance-indicator/{id}/{tran_gc_marking_scheme_id?}', 'CourseMarkingSchemeController@rubric_performance_indicators')->name('course.marking_scheme.performance_indicators');
                         Route::any('/score-mapping/{id}/{tran_gc_marking_scheme_id?}', 'CourseMarkingSchemeController@rubric_score_mapping')->name('course.marking_scheme.score_mapping');
                         Route::any('/review-save/{id}/{tran_gc_marking_scheme_id?}', 'CourseMarkingSchemeController@rubric_review_save')->name('course.marking_scheme.review_save');
-                        Route::any('/add-row', 'CourseMarkingSchemeController@addIndicatorRow')->name('course.marking_scheme.add_indicator_row');
-                        Route::any('/add-rubric-row', 'CourseMarkingSchemeController@addPerformanceRow')->name('course.marking_scheme.add_performance_row');
+                        Route::any('/add-row/{id}/{tran_gc_marking_scheme_id?}', 'CourseMarkingSchemeController@addIndicatorRow')->name('course.marking_scheme.add_indicator_row');
+                        Route::any('/add-rubric-row/{id}/{tran_gc_marking_scheme_id?}', 'CourseMarkingSchemeController@addPerformanceRow')->name('course.marking_scheme.add_performance_row');
 
 
 
