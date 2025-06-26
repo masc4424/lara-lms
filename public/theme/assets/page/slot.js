@@ -1,16 +1,45 @@
 'use strict';
 loadSelect2();
+
+var dt_ajax_table = '.datatables-ajax';
+var currentDataTable = null;
+var currentConfig = null;
+
 //Datatable
 $(function () {
-  var dt_ajax_table = '.datatables-ajax';
-  if ($(dt_ajax_table).length>0) {
-    var page = $('.card-datatable').data('page'),
-        ajaxUrl = $('.card-datatable').data('ajax-url');
+  if ($(dt_ajax_table).length > 0) {
+    // Initialize the first (active) tab's DataTable
+    initializeDataTable($('.tab-pane.active .card-datatable'));
+  }
+
+  // Tab change event
+  $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+    var targetTab = $(e.target).attr('data-bs-target');
+    var targetDataTable = $(targetTab).find('.card-datatable');
+    
+    // Destroy current DataTable if exists
+    if (currentDataTable) {
+      currentDataTable.destroy();
+      currentDataTable = null;
+    }
+    
+    // Initialize new DataTable for the active tab
+    initializeDataTable(targetDataTable);
+  });
+
+  function initializeDataTable(cardElement) {
+    var page = cardElement.data('page'),
+        ajaxUrl = cardElement.data('ajax-url'),
+        filter = cardElement.data('filter');
+    
     var config = {
       lengthChange: false,
       url: ajaxUrl,
+      data: function(d) {
+        d.filter = filter; // Add filter parameter to request
+      },
       language: {
-        searchPlaceholder: "Search "+page.toLowerCase()+" here",
+        searchPlaceholder: "Search " + page.toLowerCase() + " here",
       },
       columns: [
         {data: 'name', name: 'name', width: '20%'},
@@ -31,12 +60,16 @@ $(function () {
         selector: 'td:first-child .dt-checkboxes'
       }
     };
-    loadDT(dt_ajax_table, config);
+    
+    currentConfig = config;
+    currentDataTable = loadDT(cardElement.find('.datatables-ajax'), config);
   }
 
   // on key up from input field
   $('input.dt-input').on('keyup', function () {
-    filterColumn($(this).attr('data-column'), $(this).val());
+    if (currentDataTable) {
+      filterColumn($(this).attr('data-column'), $(this).val());
+    }
   });
 
   // Filter form control to default size
@@ -59,7 +92,10 @@ $(function () {
           if(response.error) {
             toastr.error(response.error);
           } else {
-            loadDT(dt_ajax_table, config);
+            // Reload current active DataTable
+            if (currentDataTable && currentConfig) {
+              currentDataTable.ajax.reload();
+            }
             Swal.fire({
               title: response.success,
               text:  response.success_details,
@@ -202,7 +238,10 @@ $(function () {
             if(response.error) {
               toastr.error(response.error);
             } else {
-              loadDT(dt_ajax_table, config);
+              // Reload current active DataTable
+              if (currentDataTable && currentConfig) {
+                currentDataTable.ajax.reload();
+              }
               Swal.fire({
                 title: response.success,
                 text:  response.success_details,

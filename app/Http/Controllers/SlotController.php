@@ -54,73 +54,114 @@ use App\Models\ActivityLog;
 
 class SlotController extends Controller
 {
-	public function index(Request $request)
+  public function index(Request $request)
   {
-    if($request->ajax()) {
-      try {
-        $slots = ExamSlotModel::where('adm_tran_exam_slot.client_id', '=' , Auth::User()->client_id)->get();
-
-        return DataTables::of($slots)
-          ->addIndexColumn()
-          ->addColumn('name', function($row) {
-              return $row['name'];
-          })
-          ->addColumn('exam_start_at', function($row) {
-              $btn = '';
-              if ($row->exam_start_at) {
-                  $btn = '<div class="fw-bold">' . date("h:i A", strtotime($row->exam_start_at)) . '</div>
-                          <div class="text-muted">on ' . date("d-M-Y", strtotime($row->exam_start_at)) . '</div>';
+      if($request->ajax()) {
+          try {
+              $query = ExamSlotModel::where('adm_tran_exam_slot.client_id', '=', Auth::User()->client_id);
+              
+              // Apply filter based on request parameter
+              if ($request->has('filter')) {
+                  $filter = $request->get('filter');
+                  $today = now()->format('Y-m-d');
+                  $now = now();
+                  
+                  switch ($filter) {
+                      case 'today':
+                          // Show slots that are active today (started before/on today and end after/on today)
+                          $query->where(function($q) use ($today) {
+                              $q->whereDate('exam_start_at', '<=', $today)
+                                ->whereDate('exam_end_at', '>=', $today);
+                          });
+                          break;
+                      
+                      case 'upcoming':
+                          // Show slots that start in the future
+                          $query->whereDate('exam_start_at', '>', $today);
+                          break;
+                      
+                      case 'completed':
+                          // Show slots that have completely ended
+                          $query->whereDate('exam_end_at', '<', $today);
+                          break;
+                      
+                      default:
+                          // If no valid filter, default to today
+                          $query->where(function($q) use ($today) {
+                              $q->whereDate('exam_start_at', '<=', $today)
+                                ->whereDate('exam_end_at', '>=', $today);
+                          });
+                          break;
+                  }
+              } else {
+                  // Default to today if no filter specified
+                  $query->where(function($q) use ($today) {
+                      $q->whereDate('exam_start_at', '<=', $today)
+                        ->whereDate('exam_end_at', '>=', $today);
+                  });
               }
-              return $btn;
-          })
-          ->addColumn('exam_end_at', function($row) {
-              $btn = '';
-              if ($row->exam_end_at) {
-                  $btn = '<div class="fw-bold">' . date("h:i A", strtotime($row->exam_end_at)) . '</div>
-                          <div class="text-muted">on ' . date("d-M-Y", strtotime($row->exam_end_at)) . '</div>';
-              }
-              return $btn;
-          })
-          ->addColumn('invigilators', function($row) {
-              $invigilatorCount = ExamSlotInvigilatorModel::where('exam_slot_id', $row->exam_slot_id)->count();
-              $assignUrl = route('slot.assignTeacherSlot', ['id' => $row->exam_slot_id]);
-              if ($invigilatorCount == 0) {
-                return '<a href="'.$assignUrl.'" class="btn btn-sm btn-primary">Assign</a>';
-              }
-              return '<a href="'.$assignUrl.'">'.$invigilatorCount.' Assigned</a>';
-          })
+              
+              $slots = $query->get();
 
-          ->addColumn('action', function($row) {
-            $btn = '<div class="d-inline-block">
-                <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
-                    <i class="text-primary ti ti-dots-vertical"></i>
-                </a>
-                <div class="dropdown-menu dropdown-menu-end m-0">';
+              return DataTables::of($slots)
+                  ->addIndexColumn()
+                  ->addColumn('name', function($row) {
+                      return $row['name'];
+                  })
+                  ->addColumn('exam_start_at', function($row) {
+                      $btn = '';
+                      if ($row->exam_start_at) {
+                          $btn = '<div class="fw-bold">' . date("h:i A", strtotime($row->exam_start_at)) . '</div>
+                                  <div class="text-muted">on ' . date("d-M-Y", strtotime($row->exam_start_at)) . '</div>';
+                      }
+                      return $btn;
+                  })
+                  ->addColumn('exam_end_at', function($row) {
+                      $btn = '';
+                      if ($row->exam_end_at) {
+                          $btn = '<div class="fw-bold">' . date("h:i A", strtotime($row->exam_end_at)) . '</div>
+                                  <div class="text-muted">on ' . date("d-M-Y", strtotime($row->exam_end_at)) . '</div>';
+                      }
+                      return $btn;
+                  })
+                  ->addColumn('invigilators', function($row) {
+                      $invigilatorCount = ExamSlotInvigilatorModel::where('exam_slot_id', $row->exam_slot_id)->count();
+                      $assignUrl = route('slot.assignTeacherSlot', ['id' => $row->exam_slot_id]);
+                      if ($invigilatorCount == 0) {
+                          return '<a href="'.$assignUrl.'" class="btn btn-sm btn-primary">Assign</a>';
+                      }
+                      return '<a href="'.$assignUrl.'">'.$invigilatorCount.' Assigned</a>';
+                  })
+                  ->addColumn('action', function($row) {
+                      $btn = '<div class="d-inline-block">
+                          <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
+                              <i class="text-primary ti ti-dots-vertical"></i>
+                          </a>
+                          <div class="dropdown-menu dropdown-menu-end m-0">';
 
-            $btn .= '<a href="javascript:void(0);" class="dropdown-item item-edit form-open" data-action="'.route("slot.update", $row->exam_slot_id).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.slot').'">
-                        <i class="ti ti-pencil text-primary"></i> '.__('adminstaticword.Edit').'
-                    </a>';
+                      $btn .= '<a href="javascript:void(0);" class="dropdown-item item-edit form-open" data-action="'.route("slot.update", $row->exam_slot_id).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.slot').'">
+                                  <i class="ti ti-pencil text-primary"></i> '.__('adminstaticword.Edit').'
+                              </a>';
 
-            $btn .= '<div class="dropdown-divider"></div>
-                    <form class="form-delete" id="form_delete_'.$row->exam_slot_id.'" data-title="'.$row->name.'" action="'.route("slot.delete", $row->exam_slot_id).'" method="post">
-                        '.csrf_field().'
-                        <button type="submit" class="dropdown-item text-danger">'.__('adminstaticword.Delete').'</button>
-                    </form>';
+                      $btn .= '<div class="dropdown-divider"></div>
+                              <form class="form-delete" id="form_delete_'.$row->exam_slot_id.'" data-title="'.$row->name.'" action="'.route("slot.delete", $row->exam_slot_id).'" method="post">
+                                  '.csrf_field().'
+                                  <button type="submit" class="dropdown-item text-danger">'.__('adminstaticword.Delete').'</button>
+                              </form>';
 
-            $btn .= '</div></div>';
+                      $btn .= '</div></div>';
 
-            return $btn;
-          })
+                      return $btn;
+                  })
+                  ->rawColumns(['exam_start_at', 'exam_end_at', 'invigilators', 'action'])
+                  ->make(true);
 
-          ->rawColumns(['exam_start_at', 'exam_end_at', 'invigilators', 'action'])
-          ->make(true);
+          } catch (\Exception $e) {
+              return null;
+          }
+      }
 
-      } catch (\Exception $e) {
-            return null;
-        }
-    }
-
-    return view(theme_admin.'.slot.index');
+      return view(theme_admin.'.slot.index');
   }
 
   public function create(Request $request)
