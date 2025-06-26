@@ -154,7 +154,7 @@
 </div>
 
 <!-- In your index_live_exam.blade.php file -->
-<div class="tab-content" id="examTabsContent">
+<div class="tab-content p-0" id="examTabsContent">
     <!-- Today Tab -->
     <div class="tab-pane fade show active" id="today" role="tabpanel">
         <div id="accordion-container">
