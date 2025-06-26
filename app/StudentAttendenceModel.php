@@ -38,25 +38,26 @@ class StudentAttendenceModel extends Model
           $presentStudentIds = collect($classStudents)->where('attendence_type', 'Present')->pluck('email')->values()->toArray();
 
           $attendanceData = [
-            'courseErpId' => $routineDetails->courseErpId,
-            'teacherEmail'=> $routineDetails->teacherEmail,
-            'startDate'   => $routineDetails->date,
-            'startTime'   => date("g:i A", strtotime($routineDetails->start_time)),
-            'endTime'     => date("g:i A", strtotime($routineDetails->end_time)),
-            'routineMode' => $routineDetails->routine_type,
-            'venueErpId'  => $routineDetails->venueErpId,
-            'param1'      => $routineDetails->param1,
-            'param2'      => $routineDetails->param2,
-            'param3'      => $routineDetails->param3,
-            'param4'      => $routineDetails->param4,
-            'param5'      => $routineDetails->param5,
-            'param6'      => $routineDetails->param6,
-            'param7'      => $routineDetails->param7,
-            'param8'      => $routineDetails->param8,
-            'param9'      => $routineDetails->param9,
-            'param10'     => $routineDetails->param10,
-            'all_students'=> $classStudentsIds,
-            'students'    => $presentStudentIds
+            'courseErpId'   => $routineDetails->courseErpId,
+            'teacherEmail'  => $routineDetails->teacherEmail,
+            'attend_date'   => $routineDetails->date,
+            'is_class_taken'=> 'y',
+            'startTime'     => date("g:i A", strtotime($routineDetails->start_time)),
+            'endTime'       => date("g:i A", strtotime($routineDetails->end_time)),
+            'routineMode'   => $routineDetails->routine_type,
+            'venueErpId'    => $routineDetails->venueErpId,
+            'param1'        => $routineDetails->param1,
+            'param2'        => $routineDetails->param2,
+            'param3'        => $routineDetails->param3,
+            'param4'        => $routineDetails->param4,
+            'param5'        => $routineDetails->param5,
+            'param6'        => $routineDetails->param6,
+            'param7'        => $routineDetails->param7,
+            'param8'        => $routineDetails->param8,
+            'param9'        => $routineDetails->param9,
+            'param10'       => $routineDetails->param10,
+            'all_students'  => $classStudentsIds,
+            'students'      => $presentStudentIds
           ];
 
           //Insert Log
