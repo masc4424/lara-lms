@@ -278,6 +278,7 @@ class LiveExamController extends Controller
             });
             
             $this->data['slots'] = $todaySlots;
+            $this->data['filterType'] = 'today'; 
             $this->data['courses'] = Course::all();
             return view(view_teacher.'.examination.index_live_exam',$this->data);
         }  
