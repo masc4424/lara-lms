@@ -31,9 +31,9 @@
   </div>
 </div>
 
-<form action="{{route('development_mode.individualData')}}">
+<form action="{{route('bulkimportapi.routine.APIImportIndividualData')}}">
   <input type="hidden" name="api_import_header_id" value="{{ $api_import_header_id }}">
-  <input type="hidden" name="slug" value="{{ $title }}">
+  <input type="hidden" name="slug" value="routine">
   <div class="card">
     <div class="row">
       <div class="col-12">
@@ -60,6 +60,9 @@
     </div>
   </div>
   <div class="col-12">
+    <button class="btn btn-primary waves-effect waves-light mt-3 float-end" >
+      {{ __("adminstaticword.Submit") }}
+    </button>
     <a href="{{ route('development_mode.view_log',$slug) }}" class="btn btn-default waves-effect waves-light float-end mt-3 me-3">{{ __("adminstaticword.Back") }}</a>
   </div>
 

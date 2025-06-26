@@ -1,5 +1,5 @@
 'use strict';
-
+loadSelect2();
 
 var dt_ajax_table = '.datatables-ajax';
 

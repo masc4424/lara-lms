@@ -799,9 +799,6 @@ class ExamSetupController extends Controller
 
   public function Create(Request $request)
   {
-
-
-
     //$this->data['QuestionPaperMaster'] = QuestionPaperMasterModel::getInfo();
     $this->data['template_list']=ExaminationConfigurationModel::getSelectOption();
     $this->data['exam_name'] = ExaminationNameModel::getClientExaminationName();
@@ -929,7 +926,7 @@ class ExamSetupController extends Controller
           'is_graded_exam' => $request->input('is_graded_exam', 'n'),
           'attachment_allow_for_subjective_exam' => !empty($request->input('attachment_allow_for_subjective_exam')) ? 'y' : 'n',
           'is_live_streaming_required' => $request->input('is_live_streaming_required', 'y'),
-          'is_photo_verification_required' => $request->input('is_photo_verification_required', 'y'),
+          'is_photo_verification_required' => $request->input('is_photo_verification_required', 'n'),
           // 'question_type' => $request->input('question_type', 'at'),
           'answer_sheet' => $request->input('answer_sheet', 'onf'),
 
@@ -1072,6 +1069,7 @@ class ExamSetupController extends Controller
       }
     }
     $this->data['title']="Create new question paper";
+    $this->data['ai_image_proctoring'] = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->value('ai_image_proctoring');
     $this->data['course_list'] = Course::getInfo();
     $this->data['client_courses'] = Course::getClientCourse();
     $this->data['exam_type'] = $request->type;
@@ -1115,6 +1113,7 @@ class ExamSetupController extends Controller
     $this->data['exam_type_arr'] = ['e'=>'e','q'=>'q','a'=>'a'];
 
     $this->data['exam_type_text'] = __('adminstaticword.exam');
+    $this->data['ai_image_proctoring'] = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->value('ai_image_proctoring');
 
     if($this->data['per_info']->exam_type == 'q') {
       $this->data['exam_type_text'] = __('adminstaticword.Quiz');
@@ -1417,6 +1416,7 @@ class ExamSetupController extends Controller
     $this->data['exam_type_text'] = __('adminstaticword.exam');
 
     $this->data['exam_name'] = ExaminationNameModel::getClientExaminationName();
+    $this->data['ai_image_proctoring'] = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->value('ai_image_proctoring');
 
     if($this->data['per_info']->exam_type == 'q') {
       $this->data['exam_type_text'] = __('adminstaticword.Quiz');
