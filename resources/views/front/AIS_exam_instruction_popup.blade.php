@@ -58,9 +58,11 @@
 				<tr>
 					<td><button type="button" class="btn btn-custom-primary btn-question-action btn-instruction mb-2 mr-1" style="cursor: default; pointer-events: none;"><i class="fa fa-info-circle"></i></button> Open Popup for examination instruction</td>
 				</tr>
-				<tr>
-					<td><button type="button" class="btn btn-custom-primary btn-question-action btn-calculator mb-2 mr-1" style="cursor: default; pointer-events: none;"><i class="fa fa-calculator mr-1"></i></button> Open Popup for Calculator</td>
-				</tr>
+				@if($exam_screen_name == 'zoom_livestream_exam')
+					<tr>
+						<td><button type="button" class="btn btn-custom-primary btn-question-action btn-calculator mb-2 mr-1" style="cursor: default; pointer-events: none;"><i class="fa fa-calculator mr-1"></i></button> Open Popup for Calculator</td>
+					</tr>
+				@endif
 			</table>
 		</td>
 	</tr>
