@@ -141,10 +141,10 @@
 									<div class="form-group mb-3">
 										<label class="form-label fw-bold d-block">Image Verification <span class="text-danger">*</span></label>
 										<div class="btn-group" role="group" aria-label="Image Verification Toggle">
-											<input type="radio" class="btn-check" name="is_photo_verification_required" id="is_photo_verification_required1" value="y">
+											<input type="radio" class="btn-check" name="is_photo_verification_required" id="is_photo_verification_required1" value="y" {{ $ai_image_proctoring == 'y' ? 'checked' : '' }}>
 											<label class="btn btn-outline-primary btn-sm waves-effect" for="is_photo_verification_required1">{{ __('adminstaticword.Yes') }}</label>
 
-											<input type="radio" class="btn-check" name="is_photo_verification_required" id="is_photo_verification_required2" value="n" checked>
+											<input type="radio" class="btn-check" name="is_photo_verification_required" id="is_photo_verification_required2" value="n" {{ $ai_image_proctoring == 'n' ? 'checked' : '' }}>
 											<label class="btn btn-outline-primary btn-sm waves-effect" for="is_photo_verification_required2">{{ __('adminstaticword.No') }}</label>
 										</div>
 									</div>
