@@ -35,7 +35,9 @@ $(function () {
     e.preventDefault();
   
     let form = $(this);
-  
+    if (!form.valid()) {
+      return;
+    }
     $.ajax({
       url: form.attr('action'),
       method: form.attr('method'),
@@ -250,27 +252,37 @@ $(function () {
       });
     }
   });
-  $('#validation-form').validate({
+  $('#rubric-form').validate({
     rules: {
-      title: {
+      total_marks: {
         required: true,
       },
-      publish_on: {
+      'criterion_name[]': {
         required: true,
       },
+      'criterion_point[]': {
+        required: true,
+      }
     },
     messages: {
-      title: {
-        required: "Please enter title",
+      total_marks: {
+        required: "Please enter total_marks",
       },
-      publish_on: {
-        required: "Please choose publish date",
+      'criterion_name[]': {
+        required: "Please enter Performance Title",
+      },
+      'criterion_point[]': {
+        required: "Please enter Performance Marks",
       },
     },
     errorElement: 'span',
-    errorPlacement: function (error, element) {
+      errorPlacement: function (error, element) {
       error.addClass('invalid-feedback');
-      element.closest('.form-group').append(error);
+      if (element.closest('.form-group').length) {
+        element.closest('.form-group').append(error);
+      } else {
+        element.closest('.mb-2').append(error);
+      }
     },
     highlight: function (element, errorClass, validClass) {
       $(element).addClass('is-invalid');
@@ -279,7 +291,6 @@ $(function () {
       $(element).removeClass('is-invalid');
     }
   });
-
 
   // Get Form
   $(document).on('click', '.form-open', function() {
