@@ -42,9 +42,6 @@
         <button type="button" class="btn btn-custom-primary btn-question-action mb-2 mr-1" id="clear_answer">
           <i class="fa fa-eraser mr-1"></i> {{ __('frontstaticword.ClearResponse') }}
         </button>
-        <button type="button" class="btn btn-custom-primary btn-question-action btn-calculator mb-2 mr-1" id="calculator">
-          <i class="fa fa-calculator mr-1"></i>
-        </button>
       </div>
 
       <div class="col-md-2 col-sm-12 text-md-right">
