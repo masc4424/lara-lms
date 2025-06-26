@@ -449,7 +449,6 @@ class RoutineController extends BaseController
             $course_details = Course::where('mst_courses_id',$courseId)->where('term_id',$termId)->where('client_id',$lmsClientId)->first();
             if(empty($course_details)) {
               $update_id = APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n','rand_upload_lock'=> NULL]);
-              $customError++;
               continue;
             }
             $activeCourseId = $course_details->id;
@@ -457,7 +456,6 @@ class RoutineController extends BaseController
             $startTime = strtotime(date("H:i", strtotime($val->c6)));
             if(!User::where('email',$val->c3)->where('client_id',$lmsClientId)->exists()) {
               $update_id = APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n','rand_upload_lock'=> NULL]);
-              $customError++;
               continue;
             }
             $instructorId = User::where('email',$val->c3)->where('client_id',$lmsClientId)->first()->id;
@@ -542,7 +540,6 @@ class RoutineController extends BaseController
               $result = RoutineHeaderModel::conflictCheck($routineInsertId);
               if($result[0]->is_confict > 0)
               {
-                $customError++;
                 $update_id = APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n','rand_upload_lock'=> NULL]);
                 DB::select("
                   DELETE  FROM `adm_tran_routine_header_section` WHERE `routine_header_id` = $routineInsertId;
