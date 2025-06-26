@@ -11,6 +11,7 @@ use Laravel\Passport\Client;
 use Illuminate\Support\Str;
 
 use DB;
+use Session;
 use Validator;
 use Carbon\Carbon;
 
@@ -39,104 +40,9 @@ class RoutineController extends BaseController
     $lmsClientUserId = $this->getLmsUserId($request->header('x-api-key'));
     try {
       $errors = new MessageBag();
-      // $rules = [
-      //   'items.*.termErpId' => 'nullable|exists:adm_trn_term,erp_id',
-      //   'items.*.courseErpId' => 'required|exists:adm_mst_courses,erp_id',
-      //   'items.*.teacherEmail' => 'required|email|exists:users,email',
-      //   'items.*.sectionErpId' => 'nullable|array',
-      //   'items.*.sectionErpId.*' => 'exists:adm_mst_section,erp_id',
-      //   'items.*.startDate' => 'required|date_format:d-m-Y',
-      //   'items.*.endDate' => 'required|date_format:d-m-Y',
-      //   'items.*.startTime' => 'required|date_format:h:i A',
-      //   'items.*.duration' => 'required|integer',
-      //   'items.*.routineCategoryErpId' => 'nullable|exists:adm_mst_routine_categories,erp_id',
-      //   'items.*.semesterErpId' => 'nullable|exists:adm_mst_program,erp_id',
-      //   'items.*.routineMode' => 'required|in:on,off',
-      //   'items.*.routinePlatform' => 'nullable|required_if:items.*.routineMode,on|in:1,3',
-      //   'items.*.venueErpId' => 'required_if:items.*.routineMode,off|exists:adm_tran_venue,erp_id'
-      // ];
-
-      // // Base validation
-      // $validator = Validator::make(['items' => $request->all()], $rules);
-
-      // if ($validator->fails()) {
-      //   return $this->sendError($validator->errors(), 403);
-      // }
-      // // Manually loop to apply conditional rules per item
-      // foreach ($request->all() as $index => $item) {
-      //   $courseId = MstCourse::getCourseIdByErpId($item['courseErpId'],$lmsClientId);
-      //   if($item['termErpId']) {
-      //     $termId = Terms::getTermIdByErpId($item['termErpId'],$lmsClientId);
-      //   } else {
-      //     $startDate = Carbon::createFromFormat('d-m-Y',$item['startDate'])->format('Y-m-d');
-      //     $endDate = Carbon::createFromFormat('d-m-Y',$item['endDate'])->format('Y-m-d');
-      //     $termQuery = Course::join('adm_trn_term as t',function($join) use($startDate,$endDate){
-      //                         $join->on('t.term_id','courses.term_id')
-      //                             ->on('t.client_id','courses.client_id')
-      //                             ->whereDate('t.start_date', '<=', $startDate)
-      //                             ->whereDate('t.end_date', '>=', $endDate);
-      //                         })
-      //                        ->where('courses.mst_courses_id',$courseId)
-      //                        ->where('courses.client_id',$lmsClientId);
-      //     if($termQuery->exists()) {
-      //       $termQuery = $termQuery->first(['courses.id','courses.term_id']);
-      //       $termId = $termQuery->term_id;
-      //     } else {
-      //       $termId = '-1';
-      //     }
-      //   }
-        
-      //   if(!Course::where('term_id',$termId)->where('mst_courses_id',$courseId)->where('client_id',$lmsClientId)->exists()) {
-      //     $validator->after(function ($validator) use ($index) {
-      //         $validator->errors()->add("items.$index.courseErpId", "This Course is not active for this term");
-      //     });
-      //   }
-
-      //   $validator->after(function ($validator) use ($item, $index, $courseId) {
-      //     if(isset($item['sectionErpId']) && count($item['sectionErpId'])>0) {
-      //       $courseSectionErpIds = DB::table('adm_trn_course_user as cu')
-      //                                 ->join('courses as c','c.id','cu.course_id')
-      //                                 ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
-      //                                 ->where('c.mst_courses_id',$courseId)
-      //                                 ->whereNotNull('sec.erp_id')
-      //                                 ->groupBy('cu.section_id')
-      //                                 ->pluck('sec.erp_id');
-      //       if($courseSectionErpIds->isEmpty()) {
-      //         $validator->errors()->add("items.$index.sectionErpId", "The sectionErpId field value are not correct with the course");
-      //       } else {
-      //         foreach($item['sectionErpId'] as $sectionErpId)
-      //         {
-      //           if (!$courseSectionErpIds->contains($sectionErpId)) {
-      //             $validator->errors()->add("items.$index.sectionErpId", "The sectionErpId field value are not correct with the course");
-      //           }
-      //         }
-      //       }
-      //     }
-      //   });
-
-      //   $validator->after(function ($validator) use ($item, $index) {
-      //     if(isset($item['weekDays']) && count($item['weekDays'])>0) {
-      //       foreach ($item['weekDays'] as $day) {
-      //         if (!in_array($day, ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'])) {
-      //           $validator->errors()->add("items.$index.weekDays", "Invalid weekday value: $day");
-      //         }
-      //       }
-      //     }
-      //   });
-
-      //   if (isset($item['routineMode'], $item['routinePlatform']) && $item['routineMode'] === 'on' && (int)$item['routinePlatform'] === 3 && empty($item['routineJoinLink'])) {
-      //       $validator->after(function ($validator) use ($index) {
-      //           $validator->errors()->add("items.$index.routineJoinLink", "The routineJoinLink field is required when platform is 3 and routine mode is on.");
-      //       });
-      //   }
-      // }
-      // if ($validator->fails()) {
-      //   return $this->sendError($validator->errors(), 403);
-      // }
-      
       DB::beginTransaction();
       $header_data = [
-        "module_name" =>  "routine",
+        "module_name" =>  "routine_api",
         "status"      =>  1,
         "created_by"  => $lmsClientUserId,
         "client_id"   => $lmsClientId
@@ -229,12 +135,18 @@ class RoutineController extends BaseController
           }
           $course_details = Course::where('mst_courses_id',$courseId)->where('term_id',$termId)->where('client_id',$lmsClientId)->first();
           if(empty($course_details)) {
+            $update_id = APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n','rand_upload_lock'=> NULL]);
             $customError++;
             continue;
           }
           $activeCourseId = $course_details->id;
           $description = $course_details->title;
           $startTime = strtotime(date("H:i", strtotime($val->c6)));
+          if(!User::where('email',$val->c3)->where('client_id',$lmsClientId)->exists()) {
+            $update_id = APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n','rand_upload_lock'=> NULL]);
+            $customError++;
+            continue;
+          }
           $instructorId = User::where('email',$val->c3)->where('client_id',$lmsClientId)->first()->id;
           /*OMP Details Id*/
           $omp_details_id = null;
@@ -318,6 +230,7 @@ class RoutineController extends BaseController
             if($result[0]->is_confict > 0)
             {
               $customError++;
+              $update_id = APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n','rand_upload_lock'=> NULL]);
               DB::select("
                 DELETE  FROM `adm_tran_routine_header_section` WHERE `routine_header_id` = $routineInsertId;
                 DELETE  FROM `adm_tran_routine_header` WHERE `routine_header_id` = $routineInsertId;
@@ -327,7 +240,7 @@ class RoutineController extends BaseController
           }
         }
       }
-      $response = APIImportDetails::responseSuccessFailure($transactionId,$customError);
+      $response = APIImportDetails::responseSuccessFailure($transactionId);
       return $this->sendResponse($response,'', 'object');
     } catch (Exception $e) {
         return $this->sendError('Something went wrong: ' . $e->getMessage(), 403);
@@ -487,6 +400,170 @@ class RoutineController extends BaseController
     } catch (Exception $e) {
         return $this->sendError('Something went wrong: ' . $e->getMessage(), 403);
     }
+  }
+
+  public function APIImportIndividualData(Request $request)
+  {
+
+    if($request->post()) 
+    {
+      try {
+        $lmsClientUserId = Auth::user()->id;
+				$lmsClientId = Auth::user()->client_id;
+        $rand_number_is_unique = Str::uuid()->toString();
+        $slug = $request->input('slug');
+        $student_slug = strtolower(str_replace(' ', '_', $request->input('slug')));
+        $headerID = $request->input('api_import_header_id');
+        //dd(['headerID' => $headerID, 'updated_by'=>$lmsClientId, 'rand_no'=>$rand_number_is_unique]);
+
+				// ===================================================// 
+				$rand_number_is_unique = Str::uuid()->toString();
+				$update_id = APIImportDetails::updateTransactionIdWithOutAPI(['headerID' => $headerID, 'updated_by'=>$lmsClientUserId, 'rand_no'=>$rand_number_is_unique]);
+        //dd($rand_number_is_unique);
+				$getSuccessDataSet = APIImportDetails::getSuccessDataSet(['rand_no' => $rand_number_is_unique]);	
+        if(isset($getSuccessDataSet) && !empty($getSuccessDataSet))
+        {
+          $inputData = [];
+          foreach($getSuccessDataSet as $val){
+            $startDate = Carbon::createFromFormat('d-m-Y',$val->c4)->format('Y-m-d');
+            $endDate = Carbon::createFromFormat('d-m-Y',$val->c5)->format('Y-m-d');
+            $courseId = MstCourse::getCourseIdByErpId($val->c2,$lmsClientId);
+            if(!empty($val->c1)) {
+              $termId = Terms::getTermIdByErpId($val->c1,$lmsClientId);
+            } else {
+                $termQuery = Course::join('adm_trn_term as t',function($join) use($startDate,$endDate){
+                                    $join->on('t.term_id','courses.term_id')
+                                        ->on('t.client_id','courses.client_id')
+                                        ->whereDate('t.start_date', '<=', $startDate)
+                                        ->whereDate('t.end_date', '>=', $endDate);
+                                    })
+                                  ->where('courses.mst_courses_id',$courseId)
+                                  ->where('courses.client_id',$lmsClientId);
+                if($termQuery->exists()) {
+                  $termQuery = $termQuery->first(['courses.id','courses.term_id']);
+                  $termId = $termQuery->term_id;
+                } else {
+                  $termId = '-1';
+                }
+            }
+            $course_details = Course::where('mst_courses_id',$courseId)->where('term_id',$termId)->where('client_id',$lmsClientId)->first();
+            if(empty($course_details)) {
+              $update_id = APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n','rand_upload_lock'=> NULL]);
+              continue;
+            }
+            $activeCourseId = $course_details->id;
+            $description = $course_details->title;
+            $startTime = strtotime(date("H:i", strtotime($val->c6)));
+            if(!User::where('email',$val->c3)->where('client_id',$lmsClientId)->exists()) {
+              $update_id = APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n','rand_upload_lock'=> NULL]);
+              continue;
+            }
+            $instructorId = User::where('email',$val->c3)->where('client_id',$lmsClientId)->first()->id;
+            /*OMP Details Id*/
+            $omp_details_id = null;
+            if($val->c10 != 'off' && $val->c11 != '3') {
+              $omp_details_id=OMPDetailsModel::where('client_id',$lmsClientId)->where('is_active','y')->where('omp_id',$val->c11)->first()->omp_details_id;
+            }
+            $inputData=[
+              'routine_type'=>$val->c10,
+              'online_platform' => $val->c11 ? $val->c11 : 1,
+              'category_id' => $val->c8 ? $val->c8 : NULL,
+              'routine_categories'=>'Classes',
+              'term_id'=>$termId,
+              'course_id'=>$activeCourseId,
+              'user_id'=>$instructorId,
+              'class_joining_link' => $val->c12 ? $val->c12 : NULL,
+              'is_repeat'=>'y',
+              'start_date'=>$startDate,
+              'end_date'=>$endDate,
+              'start_time'=>date("H:i:s", strtotime($val->c6 . ' +1 seconds')),
+              'end_time'=>date("H:i:s", strtotime('+'.(int)$val->c7.' minutes +1 seconds', $startTime)),
+              'duration'=>$val->c7,
+              'location'=>$val->c13 ? $val->c13 : NULL,
+              'description'=>$description,
+              'omp_details_id'=>$omp_details_id,
+              'sun'=>(($val->c14=='sun') ? 'y' : 'n'),
+              'mon'=>(($val->c15=='mon') ? 'y' : 'n'),
+              'tue'=>(($val->c16=='tue') ? 'y' : 'n'),
+              'wed'=>(($val->c17=='wed') ? 'y' : 'n'),
+              'thu'=>(($val->c18=='thu') ? 'y' : 'n'),
+              'fri'=>(($val->c19=='fri') ? 'y' : 'n'),
+              'sat'=>(($val->c20=='sat') ? 'y' : 'n'),
+              'client_id'=>$lmsClientId,
+              'created_by'=>Auth::user()->id,
+            ];
+            $customParamStart = 1;
+            for($i=47; $i<=56;$i++)
+            {
+              $field = 'c'.$i;
+              $inputData['param'.$customParamStart] = $val->$field;
+              $customParamStart++;
+            }
+          }
+          if($inputData)
+          {
+            $routineInsertId = RoutineHeaderModel::insertGetId($inputData);
+            if($routineInsertId)
+            {
+              //ActivityLog::create_activity_log('create', 'Routine Header', $routineInsertId);
+              if(empty($val->c21)) {
+                $sections = DB::table('adm_trn_course_user as cu');
+                $sections = $sections->join('adm_mst_section',function($join) {
+                  $join->on('cu.section_id','adm_mst_section.section_id');  
+                });
+                $sections = $sections->where('cu.course_id', $activeCourseId);
+                $sections = $sections->groupBy('adm_mst_section.section_id');
+                $sections = $sections->pluck('adm_mst_section.section_id')->all();
+              } else {
+                $sections = [];
+                for($i=21; $i<=46; $i++)
+                {
+                  $field = 'c'.$i;
+                  if(!empty($val->$field)) {
+                    $sections[] = SectionModel::getSectionIdByErpId($val->$field,$lmsClientId);
+                  }
+                }
+              }
+              $inputSubData = [];
+              foreach($sections as $section_id) 
+              {
+                $inputSubData[] = array(
+                  'routine_header_id' => $routineInsertId,
+                  'section_id'        => $section_id,
+                  'created_by'        => $lmsClientUserId
+                );
+              }
+              if(!empty($inputSubData)) {
+                DB::table('adm_tran_routine_header_section')->insert($inputSubData);
+              }
+
+              $result = RoutineHeaderModel::conflictCheck($routineInsertId);
+              if($result[0]->is_confict > 0)
+              {
+                $update_id = APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n','rand_upload_lock'=> NULL]);
+                DB::select("
+                  DELETE  FROM `adm_tran_routine_header_section` WHERE `routine_header_id` = $routineInsertId;
+                  DELETE  FROM `adm_tran_routine_header` WHERE `routine_header_id` = $routineInsertId;
+                ");
+              }
+              RoutineModel::insertRoutineData($routineInsertId);
+              $update_id = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>Auth::User()->id,'is_active' => 'y']);
+            }
+          }
+        }
+        Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=> 'all '.ucfirst($slug).' List']));
+        return redirect()->route('development_mode.api_configuration');
+        //=====================================================// 
+      }
+      catch(Exception $e) { 
+				dd($e);  
+        //DB::rollback(); 
+        return back();
+      }
+    }
+
+
+
   }
 
 }
