@@ -116,11 +116,13 @@
                       <i class="ti ti-info-circle text-muted" data-bs-toggle="tooltip" title="{{ $rubric->description }}"></i>
                   </td>
                   <td>0</td>
+               
                   @foreach($custom_marks_indicators as $indicator)
-                  <td>
-                      <input type="number" name="rubric_{{ $rubric->rubric_id }}[{{ $indicator->gc_marking_scheme_custom_marks_indicators_id }}]" 
-                            class="form-control form-control-sm text-center" />
-                  </td>
+                      <td>
+                          <input type="number" name="rubric_{{ $rubric->rubric_id }}[{{ $indicator->gc_marking_scheme_custom_marks_indicators_id }}]" 
+                                class="form-control form-control-sm text-center" 
+                                value="{{ $existing_score_mapping[$rubric->rubric_id][$indicator->gc_marking_scheme_custom_marks_indicators_id]->points ?? '' }}" />
+                      </td>
                   @endforeach
               </tr>
               @endforeach
@@ -132,7 +134,8 @@
         <a href="{{route('marking_scheme.performance_indicators', ['tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id])}}" class="btn btn-label-primary text-left reset">
           <i class="fa fa-long-arrow-left" aria-hidden="true"></i> {{ __('adminstaticword.Previous') }}
         </a>
-        <button type="submit" class="btn btn-md btn-primary btn-question-action" name="submit" value="submit">
+        <button type="submit" class="btn btn-md btn-primary btn-question-action" 
+                name="submit" value="submit" >
             {{ __('adminstaticword.Next') }}  <i class="fa fa-long-arrow-right" aria-hidden="true"></i>
         </button>
       </div>

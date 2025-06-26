@@ -304,7 +304,6 @@ class MarkingSchemeController extends Controller
       ]);
 
       try {
-        // First, insert total marks into adm_tran_gc_marking_scheme_ind_total_custom_marks
         $totalMarksId = DB::table('adm_tran_gc_marking_scheme_ind_total_custom_marks')->insertGetId([
             'tran_gc_marking_scheme_id' => $request->tran_gc_marking_scheme_id,
             'gc_marking_scheme_course_id' => null,
@@ -313,7 +312,6 @@ class MarkingSchemeController extends Controller
             'created_by' => Auth::user()->id,
         ]);
 
-        // Then insert performance data into adm_tran_rubric
         $data = [];
         foreach ($request->criterion_name as $key => $name) {
             $data[] = [
@@ -354,6 +352,35 @@ class MarkingSchemeController extends Controller
       $this->data['tran_gc_marking_scheme_id'] = $tran_gc_marking_scheme_id;
       $markingScheme = DB::table('adm_tran_gc_marking_scheme')->where('tran_gc_marking_scheme_id', $this->data['tran_gc_marking_scheme_id'])->first();
       $this->data['marking_scheme'] = $markingScheme;
+
+      $existingTotalMarks = DB::table('adm_tran_gc_marking_scheme_ind_total_custom_marks')
+          ->where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
+          ->first();
+
+      $existingRubrics = [];
+      if ($existingTotalMarks) {
+          $existingRubrics = DB::table('adm_tran_rubric')
+              ->where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
+              ->orderBy('orders')
+              ->get();
+      }
+       $existingRubrics = collect();
+     
+
+      $this->data['existing_total_marks'] = $existingTotalMarks;
+      $this->data['existing_rubrics'] = $existingRubrics;
+
+      // Check if next step has data
+      $hasPerformanceIndicators = DB::table('adm_tran_gc_marking_scheme_custom_marks_indicators')
+          ->whereExists(function($query) use ($tran_gc_marking_scheme_id) {
+              $query->select(DB::raw(1))
+                    ->from('adm_tran_gc_marking_scheme_ind_total_custom_marks')
+                    ->where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
+                    ->whereColumn('adm_tran_gc_marking_scheme_custom_marks_indicators.gc_marking_scheme_ind_total_custom_marks_id', 
+                                'adm_tran_gc_marking_scheme_ind_total_custom_marks.gc_marking_scheme_ind_total_custom_marks_id');
+          })->exists();
+
+      $this->data['can_proceed'] = $hasPerformanceIndicators;
 
       // $this->data['tab_content'] = view(view_teacher.'.course.tabs.form_rubric', $this->data)->render();
       return view(theme_admin . '.marking-scheme.create_rubric', $this->data);
@@ -420,6 +447,26 @@ class MarkingSchemeController extends Controller
         ->first();
       $is_complete = $totalCustomMarks->is_complete ?? 'n';
       $this->data['is_complete'] = $is_complete;
+      if ($totalCustomMarks) {
+          $existingIndicators = DB::table('adm_tran_gc_marking_scheme_custom_marks_indicators')
+              ->where('gc_marking_scheme_ind_total_custom_marks_id', $totalCustomMarks->gc_marking_scheme_ind_total_custom_marks_id)
+              ->orderBy('orders')
+              ->get();
+      } else {
+          $existingIndicators = collect(); 
+      }
+   
+      $this->data['existing_indicators'] = $existingIndicators;
+
+      $hasScoreMapping = DB::table('adm_tran_gc_marking_scheme_custom_marks_score_mapping')
+          ->whereExists(function($query) use ($tran_gc_marking_scheme_id) {
+              $query->select(DB::raw(1))
+                    ->from('adm_tran_rubric')
+                    ->where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
+                    ->whereColumn('adm_tran_gc_marking_scheme_custom_marks_score_mapping.rubric_id', 'adm_tran_rubric.rubric_id');
+          })->exists();
+
+      $this->data['can_proceed'] = $hasScoreMapping;
 
       // $this->data['tab_content'] = view(view_teacher.'.course.tabs.form_rubric', $this->data)->render();
       return view(theme_admin.'.marking-scheme.rubric_performance_indicators', $this->data);
@@ -478,23 +525,39 @@ class MarkingSchemeController extends Controller
         ->first();
       $is_complete = $totalCustomMarks->is_complete ?? 'n';
       $this->data['is_complete'] = $is_complete;
-
-      $customMarksIndicators = DB::table('adm_tran_gc_marking_scheme_custom_marks_indicators')
-        ->where('gc_marking_scheme_ind_total_custom_marks_id', $totalCustomMarks->gc_marking_scheme_ind_total_custom_marks_id)
-        ->orderBy('orders')
-        ->get();
+      $customMarksIndicators = collect(); 
+      if ($totalCustomMarks) {
+          $customMarksIndicators = DB::table('adm_tran_gc_marking_scheme_custom_marks_indicators')
+            ->where('gc_marking_scheme_ind_total_custom_marks_id', $totalCustomMarks->gc_marking_scheme_ind_total_custom_marks_id)
+            ->orderBy('orders')
+            ->get();
+      }
+    
+      
       $this->data['custom_marks_indicators'] = $customMarksIndicators;
 
       $rubricCriteria = DB::table('adm_tran_rubric')
           ->where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
           ->get();
       $this->data['rubric_criteria'] = $rubricCriteria;
+
+      $existingScoreMapping = DB::table('adm_tran_gc_marking_scheme_custom_marks_score_mapping as sm')
+          ->join('adm_tran_rubric as r', 'sm.rubric_id', '=', 'r.rubric_id')
+          ->where('r.tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
+          ->get()
+          ->groupBy('rubric_id')
+          ->map(function ($items) {
+              return collect($items)->keyBy('gc_marking_scheme_custom_marks_indicators_id');
+          });
+
+      $this->data['existing_score_mapping'] = $existingScoreMapping;
+
+      $canProceed = $totalCustomMarks && $totalCustomMarks->is_complete === 'y';
+      $this->data['can_proceed'] = $canProceed;
       $this->data['title'] = __('adminstaticword.Settings');
       $this->data['custom_js'] = 'create_rubric.js';
       $this->data['active_tab'] = 3;
       
-      
-
       // $this->data['tab_content'] = view(view_teacher.'.course.tabs.form_rubric', $this->data)->render();
       return view(theme_admin.'.marking-scheme.rubric_score_mapping', $this->data);
     }
@@ -552,10 +615,14 @@ class MarkingSchemeController extends Controller
         $is_complete = $totalCustomMarks->is_complete ?? 'n';
         $this->data['is_complete'] = $is_complete;
 
-        $customMarksIndicators = DB::table('adm_tran_gc_marking_scheme_custom_marks_indicators')
-            ->where('gc_marking_scheme_ind_total_custom_marks_id', $totalCustomMarks->gc_marking_scheme_ind_total_custom_marks_id)
-            ->orderBy('orders')
-            ->get();
+        $customMarksIndicators = collect();
+        if ($totalCustomMarks) {
+            $customMarksIndicators = DB::table('adm_tran_gc_marking_scheme_custom_marks_indicators')
+                ->where('gc_marking_scheme_ind_total_custom_marks_id', $totalCustomMarks->gc_marking_scheme_ind_total_custom_marks_id)
+                ->orderBy('orders')
+                ->get();
+        }
+  
         $this->data['custom_marks_indicators'] = $customMarksIndicators;
 
         $rubricCriteria = DB::table('adm_tran_rubric')

@@ -95,18 +95,37 @@
     <input type="hidden" name="tran_gc_marking_scheme_id" value="{{ $tran_gc_marking_scheme_id }}">
     <div class="card flex-fill p-4 shadow-none">
       <div id="indicator-container">
-        <div class="border rounded indicator-block mb-3 p-3" id="default-indicator">
-          <div class="row">
-            <div class="col-md-12 mb-2">
-              <label><small>{{ __('adminstaticword.Indicator') }} {{ __('adminstaticword.Name') }}</small></label>
-              <input type="text" class="form-control" name="indicator_title[]" value="Poor" readonly />
-            </div>
-            <div class="col-md-12 mb-2">
-              <label><small>{{ __('adminstaticword.Description') }}</small></label>
-              <textarea class="form-control" rows="3" name="indicator_description[]" readonly>0</textarea>
+        @if($existing_indicators->count() > 0)
+          @foreach($existing_indicators as $index => $indicator)
+          <div class="border rounded indicator-block mb-3 p-3" {{ $index == 0 ? 'id="default-indicator"' : '' }}>
+            <div class="row">
+              <div class="col-md-12 mb-2">
+                <label><small>{{ __('adminstaticword.Indicator') }} {{ __('adminstaticword.Name') }}</small></label>
+                <input type="text" class="form-control" name="indicator_title[]" 
+                      value="{{ $indicator->name }}" {{ $index == 0 ? 'readonly' : '' }} />
+              </div>
+              <div class="col-md-12 mb-2">
+                <label><small>{{ __('adminstaticword.Description') }}</small></label>
+                <textarea class="form-control" rows="3" name="indicator_description[]" 
+                          {{ $index == 0 ? 'readonly' : '' }}>{{ $indicator->description }}</textarea>
+              </div>
             </div>
           </div>
-        </div>
+          @endforeach
+        @else
+          <div class="border rounded indicator-block mb-3 p-3" id="default-indicator">
+            <div class="row">
+              <div class="col-md-12 mb-2">
+                <label><small>{{ __('adminstaticword.Indicator') }} {{ __('adminstaticword.Name') }}</small></label>
+                <input type="text" class="form-control" name="indicator_title[]" value="Poor" readonly />
+              </div>
+              <div class="col-md-12 mb-2">
+                <label><small>{{ __('adminstaticword.Description') }}</small></label>
+                <textarea class="form-control" rows="3" name="indicator_description[]" readonly>0</textarea>
+              </div>
+            </div>
+          </div>
+        @endif
       </div>
 
       <button type="button" class="btn btn-sm btn-label-primary w-px-100" id="add-indicator-btn"><i class="ti ti-plus"></i> Add</button>
@@ -115,7 +134,8 @@
         <a href="{{route('marking_scheme.create_rubric', ['tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id])}}" class="btn btn-label-primary text-left reset">
           <i class="fa fa-long-arrow-left" aria-hidden="true"></i> {{ __('adminstaticword.Previous') }}
         </a>
-        <button type="submit" class="btn btn-md btn-primary btn-question-action" name="submit" value="submit">
+        <button type="submit" class="btn btn-md btn-primary btn-question-action" 
+                name="submit" value="submit">
           {{ __('adminstaticword.Next') }}  <i class="fa fa-long-arrow-right" aria-hidden="true"></i>
         </button>
       </div>

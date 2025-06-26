@@ -87,11 +87,38 @@
     <div class="card flex-fill p-4 shadow-none">
       <div class="form-group mb-3">
         <label for="total_marks"><small>Total Marks</small></label>
-        <input type="number" class="form-control" id="total_marks" name="total_marks">
+        <input type="number" class="form-control" id="total_marks" name="total_marks" value="{{ $existing_total_marks->points ?? '' }}">
         <small class="text-muted">Sum of Performance maximum marks can not be greater than total marks <span class="text-danger">*</span></small>
       </div>
       
       <div class="mb-3" id="evaluation-container">
+        @if($existing_rubrics->count() > 0)
+          @foreach($existing_rubrics as $index => $rubric)
+          <div class="border rounded performance-block mb-3 p-3">
+            <div class="row mb-2">
+              <div class="col-md-12">
+                <p class="text-end mb-0">
+                  <a href="javascript:void(0);" class="btn-icon btn-label-primary rounded-pill w-auto h-auto remove-performance">
+                    <i class="ti ti-x m-1"></i>
+                  </a>
+                </p>
+              </div>
+              <div class="col-md-6 mb-2">
+                <label><small>{{ __('adminstaticword.Performance') }} {{ __('adminstaticword.Title') }}</small></label>
+                <input type="text" class="form-control" name="criterion_name[]" value="{{ $rubric->name }}" />
+              </div>
+              <div class="col-md-6 mb-2">
+                <label><small>{{ __('adminstaticword.Performance') }} {{ __('adminstaticword.Marks') }}</small></label>
+                <input type="number" class="form-control" name="criterion_point[]" value="{{ $rubric->points }}" />
+              </div>
+            </div>
+            <div class="col-md-12 mb-2">
+              <label><small>{{ __('adminstaticword.Description') }}</small></label>
+              <textarea class="form-control" name="criterion_description[]" rows="3">{{ $rubric->description }}</textarea>
+            </div>
+          </div>
+          @endforeach
+        @else
         <div class="border rounded performance-block mb-3 p-3">
           <div class="row mb-2">
             <div class="col-md-12">
@@ -115,6 +142,7 @@
             <textarea class="form-control" name="criterion_description[]" rows="3"></textarea>
           </div>
         </div>
+        @endif
       </div>
 
       <button type="button" class="btn btn-label-primary btn-sm w-px-100" id="add-performance-row"><i class="ti ti-plus"></i> Add</button>
@@ -123,7 +151,8 @@
         <button type="reset" class="btn btn-label-primary text-left reset" data-url="">
           <i class="fa fa-long-arrow-left" aria-hidden="true"></i> {{ __('adminstaticword.Previous') }}
         </button>
-        <button type="submit" class="btn btn-md btn-primary btn-question-action" name="submit" value="submit">
+        <button type="submit" class="btn btn-md btn-primary btn-question-action" 
+                name="submit" value="submit">
             {{ __('adminstaticword.Next') }}  <i class="fa fa-long-arrow-right" aria-hidden="true"></i>
         </button>
       </div>
