@@ -124,7 +124,8 @@ class LiveExamController extends Controller
                 
                 // Return the accordion HTML
                 $accordionHtml = view(view_teacher.'.examination.exam-slot-accordion', [
-                    'slots' => $filteredSlots
+                    'slots' => $filteredSlots,
+                    'filterType' => $filterType 
                 ])->render();
                 
                 return response()->json([

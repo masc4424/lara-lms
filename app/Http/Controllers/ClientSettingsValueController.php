@@ -55,6 +55,7 @@ class ClientSettingsValueController extends Controller
           'notification_mail' => isset($request->notification_mail) ? 'y' : 'n',
           'user_img_sync_with_ai' => isset($request->user_img_sync_with_ai) ? 'y' : 'n',
           'user_attendance_with_ai' => isset($request->user_attendance_with_ai) ? 'y' : 'n',
+          'ai_image_proctoring' => isset($request->ai_image_proctoring) ? 'y' : 'n',
           'ckeditor_image_upload_as_base64' => isset($request->ckeditor_image_upload_as_base64) ? 'y' : 'n',
           'enable_s3_configuration' => isset($request->enable_s3_configuration) ? 'y' : 'n',
           'activity_log_enable' => isset($request->activity_log_enable) ? 'y' : 'n',
@@ -62,6 +63,8 @@ class ClientSettingsValueController extends Controller
           'lesson_plan_assesment_quiz_assign_student_manually' => isset($request->lesson_plan_assesment_quiz_assign_student_manually) ? 'y' : 'n',
           'is_slot_specific_schedule' => isset($request->is_slot_specific_schedule) ? 'y' : 'n',
           'enable_gps_for_attendance' => isset($request->enable_gps_for_attendance) ? 'y' : 'n',
+          'exam_screen_name' => $request->exam_screen_name,
+          'section_create_method' => $request->section_create_method,
           'client_id'=>Auth::User()->client_id,
           'is_active'=>'y',
           'created_by'=>Auth::User()->id          
