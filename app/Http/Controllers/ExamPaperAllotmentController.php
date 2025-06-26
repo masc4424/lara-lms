@@ -1879,7 +1879,8 @@ class ExamPaperAllotmentController extends Controller
           }
           else
           {
-          Session::flash('success',trans('flash.AddedSuccessfully'));
+          // Session::flash('success',trans('flash.AddedSuccessfully'));
+          Session::flash('success_details', trans('flash.AddedSuccessfully', ['title' => __('adminstaticword.User')]));
           //return redirect(Route('exam_setup',$examination_id));
           return redirect()->back();
           }
@@ -4784,7 +4785,8 @@ class ExamPaperAllotmentController extends Controller
           else
           {
              
-          Session::flash('success',trans('flash.AddedSuccessfully'));
+          // Session::flash('success',trans('flash.AddedSuccessfully'));
+          Session::flash('success', trans('flash.AddedSuccessfully', ['title' => __('adminstaticword.Users')]));
           //return redirect(Route('exam_setup',$examination_id));
           return redirect()->back();
           }
