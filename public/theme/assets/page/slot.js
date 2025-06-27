@@ -123,43 +123,37 @@ $(function () {
   
   $('#validation-form').validate({
     rules: {
-      term_name: {
+      name: {
         required: true,
       },
-      semester_type_id: {
+      instruction_page_duration: {
         required: true,
       },
-      academic_group_id: {
+      ans_sheet_upload_duration: {
         required: true,
       },
-      academic_struct_id: {
+      exam_start_at: {
         required: true,
       },
-      start_date: {
-        required: true,
-      },
-      end_date: {
+      exam_end_at: {
         required: true,
       }
     },
     messages: {
-      term_name: {
-        required: "Please enter a title for the term",
+      name: {
+        required: "Please enter a title for the slot",
       },
-      semester_type_id: {
-        required: "Select atleast one semester type",
+      instruction_page_duration: {
+        required: "Please enter instruction page duration",
       },
-      academic_group_id: {
-        required: "Select atleast one group",
+      ans_sheet_upload_duration: {
+        required: "Please enter answer sheet upload duration",
       },
-      academic_struct_id: {
-        required: "Select atleast one level",
+      exam_start_at: {
+        required: "Please enter start date and time",
       },
-      start_date: {
-        required: "Choose term start date",
-      },
-      end_date: {
-        required: "Choose term end date",
+      exam_end_at: {
+        required: "Please enter end date and time",
       }
     },
     errorElement: 'span',
