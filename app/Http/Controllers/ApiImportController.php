@@ -131,7 +131,7 @@ class ApiImportController extends Controller
           ->select('t1.api_import_details_id',DB::raw("CONCAT(COALESCE(t1.c1,' '),' ',COALESCE(t1.c2,' '),' ',COALESCE(t1.c3,'')) as userName,count(t3.api_import_details_id) as cntstatus"),'t1.c5','t1.c6','t1.c7','t1.c8','t1.c4','t1.c3','t1.c10','t2.module_name as slug',DB::raw("GROUP_CONCAT(bivr.err_msg, ' | ',biv.field_name) AS rule_name"))       
           ->where('t2.module_name',$slug)
           ->where('t1.api_import_header_id',$id)
-          ->where('t1.is_active','n')
+          ->where('t1.is_active','y')
           ->groupBy('t1.api_import_details_id')
           ->get();
           return DataTables::of($rs)
@@ -207,6 +207,10 @@ class ApiImportController extends Controller
       {
         return view(theme_admin.'.api_import.log_routine',$this->data);
       }
+      elseif($slug=='section_api')
+      {
+        return view(theme_admin.'.api_import.log_section',$this->data);
+      }
       else
       {
         return view(theme_admin.'.api_import.log_users',$this->data);
@@ -249,6 +253,15 @@ class ApiImportController extends Controller
           'c11' => 'Routine Platform',
           'c12' => 'Routine Custom Join Link',
           'c13' => 'Venue'
+      );
+    }
+
+    elseif(($slug == 'section_api'))
+    {
+      $field_name = array(
+          'c1' => 'ErpId',
+          'c2' => 'Section Name',
+          'c3' => 'Account'
       );
     }
       
@@ -376,7 +389,15 @@ class ApiImportController extends Controller
           'c12' => 'Routine Custom Join Link',
           'c13' => 'Venue'
       );
-    } 
+    }
+    elseif(($slug == 'section_api'))
+    {
+      $field_name = array(
+          'c1' => 'ErpId',
+          'c2' => 'Section Name',
+          'c3' => 'Account'
+      );
+    }
     return $field_name;
   }
 
