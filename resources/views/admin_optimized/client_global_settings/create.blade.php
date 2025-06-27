@@ -286,5 +286,5 @@
         favicon: '{{ $dimensions['favicon'] ?? '' }}'
     };
 </script>
-<script src='{{asset(theme."assets/page/global_settings.js?v=".RELEASE_VERSION)}}'></script>
+<script src='{{asset(theme."assets/page/global_settings.js?v=".time())}}'></script>
 @endsection
