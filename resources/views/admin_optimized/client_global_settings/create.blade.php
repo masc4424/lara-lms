@@ -64,13 +64,13 @@
             <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="project_title">{{ __('adminstaticword.ProjectTitle') }}</label>
-                <input type="text" id="project_title"  name="project_title" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.ProjectTitle') }}"/>
+                <input type="text" id="project_title"  name="project_title" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.ProjectTitle') }}" value="{{ old('project_title', $settings->project_title ?? '') }}"/>
               </div>
             </div>
             <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="logo_class">{{ __('adminstaticword.Logo') }} {{ __('adminstaticword.Class') }}</label>
-                <input type="text" id="logo_class" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Logo') }} {{ __('adminstaticword.Class') }}" name="logo_class" maxlength="191"/>
+                <input type="text" id="logo_class" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Logo') }} {{ __('adminstaticword.Class') }}" name="logo_class" maxlength="191" value="{{ old('logo_class', $settings->logo_class ?? '') }}"/>
               </div>
             </div>
           </div>
@@ -84,6 +84,9 @@
                     @endif
                 </label>
                 <input type="file" id="logo" name="logo" class="form-control" accept="image/png, image/jpeg, image/jpg, image/gif">
+                @if(!empty($settings->logo))
+                    <small class="text-muted">Current file: {{ basename($settings->logo) }}</small>
+                @endif
               </div>
             </div>
              <div class="col-md-6">
@@ -134,7 +137,8 @@
           <div class="row">
             <div class="col-md-6">
               <label class="switch">
-                <input type="checkbox" class="switch-input" name="google_login_enable" value="1" >
+                <input type="checkbox" class="switch-input" name="google_login_enable" value="1"
+                  {{ !empty($settings->google_login_enable) && $settings->google_login_enable == 1 ? 'checked' : '' }}>
                 <span class="switch-label px-0">{{ __('adminstaticword.GoogleLoginEnable') }}</span>
                 <span class="switch-toggle-slider mx-1">
                   <span class="switch-on"></span>
@@ -144,7 +148,7 @@
             </div>
             <div class="col-md-6">
               <label class="switch">
-                <input type="checkbox" class="switch-input" name="microsoft_login" value="1">
+                <input type="checkbox" class="switch-input" name="microsoft_login" value="1"  {{ !empty($settings->microsoft_login) && $settings->microsoft_login == 1 ? 'checked' : '' }}>
                 <span class="switch-label px-0">{{ __('adminstaticword.MicrosoftLogin') }}</span>
                 <span class="switch-toggle-slider mx-1">
                   <span class="switch-on"></span>
@@ -220,13 +224,13 @@
                     <div class="col-md-6">
                     <div class="form-group mb-3">
                         <label class="form-label" for="support_email">{{ __('adminstaticword.SupportEmail') }}</label>
-                        <input type="email" id="support_email" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.SupportEmail') }}" name="support_email" maxlength="255"  />
+                        <input type="email" id="support_email" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.SupportEmail') }}" name="support_email" maxlength="255"  value="{{ old('support_email', $settings->support_email ?? '') }}"/>
                     </div>
                     </div>
                     <div class="col-md-6">
                     <div class="form-group mb-3">
                         <label class="form-label" for="support_phone">{{ __('adminstaticword.SupportPhone') }}</label>
-                        <input type="number" id="support_phone" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.SupportPhone') }}" name="support_phone" maxlength="255" />
+                        <input type="number" id="support_phone" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.SupportPhone') }}" name="support_phone" maxlength="255" value="{{ old('support_phone', $settings->support_phone ?? '') }}"/>
                     </div>
                     </div>
                 </div>
@@ -244,13 +248,13 @@
                     <div class="col-md-6">
                     <div class="form-group mb-3">
                         <label class="form-label" for="aws_url">{{ __('adminstaticword.AWSURL') }}</label>
-                        <input type="url" id="aws_url" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} AWS URL" name="aws_url"/>
+                        <input type="url" id="aws_url" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} AWS URL" name="aws_url" value="{{ old('aws_url', $settings->aws_url ?? '') }}"/>
                     </div>
                     </div>
                     <div class="col-md-6">
                     <div class="form-group mb-3">
                         <label class="form-label" for="aws_bucket">Bucket Name</label>
-                        <input type="text" id="aws_bucket" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.AWSBucket') }} " name="aws_bucket" />
+                        <input type="text" id="aws_bucket" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.AWSBucket') }} " name="aws_bucket" value="{{ old('aws_bucket', $settings->aws_bucket ?? '') }}"/>
                     </div>
                     </div>
                 </div>
