@@ -143,161 +143,200 @@ $(document).ready(function() {
       }
   }
 
-  var dt_ajax_table = '.datatables-ajax';
-  var initializedTables = {};
+    var dt_ajax_table = '.datatables-ajax';
+    var initializedTables = {};
 
-  $(dt_ajax_table).each(function () {
-    var invigilatorId = $(this).data('invigilator-id');
-    if (invigilatorId) {
-      initializeDataTable(this);
-    }
-  });
+    $(dt_ajax_table).each(function () {
+        var invigilatorId = $(this).data('invigilator-id');
+        if (invigilatorId) {
+            initializeDataTable(this);
+        }
+    });
 
-  function loadSlotsByFilter(filter) {
-    $('#loading-indicator').removeClass('d-none');
-    $('#exam-slots-container').addClass('d-none');
-    $('#no-data-message').addClass('d-none');
-    
-    $.ajax({
-        url: ajaxUrl,
-        type: 'GET',
-        data: {
-            tab_filter: filter
-        },
-        success: function(response) {
-            $('#loading-indicator').addClass('d-none');
-            
-            if (response.html && response.html.trim() !== '') {
-                $('#exam-slots-container').html(response.html).removeClass('d-none');
+    function loadSlotsByFilter(filter) {
+        $('#loading-indicator').removeClass('d-none');
+        $('#exam-slots-container').addClass('d-none');
+        $('#no-data-message').addClass('d-none');
+        
+        $.ajax({
+            url: ajaxUrl,
+            type: 'GET',
+            data: {
+                tab_filter: filter
+            },
+            success: function(response) {
+                $('#loading-indicator').addClass('d-none');
                 
-                // Reset initialized tables tracking
-                initializedTables = {};
-                
-                // Initialize DataTable for the first accordion (which should be open)
-                setTimeout(function() {
-                    $('.accordion-collapse.show').each(function() {
+                // Check if response has data
+                if (response.hasData === false || (response.html && response.html.trim() === '')) {
+                    // Show no data message
+                    var message = response.message || 'No exam slots found for the selected filter.';
+                    $('#no-data-message').html(
+                        '<div class="text-center py-5">' +
+                            '<div class="mb-3">' +
+                                '<i class="ti ti-calendar-off ti-3x text-muted"></i>' +
+                            '</div>' +
+                            '<h5 class="text-muted">' + message + '</h5>' +
+                            '<p class="text-muted">Please try selecting a different filter or check back later.</p>' +
+                        '</div>'
+                    ).removeClass('d-none');
+                    $('#exam-slots-container').addClass('d-none');
+                } else if (response.html && response.html.trim() !== '') {
+                    // Show data
+                    $('#exam-slots-container').html(response.html).removeClass('d-none');
+                    $('#no-data-message').addClass('d-none');
+                    
+                    // Reset initialized tables tracking
+                    initializedTables = {};
+                    
+                    // Initialize DataTable for the first accordion (which should be open)
+                    setTimeout(function() {
+                        $('.accordion-collapse.show').each(function() {
+                            var table = $(this).find('.datatables-ajax');
+                            if (table.length > 0) {
+                                initializeDataTable(table[0]);
+                            }
+                        });
+                    }, 100); // Small delay to ensure DOM is ready
+                    
+                    // Add event listener for when accordions are opened
+                    $('.accordion-collapse').off('shown.bs.collapse').on('shown.bs.collapse', function() {
                         var table = $(this).find('.datatables-ajax');
                         if (table.length > 0) {
                             initializeDataTable(table[0]);
                         }
                     });
-                }, 100); // Small delay to ensure DOM is ready
+                } else {
+                    // Fallback no data message
+                    $('#no-data-message').html(
+                        '<div class="text-center py-5">' +
+                            '<div class="mb-3">' +
+                                '<i class="ti ti-calendar-off ti-3x text-muted"></i>' +
+                            '</div>' +
+                            '<h5 class="text-muted">No exam slots found</h5>' +
+                            '<p class="text-muted">There are no exam slots available for the selected filter.</p>' +
+                        '</div>'
+                    ).removeClass('d-none');
+                    $('#exam-slots-container').addClass('d-none');
+                }
+            },
+            error: function(xhr, status, error) {
+                $('#loading-indicator').addClass('d-none');
+                $('#exam-slots-container').removeClass('d-none');
+                console.error('Error loading slots:', error);
                 
-                // Add event listener for when accordions are opened
-                $('.accordion-collapse').off('shown.bs.collapse').on('shown.bs.collapse', function() {
-                    var table = $(this).find('.datatables-ajax');
-                    if (table.length > 0) {
-                        initializeDataTable(table[0]);
-                    }
-                });
+                // Show error message
+                toastr.error('Failed to load exam slots. Please try again.');
                 
-            } else {
-                $('#no-data-message').removeClass('d-none');
+                // Also show error in the no-data-message div
+                $('#no-data-message').html(
+                    '<div class="text-center py-5">' +
+                        '<div class="mb-3">' +
+                            '<i class="ti ti-alert-triangle ti-3x text-danger"></i>' +
+                        '</div>' +
+                        '<h5 class="text-danger">Error Loading Data</h5>' +
+                        '<p class="text-muted">Failed to load exam slots. Please refresh the page and try again.</p>' +
+                        '<button class="btn btn-primary" onclick="loadSlotsByFilter(\'' + filter + '\')">Retry</button>' +
+                    '</div>'
+                ).removeClass('d-none');
             }
-        },
-        error: function(xhr, status, error) {
-            $('#loading-indicator').addClass('d-none');
-            $('#exam-slots-container').removeClass('d-none');
-            console.error('Error loading slots:', error);
-            
-            // Show error message
-            toastr.error('Failed to load exam slots. Please try again.');
-        }
+        });
+    }
+
+    // Handle tab changes
+    $('#examTabs button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+        var filter = $(e.target).data('filter');
+        currentFilter = filter;
+        loadSlotsByFilter(filter);
     });
-  }
 
-  // Handle tab changes
-  $('#examTabs button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
-    var filter = $(e.target).data('filter');
-    currentFilter = filter;
-    loadSlotsByFilter(filter);
-  });
+    // Load initial data
+    loadSlotsByFilter('today');
 
-  // Load initial data
-  loadSlotsByFilter('today');
-
-  function initializeDataTable(tableElement) {
-    var invigilatorId = $(tableElement).data('invigilator-id');
-      
-    // Check if table is already initialized
-    if (initializedTables[invigilatorId]) {
-        return;
-    }
-    
-    // Check if DataTable is already initialized on this element
-    if ($.fn.DataTable.isDataTable(tableElement)) {
-        return;
-    }
-      
-    var config = {
-        url: ajaxUrl + '?invigilator_id=' + invigilatorId,
-        language: {
-            searchPlaceholder: "Search " + (typeof page !== 'undefined' ? page.toLowerCase() : 'records') + " here",
-        },
-        columns: [
-            {data: 'name', name: 'name', width: '25%'},
-            {data: 'no_of_students', name: 'no_of_students', width: '15%'},
-            {data: 'is_active', name: 'is_active', width: '15%'},
-            {data: 'duration', name: 'duration', width: '10%'},
-            {data: 'marks', name: 'marks', width: '10%'},
-            {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
-        ],
-        columnDefs: [
-            {
-                targets: 0, 
-                render: function (data, type, full, meta) {
-                    if (data && data.length > 50) {
-                        return data.substr(0, 50) + '...';
-                    } else {
-                        return data || '';
-                    }
-                }
-            },
-            {
-                targets: 2,
-                render: function (data, type, full, meta) {
-                    var $status_number = full['is_active'];
-                    var $status_count = full['escalationRuploadcount'] || 0;
-                    var $status = {
-                        'c': { title: 'Marked for All', class: ' bg-label-success' },
-                        'n': { title: 'Incomplete', class: ' bg-label-danger' },
-                        'p': { title: 'Unmarked', class: ' bg-label-warning' },
-                    };
-                    
-                    if (typeof $status[$status_number] === 'undefined') {
-                        return data;
-                    }
-                    
-                    // Hide icon and badge if status_count is 0
-                    var iconAndBadge = '';
-                    if ($status_count > 0) {
-                        iconAndBadge = '<i class="ti ti-alert-triangle ti-sm"></i></div><span class="badge bg-danger rounded-pill badge-center status-round">' + $status_count + '</span>';
-                    } else {
-                        iconAndBadge = '</div>';
-                    }
-                    
-                    return (
-                        '<div class="wrapper-status"><div class="status-incomplete"><span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>' + iconAndBadge + '</div>'
-                    );
-                }
-            },
-            { 
-                targets: 3, 
-                orderable: false,
-            }
-        ],
-        order: []
-    };
-    
-    // Initialize the DataTable
-    try {
-        loadDT($(tableElement), config);
-        if (typeof loadSelect2 === 'function') {
-            loadSelect2();
+    function initializeDataTable(tableElement) {
+        var invigilatorId = $(tableElement).data('invigilator-id');
+            
+        // Check if table is already initialized
+        if (initializedTables[invigilatorId]) {
+            return;
         }
-        initializedTables[invigilatorId] = true;
-    } catch (error) {
-        console.error('Error initializing DataTable:', error);
+        
+        // Check if DataTable is already initialized on this element
+        if ($.fn.DataTable.isDataTable(tableElement)) {
+            return;
+        }
+            
+        var config = {
+            url: ajaxUrl + '?invigilator_id=' + invigilatorId,
+            language: {
+                searchPlaceholder: "Search " + (typeof page !== 'undefined' ? page.toLowerCase() : 'records') + " here",
+                emptyTable: "No examinations found for this invigilator",
+                zeroRecords: "No matching examinations found"
+            },
+            columns: [
+                {data: 'name', name: 'name', width: '25%'},
+                {data: 'no_of_students', name: 'no_of_students', width: '15%'},
+                {data: 'is_active', name: 'is_active', width: '15%'},
+                {data: 'duration', name: 'duration', width: '10%'},
+                {data: 'marks', name: 'marks', width: '10%'},
+                {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
+            ],
+            columnDefs: [
+                {
+                    targets: 0, 
+                    render: function (data, type, full, meta) {
+                        if (data && data.length > 50) {
+                            return data.substr(0, 50) + '...';
+                        } else {
+                            return data || '';
+                        }
+                    }
+                },
+                {
+                    targets: 2,
+                    render: function (data, type, full, meta) {
+                        var $status_number = full['is_active'];
+                        var $status_count = full['escalationRuploadcount'] || 0;
+                        var $status = {
+                            'c': { title: 'Marked for All', class: ' bg-label-success' },
+                            'n': { title: 'Incomplete', class: ' bg-label-danger' },
+                            'p': { title: 'Unmarked', class: ' bg-label-warning' },
+                        };
+                        
+                        if (typeof $status[$status_number] === 'undefined') {
+                            return data;
+                        }
+                        
+                        // Hide icon and badge if status_count is 0
+                        var iconAndBadge = '';
+                        if ($status_count > 0) {
+                            iconAndBadge = '<i class="ti ti-alert-triangle ti-sm"></i></div><span class="badge bg-danger rounded-pill badge-center status-round">' + $status_count + '</span>';
+                        } else {
+                            iconAndBadge = '</div>';
+                        }
+                        
+                        return (
+                            '<div class="wrapper-status"><div class="status-incomplete"><span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>' + iconAndBadge + '</div>'
+                        );
+                    }
+                },
+                { 
+                    targets: 3, 
+                    orderable: false,
+                }
+            ],
+            order: []
+        };
+        
+        // Initialize the DataTable
+        try {
+            loadDT($(tableElement), config);
+            if (typeof loadSelect2 === 'function') {
+                loadSelect2();
+            }
+            initializedTables[invigilatorId] = true;
+        } catch (error) {
+            console.error('Error initializing DataTable:', error);
+        }
     }
-  }
 });

@@ -263,7 +263,15 @@ class AdminLiveExamController extends Controller
             ");
 
             $slots = collect($rawSlots);
-            // dd($slots);
+            
+            // Check if there are no slots
+            if ($slots->isEmpty()) {
+                return response()->json([
+                    'html' => '',
+                    'hasData' => false,
+                    'message' => $this->getNoDataMessage($tabFilter)
+                ]);
+            }
             
             $html = '';
             foreach($slots as $key => $slot) {
@@ -271,7 +279,7 @@ class AdminLiveExamController extends Controller
                     $html .= view(theme_admin.'.live_exam_admin.exam_slot_list', [
                         'slot' => $slot,
                         'key' => $key,
-                        'tabFilter' => $tabFilter // 👈 Pass it here
+                        'tabFilter' => $tabFilter
                     ])->render();
                 } catch (\Throwable $e) {
                     \Log::error("Blade rendering error for slot {$key}: " . $e->getMessage());
@@ -279,7 +287,10 @@ class AdminLiveExamController extends Controller
                 }
             }
             
-            return response()->json(['html' => $html]);
+            return response()->json([
+                'html' => $html,
+                'hasData' => true
+            ]);
         }
 
         // Original slot query for initial load
@@ -321,10 +332,10 @@ class AdminLiveExamController extends Controller
         ");
 
         $slots = collect($rawSlots);
-        // dd($slots);
 
         // Handle DataTable AJAX for examinations
         if ($request->ajax() && $request->has('invigilator_id')) {
+            // ... existing DataTable code remains the same ...
             $invigilatorId = $request->invigilator_id;
 
             $rawExaminations = DB::select("
@@ -477,6 +488,18 @@ class AdminLiveExamController extends Controller
             default:
                 return " AND es.exam_start_at BETWEEN '{$startOfDay}' AND '{$endOfDay}'";
         }
+    }
+
+    private function getNoDataMessage($tabFilter)
+    {
+        $messages = [
+            'today' => 'No exam slots scheduled for today.',
+            'upcoming' => 'No upcoming exam slots found.',
+            'completed' => 'No completed exam slots found.',
+            'all' => 'No exam slots found.'
+        ];
+        
+        return $messages[$tabFilter] ?? 'No exam slots found.';
     }
 
     public function studentSummary(Request $request,$id)
