@@ -345,7 +345,6 @@ class StudentController extends BaseController
 							'roll_no'               =>  $val->c9,
 							'academic_struct_id'    =>  isset($getUniversityProgram->academic_struct_id) && !empty($getUniversityProgram->academic_struct_id) ? $getUniversityProgram->academic_struct_id : null,
 							'client_id'             =>  $lms_client_id,
-							'is_active'             =>  'y',
 							'created_by'            =>  $lmsClientUserId
 						);
 
