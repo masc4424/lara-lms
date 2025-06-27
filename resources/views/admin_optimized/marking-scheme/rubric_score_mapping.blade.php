@@ -102,10 +102,11 @@
           <thead>
               <tr>
                   <th>Rubric</th>
-                  <th>Poor</th>
+                 
                   @foreach($custom_marks_indicators as $indicator)
                   <th>{{ $indicator->name }}<br><small>({{ $indicator->description }})</small></th>
                   @endforeach
+                  
               </tr>
           </thead>
           <tbody>
@@ -115,13 +116,15 @@
                       {{ $rubric->name }}
                       <i class="ti ti-info-circle text-muted" data-bs-toggle="tooltip" title="{{ $rubric->description }}"></i>
                   </td>
-                  <td>0</td>
+                 
                
                   @foreach($custom_marks_indicators as $indicator)
                       <td>
-                          <input type="number" name="rubric_{{ $rubric->rubric_id }}[{{ $indicator->gc_marking_scheme_custom_marks_indicators_id }}]" 
-                                class="form-control form-control-sm text-center" 
-                                value="{{ $existing_score_mapping[$rubric->rubric_id][$indicator->gc_marking_scheme_custom_marks_indicators_id]->points ?? '' }}" />
+                          <input type="number" 
+                            name="rubric[{{ $rubric->rubric_id }}][{{ $indicator->gc_marking_scheme_custom_marks_indicators_id }}]" 
+                            class="form-control form-control-sm text-center"
+                            value="{{ isset($existing_score_mapping[$rubric->rubric_id][$indicator->gc_marking_scheme_custom_marks_indicators_id]) ? $existing_score_mapping[$rubric->rubric_id][$indicator->gc_marking_scheme_custom_marks_indicators_id]->points : '' }}" />
+
                       </td>
                   @endforeach
               </tr>

@@ -97,17 +97,17 @@
       <div id="indicator-container">
         @if($existing_indicators->count() > 0)
           @foreach($existing_indicators as $index => $indicator)
-          <div class="border rounded indicator-block mb-3 p-3" {{ $index == 0 ? 'id="default-indicator"' : '' }}>
+          <div class="border rounded indicator-block mb-3 p-3" >
             <div class="row">
               <div class="col-md-12 mb-2">
                 <label><small>{{ __('adminstaticword.Indicator') }} {{ __('adminstaticword.Name') }}</small></label>
                 <input type="text" class="form-control" name="indicator_title[]" 
-                      value="{{ $indicator->name }}" {{ $index == 0 ? 'readonly' : '' }} />
+                      value="{{ $indicator->name }}" />
               </div>
               <div class="col-md-12 mb-2">
                 <label><small>{{ __('adminstaticword.Description') }}</small></label>
                 <textarea class="form-control" rows="3" name="indicator_description[]" 
-                          {{ $index == 0 ? 'readonly' : '' }}>{{ $indicator->description }}</textarea>
+                        >{{ $indicator->description }}</textarea>
               </div>
             </div>
           </div>
@@ -117,12 +117,10 @@
             <div class="row">
               <div class="col-md-12 mb-2">
                 <label><small>{{ __('adminstaticword.Indicator') }} {{ __('adminstaticword.Name') }}</small></label>
-                <input type="text" class="form-control" name="indicator_title[]" value="Poor" readonly />
-              </div>
+                <input type="text" class="form-control" name="indicator_title[]" value="" placeholder="Enter indicator name" />              </div>
               <div class="col-md-12 mb-2">
                 <label><small>{{ __('adminstaticword.Description') }}</small></label>
-                <textarea class="form-control" rows="3" name="indicator_description[]" readonly>0</textarea>
-              </div>
+                <textarea class="form-control" rows="3" name="indicator_description[]" placeholder="Enter description"></textarea>              </div>
             </div>
           </div>
         @endif

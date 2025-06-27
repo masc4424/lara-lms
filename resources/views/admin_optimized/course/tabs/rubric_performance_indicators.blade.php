@@ -142,7 +142,7 @@
           <i class="fa fa-long-arrow-left" aria-hidden="true"></i> {{ __('adminstaticword.Previous') }}
         </a>
 
-        <button type="submit" class="btn btn-md btn-success d-none" id="save-indicator-btn">Save</button>
+        <button type="submit" class="btn btn-md btn-primary d-none" id="save-indicator-btn">Save <i class="fa fa-save" aria-hidden="true"></i></button>
 
         <a href="{{ route('course.marking_scheme.score_mapping', ['gc_marking_scheme_course_id' => $gc_marking_scheme_course_id, 'tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id]) }}"
           id="next-btn"

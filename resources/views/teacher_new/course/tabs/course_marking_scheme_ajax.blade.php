@@ -63,7 +63,7 @@
         </a>
       @endif
       @if(permissionCheck(['marking_scheme_add_rubrics','All Permission']))             
-        <a href="{{ route('teacher.course.create_rubrics', ['id' => $course_id, 'tran_gc_marking_scheme_id' => $custom['tran_gc_marking_scheme_id']]) }}" data-title="Add Rubric">
+        <a href="{{ route('teacher.course.create_rubrics', ['gc_marking_scheme_course_id' => $gc_marking_scheme_course_id, 'tran_gc_marking_scheme_id' => $custom['tran_gc_marking_scheme_id']]) }}" data-title="Add Rubric">
           <span class="badge badge-center rounded-pill bg-primary bg-glow"><i class="ti ti-plus"></i></span>
         </a>
       @endif

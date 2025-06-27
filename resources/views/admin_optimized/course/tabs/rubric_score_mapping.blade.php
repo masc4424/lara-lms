@@ -108,7 +108,7 @@
           <thead>
               <tr>
                   <th>Rubric</th>
-                  <th>Poor</th>
+                
                   @foreach($custom_marks_indicators as $indicator)
                   <th>{{ $indicator->name }}<br><small>({{ $indicator->description }})</small></th>
                   @endforeach
@@ -121,13 +121,15 @@
                       {{ $rubric->name }}
                       <i class="ti ti-info-circle text-muted" data-bs-toggle="tooltip" title="{{ $rubric->description }}"></i>
                   </td>
-                  <td>0</td>
+               
                
                   @foreach($custom_marks_indicators as $indicator)
                       <td>
-                          <input type="number" name="rubric_{{ $rubric->rubric_id }}[{{ $indicator->gc_marking_scheme_custom_marks_indicators_id }}]" 
-                                class="form-control form-control-sm text-center" 
-                                value="{{ $existing_score_mapping[$rubric->rubric_id][$indicator->gc_marking_scheme_custom_marks_indicators_id]->points ?? '' }}" />
+                          <input type="number" 
+                            name="rubric[{{ $rubric->rubric_id }}][{{ $indicator->gc_marking_scheme_custom_marks_indicators_id }}]" 
+                            class="form-control form-control-sm text-center"
+                            value="{{ isset($existing_score_mapping[$rubric->rubric_id][$indicator->gc_marking_scheme_custom_marks_indicators_id]) ? $existing_score_mapping[$rubric->rubric_id][$indicator->gc_marking_scheme_custom_marks_indicators_id]->points : '' }}" />
+
                       </td>
                   @endforeach
               </tr>
@@ -136,15 +138,23 @@
         </table>
       </div>
 
+
       <div class="d-flex justify-content-between gap-3 mt-3">
-        <a href="{{route('course.marking_scheme.performance_indicators', ['gc_marking_scheme_course_id' => $gc_marking_scheme_course_id, 'tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id])}}" class="btn btn-label-primary text-left reset">
-          <i class="fa fa-long-arrow-left" aria-hidden="true"></i> {{ __('adminstaticword.Previous') }}
-        </a>
-        <button type="submit" class="btn btn-md btn-primary btn-question-action" 
-                name="submit" value="submit" >
-            {{ __('adminstaticword.Next') }}  <i class="fa fa-long-arrow-right" aria-hidden="true"></i>
-        </button>
-      </div>
+          <a href="{{route('course.marking_scheme.performance_indicators', ['gc_marking_scheme_course_id' => $gc_marking_scheme_course_id, 'tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id])}}" class="btn btn-label-primary text-left reset">
+            <i class="fa fa-long-arrow-left" aria-hidden="true"></i> {{ __('adminstaticword.Previous') }}
+          </a>
+
+          <button type="submit" class="btn btn-md btn-primary d-none" id="save-score-button">
+            {{ __('adminstaticword.Save') }} <i class="fa fa-save" aria-hidden="true"></i>
+          </button>
+
+          <a href="{{ route('course.marking_scheme.review_save', ['gc_marking_scheme_course_id' => $gc_marking_scheme_course_id, 'tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id]) }}"
+            id="next-score-button"
+            class="btn btn-md btn-primary">
+            {{ __('adminstaticword.Next') }} <i class="fa fa-long-arrow-right" aria-hidden="true"></i>
+          </a>
+        </div>
+
     </div>
   </form>
 

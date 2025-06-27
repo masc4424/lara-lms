@@ -132,7 +132,7 @@
                   
                   <button class="btn btn-sm btn-label-success mx-2">{{$val['weightage']}}%</button>
                     <a href="{{ $val['is_custom_marks_exist'] 
-                                  ? route('marking_scheme.review_save', ['tran_gc_marking_scheme_id' => $val['tran_gc_marking_scheme_id']]) 
+                                  ? route('marking_scheme.create_rubric', ['tran_gc_marking_scheme_id' => $val['tran_gc_marking_scheme_id']]) 
                                   : route('marking_scheme.create_rubric', ['tran_gc_marking_scheme_id' => $val['tran_gc_marking_scheme_id']]) }}"
                       data-title="Add Rubric"
                       class="me-2">

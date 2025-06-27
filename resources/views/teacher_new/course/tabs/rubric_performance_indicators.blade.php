@@ -4,7 +4,7 @@
   <a href="{{ route('teacher.course.index') }}" class="text-black">Course</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="{{ route('teacher.course.evaluation_marking', ['id' => $id]) }}" class="text-black">
+  <a href="{{ route('teacher.course.evaluation_marking', ['id' => $course_id]) }}" class="text-black">
     {{ $row->title }}
   </a> 
 </li>
@@ -58,8 +58,10 @@
 
 <div class="d-flex flex-md-row flex-column gap-1">
   @include('teacher_new.course.tabs.sidebar')
-  <form class="col" id="indicator-form" method="POST" action="{{ route('teacher.course.rubric_performance_indicators', ['id' => $id, 'tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id]) }}">
+  <form class="col" id="indicator-form" method="POST" action="{{ route('teacher.course.rubric_performance_indicators', ['gc_marking_scheme_course_id' => $gc_marking_scheme_course_id, 'tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id]) }}">
     @csrf
+    <input type="hidden" name="form_mode" id="form_mode" value="{{ $existing_record_has_course_id ? 'update' : 'clone' }}">
+
     <input type="hidden" name="tran_gc_marking_scheme_id" value="{{ $tran_gc_marking_scheme_id }}">
     <div class="card flex-fill p-4 shadow-none">
       <div id="indicator-container">
@@ -99,13 +101,17 @@
       <button type="button" class="btn btn-sm btn-label-primary w-px-100" id="add-indicator-btn"><i class="ti ti-plus"></i> Add</button>
 
       <div class="d-flex justify-content-between gap-3 mt-3">
-        <a href="{{ route('teacher.course.create_rubrics', ['id' => $id, 'tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id]) }}" class="btn btn-label-primary text-left reset">
+        <a href="{{ route('teacher.course.create_rubrics', ['gc_marking_scheme_course_id' => $gc_marking_scheme_course_id, 'tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id]) }}" class="btn btn-label-primary text-left reset">
           <i class="fa fa-long-arrow-left" aria-hidden="true"></i> {{ __('adminstaticword.Previous') }}
         </a>
-        <button type="submit" class="btn btn-md btn-primary btn-question-action" 
-                name="submit" value="submit">
-          {{ __('adminstaticword.Next') }}  <i class="fa fa-long-arrow-right" aria-hidden="true"></i>
-        </button>
+
+        <button type="submit" class="btn btn-md btn-primary d-none" id="save-indicator-btn">Save <i class="fa fa-save" aria-hidden="true"></i></button>
+
+        <a href="{{ route('teacher.course.rubric_score_mapping', ['gc_marking_scheme_course_id' => $gc_marking_scheme_course_id, 'tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id]) }}"
+          id="next-btn"
+          class="btn btn-md btn-primary">
+          {{ __('adminstaticword.Next') }} <i class="fa fa-long-arrow-right" aria-hidden="true"></i>
+        </a>
       </div>
     </div>
   </form>
@@ -114,7 +120,7 @@
 
 @section('scripts')
 <script>
-  var indicatorRow = "{{ route('teacher.course.add_indicator_row', ['id' => $id, 'tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id]) }}";
+  var indicatorRow = "{{ route('teacher.course.add_indicator_row', ['gc_marking_scheme_course_id' => $gc_marking_scheme_course_id, 'tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id]) }}";
 </script>
 <script src='{{asset(theme."assets/page/teacher/".$custom_js."?v=".time())}}'></script>
 @endsection

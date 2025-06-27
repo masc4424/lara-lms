@@ -188,12 +188,12 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 			Route::any('/scheme-rubric-details-info/{msc_id}', 'CourseMarkingSchemeController@rubricDetailsInfo')->name('teacher.grading-certificate.marking-scheme.scheme-rubric-details-info');    
 			Route::any('/scheme-details-info/{id?}', 'CourseMarkingSchemeController@schemeDetailsInfo')->name('teacher.grading-certificate.marking-scheme.scheme-details-info');     
 
-			Route::any('/create-rubrics/{id}/{tran_gc_marking_scheme_id}','CourseMarkingSchemeController@create_rubric_marks')->name('teacher.course.create_rubrics');
-			Route::get('/rubric/add-evaluation-criteria-row/{id}/{tran_gc_marking_scheme_id}', 'CourseMarkingSchemeController@addPerformanceRow')->name('teacher.course.add_performance_row');
-			Route::any('/rubric-performance-indicators/{id}/{tran_gc_marking_scheme_id}','CourseMarkingSchemeController@rubric_performance_indicators')->name('teacher.course.rubric_performance_indicators');
-			Route::get('/rubric/add-indicator-row/{id}/{tran_gc_marking_scheme_id}', 'CourseMarkingSchemeController@addIndicatorRow')->name('teacher.course.add_indicator_row');
-			Route::any('/rubric-score-mapping/{id}/{tran_gc_marking_scheme_id}','CourseMarkingSchemeController@rubric_score_mapping')->name('teacher.course.rubric_score_mapping');
-			Route::any('/rubric-review-save/{id}/{tran_gc_marking_scheme_id}','CourseMarkingSchemeController@rubric_review_save')->name('teacher.course.rubric_review_save');
+			Route::any('/create-rubrics/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id}','CourseMarkingSchemeController@create_rubric_marks')->name('teacher.course.create_rubrics');
+			Route::get('/rubric/add-evaluation-criteria-row/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id}', 'CourseMarkingSchemeController@addPerformanceRow')->name('teacher.course.add_performance_row');
+			Route::any('/rubric-performance-indicators/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id}','CourseMarkingSchemeController@rubric_performance_indicators')->name('teacher.course.rubric_performance_indicators');
+			Route::get('/rubric/add-indicator-row/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id}', 'CourseMarkingSchemeController@addIndicatorRow')->name('teacher.course.add_indicator_row');
+			Route::any('/rubric-score-mapping/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id}','CourseMarkingSchemeController@rubric_score_mapping')->name('teacher.course.rubric_score_mapping');
+			Route::any('/rubric-review-save/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id}','CourseMarkingSchemeController@rubric_review_save')->name('teacher.course.rubric_review_save');
     });
 
         Route::prefix('gradebook')->group(function () {
