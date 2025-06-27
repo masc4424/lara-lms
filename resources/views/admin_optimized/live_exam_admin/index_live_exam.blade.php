@@ -141,6 +141,11 @@
 
 {{--@include(theme_admin.'.live_exam_admin.exam_slot_list', ['slots' => $slots]) --}}
 
+<!-- No data message container -->
+<div id="no-data-message" class="d-none">
+    <!-- This will be populated by JavaScript -->
+</div>
+
 <div id="exam-slots-container">
   @foreach($slots as $key => $slot)
     @include(theme_admin.'.live_exam_admin.exam_slot_list', ['slot' => $slot, 'key' => $key])
