@@ -84,9 +84,15 @@
                     @endif
                 </label>
                 <input type="file" id="logo" name="logo" class="form-control" accept="image/png, image/jpeg, image/jpg, image/gif">
-                @if(!empty($settings->logo))
-                    <small class="text-muted">Current file: {{ basename($settings->logo) }}</small>
-                @endif
+                  @if(!empty($settings->logo))
+                    {{ $settings->logo }}
+                  @endif
+                  @if(!empty($settings->logo) && file_exists(public_path('images/logo/' . $settings->logo)))
+                      <div class="mt-2">
+                          <img src="{{ asset('images/logo/' . $settings->logo) }}" alt="logo" height="50">
+                      </div>
+                  @endif
+
               </div>
             </div>
              <div class="col-md-6">
@@ -97,6 +103,15 @@
                     @endif
                 </label>
                 <input type="file" id="bg_banner" name="bg_banner" class="form-control" accept="image/png, image/jpeg, image/jpg">
+                @if(!empty($settings->bg_banner))
+                    {{ $settings->bg_banner }}
+                @endif
+                @if(!empty($settings->bg_banner) && file_exists(public_path('images/logo/' . $settings->bg_banner)))
+                    <div class="mt-2">
+                        <img src="{{ asset('images/logo/' . $settings->bg_banner) }}" alt="bg_banner" height="50">
+                    </div>
+                @endif
+
               </div>
             </div>
            
@@ -110,7 +125,17 @@
                         <span class="text-muted small">({{ $dimensions['footer_logo'] }})</span>
                      @endif
                 </label>
+                @if(!empty($settings->footer_logo))
+                    {{ $settings->footer_logo }}
+                @endif
+                
                 <input type="file" id="footer_logo" name="footer_logo" class="form-control" accept="image/png, image/jpeg, image/jpg">
+                @if(!empty($settings->footer_logo) && file_exists(public_path('images/logo/' . $settings->footer_logo)))
+                    <div class="mt-2">
+                        <img src="{{ asset('images/logo/' . $settings->footer_logo) }}" alt="footer_logo" height="50">
+                    </div>
+                @endif
+
               </div>
             </div>
             <div class="col-md-6">
@@ -120,7 +145,17 @@
                         <span class="text-muted small">({{ $dimensions['favicon'] }})</span>
                     @endif
                 </label>
+                @if(!empty($settings->favicon))
+                    {{ $settings->favicon }}
+                @endif
+
                 <input type="file" id="favicon" name="favicon" class="form-control" accept="image/png, image/jpeg, image/jpg, image/gif, image/ico">
+                @if(!empty($settings->favicon) && file_exists(public_path('images/logo/' . $settings->favicon)))
+                    <div class="mt-2">
+                        <img src="{{ asset('images/logo/' . $settings->favicon) }}" alt="favicon" height="50">
+                    </div>
+                @endif
+
               </div>
             </div>
           </div>
