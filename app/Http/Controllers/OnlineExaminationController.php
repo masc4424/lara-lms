@@ -861,6 +861,11 @@ class OnlineExaminationController extends Controller
 
   public function end_exam()
   {
+    $client_id = Auth::user()->client_id;
+    $exam_screen_name = DB::table('adm_client_settings_value')
+      ->where('client_id', $client_id)
+      ->value('exam_screen_name');
+    
     $current_datetime = date('Y-m-d H:i:s');
     $exam_session = Session::get('exam_session');
     $this->route_exam = $exam_session['route_exam'];
@@ -904,7 +909,7 @@ class OnlineExaminationController extends Controller
           $data['upload_exam_url'] = route('exam_setup');
           $data['message'] = "Admin!";
           $data['button_text'] = "Submit";
-      } else if($question_type == 's') {
+      } else if($exam_screen_name == 'zoom_livestream_exam') {
           $data['upload_exam_url'] = route('answer_sheet.answersheet_view',$assign_exam_student_id);
           $data['message'] = "Please Upload the Answer sheet.";
           $data['button_text'] = "Upload";
