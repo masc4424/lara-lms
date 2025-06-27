@@ -4,7 +4,7 @@
   <a href="{{ route('course.index') }}" class="text-black">Course</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="{{ route('course.marking_scheme', ['id' => $id]) }}" class="text-black">
+  <a href="{{ route('course.marking_scheme', ['id' => $course_id]) }}" class="text-black">
     {{ $row->title }}
   </a> 
 </li>
@@ -86,8 +86,9 @@
 
 <div class="d-flex flex-md-row flex-column gap-1">
   @include('admin_optimized.course.tabs.sidebar')
-  <form class="col" id="rubric-form" method="POST" action="{{ route('course.marking_scheme.create_rubric', ['id' => $id, 'tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id]) }}">
+  <form class="col" id="rubric-form" method="POST" action="{{ route('course.marking_scheme.create_rubric', ['gc_marking_scheme_course_id' => $gc_marking_scheme_course_id, 'tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id]) }}">
     @csrf
+    <input type="hidden" name="form_mode" id="form_mode" value="{{ $existing_total_marks && $existing_total_marks->gc_marking_scheme_course_id ? 'update' : 'clone' }}">
     <input type="hidden" name="tran_gc_marking_scheme_id" value="{{ $tran_gc_marking_scheme_id }}">
     <div class="card flex-fill p-4 shadow-none">
       <div class="form-group mb-3">
@@ -156,11 +157,18 @@
         <button type="reset" class="btn btn-label-primary text-left reset" data-url="">
           <i class="fa fa-long-arrow-left" aria-hidden="true"></i> {{ __('adminstaticword.Previous') }}
         </button>
-        <button type="submit" class="btn btn-md btn-primary btn-question-action" 
-                name="submit" value="submit">
-            {{ __('adminstaticword.Next') }}  <i class="fa fa-long-arrow-right" aria-hidden="true"></i>
+
+        <button type="submit" id="save-button" class="btn btn-md btn-primary d-none">
+          {{ __('adminstaticword.Save') }} <i class="fa fa-save" aria-hidden="true"></i>
         </button>
+
+        <a href="{{ route('course.marking_scheme.performance_indicators', ['gc_marking_scheme_course_id' => $gc_marking_scheme_course_id, 'tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id]) }}"
+          id="next-button"
+          class="btn btn-md btn-primary">
+          {{ __('adminstaticword.Next') }} <i class="fa fa-long-arrow-right" aria-hidden="true"></i>
+        </a>
       </div>
+
     </div>
   </form>
 </div>
@@ -174,7 +182,7 @@
 @endsection
 @section('scripts')
 <script>
-  var performanceRow = "{{ route('course.marking_scheme.add_performance_row', ['id' => $id, 'tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id]) }}";
+  var performanceRow = "{{ route('course.marking_scheme.add_performance_row', ['gc_marking_scheme_course_id' => $gc_marking_scheme_course_id, 'tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id]) }}";
 </script>
 <script src='{{asset(theme."assets/page/".$custom_js."?v=".time())}}'></script>
 @endsection

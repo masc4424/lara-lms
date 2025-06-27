@@ -31,89 +31,97 @@ $(function () {
     }   
   })
 
-  $(document).on('submit', '#rubric-form', function(e) {
-    e.preventDefault();
-  
-    let form = $(this);
-  
-    $.ajax({
-      url: form.attr('action'),
-      method: form.attr('method'),
-      data: form.serialize(),
-      success: function(response) {
-        if (response.success) {
-          Swal.fire({
-            title: 'Success',
-            text: response.message,
-            icon: 'success',
-            confirmButtonText: 'OK'
-          }).then((result) => {
-            if (result.isConfirmed) {
-              window.location = response.redirect_url;
-            }
-          });
-        } else {
-          Swal.fire({
-            title: 'Error',
-            text: response.message,
-            icon: 'error',
-            confirmButtonText: 'OK'
-          });
-        }
-      },
-      error: function(xhr) {
-        // Handle errors
-        Swal.fire({
-          title: 'Error',
-          text: 'Something went wrong. Please try again.',
-          icon: 'error',
-          confirmButtonText: 'OK'
-        });
-      }
-    });
-  });
+$(document).on('input change', '#rubric-form input, #rubric-form textarea', function () {
+  $('#next-button').addClass('d-none');
+  $('#save-button').removeClass('d-none');
+});
 
-  $(document).on('submit', '#indicator-form', function(e) {
-    e.preventDefault();
-  
-    let form = $(this);
-  
-    $.ajax({
-      url: form.attr('action'),
-      method: form.attr('method'),
-      data: form.serialize(),
-      success: function(response) {
-        if (response.success) {
-          Swal.fire({
-            title: 'Success',
-            text: response.message,
-            icon: 'success',
-            confirmButtonText: 'OK'
-          }).then((result) => {
-            if (result.isConfirmed) {
-              window.location = response.redirect_url;
-            }
-          });
-        } else {
-          Swal.fire({
-            title: 'Error',
-            text: response.message,
-            icon: 'error',
-            confirmButtonText: 'OK'
-          });
-        }
-      },
-      error: function(xhr) {
-        // Handle errors
+$(document).on('click', '#save-button', function (e) {
+  e.preventDefault();
+
+  let form = $('#rubric-form');
+
+  $.ajax({
+    url: form.attr('action'),
+    method: form.attr('method'),
+    data: form.serialize(),
+    success: function (response) {
+      if (response.success) {
+        Swal.fire({
+          title: 'Success',
+          text: response.message,
+          icon: 'success',
+          confirmButtonText: 'OK'
+        }).then(() => {
+          $('#save-button').addClass('d-none');
+          $('#next-button').removeClass('d-none');
+        });
+      } else {
         Swal.fire({
           title: 'Error',
-          text: 'Something went wrong. Please try again.',
+          text: response.message,
           icon: 'error',
           confirmButtonText: 'OK'
         });
       }
-    });
+    },
+    error: function () {
+      Swal.fire({
+        title: 'Error',
+        text: 'Something went wrong. Please try again.',
+        icon: 'error',
+        confirmButtonText: 'OK'
+      });
+    }
   });
+});
+
+$(document).on('input change', '#indicator-form input, #indicator-form textarea', function () {
+    $('#next-btn').addClass('d-none');
+    $('#save-indicator-btn').removeClass('d-none');
+});
+ 
+
+
+$(document).on('click', '#save-indicator-btn', function (e) {
+  e.preventDefault();
+
+  let form = $('#indicator-form');
+
+  $.ajax({
+    url: form.attr('action'),
+    method: form.attr('method'),
+    data: form.serialize(),
+    success: function (response) {
+      if (response.success) {
+        Swal.fire({
+          title: 'Success',
+          text: response.message,
+          icon: 'success',
+          confirmButtonText: 'OK'
+        }).then(() => {
+          $('#save-indicator-btn').addClass('d-none');
+          $('#next-btn').removeClass('d-none');
+        });
+      } else {
+        Swal.fire({
+          title: 'Error',
+          text: response.message,
+          icon: 'error',
+          confirmButtonText: 'OK'
+        });
+      }
+    },
+    error: function () {
+      Swal.fire({
+        title: 'Error',
+        text: 'Something went wrong. Please try again.',
+        icon: 'error',
+        confirmButtonText: 'OK'
+      });
+    }
+  });
+});
 
   $(document).on('submit', '#scoping-form', function(e) {
     e.preventDefault();

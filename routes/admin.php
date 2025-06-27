@@ -1312,12 +1312,12 @@ Route::middleware(['ip_block'])->group(function () {
                         Route::any('/scheme-rubric-details-info/{msc_id}', 'CourseMarkingSchemeController@schemeDetailsInfo')->name('grading-certificate.marking-scheme.scheme-rubric-details-info');
                         
 
-                        Route::any('/create-rubric/{id}/{tran_gc_marking_scheme_id?}', 'CourseMarkingSchemeController@create_rubric_marks')->name('course.marking_scheme.create_rubric');
-                        Route::any('/performance-indicator/{id}/{tran_gc_marking_scheme_id?}', 'CourseMarkingSchemeController@rubric_performance_indicators')->name('course.marking_scheme.performance_indicators');
-                        Route::any('/score-mapping/{id}/{tran_gc_marking_scheme_id?}', 'CourseMarkingSchemeController@rubric_score_mapping')->name('course.marking_scheme.score_mapping');
-                        Route::any('/review-save/{id}/{tran_gc_marking_scheme_id?}', 'CourseMarkingSchemeController@rubric_review_save')->name('course.marking_scheme.review_save');
-                        Route::any('/add-row/{id}/{tran_gc_marking_scheme_id?}', 'CourseMarkingSchemeController@addIndicatorRow')->name('course.marking_scheme.add_indicator_row');
-                        Route::any('/add-rubric-row/{id}/{tran_gc_marking_scheme_id?}', 'CourseMarkingSchemeController@addPerformanceRow')->name('course.marking_scheme.add_performance_row');
+                        Route::any('/create-rubric/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id?}', 'CourseMarkingSchemeController@create_rubric_marks')->name('course.marking_scheme.create_rubric');
+                        Route::any('/performance-indicator/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id?}', 'CourseMarkingSchemeController@rubric_performance_indicators')->name('course.marking_scheme.performance_indicators');
+                        Route::any('/score-mapping/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id?}', 'CourseMarkingSchemeController@rubric_score_mapping')->name('course.marking_scheme.score_mapping');
+                        Route::any('/review-save/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id?}', 'CourseMarkingSchemeController@rubric_review_save')->name('course.marking_scheme.review_save');
+                        Route::any('/add-row/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id?}', 'CourseMarkingSchemeController@addIndicatorRow')->name('course.marking_scheme.add_indicator_row');
+                        Route::any('/add-rubric-row/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id?}', 'CourseMarkingSchemeController@addPerformanceRow')->name('course.marking_scheme.add_performance_row');
 
 
 

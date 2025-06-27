@@ -245,7 +245,7 @@ class CourseMarkingSchemeController extends Controller
       if ($existingTotalMarks) {
           $existingRubrics = DB::table('adm_tran_rubric')
               ->where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
-              ->where('course_id', $id) 
+              // ->where('course_id', $id) 
               ->orderBy('orders')
               ->get();
       }
@@ -426,6 +426,7 @@ class CourseMarkingSchemeController extends Controller
       $existingScoreMapping = DB::table('adm_tran_gc_marking_scheme_custom_marks_score_mapping as sm')
           ->join('adm_tran_rubric as r', 'sm.rubric_id', '=', 'r.rubric_id')
           ->where('r.tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
+          ->select('sm.*')
           ->get()
           ->groupBy('rubric_id')
           ->map(function ($items) {

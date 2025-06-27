@@ -4,7 +4,7 @@
   <a href="{{ route('course.index') }}" class="text-black">Course</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="{{ route('course.marking_scheme', ['id' => $id]) }}" class="text-black">
+  <a href="{{ route('course.marking_scheme', ['id' => $course_id]) }}" class="text-black">
     {{ $row->title }}
   </a> 
 </li>
@@ -99,7 +99,7 @@
 
 <div class="d-flex flex-md-row flex-column gap-1">
   @include('admin_optimized.course.tabs.sidebar')
-  <form class="col" id="scoping-form" method="POST" action="{{ route('course.marking_scheme.score_mapping', ['id' => $id, 'tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id]) }}">
+  <form class="col" id="scoping-form" method="POST" action="{{ route('course.marking_scheme.score_mapping', ['gc_marking_scheme_course_id' => $gc_marking_scheme_course_id, 'tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id]) }}">
     @csrf
     <input type="hidden" name="tran_gc_marking_scheme_id" value="{{ $tran_gc_marking_scheme_id }}">
     <div class="card p-5 shadow-none">
@@ -137,7 +137,7 @@
       </div>
 
       <div class="d-flex justify-content-between gap-3 mt-3">
-        <a href="{{route('course.marking_scheme.performance_indicators', ['id' => $id, 'tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id])}}" class="btn btn-label-primary text-left reset">
+        <a href="{{route('course.marking_scheme.performance_indicators', ['gc_marking_scheme_course_id' => $gc_marking_scheme_course_id, 'tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id])}}" class="btn btn-label-primary text-left reset">
           <i class="fa fa-long-arrow-left" aria-hidden="true"></i> {{ __('adminstaticword.Previous') }}
         </a>
         <button type="submit" class="btn btn-md btn-primary btn-question-action" 
