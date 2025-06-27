@@ -56,9 +56,11 @@ Route::any('/api-import/getBulkImportRow','ApiImportController@getBulkImportRow'
 
 Route::any('/api-import/edit-student/{id}', 'ApiImportController@editStudent')->name('development_mode.editStudent');
 Route::any('/api-import/edit-routine/{id}', 'ApiImportController@editRoutine')->name('development_mode.editRoutine');
+Route::any('/api-import/edit-section/{id}', 'ApiImportController@editSection')->name('development_mode.editSection');
 
 Route::any('/api-import/APIImportIndividualData/student','RestApi\StudentController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.student');
 Route::any('/api-import/APIImportIndividualData/routine','RestApi\RoutineController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.routine');
+Route::any('/api-import/APIImportIndividualData/section','RestApi\SectionController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.section');
 /*Api Log and Configuration*/
 
 // Route::get('/api-configuration', 'ApiConfigurationController@api_configuration')->name('development_mode.api_configuration');

@@ -168,13 +168,30 @@ class AcademicStructModel extends Model
         return  DB::select($sql_obj);
     }
 
-    public static function getAccountIdByErpId($erp_id,$client_id)
+    // public static function getAccountIdByErpId($erp_id,$client_id)
+    // {
+    //   if(!empty($erp_id)) {
+    //     if(AcademicStructModel::where('client_id',$client_id)->where('erp_id',$erp_id)->exists()) {
+    //       return AcademicStructModel::where('client_id',$client_id)->where('erp_id',$erp_id)->first('academic_struct_id')->academic_struct_id;
+    //     }
+    //   }
+    //   return NULL;
+    // }
+
+    public static function getAccountIdByErpId($erp_id, $client_id)
     {
-      if(!empty($erp_id)) {
-        if(AcademicStructModel::where('client_id',$client_id)->where('erp_id',$erp_id)->exists()) {
-          return AcademicStructModel::where('client_id',$client_id)->where('erp_id',$erp_id)->first('academic_struct_id')->academic_struct_id;
+        if (!empty($erp_id)) {
+            $academicStruct = AcademicStructModel::where('client_id', $client_id)->where('erp_id', $erp_id)->first(['academic_struct_id']);
+            if ($academicStruct) {
+                return $academicStruct->academic_struct_id;
+            }
+            return null;
+        } else {
+            $parentStruct = AcademicStructModel::where('client_id', $client_id)->whereNotNull('parent_academic_struct_id')->first(['parent_academic_struct_id']);
+            if ($parentStruct) {
+                return $parentStruct->parent_academic_struct_id;
+            }
+            return null;
         }
-      }
-      return NULL;
     }
 }

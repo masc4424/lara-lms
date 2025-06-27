@@ -18,6 +18,7 @@ use App\MstCourse;
 use App\Course;
 use App\Models\VenueModel;
 use App\RoutineCategory;
+use App\AcademicStructModel;
 
 use App\Models\APIImportDetails;
 
@@ -128,7 +129,7 @@ class ApiImportController extends Controller
           })
           ->leftjoin("adm_trn_bulk_import_validation as biv",'biv.fieldvalidation_id','=','t3.fieldvalidation_id')
           ->leftjoin("adm_mst_bulk_import_validation_rule as bivr",'bivr.rule_id','=','biv.rule_id')
-          ->select('t1.api_import_details_id',DB::raw("CONCAT(COALESCE(t1.c1,' '),' ',COALESCE(t1.c2,' '),' ',COALESCE(t1.c3,'')) as userName,count(t3.api_import_details_id) as cntstatus"),'t1.c5','t1.c6','t1.c7','t1.c8','t1.c4','t1.c3','t1.c10','t2.module_name as slug',DB::raw("GROUP_CONCAT(bivr.err_msg, ' | ',biv.field_name) AS rule_name"))       
+          ->select('t1.api_import_details_id',DB::raw("CONCAT(COALESCE(t1.c1,' '),' ',COALESCE(t1.c2,' '),' ',COALESCE(t1.c3,'')) as userName,count(t3.api_import_details_id) as cntstatus"),'t1.c1','t1.c2','t1.c5','t1.c6','t1.c7','t1.c8','t1.c4','t1.c3','t1.c10','t2.module_name as slug',DB::raw("GROUP_CONCAT(bivr.err_msg, ' | ',biv.field_name) AS rule_name"))       
           ->where('t2.module_name',$slug)
           ->where('t1.api_import_header_id',$id)
           ->where('t1.is_active','y')
@@ -185,6 +186,10 @@ class ApiImportController extends Controller
               elseif($row->slug == 'routine_api')
               {
                 $btn.= '<a href="'.route('development_mode.editRoutine', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              }
+              elseif($row->slug == 'section_api')
+              {
+                $btn.= '<a href="'.route('development_mode.editSection', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
               }
               return $btn;
           })
@@ -709,6 +714,75 @@ class ApiImportController extends Controller
       $this->data['parent_title'] = __('adminstaticword.Routine');
       $this->data['route_list'] = route('development_mode.api_import');
       return view(theme_admin.'.api_import.form_routine',$this->data);
+    }
+  }
+
+  public function editSection(Request $request ,$id )
+  {
+    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
+    if($request->isMethod('post')) {
+      /*Validation*/
+      $data = [
+        'erpId'=>'required',
+        'sectionName' => 'required',
+        // 'accountErpId'=>'required'
+      ];
+      $validator = Validator::make($request->all(),$data, []);
+      if($validator->fails()) {
+        return back()->withErrors($validator)->withInput();
+      }
+      //DB::beginTransaction();
+      try {
+        $value = $request->all();
+        $import_details = [
+          'api_import_header_id'=> $user->api_import_header_id,
+          'c1'                  => $value['erpId'],
+          'c2'                  => $value['sectionName'],
+          'c3'                  => $value['accountErpId'],
+          'updated_by'          => Auth::User()->id,
+        ];
+      
+        $import_details['updated_at'] = date('Y-m-d H:i:s');
+        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+
+        if($isUpdate)
+        {
+          DB::commit();
+          Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Section')]));
+          Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>__('adminstaticword.Section')]));
+          $validation_exicution = DB::select('call ApiValidation('.$id.','.'0)');
+          return redirect()->route('development_mode.viewLogdata', ['section_api', $user->api_import_header_id]);
+        }
+        else
+        {
+          Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+          DB::rollback();
+          return back()->withInput();
+        }
+
+      }
+      catch(Exception $e) {
+      
+        DB::rollback(); 
+        return back();
+      }
+    } 
+    else 
+    {
+      $this->data['row'] = DB::table('adm_tran_api_import_details as aid')
+                              ->leftJoin('adm_tran_academic_struct as atas',function($join){
+                                $join->on('atas.erp_id','aid.c1')
+                                ->where('atas.is_active','y')
+                                ->where('atas.client_id',Auth::user()->client_id);
+                              })
+                              ->where('aid.api_import_details_id',$id)->first(['aid.*','atas.name as section_name']);
+      //dd($this->data['row']);
+      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header')->where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['accounts'] = AcademicStructModel::where('client_id', Auth::user()->client_id)->whereNotNull('erp_id')->get();
+      $this->data['title'] = 'Update Section';
+      $this->data['parent_title'] = __('adminstaticword.Section');
+      $this->data['route_list'] = route('development_mode.api_import');
+      return view(theme_admin.'.api_import.form_section',$this->data);
     }
   }
 
