@@ -555,7 +555,7 @@ class RoutineController extends BaseController
           }
         }
         Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=> 'all '.ucfirst($slug).' List']));
-        return redirect()->route('development_mode.api_configuration');
+        return redirect()->route('development_mode.api_import');
         //=====================================================// 
       }
       catch(Exception $e) { 

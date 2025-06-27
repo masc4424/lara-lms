@@ -1049,9 +1049,9 @@
             <div data-i18n="App List">App List</div>
           </a>
         </li>
-        <li class="menu-item {{ Nav::hasSegment(['api_configuration'], 1) }}">
-          <a href="{{route('development_mode.api_configuration')}}" class="menu-link">
-            <div data-i18n="Api Configuration">Api Configuration</div>
+        <li class="menu-item {{ Nav::hasSegment(['api_import'], 1) }}">
+          <a href="{{route('development_mode.api_import')}}" class="menu-link">
+            <div data-i18n="App Log">App Log</div>
           </a>
         </li>        
       </ul>
