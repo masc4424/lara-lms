@@ -137,7 +137,7 @@
 
 						<div class="row">
 								<!-- Offline Proctoring -->
-								<div class="col-sm-6">
+								{{-- <div class="col-sm-6">
 										<div class="form-group mb-3">
 												<label class="form-label fw-bold d-block">Offline Proctoring <span class="text-danger">*</span></label>
 												<div class="btn-group" role="group" aria-label="Offline Proctoring Toggle">
@@ -150,23 +150,32 @@
 														<label class="btn btn-outline-primary btn-sm waves-effect" for="is_live_streaming_required2">{{ __('adminstaticword.No') }}</label>
 												</div>
 										</div>
-								</div>
+								</div> --}}
 
 								<!-- Image Verification -->
-								<div class="col-sm-6">
-										<div class="form-group mb-3">
-												<label class="form-label fw-bold d-block">{{ __('adminstaticword.is_photo_verification_required') }} <span class="text-danger">*</span></label>
-												<div class="btn-group" role="group" aria-label="Image Verification Toggle">
-														<input type="radio" class="btn-check" name="is_photo_verification_required" id="is_photo_verification_required1" value="y"
-																{{ (isset($per_info) && $per_info->is_photo_verification_required == 'y') ? 'checked' : '' }}>
-														<label class="btn btn-outline-primary btn-sm waves-effect" for="is_photo_verification_required1">{{ __('adminstaticword.Yes') }}</label>
+								@if($ai_image_proctoring == 'y')
+									<div class="col-sm-6">
+											<div class="form-group mb-3">
+													<label class="form-label fw-bold d-block">Image Verification <span class="text-danger">*</span></label>
+													<div class="btn-group" role="group" aria-label="Image Verification Toggle">
+															<input type="radio" class="btn-check" name="is_photo_verification_required" id="is_photo_verification_required1" value="y" {{ $ai_image_proctoring == 'y' ? 'checked' : '' }}
+																	{{ (isset($per_info) && $per_info->is_photo_verification_required == 'y') ? 'checked' : '' }}>
+															<label class="btn btn-outline-primary btn-sm waves-effect" for="is_photo_verification_required1">{{ __('adminstaticword.Yes') }}</label>
 
-														<input type="radio" class="btn-check" name="is_photo_verification_required" id="is_photo_verification_required2" value="n"
-																{{ (isset($per_info) && $per_info->is_photo_verification_required == 'n') ? 'checked' : '' }}>
-														<label class="btn btn-outline-primary btn-sm waves-effect" for="is_photo_verification_required2">{{ __('adminstaticword.No') }}</label>
-												</div>
+															<input type="radio" class="btn-check" name="is_photo_verification_required" id="is_photo_verification_required2" value="n" {{ $ai_image_proctoring == 'n' ? 'checked' : '' }}
+																	{{ (isset($per_info) && $per_info->is_photo_verification_required == 'n') ? 'checked' : '' }}>
+															<label class="btn btn-outline-primary btn-sm waves-effect" for="is_photo_verification_required2">{{ __('adminstaticword.No') }}</label>
+													</div>
+											</div>
+									</div>
+
+									<div class="col-md-6">
+										<div class="form-group mb-3">
+											<label class="form-label" for="mercy_misbehaviour">Mercy Misbehaviour</label>
+											<input type="number" name="mercy_misbehaviour" value="{{ $per_info->mercy_misbehaviour }}" class="form-control" placeholder="" step="=2" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"  min="1">
 										</div>
-								</div>
+									</div>
+								@endif
 						</div>
 
 						<div class="row">
@@ -251,13 +260,13 @@
 								<label class="form-label" for="name">Full Marks<span class="text-danger">*</span></label>
 								<input type="text" name="total_marks" value="{{$per_info->total_marks}}" class="form-control" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" min="1" required>
 							</div>
-						</div> --}}
+						</div> 
 						<div class="col-md-12">
 							<div class="form-group mb-3">
 								<label class="form-label" for="mercy_misbehaviour">Mercy Misbehaviour</label>
 								<input type="number" name="mercy_misbehaviour" value="{{$per_info->mercy_misbehaviour}}" class="form-control" placeholder="" step="=2" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"  min="1">
 							</div>
-						</div>
+						</div> --}}
 
 						<div class="col-md-12 d-none">
 							<div class="form-group mb-3">

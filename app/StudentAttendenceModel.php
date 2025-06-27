@@ -34,29 +34,30 @@ class StudentAttendenceModel extends Model
                               ->where('r.routine_id',$classId)
                               ->first(['r.*','rh.param1','rh.param2','rh.param3','rh.param4','rh.param5','rh.param6','rh.param7','rh.param8','rh.param9','rh.param10','mc.erp_id as courseErpId','u.email as teacherEmail','v.erp_id as venueErpId']);
           $classStudents = RoutineModel::getClassStudents($classId);
-          $classStudentsIds = collect($classStudents)->pluck('email')->toArray();
-          $presentStudentIds = collect($classStudents)->where('attendence_type', 'Present')->pluck('email')->values()->toArray();
+          $classStudentsIds = collect($classStudents)->pluck('identification_number')->toArray();
+          $presentStudentIds = collect($classStudents)->where('attendence_type', 'Present')->pluck('identification_number')->values()->toArray();
 
           $attendanceData = [
-            'courseErpId' => $routineDetails->courseErpId,
-            'teacherEmail'=> $routineDetails->teacherEmail,
-            'startDate'   => $routineDetails->date,
-            'startTime'   => date("g:i A", strtotime($routineDetails->start_time)),
-            'endTime'     => date("g:i A", strtotime($routineDetails->end_time)),
-            'routineMode' => $routineDetails->routine_type,
-            'venueErpId'  => $routineDetails->venueErpId,
-            'param1'      => $routineDetails->param1,
-            'param2'      => $routineDetails->param2,
-            'param3'      => $routineDetails->param3,
-            'param4'      => $routineDetails->param4,
-            'param5'      => $routineDetails->param5,
-            'param6'      => $routineDetails->param6,
-            'param7'      => $routineDetails->param7,
-            'param8'      => $routineDetails->param8,
-            'param9'      => $routineDetails->param9,
-            'param10'     => $routineDetails->param10,
-            'all_students'=> $classStudentsIds,
-            'students'    => $presentStudentIds
+            'courseErpId'   => $routineDetails->courseErpId,
+            'teacherEmail'  => $routineDetails->teacherEmail,
+            'attend_date'   => $routineDetails->date,
+            'is_class_taken'=> 'y',
+            'startTime'     => date("g:i A", strtotime($routineDetails->start_time)),
+            'endTime'       => date("g:i A", strtotime($routineDetails->end_time)),
+            'routineMode'   => $routineDetails->routine_type,
+            'venueErpId'    => $routineDetails->venueErpId,
+            'param1'        => $routineDetails->param1,
+            'param2'        => $routineDetails->param2,
+            'param3'        => $routineDetails->param3,
+            'param4'        => $routineDetails->param4,
+            'param5'        => $routineDetails->param5,
+            'param6'        => $routineDetails->param6,
+            'param7'        => $routineDetails->param7,
+            'param8'        => $routineDetails->param8,
+            'param9'        => $routineDetails->param9,
+            'param10'       => $routineDetails->param10,
+            'all_students'  => $classStudentsIds,
+            'students'      => $presentStudentIds
           ];
 
           //Insert Log
@@ -67,8 +68,6 @@ class StudentAttendenceModel extends Model
           ];
 
           $external_api_calllog_id = DB::table('adm_tran_external_api_calllog')->insertGetId($insertLog);
-
-          dd($attendanceData);
 
           $headers = [];
           foreach($external_api_params as $param) {
@@ -91,7 +90,6 @@ class StudentAttendenceModel extends Model
 
           DB::table('adm_tran_external_api_calllog')->where('external_api_calllog_id',$external_api_calllog_id)->update($updateLog);
 
-          dd($responseJson);
         } catch (\Exception $e) {
           // Handle exception
           $responseBody = ['success' => 0, 'msg' => $e->getMessage()];
