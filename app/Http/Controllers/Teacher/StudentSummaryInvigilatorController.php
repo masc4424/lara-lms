@@ -62,7 +62,10 @@ class StudentSummaryInvigilatorController extends Controller
 
            
           )
-          ->selectraw('"p" as is_active')
+          ->selectraw('case when aes.start_time is null then "n" 
+            when aes.all_question_one_file_upload is not null then "au" 
+            when aes.all_question_one_file_upload is null and aes.end_at is not null then "anu"
+            else "p" end as is_active')
           ->groupBy('esis.exam_slot_invigilator_student_id')
          ;
          
@@ -77,27 +80,16 @@ class StudentSummaryInvigilatorController extends Controller
               })
             
               ->addColumn('is_active', function($row){
-                if($row->is_active == 'n')
-                {
-                  if($row->end_time)
-                  {
-                    $btn = '<span class="badge bg-label-warning">Unmarked</span>';
-                  }
-                  else
-                  {
-                    $btn = '<span class="badge bg-label-danger">Not Submitted</span>';
-                  }
-                }
-                elseif($row->is_active == 'p')
-                {
-                  $btn = '<span class="badge bg-label-success">In Progress</span>';
-                }
-                else
-                {
-                  $btn = '<span class="badge bg-label-success">Marked</span>';
+                if ($row->is_active == 'n') {
+                    return '<span class="badge bg-label-danger">Not Attempted</span>';
+                } elseif ($row->is_active == 'au') {
+                    return '<span class="badge bg-label-success">Answersheet Uploaded</span>';
+                } elseif ($row->is_active == 'anu') {
+                    return '<span class="badge bg-label-warning">Answersheet Not Uploaded</span>';
+                } else {
+                    return '<span class="badge bg-label-info">In Progress</span>';
                 } 
-                return $btn;
-              })
+            })
           
 
             ->addColumn('apply_answersheet_upload', function($row) {

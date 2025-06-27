@@ -94,6 +94,11 @@ class OnlineExaminationController extends Controller
 
   public function instruction(Request $request)
   {
+    $client_id = Auth::user()->client_id;
+    $exam_screen_name = DB::table('adm_client_settings_value')
+      ->where('client_id', $client_id)
+      ->value('exam_screen_name');
+
     $student_id = Auth::user()->id;
     $exam_session = Session::get('exam_session');
     $this->route_exam = $exam_session['route_exam'];
@@ -175,7 +180,7 @@ class OnlineExaminationController extends Controller
     //->selectRaw("DB::raw(if('adm_tran_examination.start_time','adm_tran_examination.start_time', 'elps.start_time') as start_time)")
     ->selectRaw("elps.start_time, elps.end_time as end_at, elps.max_instruction_page_time, IFNULL(adm_tran_examination.duration, elps.duration) as duration")
     ->first();
-    //dd($exam_session);
+    // dd($exam_session);
     $general_instruction = $exam_info->instruction;
     $assign_exam_student_id = $exam_info->assign_exam_student_id;
     $instruct_page_remaining_seconds = AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)->first()->instruct_page_remaining_seconds;
@@ -200,9 +205,14 @@ class OnlineExaminationController extends Controller
                                     'ec.total_marks',
                                     'c.title'
                                   ]);
-      return view('front.assignment_instruction',compact('exam_session','exam_info','general_instruction','exam_config_details','exam_id','assign_exam_student_id', 'exam_start_time'));
+      return view('front.assignment_instruction',compact('exam_session','exam_info','general_instruction','exam_config_details','exam_id','assign_exam_student_id', 'exam_start_time', 'exam_screen_name'));
     } else {
-      return view('front.exam_instruction',compact('exam_session','exam_info','general_instruction','exam_id','assign_exam_student_id','ins_duration', 'exam_start_time'));
+        if($exam_screen_name == 'zoom_livestream_exam') {
+          return view('front.exam_instruction_zoom',compact('exam_session','exam_info','general_instruction','exam_id','assign_exam_student_id','ins_duration', 'exam_start_time', 'exam_screen_name'));
+        }
+        else{
+          return view('front.exam_instruction',compact('exam_session','exam_info','general_instruction','exam_id','assign_exam_student_id','ins_duration', 'exam_start_time', 'exam_screen_name'));
+        }
     }
   }
 
@@ -264,7 +274,12 @@ class OnlineExaminationController extends Controller
 
   public function start_exam()
   {
+    $client_id = Auth::user()->client_id;
+    $exam_screen_name = DB::table('adm_client_settings_value')
+      ->where('client_id', $client_id)
+      ->value('exam_screen_name');
     
+    // dd($exam_screen_name);
     $validated = request()->validate([
       'all_question_one_file_upload' => 'nullable|mimes:pdf,jpg,png,xls,ppt', // max 10MB
     ], [
@@ -428,10 +443,10 @@ class OnlineExaminationController extends Controller
         $exam_config_details =  DB::table('adm_mst_examination_configuration')
                                   ->where('examination_configuration_id', '=', $exam_info->exam_configuration_id)
                                   ->first(['total_marks', 'question_type', 'is_live_streaming_required']);
-          if($exam_config_details->question_type == 's') {
-            return view('front.exam_paper_sectional_non_timed_subjective_ais', compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload','general_instruction','exam_config_details', 'exam_id', 'assign_exam_data_id','examination_name', 'formate_duration'));
+          if($exam_screen_name == 'zoom_livestream_exam') {
+            return view('front.exam_paper_sectional_non_timed_zoom_proctoring', compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload','general_instruction','exam_config_details', 'exam_id', 'assign_exam_data_id','examination_name', 'formate_duration','exam_screen_name'));
           } else {
-            return view('front.exam_paper_sectional_non_timed_ais', compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload','general_instruction','exam_config_details', 'exam_id', 'assign_exam_data_id', 'examination_name', 'formate_duration'));
+            return view('front.exam_paper_sectional_non_timed_ais', compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload','general_instruction','exam_config_details', 'exam_id', 'assign_exam_data_id', 'examination_name', 'formate_duration','exam_screen_name'));
           }
       }
       else
@@ -448,7 +463,7 @@ class OnlineExaminationController extends Controller
         }
         $exam_session['duration'] = (int)$duration.':00';
         Session::put('exam_session',$exam_session);
-        return view('front.AIS_exam_paper_sectional_with_timed',compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload','general_instruction', 'exam_id', 'assign_exam_data_id', 'examination_name', 'formate_duration')); 
+        return view('front.AIS_exam_paper_sectional_with_timed',compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload','general_instruction', 'exam_id', 'assign_exam_data_id', 'examination_name', 'formate_duration','exam_screen_name')); 
       }
     } else {
       $exam_info = ExaminationModel::find($exam_session['examination_id']);
@@ -463,9 +478,9 @@ class OnlineExaminationController extends Controller
                                   ]);
       //dd($exam_config_details);
       if($exam_session['exam_type'] == 'a') {
-        return view('front.assignment_paper_no_section_ais',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload','exam_info','general_instruction', 'exam_config_details','exam_id', 'assign_exam_data_id', 'examination_name', 'formate_duration'));
+        return view('front.assignment_paper_no_section_ais',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload','exam_info','general_instruction', 'exam_config_details','exam_id', 'assign_exam_data_id', 'examination_name', 'formate_duration','exam_screen_name'));
       } else {
-        return view('front.exam_paper_no_section_ais',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload','exam_info','general_instruction', 'exam_config_details', 'exam_id', 'assign_exam_data_id', 'examination_name', 'formate_duration'));
+        return view('front.exam_paper_no_section_ais',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload','exam_info','general_instruction', 'exam_config_details', 'exam_id', 'assign_exam_data_id', 'examination_name', 'formate_duration','exam_screen_name'));
       }
     }
   }
