@@ -130,83 +130,62 @@
   </div>
 </div>
 
-
-@foreach($slots as $key => $slot)
-  <div class="accordion mb-3" id="examSlotAccordion{{ $key }}">
-    <div class="accordion-item">
-      <h2 class="accordion-header mb-4" id="headingSlot{{ $key }}">
-        <button class="accordion-button px-3 py-2 d-flex justify-content-between align-items-center"
-                type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#collapseSlot{{ $key }}"
-                aria-expanded="true"
-                aria-controls="collapseSlot{{ $key }}">
-
-          <div class="align-items-center d-flex justify-content-between w-100">
-            <div class="d-flex flex-column me-3">
-              <div class="fw-bold">
-                {{ $slot->slot_name }} <i class="ti ti-info-circle text-primary"></i>
-              </div>
-
-              <div class="d-flex align-items-center mt-2">
-                @if(!empty($slot->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$slot->user_img))
-                  <img src="{{ AWS_PATH_SHOW }}/profile_img/{{ $slot->user_img }}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar">
-                @else
-                  {!! default_user_profile_image($slot->invigilator_full_name[0],'avatar me-2 rounded-circle avatar-img','uploadedAvatar') !!}
-                @endif
-                <small class="text-muted">{{ $slot->invigilator_full_name }}</small>
-              </div>
-            </div>
-
-            <div class="text-end me-3" style="margin-top: -20px;">
-              <div class="fw-semibold">{{ $slot->total_students }} Students</div>
-            </div>
-
-            <div class="text-end me-3">
-              <div class="fw-semibold">{{ \Carbon\Carbon::parse($slot->exam_start_at)->format('h:i A') }}</div>
-              <small class="text-muted">on {{ \Carbon\Carbon::parse($slot->exam_start_at)->format('d-M-Y') }}</small>
-            </div>
-
-            <div class="text-end me-3">
-              <div class="fw-semibold">{{ \Carbon\Carbon::parse($slot->exam_end_at)->format('h:i A') }}</div>
-              <small class="text-muted">on {{ \Carbon\Carbon::parse($slot->exam_end_at)->format('d-M-Y') }}</small>
-            </div>
-
-                <a href="" target="_blank" class="btn d-flex align-items-center text-decoration-none create-zoom-meeting" data-invigilator-id="{{ $slot->exam_slot_invigilator_id }}">
-                    <div class="me-4">
-                        <i class="fas fa-video fs-4 text-primary"></i>
-                    </div>
-                </a>
-          </div>
-
+<!-- Tabs for filtering -->
+<div class="row mb-4">
+  <div class="col-12">
+    <ul class="nav nav-tabs" id="examTabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="today-tab" data-bs-toggle="tab" data-bs-target="#today" type="button" role="tab" aria-controls="today" aria-selected="true" data-filter="today">
+          Today
         </button>
-      </h2>
-      <div id="collapseSlot{{ $key }}" class="accordion-collapse collapse show"
-           aria-labelledby="headingSlot{{ $key }}" data-bs-parent="#examSlotAccordion{{ $key }}">
-        <div class="accordion-body">
-          <div class="border rounded">
-            <div class="card-datatable table-responsive">
-              <table class="datatables-ajax table" data-slot-id="{{ $slot->exam_slot_id }}">
-
-                <thead>
-                  <tr>
-                    <th>{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Name') }}</th>
-                  
-                    <th class="text-center">{{ __('adminstaticword.Student') }} Count</th>
-                    <th>{{ __('adminstaticword.Status') }}</th>
-                    <th>{{ __('adminstaticword.Duration') }}</th>
-                    <th>{{ __('adminstaticword.Marks') }}</th>
-                    <th class="text-center">{{ __('adminstaticword.Action') }}</th>
-                  </tr>
-                </thead>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="upcoming-tab" data-bs-toggle="tab" data-bs-target="#upcoming" type="button" role="tab" aria-controls="upcoming" aria-selected="false" data-filter="upcoming">
+          Upcoming
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="completed-tab" data-bs-toggle="tab" data-bs-target="#completed" type="button" role="tab" aria-controls="completed" aria-selected="false" data-filter="completed">
+          Completed
+        </button>
+      </li>
+    </ul>
   </div>
-@endforeach
+</div>
+
+<!-- In your index_live_exam.blade.php file -->
+<div class="tab-content p-0" id="examTabsContent">
+    <!-- Today Tab -->
+    <div class="tab-pane fade show active" id="today" role="tabpanel">
+        <div id="accordion-container">
+            @if($slots->count() > 0)
+                @include(view_teacher.'.examination.exam-slot-accordion', ['slots' => $slots])
+            @else
+                <div class="text-center py-5">
+                    <div class="mb-4">
+                        <i class="ti ti-calendar-off display-1 text-muted"></i>
+                    </div>
+                    <h4 class="text-muted mb-2">No Exams Today</h4>
+                    <p class="text-muted mb-0">There are no exam slots scheduled for today.</p>
+                </div>
+            @endif
+        </div>
+    </div>
+
+    <!-- Upcoming Tab -->
+    <div class="tab-pane fade" id="upcoming" role="tabpanel">
+        <div id="accordion-container">
+            <!-- Content will be loaded via AJAX -->
+        </div>
+    </div>
+
+    <!-- Completed Tab -->
+    <div class="tab-pane fade" id="completed" role="tabpanel">
+        <div id="accordion-container">
+            <!-- Content will be loaded via AJAX -->
+        </div>
+    </div>
+</div>
 
 @endsection
 
@@ -216,164 +195,13 @@
       ajaxUrl = "{{route('teacher.examination.index.live.exam')}}",
       ajaxUpdateStatusUrl = "";
 </script>
-<script src='{{asset(theme."assets/page/teacher/examination_live_exam.js?v=".time())}}'></script>
 <script>
   var getExamMeetingDetails = "{{route('myexams.meet.invigilator.get')}}";
-      zoomPage = "{{route('teacher.myclass.showMeeting')}}",
-      clearZoomSession = "{{route('myexams.clearsession')}}",
-      createZoomMeetingUrl = "{{route('teacher.create.zoom.meeting')}}",
-      checkZoomMeetingUrl = "{{route('teacher.check.zoom.meeting')}}";
-
-  $(document).ready(function() {
-      // Handle create/join zoom meeting click
-      $(document).on('click', '.create-zoom-meeting', function(e) {
-          e.preventDefault();
-          
-          var invigilatorId = $(this).data('invigilator-id');
-          var button = $(this);
-          var originalContent = button.html();
-          
-          // Show loading state
-          button.prop('disabled', true);
-          button.html('<div class="me-4"><i class="fas fa-spinner fa-spin fs-4 text-primary"></i></div><span>Checking Meeting...</span>');
-          
-          // First check if meeting exists
-          checkExistingMeeting(invigilatorId, button, originalContent);
-      });
-
-      function checkExistingMeeting(invigilatorId, button, originalContent) {
-          $.ajax({
-              url: checkZoomMeetingUrl,
-              type: 'GET',
-              data: {
-                  exam_slot_invigilator_id: invigilatorId
-              },
-              success: function(response) {
-                  if (response.success && response.meeting_exists) {
-                      // Meeting exists, store details and proceed
-                      storeMeetingDetailsAndJoin(response.meeting_details, button, originalContent);
-                  } else {
-                      // Meeting doesn't exist, create new one
-                      createNewZoomMeeting(invigilatorId, button, originalContent);
-                  }
-              },
-              error: function(xhr, status, error) {
-                  // If check fails, try to create new meeting
-                  createNewZoomMeeting(invigilatorId, button, originalContent);
-              }
-          });
-      }
-
-      function createNewZoomMeeting(invigilatorId, button, originalContent) {
-          button.html('<div class="me-4"><i class="fas fa-spinner fa-spin fs-4 text-primary"></i></div><span>Creating Meeting...</span>');
-          
-          $.ajax({
-              url: createZoomMeetingUrl,
-              type: 'POST',
-              data: {
-                  exam_slot_invigilator_id: invigilatorId,
-                  _token: $('meta[name="csrf-token"]').attr('content')
-              },
-              success: function(response) {
-                  if (response.success) {
-                      storeMeetingDetailsAndJoin(response, button, originalContent);
-                  } else {
-                      showErrorMessage(response.message || 'Failed to create meeting');
-                      resetButton(button, originalContent);
-                  }
-              },
-              error: function(xhr, status, error) {
-                  var errorMessage = 'An error occurred while creating the meeting.';
-                  if (xhr.responseJSON && xhr.responseJSON.message) {
-                      errorMessage = xhr.responseJSON.message;
-                  } else if (xhr.responseJSON && xhr.responseJSON.errors) {
-                      errorMessage = Object.values(xhr.responseJSON.errors).join(', ');
-                  }
-                  showErrorMessage(errorMessage);
-                  resetButton(button, originalContent);
-              }
-          });
-      }
-
-      function storeMeetingDetailsAndJoin(meetingDetails, button, originalContent) {
-          // Get the invigilator ID from the button's data attribute
-          var invigilatorId = button.data('invigilator-id');
-          
-          // Store meeting details in session
-          $.ajax({
-              url: getExamMeetingDetails,
-              type: "POST",
-              data: { 
-                  exam_slot_invigilator_id: invigilatorId,
-                  meeting_details: meetingDetails,
-                  _token: $('meta[name="csrf-token"]').attr('content')
-              },
-              success: function(response) {
-                  console.log("Meeting details stored in session");
-                  
-                  // Open zoom meeting
-                  window.open(zoomPage, "_blank");
-                  
-                  // Clear session after 2 minutes
-                  setTimeout(function() {
-                      $.ajax({
-                          url: clearZoomSession,
-                          type: "GET",
-                          success: function() {
-                              console.log("Zoom session cleared");
-                              resetButton(button, originalContent);
-                          }
-                      });
-                  }, 2 * 60 * 1000);
-                  
-                  showSuccessMessage('Meeting ready! Opening Zoom...');
-              },
-              error: function(error) {
-                  console.log("Error storing meeting details:", error.responseJSON);
-                  showErrorMessage('Failed to prepare meeting session');
-                  resetButton(button, originalContent);
-              }
-          });
-      }
-
-      function resetButton(button, originalContent) {
-          button.prop('disabled', false);
-          button.html(originalContent);
-          button.removeClass('btn-success').addClass('text-decoration-none');
-      }
-
-      function showSuccessMessage(message) {
-          // Use your existing notification system or create alerts
-          if (typeof toastr !== 'undefined') {
-              toastr.success(message);
-          } else {
-              var html = '<div class="alert alert-success alert-dismissible fade show" role="alert">';
-              html += '<strong>Success!</strong> ' + message;
-              html += '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>';
-              html += '</div>';
-              
-              $('.content-wrapper').prepend(html);
-              setTimeout(function() {
-                  $('.alert-success').fadeOut();
-              }, 5000);
-          }
-      }
-
-      function showErrorMessage(message) {
-          if (typeof toastr !== 'undefined') {
-              toastr.error(message);
-          } else {
-              var html = '<div class="alert alert-danger alert-dismissible fade show" role="alert">';
-              html += '<strong>Error!</strong> ' + message;
-              html += '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>';
-              html += '</div>';
-              
-              $('.content-wrapper').prepend(html);
-              setTimeout(function() {
-                  $('.alert-danger').fadeOut();
-              }, 5000);
-          }
-      }
-  });
+  zoomPage = "{{route('teacher.myclass.showMeeting')}}",
+  clearZoomSession = "{{route('myexams.clearsession')}}",
+  createZoomMeetingUrl = "{{route('teacher.create.zoom.meeting')}}",
+  checkZoomMeetingUrl = "{{route('teacher.check.zoom.meeting')}}";
 </script>
+<script src='{{asset(theme."assets/page/teacher/examination_live_exam.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/teacher/live_teacher_proctor.js?v=".time())}}'></script>
 @endsection

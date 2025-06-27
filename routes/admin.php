@@ -75,7 +75,7 @@ Route::any('/api-configuration/showimportlogdata/{type}/{id}','ApiConfigurationC
 Route::any('/api-configuration/getBulkImportRow','ApiConfigurationController@getBulkImportRow')->name('bulkimportapi.getBulkImportRow');
 
 Route::any('/api-configuration/APIImportIndividualData','RestApi\StudentController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData');
-
+Route::any('/api-configuration/APIImportIndividualData/routine','RestApi\RoutineController@APIImportIndividualData')->name('bulkimportapi.routine.APIImportIndividualData');
 // Route::any('/bulkEdit_student_profile_data/{id}', 'BulkImportContoller@bulkEdit_student_profile_data')->name('bulkimport.bulkEdit_student_profile_data');
 
 
