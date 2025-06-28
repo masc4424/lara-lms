@@ -187,9 +187,9 @@ class AcademicStructModel extends Model
             }
             return null;
         } else {
-            $parentStruct = AcademicStructModel::where('client_id', $client_id)->whereNotNull('parent_academic_struct_id')->first(['parent_academic_struct_id']);
+            $parentStruct = AcademicStructModel::where('client_id', $client_id)->whereNotNull('parent_academic_struct_id')->first(['academic_struct_id']);
             if ($parentStruct) {
-                return $parentStruct->parent_academic_struct_id;
+                return $parentStruct->academic_struct_id;
             }
             return null;
         }
