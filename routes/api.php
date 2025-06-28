@@ -178,11 +178,10 @@ Route::prefix('arivoo-app')->group(function () {
 
     //Internal Calling API
     Route::post('syncUserDataToCentralDomain', 'RestApi\UserController@syncUserDataToCentralDomain');
-		//Route::post('user/createStaff', 'RestApi\UserController@createStaff');
-		//Route::post('user/createStudent', 'RestApi\UserController@createStudent');
 		Route::post('user/createStudentAPI', 'RestApi\StudentController@createStudentAPI');
 
     Route::post('user/createTeachers', 'RestApi\UserController@createTeachers');
+    Route::post('user/createStaff', 'RestApi\UserController@createStaff');
 
     /*Term*/
     Route::prefix('terms')->group(function () {

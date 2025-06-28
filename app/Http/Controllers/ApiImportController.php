@@ -205,6 +205,14 @@ class ApiImportController extends Controller
               {
                 $btn.= '<a href="'.route('development_mode.editVenue', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
               }
+              elseif($row->slug == 'teacher_api')
+              {
+                $btn.= '<a href="'.route('development_mode.editTeacher', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              }
+              elseif($row->slug == 'staff_api')
+              {
+                $btn.= '<a href="'.route('development_mode.editStaff', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              }
               return $btn;
           })
           ->rawColumns(['errors','action'])
@@ -241,6 +249,14 @@ class ApiImportController extends Controller
       elseif($slug=='venue_api')
       {
         return view(theme_admin.'.api_import.log_venue',$this->data);
+      }
+      elseif($slug=='teacher_api')
+      {
+        return view(theme_admin.'.api_import.log_teacher',$this->data);
+      }
+      elseif($slug=='staff_api')
+      {
+        return view(theme_admin.'.api_import.log_staff',$this->data);
       }
       else
       {
@@ -328,6 +344,34 @@ class ApiImportController extends Controller
           'C17' => 'City',
           'c18' => 'Address',
           'c19' => 'Pincode'
+        );
+    }
+
+    elseif(($slug == 'teacher_api'))
+    {
+      $field_name = array(
+        'c1' => 'First Name',
+        'c2' => 'Middle Name',
+        'c3' => 'Last Name',
+        'c10' => 'Gender',
+        'c4' => 'Email',
+        'c6' => 'Mobile No',
+        'c7' => 'Date of Birth',
+        'c8' => 'Employee ID'
+      );
+    }
+
+    elseif(($slug == 'staff_api'))
+    {
+      $field_name = array(
+        'c1' => 'First Name',
+        'c2' => 'Middle Name',
+        'c3' => 'Last Name',
+        'c10' => 'Gender',
+        'c4' => 'Email',
+        'c6' => 'Mobile No',
+        'c7' => 'Date of Birth',
+        'c8' => 'Employee ID'
       );
     }
 
@@ -495,6 +539,32 @@ class ApiImportController extends Controller
           'C17' => 'City',
           'c18' => 'Address',
           'c19' => 'Pincode'
+        );
+    }
+    elseif(($slug == 'teacher_api'))
+    {
+      $field_name = array(
+        'c1' => 'First Name',
+        'c2' => 'Middle Name',
+        'c3' => 'Last Name',
+        'c10' => 'Gender',
+        'c4' => 'Email',
+        'c6' => 'Mobile No',
+        'c7' => 'Date of Birth',
+        'c8' => 'Employee ID'
+      );
+    }
+    elseif(($slug == 'staff_api'))
+    {
+      $field_name = array(
+        'c1' => 'First Name',
+        'c2' => 'Middle Name',
+        'c3' => 'Last Name',
+        'c10' => 'Gender',
+        'c4' => 'Email',
+        'c6' => 'Mobile No',
+        'c7' => 'Date of Birth',
+        'c8' => 'Employee ID'
       );
     }
     return $field_name;
@@ -1041,5 +1111,185 @@ class ApiImportController extends Controller
       return view(theme_admin.'.api_import.form_venue',$this->data);
     }
   }
+
+  public function editTeacher(Request $request ,$id )
+  {
+    if($request->isMethod('post')) {
+      // dd($request->all());
+      $user = APIImportDetails::where('api_import_details_id', $id)->first();
+      DB::beginTransaction();
+      try {
+        $input = $request->all();
+        $insertData['c1'] = $request->c1; // F name
+        $insertData['c2'] = $request->c2; // M name
+        $insertData['c3'] = $request->c3; // L name
+        $insertData['c4'] = $request->c4; // Email
+        $insertData['c6'] = $request->c6; // Mobile
+        $insertData['c7'] = Carbon::createFromFormat('d-m-Y',$request->c7)->format('Y-m-d'); 
+        $insertData['c8'] = $request->c8; // Identification Number / Roll No
+        
+     
+        $insertData['updated_at'] = date('Y-m-d H:i:s');
+
+        //dd($insertData);
+
+        $isUpdate = $user->where('api_import_details_id',$id)->update($insertData);
+
+        if($isUpdate)
+        {
+          DB::commit();          
+          Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Student')]));
+          Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1.' '.$request->c3]));
+          $validation_exicution = DB::select('call ApiValidation('.$id.','.'0)'); // SP is not working 
+
+          $import_header_data = DB::table('adm_tran_api_import_header as header')->select('*')->where('header.api_import_header_id',$user->api_import_header_id)->first();
+          $slug = $import_header_data->module_name;
+         // $rand_number_is_unique = Str::uuid()->toString();
+          //$update_id = BulkImportDetailsModel::where('api_import_details_id',$id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
+          
+          //$is_unique_check = BulkImportDetailsModel::isUniqueCheck($slug,$rand_number_is_unique);
+          //$relevent_data_check = BulkImportDetailsModel::releventDataCheck($slug,$rand_number_is_unique);
+          
+
+
+          return redirect()->route('development_mode.viewLogdata', ['teacher_api', $user->api_import_header_id]);
+        }
+        else
+        {
+          Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+          DB::rollback();
+          return back()->withInput();
+        }
+
+      }
+      catch(Exception $e) {
+      
+        DB::rollback(); 
+        return back();
+      }
+    } 
+    else 
+    {
+      
+      $client_id = Auth::User()->client_id;
+
+     
+
+      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')
+      ->select('*')
+      ->where('atbid.api_import_details_id',$id)
+      ->first();
+      
+     //dd($this->data['term']);
+
+      
+
+
+      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header as header')
+        ->select('*')
+        ->where('header.api_import_header_id',$this->data['row']->api_import_header_id)
+        ->first();
+
+      $this->data['title'] = $this->data['row']->c1;
+      $this->data['parent_title'] = __('adminstaticword.Teacher');
+      $this->data['route_list'] = route('development_mode.viewLogdata', ['type' => 'teacher_api', 'id' => $this->data['row']->api_import_header_id]);      
+      $this->data['is_student'] = false;
+      //$this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
+      $this->data['required_role'] = false;
+      // dd($this->data['program'], $this->data['term'], $this->data['semesters'], $this->data['sections']);
+      return view(theme_admin.'.api_import.form_teacher',$this->data);
+      //return view('admin.user.edit',$this->data);
+    }
+  }
+
+  public function editStaff(Request $request ,$id )
+  {
+    if($request->isMethod('post')) {
+      // dd($request->all());
+      $user = APIImportDetails::where('api_import_details_id', $id)->first();
+      DB::beginTransaction();
+      try {
+        $input = $request->all();
+        $insertData['c1'] = $request->c1; // F name
+        $insertData['c2'] = $request->c2; // M name
+        $insertData['c3'] = $request->c3; // L name
+        $insertData['c4'] = $request->c4; // Email
+        $insertData['c6'] = $request->c6; // Mobile
+        $insertData['c7'] = Carbon::createFromFormat('d-m-Y',$request->c7)->format('Y-m-d'); 
+        $insertData['c8'] = $request->c8; // Identification Number / Roll No
+        
+     
+        $insertData['updated_at'] = date('Y-m-d H:i:s');
+
+        //dd($insertData);
+
+        $isUpdate = $user->where('api_import_details_id',$id)->update($insertData);
+
+        if($isUpdate)
+        {
+          DB::commit();          
+          Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Student')]));
+          Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1.' '.$request->c3]));
+          $validation_exicution = DB::select('call ApiValidation('.$id.','.'0)'); // SP is not working 
+
+          $import_header_data = DB::table('adm_tran_api_import_header as header')->select('*')->where('header.api_import_header_id',$user->api_import_header_id)->first();
+          $slug = $import_header_data->module_name;
+         // $rand_number_is_unique = Str::uuid()->toString();
+          //$update_id = BulkImportDetailsModel::where('api_import_details_id',$id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
+          
+          //$is_unique_check = BulkImportDetailsModel::isUniqueCheck($slug,$rand_number_is_unique);
+          //$relevent_data_check = BulkImportDetailsModel::releventDataCheck($slug,$rand_number_is_unique);
+          
+
+
+          return redirect()->route('development_mode.viewLogdata', ['staff_api', $user->api_import_header_id]);
+        }
+        else
+        {
+          Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+          DB::rollback();
+          return back()->withInput();
+        }
+
+      }
+      catch(Exception $e) {
+      
+        DB::rollback(); 
+        return back();
+      }
+    } 
+    else 
+    {
+      $client_id = Auth::User()->client_id;
+
+     
+
+      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')
+      ->select('*')
+      ->where('atbid.api_import_details_id',$id)
+      ->first();
+      
+     //dd($this->data['term']);
+
+      
+
+
+      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header as header')
+        ->select('*')
+        ->where('header.api_import_header_id',$this->data['row']->api_import_header_id)
+        ->first();
+
+      $this->data['title'] = $this->data['row']->c1;
+      $this->data['parent_title'] = __('adminstaticword.Staff');
+      $this->data['route_list'] = route('development_mode.viewLogdata', ['type' => 'staff_api', 'id' => $this->data['row']->api_import_header_id]);      
+      $this->data['is_student'] = false;
+      //$this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
+      $this->data['required_role'] = false;
+      // dd($this->data['program'], $this->data['term'], $this->data['semesters'], $this->data['sections']);
+      return view(theme_admin.'.api_import.form_staff',$this->data);
+      //return view('admin.user.edit',$this->data);
+    }
+  }
+
   
 }
