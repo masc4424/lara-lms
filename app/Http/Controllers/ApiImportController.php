@@ -46,7 +46,7 @@ class ApiImportController extends Controller
                       ->join('users as t2','t1.created_by','=','t2.id')
                       ->join('adm_tran_api_import_details as bid','bid.api_import_header_id','t1.api_import_header_id')
                       ->select('t1.api_import_header_id','t2.full_name as created_by','t1.created_at','t1.status')
-                      ->selectRaw("count(bid.api_import_details_id) as total_recode, sum(IF(bid.record_status='n',1,0)) as total_error, sum(if((bid.is_active='y' and bid.record_status='y'),1,0)) as total_upload")
+                      ->selectRaw("count(bid.api_import_details_id) as total_recode, sum(IF(bid.record_status='n',1,0)) as total_error, sum(if((bid.is_active='n' and bid.record_status='y'),1,0)) as total_upload")
                       ->where('t1.module_name',$slug)
                       ->where('t1.client_id',Auth::User()->client_id)
                       ->groupBy('t1.api_import_header_id')
@@ -130,7 +130,7 @@ class ApiImportController extends Controller
           })
           ->leftjoin("adm_trn_bulk_import_validation as biv",'biv.fieldvalidation_id','=','t3.fieldvalidation_id')
           ->leftjoin("adm_mst_bulk_import_validation_rule as bivr",'bivr.rule_id','=','biv.rule_id')
-          ->select('t1.api_import_details_id',DB::raw("CONCAT(COALESCE(t1.c1,' '),' ',COALESCE(t1.c2,' '),' ',COALESCE(t1.c3,'')) as userName,count(t3.api_import_details_id) as cntstatus"),'t1.c1','t1.c2','t1.c5','t1.c6','t1.c7','t1.c8','t1.c4','t1.c3','t1.c10','t2.module_name as slug',DB::raw("GROUP_CONCAT(bivr.err_msg, ' | ',biv.field_name) AS rule_name"))       
+          ->select('t1.api_import_details_id',DB::raw("CONCAT(COALESCE(t1.c1,' '),' ',COALESCE(t1.c2,' '),' ',COALESCE(t1.c3,'')) as userName,count(t3.api_import_details_id) as cntstatus"),'t1.c1','t1.c2','t1.c3','t1.c4','t1.c5','t1.c6','t1.c7','t1.c8','t1.c10','t2.module_name as slug',DB::raw("GROUP_CONCAT(bivr.err_msg, ' | ',biv.field_name) AS rule_name"))       
           ->where('t2.module_name',$slug)
           ->where('t1.api_import_header_id',$id)
           ->where('t1.is_active','y')
@@ -216,6 +216,10 @@ class ApiImportController extends Controller
       if($slug=='routine_api')
       {
         return view(theme_admin.'.api_import.log_routine',$this->data);
+      }
+      elseif($slug=='program_api')
+      {
+        return view(theme_admin.'.api_import.log_program',$this->data);
       }
       elseif($slug=='section_api')
       {
