@@ -177,7 +177,7 @@ class StudentController extends BaseController
 					$import_details[$key]['c89'] = $value['rpin_code'];
 
 
-					$import_details[$key]['is_active'] = 'n';
+					//$import_details[$key]['is_active'] = 'n';
 					//$import_details[$key]['record_status'] = 'y'; // This will be removed after SP issue resolved
 
 				}
@@ -366,13 +366,13 @@ class StudentController extends BaseController
 							// Update //
 							$update_student = $this->updateValidStudent($all_data_set);
 							if($update_student){
-								$update_id = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y']);
+								$update_id = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n']);
 							}
 						} else {
 							// Insert //
 							$create_student = $this->createValidStudent($all_data_set);
 							if($create_student){
-								$update_id = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y']);
+								$update_id = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n']);
 							}
 						}
 					}
@@ -380,7 +380,9 @@ class StudentController extends BaseController
 					$response = APIImportDetails::responseSuccessFailure($rand_number_is_unique);
 					return $this->sendResponse($response,'', 'object');
 				}else{
-					return $this->sendError('Something went wrong: ' . '', 403);
+					$response = APIImportDetails::responseSuccessFailure($rand_number_is_unique);
+					return $this->sendResponse($response,'', 'object');
+					//return $this->sendError('Something went wrong: ' . '', 403);
 				}
 								
 			}	
