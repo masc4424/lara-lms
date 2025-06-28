@@ -58,11 +58,16 @@ Route::any('/api-import/edit-student/{id}', 'ApiImportController@editStudent')->
 Route::any('/api-import/edit-routine/{id}', 'ApiImportController@editRoutine')->name('development_mode.editRoutine');
 Route::any('/api-import/edit-section/{id}', 'ApiImportController@editSection')->name('development_mode.editSection');
 Route::any('/api-import/edit-term-category/{id}', 'ApiImportController@editTermCategory')->name('development_mode.editTermCategory');
+Route::any('/api-import/edit-teacher/{id}', 'ApiImportController@editTeacher')->name('development_mode.editTeacher');
+Route::any('/api-import/edit-staff/{id}', 'ApiImportController@editStaff')->name('development_mode.editStaff');
+
 
 Route::any('/api-import/APIImportIndividualData/student','RestApi\StudentController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.student');
 Route::any('/api-import/APIImportIndividualData/routine','RestApi\RoutineController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.routine');
 Route::any('/api-import/APIImportIndividualData/section','RestApi\SectionController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.section');
 Route::any('/api-import/APIImportIndividualData/term_category','RestApi\TermCategoryController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.term_category');
+Route::any('/api-import/APIImportIndividualData/teacher','RestApi\UserController@APIImportIndividualDataTeacher')->name('bulkimportapi.APIImportIndividualData.teacher');
+Route::any('/api-import/APIImportIndividualData/staff','RestApi\UserController@APIImportIndividualDataStaff')->name('bulkimportapi.APIImportIndividualData.staff');
 /*Api Log and Configuration*/
 
 // Route::get('/api-configuration', 'ApiConfigurationController@api_configuration')->name('development_mode.api_configuration');
