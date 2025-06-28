@@ -91,5 +91,5 @@
 @endsection
 
 @section('scripts')
-<script src='{{asset(theme."assets/page/section_api.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/term_category_api.js?v=".time())}}'></script>
 @endsection
