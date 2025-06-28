@@ -332,6 +332,11 @@ Route::prefix('arivoo-app')->group(function () {
       Route::get('get/{erp_id?}', 'RestApi\ExternalLinkController@getExternalLink');
       Route::post('upsert', 'RestApi\ExternalLinkController@upsertExternalLink');
     });
+
+    Route::prefix('term_category')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\TermCategoryController@getTermCategory');
+      Route::post('upsert', 'RestApi\TermCategoryController@upsertTermCategory');
+    });
     
   });
 });

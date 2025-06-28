@@ -160,6 +160,44 @@ class ProgramModel extends Model
       return NULL;
     }
 
+    public static function updateTermCategoryByErpId($update_data,$update_by) 
+    {
+        ProgramModel::where([
+        'client_id' => $update_by['client_id'],
+        'erp_id' => $update_by['erp_id']
+        ])->update(
+        [
+        'name'                => $update_data['name'],
+        'semester_type_id'    => $update_data['semester_type_id'],
+        'updated_by'          => $update_data['updated_by']
+        ]
+        );
+    }
 
+    public static function insertTermCategoryByErpId($insert_data) 
+    {
+        ProgramModel::insert($insert_data);
+    }
     
+    public static function insertTermCategoryData($TermCategoryInsertId)
+    {
+      DB::statement("INSERT INTO adm_mst_program (
+          erp_id,
+          semester_type_id,
+          name,
+          promote_from_id,
+          client_id,
+          created_by
+      )
+      SELECT 
+          t1.erp_id,
+          t1.semester_type_id,
+          t1.name,
+          t1.promote_from_id,
+          t1.client_id,
+          t1.created_by
+      FROM adm_mst_program as t1
+      WHERE t1.program_id = " . $TermCategoryInsertId . "
+      ");
+    }
 }
