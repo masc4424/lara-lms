@@ -375,6 +375,19 @@ class ApiImportController extends Controller
       );
     }
 
+    elseif(($slug == 'program_api'))
+    {
+      $field_name = array(
+        'c1' => 'Erp Id',
+        'c2' => 'Program Name',
+        'c3' => 'Program Code',
+        'c4' => 'Department',
+        'c5' => 'Degree Type',
+        'c6' => 'Level of Study',
+        'c7' => 'Semester Duration'
+      );
+    }
+
     $this->data['field_name'] = $field_name;
 
     /*Start Fetch validation rule */
@@ -565,6 +578,18 @@ class ApiImportController extends Controller
         'c6' => 'Mobile No',
         'c7' => 'Date of Birth',
         'c8' => 'Employee ID'
+      );
+    }
+    elseif(($slug == 'program_api'))
+    {
+      $field_name = array(
+        'c1' => 'Erp Id',
+        'c2' => 'Program Name',
+        'c3' => 'Program Code',
+        'c4' => 'Department',
+        'c5' => 'Degree Type',
+        'c6' => 'Level of Study',
+        'c7' => 'Semester Duration'
       );
     }
     return $field_name;
