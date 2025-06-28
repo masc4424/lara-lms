@@ -247,56 +247,45 @@
                                       </div>
                                   </div> --}}
                                   
-                                  <div class="exam-question-section w-100">
-                                      <div class="card-header bg-white section-name">
-                                          <div class="d-flex flex-column align-items-center text-center my-3">
-                                              <h5 class="text-uppercase">
-                                                  {!! strip_tags($examination_question_group->group_name) !!}
-                                              </h5>
-                                              <small class="text-muted">
-                                                  Questions {{ $sequence_number }} to {{ $sequence_number + count($examination_question_group->examination_questions) - 1 }}
-                                                <p class="mb-0">
-                                                    <strong>Total Questions:</strong> {{ count($examination_question_group->examination_questions) }}
-                                                </p>
-                                              </small>
-                                          </div>
-                                          <div class="pull-right">
-                                              <span class="badge badge-primary">{{ count($examination_question_group->examination_questions) }} Questions</span>
-                                          </div>
-                                          <div class="clearfix"></div>
-                                      </div>
-                                      
-                                      @php $nagative_marks = $examination_question_group->ex_det_negative_marks; @endphp
-                                      @foreach($examination_question_group->examination_questions as $question_index => $question)
-                                          <div class="exam_question_container active
-                                                      @if($question->is_student_answered=='y') qtn-answered @else qtn-not-answered @endif 
-                                                      @if(!empty($question->student_remark)) qtn-marked @endif" 
-                                              data-question-id="{{$sequence_number}}" 
-                                              data-question-type="{{$question->question_type_id}}" 
-                                              data-question-group="{{$examination_question_group->examination_configuration_details_id}}" 
-                                              data-question-group-name="{!! strip_tags($examination_question_group->group_name) !!}"
-                                              data-section-number="{{ $group_key + 1 }}"
-                                              data-section-question-number="{{ $question_index + 1 }}">
-                                              
-                                              <!-- Question Info Bar -->
-                                              <div class="question-info-bar mb-2">
-                                                  <div class="row">
-                                                      <div class="col-md-6 text-right">
-                                                          @if(isset($examination_question_group->ex_det_marks))
-                                                              <span class="badge badge-success">+{{ $examination_question_group->ex_det_marks }} marks</span>
-                                                          @endif
-                                                          @if($nagative_marks > 0)
-                                                              <span class="badge badge-danger">-{{ $nagative_marks }} marks</span>
-                                                          @endif
-                                                      </div>
-                                                  </div>
-                                              </div>
-                                              
-                                              @include('front.exam_paper_question_ais', compact('question', 'sequence_number', 'nagative_marks'))
-                                          </div>
-                                          @php $sequence_number++; @endphp
-                                      @endforeach
-                                  </div>
+                                <div class="exam-question-section w-100">
+                                    <div class="card-header bg-white section-name">
+                                        <div class="d-flex flex-column align-items-center text-center my-3">
+                                            <h5 class="text-uppercase">
+                                                {!! strip_tags($examination_question_group->group_name) !!}
+                                            </h5>
+                                            <small class="text-muted">
+                                                Questions {{ $sequence_number }} to {{ $sequence_number + count($examination_question_group->examination_questions) - 1 }}
+                                              <p class="mb-0">
+                                                  <strong>Total Questions:</strong> {{ count($examination_question_group->examination_questions) }}
+                                              </p>
+                                            </small>
+                                        </div>
+                                        <div class="pull-right">
+                                            <span class="badge badge-primary">{{ count($examination_question_group->examination_questions) }} Questions</span>
+                                        </div>
+                                        <div class="clearfix"></div>
+                                    </div>
+                                    
+                                    <!-- Questions flow naturally without containers -->
+                                    <div class="p-3">
+                                        @php $nagative_marks = $examination_question_group->ex_det_negative_marks; @endphp
+                                        @foreach($examination_question_group->examination_questions as $question_index => $question)
+                                            
+                                            <div class="mb-4 @if($question->is_student_answered=='y') answered @else not-answered @endif @if(!empty($question->student_remark)) marked @endif" 
+                                                data-question-id="{{$sequence_number}}" 
+                                                data-question-type="{{$question->question_type_id}}" 
+                                                data-question-group="{{$examination_question_group->examination_configuration_details_id}}" 
+                                                data-question-group-name="{!! strip_tags($examination_question_group->group_name) !!}"
+                                                data-section-number="{{ $group_key + 1 }}"
+                                                data-section-question-number="{{ $question_index + 1 }}">
+                                                
+                                                @include('front.exam_paper_question_ais', compact('question', 'sequence_number', 'nagative_marks'))
+                                            </div>
+                                            
+                                            @php $sequence_number++; @endphp
+                                        @endforeach
+                                    </div>
+                                </div>
                               </div>
                           </div>
                       </div>
@@ -464,7 +453,7 @@
 @include('theme.scripts')
 <script src='{{asset(theme."assets/vendor/libs/ckeditor/ckeditor.js")}}'></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML"></script>
-<script src='{{asset(theme."assets/page/common/examination_subjective.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/common/examination_zoom.js?v=".time())}}'></script>
 <script src='{{asset(theme."assets/page/common/exam_calculator.js?v=".time())}}'></script>
 <script>
 	var examId = @json($exam_id);

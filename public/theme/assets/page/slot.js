@@ -1,16 +1,45 @@
 'use strict';
 loadSelect2();
+
+var dt_ajax_table = '.datatables-ajax';
+var currentDataTable = null;
+var currentConfig = null;
+
 //Datatable
 $(function () {
-  var dt_ajax_table = '.datatables-ajax';
-  if ($(dt_ajax_table).length>0) {
-    var page = $('.card-datatable').data('page'),
-        ajaxUrl = $('.card-datatable').data('ajax-url');
+  if ($(dt_ajax_table).length > 0) {
+    // Initialize the first (active) tab's DataTable
+    initializeDataTable($('.tab-pane.active .card-datatable'));
+  }
+
+  // Tab change event
+  $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+    var targetTab = $(e.target).attr('data-bs-target');
+    var targetDataTable = $(targetTab).find('.card-datatable');
+    
+    // Destroy current DataTable if exists
+    if (currentDataTable) {
+      currentDataTable.destroy();
+      currentDataTable = null;
+    }
+    
+    // Initialize new DataTable for the active tab
+    initializeDataTable(targetDataTable);
+  });
+
+  function initializeDataTable(cardElement) {
+    var page = cardElement.data('page'),
+        ajaxUrl = cardElement.data('ajax-url'),
+        filter = cardElement.data('filter');
+    
     var config = {
       lengthChange: false,
       url: ajaxUrl,
+      data: function(d) {
+        d.filter = filter; // Add filter parameter to request
+      },
       language: {
-        searchPlaceholder: "Search "+page.toLowerCase()+" here",
+        searchPlaceholder: "Search " + page.toLowerCase() + " here",
       },
       columns: [
         {data: 'name', name: 'name', width: '20%'},
@@ -31,12 +60,32 @@ $(function () {
         selector: 'td:first-child .dt-checkboxes'
       }
     };
-    loadDT(dt_ajax_table, config);
+    
+    currentConfig = config;
+    currentDataTable = loadDT(cardElement.find('.datatables-ajax'), config);
+  }
+
+  // Function to reload current DataTable
+  function reloadCurrentDataTable() {
+    if (currentDataTable && $.fn.DataTable.isDataTable(currentDataTable.table().node())) {
+      try {
+        currentDataTable.ajax.reload(null, false); // false to maintain current page
+      } catch (error) {
+        console.error('Error reloading DataTable:', error);
+        // Fallback: reinitialize the DataTable
+        var activeCardElement = $('.tab-pane.active .card-datatable');
+        if (activeCardElement.length > 0) {
+          initializeDataTable(activeCardElement);
+        }
+      }
+    }
   }
 
   // on key up from input field
   $('input.dt-input').on('keyup', function () {
-    filterColumn($(this).attr('data-column'), $(this).val());
+    if (currentDataTable) {
+      filterColumn($(this).attr('data-column'), $(this).val());
+    }
   });
 
   // Filter form control to default size
@@ -59,24 +108,24 @@ $(function () {
           if(response.error) {
             toastr.error(response.error);
           } else {
-            loadDT(dt_ajax_table, config);
+            // Show success message first
             Swal.fire({
               title: response.success,
-              text:  response.success_details,
+              text: response.success_details,
               icon: 'success',
               customClass: {
                 confirmButton: 'btn btn-primary'
               },
               buttonsStyling: false
             }).then(function() {
-              if(response.success)
-              {
-                // window.location = response.redirect_url;
-              }
+              // Reload DataTable after success message
+              reloadCurrentDataTable();
               
+              if(response.redirect_url) {
+                window.location = response.redirect_url;
+              }
             });
           }
-           
         },
         error: function(XMLHttpRequest, textStatus, errorThrown) {
           toastr.error("Something went wrong! Please try again");
@@ -87,43 +136,37 @@ $(function () {
   
   $('#validation-form').validate({
     rules: {
-      term_name: {
+      name: {
         required: true,
       },
-      semester_type_id: {
+      instruction_page_duration: {
         required: true,
       },
-      academic_group_id: {
+      ans_sheet_upload_duration: {
         required: true,
       },
-      academic_struct_id: {
+      exam_start_at: {
         required: true,
       },
-      start_date: {
-        required: true,
-      },
-      end_date: {
+      exam_end_at: {
         required: true,
       }
     },
     messages: {
-      term_name: {
-        required: "Please enter a title for the term",
+      name: {
+        required: "Please enter a title for the slot",
       },
-      semester_type_id: {
-        required: "Select atleast one semester type",
+      instruction_page_duration: {
+        required: "Please enter instruction page duration",
       },
-      academic_group_id: {
-        required: "Select atleast one group",
+      ans_sheet_upload_duration: {
+        required: "Please enter answer sheet upload duration",
       },
-      academic_struct_id: {
-        required: "Select atleast one level",
+      exam_start_at: {
+        required: "Please enter start date and time",
       },
-      start_date: {
-        required: "Choose term start date",
-      },
-      end_date: {
-        required: "Choose term end date",
+      exam_end_at: {
+        required: "Please enter end date and time",
       }
     },
     errorElement: 'span',
@@ -168,7 +211,6 @@ $(function () {
           loadModalSelect2();
           loadDateTimePicker();
         }
-
       },
       error: function(XMLHttpRequest, textStatus, errorThrown) {
         toastr.error("Something went wrong! Please try again");
@@ -202,15 +244,17 @@ $(function () {
             if(response.error) {
               toastr.error(response.error);
             } else {
-              loadDT(dt_ajax_table, config);
               Swal.fire({
                 title: response.success,
-                text:  response.success_details,
+                text: response.success_details,
                 icon: 'success',
                 customClass: {
                   confirmButton: 'btn btn-primary'
                 },
                 buttonsStyling: false
+              }).then(function() {
+                // Reload DataTable after delete success
+                reloadCurrentDataTable();
               }); 
             }
           },

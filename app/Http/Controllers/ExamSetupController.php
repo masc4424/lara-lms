@@ -926,7 +926,7 @@ class ExamSetupController extends Controller
           'is_graded_exam' => $request->input('is_graded_exam', 'n'),
           'attachment_allow_for_subjective_exam' => !empty($request->input('attachment_allow_for_subjective_exam')) ? 'y' : 'n',
           'is_live_streaming_required' => $request->input('is_live_streaming_required', 'y'),
-          'is_photo_verification_required' => $request->input('is_photo_verification_required', 'y'),
+          'is_photo_verification_required' => $request->input('is_photo_verification_required', 'n'),
           // 'question_type' => $request->input('question_type', 'at'),
           'answer_sheet' => $request->input('answer_sheet', 'onf'),
 
