@@ -20,6 +20,11 @@ use App\Models\VenueModel;
 use App\RoutineCategory;
 use App\AcademicStructModel;
 use App\SemesterTypeModel;
+use App\State;
+use App\City;
+use App\Country;
+use App\CameraModel;
+use App\RfidModel;
 
 use App\Models\APIImportDetails;
 
@@ -196,6 +201,10 @@ class ApiImportController extends Controller
               {
                 $btn.= '<a href="'.route('development_mode.editTermCategory', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
               }
+              elseif($row->slug == 'venue_api')
+              {
+                $btn.= '<a href="'.route('development_mode.editVenue', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              }
               return $btn;
           })
           ->rawColumns(['errors','action'])
@@ -228,6 +237,10 @@ class ApiImportController extends Controller
       elseif($slug=='term_category_api')
       {
         return view(theme_admin.'.api_import.log_term_category',$this->data);
+      }
+      elseif($slug=='venue_api')
+      {
+        return view(theme_admin.'.api_import.log_venue',$this->data);
       }
       else
       {
@@ -290,6 +303,31 @@ class ApiImportController extends Controller
           'c2' => 'Program Name',
           'c3' => 'Semester Type',
           'c4' => 'Promote From'
+      );
+    }
+
+    elseif(($slug == 'venue_api'))
+    {
+      $field_name = array(
+          'c1' => 'ErpId',
+          'c2' => 'Venue Name',
+          'c3' => 'Centre',
+          'c4' => 'Code',
+          'c5' => 'Code Numeric',
+          'c6' => 'Total Capacity',
+          'c7' => 'Actual Capacity',
+          'c8' => 'Contact Person',
+          'C9' => 'Contact Number',
+          'c10' => 'Email',
+          'c11' => 'Alternative Emai',
+          'c12' => 'Alternative Phone',
+          'c13' => 'Camera',
+          'c14' => 'RFID',
+          'c15' => 'Country',
+          'c16' => 'State',
+          'C17' => 'City',
+          'c18' => 'Address',
+          'c19' => 'Pincode'
       );
     }
 
@@ -433,6 +471,30 @@ class ApiImportController extends Controller
           'c2' => 'Program Name',
           'c3' => 'Semester Type',
           'c4' => 'Promote From'
+      );
+    }
+    elseif(($slug == 'venue_api'))
+    {
+      $field_name = array(
+          'c1' => 'ErpId',
+          'c2' => 'Venue Name',
+          'c3' => 'Centre',
+          'c4' => 'Code',
+          'c5' => 'Code Numeric',
+          'c6' => 'Total Capacity',
+          'c7' => 'Actual Capacity',
+          'c8' => 'Contact Person',
+          'C9' => 'Contact Number',
+          'c10' => 'Email',
+          'c11' => 'Alternative Emai',
+          'c12' => 'Alternative Phone',
+          'c13' => 'Camera',
+          'c14' => 'RFID',
+          'c15' => 'Country',
+          'c16' => 'State',
+          'C17' => 'City',
+          'c18' => 'Address',
+          'c19' => 'Pincode'
       );
     }
     return $field_name;
@@ -889,5 +951,95 @@ class ApiImportController extends Controller
     }
   }
 
+  public function editVenue(Request $request ,$id )
+  {
+    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
+    if($request->isMethod('post')) {
+      /*Validation*/
+      $data = [
+        'erpId'=>'required',
+        'venueName' => 'required',
+        'venueCode' => 'required',
+        'totalCapacity' => 'required',
+      ];
+      $validator = Validator::make($request->all(),$data, []);
+      if($validator->fails()) {
+        return back()->withErrors($validator)->withInput();
+      }
+      //DB::beginTransaction();
+      try {
+        $value = $request->all();
+        $import_details = [
+          'api_import_header_id'=> $user->api_import_header_id,
+          'c1'                  => $value['erpId'],
+          'c2'                  => $value['venueName'],
+          'c3'                  => $value['accountErpId'],
+          'c4'                  => $value['venueCode'],
+          'c5'                  => $value['venueCodeNumeric'],
+          'c6'                  => $value['totalCapacity'],
+          'c7'                  => $value['actualCapacity'],
+          'c8'                  => $value['contactPerson'],
+          'c9'                  => $value['contactNumber'],
+          'c10'                 => $value['contactEmail'],
+          'c11'                 => $value['contactAlternativeEmail'],
+          'c12'                 => $value['contactAlternativePhone'],
+          'c13'                 => $value['cameraErpId'],
+          'c14'                 => $value['rfidErpId'],
+          'c15'                 => $value['country_id'],
+          'c16'                 => $value['state_id'],
+          'c17'                 => $value['city_id'],
+          'c18'                 => $value['address'],
+          'c19'                 => $value['pincode'],
+          'updated_by'          => Auth::User()->id,
+        ];
+      
+        $import_details['updated_at'] = date('Y-m-d H:i:s');
+        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+
+        if($isUpdate)
+        {
+          DB::commit();
+          Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Venue')]));
+          Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>__('adminstaticword.Venue')]));
+          $validation_exicution = DB::select('call ApiValidation('.$id.','.'0)');
+          return redirect()->route('development_mode.viewLogdata', ['venue_api', $user->api_import_header_id]);
+        }
+        else
+        {
+          Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+          DB::rollback();
+          return back()->withInput();
+        }
+
+      }
+      catch(Exception $e) {
+      
+        DB::rollback(); 
+        return back();
+      }
+    } 
+    else 
+    {
+      $this->data['row'] = DB::table('adm_tran_api_import_details as aid')
+                              ->leftJoin('adm_tran_academic_struct as atas',function($join){
+                                $join->on('atas.erp_id','aid.c3')
+                                ->where('atas.is_active','y')
+                                ->where('atas.client_id',Auth::user()->client_id);
+                              })
+                              ->where('aid.api_import_details_id',$id)->first(['aid.*','atas.name as section_name']);
+      //dd($this->data['row']);
+      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header')->where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['school'] = AcademicStructModel::where(['academic_type_id' => 1, 'client_id' => Auth::user()->client_id, 'is_active' => 'y'])->whereNotNull('erp_id')->get();    
+      $this->data['camera_data'] = CameraModel::where('client_id',Auth::User()->client_id)->whereNotNull('erp_id')->get();
+      $this->data['rfid_data'] = RfidModel::where('client_id',Auth::User()->client_id)->whereNotNull('erp_id')->get();
+      $this->data['cities'] = City::all();
+      $this->data['states'] = State::all();
+      $this->data['countries'] = Country::all();
+      $this->data['title'] = 'Update Venue';
+      $this->data['parent_title'] = __('adminstaticword.Venue');
+      $this->data['route_list'] = route('development_mode.api_import');
+      return view(theme_admin.'.api_import.form_venue',$this->data);
+    }
+  }
   
 }

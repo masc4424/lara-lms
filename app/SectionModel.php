@@ -115,24 +115,4 @@ class SectionModel extends Model
     {
       SectionModel::insert($insert_data);
     }
-
-    public static function insertSectionData($sectionInsertId)
-    {
-      DB::statement("INSERT INTO adm_mst_section (
-          erp_id,
-          academic_struct_id,
-          name,
-          client_id,
-          created_by
-      )
-      SELECT 
-          t1.erp_id,
-          t1.academic_struct_id,
-          t1.name,
-          t1.client_id,
-          t1.created_by
-      FROM adm_mst_section as t1
-      WHERE t1.section_id = " . $sectionInsertId . "
-      ");
-    }
 }

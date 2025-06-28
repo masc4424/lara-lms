@@ -240,26 +240,47 @@ class VenueController extends BaseController
 
         if (!empty($getSuccessDataSet)) {
           foreach ($getSuccessDataSet as $val) {
-            $semesterTypeId = SemesterTypeModel::getSemesterTypeByErpId($val->c3,$lmsClientId);
-            $semesterId = ProgramModel::getSemesterIdByErpId($val->c4, $lmsClientId);
+            $centreId = AcademicStructModel::getCenterByErpId($val->c3,$lmsClientId);
+            $cameraId = CameraModel::getCameraIdByErpId($val->c13,$lmsClientId);
+            $rfidId = RfidModel::getRfidIdByErpId($val->c14,$lmsClientId);
+            $countryId = Country::getCountryIdByErpId($val->c15,$lmsClientId);
+            $stateId = State::getStateIdByErpId($val->c16,$lmsClientId);
+            $cityId = City::getCityIdByErpId($val->c17,$lmsClientId);
 
             $inputData = [
               'erp_id' => $val->c1,
               'name' => $val->c2,
-              'semester_type_id' => $semesterTypeId,
-              'promote_from_id' => $semesterId,
+              'account_struct_id' => $centreId,
+              'code' => $val->c4,
+              'code_numeric' => $val->c5,
+              'total_capacity' => $val->c6,
+              'actual_capacity' => $val->c7,
+              'contact_person' => $val->c8,
+              'phone' => $val->c9,
+              'email' => $val->c10,
+              'alternative_email' => $val->c11,
+              'altenative_phone' => $val->c12,
+              'camera_id' => $cameraId,
+              'rfid_id' => $rfidId,
+              'country' => $countryId,
+              'state_id' => $stateId,
+              'city' => $cityId,
+              'address_1' => $val->c18,
+              'pincode' => $val->c19,
               'client_id' => $lmsClientId,
               'created_by' => $lmsClientUserId,
             ];
+            \Log::info('Inserting venue data', $inputData);
 
-            $insertedId = ProgramModel::insertGetId($inputData);
+            $insertedId = VenueModel::insertGetId($inputData);
+            \Log::info('Inserted venue ID: ' . $insertedId);
           }
 
           APIImportDetails::where('rand_upload_lock', $rand_number_is_unique)
             ->where('record_status', 'y')
             ->update([
               'updated_by' => $lmsClientUserId,
-              'is_active' => 'y'
+              'is_active' => 'n'
             ]);
         }
 

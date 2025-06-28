@@ -178,26 +178,4 @@ class ProgramModel extends Model
     {
         ProgramModel::insert($insert_data);
     }
-    
-    public static function insertTermCategoryData($TermCategoryInsertId)
-    {
-      DB::statement("INSERT INTO adm_mst_program (
-          erp_id,
-          semester_type_id,
-          name,
-          promote_from_id,
-          client_id,
-          created_by
-      )
-      SELECT 
-          t1.erp_id,
-          t1.semester_type_id,
-          t1.name,
-          t1.promote_from_id,
-          t1.client_id,
-          t1.created_by
-      FROM adm_mst_program as t1
-      WHERE t1.program_id = " . $TermCategoryInsertId . "
-      ");
-    }
 }

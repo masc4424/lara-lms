@@ -51,5 +51,4 @@ class VenueModel extends Model
   {
     VenueModel::insert($insert_data);
   }
-	
 }
