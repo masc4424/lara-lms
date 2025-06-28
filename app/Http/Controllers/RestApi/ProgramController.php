@@ -70,21 +70,9 @@ class ProgramController extends BaseController
     $lmsClientId = $this->getLmsClientId($request->header('x-api-key'));
     $lmsClientUserId = $this->getLmsUserId($request->header('x-api-key'));
     try {
-      $validator = Validator::make($request->all(), [
-        '*.erpId'                 => 'required',
-        '*.programName'           => 'required',
-        '*.programCode'           => 'required',
-        '*.departmentErpId'       => 'required|exists:adm_tran_academic_struct,erp_id',
-        '*.degreeErpId'           => 'nullable|exists:adm_mst_degree_type,erp_id',
-        '*.levelOfStudyErpId'     => 'nullable|exists:adm_mst_award,erp_id',
-        '*.semesterDurationErpId' => 'nullable|exists:adm_mst_program,erp_id',
-      ]);
-      if ($validator->fails()) {
-        return $this->sendError($validator->errors(), 403);
-      }
-      DB::beginTransaction();
+      //DB::beginTransaction();
       $header_data = [
-        "module_name" =>  "program",
+        "module_name" =>  "program_api",
         "status"      =>  1,
         "created_by"  => $lmsClientUserId,
         "client_id"   => $lmsClientId
@@ -100,18 +88,19 @@ class ProgramController extends BaseController
           'c2'                  => $value['programName'],
           'c3'                  => $value['programCode'],
           'c4'                  => $value['departmentErpId'],
-          'c5'                  => $value['degreeErpId'] ?? NULL,
-          'c6'                  => $value['levelOfStudyErpId'] ?? NULL,
-          'c7'                  => $value['semesterDurationErpId'] ?? NULL,
-          'created_by'          => $lmsClientUserId,
-          'record_status'       => 'y'
+          'c5'                  => $value['degreeErpId'],
+          'c6'                  => $value['levelOfStudyErpId'],
+          'c7'                  => $value['semesterDurationErpId'],
+          'created_by'          => $lmsClientUserId
         ];
       }
       //Insert details data into adm_tran_api_import_details table
       APIImportDetails::createAPIHeaderDetails($import_details);
 
       //Validate API details data
-      //$validation_execution = DB::select('call ApiValidation(0,'.$header_id.')');
+      $validation_execution = DB::select('call ApiValidation(0,'.$header_id.')');
+
+      dd(1);
 
       //Generate Transaction ID
       $transactionId = Str::uuid()->toString();
