@@ -337,6 +337,11 @@ Route::prefix('arivoo-app')->group(function () {
       Route::get('get/{erp_id?}', 'RestApi\TermCategoryController@getTermCategory');
       Route::post('upsert', 'RestApi\TermCategoryController@upsertTermCategory');
     });
+
+    Route::prefix('venue')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\VenueController@getVenue');
+      Route::post('upsert', 'RestApi\VenueController@upsertVenue');
+    });
     
   });
 });

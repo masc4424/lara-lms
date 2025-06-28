@@ -19,4 +19,10 @@ class Country extends Model
     public function city(){
     	return $this->hasMany('App\City','country_id');
     }
+
+	public static function getCountryIdByErpId($erp_id,$client_id)
+  {
+		$record = Country::first(['id']);
+    return $record?->id;
+  }
 }
