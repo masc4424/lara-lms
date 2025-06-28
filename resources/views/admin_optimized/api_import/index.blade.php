@@ -103,10 +103,10 @@
         </tr>
 
         <tr>
-          <td><div class="ms-4">Semester</div></td>
+          <td><div class="ms-4">{{ __('adminstaticword.Semester') }}</div></td>
           <td class="text-center">
-            <a href="{{route('development_mode.view_log','semester_api')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
-            <a href="{{route('development_mode.configuration','semester_api')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+            <a href="{{route('development_mode.view_log','term_category_api')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
+            <a href="{{route('development_mode.configuration','term_category_api')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
           </td>
           <td><b>Master Setup</b></td>
         </tr>
