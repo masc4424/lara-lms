@@ -7,7 +7,7 @@ $(document).ready(function() {
             return { width: 200, height: 200 }; 
         }
         
-        const parts = dimensionString.split('x');
+        const parts = dimensionString.split(/[xX]/);
         if (parts.length === 2) {
             const width = parseInt(parts[0]) || 200;
             const height = parseInt(parts[1]) || 200;

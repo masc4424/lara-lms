@@ -195,13 +195,13 @@
       ajaxUrl = "{{route('teacher.examination.index.live.exam')}}",
       ajaxUpdateStatusUrl = "";
 </script>
-<script src='{{asset(theme."assets/page/teacher/examination_live_exam.js?v=".time())}}'></script>
-<script src='{{asset(theme."assets/page/teacher/live_teacher_proctor.js?v=".time())}}'></script>
 <script>
   var getExamMeetingDetails = "{{route('myexams.meet.invigilator.get')}}";
-      zoomPage = "{{route('teacher.myclass.showMeeting')}}",
-      clearZoomSession = "{{route('myexams.clearsession')}}",
-      createZoomMeetingUrl = "{{route('teacher.create.zoom.meeting')}}",
-      checkZoomMeetingUrl = "{{route('teacher.check.zoom.meeting')}}";
+  zoomPage = "{{route('teacher.myclass.showMeeting')}}",
+  clearZoomSession = "{{route('myexams.clearsession')}}",
+  createZoomMeetingUrl = "{{route('teacher.create.zoom.meeting')}}",
+  checkZoomMeetingUrl = "{{route('teacher.check.zoom.meeting')}}";
 </script>
+<script src='{{asset(theme."assets/page/teacher/examination_live_exam.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/teacher/live_teacher_proctor.js?v=".time())}}'></script>
 @endsection
