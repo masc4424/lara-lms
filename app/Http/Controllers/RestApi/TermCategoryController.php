@@ -185,7 +185,7 @@ class TermCategoryController extends BaseController
             ->where('record_status', 'y')
             ->update([
               'updated_by' => $lmsClientUserId,
-              'is_active' => 'y'
+              'is_active' => 'n'
             ]);
         }
 

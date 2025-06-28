@@ -194,4 +194,21 @@ class AcademicStructModel extends Model
             return null;
         }
     }
+
+    public static function getCenterByErpId($erp_id, $client_id)
+    {
+        if (!empty($erp_id)) {
+            $academicStruct = AcademicStructModel::where('academic_type_id', 1)->where('client_id', $client_id)->where('erp_id', $erp_id)->first(['academic_struct_id']);
+            if ($academicStruct) {
+                return $academicStruct->academic_struct_id;
+            }
+            return null;
+        } else {
+            $parentStruct = AcademicStructModel::where('client_id', $client_id)->whereNotNull('parent_academic_struct_id')->first(['academic_struct_id']);
+            if ($parentStruct) {
+                return $parentStruct->academic_struct_id;
+            }
+            return null;
+        }
+    }
 }
