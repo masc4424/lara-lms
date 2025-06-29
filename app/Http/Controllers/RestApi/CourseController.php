@@ -130,10 +130,8 @@ class CourseController extends BaseController
         if($value['canUseMultipleDept'] == 'y'){
           $account_id = AcademicStructModel::where(['client_id' => $lmsClientId, 'parent_academic_struct_id' => 0])->first('academic_struct_id')->academic_struct_id;
         } else {
-          $account_id = AcademicStructModel::getAccountIdByErpId($value['departmentErpId'],$lmsClientId);
+          $account_id = AcademicStructModel::getAccountIdByErpId($val->c7,$lmsClientId);
         }
-
-
         foreach($getSuccessDataSet as $val){
           $match = [
             'client_id' => $lmsClientId,
@@ -143,18 +141,20 @@ class CourseController extends BaseController
           if ($exists) {
             // Perform update
             $update_data = [
+              'title'                     => $val->c2,
               'name'                      => $val->c2,
+              'course_name'               => $val->c2,
               'course_code'               => $val->c3,
               'course_credits'            => $val->c4,
               'is_elective_course'        => $val->c5 ? 'y' : 'n',
-              'course_template_header_id' => $val->c6,
-              'course_type_id'            => CourseTypeModel::getCourseTypeByErpId($val->c7,$lmsClientId),
-              'academic_struct_id'        => $val->c8,
-              'department_id'             => AcademicStructModel::getAccountIdByErpId($val->c9,$lmsClientId),
-              'award_id'                  => AwardModel::getAwardIdByErpId($val->c10,$lmsClientId),
-              'l'                         => $val->c11,
-              't'                         => $val->c12,
-              'p'                         => $val->c13
+              'course_template_header_id' => CourseTemplateHeaderModel::getCourseTemplateByErpId($lmsClientId),
+              'course_type_id'            => CourseTypeModel::getCourseTypeByErpId($val->c6,$lmsClientId),
+              'academic_struct_id'        => $account_id,
+              'department_id'             => AcademicStructModel::getAccountIdByErpId($val->c7,$lmsClientId),
+              'award_id'                  => AwardModel::getAwardIdByErpId($val->c8,$lmsClientId),
+              'l'                         => $val->c9,
+              't'                         => $val->c10,
+              'p'                         => $val->c11
             ];
             //Update Records
             MstCourse::updateCourseByErpId($update_data,$match);
@@ -166,14 +166,14 @@ class CourseController extends BaseController
               'course_code'               => $val->c3,
               'course_credits'            => $val->c4,
               'is_elective_course'        => $val->c5 ? 'y' : 'n',
-              'course_template_header_id' => $val->c6,
-              'course_type_id'            => CourseTypeModel::getCourseTypeByErpId($val->c7,$lmsClientId),
-              'academic_struct_id'        => $val->c8,
-              'department_id'             => AcademicStructModel::getAccountIdByErpId($val->c9,$lmsClientId),
-              'award_id'                  => AwardModel::getAwardIdByErpId($val->c10,$lmsClientId),
-              'l'                         => $val->c11,
-              't'                         => $val->c12,
-              'p'                         => $val->c13,
+              'course_template_header_id' => CourseTemplateHeaderModel::getCourseTemplateByErpId($lmsClientId),
+              'course_type_id'            => CourseTypeModel::getCourseTypeByErpId($val->c6,$lmsClientId),
+              'academic_struct_id'        => $account_id,
+              'department_id'             => AcademicStructModel::getAccountIdByErpId($val->c7,$lmsClientId),
+              'award_id'                  => AwardModel::getAwardIdByErpId($val->c8,$lmsClientId),
+              'l'                         => $val->c9,
+              't'                         => $val->c10,
+              'p'                         => $val->c11,
               'client_id'                 => $lmsClientId,
               'erp_id'                    => $val->c1
             ];
