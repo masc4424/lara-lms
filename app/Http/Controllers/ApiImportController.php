@@ -441,6 +441,7 @@ class ApiImportController extends Controller
     }
 
     $this->data['field_name'] = $field_name;
+    $this->data['field_name'] = $this->ApiImportConfigurationArray($slug);
 
     /*Start Fetch validation rule */
     $select_type = DB::table('adm_mst_bulk_import_validation_rule as ambivr')
@@ -647,19 +648,14 @@ class ApiImportController extends Controller
     elseif(($slug == 'course_master_api'))
     {
       $field_name = array(
-        'c1'  => 'Erp Id',
-        'c2'  => 'Course Name',
-        'c3'  => 'Course Code',
-        'c4'  => 'Credit',
-        'c5'  => 'Elective Course',
-        'c6'  => 'Course Template',
-        'c7'  => 'Course Type',
-        'c8'  => 'Account',
-        'c9'  => 'Department',
-        'c10' => 'Level Of Study',
-        'c11' => 'L',
-        'c12' => 'T',
-        'c13' => 'P',
+        'c1' => 'Erp Id',
+        'c2' => 'Course Name',
+        'c3' => 'Course Code',
+        'c4' => 'Course Credit',
+        'c5' => 'Is Elective Course',
+        'c6' => 'Course Type',
+        'c7' => 'Department',
+        'c8' => 'Level of Study',
       );
     }
 

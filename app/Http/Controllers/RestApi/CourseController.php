@@ -77,25 +77,9 @@ class CourseController extends BaseController
     $lmsClientId = $this->getLmsClientId($request->header('x-api-key'));
     $lmsClientUserId = $this->getLmsUserId($request->header('x-api-key'));
     try {
-      $validator = Validator::make($request->all(), [
-        '*.erpId'               => 'required',
-        '*.courseName'          => 'required',
-        '*.courseCode'          => 'required',
-        //'*.courseCredit'        => 'required',
-        '*.isElectiveCourse'    => 'required|boolean',
-        //'*.courseTemplateErpId' => 'required|exists:adm_tran_course_template_header,erp_id',
-        //'*.courseTypeErpId'     => 'nullable|exists:adm_mst_course_type,erp_id',
-        //'*.accountErpId'        => 'required|exists:adm_tran_academic_struct,erp_id',
-        '*.departmentErpId'     => 'required|exists:adm_tran_academic_struct,erp_id',
-        '*.levelOfStudyErpId'   => 'nullable|exists:adm_mst_award,erp_id',
-        '*.canUseMultipleDept'    => 'required'
-      ]);
-      if ($validator->fails()) {
-        return $this->sendError($validator->errors(), 403);
-      }
       DB::beginTransaction();
       $header_data = [
-        "module_name" =>  "course",
+        "module_name" =>  "course_api",
         "status"      =>  1,
         "created_by"  => $lmsClientUserId,
         "client_id"   => $lmsClientId
@@ -106,15 +90,6 @@ class CourseController extends BaseController
       $import_details = [];
       foreach($request->all() as $value)
       {
-
-        $account_id = null;
-        if($value['canUseMultipleDept'] == 'y'){
-          $account_id = AcademicStructModel::where(['client_id' => $lmsClientId, 'parent_academic_struct_id' => 0])->first('academic_struct_id')->academic_struct_id;
-        } else {
-          $account_id = AcademicStructModel::getAccountIdByErpId($value['departmentErpId'],$lmsClientId);
-        }
-
-
         $import_details[] = [
           'api_import_header_id'=> $header_id,
           'c1'                  => $value['erpId'],
@@ -122,17 +97,14 @@ class CourseController extends BaseController
           'c3'                  => $value['courseCode'],
           'c4'                  => $value['courseCredit'],
           'c5'                  => $value['isElectiveCourse'],
-          'c6'                  => CourseTemplateHeaderModel::getCourseTemplateByErpId(NULL,$lmsClientId),
-          'c7'                  => $value['courseTypeErpId'],
-          'c8'                  => $account_id, //$value['accountErpId'],
-          'c9'                  => $value['departmentErpId'],
-          'c10'                 => $value['levelOfStudyErpId'],
-          'c11'                 => $value['L'],
-          'c12'                 => $value['T'],
-          'c13'                 => $value['P'],
-          'c14'                 => $value['canUseMultipleDept'],
+          'c6'                  => $value['courseTypeErpId'],
+          'c7'                  => $value['departmentErpId'],
+          'c8'                  => $value['levelOfStudyErpId'],
+          'c9'                  => $value['L'],
+          'c10'                 => $value['T'],
+          'c11'                 => $value['P'],
+          'c12'                 => $value['canUseMultipleDept'] ?  $value['canUseMultipleDept'] : 'n',
           'created_by'          => $lmsClientUserId,
-          'record_status'       => 'y'
         ];
       }
       //Insert details data into adm_tran_api_import_details table
@@ -152,6 +124,14 @@ class CourseController extends BaseController
       DB::commit();
       if(isset($getSuccessDataSet) && !empty($getSuccessDataSet)){
         $insertData = [];
+
+
+        $account_id = null;
+        if($value['canUseMultipleDept'] == 'y'){
+          $account_id = AcademicStructModel::where(['client_id' => $lmsClientId, 'parent_academic_struct_id' => 0])->first('academic_struct_id')->academic_struct_id;
+        } else {
+          $account_id = AcademicStructModel::getAccountIdByErpId($val->c7,$lmsClientId);
+        }
         foreach($getSuccessDataSet as $val){
           $match = [
             'client_id' => $lmsClientId,
@@ -161,18 +141,20 @@ class CourseController extends BaseController
           if ($exists) {
             // Perform update
             $update_data = [
+              'title'                     => $val->c2,
               'name'                      => $val->c2,
+              'course_name'               => $val->c2,
               'course_code'               => $val->c3,
               'course_credits'            => $val->c4,
               'is_elective_course'        => $val->c5 ? 'y' : 'n',
-              'course_template_header_id' => $val->c6,
-              'course_type_id'            => CourseTypeModel::getCourseTypeByErpId($val->c7,$lmsClientId),
-              'academic_struct_id'        => $val->c8,
-              'department_id'             => AcademicStructModel::getAccountIdByErpId($val->c9,$lmsClientId),
-              'award_id'                  => AwardModel::getAwardIdByErpId($val->c10,$lmsClientId),
-              'l'                         => $val->c11,
-              't'                         => $val->c12,
-              'p'                         => $val->c13
+              'course_template_header_id' => CourseTemplateHeaderModel::getCourseTemplateByErpId($lmsClientId),
+              'course_type_id'            => CourseTypeModel::getCourseTypeByErpId($val->c6,$lmsClientId),
+              'academic_struct_id'        => $account_id,
+              'department_id'             => AcademicStructModel::getAccountIdByErpId($val->c7,$lmsClientId),
+              'award_id'                  => AwardModel::getAwardIdByErpId($val->c8,$lmsClientId),
+              'l'                         => $val->c9,
+              't'                         => $val->c10,
+              'p'                         => $val->c11
             ];
             //Update Records
             MstCourse::updateCourseByErpId($update_data,$match);
@@ -184,14 +166,14 @@ class CourseController extends BaseController
               'course_code'               => $val->c3,
               'course_credits'            => $val->c4,
               'is_elective_course'        => $val->c5 ? 'y' : 'n',
-              'course_template_header_id' => $val->c6,
-              'course_type_id'            => CourseTypeModel::getCourseTypeByErpId($val->c7,$lmsClientId),
-              'academic_struct_id'        => $val->c8,
-              'department_id'             => AcademicStructModel::getAccountIdByErpId($val->c9,$lmsClientId),
-              'award_id'                  => AwardModel::getAwardIdByErpId($val->c10,$lmsClientId),
-              'l'                         => $val->c11,
-              't'                         => $val->c12,
-              'p'                         => $val->c13,
+              'course_template_header_id' => CourseTemplateHeaderModel::getCourseTemplateByErpId($lmsClientId),
+              'course_type_id'            => CourseTypeModel::getCourseTypeByErpId($val->c6,$lmsClientId),
+              'academic_struct_id'        => $account_id,
+              'department_id'             => AcademicStructModel::getAccountIdByErpId($val->c7,$lmsClientId),
+              'award_id'                  => AwardModel::getAwardIdByErpId($val->c8,$lmsClientId),
+              'l'                         => $val->c9,
+              't'                         => $val->c10,
+              'p'                         => $val->c11,
               'client_id'                 => $lmsClientId,
               'erp_id'                    => $val->c1
             ];
