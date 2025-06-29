@@ -166,6 +166,15 @@
         </tr>
 
         <tr>
+          <td><div class="ms-4">Program Course Semester Mapping</div></td>
+          <td class="text-center">
+            <a href="{{route('development_mode.view_log','course_program_semester_api')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
+            <a href="{{route('development_mode.configuration','course_program_semester_api')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+          </td>
+          <td><b>Course</b></td>
+        </tr>
+
+        <tr>
           <td><div class="ms-4">Course Teacher Mapping</div></td>
           <td class="text-center">
             <a href="{{route('development_mode.view_log','course_teacher_mapping_api')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
