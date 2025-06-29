@@ -1,7 +1,7 @@
 @extends(view_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="{{route('development_mode.view_log', ['type' => 'student_api'])}}">Show Logs</a>
+  <a href="{{route('development_mode.view_log', ['type' => 'program_api'])}}">Show Logs</a>
 </li>
 @endsection
 @section('title',"$title")
@@ -34,10 +34,10 @@
   </div>
 </div>
 
-<form action="{{route('bulkimportapi.APIImportIndividualData.routine')}}" method="post">
+<form action="{{route('bulkimportapi.APIImportIndividualData.program')}}" method="post">
   {{ csrf_field() }}
   <input type="hidden" name="api_import_header_id" value="{{ $api_import_header_id }}">
-  <input type="hidden" name="slug" value="routine">
+  <input type="hidden" name="slug" value="program">
   <div class="card">
     <div class="row">
       <div class="col-12">

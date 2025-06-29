@@ -155,7 +155,9 @@ class ProgramModel extends Model
     public static function getSemesterIdByErpId($erp_id,$client_id)
     {
       if(!empty($erp_id)) {
-        return ProgramModel::where('client_id',$client_id)->where('erp_id',$erp_id)->first('program_id')->program_id;
+        if(ProgramModel::where('client_id',$client_id)->where('erp_id',$erp_id)->exists()) {
+          return ProgramModel::where('client_id',$client_id)->where('erp_id',$erp_id)->first('program_id')->program_id;
+        }
       }
       return NULL;
     }
