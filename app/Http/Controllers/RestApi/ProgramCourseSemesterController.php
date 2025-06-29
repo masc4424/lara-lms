@@ -87,12 +87,18 @@ class ProgramCourseSemesterController extends BaseController
 
 						if(isset($getUniversityProgram->university_program_id) && isset($mstCourse->mst_courses_id)){
 							$UniversityprogramCourse = UniversityProgramCourseModel::where(['mst_courses_id' => $mstCourse->mst_courses_id, 'university_program_id' => $getUniversityProgram->university_program_id, 'client_id' => $lms_client_id])->first();
-							$UniversityprogramCourse_id = $UniversityprogramCourse->university_program_course_id;
+
+							$UniversityprogramCourse_id = isset($UniversityprogramCourse->university_program_course_id) ?$UniversityprogramCourse->university_program_course_id : null;
 						} else {
 							$UniversityprogramCourse_id = null;
 						}
 
-						$isExist = UniversityProgramCourseSemesterModel::where('identification_number', $UniversityprogramCourse_id)->first();
+						if($UniversityprogramCourse_id == null){
+							$response = APIImportDetails::responseSuccessFailure($rand_number_is_unique);
+							return $this->sendResponse($response,'', 'object');
+						}
+
+						$isExist = UniversityProgramCourseSemesterModel::where('university_program_course_id', $UniversityprogramCourse_id)->first();
 						if($isExist){
 							$upcs_id = $isExist->university_program_course_semester_id;
 						} else {
@@ -101,11 +107,11 @@ class ProgramCourseSemesterController extends BaseController
 
 						$insertData['university_program_course_semester_id'] = $upcs_id; 
 						$insertData['university_program_course_id'] = $UniversityprogramCourse_id;
-						$insertData['program_id '] = isset($semester) && !empty($semester) ? $semester->program_id  : null;
+						$insertData['program_id'] = isset($semester) && !empty($semester) ? $semester->program_id  : null;
 						$insertData['client_id'] = $lms_client_id;
 						$insertData['created_by'] = $lms_client_id; 
 
-						
+						//dd($insertData);						
 						$all_data_set['insertData'] = $insertData;
 
 						//dd($isExist);
@@ -158,7 +164,7 @@ class ProgramCourseSemesterController extends BaseController
 					DB::Commit();
 					return true;
 				} else {
-					DB::rollback();
+					//DB::rollback();
 					return false;
 				}
 
@@ -171,30 +177,33 @@ class ProgramCourseSemesterController extends BaseController
 	}
 
 	function createValidData($data_set){
-		if(!empty($data_set)){
-			//dd($data_set);
-			if(isset($data_set['insertData']) && !empty($data_set['insertData'])){
-				
-				DB::beginTransaction();
 
-				$insertData = $data_set['insertData'];
-				$client_id = $insertData['client_id'];
-				$result = UniversityProgramCourseSemesterModel::create($insertData);			
-				$result->save();				
-				$insertId = $result->id;
+		try {
+			if(!empty($data_set)){
+				//dd($data_set);
+				if(isset($data_set['insertData']) && !empty($data_set['insertData'])){
+					
+					DB::beginTransaction();
 
-				if($insertId){
+					$insertData = $data_set['insertData'];
+					$client_id = $insertData['client_id'];
+
+					//dd($insertData);
+					$result = UniversityProgramCourseSemesterModel::create($insertData);			
+					$result->save();				
+					$insertId = $result->id;
 					DB::Commit();
+
 					return true;
 				} else {
-					DB::rollback();
 					return false;
-				}								
+				}
 			} else {
 				return false;
 			}
-		} else {
-			return false;
+		} catch(Exception $e) {
+			//dd($e);
+			return $this->sendError('Something went wrong: ' . $e->getMessage(), 403);
 		}
 	}
 
@@ -242,12 +251,18 @@ class ProgramCourseSemesterController extends BaseController
 							$UniversityprogramCourse_id = null;
 						}
 
-						$isExist = UniversityProgramCourseSemesterModel::where('identification_number', $UniversityprogramCourse_id)->first();
+						if($UniversityprogramCourse_id == null){
+							return back();
+						}
+
+						$isExist = UniversityProgramCourseSemesterModel::where('university_program_course_id', $UniversityprogramCourse_id)->first();
 						if($isExist){
 							$upcs_id = $isExist->university_program_course_semester_id;
 						} else {
 							$upcs_id = null;
 						}
+
+
 
 						$insertData['university_program_course_semester_id'] = $upcs_id; 
 						$insertData['university_program_course_id'] = $UniversityprogramCourse_id;
