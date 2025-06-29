@@ -25,6 +25,10 @@ use App\City;
 use App\Country;
 use App\CameraModel;
 use App\RfidModel;
+use App\AwardModel;
+use App\DegreeTypeModel;
+use App\CourseTypeModel;
+use App\CourseTemplateHeaderModel;
 
 use App\Models\APIImportDetails;
 
@@ -213,6 +217,14 @@ class ApiImportController extends Controller
               {
                 $btn.= '<a href="'.route('development_mode.editStaff', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
               }
+              elseif($row->slug == 'program_api')
+              {
+                $btn.= '<a href="'.route('development_mode.editProgram', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              }
+              elseif($row->slug == 'course_master_api')
+              {
+                $btn.= '<a href="'.route('development_mode.editCourseMaster', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              }
               return $btn;
           })
           ->rawColumns(['errors','action'])
@@ -258,6 +270,10 @@ class ApiImportController extends Controller
       {
         return view(theme_admin.'.api_import.log_staff',$this->data);
       }
+      elseif($slug=='course_master_api')
+      {
+        return view(theme_admin.'.api_import.log_course_master',$this->data);
+      }
       else
       {
         return view(theme_admin.'.api_import.log_users',$this->data);
@@ -267,127 +283,6 @@ class ApiImportController extends Controller
 
   public function configuration(Request $request, $slug)
   {
-    // if(($slug == 'student_api'))
-    // {
-    //   $field_name = array(
-    //     'c1' => 'First Name',
-    //     'c2' => 'Middle Name',
-    //     'c3' => 'Last Name',
-    //     'c10' => 'Gender',
-    //     'c4' => 'Email',
-    //     'c6' => 'Mobile No',
-    //     'c7' => 'Date of Birth',
-    //     'c8' => 'Identification Number',
-    //     'c18' => 'Term',
-    //     'c19' => 'Program',
-    //     'c20' => 'Semester'
-    //   );
-    // }
-    
-    // elseif(($slug == 'routine_api'))
-    // {
-    //   $field_name = array(
-    //       'c1' => 'Term',
-    //       'c2' => 'Course',
-    //       'c3' => 'Teacher',
-    //       'c4' => 'Start Date',
-    //       'c5' => 'End Date',
-    //       'c6' => 'Start Time',          
-    //       'c7' => 'Duration',
-    //       'c8' => 'Routine Category',
-    //       'c9' => 'Semester',
-    //       'c10' => 'Routine Mode',
-    //       'c11' => 'Routine Platform',
-    //       'c12' => 'Routine Custom Join Link',
-    //       'c13' => 'Venue'
-    //   );
-    // }
-
-    // elseif(($slug == 'section_api'))
-    // {
-    //   $field_name = array(
-    //       'c1' => 'ErpId',
-    //       'c2' => 'Section Name',
-    //       'c3' => 'Account'
-    //   );
-    // }
-     
-    // elseif(($slug == 'term_category_api'))
-    // {
-    //   $field_name = array(
-    //       'c1' => 'ErpId',
-    //       'c2' => 'Program Name',
-    //       'c3' => 'Semester Type',
-    //       'c4' => 'Promote From'
-    //   );
-    // }
-
-    // elseif(($slug == 'venue_api'))
-    // {
-    //   $field_name = array(
-    //       'c1' => 'ErpId',
-    //       'c2' => 'Venue Name',
-    //       'c3' => 'Centre',
-    //       'c4' => 'Code',
-    //       'c5' => 'Code Numeric',
-    //       'c6' => 'Total Capacity',
-    //       'c7' => 'Actual Capacity',
-    //       'c8' => 'Contact Person',
-    //       'C9' => 'Contact Number',
-    //       'c10' => 'Email',
-    //       'c11' => 'Alternative Emai',
-    //       'c12' => 'Alternative Phone',
-    //       'c13' => 'Camera',
-    //       'c14' => 'RFID',
-    //       'c15' => 'Country',
-    //       'c16' => 'State',
-    //       'C17' => 'City',
-    //       'c18' => 'Address',
-    //       'c19' => 'Pincode'
-    //     );
-    // }
-
-    // elseif(($slug == 'teacher_api'))
-    // {
-    //   $field_name = array(
-    //     'c1' => 'First Name',
-    //     'c2' => 'Middle Name',
-    //     'c3' => 'Last Name',
-    //     'c10' => 'Gender',
-    //     'c4' => 'Email',
-    //     'c6' => 'Mobile No',
-    //     'c7' => 'Date of Birth',
-    //     'c8' => 'Employee ID'
-    //   );
-    // }
-
-    // elseif(($slug == 'staff_api'))
-    // {
-    //   $field_name = array(
-    //     'c1' => 'First Name',
-    //     'c2' => 'Middle Name',
-    //     'c3' => 'Last Name',
-    //     'c10' => 'Gender',
-    //     'c4' => 'Email',
-    //     'c6' => 'Mobile No',
-    //     'c7' => 'Date of Birth',
-    //     'c8' => 'Employee ID'
-    //   );
-    // }
-
-    // elseif(($slug == 'program_api'))
-    // {
-    //   $field_name = array(
-    //     'c1' => 'Erp Id',
-    //     'c2' => 'Program Name',
-    //     'c3' => 'Program Code',
-    //     'c4' => 'Department',
-    //     'c5' => 'Degree Type',
-    //     'c6' => 'Level of Study',
-    //     'c7' => 'Semester Duration'
-    //   );
-    // }
-
     $this->data['field_name'] = $this->ApiImportConfigurationArray($slug);
 
     /*Start Fetch validation rule */
@@ -543,7 +438,7 @@ class ApiImportController extends Controller
           'c8' => 'Contact Person',
           'C9' => 'Contact Number',
           'c10' => 'Email',
-          'c11' => 'Alternative Emai',
+          'c11' => 'Alternative Email',
           'c12' => 'Alternative Phone',
           'c13' => 'Camera',
           'c14' => 'RFID',
@@ -589,7 +484,7 @@ class ApiImportController extends Controller
         'c4' => 'Department',
         'c5' => 'Degree Type',
         'c6' => 'Level of Study',
-        'c7' => 'Semester Duration'
+        'c7' => 'Duration'
       );
     }
     elseif(($slug == 'course_master_api'))
@@ -1326,6 +1221,157 @@ class ApiImportController extends Controller
       // dd($this->data['program'], $this->data['term'], $this->data['semesters'], $this->data['sections']);
       return view(theme_admin.'.api_import.form_staff',$this->data);
       //return view('admin.user.edit',$this->data);
+    }
+  }
+
+  public function editProgram(Request $request ,$id )
+  {
+    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
+    if($request->isMethod('post')) {
+      /*Validation*/
+      $data = [
+        'erpId'=>'required',
+        'programName' => 'required',
+      ];
+      $validator = Validator::make($request->all(),$data, []);
+      if($validator->fails()) {
+        return back()->withErrors($validator)->withInput();
+      }
+      //DB::beginTransaction();
+      try {
+        $value = $request->all();
+        $import_details = [
+          'api_import_header_id'=> $user->api_import_header_id,
+          'c1'                  => $value['erpId'],
+          'c2'                  => $value['programName'],
+          'c3'                  => $value['programCode'],
+          'c4'                  => $value['departmentErpId'],
+          'c5'                  => $value['degreeErpId'],
+          'c6'                  => $value['levelOfStudyErpId'],
+          'c7'                  => $value['semesterDurationErpId'],
+          'updated_by'          => Auth::User()->id,
+        ];
+      
+        $import_details['updated_at'] = date('Y-m-d H:i:s');
+        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+
+        if($isUpdate)
+        {
+          DB::commit();
+          Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Program')]));
+          Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>__('adminstaticword.Program')]));
+          $validation_exicution = DB::select('call ApiValidation('.$id.','.'0)');
+          return redirect()->route('development_mode.viewLogdata', ['program_api', $user->api_import_header_id]);
+        }
+        else
+        {
+          Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+          DB::rollback();
+          return back()->withInput();
+        }
+
+      }
+      catch(Exception $e) {
+        // dd($e);
+        DB::rollback(); 
+        return back();
+      }
+    } 
+    else 
+    {
+      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')
+        ->select('*')
+        ->where('atbid.api_import_details_id',$id)
+        ->first();
+      //dd($this->data['row']);
+      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header')->where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['department'] = AcademicStructModel::where('academic_type_id', 2)->where('client_id', Auth::user()->client_id)->whereNotNull('erp_id')->get();
+      $this->data['degreeType'] = DegreeTypeModel::where('client_id',Auth::User()->client_id)->whereNotNull('erp_id')->get();
+      $this->data['award'] = AwardModel::where('client_id',Auth::User()->client_id)->whereNotNull('erp_id')->get();
+      $this->data['duration'] = ProgramModel::where('client_id',Auth::User()->client_id)->whereNotNull('erp_id')->get();
+      $this->data['title'] = 'Update Program';
+      $this->data['parent_title'] = __('adminstaticword.Program');
+      $this->data['route_list'] = route('development_mode.api_import');
+      return view(theme_admin.'.api_import.form_program',$this->data);
+    }
+  }
+
+  public function editCourseMaster(Request $request ,$id )
+  {
+    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
+    if($request->isMethod('post')) {
+      /*Validation*/
+      $data = [
+        'erpId'=>'required',
+        'courseName' => 'required',
+      ];
+      $validator = Validator::make($request->all(),$data, []);
+      if($validator->fails()) {
+        return back()->withErrors($validator)->withInput();
+      }
+      //DB::beginTransaction();
+      try {
+        $value = $request->all();
+        $import_details = [
+          'api_import_header_id'=> $user->api_import_header_id,
+          'c1'                  => $value['erpId'],
+          'c2'                  => $value['courseName'],
+          'c3'                  => $value['courseCode'],
+          'c4'                  => $value['courseCredit'],
+          'c5'                  => $value['isElectiveCourse'],
+          'c6'                  => $value['courseTemplateErpId'],
+          'c7'                  => $value['courseTypeErpId'],
+          'c8'                  => $value['accountErpId'],
+          'c9'                  => $value['departmentErpId'],
+          'c10'                 => $value['levelOfStudyErpId'],
+          'c11'                 => $value['L'],
+          'c12'                 => $value['T'],
+          'c13'                 => $value['P'],
+          'updated_by'          => Auth::User()->id,
+        ];
+      
+        $import_details['updated_at'] = date('Y-m-d H:i:s');
+        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+
+        if($isUpdate)
+        {
+          DB::commit();
+          Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.course_master')]));
+          Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>__('adminstaticword.course_master')]));
+          $validation_exicution = DB::select('call ApiValidation('.$id.','.'0)');
+          return redirect()->route('development_mode.viewLogdata', ['course_master_api', $user->api_import_header_id]);
+        }
+        else
+        {
+          Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+          DB::rollback();
+          return back()->withInput();
+        }
+
+      }
+      catch(Exception $e) {
+        // dd($e);
+        DB::rollback(); 
+        return back();
+      }
+    } 
+    else 
+    {
+      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')
+        ->select('*')
+        ->where('atbid.api_import_details_id',$id)
+        ->first();
+      //dd($this->data['row']);
+      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header')->where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['accounts'] = AcademicStructModel::where('client_id', Auth::user()->client_id)->whereNotNull('erp_id')->get();
+      $this->data['department'] = AcademicStructModel::where('academic_type_id', 2)->where('client_id', Auth::user()->client_id)->whereNotNull('erp_id')->get();
+      $this->data['award'] = AwardModel::where('client_id',Auth::User()->client_id)->whereNotNull('erp_id')->get();
+      $this->data['courseType'] = CourseTypeModel::where('client_id',Auth::User()->client_id)->whereNotNull('erp_id')->get();
+      $this->data['courseTemplate'] = CourseTemplateHeaderModel::where('client_id',Auth::User()->client_id)->whereNotNull('erp_id')->get();
+      $this->data['title'] = 'Update Course Master';
+      $this->data['parent_title'] = __('adminstaticword.course_master');
+      $this->data['route_list'] = route('development_mode.api_import');
+      return view(theme_admin.'.api_import.form_course_master',$this->data);
     }
   }
 
