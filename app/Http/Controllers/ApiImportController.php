@@ -225,6 +225,10 @@ class ApiImportController extends Controller
               {
                 $btn.= '<a href="'.route('development_mode.editCourseMaster', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
               }
+              elseif($row->slug == 'course_program_semester_api')
+              {
+                $btn.= '<a href="'.route('development_mode.editUpcs', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              }
               return $btn;
           })
           ->rawColumns(['errors','action'])
@@ -273,6 +277,10 @@ class ApiImportController extends Controller
       elseif($slug=='course_master_api')
       {
         return view(theme_admin.'.api_import.log_course_master',$this->data);
+      }
+      elseif($slug=='course_program_semester_api')
+      {
+        return view(theme_admin.'.api_import.log_program_course_sem',$this->data);
       }
       else
       {
@@ -420,6 +428,15 @@ class ApiImportController extends Controller
         'c11' => 'L',
         'c12' => 'T',
         'c13' => 'P',
+      );
+    }
+
+    elseif(($slug == 'course_program_semester_api'))
+    {
+      $field_name = array(
+        'c1'  => 'University Program',
+        'c2'  => 'Course',
+        'c3'  => 'Semester',
       );
     }
 
@@ -645,6 +662,16 @@ class ApiImportController extends Controller
         'c13' => 'P',
       );
     }
+
+    elseif(($slug == 'course_program_semester_api'))
+    {
+      $field_name = array(
+        'c1'  => 'University Program',
+        'c2'  => 'Course',
+        'c3'  => 'Semester',
+      );
+    }
+
     return $field_name;
   }
 
@@ -1517,6 +1544,91 @@ class ApiImportController extends Controller
       $this->data['parent_title'] = __('adminstaticword.course_master');
       $this->data['route_list'] = route('development_mode.api_import');
       return view(theme_admin.'.api_import.form_course_master',$this->data);
+    }
+  }
+
+  public function editUpcs(Request $request ,$id )
+  {
+    if($request->isMethod('post')) {
+      // dd($request->all());
+      $user = APIImportDetails::where('api_import_details_id', $id)->first();
+      DB::beginTransaction();
+      try {
+        $input = $request->all();
+        $insertData['c1'] = $request->c1;
+        $insertData['c2'] = "ERP-1354";//$request->c2;
+        $insertData['c3'] = $request->c3;
+
+     
+        $insertData['updated_at'] = date('Y-m-d H:i:s');
+
+        //dd($insertData);
+
+        $isUpdate = $user->where('api_import_details_id',$id)->update($insertData);
+
+        if($isUpdate)
+        {
+          DB::commit();          
+          Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Student')]));
+          Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=> "Univesity program course student"]));
+          $validation_exicution = DB::select('call ApiValidation('.$id.','.'0)'); // SP is not working 
+
+          $import_header_data = DB::table('adm_tran_api_import_header as header')->select('*')->where('header.api_import_header_id',$user->api_import_header_id)->first();
+          $slug = $import_header_data->module_name;
+
+          return redirect()->route('development_mode.viewLogdata', ['course_program_semester_api', $user->api_import_header_id]);
+        }
+        else
+        {
+          Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+          DB::rollback();
+          return back()->withInput();
+        }
+
+      }
+      catch(Exception $e) {
+      
+        DB::rollback(); 
+        return back();
+      }
+    } 
+    else 
+    {
+      $client_id = Auth::User()->client_id;
+
+      /*Select Program*/
+      $this->data['program'] = DB::table('adm_mst_university_program as t1')
+        ->select('t1.erp_id', 't1.name')
+        ->where('t1.client_id',$client_id)
+       // ->where('t1.program_id',$program_id)
+        ->get();
+
+
+      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')
+      ->select('*')
+      ->where('atbid.api_import_details_id',$id)
+      ->first();
+      
+     //dd($this->data['term']);
+
+      $this->data['semesters'] = ProgramModel::getClientProgram();
+      $this->data['sections'] = SectionModel::getClientSection();
+
+
+      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header as header')
+        ->select('*')
+        ->where('header.api_import_header_id',$this->data['row']->api_import_header_id)
+        ->first();
+
+      $this->data['title'] = $this->data['row']->c1;
+      $this->data['parent_title'] = __('adminstaticword.Student');
+      $this->data['route_list'] = route('development_mode.viewLogdata', ['type' => 'student_api', 'id' => $this->data['row']->api_import_header_id]);      
+      $this->data['is_student'] = false;
+      //$this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
+      $this->data['required_role'] = false;
+      // dd($this->data['program'], $this->data['term'], $this->data['semesters'], $this->data['sections']);
+      return view(theme_admin.'.api_import.form_upcs',$this->data);
+      //return view('admin.user.edit',$this->data);
     }
   }
 
