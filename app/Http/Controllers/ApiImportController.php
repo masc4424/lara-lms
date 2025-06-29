@@ -267,128 +267,128 @@ class ApiImportController extends Controller
 
   public function configuration(Request $request, $slug)
   {
-    if(($slug == 'student_api'))
-    {
-      $field_name = array(
-        'c1' => 'First Name',
-        'c2' => 'Middle Name',
-        'c3' => 'Last Name',
-        'c10' => 'Gender',
-        'c4' => 'Email',
-        'c6' => 'Mobile No',
-        'c7' => 'Date of Birth',
-        'c8' => 'Identification Number',
-        'c18' => 'Term',
-        'c19' => 'Program',
-        'c20' => 'Semester'
-      );
-    }
+    // if(($slug == 'student_api'))
+    // {
+    //   $field_name = array(
+    //     'c1' => 'First Name',
+    //     'c2' => 'Middle Name',
+    //     'c3' => 'Last Name',
+    //     'c10' => 'Gender',
+    //     'c4' => 'Email',
+    //     'c6' => 'Mobile No',
+    //     'c7' => 'Date of Birth',
+    //     'c8' => 'Identification Number',
+    //     'c18' => 'Term',
+    //     'c19' => 'Program',
+    //     'c20' => 'Semester'
+    //   );
+    // }
     
-    elseif(($slug == 'routine_api'))
-    {
-      $field_name = array(
-          'c1' => 'Term',
-          'c2' => 'Course',
-          'c3' => 'Teacher',
-          'c4' => 'Start Date',
-          'c5' => 'End Date',
-          'c6' => 'Start Time',          
-          'c7' => 'Duration',
-          'c8' => 'Routine Category',
-          'c9' => 'Semester',
-          'c10' => 'Routine Mode',
-          'c11' => 'Routine Platform',
-          'c12' => 'Routine Custom Join Link',
-          'c13' => 'Venue'
-      );
-    }
+    // elseif(($slug == 'routine_api'))
+    // {
+    //   $field_name = array(
+    //       'c1' => 'Term',
+    //       'c2' => 'Course',
+    //       'c3' => 'Teacher',
+    //       'c4' => 'Start Date',
+    //       'c5' => 'End Date',
+    //       'c6' => 'Start Time',          
+    //       'c7' => 'Duration',
+    //       'c8' => 'Routine Category',
+    //       'c9' => 'Semester',
+    //       'c10' => 'Routine Mode',
+    //       'c11' => 'Routine Platform',
+    //       'c12' => 'Routine Custom Join Link',
+    //       'c13' => 'Venue'
+    //   );
+    // }
 
-    elseif(($slug == 'section_api'))
-    {
-      $field_name = array(
-          'c1' => 'ErpId',
-          'c2' => 'Section Name',
-          'c3' => 'Account'
-      );
-    }
+    // elseif(($slug == 'section_api'))
+    // {
+    //   $field_name = array(
+    //       'c1' => 'ErpId',
+    //       'c2' => 'Section Name',
+    //       'c3' => 'Account'
+    //   );
+    // }
      
-    elseif(($slug == 'term_category_api'))
-    {
-      $field_name = array(
-          'c1' => 'ErpId',
-          'c2' => 'Program Name',
-          'c3' => 'Semester Type',
-          'c4' => 'Promote From'
-      );
-    }
+    // elseif(($slug == 'term_category_api'))
+    // {
+    //   $field_name = array(
+    //       'c1' => 'ErpId',
+    //       'c2' => 'Program Name',
+    //       'c3' => 'Semester Type',
+    //       'c4' => 'Promote From'
+    //   );
+    // }
 
-    elseif(($slug == 'venue_api'))
-    {
-      $field_name = array(
-          'c1' => 'ErpId',
-          'c2' => 'Venue Name',
-          'c3' => 'Centre',
-          'c4' => 'Code',
-          'c5' => 'Code Numeric',
-          'c6' => 'Total Capacity',
-          'c7' => 'Actual Capacity',
-          'c8' => 'Contact Person',
-          'C9' => 'Contact Number',
-          'c10' => 'Email',
-          'c11' => 'Alternative Emai',
-          'c12' => 'Alternative Phone',
-          'c13' => 'Camera',
-          'c14' => 'RFID',
-          'c15' => 'Country',
-          'c16' => 'State',
-          'C17' => 'City',
-          'c18' => 'Address',
-          'c19' => 'Pincode'
-        );
-    }
+    // elseif(($slug == 'venue_api'))
+    // {
+    //   $field_name = array(
+    //       'c1' => 'ErpId',
+    //       'c2' => 'Venue Name',
+    //       'c3' => 'Centre',
+    //       'c4' => 'Code',
+    //       'c5' => 'Code Numeric',
+    //       'c6' => 'Total Capacity',
+    //       'c7' => 'Actual Capacity',
+    //       'c8' => 'Contact Person',
+    //       'C9' => 'Contact Number',
+    //       'c10' => 'Email',
+    //       'c11' => 'Alternative Emai',
+    //       'c12' => 'Alternative Phone',
+    //       'c13' => 'Camera',
+    //       'c14' => 'RFID',
+    //       'c15' => 'Country',
+    //       'c16' => 'State',
+    //       'C17' => 'City',
+    //       'c18' => 'Address',
+    //       'c19' => 'Pincode'
+    //     );
+    // }
 
-    elseif(($slug == 'teacher_api'))
-    {
-      $field_name = array(
-        'c1' => 'First Name',
-        'c2' => 'Middle Name',
-        'c3' => 'Last Name',
-        'c10' => 'Gender',
-        'c4' => 'Email',
-        'c6' => 'Mobile No',
-        'c7' => 'Date of Birth',
-        'c8' => 'Employee ID'
-      );
-    }
+    // elseif(($slug == 'teacher_api'))
+    // {
+    //   $field_name = array(
+    //     'c1' => 'First Name',
+    //     'c2' => 'Middle Name',
+    //     'c3' => 'Last Name',
+    //     'c10' => 'Gender',
+    //     'c4' => 'Email',
+    //     'c6' => 'Mobile No',
+    //     'c7' => 'Date of Birth',
+    //     'c8' => 'Employee ID'
+    //   );
+    // }
 
-    elseif(($slug == 'staff_api'))
-    {
-      $field_name = array(
-        'c1' => 'First Name',
-        'c2' => 'Middle Name',
-        'c3' => 'Last Name',
-        'c10' => 'Gender',
-        'c4' => 'Email',
-        'c6' => 'Mobile No',
-        'c7' => 'Date of Birth',
-        'c8' => 'Employee ID'
-      );
-    }
+    // elseif(($slug == 'staff_api'))
+    // {
+    //   $field_name = array(
+    //     'c1' => 'First Name',
+    //     'c2' => 'Middle Name',
+    //     'c3' => 'Last Name',
+    //     'c10' => 'Gender',
+    //     'c4' => 'Email',
+    //     'c6' => 'Mobile No',
+    //     'c7' => 'Date of Birth',
+    //     'c8' => 'Employee ID'
+    //   );
+    // }
 
-    elseif(($slug == 'program_api'))
-    {
-      $field_name = array(
-        'c1' => 'Erp Id',
-        'c2' => 'Program Name',
-        'c3' => 'Program Code',
-        'c4' => 'Department',
-        'c5' => 'Degree Type',
-        'c6' => 'Level of Study',
-        'c7' => 'Semester Duration'
-      );
-    }
+    // elseif(($slug == 'program_api'))
+    // {
+    //   $field_name = array(
+    //     'c1' => 'Erp Id',
+    //     'c2' => 'Program Name',
+    //     'c3' => 'Program Code',
+    //     'c4' => 'Department',
+    //     'c5' => 'Degree Type',
+    //     'c6' => 'Level of Study',
+    //     'c7' => 'Semester Duration'
+    //   );
+    // }
 
-    $this->data['field_name'] = $field_name;
+    $this->data['field_name'] = $this->ApiImportConfigurationArray($slug);
 
     /*Start Fetch validation rule */
     $select_type = DB::table('adm_mst_bulk_import_validation_rule as ambivr')
@@ -590,6 +590,19 @@ class ApiImportController extends Controller
         'c5' => 'Degree Type',
         'c6' => 'Level of Study',
         'c7' => 'Semester Duration'
+      );
+    }
+    elseif(($slug == 'course_master_api'))
+    {
+      $field_name = array(
+        'c1' => 'Erp Id',
+        'c2' => 'Course Name',
+        'c3' => 'Course Code',
+        'c4' => 'Course Credit',
+        'c5' => 'Is Elective Course',
+        'c6' => 'Course Type',
+        'c7' => 'Department',
+        'c8' => 'Level of Study',
       );
     }
     return $field_name;
