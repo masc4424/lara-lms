@@ -25,6 +25,8 @@ use App\City;
 use App\Country;
 use App\CameraModel;
 use App\RfidModel;
+use App\AwardModel;
+use App\DegreeTypeModel;
 
 use App\Models\APIImportDetails;
 
@@ -212,6 +214,10 @@ class ApiImportController extends Controller
               elseif($row->slug == 'staff_api')
               {
                 $btn.= '<a href="'.route('development_mode.editStaff', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              }
+              elseif($row->slug == 'program_api')
+              {
+                $btn.= '<a href="'.route('development_mode.editProgram', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
               }
               return $btn;
           })
@@ -1313,6 +1319,78 @@ class ApiImportController extends Controller
       // dd($this->data['program'], $this->data['term'], $this->data['semesters'], $this->data['sections']);
       return view(theme_admin.'.api_import.form_staff',$this->data);
       //return view('admin.user.edit',$this->data);
+    }
+  }
+
+  public function editProgram(Request $request ,$id )
+  {
+    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
+    if($request->isMethod('post')) {
+      /*Validation*/
+      $data = [
+        'erpId'=>'required',
+        'programName' => 'required',
+      ];
+      $validator = Validator::make($request->all(),$data, []);
+      if($validator->fails()) {
+        return back()->withErrors($validator)->withInput();
+      }
+      //DB::beginTransaction();
+      try {
+        $value = $request->all();
+        $import_details = [
+          'api_import_header_id'=> $user->api_import_header_id,
+          'c1'                  => $value['erpId'],
+          'c2'                  => $value['programName'],
+          'c3'                  => $value['programCode'],
+          'c4'                  => $value['departmentErpId'],
+          'c5'                  => $value['degreeErpId'],
+          'c6'                  => $value['levelOfStudyErpId'],
+          'c7'                  => $value['semesterDurationErpId'],
+          'updated_by'          => Auth::User()->id,
+        ];
+      
+        $import_details['updated_at'] = date('Y-m-d H:i:s');
+        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+
+        if($isUpdate)
+        {
+          DB::commit();
+          Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Program')]));
+          Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>__('adminstaticword.Program')]));
+          $validation_exicution = DB::select('call ApiValidation('.$id.','.'0)');
+          return redirect()->route('development_mode.viewLogdata', ['program_api', $user->api_import_header_id]);
+        }
+        else
+        {
+          Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+          DB::rollback();
+          return back()->withInput();
+        }
+
+      }
+      catch(Exception $e) {
+        // dd($e);
+        DB::rollback(); 
+        return back();
+      }
+    } 
+    else 
+    {
+      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')
+        ->select('*')
+        ->where('atbid.api_import_details_id',$id)
+        ->first();
+      //dd($this->data['row']);
+      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header')->where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['department'] = AcademicStructModel::where('academic_type_id', 2)->where('client_id', Auth::user()->client_id)->whereNotNull('erp_id')->get();
+      $this->data['degreeType'] = DegreeTypeModel::where('client_id',Auth::User()->client_id)->whereNotNull('erp_id')->get();
+      $this->data['award'] = AwardModel::where('client_id',Auth::User()->client_id)->whereNotNull('erp_id')->get();
+      $this->data['duration'] = ProgramModel::where('client_id',Auth::User()->client_id)->whereNotNull('erp_id')->get();
+      $this->data['title'] = 'Update Program';
+      $this->data['parent_title'] = __('adminstaticword.Program');
+      $this->data['route_list'] = route('development_mode.api_import');
+      return view(theme_admin.'.api_import.form_program',$this->data);
     }
   }
 

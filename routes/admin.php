@@ -61,6 +61,7 @@ Route::any('/api-import/edit-term-category/{id}', 'ApiImportController@editTermC
 Route::any('/api-import/edit-venue/{id}', 'ApiImportController@editVenue')->name('development_mode.editVenue');
 Route::any('/api-import/edit-teacher/{id}', 'ApiImportController@editTeacher')->name('development_mode.editTeacher');
 Route::any('/api-import/edit-staff/{id}', 'ApiImportController@editStaff')->name('development_mode.editStaff');
+Route::any('/api-import/edit-program/{id}', 'ApiImportController@editProgram')->name('development_mode.editProgram');
 
 Route::any('/api-import/APIImportIndividualData/student','RestApi\StudentController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.student');
 Route::any('/api-import/APIImportIndividualData/routine','RestApi\RoutineController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.routine');
