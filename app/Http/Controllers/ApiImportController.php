@@ -390,7 +390,26 @@ class ApiImportController extends Controller
         'c4' => 'Department',
         'c5' => 'Degree Type',
         'c6' => 'Level of Study',
-        'c7' => 'Semester Duration'
+        'c7' => 'Duration'
+      );
+    }
+
+    elseif(($slug == 'course_master_api'))
+    {
+      $field_name = array(
+        'c1'  => 'Erp Id',
+        'c2'  => 'Course Name',
+        'c3'  => 'Course Code',
+        'c4'  => 'Credit',
+        'c5'  => 'Elective Course',
+        'c6'  => 'Course Template',
+        'c7'  => 'Course Type',
+        'c8'  => 'Account',
+        'c9'  => 'Department',
+        'c10' => 'Level Of Study',
+        'c11' => 'L',
+        'c12' => 'T',
+        'c13' => 'P',
       );
     }
 
@@ -595,7 +614,25 @@ class ApiImportController extends Controller
         'c4' => 'Department',
         'c5' => 'Degree Type',
         'c6' => 'Level of Study',
-        'c7' => 'Semester Duration'
+        'c7' => 'Duration'
+      );
+    }
+    elseif(($slug == 'course_master_api'))
+    {
+      $field_name = array(
+        'c1'  => 'Erp Id',
+        'c2'  => 'Course Name',
+        'c3'  => 'Course Code',
+        'c4'  => 'Credit',
+        'c5'  => 'Elective Course',
+        'c6'  => 'Course Template',
+        'c7'  => 'Course Type',
+        'c8'  => 'Account',
+        'c9'  => 'Department',
+        'c10' => 'Level Of Study',
+        'c11' => 'L',
+        'c12' => 'T',
+        'c13' => 'P',
       );
     }
     return $field_name;
