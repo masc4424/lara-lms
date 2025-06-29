@@ -52,8 +52,9 @@
         <thead>
           <tr>
             <th></th>
-            <th>{{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Name') }}</th>
             <th>{{ __('adminstaticword.Erpid') }}</th>
+            <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}</th>
+            <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Code') }}</th>
             <th>{{ __('adminstaticword.BulkActionUploadeddataError') }}</th>
             <th class="text-center">{{ __('adminstaticword.Action') }}</th>
           </tr>
@@ -76,6 +77,6 @@
 var page = "{{ $title }}",
     ajaxUrl = "{{ $route_list }}";
 </script>
-<script src='{{asset(theme."assets/page/uploaded_api_data_log_venue.js")}}'></script>
+<script src='{{asset(theme."assets/page/uploaded_api_data_log_course_master.js")}}'></script>
 
 @endsection

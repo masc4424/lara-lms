@@ -43,14 +43,14 @@
           <div class="row">
             <div class="col-md-6">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}  {{-- <span class="text-danger">*</span> !--}}</label>
-                <input type="text" id="c2" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}" name="courseName" @if(!empty($row->c2)) value="{{$row->c2}}" @else value="{{old('c2')}}" @endif required  />
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Erpid') }}  {{-- <span class="text-danger">*</span> !--}}</label>
+                <input type="text" id="c1" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Erpid') }}" name="erpId" maxlength="32" @if(!empty($row->c1)) value="{{$row->c1}}" @else value="{{old('c1')}}" @endif required  />
               </div>
             </div>
             <div class="col-md-6">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Erpid') }}  {{-- <span class="text-danger">*</span> !--}}</label>
-                <input type="text" id="c1" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Erpid') }}" name="erpId" maxlength="32" @if(!empty($row->c1)) value="{{$row->c1}}" @else value="{{old('c1')}}" @endif required  />
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}  {{-- <span class="text-danger">*</span> !--}}</label>
+                <input type="text" id="c2" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}" name="courseName" @if(!empty($row->c2)) value="{{$row->c2}}" @else value="{{old('c2')}}" @endif required  />
               </div>
             </div>
             <div class="col-md-6">
@@ -76,22 +76,11 @@
             </div>
             <div class="col-md-6">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Account') }} </label>
-                <select id="c8" name="accountErpId" class="form-select filter_multi select2">
-                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}</option>
-                  @foreach($accounts as $a)
-                    <option value="{{ $a->erp_id }}" @if(!empty($row->c8) && $row->c8 == $a->erp_id) selected @endif>{{ $a->name }}</option>
-                  @endforeach
-                </select>
-              </div>
-            </div>
-            <div class="col-md-6">
-              <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Department') }} {{-- <span class="text-danger">*</span> !--}}</label>
                 <select id="c9" name="departmentErpId" class="form-select filter_multi select2">
                   <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Department') }}</option>
                   @foreach($department as $dept)
-                    <option value="{{ $dept->erp_id }}" @if(!empty($row->c9) && $row->c9 == $dept->erp_id) selected @endif>{{ $dept->name }}</option>
+                    <option value="{{ $dept->erp_id }}" @if(!empty($row->c7) && $row->c7 == $dept->erp_id) selected @endif>{{ $dept->name }}</option>
                   @endforeach
                 </select>
               </div>
@@ -102,7 +91,7 @@
                 <select id="c10" name="levelOfStudyErpId" class="form-select filter_multi select2" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Award') }}">                
                   <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Award') }}</option>
                   @foreach($award as $a)
-                    <option value="{{ $a->erp_id }}" @if(!empty($row->c10) && $row->c10 == $a->erp_id) selected @endif>{{ $a->name }}</option>
+                    <option value="{{ $a->erp_id }}" @if(!empty($row->c8) && $row->c8 == $a->erp_id) selected @endif>{{ $a->name }}</option>
                   @endforeach
                 </select>
               </div>
@@ -113,38 +102,27 @@
                 <select id="c7" name="courseTypeErpId" class="form-select filter_multi select2">
                   <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Course') }} {{ __('adminstaticword.Type') }}</option>
                   @foreach($courseType as $ct)
-                    <option value="{{ $ct->erp_id }}" @if(!empty($row->c7) && $row->c7 == $ct->erp_id) selected @endif>{{ $ct->name }}</option>
+                    <option value="{{ $ct->erp_id }}" @if(!empty($row->c6) && $row->c6 == $ct->erp_id) selected @endif>{{ $ct->name }}</option>
                   @endforeach
                 </select>
               </div>
             </div>
-            <div class="col-md-6">
-              <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Template') }} </label>
-                <select id="c6" name="courseTemplateErpId" class="form-select filter_multi select2">
-                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Course') }} {{ __('adminstaticword.Template') }}</option>
-                  @foreach($courseTemplate as $cte)
-                    <option value="{{ $cte->erp_id }}" @if(!empty($row->c6) && $row->c6 == $cte->erp_id) selected @endif>{{ $cte->name }}</option>
-                  @endforeach
-                </select>
-              </div>
-            </div>
-            <div class="col-md-6">
+            <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.L') }}  {{-- <span class="text-danger">*</span> !--}}</label>
-                <input type="text" id="c11" class="form-control" placeholder="{{ __('adminstaticword.Enter') }}" name="L" maxlength="32" @if(!empty($row->c11)) value="{{$row->c11}}" @else value="{{old('c11')}}" @endif required  />
+                <input type="text" id="c11" class="form-control" placeholder="{{ __('adminstaticword.Enter') }}" name="L" maxlength="32" @if(!empty($row->c9)) value="{{$row->c9}}" @else value="{{old('c9')}}" @endif required  />
               </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.T') }} {{-- <span class="text-danger">*</span> !--}}</label>
-                <input type="text" id="c12" class="form-control" placeholder="{{ __('adminstaticword.Enter') }}" name="T" @if(!empty($row->c12)) value="{{$row->c12}}" @else value="{{old('c12')}}" @endif required  />
+                <input type="text" id="c12" class="form-control" placeholder="{{ __('adminstaticword.Enter') }}" name="T" @if(!empty($row->c10)) value="{{$row->c10}}" @else value="{{old('c10')}}" @endif required  />
               </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.P') }} {{-- <span class="text-danger">*</span> !--}}</label>
-                <input type="text" id="c13" class="form-control" placeholder="{{ __('adminstaticword.Enter') }}" name="P" @if(!empty($row->c13)) value="{{$row->c13}}" @else value="{{old('c13')}}" @endif required  />
+                <input type="text" id="c13" class="form-control" placeholder="{{ __('adminstaticword.Enter') }}" name="P" @if(!empty($row->c11)) value="{{$row->c11}}" @else value="{{old('c11')}}" @endif required  />
               </div>
             </div>
           </div>
