@@ -62,6 +62,7 @@ Route::any('/api-import/edit-venue/{id}', 'ApiImportController@editVenue')->name
 Route::any('/api-import/edit-teacher/{id}', 'ApiImportController@editTeacher')->name('development_mode.editTeacher');
 Route::any('/api-import/edit-staff/{id}', 'ApiImportController@editStaff')->name('development_mode.editStaff');
 Route::any('/api-import/edit-program/{id}', 'ApiImportController@editProgram')->name('development_mode.editProgram');
+Route::any('/api-import/edit-course-master/{id}', 'ApiImportController@editCourseMaster')->name('development_mode.editCourseMaster');
 
 Route::any('/api-import/APIImportIndividualData/student','RestApi\StudentController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.student');
 Route::any('/api-import/APIImportIndividualData/routine','RestApi\RoutineController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.routine');
@@ -71,6 +72,8 @@ Route::any('/api-import/APIImportIndividualData/venue','RestApi\VenueController@
 Route::any('/api-import/APIImportIndividualData/teacher','RestApi\UserController@APIImportIndividualDataTeacher')->name('bulkimportapi.APIImportIndividualData.teacher');
 Route::any('/api-import/APIImportIndividualData/staff','RestApi\UserController@APIImportIndividualDataStaff')->name('bulkimportapi.APIImportIndividualData.staff');
 Route::any('/api-import/APIImportIndividualData/program','RestApi\ProgramController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.program');
+Route::any('/api-import/APIImportIndividualData/course','RestApi\CourseController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.course_master');
+
 /*Api Log and Configuration*/
 
 // Route::get('/api-configuration', 'ApiConfigurationController@api_configuration')->name('development_mode.api_configuration');
