@@ -14,6 +14,7 @@ use App\Models\APIImportDetails;
 use App\GenderModel;
 
 use DB;
+use Session;
 use Validator;
 use Carbon\Carbon;
 
@@ -47,16 +48,16 @@ class GenderController extends BaseController
     $lmsClientId = $this->getLmsClientId($request->header('x-api-key'));
     $lmsClientUserId = $this->getLmsUserId($request->header('x-api-key'));
     try {
-      $validator = Validator::make($request->all(), [
-        '*.erpId' => 'required',
-        '*.name' => 'required'
-      ]);
-      if ($validator->fails()) {
-        return $this->sendError($validator->errors(), 403);
-      }
+      // $validator = Validator::make($request->all(), [
+      //   '*.erpId' => 'required',
+      //   '*.name' => 'required'
+      // ]);
+      // if ($validator->fails()) {
+      //   return $this->sendError($validator->errors(), 403);
+      // }
       DB::beginTransaction();
       $header_data = [
-        "module_name" =>  "gender",
+        "module_name" =>  "gender_api",
         "status"      =>  1,
         "created_by"  => $lmsClientUserId,
         "client_id"   => $lmsClientId
@@ -71,14 +72,14 @@ class GenderController extends BaseController
           'c1'                  => $value['erpId'],
           'c2'                  => $value['name'],
           'created_by'          => $lmsClientUserId,
-          'record_status'       => 'y'
+          // 'record_status'       => 'y'
         ];
       }
       //Insert details data into adm_tran_api_import_details table
       APIImportDetails::createAPIHeaderDetails($import_details);
 
       //Validate API details data
-      //$validation_execution = DB::select('call ApiValidation(0,'.$header_id.')');
+      $validation_execution = DB::select('call ApiValidation(0,'.$header_id.')');
 
       //Generate Transaction ID
       $transactionId = Str::uuid()->toString();
@@ -125,4 +126,52 @@ class GenderController extends BaseController
       return $this->sendError('Something went wrong: ' . $e->getMessage(), 403);
     }
 	}
+
+  public function APIImportIndividualData(Request $request)
+  {
+    if ($request->post()) {
+      try {
+        $lmsClientUserId = Auth::user()->id;
+        $lmsClientId = Auth::user()->client_id;
+        $rand_number_is_unique = Str::uuid()->toString();
+        $slug = $request->input('slug');
+        $student_slug = strtolower(str_replace(' ', '_', $slug));
+        $headerID = $request->input('api_import_header_id');
+
+        $update_id = APIImportDetails::updateTransactionIdWithOutAPI([
+          'headerID' => $headerID,
+          'updated_by' => $lmsClientUserId,
+          'rand_no' => $rand_number_is_unique
+        ]);
+
+        $getSuccessDataSet = APIImportDetails::getSuccessDataSet(['rand_no' => $rand_number_is_unique]);
+
+        if (!empty($getSuccessDataSet)) {
+          foreach ($getSuccessDataSet as $val) {
+            $inputData = [
+              'erp_id' => $val->c1,
+              'name' => $val->c2,
+              'client_id' => $lmsClientId,
+              'created_by' => $lmsClientUserId,
+            ];
+
+            GenderModel::insertGetId($inputData);
+          }
+
+          APIImportDetails::where('rand_upload_lock', $rand_number_is_unique)
+            ->where('record_status', 'y')
+            ->update([
+              'updated_by' => $lmsClientUserId,
+              'is_active' => 'n'
+            ]);
+        }
+
+        Session::flash('success_details', trans('flash.UpdatedSuccessfully', ['title' => 'all ' . ucfirst($slug) . ' List']));
+        return redirect()->route('development_mode.api_import');
+      } catch (Exception $e) {
+        dd($e);
+        return back();
+      }
+    }
+  }
 }
