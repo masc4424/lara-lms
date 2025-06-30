@@ -237,6 +237,10 @@ class ApiImportController extends Controller
               {
                 $btn.= '<a href="'.route('development_mode.editDegreeType', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
               }
+              elseif($row->slug == 'course_type_api')
+              {
+                $btn.= '<a href="'.route('development_mode.editCourseType', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              }
               return $btn;
           })
           ->rawColumns(['errors','action'])
@@ -298,6 +302,10 @@ class ApiImportController extends Controller
       {
         return view(theme_admin.'.api_import.log_degree_type',$this->data);
       }
+      elseif($slug=='course_type_api')
+      {
+        return view(theme_admin.'.api_import.log_course_type',$this->data);
+      }
       else
       {
         return view(theme_admin.'.api_import.log_users',$this->data);
@@ -356,6 +364,15 @@ class ApiImportController extends Controller
       $field_name = array(
           'c1' => 'ErpId',
           'c2' => 'Degree Type Title'
+      );
+    }
+
+    elseif(($slug == 'course_type_api'))
+    {
+      $field_name = array(
+          'c1' => 'ErpId',
+          'c2' => 'Course Type Title',
+          'c3' => 'Is Elective'
       );
     }
 
@@ -610,6 +627,14 @@ class ApiImportController extends Controller
       $field_name = array(
           'c1' => 'ErpId',
           'c2' => 'Degree Type Title'
+      );
+    }
+    elseif(($slug == 'course_type_api'))
+    {
+      $field_name = array(
+          'c1' => 'ErpId',
+          'c2' => 'Course Type Title',
+          'c3' => 'Is Elective'
       );
     }
     elseif(($slug == 'section_api'))
@@ -1144,6 +1169,65 @@ class ApiImportController extends Controller
       $this->data['parent_title'] = __('adminstaticword.Degree_Type');
       $this->data['route_list'] = route('development_mode.api_import');
       return view(theme_admin.'.api_import.form_degree_type',$this->data);
+    }
+  }
+
+  public function editCourseType(Request $request ,$id )
+  {
+    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
+    if($request->isMethod('post')) {
+      /*Validation*/
+      $data = [
+        'erpId'=>'required',
+        'courseTypeName' => 'required',
+      ];
+      $validator = Validator::make($request->all(),$data, []);
+      if($validator->fails()) {
+        return back()->withErrors($validator)->withInput();
+      }
+      //DB::beginTransaction();
+      try {
+        $value = $request->all();
+        $import_details = [
+          'api_import_header_id'=> $user->api_import_header_id,
+          'c1'                  => $value['erpId'],
+          'c2'                  => $value['courseTypeName'],
+          'c3'                  => $value['is_elective'],
+          'updated_by'          => Auth::User()->id,
+        ];
+      
+        $import_details['updated_at'] = date('Y-m-d H:i:s');
+        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+
+        if($isUpdate)
+        {
+          DB::commit();
+          Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.course_type')]));
+          Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>__('adminstaticword.course_type')]));
+          $validation_exicution = DB::select('call ApiValidation('.$id.','.'0)');
+          return redirect()->route('development_mode.viewLogdata', ['course_type_api', $user->api_import_header_id]);
+        }
+        else
+        {
+          Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+          DB::rollback();
+          return back()->withInput();
+        }
+
+      }
+      catch(Exception $e) {
+        DB::rollback(); 
+        return back();
+      }
+    } 
+    else 
+    {
+      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')->select('*')->where('atbid.api_import_details_id',$id)->first();
+      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header')->where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['title'] = 'Update Course Type';
+      $this->data['parent_title'] = __('adminstaticword.course_type');
+      $this->data['route_list'] = route('development_mode.api_import');
+      return view(theme_admin.'.api_import.form_course_type',$this->data);
     }
   }
 
