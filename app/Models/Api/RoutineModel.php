@@ -177,8 +177,8 @@ class RoutineModel extends Model
                       ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','routine_head.routine_header_id')
                       ->join('users as u', 'u.id', 'routine_head.user_id')
                       ->join('courses','courses.id','routine.course_id')
-                      ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
-                      ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
+                      //->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
+                      //->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
                       ->join('adm_trn_course_user as cu',function($join) use ($user_id){
                         $join->on('cu.course_id','routine.course_id');
                         $join->where('cu.user_id','=', $user_id);
@@ -190,6 +190,12 @@ class RoutineModel extends Model
                         $join->on('section.section_id','rhs.section_id');
                         //$join->on('cu.section_id', 'rhs.section_id');
                       })
+                      ->leftJoin('adm_trn_course_section_unprogram as csup', function($join) { // Updated (AMIT)
+                        $join->on('csup.term_id','courses.term_id');
+                        $join->on('csup.course_id', 'cu.course_id');
+                        $join->on('csup.section_id', 'rhs.section_id');
+                      })
+                      ->leftJoin('adm_mst_university_program as up','up.university_program_id','csup.university_program_id')
                       ->leftJoin('adm_mst_routine_lesson_plan_session as rlps','rlps.routine_id','routine.routine_id')
                       ->leftJoin('adm_tran_teacher_lesson_plan_course_session as tlpcs','tlpcs.teacher_lesson_plan_course_session_id','rlps.teacher_lesson_plan_course_session_id')
                       ->leftJoin('adm_tran_lesson_plan as lp','lp.lesson_plan_id','tlpcs.lesson_plan_id')
