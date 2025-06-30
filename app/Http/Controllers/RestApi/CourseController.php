@@ -130,7 +130,7 @@ class CourseController extends BaseController
           if($val->c12 == 'y'){
             $account_id = AcademicStructModel::where(['client_id' => $lmsClientId, 'parent_academic_struct_id' => 0])->first('academic_struct_id')->academic_struct_id;
           } else {
-            $account_id = AcademicStructModel::getAccountIdByErpId($val->c7,$lmsClientId);
+            $account_id = AcademicStructModel::getAcademicGroupIdByErpId($val->c7,$lmsClientId);
           }
           $match = [
             'client_id' => $lmsClientId,
@@ -149,7 +149,7 @@ class CourseController extends BaseController
               'course_template_header_id' => CourseTemplateHeaderModel::getCourseTemplateByErpId($lmsClientId),
               'course_type_id'            => CourseTypeModel::getCourseTypeByErpId($val->c6,$lmsClientId),
               'academic_struct_id'        => $account_id,
-              'department_id'             => AcademicStructModel::getAccountIdByErpId($val->c7,$lmsClientId),
+              'department_id'             => AcademicStructModel::getDepartmentIdByErpId($val->c7,$lmsClientId),
               'award_id'                  => AwardModel::getAwardIdByErpId($val->c8,$lmsClientId),
               'l'                         => $val->c9,
               't'                         => $val->c10,
@@ -168,7 +168,7 @@ class CourseController extends BaseController
               'course_template_header_id' => CourseTemplateHeaderModel::getCourseTemplateByErpId($lmsClientId),
               'course_type_id'            => CourseTypeModel::getCourseTypeByErpId($val->c6,$lmsClientId),
               'academic_struct_id'        => $account_id,
-              'department_id'             => AcademicStructModel::getAccountIdByErpId($val->c7,$lmsClientId),
+              'department_id'             => AcademicStructModel::getDepartmentIdByErpId($val->c7,$lmsClientId),
               'award_id'                  => AwardModel::getAwardIdByErpId($val->c8,$lmsClientId),
               'l'                         => $val->c9,
               't'                         => $val->c10,
@@ -210,7 +210,7 @@ class CourseController extends BaseController
             if($val->c12 == 'y'){
               $account_id = AcademicStructModel::where(['client_id' => $lmsClientId, 'parent_academic_struct_id' => 0])->first('academic_struct_id')->academic_struct_id;
             } else {
-              $account_id = AcademicStructModel::getAccountIdByErpId($val->c7,$lmsClientId);
+              $account_id = AcademicStructModel::getAcademicGroupIdByErpId($val->c7,$lmsClientId);
             }
             $match = [
               'client_id' => $lmsClientId,
@@ -229,7 +229,7 @@ class CourseController extends BaseController
                 'course_template_header_id' => CourseTemplateHeaderModel::getCourseTemplateByErpId($lmsClientId),
                 'course_type_id'            => CourseTypeModel::getCourseTypeByErpId($val->c6,$lmsClientId),
                 'academic_struct_id'        => $account_id,
-                'department_id'             => AcademicStructModel::getAccountIdByErpId($val->c7,$lmsClientId),
+                'department_id'             => AcademicStructModel::getDepartmentIdByErpId($val->c7,$lmsClientId),
                 'award_id'                  => AwardModel::getAwardIdByErpId($val->c8,$lmsClientId),
                 'l'                         => $val->c9,
                 't'                         => $val->c10,
@@ -248,7 +248,7 @@ class CourseController extends BaseController
                 'course_template_header_id' => CourseTemplateHeaderModel::getCourseTemplateByErpId($lmsClientId),
                 'course_type_id'            => CourseTypeModel::getCourseTypeByErpId($val->c6,$lmsClientId),
                 'academic_struct_id'        => $account_id,
-                'department_id'             => AcademicStructModel::getAccountIdByErpId($val->c7,$lmsClientId),
+                'department_id'             => AcademicStructModel::getDepartmentIdByErpId($val->c7,$lmsClientId),
                 'award_id'                  => AwardModel::getAwardIdByErpId($val->c8,$lmsClientId),
                 'l'                         => $val->c9,
                 't'                         => $val->c10,
