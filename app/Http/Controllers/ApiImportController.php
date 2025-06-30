@@ -233,6 +233,10 @@ class ApiImportController extends Controller
               {
                 $btn.= '<a href="'.route('development_mode.editGender', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
               }
+              elseif($row->slug == 'degree_type_api')
+              {
+                $btn.= '<a href="'.route('development_mode.editDegreeType', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              }
               return $btn;
           })
           ->rawColumns(['errors','action'])
@@ -290,6 +294,10 @@ class ApiImportController extends Controller
       {
         return view(theme_admin.'.api_import.log_gender',$this->data);
       }
+      elseif($slug=='degree_type_api')
+      {
+        return view(theme_admin.'.api_import.log_degree_type',$this->data);
+      }
       else
       {
         return view(theme_admin.'.api_import.log_users',$this->data);
@@ -340,6 +348,14 @@ class ApiImportController extends Controller
       $field_name = array(
           'c1' => 'ErpId',
           'c2' => 'Gender Title'
+      );
+    }
+
+    elseif(($slug == 'degree_type_api'))
+    {
+      $field_name = array(
+          'c1' => 'ErpId',
+          'c2' => 'Degree Type Title'
       );
     }
 
@@ -587,6 +603,13 @@ class ApiImportController extends Controller
       $field_name = array(
           'c1' => 'ErpId',
           'c2' => 'Gender Title'
+      );
+    }
+    elseif(($slug == 'degree_type_api'))
+    {
+      $field_name = array(
+          'c1' => 'ErpId',
+          'c2' => 'Degree Type Title'
       );
     }
     elseif(($slug == 'section_api'))
@@ -1062,6 +1085,65 @@ class ApiImportController extends Controller
       $this->data['parent_title'] = __('adminstaticword.Gender');
       $this->data['route_list'] = route('development_mode.api_import');
       return view(theme_admin.'.api_import.form_gender',$this->data);
+    }
+  }
+
+  public function editDegreeType(Request $request ,$id )
+  {
+    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
+    if($request->isMethod('post')) {
+      /*Validation*/
+      $data = [
+        'erpId'=>'required',
+        'degreeTypeName' => 'required',
+      ];
+      $validator = Validator::make($request->all(),$data, []);
+      if($validator->fails()) {
+        return back()->withErrors($validator)->withInput();
+      }
+      //DB::beginTransaction();
+      try {
+        $value = $request->all();
+        $import_details = [
+          'api_import_header_id'=> $user->api_import_header_id,
+          'c1'                  => $value['erpId'],
+          'c2'                  => $value['degreeTypeName'],
+          'updated_by'          => Auth::User()->id,
+        ];
+      
+        $import_details['updated_at'] = date('Y-m-d H:i:s');
+        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+
+        if($isUpdate)
+        {
+          DB::commit();
+          Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Degree_Type')]));
+          Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>__('adminstaticword.Degree_Type')]));
+          $validation_exicution = DB::select('call ApiValidation('.$id.','.'0)');
+          return redirect()->route('development_mode.viewLogdata', ['degree_type_api', $user->api_import_header_id]);
+        }
+        else
+        {
+          Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+          DB::rollback();
+          return back()->withInput();
+        }
+
+      }
+      catch(Exception $e) {
+      
+        DB::rollback(); 
+        return back();
+      }
+    } 
+    else 
+    {
+      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')->select('*')->where('atbid.api_import_details_id',$id)->first();
+      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header')->where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['title'] = 'Update Degree Type';
+      $this->data['parent_title'] = __('adminstaticword.Degree_Type');
+      $this->data['route_list'] = route('development_mode.api_import');
+      return view(theme_admin.'.api_import.form_degree_type',$this->data);
     }
   }
 

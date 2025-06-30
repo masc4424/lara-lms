@@ -91,7 +91,15 @@
             <a href="{{route('development_mode.configuration','gender_api')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
           </td>
           <td><b>Master Setup</b></td>
-        </tr> 
+        </tr>
+        <tr>
+          <td><div class="ms-4">Degree Type</div></td>
+          <td class="text-center">
+            <a href="{{route('development_mode.view_log','degree_type_api')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
+            <a href="{{route('development_mode.configuration','degree_type_api')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+          </td>
+          <td><b>Master Setup</b></td>
+        </tr>
         <tr>
           <td><div class="ms-4">Section</div></td>
           <td class="text-center">
