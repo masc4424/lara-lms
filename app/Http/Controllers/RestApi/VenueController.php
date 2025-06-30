@@ -224,22 +224,24 @@ class VenueController extends BaseController
     if ($request->post()) {
       try {
         $lmsClientUserId = Auth::user()->id;
-        $lmsClientId = Auth::user()->client_id;
-        $rand_number_is_unique = Str::uuid()->toString();
+				$lmsClientId = Auth::user()->client_id;
+        $transactionId = Str::uuid()->toString();
         $slug = $request->input('slug');
-        $student_slug = strtolower(str_replace(' ', '_', $slug));
+        $student_slug = strtolower(str_replace(' ', '_', $request->input('slug')));
         $headerID = $request->input('api_import_header_id');
+				$update_id = APIImportDetails::updateTransactionIdWithOutAPI(['headerID' => $headerID, 'updated_by'=>$lmsClientUserId, 'rand_no'=>$transactionId]);
+				$getSuccessDataSet = APIImportDetails::getSuccessDataSet(['rand_no' => $transactionId]);	
 
-        $update_id = APIImportDetails::updateTransactionIdWithOutAPI([
-          'headerID' => $headerID,
-          'updated_by' => $lmsClientUserId,
-          'rand_no' => $rand_number_is_unique
-        ]);
-
-        $getSuccessDataSet = APIImportDetails::getSuccessDataSet(['rand_no' => $rand_number_is_unique]);
-
-        if (!empty($getSuccessDataSet)) {
+        if(isset($getSuccessDataSet) && !empty($getSuccessDataSet)){
+          $insertData = [];
           foreach ($getSuccessDataSet as $val) {
+            $match = [
+              'client_id' => $lmsClientId,
+              'erp_id'    => $val->c1,
+            ];
+
+            $exists = VenueModel::where($match)->exists();
+
             $centreId = AcademicStructModel::getCenterByErpId($val->c3,$lmsClientId);
             $cameraId = CameraModel::getCameraIdByErpId($val->c13,$lmsClientId);
             $rfidId = RfidModel::getRfidIdByErpId($val->c14,$lmsClientId);
@@ -247,45 +249,64 @@ class VenueController extends BaseController
             $stateId = State::getStateIdByErpId($val->c16,$lmsClientId);
             $cityId = City::getCityIdByErpId($val->c17,$lmsClientId);
 
-            $inputData = [
-              'erp_id' => $val->c1,
-              'name' => $val->c2,
-              'account_struct_id' => $centreId,
-              'code' => $val->c4,
-              'code_numeric' => $val->c5,
-              'total_capacity' => $val->c6,
-              'actual_capacity' => $val->c7,
-              'contact_person' => $val->c8,
-              'phone' => $val->c9,
-              'email' => $val->c10,
-              'alternative_email' => $val->c11,
-              'altenative_phone' => $val->c12,
-              'camera_id' => $cameraId,
-              'rfid_id' => $rfidId,
-              'country' => $countryId,
-              'state_id' => $stateId,
-              'city' => $cityId,
-              'address_1' => $val->c18,
-              'pincode' => $val->c19,
-              'client_id' => $lmsClientId,
-              'created_by' => $lmsClientUserId,
-            ];
-            \Log::info('Inserting venue data', $inputData);
+            if ($exists) {
+              $update_data = [
+                'erp_id'            => $val->c1,
+                'name'              => $val->c2,
+                'account_struct_id' => $centreId,
+                'code'              => $val->c4,
+                'code_numeric'      => $val->c5,
+                'total_capacity'    => $val->c6,
+                'actual_capacity'   => $val->c7,
+                'contact_person'    => $val->c8,
+                'phone'             => $val->c9,
+                'email'             => $val->c10,
+                'alternative_email' => $val->c11,
+                'altenative_phone'  => $val->c12,
+                'camera_id'         => $cameraId,
+                'rfid_id'           => $rfidId,
+                'country'           => $countryId,
+                'state_id'          => $stateId,
+                'city'              => $cityId,
+                'address_1'         => $val->c18,
+                'pincode'           => $val->c19,
+                'client_id'         => $lmsClientId,
+                'updated_by'        => $lmsClientUserId
+              ];
 
-            $insertedId = VenueModel::insertGetId($inputData);
-            \Log::info('Inserted venue ID: ' . $insertedId);
+              VenueModel::updateVenueByErpId($update_data,$match);
+            } else {
+                $insertData[] = [
+                  'erp_id'            => $val->c1,
+                  'name'              => $val->c2,
+                  'account_struct_id' => $centreId,
+                  'code'              => $val->c4,
+                  'code_numeric'      => $val->c5,
+                  'total_capacity'    => $val->c6,
+                  'actual_capacity'   => $val->c7,
+                  'contact_person'    => $val->c8,
+                  'phone'             => $val->c9,
+                  'email'             => $val->c10,
+                  'alternative_email' => $val->c11,
+                  'altenative_phone'  => $val->c12,
+                  'camera_id'         => $cameraId,
+                  'rfid_id'           => $rfidId,
+                  'country'           => $countryId,
+                  'state_id'          => $stateId,
+                  'city'              => $cityId,
+                  'address_1'         => $val->c18,
+                  'pincode'           => $val->c19,
+                  'client_id'         => $lmsClientId,
+                  'created_by'        => $lmsClientUserId,
+                ];
+            }
           }
-
-          APIImportDetails::where('rand_upload_lock', $rand_number_is_unique)
-            ->where('record_status', 'y')
-            ->update([
-              'updated_by' => $lmsClientUserId,
-              'is_active' => 'n'
-            ]);
+          if($insertData) VenueModel::insertVenueByErpId($insertData);
+          $update_id = APIImportDetails::where('rand_upload_lock',$transactionId)->where('record_status','y')->update(['updated_by'=>Auth::User()->id,'is_active' => 'n']);
         }
-
         Session::flash('success_details', trans('flash.UpdatedSuccessfully', ['title' => 'all ' . ucfirst($slug) . ' List']));
         return redirect()->route('development_mode.api_import');
+        //=====================================================// 
       } catch (Exception $e) {
         dd($e);
         return back();
