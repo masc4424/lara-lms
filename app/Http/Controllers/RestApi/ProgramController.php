@@ -122,7 +122,7 @@ class ProgramController extends BaseController
             $update_data = [
               'name'                => $val->c2,
               'code'                => $val->c3,
-              'academic_struct_id'  => AcademicStructModel::getAccountIdByErpId($val->c4,$lmsClientId),
+              'academic_struct_id'  => AcademicStructModel::getDepartmentIdByErpId($val->c4,$lmsClientId),
               'degree_type_id'      => DegreeTypeModel::getDegreeTypeIdByErpId($val->c5,$lmsClientId),
               'award_id'            => AwardModel::getAwardIdByErpId($val->c6,$lmsClientId),
               'duration'            => ProgramModel::getSemesterIdByErpId($val->c7,$lmsClientId),
@@ -134,7 +134,7 @@ class ProgramController extends BaseController
             $insertData[] = [
               'name'                => $val->c2,
               'code'                => $val->c3,
-              'academic_struct_id'  => AcademicStructModel::getAccountIdByErpId($val->c4,$lmsClientId),
+              'academic_struct_id'  => AcademicStructModel::getDepartmentIdByErpId($val->c4,$lmsClientId),
               'degree_type_id'      => DegreeTypeModel::getDegreeTypeIdByErpId($val->c5,$lmsClientId),
               'award_id'            => AwardModel::getAwardIdByErpId($val->c6,$lmsClientId),
               'duration'            => ProgramModel::getSemesterIdByErpId($val->c7,$lmsClientId),
@@ -183,7 +183,7 @@ class ProgramController extends BaseController
               $update_data = [
                 'name'                => $val->c2,
                 'code'                => $val->c3,
-                'academic_struct_id'  => AcademicStructModel::getAccountIdByErpId($val->c4,$lmsClientId),
+                'academic_struct_id'  => AcademicStructModel::getDepartmentIdByErpId($val->c4,$lmsClientId),
                 'degree_type_id'      => DegreeTypeModel::getDegreeTypeIdByErpId($val->c5,$lmsClientId),
                 'award_id'            => AwardModel::getAwardIdByErpId($val->c6,$lmsClientId),
                 'duration'            => ProgramModel::getSemesterIdByErpId($val->c7,$lmsClientId),
@@ -195,7 +195,7 @@ class ProgramController extends BaseController
               $insertData[] = [
                 'name'                => $val->c2,
                 'code'                => $val->c3,
-                'academic_struct_id'  => AcademicStructModel::getAccountIdByErpId($val->c4,$lmsClientId),
+                'academic_struct_id'  => AcademicStructModel::getDepartmentIdByErpId($val->c4,$lmsClientId),
                 'degree_type_id'      => DegreeTypeModel::getDegreeTypeIdByErpId($val->c5,$lmsClientId),
                 'award_id'            => AwardModel::getAwardIdByErpId($val->c6,$lmsClientId),
                 'duration'            => ProgramModel::getSemesterIdByErpId($val->c7,$lmsClientId),

@@ -19,7 +19,7 @@ class VenueModel extends Model
 
 	public static function updateVenueByErpId($update_data,$update_by) 
   {
-    RfidModel::where([
+    VenueModel::where([
       'client_id' => $update_by['client_id'],
       'erp_id' => $update_by['erp_id']
     ])->update(
