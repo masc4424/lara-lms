@@ -85,49 +85,76 @@ class ProgramCourseSemesterController extends BaseController
 						$mstCourse = MstCourse::where(['erp_id' => $val->c2, 'client_id' => $lms_client_id])->first();					
 						$semester = ProgramModel::where(['erp_id' => $val->c3, 'client_id' => $lms_client_id])->first();
 
-						if(isset($getUniversityProgram->university_program_id) && isset($mstCourse->mst_courses_id)){
+						// if(isset($getUniversityProgram->university_program_id) && isset($mstCourse->mst_courses_id)){
+						// 	$UniversityprogramCourse = UniversityProgramCourseModel::where(['mst_courses_id' => $mstCourse->mst_courses_id, 'university_program_id' => $getUniversityProgram->university_program_id, 'client_id' => $lms_client_id])->first();
+
+						// 	$UniversityprogramCourse_id = isset($UniversityprogramCourse->university_program_course_id) ?$UniversityprogramCourse->university_program_course_id : null;
+						
+						// } else {
+
+						// 	$UniversityprogramCourse_id = null;
+
+						// }
+
+						// if($UniversityprogramCourse_id == null){
+						// 	$response = APIImportDetails::responseSuccessFailure($rand_number_is_unique);
+						// 	return $this->sendResponse($response,'', 'object');
+						// }
+
+						// $isExist = UniversityProgramCourseSemesterModel::where('university_program_course_id', $UniversityprogramCourse_id)->first();
+						// if($isExist){
+						// 	$upcs_id = $isExist->university_program_course_semester_id;
+						// } else {
+						// 	$upcs_id = null;
+						// }
+						
+
+						if(isset($getUniversityProgram) && !empty($getUniversityProgram) && isset($mstCourse) && !empty($mstCourse))
+						{
+
 							$UniversityprogramCourse = UniversityProgramCourseModel::where(['mst_courses_id' => $mstCourse->mst_courses_id, 'university_program_id' => $getUniversityProgram->university_program_id, 'client_id' => $lms_client_id])->first();
 
 							$UniversityprogramCourse_id = isset($UniversityprogramCourse->university_program_course_id) ?$UniversityprogramCourse->university_program_course_id : null;
-						} else {
-							$UniversityprogramCourse_id = null;
-						}
+						
+						
 
-						if($UniversityprogramCourse_id == null){
-							$response = APIImportDetails::responseSuccessFailure($rand_number_is_unique);
-							return $this->sendResponse($response,'', 'object');
-						}
-
-						$isExist = UniversityProgramCourseSemesterModel::where('university_program_course_id', $UniversityprogramCourse_id)->first();
-						if($isExist){
-							$upcs_id = $isExist->university_program_course_semester_id;
-						} else {
-							$upcs_id = null;
-						}
-
-						$insertData['university_program_course_semester_id'] = $upcs_id; 
-						$insertData['university_program_course_id'] = $UniversityprogramCourse_id;
-						$insertData['program_id'] = isset($semester) && !empty($semester) ? $semester->program_id  : null;
-						$insertData['client_id'] = $lms_client_id;
-						$insertData['created_by'] = $lms_client_id; 
-
-						//dd($insertData);						
-						$all_data_set['insertData'] = $insertData;
-
-						//dd($isExist);
-						if($isExist){
-							// Update //
-							$updateData = $this->updateValidData($all_data_set);
-							if($updateData){
-								$update_id = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n']);
+							$isExist = UniversityProgramCourseSemesterModel::where('university_program_course_id', $UniversityprogramCourse_id)->first();
+							if($isExist){
+								$upcs_id = $isExist->university_program_course_semester_id;
+							} else {
+								$upcs_id = null;
 							}
-						} else {
-							// Insert //
-							$createData = $this->createValidData($all_data_set);
-							if($createData){
-								$update_id = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n']);
+
+							$insertData['university_program_course_semester_id'] = $upcs_id; 
+							$insertData['university_program_course_id'] = $UniversityprogramCourse_id;
+							$insertData['program_id'] = isset($semester) && !empty($semester) ? $semester->program_id  : null;
+							$insertData['client_id'] = $lms_client_id;
+							$insertData['created_by'] = $lms_client_id; 
+
+							$upcData['university_program_id'] = isset($getUniversityProgram) && !empty($getUniversityProgram) ? $getUniversityProgram->university_program_id : null;
+							$upcData['mst_courses_id'] = isset($mstCourse) && !empty($mstCourse) ? $mstCourse->mst_courses_id : null;
+							$upcData['client_id'] = $lms_client_id;
+							$upcData['created_by'] = $lms_client_id; 
+
+							//dd($insertData);						
+							$all_data_set['insertData'] = $insertData;
+							$all_data_set['upcData'] = $upcData;
+
+							if($isExist){
+								// Update //
+								$updateData = $this->updateValidData($all_data_set);
+								if($updateData){
+									$update_id = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n']);
+								}
+							} else {
+								// Insert //
+								$createData = $this->createValidData($all_data_set);
+								if($createData){
+									$update_id = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n']);
+								}
 							}
 						}
+
 					}
 					
 					$response = APIImportDetails::responseSuccessFailure($rand_number_is_unique);
@@ -181,11 +208,21 @@ class ProgramCourseSemesterController extends BaseController
 		try {
 			if(!empty($data_set)){
 				//dd($data_set);
-				if(isset($data_set['insertData']) && !empty($data_set['insertData'])){
+				if(isset($data_set['insertData']) && !empty($data_set['insertData']) && isset($data_set['upcData']) && !empty($data_set['upcData'])){
 					
 					DB::beginTransaction();
 
 					$insertData = $data_set['insertData'];
+
+					if($insertData['university_program_course_id'] != null){
+						$upc_id = $insertData['university_program_course_id'];
+					} else {
+						$upcData = $data_set['upcData'];						
+						$upc_id = UniversityProgramCourseModel::insertGetId($data_set['upcData']);
+					}
+
+					$insertData['university_program_course_id'] =  $upc_id;
+
 					$client_id = $insertData['client_id'];
 
 					//dd($insertData);
@@ -244,50 +281,51 @@ class ProgramCourseSemesterController extends BaseController
 						$mstCourse = MstCourse::where(['erp_id' => $val->c2, 'client_id' => $lms_client_id])->first();					
 						$semester = ProgramModel::where(['erp_id' => $val->c3, 'client_id' => $lms_client_id])->first();
 
-						if(isset($getUniversityProgram->university_program_id) && isset($mstCourse->mst_courses_id)){
+						if(isset($getUniversityProgram) && !empty($getUniversityProgram) && isset($mstCourse) && !empty($mstCourse))
+						{
+
 							$UniversityprogramCourse = UniversityProgramCourseModel::where(['mst_courses_id' => $mstCourse->mst_courses_id, 'university_program_id' => $getUniversityProgram->university_program_id, 'client_id' => $lms_client_id])->first();
-							$UniversityprogramCourse_id = $UniversityprogramCourse->university_program_course_id;
-						} else {
-							$UniversityprogramCourse_id = null;
-						}
 
-						if($UniversityprogramCourse_id == null){
-							return back();
-						}
-
-						$isExist = UniversityProgramCourseSemesterModel::where('university_program_course_id', $UniversityprogramCourse_id)->first();
-						if($isExist){
-							$upcs_id = $isExist->university_program_course_semester_id;
-						} else {
-							$upcs_id = null;
-						}
-
-
-
-						$insertData['university_program_course_semester_id'] = $upcs_id; 
-						$insertData['university_program_course_id'] = $UniversityprogramCourse_id;
-						$insertData['program_id'] = isset($semester) && !empty($semester) ? $semester->program_id  : null;
-						$insertData['client_id'] = $lms_client_id;
-						$insertData['created_by'] = Auth::user()->id; 
-
+							$UniversityprogramCourse_id = isset($UniversityprogramCourse->university_program_course_id) ?$UniversityprogramCourse->university_program_course_id : null;
 						
-						$all_data_set['insertData'] = $insertData;
+						
 
-
-						if(isset($isExist) && !empty($isExist)){
-							// Update //
-							$update_student = $this->updateValidData($all_data_set);
-							if($update_student){
-								$update_id = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>Auth::User()->id,'is_active' => 'n']);
-							}
-						} else {
-							// Insert //
-							$create_student = $this->createValidData($all_data_set);
-							if($create_student){
-								$update_id = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>Auth::User()->id,'is_active' => 'n']);
+							$isExist = UniversityProgramCourseSemesterModel::where('university_program_course_id', $UniversityprogramCourse_id)->first();
+							if($isExist){
+								$upcs_id = $isExist->university_program_course_semester_id;
+							} else {
+								$upcs_id = null;
 							}
 
-						}
+							$insertData['university_program_course_semester_id'] = $upcs_id; 
+							$insertData['university_program_course_id'] = $UniversityprogramCourse_id;
+							$insertData['program_id'] = isset($semester) && !empty($semester) ? $semester->program_id  : null;
+							$insertData['client_id'] = $lms_client_id;
+							$insertData['created_by'] = $lms_client_id; 
+
+							$upcData['university_program_id'] = isset($getUniversityProgram) && !empty($getUniversityProgram) ? $getUniversityProgram->university_program_id : null;
+							$upcData['mst_courses_id'] = isset($mstCourse) && !empty($mstCourse) ? $mstCourse->mst_courses_id : null;
+							$upcData['client_id'] = $lms_client_id;
+							$upcData['created_by'] = $lms_client_id; 
+
+							//dd($insertData);						
+							$all_data_set['insertData'] = $insertData;
+							$all_data_set['upcData'] = $upcData;
+
+							if($isExist){
+								// Update //
+								$updateData = $this->updateValidData($all_data_set);
+								if($updateData){
+									$update_id = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n']);
+								}
+							} else {
+								// Insert //
+								$createData = $this->createValidData($all_data_set);
+								if($createData){
+									$update_id = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n']);
+								}
+							}
+						}						
 					}
 
 					//$update_id = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>Auth::User()->id,'is_active' => 'y']);
