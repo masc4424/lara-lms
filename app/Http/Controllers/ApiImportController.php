@@ -733,7 +733,7 @@ class ApiImportController extends Controller
         $insertData['c4'] = $request->c4; // Email
         $insertData['c6'] = $request->c6; // Mobile
         $insertData['c7'] = Carbon::createFromFormat('d-m-Y',$request->c7)->format('Y-m-d'); 
-        $insertData['c8'] = $request->c8; // Identification Number / Roll No
+        //$insertData['c8'] = $request->c8; // Identification Number / Roll No
         $insertData['c18'] = $request->c18; //Term
         $insertData['c19'] = $request->c19; //program
         $insertData['c20'] = $request->c20; // term catagory
@@ -1227,7 +1227,7 @@ class ApiImportController extends Controller
         $insertData['c4'] = $request->c4; // Email
         $insertData['c6'] = $request->c6; // Mobile
         $insertData['c7'] = Carbon::createFromFormat('d-m-Y',$request->c7)->format('Y-m-d'); 
-        $insertData['c8'] = $request->c8; // Identification Number / Roll No
+        //$insertData['c8'] = $request->c8; // Identification Number / Roll No
         $insertData['c10'] = $request->c10; // Gender
 
      
@@ -1318,7 +1318,7 @@ class ApiImportController extends Controller
         $insertData['c4'] = $request->c4; // Email
         $insertData['c6'] = $request->c6; // Mobile
         $insertData['c7'] = Carbon::createFromFormat('d-m-Y',$request->c7)->format('Y-m-d'); 
-        $insertData['c8'] = $request->c8; // Identification Number / Roll No
+        //$insertData['c8'] = $request->c8; // Identification Number / Roll No
         $insertData['c10'] = $request->c10; // Gender
         
      
