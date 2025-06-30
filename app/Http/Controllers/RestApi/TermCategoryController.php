@@ -150,47 +150,53 @@ class TermCategoryController extends BaseController
     if ($request->post()) {
       try {
         $lmsClientUserId = Auth::user()->id;
-        $lmsClientId = Auth::user()->client_id;
-        $rand_number_is_unique = Str::uuid()->toString();
+				$lmsClientId = Auth::user()->client_id;
+        $transactionId = Str::uuid()->toString();
         $slug = $request->input('slug');
-        $student_slug = strtolower(str_replace(' ', '_', $slug));
+        $student_slug = strtolower(str_replace(' ', '_', $request->input('slug')));
         $headerID = $request->input('api_import_header_id');
+				$update_id = APIImportDetails::updateTransactionIdWithOutAPI(['headerID' => $headerID, 'updated_by'=>$lmsClientUserId, 'rand_no'=>$transactionId]);
+				$getSuccessDataSet = APIImportDetails::getSuccessDataSet(['rand_no' => $transactionId]);	
 
-        $update_id = APIImportDetails::updateTransactionIdWithOutAPI([
-          'headerID' => $headerID,
-          'updated_by' => $lmsClientUserId,
-          'rand_no' => $rand_number_is_unique
-        ]);
-
-        $getSuccessDataSet = APIImportDetails::getSuccessDataSet(['rand_no' => $rand_number_is_unique]);
-
-        if (!empty($getSuccessDataSet)) {
+        if(isset($getSuccessDataSet) && !empty($getSuccessDataSet)){
+          $insertData = [];
           foreach ($getSuccessDataSet as $val) {
+            $match = [
+              'client_id' => $lmsClientId,
+              'erp_id'    => $val->c1,
+            ];
+
+            $exists = ProgramModel::where($match)->exists();
+
             $semesterTypeId = SemesterTypeModel::getSemesterTypeByErpId($val->c3,$lmsClientId);
             $semesterId = ProgramModel::getSemesterIdByErpId($val->c4, $lmsClientId);
 
-            $inputData = [
-              'erp_id' => $val->c1,
-              'name' => $val->c2,
-              'semester_type_id' => $semesterTypeId,
-              'promote_from_id' => $semesterId,
-              'client_id' => $lmsClientId,
-              'created_by' => $lmsClientUserId,
-            ];
-
-            $insertedId = ProgramModel::insertGetId($inputData);
+            if ($exists) {
+              $update_data = [
+                'name'             => $val->c2,
+                'semester_type_id' => $semesterTypeId,
+                'promote_from_id'  => $semesterId,
+                'updated_by'       => $lmsClientUserId
+              ];
+              //Update Records
+              ProgramModel::updateTermCategoryByErpId($update_data,$match);
+            } else {
+              $insertData[] = [
+                'erp_id'           => $val->c1,
+                'name'             => $val->c2,
+                'semester_type_id' => $semesterTypeId,
+                'promote_from_id'  => $semesterId,
+                'client_id'        => $lmsClientId,
+                'created_by'       => $lmsClientUserId,
+              ];
+            }
           }
-
-          APIImportDetails::where('rand_upload_lock', $rand_number_is_unique)
-            ->where('record_status', 'y')
-            ->update([
-              'updated_by' => $lmsClientUserId,
-              'is_active' => 'n'
-            ]);
+          if($insertData) ProgramModel::insertTermCategoryByErpId($insertData);
+          $update_id = APIImportDetails::where('rand_upload_lock',$transactionId)->where('record_status','y')->update(['updated_by'=>Auth::User()->id,'is_active' => 'n']);
         }
-
         Session::flash('success_details', trans('flash.UpdatedSuccessfully', ['title' => 'all ' . ucfirst($slug) . ' List']));
         return redirect()->route('development_mode.api_import');
+        //=====================================================// 
       } catch (Exception $e) {
         dd($e);
         return back();
