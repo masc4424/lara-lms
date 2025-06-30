@@ -1228,7 +1228,8 @@ class ApiImportController extends Controller
         $insertData['c6'] = $request->c6; // Mobile
         $insertData['c7'] = Carbon::createFromFormat('d-m-Y',$request->c7)->format('Y-m-d'); 
         //$insertData['c8'] = $request->c8; // Identification Number / Roll No
-        
+        $insertData['c10'] = $request->c10; // Gender
+
      
         $insertData['updated_at'] = date('Y-m-d H:i:s');
 
@@ -1318,6 +1319,7 @@ class ApiImportController extends Controller
         $insertData['c6'] = $request->c6; // Mobile
         $insertData['c7'] = Carbon::createFromFormat('d-m-Y',$request->c7)->format('Y-m-d'); 
         //$insertData['c8'] = $request->c8; // Identification Number / Roll No
+        $insertData['c10'] = $request->c10; // Gender
         
      
         $insertData['updated_at'] = date('Y-m-d H:i:s');
@@ -1487,14 +1489,12 @@ class ApiImportController extends Controller
           'c3'                  => $value['courseCode'],
           'c4'                  => $value['courseCredit'],
           'c5'                  => $value['isElectiveCourse'],
-          'c6'                  => $value['courseTemplateErpId'],
-          'c7'                  => $value['courseTypeErpId'],
-          'c8'                  => $value['accountErpId'],
-          'c9'                  => $value['departmentErpId'],
-          'c10'                 => $value['levelOfStudyErpId'],
-          'c11'                 => $value['L'],
-          'c12'                 => $value['T'],
-          'c13'                 => $value['P'],
+          'c6'                  => $value['courseTypeErpId'],
+          'c7'                  => $value['departmentErpId'],
+          'c8'                 => $value['levelOfStudyErpId'],
+          'c9'                 => $value['L'],
+          'c10'                 => $value['T'],
+          'c11'                 => $value['P'],
           'updated_by'          => Auth::User()->id,
         ];
       
