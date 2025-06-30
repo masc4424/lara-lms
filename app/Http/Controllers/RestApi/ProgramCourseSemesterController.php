@@ -266,7 +266,7 @@ class ProgramCourseSemesterController extends BaseController
 
 						$insertData['university_program_course_semester_id'] = $upcs_id; 
 						$insertData['university_program_course_id'] = $UniversityprogramCourse_id;
-						$insertData['program_id '] = isset($semester) && !empty($semester) ? $semester->program_id  : null;
+						$insertData['program_id'] = isset($semester) && !empty($semester) ? $semester->program_id  : null;
 						$insertData['client_id'] = $lms_client_id;
 						$insertData['created_by'] = Auth::user()->id; 
 

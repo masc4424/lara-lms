@@ -229,6 +229,10 @@ class ApiImportController extends Controller
               {
                 $btn.= '<a href="'.route('development_mode.editUpcs', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
               }
+              elseif($row->slug == 'gender_api')
+              {
+                $btn.= '<a href="'.route('development_mode.editGender', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              }
               return $btn;
           })
           ->rawColumns(['errors','action'])
@@ -282,6 +286,10 @@ class ApiImportController extends Controller
       {
         return view(theme_admin.'.api_import.log_program_course_sem',$this->data);
       }
+      elseif($slug=='gender_api')
+      {
+        return view(theme_admin.'.api_import.log_gender',$this->data);
+      }
       else
       {
         return view(theme_admin.'.api_import.log_users',$this->data);
@@ -324,6 +332,14 @@ class ApiImportController extends Controller
           'c11' => 'Routine Platform',
           'c12' => 'Routine Custom Join Link',
           'c13' => 'Venue'
+      );
+    }
+
+    elseif(($slug == 'gender_api'))
+    {
+      $field_name = array(
+          'c1' => 'ErpId',
+          'c2' => 'Gender Title'
       );
     }
 
@@ -566,6 +582,13 @@ class ApiImportController extends Controller
           'c13' => 'Venue'
       );
     }
+    elseif(($slug == 'gender_api'))
+    {
+      $field_name = array(
+          'c1' => 'ErpId',
+          'c2' => 'Gender Title'
+      );
+    }
     elseif(($slug == 'section_api'))
     {
       $field_name = array(
@@ -733,7 +756,7 @@ class ApiImportController extends Controller
         $insertData['c4'] = $request->c4; // Email
         $insertData['c6'] = $request->c6; // Mobile
         $insertData['c7'] = Carbon::createFromFormat('d-m-Y',$request->c7)->format('Y-m-d'); 
-        $insertData['c8'] = $request->c8; // Identification Number / Roll No
+        //$insertData['c8'] = $request->c8; // Identification Number / Roll No
         $insertData['c18'] = $request->c18; //Term
         $insertData['c19'] = $request->c19; //program
         $insertData['c20'] = $request->c20; // term catagory
@@ -982,6 +1005,66 @@ class ApiImportController extends Controller
     }
   }
 
+  public function editGender(Request $request ,$id )
+  {
+    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
+    if($request->isMethod('post')) {
+      /*Validation*/
+      $data = [
+        'erpId'=>'required',
+        'genderName' => 'required',
+        // 'accountErpId'=>'required'
+      ];
+      $validator = Validator::make($request->all(),$data, []);
+      if($validator->fails()) {
+        return back()->withErrors($validator)->withInput();
+      }
+      //DB::beginTransaction();
+      try {
+        $value = $request->all();
+        $import_details = [
+          'api_import_header_id'=> $user->api_import_header_id,
+          'c1'                  => $value['erpId'],
+          'c2'                  => $value['genderName'],
+          'updated_by'          => Auth::User()->id,
+        ];
+      
+        $import_details['updated_at'] = date('Y-m-d H:i:s');
+        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+
+        if($isUpdate)
+        {
+          DB::commit();
+          Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Gender')]));
+          Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>__('adminstaticword.Gender')]));
+          $validation_exicution = DB::select('call ApiValidation('.$id.','.'0)');
+          return redirect()->route('development_mode.viewLogdata', ['gender_api', $user->api_import_header_id]);
+        }
+        else
+        {
+          Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+          DB::rollback();
+          return back()->withInput();
+        }
+
+      }
+      catch(Exception $e) {
+      
+        DB::rollback(); 
+        return back();
+      }
+    } 
+    else 
+    {
+      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')->select('*')->where('atbid.api_import_details_id',$id)->first();
+      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header')->where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['title'] = 'Update Gender';
+      $this->data['parent_title'] = __('adminstaticword.Gender');
+      $this->data['route_list'] = route('development_mode.api_import');
+      return view(theme_admin.'.api_import.form_gender',$this->data);
+    }
+  }
+
   public function editSection(Request $request ,$id )
   {
     $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
@@ -1227,7 +1310,7 @@ class ApiImportController extends Controller
         $insertData['c4'] = $request->c4; // Email
         $insertData['c6'] = $request->c6; // Mobile
         $insertData['c7'] = Carbon::createFromFormat('d-m-Y',$request->c7)->format('Y-m-d'); 
-        $insertData['c8'] = $request->c8; // Identification Number / Roll No
+        //$insertData['c8'] = $request->c8; // Identification Number / Roll No
         $insertData['c10'] = $request->c10; // Gender
 
      
@@ -1318,7 +1401,7 @@ class ApiImportController extends Controller
         $insertData['c4'] = $request->c4; // Email
         $insertData['c6'] = $request->c6; // Mobile
         $insertData['c7'] = Carbon::createFromFormat('d-m-Y',$request->c7)->format('Y-m-d'); 
-        $insertData['c8'] = $request->c8; // Identification Number / Roll No
+        //$insertData['c8'] = $request->c8; // Identification Number / Roll No
         $insertData['c10'] = $request->c10; // Gender
         
      
@@ -1552,7 +1635,7 @@ class ApiImportController extends Controller
       try {
         $input = $request->all();
         $insertData['c1'] = $request->c1;
-        $insertData['c2'] = "ERP-1354";//$request->c2;
+        $insertData['c2'] = $request->c2; //"ERP-1354";
         $insertData['c3'] = $request->c3;
 
      
@@ -1565,7 +1648,7 @@ class ApiImportController extends Controller
         if($isUpdate)
         {
           DB::commit();          
-          Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Student')]));
+          Session::flash('success',trans('flash.Updated',['module'=> 'Univesity program course student']));
           Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=> "Univesity program course student"]));
           $validation_exicution = DB::select('call ApiValidation('.$id.','.'0)'); // SP is not working 
 
@@ -1609,7 +1692,7 @@ class ApiImportController extends Controller
 
       $this->data['semesters'] = ProgramModel::getClientProgram();
       $this->data['sections'] = SectionModel::getClientSection();
-
+      $this->data['courses'] = DB::table('adm_mst_courses as t1')->select('t1.erp_id', 't1.name')->where('t1.client_id',$client_id)->get();
 
       $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header as header')
         ->select('*')
@@ -1617,7 +1700,7 @@ class ApiImportController extends Controller
         ->first();
 
       $this->data['title'] = $this->data['row']->c1;
-      $this->data['parent_title'] = __('adminstaticword.Student');
+      $this->data['parent_title'] = 'Univesity program course student';
       $this->data['route_list'] = route('development_mode.viewLogdata', ['type' => 'student_api', 'id' => $this->data['row']->api_import_header_id]);      
       $this->data['is_student'] = false;
       //$this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
