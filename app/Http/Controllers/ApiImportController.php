@@ -1552,7 +1552,7 @@ class ApiImportController extends Controller
       try {
         $input = $request->all();
         $insertData['c1'] = $request->c1;
-        $insertData['c2'] = "ERP-1354";//$request->c2;
+        $insertData['c2'] = $request->c2; //"ERP-1354";
         $insertData['c3'] = $request->c3;
 
      
@@ -1565,7 +1565,7 @@ class ApiImportController extends Controller
         if($isUpdate)
         {
           DB::commit();          
-          Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Student')]));
+          Session::flash('success',trans('flash.Updated',['module'=> 'Univesity program course student']));
           Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=> "Univesity program course student"]));
           $validation_exicution = DB::select('call ApiValidation('.$id.','.'0)'); // SP is not working 
 
@@ -1609,7 +1609,7 @@ class ApiImportController extends Controller
 
       $this->data['semesters'] = ProgramModel::getClientProgram();
       $this->data['sections'] = SectionModel::getClientSection();
-
+      $this->data['courses'] = DB::table('adm_mst_courses as t1')->select('t1.erp_id', 't1.name')->where('t1.client_id',$client_id)->get();
 
       $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header as header')
         ->select('*')
@@ -1617,7 +1617,7 @@ class ApiImportController extends Controller
         ->first();
 
       $this->data['title'] = $this->data['row']->c1;
-      $this->data['parent_title'] = __('adminstaticword.Student');
+      $this->data['parent_title'] = 'Univesity program course student';
       $this->data['route_list'] = route('development_mode.viewLogdata', ['type' => 'student_api', 'id' => $this->data['row']->api_import_header_id]);      
       $this->data['is_student'] = false;
       //$this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;

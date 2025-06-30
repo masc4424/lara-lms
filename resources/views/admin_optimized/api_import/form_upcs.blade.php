@@ -40,7 +40,6 @@
             <h6>{{ __('adminstaticword.BasicInformation') }}</h6>
             <hr class="mt-0" />
           </div>
-          
         </div>
         @endif
         <!-- <h5 class="card-header">FormValidation</h5> -->
@@ -52,10 +51,6 @@
           </div>
           @endif
           <div class="row">
-            
-
-
-         
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }}</label>
@@ -71,9 +66,20 @@
               </div>
             </div>
 
-
-
-
+            <div class="col-md-4">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Course') }}</label>
+                <select id="c2" name="c2" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Course') }}" required>
+                  <option value="">{{ __('adminstaticword.Select') }}</option>
+                  @php $selected_course = old('c2', $row->c2 ?? null); @endphp
+                  @foreach($courses as $course_val)
+                  <option value="{{ $course_val->erp_id }}" {{ $selected_course == $course_val->erp_id ? 'selected' : '' }}>
+                    {{ $course_val->name }}
+                  </option>
+                  @endforeach
+                </select>
+              </div>
+            </div>
 
             <div class="col-md-4">
               <div class="form-group mb-3">
@@ -88,22 +94,10 @@
                   @endforeach
                 </select>
               </div>
-            </div>
-            
-           
-           
-           
-          </div>
-
-          
-
-          
-            
-            
+            </div>   
+          </div>  
         </div>
       </div>
-   
-
       <div class="col-12">
         <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">
           @if(!empty($row)) Save Changes @else Save @endif
@@ -123,5 +117,5 @@ var page = "{{ $title }}",
     isStudent = "{{ $is_student }}",
     requiredRole = "{{ $required_role }}";
 </script>
-<script src='{{asset(theme."assets/page/edit_student.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/upcs_api.js?v=".time())}}'></script>
 @endsection
