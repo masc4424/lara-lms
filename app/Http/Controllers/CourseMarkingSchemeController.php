@@ -34,6 +34,15 @@ class CourseMarkingSchemeController extends Controller
 
     if ($this->data['selected_marking_scheme']) {
       $marking_scheme_data = MarkingScheme::getMarschemeDetails($this->data['selected_marking_scheme']->gc_marking_scheme_header_id, $id);
+      if (!empty($marking_scheme_data['custom'])) {
+            foreach ($marking_scheme_data['custom'] as $index => $val) {
+                $exists = DB::table('adm_tran_gc_marking_scheme_ind_total_custom_marks')
+                    ->where('tran_gc_marking_scheme_id', $val['tran_gc_marking_scheme_id'])
+                    ->exists();
+
+                $marking_scheme_data['custom'][$index]['is_custom_marks_exist'] = $exists;
+            }
+        }
       $gcMarkingSchemeCourse = DB::table('adm_gc_marking_scheme_course')
         ->where('gc_marking_scheme_header_id', $this->data['selected_marking_scheme']->gc_marking_scheme_header_id)
         ->where('course_id', $id)

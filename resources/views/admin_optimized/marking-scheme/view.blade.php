@@ -137,7 +137,11 @@
                       data-title="Add Rubric"
                       class="me-2">
                       <span class="badge badge-center rounded-pill bg-primary bg-glow">
-                        <i class="ti ti-plus"></i>
+                        @if($val['is_custom_marks_exist'])
+                            <i class="ti ti-pencil"></i>
+                        @else
+                            <i class="ti ti-plus"></i>
+                        @endif
                       </span>
                     </a>
 

@@ -76,8 +76,11 @@
           </a>
         @endif
         @if(permissionCheck(['marking_scheme_add_rubrics','All Permission']))             
-          <a href="{{ route('course.marking_scheme.create_rubric', ['gc_marking_scheme_course_id' => $gc_marking_scheme_course_id, 'tran_gc_marking_scheme_id' => $custom['tran_gc_marking_scheme_id']]) }}" data-title="Add Rubric">
-            <span class="badge badge-center rounded-pill bg-primary bg-glow"><i class="ti ti-plus"></i></span>
+          <a href="{{ route('course.marking_scheme.create_rubric', ['gc_marking_scheme_course_id' => $gc_marking_scheme_course_id, 'tran_gc_marking_scheme_id' => $custom['tran_gc_marking_scheme_id']]) }}" 
+            data-title="{{ $custom['is_custom_marks_exist'] ? 'Edit Rubric' : 'Add Rubric' }}">
+              <span class="badge badge-center rounded-pill bg-primary bg-glow">
+                  <i class="ti {{ $custom['is_custom_marks_exist'] ? 'ti-pencil' : 'ti-plus' }}"></i>
+              </span>
           </a>
         @endif
         <a class="side_modal_open" data-action="{{route("grading-certificate.marking-scheme.scheme-details-info", $custom['tran_gc_marking_scheme_id'])}}?nevigate_type={{$custom['nevigate_type']}}">

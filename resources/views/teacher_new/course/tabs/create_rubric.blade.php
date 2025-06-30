@@ -116,11 +116,8 @@
       <button type="button" class="btn btn-label-primary btn-sm w-px-100" id="add-performance-row"><i class="ti ti-plus"></i> Add</button>
 
       
-      <div class="d-flex justify-content-between gap-3 mt-3">
-        <button type="reset" class="btn btn-label-primary text-left reset" data-url="">
-          <i class="fa fa-long-arrow-left" aria-hidden="true"></i> {{ __('adminstaticword.Previous') }}
-        </button>
-
+      <div class="d-flex gap-3 mt-3 justify-content-end">
+       
         <button type="submit" id="save-button" class="btn btn-md btn-primary d-none">
           {{ __('adminstaticword.Save') }} <i class="fa fa-save" aria-hidden="true"></i>
         </button>

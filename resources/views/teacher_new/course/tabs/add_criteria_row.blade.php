@@ -12,7 +12,7 @@
       <input type="text" class="form-control" name="criterion_name[]" value="" />
     </div>
     <div class="col-md-6 mb-2">
-      <label><small>{{ __('adminstaticword.Maximum') }} {{ __('adminstaticword.Marks') }}</small></label>
+      <label><small>{{ __('adminstaticword.Performance') }} {{ __('adminstaticword.Marks') }}</small></label>
       <input type="number" class="form-control" name="criterion_point[]" value="" />
     </div>
   </div>
