@@ -1228,7 +1228,8 @@ class ApiImportController extends Controller
         $insertData['c6'] = $request->c6; // Mobile
         $insertData['c7'] = Carbon::createFromFormat('d-m-Y',$request->c7)->format('Y-m-d'); 
         $insertData['c8'] = $request->c8; // Identification Number / Roll No
-        
+        $insertData['c10'] = $request->c10; // Gender
+
      
         $insertData['updated_at'] = date('Y-m-d H:i:s');
 
@@ -1318,6 +1319,7 @@ class ApiImportController extends Controller
         $insertData['c6'] = $request->c6; // Mobile
         $insertData['c7'] = Carbon::createFromFormat('d-m-Y',$request->c7)->format('Y-m-d'); 
         $insertData['c8'] = $request->c8; // Identification Number / Roll No
+        $insertData['c10'] = $request->c10; // Gender
         
      
         $insertData['updated_at'] = date('Y-m-d H:i:s');
