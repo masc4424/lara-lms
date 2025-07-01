@@ -52,7 +52,7 @@ class VenueAdmitCardPrintController extends Controller
           ->select('es.examination_schedule_id', 'es.schedule_title','es.is_active', DB::raw('COUNT(ess.exam_schedule_student_id) as student_count'))
           ->groupBy('es.examination_schedule_id', 'es.schedule_title');
 
-          if($request->input('examination_schedule_id')) // make sure to use correct input name
+          if($request->input('examination_schedule_id'))
           {
             $schedule = $schedule->where('es.examination_schedule_id', $request->input('examination_schedule_id'));
           }
