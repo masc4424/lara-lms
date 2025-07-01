@@ -88,6 +88,7 @@ class QuestionAnalysisModel extends Model
                     JOIN adm_tran_assign_exam_student AS aes_
                     ON
                         aes_.examination_id = e_.examination_id
+                        JOIN users u ON u.id = aes_.student_id AND u.user_type = 's'
                     WHERE e_.examination_id = ?
                 ) AS t_student
                 ON
@@ -269,6 +270,9 @@ class QuestionAnalysisModel extends Model
                 JOIN adm_tran_assign_exam_student AS aes
                 ON
                     aes.examination_id = eq.examination_id
+                JOIN users u
+                ON 
+                    u.id = aes.student_id AND u.user_type = 's'
                 LEFT JOIN adm_tran_result_details AS rd
                 ON
                     rd.assign_exam_student_id = aes.assign_exam_student_id AND eq.question_id = rd.question_id
