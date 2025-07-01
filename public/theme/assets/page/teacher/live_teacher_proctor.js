@@ -1,4 +1,7 @@
 $(document).ready(function() {
+    // Auto-load 'today' tab data on page load
+    loadTabData('today', '#today-pane');
+    
     // Handle create/join zoom meeting click
     $(document).on('click', '.create-zoom-meeting', function(e) {
         e.preventDefault();
@@ -149,15 +152,8 @@ $(document).ready(function() {
         }
     }
 
-    $('#examTabs button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
-        var filterType = $(e.target).data('filter');
-        var targetPane = $(e.target).attr('data-bs-target');
-        
-        // Skip AJAX for 'today' tab as it's already loaded
-        if (filterType === 'today') {
-            return;
-        }
-        
+    // Function to load tab data
+    function loadTabData(filterType, targetPane) {
         // Show loading indicator
         var container = $(targetPane + ' #accordion-container');
         container.html('<div class="text-center p-4"><i class="fas fa-spinner fa-spin"></i> Loading...</div>');
@@ -221,5 +217,14 @@ $(document).ready(function() {
                 container.html('<div class="text-center py-5"><div class="mb-4"><i class="ti ti-alert-triangle display-1 text-danger"></i></div><h4 class="text-danger mb-2">Error Loading Data</h4><p class="text-muted mb-0">Please try again or contact support if the issue persists.</p></div>');
             }
         });
+    }
+
+    // Handle tab switching
+    $('#examTabs button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+        var filterType = $(e.target).data('filter');
+        var targetPane = $(e.target).attr('data-bs-target');
+        
+        // Load data for the selected tab
+        loadTabData(filterType, targetPane);
     });
 });
