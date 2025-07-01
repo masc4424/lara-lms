@@ -229,6 +229,10 @@ class ApiImportController extends Controller
               {
                 $btn.= '<a href="'.route('development_mode.editUpcs', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
               }
+              elseif($row->slug == 'course_section_teacher_mapping_api')
+              {
+                $btn.= '<a href="'.route('development_mode.editUpcs', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              }
               elseif($row->slug == 'gender_api')
               {
                 $btn.= '<a href="'.route('development_mode.editGender', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
@@ -293,6 +297,10 @@ class ApiImportController extends Controller
       elseif($slug=='course_program_semester_api')
       {
         return view(theme_admin.'.api_import.log_program_course_sem',$this->data);
+      }
+      elseif($slug=='course_section_teacher_mapping_api')
+      {
+        return view(theme_admin.'.api_import.log_course_section_teacher_mapping',$this->data);
       }
       elseif($slug=='gender_api')
       {
@@ -486,6 +494,15 @@ class ApiImportController extends Controller
         'c1'  => 'University Program',
         'c2'  => 'Course',
         'c3'  => 'Semester',
+      );
+    }
+
+    elseif(($slug == 'course_section_teacher_mapping_api'))
+    {
+      $field_name = array(
+        'c1'  => 'Teacher Email ID',
+        'c2'  => 'Course',
+        'c3'  => 'Section',
       );
     }
 
@@ -729,13 +746,20 @@ class ApiImportController extends Controller
         'c8' => 'Level of Study',
       );
     }
-
     elseif(($slug == 'course_program_semester_api'))
     {
       $field_name = array(
         'c1'  => 'University Program',
         'c2'  => 'Course',
         'c3'  => 'Semester',
+      );
+    }
+    elseif(($slug == 'course_section_teacher_mapping_api'))
+    {
+      $field_name = array(
+        'c1'  => 'Teacher Email ID',
+        'c2'  => 'Course',
+        'c3'  => 'Section',
       );
     }
 
@@ -1874,6 +1898,65 @@ class ApiImportController extends Controller
       // dd($this->data['program'], $this->data['term'], $this->data['semesters'], $this->data['sections']);
       return view(theme_admin.'.api_import.form_upcs',$this->data);
       //return view('admin.user.edit',$this->data);
+    }
+  }
+
+  public function editCourseSectionTeacherMapping(Request $request ,$id )
+  {
+    if($request->isMethod('post')) {
+      // dd($request->all());
+      $user = APIImportDetails::where('api_import_details_id', $id)->first();
+      DB::beginTransaction();
+      try {
+        $input = $request->all();
+        $insertData['c1'] = $request->c1;
+        $insertData['c2'] = $request->c2;
+        $insertData['c3'] = $request->c3;
+
+     
+        $insertData['updated_at'] = date('Y-m-d H:i:s');
+
+        //dd($insertData);
+
+        $isUpdate = $user->where('api_import_details_id',$id)->update($insertData);
+
+        if($isUpdate)
+        {
+          DB::commit();          
+          Session::flash('success',trans('flash.Updated',['module'=> 'Course section teacher mapping']));
+          Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=> "Course section teacher mapping"]));
+          $validation_exicution = DB::select('call ApiValidation('.$id.','.'0)');
+
+          $import_header_data = DB::table('adm_tran_api_import_header as header')->select('*')->where('header.api_import_header_id',$user->api_import_header_id)->first();
+          $slug = $import_header_data->module_name;
+
+          return redirect()->route('development_mode.viewLogdata', ['course_section_teacher_mapping_api', $user->api_import_header_id]);
+        }
+        else
+        {
+          Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+          DB::rollback();
+          return back()->withInput();
+        }
+
+      }
+      catch(Exception $e) {
+      
+        DB::rollback(); 
+        return back();
+      }
+    } 
+    else 
+    {
+      $client_id = Auth::User()->client_id;
+      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')->select('*')->where('atbid.api_import_details_id',$id)->first();
+      $this->data['sections'] = SectionModel::getClientSection();
+      $this->data['courses'] = DB::table('adm_mst_courses as t1')->select('t1.erp_id', 't1.name')->where('t1.client_id',$client_id)->get();
+      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header as header')->select('*')->where('header.api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['title'] = $this->data['row']->c1;
+      $this->data['parent_title'] = 'Course section teacher mapping';
+      $this->data['route_list'] = route('development_mode.viewLogdata', ['type' => 'course_section_teacher_mapping_api', 'id' => $this->data['row']->api_import_header_id]);      
+      return view(theme_admin.'.api_import.form_course_section_teacher_mapping',$this->data);
     }
   }
 
