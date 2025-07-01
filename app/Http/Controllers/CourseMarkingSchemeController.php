@@ -527,7 +527,8 @@ class CourseMarkingSchemeController extends Controller
             'tran_gc_marking_scheme_id' => 'required',
             'indicator_title' => 'required|array',
             'indicator_description' => 'required|array',
-            'form_mode' => 'required|string|in:update,clone'
+            'form_mode' => 'required|string|in:update,clone',
+            'indicator_id' => 'array'
         ]);
 
         try {
@@ -541,23 +542,43 @@ class CourseMarkingSchemeController extends Controller
                     ->first();
 
                 if ($existingTotal) {
+                    $submittedIds = $request->indicator_id ?? [];
+
                     foreach ($request->indicator_title as $key => $title) {
-                        DB::table('adm_tran_gc_marking_scheme_custom_marks_indicators')
-                            ->updateOrInsert(
-                                [
-                                    'gc_marking_scheme_ind_total_custom_marks_id' => $existingTotal->gc_marking_scheme_ind_total_custom_marks_id,
-                                    'orders' => $key + 1
-                                ],
-                                [
+                        $indicatorId = $submittedIds[$key] ?? null;
+                        $description = $request->indicator_description[$key];
+
+                        if ($indicatorId) {
+                            DB::table('adm_tran_gc_marking_scheme_custom_marks_indicators')
+                                ->where('gc_marking_scheme_custom_marks_indicators_id', $indicatorId)
+                                ->update([
                                     'name' => $title,
-                                    'description' => $request->indicator_description[$key],
-                                    'client_id' => $user->client_id,
+                                    'description' => $description,
+                                    'orders' => $key + 1,
                                     'updated_by' => $user->id,
                                     'updated_at' => now()
-                                ]
-                            );
+                                ]);
+                        } else {
+                            DB::table('adm_tran_gc_marking_scheme_custom_marks_indicators')->insert([
+                                'orders' => $key + 1,
+                                'gc_marking_scheme_ind_total_custom_marks_id' => $existingTotal->gc_marking_scheme_ind_total_custom_marks_id,
+                                'name' => $title,
+                                'description' => $description,
+                                'client_id' => $user->client_id,
+                                'created_by' => $user->id,
+                                'created_at' => now()
+                            ]);
+                        }
                     }
+
+                    DB::table('adm_tran_gc_marking_scheme_custom_marks_indicators')
+                        ->where('gc_marking_scheme_ind_total_custom_marks_id', $existingTotal->gc_marking_scheme_ind_total_custom_marks_id)
+                        ->when(!empty($submittedIds), function ($query) use ($submittedIds) {
+                            $query->whereNotIn('gc_marking_scheme_custom_marks_indicators_id', $submittedIds);
+                        })
+                        ->delete();
                 }
+
             }
 
             if ($formMode === 'clone') {

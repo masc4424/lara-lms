@@ -108,6 +108,7 @@
                 </div>
               <div class="col-md-12 mb-2">
                 <label><small>{{ __('adminstaticword.Indicator') }} {{ __('adminstaticword.Name') }}</small></label>
+                <input type="hidden" name="indicator_id[]" value="{{ $indicator->gc_marking_scheme_custom_marks_indicators_id }}">
                 <input type="text" class="form-control" name="indicator_title[]" 
                       value="{{ $indicator->name }}" 
                       placeholder="Eg: Poor, Unsatisfactory, Satisfactory..."/>
@@ -132,6 +133,7 @@
                 </div>
               <div class="col-md-12 mb-2">
                 <label><small>{{ __('adminstaticword.Indicator') }} {{ __('adminstaticword.Name') }}</small></label>
+                <input type="hidden" name="indicator_id[]" value="">
                 <input type="text" class="form-control" name="indicator_title[]" value="" placeholder="Eg: Poor, Unsatisfactory, Satisfactory, ..."/>              </div>
               <div class="col-md-12 mb-2">
                 <label><small>{{ __('adminstaticword.Description') }}</small></label>

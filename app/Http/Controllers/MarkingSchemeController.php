@@ -439,6 +439,7 @@ class MarkingSchemeController extends Controller
         'tran_gc_marking_scheme_id' => 'required',
         'indicator_title' => 'required|array',
         'indicator_description' => 'required|array',
+        'indicator_id' => 'array'
       ]);
 
       try {   
@@ -452,18 +453,19 @@ class MarkingSchemeController extends Controller
         }
 
         $totalMarksId = $totalCustomMarks->gc_marking_scheme_ind_total_custom_marks_id;
+        
+        $submittedIds = $request->indicator_id ?? [];
 
         foreach ($request->indicator_title as $key => $title) {
-            $existingIndicator = DB::table('adm_tran_gc_marking_scheme_custom_marks_indicators')
-                ->where('gc_marking_scheme_ind_total_custom_marks_id', $totalMarksId)
-                ->where('name', $title)
-                ->first();
+            $indicatorId = $submittedIds[$key] ?? null;
+            $description = $request->indicator_description[$key];
 
-            if ($existingIndicator) {
+            if ($indicatorId) {
                 DB::table('adm_tran_gc_marking_scheme_custom_marks_indicators')
-                    ->where('gc_marking_scheme_custom_marks_indicators_id', $existingIndicator->gc_marking_scheme_custom_marks_indicators_id)
+                    ->where('gc_marking_scheme_custom_marks_indicators_id', $indicatorId)
                     ->update([
-                        'description' => $request->indicator_description[$key],
+                        'name' => $title,
+                        'description' => $description,
                         'orders' => $key + 1,
                         'updated_at' => now(),
                         'updated_by' => Auth::user()->id
@@ -473,19 +475,26 @@ class MarkingSchemeController extends Controller
                     'orders' => $key + 1,
                     'gc_marking_scheme_ind_total_custom_marks_id' => $totalMarksId,
                     'name' => $title,
-                    'description' => $request->indicator_description[$key],
+                    'description' => $description,
                     'client_id' => Auth::user()->client_id,
                     'created_by' => Auth::user()->id,
                     'created_at' => now()
                 ]);
             }
         }
-        $submittedIndicatorTitles = $request->indicator_title;
 
-        DB::table('adm_tran_gc_marking_scheme_custom_marks_indicators')
-            ->where('gc_marking_scheme_ind_total_custom_marks_id', $totalMarksId)
-            ->whereNotIn('name', $submittedIndicatorTitles)
-            ->delete();
+        $submittedIds = $request->indicator_id ?? [];
+
+        $query = DB::table('adm_tran_gc_marking_scheme_custom_marks_indicators')
+            ->where('gc_marking_scheme_ind_total_custom_marks_id', $totalMarksId);
+
+        if (!empty($submittedIds)) {
+            $query->whereNotIn('gc_marking_scheme_custom_marks_indicators_id', $submittedIds);
+        }
+
+        $query->delete();
+
+
         return response()->json([
           'success' => true,
           'message' => 'Performance Indicators saved successfully',
