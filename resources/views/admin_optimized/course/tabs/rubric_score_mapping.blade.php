@@ -128,7 +128,9 @@
                           <input type="number" 
                             name="rubric[{{ $rubric->rubric_id }}][{{ $indicator->gc_marking_scheme_custom_marks_indicators_id }}]" 
                             class="form-control form-control-sm text-center"
-                            value="{{ isset($existing_score_mapping[$rubric->rubric_id][$indicator->gc_marking_scheme_custom_marks_indicators_id]) ? $existing_score_mapping[$rubric->rubric_id][$indicator->gc_marking_scheme_custom_marks_indicators_id]->points : '' }}" />
+                            value="{{ isset($existing_score_mapping[$rubric->rubric_id][$indicator->gc_marking_scheme_custom_marks_indicators_id]) 
+                                ? formatNumber($existing_score_mapping[$rubric->rubric_id][$indicator->gc_marking_scheme_custom_marks_indicators_id]->points) 
+                                : '' }}" />
 
                       </td>
                   @endforeach

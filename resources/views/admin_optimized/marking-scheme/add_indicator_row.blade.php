@@ -9,11 +9,11 @@
     </div>
     <div class="col-md-12 mb-2">
       <label><small>{{ __('adminstaticword.Indicator') }} {{ __('adminstaticword.Name') }}</small></label>
-      <input type="text" class="form-control" name="indicator_title[]"/>
+      <input type="text" class="form-control" name="indicator_title[]" placeholder="Eg: Poor, Unsatisfactory, Satisfactory, ..."/>
     </div>
     <div class="col-md-12 mb-2">
       <label><small>{{ __('adminstaticword.Description') }}</small></label>
-      <textarea class="form-control" rows="3" name="indicator_description[]"></textarea>
+      <textarea class="form-control" rows="3" name="indicator_description[]" placeholder="Eg: 0, <50%, 50–80%, ..."></textarea>
     </div>
   </div>
 </div>

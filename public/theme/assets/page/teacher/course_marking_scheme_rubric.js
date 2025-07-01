@@ -31,7 +31,6 @@ $(function () {
     }   
   })
 
-
 $(document).on('input change', '#rubric-form input, #rubric-form textarea', function () {
   $('#next-button').addClass('d-none');
   $('#save-button').removeClass('d-none');
@@ -387,6 +386,8 @@ $(document).on('click', '#save-score-button', function (e) {
 
   $(document).on('click', '.remove-row', function () {
     $(this).closest('.indicator-block').remove();
+    $('#next-btn').addClass('d-none');
+    $('#save-indicator-btn').removeClass('d-none');
   });
 
   $('#add-performance-row').on('click', function () {
@@ -402,7 +403,9 @@ $(document).on('click', '#save-score-button', function (e) {
     });
   });
 
-  $(document).on('click', '.remove-performance', function () {
+ $(document).on('click', '.remove-performance', function () {
     $(this).closest('.performance-block').remove();
+    $('#next-button').addClass('d-none');
+    $('#save-button').removeClass('d-none');  
   });
 });

@@ -124,7 +124,9 @@
           
               @foreach($custom_marks_indicators as $indicator)
               <td>
-                {{ $score_mapping[$rubric->rubric_id][$indicator->gc_marking_scheme_custom_marks_indicators_id]->points ?? '-' }}
+                {{ isset($score_mapping[$rubric->rubric_id][$indicator->gc_marking_scheme_custom_marks_indicators_id]) 
+                      ? formatNumber($score_mapping[$rubric->rubric_id][$indicator->gc_marking_scheme_custom_marks_indicators_id]->points) 
+                      : '-' }}  
               </td>
               @endforeach
             </tr>

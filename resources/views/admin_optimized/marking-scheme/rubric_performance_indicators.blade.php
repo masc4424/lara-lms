@@ -99,15 +99,23 @@
           @foreach($existing_indicators as $index => $indicator)
           <div class="border rounded indicator-block mb-3 p-3" >
             <div class="row">
+               <div class="col-md-12 text-end mb-2">
+                  @if($index > 0)
+                  <a href="javascript:void(0);" class="btn-icon btn-label-primary rounded-pill w-auto h-auto remove-row">
+                    <i class="ti ti-x m-1"></i>
+                  </a>
+                  @endif
+                </div>
               <div class="col-md-12 mb-2">
                 <label><small>{{ __('adminstaticword.Indicator') }} {{ __('adminstaticword.Name') }}</small></label>
                 <input type="text" class="form-control" name="indicator_title[]" 
-                      value="{{ $indicator->name }}" />
+                      value="{{ $indicator->name }}" 
+                      placeholder="Eg: Poor, Unsatisfactory, Satisfactory..."/>
               </div>
               <div class="col-md-12 mb-2">
                 <label><small>{{ __('adminstaticword.Description') }}</small></label>
                 <textarea class="form-control" rows="3" name="indicator_description[]" 
-                        >{{ $indicator->description }}</textarea>
+                        placeholder="Eg: 0, <50%, 50–80%...">{{ $indicator->description }}</textarea>
               </div>
             </div>
           </div>
@@ -115,12 +123,19 @@
         @else
           <div class="border rounded indicator-block mb-3 p-3" id="default-indicator">
             <div class="row">
+               <div class="col-md-12 text-end mb-2">
+                  @if($index > 0)
+                  <a href="javascript:void(0);" class="btn-icon btn-label-primary rounded-pill w-auto h-auto remove-row">
+                    <i class="ti ti-x m-1"></i>
+                  </a>
+                  @endif
+                </div>
               <div class="col-md-12 mb-2">
                 <label><small>{{ __('adminstaticword.Indicator') }} {{ __('adminstaticword.Name') }}</small></label>
-                <input type="text" class="form-control" name="indicator_title[]" value="" placeholder="Enter indicator name" />              </div>
+                <input type="text" class="form-control" name="indicator_title[]" value="" placeholder="Eg: Poor, Unsatisfactory, Satisfactory, ..."/>              </div>
               <div class="col-md-12 mb-2">
                 <label><small>{{ __('adminstaticword.Description') }}</small></label>
-                <textarea class="form-control" rows="3" name="indicator_description[]" placeholder="Enter description"></textarea>              </div>
+                <textarea class="form-control" rows="3" name="indicator_description[]" placeholder="Eg: 0, <50%, 50–80%, ..."></textarea>              </div>
             </div>
           </div>
         @endif

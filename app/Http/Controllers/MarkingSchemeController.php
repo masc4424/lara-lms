@@ -328,6 +328,13 @@ class MarkingSchemeController extends Controller
                 'created_at' => now()
             ]);
         }
+        $submittedNames = $request->criterion_name;
+        DB::table('adm_tran_rubric')
+            ->where('tran_gc_marking_scheme_id', $request->tran_gc_marking_scheme_id)
+            ->where('gc_marking_scheme_ind_total_custom_marks_id', $totalMarksId)
+            ->whereNotIn('name', $submittedNames)
+            ->delete();
+
 
         foreach ($request->criterion_name as $key => $name) {
             $existingRubric = DB::table('adm_tran_rubric')
@@ -397,7 +404,13 @@ class MarkingSchemeController extends Controller
               ->where('gc_marking_scheme_ind_total_custom_marks_id', $existingTotalMarks->gc_marking_scheme_ind_total_custom_marks_id)
               ->orderBy('orders')
               ->get();
+              
       }
+      
+
+      $is_complete = $existingTotalMarks->is_complete ?? 'n';
+      $this->data['is_complete'] = $is_complete;
+
 
 
       $this->data['existing_total_marks'] = $existingTotalMarks;
@@ -467,6 +480,12 @@ class MarkingSchemeController extends Controller
                 ]);
             }
         }
+        $submittedIndicatorTitles = $request->indicator_title;
+
+        DB::table('adm_tran_gc_marking_scheme_custom_marks_indicators')
+            ->where('gc_marking_scheme_ind_total_custom_marks_id', $totalMarksId)
+            ->whereNotIn('name', $submittedIndicatorTitles)
+            ->delete();
         return response()->json([
           'success' => true,
           'message' => 'Performance Indicators saved successfully',

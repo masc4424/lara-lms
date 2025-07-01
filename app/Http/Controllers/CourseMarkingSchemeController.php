@@ -371,6 +371,18 @@ class CourseMarkingSchemeController extends Controller
                     ]);
                 }
             }
+            // dd($request->rubric_id);
+
+           $submittedRubricIds = array_filter($request->rubric_id); // Filter out new ones with empty ID
+
+            DB::table('adm_tran_rubric')
+                ->where('tran_gc_marking_scheme_id', $request->tran_gc_marking_scheme_id)
+                ->where('gc_marking_scheme_ind_total_custom_marks_id', $totalMarksId)
+                ->when(!empty($submittedRubricIds), function ($query) use ($submittedRubricIds) {
+                    $query->whereNotIn('rubric_id', $submittedRubricIds);
+                })
+                ->delete();
+
 
             $existingRubrics = DB::table('adm_tran_rubric')
                 ->where('gc_marking_scheme_ind_total_custom_marks_id', $totalMarksId)
@@ -476,6 +488,8 @@ class CourseMarkingSchemeController extends Controller
                 ->orderBy('orders')
                 ->get();
         }
+      $is_complete = $existingTotalMarks->is_complete ?? 'n';
+      $this->data['is_complete'] = $is_complete;
 
 
       $this->data['course_id'] = $course_id;
@@ -604,7 +618,7 @@ class CourseMarkingSchemeController extends Controller
                     ]);
                 }
             }
-
+         
             return response()->json([
                 'success' => true,
                 'message' => 'Performance Indicators saved successfully',

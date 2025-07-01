@@ -67,15 +67,24 @@
     </ul>
 </div>
 @endif
-<div class="bg-white rounded p-3 d-flex flex-wrap gap-4 align-items-center mb-4">
- 
-  <div>
-    <span class="text-muted fw-normal">Rubric For</span> 
-    <span class="fw-semibold text-dark">{{ $marking_scheme->custom_name }}</span>
+<div class="bg-white rounded p-3 d-flex flex-wrap justify-content-between align-items-center mb-4">
+  <div class="d-flex flex-wrap gap-4 align-items-center">
+    <div>
+      <span class="text-muted fw-normal">Rubric For</span> 
+      <span class="fw-semibold text-dark">{{ $marking_scheme->custom_name }}</span>
+    </div>
+    <div>
+      <span class="text-muted fw-normal">Weightage</span> 
+      <span class="fw-semibold text-dark">{{ $marking_scheme->weightage ?? 0 }}%</span>
+    </div>
   </div>
+
   <div>
-    <span class="text-muted fw-normal">Weightage</span> 
-    <span class="fw-semibold text-dark">{{ $marking_scheme->weightage ?? 0 }}%</span>
+    @if($is_complete == 'y')
+      <span class="badge bg-label-success">Completed</span>
+    @else
+      <span class="badge bg-label-danger">Not Completed</span>
+    @endif
   </div>
 </div>
 
@@ -87,7 +96,7 @@
     <div class="card flex-fill p-4 shadow-none">
       <div class="form-group mb-3">
         <label for="total_marks"><small>Total Marks</small></label>
-        <input type="number" class="form-control" id="total_marks" name="total_marks" value="{{ $existing_total_marks->points ?? '' }}">
+        <input type="number" class="form-control" id="total_marks" name="total_marks" value="{{ isset($existing_total_marks->points) ? formatNumber($existing_total_marks->points) : '' }}">
         <small class="text-muted">Sum of Performance maximum marks can not be greater than total marks <span class="text-danger">*</span></small>
       </div>
       
@@ -98,9 +107,12 @@
             <div class="row mb-2">
               <div class="col-md-12">
                 <p class="text-end mb-0">
-                  <a href="javascript:void(0);" class="btn-icon btn-label-primary rounded-pill w-auto h-auto remove-performance">
-                    <i class="ti ti-x m-1"></i>
-                  </a>
+                  @if($index > 0)
+                    <a href="javascript:void(0);" class="btn-icon btn-label-primary rounded-pill w-auto h-auto remove-performance">
+                      <i class="ti ti-x m-1"></i>
+                    </a>
+                  @endif
+
                 </p>
               </div>
               <div class="col-md-6 mb-2">
@@ -109,7 +121,7 @@
               </div>
               <div class="col-md-6 mb-2">
                 <label><small>{{ __('adminstaticword.Performance') }} {{ __('adminstaticword.Marks') }}</small></label>
-                <input type="number" class="form-control" name="criterion_point[]" value="{{ $rubric->points }}" />
+                <input type="number" class="form-control" name="criterion_point[]" value="{{ isset($rubric->points) ? formatNumber($rubric->points) : '' }}" />
               </div>
             </div>
             <div class="col-md-12 mb-2">
@@ -123,9 +135,12 @@
           <div class="row mb-2">
             <div class="col-md-12">
               <p class="text-end mb-0">
-                <a href="javascript:void(0);" class="btn-icon btn-label-primary rounded-pill w-auto h-auto remove-performance">
-                  <i class="ti ti-x m-1"></i>
-                </a>
+                @if($index > 0)
+                  <a href="javascript:void(0);" class="btn-icon btn-label-primary rounded-pill w-auto h-auto remove-performance">
+                    <i class="ti ti-x m-1"></i>
+                  </a>
+                @endif
+
               </p>
             </div>
             <div class="col-md-6 mb-2">

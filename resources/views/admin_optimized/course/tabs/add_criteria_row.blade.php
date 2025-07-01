@@ -9,6 +9,8 @@
     </div>
     <div class="col-md-6 mb-2">
       <label><small>{{ __('adminstaticword.Performance') }} {{ __('adminstaticword.Title') }}</small></label>
+      <input type="hidden" name="rubric_id[]" value="">
+
       <input type="text" class="form-control" name="criterion_name[]" value="" />
     </div>
     <div class="col-md-6 mb-2">
