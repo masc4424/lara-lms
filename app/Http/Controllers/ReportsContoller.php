@@ -980,7 +980,7 @@ ON
 
   public function running_exam(Request $request)
   {
-
+    $currentDateTime = Carbon::now('Asia/Kolkata');
     
     $this->data['title'] = 'Running Exam';
 
@@ -1025,7 +1025,8 @@ ON
 
     }
 
-
+    $currentDateTimeFormatted = $currentDateTime->format('Y-m-d H:i:s');
+    // dd($currentDateTimeFormatted);
 
     
     $this->data['running_exam_list'] = DB::Select("
@@ -1081,7 +1082,7 @@ ON
         elps.course_survey_header_id = aes.course_survey_header_id
         )
         WHERE
-            c.client_id = ".Auth::User()->client_id." AND NOW() BETWEEN elps.start_time AND elps.end_time
+            c.client_id = ".Auth::User()->client_id." AND '".$currentDateTimeFormatted."' BETWEEN elps.start_time AND elps.end_time
         GROUP BY
             c.examination_id
             
@@ -1090,7 +1091,7 @@ ON
         WHERE
             c.client_id = ".Auth::User()->client_id." ".$costom_condition." 
             
-            AND  NOW() BETWEEN count_sub.start_time AND count_sub.end_time
+            AND  '".$currentDateTimeFormatted."' BETWEEN count_sub.start_time AND count_sub.end_time
         GROUP BY
             c.examination_id;
 
@@ -1118,6 +1119,9 @@ ON
     $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
     $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
 
+    $currentDateTime = Carbon::now('Asia/Kolkata');
+    $currentDate = $currentDateTime->format('Y-m-d');
+    $currentDateTimeFormatted = $currentDateTime->format('Y-m-d H:i:s');
 
     $costom_condition = '';
 
@@ -1175,9 +1179,9 @@ ON
             ) AS exam_type,
 
             CASE
-            WHEN NOW() BETWEEN count_sub.start_time and count_sub.end_time THEN 
+            WHEN '".$currentDateTimeFormatted."' BETWEEN count_sub.start_time and count_sub.end_time THEN 
             'on_going'
-             WHEN count_sub.end_time < NOW() THEN
+             WHEN count_sub.end_time < '".$currentDateTimeFormatted."' THEN
             'com'
              ELSE
              'N_start_e'
@@ -1223,7 +1227,7 @@ ON
         elps.course_survey_header_id = aes.course_survey_header_id
         )
         WHERE
-            c.client_id = ".Auth::User()->client_id." AND CURDATE() BETWEEN  DATE_FORMAT(elps.start_time, '%Y-%m-%d') AND  DATE_FORMAT(elps.end_time, '%Y-%m-%d')
+            c.client_id = ".Auth::User()->client_id." AND '".$currentDate."' BETWEEN  DATE_FORMAT(elps.start_time, '%Y-%m-%d') AND  DATE_FORMAT(elps.end_time, '%Y-%m-%d')
         GROUP BY
             c.examination_id
             
@@ -1234,7 +1238,7 @@ ON
         WHERE
             c.client_id = ".Auth::User()->client_id." ".$costom_condition." 
             
-            AND CURDATE() BETWEEN  DATE_FORMAT(count_sub.start_time, '%Y-%m-%d') AND  DATE_FORMAT(count_sub.end_time, '%Y-%m-%d')
+            AND '".$currentDate."' BETWEEN  DATE_FORMAT(count_sub.start_time, '%Y-%m-%d') AND  DATE_FORMAT(count_sub.end_time, '%Y-%m-%d')
 
         GROUP BY
             c.examination_id;
@@ -1269,6 +1273,10 @@ ON
     $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
     $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
     $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
+
+    // Set current datetime with Asia/Kolkata timezone
+    $currentDateTime = Carbon::now('Asia/Kolkata');
+    $currentDateTimeFormatted = $currentDateTime->format('Y-m-d H:i:s');
 
 
    $costom_condition = '';
@@ -1327,9 +1335,9 @@ ON
             ) AS exam_type,
 
             CASE
-            WHEN NOW() BETWEEN count_sub.start_time and count_sub.end_time THEN 
+            WHEN '".$currentDateTimeFormatted."' BETWEEN count_sub.start_time and count_sub.end_time THEN 
             'on_going'
-             WHEN count_sub.end_time < NOW() THEN
+             WHEN count_sub.end_time < '".$currentDateTimeFormatted."' THEN
             'com'
              ELSE
              'N_start_e'
@@ -1375,7 +1383,7 @@ ON
         elps.course_survey_header_id = aes.course_survey_header_id
         )
         WHERE
-            c.client_id = ".Auth::User()->client_id." AND now() <= elps.start_time
+            c.client_id = ".Auth::User()->client_id." AND '".$currentDateTimeFormatted."' <= elps.start_time
         GROUP BY
             c.examination_id
             
@@ -1384,7 +1392,7 @@ ON
         WHERE
             c.client_id = ".Auth::User()->client_id." ".$costom_condition." 
             
-            AND now() <= count_sub.start_time
+            AND '".$currentDateTimeFormatted."' <= count_sub.start_time
 
         GROUP BY
             c.examination_id;
@@ -1415,6 +1423,9 @@ ON
 
   public function completed_exam(Request $request)
   {
+
+    $currentDateTime = Carbon::now('Asia/Kolkata');
+    $currentDateTimeFormatted = $currentDateTime->format('Y-m-d H:i:s');
 
     $this->data['title'] = "Completed Exam";
     $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
@@ -1517,7 +1528,7 @@ ON
         elps.course_survey_header_id = aes.course_survey_header_id
         )
         WHERE
-            c.client_id = ".Auth::User()->client_id." AND now() >= elps.end_time
+            c.client_id = ".Auth::User()->client_id." AND '".$currentDateTimeFormatted."' >= elps.end_time
         GROUP BY
             c.examination_id
             
@@ -1526,7 +1537,7 @@ ON
         WHERE
             c.client_id = ".Auth::User()->client_id." ".$costom_condition." 
             
-            AND now() >= count_sub.end_time
+            AND '".$currentDateTimeFormatted."' >= count_sub.end_time
 
         GROUP BY
             c.examination_id;
