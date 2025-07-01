@@ -1638,5 +1638,5 @@ return [
     'SupportPhone' => 'Support Phone',
     'AWSBucket' => 'AWS Bucket',
     'SettingsSaved' => 'Settings Saved',
-
+    'Label' => 'Label',
 ];

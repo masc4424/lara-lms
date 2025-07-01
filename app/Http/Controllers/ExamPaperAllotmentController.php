@@ -104,6 +104,18 @@ class ExamPaperAllotmentController extends Controller
       $exam_schedule = $exam_schedule->groupBy('adm_tran_examination_schedule_details.examination_schedule_details_id');
       $exam_schedule = $exam_schedule->where('t.is_active', 'y');
 
+      if($request->sort_by){
+        if($request->sort_by == 'date_asc') {
+          $exam_schedule = $exam_schedule->orderBy('adm_tran_examination_schedule_details.created_at', 'asc');
+        } else if($request->sort_by == 'date_dsc') {
+          $exam_schedule = $exam_schedule->orderBy('adm_tran_examination_schedule_details.created_at', 'desc');
+        } else {
+          $exam_schedule = $exam_schedule->orderBy('adm_tran_examination_schedule_details.created_at', 'desc');
+        }
+      }
+      if($request->input('exam_name')) {
+        $exam_schedule = $exam_schedule->where('es.schedule_title', 'like', '%' . $request->input('exam_name') . '%');
+      }
       if ($request->input('search.value')) {
         $exam_schedule = $exam_schedule->get();
       }
@@ -1867,7 +1879,8 @@ class ExamPaperAllotmentController extends Controller
           }
           else
           {
-          Session::flash('success',trans('flash.AddedSuccessfully'));
+          // Session::flash('success',trans('flash.AddedSuccessfully'));
+          Session::flash('success_details', trans('flash.AddedSuccessfully', ['title' => __('adminstaticword.User')]));
           //return redirect(Route('exam_setup',$examination_id));
           return redirect()->back();
           }
@@ -2082,22 +2095,22 @@ class ExamPaperAllotmentController extends Controller
 			        $btn = '<input type="checkbox" class="form-check-input all_select" name="teacher_id[]" value="'.$row->user_id.'">';
 			        return $btn;
 			    })
-			  ->addColumn('action', function($row){
-			      $btn = '<div class="d-inline-block">
-			                <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-			                <div class="dropdown-menu dropdown-menu-end m-0">
-			                  <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->user_id.'" </a>
-			                  <div class="dropdown-divider"></div>
-			                  <form class="form-delete" id="form_delete_'.$row->user_id.'" data-title="'.$row->name.'" action="'.route("courseprogram.delete",$row->user_id).'" method="post">
-			                  '.csrf_field().'
-			                  <button type="submit" class="dropdown-item text-danger">Delete</button>
-			                  </form>
-			                </div>
-			              </div>';
+			  // ->addColumn('action', function($row){
+			  //     $btn = '<div class="d-inline-block">
+			  //               <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+			  //               <div class="dropdown-menu dropdown-menu-end m-0">
+			  //                 <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->user_id.'" </a>
+			  //                 <div class="dropdown-divider"></div>
+			  //                 <form class="form-delete" id="form_delete_'.$row->user_id.'" data-title="'.$row->name.'" action="'.route("courseprogram.delete",$row->user_id).'" method="post">
+			  //                 '.csrf_field().'
+			  //                 <button type="submit" class="dropdown-item text-danger">Delete</button>
+			  //                 </form>
+			  //               </div>
+			  //             </div>';
 			      
-			      return $btn;
-			  })
-			  ->rawColumns(['action','checkbox'])
+			  //     return $btn;
+			  // })
+			  ->rawColumns(['checkbox'])
 			  ->make(true);      
 
      	return response()->json($records);
@@ -4772,7 +4785,8 @@ class ExamPaperAllotmentController extends Controller
           else
           {
              
-          Session::flash('success',trans('flash.AddedSuccessfully'));
+          // Session::flash('success',trans('flash.AddedSuccessfully'));
+          Session::flash('success', trans('flash.AddedSuccessfully', ['title' => __('adminstaticword.Users')]));
           //return redirect(Route('exam_setup',$examination_id));
           return redirect()->back();
           }
