@@ -1,7 +1,7 @@
 @extends(view_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="{{route('development_mode.view_log', ['type' => 'venue_api'])}}">Show Logs</a>
+  <a href="{{route('development_mode.view_log', ['type' => 'course_master_api'])}}">Show Logs</a>
 </li>
 @endsection
 @section('title',"$title")

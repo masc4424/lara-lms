@@ -195,6 +195,12 @@ Route::prefix('arivoo-app')->group(function () {
       Route::post('courseteacher-mapping', 'RestApi\CourseTeacherController@courseteacherMapping');
     });
 
+    /*Couse Section Student*/
+    Route::prefix('course-section-student')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\CourseSectionStudentController@getCourseSectionStudent');
+      Route::post('course-section-student-mapping', 'RestApi\CourseSectionStudentController@upsertCourseSectionStudent');
+    });
+
     /*Term*/
     Route::prefix('terms')->group(function () {
       Route::get('get/{erp_id?}', 'RestApi\TermController@getTerms');
