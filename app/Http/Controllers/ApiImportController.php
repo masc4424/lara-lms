@@ -231,7 +231,7 @@ class ApiImportController extends Controller
               }
               elseif($row->slug == 'course_section_teacher_mapping_api')
               {
-                $btn.= '<a href="'.route('development_mode.editUpcs', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                $btn.= '<a href="'.route('development_mode.editCourseteacher', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
               }
               elseif($row->slug == 'gender_api')
               {
