@@ -29,6 +29,9 @@ use App\Models\APIImportDetails;
 use App\Models\UniversityProgramCourseSemesterModel;
 use App\Models\UniversityProgramCourseModel;
 use App\MstCourse;
+use App\CourseUser;
+use App\SectionModel;
+
 use Session;
 
 class CourseTeacherController extends BaseController
@@ -47,7 +50,7 @@ class CourseTeacherController extends BaseController
 			
 					
 			if(isset($request_data) && !empty($request_data)){
-				$header_data['module_name'] = 'course_teacher_mapping_api';
+				$header_data['module_name'] = 'course_scetion_teacher_mapping_api';
 				$header_data['status'] = 1;
 				$header_data['client_id'] = $lms_client_id;
 				$header_data['created_by'] = $lmsClientUserId;
@@ -80,17 +83,14 @@ class CourseTeacherController extends BaseController
 				if(isset($getActiveDataSet) && $getActiveDataSet->isNotEmpty()){
 					
 					foreach($getActiveDataSet as $val){
-						
-						
-						$insertData['client_id'] = $lms_client_id;
-						$insertData['created_by'] = $lms_client_id;
 
-						//dd($insertData);						
-						$all_data_set['insertData'] = $insertData;
+						$sectionId = SectionModel::where(['erp_id' => $val->c3, 'client_id' => $lms_client_id])->first();
 
-						
+						$result = CourseUser::upsertCourseSectionUser($lmsClientUserId,$lms_client_id,$courseId,$sectionId,$userId);
+
 
 						$update = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n']);
+
 
 					}
 					
