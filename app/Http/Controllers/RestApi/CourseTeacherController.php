@@ -54,16 +54,16 @@ class CourseTeacherController extends BaseController
 
 				$headerID = APIImportHeader::createHeader($header_data);
 
-				foreach($request_data as $key => $value){					
+				foreach($request_data as $key => $value){				
 
 					$import_details[$key]['api_import_header_id'] = $headerID;
-					$import_details[$key]['c1'] = $value['UserEmail'];
+					$import_details[$key]['c1'] = $value['teacherEmail'];
 					$import_details[$key]['c2'] = $value['courseErpId'];
 					$import_details[$key]['c3'] = $value['sectionErpId'];
+					$import_details[$key]['c4'] = $value['groupErpId'];
 
 				}
 
-				//dd($import_details);
 				if(isset($import_details) && !empty($import_details)){
 					$importDetailsBatchInsert = APIImportDetails::createAPIHeaderDetails($import_details);
 				}			
@@ -81,32 +81,17 @@ class CourseTeacherController extends BaseController
 					
 					foreach($getActiveDataSet as $val){
 						
-						$mstCourse = MstCourse::where(['erp_id' => $val->c2, 'client_id' => $lms_client_id])->first();					
-						$semester = ProgramModel::where(['erp_id' => $val->c3, 'client_id' => $lms_client_id])->first();
 						
-						$insertData['university_program_course_semester_id'] = $upcs_id; 
-						$insertData['university_program_course_id'] = $UniversityprogramCourse_id;
-						$insertData['program_id'] = isset($semester) && !empty($semester) ? $semester->program_id  : null;
 						$insertData['client_id'] = $lms_client_id;
-						$insertData['created_by'] = $lms_client_id; 
+						$insertData['created_by'] = $lms_client_id;
 
 						//dd($insertData);						
 						$all_data_set['insertData'] = $insertData;
 
-						//dd($isExist);
-						if($isExist){
-							// Update //
-							$updateData = $this->updateValidData($all_data_set);
-							if($updateData){
-								$update_id = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n']);
-							}
-						} else {
-							// Insert //
-							$createData = $this->createValidData($all_data_set);
-							if($createData){
-								$update_id = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n']);
-							}
-						}
+						
+
+						$update = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n']);
+
 					}
 					
 					$response = APIImportDetails::responseSuccessFailure($rand_number_is_unique);

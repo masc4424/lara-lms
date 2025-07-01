@@ -191,8 +191,8 @@ Route::prefix('arivoo-app')->group(function () {
 
     /*Program Couse Semester*/
     Route::prefix('courseteacher')->group(function () {
-      Route::get('get/{erp_id?}', 'RestApi\ProgramCourseSemesterController@getTerms');
-      Route::post('courseteacher-mapping', 'RestApi\ProgramCourseSemesterController@courseteacherMapping');
+      //Route::get('get/{erp_id?}', 'RestApi\ProgramCourseSemesterController@getTerms');
+      Route::post('courseteacher-mapping', 'RestApi\CourseTeacherController@courseteacherMapping');
     });
 
     /*Term*/
