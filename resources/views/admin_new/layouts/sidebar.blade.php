@@ -630,13 +630,13 @@
             </a>
           </li>
           @endif --}}
-          {{-- @if(permissionCheck(['result_process','All Permission']))
+          @if(permissionCheck(['result_process','All Permission']))
           <li class="menu-item {{ Nav::hasSegment(['result_process'], 1) }}">
             <a href="{{route('result_process.index')}}" class="menu-link">
               <div data-i18n="{{ __('adminstaticword.Result') }} {{__('adminstaticword.Process') }}">{{ __('adminstaticword.Result') }} {{__('adminstaticword.Process') }}</div>
             </a>
           </li>
-          @endif --}}
+          @endif
           {{-- @if(permissionCheck(['print_marksheet','All Permission']))
           <li class="menu-item {{ Nav::hasSegment(['student_marksheet_print'], 1,'active open') }}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">

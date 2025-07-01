@@ -49,15 +49,14 @@
   </div>
 </div>
 
-@if(permissionCheck(['print_admit_card', 'All Permission']))
-  <form action="{{route('admit_card_print.block_wise_admin_card_print')}}" method="post">
-    {{csrf_field()}}
+<!-- <form action="{{route('admit_card_print.block_wise_admin_card_print')}}" method="post">
+  {{csrf_field()}}
   <div class="row g-2 mb-2">
-    <!-- <div class="col-md-2 mb-2">
+     <div class="col-md-2 mb-2">
       <button class="btn btn-primary waves-effect waves-light" type="submit" id="showReport">
         <i class="ti ti-eye me-1"></i>Show Report
       </button>
-    </div> -->
+    </div> 
     <div class="accordion mt-2" id="accordionExample">
       <div class="card accordion-item">
         <h2 class="accordion-header" id="headingTwo">
@@ -87,7 +86,7 @@
                       @endforeach
                 </select>
               </div>
-              <div class="col-md-6 mb-4">
+              {{-- <div class="col-md-6 mb-4">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Schedule') }} <span class="text-danger">*</span></label>
                 <select id="examination_schedule_details_id" name="examination_schedule_details_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select">
                   <option value="">Select</option>
@@ -105,20 +104,89 @@
                 <select id="foil_id" name="foil_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select">
                   <option value="">Select</option>
                 </select>
-              </div>
+              </div> --}}
             </div>
             <div class="justify-content-center mt-3 text-center">
               <a href="" class="btn btn-label-primary waves-effect">
                 Reset
               </a>
-              <button type="submit" name="print" id="print" class="btn btn-primary waves-effect waves-light m-1">{{ __('adminstaticword.Print') }}</button>
+              <button type="submit" name="print" id="search" class="btn btn-primary waves-effect waves-light m-1">{{ __('adminstaticword.Search') }}</button>
             </div>
           </div>
         </div>
       </div>
     </div>
   </div>
-  </form>
+</form> -->
+
+@if(permissionCheck(['print_admit_card', 'All Permission']))
+  <div class="row g-2 mb-2">
+    <!-- <div class="col-md-2 mb-2">
+      <button class="btn btn-primary waves-effect waves-light" type="submit" id="showReport">
+        <i class="ti ti-eye me-1"></i>Show Report
+      </button>
+    </div> -->
+    <div class="accordion mt-2" id="accordionExample">
+      <div class="card accordion-item">
+        <h2 class="accordion-header" id="headingTwo">
+          <button
+            type="button"
+            class="accordion-button collapsed"
+            data-bs-toggle="collapse"
+            data-bs-target="#accordionTwo"
+            aria-expanded="true"
+            aria-controls="accordionTwo">
+            <!-- Block Wise Admit Card Print -->
+            Advance Search
+          </button>
+        </h2>
+        <div
+          id="accordionTwo"
+          class="accordion-collapse collapse"
+          aria-labelledby="headingTwo"
+          data-bs-parent="#accordionExample">
+          <div class="accordion-body">
+            <div class="row justify-content-center1">
+              <div class="col-md-6 mb-4">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Schedule') }} <span class="text-danger">*</span></label>
+                <select id="examination_schedule_id" name="examination_schedule_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select">
+                  <option value="">Select</option>
+                      @foreach($schedule_list as $schedule)
+                      <option value="{{$schedule->examination_schedule_id }}">{{$schedule->schedule_title}}</option>
+                      @endforeach
+                </select>
+              </div>
+              {{-- <div class="col-md-6 mb-4">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Schedule') }} <span class="text-danger">*</span></label>
+                <select id="examination_schedule_details_id" name="examination_schedule_details_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select">
+                  <option value="">Select</option>
+                </select>
+              </div>
+
+              <div class="col-md-6 mb-4">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Venue') }}<span class="text-danger">*</span></label>
+                <select id="venue_id" name="venue_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select">
+                  <option value="">Select</option>
+                </select>
+              </div>
+              <div class="col-md-6 mb-4">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Foil') }}<span class="text-danger">*</span></label>
+                <select id="foil_id" name="foil_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select">
+                  <option value="">Select</option>
+                </select>
+              </div> --}}
+            </div>
+            <div class="justify-content-center mt-3 text-center">
+              <a href="" class="btn btn-label-primary waves-effect">
+                Reset
+              </a>
+              <button type="submit" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">{{ __('adminstaticword.Search') }}</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 @endif
 
 <div class="card">

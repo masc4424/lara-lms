@@ -2095,22 +2095,22 @@ class ExamPaperAllotmentController extends Controller
 			        $btn = '<input type="checkbox" class="form-check-input all_select" name="teacher_id[]" value="'.$row->user_id.'">';
 			        return $btn;
 			    })
-			  ->addColumn('action', function($row){
-			      $btn = '<div class="d-inline-block">
-			                <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-			                <div class="dropdown-menu dropdown-menu-end m-0">
-			                  <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->user_id.'" </a>
-			                  <div class="dropdown-divider"></div>
-			                  <form class="form-delete" id="form_delete_'.$row->user_id.'" data-title="'.$row->name.'" action="'.route("courseprogram.delete",$row->user_id).'" method="post">
-			                  '.csrf_field().'
-			                  <button type="submit" class="dropdown-item text-danger">Delete</button>
-			                  </form>
-			                </div>
-			              </div>';
+			  // ->addColumn('action', function($row){
+			  //     $btn = '<div class="d-inline-block">
+			  //               <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+			  //               <div class="dropdown-menu dropdown-menu-end m-0">
+			  //                 <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->user_id.'" </a>
+			  //                 <div class="dropdown-divider"></div>
+			  //                 <form class="form-delete" id="form_delete_'.$row->user_id.'" data-title="'.$row->name.'" action="'.route("courseprogram.delete",$row->user_id).'" method="post">
+			  //                 '.csrf_field().'
+			  //                 <button type="submit" class="dropdown-item text-danger">Delete</button>
+			  //                 </form>
+			  //               </div>
+			  //             </div>';
 			      
-			      return $btn;
-			  })
-			  ->rawColumns(['action','checkbox'])
+			  //     return $btn;
+			  // })
+			  ->rawColumns(['checkbox'])
 			  ->make(true);      
 
      	return response()->json($records);

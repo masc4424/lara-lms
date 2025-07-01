@@ -16,15 +16,15 @@ $(function () {
       },
       columns: [
         {data: 'schedule_title', name: 'schedule_title', width: '10%'},
-        {data: 'total_student', name: 'total_student', width: '10%'},
-        {data: 'prcess_student', name: 'prcess_student', width: '10%'},
-        {data: 'in_process_student', name: 'in_process_student', width: '10%'},
-        {data: 'process_for_faild', name: 'process_for_faild', width: '10%'},
+        // {data: 'total_student', name: 'total_student', width: '10%'},
+        // {data: 'prcess_student', name: 'prcess_student', width: '10%'},
+        // {data: 'in_process_student', name: 'in_process_student', width: '10%'},
+        // {data: 'process_for_faild', name: 'process_for_faild', width: '10%'},
         {data: 'action', name: 'action', width: '15%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
         { 
-          targets: 5, 
+          targets: 1, 
           orderable:  false
         }
       ],
