@@ -2177,8 +2177,8 @@ ON
                     'Assessment'
                 )
             ) AS exam_type,
-            c.start_time,
-            c.end_at,
+            elps.start_time,
+            elps.end_time as end_at,
             c.name,
             if(ec.schedule_type='nt','No timer',if(ec.schedule_type='npt' ,'No Pause Time','Pause Time')) as schedule_type,
             if(ec.exam_template_type='ns','Non-Sectional',if(ec.exam_template_type='st' ,'Sectional With Time','Sectional with out time')) as exam_template_type,
@@ -2191,7 +2191,7 @@ ON
             adm_tran_examination AS c
             JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id = c.exam_configuration_id
             JOIN adm_mst_examination_configuration_details as cd on cd.examination_configuration_id = ec.examination_configuration_id
-
+            JOIN adm_tran_examination_lesson_plan_schedule as elps ON elps.examination_id = c.examination_id
             left JOIN courses as c1 on c1.id = cd.course_id
             LEFT JOIN adm_mst_program as p on p.program_id = c1.program_id
 
