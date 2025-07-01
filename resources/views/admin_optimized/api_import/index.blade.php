@@ -199,16 +199,16 @@
         </tr>
 
         <tr>
-          <td><div class="ms-4">Course Teacher Mapping</div></td>
+          <td><div class="ms-4">Course Section Teacher Mapping</div></td>
           <td class="text-center">
-            <a href="{{route('development_mode.view_log','course_teacher_mapping_api')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
-            <a href="{{route('development_mode.configuration','course_teacher_mapping_api')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+            <a href="{{route('development_mode.view_log','course_section_teacher_mapping_api')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
+            <a href="{{route('development_mode.configuration','course_section_teacher_mapping_api')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
           </td>
           <td><b>Course</b></td>
         </tr>
 
         <tr>
-          <td><div class="ms-4">Course Student Mapping</div></td>
+          <td><div class="ms-4">Course Section Student Mapping</div></td>
           <td class="text-center">
             <a href="{{route('development_mode.view_log','course_student_mapping_api')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
             <a href="{{route('development_mode.configuration','course_student_mapping_api')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
