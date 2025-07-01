@@ -68,6 +68,7 @@ Route::any('/api-import/edit-gender/{id}', 'ApiImportController@editGender')->na
 Route::any('/api-import/edit-degree-type/{id}', 'ApiImportController@editDegreeType')->name('development_mode.editDegreeType');
 Route::any('/api-import/edit-course-type/{id}', 'ApiImportController@editCourseType')->name('development_mode.editCourseType');
 Route::any('/api-import/edit-course-section-teacher-mapping/{id}', 'ApiImportController@editCourseSectionTeacherMapping')->name('development_mode.editCourseSectionTeacherMapping');
+Route::any('/api-import/edit-course-section-student-mapping/{id}', 'ApiImportController@editCourseSectionStudentMapping')->name('development_mode.editCourseSectionStudentMapping');
 
 Route::any('/api-import/APIImportIndividualData/student','RestApi\StudentController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.student');
 Route::any('/api-import/APIImportIndividualData/routine','RestApi\RoutineController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.routine');
@@ -83,6 +84,7 @@ Route::any('/api-import/APIImportIndividualData/gender','RestApi\GenderControlle
 Route::any('/api-import/APIImportIndividualData/degree-type','RestApi\DegreeTypeController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.degree_type');
 Route::any('/api-import/APIImportIndividualData/course-type','RestApi\CourseTypeController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.course_type');
 Route::any('/api-import/APIImportIndividualData/course-section-teacher-mapping','RestApi\CourseTypeController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.course_section_teacher_mapping');
+Route::any('/api-import/APIImportIndividualData/course-section-student-mapping','RestApi\CourseSectionStudentController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.course_section_student_mapping');
 
 /*Api Log and Configuration*/
 
