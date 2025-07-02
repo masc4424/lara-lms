@@ -32,7 +32,7 @@
                 <option value="">Select Section</option>
                 <option value="All">Section</option>
             
-                <option value="wos">Without Section</option>
+                {{-- <option value="wos">Without Section</option> --}} <!-- As discussed with sabir da Date: 02/07/2025 -->
                 @foreach($course_sections as $section)
                 <option value="{{$section->section_id}}">{{$section->name}}</option>
                 @endforeach
