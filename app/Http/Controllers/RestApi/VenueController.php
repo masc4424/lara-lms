@@ -89,15 +89,6 @@ class VenueController extends BaseController
     $lmsClientId = $this->getLmsClientId($request->header('x-api-key'));
     $lmsClientUserId = $this->getLmsUserId($request->header('x-api-key'));
     try {
-      // $validator = Validator::make($request->all(), [
-      //   '*.erpId'                 => 'required',
-      //   '*.sectionName'           => 'required',
-      //   '*.accountErpId'          => 'required|exists:adm_tran_academic_struct,erp_id',
-      // ]);
-      // if ($validator->fails()) {
-      //   return $this->sendError($validator->errors(), 403);
-      // }
-      DB::beginTransaction();
       $header_data = [
         "module_name" =>  "venue_api",
         "status"      =>  1,
@@ -131,7 +122,6 @@ class VenueController extends BaseController
           'c18'                 => $value['address'],
           'c19'                 => $value['pincode'],
           'created_by'          => $lmsClientUserId,
-          // 'record_status'       => 'y'
         ];
       }
       //Insert details data into adm_tran_api_import_details table
@@ -209,6 +199,7 @@ class VenueController extends BaseController
         }
         //Insert Records
         if($insertData) VenueModel::insertVenueByErpId($insertData);
+        $update_id = APIImportDetails::where('rand_upload_lock',$transactionId)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n']);
       }
       //Response Set
       $response = APIImportDetails::responseSuccessFailure($transactionId);

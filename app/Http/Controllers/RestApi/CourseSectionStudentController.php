@@ -86,7 +86,6 @@ class CourseSectionStudentController extends BaseController
     $lmsClientId = $this->getLmsClientId($request->header('x-api-key'));
     $lmsClientUserId = $this->getLmsUserId($request->header('x-api-key'));
     try {
-      DB::beginTransaction();
       $header_data = [
         "module_name" =>  "course_section_student_mapping_api",
         "status"      =>  1,

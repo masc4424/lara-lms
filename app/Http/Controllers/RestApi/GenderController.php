@@ -48,14 +48,6 @@ class GenderController extends BaseController
     $lmsClientId = $this->getLmsClientId($request->header('x-api-key'));
     $lmsClientUserId = $this->getLmsUserId($request->header('x-api-key'));
     try {
-      // $validator = Validator::make($request->all(), [
-      //   '*.erpId' => 'required',
-      //   '*.name' => 'required'
-      // ]);
-      // if ($validator->fails()) {
-      //   return $this->sendError($validator->errors(), 403);
-      // }
-      DB::beginTransaction();
       $header_data = [
         "module_name" =>  "gender_api",
         "status"      =>  1,
@@ -72,7 +64,6 @@ class GenderController extends BaseController
           'c1'                  => $value['erpId'],
           'c2'                  => $value['name'],
           'created_by'          => $lmsClientUserId,
-          // 'record_status'       => 'y'
         ];
       }
       //Insert details data into adm_tran_api_import_details table
@@ -117,6 +108,7 @@ class GenderController extends BaseController
         }
         //Insert Records
         if($insertData) GenderModel::insertGenderByErpId($insertData);
+        $update_id = APIImportDetails::where('rand_upload_lock',$transactionId)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n']);
       }
       //Response Set
       $response = APIImportDetails::responseSuccessFailure($transactionId);
@@ -132,42 +124,46 @@ class GenderController extends BaseController
     if ($request->post()) {
       try {
         $lmsClientUserId = Auth::user()->id;
-        $lmsClientId = Auth::user()->client_id;
-        $rand_number_is_unique = Str::uuid()->toString();
+				$lmsClientId = Auth::user()->client_id;
+        $transactionId = Str::uuid()->toString();
         $slug = $request->input('slug');
-        $student_slug = strtolower(str_replace(' ', '_', $slug));
+        $student_slug = strtolower(str_replace(' ', '_', $request->input('slug')));
         $headerID = $request->input('api_import_header_id');
+				$update_id = APIImportDetails::updateTransactionIdWithOutAPI(['headerID' => $headerID, 'updated_by'=>$lmsClientUserId, 'rand_no'=>$transactionId]);
+				$getSuccessDataSet = APIImportDetails::getSuccessDataSet(['rand_no' => $transactionId]);	
 
-        $update_id = APIImportDetails::updateTransactionIdWithOutAPI([
-          'headerID' => $headerID,
-          'updated_by' => $lmsClientUserId,
-          'rand_no' => $rand_number_is_unique
-        ]);
-
-        $getSuccessDataSet = APIImportDetails::getSuccessDataSet(['rand_no' => $rand_number_is_unique]);
-
-        if (!empty($getSuccessDataSet)) {
+        if(isset($getSuccessDataSet) && !empty($getSuccessDataSet)){
+          $insertData = [];
           foreach ($getSuccessDataSet as $val) {
-            $inputData = [
-              'erp_id' => $val->c1,
-              'name' => $val->c2,
+            $match = [
               'client_id' => $lmsClientId,
-              'created_by' => $lmsClientUserId,
+              'erp_id'    => $val->c1,
             ];
 
-            GenderModel::insertGetId($inputData);
+            $exists = GenderModel::where($match)->exists();
+
+            if ($exists) {
+              $update_data = [
+                'name'        => $val->c2,
+                'updated_by'  => $lmsClientUserId,
+              ];
+
+              GenderModel::updateGenderByErpId($update_data,$match);
+            } else {
+                $insertData[] = [
+                  'erp_id'      => $val->c1,
+                  'name'        => $val->c2,
+                  'client_id'   => $lmsClientId,
+                  'created_by'  => $lmsClientUserId,
+                ];
+              }
+            }
+            if($insertData) GenderModel::insertGenderByErpId($insertData);
+            $update_id = APIImportDetails::where('rand_upload_lock',$transactionId)->where('record_status','y')->update(['updated_by'=>Auth::User()->id,'is_active' => 'n']);
           }
-
-          APIImportDetails::where('rand_upload_lock', $rand_number_is_unique)
-            ->where('record_status', 'y')
-            ->update([
-              'updated_by' => $lmsClientUserId,
-              'is_active' => 'n'
-            ]);
-        }
-
         Session::flash('success_details', trans('flash.UpdatedSuccessfully', ['title' => 'all ' . ucfirst($slug) . ' List']));
         return redirect()->route('development_mode.api_import');
+        //=====================================================// 
       } catch (Exception $e) {
         dd($e);
         return back();

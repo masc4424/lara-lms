@@ -48,14 +48,6 @@ class CourseTypeController extends BaseController
     $lmsClientId = $this->getLmsClientId($request->header('x-api-key'));
     $lmsClientUserId = $this->getLmsUserId($request->header('x-api-key'));
     try {
-      // $validator = Validator::make($request->all(), [
-      //   '*.erpId' => 'required',
-      //   '*.name' => 'required'
-      // ]);
-      // if ($validator->fails()) {
-      //   return $this->sendError($validator->errors(), 403);
-      // }
-      DB::beginTransaction();
       $header_data = [
         "module_name" =>  "course_type_api",
         "status"      =>  1,
@@ -73,7 +65,6 @@ class CourseTypeController extends BaseController
           'c2'                  => $value['name'],
           'c3'                  => $value['is_elective'],
           'created_by'          => $lmsClientUserId,
-          // 'record_status'       => 'y'
         ];
       }
       //Insert details data into adm_tran_api_import_details table
@@ -120,6 +111,7 @@ class CourseTypeController extends BaseController
         }
         //Insert Records
         if($insertData) CourseTypeModel::insertCourseTypeByErpId($insertData);
+        $update_id = APIImportDetails::where('rand_upload_lock',$transactionId)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n']);
       }
       //Response Set
       $response = APIImportDetails::responseSuccessFailure($transactionId);

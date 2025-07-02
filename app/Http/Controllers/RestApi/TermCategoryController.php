@@ -60,15 +60,6 @@ class TermCategoryController extends BaseController
     $lmsClientId = $this->getLmsClientId($request->header('x-api-key'));
     $lmsClientUserId = $this->getLmsUserId($request->header('x-api-key'));
     try {
-      // $validator = Validator::make($request->all(), [
-      //   '*.erpId'                 => 'required',
-      //   '*.sectionName'           => 'required',
-      //   '*.accountErpId'          => 'required|exists:adm_tran_academic_struct,erp_id',
-      // ]);
-      // if ($validator->fails()) {
-      //   return $this->sendError($validator->errors(), 403);
-      // }
-      DB::beginTransaction();
       $header_data = [
         "module_name" =>  "term_category_api",
         "status"      =>  1,
@@ -135,6 +126,7 @@ class TermCategoryController extends BaseController
         }
         //Insert Records
         if($insertData) ProgramModel::insertTermCategoryByErpId($insertData);
+        $update_id = APIImportDetails::where('rand_upload_lock',$transactionId)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n']);
       }
       //Response Set
       $response = APIImportDetails::responseSuccessFailure($transactionId);
