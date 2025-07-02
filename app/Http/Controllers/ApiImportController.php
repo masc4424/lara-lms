@@ -253,6 +253,10 @@ class ApiImportController extends Controller
               {
                 $btn.= '<a href="'.route('development_mode.editLevelofStudy', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
               }
+              elseif($row->slug == 'camera_api')
+              {
+                $btn.= '<a href="'.route('development_mode.editCamera', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              }
               return $btn;
           })
           ->rawColumns(['errors','action'])
@@ -325,6 +329,10 @@ class ApiImportController extends Controller
       elseif($slug=='level_of_study_api')
       {
         return view(theme_admin.'.api_import.log_level_of_study',$this->data);
+      }
+      elseif($slug=='camera_api')
+      {
+        return view(theme_admin.'.api_import.log_camera',$this->data);
       }
       elseif($slug=='course_section_student_mapping_api')
       {
@@ -405,6 +413,14 @@ class ApiImportController extends Controller
       $field_name = array(
           'c1' => 'ErpId',
           'c2' => 'Level of Study Title',
+      );
+    }
+
+    elseif(($slug == 'camera_api'))
+    {
+      $field_name = array(
+          'c1' => 'ErpId',
+          'c2' => 'Camera Title',
       );
     }
 
@@ -693,6 +709,13 @@ class ApiImportController extends Controller
       $field_name = array(
           'c1' => 'ErpId',
           'c2' => 'Level of Study Title',
+      );
+    }
+    elseif(($slug == 'camera_api'))
+    {
+      $field_name = array(
+          'c1' => 'ErpId',
+          'c2' => 'Camera Title',
       );
     }
     elseif(($slug == 'section_api'))
@@ -1360,6 +1383,54 @@ class ApiImportController extends Controller
       $this->data['parent_title'] = __('adminstaticword.Award');
       $this->data['route_list'] = route('development_mode.api_import');
       return view(theme_admin.'.api_import.form_level_of_study',$this->data);
+    }
+  }
+
+  public function editCamera(Request $request ,$id )
+  {
+    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
+    if($request->isMethod('post')) {
+      try {
+        $value = $request->all();
+        $import_details = [
+          'api_import_header_id'=> $user->api_import_header_id,
+          'c1'                  => $value['erpId'],
+          'c2'                  => $value['cameraName'],
+          'updated_by'          => Auth::User()->id,
+        ];
+      
+        $import_details['updated_at'] = date('Y-m-d H:i:s');
+        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+
+        if($isUpdate)
+        {
+          DB::commit();
+          Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.camera')]));
+          Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>__('adminstaticword.camera')]));
+          $validation_exicution = DB::select('call ApiValidation('.$id.','.'0)');
+          return redirect()->route('development_mode.viewLogdata', ['camera_api', $user->api_import_header_id]);
+        }
+        else
+        {
+          Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+          DB::rollback();
+          return back()->withInput();
+        }
+
+      }
+      catch(Exception $e) {
+        DB::rollback(); 
+        return back();
+      }
+    } 
+    else 
+    {
+      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')->select('*')->where('atbid.api_import_details_id',$id)->first();
+      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header')->where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['title'] = 'Update Camera';
+      $this->data['parent_title'] = __('adminstaticword.camera');
+      $this->data['route_list'] = route('development_mode.api_import');
+      return view(theme_admin.'.api_import.form_camera',$this->data);
     }
   }
 
