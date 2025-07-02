@@ -235,7 +235,7 @@
                         <th></th>
                         <th>{{ __('adminstaticword.Name') }}</th>
                         <th>{{ __('adminstaticword.EmailId') }} </th>
-                        <th>{{ __('adminstaticword.Action') }}</th>
+                        {{-- <th>{{ __('adminstaticword.Action') }}</th> --}}
                       </tr>
                     </thead>
                   </table>

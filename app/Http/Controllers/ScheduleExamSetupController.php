@@ -160,9 +160,21 @@ class ScheduleExamSetupController extends Controller
 
         }
       }
+      if($request->sort_by){
+        if($request->sort_by == 'date_asc') {
+          $exam_schedule = $exam_schedule->orderBy('adm_tran_examination_schedule_details.created_at', 'asc');
+        } else if($request->sort_by == 'date_dsc') {
+          $exam_schedule = $exam_schedule->orderBy('adm_tran_examination_schedule_details.created_at', 'desc');
+        } else {
+          $exam_schedule = $exam_schedule->orderBy('adm_tran_examination_schedule_details.created_at', 'desc');
+        }
+      }
       if($request->input('schedule_id'))
       {
         $exam_schedule = $exam_schedule->where('es.examination_schedule_id', $request->input('schedule_id'));
+      }
+      if($request->input('exam_name')) {
+        $exam_schedule = $exam_schedule->where('es.schedule_title', 'like', '%' . $request->input('exam_name') . '%');
       }
       $exam_schedule = $exam_schedule->groupBy('adm_tran_examination_schedule_details.examination_schedule_details_id');
 
@@ -1751,7 +1763,8 @@ class ScheduleExamSetupController extends Controller
           }
           else
           {
-          Session::flash('success',trans('flash.AddedSuccessfully'));
+          // Session::flash('success',trans('flash.AddedSuccessfully'));
+          Session::flash('success', trans('flash.AddedSuccessfully', ['title' => __('adminstaticword.User')]));
           //return redirect(Route('exam_setup',$examination_id));
           return redirect()->back();
           }
@@ -1765,7 +1778,8 @@ class ScheduleExamSetupController extends Controller
         }
 
       }
-      catch(\Throwable  $e){ 
+      catch(\Throwable  $e){
+        // dd($e);
         DB::rollback(); 
 
         Session::flash('error',trans('flash.AddErorr'));
@@ -1971,22 +1985,22 @@ class ScheduleExamSetupController extends Controller
 			        $btn = '<input type="checkbox" class="form-check-input all_select" name="teacher_id[]" value="'.$row->user_id.'">';
 			        return $btn;
 			    })
-			  ->addColumn('action', function($row){
-			      $btn = '<div class="d-inline-block">
-			                <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-			                <div class="dropdown-menu dropdown-menu-end m-0">
-			                  <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->user_id.'" </a>
-			                  <div class="dropdown-divider"></div>
-			                  <form class="form-delete" id="form_delete_'.$row->user_id.'" data-title="'.$row->name.'" action="'.route("courseprogram.delete",$row->user_id).'" method="post">
-			                  '.csrf_field().'
-			                  <button type="submit" class="dropdown-item text-danger">Delete</button>
-			                  </form>
-			                </div>
-			              </div>';
+			  // ->addColumn('action', function($row){
+			  //     $btn = '<div class="d-inline-block">
+			  //               <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+			  //               <div class="dropdown-menu dropdown-menu-end m-0">
+			  //                 <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->user_id.'" </a>
+			  //                 <div class="dropdown-divider"></div>
+			  //                 <form class="form-delete" id="form_delete_'.$row->user_id.'" data-title="'.$row->name.'" action="'.route("courseprogram.delete",$row->user_id).'" method="post">
+			  //                 '.csrf_field().'
+			  //                 <button type="submit" class="dropdown-item text-danger">Delete</button>
+			  //                 </form>
+			  //               </div>
+			  //             </div>';
 			      
-			      return $btn;
-			  })
-			  ->rawColumns(['action','checkbox'])
+			  //     return $btn;
+			  // })
+			  ->rawColumns(['checkbox'])
 			  ->make(true);
     }
 
@@ -4715,8 +4729,8 @@ class ScheduleExamSetupController extends Controller
 
          //$createExamSheduleDetails = DB::select('call sp_venu_selection('.$rand_number.')');
 
-          Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Paper')]));
-          Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>__('adminstaticword.Paper')]));
+          Session::flash('success',trans('flash.Deleted',['module'=>__('adminstaticword.Paper')]));
+          Session::flash('success_details', trans('flash.DeletedSuccessfully', ['title' => __('adminstaticword.Assigned') . ' ' . __('adminstaticword.Paper')]));
           return redirect()->route('assign_hod');
 
 

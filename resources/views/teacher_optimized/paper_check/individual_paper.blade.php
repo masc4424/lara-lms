@@ -27,22 +27,13 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-2">
-      <div class="d-flex align-items-center">
-        <div class="d-flex align-items-center justify-content-start">
-          <a href="javascript:history.back()" class="btn p-0">
-            <i class="ti ti-arrow-left me-1"></i>
-          </a>
-        </div>
-        <h5 class="card-header text-center flex-grow-1 mb-0">{{$exam_details->name}}</h5>
-        {{-- <p class="text-muted mt-1">{{$exam_details->title}} <i class="ti ti-point-filled fs-tiny"></i> {{(int)$exam_details->total_marks}} Marks <i class="ti ti-point-filled fs-tiny"></i> Published {{ \Carbon\Carbon::parse($exam_details->start_time)->diffForHumans() }}</p> --}}
+      <div>
+        <h5 class="card-header">{{$exam_details->name}}</h5>
+        <p class="text-muted mt-1">{{$exam_details->title}} <i class="ti ti-point-filled fs-tiny"></i> {{(int)$exam_details->total_marks}} Marks <i class="ti ti-point-filled fs-tiny"></i> Published {{ \Carbon\Carbon::parse($exam_details->start_time)->diffForHumans() }}</p>
       </div>
       
-      <div>
-        <span class="badge {{ $result_details->total_student_result_publish == $exam_details->total_student ? 'bg-label-success' : 'bg-label-warning' }}">
-            {{ $result_details->total_student_result_publish }}/{{ $exam_details->total_student }} Marked
-        </span>
-      </div>      
-      {{-- @if($exam_details->result_process_status != 'c' && now() > $exam_details->end_at && $exam_details->total_student_give_exam > 0 && $result_details->total_student_result_publish == $exam_details->total_student_give_exam)
+      <div><span class="badge bg-label-warning">{{$result_details->total_student_result_publish}}/{{$exam_details->total_student}} Marked</span></div>
+      @if($exam_details->result_process_status != 'c' && now() > $exam_details->end_at && $exam_details->total_student_give_exam > 0 && $result_details->total_student_result_publish == $exam_details->total_student_give_exam)
       <div>
         <form method="post" action="{{route('teacher.assignments.publish_result')}}">
           {{csrf_field()}}
@@ -53,7 +44,7 @@
       @elseif($exam_details->result_process_status != 'c')
       
       <div><button class="btn btn-secondary"><i class="ti ti-info-circle ti-sm me-1" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Ummarked assignments found" data-bs-original-title="Ummarked assignments found"></i> Publish result</button></div>
-      @endif --}}
+      @endif
     </div>
   </div>
 </div>
@@ -66,8 +57,6 @@
       <option value="name_desc">Name -- Z to A</option>
       <option value="score_asc">Score -- Low to High</option>
       <option value="score_desc">Score -- High to Low</option>
-      <option value="reupload_yes">Reupload Requests First</option>
-      <option value="escalated_yes">Escalated Students First</option>
     </select>
   </div>
   <div class="col-md-2 mb-4">
@@ -90,10 +79,8 @@
 </div>
 
 <div class="btn-group" role="group" aria-label="Basic example">
-  {{-- <button type="button" class="btn btn-primary waves-effect">Check Papers</button> --}}
-  @if(permissionCheck(['teacher_checkBulkPapers', 'All Permission']))
-    <a type="button" class="btn btn-label-primary waves-effect" href="{{route('teacher.checkBulkPapers',[$exam_details->exam_type,$id])}}">Question Level</a>
-  @endif
+  <button type="button" class="btn btn-primary waves-effect">Check Papers</button>
+  <a type="button" class="btn btn-label-primary waves-effect" href="{{route('teacher.checkBulkPapers',[$exam_details->exam_type,$id])}}">Question Level</a>
 </div>
 
 <div class="card mt-3" id="image-view-section">
@@ -103,11 +90,7 @@
         <tr>
           <th>{{ __('adminstaticword.Student') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
-          {{-- <th>{{ __('adminstaticword.Score') }}</th> --}}
-          {{-- <th>{{ __('adminstaticword.LiveStreaming') }}</th> --}}
-          {{-- <th>{{ __('adminstaticword.PhotoVerification') }}</th> --}}
-          {{-- <th>{{ __('adminstaticword.ApplyReanswersheetUpload') }}</th> --}}
-          <th>Re-Upload Requests</th>
+          <th>{{ __('adminstaticword.Score') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>
@@ -123,8 +106,6 @@
 var page = "{{__('adminstaticword.Examination')}}",
     ajaxUrl = "{{route('teacher.checkIndividualPaper',[$exam_details->exam_type,$id])}}",
     ajaxUpdateStatusUrl = "";
-    var updateEscalationUrl = "{{ route('teacher.update_escalation_status') }}";
-
 </script>
 <script src='{{asset(theme."assets/page/teacher/check_individual_paper.js?v=".time())}}'></script>
 @endsection
