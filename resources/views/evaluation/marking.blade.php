@@ -182,6 +182,7 @@ use App\Helpers\ImageHelper;
                 <button class="btn btn-icon btn-label-dark waves-effect option mb-1" id="marker" onclick="setmarker()" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Brush"><i class="fa-solid fa-highlighter"></i></button>
                 <button class="btn btn-icon btn-label-dark waves-effect option mb-1" id="eraser" onclick="anotation_eraser()" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Eraser"><i class="fas fa-eraser"></i></button>
                 <button class="btn btn-icon btn-label-dark waves-effect option mb-1" id="delete" onclick="delte_obj()" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Remove Shape"><i class="fa-regular fa-trash-can"></i></button>
+                <button class="btn btn-icon btn-label-dark waves-effect option mb-1" id="download_ans" onclick="download_ans()" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Download"><i class="ti ti-download"></i></button>
               </div>
               <div class="mainContener">
                 <div id="pdf-container"></div>
@@ -339,12 +340,12 @@ use App\Helpers\ImageHelper;
     </div>
   </div>
   <div class="col-md-4">
-    <div class="d-flex mb-2">
+    {{-- <div class="d-flex mb-2">
       <a href="{{ $download_complete_answer_file }}" class="btn btn-primary me-2" download>Download</a>
       @if(isset($exam_summary->is_process_image_to_pdf) && $exam_summary->is_process_image_to_pdf == 'y')
         <a href="#" class="btn btn-primary" onclick="document.getElementById('sectional-download').scrollIntoView({ behavior: 'smooth' }); return false;">Sectional Download</a>
       @endif  
-    </div>
+    </div> --}}
     <div class="marks-division-container">
       <div class="card mb-2">
         <div class="card-body px-3">
@@ -561,6 +562,8 @@ use App\Helpers\ImageHelper;
 @if($pdf_file)
 <script>
   var pdfurl = '{{$pdf_file}}';
+  var downloadUrl_ans = '{{ $download_complete_answer_file }}';
+  console.log('url_ans:',downloadUrl_ans);
 </script>
 <script src='{{asset(theme."assets/page/common/annotation/js/fabric.min.js?v=".time())}}'></script>
 <script src='{{asset(theme."assets/page/common/annotation/js/app.js?v=".time())}}'></script>

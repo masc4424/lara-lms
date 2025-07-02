@@ -207,7 +207,7 @@ class OnlineExaminationController extends Controller
                                   ]);
       return view('front.assignment_instruction',compact('exam_session','exam_info','general_instruction','exam_config_details','exam_id','assign_exam_student_id', 'exam_start_time', 'exam_screen_name'));
     } else {
-        if($exam_screen_name == 'zoom_livestream_exam') {
+        if($exam_screen_name == 'zoom_livestream_exam' && $exam_info->exam_type == 'e') {
           return view('front.exam_instruction_zoom',compact('exam_session','exam_info','general_instruction','exam_id','assign_exam_student_id','ins_duration', 'exam_start_time', 'exam_screen_name'));
         }
         else{
@@ -443,7 +443,7 @@ class OnlineExaminationController extends Controller
         $exam_config_details =  DB::table('adm_mst_examination_configuration')
                                   ->where('examination_configuration_id', '=', $exam_info->exam_configuration_id)
                                   ->first(['total_marks', 'question_type', 'is_live_streaming_required']);
-          if($exam_screen_name == 'zoom_livestream_exam') {
+          if($exam_screen_name == 'zoom_livestream_exam' && $exam_info->exam_type == 'e') {
             return view('front.exam_paper_sectional_non_timed_zoom_proctoring', compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload','general_instruction','exam_config_details', 'exam_id', 'assign_exam_data_id','examination_name', 'formate_duration','exam_screen_name'));
           } else {
             return view('front.exam_paper_sectional_non_timed_ais', compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload','general_instruction','exam_config_details', 'exam_id', 'assign_exam_data_id', 'examination_name', 'formate_duration','exam_screen_name'));
