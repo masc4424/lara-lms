@@ -288,24 +288,12 @@ class ReportsContoller extends Controller
             $class_taken_query = "SELECT COUNT(DISTINCT(sa.routine_id)) as total_class_taken 
                                     FROM `adm_trn_student_attendence` sa
                                     INNER JOIN `adm_tran_routine` r ON r.routine_id = sa.routine_id
-
-
-
-
-                                    LEFT JOIN `adm_tran_routine_header` AS trh
-                                    ON
-                                        trh.routine_header_id = r.routine_header_id
-                                    LEFT JOIN `adm_tran_routine_header_section` AS trhs
-                                    ON
-                                        trhs.routine_header_id = trh.routine_header_id
-
-
-
-
+                                    LEFT JOIN `adm_tran_routine_header` AS trh ON trh.routine_header_id = r.routine_header_id
+                                    LEFT JOIN `adm_tran_routine_header_section` AS trhs ON trhs.routine_header_id = trh.routine_header_id
                                     WHERE r.course_id = ".$request->course_id;
             if($request->section_id)
             {
-                $class_taken_query .= " AND trhs.section_id = ".$request->section_id;
+              $class_taken_query .= " AND trhs.section_id = ".$request->section_id;
             }
 
             $class_taken = DB::select($class_taken_query);
@@ -375,19 +363,12 @@ class ReportsContoller extends Controller
                                     adm_trn_student_attendence sa
                                 INNER JOIN adm_tran_routine r ON
                                     r.routine_id = sa.routine_id
-
-
-
-
-                                LEFT JOIN `adm_tran_routine_header` AS trh
+                                INNER JOIN `adm_tran_routine_header` AS trh
                                 ON
                                     trh.routine_header_id = r.routine_header_id
-                                LEFT JOIN `adm_tran_routine_header_section` AS trhs
+                                INNER JOIN `adm_tran_routine_header_section` AS trhs
                                 ON
                                     trhs.routine_header_id = trh.routine_header_id
-
-
-
                                 INNER JOIN adm_mst_section s ON
                                     s.section_id = trhs.section_id
                                 INNER JOIN users u ON
@@ -401,7 +382,8 @@ class ReportsContoller extends Controller
             $report_query .= " GROUP BY
                                     sa.student_id) as t1
                                 INNER JOIN adm_tran_program_student ps ON
-                                    ps.user_id = t1.student_id";
+                                    ps.user_id = t1.student_id
+                                GROUP BY t1.student_id";
             
             $this->data['report_data'] = DB::select($report_query);
             
