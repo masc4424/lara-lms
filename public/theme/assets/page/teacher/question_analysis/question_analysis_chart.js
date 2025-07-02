@@ -194,6 +194,7 @@ $(function () {
     // Use data from AJAX response
     const actual = performanceData.actual;
     const total = performanceData.total;
+    const percentage = performanceData.percentage;
   
     const radialChartConfig = {
       chart: {
@@ -202,7 +203,7 @@ $(function () {
         sparkline: { enabled: true },
       },
       colors: ['#7367F0'],
-      series: [actual], // Directly use actual as percentage
+      series: [percentage], // Directly use actual as percentage
       plotOptions: {
         radialBar: {
           offsetY: 0,
