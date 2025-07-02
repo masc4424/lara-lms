@@ -2011,22 +2011,21 @@ class ApiImportController extends Controller
 
   public function editCourseSectionTeacherMapping(Request $request ,$id )
   {
+    $user = APIImportDetails::where('api_import_details_id', $id)->first();
+
     if($request->isMethod('post')) {
-      // dd($request->all());
-      $user = APIImportDetails::where('api_import_details_id', $id)->first();
-      DB::beginTransaction();
+      // DB::beginTransaction();
       try {
-        $input = $request->all();
-        $insertData['c1'] = $request->c1;
-        $insertData['c2'] = $request->c2;
-        $insertData['c3'] = $request->c3;
+        $value = $request->all();
+        $import_details = [
+          'api_import_header_id'=> $user->api_import_header_id,
+          'c1'                  => $value['UserEmail'],
+          'c2'                  => $value['courseErpId'],
+          'c3'                  => $value['sectionErpId'],
+        ];
 
-     
-        $insertData['updated_at'] = date('Y-m-d H:i:s');
-
-        //dd($insertData);
-
-        $isUpdate = $user->where('api_import_details_id',$id)->update($insertData);
+        $import_details['updated_at'] = date('Y-m-d H:i:s');
+        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
 
         if($isUpdate)
         {
@@ -2034,10 +2033,6 @@ class ApiImportController extends Controller
           Session::flash('success',trans('flash.Updated',['module'=> 'Course section teacher mapping']));
           Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=> "Course section teacher mapping"]));
           $validation_exicution = DB::select('call ApiValidation('.$id.','.'0)');
-
-          $import_header_data = DB::table('adm_tran_api_import_header as header')->select('*')->where('header.api_import_header_id',$user->api_import_header_id)->first();
-          $slug = $import_header_data->module_name;
-
           return redirect()->route('development_mode.viewLogdata', ['course_section_teacher_mapping_api', $user->api_import_header_id]);
         }
         else

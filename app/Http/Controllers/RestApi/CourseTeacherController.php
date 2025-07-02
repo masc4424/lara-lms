@@ -135,6 +135,7 @@ class CourseTeacherController extends BaseController
       //DB::beginTransaction();
       try {
 				$lms_client_id = Auth::user()->client_id;
+				$lmsClientUserId = Auth::user()->id;
         $rand_number_is_unique = Str::uuid()->toString();
         $slug = $request->input('slug');
         $student_slug = strtolower(str_replace(' ', '_', $request->input('slug')));
