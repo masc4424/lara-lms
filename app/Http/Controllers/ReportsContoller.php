@@ -288,24 +288,12 @@ class ReportsContoller extends Controller
             $class_taken_query = "SELECT COUNT(DISTINCT(sa.routine_id)) as total_class_taken 
                                     FROM `adm_trn_student_attendence` sa
                                     INNER JOIN `adm_tran_routine` r ON r.routine_id = sa.routine_id
-
-
-
-
-                                    LEFT JOIN `adm_tran_routine_header` AS trh
-                                    ON
-                                        trh.routine_header_id = r.routine_header_id
-                                    LEFT JOIN `adm_tran_routine_header_section` AS trhs
-                                    ON
-                                        trhs.routine_header_id = trh.routine_header_id
-
-
-
-
+                                    LEFT JOIN `adm_tran_routine_header` AS trh ON trh.routine_header_id = r.routine_header_id
+                                    LEFT JOIN `adm_tran_routine_header_section` AS trhs ON trhs.routine_header_id = trh.routine_header_id
                                     WHERE r.course_id = ".$request->course_id;
             if($request->section_id)
             {
-                $class_taken_query .= " AND trhs.section_id = ".$request->section_id;
+              $class_taken_query .= " AND trhs.section_id = ".$request->section_id;
             }
 
             $class_taken = DB::select($class_taken_query);
@@ -375,19 +363,12 @@ class ReportsContoller extends Controller
                                     adm_trn_student_attendence sa
                                 INNER JOIN adm_tran_routine r ON
                                     r.routine_id = sa.routine_id
-
-
-
-
-                                LEFT JOIN `adm_tran_routine_header` AS trh
+                                INNER JOIN `adm_tran_routine_header` AS trh
                                 ON
                                     trh.routine_header_id = r.routine_header_id
-                                LEFT JOIN `adm_tran_routine_header_section` AS trhs
+                                INNER JOIN `adm_tran_routine_header_section` AS trhs
                                 ON
                                     trhs.routine_header_id = trh.routine_header_id
-
-
-
                                 INNER JOIN adm_mst_section s ON
                                     s.section_id = trhs.section_id
                                 INNER JOIN users u ON
@@ -401,7 +382,8 @@ class ReportsContoller extends Controller
             $report_query .= " GROUP BY
                                     sa.student_id) as t1
                                 INNER JOIN adm_tran_program_student ps ON
-                                    ps.user_id = t1.student_id";
+                                    ps.user_id = t1.student_id
+                                GROUP BY t1.student_id";
             
             $this->data['report_data'] = DB::select($report_query);
             
@@ -980,7 +962,7 @@ ON
 
   public function running_exam(Request $request)
   {
-
+    $currentDateTime = Carbon::now('Asia/Kolkata');
     
     $this->data['title'] = 'Running Exam';
 
@@ -1025,7 +1007,8 @@ ON
 
     }
 
-
+    $currentDateTimeFormatted = $currentDateTime->format('Y-m-d H:i:s');
+    // dd($currentDateTimeFormatted);
 
     
     $this->data['running_exam_list'] = DB::Select("
@@ -1081,7 +1064,7 @@ ON
         elps.course_survey_header_id = aes.course_survey_header_id
         )
         WHERE
-            c.client_id = ".Auth::User()->client_id." AND NOW() BETWEEN elps.start_time AND elps.end_time
+            c.client_id = ".Auth::User()->client_id." AND '".$currentDateTimeFormatted."' BETWEEN elps.start_time AND elps.end_time
         GROUP BY
             c.examination_id
             
@@ -1090,7 +1073,7 @@ ON
         WHERE
             c.client_id = ".Auth::User()->client_id." ".$costom_condition." 
             
-            AND  NOW() BETWEEN count_sub.start_time AND count_sub.end_time
+            AND  '".$currentDateTimeFormatted."' BETWEEN count_sub.start_time AND count_sub.end_time
         GROUP BY
             c.examination_id;
 
@@ -1118,6 +1101,9 @@ ON
     $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
     $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
 
+    $currentDateTime = Carbon::now('Asia/Kolkata');
+    $currentDate = $currentDateTime->format('Y-m-d');
+    $currentDateTimeFormatted = $currentDateTime->format('Y-m-d H:i:s');
 
     $costom_condition = '';
 
@@ -1175,9 +1161,9 @@ ON
             ) AS exam_type,
 
             CASE
-            WHEN NOW() BETWEEN count_sub.start_time and count_sub.end_time THEN 
+            WHEN '".$currentDateTimeFormatted."' BETWEEN count_sub.start_time and count_sub.end_time THEN 
             'on_going'
-             WHEN count_sub.end_time < NOW() THEN
+             WHEN count_sub.end_time < '".$currentDateTimeFormatted."' THEN
             'com'
              ELSE
              'N_start_e'
@@ -1223,7 +1209,7 @@ ON
         elps.course_survey_header_id = aes.course_survey_header_id
         )
         WHERE
-            c.client_id = ".Auth::User()->client_id." AND CURDATE() BETWEEN  DATE_FORMAT(elps.start_time, '%Y-%m-%d') AND  DATE_FORMAT(elps.end_time, '%Y-%m-%d')
+            c.client_id = ".Auth::User()->client_id." AND '".$currentDate."' BETWEEN  DATE_FORMAT(elps.start_time, '%Y-%m-%d') AND  DATE_FORMAT(elps.end_time, '%Y-%m-%d')
         GROUP BY
             c.examination_id
             
@@ -1234,7 +1220,7 @@ ON
         WHERE
             c.client_id = ".Auth::User()->client_id." ".$costom_condition." 
             
-            AND CURDATE() BETWEEN  DATE_FORMAT(count_sub.start_time, '%Y-%m-%d') AND  DATE_FORMAT(count_sub.end_time, '%Y-%m-%d')
+            AND '".$currentDate."' BETWEEN  DATE_FORMAT(count_sub.start_time, '%Y-%m-%d') AND  DATE_FORMAT(count_sub.end_time, '%Y-%m-%d')
 
         GROUP BY
             c.examination_id;
@@ -1269,6 +1255,10 @@ ON
     $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
     $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
     $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
+
+    // Set current datetime with Asia/Kolkata timezone
+    $currentDateTime = Carbon::now('Asia/Kolkata');
+    $currentDateTimeFormatted = $currentDateTime->format('Y-m-d H:i:s');
 
 
    $costom_condition = '';
@@ -1327,9 +1317,9 @@ ON
             ) AS exam_type,
 
             CASE
-            WHEN NOW() BETWEEN count_sub.start_time and count_sub.end_time THEN 
+            WHEN '".$currentDateTimeFormatted."' BETWEEN count_sub.start_time and count_sub.end_time THEN 
             'on_going'
-             WHEN count_sub.end_time < NOW() THEN
+             WHEN count_sub.end_time < '".$currentDateTimeFormatted."' THEN
             'com'
              ELSE
              'N_start_e'
@@ -1375,7 +1365,7 @@ ON
         elps.course_survey_header_id = aes.course_survey_header_id
         )
         WHERE
-            c.client_id = ".Auth::User()->client_id." AND now() <= elps.start_time
+            c.client_id = ".Auth::User()->client_id." AND '".$currentDateTimeFormatted."' <= elps.start_time
         GROUP BY
             c.examination_id
             
@@ -1384,7 +1374,7 @@ ON
         WHERE
             c.client_id = ".Auth::User()->client_id." ".$costom_condition." 
             
-            AND now() <= count_sub.start_time
+            AND '".$currentDateTimeFormatted."' <= count_sub.start_time
 
         GROUP BY
             c.examination_id;
@@ -1415,6 +1405,9 @@ ON
 
   public function completed_exam(Request $request)
   {
+
+    $currentDateTime = Carbon::now('Asia/Kolkata');
+    $currentDateTimeFormatted = $currentDateTime->format('Y-m-d H:i:s');
 
     $this->data['title'] = "Completed Exam";
     $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
@@ -1517,7 +1510,7 @@ ON
         elps.course_survey_header_id = aes.course_survey_header_id
         )
         WHERE
-            c.client_id = ".Auth::User()->client_id." AND now() >= elps.end_time
+            c.client_id = ".Auth::User()->client_id." AND '".$currentDateTimeFormatted."' >= elps.end_time
         GROUP BY
             c.examination_id
             
@@ -1526,7 +1519,7 @@ ON
         WHERE
             c.client_id = ".Auth::User()->client_id." ".$costom_condition." 
             
-            AND now() >= count_sub.end_time
+            AND '".$currentDateTimeFormatted."' >= count_sub.end_time
 
         GROUP BY
             c.examination_id;
@@ -2177,8 +2170,8 @@ ON
                     'Assessment'
                 )
             ) AS exam_type,
-            c.start_time,
-            c.end_at,
+            elps.start_time,
+            elps.end_time as end_at,
             c.name,
             if(ec.schedule_type='nt','No timer',if(ec.schedule_type='npt' ,'No Pause Time','Pause Time')) as schedule_type,
             if(ec.exam_template_type='ns','Non-Sectional',if(ec.exam_template_type='st' ,'Sectional With Time','Sectional with out time')) as exam_template_type,
@@ -2191,7 +2184,7 @@ ON
             adm_tran_examination AS c
             JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id = c.exam_configuration_id
             JOIN adm_mst_examination_configuration_details as cd on cd.examination_configuration_id = ec.examination_configuration_id
-
+            JOIN adm_tran_examination_lesson_plan_schedule as elps ON elps.examination_id = c.examination_id
             left JOIN courses as c1 on c1.id = cd.course_id
             LEFT JOIN adm_mst_program as p on p.program_id = c1.program_id
 

@@ -95,7 +95,7 @@ use App\common\Utils;
                     <div class="col-md-3">
                       <div class="form-group mb-3">
                         <label class="form-label" for="formValidationName">Question {{ __('adminstaticword.serial_no') }}  <span class="text-danger">*</span></label>
-                        <input type="number" id="sl_no" class="form-control " placeholder="{{ __('adminstaticword.Enter') }} Question {{ __('adminstaticword.serial_no') }}" name="sl_no"  />
+                        <input type="number" id="sl_no" class="form-control " placeholder="{{ __('adminstaticword.Enter') }} Question {{ __('adminstaticword.serial_no') }}" name="sl_no"  oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
                       </div>
                     </div>
                     <div class="col-md-3">
@@ -117,7 +117,7 @@ use App\common\Utils;
                     <div class="col-md-3">
                       <div class="form-group mb-3">
                         <label class="form-label" for="formValidationName">{{ __('adminstaticword.total_marks') }}  </label>
-                        <input type="text" id="total_marks" class="form-control " placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.total_marks') }}" name="total_marks" maxlength="32" />
+                        <input type="number" id="total_marks" class="form-control " placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.total_marks') }}" name="total_marks" maxlength="32" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
                       </div>
                     </div>                    
                   </div>                  
@@ -142,7 +142,7 @@ use App\common\Utils;
                           <div class="col-md-12">
                             <div class="form-group mb-3">
                               <label class="form-label" for="formValidationName">{{ __('adminstaticword.Label_order') }}  </label>
-                              <input type="number" id="lebel_order_no" class="form-control " placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Label_order') }}" name="lebel_order_no"  />
+                              <input type="number" id="lebel_order_no" class="form-control " placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Label_order') }}" name="lebel_order_no"  oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
                             </div>
                           </div>                    
 
@@ -156,7 +156,7 @@ use App\common\Utils;
                           <div class="col-md-12">
                             <div class="form-group mb-3">
                               <label class="form-label" for="formValidationName">{{ __('adminstaticword.total_marks') }}  </label>
-                              <input type="number" id="lable_total_marks" class="form-control " placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.total_marks') }}" name="lable_total_marks" maxlength="32" />
+                              <input type="number" id="lable_total_marks" class="form-control " placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.total_marks') }}" name="lable_total_marks" maxlength="32" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
                             </div>
                           </div> 
                         </div>
@@ -187,7 +187,7 @@ use App\common\Utils;
                 <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">
                   Next
                 </button>
-                <a href="#" class="btn btn-label-primary waves-effect me-2 mt-3 float-end">Cancel</a>
+                <button type="reset" class="btn btn-label-primary waves-effect me-2 mt-3 float-end">Cancel</button>
               </div>
             </form>
           </div>
