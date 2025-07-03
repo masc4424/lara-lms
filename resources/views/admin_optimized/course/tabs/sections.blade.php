@@ -55,7 +55,7 @@
               @if(permissionCheck(['course_section_program_button','All Permission'])) 
 
 
-                @if(isset($syncSetting->is_program_tagging) && ($syncSetting->is_program_tagging == 'y'))
+                @if($syncSetting->is_program_tagging == 'y')
                 <div class="col mb-3">
                   <label for="course_code" class="form-label"> {{ __('adminstaticword.Program') }}</label>
                   <div class="form-group">

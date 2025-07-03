@@ -17,7 +17,7 @@
           </div>
         </div>
 
-        @if(isset($syncSetting->is_program_tagging) && ($syncSetting->is_program_tagging == 'y'))
+        @if($syncSetting->is_program_tagging == 'y')
         <div class="col mb-3">
           <label for="course_code" class="form-label">{{ __('adminstaticword.Program') }} Tagging</label>
           <div class="form-group select2-primary">
