@@ -1038,7 +1038,7 @@
 
   <!-- sso login -->
   @if(permissionCheck(['under_development','All Permission']))
-  <li class="menu-item {{ Nav::hasSegment(['development_mode', 'api_configuration'], 1, 'active open') }}">
+  <li class="menu-item {{ Nav::hasSegment(['development_mode', 'api-import'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle gap-2">
       <i class="menu-icon tf-icons ti ti-code"></i>
       <div data-i18n="Development Mode">Development Mode</div>
@@ -1049,9 +1049,9 @@
             <div data-i18n="App List">App List</div>
           </a>
         </li>
-        <li class="menu-item {{ Nav::hasSegment(['api_configuration'], 1) }}">
-          <a href="{{route('development_mode.api_configuration')}}" class="menu-link">
-            <div data-i18n="Api Configuration">Api Configuration</div>
+        <li class="menu-item {{ Nav::hasSegment(['api-import'], 1) }}">
+          <a href="{{route('development_mode.api_import')}}" class="menu-link">
+            <div data-i18n="App Log">App Log</div>
           </a>
         </li>        
       </ul>

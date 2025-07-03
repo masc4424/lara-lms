@@ -655,6 +655,7 @@ class LessonPlanModel extends Model
         u.user_img,
         COALESCE(SUM(eq.weightage),0) AS total_marks,
         COALESCE(SUM(rd.weightage),0) AS student_marks,
+        if(sa.attendence_type = 1 , 'Present', 'Absent') as class_present_status,
         CASE WHEN aes.start_time IS NULL THEN 'not_given'
             WHEN aes.end_at IS NULL THEN 'not_submitted'
             WHEN aes.end_at IS NOT NULL AND aes.is_result_publish = 'n' THEN 'result_not_yet_published'
@@ -665,7 +666,9 @@ class LessonPlanModel extends Model
         JOIN `adm_tran_examination` AS e ON e.examination_id = elp.examination_id
         JOIN `adm_tran_examination_question` AS eq ON eq.examination_id = elp.examination_id
         JOIN `adm_tran_assign_exam_student` AS aes ON aes.examination_id = elp.examination_id AND aes.routine_lesson_plan_session_id = $routineLessonPlanSessionId
+        JOIN `adm_mst_routine_lesson_plan_session` AS rlps on rlps.routine_lesson_plan_session_id = aes.routine_lesson_plan_session_id
         JOIN `users` AS u ON u.id = aes.student_id
+        left join `adm_trn_student_attendence` as sa on sa.routine_id = rlps.routine_id AND aes.student_id = sa.student_id
         LEFT JOIN `adm_tran_result_details` AS rd ON rd.assign_exam_student_id = aes.assign_exam_student_id AND eq.question_id = rd.question_id
         WHERE elp.examination_lesson_plan_id = $examinationLessonPlanId
         GROUP BY aes.assign_exam_student_id;
@@ -682,7 +685,8 @@ class LessonPlanModel extends Model
         'studentProfile'=> ($studentProfile ? (string)$studentProfile : NULL),
         'studentMarks'  => (string)$item->student_marks,
         'totalMarks'    => (string)$item->total_marks,
-        'examStatus'    => (string)$item->exam_status
+        'examStatus'    => (string)$item->exam_status,
+        'class_present_status' => (string)$item->class_present_status
       ];
     });
     return $results;
