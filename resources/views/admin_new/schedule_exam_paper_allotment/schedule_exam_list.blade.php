@@ -65,9 +65,9 @@
 								<th></th>
 								<th>{{ __('adminstaticword.Exam') }}</th>
 								<th>Set</th>
-								<th>No. of total student</th>
+								{{-- <th>No. of total student</th>
 								<th>No. of allocated student</th>
-								<th>Not allocate student</th>
+								<th>Not allocate student</th> --}}
 								<th>Assign Evaluator</th>
 
 

@@ -289,30 +289,30 @@ class ExamPaperAllotmentController extends Controller
                 }
                 return $btn;
               })
-              ->addColumn('no_total_student', function($row){
-                $btn = '';
-                if($row->exam_method == 'off')
-                {
-                  $btn .= '123';
-                }               
-                return $btn;
-              })
-              ->addColumn('no_of_allocate_student', function($row){
-                $btn = '';
-                if($row->exam_method == 'off')
-                {
-                  $btn .= '456';
-                }               
-                return $btn;
-              })
-              ->addColumn('not_allocate_student_student', function($row){
-                $btn = '';
-                if($row->exam_method == 'off')
-                {
-                  $btn .= '789';
-                }               
-                return $btn;
-              })
+              // ->addColumn('no_total_student', function($row){
+              //   $btn = '';
+              //   if($row->exam_method == 'off')
+              //   {
+              //     $btn .= '123';
+              //   }               
+              //   return $btn;
+              // })
+              // ->addColumn('no_of_allocate_student', function($row){
+              //   $btn = '';
+              //   if($row->exam_method == 'off')
+              //   {
+              //     $btn .= '456';
+              //   }               
+              //   return $btn;
+              // })
+              // ->addColumn('not_allocate_student_student', function($row){
+              //   $btn = '';
+              //   if($row->exam_method == 'off')
+              //   {
+              //     $btn .= '789';
+              //   }               
+              //   return $btn;
+              // })
               ->addColumn('action', function($row){
 
                 if($row->exam_method == 'off')
