@@ -26,7 +26,7 @@
 <div class="col-md-12">
   <div class="form-group mb-3">
     <label class="form-label" for="formValidationName">{{ __('adminstaticword.total_marks') }}  </label>
-    <input type="text" id="total_marks" class="form-control " placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.total_marks') }}" name="total_marks"  value="{{$row->total_marks}}" maxlength="32" />
+    <input type="text" id="total_marks" class="form-control " placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.total_marks') }}" name="total_marks"  value="{{$row->total_marks}}" maxlength="32" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
   </div>
 </div>
 

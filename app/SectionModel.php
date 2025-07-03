@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 use Auth;
 use DB;
 
+use App\CommonModel;
+
 class SectionModel extends Model
 {
 
@@ -19,7 +21,19 @@ class SectionModel extends Model
     {
         $client_id = Auth::User()->client_id;
 
-        $result = SectionModel::where('client_id',$client_id)->where('is_active','y')->get();
+        $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+
+        $result = SectionModel::where('client_id',$client_id)->where('is_active','y');
+
+        if(!empty($parentChildAccount))
+      {
+        $result = $result->where(function($con) use($parentChildAccount){
+        $con->whereIn('academic_struct_id',$parentChildAccount)
+        ->orWhereNull('academic_struct_id');
+        });
+      }
+
+      $result = $result->get();
 
         return $result;
 

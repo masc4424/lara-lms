@@ -95,7 +95,7 @@ Route::any('/logout', 'ResetPasswordController@logout')->name('logout');
 Route::post('ums_api','MasterSetupController@ums_api')->name('ums_api');
 
   
-
+Route::middleware(['ip_block'])->group(function () {
 /* Question Bank */
 
 
@@ -142,7 +142,7 @@ Route::prefix('question')->group(function (){
 });
 
 
-Route::middleware(['ip_block'])->group(function () {
+
 
 
 

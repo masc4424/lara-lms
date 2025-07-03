@@ -306,6 +306,24 @@
                     saveScormProgress();
                 }
             });
+             document.addEventListener('visibilitychange', function () {
+                const iframe = document.getElementById('scormFrame');
+
+                if (!iframe) return;
+
+                if (document.hidden) {
+                    // When user leaves tab, pause and remove iframe src to freeze
+                    iframeWasFocused = true;
+                    iframe.dataset.src = iframe.src;
+                    iframe.src = ''; // Clear to freeze
+                } else {
+                    // When user returns to tab, restore iframe src (does not autoplay)
+                    if (iframeWasFocused && iframe.dataset.src) {
+                        iframe.src = iframe.dataset.src;
+                        iframeWasFocused = false;
+                    }
+                }
+    });
         });
         
         function createScormIframe() {

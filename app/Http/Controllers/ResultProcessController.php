@@ -75,6 +75,11 @@ class ResultProcessController extends Controller
         //dd($result);
         $exam_schedules = $exam_schedules->where('term.is_active', 'y');
 
+        if($request->input('examination_schedule'))
+        {
+          $exam_schedules = $exam_schedules->where('adm_tran_examination_schedule.examination_schedule_id', $request->input('examination_schedule'));
+        }
+        
         if ($request->input('search.value')) {              
           $exam_schedules = $exam_schedules->get();
         }

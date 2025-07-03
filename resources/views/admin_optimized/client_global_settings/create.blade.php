@@ -159,6 +159,40 @@
               </div>
             </div>
           </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="footer_logo_inside_login">{{ __('adminstaticword.footer_logo_inside_login') }}
+                     @if(isset($dimensions['footer_logo_inside_login']) && !empty($dimensions['footer_logo_inside_login']))
+                        <span class="text-muted small">({{ $dimensions['footer_logo_inside_login'] }})</span>
+                     @endif
+                </label>
+                @if(!empty($settings->footer_logo_inside_login))
+                    {{ $settings->footer_logo_inside_login }}
+                @endif
+                
+                <input type="file" id="footer_logo_inside_login" name="footer_logo_inside_login" class="form-control" accept="image/png, image/jpeg, image/jpg">
+                @if(!empty($settings->footer_logo_inside_login) && file_exists(public_path('images/logo/' . $settings->footer_logo_inside_login)))
+                    <div class="mt-2">
+                        <img src="{{ asset('images/logo/' . $settings->footer_logo_inside_login) }}" alt="footer_logo_inside_login" height="50">
+                    </div>
+                @endif
+
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="switch">
+                <input type="checkbox" class="switch-input" name="is_footer_logo_inside" value="1"
+                  {{ !empty($settings->is_footer_logo_inside) && $settings->is_footer_logo_inside == 'y' ? 'checked' : '' }}>
+                <span class="switch-label px-0">{{ __('adminstaticword.footer_logo_inside_login') }}</span>
+                <span class="switch-toggle-slider mx-1">
+                  <span class="switch-on"></span>
+                  <span class="switch-off"></span>
+                </span>
+              </label>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -322,7 +356,8 @@
         logo: '{{ $dimensions['logo'] ?? '' }}',
         bg_banner: '{{ $dimensions['bg_banner'] ?? '' }}',
         footer_logo: '{{ $dimensions['footer_logo'] ?? '' }}',
-        favicon: '{{ $dimensions['favicon'] ?? '' }}'
+        favicon: '{{ $dimensions['favicon'] ?? '' }}',
+        footer_logo_inside_login: '{{ $dimensions['footer_logo_inside_login'] ?? '' }}'
     };
 </script>
 <script src='{{asset(theme."assets/page/global_settings.js?v=".time())}}'></script>
