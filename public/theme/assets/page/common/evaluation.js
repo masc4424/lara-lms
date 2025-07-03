@@ -387,3 +387,16 @@ $(document).on('click','.toggle_btn', function(e){
   $('#'+hide_card).addClass('d-none');
 
 });
+
+function download_ans() {
+    const button = document.getElementById('download_ans');
+    const downloadUrl = downloadUrl_ans;
+    // console.log('download click url :', downloadUrl)
+    
+    const downloadLink = document.createElement('a');
+    downloadLink.href = downloadUrl;
+    downloadLink.download = '';
+    document.body.appendChild(downloadLink);
+    downloadLink.click();
+    document.body.removeChild(downloadLink);
+}
