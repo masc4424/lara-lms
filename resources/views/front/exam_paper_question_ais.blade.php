@@ -142,7 +142,7 @@
 						@break --}}
 					@case(6)
 						@php
-								$answerType = $exam_config_details->answer_type ?? null;
+								$answerType = $exam_config_details->answer_sheet ?? null;
 						@endphp
 
 						@if(in_array($answerType, ['ue', 'bo']))

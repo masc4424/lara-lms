@@ -408,6 +408,7 @@ class StudentExaminationController extends Controller
                                 $examStudent->is_upload_one_pdf == 'y' && 
                                 $examStudent->is_answer_sheet_upload == 'y');
 
+                    // dd($row->exam_scheduled_status);
                     if ($row->is_answer_sheet_upload == 'y' && $is_expired) {
                         $status = 'Completed';
                         $tooltip = 'Answer sheet uploaded and exam period is over';
@@ -433,7 +434,14 @@ class StudentExaminationController extends Controller
                     }
                     else if ($row->exam_scheduled_status == 'completed' && $row->is_answer_sheet_upload == 'n') {
                         $status = 'Submitted';
-                        $tooltip = 'Exam completed but answer sheet not uploaded';
+                        
+                        if ($row->answer_sheet == 'onf' || $row->answer_sheet == 'bo') {
+                            $badgeColor = 'warning';
+                            $tooltip = 'Exam completed but answer sheet not uploaded';
+                        } else {
+                            $badgeColor = 'success';
+                            $tooltip = 'Exam is submitted';
+                        }
                     }
                     else if ($row->exam_scheduled_status == 'resume_exam') {
                         $status = 'Attempted';
@@ -457,16 +465,18 @@ class StudentExaminationController extends Controller
                     }
 
                     // Determine badge color based on status
-                    $badgeColor = 'success'; // default
-                    
-                    if ($status == 'Escalated' || $status == 'Expired') {
-                        $badgeColor = 'danger';
-                    } else if ($status == 'Upcoming') {
-                        $badgeColor = 'info';
-                    } else if ($status == 'Submitted' || $status == 'File Processing' || $status == 'Re-upload') {
-                        $badgeColor = 'warning';
-                    } else if ($status == 'Completed' || $status == 'File Uploaded' || $status == 'Attempted' || $status == 'Not Started') {
-                        $badgeColor = 'success';
+                    if (!isset($badgeColor)) {
+                        $badgeColor = 'success'; // default
+
+                        if ($status == 'Escalated' || $status == 'Expired') {
+                            $badgeColor = 'danger';
+                        } else if ($status == 'Upcoming') {
+                            $badgeColor = 'info';
+                        } else if ($status == 'Submitted' || $status == 'File Processing' || $status == 'Re-upload') {
+                            $badgeColor = 'warning';
+                        } else if ($status == 'Completed' || $status == 'File Uploaded' || $status == 'Attempted' || $status == 'Not Started') {
+                            $badgeColor = 'success';
+                        }
                     }
 
                     return '<span class="badge bg-label-' . $badgeColor . '" title="' . htmlspecialchars($tooltip) . '">' . $status . '</span>';
@@ -608,24 +618,39 @@ class StudentExaminationController extends Controller
                                     </div>
                                 </div>';
                             } else {
-                                // Exam completed but not expired - Show upload options
-                                $action = '<div class="dropdown">
-                                    <button class="btn btn-warning waves-effect waves-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                                        Upload Answer
-                                    </button>
-                                    <ul class="dropdown-menu">
-                                        <li><a class="dropdown-item send_link_to_student" href="javascript:void(0)" 
-                                            data-action="' . Route("myexams.send_link_to_student", ["exam_id" => $row->examination_id]) . '">
-                                            <i class="fas fa-link me-2"></i>Send Link
-                                        </a></li>
-                                        <li><a class="dropdown-item" href="' . Route("answer_sheet.answersheet_view", $row->assign_exam_student_id) . '">
-                                            <i class="fas fa-upload me-2"></i>Upload Answer Sheet
-                                        </a></li>
-                                        <li><a class="dropdown-item" href="' . route('myexams.viewQuestionPaper', [$row->examination_id, 'woa']) . '" target="_blank">
-                                            <i class="fas fa-question-circle me-2"></i>View Question Paper
-                                        </a></li>
-                                    </ul>
-                                </div>';
+                                if ($row->answer_sheet == 'onf' || $row->answer_sheet == 'bo') {
+                                    $action = '<div class="dropdown">
+                                        <button class="btn btn-warning waves-effect waves-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                            Upload Answer
+                                        </button>
+                                        <ul class="dropdown-menu">
+                                            <li><a class="dropdown-item send_link_to_student" href="javascript:void(0)" 
+                                                data-action="' . Route("myexams.send_link_to_student", ["exam_id" => $row->examination_id]) . '">
+                                                <i class="fas fa-link me-2"></i>Send Link
+                                            </a></li>
+                                            <li><a class="dropdown-item" href="' . Route("answer_sheet.answersheet_view", $row->assign_exam_student_id) . '">
+                                                <i class="fas fa-upload me-2"></i>Upload Answer Sheet
+                                            </a></li>
+                                            <li><a class="dropdown-item" href="' . route('myexams.viewQuestionPaper', [$row->examination_id, 'woa']) . '" target="_blank">
+                                                <i class="fas fa-question-circle me-2"></i>View Question Paper
+                                            </a></li>
+                                        </ul>
+                                    </div>';
+                                } else {
+                                    // Don't show upload button, just show view question paper
+                                    $action = '<div class="d-flex align-items-center justify-content-center">
+                                        <div class="dropdown">
+                                            <button class="btn btn-sm d-flex align-items-center justify-content-center" type="button" data-bs-toggle="dropdown" style="border: none; background: none; padding: 8px; min-width: 30px; height: 30px;">
+                                                <i class="fas fa-ellipsis-v"></i>
+                                            </button>
+                                            <ul class="dropdown-menu">
+                                                <li><a class="dropdown-item" href="' . route('myexams.viewQuestionPaper', [$row->examination_id, 'woa']) . '" target="_blank">
+                                                    <i class="fas fa-question-circle me-2"></i>View Question Paper
+                                                </a></li>
+                                            </ul>
+                                        </div>
+                                    </div>';    
+                                }
                             }
                         }
                     }
