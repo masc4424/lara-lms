@@ -432,6 +432,7 @@ class OnlineExaminationController extends Controller
       if($exam_settings->exam_template_type == 'snt')
       {
         foreach($examination_question_groups as $group_key => $examination_question_group) {
+          $examination_question_groups[$group_key]->examination_questions = [];
           foreach($examination_questions as $examination_question) {
             if($examination_question_group->examination_configuration_details_id == $examination_question->examination_configuration_details_id)
             {
