@@ -73,6 +73,7 @@ Route::any('/api-import/edit-course-section-student-mapping/{id}', 'ApiImportCon
 Route::any('/api-import/edit-level-of-study/{id}', 'ApiImportController@editLevelofStudy')->name('development_mode.editLevelofStudy');
 Route::any('/api-import/edit-camera/{id}', 'ApiImportController@editCamera')->name('development_mode.editCamera');
 Route::any('/api-import/edit-rfid/{id}', 'ApiImportController@editRfid')->name('development_mode.editRfid');
+Route::any('/api-import/edit-term-type/{id}', 'ApiImportController@editTermType')->name('development_mode.editTermType');
 
 Route::any('/api-import/APIImportIndividualData/student','RestApi\StudentController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.student');
 Route::any('/api-import/APIImportIndividualData/routine','RestApi\RoutineController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.routine');
@@ -92,6 +93,7 @@ Route::any('/api-import/APIImportIndividualData/course-section-student-mapping',
 Route::any('/api-import/APIImportIndividualData/level-of-study','RestApi\LevelOfStudyController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.level_of_study');
 Route::any('/api-import/APIImportIndividualData/camera','RestApi\CameraController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.camera');
 Route::any('/api-import/APIImportIndividualData/rfid','RestApi\RFIDController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.rfid');
+Route::any('/api-import/APIImportIndividualData/term-type','RestApi\TermTypeController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.term_type');
 
 /*Api Log and Configuration*/
 

@@ -29,6 +29,7 @@ use App\AwardModel;
 use App\DegreeTypeModel;
 use App\CourseTypeModel;
 use App\CourseTemplateHeaderModel;
+use App\SemesterNatureModel;
 
 use App\Models\APIImportDetails;
 
@@ -261,6 +262,10 @@ class ApiImportController extends Controller
               {
                 $btn.= '<a href="'.route('development_mode.editRfid', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
               }
+              elseif($row->slug == 'term_type_api')
+              {
+                $btn.= '<a href="'.route('development_mode.editTermType', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              }
               return $btn;
           })
           ->rawColumns(['errors','action'])
@@ -341,6 +346,10 @@ class ApiImportController extends Controller
       elseif($slug=='rfid_api')
       {
         return view(theme_admin.'.api_import.log_rfid',$this->data);
+      }
+      elseif($slug=='term_type_api')
+      {
+        return view(theme_admin.'.api_import.log_term_type',$this->data);
       }
       elseif($slug=='course_section_student_mapping_api')
       {
@@ -437,6 +446,15 @@ class ApiImportController extends Controller
       $field_name = array(
           'c1' => 'ErpId',
           'c2' => 'RFID Title',
+      );
+    }
+
+    elseif(($slug == 'term_type_api'))
+    {
+      $field_name = array(
+          'c1' => 'ErpId',
+          'c2' => 'Term Type Title',
+          'c3' => 'Term Category Nature'
       );
     }
 
@@ -739,6 +757,14 @@ class ApiImportController extends Controller
       $field_name = array(
           'c1' => 'ErpId',
           'c2' => 'RFID Title',
+      );
+    }
+    elseif(($slug == 'term_type_api'))
+    {
+      $field_name = array(
+          'c1' => 'ErpId',
+          'c2' => 'Term Type Title',
+          'c3' => 'Term Category Nature'
       );
     }
     elseif(($slug == 'section_api'))
@@ -1522,6 +1548,67 @@ class ApiImportController extends Controller
       $this->data['parent_title'] = __('adminstaticword.rfid');
       $this->data['route_list'] = route('development_mode.api_import');
       return view(theme_admin.'.api_import.form_rfid',$this->data);
+    }
+  }
+
+  public function editTermType(Request $request ,$id )
+  {
+    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
+    if($request->isMethod('post')) {
+      /*Validation*/
+      $data = [
+        'erpId'=>'required',
+        'termTypeName' => 'required',
+        'termNatureErpId' => 'required'
+      ];
+      $validator = Validator::make($request->all(),$data, []);
+      if($validator->fails()) {
+        return back()->withErrors($validator)->withInput();
+      }
+      //DB::beginTransaction();
+      try {
+        $value = $request->all();
+        $import_details = [
+          'api_import_header_id'=> $user->api_import_header_id,
+          'c1'                  => $value['erpId'],
+          'c2'                  => $value['termTypeName'],
+          'c3'                  => $value['termNatureErpId'],
+          'updated_by'          => Auth::User()->id,
+        ];
+      
+        $import_details['updated_at'] = date('Y-m-d H:i:s');
+        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+
+        if($isUpdate)
+        {
+          DB::commit();
+          Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.TermType')]));
+          Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>__('adminstaticword.TermType')]));
+          $validation_exicution = DB::select('call ApiValidation('.$id.','.'0)');
+          return redirect()->route('development_mode.viewLogdata', ['term_type_api', $user->api_import_header_id]);
+        }
+        else
+        {
+          Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+          DB::rollback();
+          return back()->withInput();
+        }
+
+      }
+      catch(Exception $e) {
+        DB::rollback(); 
+        return back();
+      }
+    } 
+    else 
+    {
+      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')->select('*')->where('atbid.api_import_details_id',$id)->first();
+      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header')->where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['semester_natures'] = SemesterNatureModel::where('client_id', Auth::user()->client_id)->whereNotNull('erp_id')->get();
+      $this->data['title'] = 'Update Term Type';
+      $this->data['parent_title'] = __('adminstaticword.TermType');
+      $this->data['route_list'] = route('development_mode.api_import');
+      return view(theme_admin.'.api_import.form_term_type',$this->data);
     }
   }
 
