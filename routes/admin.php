@@ -1936,6 +1936,8 @@ Route::prefix('question')->group(function (){
                     Route::any('/schedule/course', 'ExamScheduleController@storeScheduleCourse')->name('exam_schedule.store_schedule_course');
 
                 });
+
+                Route::any('/exam-schedule/run-sps', 'ScheduleExamSPController@runExamScheduleSPs')->name('exam-schedule.run-sps');
                 
                 /*************************** Exam Schedule ****************************/
 
