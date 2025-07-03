@@ -18,6 +18,7 @@ use App\AcademicStructureUserRoleModel;
 use App\RoleModel;
 use App\User;
 use App\Models\ActivityLog;
+use App\ClientSettingsValueModel;
 
 use DataTables;
 
@@ -120,6 +121,43 @@ class AcademicStructureController extends Controller
           $data->save();
           $insertId = $data->academic_struct_id;
 
+
+
+
+
+          if(ClientSettingsValueModel::where('client_id',Auth::user()->client_id)->first()->section_create_method == 'by_account_name' && AcademicStructModel::where('academic_struct_id',$insertId)->first()->academic_type_id == 1)
+          {
+          DB::statement("
+          INSERT INTO `adm_mst_section`(
+          `client_id`,
+          `academic_struct_id`,
+          `name`,
+          `is_default`,
+          `created_at`,
+          `created_by`,
+          `updated_at`,
+          `updated_by`
+          )
+          SELECT
+          client_id,
+          academic_struct_id,
+          name,
+          'y' AS is_default,
+          `created_at`,
+          `created_by`,
+          `updated_at`,
+          `updated_by`
+          FROM
+          `adm_tran_academic_struct`
+          WHERE
+          `academic_type_id` = 1 AND academic_struct_id = ". $insertId);
+          }
+
+
+
+
+
+          
           ActivityLog::create_activity_log('create', 'Academic Structure', $insertId);
 
           if(!Auth::User()->last_login_auth_struct && DB::table('adm_tran_academic_struct')->where('client_id',Auth::User()->client_id)->count() == 1) 
@@ -130,6 +168,9 @@ class AcademicStructureController extends Controller
             ActivityLog::create_activity_log('update last login auth struct', 'Users', $userId);
           }
           DB::commit();
+
+       
+
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.level')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->name])]);
         } catch(Exception $e) { 
           DB::rollback(); 
