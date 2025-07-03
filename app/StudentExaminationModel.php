@@ -192,7 +192,7 @@ class StudentExaminationModel extends Model
 		asgn_exm.is_apply_for_reupload_answersheet,	
 		COALESCE(asgn_exm.time_elapsed,0), 
 		asgn_exm.attendence_status_in_centre, 
-		
+		cscs.course_structure_content_session_id,
 		elps.end_time as exam_end_at,
 		elps.max_instruction_page_time,
 
