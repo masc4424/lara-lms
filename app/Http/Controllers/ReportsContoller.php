@@ -2021,6 +2021,7 @@ ON
         $this->data['running_exam_list'] = DB::select("
             SELECT DISTINCT
                 e.name AS `Exam Name`,
+                e.exam_type as exam_type,
                 up.name AS program,
                 p.name AS semester,
                 u.full_name AS `Student Name`,
@@ -2063,6 +2064,8 @@ ON
             ORDER BY
                 u.full_name ASC
         ", [$examination_id]);
+
+        $this->data['exam_type'] = !empty($this->data['running_exam_list']) ? $this->data['running_exam_list'][0]->exam_type : '';
 
         return view(view_admin . '.reports.attendence_exam', $this->data);
     }
