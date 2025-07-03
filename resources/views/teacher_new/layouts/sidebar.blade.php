@@ -64,14 +64,14 @@
       <li class="menu-item {{ Nav::isRoute('teacher.examination.index') }} {{ Nav::isRoute('teacher.examination.student_summary') }} {{ Nav::isRoute('teacher.assessment') }}  {{ Nav::isResource('check-individual-paper/e') }} {{ Nav::isResource('check-bulk-papers/e') }}">
         <a href="{{route('teacher.examination.index')}}" class="menu-link">
           <i class="menu-icon tf-icons ti ti-clipboard-check" aria-hidden="true"></i>
-          <div data-i18n="{{ __('adminstaticword.Examination') }}">{{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }}</div>
+          <div data-i18n="Evaluation">Evaluation</div>
         </a>
       </li>
     @endif
     @if(permissionCheck(['live_exam','All Permission'])) 
       <li class="menu-item {{ Nav::isRoute('teacher.examination.index.live.exam') }} {{ Nav::isRoute('teacher.examination.student_summary.live') }} {{ Nav::isRoute('teacher.assessment') }}  {{ Nav::isResource('check-individual-paper-live/e') }} {{ Nav::isResource('check-bulk-papers-live/e') }}">
         <a href="{{route('teacher.examination.index.live.exam')}}" class="menu-link">
-          <div data-i18n="Live exam">Live exam</div>
+          <div data-i18n="Live exam">Online Proctor</div>
         </a>
       </li>
     @endif 

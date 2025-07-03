@@ -11,6 +11,7 @@ use Validator;
 use DB;
 use Auth;
 use Redirect;
+use Carbon\Carbon;
 use Session;
 use QuestionModel;
 use App\ExaminationResultDetailsModel;
@@ -22,8 +23,11 @@ class StudentSummaryInvigilatorAdminController extends Controller
 {
   public function checkIndividualPaper(Request $request, $exam_type, $id, $slot_invigilator_id)
   {
+    $currentDateTime = Carbon::now('Asia/Kolkata');
+    $currentDate = Carbon::today('Asia/Kolkata');
+ 
 
-
+    // dd($currentDateTime);
     if ($request->ajax()) 
     {
       $sort_by = $request->sort_by;
@@ -62,12 +66,24 @@ class StudentSummaryInvigilatorAdminController extends Controller
 
            
           )
-          ->selectraw('case when aes.start_time is null then "n" 
-            when aes.all_question_one_file_upload is not null then "au" 
-            when aes.all_question_one_file_upload is null and aes.end_at is not null then "anu"
+          ->selectraw('case 
+            when DATE(es.exam_end_at) < "'.$currentDateTime->format('Y-m-d').'" and aes.end_at is null then "e"
+            when es.exam_start_at > "'.$currentDateTime->format('Y-m-d H:i:s').'" then "yts"
+            when es.exam_start_at is not null and aes.start_time is null and es.exam_end_at > "'.$currentDateTime->format('Y-m-d H:i:s').'" then "r" 
+            when es.exam_start_at is not null and aes.start_time is not null and aes.end_at is not null and aes.all_question_one_file_upload is not null and es.exam_end_at > "'.$currentDateTime->format('Y-m-d H:i:s').'"then "au"
+            when es.exam_start_at is not null and aes.start_time is not null and aes.end_at is not null and aes.all_question_one_file_upload is null and es.exam_end_at <= "'.$currentDateTime->format('Y-m-d H:i:s').'"then "anu"
+            when es.exam_end_at <= "'.$currentDateTime->format('Y-m-d H:i:s').'" and aes.end_at is not null and aes.all_question_one_file_upload is not null then "c"
+            when es.exam_start_at is not null and aes.start_time is not null then "at"
+            when es.exam_end_at < "'.$currentDateTime->format('Y-m-d H:i:s').'" and aes.start_time is null then "nat"
+            when es.exam_start_at is not null and aes.start_time is not null and aes.end_at is null then "ns"
             else "p" end as is_active')
           ->groupBy('esis.exam_slot_invigilator_student_id')
          ;
+
+         if (!empty($status)) {
+              $examinations->having('is_active', '=', $status);
+          }
+
          
           $examinations = $examinations->get();
           return DataTables::of($examinations)
@@ -79,13 +95,31 @@ class StudentSummaryInvigilatorAdminController extends Controller
                         </div>';
               })
             ->addColumn('is_active', function($row){
-                if ($row->is_active == 'n') {
+                if ($row->is_active == 'yts') {
+                    return '<span class="badge bg-label-warning">Yet to start</span>';
+                } elseif ($row->is_active == 'r') {
+                    return '<span class="badge bg-label-danger">Running</span>';
+                }
+                 elseif ($row->is_active == 'at') {
+                    return '<span class="badge bg-label-success">Attempted</span>';
+                } elseif ($row->is_active == 'nat') {
                     return '<span class="badge bg-label-danger">Not Attempted</span>';
-                } elseif ($row->is_active == 'au') {
+                } elseif ($row->is_active == 'ns') {
+                    return '<span class="badge bg-label-danger">Not Submitted</span>';
+                }
+                 elseif ($row->is_active == 'au') {
                     return '<span class="badge bg-label-success">Answersheet Uploaded</span>';
-                } elseif ($row->is_active == 'anu') {
+                }
+                elseif ($row->is_active == 'anu') {
                     return '<span class="badge bg-label-warning">Answersheet Not Uploaded</span>';
-                } else {
+                }
+                elseif ($row->is_active == 'c') {
+                    return '<span class="badge bg-label-success">Completed</span>';
+                }
+                elseif ($row->is_active == 'e') {
+                    return '<span class="badge bg-label-danger">Expired</span>';
+                }
+                 else {
                     return '<span class="badge bg-label-info">In Progress</span>';
                 } 
             })
@@ -213,6 +247,10 @@ class StudentSummaryInvigilatorAdminController extends Controller
         ->select('s.*')
         ->first();
 
+      $this->data['exam_info'] = DB::table('adm_tran_examination as e')
+          ->where('e.examination_id', $id)
+          ->select('e.examination_id', 'e.name')
+          ->first();
 
       
       $this->data['sections'] = DB::table('adm_trn_course_user as cu')
