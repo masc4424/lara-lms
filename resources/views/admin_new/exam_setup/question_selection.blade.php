@@ -307,7 +307,7 @@
                                       <option value="{{$value->blooms_taxonomy_level_id}}">{{$value->btl_name}}</option>
                                       @endforeach
                                     </select>
-                                  </div>
+                                  </div> //as asked by Sabir da
                                   
 
                                   <div class="col-md-3 library d-none">
