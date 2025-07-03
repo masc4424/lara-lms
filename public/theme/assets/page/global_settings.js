@@ -36,7 +36,11 @@ $(document).ready(function() {
             favicon: { 
                 title: 'Crop Favicon',
                 info: 'Crop favicon to recommended size (Square)'
-            }
+            },
+            footer_logo_inside_login: { 
+                title: 'Crop Footer Logo Inside Login',
+                info: 'Crop footer logo inside login to recommended size'
+            },
         };
 
         Object.keys(defaultConfigs).forEach(fieldName => {
@@ -65,7 +69,7 @@ $(document).ready(function() {
             createCropperModal();
         }
 
-        $('input[type="file"][name="logo"], input[type="file"][name="bg_banner"], input[type="file"][name="footer_logo"], input[type="file"][name="favicon"]').on('change', function(e) {
+        $('input[type="file"][name="logo"], input[type="file"][name="bg_banner"], input[type="file"][name="footer_logo"], input[type="file"][name="favicon"], input[type="file"][name="footer_logo_inside_login"]').on('change', function(e) {
             handleImageSelection(e);
         });
     }
@@ -300,14 +304,12 @@ $(document).ready(function() {
     }
 
     function applyCrop() {
-        if (!currentCropper || !currentFieldName || !originalFile) return;  // ← ADDED: Check originalFile
+        if (!currentCropper || !currentFieldName || !originalFile) return;  
 
-        // ← ADDED: Get original file info
         const originalExtension = getFileExtension(originalFile.name);
         const originalName = getFileNameWithoutExtension(originalFile.name);
         const mimeType = getMimeTypeFromExtension(originalExtension);
         
-        // ← ADDED: Determine if we need transparent background (PNG/GIF)
         const needsTransparency = ['png', 'gif'].includes(originalExtension.toLowerCase());
 
         const canvasOptions = {
@@ -321,7 +323,6 @@ $(document).ready(function() {
             imageSmoothingQuality: 'high'
         };
 
-        // ← ADDED: Only add fillColor for non-transparent formats
         if (!needsTransparency) {
             canvasOptions.fillColor = '#fff';
         }
@@ -332,16 +333,15 @@ $(document).ready(function() {
             canvas.toBlob(function(blob) {
                 const input = $('input[name="' + currentFieldName + '"]')[0];
                 
-                // ← CHANGED: Keep original filename and extension
                 const fileName = originalName + '.' + originalExtension;
                 
                 input.croppedBlob = blob;
-                input.croppedFileName = fileName;  // ← ADDED: Store original filename
-                input.croppedDataURL = canvas.toDataURL(mimeType, 0.9);  // ← CHANGED: Use original MIME type
+                input.croppedFileName = fileName;  
+                input.croppedDataURL = canvas.toDataURL(mimeType, 0.9);  
 
                 $('#imageCropModal').modal('hide');
 
-            }, mimeType, 0.9); // ← CHANGED: Use original MIME type
+            }, mimeType, 0.9); 
         }
     }
 
@@ -383,7 +383,7 @@ $(document).ready(function() {
             
             const formData = new FormData(this);
             
-            ['logo', 'bg_banner', 'footer_logo', 'favicon'].forEach(fieldName => {
+            ['logo', 'bg_banner', 'footer_logo', 'favicon', 'footer_logo_inside_login'].forEach(fieldName => {
                 const input = $('input[name="' + fieldName + '"]')[0];
                 if (input && input.croppedBlob) {
                     formData.delete(fieldName);

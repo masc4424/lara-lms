@@ -829,13 +829,13 @@
       @endif
 
     
-      @if(permissionCheck(['reports.exam_export_list','All Permission']))
+     {{-- @if(permissionCheck(['reports.exam_export_list','All Permission']))
       <li class="menu-item {{ Nav::isRoute('reports.exam_export_list') }}">
           <a href="{{route('reports.exam_export_list')}}" class="menu-link">
             <div data-i18n="SMS Data Exchange">SMS Data Exchange</div>
           </a>
       </li>
-      @endif
+      @endif --}}
 
       @if(permissionCheck(['reports.export_absent_list','All Permission']))
       <li class="menu-item {{ Nav::isRoute('reports.export_absent_list') }}">
