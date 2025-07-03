@@ -15,7 +15,9 @@ class DegreeTypeModel extends Model
   public static function getDegreeTypeIdByErpId($erp_id,$client_id)
   {
     if(!empty($erp_id)) {
-      return DegreeTypeModel::where('client_id',$client_id)->where('erp_id',$erp_id)->first('degree_type_id')->degree_type_id;
+      if(DegreeTypeModel::where('client_id',$client_id)->where('erp_id',$erp_id)->exists()) {
+        return DegreeTypeModel::where('client_id',$client_id)->where('erp_id',$erp_id)->first('degree_type_id')->degree_type_id;
+      }
     }
     return NULL;
   }
