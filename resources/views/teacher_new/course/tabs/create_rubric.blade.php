@@ -105,11 +105,11 @@
           <div class="row mb-2">
             <div class="col-md-12">
               <p class="text-end mb-0">
-                @if($index > 0)
+                {{-- @if($index > 0)
                   <a href="javascript:void(0);" class="btn-icon btn-label-primary rounded-pill w-auto h-auto remove-performance">
                     <i class="ti ti-x m-1"></i>
                   </a>
-                @endif
+                @endif --}}
               </p>
             </div>
             <div class="col-md-6 mb-2">

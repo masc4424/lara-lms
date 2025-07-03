@@ -328,45 +328,47 @@ class MarkingSchemeController extends Controller
                 'created_at' => now()
             ]);
         }
-        $submittedNames = $request->criterion_name;
+        $submittedRubricIds = array_filter($request->rubric_id ?? []);
         DB::table('adm_tran_rubric')
-            ->where('tran_gc_marking_scheme_id', $request->tran_gc_marking_scheme_id)
-            ->where('gc_marking_scheme_ind_total_custom_marks_id', $totalMarksId)
-            ->whereNotIn('name', $submittedNames)
-            ->delete();
+          ->where('tran_gc_marking_scheme_id', $request->tran_gc_marking_scheme_id)
+          ->where('gc_marking_scheme_ind_total_custom_marks_id', $totalMarksId)
+          ->when(!empty($submittedRubricIds), function ($query) use ($submittedRubricIds) {
+              $query->whereNotIn('rubric_id', $submittedRubricIds);
+          })
+          ->delete();
+
 
 
         foreach ($request->criterion_name as $key => $name) {
-            $existingRubric = DB::table('adm_tran_rubric')
-                ->where('tran_gc_marking_scheme_id', $request->tran_gc_marking_scheme_id)
-                ->where('gc_marking_scheme_ind_total_custom_marks_id', $totalMarksId)
-                ->where('name', $name)
-                ->first();
+          $rubricId = $request->rubric_id[$key] ?? null;
 
-            if ($existingRubric) {
-                DB::table('adm_tran_rubric')
-                    ->where('rubric_id', $existingRubric->rubric_id)
-                    ->update([
-                        'points' => $request->criterion_point[$key],
-                        'description' => $request->criterion_description[$key],
-                        'orders' => $key + 1,
-                        'updated_at' => now(),
-                        'updated_by' => Auth::user()->id
-                    ]);
-            } else {
-                DB::table('adm_tran_rubric')->insert([
-                    'tran_gc_marking_scheme_id' => $request->tran_gc_marking_scheme_id,
-                    'gc_marking_scheme_ind_total_custom_marks_id' => $totalMarksId,
-                    'name' => $name,
-                    'points' => $request->criterion_point[$key],
-                    'description' => $request->criterion_description[$key],
-                    'orders' => $key + 1,
-                    'client_id' => Auth::user()->client_id,
-                    'created_by' => Auth::user()->id,
-                    'created_at' => now()
-                ]);
-            }
-        }
+          if ($rubricId) {
+              // Update existing rubric
+              DB::table('adm_tran_rubric')
+                  ->where('rubric_id', $rubricId)
+                  ->update([
+                      'points' => $request->criterion_point[$key],
+                      'description' => $request->criterion_description[$key],
+                      'orders' => $key + 1,
+                      'updated_at' => now(),
+                      'updated_by' => Auth::user()->id
+                  ]);
+          } else {
+              // Insert new rubric
+              DB::table('adm_tran_rubric')->insert([
+                  'tran_gc_marking_scheme_id' => $request->tran_gc_marking_scheme_id,
+                  'gc_marking_scheme_ind_total_custom_marks_id' => $totalMarksId,
+                  'name' => $name,
+                  'points' => $request->criterion_point[$key],
+                  'description' => $request->criterion_description[$key],
+                  'orders' => $key + 1,
+                  'client_id' => Auth::user()->client_id,
+                  'created_by' => Auth::user()->id,
+                  'created_at' => now()
+              ]);
+          }
+      }
+
 
         return response()->json([
             'success' => true,
@@ -485,14 +487,25 @@ class MarkingSchemeController extends Controller
 
         $submittedIds = $request->indicator_id ?? [];
 
-        $query = DB::table('adm_tran_gc_marking_scheme_custom_marks_indicators')
+
+        $indicatorsToDelete = DB::table('adm_tran_gc_marking_scheme_custom_marks_indicators')
             ->where('gc_marking_scheme_ind_total_custom_marks_id', $totalMarksId);
 
         if (!empty($submittedIds)) {
-            $query->whereNotIn('gc_marking_scheme_custom_marks_indicators_id', $submittedIds);
+            $indicatorsToDelete->whereNotIn('gc_marking_scheme_custom_marks_indicators_id', $submittedIds);
         }
 
-        $query->delete();
+        $indicators = $indicatorsToDelete->get();
+
+        foreach ($indicators as $indicator) {
+            DB::table('adm_tran_gc_marking_scheme_custom_marks_score_mapping')
+                ->where('gc_marking_scheme_custom_marks_indicators_id', $indicator->gc_marking_scheme_custom_marks_indicators_id)
+                ->delete();
+        }
+
+        DB::table('adm_tran_gc_marking_scheme_custom_marks_indicators')
+            ->whereIn('gc_marking_scheme_custom_marks_indicators_id', $indicators->pluck('gc_marking_scheme_custom_marks_indicators_id'))
+            ->delete();
 
 
         return response()->json([

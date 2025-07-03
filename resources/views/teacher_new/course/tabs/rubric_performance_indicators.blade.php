@@ -96,11 +96,11 @@
           <div class="border rounded indicator-block mb-3 p-3" id="default-indicator">
             <div class="row">
                <div class="col-md-12 text-end mb-2">
-                  @if($index > 0)
+                 {{-- @if($index > 0)
                   <a href="javascript:void(0);" class="btn-icon btn-label-primary rounded-pill w-auto h-auto remove-row">
                     <i class="ti ti-x m-1"></i>
                   </a>
-                  @endif
+                  @endif}}
                 </div>
               <div class="col-md-12 mb-2">
                 <label><small>{{ __('adminstaticword.Indicator') }} {{ __('adminstaticword.Name') }}</small></label>

@@ -571,12 +571,25 @@ class CourseMarkingSchemeController extends Controller
                         }
                     }
 
+                    $indicatorsToDeleteQuery = DB::table('adm_tran_gc_marking_scheme_custom_marks_indicators')
+                        ->where('gc_marking_scheme_ind_total_custom_marks_id', $existingTotal->gc_marking_scheme_ind_total_custom_marks_id);
+
+                    if (!empty($submittedIds)) {
+                        $indicatorsToDeleteQuery->whereNotIn('gc_marking_scheme_custom_marks_indicators_id', $submittedIds);
+                    }
+
+                    $indicatorsToDelete = $indicatorsToDeleteQuery->get();
+
+                    foreach ($indicatorsToDelete as $indicator) {
+                        DB::table('adm_tran_gc_marking_scheme_custom_marks_score_mapping')
+                            ->where('gc_marking_scheme_custom_marks_indicators_id', $indicator->gc_marking_scheme_custom_marks_indicators_id)
+                            ->delete();
+                    }
+
                     DB::table('adm_tran_gc_marking_scheme_custom_marks_indicators')
-                        ->where('gc_marking_scheme_ind_total_custom_marks_id', $existingTotal->gc_marking_scheme_ind_total_custom_marks_id)
-                        ->when(!empty($submittedIds), function ($query) use ($submittedIds) {
-                            $query->whereNotIn('gc_marking_scheme_custom_marks_indicators_id', $submittedIds);
-                        })
+                        ->whereIn('gc_marking_scheme_custom_marks_indicators_id', $indicatorsToDelete->pluck('gc_marking_scheme_custom_marks_indicators_id'))
                         ->delete();
+
                 }
 
             }
@@ -614,19 +627,6 @@ class CourseMarkingSchemeController extends Controller
                     ->where('gc_marking_scheme_ind_total_custom_marks_id', $baseRecord->gc_marking_scheme_ind_total_custom_marks_id)
                 );
 
-                // Clone indicators
-                DB::table('adm_tran_gc_marking_scheme_custom_marks_indicators')->insertUsing([
-                    'orders', 'gc_marking_scheme_ind_total_custom_marks_id', 'name', 'description',
-                    'client_id', 'erp_id', 'is_active', 'created_by', 'created_at', 'updated_at', 'updated_by'
-                ], DB::table('adm_tran_gc_marking_scheme_custom_marks_indicators')
-                    ->selectRaw(
-                        "orders, ?, name, description,
-                        client_id, erp_id, is_active, created_by, created_at, updated_at, updated_by", [$newTotalId]
-                    )
-                    ->where('gc_marking_scheme_ind_total_custom_marks_id', $baseRecord->gc_marking_scheme_ind_total_custom_marks_id)
-                );
-
-                // New indicators from form
                 foreach ($request->indicator_title as $key => $title) {
                     DB::table('adm_tran_gc_marking_scheme_custom_marks_indicators')->insert([
                         'orders' => $key + 1,
@@ -638,6 +638,7 @@ class CourseMarkingSchemeController extends Controller
                         'created_at' => now()
                     ]);
                 }
+
             }
          
             return response()->json([

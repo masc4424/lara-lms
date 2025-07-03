@@ -141,7 +141,7 @@
           <i class="fa fa-long-arrow-left" aria-hidden="true"></i> {{ __('adminstaticword.Previous') }}
         </a>
         <button type="submit" class="btn btn-md btn-primary btn-question-action" name="submit" value="submit">
-          Confirm <i class="fa fa-long-arrow-right" aria-hidden="true"></i>
+          Confirm
         </button>
       </div>
     </div>
