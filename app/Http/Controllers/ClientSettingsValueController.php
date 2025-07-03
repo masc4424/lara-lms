@@ -65,6 +65,7 @@ class ClientSettingsValueController extends Controller
           'enable_gps_for_attendance' => isset($request->enable_gps_for_attendance) ? 'y' : 'n',
           'exam_screen_name' => $request->exam_screen_name,
           'section_create_method' => $request->section_create_method,
+          'is_program_tagging' => $request->is_program_tagging,
           'client_id'=>Auth::User()->client_id,
           'is_active'=>'y',
           'created_by'=>Auth::User()->id          
