@@ -97,7 +97,7 @@ Route::any('/api-import/APIImportIndividualData/camera','RestApi\CameraControlle
 Route::any('/api-import/APIImportIndividualData/rfid','RestApi\RFIDController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.rfid');
 Route::any('/api-import/APIImportIndividualData/term-type','RestApi\TermTypeController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.term_type');
 Route::any('/api-import/APIImportIndividualData/routine-category','RestApi\RoutineCategoryController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.routine_category');
-Route::any('/api-import/APIImportIndividualData/holiday-type','RestApi\RoutineCategoryController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.holiday_type');
+Route::any('/api-import/APIImportIndividualData/holiday-type','RestApi\HolidayTypeController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.holiday_type');
 
 /*Api Log and Configuration*/
 
