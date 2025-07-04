@@ -26,6 +26,19 @@
 </div>
 @php Session::forget('success'); @endphp
 @endif
+@if(Session::has('error'))
+<div class="alert alert-danger alert-dismissible d-flex align-items-baseline" role="alert">
+  <span class="alert-icon alert-icon-lg text-danger me-2">
+    <i class="ti ti-x ti-sm"></i>
+  </span>
+  <div class="d-flex flex-column ps-1">
+    <h5 class="alert-heading mb-2">{{Session::get('error')}}</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+</div>
+@php Session::forget('error'); @endphp
+@endif
+
 
 @if(Session::has('error'))
 <div class="alert alert-warning alert-dismissible d-flex align-items-baseline" role="alert">
