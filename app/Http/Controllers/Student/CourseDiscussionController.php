@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Hash;
 use Artesaos\SEOTools\Facades\SEOTools;
 use Artesaos\SEOTools\Facades\SEOMeta;
 use Artesaos\SEOTools\Facades\OpenGraph;
+use Illuminate\Support\Facades\Storage;
 
 use DataTables;
 use Validator;
@@ -134,7 +135,7 @@ class CourseDiscussionController extends Controller
                   $currentUser = Auth::user();
                   $otherLikesCount = $totalLikes - 1;
                   $likedUsersText = $currentUser->full_name;
-                  $likerImage = $currentUser->user_img ?? null;
+                  $likerImage = ImageHelper::file_get_path('profile_img/'.$currentUser->user_img) ?? null;
                   $likerName = $currentUser->full_name;
                   if ($otherLikesCount > 0) {
                       $likedUsersText .= " & {$otherLikesCount} others liked";
@@ -149,7 +150,7 @@ class CourseDiscussionController extends Controller
 
                   $otherLikesCount = $totalLikes - 1;
                   $likedUsersText = $latestLiker->full_name ?? 'Unknown';
-                  $likerImage = $latestLiker->user_img ?? null;
+                  $likerImage = ImageHelper::file_get_path('profile_img/'.$latestLiker->user_img) ?? null;
                   $likerName = $latestLiker->full_name ?? 'Unknown';
                   if ($otherLikesCount > 0) {
                       $likedUsersText .= " & {$otherLikesCount} others liked";
@@ -588,7 +589,7 @@ class CourseDiscussionController extends Controller
               $currentUser = Auth::user();
               $otherLikesCount = $totalLikes - 1;
               $likedUsersText = $currentUser->full_name;
-              $likerImage = $currentUser->user_img ?? null;
+              $likerImage = ImageHelper::file_get_path('profile_img/'.$currentUser->user_img) ?? null;
               $likerName = $currentUser->full_name;
               
               if ($otherLikesCount > 0) {
@@ -604,7 +605,7 @@ class CourseDiscussionController extends Controller
 
               $otherLikesCount = $totalLikes - 1;
               $likedUsersText = $latestLiker->full_name ?? 'Unknown';
-              $likerImage = $latestLiker->user_img ?? null;
+              $likerImage = ImageHelper::file_get_path('profile_img/'.$latestLiker->user_img) ?? null;
               $likerName = $latestLiker->full_name ?? 'Unknown';
 
               if ($otherLikesCount > 0) {

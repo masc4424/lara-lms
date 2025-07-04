@@ -112,7 +112,7 @@ class CourseController extends Controller
 
                     if(!empty($instructor[2]) && ImageHelper::file_exists_check('profile_img/'.$instructor[2]))
                     {
-                      $image_path = AWS_PATH_SHOW.'/profile_img/'.$instructor[2];
+                      $image_path = ImageHelper::file_get_path('profile_img/'.$instructor[2]);
                     }
                     else
                     {

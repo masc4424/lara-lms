@@ -16,7 +16,7 @@
 
 		<div class="form-group">
 			<label class="text-uppercase" for="exampleInputDetails">1.{{__('adminstaticword.question')}} :<sup class="redstar">*</sup></label>
-			<textarea id="editor1" name="question_txt" rows="2" class="form-control editor clear_txt" placeholder="" required>@if(isset($question_header->question_txt)) {{$question_header->question_txt}} @endif</textarea>
+			<textarea id="editor1" name="question_txt" rows="2" class="form-control editor clear_txt" placeholder="" required>@if(isset($question_header->question_txt)) {!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade($question_header->question_txt) !!} @endif</textarea>
     	</div>
 	</div>
 </div>
@@ -56,7 +56,7 @@
 							<tr>
 								<td>{{$option_number}}</td>
 								<td>
-									<textarea name="option[]" id="editor{{$i+2}}" class="form-control editor clear_txt height-34" placeholder="Enter option {{$option_number}}" required>{{$question_array->$option}}</textarea>
+									<textarea name="option[]" id="editor{{$i+2}}" class="form-control editor clear_txt height-34" placeholder="Enter option {{$option_number}}" required>{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade($question_array->$option) !!}</textarea>
 								</td>
 								<td class="text-center">
 									<div class="radio">

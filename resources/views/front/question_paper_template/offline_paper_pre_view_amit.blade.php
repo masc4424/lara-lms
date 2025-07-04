@@ -117,7 +117,7 @@ hr.top-divider {
 <div class="container">
 	<div id="exportContent">
 
-	{!! $examination_info->instruction !!}
+		{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $examination_info->instruction) !!}
 
 
 
@@ -150,10 +150,10 @@ hr.top-divider {
 							<tr>
 								
 								<td width="80%" style="vertical-align:top; text-align:left">
-									<strong>{!! $question_new_val['question_sl_txt'] !!}</strong>
+									<strong>{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question_new_val['question_sl_txt']) !!}</strong>
 								</td>
 								<td width="20%" style="vertical-align:top; text-align:right">
-								 <span>{!! $question_new_val['marks_division'] !!}</span>
+								 <span>{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question_new_val['marks_division']) !!}</span>
 
 								 <a href="javascript:void(0);" class="btn form-open" data-id="3" data-action="{{route('myexams.questionPaperTemplateSlEdit',$question_new_val['off_line_question_sl_id'])}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Semester') }}">
 								 	<i class="fa fa-pen" aria-hidden="true" ></i>
@@ -214,11 +214,11 @@ hr.top-divider {
 									<tr>
 										
 										<td width="80%" style="vertical-align:top; text-align:left">
-											<strong>{!! $off_line_question_lebel_id_val['lebel_txt'] !!}</strong>
+											<strong>{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $off_line_question_lebel_id_val['lebel_txt']) !!}</strong>
 										</td>
 										<td width="20%" style="vertical-align:top; text-align:right">
 											<span>
-												{!! $off_line_question_lebel_id_val['lql_marks_division'] !!}
+												{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $off_line_question_lebel_id_val['lql_marks_division']) !!}
 
 												<a href="javascript:void(0);" class="btn form-open" data-id="3" data-action="{{route('myexams.questionPaperTemplateLabelEdit',$off_line_question_lebel_id_val['off_line_question_lebel_id'])}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Semester') }}">
 												<i class="fa fa-pen" aria-hidden="true" ></i>
@@ -277,7 +277,7 @@ hr.top-divider {
 											
 										</td>
 										<td width="80%" style="vertical-align:top; text-align:left">
-											<span>{!! $off_line_question_lebel_id_val['contain'] !!}</span>
+											<span>{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $off_line_question_lebel_id_val['contain']) !!}</span>
 											
 										</td>
 									</tr>

@@ -24,7 +24,7 @@ use App\common\Utils;
 use DateTime;
 use DataTables;
 use Mail;
-
+use App\Helpers\ImageHelper;
 
 class NotificationPanelController extends Controller
 {
@@ -98,7 +98,7 @@ class NotificationPanelController extends Controller
                         </div>';
                         
                     if($row->attachment != null){
-                        $file_path = AWS_PATH_SHOW.'/notification_file/'.$row->attachment;
+                        $file_path = ImageHelper::file_get_path('notification_file/'.$row->attachment);
                         if(permissionCheck(['student_notification_inbox_attachment_download_button', 'All Permission'])){                        
                             $btn.= '<a href="'.$file_path.'" target="_blank" class="btn btn-sm btn-icon" data-title="'. __("adminstaticword.Download") .' '. __('adminstaticword.Attachment').'"><i class="text-primary fa-solid fa-paperclip"></i></a>';
                         }

@@ -1,6 +1,6 @@
 
         @foreach($question_array as $key=>$value)
-          <h3><b>{{$key+1}}.{!! $value->question_txt !!} </b></h3>
+          <h3><b>{{$key+1}}.{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $value->question_txt) !!} </b></h3>
           @php
           //dd($value);
 
@@ -18,7 +18,7 @@
               @if($value->$option)
               <div class="col-md-6">
               
-                <label for="">{!! $value->$option !!}</label>
+                <label for="">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $value->$option) !!}</label>
                 
               </div>
               @endif
@@ -31,7 +31,7 @@
               @if($value->$option)
               <div class="col-md-6">
                 
-                <label for="">{!! $value->$option !!}</label>
+                <label for="">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $value->$option) !!}</label>
                 
               </div>
               @endif
@@ -51,7 +51,7 @@
             <div class="row">
               <div class="col-md-6">
                
-                <label for="">{!! $value->$option !!}</label>
+                <label for="">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $value->$option) !!}</label>
                 
               </div>
             </div>

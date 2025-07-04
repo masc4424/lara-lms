@@ -128,13 +128,82 @@ class ImageHelper
 
       if ($use_s3=='y') {
         Storage::disk('s3')->put($aws_sub_bucket.'/'.$folder . '/' . $filename, $fileData);
-        return AWS_PATH_SHOW . '/' . $folder . '/' . $filename;
+        //return AWS_PATH_SHOW . '/' . $folder . '/' . $filename;
+        return Storage::disk('s3')->temporaryUrl(
+          $aws_sub_bucket . '/' . $folder . '/' . $filename,
+          now()->addMinutes(10)
+      );
       } else {
         $location = public_path('ckeditor') . '/';          
         file_put_contents($location . $filename, $fileData);
         return URL::to('ckeditor') . '/' . $filename;    
       }
   }
+
+  public static function getCkeditorFileUrl($filename, $client_id = null)
+  {
+      if (!$filename) {
+          return null;
+      }
+
+      $filepath = 'ckeditor/' . $filename;
+
+      // if (!self::file_exists_check($filepath, $client_id)) {
+      //     \Log::warning("CKEditor file not found: " . $filepath);
+      //     return null;
+      // }
+
+      $use_s3 = checkMailConfiguration('enable_s3_configuration', $client_id);
+      $aws_sub_bucket = checkMailConfiguration('s3_sub_bucket', $client_id);
+
+      if ($use_s3 === 'y') {
+          return Storage::disk('s3')->temporaryUrl(
+              $aws_sub_bucket . '/' . $filepath,
+              now()->addMinutes(10)
+          );
+      } else {
+          return URL::to('ckeditor/' . $filename);
+      }
+  }
+
+
+  public static function extractCKEditorFilenames($content)
+  {
+      $filepaths = [];
+  
+      //$pattern = '/src="[^"]*?(ckeditor\/cke-\d+\.[a-zA-Z0-9]+)"/';
+
+      $pattern = '/ckeditor\/(cke-[^\/\?\"]+\.[a-zA-Z0-9]+)/';
+  
+      preg_match_all($pattern, $content, $matches);
+  
+      if (!empty($matches[1])) {
+          $filepaths = array_unique($matches[1]); 
+      }
+  
+      return $filepaths;
+  }
+  
+  public static function regenerateCKEditorURLsInBlade($content, $client_id = null)
+  {
+      $filepaths = self::extractCKEditorFilenames($content);
+  
+      foreach ($filepaths as $filepath) {
+          $filename = basename($filepath); 
+  
+          $signedUrl = self::getCkeditorFileUrl($filename, $client_id);
+  
+          if ($signedUrl) {
+              $pattern = '/src="[^"]*?' . preg_quote($filepath, '/') . '(?:\?[^"]*)?"/';
+              $replacement = 'src="' . $signedUrl . '"';
+  
+              $content = preg_replace($pattern, $replacement, $content);
+          }
+      }
+  
+      return $content;
+  }
+  
 
   public static function file_remove($folder,$unlink_filename) 
   {
@@ -172,6 +241,30 @@ class ImageHelper
       }
     }
   }
+
+  public static function file_get_path($filepath = NULL, $client_id = NULL) 
+  {
+    if (!$filepath) {
+        return null;
+    }
+
+    if (!self::file_exists_check($filepath, $client_id)) {
+        return null;
+    }
+
+    $use_s3 = checkMailConfiguration('enable_s3_configuration', $client_id);
+    $aws_sub_bucket = checkMailConfiguration('s3_sub_bucket', $client_id);
+
+    if ($use_s3 == 'y') {
+        return Storage::disk('s3')->temporaryUrl(
+            $aws_sub_bucket . '/' . $filepath,
+            now()->addMinutes(10)
+        );
+    } else {
+        return AWS_PATH_SHOW . '/' . $filepath;
+    }
+  }
+
 
   public static function file_get_content($folder,$filename=NULL) 
   {
@@ -414,108 +507,322 @@ class ImageHelper
   //   return $subfolder;
   // }
 
-  public static function extractCourseContent($file, $folder, $subfolder, $old_foldername = null)
-  {
-    $use_s3 = checkMailConfiguration('enable_s3_configuration');
-    $aws_sub_bucket = checkMailConfiguration('s3_sub_bucket');
-    $zipFileName = time() . '_' . $file->getClientOriginalName();
+  public static function extractCourseContent($file, $subfolder, $old_foldername = null, $client_id = null)
+{
+    $use_s3 = checkMailConfiguration('enable_s3_configuration', $client_id);
+    $aws_sub_bucket = checkMailConfiguration('s3_sub_bucket', $client_id);
+    $scorm_folder = 'scorm_packages'; // NEW FOLDER OUTSIDE course_content
 
-    if($old_foldername)
-    {
-      if($use_s3 == 'y') {
-        $oldS3Path = $aws_sub_bucket.'/'.$folder.'/'.$old_foldername;
-        if (Storage::disk('s3')->exists($aws_sub_bucket.'/'.$folder.'/'.$unlink_filename)) {
-          //Storage::disk('s3')->delete($aws_sub_bucket.'/'.$folder.'/'.$unlink_filename);
-        }   
-      } else {
-        $oldPath = public_path('lms_media/'.$folder.'/'.$old_foldername);
-        if (File::exists($oldPath)) {
-          File::deleteDirectory($oldPath);
+    if ($old_foldername) {
+        if ($use_s3 == 'y') {
+            Storage::disk('s3')->deleteDirectory($aws_sub_bucket . '/' . $scorm_folder . '/' . $old_foldername);
+        } else {
+            $oldPath = public_path('lms_media/' . $scorm_folder . '/' . $old_foldername);
+            if (File::exists($oldPath)) {
+                File::deleteDirectory($oldPath);
+            }
         }
-      }
     }
 
-    if($use_s3 == 'y') {
-    // For S3: Store zip file temporarily in S3, extract, then upload extracted files
-      $tempZipPath = $aws_sub_bucket.'/'.$folder.'/'.$subfolder.'/'.$zipFileName;
-      
-      // Upload zip file to S3
-      Storage::disk('s3')->put($tempZipPath, file_get_contents($file));
-      
-      // Download zip file to temporary local location for extraction
-      $tempLocalDir = storage_path('app/temp/');
-      if (!File::exists($tempLocalDir)) {
-        File::makeDirectory($tempLocalDir, 0755, true);
-      }
-      
-      $tempLocalZipPath = $tempLocalDir . $zipFileName;
-      file_put_contents($tempLocalZipPath, Storage::disk('s3')->get($tempZipPath));
-      
-      // Extract the zip file locally
-      $tempExtractPath = $tempLocalDir . 'extracted_' . time() . '/';
-      File::makeDirectory($tempExtractPath, 0755, true);
-      
-      $zip = new \ZipArchive;
-      if ($zip->open($tempLocalZipPath) === TRUE) {
-        $zip->extractTo($tempExtractPath);
-        $zip->close();
+    if ($use_s3 == 'y') {
+        $tempPath = storage_path('app/temp_scorm/' . uniqid());
+        File::makeDirectory($tempPath, 0755, true);
         
-        // Upload all extracted files to S3
-        $extractedFiles = File::allFiles($tempExtractPath);
-        foreach ($extractedFiles as $extractedFile) {
-          $relativePath = str_replace($tempExtractPath, '', $extractedFile->getPathname());
-          $s3Path = $aws_sub_bucket.'/'.$folder.'/'.$subfolder.'/'.$relativePath;
-          Storage::disk('s3')->put($s3Path, file_get_contents($extractedFile->getPathname()));
+        $zipFileName = time() . '_' . $file->getClientOriginalName();
+        $file->move($tempPath, $zipFileName);
+        $zipFilePath = $tempPath . '/' . $zipFileName;
+
+        $zip = new \ZipArchive;
+        if ($zip->open($zipFilePath) === TRUE) {
+            $zip->extractTo($tempPath);
+            $zip->close();
+        } else {
+            throw new \Exception("Failed to open zip file.");
         }
-        
-        // Clean up temporary files
-        File::deleteDirectory($tempExtractPath);
-        if (File::exists($tempLocalZipPath)) {
-          File::delete($tempLocalZipPath);
+        File::delete($zipFilePath);
+
+        $files = File::allFiles($tempPath);
+        foreach ($files as $file) {
+            $relativePath = str_replace($tempPath . '/', '', $file->getPathname());
+            $s3Path = $aws_sub_bucket . '/' . $scorm_folder . '/' . $subfolder . '/' . $relativePath;
+            Storage::disk('s3')->put($s3Path, File::get($file->getPathname()));
         }
-        
-        // Delete the zip file from S3
-        // Storage::disk('s3')->delete($tempZipPath);
-        
-      } else {
-        // Clean up on failure
-        if (File::exists($tempLocalZipPath)) {
-          File::delete($tempLocalZipPath);
+
+        File::deleteDirectory($tempPath);
+        return $subfolder;
+    } else {
+        $basePath = public_path('lms_media/' . $scorm_folder . '/' . $subfolder);
+        if (!File::exists($basePath)) {
+            File::makeDirectory($basePath, 0755, true);
         }
-        // Storage::disk('s3')->delete($tempZipPath);
-        throw new \Exception("Failed to open the zip file.");
-      }
-  } else {
-      // Define the base public path
-      $basePath = public_path('lms_media/'.$folder.'/'.$subfolder);
 
-      // Create the directory if it doesn't exist
-      if (!File::exists($basePath)) {
-          File::makeDirectory($basePath, 0755, true);
-      }
+        $zipFileName = time() . '_' . $file->getClientOriginalName();
+        $zipFilePath = $basePath . '/' . $zipFileName;
+        $file->move($basePath, $zipFileName);
 
-      // Move the uploaded zip file to the destination folder
-      $zipFilePath = $basePath . '/' . $zipFileName;
-      $file->move($basePath, $zipFileName);
+        $zip = new \ZipArchive;
+        if ($zip->open($zipFilePath) === TRUE) {
+            $zip->extractTo($basePath);
+            $zip->close();
+            File::delete($zipFilePath);
+        } else {
+            throw new \Exception("Failed to open zip file.");
+        }
 
-      // Extract the zip file
-      $zip = new \ZipArchive;
-      if ($zip->open($zipFilePath) === TRUE) {
-          $zip->extractTo($basePath);
-          $zip->close();
-
-          // Optionally delete the original zip file after extraction
-          if (File::exists($zipFilePath)) {
-              File::delete($zipFilePath);
-          }
-      } else {
-          throw new \Exception("Failed to open the zip file.");
-      }
+        return $subfolder;
     }
+}
 
-    // Return the relative path that can be stored in DB
-    return $subfolder;
-  }
+
+  // public static function extractCourseContent($file, $folder, $subfolder, $old_foldername = null)
+  // {
+  //   $use_s3 = checkMailConfiguration('enable_s3_configuration');
+  //   $aws_sub_bucket = checkMailConfiguration('s3_sub_bucket');
+  //   $zipFileName = time() . '_' . $file->getClientOriginalName();
+
+  //   if($old_foldername)
+  //   {
+  //     if($use_s3 == 'y') {
+  //       $oldS3Path = $aws_sub_bucket.'/'.$folder.'/'.$old_foldername;
+  //       if (Storage::disk('s3')->exists($aws_sub_bucket.'/'.$folder.'/'.$unlink_filename)) {
+  //         //Storage::disk('s3')->delete($aws_sub_bucket.'/'.$folder.'/'.$unlink_filename);
+  //       }   
+  //     } else {
+  //       $oldPath = public_path('lms_media/'.$folder.'/'.$old_foldername);
+  //       if (File::exists($oldPath)) {
+  //         File::deleteDirectory($oldPath);
+  //       }
+  //     }
+  //   }
+
+  //   if($use_s3 == 'y') {
+  //   // For S3: Store zip file temporarily in S3, extract, then upload extracted files
+  //     $tempZipPath = $aws_sub_bucket.'/'.$folder.'/'.$subfolder.'/'.$zipFileName;
+      
+  //     // Upload zip file to S3
+  //     Storage::disk('s3')->put($tempZipPath, file_get_contents($file));
+      
+  //     // Download zip file to temporary local location for extraction
+  //     $tempLocalDir = storage_path('app/temp/');
+  //     if (!File::exists($tempLocalDir)) {
+  //       File::makeDirectory($tempLocalDir, 0755, true);
+  //     }
+      
+  //     $tempLocalZipPath = $tempLocalDir . $zipFileName;
+  //     file_put_contents($tempLocalZipPath, Storage::disk('s3')->get($tempZipPath));
+      
+  //     // Extract the zip file locally
+  //     $tempExtractPath = $tempLocalDir . 'extracted_' . time() . '/';
+  //     File::makeDirectory($tempExtractPath, 0755, true);
+      
+  //     $zip = new \ZipArchive;
+  //     if ($zip->open($tempLocalZipPath) === TRUE) {
+  //       $zip->extractTo($tempExtractPath);
+  //       $zip->close();
+        
+  //       // Upload all extracted files to S3
+  //       $extractedFiles = File::allFiles($tempExtractPath);
+  //       foreach ($extractedFiles as $extractedFile) {
+  //         $relativePath = str_replace($tempExtractPath, '', $extractedFile->getPathname());
+  //         $s3Path = $aws_sub_bucket.'/'.$folder.'/'.$subfolder.'/'.$relativePath;
+  //         Storage::disk('s3')->put($s3Path, file_get_contents($extractedFile->getPathname()));
+  //       }
+        
+  //       // Clean up temporary files
+  //       File::deleteDirectory($tempExtractPath);
+  //       if (File::exists($tempLocalZipPath)) {
+  //         File::delete($tempLocalZipPath);
+  //       }
+        
+  //       // Delete the zip file from S3
+  //       // Storage::disk('s3')->delete($tempZipPath);
+        
+  //     } else {
+  //       // Clean up on failure
+  //       if (File::exists($tempLocalZipPath)) {
+  //         File::delete($tempLocalZipPath);
+  //       }
+  //       // Storage::disk('s3')->delete($tempZipPath);
+  //       throw new \Exception("Failed to open the zip file.");
+  //     }
+  // } else {
+  //     // Define the base public path
+  //     $basePath = public_path('lms_media/'.$folder.'/'.$subfolder);
+
+  //     // Create the directory if it doesn't exist
+  //     if (!File::exists($basePath)) {
+  //         File::makeDirectory($basePath, 0755, true);
+  //     }
+
+  //     // Move the uploaded zip file to the destination folder
+  //     $zipFilePath = $basePath . '/' . $zipFileName;
+  //     $file->move($basePath, $zipFileName);
+
+  //     // Extract the zip file
+  //     $zip = new \ZipArchive;
+  //     if ($zip->open($zipFilePath) === TRUE) {
+  //         $zip->extractTo($basePath);
+  //         $zip->close();
+
+  //         // Optionally delete the original zip file after extraction
+  //         if (File::exists($zipFilePath)) {
+  //             File::delete($zipFilePath);
+  //         }
+  //     } else {
+  //         throw new \Exception("Failed to open the zip file.");
+  //     }
+  //   }
+
+  //   // Return the relative path that can be stored in DB
+  //   return $subfolder;
+  // }
+
+  // public static function extractCourseContent($file, $folder, $subfolder = null, $old_foldername = null)
+  // {
+  //     $use_s3 = checkMailConfiguration('enable_s3_configuration');
+  //     $aws_sub_bucket = checkMailConfiguration('s3_sub_bucket');
+      
+  //     if ($subfolder === null) {
+  //         $fileName = 'SCORM' . rand();
+  //         $originalFileName = $fileName . '_' . $file->getClientOriginalName();
+          
+  //         if($old_foldername) {
+  //             if($use_s3 == 'y') {
+  //                 if (Storage::disk('s3')->exists($aws_sub_bucket.'/'.$folder.'/'.$old_foldername)) {
+  //                     Storage::disk('s3')->delete($aws_sub_bucket.'/'.$folder.'/'.$old_foldername);
+  //                 }   
+  //             } else {
+  //                 $oldPath = public_path('lms_media/'.$folder.'/'.$old_foldername);
+  //                 if (File::exists($oldPath)) {
+  //                     File::delete($oldPath);
+  //                 }
+  //             }
+  //         }
+          
+  //         if($use_s3 == 'y') {
+  //             // Upload file directly to S3
+  //             $s3Path = $aws_sub_bucket.'/'.$folder.'/'.$originalFileName;
+  //             return Storage::disk('s3')->temporaryUrl(
+  //               $aws_sub_bucket . '/' . $s3Path,
+  //               now()->addMinutes(10)
+  //             );
+  //             //Storage::disk('s3')->put($s3Path, file_get_contents($file));
+  //         } else {
+  //             // Store file locally
+  //             $basePath = public_path('lms_media/'.$folder);
+              
+  //             // Create the directory if it doesn't exist
+  //             if (!File::exists($basePath)) {
+  //                 File::makeDirectory($basePath, 0755, true);
+  //             }
+              
+  //             // Move the file to the destination folder
+  //             $file->move($basePath, $originalFileName);
+  //         }
+          
+  //         // Return the filename in the original format (just 'SCORM' + random number)
+  //         return $fileName;
+  //     }
+      
+  //     // Original code for subfolder-based extraction (for other file types)
+  //     $zipFileName = time() . '_' . $file->getClientOriginalName();
+
+  //     if($old_foldername)
+  //     {
+  //       if($use_s3 == 'y') {
+  //         $oldS3Path = $aws_sub_bucket.'/'.$folder.'/'.$old_foldername;
+  //         if (Storage::disk('s3')->exists($aws_sub_bucket.'/'.$folder.'/'.$old_foldername)) {
+  //           Storage::disk('s3')->deleteDirectory($aws_sub_bucket.'/'.$folder.'/'.$old_foldername);
+  //         }   
+  //       } else {
+  //         $oldPath = public_path('lms_media/'.$folder.'/'.$old_foldername);
+  //         if (File::exists($oldPath)) {
+  //           File::deleteDirectory($oldPath);
+  //         }
+  //       }
+  //     }
+
+  //     if($use_s3 == 'y') {
+  //     // For S3: Store zip file temporarily in S3, extract, then upload extracted files
+  //       $tempZipPath = $aws_sub_bucket.'/'.$folder.'/'.$subfolder.'/'.$zipFileName;
+        
+  //       // Upload zip file to S3
+  //       Storage::disk('s3')->put($tempZipPath, file_get_contents($file));
+        
+  //       // Download zip file to temporary local location for extraction
+  //       $tempLocalDir = storage_path('app/temp/');
+  //       if (!File::exists($tempLocalDir)) {
+  //         File::makeDirectory($tempLocalDir, 0755, true);
+  //       }
+        
+  //       $tempLocalZipPath = $tempLocalDir . $zipFileName;
+  //       file_put_contents($tempLocalZipPath, Storage::disk('s3')->get($tempZipPath));
+        
+  //       // Extract the zip file locally
+  //       $tempExtractPath = $tempLocalDir . 'extracted_' . time() . '/';
+  //       File::makeDirectory($tempExtractPath, 0755, true);
+        
+  //       $zip = new \ZipArchive;
+  //       if ($zip->open($tempLocalZipPath) === TRUE) {
+  //         $zip->extractTo($tempExtractPath);
+  //         $zip->close();
+          
+  //         // Upload all extracted files to S3
+  //         $extractedFiles = File::allFiles($tempExtractPath);
+  //         foreach ($extractedFiles as $extractedFile) {
+  //           $relativePath = str_replace($tempExtractPath, '', $extractedFile->getPathname());
+  //           $s3Path = $aws_sub_bucket.'/'.$folder.'/'.$subfolder.'/'.$relativePath;
+  //           Storage::disk('s3')->put($s3Path, file_get_contents($extractedFile->getPathname()));
+  //         }
+          
+  //         // Clean up temporary files
+  //         File::deleteDirectory($tempExtractPath);
+  //         if (File::exists($tempLocalZipPath)) {
+  //           File::delete($tempLocalZipPath);
+  //         }
+          
+  //         // Delete the zip file from S3
+  //         Storage::disk('s3')->delete($tempZipPath);
+          
+  //       } else {
+  //         // Clean up on failure
+  //         if (File::exists($tempLocalZipPath)) {
+  //           File::delete($tempLocalZipPath);
+  //         }
+  //         Storage::disk('s3')->delete($tempZipPath);
+  //         throw new \Exception("Failed to open the zip file.");
+  //       }
+  //   } else {
+  //       // Define the base public path
+  //       $basePath = public_path('lms_media/'.$folder.'/'.$subfolder);
+
+  //       // Create the directory if it doesn't exist
+  //       if (!File::exists($basePath)) {
+  //           File::makeDirectory($basePath, 0755, true);
+  //       }
+
+  //       // Move the uploaded zip file to the destination folder
+  //       $zipFilePath = $basePath . '/' . $zipFileName;
+  //       $file->move($basePath, $zipFileName);
+
+  //       // Extract the zip file
+  //       $zip = new \ZipArchive;
+  //       if ($zip->open($zipFilePath) === TRUE) {
+  //           $zip->extractTo($basePath);
+  //           $zip->close();
+
+  //           // Optionally delete the original zip file after extraction
+  //           if (File::exists($zipFilePath)) {
+  //               File::delete($zipFilePath);
+  //           }
+  //       } else {
+  //           throw new \Exception("Failed to open the zip file.");
+  //       }
+  //     }
+
+  //     // Return the relative path that can be stored in DB
+  //     return $subfolder;
+  // }
 
   public static function isBase64Image($base64) {
     // Check if it has the correct format: data URI with image mime type

@@ -44,13 +44,13 @@
   <div class="card-body">
     <h4 class="mb-0 d-flex justify-content-between">{{$exam_info->name}}
       <div class="d-flex">
-        <a href="{{ $exam->all_question_one_file_upload ? AWS_PATH_SHOW . '/student_ans_files/' . $exam->all_question_one_file_upload : 'javascript:void(0);' }}"
+        <a href="{{ $exam->all_question_one_file_upload ? App\Helpers\ImageHelper::file_get_path('student_ans_files/'.$exam->all_question_one_file_upload)  : 'javascript:void(0);' }}"
           class="btn bg-label-primary waves-effect waves-light form-open me-1"
           {{ $exam->all_question_one_file_upload ? '' : 'disabled' }}>
            <i class="ti ti-download me-2"></i>My File
         </a>
        
-        <a href="{{ $exam->annoted_file ? AWS_PATH_SHOW . '/student_ans_files/' . $exam->annoted_file : 'javascript:void(0);' }}"
+        <a href="{{ $exam->annoted_file ? App\Helpers\ImageHelper::file_get_path('student_ans_files/'.$exam->annoted_file) : 'javascript:void(0);' }}"
             class="btn btn-primary waves-effect waves-light form-open"
             {{ $exam->annoted_file ? '' : 'disabled' }}>
             <i class="ti ti-download me-1"></i>Checked File
@@ -181,7 +181,7 @@
                         <div class="avatar me-2">
 
                           @if(!empty($value->user_img))
-              <img src="{{AWS_PATH_SHOW}}/profile_img/{{$value->user_img}}" alt="user-avatar" class="rounded-circle" id="uploadedAvatar">
+              <img src="{{App\Helpers\ImageHelper::file_get_path('profile_img/'.$value->user_img)}}" alt="user-avatar" class="rounded-circle" id="uploadedAvatar">
             @else
             <img src="{{ Avatar::create($value->fname)->toBase64() }}" alt="user-avatar" class="rounded-circle" id="uploadedAvatar">
             @endif

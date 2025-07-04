@@ -484,8 +484,8 @@ class AssignmentExamController extends Controller
         $fileName = $request->get('file');
         
         $relativeFilePath = 'student_ans_files/' . $fileName;
-        if(ImageHelper::file_exists_check('student_ans_files/'.$relativeFilePath)){ 
-        $filePath = AWS_PATH_SHOW . '/student_ans_files/' . $fileName;;
+        if(ImageHelper::file_exists_check($relativeFilePath)){ 
+        $filePath = ImageHelper::file_get_path($relativeFilePath);
 
             return Storage::download($filePath);
         }

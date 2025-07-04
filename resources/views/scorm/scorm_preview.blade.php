@@ -30,7 +30,8 @@
         courseStructureContentSessionId: {{ $course_structure_content_session_id }},
         userId: {{ $user_id }},
         itemId: '{{ $item_id }}',
-        scormUrl: '{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}/{{ $launch_url }}',
+        //scormUrl: '{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}/{{ $launch_url }}',
+        scormUrl: '{{ $scorm_file_url }}',
         scormVersion: '{{ $scorm_version }}'  
     };
 

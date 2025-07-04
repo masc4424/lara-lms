@@ -127,9 +127,9 @@ hr.top-divider {
 	<div id="exportContent">
 
 
-	{!!   preg_replace('/<img(.*?)style="(.*?)height:(\d+(\.\d+)?)pt;\s*width:(\d+(\.\d+)?)pt(.*?)"(.*?)>/',
+    {!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade(   preg_replace('/<img(.*?)style="(.*?)height:(\d+(\.\d+)?)pt;\s*width:(\d+(\.\d+)?)pt(.*?)"(.*?)>/',
                       '<img$1height="$3" width="$5"$6>',
-                      $examination_info->instruction)  !!}
+                      $examination_info->instruction) ) !!}
 
 
                       
@@ -146,10 +146,10 @@ hr.top-divider {
 
 						@if($question_new_val['question_sl_txt'])
             <div style="margin-bottom:8px;">
-              <span style="font-size:16px; font-family: 'Times New Roman', serif;color:#000;"><strong>{!! $question_new_val['question_sl_txt'] !!}</strong></span>
+              <span style="font-size:16px; font-family: 'Times New Roman', serif;color:#000;"><strong>{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question_new_val['question_sl_txt']) !!}</strong></span>
               &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
               &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-              <span style="font-size:16px; font-family: 'Times New Roman', serif;">{!! $question_new_val['marks_division'] !!}</span>
+              <span style="font-size:16px; font-family: 'Times New Roman', serif;">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question_new_val['marks_division']) !!}</span>
             </div>
 						@endif
 						
@@ -160,16 +160,16 @@ hr.top-divider {
 
 							@if($off_line_question_lebel_id_val['lebel_txt'])
                 <div style="margin-bottom:8px;">
-                  <span style="font-size:16px; font-family: 'Times New Roman', serif;color:#000;"><strong>{!! $off_line_question_lebel_id_val['lebel_txt'] !!}</strong></span>
+                  <span style="font-size:16px; font-family: 'Times New Roman', serif;color:#000;"><strong>{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $off_line_question_lebel_id_val['lebel_txt']) !!}</strong></span>
                   &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                   &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                  <span style="font-size:16px; font-family: 'Times New Roman', serif;color:#000;">{!! $off_line_question_lebel_id_val['lql_marks_division'] !!}</span>
+                  <span style="font-size:16px; font-family: 'Times New Roman', serif;color:#000;">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $off_line_question_lebel_id_val['lql_marks_division']) !!}</span>
                 </div>
 						   @endif
 
 							@if($off_line_question_lebel_id_val['contain'])
               <div style="margin-bottom:8px; font-family: 'Times New Roman', serif;color:#000;">
-                {!! $off_line_question_lebel_id_val['contain'] !!}
+                {!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $off_line_question_lebel_id_val['contain']) !!}
               </div>
 							@endif
 

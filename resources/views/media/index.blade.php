@@ -120,7 +120,7 @@ $rtl = array('ar','he','ur', 'arc', 'az', 'dv', 'ku', 'fa'); //make a list of rt
       <div class="docs-buttons pull-right">
         <div class="btn-group">
           <label class="btn btn-primary btn-upload" for="inputImage" title="Upload image file">
-            <input type="file" class="sr-only" id="inputImage" name="file" accept=".jpg,.jpeg,.png,.gif,.bmp,.tiff">
+            <input type="file" class="sr-only" id="inputImage" name="file" accept=".jpg,.jpeg,.png,.bmp,.tiff">
             <span class="docs-tooltip" data-toggle="tooltip" data-animation="false" title="Import image with Blob URLs">
               <span class="fa fa-upload"></span> Browse & Upload
             </span>

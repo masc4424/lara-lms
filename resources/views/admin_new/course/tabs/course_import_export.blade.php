@@ -150,7 +150,7 @@
 
     <div class="d-flex align-items-start gap-5">
       @if(!empty($row->preview_image)  && App\Helpers\ImageHelper::file_exists_check('course/'.$row->preview_image))
-        <img src="{{AWS_PATH_SHOW}}/course/{{$row->preview_image}}" alt="user-avatar" class="d-block setting-cover-image rounded" id="uploadedAvatar">
+        <img src="{{App\Helpers\ImageHelper::file_get_path('course/'.$row->preview_image)}}" alt="user-avatar" class="d-block setting-cover-image rounded" id="uploadedAvatar">
       @else
       {{--<img src="{{ Avatar::create($row->title)->toBase64() }}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
       <img src="{{AWS_PATH_SHOW}}/course_default_image/default_cover_image.png" alt="course default image" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar"> !--}}

@@ -214,6 +214,13 @@ public function preview(Request $request, $encrypted)
     $this->data['user_id'] = $userId;
     $this->data['item_id'] = $itemId;
     $this->data['launch_url'] = $scormItem ? ($scormItem->launch_url ?: 'index_lms.html') : 'index_lms.html';
+    $folder = $course_structure_content_session->media_path;  // This is SCORM folder name
+    $launch_url = $this->data['launch_url'];  // Already assigned above
+
+    $filepath = 'scorm_packages/' . $folder . '/' . $launch_url;
+    $scorm_file_url = ImageHelper::file_get_path($filepath, $clientId);  
+
+    $this->data['scorm_file_url'] = $scorm_file_url;
     $this->data['scorm_version'] = $scormVersion;  
 
 

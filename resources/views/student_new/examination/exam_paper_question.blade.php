@@ -6,9 +6,9 @@
 	<div class="card-header bg-white question-number">
 		<div class="question_number pull-left">
 			<h5 class="question-heading text-uppercase">{{ __('frontstaticword.Question') }} {{ __('frontstaticword.No') }}: {{$sequence_number}}</h5>
-			<div class="question">{!! $question->question_txt !!}</div>
+			<div class="question">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question->question_txt) !!}</div>
 			@if(!empty($question->question_img) && App\Helpers\ImageHelper::file_exists_check('question_file/'.$question->question_img))
-		    <audio class="mt-1 mb-2" id="audioPlayerQuestion_{{$sequence_number}}" src="{{AWS_PATH_SHOW}}/question_file/{{$question->question_img}}" controls></audio>
+		    <audio class="mt-1 mb-2" id="audioPlayerQuestion_{{$sequence_number}}" src="{{App\Helpers\ImageHelper::file_get_path('question_file/'.$question->question_img)}}" controls></audio>
 		    @endif
 		</div>
 		<div class="pull-right">
@@ -44,7 +44,7 @@
 								<div class="d-flex"> 
 									<div class="form-check answer-option-block col-sm-8">
 										<input type="radio" class="answer-option form-check-input" @if($question->$option_id==$question->ans1) checked @endif>
-										<label class="form-check-label" ><b>{{NUMTOALPHACAP[$i]}}.</b> <span class="answer">{!! $question->$option_value !!}</span></label>
+										<label class="form-check-label" ><b>{{NUMTOALPHACAP[$i]}}.</b> <span class="answer">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question->$option_value) !!}</span></label>
 									</div>
 									@if($question->$is_correct == 'on' && $question->student_give_ans_status != 'c')
 
@@ -119,7 +119,7 @@
 
 
 										>
-										<label class="form-check-label" for="answer_option{{$question->sequence_number}}{{$i}}"><b>{{NUMTOALPHACAP[$i]}}.</b> <span class="answer">{!! $question->$option_value !!}</span></label>
+										<label class="form-check-label" for="answer_option{{$question->sequence_number}}{{$i}}"><b>{{NUMTOALPHACAP[$i]}}.</b> <span class="answer">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question->$option_value) !!}</span></label>
 									</div>
 
 									@php
@@ -175,11 +175,11 @@
 											<tr>
 												<td>{{$i}}.</td>
 												<td>
-													{!! $question->$left_matching !!}
+													{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question->$left_matching) !!}
 												</td>
 												<td>{{NUMTOALPHACAP[$i]}}.</td>
 												<td>
-													{!! $question->$right_matching !!}
+													{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question->$right_matching) !!}
 												</td>
 											</tr>
 											@endif
@@ -204,7 +204,7 @@
 										<div class="d-flex">
 											<div class="form-check answer-option-block col-sm-8">
 												<input type="radio" class="answer-option form-check-input" id="answer_option{{$question->sequence_number}}{{$i}}" name="answer_option[{{$question->sequence_number}}]" value="{{$question->$option_id}}" @if($question->$option_id==$question->ans1) checked @endif>
-												<label class="form-check-label" for="answer_option{{$question->sequence_number}}{{$i}}"><b>{{NUMTOALPHACAP[$i]}}.</b> <span class="answer">{!! $question->$option_value !!}</span></label>
+												<label class="form-check-label" for="answer_option{{$question->sequence_number}}{{$i}}"><b>{{NUMTOALPHACAP[$i]}}.</b> <span class="answer">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question->$option_value) !!}</span></label>
 											</div>
 
 											@if($question->$is_correct == 'on' && $question->student_give_ans_status != 'c')
@@ -250,14 +250,14 @@
 										@else
 										<div class="col-sm-4 response-msg text-danger"><i class="fa fa-times-circle"></i> {{ __('adminstaticword.YourAnswerIncorrect') }}</div>
 
-										<div class="col-sm-12 response-msg text-danger"><i class="fa fa-times-circle"></i> {{ __('adminstaticword.ThecorrectAnsweris') }} - {!! html_entity_decode($question->option_1) !!} </div>
+										<div class="col-sm-12 response-msg text-danger"><i class="fa fa-times-circle"></i> {{ __('adminstaticword.ThecorrectAnsweris') }} - {!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( html_entity_decode($question->option_1))!!} </div>
 
 
 										@endif
 
 									@else
 										
-										<div class="col-sm-4 response-msg text-danger"><i class="fa fa-times-circle"></i> {{ __('adminstaticword.ThisAnsweris') }} - {!! html_entity_decode($question->option_1) !!}</div>
+										<div class="col-sm-4 response-msg text-danger"><i class="fa fa-times-circle"></i> {{ __('adminstaticword.ThisAnsweris') }} - {!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( html_entity_decode($question->option_1)) !!}</div>
 
 
 									@endif
@@ -318,8 +318,8 @@
 							<div class="col-md-12">
 								<div class="answer-block2 mt-3">									
 					                  @if($question->desc_ans2 && App\Helpers\ImageHelper::file_exists_check('student_ans_files/'.$question->desc_ans2))
-					                  <audio id="audioPlayer_{{$sequence_number}}" src="{{AWS_PATH_SHOW}}/student_ans_files/{{$question->desc_ans2}}" controls></audio>
-					                  <input type="hidden" class="answer-option form-control" id="answer_option{{$sequence_number}}" name="answer_option[{{$sequence_number}}]" value="{{AWS_PATH_SHOW}}/student_ans_files/{{$question->desc_ans2}}"> 
+					                  <audio id="audioPlayer_{{$sequence_number}}" src="{{App\Helpers\ImageHelper::file_get_path('student_ans_files/'.$question->desc_ans2)}}" controls></audio>
+					                  <input type="hidden" class="answer-option form-control" id="answer_option{{$sequence_number}}" name="answer_option[{{$sequence_number}}]" value="{{App\Helpers\ImageHelper::file_get_path('student_ans_files/'.$question->desc_ans2)}}"> 
 					                  @else
 					                  <audio id="audioPlayer_{{$sequence_number}}" src="" controls style="display:none"></audio>
 					                  <input type="hidden" class="answer-option form-control" id="answer_option{{$sequence_number}}" name="answer_option[{{$sequence_number}}]" value=""> 

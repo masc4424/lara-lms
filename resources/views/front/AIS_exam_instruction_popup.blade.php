@@ -1,17 +1,5 @@
 <table class="table_exam_instruction" cellpadding="10" cellspacing="20">
 	<tr>
-		<td class="instruction-heading" colspan="2">General Instruction :-</td>
-	</tr>
-	<tr>
-		
-		<td colspan="2">
-			 {!! $general_instruction !!} 
-		{{-- 	{{$exam_session->instruction}} !--}}
-		<p class="mt-4">Please Read the Below Instructions also for better experience:</p>
-		</td>
-		
-	</tr>
-	<tr>
 		<td class="instruction-heading">Question Overview :-</td>
 		<td class="instruction-heading">Action Buttons :-</td>
 	</tr>
@@ -65,5 +53,15 @@
 				@endif
 			</table>
 		</td>
+	</tr>
+	<tr>
+		<td class="instruction-heading" colspan="2">General Instruction :-</td>
+	</tr>
+	<tr>
+		
+		<td colspan="2">
+			{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $general_instruction )!!} 
+		</td>
+		
 	</tr>
 </table>

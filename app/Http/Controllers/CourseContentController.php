@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
+use App;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -656,7 +657,19 @@ class CourseContentController extends Controller
         $this->data['scorm_item'] = $scormItem ? (array) $scormItem : null;
         $this->data['user_id'] = $userId;
         $this->data['item_id'] = $itemId;
-        $this->data['launch_url'] = $scormItem ? ($scormItem->launch_url ? $scormItem->launch_url : 'index_lms.html') : 'index_lms.html';
+        //$this->data['launch_url'] = $scormItem ? ($scormItem->launch_url ? $scormItem->launch_url : 'index_lms.html') : 'index_lms.html';
+        $folder = $course_structure_content_session->media_path;  
+        $launch_url = $scormItem && $scormItem->launch_url ? $scormItem->launch_url : 'index_lms.html';
+
+        $filepath = 'scorm_packages/' . $folder . '/' . $launch_url;
+        //dd($filepath);
+        $client_id = Auth::user()->client_id;
+
+        $scormUrl = ImageHelper::file_get_path($filepath);
+        //dd($scormUrl);
+        $this->data['launch_url'] = $launch_url; 
+        $this->data['scorm_file_url'] = $scormUrl;  
+        // dd($scormUrl);
         $this->data['encrypted_url'] = Crypt::encryptString($id.'/'.$cid.'/'.$userId);
         
        
