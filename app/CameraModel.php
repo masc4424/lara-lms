@@ -29,4 +29,12 @@ class CameraModel extends Model
   {
     CameraModel::insert($insert_data);
   }
+
+  public static function getCameraIdByErpId($erp_id,$client_id)
+  {
+    if(!empty($erp_id)) {
+      return CameraModel::where('client_id',$client_id)->where('erp_id',$erp_id)->first('camera_id')->camera_id;
+    }
+    return NULL;
+  }
 }

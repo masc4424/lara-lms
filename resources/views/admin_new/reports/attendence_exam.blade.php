@@ -68,15 +68,19 @@
           <th>Program</th>
           <th>Semester</th>
           <th>Exam Name</th>
+          @if($exam_type != 'a' && $exam_type != 'q')
           <th>Duration</th>
+          @endif
           <th>Exam Schedule From</th>
           <th>Exam Schedule End</th>
           <th>Student Start Time</th>
           <th>Student End Time</th>
           <th>Upload Answer Sheet</th>
           <th>Attempt Status</th>
+          @if($exam_type != 'a' && $exam_type != 'q')
           <th>Invigilator Name</th>
           <th>Invigilator Email</th>
+          @endif
         </tr>
       </thead>
       <tbody>
@@ -88,7 +92,9 @@
           <td>{{ $value->program }}</td>
           <td>{{ $value->semester }}</td>
           <td>{{ $value->{'Exam Name'} }}</td>
+          @if($exam_type != 'a' && $exam_type != 'q')
           <td>{{ $value->{'Duration'} }} mins</td>
+          @endif
           <td>{{ $value->{'Exam Shedule From'} ? date('Y-m-d H:i:s', strtotime($value->{'Exam Shedule From'})) : '--' }}</td>
           <td>{{ $value->{'Exam Shedule End At'} ? date('Y-m-d H:i:s', strtotime($value->{'Exam Shedule End At'})) : '--' }}</td>
           <td>{{ $value->{'Student Start'} ? date('Y-m-d H:i:s', strtotime($value->{'Student Start'})) : '--' }}</td>
@@ -109,8 +115,10 @@
             <!-- Hidden span for export -->
             <span class="d-none export-text">{{ $value->{'Attemp Exam'} }}</span>
           </td>
+          @if($exam_type != 'a' && $exam_type != 'q')
           <td>{{ $value->{'Invigilator Name'} }}</td>
           <td>{{ $value->{'Invigilator Email'} }}</td>
+          @endif
         </tr>
         @endforeach 
       </tbody>

@@ -64,7 +64,7 @@
       <li class="menu-item {{ Nav::isRoute('teacher.examination.index') }} {{ Nav::isRoute('teacher.examination.student_summary') }} {{ Nav::isRoute('teacher.assessment') }}  {{ Nav::isResource('check-individual-paper/e') }} {{ Nav::isResource('check-bulk-papers/e') }}">
         <a href="{{route('teacher.examination.index')}}" class="menu-link">
           <i class="menu-icon tf-icons ti ti-clipboard-check" aria-hidden="true"></i>
-          <div data-i18n="Evaluation">Evaluation</div>
+          <div data-i18n="Online Examination">Online Examination</div>
         </a>
       </li>
     @endif
