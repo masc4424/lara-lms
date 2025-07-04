@@ -848,8 +848,6 @@ class QuestionController extends Controller
     public function edit(Request $request,$question_id,$sourse_from_id=null)
     {
 
-
-
       $this->data['question_header'] = QuestionModel::getInfo($question_id);
 
       $this->data['sourse_from_id'] = $sourse_from_id;

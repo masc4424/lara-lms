@@ -497,7 +497,8 @@ class AjaxController extends Controller
         // $img_name = 'con_'.time().'.png';
         $folder = 'equation_save';
         $img_name = ImageHelper::ckeditorfile_upload($base64_string, $folder);
-        $img_url = AWS_PATH_SHOW . '/' . $folder . '/' . $img_name;
+        $img_url = ImageHelper::file_get_path($folder.'/'.$img_name);
+        //AWS_PATH_SHOW . '/' . $folder . '/' . $img_name
 
         // Check if S3 is enabled
         // $use_s3 = checkMailConfiguration('enable_s3_configuration');
@@ -1919,7 +1920,7 @@ class AjaxController extends Controller
               $courses[] = array(
                   'name' => $each_course->title,
                   'subtitle' => $each_course->course_code,
-                  'src' => ($each_course->preview_image && ImageHelper::file_exists_check('course/'.$each_course->preview_image)) ? AWS_PATH_SHOW."/course/".$each_course->preview_image : Avatar::create($shortname)->toBase64(),
+                  'src' => ($each_course->preview_image && ImageHelper::file_exists_check('course/'.$each_course->preview_image)) ? ImageHelper::file_get_path('course/'.$each_course->preview_image) : Avatar::create($shortname)->toBase64(),
                   'url'  => route('teacher.course.content',$each_course->id)
               ); 
           }
@@ -1969,7 +1970,7 @@ class AjaxController extends Controller
               $courses[] = array(
                   'name' => $each_course->title,
                   'subtitle' => $each_course->course_code,
-                  'src' => ($each_course->preview_image && ImageHelper::file_exists_check('course/'.$each_course->preview_image)) ? AWS_PATH_SHOW."/course/".$each_course->preview_image : Avatar::create($shortname)->toBase64(),
+                  'src' => ($each_course->preview_image && ImageHelper::file_exists_check('course/'.$each_course->preview_image)) ? ImageHelper::file_get_path('course/'.$each_course->preview_image) : Avatar::create($shortname)->toBase64(),
                   'url'  => route('teacher.course.content',$each_course->id)
               ); 
           }
@@ -2011,7 +2012,7 @@ class AjaxController extends Controller
               $users[] = array(
                   'name' => $each_user->fname.' '.$each_user->lname,
                   'subtitle' => $subtitle,
-                  'src' => ($each_user->user_img && ImageHelper::file_exists_check('profile_img/'.$each_user->user_img)) ? AWS_PATH_SHOW."/profile_img/".$each_user->user_img : Avatar::create($each_user->short_name)->toBase64(),
+                  'src' => ($each_user->user_img && ImageHelper::file_exists_check('profile_img/'.$each_user->user_img)) ? ImageHelper::file_get_path('profile_img/'.$each_user->user_img) : Avatar::create($each_user->short_name)->toBase64(),
                   'url'  => route($route_profile,$each_user->id)
               ); 
           }
@@ -2027,7 +2028,7 @@ class AjaxController extends Controller
               $courses[] = array(
                   'name' => $each_course->title,
                   'subtitle' => $each_course->course_code,
-                  'src' => ($each_course->preview_image && ImageHelper::file_exists_check('course/'.$each_course->preview_image)) ? AWS_PATH_SHOW."/course/".$each_course->preview_image : Avatar::create($shortname)->toBase64(),
+                  'src' => ($each_course->preview_image && ImageHelper::file_exists_check('course/'.$each_course->preview_image)) ? ImageHelper::file_get_path('course/'.$each_course->preview_image) : Avatar::create($shortname)->toBase64(),
                   'url'  => route('course.content',$each_course->id)
               ); 
           }

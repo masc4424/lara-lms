@@ -30,7 +30,7 @@
       <div class="col-md-6 text-center">
         @if(!empty($user_image->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$user_image->user_img))
           <label class="form-label d-block">{{ __('adminstaticword.Current') }} {{ __('adminstaticword.Image') }}</label>
-          <img src="{{ AWS_PATH_SHOW }}/profile_img/{{ $user_image->user_img }}" alt="Attach Image" class="img-fluid rounded" style="max-width: 150px; height: auto;"> 
+          <img src="{{ App\Helpers\ImageHelper::file_get_path('profile_img/'.$user_image->user_img) }}" alt="Attach Image" class="img-fluid rounded" style="max-width: 150px; height: auto;"> 
         @endif
       </div>
     </div>

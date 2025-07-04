@@ -35,8 +35,8 @@
           <div class="col-md-3 mt-3 mt-md-0 text-md-right text-sm-center">
             <div class="student-information">
               <p>
-                @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && @file_get_contents('images/user_img/'.Auth::user()['user_img']))
-                  <img src="{{ url('/images/user_img/'.Auth::User()->user_img) }}" class="circle" alt="">
+                @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && App\Helpers\ImageHelper::file_exists_check('profile_img/'.Auth::User()["user_img"]))
+                  <img src="{{App\Helpers\ImageHelper::file_get_path('profile_img/'.Auth::User()["user_img"])}}" class="circle" alt="">
                 @else
                     <img src="{{ asset('images/default/user.jpg')}}"  class="circle" alt="">
                 @endif

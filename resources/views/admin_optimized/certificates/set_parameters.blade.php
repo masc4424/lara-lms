@@ -19,7 +19,7 @@
   .background-image {
     position: relative;
     width: 100%; /* Or a specific width */
-    background-image: url("{{AWS_PATH_SHOW}}/certificate_template/{{$template->image}}");
+    background-image: url("{{App\Helpers\ImageHelper::file_get_path('certificate_template/'.$template->image)}}");
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
@@ -221,7 +221,7 @@
   // Initialize the DragDropHandler class
 const dragDrop = new DragDropHandler(
   'dropArea',
-  '{{AWS_PATH_SHOW}}/certificate_template/{{$template->image}}', 
+  '{{App\Helpers\ImageHelper::file_get_path('certificate_template/'.$template->image)}}', 
   'increaseSize',
   'hideBorder', 
   'textPosition',
@@ -230,7 +230,7 @@ const dragDrop = new DragDropHandler(
   'undo',
   'preview_submit',
   'save_publish'
-)
+),
 </script>
 <!-- <script src='{{asset(theme."assets/page/certificates_draggable.js?v=".RELEASE_VERSION)}}'></script> -->
 @endsection

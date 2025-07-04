@@ -85,6 +85,10 @@
               <iframe width="100%" height="480px" src="{!!$course_structure_content_session->media_content!!}"></iframe>
               @endif
             </div>
+          @elseif($course_structure_content_session->code=='page')
+            <div class="mt-4 card academy-content shadow-none border p-2">
+              {!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade($course_structure_content_session->media_content) !!}
+            </div>
           @else
             <div class="mt-4 card academy-content shadow-none border p-2">
               {!!$course_structure_content_session->media_content!!}
@@ -98,20 +102,20 @@
           @endphp
           @if(in_array($ext,['jpg','png','jpeg','jfif']))
           <div class="mt-4 card academy-content shadow-none border p-2">
-            <img src="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}" style="width:100%; height:auto;">
+            <img src="{{App\Helpers\ImageHelper::file_get_path('course_content/'.$course_structure_content_session->media_path)}}" style="width:100%; height:auto;">
           </div>
           @elseif(in_array($ext,['pdf']))
             @if(!empty($course_structure_content_session->media_path) && App\Helpers\ImageHelper::file_exists_check('course_content/'.$course_structure_content_session->media_path))
             <div class="mt-4 mb-2 float-end">
-              <a class="btn btn-label-primary" href="#" onclick="window.open('{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}', '_blank', 'fullscreen=yes'); return false;">View <i class="menu-icon tf-icons ti ti-search" aria-hidden="true"></i></a>
+              <a class="btn btn-label-primary" href="#" onclick="window.open('{{App\Helpers\ImageHelper::file_get_path('course_content/'.$course_structure_content_session->media_path)}}', '_blank', 'fullscreen=yes'); return false;">View <i class="menu-icon tf-icons ti ti-search" aria-hidden="true"></i></a>
             </div>
             <div class="clearfix"></div>
             <div class="card academy-content shadow-none border p-1">
-              <object data="{{ AWS_PATH_SHOW }}/course_content/{{ $course_structure_content_session->media_path }}" type="application/{{$ext}}" width="100%" height="800px">
+              <object data="{{App\Helpers\ImageHelper::file_get_path('course_content/'.$course_structure_content_session->media_path)}}" type="application/{{$ext}}" width="100%" height="800px">
                 <p class="fs-5 mt-3 text-center"> 
                   Your browser does not support this content viewer. 
                   <br/>
-                  <a class="btn btn-label-primary mt-3" href="#" onclick="window.open('{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}', '_blank', 'fullscreen=yes'); return false;">View <i class="menu-icon tf-icons ti ti-search" aria-hidden="true"></i></a>
+                  <a class="btn btn-label-primary mt-3" href="#" onclick="window.open('{{App\Helpers\ImageHelper::file_get_path('course_content/'.$course_structure_content_session->media_path)}}', '_blank', 'fullscreen=yes'); return false;">View <i class="menu-icon tf-icons ti ti-search" aria-hidden="true"></i></a>
                 </p>
               </object>
             </div>
@@ -122,15 +126,15 @@
           @elseif(in_array($ext,['txt']))
             @if(!empty($course_structure_content_session->media_path) && App\Helpers\ImageHelper::file_exists_check('course_content/'.$course_structure_content_session->media_path))
               <div class="mt-4 mb-2 float-end">
-                <a class="btn btn-label-primary" href="#" onclick="window.open('{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}', '_blank', 'fullscreen=yes'); return false;">View <i class="menu-icon tf-icons ti ti-search" aria-hidden="true"></i></a>
+                <a class="btn btn-label-primary" href="#" onclick="window.open('{{App\Helpers\ImageHelper::file_get_path('course_content/'.$course_structure_content_session->media_path)}}', '_blank', 'fullscreen=yes'); return false;">View <i class="menu-icon tf-icons ti ti-search" aria-hidden="true"></i></a>
               </div>
               <div class="clearfix"></div>
               <div class="card academy-content shadow-none border p-1">
-                <object data="{{ AWS_PATH_SHOW }}/course_content/{{ $course_structure_content_session->media_path }}" type="text/plain" width="100%" height="800px">
+                <object data="{{App\Helpers\ImageHelper::file_get_path('course_content/'.$course_structure_content_session->media_path)}}" type="text/plain" width="100%" height="800px">
                   <p class="fs-5 mt-3 text-center"> 
                     Your browser does not support this content viewer. 
                     <br/>
-                    <a class="btn btn-label-primary mt-3" href="#" onclick="window.open('{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}', '_blank', 'fullscreen=yes'); return false;">View <i class="menu-icon tf-icons ti ti-search" aria-hidden="true"></i></a>
+                    <a class="btn btn-label-primary mt-3" href="#" onclick="window.open('{{App\Helpers\ImageHelper::file_get_path('course_content/'.$course_structure_content_session->media_path)}}', '_blank', 'fullscreen=yes'); return false;">View <i class="menu-icon tf-icons ti ti-search" aria-hidden="true"></i></a>
                   </p>
                 </object>
               </div>
@@ -140,7 +144,7 @@
             @endif
           @elseif(in_array($ext,['mp3']))
             <audio class="w-100 mt-4" id="plyr-audio-player" controls>
-              <source src="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}" type="audio/mp3">
+              <source src="{{App\Helpers\ImageHelper::file_get_path('course_content/'.$course_structure_content_session->media_path)}}" type="audio/mp3">
               Your browser does not support the video tag.
             </audio>
           @elseif(in_array($ext,['csv']))
@@ -156,7 +160,7 @@
             @endphp
             <div class="d-flex flex-column flex-md-row gap-4 justify-content-md-between justify-content-start mb-0 mt-2">
               <h5 class="card-header"></h5>                   
-              <a href="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}" class="btn btn-primary waves-light d-flex"><i class="ti ti-file-download"></i>Donwload as csv</a>
+              <a href="{{App\Helpers\ImageHelper::file_get_path('course_content/'.$course_structure_content_session->media_path)}}" class="btn btn-primary waves-light d-flex"><i class="ti ti-file-download"></i>Donwload as csv</a>
             </div>
             <div class="table-responsive text-nowrap mt-4">
               <table cellpadding="0" cellspacing="0" border="0" class="table table-bordered">
@@ -171,11 +175,11 @@
             </div>
           @elseif(in_array($ext,['xls','ppt','xlsm','doc','docx','xlsx']))
             @php        
-            $filePath = AWS_PATH_SHOW.'/course_content/' . $course_structure_content_session->media_path;
+            $filePath = App\Helpers\ImageHelper::file_get_path('course_content/'.$course_structure_content_session->media_path);
             @endphp
             <div class="light-style">
               <div class="light-style custom-option d-flex flex-column flex-md-row justify-content-md-between justify-content-start mb-0 mt-2 p-5">
-                <a href="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}" class="form-control btn waves-effect btn  waves-light d-flex"><i class="ti ti-file-download"></i>Download as {{$ext}}</a>
+                <a href="{{App\Helpers\ImageHelper::file_get_path('course_content/'.$course_structure_content_session->media_path)}}" class="form-control btn waves-effect btn  waves-light d-flex"><i class="ti ti-file-download"></i>Download as {{$ext}}</a>
               </div>
             </div>
           @elseif(in_array($ext,['mp4']))
@@ -186,7 +190,7 @@
                 playsinline
                 controls>
                 <source
-                  src="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}"
+                  src="{{App\Helpers\ImageHelper::file_get_path('course_content/'.$course_structure_content_session->media_path)}}"
                   type="video/mp4" />
                   Your browser does not support the video tag.
               </video>
@@ -204,11 +208,19 @@
             @endif --}}
           @elseif(empty($ext))
             <div class="mt-4 mb-2 float-end">
+<<<<<<< HEAD
               <a class="btn btn-label-primary" href="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}/{{ $launch_url }}" target="_blank"><i class="ti ti-arrows-maximize"></i> Full-Screen</a>
             </div>
             <div class="clearfix"></div>
             <div class="card academy-content shadow-none border p-2">
             <iframe width="100%" height="480px" src="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}/{{ $launch_url }}"></iframe>
+=======
+              <a class="btn btn-label-primary" href="{{App\Helpers\ImageHelper::file_get_path('course_content/'.$course_structure_content_session->media_path)}}/story.html" target="_blank"><i class="ti ti-arrows-maximize"></i> Full-Screen</a>
+            </div>
+            <div class="clearfix"></div>
+            <div class="card academy-content shadow-none border p-2">
+            <iframe width="100%" height="480px" src="{{App\Helpers\ImageHelper::file_get_path('course_content/'.$course_structure_content_session->media_path)}}/story.html"></iframe>
+>>>>>>> s3-test-lms
             </div>
           @endif
         @endif

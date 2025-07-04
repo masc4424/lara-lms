@@ -5,7 +5,7 @@
   <div class="form-group mb-3">
     <label class="form-label" for="detail">{{ __('adminstaticword.Question') }} <span class="text-danger">*</span></label>
     
-    <textarea id="editor1" name="question_txt" rows="2" class="form-control editor clear_txt" placeholder="" required>@if(isset($question_header->question_txt)) {{$question_header->question_txt}} @endif</textarea>
+    <textarea id="editor1" name="question_txt" rows="2" class="form-control editor clear_txt" placeholder="" required>@if(isset($question_header->question_txt)) {!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade($question_header->question_txt) !!} @endif</textarea>
   </div>
 </div>
 
@@ -49,11 +49,11 @@
 					<tr>
 						<td>{{$match_key+1}}.</td>
 						<td>
-							<textarea required name="loption[]" id="editor{{$match_value->sequence_number}}1" class="form-control editor clear_txt height-34" placeholder="">{{$match_value->left_option}}</textarea>
+							<textarea required name="loption[]" id="editor{{$match_value->sequence_number}}1" class="form-control editor clear_txt height-34" placeholder="">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade($match_value->left_option) !!}</textarea>
 						</td>
 						<td>{{NUMTOALPHACAP[$match_key+1]}}.</td>
 						<td>
-							<textarea required name="roption[]" id="editor{{$match_value->sequence_number}}2" class="form-control editor clear_txt height-34" placeholder="">{{$match_value->right_option}}</textarea>
+							<textarea required name="roption[]" id="editor{{$match_value->sequence_number}}2" class="form-control editor clear_txt height-34" placeholder="">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade($match_value->right_option) !!}</textarea>
 						</td>
 
 					</tr>
@@ -154,7 +154,7 @@
 				<tr>
 				<td>{{$option_number}}</td>
 				<td>
-				<textarea name="option[]" id="editor{{70+$i+2}}" class="form-control editor clear_txt height-34" placeholder="Enter option {{$option_number}}" required>{{$matching_ans_option->$option}}</textarea>
+				<textarea name="option[]" id="editor{{70+$i+2}}" class="form-control editor clear_txt height-34" placeholder="Enter option {{$option_number}}" required>{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade($matching_ans_option->$option) !!}</textarea>
 				</td>
 				<td class="text-center">
 				<div class="radio">
@@ -198,7 +198,7 @@
 <div class="col-md-12">
   <div class="form-group mb-3">
     <label class="form-label" for="detail">{{ __('adminstaticword.Question') }}  {{ __('adminstaticword.Hint') }} </label>
-    <textarea id="editor2" name="question_hint" rows="2"  class="form-control editor clear_txt height-34" placeholder="{{__('adminstaticword.Enter')}} {{__('adminstaticword.question')}} {{__('adminstaticword.hint')}}">@if(isset($question_header->question_hint_txt)) {{$question_header->question_hint_txt}} @endif</textarea>
+    <textarea id="editor2" name="question_hint" rows="2"  class="form-control editor clear_txt height-34" placeholder="{{__('adminstaticword.Enter')}} {{__('adminstaticword.question')}} {{__('adminstaticword.hint')}}">@if(isset($question_header->question_hint_txt)) {!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade($question_header->question_hint_txt) !!} @endif</textarea>
   </div>
 </div>
 

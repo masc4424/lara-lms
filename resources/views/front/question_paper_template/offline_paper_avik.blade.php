@@ -43,7 +43,7 @@ $met = App\Setting::first();
 
 <div class="container">
 	<div id="exportContent">
-    {!! $examination_info->instruction !!}
+    {!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $examination_info->instruction) !!}
     <div class="row">
       <div class="col-md-12">
         <div class="question-wrapper">
@@ -55,10 +55,10 @@ $met = App\Setting::first();
                 @if($question_new_val['question_sl_txt'])
                   <div class="d-flex justify-content-between">
                     <div>
-                      <h5 class="fw-bold mb-2">{!! $question_new_val['question_sl_txt'] !!}</h5>
+                      <h5 class="fw-bold mb-2">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question_new_val['question_sl_txt']) !!}</h5>
                     </div>
                     <div class="d-flex">
-                      <h5 class="w-px-75 text-center">{!! $question_new_val['marks_division'] !!}</h5>
+                      <h5 class="w-px-75 text-center">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question_new_val['marks_division']) !!}</h5>
                     </div>
                   </div>
                 @endif
@@ -71,17 +71,17 @@ $met = App\Setting::first();
                   @if($off_line_question_lebel_id_val['lebel_txt'])
                     <div class="d-flex justify-content-between">
                       <div>
-                        <h5 class="fw-bold mb-2">{!! $off_line_question_lebel_id_val['lebel_txt'] !!}</h5>
+                        <h5 class="fw-bold mb-2">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $off_line_question_lebel_id_val['lebel_txt']) !!}</h5>
                       </div>
                       <div class="d-flex">
-                        <h5 class="w-px-75 text-center">{!! $off_line_question_lebel_id_val['lql_marks_division'] !!}</h5>
+                        <h5 class="w-px-75 text-center">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $off_line_question_lebel_id_val['lql_marks_division']) !!}</h5>
                       </div>
                     </div>
                   @endif
 
                   @if(!$off_line_question_lebel_id_val['contain'])
                     <div class="d-flex">
-                      <div class="text-black">{!! $off_line_question_lebel_id_val['contain'] !!}</div>
+                      <div class="text-black">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $off_line_question_lebel_id_val['contain']) !!}</div>
                       <div class="d-flex ms-6 me-3">
                         <div class="w-px-75 text-center"></div>
                       </div>

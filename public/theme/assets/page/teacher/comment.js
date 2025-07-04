@@ -776,7 +776,7 @@ $('.like-btn_post').click(function () {
                         var tempImg = new Image();
                         tempImg.onload = function() {
                             var newImage = $('<img>').attr({
-                                'src': AWS_PATH_SHOW + response.liker_image,
+                                'src': response.liker_image,
                                 'alt': 'user-avatar',
                                 'class': 'avatar me-2 rounded-circle',
                                 'id': 'uploadedAvatar',
@@ -790,7 +790,7 @@ $('.like-btn_post').click(function () {
                             createDefaultAvatar(likedUsersParent, response.liker_name);
                         };
                         
-                        tempImg.src = AWS_PATH_SHOW + response.liker_image;
+                        tempImg.src = response.liker_image;
                     } else {
                         console.log("No image provided, creating default avatar");
                         createDefaultAvatar(likedUsersParent, response.liker_name);

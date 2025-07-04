@@ -82,14 +82,14 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                 <div class="col-6 col-md-6">
                                   <label class="form-label mb-1" for="logomark">Course default image:</label><br>
                                   @if(isset($settings->course_default_image) && ($settings->course_default_image !='') && App\Helpers\ImageHelper::file_exists_check('course_default_image/'.$settings->course_default_image))
-                                    <img src="{{AWS_PATH_SHOW}}/course_default_image/{{$settings->course_default_image}}" style="max-height:100px;" alt="logo" class="mb-2"><br>
+                                    <img src="{{App\Helpers\ImageHelper::file_get_path('course_default_image/'.$settings->course_default_image)}}" style="max-height:100px;" alt="logo" class="mb-2"><br>
                                   @endif
                                   <input value="{{ old('course_default_image')}}"  name="course_default_image" type="file" class="form-control" placeholder="" />
                                 </div>
                                 <div class="col-6 col-md-6">
                                   <label class="form-label mb-1" for="user_profile_default_image">User profile default image:</label><br>
                                   @if(isset($settings->user_profile_default_image) && ($settings->user_profile_default_image !='') && App\Helpers\ImageHelper::file_exists_check('user_profile_default_image/'.$settings->user_profile_default_image))
-                                    <img src="{{AWS_PATH_SHOW}}/user_profile_default_image/{{$settings->user_profile_default_image}}" style="max-height:100px;" alt="logo" class="mb-2"><br>
+                                    <img src="{{App\Helpers\ImageHelper::file_get_path('user_profile_default_image/'.$settings->user_profile_default_image)}}" style="max-height:100px;" alt="logo" class="mb-2"><br>
                                   @endif
                                   <input value=""  name="user_profile_default_image" type="file" class="form-control" placeholder="" />
                                 </div>

@@ -11,7 +11,7 @@ use App\common\Utils;
       </a>
     </div>
     <div class="ms-3 question-preview-text">
-      {!! Utils::removeSpanTagsFromParagraphs($question->question_txt) !!}
+      {!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( Utils::removeSpanTagsFromParagraphs($question->question_txt)) !!}
     </div>
   </div>
 
@@ -45,7 +45,7 @@ use App\common\Utils;
             @php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
             @if($question->$option_id)
             <div class="col-md-{{$option_columns_no}} mb-2">
-              {{NUMTOALPHACAP[$i]}}) {!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!}
+              {{NUMTOALPHACAP[$i]}}) {!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value))) !!}
             </div>
             @endif
           @endfor
@@ -55,7 +55,7 @@ use App\common\Utils;
             @php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
             @if($question->$option_id)
             <div class="col-md-{{$option_columns_no}} mb-2">
-              {{NUMTOALPHACAP[$i]}}) {!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!}
+              {{NUMTOALPHACAP[$i]}}) {!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value))) !!}
             </div>
             @endif
           @endfor
@@ -70,7 +70,7 @@ use App\common\Utils;
                   @if($question->question_type_label_id == 217)
                     {{NUMTOALPHACAP[$i]}})
                   @endif
-                  {!! strip_tags($question->$option_value,'<img>') !!}
+                  {!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( strip_tags($question->$option_value,'<img>')) !!}
                   </div>
                 @endif
               @endif
@@ -108,7 +108,7 @@ use App\common\Utils;
             @if($question->$option_id)
 
               
-              <span class="answer ml-2">{{NUMTOALPHACAP[$i]}}) {!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!} </span>
+              <span class="answer ml-2">{{NUMTOALPHACAP[$i]}}) {!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value))) !!} </span>
 
               &nbsp;&nbsp;&nbsp;
 
@@ -128,7 +128,7 @@ use App\common\Utils;
               
               
 
-              <span class="answer ml-2">{{NUMTOALPHACAP[$i]}}) {!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!} </span>
+              <span class="answer ml-2">{{NUMTOALPHACAP[$i]}}) {!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value))) !!} </span>
               &nbsp;&nbsp;&nbsp;
               
               
@@ -155,11 +155,11 @@ use App\common\Utils;
                 <tr>
                   <td>{{$i}}.</td>
                   <td>
-                    {!! $question->$left_matching !!}
+                    {!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question->$left_matching) !!}
                   </td>
                   <td>{{NUMTOALPHACAP[$i]}}.</td>
                   <td>
-                    {!! $question->$right_matching !!}
+                    {!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question->$right_matching) !!}
                   </td>
                 </tr>
                 @endif
@@ -171,7 +171,7 @@ use App\common\Utils;
             @php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
             @if($question->$option_id)
               
-              <span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!} </span>
+              <span class="answer ml-2">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value))) !!} </span>
 
               &nbsp;&nbsp;&nbsp;
               
@@ -185,7 +185,7 @@ use App\common\Utils;
             @php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
             @if($question->$option_id)
               
-              <span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!} </span>
+              <span class="answer ml-2">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value))) !!} </span>
 
               &nbsp;&nbsp;&nbsp;
               
@@ -206,7 +206,7 @@ use App\common\Utils;
               {{NUMTOALPHACAP[$i]}})
               @endif
               
-              {!! strip_tags($question->$option_value,'<img>') !!}
+              {!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( strip_tags($question->$option_value,'<img>')) !!}
 
               &nbsp;&nbsp;&nbsp;
 
@@ -225,7 +225,7 @@ use App\common\Utils;
 
               @if($question->$option_value != '<p>.</p>')
               
-              <span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!} </span>
+              <span class="answer ml-2">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value))) !!} </span>
 
               &nbsp;&nbsp;&nbsp;
 
@@ -243,7 +243,7 @@ use App\common\Utils;
 
               @if($question->$option_value != '<p>.</p>')
               
-              <span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!} </span>
+              <span class="answer ml-2">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value))) !!} </span>
 
               &nbsp;&nbsp;&nbsp;
 
@@ -262,7 +262,7 @@ use App\common\Utils;
 
               @if($question->$option_value != '<p>.</p>')
 
-              <span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!} </span>
+              <span class="answer ml-2">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value))) !!} </span>
 
               &nbsp;&nbsp;&nbsp;
 
@@ -280,7 +280,7 @@ use App\common\Utils;
 
               @if($question->$option_value != '<p>.</p>')
               
-              <span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!} </span>
+              <span class="answer ml-2">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value))) !!} </span>
 
               &nbsp;&nbsp;&nbsp;
 
@@ -299,7 +299,7 @@ use App\common\Utils;
 
               @if($question->$option_value != '<p>.</p>')
               
-              <span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!} </span>
+              <span class="answer ml-2">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value))) !!} </span>
 
               &nbsp;&nbsp;&nbsp;
 

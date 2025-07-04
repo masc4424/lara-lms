@@ -150,7 +150,7 @@
 
               <div class="d-flex align-items-center mt-2">
                 @if(!empty($slot->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$slot->user_img))
-                  <img src="{{ AWS_PATH_SHOW }}/profile_img/{{ $slot->user_img }}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar">
+                  <img src="{{ App\Helpers\ImageHelper::file_get_path('profile_img/'.$slot->user_img) }}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar">
                 @else
                   {!! default_user_profile_image($slot->invigilator_full_name[0],'avatar me-2 rounded-circle avatar-img','uploadedAvatar') !!}
                 @endif

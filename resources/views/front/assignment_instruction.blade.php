@@ -77,7 +77,7 @@
 							<p>
 								@if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && App\Helpers\ImageHelper::file_exists_check('profile_img/'.Auth::user()['user_img']))
 									<!-- <img src="{{ url('/images/user_img/'.Auth::User()->user_img) }}" class="circle" alt=""> -->
-                  <img src='{{AWS_PATH_SHOW}}/profile_img/{{Auth::User()["user_img"]}}' alt class="circle" />
+                  <img src='{{App\Helpers\ImageHelper::file_get_path('profile_img/'.Auth::user()['user_img'])}}' alt class="circle" />
 								@else
 										<!-- <img src="{{ asset('images/default/user.jpg')}}"  class="circle" alt=""> -->
                     <img src='{{ Avatar::create(Auth::User()["short_name"])->toBase64() }}' alt class="circle" />

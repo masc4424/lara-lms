@@ -74,7 +74,7 @@
     <div class="col">
       <div class="form-group mb-3">
         <label class="form-label" for="detail">{{ __('adminstaticword.Content') }}</label>
-        <textarea rows="3" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}" id="detail" name="media_content">{{isset($row) ? $row->media_content : ''}}</textarea>
+        <textarea rows="3" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}" id="detail" name="media_content">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade(isset($row) ? $row->media_content : '') !!}</textarea>
       </div>
     </div>
   </div>
@@ -103,12 +103,12 @@
       $file_name = pathinfo($media_path, PATHINFO_FILENAME).'.'.$ext;
       if(in_array($ext,['jpg','png','jpeg','jfif']))
       {
-        $file_name = '<img src="'.AWS_PATH_SHOW.'/course_content/'.$row->media_path.'" class="w-100">';
+        $file_name = '<img src="'.App\Helpers\ImageHelper::file_get_path('course_content/'.$row->media_path).'" class="w-100">';
       }
       if(in_array($ext,['mp3']))
       { 
         $file_name = '<audio class="w-100" id="plyr-audio-player" controls>
-          <source src="'.AWS_PATH_SHOW.'/course_content/'.$row->media_path.'" type="audio/mp3">
+          <source src="'.App\Helpers\ImageHelper::file_get_path('course_content/'.$row->media_path).'" type="audio/mp3">
           Your browser does not support the video tag.
         </audio>';
       }
@@ -163,7 +163,7 @@
       if(in_array($ext,['mp4']))
       { 
         $file_name = '<video class="w-100" controls>
-          <source src="'.AWS_PATH_SHOW.'/course_content/'.$row->media_path.'" type="video/mp4">
+          <source src="'.App\Helpers\ImageHelper::file_get_path('course_content/'.$row->media_path).'" type="video/mp4">
           Your browser does not support the video tag.
         </video>';
       }

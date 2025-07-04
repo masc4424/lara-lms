@@ -105,7 +105,7 @@ class CertificatesController extends Controller
       ->leftJoin('adm_mst_ind_student_certification as ams', 'ats.course_student_id', '=', 'ams.course_student_id')
       ->where('ats.course_id', $course_id)
       ->whereNull('ams.course_student_id')
-      ->select('ats.course_student_id', 'ats.course_id', 'ats.user_id', 'ats.client_id', 'u.full_name', 'ams.ind_student_certification_id', 'u.identification_number','acsg.actual_get_score', 'acsg.name')
+      ->select('ats.course_student_id', 'ats.course_id', 'ats.user_id', 'ats.client_id', 'u.full_name', 'ams.ind_student_certification_id', 'u.identification_number','u.user_img','acsg.actual_get_score', 'acsg.name')
       ->get();
 
 
@@ -116,8 +116,8 @@ class CertificatesController extends Controller
           $shortname = !empty($students[1])? strtoupper(substr($students[1], 0, 1)): strtoupper(substr($row->full_name, 0, 1)); 
           $image_path = default_user_profile_image($shortname, "rounded-circle");
           
-          if (!empty($student[2]) && ImageHelper::file_exists_check('profile_img/'.$student[2])) {
-            $image_path = '<img src="'.AWS_PATH_SHOW.'/profile_img/'.$student[2].'" alt="Avatar" class="rounded-circle">';
+          if (!empty($row->user_img) && ImageHelper::file_exists_check('profile_img/'.$row->user_img)) {
+            $image_path = '<img src="'.ImageHelper::file_get_path('profile_img/'.$row->user_img).'" alt="Avatar" class="rounded-circle">';
           } else {
             $image_path = '<span class="avatar-initial rounded-circle">'.$shortname.'</span>';
           }
@@ -257,6 +257,7 @@ class CertificatesController extends Controller
       ->select(
           'isc.*', 
           'u.full_name', 
+          'u.user_img',
           'u.identification_number', 
           'cs.user_id',
           'isc.certificate_header_id',
@@ -281,8 +282,8 @@ class CertificatesController extends Controller
             $shortname = !empty($students[1]) ? strtoupper(substr($students[1], 0, 1)) : strtoupper(substr($row->full_name, 0, 1)); 
             $image_path = default_user_profile_image($shortname, "rounded-circle");
 
-            if (!empty($students[2]) && ImageHelper::file_exists_check('profile_img/'.$students[2])) {
-                $image_path = '<img src="'.AWS_PATH_SHOW.'/profile_img/'.$students[2].'" alt="Avatar" class="rounded-circle">';
+            if (!empty($row->user_img) && ImageHelper::file_exists_check('profile_img/'.$row->user_img)) {
+                $image_path = '<img src="'.ImageHelper::file_get_path('profile_img/'.$row->user_img).'" alt="Avatar" class="rounded-circle">';
             } else {
                 $image_path = '<span class="avatar-initial rounded-circle">'.$shortname.'</span>';
             }
@@ -408,7 +409,8 @@ class CertificatesController extends Controller
       ->select(
           'isc.*', 
           'u.full_name', 
-          'u.identification_number', 
+          'u.identification_number',
+          'u.user_img', 
           'ps.user_id',
           'isc.certificate_header_id',
           'up.name as university_program_name',
@@ -428,8 +430,8 @@ class CertificatesController extends Controller
                 $shortname = !empty($students[1]) ? strtoupper(substr($students[1], 0, 1)) : strtoupper(substr($row->full_name, 0, 1)); 
                 $image_path = default_user_profile_image($shortname, "rounded-circle");
     
-                if (!empty($students[2]) && ImageHelper::file_exists_check('profile_img/'.$students[2])) {
-                    $image_path = '<img src="'.AWS_PATH_SHOW.'/profile_img/'.$students[2].'" alt="Avatar" class="rounded-circle">';
+                if (!empty($row->user_img) && ImageHelper::file_exists_check('profile_img/'.$row->user_img)) {
+                    $image_path = '<img src="'.ImageHelper::file_get_path('profile_img/'.$row->user_img).'" alt="Avatar" class="rounded-circle">';
                 } else {
                     $image_path = '<span class="avatar-initial rounded-circle">'.$shortname.'</span>';
                 }
@@ -1003,7 +1005,7 @@ class CertificatesController extends Controller
           $image_path = default_user_profile_image($shortname, "rounded-circle");
       
           if (!empty($row->user_img) && ImageHelper::file_exists_check('profile_img/'.$row->user_img)) {
-              $image_path = '<img src="'.AWS_PATH_SHOW.'/profile_img/'.$row->user_img.'" alt="Avatar" class="rounded-circle">';
+              $image_path = '<img src="'.ImageHelper::file_get_path('profile_img/'.$row->user_img).'" alt="Avatar" class="rounded-circle">';
           } else {
               $image_path = '<span class="avatar-initial rounded-circle">'.$shortname.'</span>';
           }

@@ -63,7 +63,7 @@ use Carbon\Carbon;
             <div class="card text-center py-0">
               <div class="d-flex justify-content-center mt-2 mb-2">
                 @if(!empty($student['profile_img']))
-                  <img src="{{ AWS_PATH_SHOW }}/profile_img/{{ $student['profile_img'] }}" class="avatar rounded-circle img-fluid align-content-center">
+                  <img src="{{ App\Helpers\ImageHelper::file_get_path('profile_img/'.$student['profile_img']) }}" class="avatar rounded-circle img-fluid align-content-center">
                 @else
                   <span class="avatar rounded-circle img-fluid bg-label-success align-content-center">{{ strtoupper($student['student_short_name']) }}</span>
                 @endif
@@ -90,7 +90,7 @@ use Carbon\Carbon;
             <div class="card text-center py-0">
               <div class="d-flex justify-content-center mt-2 mb-2">
                 @if(!empty($student['profile_img']))
-                  <img src="{{ AWS_PATH_SHOW }}/profile_img/{{ $student['profile_img'] }}" class="avatar rounded-circle img-fluid align-content-center">
+                  <img src="{{ App\Helpers\ImageHelper::file_get_path('profile_img/'.$student['profile_img']) }}" class="avatar rounded-circle img-fluid align-content-center">
                 @else
                   <span class="avatar rounded-circle img-fluid bg-label-success align-content-center">{{ strtoupper($student['student_short_name']) }}</span>
                 @endif

@@ -10065,7 +10065,7 @@ $client_info = App\ClientModel::getPerInfo();
 <div class="container">
 	<div id="exportContent">
 
-	{!! $examination_info->instruction !!}
+		{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $examination_info->instruction) !!}
 
 	<div class="row mt-3">
 		<div class="col-md-12">
@@ -10085,10 +10085,10 @@ $client_info = App\ClientModel::getPerInfo();
 							<tr>
 								
 								<td width="80%" style="vertical-align:top; text-align:left">
-									<strong>{!! $question_new_val['question_sl_txt'] !!}</strong>
+									<strong>{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question_new_val['question_sl_txt']) !!}</strong>
 								</td>
 								<td width="20%" style="vertical-align:top; text-align:right">
-									<span>{!! $question_new_val['marks_division'] !!}</span>
+									<span>{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question_new_val['marks_division']) !!}</span>
 									
 								</td>
 							</tr>
@@ -10114,10 +10114,10 @@ $client_info = App\ClientModel::getPerInfo();
 									<tr>
 										
 										<td width="80%" style="vertical-align:top; text-align:left">
-											<strong>{!! $off_line_question_lebel_id_val['lebel_txt'] !!}</strong></span>
+											<strong>{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $off_line_question_lebel_id_val['lebel_txt']) !!}</strong></span>
 										</td>
 										<td width="20%" style="vertical-align:top; text-align:right">
-											<span>{!! $off_line_question_lebel_id_val['lql_marks_division'] !!}</span>
+											<span>{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $off_line_question_lebel_id_val['lql_marks_division']) !!}</span>
 											
 										</td>
 									</tr>
@@ -10136,7 +10136,7 @@ $client_info = App\ClientModel::getPerInfo();
 										
 									</td>
 									<td width="80%" style="vertical-align:top; text-align:left">
-										<span>{!! $off_line_question_lebel_id_val['contain'] !!}</span>
+										<span>{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $off_line_question_lebel_id_val['contain']) !!}</span>
 										
 									</td>
 								</tr>

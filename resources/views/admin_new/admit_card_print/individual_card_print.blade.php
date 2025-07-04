@@ -69,7 +69,7 @@
     {{--  <img src="{{ $schedule->student_img }}" class="d-block h-auto ms-0 ms-sm-4 rounded user-profile-img" alt="{{ $schedule->full_name }}" data-app-light-img="{{ $schedule->student_img }}" data-app-dark-img="{{ $schedule->student_img }}" style="width:150px;"> !--}}
 
       @if(!empty($schedule->student_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$schedule->student_img))
-          <img src="{{AWS_PATH_SHOW}}/profile_img/{{$schedule->student_img}}" alt="user-avatar" class="d-block w-px-150 h-px-150 rounded" id="uploadedAvatar">
+          <img src="{{App\Helpers\ImageHelper::file_get_path('profile_img/'.$schedule->student_img)}}" alt="user-avatar" class="d-block w-px-150 h-px-150 rounded" id="uploadedAvatar">
         @else
           {!! default_user_profile_image($schedule->full_name,'w-px-150 h-px-150','uploadedAvatar') !!}
         @endif

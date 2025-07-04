@@ -75,7 +75,7 @@
 
               if(!empty($instructor_data[1]) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$instructor_data[1]))
               {
-                $assign_teachers .= '<img src="'.AWS_PATH_SHOW.'/profile_img/'.$instructor_data[1].'" alt="'.$instructor_data[0].'" class="rounded-circle pull-up">';
+                $assign_teachers .= '<img src="'.App\Helpers\ImageHelper::file_get_path('profile_img/'.$instructor_data[1]).'" alt="'.$instructor_data[0].'" class="rounded-circle pull-up">';
               }
               else
               {

@@ -49,22 +49,22 @@ $met = App\Setting::first();
 
 
 
-    {!! $examination_info->instruction !!}
+    {!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $examination_info->instruction) !!}
     <div class="row">
       <div class="col-md-12">
         <div class="question-wrapper">
           @foreach($section_details as $key=>$examination_question_groups_val)
-            <h5 class="question-number text-center">{!! $examination_question_groups_val->group_name !!}</h5>
+            <h5 class="question-number text-center">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $examination_question_groups_val->group_name) !!}</h5>
             @if(isset($sl_no[$key]))
               @foreach($sl_no[$key] as $key1=>$question_new_val)
                 <!-- Question Serial Text -->
                 @if($question_new_val['question_sl_txt'])
                   <div class="d-flex justify-content-between">
                     <div>
-                      <h6 class="fw-bold">{!! $question_new_val['question_sl_txt'] !!}</h6>
+                      <h6 class="fw-bold">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question_new_val['question_sl_txt']) !!}</h6>
                     </div>
                     <div class="d-flex">
-                      <div class="w-px-75 text-center">{!! $question_new_val['marks_division'] !!}</div>
+                      <div class="w-px-75 text-center">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question_new_val['marks_division']) !!}</div>
                       <div class="ms-4 me-3">
                         <a href="javascript:void(0);" class="form-open" data-id="3" data-action="{{route('myexams.questionPaperTemplateSlEdit',$question_new_val['off_line_question_sl_id'])}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Semester') }}">
                           <i class="fa fa-pen" aria-hidden="true" ></i>
@@ -106,10 +106,10 @@ $met = App\Setting::first();
                   @if($off_line_question_lebel_id_val['lebel_txt'])
                     <div class="d-flex justify-content-between">
                       <div>
-                        <h6 class="fw-bold">{!! $off_line_question_lebel_id_val['lebel_txt'] !!}</h6>
+                        <h6 class="fw-bold">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $off_line_question_lebel_id_val['lebel_txt']) !!}</h6>
                       </div>
                       <div class="d-flex">
-                        <div class="w-px-75 text-center">{!! $off_line_question_lebel_id_val['lql_marks_division'] !!}</div>
+                        <div class="w-px-75 text-center">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $off_line_question_lebel_id_val['lql_marks_division']) !!}</div>
                         <div class="ms-4 me-3">
                           <a href="javascript:void(0);" class="form-open" data-id="3" data-action="{{route('myexams.questionPaperTemplateLabelEdit',$off_line_question_lebel_id_val['off_line_question_lebel_id'])}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Semester') }}">
                             <i class="fa fa-pen" aria-hidden="true" ></i>
@@ -145,7 +145,7 @@ $met = App\Setting::first();
 
                   @if(!$off_line_question_lebel_id_val['contain'])
                     <div class="d-flex">
-                      <div>{!! $off_line_question_lebel_id_val['contain'] !!}</div>
+                      <div>{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $off_line_question_lebel_id_val['contain']) !!}</div>
                       <div class="d-flex ms-6 me-3">
                         <div class="w-px-75 text-center"></div>
                         <div class="ms-4 me-3"></div>

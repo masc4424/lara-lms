@@ -128,7 +128,7 @@ class MarksheetController extends Controller
 					$image_path = default_user_profile_image($shortname, "rounded-circle");
 
 					if (!empty($row->user_img) && ImageHelper::file_exists_check('profile_img/' . $row->user_img)) {
-							$image_path = '<img src="' . AWS_PATH_SHOW . '/profile_img/' . $row->user_img . '" alt="Avatar" class="rounded-circle">';
+							$image_path = '<img src="' . ImageHelper::file_get_path('profile_img/' . $row->user_img) . '" alt="Avatar" class="rounded-circle">';
 					} else {
 							$image_path = '<span class="avatar-initial rounded-circle">' . $shortname . '</span>';
 					}
@@ -240,6 +240,7 @@ class MarksheetController extends Controller
 							'ps.program_student_id',
 							'mis.marksheet_course_student_id',
 							'u.full_name as student_name',
+							'u.user_img',
 							'u.identification_number as roll',
 							'p.name as semester'
 					)
@@ -256,8 +257,8 @@ class MarksheetController extends Controller
 							$shortname = !empty($students[1])? strtoupper(substr($students[1], 0, 1)): strtoupper(substr($row->student_name, 0, 1)); 
 							$image_path = default_user_profile_image($shortname, "rounded-circle");
 							
-							if (!empty($student[2]) && ImageHelper::file_exists_check('profile_img/'.$student[2])) {
-								$image_path = '<img src="'.AWS_PATH_SHOW.'/profile_img/'.$student[2].'" alt="Avatar" class="rounded-circle">';
+							if (!empty($row->user_img) && ImageHelper::file_exists_check('profile_img/'.$row->user_img)) {
+								$image_path = '<img src="'.ImageHelper::file_get_path('profile_img/'.$row->user_img).'" alt="Avatar" class="rounded-circle">';
 							} else {
 								$image_path = '<span class="avatar-initial rounded-circle">'.$shortname.'</span>';
 							}

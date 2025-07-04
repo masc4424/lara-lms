@@ -18,7 +18,7 @@
 
           @if(isset($message_detail->attachment) && !empty($message_detail->attachment))
           <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
-            <a href="{{AWS_PATH_SHOW.'/notification_file/'.$message_detail->attachment}}" target="_blank" class="btn btn-primary waves-effect waves-light" 
+            <a href="{{App\Helpers\ImageHelper::file_get_path('notification_file/'.$message_detail->attachment)}}" target="_blank" class="btn btn-primary waves-effect waves-light" 
                 data-bs-toggle="popover"
                 data-bs-placement="bottom"
                 data-bs-content='Click here to Sent Notification in this organization'
@@ -35,7 +35,7 @@
 <div class="col-md-12">
     <div class="card">
         <div class="card-body">
-        <?=$message_detail->msg_body?>
+        {!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade($message_detail->msg_body) !!}
         </div>
     </div>
 </div>

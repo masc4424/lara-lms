@@ -42,7 +42,7 @@
     <div class="form-group">
       <label for="publish_on" class="form-label">Upload File</label>
       @if(isset($row) && $row->announcement_file!="" && App\Helpers\ImageHelper::file_exists_check('announcements/'.$row->announcement_file))
-      <a href="{{AWS_PATH_SHOW}}/announcements/{{$row->announcement_file}}" id="downloadLink"  class="btn btn-xs btn-primary waves-effect waves-light float-end mb-1" title="Download Attachment" target="_blank">
+      <a href="{{App\Helpers\ImageHelper::file_get_path('announcements/'.$row->announcement_file)}}" id="downloadLink"  class="btn btn-xs btn-primary waves-effect waves-light float-end mb-1" title="Download Attachment" target="_blank">
         <i class="ti ti-download"></i>
       </a>
       @endif
@@ -57,7 +57,7 @@
   <div class="col">
     <div class="form-group mb-3">
       <label class="form-label" for="detail">{{ __('adminstaticword.Description') }}</label>
-      <textarea rows="3" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}" id="detail" name="description">{{isset($row) ? $row->description : ''}}</textarea>
+      <textarea rows="3" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}" id="detail" name="description">{!! isset($row) ? App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade($row->description) : '' !!}</textarea>
     </div>
   </div>
 </div>

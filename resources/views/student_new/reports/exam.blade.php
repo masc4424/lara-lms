@@ -296,7 +296,7 @@
                         <div class="avatar me-2">
 
                           @if(!empty($value->user_img))
-              <img src="{{AWS_PATH_SHOW}}/profile_img/{{$value->user_img}}" alt="user-avatar" class="rounded-circle" id="uploadedAvatar">
+              <img src="{{App\Helpers\ImageHelper::file_get_path('profile_img/'.$value->user_img)}}" alt="user-avatar" class="rounded-circle" id="uploadedAvatar">
             @else
             <img src="{{ Avatar::create($value->fname)->toBase64() }}" alt="user-avatar" class="rounded-circle" id="uploadedAvatar">
             @endif

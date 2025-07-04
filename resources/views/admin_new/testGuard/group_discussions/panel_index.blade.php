@@ -107,9 +107,9 @@
                             
                         @endphp
 
-                        @if($profileImg && ImageHelper::file_exists_check('profile_img/' . $profileImg))
+                        @if($profileImg && App\Helpers\ImageHelper::file_exists_check('profile_img/' . $profileImg))
                             @php
-                                $imagePath = AWS_PATH_SHOW . '/profile_img/' . $profileImg;
+                                $imagePath = App\Helpers\ImageHelper::file_get_path('profile_img/'.$profileImg);
                             @endphp
                             <div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" aria-label="{{ $instructorName }}" data-bs-original-title="{{ $instructorName }}">
                                 <img src="{{ $imagePath }}" alt="Avatar" class="rounded-circle pull-up">
