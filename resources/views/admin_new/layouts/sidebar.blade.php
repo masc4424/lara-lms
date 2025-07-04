@@ -479,10 +479,18 @@
           </a>
         </li>
 
-        @if(permissionCheck(['exam_setup','All Permission']))
+    {{-- @if(permissionCheck(['exam_setup','All Permission']))
         <li class="menu-item {{ Nav::hasSegment('exam_setup') }}">
           <a href="{{route('exam_setup')}}" class="menu-link">
             <div data-i18n="{{__('adminstaticword.Online') }} {{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }}">{{__('adminstaticword.Online') }}  {{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }}</div>
+          </a>
+        </li>
+        @endif --}}
+
+        @if(permissionCheck(['exam_setup','All Permission']))
+        <li class="menu-item {{ Nav::hasSegment('exam_setup') }}">
+          <a href="{{route('exam_setup')}}" class="menu-link">
+            <div data-i18n="{{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }}">{{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }}</div>
           </a>
         </li>
         @endif
