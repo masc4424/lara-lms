@@ -148,7 +148,7 @@ class StudentVenueController extends Controller
       } 
       else
       {
-        $this->data['schedule_list'] = ExamScheduleModel::all();
+        $this->data['schedule_list'] = ExamScheduleModel::where('client_id',Auth::User()->client_id)->get();
 
 
 
