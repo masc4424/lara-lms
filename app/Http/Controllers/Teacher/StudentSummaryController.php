@@ -579,4 +579,10 @@ class StudentSummaryController extends Controller
       }
     }
   }
+
+  public function marksEdit(Request $request)
+	{
+    $formHtml = view(theme_teacher.'.paper_check.marks_edit')->render();
+    return \Response::json(['html'=>$formHtml, 'action'=>route('terms.create')]);
+  }
 }

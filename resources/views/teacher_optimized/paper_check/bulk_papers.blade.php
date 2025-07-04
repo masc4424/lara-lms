@@ -54,6 +54,10 @@
   <button type="button" class="btn btn-primary waves-effect">Question Level</button>
 </div>
 
+<a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('teacher.marks_edit')}}" data-title="">
+  POP UP
+</a>
+
 <div class="card mt-3">
   <div class="card-datatable table-responsive text-nowrap">
     <table class="datatables-basic table" data-edit-button="{{route('teacher.checkEditBulkPapers',[$exam_details->exam_type,$id])}}">

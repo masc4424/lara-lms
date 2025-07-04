@@ -299,6 +299,8 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
   Route::any('/reupload_answersheet_approve/{assign_exam_student_id}','StudentSummaryController@change_status')->name('answer_sheet.reupload_answersheet_approve');
   Route::any('/reupload_answersheet_approve_live/{assign_exam_student_id}','StudentSummaryInvigilatorController@change_status')->name('answer_sheet.reupload_answersheet_approve.live');
 
+	Route::any('/marks-edit','StudentSummaryController@marksEdit')->name('teacher.marks_edit');
+
 
   /* Assignment */
   Route::prefix('assignments')->group(function () {
