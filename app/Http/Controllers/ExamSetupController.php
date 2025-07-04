@@ -286,7 +286,7 @@ class ExamSetupController extends Controller
               ->addColumn('schedule_exam', function($row){
                   $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Schedule').' '.__('adminstaticword.Now').'</a>';
 
-                  if($row->total_teacher) {
+                  // if($row->total_teacher) {
                       if($row->start_time && $row->end_time) {
                           $btn = '<div>'.date("d-M-Y", strtotime($row->start_time)).' at '.date("h:i A", strtotime($row->start_time)).'</div>
                                   <small class="text-muted">
@@ -311,7 +311,7 @@ class ExamSetupController extends Controller
                                       data-title="'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'">'.
                                       __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'</a>';
                       }
-                  }
+                  // }
 
                   return $btn;
               })
@@ -325,9 +325,9 @@ class ExamSetupController extends Controller
 
 									$btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.assign').' '.__('adminstaticword.Now').'</a>';
 									// if($row->total_student && $row->start_time && $row->end_time) {
-                    if($row->total_student) {
+                    // if($row->total_student) {
 									    $btn = ($row->total_teacher ? '<a href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'"  title="'.$row->teachers_name.'">'. __('adminstaticword.assign') .' '.__('adminstaticword.Now') .'</a>');
-                    }
+                    // }
 									//}
 
 
@@ -3598,8 +3598,11 @@ class ExamSetupController extends Controller
     $this->data['dt_ajax_url_new'] = route('exam_setup.newSssignTeacherExamAjax',$examination_id);
     $this->data['accounts'] = AcademicStructModel::get_structures(Auth::user()->client_id);
     $this->data['role_list'] = ClientRoleModel::getCLientRole();
+    
+    $schedule_end_time = DB::table('adm_tran_examination_lesson_plan_schedule')->where('examination_id', $examination_id)->value('end_time');
+    $this->data['is_schedule_finished'] = Carbon::now() > Carbon::parse($schedule_end_time);
 
-     $this->data['is_new'] = AssignExamTeacherModel::where('examination_id',$examination_id)->count() ? 'assing' : 'new';
+    $this->data['is_new'] = AssignExamTeacherModel::where('examination_id',$examination_id)->count() ? 'assing' : 'new';
     
     return view(view_admin.'.exam_setup.assign_teacher_exam',$this->data);
   }
