@@ -1,5 +1,5 @@
 @extends(theme_admin.'/layouts.master')
-@section('title', 'Live Examinations')
+@section('title', 'Exam Details')
 @section('parent_url', 'javascript:void(0);')
 @section('parent_title', 'Examinations')
 @section('stylesheets')
