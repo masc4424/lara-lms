@@ -55,50 +55,44 @@
 </div>
 
 <div class="card mt-3">
-  <div class="card-datatable table-responsive">
+  <div class="card-datatable table-responsive text-nowrap">
     <table class="datatables-basic table" data-edit-button="{{route('teacher.checkEditBulkPapers',[$exam_details->exam_type,$id])}}">
       <thead>
-        @if($exam_details->exam_template_type == 'ns')
         <tr>
-          <th class="border-1" rowspan="2">STUDENT</th>
-          <th class="border-1" rowspan="2">TOTAL</th>
-          @foreach($questions as $key => $question)
-          <th class="border-1">
-            <a href="javascript:void(0);" class="view-question" data-title="Question {{$key+1}}" data-route="{{route('ajax.getQuestion',$question->question_id)}}">Q{{$key+1}}</a>
-          </th>
-          @endforeach
-        </tr>
-        @else
-        <tr>
-          <th class="border-1 border-bottom-0" rowspan="2">STUDENT</th>
-          <th class="border-1 border-bottom-0" rowspan="2">TOTAL</th>
+          <th class="border-1 border-bottom-0"></th>
+          <th class="border-1 border-bottom-0"></th>
           @foreach($question_groups as $qg)
-          <th class="border-1 border-bottom-0" colspan="{{$qg->total_number_question}}"  data-max-attempt-questions="{{$qg->max_attempt_question}}">{{$qg->group_name}}</th>
+          <th class="border-1 border-bottom-0 text-center" colspan="{{$qg->total_number_question}}"  data-max-attempt-questions="{{$qg->max_attempt_question}}">{{$qg->group_name}}</th>
           @endforeach
         </tr>
         <tr>
+          <th class="border-1 border-bottom-0">STUDENT</th>
+          <th class="border-1 border-bottom-0">TOTAL</th>
           @foreach($questions as $key => $question)
           <th class="border-bottom-0 border-1">
             <a href="javascript:void(0);" class="view-question" data-title="Question {{$key+1}}" data-route="{{route('ajax.getQuestion',$question->question_id)}}">Q{{$key+1}}</a>
           </th>
           @endforeach
         </tr>
-        @endif
       </thead>
       <tbody>
         @foreach($students_given_exam as $key => $value)
         <tr>
           <td class="border-1 border-top-0">
-            <div class="d-flex align-items-center">
-              @if(!empty($value['student_image']) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$value['student_image']))
-                <img src="{{AWS_PATH_SHOW}}/profile_img/{{$value['student_image']}}" alt="user-avatar" class="rounded-circle me-2"  width="32" height="32">
-              @else
-              <img src="{{ Avatar::create($value['student_name'])->toBase64() }}" alt="user-avatar" class="rounded-circle me-2"  width="32" height="32">
-              @endif
-              <div>
-                <strong>{{$value['student_name']}}</strong><br>
-                <small class="text-muted">{{$value['student_id']}}</small>
+            <div class="align-items-center align-items-lg-start d-flex justify-content-between">
+              <div class="d-flex align-items-center">
+                @if(!empty($value['student_image']) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$value['student_image']))
+                  <img src="{{AWS_PATH_SHOW}}/profile_img/{{$value['student_image']}}" alt="user-avatar" class="rounded-circle me-2"  width="32" height="32">
+                @else
+                <img src="{{ Avatar::create($value['student_name'])->toBase64() }}" alt="user-avatar" class="rounded-circle me-2"  width="32" height="32">
+                @endif
+                <div>
+                  <strong>{{$value['student_name']}}</strong>
+                  <br>
+                  <small class="text-muted">{{$value['student_id']}}</small>
+                </div>
               </div>
+              <div class=""><a href=""><i class="ti ti-edit me-sm-1"></i></a></div>
             </div>
           </td>
           <td class="border-1 border-top-0">{{formatNumber($value['total_marks_obtain'])}}/{{formatNumber($value['total_question_weightage'])}}</td>

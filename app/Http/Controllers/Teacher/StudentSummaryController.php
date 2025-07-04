@@ -353,7 +353,7 @@ class StudentSummaryController extends Controller
           $first = $items->first();
           $data = [
             'student_id' => $first->identification_number,
-            'student_name' => $first->fname.' '.$first->lname,
+            'student_name' => $first->fname.' '.substr($first->lname,0,1),
             'student_image' => $first->user_img,
             'total_question_weightage' => $first->total_marks,
             'total_marks_obtain' => $items->sum('marks_obtain')

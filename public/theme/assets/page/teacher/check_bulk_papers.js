@@ -14,7 +14,7 @@ $(function () {
       order: [[1, 'desc']],
       scrollX: true,
       dom:
-        '<"mb-2 mt-3 mx-2 row"<"col-md-6 d-flex justify-content-start"f><"col-md-6 dt-action-buttons text-end"B>>' +
+        '<"mb-2 mt-3 mx-2 row"<"col-md-6 d-flex justify-content-start"f>>' +
         't<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
       displayLength: 10,
       lengthMenu: [10, 25, 50, 75, 100, 200],
@@ -24,15 +24,15 @@ $(function () {
       searching: true,
       paging:false,
       ordering:false,
-      buttons: [
-        {
-          className: 'btn btn-label-primary btn-sm',
-          text: '<i class="ti ti-pencil me-sm-1"></i>',
-          action: function(e, dt, node, config) {
-            window.location.href = btnEditUrl
-          }
-        },
-      ],
+      // buttons: [
+      //   {
+      //     className: 'btn btn-label-primary btn-sm',
+      //     text: '<i class="ti ti-pencil me-sm-1"></i>',
+      //     action: function(e, dt, node, config) {
+      //       window.location.href = btnEditUrl
+      //     }
+      //   },
+      // ],
     });
   }  
 
