@@ -1,6 +1,9 @@
 @extends(theme_admin.'/layouts.master')
 @section('breadcrumbs')
 @endsection
+@section('parent_title', __('adminstaticword.Examinations'))
+@section('parent_url', __('#'))
+
 @section('title', 'Online Proctor')
 @section('stylesheets')
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
