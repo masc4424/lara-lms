@@ -119,6 +119,12 @@ class StudentExaminationModel extends Model
 										$subQuery->where('elps.end_time', '<', $current_datetime)
 														->whereNull('asgn_exm.start_time')
 														->whereNull('asgn_exm.end_at');
+								})
+								->orWhere(function($subQuery) use ($current_datetime) {
+										// Condition 4: Exam time expired AND student started but never finished
+										$subQuery->where('elps.end_time', '<', $current_datetime)
+														->whereNotNull('asgn_exm.start_time')
+														->whereNull('asgn_exm.end_at');
 								});
 						});
 				}
