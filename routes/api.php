@@ -178,9 +178,28 @@ Route::prefix('arivoo-app')->group(function () {
 
     //Internal Calling API
     Route::post('syncUserDataToCentralDomain', 'RestApi\UserController@syncUserDataToCentralDomain');
-		Route::post('user/createStaff', 'RestApi\UserController@createStaff');
-		Route::post('user/createStudent', 'RestApi\UserController@createStudent');
 		Route::post('user/createStudentAPI', 'RestApi\StudentController@createStudentAPI');
+
+    Route::post('user/createTeachers', 'RestApi\UserController@createTeachers');
+    Route::post('user/createStaff', 'RestApi\UserController@createStaff');
+
+    /*Program Couse Semester*/
+    Route::prefix('programcoursesemester')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\ProgramCourseSemesterController@getTerms');
+      Route::post('program-course-semester-mapping', 'RestApi\ProgramCourseSemesterController@programCourseSemesterMapping');
+    });
+
+    /*Program Couse Semester*/
+    Route::prefix('courseteacher')->group(function () {
+      //Route::get('get/{erp_id?}', 'RestApi\ProgramCourseSemesterController@getTerms');
+      Route::post('courseteacher-mapping', 'RestApi\CourseTeacherController@courseteacherMapping');
+    });
+
+    /*Couse Section Student*/
+    Route::prefix('course-section-student')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\CourseSectionStudentController@getCourseSectionStudent');
+      Route::post('course-section-student-mapping', 'RestApi\CourseSectionStudentController@upsertCourseSectionStudent');
+    });
 
     /*Term*/
     Route::prefix('terms')->group(function () {
@@ -331,6 +350,21 @@ Route::prefix('arivoo-app')->group(function () {
 		Route::prefix('external_link')->group(function () {
       Route::get('get/{erp_id?}', 'RestApi\ExternalLinkController@getExternalLink');
       Route::post('upsert', 'RestApi\ExternalLinkController@upsertExternalLink');
+    });
+
+    Route::prefix('term_category')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\TermCategoryController@getTermCategory');
+      Route::post('upsert', 'RestApi\TermCategoryController@upsertTermCategory');
+    });
+
+    Route::prefix('venue')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\VenueController@getVenue');
+      Route::post('upsert', 'RestApi\VenueController@upsertVenue');
+    });
+
+    Route::prefix('profile_image')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\ProfileImageController@getVenue');
+      Route::post('upsert', 'RestApi\ProfileImageController@upsertUserProfileImage');
     });
     
   });

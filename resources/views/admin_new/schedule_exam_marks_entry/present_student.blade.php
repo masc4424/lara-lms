@@ -1,11 +1,15 @@
 @extends(view_admin.'/layouts.master')
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);" class="text-black">{{__('adminstaticword.Examinations')}}</a>
+</li>
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);" class="text-black">Post-Examination</a>
+</li>
 
+@endsection
 
-@section('parent_title', __('adminstaticword.Examinations'))
-@section('parent_url', __('#'))
-
-
-@section('title', __('adminstaticword.Present'). ' '.__('adminstaticword.student') )
+@section('title', 'Result Entry')
 @section('body')
 
 @if(Session::has('success') || Session::has('error'))
@@ -54,6 +58,7 @@
 			<div class="row">
 				<div class="col-12">
 					<div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+						<h5 class="card-header">Result Entry</h5>
 						<div class="col-md-6">
 						
 						</div>

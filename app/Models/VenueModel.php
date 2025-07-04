@@ -17,5 +17,38 @@ class VenueModel extends Model
 
 	protected $fillable = ['name','code'];
 
-	
+	public static function updateVenueByErpId($update_data,$update_by) 
+  {
+    VenueModel::where([
+      'client_id' => $update_by['client_id'],
+      'erp_id' => $update_by['erp_id']
+    ])->update(
+    [
+      'name'            		=> $update_data['name'],
+			'account_struct_id'   => $update_data['account_struct_id'],
+			'code'            		=> $update_data['code'],
+			'code_numeric'        => $update_data['code_numeric'],
+			'total_capacity'      => $update_data['total_capacity'],
+			'actual_capacity'     => $update_data['actual_capacity'],
+			'contact_person'      => $update_data['contact_person'],
+			'phone'            		=> $update_data['phone'],
+			'email'            		=> $update_data['email'],
+			'alternative_email'   => $update_data['alternative_email'],
+			'altenative_phone'    => $update_data['altenative_phone'],
+			'camera_id'           => $update_data['camera_id'],
+			'rfid_id'             => $update_data['rfid_id'],
+			'country'            	=> $update_data['country'],
+			'state_id'            => $update_data['state_id'],
+			'city'            		=> $update_data['city'],
+			'address_1'           => $update_data['address_1'],
+			'pincode'            	=> $update_data['pincode'],
+      'updated_by'      		=> $update_data['updated_by']
+    ]
+    );
+  }
+
+  public static function insertVenueByErpId($insert_data) 
+  {
+    VenueModel::insert($insert_data);
+  }
 }

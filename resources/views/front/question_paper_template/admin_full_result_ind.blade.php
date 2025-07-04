@@ -94,7 +94,7 @@ img.adsis-image {
 							<td width="10%">&nbsp;</td>
 							<td width="10%">&nbsp;</td>							
 							<td width="20%" class="pl-1">
-								<div class="pl-2">Date : {{date('d-m-Y',strtotime($examination_info->start_time))}}</div>
+								<div class="pl-2">Date : {{$scheduleDetail && $scheduleDetail->start_time ? date('d-m-Y',strtotime($scheduleDetail->start_time)) : date('d-m-Y',strtotime($examination_info->start_time))}}</div>
 								<div class="pl-2">Full Marks : {{round($examination_info->total_marks)}}</div>
 							</td>
 						</tr>

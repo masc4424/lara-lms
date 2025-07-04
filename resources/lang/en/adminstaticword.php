@@ -1638,5 +1638,6 @@ return [
     'SupportPhone' => 'Support Phone',
     'AWSBucket' => 'AWS Bucket',
     'SettingsSaved' => 'Settings Saved',
-
+    'Label' => 'Label',
+    'footer_logo_inside_login' => 'Footer Logo Inside Login',
 ];

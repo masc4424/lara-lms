@@ -461,8 +461,14 @@ onlineExam = new function() {
       case 5: 
         $('input[name="answer_option['+this.qtnCurrent+']"]').val('');
         break;
+      // case 6:
+      //   CKEDITOR.instances["answer_option"+this.qtnCurrent].setData('');
+      //   break;
       case 6:
-        CKEDITOR.instances["answer_option"+this.qtnCurrent].setData('');
+        var instance = CKEDITOR.instances["answer_option"+this.qtnCurrent];
+        if (instance && typeof instance.setData === 'function') {
+          instance.setData('');
+        }
         break;
       case 12:
         const recordBtn = document.getElementById("record_"+this.qtnCurrent);
@@ -585,8 +591,12 @@ onlineExam = new function() {
       case 5: 
       var isAnswered = $("input[name='answer_option["+cq+"]']").val();
         break;
+      // case 6:
+      //   var isAnswered = CKEDITOR.instances["answer_option"+cq].getData();
+      //   break;
       case 6:
-        var isAnswered = CKEDITOR.instances["answer_option"+cq].getData();
+        var instance = CKEDITOR.instances["answer_option" + cq];
+        var isAnswered = (instance && typeof instance.getData === 'function') ? instance.getData() : '';
         break;
       case 12:
         var isAnswered = $('#audioPlayer_'+cq).attr("src");

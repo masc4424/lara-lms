@@ -269,21 +269,38 @@
                                     <!-- Questions flow naturally without containers -->
                                     <div class="p-3">
                                         @php $nagative_marks = $examination_question_group->ex_det_negative_marks; @endphp
-                                        @foreach($examination_question_group->examination_questions as $question_index => $question)
-                                            
-                                            <div class="mb-4 @if($question->is_student_answered=='y') answered @else not-answered @endif @if(!empty($question->student_remark)) marked @endif" 
-                                                data-question-id="{{$sequence_number}}" 
-                                                data-question-type="{{$question->question_type_id}}" 
-                                                data-question-group="{{$examination_question_group->examination_configuration_details_id}}" 
-                                                data-question-group-name="{!! strip_tags($examination_question_group->group_name) !!}"
-                                                data-section-number="{{ $group_key + 1 }}"
-                                                data-section-question-number="{{ $question_index + 1 }}">
-                                                
-                                                @include('front.exam_paper_question_ais', compact('question', 'sequence_number', 'nagative_marks'))
-                                            </div>
-                                            
+                                        @php
+                                            $answerType = $exam_config_details->answer_sheet ?? null;
+                                        @endphp
+                                        @if(in_array($answerType, ['ue', 'bo']))
+                                          @foreach($examination_question_group->examination_questions as $question_index => $question)
+                                              <div class="mb-4 @if($question->is_student_answered=='y') answered @else not-answered @endif @if(!empty($question->student_remark)) marked @endif" 
+                                                  data-question-id="{{$sequence_number}}" 
+                                                  data-question-type="{{$question->question_type_id}}" 
+                                                  data-question-group="{{$examination_question_group->examination_configuration_details_id}}" 
+                                                  data-question-group-name="{!! strip_tags($examination_question_group->group_name) !!}"
+                                                  data-section-number="{{ $group_key + 1 }}"
+                                                  data-section-question-number="{{ $question_index + 1 }}">
+                                                  
+                                                  @include('front.exam_paper_question_ais', compact('question', 'sequence_number', 'nagative_marks'))
+                                              </div>
                                             @php $sequence_number++; @endphp
-                                        @endforeach
+                                          @endforeach 
+                                            @else
+                                              @foreach($examination_question_group->examination_questions as $question_index => $question)
+                                                <div class="mb-4 @if($question->is_student_answered=='y') answered @else not-answered @endif @if(!empty($question->student_remark)) marked @endif" 
+                                                    data-question-id="{{$sequence_number}}" 
+                                                    data-question-type="{{$question->question_type_id}}" 
+                                                    data-question-group="{{$examination_question_group->examination_configuration_details_id}}" 
+                                                    data-question-group-name="{!! strip_tags($examination_question_group->group_name) !!}"
+                                                    data-section-number="{{ $group_key + 1 }}"
+                                                    data-section-question-number="{{ $question_index + 1 }}">
+                                                    
+                                                    @include('front.exam_paper_question_ais_without_ck_editor', compact('question', 'sequence_number', 'nagative_marks'))
+                                                </div>
+                                                @php $sequence_number++; @endphp
+                                              @endforeach 
+                                            @endif
                                     </div>
                                 </div>
                               </div>

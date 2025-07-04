@@ -14,8 +14,11 @@ class CourseTypeModel extends Model
 
   public static function getCourseTypeByErpId($erp_id,$client_id)
   {
-    if(!empty($erp_id)) {
-      return CourseTypeModel::where('client_id',$client_id)->where('erp_id',$erp_id)->first('course_type_id')->course_type_id;
+    if(!empty($erp_id)) 
+    {
+      if(CourseTypeModel::where('client_id',$client_id)->where('erp_id',$erp_id)->exists()) {
+        return CourseTypeModel::where('client_id',$client_id)->where('erp_id',$erp_id)->first('course_type_id')->course_type_id;
+      }
     }
     return NULL;
   }

@@ -18,30 +18,30 @@ $(function () {
         {data: 'duration', name: 'duration', width: '10%', visible:false},
         {data: 'foil_no', name: 'foil_no', width: '10%'},
         {data: 'total_foil_student', name: 'total_foil_student', width: '10%'},
-        {data: 'is_active', name: 'is_active', width: '10%'},
+        // {data: 'is_active', name: 'is_active', width: '10%', visible:false},
         {data: 'marks', name: 'marks', width: '10%', visible:false},
         {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs  : [
         {
-          targets: 6,
-          render: function (data, type, full, meta) {
-            var $status_number = full['is_active'];
-            var $status = {
-              'c': { title: 'Checked', class: ' bg-label-success' },
-              'n': { title: 'Unchecked', class: ' bg-label-danger' },
-              'p': { title: 'In Progress', class: ' bg-label-warning' },
-            };
-            if (typeof $status[$status_number] === 'undefined') {
-              return data;
-            }
-            return (
-              '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
-            );
-          }
+          // targets: 6,
+          // render: function (data, type, full, meta) {
+          //   var $status_number = full['is_active'];
+          //   var $status = {
+          //     'c': { title: 'Checked', class: ' bg-label-success' },
+          //     'n': { title: 'Unchecked', class: ' bg-label-danger' },
+          //     'p': { title: 'In Progress', class: ' bg-label-warning' },
+          //   };
+          //   if (typeof $status[$status_number] === 'undefined') {
+          //     return data;
+          //   }
+          //   return (
+          //     '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
+          //   );
+          // }
         },
         { 
-          targets: 8 , 
+          targets: 7 , 
           orderable:  false,
         }
       ],
@@ -49,6 +49,18 @@ $(function () {
     };
     loadDT(dt_ajax_table, config);
   }
+
+  $(document).on('click', '#search', function() {
+    config.data = {
+ 
+      exam_name: $('#exam_name').val(),
+      sort_by : $('#sort_by').val(),
+      status : $('#status').val(),
+    
+      datatable:true
+    };
+    loadDT(dt_ajax_table, config);
+  });
 
   // on key up from input field
   $('input.dt-input').on('keyup', function () {
