@@ -98,7 +98,7 @@ class ResultProcessController extends Controller
       }
       else
       {
-        $this->data['schedule_list'] = ExamScheduleModel::all();
+        $this->data['schedule_list'] = ExamScheduleModel::where('client_id',Auth::User()->client_id)->get();
         $this->data['order'] =  0;
         return view(view_admin.'.result_process.index',$this->data);
       }
