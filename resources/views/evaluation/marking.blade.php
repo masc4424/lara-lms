@@ -394,7 +394,7 @@ use App\Helpers\ImageHelper;
         <input type="hidden" name="examination_schedule_details_id" value="{{$exam_summary->examination_schedule_details_id}}">
         <input type="hidden" id="exam_template_type" value="{{$exam_template_type}}">
         @if($exam_template_type=='ns')
-          <div class="card question-group" data-max-attempt-questions="16">
+          <div class="card question-group" data-max-attempt-questions="{{$question_groups[0]->max_attempt_question}}">
             <div class="card-body" style="overflow-y: auto; height: 300px">
               @php $qc = 0; @endphp
               @foreach($questions as $key => $question)
