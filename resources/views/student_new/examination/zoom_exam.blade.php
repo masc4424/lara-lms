@@ -53,7 +53,7 @@
                 const signature = generateSignature(sdkKey, sdkSecret, meetingNumber, role);
 
                 ZoomMtg.init({
-                    leaveUrl: "/dashboard",
+                    leaveUrl: "/student/zoom_proctor_leave",
                     isSupportAV: true,
                     disableInvite: true,
                     disableCallOut: true,

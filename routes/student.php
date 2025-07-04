@@ -144,6 +144,7 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::any('/examAuth', 'StudentExaminationController@examAuth')->name('myexams.examAuth');
     Route::post('/verify-webcam-image', 'StudentExaminationController@verifyWebcamImage')->name('verify.webcam.image');
     Route::get('/zoom_meeting','StudentExaminationController@showProcMeeting')->name('myexams.showProcMeeting');
+    Route::any('/zoom_proctor_leave', 'StudentExaminationController@zoom_proctor_leave')->name('myexams.zoom_proctor_leave');
     Route::get('/clear-zoom-session', 'StudentExaminationController@clearZoomSession')->name('myexams.clearsession');
     Route::any('/examination-enrolment','ExamEnrolmentController@index')->name('examenrolment.show');
     Route::any('/examination-enrolment-form/{id?}','ExamEnrolmentController@examEnrolmentForm')->name('examenrolment.examEnrolmentForm');
