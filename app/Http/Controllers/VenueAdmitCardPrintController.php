@@ -50,6 +50,7 @@ class VenueAdmitCardPrintController extends Controller
           $schedule = DB::table('adm_tran_examination_schedule as es')
           ->leftJoin('adm_tran_exam_schedule_student as ess', 'es.examination_schedule_id', '=', 'ess.examination_schedule_id')
           ->select('es.examination_schedule_id', 'es.schedule_title','es.is_active', DB::raw('COUNT(ess.exam_schedule_student_id) as student_count'))
+          ->where('es.client_id', Auth::user()->client_id)
           ->groupBy('es.examination_schedule_id', 'es.schedule_title');
 
           if($request->input('examination_schedule_id'))
