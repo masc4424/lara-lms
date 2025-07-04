@@ -287,6 +287,7 @@ class StudentSummaryController extends Controller
                             e.status,
                             e.result_publish_type,
                             e.result_process_status,
+                            ec.exam_template_type,
                             ec.total_marks,
                             c.title,
                             COUNT(DISTINCT aes.student_id) AS total_student,
@@ -319,13 +320,20 @@ class StudentSummaryController extends Controller
                         ->where('e.examination_id', '=', $id)
                         ->groupBy('e.examination_id')
                         ->first();
-        
+
+        $question_groups = DB::table('adm_mst_examination_configuration_details as ecd')
+                             ->join('adm_mst_examination_configuration as ec', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
+                             ->join('adm_tran_examination as e', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
+                             ->where('e.examination_id',$id)
+                             ->get(['ecd.examination_configuration_details_id','ecd.group_name','ecd.max_attempt_question','ecd.total_number_question']);
         $students_given_exam_query = collect(DB::select("SELECT
           u.fname,
           u.lname,
           u.identification_number,
           u.user_img,
           aes.examination_id,
+          e.exam_configuration_id,
+          ec.total_marks,
           aes.assign_exam_student_id,
           se.question_id,
           rd.result_details_id,
@@ -333,11 +341,13 @@ class StudentSummaryController extends Controller
           eq.weightage AS question_weightage
         FROM
           `adm_tran_assign_exam_student` aes
+        JOIN `adm_tran_examination` AS e ON e.examination_id = aes.examination_id
+        JOIN `adm_mst_examination_configuration` as ec ON ec.examination_configuration_id = e.exam_configuration_id
         JOIN users AS u ON u.id = aes.student_id AND u.user_type = 's'
         JOIN adm_tran_student_examination AS se ON aes.assign_exam_student_id = se.assign_exam_student_id
         JOIN adm_tran_examination_question AS eq ON eq.question_id = se.question_id AND eq.examination_id = aes.examination_id
         LEFT JOIN adm_tran_result_details AS rd ON rd.assign_exam_student_id = se.assign_exam_student_id AND rd.examination_configuration_details_id = se.examination_configuration_details_id AND rd.question_id = se.question_id
-        WHERE aes.`examination_id` = $id"));
+        WHERE aes.`examination_id` = $id AND aes.`end_at` IS NOT NULL"));
 
         $students_given_exam = $students_given_exam_query->groupBy('assign_exam_student_id')->map(function ($items) {
           $first = $items->first();
@@ -345,7 +355,7 @@ class StudentSummaryController extends Controller
             'student_id' => $first->identification_number,
             'student_name' => $first->fname.' '.$first->lname,
             'student_image' => $first->user_img,
-            'total_question_weightage' => $items->sum('question_weightage'),
+            'total_question_weightage' => $first->total_marks,
             'total_marks_obtain' => $items->sum('marks_obtain')
           ];
           foreach ($items->values() as $i => $item) {
@@ -359,6 +369,7 @@ class StudentSummaryController extends Controller
       }
       //dd($students_given_exam);
       $this->data['exam_details'] = $exam_details;
+      $this->data['question_groups'] = $question_groups;
       $this->data['questions'] = $questions;
       $this->data['students_given_exam'] = $students_given_exam;
       $this->data['sections'] = DB::table('adm_trn_course_user as cu')
@@ -388,47 +399,47 @@ class StudentSummaryController extends Controller
     if($exam_method == 'on')
     {
       $exam_details = DB::table('adm_tran_examination as e')
-                        ->selectRaw("
-                          e.examination_id,
-                          e.name,
-                          e.exam_type,
-                          elps.start_time,
-                          elps.end_time,
-                          e.status,
-                          e.result_publish_type,
-                          e.result_process_status,
-                          ec.total_marks,
-                          c.title,
-                          COUNT(DISTINCT aes.student_id) AS total_student,
-                          COUNT(DISTINCT aes1.student_id) AS total_student_give_exam
-                      ")
-                      ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
-                      ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
-                      ->join('courses as c', 'c.id', '=', 'ecd.course_id')
-                      ->join('adm_tran_assign_exam_teacher as aet', 'aet.examination_id', '=', 'e.examination_id')
-                      ->join('users', 'users.id', '=', 'aet.teacher_id')
-                      ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id', '=', 'e.examination_id')
-                      ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+                          ->selectRaw("
+                            e.examination_id,
+                            e.name,
+                            e.exam_type,
+                            elps.start_time,
+                            elps.end_time,
+                            e.status,
+                            e.result_publish_type,
+                            e.result_process_status,
+                            ec.total_marks,
+                            c.title,
+                            COUNT(DISTINCT aes.student_id) AS total_student,
+                            COUNT(DISTINCT aes1.student_id) AS total_student_give_exam
+                        ")
+                        ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
+                        ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
+                        ->join('adm_tran_assign_exam_teacher as aet', 'aet.examination_id', '=', 'e.examination_id')
+                        ->join('users', 'users.id', '=', 'aet.teacher_id')
+                        ->leftjoin('courses as c', 'c.id', '=', 'ecd.course_id')
+                        ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id', '=', 'e.examination_id')
+                        ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
 
-                        $join->on('elps.examination_id', '=', 'aes.examination_id')
-                
-                             ->orOn('elps.course_structure_content_session_id', '=', 'aes.course_structure_content_session_id')
-                
-                             ->orOn('elps.routine_lesson_plan_session_id', '=', 'aes.routine_lesson_plan_session_id')
-                
-                             ->orOn('elps.course_survey_header_id', '=', 'aes.course_survey_header_id');
-                
-                      })
-                      ->leftJoin('adm_tran_assign_exam_student as aes1', function ($join) {
-                        $join->on('aes1.examination_id', '=', 'e.examination_id')
-                            ->whereNotNull('aes1.start_time');
-                      })
-                      ->where('e.exam_type', '=', $exam_type)
-                      ->where('aet.teacher_id', '=', Auth::User()->id)
-                      ->where('e.client_id', '=', Auth::User()->client_id)
-                      ->where('e.examination_id', '=', $id)
-                      ->groupBy('e.examination_id')
-                      ->first();
+                          $join->on('elps.examination_id', '=', 'aes.examination_id')
+                  
+                               ->orOn('elps.course_structure_content_session_id', '=', 'aes.course_structure_content_session_id')
+                  
+                               ->orOn('elps.routine_lesson_plan_session_id', '=', 'aes.routine_lesson_plan_session_id')
+                  
+                               ->orOn('elps.course_survey_header_id', '=', 'aes.course_survey_header_id');
+                  
+                        })
+                        ->leftJoin('adm_tran_assign_exam_student as aes1', function ($join) {
+                          $join->on('aes1.examination_id', '=', 'e.examination_id')
+                              ->whereNotNull('aes1.start_time');
+                        })
+                        ->where('e.exam_type', '=', $exam_type)
+                        ->where('aet.teacher_id', '=', Auth::User()->id)
+                        ->where('e.client_id', '=', Auth::User()->client_id)
+                        ->where('e.examination_id', '=', $id)
+                        ->groupBy('e.examination_id')
+                        ->first();
       
       $students_given_exam_query = collect(DB::select("SELECT
         u.fname,
@@ -438,6 +449,7 @@ class StudentSummaryController extends Controller
         aes.examination_id,
         aes.student_id,
         e.exam_configuration_id,
+        ec.total_marks,
         aes.assign_exam_student_id,
         se.question_id,
         se.examination_configuration_details_id,
@@ -446,11 +458,12 @@ class StudentSummaryController extends Controller
         eq.weightage AS question_weightage
       FROM `adm_tran_assign_exam_student` AS aes
       JOIN `adm_tran_examination` AS e ON e.examination_id = aes.examination_id
+      JOIN `adm_mst_examination_configuration` as ec ON ec.examination_configuration_id = e.exam_configuration_id
       JOIN `users` AS u ON u.id = aes.student_id AND u.user_type = 's'
       JOIN `adm_tran_student_examination` AS se ON aes.assign_exam_student_id = se.assign_exam_student_id
       JOIN `adm_tran_examination_question` AS eq ON eq.question_id = se.question_id AND eq.examination_id = aes.examination_id
       LEFT JOIN `adm_tran_result_details` AS rd ON rd.assign_exam_student_id = se.assign_exam_student_id AND rd.examination_configuration_details_id = se.examination_configuration_details_id AND rd.question_id = se.question_id
-      WHERE aes.`examination_id` = $id"));
+      WHERE aes.`examination_id` = $id AND aes.`end_at` IS NOT NULL"));
 
       $students_given_exam = $students_given_exam_query->groupBy('assign_exam_student_id')->map(function ($items) {
         $first = $items->first();
@@ -462,7 +475,7 @@ class StudentSummaryController extends Controller
           'student_unique_id' => $first->identification_number,
           'student_name' => $first->fname.' '.$first->lname,
           'student_image' => $first->user_img,
-          'total_question_weightage' => $items->sum('question_weightage'),
+          'total_question_weightage' => $first->total_marks,
           'total_marks_obtain' => $items->sum('marks_obtain')
         ];
         foreach ($items->values() as $i => $item) {

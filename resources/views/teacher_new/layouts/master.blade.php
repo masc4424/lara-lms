@@ -46,6 +46,7 @@ use Carbon\Carbon;
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-select-bs5/select.bootstrap5.min.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.min.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-rowgroup-bs5/rowgroup.bootstrap5.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/bootstrap-daterangepicker/bootstrap-daterangepicker.min.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/jquery-timepicker/jquery-timepicker.min.css")}}' />
@@ -56,8 +57,6 @@ use Carbon\Carbon;
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/jstree/jstree.min.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/dropzone/dropzone.min.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/tagify/tagify.min.css")}}' />
-    <!-- CSS FOR EXPORT TAB -->
-    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.min.css")}}' />
     <!-- Page CSS -->
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/pages/cards-advance.min.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/css/demo.css?v=".RELEASE_VERSION)}}' />

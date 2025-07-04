@@ -49,35 +49,6 @@
   </div>
 </div>
 
-<div class="row justify-content-center1">
-  <div class="col-md-2 mb-4">
-    <select id="sort_by" name="sort_by" class="form-select select2 search-data" data-allow-clear="true" data-placeholder="Sort By" disabled="disabled">
-      <option value="">Sort By</option>
-      <option value="name_asc">Name -- A to Z</option>
-      <option value="name_desc">Name -- Z to A</option>
-      <option value="score_asc">Score -- Low to High</option>
-      <option value="score_desc">Score -- High to Low</option>
-    </select>
-  </div>
-  <div class="col-md-2 mb-4">
-    <select id="section" name="section" class="form-select select2 search-data" data-allow-clear="true" data-placeholder="Section (All)" disabled="disabled">
-      <option value="">Section (All)</option>
-      @foreach($sections as $section)
-      <option value="{{$section->section_id}}">{{$section->name}}</option>
-      @endforeach
-    </select>
-  </div>
-  <div class="col-md-2 mb-4">
-    <select id="status" name="status" class="form-select select2 search-data" data-allow-clear="true" data-placeholder="Status" disabled="disabled">
-      <option value="">Status</option>
-      <option value="m">Marked</option>
-      <option value="um">Unmarked</option>
-      <option value="im">In Progress</option>
-      <option value="ns">Not Submitted</option>
-    </select>
-  </div>
-</div>
-
 <div class="btn-group" role="group" aria-label="Basic example">
   <a type="button" class="btn btn-label-primary waves-effect" href="{{route('teacher.checkIndividualPaper',[$exam_details->exam_type,$id])}}">Check Papers</a>
   <button type="button" class="btn btn-primary waves-effect">Question Level</button>
@@ -87,20 +58,37 @@
   <div class="card-datatable table-responsive">
     <table class="datatables-basic table" data-edit-button="{{route('teacher.checkEditBulkPapers',[$exam_details->exam_type,$id])}}">
       <thead>
-        <tr>  
-          <th>STUDENT</th>
-          <th>TOTAL</th>
+        @if($exam_details->exam_template_type == 'ns')
+        <tr>
+          <th class="border-1" rowspan="2">STUDENT</th>
+          <th class="border-1" rowspan="2">TOTAL</th>
           @foreach($questions as $key => $question)
-          <th>
+          <th class="border-1">
             <a href="javascript:void(0);" class="view-question" data-title="Question {{$key+1}}" data-route="{{route('ajax.getQuestion',$question->question_id)}}">Q{{$key+1}}</a>
           </th>
           @endforeach
         </tr>
+        @else
+        <tr>
+          <th class="border-1 border-bottom-0" rowspan="2">STUDENT</th>
+          <th class="border-1 border-bottom-0" rowspan="2">TOTAL</th>
+          @foreach($question_groups as $qg)
+          <th class="border-1 border-bottom-0" colspan="{{$qg->total_number_question}}"  data-max-attempt-questions="{{$qg->max_attempt_question}}">{{$qg->group_name}}</th>
+          @endforeach
+        </tr>
+        <tr>
+          @foreach($questions as $key => $question)
+          <th class="border-bottom-0 border-1">
+            <a href="javascript:void(0);" class="view-question" data-title="Question {{$key+1}}" data-route="{{route('ajax.getQuestion',$question->question_id)}}">Q{{$key+1}}</a>
+          </th>
+          @endforeach
+        </tr>
+        @endif
       </thead>
       <tbody>
         @foreach($students_given_exam as $key => $value)
         <tr>
-          <td>
+          <td class="border-1 border-top-0">
             <div class="d-flex align-items-center">
               @if(!empty($value['student_image']) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$value['student_image']))
                 <img src="{{AWS_PATH_SHOW}}/profile_img/{{$value['student_image']}}" alt="user-avatar" class="rounded-circle me-2"  width="32" height="32">
@@ -113,10 +101,10 @@
               </div>
             </div>
           </td>
-          <td>{{formatNumber($value['total_marks_obtain'])}}/{{formatNumber($value['total_question_weightage'])}}</td>
+          <td class="border-1 border-top-0">{{formatNumber($value['total_marks_obtain'])}}/{{formatNumber($value['total_question_weightage'])}}</td>
           @foreach($questions as $key => $question)
           @php $marks_obtain = 'marks_obtain_'.$question->question_id; $question_weightage = 'question_weightage_'.$question->question_id; @endphp
-          <td>{{formatNumber($value[$marks_obtain])}}/{{formatNumber($value[$question_weightage])}}</td>
+          <td class="border-1 border-top-0">{{formatNumber($value[$marks_obtain])}}/{{formatNumber($value[$question_weightage])}}</td>
           @endforeach
         </tr>
         @endforeach
