@@ -19,6 +19,16 @@
 </div>
 @php Session::forget('success'); @endphp
 @endif
+@if(Session::has('error'))
+<div class="alert alert-danger alert-dismissible d-flex align-items-baseline" role="alert">
+ 
+  <div class="d-flex flex-column ps-1">
+    <h5 class="alert-heading mb-2">{{Session::get('error')}}</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+</div>
+@php Session::forget('error'); @endphp
+@endif
 <div>
   <div class="d-flex justify-content-between gap-4 mb-3">
     <div>
@@ -149,18 +159,16 @@
     </div>
 </div>
 
-<form action="{{ route('teacher.custom-marks.rubric_assessment_student', ['cid' => $cid, 'mshid' => $mshid, 'msid' => $msid]) }}" method="POST" id="rubric-final-submit-form">
+<form action="{{ route('teacher.custom-marks.submit_rubric_assessment', ['cid' => $cid, 'mshid' => $mshid, 'msid' => $msid]) }}" method="POST" id="rubric-final-submit-form">
   @csrf
   <div class="d-flex justify-content-end align-items-center mt-3">
       <div>
-          <button class="btn btn-label-danger" type="button">Cancel</button> {{-- handled separately later --}}
+          <input type="hidden" name="section_id" value="{{ $selectedSectionId }}">
+          <button class="btn btn-label-danger" type="button">Cancel</button> 
           <button class="btn btn-primary" type="submit">Submit</button>
       </div>
   </div>
 </form>
-
-
-
 
 @endsection
 @push('head')
@@ -169,7 +177,7 @@
 @section('scripts')
 <script>
     var ajaxUrl = "{{ route('teacher.custom-marks.rubric_assessment_student', ['cid' => $cid, 'mshid' => $mshid, 'msid' => $msid]) }}";
- 
+    var submitUrl = "{{ route('teacher.custom-marks.submit_rubric_assessment', ['cid' => $cid, 'mshid' => $mshid, 'msid' => $msid]) }}"
 </script>
 <script src='{{asset(theme."assets/page/teacher/rubric_assessment_student.js")}}'></script>
 

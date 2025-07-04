@@ -423,6 +423,275 @@ class CustomMarksController extends Controller
       return view(view_teacher.'.custom_marks.rubric_assessment_student', $this->data);
   }
 
+//  public function submit_rubric_assessment(Request $request, $cid, $mshid, $msid)
+// {
+//     if ($request->isMethod('post')) {
+//         DB::beginTransaction();
+//         try {
+//             // Step 1: Get all rubrics for this marking scheme
+//             $rubrics = DB::table('adm_tran_rubric')
+//                 ->where('tran_gc_marking_scheme_id', $msid)
+//                 ->where('is_active', 'y')
+//                 ->get();
+
+//             $rubric_ids = $rubrics->pluck('rubric_id')->toArray();
+
+//             // Step 2: Get selected section ID (same logic as in main method)
+//             $sections = SectionModel::courseSection($cid);
+//             $selectedSectionId = $request->input('section_id', 0);
+//             if (!$selectedSectionId && !empty($sections) && count($sections) > 0) {
+//                 $selectedSectionId = $sections[0]->section_id ?? 0;
+//             }
+
+//             // Step 3: Get all students for this course/section
+//             $grade_student_data = DB::select('call active_course_indi_grade_book_info(?,0,?)', [$cid, $selectedSectionId]);
+            
+//             if (empty($grade_student_data)) {
+//                 return redirect()->back()->with('error', 'No students found for assessment. Please check if students are enrolled in the selected section.');
+//             }
+
+//             $student_ids = collect($grade_student_data)->pluck('user_id')->toArray();
+
+//             // Step 4: Check if all students have scores for all rubrics
+//             $missing_assessments = [];
+            
+//             foreach ($student_ids as $student_id) {
+//                 foreach ($rubric_ids as $rubric_id) {
+//                     $assessment_exists = DB::table('adm_tran_gc_indi_marking_scheme_custom_marks_indicator')
+//                         ->where('student_id', $student_id)
+//                         ->where('rubric_id', $rubric_id)
+//                         ->where('is_active', 'y')
+//                         ->exists();
+                    
+//                     if (!$assessment_exists) {
+//                         // Get student name for better error message
+//                         $student_data = collect($grade_student_data)->where('user_id', $student_id)->first();
+//                         $student_name = $student_data ? explode(' | ', $student_data->igd_get_score)[0] : 'Student ID: '.$student_id;
+                        
+//                         // Get rubric name
+//                         $rubric_name = $rubrics->where('rubric_id', $rubric_id)->first()->name ?? 'Rubric ID: '.$rubric_id;
+                        
+//                         $missing_assessments[] = $student_name . ' - ' . $rubric_name;
+//                     }
+//                 }
+//             }
+
+//           // Step 5: If there are missing assessments, show error
+          // if (!empty($missing_assessments)) {
+          //     return redirect()->back()->with('error', 'You cannot submit without giving all the marks for the students.');
+          // }
+
+//             // Step 6: All assessments are complete, call the stored procedure
+//             $marking_scheme = DB::table('adm_tran_gc_marking_scheme')
+//                 ->where('tran_gc_marking_scheme_id', $msid)
+//                 ->first();
+
+//             $gc_header_id = $marking_scheme->gc_header_id ?? 0; // Adjust column name as per your table
+
+//             // Call the stored procedure
+//             DB::select('CALL rubric_indicator_value_to_real_value(?, ?, ?)', [
+//                 $cid, // var_course_id
+//                 $gc_header_id, // var_gc_header_id  
+//                 $msid // var_marking_scheme_id
+//             ]);
+
+//             DB::commit();
+
+//             // Step 7: Redirect to next blade with success message
+//             return redirect()->route('teacher.custom-marks.after_submit_fetch_data', ['cid' => $cid, 'mshid' => $mshid, 'msid' => $msid])
+//                 ->with('success', 'Assessment submitted successfully!');
+
+//         } catch (\Exception $e) {
+//             DB::rollback();
+//             return redirect()->back()->with('error', 'Failed to submit assessment. Please try again. Error: ' . $e->getMessage());
+//         }
+//     }
+    
+//     // If not POST request, redirect back
+//     return redirect()->back();
+// }
+
+public function submit_rubric_assessment(Request $request, $cid, $mshid, $msid)
+{
+    if ($request->isMethod('post')) {
+        try {
+            // Step 1: Get all rubrics for this marking scheme
+            $rubrics = DB::table('adm_tran_rubric')
+                ->where('tran_gc_marking_scheme_id', $msid)
+                ->where('is_active', 'y')
+                ->get();
+
+            $rubric_ids = $rubrics->pluck('rubric_id')->toArray();
+
+            // Step 2: Get selected section ID (same logic as in main method)
+            $sections = SectionModel::courseSection($cid);
+            $selectedSectionId = $request->input('section_id', 0);
+            if (!$selectedSectionId && !empty($sections) && count($sections) > 0) {
+                $selectedSectionId = $sections[0]->section_id ?? 0;
+            }
+
+            // Step 3: Get all students for this course/section
+            $grade_student_data = DB::select('call active_course_indi_grade_book_info(?,0,?)', [$cid, $selectedSectionId]);
+            
+            if (empty($grade_student_data)) {
+                return redirect()->back()->with('error', 'No students found for assessment. Please check if students are enrolled in the selected section.');
+            }
+
+            $student_ids = collect($grade_student_data)->pluck('user_id')->toArray();
+
+            // Step 4: Check if all students have scores for all rubrics
+            $missing_assessments = [];
+            
+            foreach ($student_ids as $student_id) {
+                foreach ($rubric_ids as $rubric_id) {
+                    $assessment_exists = DB::table('adm_tran_gc_indi_marking_scheme_custom_marks_indicator')
+                        ->where('student_id', $student_id)
+                        ->where('rubric_id', $rubric_id)
+                        ->where('is_active', 'y')
+                        ->exists();
+                    
+                    if (!$assessment_exists) {
+                        // Get student name for better error message
+                        $student_data = collect($grade_student_data)->where('user_id', $student_id)->first();
+                        $student_name = $student_data ? explode(' | ', $student_data->igd_get_score)[0] : 'Student ID: '.$student_id;
+                        
+                        // Get rubric name
+                        $rubric_name = $rubrics->where('rubric_id', $rubric_id)->first()->name ?? 'Rubric ID: '.$rubric_id;
+                        
+                        $missing_assessments[] = $student_name . ' - ' . $rubric_name;
+                    }
+                }
+            }
+
+            // Step 5: If there are missing assessments, show error
+            if (!empty($missing_assessments)) {
+              return redirect()->back()->with('error', 'You cannot submit without giving all the marks for the students.');
+            }
+
+            // NOW START TRANSACTION - Only when we're sure we need to make changes
+            DB::beginTransaction();
+
+            // Step 6: All assessments are complete, call the stored procedure
+            $marking_scheme = DB::table('adm_tran_gc_marking_scheme')
+                ->where('tran_gc_marking_scheme_id', $msid)
+                ->first();
+
+            $gc_header_id = $marking_scheme->gc_header_id ?? 0; // Adjust column name as per your table
+
+            // Call the stored procedure
+            DB::select('CALL rubric_indicator_value_to_real_value(?, ?, ?)', [
+                $cid, // var_course_id
+                $gc_header_id, // var_gc_header_id  
+                $msid // var_marking_scheme_id
+            ]);
+
+            DB::commit();
+
+            // Step 7: Redirect to next blade with success message
+            return redirect()->route('teacher.custom-marks.after_submit_fetch_data', ['cid' => $cid, 'mshid' => $mshid, 'msid' => $msid])
+                ->with('success', 'Assessment submitted successfully!');
+
+        } catch (\Exception $e) {
+            // Check if transaction is active before rolling back
+            if (DB::transactionLevel() > 0) {
+                DB::rollback();
+            }
+            return redirect()->back()->with('error', 'Failed to submit assessment. Please try again. Error: ' . $e->getMessage());
+        }
+    }
+    
+    // If not POST request, redirect back
+    return redirect()->back();
+}
+
+public function after_submit_fetch_data(Request $request, $cid, $mshid, $msid)
+{
+    $teacherid = Auth::user()->id;
+      $course = Course::find($cid);
+      $marking_scheme = DB::table('adm_tran_gc_marking_scheme')
+          ->where('tran_gc_marking_scheme_id', $msid)
+          ->first();
+      
+      $rubrics = DB::table('adm_tran_rubric')
+          ->where('tran_gc_marking_scheme_id', $msid)
+          ->where('is_active', 'y')
+          ->orderBy('orders', 'asc')
+          ->get();
+      
+      $rubric_ids = $rubrics->pluck('rubric_id')->toArray();
+      
+      $score_mappings = DB::table('adm_tran_gc_marking_scheme_custom_marks_score_mapping as mapping')
+          ->join('adm_tran_gc_marking_scheme_custom_marks_indicators as indicators', 
+                'mapping.gc_marking_scheme_custom_marks_indicators_id', '=', 'indicators.gc_marking_scheme_custom_marks_indicators_id')
+          ->whereIn('mapping.rubric_id', $rubric_ids)
+          ->where('mapping.is_active', 'y')
+          ->where('indicators.is_active', 'y')
+          ->select(
+              'mapping.marking_scheme_custom_marks_score_mapping_id',
+              'mapping.rubric_id',
+              'mapping.gc_marking_scheme_custom_marks_indicators_id as indicator_id',
+              'mapping.points',
+              'indicators.name as indicator_name',
+              'indicators.description as indicator_description',
+              'indicators.orders'
+          )
+          ->orderBy('mapping.rubric_id')
+          ->orderBy('indicators.orders', 'asc')
+          ->get();
+      
+      $rubric_indicators = [];
+      foreach ($score_mappings as $mapping) {
+          $rubric_indicators[$mapping->rubric_id][$mapping->indicator_id] = [
+              'mapping_id' => $mapping->marking_scheme_custom_marks_score_mapping_id,
+              'indicator_name' => $mapping->indicator_name,
+              'indicator_description' => $mapping->indicator_description,
+              'points' => $mapping->points
+          ];
+      }
+      
+      $this->data['rubrics'] = $rubrics;
+      $this->data['rubric_indicators'] = $rubric_indicators;
+      $student_points_raw = DB::table('adm_tran_gc_indi_marking_scheme_custom_marks_indicator as indi')
+          ->join('adm_tran_gc_marking_scheme_custom_marks_score_mapping as mapping', 'indi.gc_marking_scheme_custom_marks_indicators_id', '=', 'mapping.gc_marking_scheme_custom_marks_indicators_id')
+          ->where('indi.is_active', 'y')
+          ->where('mapping.is_active', 'y')
+          ->select('indi.student_id', 'indi.rubric_id', 'mapping.points')
+          ->get();
+
+      $student_rubric_points = [];
+      foreach ($student_points_raw as $row) {
+          $student_rubric_points[$row->student_id][$row->rubric_id] = $row->points;
+      }
+      $this->data['student_rubric_points'] = $student_rubric_points;
+
+
+  
+      $this->data['cid'] = $cid;
+      $this->data['mshid'] = $mshid;
+      $this->data['msid'] = $msid;
+      $this->data['marking_scheme'] = $marking_scheme;
+      
+      $sections = SectionModel::courseSection($cid);
+      $selectedSectionId = $request->input('section_id', 0);
+      if (!$selectedSectionId && !empty($sections) && count($sections) > 0) {
+          $selectedSectionId = $sections[0]->section_id ?? 0;
+      }
+      $this->data['selectedSectionId'] = $selectedSectionId;
+      
+      $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$cid .',0,'.$selectedSectionId.')');
+      $groupedData = array();
+      if (isset($grade_student_data) && !empty($grade_student_data)) {
+          $dataCollection = collect($grade_student_data);
+          $groupedData = $dataCollection->groupBy('user_id');
+      }
+      
+      $this->data['gd_student_list'] = $groupedData;
+      $this->data['course_title'] = $course->title;
+      $this->data['custom_name'] = $marking_scheme->custom_name;
+      $this->data['sections'] = SectionModel::courseSection($cid, $teacherid);
+      
+    return view(view_teacher.'.custom_marks.submit_rubric_assessment', $this->data);
+}
 
     public function rubric_indicator_details(Request $request)
   {

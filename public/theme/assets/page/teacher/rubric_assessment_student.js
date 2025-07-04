@@ -184,45 +184,6 @@ $('.rubric-score-select').on('change', function () {
     });
 });
 
-// Submit validation for "final submit" button
-$('#rubric-final-submit-form .btn.btn-primary').on('click', function (e) {
-  e.preventDefault();
-
-  let isValid = true;
-  $('.rubric-score-select').each(function () {
-    if (!$(this).val()) {
-      isValid = false;
-      return false; // break loop
-    }
-  });
-
-  if (!isValid) {
-    Swal.fire({
-      title: 'Warning!',
-      text: 'You cannot submit without giving all the marks for the students.',
-      icon: 'warning',
-      confirmButtonText: 'OK',
-      customClass: {
-        confirmButton: 'btn btn-primary'
-      },
-      buttonsStyling: false
-    });
-    return;
-  }
-
-  // All selects are filled — stay on page and show a success message (you can change this later)
-  Swal.fire({
-    title: 'Success!',
-    text: 'All students are marked.',
-    icon: 'success',
-    confirmButtonText: 'OK',
-    customClass: {
-      confirmButton: 'btn btn-primary'
-    },
-    buttonsStyling: false
-  });
-});
-
 
 
 
