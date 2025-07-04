@@ -300,7 +300,7 @@ $(document).ready(function() {
                         // Exam timing status only
                         var $timing_status = {
                             'upcoming': { title: 'Upcoming', class: ' bg-label-info' },
-                            'running': { title: 'Running', class: ' bg-label-primary' },
+                            'running': { title: 'Running', class: ' bg-label-success' },
                             'ended': { title: 'Ended', class: ' bg-label-secondary' },
                         };
                         
