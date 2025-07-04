@@ -121,6 +121,12 @@ class StudentExaminationModel extends Model
 										// Condition 2: Exam time has expired AND student has ended exam (regardless of upload status)
 										$subQuery->where('elps.end_time', '<', $current_datetime)
 														->whereNotNull('asgn_exm.end_at');
+								})
+								->orWhere(function($subQuery) use ($current_datetime) {
+										// Condition 3: Exam time has expired AND student never started/ended the exam
+										$subQuery->where('elps.end_time', '<', $current_datetime)
+														->whereNull('asgn_exm.start_time')
+														->whereNull('asgn_exm.end_at');
 								});
 						});
 				}
