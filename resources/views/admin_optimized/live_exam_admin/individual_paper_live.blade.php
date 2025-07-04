@@ -94,13 +94,13 @@
     <select id="status" name="status" class="form-select select2 search-data" data-allow-clear="true" data-placeholder="Status">
       <option value="">Status</option>
       <option value="yts">Yet to start</option>
-      <option value="r">Running</option>
       <option value="au">Answersheet Upload</option>
       <option value="anu">Answersheet Not Upload</option>
       <option value="c">Completed</option>
       <option value="at">Attempted</option>
       <option value="nat">Not Attempted</option>
       <option value="e">Expired</option>
+      <option value="ns">Not Submitted</option>
       <option value="p">Inprogress</option>
     </select>
   </div>
