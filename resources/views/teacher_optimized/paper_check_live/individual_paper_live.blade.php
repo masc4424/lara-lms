@@ -43,7 +43,7 @@
 </div>
 
 <div class="row justify-content-center1">
-  <div class="col-md-2 mb-4">
+  {{-- <div class="col-md-2 mb-4">
     <select id="sort_by" name="sort_by" class="form-select select2 search-data" data-allow-clear="true" data-placeholder="Sort By">
       <option value="">Sort By</option>
       <option value="name_asc">Name -- A to Z</option>
@@ -53,7 +53,7 @@
       <option value="reupload_yes">Reupload Requests First</option>
       <option value="escalated_yes">Escalated Students First</option>
     </select>
-  </div>
+  </div> --}}
   {{-- <div class="col-md-2 mb-4">
     <select id="section" name="section" class="form-select select2 search-data" data-allow-clear="true" data-placeholder="Section (All)">
       <option value="">Section (All)</option>
@@ -77,18 +77,6 @@
     </select>
   </div>
 </div>
- ->selectRaw('case 
-            when DATE(es.exam_end_at) < "'.$currentDateTime->format('Y-m-d').'" and aes.end_at is null then "e"
-            when es.exam_start_at > "'.$currentDateTime->format('Y-m-d H:i:s').'" then "yts"
-            when es.exam_start_at is not null and aes.start_time is null and aes.end_at is null then "nat"
-            when es.exam_start_at is not null and aes.start_time is not null and aes.end_at is not null and aes.all_question_one_file_upload is not null and aes.is_answer_sheet_upload = \'y\' and es.exam_end_at > "'.$currentDateTime->format('Y-m-d H:i:s').'" then "au"
-            when es.exam_start_at is not null and aes.start_time is not null and aes.end_at is not null and aes.all_question_one_file_upload is null and aes.is_answer_sheet_upload != \'y\' and es.exam_end_at <= "'.$currentDateTime->format('Y-m-d H:i:s').'" then "anu"
-            when es.exam_end_at <= "'.$currentDateTime->format('Y-m-d H:i:s').'" and aes.end_at is not null and aes.all_question_one_file_upload is not null then "c"
-            when es.exam_start_at is not null and aes.start_time is not null and aes.end_at is null then "ns"
-            when es.exam_start_at is not null and aes.start_time is not null then "at"
-            else "p" end as is_active')
-        ->groupBy('esis.exam_slot_invigilator_student_id');
-         
 
 
 

@@ -70,7 +70,7 @@
 </div>
 
 <div class="row justify-content-center1">
-  <div class="col-md-2 mb-4">
+  {{-- <div class="col-md-2 mb-4">
     <select id="sort_by" name="sort_by" class="form-select select2 search-data" data-allow-clear="true" data-placeholder="Sort By">
       <option value="">Sort By</option>
       <option value="name_asc">Name -- A to Z</option>
@@ -80,7 +80,7 @@
       <option value="reupload_yes">Reupload Requests First</option>
       <option value="escalated_yes">Escalated Students First</option>
     </select>
-  </div>
+  </div> --}}
  {{-- <div class="col-md-2 mb-4">
     <select id="section" name="section" class="form-select select2 search-data" data-allow-clear="true" data-placeholder="Section (All)">
       <option value="">Section (All)</option>

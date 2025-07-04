@@ -66,19 +66,7 @@ class StudentSummaryInvigilatorController extends Controller
           )
          
 
-        //   ->selectraw('case 
-        //     when DATE(es.exam_end_at) < "'.$currentDateTime->format('Y-m-d').'" and aes.end_at is null then "e"
-        //     when es.exam_start_at > "'.$currentDateTime->format('Y-m-d H:i:s').'" then "yts"
-        //     when es.exam_start_at is not null and aes.start_time is null and es.exam_end_at > "'.$currentDateTime->format('Y-m-d H:i:s').'" then "r" 
-        //     when es.exam_start_at is not null and aes.start_time is not null and aes.end_at is not null and aes.all_question_one_file_upload is not null and es.exam_end_at > "'.$currentDateTime->format('Y-m-d H:i:s').'"then "au"
-        //     when es.exam_start_at is not null and aes.start_time is not null and aes.end_at is not null and aes.all_question_one_file_upload is null and es.exam_end_at <= "'.$currentDateTime->format('Y-m-d H:i:s').'"then "anu"
-        //     when es.exam_end_at <= "'.$currentDateTime->format('Y-m-d H:i:s').'" and aes.end_at is not null and aes.all_question_one_file_upload is not null then "c"
-        //     when es.exam_start_at is not null and aes.start_time is not null then "at"
-        //     when es.exam_end_at < "'.$currentDateTime->format('Y-m-d H:i:s').'" and aes.start_time is null then "nat"
-        //     when es.exam_start_at is not null and aes.start_time is not null and aes.end_at is null then "ns"
-        //     else "p" end as is_active')
-        //   ->groupBy('esis.exam_slot_invigilator_student_id')
-        //  ;
+      
         ->selectRaw('case 
             when DATE(es.exam_end_at) < "'.$currentDateTime->format('Y-m-d').'" and aes.end_at is null then "e"
             when es.exam_start_at > "'.$currentDateTime->format('Y-m-d H:i:s').'" then "yts"
