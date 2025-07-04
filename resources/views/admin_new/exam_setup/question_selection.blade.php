@@ -291,7 +291,7 @@
                                     </select>
                                   </div>
 
-                            {{--      <div class="col-md-3 question mt-3">
+                                 <div class="col-md-3 question mt-3">
                                     <select name="co_id" id="co_id" class="select2 form-select" data-allow-clear="true"  data-placeholder="All CO">
                                       <option value=""> All CO</option>
                                       @foreach($co_list as $key=>$value)
@@ -307,7 +307,8 @@
                                       <option value="{{$value->blooms_taxonomy_level_id}}">{{$value->btl_name}}</option>
                                       @endforeach
                                     </select>
-                                  </div> !--}}
+                                  </div> 
+                                  {{-- //as asked by Sabir da --}}
                                   
 
                                   <div class="col-md-3 library d-none">

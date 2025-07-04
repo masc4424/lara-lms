@@ -16,9 +16,10 @@ class ProgramStudentModel extends Model
     
     public static function studentUnRegistration($student_id)
 	{
+        // dd($student_id);
 
         $student_user_result = DB::table('adm_tran_program_student')->where('program_student_id', $student_id)->select('user_id', 'university_program_id')->first();
-        //dd($student_user_result);
+        // dd($student_user_result);
 
         $previous_term = DB::table('adm_tran_program_student as ps')
             ->join('adm_trn_term as t', 't.term_id', '=', 'ps.term_id')
@@ -29,7 +30,7 @@ class ProgramStudentModel extends Model
             ->skip(1) // Skip the first result
             ->take(1) // Take only one result
             ->first();
-        //dd($previous_term);
+        // dd($previous_term);
 
         if(!empty($previous_term))
         {
@@ -41,7 +42,16 @@ class ProgramStudentModel extends Model
                     JOIN courses as t3 on t3.mst_courses_id = t2.mst_courses_id and t1.term_id= t3.term_id
                     left JOIN adm_tran_course_student as t4 on t1.user_id = t4.user_id and t3.id = t4.course_id AND t1.term_id = t4.term_id
                 WHERE
-                    t1.`program_student_id` ='.$student_id.';';
+                    t1.`program_student_id` ='.$student_id.';
+                    DELETE
+                    t1.*
+
+                    FROM
+                    `adm_tran_program_student` AS t1
+
+                WHERE
+                    t1.`program_student_id` ='.$student_id.'
+                    ;';
 
             $is_delete = DB::select($sql);
 

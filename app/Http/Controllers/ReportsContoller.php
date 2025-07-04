@@ -2021,6 +2021,7 @@ ON
         $this->data['running_exam_list'] = DB::select("
             SELECT DISTINCT
                 e.name AS `Exam Name`,
+                e.exam_type as exam_type,
                 up.name AS program,
                 p.name AS semester,
                 u.full_name AS `Student Name`,
@@ -2063,6 +2064,8 @@ ON
             ORDER BY
                 u.full_name ASC
         ", [$examination_id]);
+
+        $this->data['exam_type'] = !empty($this->data['running_exam_list']) ? $this->data['running_exam_list'][0]->exam_type : '';
 
         return view(view_admin . '.reports.attendence_exam', $this->data);
     }
@@ -2604,6 +2607,7 @@ ON
 
   public function attendence_course_list(Request $request)
   {
+
     $this->data['title'] = "Student Attendance";
 
     $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
@@ -2717,8 +2721,7 @@ ON
         ,r.start_time 
         ,r.end_time
         ,r.routine_id 
-        FROM `adm_trn_student_attendence` as sa 
-        JOIN adm_tran_routine as r on r.routine_id = sa.routine_id 
+        FROM adm_tran_routine as r 
         JOIN courses as c on c.id = r.course_id -- and c.program_id = r.program_id 
 
 
@@ -2727,13 +2730,15 @@ ON
     trh.routine_header_id = r.routine_header_id
 LEFT JOIN `adm_tran_routine_header_section` AS trhs
 ON
-    trhs.routine_header_id = trh.routine_header_id    
+    trhs.routine_header_id = trh.routine_header_id  
+
+LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id      
 
 
 
         JOIN adm_mst_section as se on se.section_id = trhs.section_id 
         JOIN adm_mst_program as p on p.program_id = c.program_id 
-        WHERE sa.client_id = ".Auth::User()->client_id." ". $costom_condition." and c.id=".$course_id." GROUP BY c.id,c.program_id,se.section_id,r.routine_id;");
+        WHERE c.client_id = ".Auth::User()->client_id." ". $costom_condition." and c.id=".$course_id." GROUP BY c.id,c.program_id,se.section_id,r.routine_id;");
 
     
     $this->data['program_list'] = ProgramModel::getClientProgram();

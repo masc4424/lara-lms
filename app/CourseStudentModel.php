@@ -4,6 +4,7 @@ namespace App;
 
 use Auth;
 use DB;
+use App\Course;
 
 
 use Illuminate\Database\Eloquent\Model;
@@ -90,6 +91,32 @@ class CourseStudentModel extends Model
 
 			return true;  	
 
+    }
+
+    public static function upsertCourseSectionUser($lmsClientUserId,$lmsClientId,$courseId,$sectionId,$userId)
+    {
+      $course = Course::find($courseId);
+      $insertData = [];
+      $courseUserQur = CourseStudentModel::whereClientId($lmsClientId)->whereCourseId($courseId)->whereUserId($userId);
+      $courseSectionUserQur = CourseStudentModel::whereClientId($lmsClientId)->whereCourseId($courseId)->whereSectionId($sectionId)->whereUserId($userId);
+      if($courseUserQur->exists() || $courseSectionUserQur->exists())
+      {
+        return '3';     
+      }
+      else
+      {
+        $insertData = array(
+          'course_id'   => $courseId,
+          'section_id'  => $sectionId,
+          'term_id'     => $course->term_id,
+          'user_id'     => $userId,
+          'created_by'  => $lmsClientUserId,
+          'client_id'   => $lmsClientId
+        );
+        CourseStudentModel::insert($insertData);
+        return '1';
+      }
+      
     }
 
 
