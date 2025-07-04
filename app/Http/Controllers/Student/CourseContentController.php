@@ -167,6 +167,7 @@ class CourseContentController extends Controller
             {
 
               $exam_status = getexaminationStateForStudent($content->media_content);
+              // dd($exam_status);
 
           
 
@@ -370,7 +371,7 @@ class CourseContentController extends Controller
     if(($course_structure_content_session->code=='quiz' || $course_structure_content_session->code=='assignment') && !getexaminationStateForStudent($course_structure_content_session->media_content,Auth::User()->id, $course_structure_content_session_id)) {
       return redirect()->route('admin.index')->withErrors(trans('flash.NoPermission'));
     }
-    //dd($course_structure_content_session_id);
+    // dd($course_structure_content_session_id);
 
     $structure = CourseStructureModel::find($course_structure_content_session->course_structure_id);
 
@@ -517,10 +518,10 @@ class CourseContentController extends Controller
       $content_exam_details = ExamLessonPlanSchedule::where(['course_structure_content_session_id' => $course_structure_content_session_id, 'client_id' => Auth::user()->client_id])->first();
       $expirationDate = Carbon::parse($content_exam_details->end_time);
 
-      //dd($content_exam_details);
+      // dd($content_exam_details);
 
       $isExpired = Carbon::parse($content_exam_details->end_time)->lessThanOrEqualTo(Carbon::now());
-      //dd($isExpired);
+      // dd($isExpired);
       $this->data['isExpired'] = $isExpired;
 
       if (!$isExpired) {

@@ -30,8 +30,9 @@ $(function () {
           render: function (data, type, full, meta) {
             var $status_number = full['is_marked'];
             var $status = {
-              'y': { title: 'Marked', class: ' bg-label-success' },
-              'n': { title: 'Unmarked', class: ' bg-label-danger' },
+              'p': { title: 'Partially', class: ' bg-label-warning' },
+              'c': { title: 'Completed', class: ' bg-label-success' },
+              'n': { title: 'Unchecked', class: ' bg-label-danger' },
             };
             if (typeof $status[$status_number] === 'undefined') {
               return data;

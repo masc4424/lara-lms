@@ -1,11 +1,15 @@
 @extends(view_admin.'/layouts.master')
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);" class="text-black">{{__('adminstaticword.Examinations')}}</a>
+</li>
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);" class="text-black">Post-Examination</a>
+</li>
 
+@endsection
 
-@section('parent_title', __('adminstaticword.Examinations'))
-@section('parent_url', __('#'))
-
-
-@section('title', __('adminstaticword.Present'). ' '.__('adminstaticword.student') )
+@section('title', 'Result Entry')
 @section('body')
 
 @if(Session::has('success') || Session::has('error'))
@@ -54,6 +58,7 @@
 			<div class="row">
 				<div class="col-12">
 					<div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+						<h5 class="card-header">Result Entry</h5>
 						<div class="col-md-6">
 						
 						</div>
@@ -154,7 +159,7 @@
 									<td>
 										<div class="input-group">
 											<input type="text" class="form-control" placeholder="Enter Marks" aria-label="Enter Marks" aria-describedby="basic-addon{{$student->tab2_id}}" name="marks[{{$student->examination_schedule_details_id}}][{{$student->registration_no}}][t]" value="{{$student->theory_marks}}">
-											<span class="input-group-text" id="basic-addon{{$student->tab2_id}}">{{$student->theory_marks_max}}</span>
+											{{-- <span class="input-group-text" id="basic-addon{{$student->tab2_id}}">{{$student->theory_marks_max}}</span> --}}
 											<span class="input-group-text" id="basic-addont{{$student->tab2_id}}"><a href="{{route('examination.evaluation_marking', $student->assign_exam_student_id)}}"><i class="fa-solid fa-arrow-right"></i></a></span>
 										</div>
 									</td>

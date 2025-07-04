@@ -75,6 +75,11 @@ class ResultProcessController extends Controller
         //dd($result);
         $exam_schedules = $exam_schedules->where('term.is_active', 'y');
 
+        if($request->input('examination_schedule'))
+        {
+          $exam_schedules = $exam_schedules->where('adm_tran_examination_schedule.examination_schedule_id', $request->input('examination_schedule'));
+        }
+        
         if ($request->input('search.value')) {              
           $exam_schedules = $exam_schedules->get();
         }
@@ -93,7 +98,7 @@ class ResultProcessController extends Controller
       }
       else
       {
-        $this->data['schedule_list'] = ExamScheduleModel::all();
+        $this->data['schedule_list'] = ExamScheduleModel::where('client_id',Auth::User()->client_id)->get();
         $this->data['order'] =  0;
         return view(view_admin.'.result_process.index',$this->data);
       }

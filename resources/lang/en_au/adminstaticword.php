@@ -1405,6 +1405,7 @@ return [
     'SupportPhone' => 'Support Phone',
     'AWSBucket' => 'AWS Bucket',
     'SettingsSaved' => 'Settings Saved',
+    'footer_logo_inside_login' => 'Footer Logo Inside Login',
 
 
 

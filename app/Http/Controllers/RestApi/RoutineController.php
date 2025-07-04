@@ -416,9 +416,6 @@ class RoutineController extends BaseController
         $student_slug = strtolower(str_replace(' ', '_', $request->input('slug')));
         $headerID = $request->input('api_import_header_id');
         //dd(['headerID' => $headerID, 'updated_by'=>$lmsClientId, 'rand_no'=>$rand_number_is_unique]);
-
-				// ===================================================// 
-				$rand_number_is_unique = Str::uuid()->toString();
 				$update_id = APIImportDetails::updateTransactionIdWithOutAPI(['headerID' => $headerID, 'updated_by'=>$lmsClientUserId, 'rand_no'=>$rand_number_is_unique]);
         //dd($rand_number_is_unique);
 				$getSuccessDataSet = APIImportDetails::getSuccessDataSet(['rand_no' => $rand_number_is_unique]);	
@@ -548,12 +545,12 @@ class RoutineController extends BaseController
                 ");
               }
               RoutineModel::insertRoutineData($routineInsertId);
-              $update_id = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>Auth::User()->id,'is_active' => 'y']);
+              $update_id = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>Auth::User()->id,'is_active' => 'n']);
             }
           }
         }
         Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=> 'all '.ucfirst($slug).' List']));
-        return redirect()->route('development_mode.api_configuration');
+        return redirect()->route('development_mode.api_import');
         //=====================================================// 
       }
       catch(Exception $e) { 

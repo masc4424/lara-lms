@@ -146,9 +146,16 @@ class LiveExamController extends Controller
                 adm_tran_examination.exam_slot_id,
                 elps.start_time AS schedule,
                 CASE 
-                when t_s_status._status='n' THEN 'n'
-                when t_s_status._status='c' THEN 'c'
-                ELSE 'p' END AS is_active,
+                    when t_s_status._status='n' THEN 'n'
+                    when t_s_status._status='c' THEN 'c'
+                    ELSE 'p' 
+                END AS is_active,
+                CASE 
+                    WHEN NOW() < slot.exam_start_at THEN 'upcoming'
+                    WHEN NOW() >= slot.exam_start_at AND NOW() <= slot.exam_end_at THEN 'running'
+                    WHEN NOW() > slot.exam_end_at THEN 'ended'
+                    ELSE 'unknown'
+                END AS exam_timing_status,
                 elps.examination_lesson_plan_schedule_id,
                 elps.end_time AS schedule_end,
                 ec.total_marks AS marks,
