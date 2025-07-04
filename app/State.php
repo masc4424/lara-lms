@@ -17,4 +17,10 @@ class State extends Model
 
     	return $this->hasMany('App\City','state_id');
     }
+
+    public static function getStateIdByErpId($erp_id,$client_id)
+    {
+        $record = State::first(['id']);
+        return $record?->id;
+    }
 }

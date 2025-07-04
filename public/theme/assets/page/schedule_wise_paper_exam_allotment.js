@@ -19,9 +19,9 @@ $(function () {
         {data: 'name', name: 'name', width: '15%'},
         {data: 'set_name', name: 'set_name', width: '15%'},
       //  {data: 'duration', name: 'duration', width: '10%'},
-        {data: 'no_total_student', name: 'no_total_student', width: '20%'},
-        {data: 'no_of_allocate_student', name: 'no_of_allocate_student', width: '15%'},
-        {data: 'not_allocate_student_student', name: 'not_allocate_student_student', width: '15%'},
+        // {data: 'no_total_student', name: 'no_total_student', width: '20%'},
+        // {data: 'no_of_allocate_student', name: 'no_of_allocate_student', width: '15%'},
+        // {data: 'not_allocate_student_student', name: 'not_allocate_student_student', width: '15%'},
 
         {data: 'assign_teacher', name: 'assign_teacher', width: '15%'},
       //  {data: 'examination_step_complete', name: 'examination_step_complete', width: '10%'},
