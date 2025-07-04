@@ -6,7 +6,7 @@
 </li>
 @endsection
 
-@section('title', 'Live Exam')
+@section('title', 'Online Proctor')
 <style type="text/css">
   .right-button{
     padding: 8px 4px 10px 7px;
