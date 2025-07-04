@@ -44,6 +44,7 @@ class ExaminationMarkingController extends Controller
           'e.name as examination_name',
           'e.exam_type',
           'e.result_process_status',
+          'ec.exam_template_type',
           'ec.total_marks',
           'ec.question_type',
           'ec.answer_sheet',
@@ -153,6 +154,7 @@ class ExaminationMarkingController extends Controller
                 'e.exam_type',
                 'e.result_process_status',
                 'e.exam_configuration_id',
+                'ec.exam_template_type',
                 'qps.name AS question_paper_set',
                 'ec.total_marks',
                 DB::raw('SUM(IF(rd.result_details_id, 1, 0)) AS total_checked'),
@@ -461,6 +463,7 @@ class ExaminationMarkingController extends Controller
     }
     else
     {
+      //dd($this->data);
       return view('evaluation.marking',$this->data);
     }
   }
