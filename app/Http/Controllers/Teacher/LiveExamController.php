@@ -150,12 +150,6 @@ class LiveExamController extends Controller
                     when t_s_status._status='c' THEN 'c'
                     ELSE 'p' 
                 END AS is_active,
-                CASE 
-                    WHEN NOW() < slot.exam_start_at THEN 'upcoming'
-                    WHEN NOW() >= slot.exam_start_at AND NOW() <= slot.exam_end_at THEN 'running'
-                    WHEN NOW() > slot.exam_end_at THEN 'ended'
-                    ELSE 'unknown'
-                END AS exam_timing_status,
                 elps.examination_lesson_plan_schedule_id,
                 elps.end_time AS schedule_end,
                 ec.total_marks AS marks,
@@ -217,6 +211,25 @@ class LiveExamController extends Controller
             ", [Auth::user()->id, $slotId]);
 
             $examinations = collect($rawExaminations);
+
+            // Add exam timing status using Carbon
+            $currentTime = \Carbon\Carbon::now();
+            $examinations = $examinations->map(function ($exam) use ($currentTime) {
+                $startTime = \Carbon\Carbon::parse($exam->schedule);
+                $endTime = \Carbon\Carbon::parse($exam->schedule_end);
+                
+                if ($currentTime->lt($startTime)) {
+                    $exam->exam_timing_status = 'upcoming';
+                } elseif ($currentTime->between($startTime, $endTime)) {
+                    $exam->exam_timing_status = 'running';
+                } elseif ($currentTime->gt($endTime)) {
+                    $exam->exam_timing_status = 'ended';
+                } else {
+                    $exam->exam_timing_status = 'unknown';
+                }
+                
+                return $exam;
+            });
 
             if($request->exam_name) {
                 $search = strtolower($request->exam_name);
