@@ -20,9 +20,19 @@ $(function () {
             .data('expected-score', calculatedTotal)
             .attr('data-expected-score', calculatedTotal);
 
-        validateTotalMarks();
-        validateMarksInput();
+        const allEmpty = $('.marks-input').toArray().every(input => {
+            const val = $(input).val();
+            return val === '' || parseFloat(val) === 0;
+        });
+
+        if (allEmpty) {
+            $submitBtn.addClass('disabled');
+        } else {
+            validateTotalMarks();
+            validateMarksInput();
+        }
     }
+
 
     function validateTotalMarks() {
         const calculatedTotal = calculateTotalMarks();

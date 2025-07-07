@@ -58,11 +58,11 @@
             <input type="number"
                   class="form-control text-center marks-input w-px-75"
                   name="questions[{{$global_question_counter - 1}}][question_marks]"
-                  value="{{ intval($question['marks_obtain']) ?? 0 }}"
+                  value="{{ $question['marks_obtain'] !== null ? intval($question['marks_obtain']) : '' }}"
+                  placeholder="0"
                   min="0"
                   max="{{ $question['question_weightage'] }}"
                   step="1"
-                  pattern="^\d+(\.\d{1,2})?$"
                   data-section="{{ $section_name }}"
                   data-max-marks="{{ $question['question_weightage'] }}"
                   oninput="this.value = Math.floor(this.value)">
