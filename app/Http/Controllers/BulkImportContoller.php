@@ -2670,6 +2670,9 @@ class BulkImportContoller extends Controller
         $insertData['c11'] = $request->c11;
         $insertData['c12'] = $request->c12;
         $insertData['c13'] = $request->c13;
+        $insertData['c14'] = $request->c14;
+        $insertData['c15'] = $request->c15;
+        $insertData['c16'] = $request->c16;
       
 
       
@@ -2757,6 +2760,7 @@ class BulkImportContoller extends Controller
       $this->data['route_list'] = route('bulkimport.showimportdata', ['type' => 'student', 'id' => $this->data['row']->bulk_import_header_id]);      $this->data['is_student'] = false;
       //$this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
       $this->data['required_role'] = false;
+      $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
       return view(theme_admin.'.bulk_import.form_student',$this->data);
       //return view('admin.user.edit',$this->data);
     }

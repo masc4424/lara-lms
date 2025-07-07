@@ -74,7 +74,7 @@ class ExaminationEvaluationController extends Controller
           'adm_tran_exam_schedule_foil.foil_no',
           DB::raw('CONCAT(en.name," (",es.schedule_title,")") as name'),
           'es.start_date as schedule',
-          DB::raw('"n" as is_active'),
+          // DB::raw('"n" as is_active'),
           DB::raw('"" as marks'),
           DB::raw('"" as duration')
       )
@@ -126,16 +126,31 @@ class ExaminationEvaluationController extends Controller
 
       $results = $results->groupBy('adm_tran_exam_schedule_foil.exam_schedule_foil_id');
 
- 
+      if($request->sort_by){
+        if($request->sort_by == 'date_asc') {
+          $results = $results->orderBy('esd.created_at', 'asc');
+        } else if($request->sort_by == 'date_dsc') {
+          $results = $results->orderBy('esd.created_at', 'desc');
+        } else {
+          $results = $results->orderBy('esd.created_at', 'desc');
+        }
+      }
+      if($request->input('exam_name')) {
+        $results = $results->where('es.schedule_title', 'like', '%' . $request->input('exam_name') . '%');
+      }
+      if ($request->input('search.value')) {
+        $results = $results->get();
+      }
       
       return DataTables::of($results)
         ->addIndexColumn()
         ->addColumn('action', function($row){
-          if(permissionCheck(['evaluate', 'All Permission'])){
-          return ' <a href="'.route("examination.evaluation_details",$row->exam_schedule_foil_id).'">
-                    <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Evaluate</button>
-                  </a>'; 
+           if(permissionCheck(['evaluate', 'All Permission'])){
+              return ' <a href="'.route("examination.evaluation_details",$row->exam_schedule_foil_id).'">
+                        <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Evaluate</button>
+                      </a>'; 
           }
+        
         })
         ->rawColumns(['action'])
         ->make(true);
@@ -208,7 +223,7 @@ class ExaminationEvaluationController extends Controller
           'e.name as exam_paper',
           'qps.name as paper_set',
           'aes.all_question_one_file_upload',
-          DB::raw('"n" as is_marked')
+          'aets.paper_checking_status as is_marked'
       )
       ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'adm_tran_exam_schedule_foil.examination_schedule_details_id')
       ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
@@ -229,7 +244,7 @@ class ExaminationEvaluationController extends Controller
         ->on('aet.assign_exam_teacher_id','=', 'aets.assign_exam_teacher__id');
       })
 
-      ->join('courses as c', 'c.id', '=', 'esd.courses_id')
+      ->join('courses as c', 'c.mst_courses_id', '=', 'esd.mst_courses_id')
       ->join('adm_tran_venue as v', 'v.venue_id', '=', 'adm_tran_exam_schedule_foil.venue_id')
       ->join('adm_tran_examination as e', 'e.examination_id', '=', 'aes.examination_id')
       ->join('adm_mst_question_paper_set as qps', 'e.set_name_id', '=', 'qps.question_paper_set_id')

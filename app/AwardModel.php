@@ -21,7 +21,9 @@ class AwardModel extends Model
   public static function getAwardIdByErpId($erp_id,$client_id)
   {
     if(!empty($erp_id)) {
-      return AwardModel::where('client_id',$client_id)->where('erp_id',$erp_id)->first('award_id')->award_id;
+      if(AwardModel::where('client_id',$client_id)->where('erp_id',$erp_id)->exists()) {
+        return AwardModel::where('client_id',$client_id)->where('erp_id',$erp_id)->first('award_id')->award_id;
+      }
     }
     return NULL;
   }

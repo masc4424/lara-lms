@@ -60,8 +60,9 @@
 
 <div class="row">
   <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-2">
-      <h5 class="card-header">{{__('adminstaticword.Assign')}} {{__('adminstaticword.User')}}</h5>
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center  flex-md-row flex-column mb-2">
+      <a class="btn" href="{{route('exam_setup')}}"><i class="ti ti-arrow-left"></i></a>
+      <h5 class="card-header m-lg-2 mb-2">{{__('adminstaticword.Assign')}} {{__('adminstaticword.User')}}</h5>
     </div>
   </div>
 </div>
@@ -186,22 +187,25 @@
               <form id="exam_configuration_form" method="post" action="{{route('exam_setup.assignTeacherExam',$per_info->examination_id)}}">
                 {{csrf_field()}}
                 <div class="row mb-3">
-                  <div class="col-md-6">
-                    <select id="account" name="account" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.All') }} {{ __('adminstaticword.Account') }}" style="width:100%">
-                      <option value="">{{ __('adminstaticword.All') }} {{ __('adminstaticword.Account') }}</option>
+                  <div class="col-md-4">
+                    <select id="account" name="account" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}" style="width:100%">
+                      <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}</option>
                       @foreach($accounts as $account)
                       <option value="{{$account->academic_struct_id}}">{{$account->struct_name}}</option>
                       @endforeach
                     </select>
                   </div>
-                  <div class="col-md-6">
+                  {{--<div class="col-md-4">
                     <select id="role" name="role" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.All') }} {{ __('adminstaticword.Role') }}" style="width:100%">
                       <option value="">{{ __('adminstaticword.All') }} {{ __('adminstaticword.Role') }}</option>
                       @foreach($role_list as $role)
                       <option value="{{$role->id}}">{{$role->role_name}}</option>
                       @endforeach
                     </select>
-                  </div>
+                  </div>!--}}
+                  <div class="col-md-4 mt-0">
+                    <label  name="search" id="search" class="btn btn-primary waves-effect waves-light m-0">Search</label>
+                  </div> 
                 </div>
 
                 <div class="card-datatable table-responsive border">
@@ -227,11 +231,11 @@
                         @endforeach
                       @endif
                     </select>
-                  </div> --}}
+                  </div> !--}}
                 
 
 
-                  <div class="col-md-8 text-end">
+                  <div class="col-md-12 text-end mt-2">
                     <a href="{{route('exam_setup.assignTeacherExam',$per_info->examination_id)}}"  class="btn btn-outline-primary waves-effect">
                       Clear All
                     </a>

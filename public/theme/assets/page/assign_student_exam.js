@@ -363,7 +363,9 @@ $(document).on('click', '.student-form-open', function() {
   $(document).on('click', '#assign_student_search', function() {
 
     config1.data = {
-      //term_id : $('#term_id').val(),
+      term_id : $('#term_id_for_assigned').val(),
+      university_program_id : $('#university_program_id_for_assigned').val(),
+      program_id : $('#program_id_for_assigned').val(),
       course_id : $('#assign_student_course_id').val(),
       section_id : $('#assign_student_section_id').val(),
       section_id2 : $('#assign_student_section_id2').val(),

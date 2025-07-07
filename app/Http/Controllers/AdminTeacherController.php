@@ -402,9 +402,9 @@ class AdminTeacherController extends Controller
        return back();
      }
      } else {
-       $this->data['cities'] = City::all();
-       $this->data['states'] = State::all();
-       $this->data['countries'] = Country::all();
+       $this->data['cities'] = AllCity::getAll();
+       $this->data['states'] = AllState::getAll();
+       $this->data['countries'] = AllCountry::getAll();
        $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id,null,null,'y');
        $this->data['title'] = __('adminstaticword.Add').' '.__('adminstaticword.Teacher');
        $this->data['parent_title'] = __('adminstaticword.Teacher');

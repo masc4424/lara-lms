@@ -618,4 +618,25 @@ class User extends Authenticatable implements MustVerifyEmail
         ];
     }
 
+    public function getProfileImageUrlAttribute()
+    {
+        if ($this->user_img && \App\Helpers\ImageHelper::file_exists_check('profile_img/' . $this->user_img)) {
+            return AWS_PATH_SHOW . '/profile_img/' . $this->user_img;
+        }
+        return \Avatar::create($this->short_name)->toBase64();
+    }
+
+    public static function getStudentByIdentification($identification_number, $client_id)
+    {
+      $student = User::where('users.user_type', 's')
+          ->where('users.client_id', $client_id)
+          ->where('users.identification_number', $identification_number)
+          ->select('users.id')
+          ->first();
+
+      return $student ? $student->id : null;
+    }
+
+
+
 }

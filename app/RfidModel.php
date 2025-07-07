@@ -29,4 +29,12 @@ class RfidModel extends Model
   {
     RfidModel::insert($insert_data);
   }
+
+  public static function getRfidIdByErpId($erp_id,$client_id)
+  {
+    if(!empty($erp_id)) {
+      return RfidModel::where('client_id',$client_id)->where('erp_id',$erp_id)->first('rfid_id')->rfid_id;
+    }
+    return NULL;
+  }
 }

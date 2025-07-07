@@ -5,7 +5,8 @@
 @section('parent_url', __('#'))
 
 
-@section('title', 'Online ' . __('adminstaticword.Examination'))
+{{-- @section('title', 'Online ' . __('adminstaticword.Examination')) --}}
+@section('title', __('adminstaticword.Examination') . ' Center')
 @section('body')
 
 
@@ -450,6 +451,9 @@
 
 @endsection
 @section('scripts')
+<script>
+	var slotByDate = "{{ route('exam_setup.get_slots_by_date') }}";
+</script>
 <script src='{{asset(theme."assets/page/exam_center.js?v=".time())}}'></script>
 @endsection  
 

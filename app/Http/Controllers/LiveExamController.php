@@ -39,6 +39,11 @@ class LiveExamController extends Controller
         {
             return redirect()->back()->withErrors(trans('flash.NoPermission'));
         }
+
+        $currentDateTime = Carbon::now('Asia/Kolkata');
+        $currentDate = Carbon::today('Asia/Kolkata');
+
+        // dd($currentDateTime);
         
         $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
         $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
@@ -82,8 +87,11 @@ class LiveExamController extends Controller
             $costom_condition .= " AND c.examination_name_id ='".$request->input('exam_type_id')."' ";
         }
 
-        $costom_condition .= " AND CURDATE() BETWEEN DATE(elps.start_time) AND DATE(elps.end_time) ";
-        $costom_condition .= " AND now() < elps.end_time ";
+        // $costom_condition .= " AND CURDATE() BETWEEN DATE(elps.start_time) AND DATE(elps.end_time) ";
+        // $costom_condition .= " AND now() < elps.end_time ";
+
+        $costom_condition .= " AND '".$currentDate->format('Y-m-d')."' BETWEEN DATE(elps.start_time) AND DATE(elps.end_time) ";
+        $costom_condition .= " AND '".$currentDateTime->format('Y-m-d H:i:s')."' < elps.end_time ";
 
         $this->data['running_exam_list'] = DB::Select("
             SELECT t1.*
@@ -99,9 +107,9 @@ class LiveExamController extends Controller
                 elps.start_time,
                 elps.end_time as end_at,
                 case
-                    when NOW() BETWEEN elps.start_time AND elps.end_time then 'Running'
-                    when now() <= elps.start_time then 'Upcoming'
-                    when now() >= elps.end_time then 'Completed'
+                    when '".$currentDateTime->format('Y-m-d H:i:s')."' BETWEEN elps.start_time AND elps.end_time then 'Running'
+                    when '".$currentDateTime->format('Y-m-d H:i:s')."' <= elps.start_time then 'Upcoming'
+                    when '".$currentDateTime->format('Y-m-d H:i:s')."' >= elps.end_time then 'Completed'
                     else 'no'
                 end as status,
                 c.name,
@@ -142,6 +150,9 @@ class LiveExamController extends Controller
       {
         return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
+
+        $currentDateTime = Carbon::now('Asia/Kolkata');
+        $currentDate = Carbon::today('Asia/Kolkata');
       
         $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
         $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
@@ -196,7 +207,8 @@ class LiveExamController extends Controller
 
         }
         //$costom_condition .= " AND now() <= elps.start_time ";
-        $costom_condition .= " AND CURDATE() < DATE(elps.start_time)";
+        // $costom_condition .= " AND CURDATE() < DATE(elps.start_time)";
+        $costom_condition .= " AND '".$currentDate->format('Y-m-d')."' < DATE(elps.start_time)";
 
 
 
@@ -215,9 +227,9 @@ class LiveExamController extends Controller
             elps.start_time,
             elps.end_time as end_at,
             case
-                when NOW() BETWEEN elps.start_time AND elps.end_time then 'Running'
-                when now() <= elps.start_time then 'Upcoming'
-                when now() >= elps.end_time then 'Completed'
+                when '".$currentDateTime->format('Y-m-d H:i:s')."' BETWEEN elps.start_time AND elps.end_time then 'Running'
+                when '".$currentDateTime->format('Y-m-d H:i:s')."' <= elps.start_time then 'Upcoming'
+                when '".$currentDateTime->format('Y-m-d H:i:s')."' >= elps.end_time then 'Completed'
                 else 'no'
             end as status,
             c.name,
@@ -255,6 +267,9 @@ class LiveExamController extends Controller
       {
         return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
+
+        $currentDateTime = Carbon::now('Asia/Kolkata');
+        $currentDate = Carbon::today('Asia/Kolkata');
       
         $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
         $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
@@ -313,7 +328,8 @@ class LiveExamController extends Controller
             $costom_condition .= " AND c.examination_name_id ='".$request->input('exam_type_id')."' ";
 
         }
-        $costom_condition .= " AND now() >= elps.end_time ";
+        // $costom_condition .= " AND now() >= elps.end_time ";
+        $costom_condition .= " AND '".$currentDateTime->format('Y-m-d H:i:s')."' >= elps.end_time ";
 
 
 
@@ -332,9 +348,9 @@ class LiveExamController extends Controller
             elps.start_time,
             elps.end_time as end_at,
             case
-                when NOW() BETWEEN elps.start_time AND elps.end_time then 'Running'
-                when now() <= elps.start_time then 'Upcoming'
-                when now() >= elps.end_time then 'Completed'
+                when '".$currentDateTime->format('Y-m-d H:i:s')."' BETWEEN elps.start_time AND elps.end_time then 'Running'
+                when '".$currentDateTime->format('Y-m-d H:i:s')."' <= elps.start_time then 'Upcoming'
+                when '".$currentDateTime->format('Y-m-d H:i:s')."' >= elps.end_time then 'Completed'
                 else 'no'
             end as status,
             c.name,

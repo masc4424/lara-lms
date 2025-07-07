@@ -41,23 +41,10 @@
             <hr class="mt-2" />
           </div>
           <div class="row">
-            <div class="col-md-4">
-              <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">Routine Category </label>
-                <select id="category_id" name="category_id" class="form-select filter_multi select2" data-allow-clear="true" data-next-id="" data-next-url="" data-next-value="{{old('category_id')}}" data-placeholder="Select Routine Categories">
-                  <option value="" selected>{{ __('adminstaticword.Select') }} Category</option>
-                  @foreach($categories as $value)
-                  <option @if(old('category_id') == $value->erp_id || $row->c8 == $value->erp_id) {{ 'selected' }} @endif value="{{$value->erp_id}}">{{$value->name}}</option>
-                  @endforeach
-                </select>
-              </div>
-            </div>
-          </div>
-          <div class="row">
-            <div class="col-md-4">
+            <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Terms') }} <span class="text-danger">*</span></label>
-                <select id="term_id" name="term_id" class="form-select filter_multi select2" data-allow-clear="true" data-next-id="program_id" data-next-url="{{route('ajax.getErpProgramListByTerm')}}" data-next-value="{{$row->c9}}" data-success-next-id="course_id" data-success-next-url="{{route('ajax.getErpCourseListByTermProgram')}}" data-success-next-value="{{$row->c2}}" data-placeholder="Select {{ __('adminstaticword.Terms') }}">
+                <select id="term_id" name="termErpId" class="form-select filter_multi select2" data-allow-clear="true" data-next-id="program_id" data-next-url="{{route('ajax.getErpProgramListByTerm')}}" data-success-next-id="course_id" data-success-next-url="{{route('ajax.getErpCourseListByTermProgram')}}" data-success-next-value="{{$row->c2}}" data-placeholder="Select {{ __('adminstaticword.Terms') }}">
                   <option value="" selected>{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Terms') }}</option>
                   @foreach($term_list as $value)
                   <option @if(old('term_id') == $value->erp_id || $term_erp_id == $value->erp_id) {{ 'selected' }} @endif value="{{$value->erp_id}}">{{$value->term_name}}</option>
@@ -65,43 +52,38 @@
                 </select>
               </div>
             </div>
-            <div class="col-md-4">
-              <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Semester') }} </label>
-                <select id="program_id" name="program_id" class="form-select filter_multi select2" data-next-id="course_id" data-next-url="{{route('ajax.getErpCourseListByTermProgram')}}" data-next-value="{{$row->c2}}" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Semester') }}">
-                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Semester') }}</option>
-                  @if($row->semester_name)
-                  <option value="{{$row->c9}}">{{ $row->semester_name }}</option>
-                  @endif                  
-                </select>
-              </div>
-            </div>
-            <div class="col-md-4">
+            <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Course') }} <span class="text-danger">*</span></label>
-                <select id="course_id" name="course_id" class="form-select filter_multi select2"  data-next-id="section_id" data-next-url="{{route('ajax.getErpSectionListByCourse')}}" data-next-value="{{$sections}}" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Course') }}">
+                <select id="course_id" name="courseErpId" class="form-select filter_multi select2"  data-next-id="section_id" data-next-url="{{route('ajax.getErpSectionListByCourse')}}" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Course') }}">
                   <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Course') }}</option>
-                  @if($row->course_name)
-                  <option value="{{$row->c2}}">{{ $row->course_name }}</option>
+                  @if($row->course_name && $row->c2)
+                  <option value="{{$row->c2}}" selected>{{ $row->course_name }}</option>
                   @endif
                 </select>
               </div>
             </div>
           </div>
           <div class="row">
-            <div class="col-md-8">
+            <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Section') }} <span class="text-danger">*</span></label>
-                <select id="section_id" name="section_id[]" class="form-select filter_multi select2" data-next-id="instructor_id" data-next-url="{{route('ajax.getErpTeacherBySections')}}" data-next-value="{{$row->c3}}" data-allow-clear="false" data-placeholder="Select {{ __('adminstaticword.Section') }}" multiple>                
+                <select id="section_id" name="sectionErpId[]" class="form-select filter_multi select2" data-next-id="instructor_id" data-next-url="{{route('ajax.getErpTeacherBySections')}}" data-allow-clear="false" data-placeholder="Select {{ __('adminstaticword.Section') }}" multiple>                
                   <option value="">{{ __('adminstaticword.Section') }}</option>
+                  @foreach($selected_sections as $s)
+                  <option value="{{$s['erp_id']}}" selected>{{ $s['section_name'] }}</option>
+                  @endforeach
                 </select>
               </div>
             </div>
-            <div class="col-md-4">
+            <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Teacher') }} <span class="text-danger">*</span></label>
-                <select id="instructor_id" name="instructor_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Teacher') }}">
+                <select id="instructor_id" name="teacherEmail" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Teacher') }}">
                   <option value="">{{ __('adminstaticword.Teacher') }}</option>
+                  @foreach($users as $u)
+                  <option value="{{$u->email}}" @if($row->c3 == $u->email) selected @endif>{{ $u->email }}</option>
+                  @endforeach
                 </select>
               </div>
             </div>
@@ -165,7 +147,7 @@
               <label for="start_date" class="form-label">Start Date <span class="text-danger">*</span></label>
               <div class="form-group">
                 <div class="input-group datepicker-disable-past has-end-datepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
-                  <input type="text" id="start_date" name="start_date" class="form-control" placeholder="DD-MM-YYYY" value="{{$row->c4}}" autocomplete="off" data-input>
+                  <input type="text" id="start_date" name="startDate" class="form-control" placeholder="DD-MM-YYYY" value="{{$row->c4}}" autocomplete="off" data-input>
                   <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
                 </div>
               </div>
@@ -174,7 +156,7 @@
               <label for="end_date" class="form-label">End Date</label>
               <div class="form-group">
                 <div class="input-group datepicker-disable-past end-datepicker" id="datepickerEnd">
-                  <input type="text" id="end_date" name="end_date" class="form-control datepicker" placeholder="DD-MM-YYYY" value="{{$row->c5}}" autocomplete="off" data-input>
+                  <input type="text" id="end_date" name="endDate" class="form-control datepicker" placeholder="DD-MM-YYYY" value="{{$row->c5}}" autocomplete="off" data-input>
                   <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
                 </div>
               </div>
@@ -185,7 +167,7 @@
             <div class="col-md mb-md-0">
               <label for="begin_at" class="form-label">Start Time <span class="text-danger">*</span></label>
               <div class="form-group mb-2">
-                <input type="text" id="begin_at" name="begin_at" class="form-control timepicker" placeholder="HH:MM AM" value="{{$row->c6}}">
+                <input type="text" id="begin_at" name="startTime" class="form-control timepicker" placeholder="HH:MM AM" value="{{$row->c6}}">
               </div>
             </div>
             <div class="col-md mb-md-0">
@@ -208,10 +190,10 @@
           <div class="row">
             <div class="col-md-6 mb-md-0 mt-2 mb-3 offline-fields {{($row->c10 == 'on') ? 'd-none' : ''}}">
               <label class="form-label" for="location">{{ __('adminstaticword.Location') }}</label>
-              <select id="location" name="location" class="form-select select2"  data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Location') }}">
+              <select id="location" name="venueErpId" class="form-select select2"  data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Location') }}">
                 <option value="">{{ __('adminstaticword.Select') }}</option>
                 @foreach ($venues as $val)
-                <option value="{{ $val->venue_id }}" {{($val->erp_id == $row->c13) ? "selected" : "" }}>{{ $val->name }}</option>
+                <option value="{{ $val->erp_id }}" {{($val->erp_id == $row->c13) ? "selected" : "" }}>{{ $val->name }}</option>
                 @endforeach
               </select>
             </div>
@@ -232,5 +214,5 @@
 @endsection
 
 @section('scripts')
-<script src='{{asset(theme."assets/page/routine.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/routine_api.js?v=".time())}}'></script>
 @endsection

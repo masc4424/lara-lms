@@ -489,6 +489,11 @@
                       <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
+                      <div class="distance-input-container mb-3">
+                        <label class="form-label" for="modalDistance">Distance (meters)</label>
+                        <input type="number" id="modalDistance" class="form-control" placeholder="Enter distance in meters" min="0" step="1">
+                        <small class="text-muted">Enter the radius to display a circle around the selected location</small>
+                      </div>
                       <div id="coordinateMap" style="height: 400px; width: 100%;"></div>
                     </div>
                     <div class="modal-footer justify-content-center">
@@ -517,11 +522,13 @@
                   <div>
                     {{$cpy_txt}}
                   </div>
-                  {{-- <div class="d-none d-lg-inline-block app-brand-img footer">
-                    <a href="https://arivoo.in/" target="__blank">
-                      <img title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->footer_logo) }}" alt="{{ $project_title }}" />
-                    </a>
-                  </div> --}}
+                  @if(!empty($gsetting->is_footer_logo_inside) && $gsetting->is_footer_logo_inside == 'y')
+                    <div class="d-none d-lg-inline-block app-brand-img footer">
+                      <a href="https://arivoo.in/" target="__blank">
+                        <img title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->footer_logo_inside_login) }}" alt="{{ $project_title }}" />
+                      </a>
+                    </div>
+                  @endif
                 </div>
               </div>
             </footer>

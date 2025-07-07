@@ -82,11 +82,9 @@
     </div>
   </div>
   <div class="col-12">
-    @if(permissionCheck(['exam_setup.exam.create']))
       <button class="btn btn-primary waves-effect waves-light mt-3 float-end" >
         {{ __("adminstaticword.Submit") }}
       </button>
-      @endif
     <a href="{{ route('bulkimport.index') }}" class="btn btn-default waves-effect waves-light float-end mt-3 me-3">{{ __("adminstaticword.cancel") }}</a>
   </div>
 </form>

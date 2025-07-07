@@ -46,38 +46,81 @@ Route::any('/external-api-edit/{external_api_code}', 'ClientAppController@update
 Route::get('/load-param-row', 'ClientAppController@loadParamRow')->name('param.row');
 Route::any('/external-api-delete/{external_api_code}', 'ClientAppController@delete')->name('external_api.delete');
 
-Route::get('/api-configuration', 'ApiConfigurationController@api_configuration')->name('development_mode.api_configuration');
-Route::get('/api-configuration/configuration/{slug?}', 'ApiConfigurationController@configuration')->name('development_mode.configuration');
-Route::any('/api-configuration/configuration-save', 'ApiConfigurationController@configurationSave')->name('development_mode.configuration_save');
-Route::any('/api-configuration/view-log/{type}','ApiConfigurationController@viewLog')->name('development_mode.view_log');
-Route::any('/api-configuration/view-log/{type}/{id}','ApiConfigurationController@viewLogdata')->name('development_mode.viewLogdata');
-Route::any('/api-configuration/individual-data','ApiConfigurationController@individualData')->name('development_mode.individualData');
-Route::any('/api-configuration/edit-staff/{id}', 'ApiConfigurationController@editStaff')->name('development_mode.editStaff');
-Route::any('/api-configuration/edit-teacher/{id}', 'ApiConfigurationController@editTeacher')->name('development_mode.editTeacher');
-Route::any('/api-configuration/edit-student/{id}', 'ApiConfigurationController@editStudent')->name('development_mode.editStudent');
-Route::any('/api-configuration/edit-program/{id}', 'ApiConfigurationController@editProgram')->name('development_mode.editProgram');
-Route::any('/api-configuration/edit-holiday/{id}', 'ApiConfigurationController@edit_holiday')->name('development_mode.edit_holiday');
-Route::any('/api-configuration/edit-routine/{id}', 'ApiConfigurationController@edit_routine')->name('development_mode.editRoutine');
-Route::any('/api-configuration/edit-course-criteria/{id}', 'ApiConfigurationController@edit_course_criteria')->name('development_mode.edit_course_criteria');
-Route::any('/api-configuration/edit-schedule-student/{id}', 'ApiConfigurationController@edit_schedule_student')->name('development_mode.edit_schedule_student');
+/*Api Log and Configuration*/
+Route::get('/api-import', 'ApiImportController@index')->name('development_mode.api_import');
+Route::get('/api-import/view-log/{type}', 'ApiImportController@viewLog')->name('development_mode.view_log');
+Route::get('/api-import/view-logdata/{type}/{id}', 'ApiImportController@viewLogdata')->name('development_mode.viewLogdata');
+Route::get('/api-import/configuration/{slug?}', 'ApiImportController@configuration')->name('development_mode.configuration');
+Route::any('/api-import/configuration-save', 'ApiImportController@configurationSave')->name('development_mode.configuration_save');
+Route::any('/api-import/getBulkImportRow','ApiImportController@getBulkImportRow')->name('bulkimportapi.getBulkImportRow');
 
-Route::any('/api-configuration/edit-question/{id}/{qt_id?}', 'ApiConfigurationController@edit_question')->name('development_mode.edit_question');
-Route::any('/api-configuration/edit-exam-attendance_upload/{id}', 'ApiConfigurationController@edit_exam_attendance_upload')->name('development_mode.edit_exam_attendance_upload');
-Route::any('/api-configuration/edit-course-master/{id}', 'ApiConfigurationController@edit_course_master')->name('development_mode.edit_course_master');
+Route::any('/api-import/edit-student/{id}', 'ApiImportController@editStudent')->name('development_mode.editStudent');
+Route::any('/api-import/edit-routine/{id}', 'ApiImportController@editRoutine')->name('development_mode.editRoutine');
+Route::any('/api-import/edit-section/{id}', 'ApiImportController@editSection')->name('development_mode.editSection');
+Route::any('/api-import/edit-term-category/{id}', 'ApiImportController@editTermCategory')->name('development_mode.editTermCategory');
+Route::any('/api-import/edit-venue/{id}', 'ApiImportController@editVenue')->name('development_mode.editVenue');
+Route::any('/api-import/edit-teacher/{id}', 'ApiImportController@editTeacher')->name('development_mode.editTeacher');
+Route::any('/api-import/edit-staff/{id}', 'ApiImportController@editStaff')->name('development_mode.editStaff');
+Route::any('/api-import/edit-program/{id}', 'ApiImportController@editProgram')->name('development_mode.editProgram');
+Route::any('/api-import/edit-course-master/{id}', 'ApiImportController@editCourseMaster')->name('development_mode.editCourseMaster');
+Route::any('/api-import/edit-editUpcs/{id}', 'ApiImportController@editUpcs')->name('development_mode.editUpcs');
+Route::any('/api-import/edit-courseteacher/{id}', 'ApiImportController@editCourseSectionTeacherMapping')->name('development_mode.editCourseteacher');
+Route::any('/api-import/edit-gender/{id}', 'ApiImportController@editGender')->name('development_mode.editGender');
+Route::any('/api-import/edit-degree-type/{id}', 'ApiImportController@editDegreeType')->name('development_mode.editDegreeType');
+Route::any('/api-import/edit-course-type/{id}', 'ApiImportController@editCourseType')->name('development_mode.editCourseType');
+Route::any('/api-import/edit-course-section-teacher-mapping/{id}', 'ApiImportController@editCourseSectionTeacherMapping')->name('development_mode.editCourseSectionTeacherMapping');
+Route::any('/api-import/edit-course-section-student-mapping/{id}', 'ApiImportController@editCourseSectionStudentMapping')->name('development_mode.editCourseSectionStudentMapping');
+Route::any('/api-import/edit-level-of-study/{id}', 'ApiImportController@editLevelofStudy')->name('development_mode.editLevelofStudy');
+Route::any('/api-import/edit-camera/{id}', 'ApiImportController@editCamera')->name('development_mode.editCamera');
+Route::any('/api-import/edit-rfid/{id}', 'ApiImportController@editRfid')->name('development_mode.editRfid');
+Route::any('/api-import/edit-term-type/{id}', 'ApiImportController@editTermType')->name('development_mode.editTermType');
 
-Route::any('/api-configuration/edit-course-student/{id}', 'ApiConfigurationController@edit_course_student')->name('development_mode.edit_course_student');
-Route::any('/api-configuration/edit-student-register/{id}', 'ApiConfigurationController@edit_student_register')->name('development_mode.edit_student_register');
+Route::any('/api-import/APIImportIndividualData/student','RestApi\StudentController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.student');
+Route::any('/api-import/APIImportIndividualData/routine','RestApi\RoutineController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.routine');
+Route::any('/api-import/APIImportIndividualData/section','RestApi\SectionController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.section');
+Route::any('/api-import/APIImportIndividualData/term_category','RestApi\TermCategoryController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.term_category');
+Route::any('/api-import/APIImportIndividualData/venue','RestApi\VenueController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.venue');
+Route::any('/api-import/APIImportIndividualData/teacher','RestApi\UserController@APIImportIndividualDataTeacher')->name('bulkimportapi.APIImportIndividualData.teacher');
+Route::any('/api-import/APIImportIndividualData/staff','RestApi\UserController@APIImportIndividualDataStaff')->name('bulkimportapi.APIImportIndividualData.staff');
+Route::any('/api-import/APIImportIndividualData/program','RestApi\ProgramController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.program');
+Route::any('/api-import/APIImportIndividualData/course','RestApi\CourseController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.course_master');
+Route::any('/api-import/APIImportIndividualData/upcs','RestApi\ProgramCourseSemesterController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.upcs');
+Route::any('/api-import/APIImportIndividualData/gender','RestApi\GenderController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.gender');
+Route::any('/api-import/APIImportIndividualData/degree-type','RestApi\DegreeTypeController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.degree_type');
+Route::any('/api-import/APIImportIndividualData/course-type','RestApi\CourseTypeController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.course_type');
+Route::any('/api-import/APIImportIndividualData/course-section-teacher-mapping','RestApi\CourseTeacherController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.course_section_teacher_mapping');
+Route::any('/api-import/APIImportIndividualData/course-section-student-mapping','RestApi\CourseSectionStudentController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.course_section_student_mapping');
+Route::any('/api-import/APIImportIndividualData/level-of-study','RestApi\LevelOfStudyController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.level_of_study');
+Route::any('/api-import/APIImportIndividualData/camera','RestApi\CameraController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.camera');
+Route::any('/api-import/APIImportIndividualData/rfid','RestApi\RFIDController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.rfid');
+Route::any('/api-import/APIImportIndividualData/term-type','RestApi\TermTypeController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.term_type');
 
-Route::any('/api-configuration/edit-active-course/{id}', 'ApiConfigurationController@edit_active_course')->name('development_mode.edit_active_course');
-Route::any('/api-configuration/edit-student_profile_image/{id}', 'ApiConfigurationController@edit_student_profile_image')->name('development_mode.edit_student_profile_image');
-Route::any('/api-configuration/showimportlogdata/{type}/{id}','ApiConfigurationController@showimportlogdata')->name('development_mode.showimportlogdata');
+/*Api Log and Configuration*/
 
-Route::any('/api-configuration/getBulkImportRow','ApiConfigurationController@getBulkImportRow')->name('bulkimportapi.getBulkImportRow');
-
-Route::any('/api-configuration/APIImportIndividualData','RestApi\StudentController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData');
-
+// Route::get('/api-configuration', 'ApiConfigurationController@api_configuration')->name('development_mode.api_configuration');
+// Route::get('/api-configuration/configuration/{slug?}', 'ApiConfigurationController@configuration')->name('development_mode.configuration');
+// Route::any('/api-configuration/configuration-save', 'ApiConfigurationController@configurationSave')->name('development_mode.configuration_save');
+// Route::any('/api-configuration/view-log/{type}','ApiConfigurationController@viewLog')->name('development_mode.view_log');
+// Route::any('/api-configuration/view-log/{type}/{id}','ApiConfigurationController@viewLogdata')->name('development_mode.viewLogdata');
+// Route::any('/api-configuration/individual-data','ApiConfigurationController@individualData')->name('development_mode.individualData');
+// Route::any('/api-configuration/edit-staff/{id}', 'ApiConfigurationController@editStaff')->name('development_mode.editStaff');
+// Route::any('/api-configuration/edit-teacher/{id}', 'ApiConfigurationController@editTeacher')->name('development_mode.editTeacher');
+// Route::any('/api-configuration/edit-program/{id}', 'ApiConfigurationController@editProgram')->name('development_mode.editProgram');
+// Route::any('/api-configuration/edit-holiday/{id}', 'ApiConfigurationController@edit_holiday')->name('development_mode.edit_holiday');
+// //Route::any('/api-configuration/edit-routine/{id}', 'ApiConfigurationController@edit_routine')->name('development_mode.editRoutine');
+// Route::any('/api-configuration/edit-course-criteria/{id}', 'ApiConfigurationController@edit_course_criteria')->name('development_mode.edit_course_criteria');
+// Route::any('/api-configuration/edit-schedule-student/{id}', 'ApiConfigurationController@edit_schedule_student')->name('development_mode.edit_schedule_student');
+// Route::any('/api-configuration/edit-question/{id}/{qt_id?}', 'ApiConfigurationController@edit_question')->name('development_mode.edit_question');
+// Route::any('/api-configuration/edit-exam-attendance_upload/{id}', 'ApiConfigurationController@edit_exam_attendance_upload')->name('development_mode.edit_exam_attendance_upload');
+// Route::any('/api-configuration/edit-course-master/{id}', 'ApiConfigurationController@edit_course_master')->name('development_mode.edit_course_master');
+// Route::any('/api-configuration/edit-course-student/{id}', 'ApiConfigurationController@edit_course_student')->name('development_mode.edit_course_student');
+// Route::any('/api-configuration/edit-student-register/{id}', 'ApiConfigurationController@edit_student_register')->name('development_mode.edit_student_register');
+// Route::any('/api-configuration/edit-active-course/{id}', 'ApiConfigurationController@edit_active_course')->name('development_mode.edit_active_course');
+// Route::any('/api-configuration/edit-student_profile_image/{id}', 'ApiConfigurationController@edit_student_profile_image')->name('development_mode.edit_student_profile_image');
+// Route::any('/api-configuration/showimportlogdata/{type}/{id}','ApiConfigurationController@showimportlogdata')->name('development_mode.showimportlogdata');
+// Route::any('/api-configuration/APIImportIndividualData','RestApi\StudentController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData');
+// Route::any('/api-configuration/APIImportIndividualData/routine','RestApi\RoutineController@APIImportIndividualData')->name('bulkimportapi.routine.APIImportIndividualData');
 // Route::any('/bulkEdit_student_profile_data/{id}', 'BulkImportContoller@bulkEdit_student_profile_data')->name('bulkimport.bulkEdit_student_profile_data');
-
 
 
 Route::prefix('dashboard')->group(function (){
@@ -95,7 +138,7 @@ Route::any('/logout', 'ResetPasswordController@logout')->name('logout');
 Route::post('ums_api','MasterSetupController@ums_api')->name('ums_api');
 
   
-
+Route::middleware(['ip_block'])->group(function () {
 /* Question Bank */
 
 
@@ -142,7 +185,7 @@ Route::prefix('question')->group(function (){
 });
 
 
-Route::middleware(['ip_block'])->group(function () {
+
 
 
 
@@ -227,6 +270,11 @@ Route::middleware(['ip_block'])->group(function () {
                         Route::post('/change-status','ProgramController@change_status')->name('courseprogram.change_status');
                         Route::any('/assign-student/{id}','ProgramController@assignStudent')->name('courseprogram.assignStudent');
                         Route::any('/term-assign-student','ProgramController@assignStudentIntoTerm')->name('courseprogram.assignStudentIntoTerm');
+
+                        Route::any('/promote-student/{id}','ProgramController@promoteStudent')->name('courseprogram.promoteStudent');
+
+                        Route::any('/update_promote_student','ProgramController@updatePromoteStudent')->name('courseprogram.updatePromoteStudent');
+
                     });
                     
                     /*==== Venue ===*/
@@ -280,6 +328,9 @@ Route::middleware(['ip_block'])->group(function () {
 
                     Route::prefix('client_settings')->group(function (){
                         Route::any('/', 'ClientSettingsValueController@index')->name('client_settings.index');
+                    });
+                    Route::prefix('global-settings')->group(function (){
+                        Route::any('/', 'ClientGlobalSettingsController@create')->name('global-settings.create');
                     });
                 });
 
@@ -859,6 +910,8 @@ Route::middleware(['ip_block'])->group(function () {
                 
 
                     Route::any('/delete/{id}','ExamSetupController@delete')->name('exam_setup.delete');
+                    Route::any('/schedule_delete/{id}','ExamSetupController@schedule_delete')->name('exam_setup.schedule_delete');
+
                     
                     Route::any('/assign_student_exam/{id}','ExamSetupController@assignStudentExam')->name('exam_setup.assignStudentExam');
                     Route::any('/assign_not_listed_students/{examination_id}','ExamSetupController@assignNotListedStudent')->name('exam_setup.assign_not_list_students');
@@ -907,6 +960,9 @@ Route::middleware(['ip_block'])->group(function () {
                     Route::prefix('schedule-exam')->group(function (){
                         Route::any('/','ExamSetupController@schedule_exam')->name('exam_setup.schedule_exam');
                         Route::any('/update','ExamSetupController@schedule_exam_update')->name('exam_setup.schedule_exam.update');
+                        Route::any('/schedule_exam_slot','ExamSetupController@schedule_exam_slot')->name('exam_setup.schedule_exam_slot');
+                        Route::get('/get-slots-by-date', 'ExamSetupController@getSlotsByDate')->name('exam_setup.get_slots_by_date');
+                        Route::any('/slot_assign','ExamSetupController@schedule_exam_slot_create')->name('exam_setup.schedule_exam_slot.create');
                     });
 
                     Route::any('/result-process/{examination_id}/{elp_schedule_id?}','ExamSetupController@resultProcess')->name('exam_setup.resultProcess');
@@ -931,6 +987,22 @@ Route::middleware(['ip_block'])->group(function () {
                     Route::any('/getStudentExamAjaxForViewSolution/{id}','ExamSetupController@getStudentExamAjaxForViewSolution')->name('exam_setup.getStudentExamAjaxForViewSolution');
 
 
+                });
+
+                Route::prefix('slot')->group(function (){
+                    Route::get('/','SlotController@index')->name('slot');
+                    Route::any('/create','SlotController@create')->name('slot.create');
+                    Route::any('/update/{id}','SlotController@update')->name('slot.update');
+                    Route::post('/delete/{id}','SlotController@delete')->name('slot.delete');
+                    Route::any('/assign_invigilator_exam_slot/{id}','SlotController@assignTeacherExam')->name('slot.assignTeacherSlot');
+                    Route::get('/get-assignment-row', 'SlotController@getAssignmentRow')->name('slot.getAssignmentRow');
+                    Route::any('/getSssignInvigilatorExamSlotAjax/{id}','SlotController@getSssignTeacherExamAjax')->name('slot.getSssignTeacherExamAjax');
+                    Route::any('/newSssignInvigilatorExamSlotAjax/{id}','SlotController@newSssignTeacherExamAjax')->name('slot.newSssignTeacherExamAjax');
+                    Route::any('/assign_invigilator_exam_slot_delete_details/{id}','SlotController@assignTeacherExamDetails')->name('slot.assignInvigilatorExamSlotDetails');
+                    Route::any('/assign_invigilator_exam_slot_delete/{id}','SlotController@assignTeacherExamDelete')->name('slot.assignInvigilatorExamSlotDelete');
+                    Route::any('/assignInvigilatorExamSlotDetailsAjax/{id}','SlotController@assignTeacherExamDetailsAjax')->name('slot.assignInvigilatorExamSlotDetailsAjax');
+                    Route::any('/newassignInvigilatorExamSlotDetailsAjax/{id}','SlotController@newassignTeacherExamDetailsAjax')->name('slot.newassignInvigilatorExamSlotDetailsAjax');
+                    Route::post('/invigilator_student_refresh', 'SlotController@refreshSlot')->name('slot.refresh');                
                 });
 
             //Route::prefix('proctoring_exam')->group(function (){
@@ -1907,6 +1979,8 @@ Route::middleware(['ip_block'])->group(function () {
                     Route::any('/schedule/course', 'ExamScheduleController@storeScheduleCourse')->name('exam_schedule.store_schedule_course');
 
                 });
+
+                Route::any('/exam-schedule/run-sps', 'ScheduleExamSPController@runExamScheduleSPs')->name('exam-schedule.run-sps');
                 
                 /*************************** Exam Schedule ****************************/
 
@@ -2295,11 +2369,49 @@ Route::prefix('answer_sheet')->group(function () {
 
 });
 
+Route::prefix('answer_sheet')->group(function () {
+    Route::any('/login_answer-sheet/{exam_id}', 'AnswerSheetUploadAdminController@answersheet_login')->name('admin.answer_sheet.login');
+    Route::any('/answersheet_view_admin/{assign_exam_student_id}','AnswerSheetUploadAdminController@answersheet_view')->name('admin.answer_sheet.answersheet_view');
+    Route::any('/getResultViewRow_admin', 'AnswerSheetUploadAdminController@getResultViewRow')->name('admin.answer_sheet.answersheetGetResultViewRow');
+    Route::post('/admin_answer_sheet_timer_save/{assign_exam_student_id}', 'AnswerSheetUploadAdminController@answerSheetTimerSave')->name('admin.answer_sheet.answerSheetTimerSave');
+
+
+    Route::any('/answer_sheet_final_view/{assign_exam_student_id}','AnswerSheetUploadAdminController@answersheet_final_view')->name('admin.answer_sheet.answersheet_final_view');
+
+    Route::any('/answer_sheet_final_submit','AnswerSheetUploadAdminController@answersheet_final_submit')->name('admin.answer_sheet.answersheet_final_submit');
+
+    Route::any('/process-image-To-pdf_','AnswerSheetUploadAdminController@process_image_to_pdf')->name('admin.answer_sheet.process_image_to_pdf');
+    Route::any('/answer_sheet_paper_admin/{assign_exam_student_id}','AnswerSheetUploadAdminController@answersheet_paper')->name('admin.answer_sheet.answersheet_paper');
+
+
+});
+Route::any('/live-exam-view-admin','AdminLiveExamController@indexLiveExam')->name('examination.index.live.exam');
+Route::get('check-individual-paper-live/{exam_type}/{id}/{slot_invigilator_id}','StudentSummaryInvigilatorAdminController@checkIndividualPaper')->name('checkIndividualPaper.live');
+Route::any('update-escalation-status-live','StudentSummaryInvigilatorAdminController@updateEscalationStatus')->name('update_escalation_status.live');
+Route::get('check-bulk-papers-live/{exam_type}/{id}','StudentSummaryInvigilatorAdminController@checkBulkPapers')->name('checkBulkPapers.live');
+Route::get('check-edit-bulk-papers-live/{exam_type}/{id}','StudentSummaryInvigilatorAdminController@checkEditBulkPapers')->name('checkEditBulkPapers.live');
+Route::post('save-bulk-papers-live/{exam_type}/{id}','StudentSummaryInvigilatorAdminController@saveBulkPapers')->name('saveBulkPapers.live');
+Route::post('/photo-verification-status-live', 'StudentSummaryInvigilatorAdminController@change_photo_verification_status')->name('change_photo_verification_status.live');
+Route::post('/live-streaming-status-live', 'StudentSummaryInvigilatorAdminController@change_live_streaming_status')->name('change_live_streaming_status.live');
+Route::any('/reupload_answersheet_approve_live/{assign_exam_student_id}','StudentSummaryInvigilatorAdminController@change_status')->name('admin_answer_sheet.reupload_answersheet_approve.live');
+Route::get('/student_summary_live/{id}','AdminLiveExamController@studentSummary')->name('examination.student_summary.live');
+Route::get('/student_summary_from_mytask_live/{id}','AdminLiveExamController@studentSummary_from_mytask')->name('examination.student_summary_from_mytask.live');
+Route::get('/confirm-paper-checked-live/{id}','AdminLiveExamController@confirm_paper_checked')->name('examination.confirm_paper_checked.live');
+Route::post('/result-process-live/{id}/{elp_schedule_id?}','AdminLiveExamController@result_process')->name('examination.result_process.live');
+
+
+
+
 Route::prefix('live-exam')->group(function (){
     Route::any('/today', 'LiveExamController@today')->name('live_exam.today');
     Route::any('/upcoming', 'LiveExamController@upcoming')->name('live_exam.upcoming');
     Route::any('/expired', 'LiveExamController@expired')->name('live_exam.expired');
     Route::any('/attendence_exam/{examination_id}', 'LiveExamController@attendence_exam')->name('live_exam.attendence_exam');
     Route::any('/exam-details/{examination_id}', 'LiveExamController@exam_details')->name('live_exam.exam_details');
+    Route::any('/create-zoom-meeting-admin', 'AdminLiveExamController@createZoomMeeting')->name('admin.create.zoom.meeting');
+    Route::get('/check-zoom-meeting-admin', 'AdminLiveExamController@checkZoomMeeting')->name('admin.check.zoom.meeting');
+    Route::any('/exam/meeting-details/invigilator/admin', 'AdminLiveExamController@getExamMeetingDetailsByInvigilator')->name('admin.myexams.meet.invigilator.get');
+    Route::get('/zoom-meeting-admin', 'AdminLiveExamController@showMeeting')->name('admin.myclass.showMeeting');
+    Route::get('/clear-zoom-session-admin', 'AdminLiveExamController@clearZoomSession')->name('admin.myclass.zoom.session');
 });
 /*==== End Answer Sheet Upload ===*/

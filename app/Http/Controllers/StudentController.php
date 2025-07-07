@@ -1503,11 +1503,11 @@ class StudentController extends Controller
           $program_details = ProgramStudentModel::Join('users as u','u.id','adm_tran_program_student.user_id')
           ->leftJoin('adm_mst_university_program as program','program.university_program_id','=','adm_tran_program_student.university_program_id')
 
-          ->leftJoin('adm_mst_section as school','school.section_id','=','adm_tran_program_student.section_id')
+          ->leftJoin('adm_mst_section as school','school.section_id','=','adm_tran_program_student.section_id_3')
 
-          ->leftJoin('adm_mst_section as section','section.section_id','=','adm_tran_program_student.section_id_2')
+          ->leftJoin('adm_mst_section as section','section.section_id','=','adm_tran_program_student.section_id')
 
-          ->leftJoin('adm_mst_section as stream','stream.section_id','=','adm_tran_program_student.section_id_3')
+          ->leftJoin('adm_mst_section as stream','stream.section_id','=','adm_tran_program_student.section_id_2')
 
           ->select('adm_tran_program_student.program_student_id','adm_tran_program_student.roll_no','program.name as program_name','school.name as school_type','section.name as section_name','stream.name as stream_name')
           ->where('adm_tran_program_student.user_id', '=' , $id)

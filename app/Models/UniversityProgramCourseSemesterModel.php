@@ -16,5 +16,9 @@ class UniversityProgramCourseSemesterModel extends Model
 	protected $table = 'adm_mst_university_program_course_semester';
 	protected $primaryKey = 'university_program_course_semester_id';
 
+	protected $fillable = [
+		'university_program_course_semester_id', 'university_program_course_id', 'program_id', 'client_id', 'erp_id','created_by', 'updated_by'
+	];
+
 	
 }

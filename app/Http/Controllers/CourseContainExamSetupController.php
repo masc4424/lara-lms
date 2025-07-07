@@ -2982,10 +2982,10 @@ class CourseContainExamSetupController extends Controller
 	                            <div class="dropdown-menu dropdown-menu-end m-0">
 	                              <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->question_id.'" </a>
 	                              <div class="dropdown-divider"></div>
-	                              <form class="form-delete" id="form_delete_'.$row->question_id.'" data-title="'.$row->name.'" action="'.route("courseprogram.delete",$row->question_id).'" method="post">
-	                              '.csrf_field().'
-	                              <button type="submit" class="dropdown-item text-danger">Delete</button>
-	                              </form>
+
+	                              <a href="javascript:void(0);" class="dropdown-item form-open_question_show" data-action="'.route("ajax.viewQuestion",$row->question_id).'" data-title="'.__('adminstaticword.View').' '.__('adminstaticword.Question').'"><i class="text-primary ti ti-eye"></i> view Question</a>
+
+	                            
 	                            </div>
 	                          </div>';
 	                  
@@ -3119,7 +3119,7 @@ class CourseContainExamSetupController extends Controller
 
                   
                   ->addColumn('question', function($row){
-                        $btn = Utils::getReadModeStrOnly(strip_tags($row->question_db)).'</div>';
+                        $btn = Utils::getReadModeStrOnly(strip_tags($row->question_db));
                         
                         return $btn;
                     })
@@ -3127,9 +3127,10 @@ class CourseContainExamSetupController extends Controller
                       $btn = '<div class="d-inline-block">
                                 <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                                 <div class="dropdown-menu dropdown-menu-end m-0">
-                                  <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->question_id.'" </a>
+                                  
+                                  <a href="javascript:void(0);" class="dropdown-item form-open_question_show" data-action="'.route("ajax.viewQuestion",$row->question_id).'" data-title="'.__('adminstaticword.View').' '.__('adminstaticword.Question').'"><i class="text-primary ti ti-eye"></i> View Question</a>
                                   <div class="dropdown-divider"></div>
-                                  <form class="form-delete" id="form_delete_'.$row->examination_question_id.'" data-title="'.$row->question_db.'" action="'.route('course_contain_exam_setup.removeExamQuestion',$row->examination_question_id).'" method="post">
+                                  <form class="form-delete" id="form_delete_'.$row->examination_question_id.'"  action="'.route('course_contain_exam_setup.removeExamQuestion',$row->examination_question_id).'"  method="post">
                                   '.csrf_field().'
                                   <button type="submit" class="dropdown-item text-danger">Delete</button>
                                   </form>
