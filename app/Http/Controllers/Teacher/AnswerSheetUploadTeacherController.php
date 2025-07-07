@@ -215,12 +215,18 @@ class AnswerSheetUploadTeacherController extends Controller
               //return redirect()->route('login')->with('status', 'No PDF File Uploaded.');
               return redirect()->route('teacher.answer_sheet.answersheet_view',$assign_exam_student_id)->with('error', 'No PDF File Uploaded.');
             }
+            $lesson_plan_schedule = DB::table('adm_tran_examination_lesson_plan_schedule')
+                ->where('examination_id', $examination_id)
+                ->select('end_time')
+                ->first();
+            $end_date = $lesson_plan_schedule ? $lesson_plan_schedule->end_time : null;
             $pdf_file = $request->file('pdf_file');
             $path = ImageHelper::file_upload_with_prefix($pdf_file,'student_ans_files',uniqid());
              DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->update([
                                         'all_question_one_file_upload' => $path,
                                         'is_upload_one_pdf' => 'y',
                                         'is_answer_sheet_upload' => 'y',
+                                        'end_at' => $end_date,
                                         'updated_by' => Auth::user()->id
                                     ]);
 

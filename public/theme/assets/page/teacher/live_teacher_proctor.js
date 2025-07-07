@@ -180,6 +180,7 @@ $(document).ready(function() {
                             table.DataTable({
                                 processing: true,
                                 serverSide: true,
+                                searching: false,
                                 ajax: {
                                     url: ajaxUrl,
                                     data: function(d) {
