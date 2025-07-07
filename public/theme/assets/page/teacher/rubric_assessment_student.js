@@ -184,6 +184,24 @@ $('.rubric-score-select').on('change', function () {
     });
 });
 
+$('#cancel-rubric-btn').on('click', function(e) {
+      Swal.fire({
+          title: 'Are you sure?',
+          text: "This will remove all saved scores for students.",
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonColor: '#d33',
+          cancelButtonColor: '#3085d6',
+          confirmButtonText: 'Yes',
+          cancelButtonText: 'No'
+      }).then((result) => {
+          if (result.isConfirmed) {
+              $('#form_type').val('cancel');
+              $('#rubric-final-submit-form').submit();
+          }
+      });
+  });
+
 
 
 

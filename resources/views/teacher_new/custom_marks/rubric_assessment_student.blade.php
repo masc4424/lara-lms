@@ -161,10 +161,12 @@
 
 <form action="{{ route('teacher.custom-marks.submit_rubric_assessment', ['cid' => $cid, 'mshid' => $mshid, 'msid' => $msid]) }}" method="POST" id="rubric-final-submit-form">
   @csrf
+  <input type="hidden" name="form_type" id="form_type" value="submit">
+
   <div class="d-flex justify-content-end align-items-center mt-3">
       <div>
           <input type="hidden" name="section_id" value="{{ $selectedSectionId }}">
-          <button class="btn btn-label-danger" type="button">Cancel</button> 
+          <button class="btn btn-label-danger" type="button" id="cancel-rubric-btn">Cancel</button>
           <button class="btn btn-primary" type="submit">Submit</button>
       </div>
   </div>

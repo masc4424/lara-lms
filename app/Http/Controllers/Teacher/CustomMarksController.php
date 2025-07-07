@@ -515,7 +515,7 @@ public function submit_rubric_assessment(Request $request, $cid, $mshid, $msid)
 {
     if ($request->isMethod('post')) {
         try {
-            // Step 1: Get all rubrics for this marking scheme
+            $formType = $request->input('form_type', 'submit');
             $rubrics = DB::table('adm_tran_rubric')
                 ->where('tran_gc_marking_scheme_id', $msid)
                 ->where('is_active', 'y')
@@ -523,14 +523,12 @@ public function submit_rubric_assessment(Request $request, $cid, $mshid, $msid)
 
             $rubric_ids = $rubrics->pluck('rubric_id')->toArray();
 
-            // Step 2: Get selected section ID (same logic as in main method)
             $sections = SectionModel::courseSection($cid);
             $selectedSectionId = $request->input('section_id', 0);
             if (!$selectedSectionId && !empty($sections) && count($sections) > 0) {
                 $selectedSectionId = $sections[0]->section_id ?? 0;
             }
 
-            // Step 3: Get all students for this course/section
             $grade_student_data = DB::select('call active_course_indi_grade_book_info(?,0,?)', [$cid, $selectedSectionId]);
             
             if (empty($grade_student_data)) {
@@ -538,8 +536,20 @@ public function submit_rubric_assessment(Request $request, $cid, $mshid, $msid)
             }
 
             $student_ids = collect($grade_student_data)->pluck('user_id')->toArray();
+            if ($formType === 'cancel') {
+                DB::beginTransaction();
 
-            // Step 4: Check if all students have scores for all rubrics
+                DB::table('adm_tran_gc_indi_marking_scheme_custom_marks_indicator')
+                    ->whereIn('student_id', $student_ids)
+                    ->whereIn('rubric_id', $rubric_ids)
+                    ->where('is_active', 'y')
+                    ->delete();
+
+                DB::commit();
+                return redirect()->back()->with('success', 'All assessment scores have been cancelled.');
+            }
+
+
             $missing_assessments = [];
             
             foreach ($student_ids as $student_id) {
@@ -551,11 +561,9 @@ public function submit_rubric_assessment(Request $request, $cid, $mshid, $msid)
                         ->exists();
                     
                     if (!$assessment_exists) {
-                        // Get student name for better error message
                         $student_data = collect($grade_student_data)->where('user_id', $student_id)->first();
                         $student_name = $student_data ? explode(' | ', $student_data->igd_get_score)[0] : 'Student ID: '.$student_id;
                         
-                        // Get rubric name
                         $rubric_name = $rubrics->where('rubric_id', $rubric_id)->first()->name ?? 'Rubric ID: '.$rubric_id;
                         
                         $missing_assessments[] = $student_name . ' - ' . $rubric_name;
@@ -563,36 +571,30 @@ public function submit_rubric_assessment(Request $request, $cid, $mshid, $msid)
                 }
             }
 
-            // Step 5: If there are missing assessments, show error
             if (!empty($missing_assessments)) {
               return redirect()->back()->with('error', 'You cannot submit without giving all the marks for the students.');
             }
 
-            // NOW START TRANSACTION - Only when we're sure we need to make changes
             DB::beginTransaction();
 
-            // Step 6: All assessments are complete, call the stored procedure
             $marking_scheme = DB::table('adm_tran_gc_marking_scheme')
                 ->where('tran_gc_marking_scheme_id', $msid)
                 ->first();
 
-            $gc_header_id = $marking_scheme->gc_header_id ?? 0; // Adjust column name as per your table
+            $gc_header_id = $marking_scheme->gc_header_id ?? 0; 
 
-            // Call the stored procedure
             DB::select('CALL rubric_indicator_value_to_real_value(?, ?, ?)', [
-                $cid, // var_course_id
-                $gc_header_id, // var_gc_header_id  
-                $msid // var_marking_scheme_id
+                $cid,
+                $gc_header_id, 
+                $msid 
             ]);
 
             DB::commit();
 
-            // Step 7: Redirect to next blade with success message
             return redirect()->route('teacher.custom-marks.after_submit_fetch_data', ['cid' => $cid, 'mshid' => $mshid, 'msid' => $msid])
                 ->with('success', 'Assessment submitted successfully!');
 
         } catch (\Exception $e) {
-            // Check if transaction is active before rolling back
             if (DB::transactionLevel() > 0) {
                 DB::rollback();
             }
@@ -600,7 +602,6 @@ public function submit_rubric_assessment(Request $request, $cid, $mshid, $msid)
         }
     }
     
-    // If not POST request, redirect back
     return redirect()->back();
 }
 
