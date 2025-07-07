@@ -242,6 +242,10 @@ class ApiImportController extends Controller
               {
                 $btn.= '<a href="'.route('development_mode.editExamination', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
               }
+              elseif($row->slug == 'question_difficulty_api')
+              {
+                $btn.= '<a href="'.route('development_mode.editQuestionDifficulty', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              }
               elseif($row->slug == 'gender_api')
               {
                 $btn.= '<a href="'.route('development_mode.editGender', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
@@ -339,6 +343,10 @@ class ApiImportController extends Controller
       {
         return view(theme_admin.'.api_import.log_examination',$this->data);
       }
+      elseif($slug=='question_difficulty_api')
+      {
+        return view(theme_admin.'.api_import.log_question_difficulty',$this->data);
+      }
       elseif($slug=='gender_api')
       {
         return view(theme_admin.'.api_import.log_gender',$this->data);
@@ -429,6 +437,14 @@ class ApiImportController extends Controller
       $field_name = array(
         'c1' => 'ErpId',
         'c2' => 'Examination Title'
+      );
+    }
+
+    elseif(($slug == 'question_difficulty_api'))
+    {
+      $field_name = array(
+        'c1' => 'ErpId',
+        'c2' => 'Question Difficulty Title'
       );
     }
 
@@ -769,6 +785,13 @@ class ApiImportController extends Controller
       $field_name = array(
         'c1' => 'ErpId',
         'c2' => 'Examination Title'
+      );
+    }
+    elseif(($slug == 'question_difficulty_api'))
+    {
+      $field_name = array(
+        'c1' => 'ErpId',
+        'c2' => 'Question Difficulty Title'
       );
     }
     elseif(($slug == 'gender_api'))
@@ -1324,6 +1347,65 @@ class ApiImportController extends Controller
       $this->data['parent_title'] = __('adminstaticword.Examination') . ' ' . __('adminstaticword.type');
       $this->data['route_list'] = route('development_mode.api_import');
       return view(theme_admin.'.api_import.form_examination',$this->data);
+    }
+  }
+
+  public function editQuestionDifficulty(Request $request ,$id )
+  {
+    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
+    if($request->isMethod('post')) {
+      /*Validation*/
+      $data = [
+        'erpId'=>'required',
+        'questionDifficultyName' => 'required',
+      ];
+      $validator = Validator::make($request->all(),$data, []);
+      if($validator->fails()) {
+        return back()->withErrors($validator)->withInput();
+      }
+      //DB::beginTransaction();
+      try {
+        $value = $request->all();
+        $import_details = [
+          'api_import_header_id'=> $user->api_import_header_id,
+          'c1'                  => $value['erpId'],
+          'c2'                  => $value['questionDifficultyName'],
+          'updated_by'          => Auth::User()->id,
+        ];
+      
+        $import_details['updated_at'] = date('Y-m-d H:i:s');
+        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+
+        if($isUpdate)
+        {
+          DB::commit();
+          Session::flash('success',trans('flash.Updated',['module' => __('adminstaticword.QuestionDifficulty')]));
+          Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>__('adminstaticword.QuestionDifficulty')]));
+          $validation_exicution = DB::select('call ApiValidation('.$id.','.'0)');
+          return redirect()->route('development_mode.viewLogdata', ['question_difficulty_api', $user->api_import_header_id]);
+        }
+        else
+        {
+          Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+          DB::rollback();
+          return back()->withInput();
+        }
+
+      }
+      catch(Exception $e) {
+        DB::rollback(); 
+        return back();
+      }
+    } 
+    else 
+    {
+      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')->select('*')->where('atbid.api_import_details_id',$id)->first();
+      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header')->where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['semester_natures'] = SemesterNatureModel::where('client_id', Auth::user()->client_id)->whereNotNull('erp_id')->get();
+      $this->data['title'] = 'Update Question Difficulty';
+      $this->data['parent_title'] = __('adminstaticword.QuestionDifficulty');
+      $this->data['route_list'] = route('development_mode.api_import');
+      return view(theme_admin.'.api_import.form_question_difficulty',$this->data);
     }
   }
 
