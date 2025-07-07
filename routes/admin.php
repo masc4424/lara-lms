@@ -76,6 +76,7 @@ Route::any('/api-import/edit-rfid/{id}', 'ApiImportController@editRfid')->name('
 Route::any('/api-import/edit-term-type/{id}', 'ApiImportController@editTermType')->name('development_mode.editTermType');
 Route::any('/api-import/edit-routine-category/{id}', 'ApiImportController@editRoutineCategory')->name('development_mode.editRoutineCategory');
 Route::any('/api-import/edit-holiday-type/{id}', 'ApiImportController@editHolidayType')->name('development_mode.editHolidayType');
+Route::any('/api-import/edit-examination/{id}', 'ApiImportController@editExamination')->name('development_mode.editExamination');
 
 Route::any('/api-import/APIImportIndividualData/student','RestApi\StudentController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.student');
 Route::any('/api-import/APIImportIndividualData/routine','RestApi\RoutineController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.routine');
@@ -98,6 +99,7 @@ Route::any('/api-import/APIImportIndividualData/rfid','RestApi\RFIDController@AP
 Route::any('/api-import/APIImportIndividualData/term-type','RestApi\TermTypeController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.term_type');
 Route::any('/api-import/APIImportIndividualData/routine-category','RestApi\RoutineCategoryController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.routine_category');
 Route::any('/api-import/APIImportIndividualData/holiday-type','RestApi\HolidayTypeController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.holiday_type');
+Route::any('/api-import/APIImportIndividualData/examination','RestApi\ExamTypeController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.examination');
 
 /*Api Log and Configuration*/
 
