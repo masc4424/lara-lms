@@ -469,9 +469,12 @@ class OnlineExaminationController extends Controller
             }
             $duration = $duration+(int)$examination_question_group->duration_in_minutes;
         }
+        $exam_config_details =  DB::table('adm_mst_examination_configuration')
+                          ->where('examination_configuration_id', '=', $exam_info->exam_configuration_id)
+                          ->first(['total_marks', 'question_type', 'is_live_streaming_required', 'answer_sheet']);
         $exam_session['duration'] = (int)$duration.':00';
         Session::put('exam_session',$exam_session);
-        return view('front.AIS_exam_paper_sectional_with_timed',compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload','general_instruction', 'exam_id', 'assign_exam_data_id', 'examination_name', 'formate_duration','exam_screen_name')); 
+        return view('front.AIS_exam_paper_sectional_with_timed',compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload','general_instruction', 'exam_id', 'assign_exam_data_id', 'examination_name', 'formate_duration','exam_screen_name','exam_config_details')); 
       }
     } else {
       $exam_info = ExaminationModel::find($exam_session['examination_id']);
@@ -482,7 +485,8 @@ class OnlineExaminationController extends Controller
                                   ->first([
                                     'ec.total_marks',
                                     'ec.question_type',
-                                    'c.title'
+                                    'c.title',
+                                    'ec.is_live_streaming_required'
                                   ]);
       //dd($exam_config_details);
       if($exam_session['exam_type'] == 'a') {
