@@ -324,24 +324,35 @@ class CourseStructureController extends Controller
             if ($media_type->code == 'scorm') {
                 $subfolder_name = 'SCORM'.rand();
                 $filename = ImageHelper::extractCourseContent($file, $subfolder_name, $media_file);
+                
+                $scormImporter = new \App\Services\SCORM\CourseContentScormImporter();
+                $scormData = $scormImporter->import($subfolder_name, $course_structure_content_session->course_content_id);
+                $input_content['scorm_version'] = $scormData['scormVersion'];
+                $input_content['organization_id'] = $scormData['organizationId'];
+                $input_content['launch_url'] = $scormData['launchUrl'];
             } else {
                 $filename = ImageHelper::file_upload($file, 'course_content', $old_filename);
             }
 
-            $update_data = [
-                'media_path' => $filename,
-                'updated_by' => Auth::user()->id
-            ];
-            CourseContentModel::where('course_content_id', $course_structure_content_session->course_content_id)->update($update_data);
+            $input_content['media_path'] = $filename;
+
+            // $update_data = [
+            //     'media_path' => $filename,
+            //     'updated_by' => Auth::user()->id
+            // ];
+            // CourseContentModel::where('course_content_id', $course_structure_content_session->course_content_id)->update($update_data);
         }
 
+        $course_content->update($input_content);
         ActivityLog::create_activity_log('update', 'Course Content', $course_structure_content_session->course_content_id);
 
-        return response()->json([
+        if($course_content->course_content_id){
+          return response()->json([
             'status' => 'true',
             'success' => trans('flash.Updated', ['module' => $media_type->name]),
             'success_details' => trans('flash.UpdatedSuccessfully', ['title' => $request->media_title])
-        ]);
+          ]);
+        }
     } else {
         $input_content = [
             'media_type_id' => $request->media_type_id,
@@ -357,15 +368,27 @@ class CourseStructureController extends Controller
             if ($media_type->code == 'scorm') {
                 $subfolder_name = 'SCORM'.rand();
                 $filename = ImageHelper::extractCourseContent($file, $subfolder_name);
+
+                // Import SCORM data
+                $scormImporter = new \App\Services\SCORM\CourseContentScormImporter();
+                $scormData = $scormImporter->import($subfolder_name, $course_content_id);
+                // Update course content with SCORM data
+                $update_data = [
+                    'media_path' => $filename,
+                    'scorm_version' => $scormData['scormVersion'],
+                    'organization_id' => $scormData['organizationId'],
+                    'launch_url' => $scormData['launchUrl'],
+                    'updated_by' => Auth::user()->id
+                ];
             } else {
                 $filename = ImageHelper::file_upload($file, 'course_content');
-            }
-
-            $update_data = [
+                $update_data = [
                 'media_path' => $filename,
                 'updated_by' => Auth::user()->id
-            ];
-            CourseContentModel::where('course_content_id', $course_content_id)->update($update_data);
+              ];
+            }
+           
+            CourseContentModel::where('course_content_id', '=', $course_content_id)->update($update_data);
         }
 
         ActivityLog::create_activity_log('create', 'Course Content', $course_content_id);
