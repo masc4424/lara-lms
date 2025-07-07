@@ -278,6 +278,14 @@
         </tr>
 
         <tr>
+          <td><div class="ms-4">Holiday</div></td>
+          <td class="text-center">
+            <a href="{{route('development_mode.view_log','holiday_api')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
+            <a href="{{route('development_mode.configuration','holiday_api')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+          </td>
+          <td><b>Routine</b></td>
+        </tr>
+        <tr>
           <td><div class="ms-4">Routine</div></td>
           <td class="text-center">
             <a href="{{route('development_mode.view_log','routine_api')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
@@ -285,7 +293,6 @@
           </td>
           <td><b>Routine</b></td>
         </tr>
-
       </tbody>
     </table>
   </div>

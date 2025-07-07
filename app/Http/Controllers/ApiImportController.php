@@ -30,6 +30,7 @@ use App\DegreeTypeModel;
 use App\CourseTypeModel;
 use App\CourseTemplateHeaderModel;
 use App\SemesterNatureModel;
+use App\HoliDay;
 
 use App\Models\APIImportDetails;
 
@@ -286,6 +287,10 @@ class ApiImportController extends Controller
               {
                 $btn.= '<a href="'.route('development_mode.editHolidayType', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
               }
+              elseif($row->slug == 'holiday_api')
+              {
+                $btn.= '<a href="'.route('development_mode.editHoliday', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              }
               return $btn;
           })
           ->rawColumns(['errors','action'])
@@ -394,6 +399,10 @@ class ApiImportController extends Controller
       elseif($slug=='course_section_student_mapping_api')
       {
         return view(theme_admin.'.api_import.log_course_section_student_mapping',$this->data);
+      }
+      elseif($slug=='holiday_api')
+      {
+        return view(theme_admin.'.api_import.log_holiday',$this->data);
       }
       else
       {
@@ -667,6 +676,17 @@ class ApiImportController extends Controller
         'c2'  => 'Section',
         // 'c3'  => 'Group',
         'c4'  => 'Student Identification Number'
+      );
+    }
+
+    elseif(($slug == 'holiday_api'))
+    {
+      $field_name = array(
+        'c1' => 'Erp Id',
+        'c2' => 'Holiday Title',
+        'c3' => 'Start Date',
+        'c4' => 'End Date',
+        'c5' => 'Holiday Type'
       );
     }
 
@@ -997,6 +1017,16 @@ class ApiImportController extends Controller
         'c2'  => 'Section',
         // 'c3'  => 'Group',
         'c4'  => 'Student Identification Number'
+      );
+    }
+    elseif(($slug == 'holiday_api'))
+    {
+      $field_name = array(
+        'c1' => 'Erp Id',
+        'c2' => 'Holiday Title',
+        'c3' => 'Start Date',
+        'c4' => 'End Date',
+        'c5' => 'Holiday Type'
       );
     }
 
@@ -2783,6 +2813,72 @@ class ApiImportController extends Controller
       $this->data['parent_title'] = 'Course section student mapping';
       $this->data['route_list'] = route('development_mode.viewLogdata', ['type' => 'course_section_student_mapping_api', 'id' => $this->data['row']->api_import_header_id]);      
       return view(theme_admin.'.api_import.form_course_section_student_mapping',$this->data);
+    }
+  }
+
+  public function editHoliday(Request $request ,$id )
+  {
+    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
+    if($request->isMethod('post')) {
+      /*Validation*/
+      $data = [
+        'erpId'=>'required',
+        'holidayName' => 'required',
+        'startsOn' => 'required',
+        'endsOn' => 'required',
+        'holidayTypeErpId'=>'required'
+      ];
+      $validator = Validator::make($request->all(),$data, []);
+      if($validator->fails()) {
+        return back()->withErrors($validator)->withInput();
+      }
+      //DB::beginTransaction();
+      try {
+        $value = $request->all();
+        $import_details = [
+          'api_import_header_id'=> $user->api_import_header_id,
+          'c1'                  => $value['erpId'],
+          'c2'                  => $value['holidayName'],
+          'c3'                  => $value['startsOn'],
+          'c4'                  => $value['endsOn'],
+          'c5'                  => $value['holidayTypeErpId'],
+          'updated_by'          => Auth::User()->id,
+        ];
+      
+        $import_details['updated_at'] = date('Y-m-d H:i:s');
+        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+
+        if($isUpdate)
+        {
+          DB::commit();
+          Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Holiday')]));
+          Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>__('adminstaticword.Holiday')]));
+          $validation_exicution = DB::select('call ApiValidation('.$id.','.'0)');
+          return redirect()->route('development_mode.viewLogdata', ['holiday_api', $user->api_import_header_id]);
+        }
+        else
+        {
+          Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+          DB::rollback();
+          return back()->withInput();
+        }
+
+      }
+      catch(Exception $e) {
+      
+        DB::rollback(); 
+        return back();
+      }
+    } 
+    else 
+    {
+      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')->select('*')->where('atbid.api_import_details_id',$id)->first();
+      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header')->where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['holiday_type'] = HoliDay::where('client_id', Auth::user()->client_id)->whereNotNull('erp_id')->get();
+      $this->data['title'] = 'Update Holiday';
+      $this->data['parent_title'] = __('adminstaticword.Holiday');
+      $this->data['route_list'] = route('development_mode.api_import');
+      return view(theme_admin.'.api_import.form_holiday',$this->data);
     }
   }
 
