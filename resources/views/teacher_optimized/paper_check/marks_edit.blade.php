@@ -59,7 +59,7 @@
                   class="form-control text-center marks-input w-px-75"
                   name="questions[{{$global_question_counter - 1}}][question_marks]"
                   value="{{ $question['marks_obtain'] !== null ? intval($question['marks_obtain']) : '' }}"
-                  placeholder="0"
+                  placeholder=""
                   min="0"
                   max="{{ $question['question_weightage'] }}"
                   step="1"
