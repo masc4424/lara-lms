@@ -475,7 +475,7 @@ class OnlineExaminationController extends Controller
                           ->first(['total_marks', 'question_type', 'is_live_streaming_required', 'answer_sheet']);
         $exam_session['duration'] = (int)$duration.':00';
         Session::put('exam_session',$exam_session);
-        return view('front.AIS_exam_paper_sectional_with_timed',compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload','general_instruction', 'exam_id', 'assign_exam_data_id', 'examination_name', 'formate_duration','exam_screen_name','exam_config_details','exam_info')); 
+        return view('front.AIS_exam_paper_sectional_with_timed',compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload','general_instruction', 'exam_id', 'assign_exam_data_id', 'examination_name', 'formate_duration','exam_screen_name','exam_config_details','exam_info','examination_questions')); 
       }
     } else {
       $exam_info = ExaminationModel::find($exam_session['examination_id']);
