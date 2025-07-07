@@ -352,6 +352,7 @@ class StudentSummaryController extends Controller
         $students_given_exam = $students_given_exam_query->groupBy('assign_exam_student_id')->map(function ($items) {
           $first = $items->first();
           $data = [
+            'assign_exam_student_id' => $first->assign_exam_student_id,
             'student_id' => $first->identification_number,
             'student_name' => $first->fname.' '.substr($first->lname,0,1),
             'student_image' => $first->user_img,
@@ -580,9 +581,72 @@ class StudentSummaryController extends Controller
     }
   }
 
-  public function marksEdit(Request $request)
-	{
-    $formHtml = view(theme_teacher.'.paper_check.marks_edit')->render();
-    return \Response::json(['html'=>$formHtml, 'action'=>route('terms.create')]);
+  // public function marksEdit(Request $request)
+	// {
+  //   $formHtml = view(theme_teacher.'.paper_check.marks_edit')->render();
+  //   return \Response::json(['html'=>$formHtml, 'action'=>route('terms.create')]);
+  // }
+
+  public function marksEdit(Request $request, $student_id = null)
+  {
+      if ($request->ajax()) {
+          $student_data = null;
+          $questions = [];
+          $exam_details = null;
+          
+          if ($student_id) {
+              // Get student exam data
+              $student_data = DB::table('adm_tran_assign_exam_student as aes')
+                  ->join('users as u', 'u.id', '=', 'aes.student_id')
+                  ->join('adm_tran_examination as e', 'e.examination_id', '=', 'aes.examination_id')
+                  ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
+                  ->where('aes.assign_exam_student_id', $student_id)
+                  ->select(
+                      'aes.*',
+                      'u.fname', 'u.lname', 'u.identification_number',
+                      'e.name as exam_name', 
+                      'e.exam_configuration_id',  // Add this line
+                      'ec.total_marks'
+                  )
+                  ->first();
+              
+              if ($student_data) {
+                  // Get questions and marks for this student
+                  $questions = DB::table('adm_tran_student_examination as se')
+                      ->join('adm_tran_examination_question as eq', 'eq.question_id', '=', 'se.question_id')
+                      ->join('adm_tran_question as q', 'q.question_id', '=', 'se.question_id')
+                      ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_details_id', '=', 'se.examination_configuration_details_id')
+                      ->leftJoin('adm_tran_result_details as rd', function($join) use ($student_id) {
+                          $join->on('rd.question_id', '=', 'se.question_id')
+                              ->where('rd.assign_exam_student_id', $student_id);
+                      })
+                      ->where('se.assign_exam_student_id', $student_id)
+                      ->select(
+                          'se.question_id',
+                          'se.examination_configuration_details_id',
+                          'eq.weightage as question_weightage',
+                          'ecd.group_name',
+                          'q.question_type_id',
+                          'rd.weightage as marks_obtain',
+                          'rd.result_details_id'
+                      )
+                      ->orderBy('ecd.group_name')
+                      ->orderBy('se.question_id')
+                      ->get();
+                  
+                  // Group questions by section and convert to arrays
+                  $questions_by_section = $questions->groupBy('group_name')->map(function($group) {
+                      return $group->map(function($question) {
+                          return (array) $question;
+                      });
+                  });
+              }
+          }
+          
+          $formHtml = view(theme_teacher.'.paper_check.marks_edit', compact('student_data', 'questions_by_section'))->render();
+          return response()->json(['html' => $formHtml]);
+      }
+      
+      return response()->json(['error' => 'Invalid request']);
   }
 }

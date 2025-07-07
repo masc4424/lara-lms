@@ -54,9 +54,9 @@
   <button type="button" class="btn btn-primary waves-effect">Question Level</button>
 </div>
 
-<a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('teacher.marks_edit')}}" data-title="">
+{{-- <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('teacher.marks_edit')}}" data-title="">
   POP UP
-</a>
+</a> --}}
 
 <div class="card mt-3">
   <div class="card-datatable table-responsive text-nowrap">
@@ -96,7 +96,11 @@
                   <small class="text-muted">{{$value['student_id']}}</small>
                 </div>
               </div>
-              <div class=""><a href=""><i class="ti ti-edit me-sm-1"></i></a></div>
+                <a href="javascript:void(0);" class="form-open" 
+                   data-action="{{route('teacher.marks_edit', $value['assign_exam_student_id'])}}" 
+                   data-title="Edit Marks - {{$value['student_name']}}">
+                  <i class="ti ti-edit me-sm-1"></i>
+                </a>
             </div>
           </td>
           <td class="border-1 border-top-0">{{formatNumber($value['total_marks_obtain'])}}/{{formatNumber($value['total_question_weightage'])}}</td>
