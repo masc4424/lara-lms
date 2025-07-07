@@ -301,6 +301,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 	// Route::any('/marks-edit','StudentSummaryController@marksEdit')->name('teacher.marks_edit');
 	Route::get('/marks-edit/{student_id?}', 'StudentSummaryController@marksEdit')->name('teacher.marks_edit');
+	Route::any('/save-marks-edit','StudentSummaryController@save_marks_edit')->name('examination.save_marks_edit');
 
 
   /* Assignment */

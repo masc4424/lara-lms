@@ -587,6 +587,72 @@ class StudentSummaryController extends Controller
   //   return \Response::json(['html'=>$formHtml, 'action'=>route('terms.create')]);
   // }
 
+  // public function marksEdit(Request $request, $student_id = null)
+  // {
+  //     if ($request->ajax()) {
+  //         $student_data = null;
+  //         $questions = [];
+  //         $exam_details = null;
+          
+  //         if ($student_id) {
+  //             // Get student exam data with additional fields needed by save_evaluation
+  //             $student_data = DB::table('adm_tran_assign_exam_student as aes')
+  //                 ->join('users as u', 'u.id', '=', 'aes.student_id')
+  //                 ->join('adm_tran_examination as e', 'e.examination_id', '=', 'aes.examination_id')
+  //                 ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
+  //                 ->where('aes.assign_exam_student_id', $student_id)
+  //                 ->select(
+  //                     'aes.*',
+  //                     'u.fname', 'u.lname', 'u.identification_number',
+  //                     'e.name as exam_name', 
+  //                     'e.exam_configuration_id',
+  //                     'ec.total_marks',
+  //                 )
+  //                 ->first();
+              
+  //             if ($student_data) {
+  //                 // Get questions and marks for this student
+  //                 $questions = DB::table('adm_tran_student_examination as se')
+  //                     ->join('adm_tran_examination_question as eq', 'eq.question_id', '=', 'se.question_id')
+  //                     ->join('adm_tran_question as q', 'q.question_id', '=', 'se.question_id')
+  //                     ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_details_id', '=', 'se.examination_configuration_details_id')
+  //                     ->leftJoin('adm_tran_result_details as rd', function($join) use ($student_id) {
+  //                         $join->on('rd.question_id', '=', 'se.question_id')
+  //                             ->where('rd.assign_exam_student_id', $student_id);
+  //                     })
+  //                     ->where('se.assign_exam_student_id', $student_id)
+  //                     ->select(
+  //                         'se.question_id',
+  //                         'se.examination_configuration_details_id',
+  //                         'eq.weightage as question_weightage',
+  //                         'ecd.group_name',
+  //                         'q.question_type_id',
+  //                         'rd.weightage as marks_obtain',
+  //                         'rd.result_details_id'
+  //                     )
+  //                     ->orderBy('ecd.group_name')
+  //                     ->orderBy('se.question_id')
+  //                     ->get();
+                  
+  //                 // Group questions by section and convert to arrays
+  //                 $questions_by_section = $questions->groupBy('group_name')->map(function($group) {
+  //                     return $group->map(function($question) {
+  //                         return (array) $question;
+  //                     });
+  //                 });
+  //             }
+  //         }
+          
+  //         $formHtml = view(theme_teacher.'.paper_check.marks_edit', compact('student_data', 'questions_by_section'))->render();
+  //         return response()->json([
+  //             'html' => $formHtml,
+  //             'action' => route('examination.save_evaluation')
+  //         ]);
+  //     }
+      
+  //     return response()->json(['error' => 'Invalid request']);
+  // }
+
   public function marksEdit(Request $request, $student_id = null)
   {
       if ($request->ajax()) {
@@ -595,7 +661,7 @@ class StudentSummaryController extends Controller
           $exam_details = null;
           
           if ($student_id) {
-              // Get student exam data
+              // Get student exam data with additional fields needed by save_evaluation
               $student_data = DB::table('adm_tran_assign_exam_student as aes')
                   ->join('users as u', 'u.id', '=', 'aes.student_id')
                   ->join('adm_tran_examination as e', 'e.examination_id', '=', 'aes.examination_id')
@@ -605,12 +671,20 @@ class StudentSummaryController extends Controller
                       'aes.*',
                       'u.fname', 'u.lname', 'u.identification_number',
                       'e.name as exam_name', 
-                      'e.exam_configuration_id',  // Add this line
+                      'e.exam_configuration_id',
                       'ec.total_marks'
                   )
                   ->first();
               
               if ($student_data) {
+                  // Calculate total score for the student
+                  $total_score = DB::table('adm_tran_result_details')
+                      ->where('assign_exam_student_id', $student_id)
+                      ->sum('weightage');
+                  
+                  // Add score to student data
+                  $student_data->student_score = $total_score ?? 0;
+                  
                   // Get questions and marks for this student
                   $questions = DB::table('adm_tran_student_examination as se')
                       ->join('adm_tran_examination_question as eq', 'eq.question_id', '=', 'se.question_id')
@@ -626,6 +700,7 @@ class StudentSummaryController extends Controller
                           'se.examination_configuration_details_id',
                           'eq.weightage as question_weightage',
                           'ecd.group_name',
+                          'ecd.max_attempt_question',
                           'q.question_type_id',
                           'rd.weightage as marks_obtain',
                           'rd.result_details_id'
@@ -644,9 +719,131 @@ class StudentSummaryController extends Controller
           }
           
           $formHtml = view(theme_teacher.'.paper_check.marks_edit', compact('student_data', 'questions_by_section'))->render();
-          return response()->json(['html' => $formHtml]);
+          return response()->json([
+              'html' => $formHtml,
+              'action' => route('examination.save_marks_edit')
+          ]);
       }
       
       return response()->json(['error' => 'Invalid request']);
+  }
+
+  public function save_marks_edit(Request $request)
+  {
+      $teacherId = Auth::User()->id;
+      $assign_exam_student_id = $request->assign_exam_student_id;
+      $examination_id = $request->examination_id;
+      $exam_configuration_id = $request->exam_configuration_id;
+      $examination_schedule_details_id = $request->examination_schedule_details_id;
+      $registration_no = $request->registration_no;
+      $assign_exam_student = DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->first();
+      
+      try {
+          foreach($request->questions as $question)
+          {
+              if((int)$question['question_marks']<=0) {
+                  $answer_status = 'i';
+              } else if($question['question_marks']<$question['weightage']) {
+                  $answer_status = 'p';
+              } else {
+                  $answer_status = 'c';
+              }
+              
+              $insert_inputs = [
+                  'assign_exam_student_id' => $assign_exam_student_id,
+                  'examination_id' => $examination_id,
+                  'exam_configuration_id' => $exam_configuration_id,
+                  'examination_configuration_details_id' => $question['examination_configuration_details_id'],
+                  'student_id' => $assign_exam_student->student_id ? $assign_exam_student->student_id : 0,
+                  'question_id' => $question['question_id'],
+                  'question_type_id' => $question['question_type'],
+                  'answer_status' => $answer_status,
+                  'weightage' => $question['question_marks'],
+                  'created_by' => $teacherId
+              ];
+              
+              $update_inputs = [
+                  'weightage' => $question['question_marks'],
+                  'answer_status' => $answer_status,
+                  'updated_by' => $teacherId
+              ];
+              
+              $result_object = DB::table('adm_tran_result_details')->where('assign_exam_student_id',$assign_exam_student_id)->where('question_id',$question['question_id']);
+              
+              if($result_object->exists())
+              {
+                  $updateId = $result_object->first()->result_details_id;
+                  $result_object->update($update_inputs);
+                  ActivityLog::create_activity_log('update', 'Result Details', $updateId);
+              }
+              else
+              {
+                  $insertId = DB::table('adm_tran_result_details')->insertGetId($insert_inputs);
+                  ActivityLog::create_activity_log('create', 'Result Details', $insertId); 
+              }
+          }
+          
+          /*update status :  p = Partial Complete, c = Complete*/
+          AssignExamTeacherStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->where('examination_id',$examination_id)->update(['paper_checking_status'=>$request->action_type]);
+          
+          $total_marks = DB::table('adm_tran_result_details')
+                          ->select(DB::raw('SUM(weightage) AS total_marks'))
+                          ->where('assign_exam_student_id',$assign_exam_student_id)->first('total_marks')->total_marks;
+          
+          if($total_marks)
+          {
+              $result_final_object = DB::table('adm_tran_tab2')
+                                      ->where('examination_schedule_details_id',$examination_schedule_details_id)
+                                      ->where('registration_no',$registration_no);
+              
+              $insert_tab2_inputs = [
+                  'examination_schedule_details_id' => $examination_schedule_details_id,
+                  'registration_no' => $registration_no,
+                  'marks_type' => 't',
+                  'marks' => $total_marks,
+                  'client_id' => Auth::User()->client_id,
+                  'created_by' => $teacherId
+              ];
+              
+              $update_tab2_inputs = [
+                  'marks' => $total_marks,
+                  'updated_by' => $teacherId
+              ];
+              
+              if($result_final_object->exists())
+              {
+                  $result_final_object->update($update_tab2_inputs);
+                  ActivityLog::create_activity_log('update', 'Tab2 Details', '-100');
+              }
+              else if($examination_schedule_details_id > 0)
+              {
+                  $insertId = DB::table('adm_tran_tab2')->insertGetId($insert_tab2_inputs);
+                  ActivityLog::create_activity_log('create', 'Tab2 Details', $insertId); 
+              }
+          }        
+          
+          // Always return JSON response for modal
+          if($request->ajax()) 
+          {
+              $data['success'] = 1;
+              $data['message'] = 'Marks Updated Successfully';
+              $data['reload'] = true; // Flag to reload the page or refresh data
+              return Response::json($data);
+          }
+          else
+          {
+              Session::flash('success',trans('flash.Done',['module'=>'Marks Edit']));
+              Session::flash('success_details',trans('flash.CompletedSuccessfully',['title'=> 'Marks Edit']));
+              return redirect()->back();
+          }
+      }
+      catch(Exception $e)
+      {
+          if($request->ajax()) 
+          {
+              return Response::json(['success' => 0, 'message' => 'Error occurred while saving marks']);
+          }
+          return redirect()->back()->with('error', 'Error occurred while saving marks');
+      }
   }
 }

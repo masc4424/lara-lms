@@ -1,0 +1,249 @@
+'use strict';
+
+$(function () {
+    const $submitBtn = $('.modal-footer button[type="submit"]');
+
+    function calculateTotalMarks() {
+        let total = 0;
+        $('.marks-input').each(function () {
+            const value = parseFloat($(this).val()) || 0;
+            total += value;
+        });
+        return total;
+    }
+
+    function updateCalculatedMarks() {
+        const calculatedTotal = calculateTotalMarks();
+        $('#calculatedMarks').text(calculatedTotal);
+
+        $('#totalMarksInput')
+            .data('expected-score', calculatedTotal)
+            .attr('data-expected-score', calculatedTotal);
+
+        validateTotalMarks();
+        validateMarksInput();
+    }
+
+    function validateTotalMarks() {
+        const calculatedTotal = calculateTotalMarks();
+        const totalInput = parseFloat($('#totalMarksInput').val()) || 0;
+        const maxTotal = parseFloat($('#totalMarks').text()) || 0;
+        const expectedStudentScore = parseFloat($('#totalMarksInput').data('expected-score')) || 0;
+
+        $('#totalMarksInput').removeClass('is-invalid is-valid');
+
+        if (totalInput > maxTotal) {
+            $('#totalMarksInput').addClass('is-invalid');
+            $submitBtn.addClass('disabled');
+            return false;
+        }
+
+        if (calculatedTotal === totalInput && totalInput === expectedStudentScore) {
+            $('#totalMarksInput').addClass('is-valid');
+            return true;
+        } else {
+            $('#totalMarksInput').addClass('is-invalid');
+            $submitBtn.addClass('disabled');
+            return false;
+        }
+    }
+
+    function validateMarksInput() {
+        let isValid = true;
+        let errorMessages = [];
+
+        $('.validation-message').hide().text('');
+        $('.marks-input').removeClass('is-invalid');
+
+        $('[data-section]').each(function () {
+            const sectionDiv = $(this);
+            const sectionName = sectionDiv.data('section');
+            const maxAttempt = parseInt(sectionDiv.data('max-attempt'));
+
+            if (!maxAttempt) return;
+
+            const marksInputs = sectionDiv.find('.marks-input');
+            let filledCount = 0;
+            let invalidInputs = [];
+
+            marksInputs.each(function () {
+                const input = $(this);
+                const value = parseFloat(input.val()) || 0;
+                const maxMarks = parseFloat(input.data('max-marks')) || 0;
+
+                if (value > 0) {
+                    filledCount++;
+                    if (value > maxMarks) {
+                        invalidInputs.push(input);
+                        input.addClass('is-invalid');
+                    }
+                }
+            });
+
+            if (filledCount > maxAttempt) {
+                isValid = false;
+                const message = `Section "${sectionName}": Only ${maxAttempt} questions should have marks, but ${filledCount} questions have marks.`;
+                errorMessages.push(message);
+                sectionDiv.find('.validation-message').text(message).show();
+                marksInputs.each(function () {
+                    if (parseFloat($(this).val()) > 0) {
+                        $(this).addClass('is-invalid');
+                    }
+                });
+            }
+
+            if (invalidInputs.length > 0) {
+                isValid = false;
+                invalidInputs.forEach(input => {
+                    input.addClass('is-invalid');
+                });
+            }
+        });
+
+        if (!isValid) {
+            $submitBtn.addClass('disabled');
+        } else {
+            if (validateTotalMarks()) {
+                $submitBtn.removeClass('disabled');
+            }
+        }
+
+        return { isValid, errorMessages };
+    }
+
+    $(document).on('input', '.marks-input', function () {
+        const input = $(this);
+        const value = parseFloat(input.val()) || 0;
+        const maxMarks = parseFloat(input.data('max-marks')) || 0;
+
+        input.removeClass('is-invalid');
+
+        if (value > maxMarks) {
+            input.addClass('is-invalid');
+            input.attr('title', `Maximum marks allowed: ${maxMarks}`);
+        } else {
+            input.removeAttr('title');
+        }
+
+        updateCalculatedMarks();
+
+        clearTimeout(window.validationTimeout);
+        window.validationTimeout = setTimeout(function () {
+            validateMarksInput();
+        }, 500);
+    });
+
+    $(document).on('input change', '#totalMarksInput', function () {
+        const input = $(this);
+        const enteredValue = parseFloat(input.val()) || 0;
+        const expectedScore = parseFloat(input.data('expected-score')) || 0;
+
+        input.removeClass('is-invalid is-valid');
+
+        if (enteredValue > expectedScore) {
+            input.addClass('is-invalid');
+            input.attr('title', `You cannot enter more than ${expectedScore} marks.`);
+            $submitBtn.addClass('disabled');
+        } else {
+            input.removeClass('is-invalid');
+            input.addClass('is-valid');
+            input.removeAttr('title');
+        }
+
+        validateTotalMarks();
+        validateMarksInput();
+    });
+
+    $(document).on('submit', '#marksEditForm', function (e) {
+        const marksValidation = validateMarksInput();
+        const totalValidation = validateTotalMarks();
+        const calculatedTotal = calculateTotalMarks();
+        const totalInput = parseFloat($('#totalMarksInput').val()) || 0;
+        const expectedScore = parseFloat($('#totalMarksInput').data('expected-score')) || 0;
+
+        if (!marksValidation.isValid || !totalValidation || calculatedTotal !== totalInput || totalInput !== expectedScore) {
+            e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation();
+
+            $('#marksEditForm .alert-danger').remove();
+
+            let errorHtml = '<div class="alert alert-danger"><strong>Validation Errors:</strong><ul class="mb-0 mt-2">';
+
+            marksValidation.errorMessages.forEach(message => {
+                errorHtml += `<li>${message}</li>`;
+            });
+
+            if (calculatedTotal !== totalInput) {
+                errorHtml += `<li>Total marks (${totalInput}) must match calculated marks (${calculatedTotal})</li>`;
+            }
+            if (totalInput !== expectedScore) {
+                errorHtml += `<li>Total marks (${totalInput}) must match expected score (${expectedScore})</li>`;
+            }
+
+            errorHtml += '</ul></div>';
+            $('#marksEditForm').prepend(errorHtml);
+            $('#marksEditForm')[0].scrollIntoView({ behavior: 'smooth' });
+
+            $submitBtn.addClass('disabled');
+            return false;
+        }
+
+        $('#marksEditForm .alert-danger').remove();
+        $submitBtn.removeClass('disabled');
+        return true;
+    });
+
+    function highlightFilledQuestions(sectionName) {
+        const section = $(`[data-section="${sectionName}"]`);
+        const inputs = section.find('.marks-input');
+
+        inputs.each(function () {
+            const input = $(this);
+            const value = parseFloat(input.val()) || 0;
+            const questionDiv = input.closest('.col');
+
+            if (value > 0) {
+                questionDiv.addClass('border-primary bg-light');
+            } else {
+                questionDiv.removeClass('border-primary bg-light');
+            }
+        });
+    }
+
+    $(document).on('input', '.marks-input', function () {
+        const sectionName = $(this).data('section');
+        highlightFilledQuestions(sectionName);
+    });
+
+    $('.marks-input').each(function () {
+        const sectionName = $(this).data('section');
+        highlightFilledQuestions(sectionName);
+    });
+
+    updateCalculatedMarks();
+
+    $(document).on('keypress', '.marks-input, #totalMarksInput', function (e) {
+        const charCode = e.which || e.keyCode;
+        if (charCode > 31 && (charCode < 48 || charCode > 57) && charCode !== 46) {
+            e.preventDefault();
+            return false;
+        }
+        if (charCode === 46 && $(this).val().indexOf('.') !== -1) {
+            e.preventDefault();
+            return false;
+        }
+    });
+
+    $(document).on('blur', '.marks-input, #totalMarksInput', function () {
+        const value = parseFloat($(this).val());
+        if (value < 0) {
+            $(this).val(0);
+            if ($(this).hasClass('marks-input')) {
+                updateCalculatedMarks();
+            } else if ($(this).attr('id') === 'totalMarksInput') {
+                validateTotalMarks();
+            }
+        }
+    });
+});

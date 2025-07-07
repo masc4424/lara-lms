@@ -124,4 +124,5 @@ var page = "{{__('adminstaticword.Examination')}}",
     ajaxUpdateStatusUrl = "";
 </script>
 <script src='{{asset(theme."assets/page/teacher/check_bulk_papers.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/teacher/check_bulk_papers_ind_edit.js?v=".time())}}'></script>
 @endsection
