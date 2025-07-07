@@ -295,7 +295,10 @@ class ClientController extends Controller
           if ($request->file('fav_icon')) {
               $rules = array_merge($rules, ['fav_icon' => $imageRules['image']]);
           }
- 
+          if ($request->file('mobile_logo')) {
+              $rules = array_merge($rules, ['mobile_logo' => $imageRules['image']]);
+          }
+
           $validator = Validator::make($request->all(), $rules);
  
           if ($validator->fails()) {
@@ -395,11 +398,16 @@ class ClientController extends Controller
             ? ImageHelper::file_upload_with_prefix($request->file('fav_icon'), 'client_logo', 'l4')
             : ImageHelper::copyDefaultFile($defaultFile, 'client_logo','l4');
 
+          $filename5 = $request->file('mobile_logo')
+              ? ImageHelper::file_upload_with_prefix($request->file('mobile_logo'), 'client_logo', 'l5')
+              : ImageHelper::copyDefaultFile($defaultFile, 'client_logo','l5');
+
             $saveInput =[
           'logomark' => $filename1,
           'logo_2' => $filename2,
           'full_logo'=>$filename3,
           'fav_icon'=>$filename4,
+          'mobile_logo' => $filename5,
         ];
 
         $insertclientlogo = ClientModel::where('client_id',$insertId)->update($saveInput);
@@ -438,6 +446,18 @@ class ClientController extends Controller
         return redirect(Route('client.index'));
       }
     }
+    $client_dimensions = [];
+    if (isset($this->data['client_per_info'])) {
+        $client_dimensions = [
+            'mobile_logo' => $this->data['client_per_info']->mobile_logo_dimension ?? '',
+            'logomark' => $this->data['client_per_info']->logomark ?? '',
+            'logo_2' => $this->data['client_per_info']->logo_2 ?? '',
+            'full_logo' => $this->data['client_per_info']->full_logo ?? '',
+            'fav_icon' => $this->data['client_per_info']->fav_icon ?? '',
+        ];
+    }
+
+$this->data['client_dimensions'] = $client_dimensions;
  
       return view('admin_new.client.add');
   } 
@@ -483,6 +503,11 @@ class ClientController extends Controller
               $rules = array_merge($rules, ['fav_icon' => $imageRules['image']]);
           }
 
+          if ($request->file('mobile_logo')) {
+              $rules = array_merge($rules, ['mobile_logo' => $imageRules['image']]);
+          }
+
+
           $validator = Validator::make($request->all(), $rules);
 
           if ($validator->fails()) {
@@ -502,7 +527,7 @@ class ClientController extends Controller
 
         $getCode = $this->getCode(Auth::User()->client_id);
 
-        $filename1 = $filename2 = $filename3 = $filename4 = '';
+        $filename1 = $filename2 = $filename3 = $filename4 = $filename5 = '';
         if($request->file('logomark')){
             $file = $request->file('logomark');
             $filename1 = ImageHelper::file_upload_with_prefix($file,'client_logo','l1',$clientdata->logomark);
@@ -548,6 +573,11 @@ class ClientController extends Controller
           $file = $request->file('fav_icon');
           $filename4 = ImageHelper::file_upload_with_prefix($file,'client_logo','l4',$clientdata->fav_icon);
 
+        }
+
+        if($request->file('mobile_logo')){
+            $file = $request->file('mobile_logo');
+            $filename5 = ImageHelper::file_upload_with_prefix($file, 'client_logo', 'l5', $clientdata->mobile_logo);
         }
 
 
@@ -598,6 +628,10 @@ class ClientController extends Controller
 
         if($filename4!=''){
           $saveData['fav_icon']=$filename4;
+        }
+
+        if($filename5!=''){
+          $saveData['mobile_logo']=$filename5;
         }
         
 
@@ -654,7 +688,17 @@ class ClientController extends Controller
         return redirect(Route('client.index'));
       }
     }
+    $client_dimensions = [
+        'mobile_logo' => $clientdata->mobile_logo_dimension ?? '',
+        'logomark' => $clientdata->logomark_dimension ?? '',
+        'logo_2' => $clientdata->logo_2_dimension ?? '',
+        'full_logo' => $clientdata->full_logo_dimension ?? '',
+        'fav_icon' => $clientdata->fav_icon_dimension ?? '',
+    ];
 
+    $this->data['client_dimensions'] = $client_dimensions;
+    
+    
       return view('admin_new.client.edit', $this->data);
   }
 
