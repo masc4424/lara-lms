@@ -659,7 +659,8 @@ class CourseContentController extends Controller
         $this->data['item_id'] = $itemId;
         //$this->data['launch_url'] = $scormItem ? ($scormItem->launch_url ? $scormItem->launch_url : 'index_lms.html') : 'index_lms.html';
         $folder = $course_structure_content_session->media_path;  
-        $launch_url = $scormItem && $scormItem->launch_url ? $scormItem->launch_url : 'index_lms.html';
+        $launch_url = $scormItem ? ($scormItem->launch_url ? $scormItem->launch_url : 'index_lms.html') : 'index_lms.html';
+        //$scormItem && $scormItem->launch_url ? $scormItem->launch_url : 'index_lms.html';
 
         $filepath = 'scorm_packages/' . $folder . '/' . $launch_url;
         //dd($filepath);
