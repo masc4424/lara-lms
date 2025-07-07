@@ -6,7 +6,7 @@
 </li>
 @endsection
 
-@section('title', 'Live Exam')
+@section('title', 'Online Proctor')
 <style type="text/css">
   .right-button{
     padding: 8px 4px 10px 7px;
@@ -63,7 +63,7 @@
 @endif
 
 
-<div class="row g-2 mb-4">
+{{-- <div class="row g-2 mb-4">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">Live Exam</h5>
@@ -128,7 +128,7 @@
       </div>
     </div>
   </div>
-</div>
+</div> --}}
 
 <!-- Tabs for filtering -->
 <div class="row mb-4">
