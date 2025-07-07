@@ -49,49 +49,31 @@
   </div>
 </div>
 
-<div class="row justify-content-center1">
-  <div class="col-md-2 mb-4">
-    <select id="sort_by" name="sort_by" class="form-select select2 search-data" data-allow-clear="true" data-placeholder="Sort By" disabled="disabled">
-      <option value="">Sort By</option>
-      <option value="name_asc">Name -- A to Z</option>
-      <option value="name_desc">Name -- Z to A</option>
-      <option value="score_asc">Score -- Low to High</option>
-      <option value="score_desc">Score -- High to Low</option>
-    </select>
-  </div>
-  <div class="col-md-2 mb-4">
-    <select id="section" name="section" class="form-select select2 search-data" data-allow-clear="true" data-placeholder="Section (All)" disabled="disabled">
-      <option value="">Section (All)</option>
-      @foreach($sections as $section)
-      <option value="{{$section->section_id}}">{{$section->name}}</option>
-      @endforeach
-    </select>
-  </div>
-  <div class="col-md-2 mb-4">
-    <select id="status" name="status" class="form-select select2 search-data" data-allow-clear="true" data-placeholder="Status" disabled="disabled">
-      <option value="">Status</option>
-      <option value="m">Marked</option>
-      <option value="um">Unmarked</option>
-      <option value="im">In Progress</option>
-      <option value="ns">Not Submitted</option>
-    </select>
-  </div>
-</div>
-
 <div class="btn-group" role="group" aria-label="Basic example">
   <a type="button" class="btn btn-label-primary waves-effect" href="{{route('teacher.checkIndividualPaper',[$exam_details->exam_type,$id])}}">Check Papers</a>
   <button type="button" class="btn btn-primary waves-effect">Question Level</button>
 </div>
 
+{{-- <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('teacher.marks_edit')}}" data-title="">
+  POP UP
+</a> --}}
+
 <div class="card mt-3">
-  <div class="card-datatable table-responsive">
+  <div class="card-datatable table-responsive text-nowrap">
     <table class="datatables-basic table" data-edit-button="{{route('teacher.checkEditBulkPapers',[$exam_details->exam_type,$id])}}">
       <thead>
-        <tr>  
-          <th>STUDENT</th>
-          <th>TOTAL</th>
+        <tr>
+          <th class="border-1 border-bottom-0"></th>
+          <th class="border-1 border-bottom-0"></th>
+          @foreach($question_groups as $qg)
+          <th class="border-1 border-bottom-0 text-center" colspan="{{$qg->total_number_question}}"  data-max-attempt-questions="{{$qg->max_attempt_question}}">{{$qg->group_name}}</th>
+          @endforeach
+        </tr>
+        <tr>
+          <th class="border-1 border-bottom-0">STUDENT</th>
+          <th class="border-1 border-bottom-0">TOTAL</th>
           @foreach($questions as $key => $question)
-          <th>
+          <th class="border-bottom-0 border-1">
             <a href="javascript:void(0);" class="view-question" data-title="Question {{$key+1}}" data-route="{{route('ajax.getQuestion',$question->question_id)}}">Q{{$key+1}}</a>
           </th>
           @endforeach
@@ -100,23 +82,31 @@
       <tbody>
         @foreach($students_given_exam as $key => $value)
         <tr>
-          <td>
-            <div class="d-flex align-items-center">
-              @if(!empty($value['student_image']) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$value['student_image']))
-                <img src="{{AWS_PATH_SHOW}}/profile_img/{{$value['student_image']}}" alt="user-avatar" class="rounded-circle me-2"  width="32" height="32">
-              @else
-              <img src="{{ Avatar::create($value['student_name'])->toBase64() }}" alt="user-avatar" class="rounded-circle me-2"  width="32" height="32">
-              @endif
-              <div>
-                <strong>{{$value['student_name']}}</strong><br>
-                <small class="text-muted">{{$value['student_id']}}</small>
+          <td class="border-1 border-top-0">
+            <div class="align-items-center align-items-lg-start d-flex justify-content-between">
+              <div class="d-flex align-items-center">
+                @if(!empty($value['student_image']) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$value['student_image']))
+                  <img src="{{AWS_PATH_SHOW}}/profile_img/{{$value['student_image']}}" alt="user-avatar" class="rounded-circle me-2"  width="32" height="32">
+                @else
+                <img src="{{ Avatar::create($value['student_name'])->toBase64() }}" alt="user-avatar" class="rounded-circle me-2"  width="32" height="32">
+                @endif
+                <div>
+                  <strong>{{$value['student_name']}}</strong>
+                  <br>
+                  <small class="text-muted">{{$value['student_id']}}</small>
+                </div>
               </div>
+                <a href="javascript:void(0);" class="form-open" 
+                   data-action="{{route('teacher.marks_edit', $value['assign_exam_student_id'])}}" 
+                   data-title="Edit Marks - {{$value['student_name']}}">
+                  <i class="ti ti-edit me-sm-1"></i>
+                </a>
             </div>
           </td>
-          <td>{{formatNumber($value['total_marks_obtain'])}}/{{formatNumber($value['total_question_weightage'])}}</td>
+          <td class="border-1 border-top-0">{{formatNumber($value['total_marks_obtain'])}}/{{formatNumber($value['total_question_weightage'])}}</td>
           @foreach($questions as $key => $question)
           @php $marks_obtain = 'marks_obtain_'.$question->question_id; $question_weightage = 'question_weightage_'.$question->question_id; @endphp
-          <td>{{formatNumber($value[$marks_obtain])}}/{{formatNumber($value[$question_weightage])}}</td>
+          <td class="border-1 border-top-0">{{formatNumber($value[$marks_obtain])}}/{{formatNumber($value[$question_weightage])}}</td>
           @endforeach
         </tr>
         @endforeach
@@ -134,4 +124,5 @@ var page = "{{__('adminstaticword.Examination')}}",
     ajaxUpdateStatusUrl = "";
 </script>
 <script src='{{asset(theme."assets/page/teacher/check_bulk_papers.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/teacher/check_bulk_papers_ind_edit.js?v=".time())}}'></script>
 @endsection
