@@ -335,7 +335,6 @@ class AdminLiveExamController extends Controller
 
         // Handle DataTable AJAX for examinations
         if ($request->ajax() && $request->has('invigilator_id')) {
-            // ... existing DataTable code remains the same ...
             $invigilatorId = $request->invigilator_id;
 
             $rawExaminations = DB::select("
@@ -399,6 +398,25 @@ class AdminLiveExamController extends Controller
         ", [$invigilatorId]);
 
             $examinations = collect($rawExaminations);
+
+            // Add exam timing status using Carbon
+            $currentTime = \Carbon\Carbon::now();
+            $examinations = $examinations->map(function ($exam) use ($currentTime) {
+                $startTime = \Carbon\Carbon::parse($exam->schedule);
+                $endTime = \Carbon\Carbon::parse($exam->schedule_end);
+                
+                if ($currentTime->lt($startTime)) {
+                    $exam->exam_timing_status = 'upcoming';
+                } elseif ($currentTime->between($startTime, $endTime)) {
+                    $exam->exam_timing_status = 'running';
+                } elseif ($currentTime->gt($endTime)) {
+                    $exam->exam_timing_status = 'ended';
+                } else {
+                    $exam->exam_timing_status = 'unknown';
+                }
+                
+                return $exam;
+            });
 
             if($request->exam_name) {
                 $search = strtolower($request->exam_name);

@@ -5,7 +5,8 @@
 @section('parent_url', __('#'))
 
 
-@section('title', 'Online ' . __('adminstaticword.Examination'))
+{{-- @section('title', 'Online ' . __('adminstaticword.Examination')) --}}
+@section('title', __('adminstaticword.Examination') . ' Center')
 @section('body')
 
 

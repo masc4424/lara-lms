@@ -8,6 +8,7 @@ use Spatie\Translatable\HasTranslations;
 use Auth;
 use App\CommonModel;
 use App\AcademicStructModel;
+use DB;
 
 class MstCourse extends Model
 {
@@ -203,6 +204,32 @@ class MstCourse extends Model
           'p'                         => $update_data['p']
         ]
       );
+    }
+
+    public static function getActiveTerm($courseId, $lmsClientId){
+      $startDate = date('Y-m-d');
+      $endDate = date('Y-m-d');
+      $termQuery = Course::join('adm_trn_term as t',function($join) use($startDate,$endDate){
+        $join->on('t.term_id','courses.term_id')
+            ->on('t.client_id','courses.client_id')
+            ->whereDate('t.start_date', '<=', $startDate)
+            ->whereDate('t.end_date', '>=', $endDate);
+        })
+      ->where('courses.mst_courses_id',$courseId)
+      ->where('courses.client_id',$lmsClientId)
+      ->select('t.*')->first();
+
+      if($termQuery){
+        $activeCourse = DB::table('courses')->where(['term_id' => $termQuery->term_id, 'mst_courses_id' => $courseId, 'client_id' => $lmsClientId])->first();
+        if($activeCourse){
+          return $activeCourse->id;
+        } else{
+          return null;
+        }
+      } else {
+        return null;
+      }
+
     }
     
 

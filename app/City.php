@@ -18,4 +18,10 @@ class City extends Model
     public function statess(){
     	return $this->belongsTo('App\State','state_id','id');
     }
+
+    public static function getCityIdByErpId($erp_id,$client_id)
+    {
+        $record = City::first(['id']);
+        return $record?->id;
+    }
 }

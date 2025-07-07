@@ -295,6 +295,28 @@ $(document).ready(function() {
                 {
                     targets: 2,
                     render: function (data, type, full, meta) {
+                        var $exam_timing_status = full['exam_timing_status'];
+                        
+                        // Exam timing status only
+                        var $timing_status = {
+                            'upcoming': { title: 'Upcoming', class: ' bg-label-info' },
+                            'running': { title: 'Running', class: ' bg-label-success' },
+                            'ended': { title: 'Ended', class: ' bg-label-secondary' },
+                        };
+                        
+                        // Check if timing status exists
+                        if (typeof $timing_status[$exam_timing_status] === 'undefined') {
+                            return data;
+                        }
+                        
+                        // Return only timing status badge
+                        return (
+                            '<div class="wrapper-status">' +
+                            '<span class="badge ' + $timing_status[$exam_timing_status].class + '">' + $timing_status[$exam_timing_status].title + '</span>' +
+                            '</div>'
+                        );
+                        
+                        /* COMMENTED OUT - Paper checking logic
                         var $status_number = full['is_active'];
                         var $status_count = full['escalationRuploadcount'] || 0;
                         var $status = {
@@ -318,6 +340,7 @@ $(document).ready(function() {
                         return (
                             '<div class="wrapper-status"><div class="status-incomplete"><span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>' + iconAndBadge + '</div>'
                         );
+                        */
                     }
                 },
                 { 

@@ -2959,4 +2959,16 @@ class StudentExaminationController extends Controller
             }
         }
     }
+
+    public function zoom_proctor_leave()
+    {
+        $data = [
+            'title' => 'Zoom Proctoring Warning',
+            'description' => 'You have left the zoom proctoring session',
+            'pageTitle' => 'Exam Warning',
+            'showWarningAfter' => 0, // Show immediately
+        ];
+
+        return view(view_student.'.examination.zoom_proctor_leave', $data);
+    }
 }

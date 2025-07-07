@@ -353,7 +353,7 @@
 
 
   @if(permissionCheck(['question.index','library','testGuard','exam_series_index','exam_template','exam_setup','under_development','live_exam','All Permission']))
-  <li class="menu-item {{ Nav::hasSegment(['question','library','exam_template','exam-schedule','exam_setup','venue','exam_venue','student_venue','venue_foil','generate_admit_card','admit_card_print','schedule-exam-setup','schedule-exam-marks','generate_admit_card','admit_card_print','attendance_sheet_print','schedule_details_wise_paper_list','schedule-exam-setup-attendance','upload_ans_sheet','manual_result_entry','schedule-result-template','result_process','student_marksheet_print','exam-routine','sheet-matrix','result-template','schedule-exam-paper-allotment','evaluation','proctoring_list','proctoring_action_value','proctoring_response_value','exam-enrollment','live-exam','slot'], 1, 'active open') }}">
+  <li class="menu-item {{ Nav::hasSegment(['question','library','exam_template','exam-schedule','exam_setup','venue','exam_venue','student_venue','venue_foil','generate_admit_card','admit_card_print','schedule-exam-setup','schedule-exam-marks','generate_admit_card','admit_card_print','attendance_sheet_print','schedule_details_wise_paper_list','schedule-exam-setup-attendance','upload_ans_sheet','manual_result_entry','schedule-result-template','result_process','student_marksheet_print','exam-routine','sheet-matrix','result-template','schedule-exam-paper-allotment','evaluation','proctoring_list','proctoring_action_value','proctoring_response_value','exam-enrollment','live-exam','slot', 'live-exam-view-admin', 'check-individual-paper-live'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-clipboard-list"></i>
       <div data-i18n="{{ __('adminstaticword.Examinations') }}">{{ __('adminstaticword.Examinations') }}</div>
@@ -461,7 +461,7 @@
       </li>
       @endif --}}
 
-      <li class="menu-item {{ Nav::hasSegment('live-exam-view') }}">
+      <li class="menu-item {{ Nav::hasSegment(['live-exam-view-admin', 'check-individual-paper-live'], 1, 'active open') }}">
         <a href="{{route('examination.index.live.exam')}}" class="menu-link">
           <div data-i18n="Online Proctor">Online Proctor</div>
         </a>
@@ -479,10 +479,18 @@
           </a>
         </li>
 
-        @if(permissionCheck(['exam_setup','All Permission']))
+    {{-- @if(permissionCheck(['exam_setup','All Permission']))
         <li class="menu-item {{ Nav::hasSegment('exam_setup') }}">
           <a href="{{route('exam_setup')}}" class="menu-link">
             <div data-i18n="{{__('adminstaticword.Online') }} {{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }}">{{__('adminstaticword.Online') }}  {{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }}</div>
+          </a>
+        </li>
+        @endif --}}
+
+        @if(permissionCheck(['exam_setup','All Permission']))
+        <li class="menu-item {{ Nav::hasSegment('exam_setup') }}">
+          <a href="{{route('exam_setup')}}" class="menu-link">
+            <div data-i18n="{{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }}">{{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }}</div>
           </a>
         </li>
         @endif
@@ -1081,23 +1089,23 @@
   <!-- sso login -->
   <!-- Code re-back from history after removed -->
   @if(permissionCheck(['under_development','All Permission']))
-  <li class="menu-item {{ Nav::hasSegment(['development_mode', 'api_configuration'], 1, 'active open') }}">
+  <li class="menu-item {{ Nav::hasSegment(['development_mode', 'api-import'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle gap-2">
       <i class="menu-icon tf-icons ti ti-code"></i>
       <div data-i18n="Development Mode">Development Mode</div>
     </a>
     <ul class="menu-sub">
-        <li class="menu-item {{ Nav::hasSegment(['development_mode'], 1) }}">
-          <a href="{{ route('developmentAppList') }}" class="menu-link">
-            <div data-i18n="App List">App List</div>
-          </a>
-        </li>
-        <li class="menu-item {{ Nav::hasSegment(['api_configuration'], 1) }}">
-          <a href="{{route('development_mode.api_configuration')}}" class="menu-link">
-            <div data-i18n="Api Configuration">Api Configuration</div>
-          </a>
-        </li>        
-      </ul>
+      <li class="menu-item {{ Nav::hasSegment(['development_mode'], 1) }}">
+        <a href="{{ route('developmentAppList') }}" class="menu-link">
+          <div data-i18n="App List">App List</div>
+        </a>
+      </li>
+      <li class="menu-item {{ Nav::hasSegment(['api-import'], 1) }}">
+        <a href="{{route('development_mode.api_import')}}" class="menu-link">
+          <div data-i18n="App Log">App Log</div>
+        </a>
+      </li>        
+    </ul>
   </li>
 
   <li class="menu-item">

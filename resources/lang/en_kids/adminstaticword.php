@@ -1183,6 +1183,7 @@ return [
     'SemesterType' => 'Term Type',
     'Elective' => 'Elective',
     'footer_logo_inside_login' => 'Footer Logo Inside Login',
+    'mobile' => 'Mobile',
 
 
 ];

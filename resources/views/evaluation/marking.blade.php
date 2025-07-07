@@ -18,7 +18,6 @@ use App\Helpers\ImageHelper;
 <style>
 .accordion:not(.accordion-bordered) > .card:not(:last-of-type) {
   border-radius: 0rem !important;
-  margin-bottom: 0rem !important;
 }
 .accordion:not(.accordion-bordered) > .card:first-of-type {
   border-top-left-radius: 0.375rem !important;
@@ -354,21 +353,12 @@ use App\Helpers\ImageHelper;
               Marks
               <span class="badge bg-label-info bg-glow"><span class="studentMarks">{{$exam_summary->student_score}}</span> / {{(int)$exam_summary->total_marks}}</span>
             </div>
-            <div class="d-flex align-items-start card-widget-2 border-end">
+            <div class="border-end"></div>
+            <div class="d-flex align-items-start card-widget-2">
               <div class="pe-3">
                 Checked
-                <span class="badge bg-label-info bg-glow"><span class="questionChecked">{{$exam_summary->total_checked}}</span> / {{$exam_summary->total_question}}</span>
+                <span class="badge bg-label-info bg-glow"><span class="questionChecked">{{$exam_summary->total_checked}}</span> / {{count($questions)}}</span>
               </div>
-            </div>
-            <div>
-              <label class="switch">
-                <input type="checkbox" class="switch-input" name="view_type" value="y">
-                <span class="switch-toggle-slider">
-                  <span class="switch-on"></span>
-                  <span class="switch-off"></span>
-                </span>
-                <span class="switch-label">Grid</span>
-              </label>
             </div>
           </div>
           <div class="d-flex justify-content-between">
@@ -391,59 +381,9 @@ use App\Helpers\ImageHelper;
           </div>
         </div>
       </div>
-      <div class="grid-view d-none">
-        <div class="accordion accordian-marking mt-2" id="accordionExample">
-          @php $bc = 0; $qc = 0; @endphp
-          @foreach($question_groups as $key => $value)
-          @if(isset($value->questions))
-          <div class="card accordion-item border-bottom @if($key==0) active @endif">
-            <h2 class="accordion-header" id="headingOne">
-              <button type="button" class="accordion-button @if($key>0) collapsed @endif" data-bs-toggle="collapse" data-bs-target="#accordion{{$value->examination_configuration_details_id}}" aria-expanded="true" aria-controls="accordion{{$value->examination_configuration_details_id}}">
-                {!! strip_tags($value->group_name) !!}
-              </button>
-            </h2>
-            <div id="accordion{{$value->examination_configuration_details_id}}" class="accordion-collapse collapse  @if($key==0) show @endif" data-bs-parent="#accordionExample">
-              <div class="accordion-body">
-                <div class="progress" style="height: 5px">
-                  <div class="progress-bar" role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
-                </div>
-                <div class="content px-4 mb-2">
-                  <div class="slider">
-                    @foreach($value->questions as $key => $question)
-                    @php $bc++; @endphp
-                    <div class="question-switch">
-                      <button type="button" class="btn rounded-pill btn-icon @if($question->question_checked==1) btn-label-success @else @endif btn-outline-secondary @if($bc==1) btn-primary @endif waves-effect waves-light w-px-75 h-px-30 btn-question" data-question-id="{{$question->question_id}}">{{$question->label_text}}</button>
-                    </div>
-                    @endforeach
-
-                  </div> <!-- end slider -->
-                </div> <!-- end content -->
-                @foreach($value->questions as $key => $question)
-                @php $qc++; @endphp
-                <div class="question-container @if($qc==1) active @endif" data-question-id="{{$question->question_id}}">
-                  <div class="align-items-baseline d-flex justify-content-between">
-                    <div class="me-1 ms-1 fw-bold" style="width:30%">Q {{$question->label_text}} :</div>
-                    <div class="d-flex justify-content-between">
-                      <div class="input-group">
-                        <input type="number" class="form-control student-marks" data-question-id="{{$question->question_id}}" value="{{$question->student_score}}" step="any" max="{{$question->weightage}}" placeholder="Enter Marks" {{ $exam_summary->result_process_status == 'c' ? 'disabled' : '' }}>
-                        <span class="input-group-text" id="basic-addon13">Out of {{$question->weightage}}</span>
-                      </div>
-                      <div class="ms-2">
-                        <button type="button" class="btn btn-icon btn-label-primary waves-effect view-question" data-title="Question {{$question->label_text}}" data-route="{{route('ajax.getQuestion',$question->question_id)}}">
-                          <i class="ti ti-letter-q"></i>
-                        </button>
-                      </div>
-                    </div>  
-                  </div>
-                </div>
-                @endforeach
-              </div>
-            </div>
-          </div>
-          @endif
-          @endforeach
-        </div>
-      </div>
+      @php 
+        $exam_template_type = $exam_summary->exam_template_type; 
+      @endphp
       <form class="" id="validation-form" method="post" action="{{route('examination.save_evaluation')}}" enctype="multipart/form-data">
         {{ csrf_field() }}
         <input type="hidden" name="action_type" value="p">
@@ -452,15 +392,16 @@ use App\Helpers\ImageHelper;
         <input type="hidden" name="exam_configuration_id" value="{{$exam_summary->exam_configuration_id}}">
         <input type="hidden" name="registration_no" value="{{$exam_summary->registration_no}}">
         <input type="hidden" name="examination_schedule_details_id" value="{{$exam_summary->examination_schedule_details_id}}">
-        <div class="list-view">
-          <div class="card">
+        <input type="hidden" id="exam_template_type" value="{{$exam_template_type}}">
+        @if($exam_template_type=='ns')
+          <div class="card question-group" data-max-attempt-questions="{{$question_groups[0]->max_attempt_question}}">
             <div class="card-body" style="overflow-y: auto; height: 300px">
               @php $qc = 0; @endphp
               @foreach($questions as $key => $question)
               @php $qc++; @endphp
               <div class="align-items-baseline d-flex justify-content-between mb-2">
                 <div style="width:30%">
-                <button type="button" class="btn rounded-pill btn-icon @if($question->question_checked==1) btn-label-success @else @endif btn-outline-secondary waves-effect waves-light w-px-75 h-px-30 btn-question" data-question-id="{{$question->question_id}}">{{$question->label_text}}</button>
+                <button type="button" class="btn rounded-pill btn-icon @if($question->student_score) btn-label-success @else @endif btn-outline-secondary waves-effect waves-light btn-question not-visited" data-question-id="{{$question->question_id}}">{{$question->label_text}}</button>
                 </div>
                 <div class="d-flex justify-content-between">
                   <input type="hidden" name="questions[{{$key}}][question_id]" value="{{$question->question_id}}">
@@ -481,12 +422,54 @@ use App\Helpers\ImageHelper;
               @endforeach
             </div>
           </div>
-        </div>
-        @if($exam_summary->result_process_status != 'c')
-          <div class="d-flex justify-content-center mt-2">
-            <button type="button" class="btn btn-label-primary me-2 w-50 waves-effect save-evaluation">Save</button>
-            <button type="button" class="btn btn-primary w-50 waves-effect waves-light submit-evaluation" data-title="{{$exam_summary->student_name}}" data-action="{{route('examination.evaluation_marking',$assignExamStudentId)}}">Submit</button>
+        @else
+          <div class="accordion mt-3" id="accordionExample">
+            @php $key=0; @endphp
+            @foreach($question_groups as $key2 => $value)
+            @if(isset($value->questions))
+            <div class="card accordion-item question-group @if($key==0) active @endif" data-max-attempt-questions="{{$value->max_attempt_question}}">
+              <h2 class="accordion-header" id="headingOne">
+                <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordion{{$value->examination_configuration_details_id}}" aria-expanded="false" aria-controls="accordionOne">
+                  {!! strip_tags($value->group_name) !!}
+                </button>
+              </h2>
+              <div id="accordion{{$value->examination_configuration_details_id}}" class="accordion-collapse collapse @if($key==0) show @endif" data-bs-parent="#accordionExample" style="">
+                <div class="accordion-body" style="overflow-y: auto; height: 300px">
+                  @foreach($value->questions as $question)
+                  <div class="align-items-baseline d-flex justify-content-between mb-2">
+                    <div style="width:30%">
+                    <button type="button" class="btn rounded-pill btn-icon @if($question->student_score) btn-label-success @else @endif btn-outline-secondary waves-effect waves-light btn-question" data-question-id="{{$question->question_id}}">{{$question->label_text}}</button>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                      <input type="hidden" name="questions[{{$key}}][question_id]" value="{{$question->question_id}}">
+                      <input type="hidden" name="questions[{{$key}}][question_type]" value="{{$question->question_type_id}}">
+                      <input type="hidden" name="questions[{{$key}}][examination_configuration_details_id]" value="{{$question->examination_configuration_details_id}}">
+                      <input type="hidden" name="questions[{{$key}}][weightage]" value="{{$question->weightage}}">
+                      <div class="input-group">
+                        <input type="number" class="form-control student-marks" data-question-id="{{$question->question_id}}" name="questions[{{$key}}][question_marks]" value="{{$question->student_score}}" step="any" max="{{$question->weightage}}" placeholder="Enter Marks" {{ $exam_summary->result_process_status == 'c' ? 'disabled' : '' }}>
+                        <span class="input-group-text" id="basic-addon13">Out of {{$question->weightage}}</span>
+                      </div>
+                      <div class="ms-2">
+                        <button type="button" class="btn btn-icon btn-label-primary waves-effect view-question" data-title="Question {{$question->label_text}}" data-route="{{route('ajax.getQuestionforevaluation',$question->question_id)}}">
+                          <i class="ti ti-letter-q"></i>
+                        </button>
+                      </div>
+                    </div>  
+                  </div>
+                  @php $key++; @endphp
+                  @endforeach
+                </div>
+              </div>
+            </div>
+            @endif
+            @endforeach
           </div>
+        @endif
+        @if($exam_summary->result_process_status != 'c')
+        <div class="d-flex justify-content-center mt-2">
+          <button type="button" class="btn btn-label-primary me-2 w-50 waves-effect save-evaluation">Save</button>
+          <button type="button" class="btn btn-primary w-50 waves-effect waves-light submit-evaluation" data-title="{{$exam_summary->student_name}}" data-action="{{route('examination.evaluation_marking',$assignExamStudentId)}}">Confirm & Submit</button>
+        </div>
         @endif
       </form>
     </div>
@@ -568,6 +551,10 @@ use App\Helpers\ImageHelper;
 <script src='{{asset(theme."assets/page/common/annotation/js/fabric.min.js?v=".time())}}'></script>
 <script src='{{asset(theme."assets/page/common/annotation/js/app.js?v=".time())}}'></script>
 <script src='{{asset(theme."assets/page/common/annotation/js/main.js?v=".time())}}'></script>
+@else
+<script>
+var pdfurl = '';
+</script>
 @endif
 <script src='{{asset(theme."assets/page/common/evaluation.js?v=".time())}}'></script>
 @endsection

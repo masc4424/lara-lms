@@ -133,26 +133,13 @@
 						</div>
             @endif
 						@break
-				{{-- @case(6)
-						<!-- <div class="row">
+					@case(6)
+						<div class="row">
 							<div class="col-md-12">
 								<textarea id="answer_option{{$sequence_number}}" name="answer_option[{{$sequence_number}}]" rows="2" class="answer-option form-control editor" placeholder="">{{$question->desc_ans1}}</textarea>
 							</div>
-						</div> -->
-						@break --}}
-					@case(6)
-						@php
-								$answerType = $exam_config_details->answer_sheet ?? null;
-						@endphp
-
-						@if(in_array($answerType, ['ue', 'bo']))
-								<div class="row">
-										<div class="col-md-12">
-												<textarea id="answer_option{{$sequence_number}}" name="answer_option[{{$sequence_number}}]" rows="2" class="answer-option form-control editor" placeholder="">{{$question->desc_ans1}}</textarea>
-										</div>
-								</div>
-						@endif
-					@break
+						</div>
+						@break
 					@case(7)
 						<div class="row">
 							<div class="col-md-4">
