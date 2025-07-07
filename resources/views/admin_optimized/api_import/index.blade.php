@@ -117,10 +117,50 @@
           <td><b>Master Setup</b></td>
         </tr>
         <tr>
+          <td><div class="ms-4">Course Categories</div></td>
+          <td class="text-center">
+            <a href="{{route('development_mode.view_log','course_categories_api')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
+            <a href="{{route('development_mode.configuration','course_categories_api')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+          </td>
+          <td><b>Master Setup</b></td>
+        </tr>
+        <tr>
           <td><div class="ms-4">Level of Study</div></td>
           <td class="text-center">
             <a href="{{route('development_mode.view_log','level_of_study_api')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
             <a href="{{route('development_mode.configuration','level_of_study_api')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+          </td>
+          <td><b>Master Setup</b></td>
+        </tr>
+        <tr>
+          <td><div class="ms-4">Term Type</div></td>
+          <td class="text-center">
+            <a href="{{route('development_mode.view_log','term_type_api')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
+            <a href="{{route('development_mode.configuration','term_type_api')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+          </td>
+          <td><b>Master Setup</b></td>
+        </tr>
+        <tr>
+          <td><div class="ms-4">Section</div></td>
+          <td class="text-center">
+            <a href="{{route('development_mode.view_log','section_api')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
+            <a href="{{route('development_mode.configuration','section_api')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+          </td>
+          <td><b>Master Setup</b></td>
+        </tr>
+        <tr>
+          <td><div class="ms-4">{{ __('adminstaticword.holiday_type') }}</div></td>
+          <td class="text-center">
+            <a href="{{route('development_mode.view_log','holiday_type_api')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
+            <a href="{{route('development_mode.configuration','holiday_type_api')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+          </td>
+          <td><b>Master Setup</b></td>
+        </tr>
+        <tr>
+          <td><div class="ms-4">{{ __('adminstaticword.routine_categories') }}</div></td>
+          <td class="text-center">
+            <a href="{{route('development_mode.view_log','routine_category_api')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
+            <a href="{{route('development_mode.configuration','routine_category_api')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
           </td>
           <td><b>Master Setup</b></td>
         </tr>
@@ -141,38 +181,13 @@
           <td><b>Master Setup</b></td>
         </tr>
         <tr>
-          <td><div class="ms-4">Term Type</div></td>
+          <td><div class="ms-4">{{ __('adminstaticword.Semester') }}</div></td>
           <td class="text-center">
-            <a href="{{route('development_mode.view_log','term_type_api')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
-            <a href="{{route('development_mode.configuration','term_type_api')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+            <a href="{{route('development_mode.view_log','term_category_api')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
+            <a href="{{route('development_mode.configuration','term_category_api')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
           </td>
           <td><b>Master Setup</b></td>
         </tr>
-        <tr>
-          <td><div class="ms-4">{{ __('adminstaticword.routine_categories') }}</div></td>
-          <td class="text-center">
-            <a href="{{route('development_mode.view_log','routine_category_api')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
-            <a href="{{route('development_mode.configuration','routine_category_api')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
-          </td>
-          <td><b>Master Setup</b></td>
-        </tr>
-        <tr>
-          <td><div class="ms-4">{{ __('adminstaticword.holiday_type') }}</div></td>
-          <td class="text-center">
-            <a href="{{route('development_mode.view_log','holiday_type_api')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
-            <a href="{{route('development_mode.configuration','holiday_type_api')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
-          </td>
-          <td><b>Master Setup</b></td>
-        </tr>
-        <tr>
-          <td><div class="ms-4">Section</div></td>
-          <td class="text-center">
-            <a href="{{route('development_mode.view_log','section_api')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
-            <a href="{{route('development_mode.configuration','section_api')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
-          </td>
-          <td><b>Master Setup</b></td>
-        </tr>
-
         <tr>
           <td><div class="ms-4">Venue</div></td>
           <td class="text-center">
@@ -181,16 +196,6 @@
           </td>
           <td><b>Master Setup</b></td>
         </tr>
-
-        <tr>
-          <td><div class="ms-4">{{ __('adminstaticword.Semester') }}</div></td>
-          <td class="text-center">
-            <a href="{{route('development_mode.view_log','term_category_api')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
-            <a href="{{route('development_mode.configuration','term_category_api')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
-          </td>
-          <td><b>Master Setup</b></td>
-        </tr>
-
         <tr>
           <td><div class="ms-4">Staff</div></td>
           <td class="text-center">

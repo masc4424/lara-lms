@@ -258,6 +258,10 @@ class ApiImportController extends Controller
               {
                 $btn.= '<a href="'.route('development_mode.editCourseType', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
               }
+              elseif($row->slug == 'course_categories_api')
+              {
+                $btn.= '<a href="'.route('development_mode.editCourseCategories', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              }
               elseif($row->slug == 'level_of_study_api')
               {
                 $btn.= '<a href="'.route('development_mode.editLevelofStudy', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
@@ -358,6 +362,10 @@ class ApiImportController extends Controller
       elseif($slug=='course_type_api')
       {
         return view(theme_admin.'.api_import.log_course_type',$this->data);
+      }
+      elseif($slug=='course_categories_api')
+      {
+        return view(theme_admin.'.api_import.log_course_categories',$this->data);
       }
       elseif($slug=='level_of_study_api')
       {
@@ -470,6 +478,14 @@ class ApiImportController extends Controller
           'c1' => 'ErpId',
           'c2' => 'Course Type Title',
           'c3' => 'Is Elective'
+      );
+    }
+
+    elseif(($slug == 'course_categories_api'))
+    {
+      $field_name = array(
+          'c1' => 'ErpId',
+          'c2' => 'Course Category Title',
       );
     }
 
@@ -814,6 +830,13 @@ class ApiImportController extends Controller
           'c1' => 'ErpId',
           'c2' => 'Course Type Title',
           'c3' => 'Is Elective'
+      );
+    }
+    elseif(($slug == 'course_categories_api'))
+    {
+      $field_name = array(
+          'c1' => 'ErpId',
+          'c2' => 'Course Category Title',
       );
     }
     elseif(($slug == 'level_of_study_api'))
@@ -1406,6 +1429,65 @@ class ApiImportController extends Controller
       $this->data['parent_title'] = __('adminstaticword.QuestionDifficulty');
       $this->data['route_list'] = route('development_mode.api_import');
       return view(theme_admin.'.api_import.form_question_difficulty',$this->data);
+    }
+  }
+
+  public function editCourseCategories(Request $request ,$id )
+  {
+    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
+    if($request->isMethod('post')) {
+      /*Validation*/
+      $data = [
+        'erpId'=>'required',
+        'courseCategoriesName' => 'required',
+      ];
+      $validator = Validator::make($request->all(),$data, []);
+      if($validator->fails()) {
+        return back()->withErrors($validator)->withInput();
+      }
+      //DB::beginTransaction();
+      try {
+        $value = $request->all();
+        $import_details = [
+          'api_import_header_id'=> $user->api_import_header_id,
+          'c1'                  => $value['erpId'],
+          'c2'                  => $value['courseCategoriesName'],
+          'updated_by'          => Auth::User()->id,
+        ];
+      
+        $import_details['updated_at'] = date('Y-m-d H:i:s');
+        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+
+        if($isUpdate)
+        {
+          DB::commit();
+          Session::flash('success',trans('flash.Updated',['module' => __('adminstaticword.course_category')]));
+          Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>__('adminstaticword.course_category')]));
+          $validation_exicution = DB::select('call ApiValidation('.$id.','.'0)');
+          return redirect()->route('development_mode.viewLogdata', ['course_categories_api', $user->api_import_header_id]);
+        }
+        else
+        {
+          Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+          DB::rollback();
+          return back()->withInput();
+        }
+
+      }
+      catch(Exception $e) {
+        DB::rollback(); 
+        return back();
+      }
+    } 
+    else 
+    {
+      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')->select('*')->where('atbid.api_import_details_id',$id)->first();
+      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header')->where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['semester_natures'] = SemesterNatureModel::where('client_id', Auth::user()->client_id)->whereNotNull('erp_id')->get();
+      $this->data['title'] = 'Update Course Category';
+      $this->data['parent_title'] = __('adminstaticword.course_category');
+      $this->data['route_list'] = route('development_mode.api_import');
+      return view(theme_admin.'.api_import.form_course_categories',$this->data);
     }
   }
 
