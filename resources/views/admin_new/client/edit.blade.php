@@ -123,7 +123,7 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                   <img src="{{AWS_PATH_SHOW}}/client_logo/{{$client_per_info->logomark}}" alt="logo-mark" class="img-fluid w-100 h-auto">
                   @endif
                   </div>
-                  <input value="{{ old('logomark')}}"  name="logomark" type="file" class="form-control" placeholder="" />
+                  <input value="{{ old('logomark')}}"  name="logomark" type="file" class="form-control cropper-enabled" placeholder="" />
                 </div>
 
                   <div class="col-12 col-md-6">
