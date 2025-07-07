@@ -138,21 +138,9 @@
   @csrf
   <div class="d-flex justify-content-end align-items-center mt-3">
       <div>
-          <button class="btn btn-label-danger" type="button">Cancel</button>
+          <a href="{{ route('teacher.custom-marks.rubric_assessment_student', ['cid' => $cid, 'mshid' => $mshid, 'msid' => $msid]) }}" class="btn btn-label-danger" type="button">Cancel</a>
       </div>
   </div>
 </form>
-
-@endsection
-@push('head')
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-@endpush
-@section('scripts')
-<script>
-    var ajaxUrl = "{{ route('teacher.custom-marks.rubric_assessment_student', ['cid' => $cid, 'mshid' => $mshid, 'msid' => $msid]) }}";
-    var submitUrl = "{{ route('teacher.custom-marks.submit_rubric_assessment', ['cid' => $cid, 'mshid' => $mshid, 'msid' => $msid]) }}"
-</script>
-<script src='{{asset(theme."assets/page/teacher/rubric_assessment_student.js")}}'></script>
-
 
 @endsection
