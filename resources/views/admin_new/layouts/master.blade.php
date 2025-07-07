@@ -554,7 +554,7 @@
     <script src='{{asset(theme."assets/vendor/libs/dropzone/dropzone.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/tagify/tagify.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/sortablejs/sortable.min.js")}}'></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML"></script> 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-MML-AM_CHTML"></script> 
     <script> var matheditor_enable = '{{$met->matheditor_enable}}'; </script>
     <!-- Main JS -->
     <script>
