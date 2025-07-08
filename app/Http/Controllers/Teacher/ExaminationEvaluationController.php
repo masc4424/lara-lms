@@ -79,6 +79,7 @@ class ExaminationEvaluationController extends Controller
   }
   public function evaluation_details(Request $request, $id)
   {
+    // dd(123);
     if(!permissionCheck(['teacher_evuluation_list_evuluate_button','All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
@@ -102,7 +103,7 @@ class ExaminationEvaluationController extends Controller
                 ,e.name as exam_paper
                 ,qps.name as paper_set
                 ,aes.all_question_one_file_upload
-                ,"n" as is_marked
+                ,aets.paper_checking_status as is_marked
               FROM
                   `adm_tran_exam_schedule_foil` 
               JOIN `adm_tran_examination_schedule_details` AS `esd`
@@ -116,7 +117,8 @@ class ExaminationEvaluationController extends Controller
                   `frqp`.`exam_schedule_foil_id` = `adm_tran_exam_schedule_foil`.`exam_schedule_foil_id`
               JOIN adm_tran_exam_schedule_student as ess ON ess.registration_no = frqp.registration_no and es.examination_schedule_id = ess.examination_schedule_id 
               JOIN adm_tran_assign_exam_student as aes on aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id
-              JOIN courses as c on c.id = esd.courses_id 
+              JOIN adm_tran_assign_exam_teacher_student AS aets ON aets.examination_id = aes.examination_id AND aets.assign_exam_student_id = aes.assign_exam_student_id
+              JOIN courses AS c ON c.mst_courses_id = esd.mst_courses_id 
               JOIN adm_tran_venue as v on v.venue_id = adm_tran_exam_schedule_foil.venue_id
               JOIN adm_tran_examination as e on e.examination_id = aes.examination_id
               JOIN adm_mst_question_paper_set as qps on e.set_name_id = qps.question_paper_set_id
@@ -148,7 +150,7 @@ class ExaminationEvaluationController extends Controller
         ->make(true);
     } else {
       $this->data['examination_id'] = $foilId;
-      $this->data['examination_details'] = ExaminationModel::where('examination_id',$foilId)->first();
+      $this->data['examination_details'] = ExaminationModel::join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', 'adm_tran_examination.exam_configuration_id')->join('adm_tran_exam_schedule_foil as esf','esf.examination_schedule_details_id','ec.examination_schedule_details_id')->where('esf.exam_schedule_foil_id',$foilId)->first();
       return view(view_teacher.'.evaluation.details',$this->data);
     } 
   }
