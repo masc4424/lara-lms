@@ -1,288 +1,59 @@
 BEGIN
-
-
-
-    INSERT INTO `courses`(
-    `mst_courses_id`,
-    `is_elective_course`,
-    `course_type_id`,
-    `award_id`,
-    `term_id`,
-    `program_id`,
+INSERT INTO `adm_mst_ind_student_custom_marking_scheme_val`(
+    `tran_gc_marking_scheme_id`,
+    `student_id`,
+    `course_id`,
+    `get_score`,
     `client_id`,
-    `academic_group_id`,
-    `academic_struct_id`,
-    `course_template_header_id`,
-    `language_id`,
-    `course_code`,
-    `title`,
-    `short_detail`,
-    `detail`,
-    `course_credits`,
-    `featured`,
-    `slug`,
-    `type`,
-    `duration`,
-    `created_by`,
-    `duration_type`,
-
-
-    `l`,
-    `p`,
-    `t`,
-    `is_active`
+    `created_by`
 )
 SELECT
-    c.`mst_courses_id`,
-    c.`is_elective_course`,
-    c.`course_type_id`,
-    c.`award_id`,
-    t.`term_id`,
-    p.`program_id`,
-    c.`client_id`,
-    c.`academic_group_id`,
-    c.`academic_struct_id`,
-    c.`course_template_header_id`,
-    c.`language_id`,
-    c.`course_code`,
-    c.`name`,
-    c.`short_detail`,
-    c.`detail`,
-    c.`course_credits`,
-    c.`featured`,
-    c.`slug`,
-    c.`type`,
-    c.`duration`,
-   48 as created_by,
-    
-    c.`duration_type`,
-   
-    c.`l`,
-    c.`p`,
-    c.`t`,
-    c.`is_active`
+        t1.tran_gc_marking_scheme_id,
+        t1.`student_id`,
+        t1.`course_id`,
+        t1.points as get_score,
+        t1.`client_id`,
+        t1.`created_by`
 FROM
-    `adm_trn_term` AS t
-JOIN adm_mst_program AS p
-ON
-    t.semester_type_id = p.semester_type_id AND t.client_id = p.client_id
-
-join adm_mst_university_program_course_semester as upcs
-ON
-    upcs.program_id = p.program_id AND upcs.is_active = 'y'
-
-JOIN adm_mst_university_program_course AS upc
-ON
-    upc.university_program_course_id = upcs.university_program_course_id 
-    AND upc.is_active = 'y'
-JOIN adm_mst_courses AS c
-ON
-    c.mst_courses_id = upc.mst_courses_id
-JOIN temp_adm_tran_term_up_program_semester as temp_ps  
- ON if(var_rean_number,temp_ps.university_program_id = upc.university_program_id 
- AND temp_ps.program_id = upcs.program_id 
- AND temp_ps.term_id = t.term_id and temp_ps.rand_number=var_rean_number,1=1)   
-    left JOIN courses as cc on cc.mst_courses_id = c.mst_courses_id and  t.term_id = cc.term_id
-WHERE
-    t.`term_id` = var_term_id and cc.id is  null
-GROUP BY
-    upc.mst_courses_id;
-
-
-
-
-SELECT client_id into @client_id from adm_trn_term 
-WHERE term_id=var_term_id LIMIT 1;    
-
-
-
-
-
-INSERT INTO `adm_mst_section`(`client_id`,`academic_struct_id`, `name`, `description`,`created_by`,`is_program_section`)
-SELECT
-t5.client_id,t5.academic_struct_id,t5.name, t5.name as decription,t5.client_id ascreated_by,'y' as is_program_section
-FROM
-(
-SELECT * FROM
-(
-SELECT t1.client_id,t2.name,t2.academic_struct_id,t1.client_id as created_by
-FROM
-(
-    
+    (
     SELECT
-    c.id
-    ,c.mst_courses_id
-    ,c.title
-    ,up.name
-    ,up.academic_struct_id
-    ,mc.section_create_methode
-    ,up.client_id
-    ,COUNT(c.mst_courses_id) as num_attach_program
+        ms.tran_gc_marking_scheme_id,
+        imscmi.`student_id`,
+        msc.`course_id`,
+        SUM(mscmsm.points) AS points,
+        ms.`client_id`,
+        ms.client_id AS `created_by`
     FROM
-    `courses` as c
-    JOIN adm_mst_courses as mc on c.mst_courses_id = mc.mst_courses_id
-    JOIN adm_trn_term as t on t.term_id = c.term_id
-
-    JOIN adm_mst_program AS p
+        `adm_tran_gc_indi_marking_scheme_custom_marks_indicator` AS imscmi
+    JOIN adm_tran_gc_marking_scheme_custom_marks_score_mapping AS mscmsm
     ON
-    t.semester_type_id = p.semester_type_id AND t.client_id = p.client_id
-
-    join adm_mst_university_program_course_semester as upcs
+        mscmsm.rubric_id = imscmi.rubric_id AND mscmsm.gc_marking_scheme_custom_marks_indicators_id = imscmi.gc_marking_scheme_custom_marks_indicators_id
+    JOIN adm_tran_gc_marking_scheme_custom_marks_indicators AS mscmi
     ON
-    upcs.program_id = p.program_id AND upcs.is_active = 'y'
-
-    JOIN adm_mst_university_program_course as upc on upc.mst_courses_id = mc.mst_courses_id and upc.university_program_course_id = upcs.university_program_course_id AND upc.is_active = 'y'
-    JOIN adm_mst_university_program as up on up.university_program_id = upc.university_program_id
-    
-    WHERE
-    c.`term_id` = var_term_id and c.client_id = @client_id
-    GROUP by c.mst_courses_id HAVING num_attach_program >1
-    
-) as t1
-    
-JOIN(
-        
-    SELECT
-    c.id
-    ,c.mst_courses_id
-    ,c.title
-    ,up.name
-    ,up.academic_struct_id
-    
-    ,mc.section_create_methode
-    ,up.client_id
-   
-    FROM
-    `courses` as c
-    JOIN adm_mst_courses as mc on c.mst_courses_id = mc.mst_courses_id
-    JOIN adm_trn_term as t on t.term_id = c.term_id
-
-    JOIN adm_mst_program AS p
+        mscmsm.gc_marking_scheme_custom_marks_indicators_id = mscmi.gc_marking_scheme_custom_marks_indicators_id
+    JOIN adm_tran_rubric AS r
     ON
-    t.semester_type_id = p.semester_type_id AND t.client_id = p.client_id
-
-    join adm_mst_university_program_course_semester as upcs
+        r.rubric_id = mscmsm.rubric_id
+    JOIN adm_tran_gc_marking_scheme_ind_total_custom_marks AS msitcm
     ON
-    upcs.program_id = p.program_id AND upcs.is_active = 'y'
-
-    JOIN adm_mst_university_program_course as upc on upc.mst_courses_id = mc.mst_courses_id and upc.university_program_course_id = upcs.university_program_course_id AND upc.is_active = 'y'
-
-    JOIN adm_mst_university_program as up on up.university_program_id = upc.university_program_id
-    
-    WHERE
-    c.`term_id` = var_term_id and c.client_id = @client_id
-    ) as t2 on t2.mst_courses_id = t1.mst_courses_id and t2.section_create_methode = 's'
- ) as t4 GROUP BY t4.name) as t5
-    LEFT JOIN adm_mst_section as sss on sss.name = t5.name
-   where sss.section_id is null;
-
-
-
-
-
-
-
-INSERT INTO `adm_trn_course_user`(`client_id`, `course_id`, `section_id`, `term_id`,`created_by`)
-SELECT
-t4.*
-FROM(
- SELECT @client_id as client_id,t3.id,if(t3.t1_mst_courses_id,t3.section_id,t3.section_id_defult) as section_id,var_term_id as term_id,@client_id as created_by
-
-from
-(
-select c.id,t1.mst_courses_id as t1_mst_courses_id,s.section_id as section_id_defult,up.name,sss.section_id
-FROM courses as c
-JOIN adm_mst_courses as mc on c.mst_courses_id = mc.mst_courses_id
-JOIN adm_trn_term as t on t.term_id = c.term_id
-
-JOIN adm_mst_program AS p
+        msitcm.gc_marking_scheme_ind_total_custom_marks_id = r.gc_marking_scheme_ind_total_custom_marks_id AND msitcm.gc_marking_scheme_ind_total_custom_marks_id = mscmi.gc_marking_scheme_ind_total_custom_marks_id
+    JOIN adm_tran_gc_marking_scheme AS ms
+    ON
+        ms.tran_gc_marking_scheme_id = msitcm.tran_gc_marking_scheme_id AND ms.tran_gc_marking_scheme_id = var_marking_scheme_id
+    JOIN adm_mst_gc_marking_scheme_header AS msh
+    ON
+        msh.gc_marking_scheme_header_id = ms.gc_marking_scheme_header_id
+    JOIN adm_gc_marking_scheme_course AS msc
+    ON
+        msc.gc_marking_scheme_header_id = msh.gc_marking_scheme_header_id AND msc.course_id = var_course_id AND msh.gc_marking_scheme_header_id = var_gc_header_id
+    GROUP BY
+        ms.tran_gc_marking_scheme_id,
+        imscmi.student_id
+) AS t1
+LEFT JOIN adm_mst_ind_student_custom_marking_scheme_val AS scmsv
 ON
-t.semester_type_id = p.semester_type_id AND t.client_id = p.client_id
-
-join adm_mst_university_program_course_semester as upcs
-ON
-upcs.program_id = p.program_id AND upcs.is_active = 'y'
-
-JOIN adm_mst_university_program_course as upc on upc.mst_courses_id = mc.mst_courses_id and upc.university_program_course_id = upcs.university_program_course_id AND upc.is_active = 'y'
-
-
-JOIN adm_mst_university_program as up on up.university_program_id = upc.university_program_id
-JOIN adm_mst_section as s on s.is_default = 'y' and s.client_id =@client_id and 1=1
-LEFT JOIN
-(
-SELECT
-    c.id
-    ,c.mst_courses_id
-    ,c.title
-    ,up.name
-   
-    ,mc.section_create_methode
-
-    ,up.client_id
-    ,COUNT(c.mst_courses_id) as num_attach_program
-FROM
-    `courses` as c
-    JOIN adm_mst_courses as mc on c.mst_courses_id = mc.mst_courses_id
-    JOIN adm_trn_term as t on t.term_id = c.term_id
-    
-    JOIN adm_mst_program AS p
-    ON
-    t.semester_type_id = p.semester_type_id AND t.client_id = p.client_id
-
-    join adm_mst_university_program_course_semester as upcs
-    ON
-    upcs.program_id = p.program_id AND upcs.is_active = 'y'
-
-    JOIN adm_mst_university_program_course as upc on upc.mst_courses_id = mc.mst_courses_id and upc.university_program_course_id = upcs.university_program_course_id AND upc.is_active = 'y'
-
-
-
-    JOIN adm_mst_university_program as up on up.university_program_id = upc.university_program_id
- 
-    
+    scmsv.tran_gc_marking_scheme_id = t1.tran_gc_marking_scheme_id AND scmsv.student_id = t1.student_id
 WHERE
-    c.`term_id` = var_term_id and c.client_id = @client_id 
-    GROUP by c.mst_courses_id  HAVING num_attach_program > 1 and section_create_methode='s') as t1 on t1.mst_courses_id = c.mst_courses_id
-LEFT JOIN adm_mst_section as sss on sss.name = up.name
-where c.client_id = @client_id and c.term_id = var_term_id
-    ) as t3) as t4
-    left JOIN adm_trn_course_user as cu on cu.client_id = t4.client_id and cu.section_id = t4.section_id and cu.term_id = t4.term_id AND cu.course_id = t4.id
-    where cu.course_user_id is null;
-
-
-
-
-
-INSERT INTO `adm_mst_result_formate_marks_divition`(`result_formate_header_id`, `course_id`, `marks_from`, `marks_to`, `name`, `credit`, `description`, `client_id`, `created_by`) 
-
-SELECT
-    rfmd_1.result_formate_header_id,
-    c.id,
-    rfmd_1.marks_from,
-    rfmd_1.marks_to,
-    rfmd_1.name,
-    rfmd_1.credit,
-    rfmd_1.description,
-    rfmd_1.client_id,
-    c.created_by
-FROM
-    `courses` AS c
-LEFT JOIN adm_mst_result_formate_marks_divition AS rfmd
-ON
-    c.id = rfmd.course_id
-LEFT JOIN adm_mst_courses AS mc
-ON
-    mc.mst_courses_id = c.mst_courses_id AND mc.result_formate_header_id IS NOT NULL
-LEFT JOIN adm_mst_result_formate_marks_divition AS rfmd_1
-ON
-    rfmd_1.result_formate_header_id = mc.result_formate_header_id AND rfmd_1.course_id IS NULL
-WHERE
-    c.`term_id` = var_term_id AND rfmd.course_id IS NULL AND mc.mst_courses_id IS NOT NULL
-  ORDER by c.id,rfmd_1.marks_from,rfmd_1.marks_to;    
-
-
-
-
-
+    scmsv.ind_student_custom_marking_scheme_val_id IS NULL;
 
 END
