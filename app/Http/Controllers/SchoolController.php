@@ -44,12 +44,18 @@ class SchoolController extends Controller
 
       try
       {
-        $school = AcademicStructModel::where(['academic_type_id' => 1, 'client_id' => Auth::user()->client_id, 'is_active' => 'y']);
+        $school = AcademicStructModel::join('adm_tran_academic_struct as asc', 'asc.academic_struct_id','adm_tran_academic_struct.parent_academic_struct_id')
+        ->join('adm_tran_academic_struct as asc1', 'asc1.academic_struct_id','asc.parent_academic_struct_id')
+        ->where(['adm_tran_academic_struct.academic_type_id' => 1, 'adm_tran_academic_struct.client_id' => Auth::user()->client_id, 'adm_tran_academic_struct.is_active' => 'y'])
+        
+        ->selectRaw('asc.name as city_name , asc1.name as state_name');
+
         if(!empty($parentChildAccount))
         {
-          $school = $school->whereIn('academic_struct_id',$parentChildAccount);
+          $school = $school->whereIn('adm_tran_academic_struct.academic_struct_id',$parentChildAccount);
         }
-        $school = $school->select(['academic_type_id','name as school_name', 'code','academic_struct_id as school_id']);
+        $school = $school->select(['adm_tran_academic_struct.academic_type_id','adm_tran_academic_struct.name as school_name', 'adm_tran_academic_struct.code','adm_tran_academic_struct.academic_struct_id as school_id', 'asc.name as city_name',
+                    'asc1.name as state_name']);
         
         if($request->input('search.value')){
           $school = $school->get();
@@ -66,6 +72,13 @@ class SchoolController extends Controller
                 $name = '<a href="'.route('school.DepartmentList',$row->school_id).'" class=""  data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Details').'">'.$row->school_name.'</a>';
                 return $name;
               })
+              ->addColumn('state', function($row){
+                    return $row->state_name ?? '-';
+                })
+                ->addColumn('city', function($row){
+                    return $row->city_name ?? '-';
+                })
+
               ->addColumn('action', function($row) use ($enableGps){
                 $btn = '';
                 if(permissionCheck(['department_list','All Permission'])){
