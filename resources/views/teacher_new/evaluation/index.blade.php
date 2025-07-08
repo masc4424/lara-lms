@@ -93,9 +93,9 @@
           <th>{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Name') }}</th>
           <th>{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Type') }}</th>
           <th>{{ __('adminstaticword.Schedule') }}</th>
-          <th>{{ __('adminstaticword.Status') }}</th>
+          {{-- <th>{{ __('adminstaticword.Status') }}</th>
           <th>{{ __('adminstaticword.Duration') }}</th>
-          <th>{{ __('adminstaticword.Marks') }}</th>
+          <th>{{ __('adminstaticword.Marks') }}</th> --}}
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>
