@@ -158,9 +158,9 @@
           <div class="d-flex float-end mt-2">
             <a href="{{route('exam-enrollment.index')}}" class="btn btn-label-danger me-2">Reject</a>
             <button type="submit"  class="btn btn-primary">Approve</button>
-            <a class="side_modal_open btn btn-label-primary me-2" data-action="{{ route('exam-enrollment.after-approval-info', [$student_id, $examination_schedule_id]) }}">
+            {{-- <a class="side_modal_open btn btn-label-primary me-2" data-action="{{ route('exam-enrollment.after-approval-info', [$student_id, $examination_schedule_id]) }}">
               Save
-            </a>
+            </a> --}}
           </div>
         </form>
       </div>

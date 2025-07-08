@@ -3,7 +3,7 @@
   <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
 </div>
 <div class="offcanvas-body">
-  <div class="card">
+  <div class="card mb-2">
     <div class="card-header">
       Current Subjects
     </div>
@@ -31,15 +31,22 @@
     </div>
   </div>
 
-  {{-- <div class="card">
+  <div class="card">
     <div class="card-header">
       Payment Details
     </div>
     <hr class="mt-0">
     <div class="card-body">
       <form action="">
-        <input type="text">
+        <label class="form-label" for="">ENTER INVOICE NUMBER</label>
+        <input type="text" class="form-control">
+        <label for="" class="form-label">Upload a supporting document</label>
+        <input type="file" class="form-control">
+        <small><b>Mark as paid will be activated once all the Payment details are filled</b></small>
+        <div class="d-flex float-end mt-4">
+        <button type="submit" class="btn btn-success disabled">Mark as Paid</button>
+        </div>
       </form>
     </div>
-  </div> --}}
+  </div>
 </div>
