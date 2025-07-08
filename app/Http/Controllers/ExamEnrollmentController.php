@@ -243,9 +243,13 @@ class ExamEnrollmentController extends Controller
                 'es.start_date as start_date',
                 'es.end_date as end_date',
                 'esac.examination_schedule_applicnt_course_id as selected',
+                'esa.application_status as application_status',
             ])
             ->get();
             
+            $status = $courses->first()?->application_status ?? null;
+            $this->data['application_status'] = $status;
+
         $this->data['count'] = $courses->count();
         $this->data['courses'] = $courses;
         $this->data['user'] = $user;
