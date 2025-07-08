@@ -702,6 +702,8 @@ $(function () {
                 title: 'Success!',
                 text: response.success_details || 'Updated successfully',
                 confirmButtonText: 'OK'
+              }).then(() => {
+                location.reload();
               });
           }
         },
