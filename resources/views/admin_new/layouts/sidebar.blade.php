@@ -383,7 +383,7 @@
       </li>
       @endif --}}
 
-      @if(permissionCheck(['under_development','All Permission']))
+      @if(permissionCheck(['exam_enrollment','All Permission']))
       <li class="menu-item {{ Nav::hasSegment('exam-enrollment') }}">
         <a href="{{route('exam-enrollment.index')}}" class="menu-link">
           <div data-i18n="{{ __('adminstaticword.Exam') }} Enrollment">{{ __('adminstaticword.Exam') }} Enrollment</div>

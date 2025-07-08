@@ -144,6 +144,30 @@
 @section('scripts')
 <script>
 
+  $('#validation-form').validate({
+    rules: {
+      schedule_id: {
+        required: true,
+      }
+    },
+    messages: {
+      schedule_id: {
+        required: "Please select a schedule",
+      }
+    },
+    errorElement: 'span',
+    errorPlacement: function (error, element) {
+      error.addClass('invalid-feedback');
+      element.closest('.form-group').append(error);
+    },
+    highlight: function (element, errorClass, validClass) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function (element, errorClass, validClass) {
+      $(element).removeClass('is-invalid');
+    }
+  });
+
   $(document).on('click', '.form-open', function() {
     var title = $(this).data('title'),
         ajaxFormUrl = $(this).data('action');
