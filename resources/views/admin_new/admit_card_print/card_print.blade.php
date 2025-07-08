@@ -43,15 +43,15 @@
                 <tbody>
                 <tr>
                   <td><b>ENROLLMENT NO : {{ $schedule->registration_no }}</b></td>
-                  <td><b>Program: </b>{{ $schedule->university_program_name }}</td>
+                  <td><b>{{-- Program: </b>{{ $schedule->university_program_name }} !--}}</td>
                 </tr>
                 <tr>
                   <td><b>Student Name: </b>{{ $schedule->full_name }}</td>
-                  <td><b>Sex: </b>{{ $schedule->gender }}</td>
+                  <td><b>Sex: </b>{{ $schedule->gender_name }}</td>
                 </tr>
                 <tr>
-                  <td><b>Father Name: </b>{{ $schedule->father_name }}</td>
-                  <td><b>DOB: </b>{{ $schedule->student_dob }}</td>
+                  <td><b>Father Name: </b>{{ $schedule->fathers_name }}</td>
+                  <td><b>DOB: </b>{{date('d-M-Y',strtotime($schedule->student_dob))}}</td>
                 </tr>
                 <tr>
                   <td colspan="2" style="    height: 125px;"><b>Address: </b>{{ $schedule->address }}</td>
