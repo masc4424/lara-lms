@@ -17,6 +17,7 @@ use App\OmpAttendanceModel;
 use App\UniversityProgramModel;
 use App\ProgramModel;
 use App\User;
+use App\CommonModel;
 
 use App\Helpers\ImageHelper;
 use App\OMPRoutineModel;
@@ -627,9 +628,18 @@ class CustomMarksController extends Controller
             ->where('tran_gc_marking_scheme_id', $msid)
             ->first();
 
+        $gc_course = DB::table('adm_gc_marking_scheme_course')
+            ->where('gc_marking_scheme_header_id', $mshid)
+            ->where('course_id', $cid)
+            ->where('is_active', 'y')
+            ->first();
+
+        $gc_marking_scheme_course_id = $gc_course->gc_marking_scheme_course_id;
+
+
         $custom_mark_record = DB::table('adm_tran_gc_marking_scheme_ind_total_custom_marks')
             ->where('tran_gc_marking_scheme_id', $msid)
-            ->whereNotNull('gc_marking_scheme_course_id')
+            ->where('gc_marking_scheme_course_id', $gc_marking_scheme_course_id)
             ->where('is_active', 'y')
             ->first();
 
@@ -653,55 +663,63 @@ class CustomMarksController extends Controller
             ->where('is_active', 'y')
             ->orderBy('orders', 'asc')
             ->get();
-
-        $rubric_ids = $rubrics->pluck('rubric_id')->toArray();
-
-        $score_mappings = DB::table('adm_tran_gc_marking_scheme_custom_marks_score_mapping as mapping')
-            ->join('adm_tran_gc_marking_scheme_custom_marks_indicators as indicators', function($join) use ($custom_marks_id) {
-                $join->on('mapping.gc_marking_scheme_custom_marks_indicators_id', '=', 'indicators.gc_marking_scheme_custom_marks_indicators_id')
-                    ->where('indicators.gc_marking_scheme_ind_total_custom_marks_id', '=', $custom_marks_id);
-            })
-            ->whereIn('mapping.rubric_id', $rubric_ids)
-            ->where('mapping.is_active', 'y')
-            ->where('indicators.is_active', 'y')
-            ->select(
-                'mapping.marking_scheme_custom_marks_score_mapping_id',
-                'mapping.rubric_id',
-                'mapping.gc_marking_scheme_custom_marks_indicators_id as indicator_id',
-                'mapping.points',
-                'indicators.name as indicator_name',
-                'indicators.description as indicator_description',
-                'indicators.orders'
-            )
-            ->orderBy('mapping.rubric_id')
-            ->orderBy('indicators.orders', 'asc')
+        $indicators = DB::table('adm_tran_gc_marking_scheme_custom_marks_indicators')
+            ->where('gc_marking_scheme_ind_total_custom_marks_id', $custom_marks_id)
+            ->where('is_active', 'y')
+            ->orderBy('orders', 'asc')
             ->get();
 
-
+        $score_mappings = DB::select("
+            SELECT
+                ms.tran_gc_marking_scheme_id,
+                mscmsm.rubric_id,
+                mscmsm.gc_marking_scheme_custom_marks_indicators_id,
+                imscmi.`student_id`,
+                msc.`course_id`,
+                mscmsm.points,
+                -- SUM(mscmsm.points) AS points,
+                ms.`client_id`,
+                ms.client_id AS `created_by`
+            FROM
+                    `adm_tran_gc_indi_marking_scheme_custom_marks_indicator` AS imscmi
+                JOIN adm_tran_gc_marking_scheme_custom_marks_score_mapping AS mscmsm
+                ON
+                    mscmsm.rubric_id = imscmi.rubric_id AND mscmsm.gc_marking_scheme_custom_marks_indicators_id = imscmi.gc_marking_scheme_custom_marks_indicators_id
+                
+            JOIN adm_tran_gc_marking_scheme_custom_marks_indicators AS mscmi
+            ON
+                mscmsm.gc_marking_scheme_custom_marks_indicators_id = mscmi.gc_marking_scheme_custom_marks_indicators_id
+            JOIN adm_tran_rubric AS r
+            ON
+                r.rubric_id = mscmsm.rubric_id
+            JOIN adm_tran_gc_marking_scheme_ind_total_custom_marks AS msitcm
+            ON
+                msitcm.gc_marking_scheme_ind_total_custom_marks_id = r.gc_marking_scheme_ind_total_custom_marks_id AND msitcm.gc_marking_scheme_ind_total_custom_marks_id = mscmi.gc_marking_scheme_ind_total_custom_marks_id
+            JOIN adm_tran_gc_marking_scheme AS ms
+            ON
+                ms.tran_gc_marking_scheme_id = msitcm.tran_gc_marking_scheme_id AND ms.tran_gc_marking_scheme_id = $msid
+            JOIN adm_mst_gc_marking_scheme_header AS msh
+            ON
+                msh.gc_marking_scheme_header_id = ms.gc_marking_scheme_header_id
+            JOIN adm_gc_marking_scheme_course AS msc
+            ON
+                msc.gc_marking_scheme_header_id = msh.gc_marking_scheme_header_id AND msc.course_id = $cid AND msh.gc_marking_scheme_header_id = $mshid;
+            
+        ");
         $rubric_indicators = [];
         foreach ($score_mappings as $mapping) {
-            $rubric_indicators[$mapping->rubric_id][$mapping->indicator_id] = [
-                'mapping_id' => $mapping->marking_scheme_custom_marks_score_mapping_id,
-                'indicator_name' => $mapping->indicator_name,
-                'indicator_description' => $mapping->indicator_description,
-                'points' => $mapping->points
-            ];
+            $rubric_indicators[$mapping->student_id][$mapping->rubric_id] = $mapping;
         }
 
         $this->data['rubrics'] = $rubrics;
-        $this->data['rubric_indicators'] = $rubric_indicators;
+        $this->data['indicators'] = $indicators;
+        $this->data['student_rubric_selections'] = $rubric_indicators;
+        
+        
 
-        $saved_assessments = DB::table('adm_tran_gc_indi_marking_scheme_custom_marks_indicator')
-            ->whereIn('rubric_id', $rubric_ids)
-            ->where('is_active', 'y')
-            ->get();
+        
 
-        $student_rubric_selections = [];
-        foreach ($saved_assessments as $assessment) {
-            $student_rubric_selections[$assessment->student_id][$assessment->rubric_id] = $assessment->gc_marking_scheme_custom_marks_indicators_id;
-        }
 
-        $this->data['student_rubric_selections'] = $student_rubric_selections;
         $this->data['cid'] = $cid;
         $this->data['mshid'] = $mshid;
         $this->data['msid'] = $msid;
@@ -714,10 +732,38 @@ class CustomMarksController extends Controller
         }
         $this->data['selectedSectionId'] = $selectedSectionId;
 
-        $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$cid .',0,'.$selectedSectionId.')');
-        $groupedData = collect($grade_student_data)->groupBy('user_id');
 
-        $this->data['gd_student_list'] = $groupedData;
+      
+        $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+        $students = DB::table('adm_tran_course_student as cs')
+              ->join('courses as c', 'c.id', 'cs.course_id')
+              ->join('users as u', 'u.id', 'cs.user_id')
+              ->join('adm_mst_section as sec',function($join) use($parentChildAccount){
+                $join->on('cs.section_id','sec.section_id');
+                if(!empty($parentChildAccount))
+                {
+                  $join->where(function($con) use($parentChildAccount){
+                    $con->whereIn('sec.academic_struct_id',$parentChildAccount)
+                        ->orWhereNull('sec.academic_struct_id');
+                  });
+                }  
+              })
+              ->leftJoin('adm_tran_program_student as ps', function($join) {
+                  $join->on('ps.user_id', 'cs.user_id')
+                       ->on('c.term_id', 'ps.term_id');
+              })
+              ->where('cs.client_id', Auth::User()->client_id)
+              ->where('cs.course_id', $cid)
+              ->where('cs.section_id',$selectedSectionId)
+              ->groupBy('cs.user_id')
+              ->select(['cs.course_student_id', 'cs.course_id', 'cs.section_id', 'u.email', 'u.identification_number', 'u.id'
+                ])
+              ->selectRaw("u.full_name AS student_name")
+              ->get();
+        
+
+
+        $this->data['gd_student_list'] = $students;
         $this->data['course_title'] = $course->title;
         $this->data['custom_name'] = $marking_scheme->custom_name;
         $this->data['sections'] = SectionModel::courseSection($cid, $teacherid);
@@ -846,15 +892,24 @@ class CustomMarksController extends Controller
 
     public function after_submit_fetch_data(Request $request, $cid, $mshid, $msid)
     {
-        $teacherid = Auth::user()->id;
+         $teacherid = Auth::user()->id;
         $course = Course::find($cid);
         $marking_scheme = DB::table('adm_tran_gc_marking_scheme')
             ->where('tran_gc_marking_scheme_id', $msid)
             ->first();
 
+        $gc_course = DB::table('adm_gc_marking_scheme_course')
+            ->where('gc_marking_scheme_header_id', $mshid)
+            ->where('course_id', $cid)
+            ->where('is_active', 'y')
+            ->first();
+
+        $gc_marking_scheme_course_id = $gc_course->gc_marking_scheme_course_id;
+
+
         $custom_mark_record = DB::table('adm_tran_gc_marking_scheme_ind_total_custom_marks')
             ->where('tran_gc_marking_scheme_id', $msid)
-            ->whereNotNull('gc_marking_scheme_course_id')
+            ->where('gc_marking_scheme_course_id', $gc_marking_scheme_course_id)
             ->where('is_active', 'y')
             ->first();
 
@@ -878,81 +933,70 @@ class CustomMarksController extends Controller
             ->where('is_active', 'y')
             ->orderBy('orders', 'asc')
             ->get();
-
-        $rubric_ids = $rubrics->pluck('rubric_id')->toArray();
-
-        $score_mappings = DB::table('adm_tran_gc_marking_scheme_custom_marks_score_mapping as mapping')
-            ->join('adm_tran_gc_marking_scheme_custom_marks_indicators as indicators', function($join) use ($custom_marks_id) {
-                $join->on('mapping.gc_marking_scheme_custom_marks_indicators_id', '=', 'indicators.gc_marking_scheme_custom_marks_indicators_id')
-                    ->where('indicators.gc_marking_scheme_ind_total_custom_marks_id', '=', $custom_marks_id);
-            })
-            ->whereIn('mapping.rubric_id', $rubric_ids)
-            ->where('mapping.is_active', 'y')
-            ->where('indicators.is_active', 'y')
-            ->select(
-                'mapping.marking_scheme_custom_marks_score_mapping_id',
-                'mapping.rubric_id',
-                'mapping.gc_marking_scheme_custom_marks_indicators_id as indicator_id',
-                'mapping.points',
-                'indicators.name as indicator_name',
-                'indicators.description as indicator_description',
-                'indicators.orders'
-            )
-            ->orderBy('mapping.rubric_id')
-            ->orderBy('indicators.orders', 'asc')
+        $indicators = DB::table('adm_tran_gc_marking_scheme_custom_marks_indicators')
+            ->where('gc_marking_scheme_ind_total_custom_marks_id', $custom_marks_id)
+            ->where('is_active', 'y')
+            ->orderBy('orders', 'asc')
             ->get();
 
+        $score_mappings = DB::select("
+            SELECT
+                ms.tran_gc_marking_scheme_id,
+                mscmsm.rubric_id,
+                mscmsm.gc_marking_scheme_custom_marks_indicators_id,
+                imscmi.`student_id`,
+                msc.`course_id`,
+                mscmsm.points,
+                -- SUM(mscmsm.points) AS points,
+                
+                ms.`client_id`,
+                ms.client_id AS `created_by`
 
+            FROM
+                    `adm_tran_gc_indi_marking_scheme_custom_marks_indicator` AS imscmi
+                JOIN adm_tran_gc_marking_scheme_custom_marks_score_mapping AS mscmsm
+                ON
+                    mscmsm.rubric_id = imscmi.rubric_id AND mscmsm.gc_marking_scheme_custom_marks_indicators_id = imscmi.gc_marking_scheme_custom_marks_indicators_id
+                
+            JOIN adm_tran_gc_marking_scheme_custom_marks_indicators AS mscmi
+            ON
+                mscmsm.gc_marking_scheme_custom_marks_indicators_id = mscmi.gc_marking_scheme_custom_marks_indicators_id
+            JOIN adm_tran_rubric AS r
+            ON
+                r.rubric_id = mscmsm.rubric_id
+            JOIN adm_tran_gc_marking_scheme_ind_total_custom_marks AS msitcm
+            ON
+                msitcm.gc_marking_scheme_ind_total_custom_marks_id = r.gc_marking_scheme_ind_total_custom_marks_id AND msitcm.gc_marking_scheme_ind_total_custom_marks_id = mscmi.gc_marking_scheme_ind_total_custom_marks_id
+            JOIN adm_tran_gc_marking_scheme AS ms
+            ON
+                ms.tran_gc_marking_scheme_id = msitcm.tran_gc_marking_scheme_id AND ms.tran_gc_marking_scheme_id = $msid
+            JOIN adm_mst_gc_marking_scheme_header AS msh
+            ON
+                msh.gc_marking_scheme_header_id = ms.gc_marking_scheme_header_id
+            JOIN adm_gc_marking_scheme_course AS msc
+            ON
+                msc.gc_marking_scheme_header_id = msh.gc_marking_scheme_header_id AND msc.course_id = $cid AND msh.gc_marking_scheme_header_id = $mshid;
+            
+               ");
         $rubric_indicators = [];
         foreach ($score_mappings as $mapping) {
-            $rubric_indicators[$mapping->rubric_id][$mapping->indicator_id] = [
-                'mapping_id' => $mapping->marking_scheme_custom_marks_score_mapping_id,
-                'indicator_name' => $mapping->indicator_name,
-                'indicator_description' => $mapping->indicator_description,
-                'points' => $mapping->points
-            ];
+            $rubric_indicators[$mapping->student_id][$mapping->rubric_id] = $mapping;
         }
 
         $this->data['rubrics'] = $rubrics;
-        $this->data['rubric_indicators'] = $rubric_indicators;
+        $this->data['indicators'] = $indicators;
+        $this->data['student_rubric_selections'] = $rubric_indicators;
+        
+        
 
-        $student_indicator_rows = DB::table('adm_tran_gc_indi_marking_scheme_custom_marks_indicator')
-            ->where('is_active', 'y')
-            ->whereIn('rubric_id', $rubric_ids)
-            ->get();
-
-        $score_mapping = DB::table('adm_tran_gc_marking_scheme_custom_marks_score_mapping')
-            ->whereIn('rubric_id', $rubric_ids)
-            ->where('is_active', 'y')
-            ->get()
-            ->groupBy(function ($item) {
-                return $item->rubric_id . '_' . $item->gc_marking_scheme_custom_marks_indicators_id;
-            });
-
-        $student_rubric_points = [];
-
-        foreach ($student_indicator_rows as $row) {
-            $key = $row->rubric_id . '_' . $row->gc_marking_scheme_custom_marks_indicators_id;
-            if (isset($score_mapping[$key])) {
-                $points = $score_mapping[$key][0]->points;
-                $student_rubric_points[$row->student_id][$row->rubric_id] = $points;
-            }
-        }
+        
 
 
-        $this->data['student_rubric_points'] = $student_rubric_points;
         $this->data['cid'] = $cid;
         $this->data['mshid'] = $mshid;
         $this->data['msid'] = $msid;
         $this->data['marking_scheme'] = $marking_scheme;
-        $final_scores = DB::table('adm_mst_ind_student_custom_marking_scheme_val')
-            ->where('tran_gc_marking_scheme_id', $msid)
-            ->where('course_id', $cid)
-            ->where('is_active', 'y')
-            ->pluck('get_score', 'student_id');
 
-
-        $this->data['final_scores'] = $final_scores;
         $sections = SectionModel::courseSection($cid);
         $selectedSectionId = $request->input('section_id', 0);
         if (!$selectedSectionId && !empty($sections)) {
@@ -960,10 +1004,43 @@ class CustomMarksController extends Controller
         }
         $this->data['selectedSectionId'] = $selectedSectionId;
 
-        $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$cid .',0,'.$selectedSectionId.')');
-        $groupedData = collect($grade_student_data)->groupBy('user_id');
 
-        $this->data['gd_student_list'] = $groupedData;
+      
+        $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+        $students = DB::table('adm_tran_course_student as cs')
+              ->join('courses as c', 'c.id', 'cs.course_id')
+              ->join('users as u', 'u.id', 'cs.user_id')
+              ->join('adm_mst_section as sec',function($join) use($parentChildAccount){
+                $join->on('cs.section_id','sec.section_id');
+                if(!empty($parentChildAccount))
+                {
+                  $join->where(function($con) use($parentChildAccount){
+                    $con->whereIn('sec.academic_struct_id',$parentChildAccount)
+                        ->orWhereNull('sec.academic_struct_id');
+                  });
+                }  
+              })
+              ->leftJoin('adm_tran_program_student as ps', function($join) {
+                  $join->on('ps.user_id', 'cs.user_id')
+                       ->on('c.term_id', 'ps.term_id');
+              })
+              ->leftJoin('adm_mst_ind_student_custom_marking_scheme_val as scmsv', function($join) use($msid) {
+                $join->on('scmsv.student_id', 'cs.user_id')
+                    ->on('scmsv.course_id','cs.course_id')
+                    ->where('scmsv.tran_gc_marking_scheme_id', $msid);
+              })
+              ->where('cs.client_id', Auth::User()->client_id)
+              ->where('cs.course_id', $cid)
+              ->where('cs.section_id',$selectedSectionId)
+              ->groupBy('cs.user_id')
+              ->select(['cs.course_student_id', 'cs.course_id', 'cs.section_id', 'u.email', 'u.identification_number', 'u.id', 'scmsv.get_score'
+                ])
+              ->selectRaw("u.full_name AS student_name")
+              ->get();
+        
+
+
+        $this->data['gd_student_list'] = $students;
         $this->data['course_title'] = $course->title;
         $this->data['custom_name'] = $marking_scheme->custom_name;
         $this->data['sections'] = SectionModel::courseSection($cid, $teacherid);

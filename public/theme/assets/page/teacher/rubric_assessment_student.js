@@ -160,7 +160,7 @@ $('.rubric-score-select').on('change', function () {
     const selected = select.find('option:selected');
     const studentId = select.data('student-id');
     const rubricId = select.data('rubric-id');
-    const indicatorId = selected.data('indicator-id');
+    const indicatorId = select.val();
 
     select.prop('disabled', true);
 

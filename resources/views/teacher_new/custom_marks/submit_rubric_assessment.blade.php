@@ -95,34 +95,20 @@
                         <th>Score</th>
                     </tr>
                 </thead>
-                <tbody>
+                 <tbody>
                     @foreach($gd_student_list as $user_id => $student_group)
-                    @php
-                    $student = $student_group[0];
-                    $studentName = explode(' | ', $student->igd_get_score)[0] ?? 'N/A';
-                    @endphp
+                   
                     <tr>
-                        <td>{{ $studentName }}</td>
+                        <td>{{ $student_group->student_name }}</td>
                         @foreach($rubrics as $rubric)
                         
                         <td>
-                         
-
-                            <input type="number"
-                              class="form-control form-control-sm text-center"
-                              name="rubric_score[{{ $user_id }}][{{ $rubric->rubric_id }}]"
-                              value="{{ isset($student_rubric_points[$user_id][$rubric->rubric_id]) ? formatNumber($student_rubric_points[$user_id][$rubric->rubric_id]) : '' }}"
-                              step="0.01"
-                              min="0">
-
+                          @if(isset($student_rubric_selections[$student_group->id][$rubric->rubric_id]))
+                              {{formatNumber($student_rubric_selections[$student_group->id][$rubric->rubric_id]->points)}}
+                          @endif 
                         </td>
-
-
                         @endforeach
-                        <td class="student-total-score" data-student-id="{{ $user_id }}">
-                            {{ isset($final_scores[$user_id]) ? formatNumber($final_scores[$user_id]) : '-' }}
-                        </td>
-
+                        <td class="student-total-score">{{ formatNumber($student_group->get_score) }}</td>
                     </tr>
                     @endforeach
                 </tbody>

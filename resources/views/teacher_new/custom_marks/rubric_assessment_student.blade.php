@@ -107,41 +107,29 @@
                 </thead>
                 <tbody>
                     @foreach($gd_student_list as $user_id => $student_group)
-                    @php
-                    $student = $student_group[0];
-                    $studentName = explode(' | ', $student->igd_get_score)[0] ?? 'N/A';
-                    @endphp
+                   
                     <tr>
-                        <td>{{ $studentName }}</td>
+                        <td>{{ $student_group->student_name }}</td>
                         @foreach($rubrics as $rubric)
                         
                         <td>
                             <select class="form-select form-select-sm rubric-score-select" 
-                                    data-student-id="{{ $user_id }}" 
+                                    data-student-id="{{ $student_group->id }}" 
                                     data-rubric-id="{{ $rubric->rubric_id }}"
-                                    name="rubric_score[{{ $user_id }}][{{ $rubric->rubric_id }}]">
-                                <option disabled {{ !isset($student_rubric_selections[$user_id][$rubric->rubric_id]) ? 'selected' : '' }}>Select</option>
-                                @if(isset($rubric_indicators[$rubric->rubric_id]))
-                                    @foreach($rubric_indicators[$rubric->rubric_id] as $indicator_id => $indicator_data)
-                                        @php
-                                            $isSelected = isset($student_rubric_selections[$user_id][$rubric->rubric_id]) && 
-                                                        $student_rubric_selections[$user_id][$rubric->rubric_id] == $indicator_id;
-                                        @endphp
-                                        <option value="{{ $indicator_data['mapping_id'] }}" 
-                                                data-points="{{ $indicator_data['points'] }}"
-                                                data-indicator-id="{{ $indicator_id }}"
-                                                title="{{ $indicator_data['indicator_description'] ?? '' }}"
-                                                {{ $isSelected ? 'selected' : '' }}>
-                                            {{ $indicator_data['indicator_name'] }} ({{ formatNumber($indicator_data['points']) }})
-                                        </option>
-                                    @endforeach
-                                @else
-                                    <option value="0" data-points="0">No scoring options available</option>
-                                @endif
+                                    name="rubric_score[{{ $student_group->id }}][{{ $rubric->rubric_id }}]">
+                                <option value="">Select Indicator</option>
+                                @foreach($indicators as $indicator_key => $indicator_value)
+                                <option value="{{$indicator_value->gc_marking_scheme_custom_marks_indicators_id}}"
+                                @if(isset($student_rubric_selections[$student_group->id][$rubric->rubric_id]))
+                                    {{$student_rubric_selections[$student_group->id][$rubric->rubric_id]->gc_marking_scheme_custom_marks_indicators_id==$indicator_value->gc_marking_scheme_custom_marks_indicators_id ? "selected" : ""}}
+                                @endif   
+                                    >{{$indicator_value->name}}</option>
+                                
+                                @endforeach
                             </select>
                         </td>
                         @endforeach
-                        <td class="student-total-score" data-student-id="{{ $user_id }}">-</td>
+                        <td class="student-total-score" data-student-id="{{ $student_group->id }}">-</td>
                     </tr>
                     @endforeach
                 </tbody>
