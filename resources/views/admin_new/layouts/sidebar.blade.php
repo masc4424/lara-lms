@@ -1111,7 +1111,9 @@
       @endif    
     </ul>
   </li>
+@endif
 
+@if(permissionCheck(['lmssso','All Permission']))
   <li class="menu-item">
     <a href="{{ route('lmssso') }}" class="menu-link" target="_blank">
       <i class="menu-icon tf-icons ti ti-arrow-up-right"></i>

@@ -55,7 +55,7 @@
       <!-- Master Setup -->
       @if(permissionCheck(['master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_degree_type','master_setup_result_formate_header','master_setup_routine_categories','master_setup_course_categories','master_setup_partial_mark_rules','master_setup_file_format','All Permission']))
       <li class="menu-item {{ Nav::hasSegment(['master-setup','faq_create','faq_edit','master_setupfaq_details'], 2, 'active open') }}">
-        <a href="{{route('master_setup.index')}}" class="menu-link">
+        <a href="{{route('master_setup.index_group','examination')}}" class="menu-link">
           <i class="menu-icon tf-icons ti ti-settings"></i>
           <div data-i18n="{{ __('adminstaticword.master_setup') }}">{{ __('adminstaticword.master_setup') }}</div>
         </a>
@@ -353,7 +353,7 @@
 
 
   @if(permissionCheck(['question.index','library','testGuard','exam_series_index','exam_template','exam_setup','under_development','live_exam','All Permission']))
-  <li class="menu-item {{ Nav::hasSegment(['question','library','exam_template','exam-schedule','exam_setup','venue','exam_venue','student_venue','venue_foil','generate_admit_card','admit_card_print','schedule-exam-setup','schedule-exam-marks','generate_admit_card','admit_card_print','attendance_sheet_print','schedule_details_wise_paper_list','schedule-exam-setup-attendance','upload_ans_sheet','manual_result_entry','schedule-result-template','result_process','student_marksheet_print','exam-routine','sheet-matrix','result-template','schedule-exam-paper-allotment','evaluation','proctoring_list','proctoring_action_value','proctoring_response_value','exam-enrollment','live-exam','live-exam-view-admin', 'check-individual-paper-live'], 1, 'active open') }}">
+  <li class="menu-item {{ Nav::hasSegment(['question','library','exam_template','exam-schedule','exam_setup','venue','exam_venue','student_venue','venue_foil','generate_admit_card','admit_card_print','schedule-exam-setup','schedule-exam-marks','generate_admit_card','admit_card_print','attendance_sheet_print','schedule_details_wise_paper_list','schedule-exam-setup-attendance','upload_ans_sheet','manual_result_entry','schedule-result-template','result_process','student_marksheet_print','exam-routine','sheet-matrix','result-template','schedule-exam-paper-allotment','evaluation','proctoring_list','proctoring_action_value','proctoring_response_value','exam-enrollment','live-exam','slot', 'live-exam-view-admin', 'check-individual-paper-live'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-clipboard-list"></i>
       <div data-i18n="{{ __('adminstaticword.Examinations') }}">{{ __('adminstaticword.Examinations') }}</div>
@@ -375,7 +375,7 @@
       </li>
       @endif
 
-      {{-- @if(permissionCheck(['exam_template','All Permission']))
+     {{-- @if(permissionCheck(['exam_template','All Permission']))
       <li class="menu-item {{ Nav::hasSegment('exam_template') }}">
         <a href="{{route('exam_template')}}" class="menu-link">
           <div data-i18n="{{ __('adminstaticword.Exam') }} {{__('adminstaticword.Templates') }}">{{ __('adminstaticword.Exam') }} {{__('adminstaticword.Templates') }}</div>
@@ -479,7 +479,7 @@
           </a>
         </li>
 
-        {{-- @if(permissionCheck(['exam_setup','All Permission']))
+    {{-- @if(permissionCheck(['exam_setup','All Permission']))
         <li class="menu-item {{ Nav::hasSegment('exam_setup') }}">
           <a href="{{route('exam_setup')}}" class="menu-link">
             <div data-i18n="{{__('adminstaticword.Online') }} {{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }}">{{__('adminstaticword.Online') }}  {{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }}</div>
@@ -837,7 +837,7 @@
       @endif
 
     
-      {{-- @if(permissionCheck(['reports.exam_export_list','All Permission']))
+     {{-- @if(permissionCheck(['reports.exam_export_list','All Permission']))
       <li class="menu-item {{ Nav::isRoute('reports.exam_export_list') }}">
           <a href="{{route('reports.exam_export_list')}}" class="menu-link">
             <div data-i18n="SMS Data Exchange">SMS Data Exchange</div>
@@ -1087,6 +1087,7 @@
   @endforeach
 
   <!-- sso login -->
+  <!-- Code re-back from history after removed -->
   @if(permissionCheck(['app_list','app_log','All Permission']))
   <li class="menu-item {{ Nav::hasSegment(['development_mode', 'api-import'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle gap-2">
@@ -1110,7 +1111,9 @@
       @endif    
     </ul>
   </li>
+@endif
 
+@if(permissionCheck(['lmssso','All Permission']))
   <li class="menu-item">
     <a href="{{ route('lmssso') }}" class="menu-link" target="_blank">
       <i class="menu-icon tf-icons ti ti-arrow-up-right"></i>
@@ -1119,6 +1122,5 @@
     </a>
   </li>
   @endif
-
-  
+ 
 </ul>
