@@ -1,0 +1,27 @@
+name: citycollege-prod
+
+# Trigger deployment only on push to master branch
+on:
+  push:
+    branches:
+       city-clg-01-07-25
+
+jobs:
+  deploy:
+    name: Deploy to EC2 on city-clg-01-07-25 branch push
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout the files
+        uses: actions/checkout@v4
+
+      - name: Verify VPN Connection
+        run: ip a  # List network interfaces to verify VPN is connected
+
+      - name: Deploy to EC2
+        uses: easingthemes/ssh-deploy@main
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY_CITY }}
+          REMOTE_HOST: ${{ secrets.EC2_HOST_CITY }}
+          REMOTE_USER: ${{ secrets.EC2_USERNAME }}
+          TARGET: ${{ secrets.TARGET_DIR_CITY }}

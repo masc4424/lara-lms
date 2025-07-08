@@ -61,6 +61,7 @@ class VenueGenerateAdmitController extends Controller
         DB::raw('count(sac.is_print) as numberof_print'),
         DB::raw('COUNT(sac.examination_schedule_id) as count_student')
     )
+    ->where('es.client_id', Auth::user()->client_id)
     ->groupBy('ess.examination_schedule_id')
     ->get();
 

@@ -164,12 +164,24 @@
 													<div class="clearfix"></div>
 												</div>
 												@php $nagative_marks = $examination_question_group->ex_det_negative_marks; @endphp
-												@foreach($examination_question_group->examination_questions as $question)
-												<div class="exam_question_container @if($question->is_student_answered=='y') qtn-answered @else qtn-not-answered @endif @if($sequence_number==1) active @endif @if(!empty($question->student_remark)) qtn-marked @endif" data-question-id="{{$sequence_number}}" data-question-type="{{$question->question_type_id}}" data-question-group="{{$examination_question_group->examination_configuration_details_id}}" data-question-group-name="{!! strip_tags($examination_question_group->group_name) !!}">
-													@include('front.exam_paper_question_ais', [$question, $sequence_number, $nagative_marks])
-												</div>
-												@php $sequence_number++; @endphp
-												@endforeach
+												@php
+														$answerType = $exam_config_details->answer_sheet ?? null;
+												@endphp
+												@if(in_array($answerType, ['ue', 'bo']))
+													@foreach($examination_question_group->examination_questions as $question)
+														<div class="exam_question_container @if($question->is_student_answered=='y') qtn-answered @else qtn-not-answered @endif @if($sequence_number==1) active @endif @if(!empty($question->student_remark)) qtn-marked @endif" data-question-id="{{$sequence_number}}" data-question-type="{{$question->question_type_id}}" data-question-group="{{$examination_question_group->examination_configuration_details_id}}" data-question-group-name="{!! strip_tags($examination_question_group->group_name) !!}">
+															@include('front.exam_paper_question_ais', [$question, $sequence_number, $nagative_marks])
+														</div>
+													@php $sequence_number++; @endphp
+													@endforeach
+												@else
+													@foreach($examination_question_group->examination_questions as $question)
+														<div class="exam_question_container @if($question->is_student_answered=='y') qtn-answered @else qtn-not-answered @endif @if($sequence_number==1) active @endif @if(!empty($question->student_remark)) qtn-marked @endif" data-question-id="{{$sequence_number}}" data-question-type="{{$question->question_type_id}}" data-question-group="{{$examination_question_group->examination_configuration_details_id}}" data-question-group-name="{!! strip_tags($examination_question_group->group_name) !!}">
+															@include('front.exam_paper_question_ais_without_ck_editor', [$question, $sequence_number, $nagative_marks])
+														</div>
+													@php $sequence_number++; @endphp
+													@endforeach	
+												@endif
 											</div>
 										</div>
 									</div>

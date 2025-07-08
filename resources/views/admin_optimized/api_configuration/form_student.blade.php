@@ -113,6 +113,21 @@
                 <input type="text" id="c8" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.rollNo') }}" name="c8" maxlength="16" @if(!empty($row->c8)) value="{{$row->c8}}" @else value="{{old('c8')}}" @endif />
               </div>
             </div> --}}
+
+            <div class="col-md-4">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Term') }}</label>
+                <select id="c18" name="c18" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}" required>
+                  <option value="">{{ __('adminstaticword.Select') }}</option>
+                  @php $selected_term = old('c18', $row->c18 ?? null); @endphp
+                  @foreach($term as $term_val)
+                  <option value="{{ $term_val->erp_id }}" {{ (string)$selected_term === (string)$term_val->erp_id ? 'selected' : '' }}>
+                      {{ $term_val->term_name }}
+                    </option>
+                  @endforeach
+                </select>
+              </div>
+            </div>
          
             <div class="col-md-4">
               <div class="form-group mb-3">
@@ -130,20 +145,7 @@
             </div>
 
 
-            <div class="col-md-4">
-              <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Term') }}</label>
-                <select id="c18" name="c18" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}" required>
-                  <option value="">{{ __('adminstaticword.Select') }}</option>
-                  @php $selected_term = old('c18', $row->c18 ?? null); @endphp
-                  @foreach($term as $term_val)
-                  <option value="{{ $term_val->erp_id }}" {{ (string)$selected_term === (string)$term_val->erp_id ? 'selected' : '' }}>
-                      {{ $term_val->term_name }}
-                    </option>
-                  @endforeach
-                </select>
-              </div>
-            </div>
+            
 
 
             <div class="col-md-4">

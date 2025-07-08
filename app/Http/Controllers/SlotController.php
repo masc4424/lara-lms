@@ -126,7 +126,7 @@ class SlotController extends Controller
                   })
                   ->addColumn('invigilators', function($row) {
                       $invigilatorCount = ExamSlotInvigilatorModel::where('exam_slot_id', $row->exam_slot_id)->count();
-                      $assignUrl = route('slot.assignTeacherSlot', ['id' => $row->exam_slot_id]);
+                      $assignUrl = route('slot.assignTeacherSlot', ['id' => $row->exam_slot_id, 'type' => 'new']);
                       if ($invigilatorCount == 0) {
                           return '<a href="'.$assignUrl.'" class="btn btn-sm btn-primary">Assign</a>';
                       }
@@ -478,7 +478,7 @@ class SlotController extends Controller
     if ($type === 'assigned') {
       $this->data['is_new'] = 'assing';
     } else {
-      $this->data['is_new'] = ExamSlotInvigilatorModel::where('exam_slot_id', $exam_slot_id)->count() ? 'new' : 'assing';
+      $this->data['is_new'] = 'new';
     }
 
     

@@ -263,7 +263,15 @@ class AdminLiveExamController extends Controller
             ");
 
             $slots = collect($rawSlots);
-            // dd($slots);
+            
+            // Check if there are no slots
+            if ($slots->isEmpty()) {
+                return response()->json([
+                    'html' => '',
+                    'hasData' => false,
+                    'message' => $this->getNoDataMessage($tabFilter)
+                ]);
+            }
             
             $html = '';
             foreach($slots as $key => $slot) {
@@ -271,7 +279,7 @@ class AdminLiveExamController extends Controller
                     $html .= view(theme_admin.'.live_exam_admin.exam_slot_list', [
                         'slot' => $slot,
                         'key' => $key,
-                        'tabFilter' => $tabFilter // 👈 Pass it here
+                        'tabFilter' => $tabFilter
                     ])->render();
                 } catch (\Throwable $e) {
                     \Log::error("Blade rendering error for slot {$key}: " . $e->getMessage());
@@ -279,7 +287,10 @@ class AdminLiveExamController extends Controller
                 }
             }
             
-            return response()->json(['html' => $html]);
+            return response()->json([
+                'html' => $html,
+                'hasData' => true
+            ]);
         }
 
         // Original slot query for initial load
@@ -321,7 +332,6 @@ class AdminLiveExamController extends Controller
         ");
 
         $slots = collect($rawSlots);
-        // dd($slots);
 
         // Handle DataTable AJAX for examinations
         if ($request->ajax() && $request->has('invigilator_id')) {
@@ -388,6 +398,25 @@ class AdminLiveExamController extends Controller
         ", [$invigilatorId]);
 
             $examinations = collect($rawExaminations);
+
+            // Add exam timing status using Carbon
+            $currentTime = \Carbon\Carbon::now();
+            $examinations = $examinations->map(function ($exam) use ($currentTime) {
+                $startTime = \Carbon\Carbon::parse($exam->schedule);
+                $endTime = \Carbon\Carbon::parse($exam->schedule_end);
+                
+                if ($currentTime->lt($startTime)) {
+                    $exam->exam_timing_status = 'upcoming';
+                } elseif ($currentTime->between($startTime, $endTime)) {
+                    $exam->exam_timing_status = 'running';
+                } elseif ($currentTime->gt($endTime)) {
+                    $exam->exam_timing_status = 'ended';
+                } else {
+                    $exam->exam_timing_status = 'unknown';
+                }
+                
+                return $exam;
+            });
 
             if($request->exam_name) {
                 $search = strtolower($request->exam_name);
@@ -477,6 +506,18 @@ class AdminLiveExamController extends Controller
             default:
                 return " AND es.exam_start_at BETWEEN '{$startOfDay}' AND '{$endOfDay}'";
         }
+    }
+
+    private function getNoDataMessage($tabFilter)
+    {
+        $messages = [
+            'today' => 'No exam slots scheduled for today.',
+            'upcoming' => 'No upcoming exam slots found.',
+            'completed' => 'No completed exam slots found.',
+            'all' => 'No exam slots found.'
+        ];
+        
+        return $messages[$tabFilter] ?? 'No exam slots found.';
     }
 
     public function studentSummary(Request $request,$id)

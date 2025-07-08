@@ -1,4 +1,7 @@
 $(document).ready(function() {
+    // Auto-load 'today' tab data on page load
+    loadTabData('today', '#today-pane');
+    
     // Handle create/join zoom meeting click
     $(document).on('click', '.create-zoom-meeting', function(e) {
         e.preventDefault();
@@ -149,15 +152,8 @@ $(document).ready(function() {
         }
     }
 
-    $('#examTabs button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
-        var filterType = $(e.target).data('filter');
-        var targetPane = $(e.target).attr('data-bs-target');
-        
-        // Skip AJAX for 'today' tab as it's already loaded
-        if (filterType === 'today') {
-            return;
-        }
-        
+    // Function to load tab data
+    function loadTabData(filterType, targetPane) {
         // Show loading indicator
         var container = $(targetPane + ' #accordion-container');
         container.html('<div class="text-center p-4"><i class="fas fa-spinner fa-spin"></i> Loading...</div>');
@@ -184,6 +180,7 @@ $(document).ready(function() {
                             table.DataTable({
                                 processing: true,
                                 serverSide: true,
+                                searching: false,
                                 ajax: {
                                     url: ajaxUrl,
                                     data: function(d) {
@@ -200,6 +197,58 @@ $(document).ready(function() {
                                     {data: 'duration', name: 'duration'},
                                     {data: 'marks', name: 'marks'},  
                                     {data: 'action', name: 'action', orderable: false, searchable: false, className: 'text-center'}
+                                ],
+                                columnDefs: [
+                                    {
+                                        targets: 2,
+                                        render: function (data, type, full, meta) {
+                                            var $exam_timing_status = full['exam_timing_status'];
+                                            
+                                            // Exam timing status only
+                                            var $timing_status = {
+                                                'upcoming': { title: 'Upcoming', class: ' bg-label-info' },
+                                                'running': { title: 'Running', class: ' bg-label-success' },
+                                                'ended': { title: 'Ended', class: ' bg-label-secondary' },
+                                            };
+                                            
+                                            // Check if timing status exists
+                                            if (typeof $timing_status[$exam_timing_status] === 'undefined') {
+                                                return data;
+                                            }
+                                            
+                                            // Return only timing status badge
+                                            return (
+                                                '<div class="wrapper-status">' +
+                                                '<span class="badge ' + $timing_status[$exam_timing_status].class + '">' + $timing_status[$exam_timing_status].title + '</span>' +
+                                                '</div>'
+                                            );
+                                            
+                                            /* COMMENTED OUT - Paper checking logic
+                                            var $status_number = full['is_active'];
+                                            var $status_count = full['escalationRuploadcount'];
+                                            var $status = {
+                                                'c': { title: 'Marked for All', class: ' bg-label-success' },
+                                                'n': { title: 'Incomplete', class: ' bg-label-danger' },
+                                                'p': { title: 'Unmarked', class: ' bg-label-warning' },
+                                            };
+                                            if (typeof $status[$status_number] === 'undefined') {
+                                                return data;
+                                            }
+                                            
+                                            // Hide icon and badge if status_count is 0
+                                            var iconAndBadge = '';
+                                            if ($status_count > 0) {
+                                                iconAndBadge = '<i class="ti ti-alert-triangle ti-sm"></i></div><span class="badge bg-danger rounded-pill badge-center status-round">' + $status_count + '</span>';
+                                            } else {
+                                                iconAndBadge = '</div>';
+                                            }
+                                            
+                                            return (
+                                                '<div class="wrapper-status"><div class="status-incomplete"><span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>' + iconAndBadge + '</div>'
+                                            );
+                                            */
+                                        }
+                                    }
                                 ],
                                 order: [[0, 'desc']],
                                 pageLength: 10,
@@ -221,5 +270,14 @@ $(document).ready(function() {
                 container.html('<div class="text-center py-5"><div class="mb-4"><i class="ti ti-alert-triangle display-1 text-danger"></i></div><h4 class="text-danger mb-2">Error Loading Data</h4><p class="text-muted mb-0">Please try again or contact support if the issue persists.</p></div>');
             }
         });
+    }
+
+    // Handle tab switching
+    $('#examTabs button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+        var filterType = $(e.target).data('filter');
+        var targetPane = $(e.target).attr('data-bs-target');
+        
+        // Load data for the selected tab
+        loadTabData(filterType, targetPane);
     });
 });

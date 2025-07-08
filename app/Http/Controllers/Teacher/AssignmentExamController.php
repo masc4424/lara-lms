@@ -120,6 +120,7 @@ class AssignmentExamController extends Controller
       ')
       ->groupBy('t1.examination_id')
       ->get();
+      // dd($examinations);
 
       
 

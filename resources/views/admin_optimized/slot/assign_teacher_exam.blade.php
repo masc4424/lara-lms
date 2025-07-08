@@ -78,7 +78,7 @@
               <button
                 type="button"
                 id="add-invigilator-btn"
-                class="nav-link {{$is_new != 'assing' ? 'active' : ''}}"
+                class="nav-link {{$is_new == 'new' ? 'active' : ''}}"
                 role="tab"
                 data-bs-toggle="tab"
                 data-bs-target="#navs-justified-profile"

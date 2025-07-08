@@ -57,7 +57,11 @@ class EmailSolutionViewController extends Controller
             ->where('examination_id',$examination_id)
             ->select('adm_tran_examination.*','en.name as examinamtion_name','ec.total_marks','ec.is_nat_exam_format')->first();
 
-         
+          $scheduleDetail = DB::table('adm_tran_examination_lesson_plan_schedule')
+            ->where('examination_id', $examination_info->examination_id)
+            ->first();
+        
+            $this->data['scheduleDetail'] = $scheduleDetail;
 
             $total_questions = ExaminationQuestionModel::where('examination_id', '=', $examination_info->examination_id)->count();
          
@@ -101,7 +105,7 @@ class EmailSolutionViewController extends Controller
                 return redirect()->route('exam_setup');
             }
         
-            return view('front.question_paper_template.email_solution_view',compact('exam_session','examination_question_groups','examination_info','marks'));
+            return view('front.question_paper_template.email_solution_view',compact('exam_session','examination_question_groups','examination_info','marks','scheduleDetail'));
     }
 
     public function user_check(Request $request,$exam_id)
