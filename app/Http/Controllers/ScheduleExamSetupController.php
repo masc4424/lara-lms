@@ -384,7 +384,7 @@ class ScheduleExamSetupController extends Controller
                   if(permissionCheck(['exam_setup.off_line_paper_delete','All Permission']))
                   {
                     $btn .=   '<div class="dropdown-divider"></div>
-                    <form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->name.'" action="'.route("exam_setup.delete",$row->examination_id).'" method="post">
+                    <form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->name.'" action="'.route("schedule_exam_setup.delete",$row->examination_id).'" method="post">
                     '.csrf_field().'
                     <button type="submit" class="dropdown-item text-danger">Delete</button>
                     </form>';
@@ -1123,13 +1123,13 @@ class ScheduleExamSetupController extends Controller
           else
           {
             Session::flash('success',trans('flash.DeletedSuccessfully'));
-            return redirect(Route('exam_setup'));
+            return redirect(Route('schedule_exam_setup'));
           }
         }
         else
         {
           Session::flash('error',trans('flash.DeletedError'));
-          return redirect(Route('exam_setup'));
+          return redirect(Route('schedule_exam_setup'));
         }  
 
       }
@@ -1142,7 +1142,7 @@ class ScheduleExamSetupController extends Controller
     else
     {
       Session::flash('error',trans('flash.DeletedError'));
-      return redirect(Route('exam_setup'));
+      return redirect(Route('schedule_exam_setup'));
     }
   }
 

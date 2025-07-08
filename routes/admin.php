@@ -1062,7 +1062,7 @@ Route::prefix('question')->group(function (){
                     Route::any('/assign_exam_teacher_student/{id}','ScheduleExamSetupController@assignExamTeacherStudent')->name('schedule_exam_setup.assignExamTeacherStudent');
 
 
-
+                    Route::any('/delete/{id}','ScheduleExamSetupController@delete')->name('schedule_exam_setup.delete');
 
 
 
