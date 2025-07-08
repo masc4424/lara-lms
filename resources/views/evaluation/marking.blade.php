@@ -438,7 +438,7 @@ use App\Helpers\ImageHelper;
                   @foreach($value->questions as $question)
                   <div class="align-items-baseline d-flex justify-content-between mb-2">
                     <div style="width:30%">
-                    <button type="button" class="btn rounded-pill btn-icon @if($question->student_score) btn-label-success @else @endif btn-outline-secondary waves-effect waves-light btn-question" data-question-id="{{$question->question_id}}">{{$question->label_text}}</button>
+                    <button type="button" class="btn rounded-pill btn-icon @if($question->student_score) btn-label-success @else @endif btn-outline-secondary waves-effect waves-light btn-question" data-question-id="{{$question->question_id}}">{!! strip_tags($question->label_text) !!}</button>
                     </div>
                     <div class="d-flex justify-content-between">
                       <input type="hidden" name="questions[{{$key}}][question_id]" value="{{$question->question_id}}">
