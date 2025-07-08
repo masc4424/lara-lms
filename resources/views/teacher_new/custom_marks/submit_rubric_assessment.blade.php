@@ -106,17 +106,23 @@
                         @foreach($rubrics as $rubric)
                         
                         <td>
-                            <input type="number" 
-                                class="form-control form-control-sm text-center" 
-                                name="rubric_score[{{ $user_id }}][{{ $rubric->rubric_id }}]"
-                                value="{{ formatNumber($student_rubric_points[$user_id][$rubric->rubric_id]) ?? '' }}"
-                                step="0.01"
-                                min="0">
+                         
+
+                            <input type="number"
+                              class="form-control form-control-sm text-center"
+                              name="rubric_score[{{ $user_id }}][{{ $rubric->rubric_id }}]"
+                              value="{{ isset($student_rubric_points[$user_id][$rubric->rubric_id]) ? formatNumber($student_rubric_points[$user_id][$rubric->rubric_id]) : '' }}"
+                              step="0.01"
+                              min="0">
+
                         </td>
 
 
                         @endforeach
-                        <td class="student-total-score" data-student-id="{{ $user_id }}">-</td>
+                        <td class="student-total-score" data-student-id="{{ $user_id }}">
+                            {{ isset($final_scores[$user_id]) ? formatNumber($final_scores[$user_id]) : '-' }}
+                        </td>
+
                     </tr>
                     @endforeach
                 </tbody>
@@ -142,5 +148,11 @@
       </div>
   </div>
 </form>
+
+@endsection
+
+@section('scripts')
+
+<script src='{{asset(theme."assets/page/teacher/submit_rubric_assesment.js")}}'></script>
 
 @endsection
