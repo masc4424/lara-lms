@@ -150,27 +150,48 @@ class AssignmentExamController extends Controller
                   return '<span class="badge bg-label-danger">Unpublished</span>';
                 }
               })
-              ->addColumn('action', function($row){
-              	$btn = '<div class="d-inline-block">
-                            <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                            <div class="dropdown-menu dropdown-menu-end m-0">';
-                                if($row->result_process_status != 'c' && now() > $row->end_at && $row->total_student_give_exam > 0) {
-                                  $btn .= '<a href="'.route('teacher.checkIndividualPaper',['a',$row->examination_id]).'" class="dropdown-item">View Submissions</a>';
-                                }
-                                if ($row->result_process_status != 'c' && now() > $row->end_at && $row->total_student_give_exam > 0 && $row->total_student_result_publish == $row->total_student_give_exam) {
+              // ->addColumn('action', function($row){
+              // 	$btn = '<div class="d-inline-block">
+              //               <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+              //               <div class="dropdown-menu dropdown-menu-end m-0">';
+              //                   if($row->result_process_status != 'c' && now() > $row->end_at && $row->total_student_give_exam > 0) {
+              //                     $btn .= '<a href="'.route('teacher.checkIndividualPaper',['a',$row->examination_id]).'" class="dropdown-item">View Submissions</a>';
+              //                   }
+              //                   if ($row->result_process_status != 'c' && now() > $row->end_at && $row->total_student_give_exam > 0 && $row->total_student_result_publish == $row->total_student_give_exam) {
                                   
-                                  $btn .= '<div class="dropdown-divider"></div>
-                                          <a href="javascript:void(0);" class="dropdown-item publish-result" 
-                                              data-action="'.route('teacher.assignments.publish_result').'" 
-                                              data-exam-id="'.$row->examination_id.'" 
-                                              data-total-student-give-exam="'.$row->total_student_give_exam.'" 
-                                              data-total-student-result-publish="'.$row->total_student_result_publish.'">
-                                              Publish Result
-                                          </a>';
-                                }
-                    $btn .= '</div>
-                          </div>';
-                return $btn;
+              //                     $btn .= '<div class="dropdown-divider"></div>
+              //                             <a href="javascript:void(0);" class="dropdown-item publish-result" 
+              //                                 data-action="'.route('teacher.assignments.publish_result').'" 
+              //                                 data-exam-id="'.$row->examination_id.'" 
+              //                                 data-total-student-give-exam="'.$row->total_student_give_exam.'" 
+              //                                 data-total-student-result-publish="'.$row->total_student_result_publish.'">
+              //                                 Publish Result
+              //                             </a>';
+              //                   }
+              //       $btn .= '</div>
+              //             </div>';
+              //   return $btn;
+              // })
+              ->addColumn('action', function($row){
+                  $btn = '<div class="d-inline-block">
+                              <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
+                                  <i class="text-primary ti ti-dots-vertical"></i>
+                              </a>
+                              <div class="dropdown-menu dropdown-menu-end m-0">';
+
+                  // Conditions
+                  $examEnded = now() > $row->end_at;
+                  $resultPublished = $row->result_process_status == 'c';
+
+                  // View Submissions logic
+                  if (!$resultPublished && $examEnded) {
+                      $btn .= '<a href="'.route('teacher.checkIndividualPaper', ['a', $row->examination_id]).'" class="dropdown-item">View Submissions</a>';
+                  } else {
+                      $btn .= '<button class="dropdown-item" disabled>View Submissions</button>';
+                  }
+
+                  $btn .= '</div></div>';
+                  return $btn;
               })
               ->rawColumns(['examination_name','schedule_exam','result_status','action'])
               ->make(true);
