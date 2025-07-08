@@ -705,6 +705,15 @@ class StudentSummaryController extends Controller
                           'rd.weightage as marks_obtain',
                           'rd.result_details_id'
                       )
+                      ->groupBy(
+                          'se.question_id',
+                          'se.examination_configuration_details_id',
+                          'ecd.group_name',
+                          'ecd.max_attempt_question',
+                          'q.question_type_id',
+                          'rd.weightage',
+                          'rd.result_details_id'
+                      )
                       ->orderBy('ecd.group_name')
                       ->orderBy('se.question_id')
                       ->get();
