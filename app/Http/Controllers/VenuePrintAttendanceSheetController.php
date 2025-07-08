@@ -82,7 +82,7 @@ class VenuePrintAttendanceSheetController extends Controller
       ->addIndexColumn()
 
       ->addColumn('action', function($row){
-              $btn = '<a href="'.route('attendance_sheet_print.print',[$row->exam_schedule_foil_id]).'" class="btn btn-sm btn-icon " data-title="Student Attendance">Print</a>
+              $btn = '<a href="'.route('attendance_sheet_print.print',[$row->exam_schedule_foil_id]).'" class="btn btn-primary btn-sm" data-title="Student Attendance" target="_blank">Print</a>
 
               ';
           return $btn;
