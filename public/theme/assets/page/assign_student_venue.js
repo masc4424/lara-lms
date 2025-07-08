@@ -8,6 +8,9 @@ $(function () {
   var ajaxUrl2 = $(dt_ajax_table2).data('ajax-url');
   var page1 = $(dt_ajax_table1).data('page');
   var page2 = $(dt_ajax_table2).data('page');
+
+  disableButtons();
+  
   if($(dt_ajax_table1).length>0) {
     var config1 = {
       url: ajaxUrl1,
@@ -40,6 +43,9 @@ $(function () {
       order: [],
       select:{
         style:"multi",
+      },
+      drawCallback: function() {
+        bindCheckboxEvents();
       }
     };
     //loadDT(dt_ajax_table, config);
@@ -76,10 +82,63 @@ $(function () {
       order: [],
       select:{
         style:"multi",
+      },
+      drawCallback: function() {
+        bindCheckboxEvents();
       }
     };
     //loadDT(dt_ajax_table, config);
   }
+
+  function disableButtons() {
+    $('#form-tabs-personal button[data-bs-target="#pricingModal"]').prop('disabled', true).addClass('disabled');    
+    $('#form-tabs-account button[data-bs-target="#pricingModal"]').prop('disabled', true).addClass('disabled');
+  }
+
+  function enableButtons() {
+    $('#form-tabs-personal button[data-bs-target="#pricingModal"]').prop('disabled', false).removeClass('disabled');
+    $('#form-tabs-account button[data-bs-target="#pricingModal"]').prop('disabled', false).removeClass('disabled');
+  }
+
+  function checkButtonState() {
+    var activeTab = $('.nav-link.active').data('type');
+    var checkboxes;
+    
+    if (activeTab === 'unallocated') {
+      checkboxes = $('#form-tabs-personal input[type="checkbox"][name="examination_schedule_application_id[]"]:checked');
+    } else {
+      checkboxes = $('#form-tabs-account input[type="checkbox"][name="examination_schedule_application_id[]"]:checked');
+    }
+    
+    if (checkboxes.length > 0) {
+      enableButtons();
+    } else {
+      disableButtons();
+    }
+  }
+
+  function bindCheckboxEvents() {
+    $(document).off('change', '.dt-checkboxes').on('change', '.dt-checkboxes', function() {
+      checkButtonState();
+    });
+    
+    $(document).off('change', 'input[type="checkbox"].form-check-input').on('change', 'input[type="checkbox"].form-check-input', function() {
+      if ($(this).closest('th').length > 0) {
+        var isChecked = $(this).is(':checked');
+        var activeTab = $('.nav-link.active').data('type');
+        
+        if (activeTab === 'unallocated') {
+          $('#form-tabs-personal .dt-checkboxes').prop('checked', isChecked);
+        } else {
+          $('#form-tabs-account .dt-checkboxes').prop('checked', isChecked);
+        }
+      }
+      checkButtonState();
+    });
+  }
+
+  // Initial bind
+  bindCheckboxEvents();
 
   // on key up from input field
   $('input.dt-input').on('keyup', function () {

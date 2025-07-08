@@ -1088,26 +1088,32 @@
 
   <!-- sso login -->
   <!-- Code re-back from history after removed -->
-  @if(permissionCheck(['under_development','All Permission']))
+  @if(permissionCheck(['app_list','app_log','All Permission']))
   <li class="menu-item {{ Nav::hasSegment(['development_mode', 'api-import'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle gap-2">
       <i class="menu-icon tf-icons ti ti-code"></i>
       <div data-i18n="Development Mode">Development Mode</div>
     </a>
     <ul class="menu-sub">
-      <li class="menu-item {{ Nav::hasSegment(['development_mode'], 1) }}">
-        <a href="{{ route('developmentAppList') }}" class="menu-link">
-          <div data-i18n="App List">App List</div>
-        </a>
-      </li>
+      @if(permissionCheck(['app_list','All Permission']))
+        <li class="menu-item {{ Nav::hasSegment(['development_mode'], 1) }}">
+          <a href="{{ route('developmentAppList') }}" class="menu-link">
+            <div data-i18n="App List">App List</div>
+          </a>
+        </li>
+      @endif
+      @if(permissionCheck(['app_log','All Permission']))
       <li class="menu-item {{ Nav::hasSegment(['api-import'], 1) }}">
         <a href="{{route('development_mode.api_import')}}" class="menu-link">
           <div data-i18n="App Log">App Log</div>
         </a>
-      </li>        
+      </li>    
+      @endif    
     </ul>
   </li>
+@endif
 
+@if(permissionCheck(['lmssso','All Permission']))
   <li class="menu-item">
     <a href="{{ route('lmssso') }}" class="menu-link" target="_blank">
       <i class="menu-icon tf-icons ti ti-arrow-up-right"></i>

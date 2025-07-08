@@ -190,7 +190,7 @@ class ScheduleExamAnswerSheetController extends Controller
               $btn = '<form method="post" action="'.route('schedule_exam_setup.uploadStudentAnswersheet').'" enctype="multipart/form-data" name="AnserSheetFrm" id="AnserSheetFrm'.$row->assign_exam_student_id.'"><div class="input-group">
                         '.csrf_field().'
                         <input type="hidden" name="assign_exam_student_id" id="assign_exam_student_id'.$row->assign_exam_student_id.'" value="'.$row->assign_exam_student_id.'">
-                        <input type="file" class="form-control" name="file" id="inputGroupFile04'.$row->assign_exam_student_id.'" aria-describedby="inputGroupFileAddon04" aria-label="Upload" required>
+                        <input type="file" class="form-control student_answer_sheet" name="file" id="inputGroupFile04'.$row->assign_exam_student_id.'" aria-describedby="inputGroupFileAddon04" aria-label="Upload" required>
                         <button class="btn btn-outline-primary waves-effect ans_uploadBtn" type="submit" data-id="'.$row->assign_exam_student_id.'" id="inputGroupFileAddon04">Upload</button>
                         </form>
                       </div>';

@@ -5,7 +5,7 @@
 @section('parent_url', __('#'))
 
 
-@section('title', __('adminstaticword.Present'). ' '.__('adminstaticword.student') )
+@section('title', 'Upload Answer Sheet')
 @section('body')
 
 @if(Session::has('success') || Session::has('error'))
@@ -54,6 +54,7 @@
 			<div class="row">
 				<div class="col-12">
 					<div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+						<h5>Upload Answer Sheet</h5>
 						<div class="col-md-6">
 						
 						</div>

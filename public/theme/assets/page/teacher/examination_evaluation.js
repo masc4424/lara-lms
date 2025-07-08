@@ -14,28 +14,28 @@ $(function () {
         {data: 'name', name: 'name', width: '25%'},
         {data: 'exam_type', name: 'exam_type', width: '25%'},
         {data: 'schedule', name: 'schedule', width: '20%'},
-        {data: 'is_active', name: 'is_active', width: '10%'},
-        {data: 'duration', name: 'duration', width: '10%'},
-        {data: 'marks', name: 'marks', width: '10%'},
+        // {data: 'is_active', name: 'is_active', width: '10%'},
+        // {data: 'duration', name: 'duration', width: '10%'},
+        // {data: 'marks', name: 'marks', width: '10%'},
         {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs  : [
         {
-          targets: 2,
-          render: function (data, type, full, meta) {
-            var $status_number = full['is_active'];
-            var $status = {
-              'c': { title: 'Checked', class: ' bg-label-success' },
-              'n': { title: 'Unchecked', class: ' bg-label-danger' },
-              'p': { title: 'In Progress', class: ' bg-label-warning' },
-            };
-            if (typeof $status[$status_number] === 'undefined') {
-              return data;
-            }
-            return (
-              '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
-            );
-          }
+          // targets: 2,
+          // render: function (data, type, full, meta) {
+          //   var $status_number = full['is_active'];
+          //   var $status = {
+          //     'c': { title: 'Checked', class: ' bg-label-success' },
+          //     'n': { title: 'Unchecked', class: ' bg-label-danger' },
+          //     'p': { title: 'In Progress', class: ' bg-label-warning' },
+          //   };
+          //   if (typeof $status[$status_number] === 'undefined') {
+          //     return data;
+          //   }
+          //   return (
+          //     '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
+          //   );
+          // }
         },
         { 
           targets: 3 , 
