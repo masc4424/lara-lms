@@ -83,14 +83,14 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                   type="button"
                                   class="accordion-button collapsed"
                                   data-bs-toggle="collapse"
-                                  data-bs-target="#accordionTwo"
+                                  data-bs-target="#accordionTwo1"
                                   aria-expanded="true"
-                                  aria-controls="accordionTwo">
+                                  aria-controls="accordionTwo1">
                                   Default Image
                                 </button>
                               </h2>
                               <div
-                                id="accordionTwo"
+                                id="accordionTwo1"
                                 class="accordion-collapse collapse"
                                 aria-labelledby="headingTwo"
                                 data-bs-parent="#accordionExample">
@@ -99,18 +99,65 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                     <fieldset>
                                       <div class="row mb-3 g-3">
                                         <div class="col-6 col-md-6">
-                                          <label class="form-label mb-1" for="logomark">Course default image:</label><br>
-                                          @if(isset($settings->course_default_image) && ($settings->course_default_image !='') && App\Helpers\ImageHelper::file_exists_check('course_default_image/'.$settings->course_default_image))
+                                          <label class="form-label mb-1" for="course_default_image">Course default image:</label><br>
+                                          <div class="d-flex align-items-start align-items-sm-center gap-4">
+                                            @if(!empty($settings->course_default_image) && App\Helpers\ImageHelper::file_exists_check('course_default_image/'.$settings->course_default_image))
+                                              <img src="{{AWS_PATH_SHOW}}/course_default_image/{{$settings->course_default_image}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedCourseAvatar">
+                                            @else
+                                            <img src="{{ Avatar::create('C')->toBase64() }}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedImage">
+                                            @endif
+                                            @php
+                                                $options = [
+                                                    'button_text' => 'Add Image',
+                                                    'help_text' => 'Allowed JPG, GIF or PNG. Max size of 800K',
+                                                    'input_id' => 'courseUpload',
+                                                    'input_name' => 'course_default_image',
+                                                    'accept_types' => 'image/png, image/jpeg',
+                                                    'reset_text' => 'Reset',
+                                                    'height' => '200px',
+                                                    'width' => '300px',
+                                                    'input_class' => 'account-file-input',
+                                                    'reset_class' => 'account-image-reset'
+                                                ];
+                                            @endphp
+          
+                                            {!! App\Helpers\ImageHelper::UploadForm($options) !!}
+                                          </div>
+                                          {{-- @if(isset($settings->course_default_image) && ($settings->course_default_image !='') && App\Helpers\ImageHelper::file_exists_check('course_default_image/'.$settings->course_default_image))
                                             <img src="{{AWS_PATH_SHOW}}/course_default_image/{{$settings->course_default_image}}" style="max-height:100px;" alt="logo" class="mb-2"><br>
                                           @endif
-                                          <input value="{{ old('course_default_image')}}"  name="course_default_image" type="file" class="form-control" placeholder="" />
+                                          <input value="{{ old('course_default_image')}}"  name="course_default_image" type="file" class="form-control" placeholder="" /> --}}
                                         </div>
                                         <div class="col-6 col-md-6">
                                           <label class="form-label mb-1" for="user_profile_default_image">User profile default image:</label><br>
-                                          @if(isset($settings->user_profile_default_image) && ($settings->user_profile_default_image !='') && App\Helpers\ImageHelper::file_exists_check('user_profile_default_image/'.$settings->user_profile_default_image))
+                                          <div class="d-flex align-items-start align-items-sm-center gap-4">
+                                            @if(!empty($settings->user_profile_default_image) && App\Helpers\ImageHelper::file_exists_check('user_profile_default_image/'.$settings->user_profile_default_image))
+                                              <img src="{{AWS_PATH_SHOW}}/user_profile_default_image/{{$settings->user_profile_default_image}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedUserProfileAvatar">
+                                            @else
+                                            <img src="{{ Avatar::create('U')->toBase64() }}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
+                                            @endif
+                                            @php
+                                                $options = [
+                                                    'button_text' => 'Add Photo',
+                                                    'help_text' => 'Allowed JPG, GIF or PNG. Max size of 800K',
+                                                    'input_id' => 'userUpload',
+                                                    'input_name' => 'user_profile_default_image',
+                                                    'accept_types' => 'image/png, image/jpeg',
+                                                    'reset_text' => 'Reset',
+                                                    'height' => '200px',
+                                                    'width' => '300px',
+                                                    'input_class' => 'account-file-input',
+                                                    'reset_class' => 'account-image-reset'
+                                                ];
+                                            @endphp
+          
+                                            {!! App\Helpers\ImageHelper::UploadForm($options) !!}
+          
+                                          </div>
+                                          {{-- @if(isset($settings->user_profile_default_image) && ($settings->user_profile_default_image !='') && App\Helpers\ImageHelper::file_exists_check('user_profile_default_image/'.$settings->user_profile_default_image))
                                             <img src="{{AWS_PATH_SHOW}}/user_profile_default_image/{{$settings->user_profile_default_image}}" style="max-height:100px;" alt="logo" class="mb-2"><br>
                                           @endif
-                                          <input value=""  name="user_profile_default_image" type="file" class="form-control" placeholder="" />
+                                          <input value=""  name="user_profile_default_image" type="file" class="form-control" placeholder="" /> --}}
                                         </div>
                                       </div>
                                     </fieldset> 
@@ -140,56 +187,11 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                     <img src="{{AWS_PATH_SHOW}}/user_profile_default_image/{{$settings->user_profile_default_image}}" style="max-height:100px;" alt="logo" class="mb-2"><br>
                                   @endif
                                   <input value=""  name="user_profile_default_image" type="file" class="form-control" placeholder="" />
-                                </div> --}}
+                                </div> 
 
-                                <div class="d-flex align-items-start align-items-sm-center gap-4">
-                                  @if(!empty($settings->course_default_image) && App\Helpers\ImageHelper::file_exists_check('course_default_image/'.$settings->course_default_image))
-                                    <img src="{{AWS_PATH_SHOW}}/course_default_image/{{$settings->course_default_image}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedCourseAvatar">
-                                  @else
-                                  <img src="{{ Avatar::create($row->short_name)->toBase64() }}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
-                                  @endif
-                                  @php
-                                      $options = [
-                                          'button_text' => 'Add Image',
-                                          'help_text' => 'Allowed JPG, GIF or PNG. Max size of 800K',
-                                          'input_id' => 'courseUpload',
-                                          'input_name' => 'course_default_image',
-                                          'accept_types' => 'image/png, image/jpeg',
-                                          'reset_text' => 'Reset',
-                                          'height' => '200px',
-                                          'width' => '300px',
-                                          'input_class' => 'account-file-input',
-                                          'reset_class' => 'account-image-reset'
-                                      ];
-                                  @endphp
+                                
 
-                                  {!! App\Helpers\ImageHelper::UploadForm($options) !!}
-                                </div>
-
-                                <div class="d-flex align-items-start align-items-sm-center gap-4">
-                                  @if(!empty($settings->user_profile_default_image) && App\Helpers\ImageHelper::file_exists_check('user_profile_default_image/'.$settings->user_profile_default_image))
-                                    <img src="{{AWS_PATH_SHOW}}/user_profile_default_image/{{$settings->user_profile_default_image}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedUserProfileAvatar">
-                                  @else
-                                  <img src="{{ Avatar::create($row->short_name)->toBase64() }}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
-                                  @endif
-                                  @php
-                                      $options = [
-                                          'button_text' => 'Add Photo',
-                                          'help_text' => 'Allowed JPG, GIF or PNG. Max size of 800K',
-                                          'input_id' => 'userUpload',
-                                          'input_name' => 'user_profile_default_image',
-                                          'accept_types' => 'image/png, image/jpeg',
-                                          'reset_text' => 'Reset',
-                                          'height' => '200px',
-                                          'width' => '300px',
-                                          'input_class' => 'account-file-input',
-                                          'reset_class' => 'account-image-reset'
-                                      ];
-                                  @endphp
-
-                                  {!! App\Helpers\ImageHelper::UploadForm($options) !!}
-
-                                </div>
+                                
                               </div>
                             </fieldset>  
                           </div> --}}
@@ -200,14 +202,14 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                   type="button"
                                   class="accordion-button collapsed"
                                   data-bs-toggle="collapse"
-                                  data-bs-target="#accordionTwo"
+                                  data-bs-target="#accordionTwo2"
                                   aria-expanded="true"
-                                  aria-controls="accordionTwo">
+                                  aria-controls="accordionTwo2">
                                   Mail Sent Configuration
                                 </button>
                               </h2>
                               <div
-                                id="accordionTwo"
+                                id="accordionTwo2"
                                 class="accordion-collapse collapse"
                                 aria-labelledby="headingTwo"
                                 data-bs-parent="#accordionExample">
@@ -246,14 +248,14 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                   type="button"
                                   class="accordion-button collapsed"
                                   data-bs-toggle="collapse"
-                                  data-bs-target="#accordionTwo"
+                                  data-bs-target="#accordionTwo3"
                                   aria-expanded="true"
-                                  aria-controls="accordionTwo">
+                                  aria-controls="accordionTwo3">
                                   AI Synchronization
                                 </button>
                               </h2>
                               <div
-                                id="accordionTwo"
+                                id="accordionTwo3"
                                 class="accordion-collapse collapse"
                                 aria-labelledby="headingTwo"
                                 data-bs-parent="#accordionExample">
@@ -290,14 +292,14 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                   type="button"
                                   class="accordion-button collapsed"
                                   data-bs-toggle="collapse"
-                                  data-bs-target="#accordionTwo"
+                                  data-bs-target="#accordionTwo4"
                                   aria-expanded="true"
-                                  aria-controls="accordionTwo">
+                                  aria-controls="accordionTwo4">
                                   Text Editor Configuration                                
                                 </button>
                               </h2>
                               <div
-                                id="accordionTwo"
+                                id="accordionTwo4"
                                 class="accordion-collapse collapse"
                                 aria-labelledby="headingTwo"
                                 data-bs-parent="#accordionExample">
@@ -326,14 +328,14 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                   type="button"
                                   class="accordion-button collapsed"
                                   data-bs-toggle="collapse"
-                                  data-bs-target="#accordionTwo"
+                                  data-bs-target="#accordionTwo5"
                                   aria-expanded="true"
-                                  aria-controls="accordionTwo">
+                                  aria-controls="accordionTwo5">
                                   S3 Configuration                                
                                 </button>
                               </h2>
                               <div
-                                id="accordionTwo"
+                                id="accordionTwo5"
                                 class="accordion-collapse collapse"
                                 aria-labelledby="headingTwo"
                                 data-bs-parent="#accordionExample">
@@ -362,14 +364,14 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                   type="button"
                                   class="accordion-button collapsed"
                                   data-bs-toggle="collapse"
-                                  data-bs-target="#accordionTwo"
+                                  data-bs-target="#accordionTwo6"
                                   aria-expanded="true"
-                                  aria-controls="accordionTwo">
+                                  aria-controls="accordionTwo6">
                                   {{__('adminstaticword.ActivityLog')}} {{__('adminstaticword.Configuration')}}                                
                                 </button>
                               </h2>
                               <div
-                                id="accordionTwo"
+                                id="accordionTwo6"
                                 class="accordion-collapse collapse"
                                 aria-labelledby="headingTwo"
                                 data-bs-parent="#accordionExample">
@@ -402,14 +404,14 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                   type="button"
                                   class="accordion-button collapsed"
                                   data-bs-toggle="collapse"
-                                  data-bs-target="#accordionTwo"
+                                  data-bs-target="#accordionTwo7"
                                   aria-expanded="true"
-                                  aria-controls="accordionTwo">
+                                  aria-controls="accordionTwo7">
                                   {{__('adminstaticword.LessonPlan')}} {{__('adminstaticword.Configuration')}}                               
                                 </button>
                               </h2>
                               <div
-                                id="accordionTwo"
+                                id="accordionTwo7"
                                 class="accordion-collapse collapse"
                                 aria-labelledby="headingTwo"
                                 data-bs-parent="#accordionExample">
@@ -438,14 +440,14 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                   type="button"
                                   class="accordion-button collapsed"
                                   data-bs-toggle="collapse"
-                                  data-bs-target="#accordionTwo"
+                                  data-bs-target="#accordionTwo8"
                                   aria-expanded="true"
-                                  aria-controls="accordionTwo">
+                                  aria-controls="accordionTwo8">
                                   {{__('adminstaticword.GPS')}} {{__('adminstaticword.Configuration')}}                               
                                 </button>
                               </h2>
                               <div
-                                id="accordionTwo"
+                                id="accordionTwo8"
                                 class="accordion-collapse collapse"
                                 aria-labelledby="headingTwo"
                                 data-bs-parent="#accordionExample">
@@ -474,14 +476,14 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                   type="button"
                                   class="accordion-button collapsed"
                                   data-bs-toggle="collapse"
-                                  data-bs-target="#accordionTwo"
+                                  data-bs-target="#accordionTwo9"
                                   aria-expanded="true"
-                                  aria-controls="accordionTwo">
+                                  aria-controls="accordionTwo9">
                                   {{__('adminstaticword.slot')}} {{__('adminstaticword.Specific')}} {{__('adminstaticword.schedule')}}                             
                                 </button>
                               </h2>
                               <div
-                                id="accordionTwo"
+                                id="accordionTwo9"
                                 class="accordion-collapse collapse"
                                 aria-labelledby="headingTwo"
                                 data-bs-parent="#accordionExample">
@@ -510,14 +512,14 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                   type="button"
                                   class="accordion-button collapsed"
                                   data-bs-toggle="collapse"
-                                  data-bs-target="#accordionTwo"
+                                  data-bs-target="#accordionTwo10"
                                   aria-expanded="true"
-                                  aria-controls="accordionTwo">
+                                  aria-controls="accordionTwo10">
                                   Exam Screen Type                             
                                 </button>
                               </h2>
                               <div
-                                id="accordionTwo"
+                                id="accordionTwo10"
                                 class="accordion-collapse collapse"
                                 aria-labelledby="headingTwo"
                                 data-bs-parent="#accordionExample">
@@ -548,14 +550,14 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                   type="button"
                                   class="accordion-button collapsed"
                                   data-bs-toggle="collapse"
-                                  data-bs-target="#accordionTwo"
+                                  data-bs-target="#accordionTwo11"
                                   aria-expanded="true"
-                                  aria-controls="accordionTwo">
+                                  aria-controls="accordionTwo11">
                                   Section Create Method                             
                                 </button>
                               </h2>
                               <div
-                                id="accordionTwo"
+                                id="accordionTwo11"
                                 class="accordion-collapse collapse"
                                 aria-labelledby="headingTwo"
                                 data-bs-parent="#accordionExample">
@@ -586,14 +588,14 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                   type="button"
                                   class="accordion-button collapsed"
                                   data-bs-toggle="collapse"
-                                  data-bs-target="#accordionTwo"
+                                  data-bs-target="#accordionTwo12"
                                   aria-expanded="true"
-                                  aria-controls="accordionTwo">
+                                  aria-controls="accordionTwo12">
                                   Program Tagging                            
                                 </button>
                               </h2>
                               <div
-                                id="accordionTwo"
+                                id="accordionTwo12"
                                 class="accordion-collapse collapse"
                                 aria-labelledby="headingTwo"
                                 data-bs-parent="#accordionExample">
@@ -622,14 +624,14 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                   type="button"
                                   class="accordion-button collapsed"
                                   data-bs-toggle="collapse"
-                                  data-bs-target="#accordionTwo"
+                                  data-bs-target="#accordionTwo13"
                                   aria-expanded="true"
-                                  aria-controls="accordionTwo">
+                                  aria-controls="accordionTwo13">
                                   Course Has Mentor                           
                                 </button>
                               </h2>
                               <div
-                                id="accordionTwo"
+                                id="accordionTwo13"
                                 class="accordion-collapse collapse"
                                 aria-labelledby="headingTwo"
                                 data-bs-parent="#accordionExample">
@@ -658,14 +660,14 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                   type="button"
                                   class="accordion-button collapsed"
                                   data-bs-toggle="collapse"
-                                  data-bs-target="#accordionTwo"
+                                  data-bs-target="#accordionTwo14"
                                   aria-expanded="true"
-                                  aria-controls="accordionTwo">
+                                  aria-controls="accordionTwo14">
                                   {{__('adminstaticword.SyncCentraldomain')}}                          
                                 </button>
                               </h2>
                               <div
-                                id="accordionTwo"
+                                id="accordionTwo14"
                                 class="accordion-collapse collapse"
                                 aria-labelledby="headingTwo"
                                 data-bs-parent="#accordionExample">
