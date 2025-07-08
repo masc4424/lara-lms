@@ -14,6 +14,8 @@ $(function () {
       columns: [
         // {data: 'school_id', width: '5%'},
         {data: 'name', name: 'name', width: '25%'},
+        {data: 'state', name: 'state_name', width: '20%'},
+        {data: 'city', name: 'city_name', width: '20%'},
         {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs  : [

@@ -60,6 +60,7 @@ class ExamVenueController extends Controller
             })
         ->leftJoin('adm_tran_exam_schedule_venue as esv', 'esv.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
         ->leftJoin('adm_tran_venue as v', 'v.venue_id', '=', 'esv.venue_id')
+        ->where('es.client_id', Auth::user()->client_id)
         ->groupBy('esd.examination_schedule_details_id');
         
         if ($request->input('search.value')) {

@@ -317,8 +317,9 @@ class CourseSectionController extends Controller
     ->groupBy('cu.section_id')
     ->get();
 
-       $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('is_program_tagging', 'y')->first();
-       $this->data['syncSetting'] = $syncSetting;                   
+    $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->first();  
+          // sabir da          
+    $this->data['syncSetting'] = $syncSetting;                   
 
 
       $this->data['title'] = __('adminstaticword.Sections');
@@ -368,8 +369,9 @@ class CourseSectionController extends Controller
       
       $this->data['sections'] = $section_list;
 
-      $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('is_program_tagging', 'y')->first();
-       $this->data['syncSetting'] = $syncSetting;
+      $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->first();  
+      // sabir da     
+      $this->data['syncSetting'] = $syncSetting; 
 
     $formHtml = view(theme_admin.'.course.tabs.form_section', $this->data)->render();
     return \Response::json(['html'=>$formHtml, 'action'=>route('course.create')]);
