@@ -243,9 +243,13 @@ class ExamEnrollmentController extends Controller
                 'es.start_date as start_date',
                 'es.end_date as end_date',
                 'esac.examination_schedule_applicnt_course_id as selected',
+                'esa.application_status as application_status',
             ])
             ->get();
             
+            $status = $courses->first()?->application_status ?? null;
+            $this->data['application_status'] = $status;
+
         $this->data['count'] = $courses->count();
         $this->data['courses'] = $courses;
         $this->data['user'] = $user;
@@ -304,11 +308,65 @@ class ExamEnrollmentController extends Controller
             return redirect()
                 ->back()
                 ->with('success', 'Courses selected successfully.');
+            // return redirect()
+            //     ->route('exam-enrollment.student-details', [
+            //         'student_id' => $student_id,
+            //         'examination_schedule_id' => $examination_schedule_id
+            //     ])
+            //     ->with('open_side_modal', 'yes');
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->with('error', 'Error: ' . $e->getMessage());
         }
     }
+
+    public function afterApprovalInfo($student_id, $examination_schedule_id)
+{
+    try {
+        $courses = CourseStudentModel::join('courses as c','c.id','=','adm_tran_course_student.course_id')
+            ->join('adm_tran_examination_schedule_details as esd', 'esd.mst_courses_id', '=', 'c.mst_courses_id')
+            ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
+            ->join('adm_trn_term as t', 't.term_id', '=', 'es.term_id')
+            ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'c.mst_courses_id')
+            ->join('adm_mst_examination_name as en', 'en.examination_name_id', '=', 'es.examination_name_id')
+            ->leftJoin('adm_tran_examination_schedule_application as esa', function ($join) use ($student_id) {
+                $join->on('es.examination_schedule_id', '=', 'esa.examination_schedule_id')
+                     ->where('esa.student_id', '=', $student_id);
+            })
+            ->leftJoin('adm_tran_examination_schedule_applicnt_course as esac', function ($join) {
+                $join->on('esac.examination_schedule_application_id', '=', 'esa.examination_schedule_application_id')
+                     ->on('esac.mst_courses_id', '=', 'mc.mst_courses_id');
+            })
+            ->where('adm_tran_course_student.user_id', $student_id)
+            ->where('es.examination_schedule_id', $examination_schedule_id)
+            ->whereNotNull('esac.examination_schedule_applicnt_course_id') // ✅ Only Selected Courses
+            ->select([
+                'mc.mst_courses_id as mst_courses_id',
+                'mc.course_name as course_name',
+                'mc.course_code',
+                'mc.course_credits',
+                'en.name as exam_type',
+                't.term_name as term',
+                'es.start_date as start_date',
+                'es.end_date as end_date',
+                'esac.examination_schedule_applicnt_course_id as selected',
+            ])
+            ->get();
+        
+        $this->data['count'] = $courses->count();
+        $this->data['courses'] = $courses;
+        $this->data['student_id'] = $student_id;
+        $this->data['examination_schedule_id'] = $examination_schedule_id;
+
+        $returnHTML = view(theme_admin . '.exam_enrollment.after_approval_modal', $this->data)->render();
+
+        return response()->json(['success' => true, 'html' => $returnHTML]);
+    } catch (\Throwable $e) {
+        return response()->json(['success' => false, 'error' => 'Some error occurred!']);
+    }
+}
+
+
 
     public function bulkApprove(Request $request)
     {
