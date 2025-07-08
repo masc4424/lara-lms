@@ -67,6 +67,8 @@ class ResultProcessController extends Controller
     {
       $exam_schedules = ExamScheduleModel::join('adm_trn_term as term', 'term.term_id', 'adm_tran_examination_schedule.term_id')
                                            ->leftJoin('adm_mst_degree_type as dt', 'dt.degree_type_id','adm_tran_examination_schedule.degree_type_id')
+                                           ->Join('adm_tran_examination_schedule_details as esd','esd.examination_schedule_id','adm_tran_examination_schedule.examination_schedule_id')
+                                           ->Join('adm_tran_tab2 as tt','tt.examination_schedule_details_id','esd.examination_schedule_details_id')
                                            ->where('adm_tran_examination_schedule.client_id', '=' , Auth::User()->client_id)
                                            ->select('adm_tran_examination_schedule.*','term.term_name', 'dt.name as degree')
                                            ->selectRaw('4 as prcess_student,2 as in_process_student,1 as process_for_faild,10 as total_student');
