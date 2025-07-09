@@ -229,6 +229,55 @@ $(function () {
     });
   });
 
+  // Add custom method to validate API domain name
+  $.validator.addMethod("validDomain", function(value, element) {
+    return this.optional(element) || /^(https?:\/\/)[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(\/.*)?$/.test(value);
+  });
+
+  $('#validation-form').validate({
+    rules: {
+      api_domain_name: {
+        required: true,
+        validDomain: true
+      },
+      api_endpoint: {
+        required: true,
+      },
+      param_key: {
+        required: true,
+      },
+      param_value: {
+        required: true,
+      }
+    },
+    messages: {
+      api_domain_name: {
+        required: "Please enter api domain name",
+        validDomain: "Please enter a valid url"
+      },
+      api_endpoint: {
+        required: "Please enter api endpoint",
+      },
+      param_key: {
+        required: "Please enter param key",
+      },
+      param_value: {
+        required: "Please enter param value",
+      }
+    },
+    errorElement: 'span',
+    errorPlacement: function (error, element) {
+      error.addClass('invalid-feedback');
+      element.closest('.form-group').append(error);
+    },
+    highlight: function (element, errorClass, validClass) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function (element, errorClass, validClass) {
+      $(element).removeClass('is-invalid');
+    }
+  });
+
   // Set up form validation rules
   $.validator.setDefaults({
     submitHandler: function(form) {
@@ -365,13 +414,7 @@ $(function () {
           },
           minlength: 3,
           maxlength: 50
-        },
-        // Add validation for API domain name
-        api_domain_name: {
-          required: true,
-          validDomain: true
         }
-
       },
       messages: {
         app_name: {
@@ -404,11 +447,6 @@ $(function () {
           },
           minlength: "Receiver code should be at least 3 characters long",
           maxlength: "Receiver code cannot exceed 50 characters"
-        },
-        // Add custom message for API domain name
-        api_domain_name: {
-          required: "Please enter the API domain name",
-          validDomain: "Please enter a valid domain name (e.g., example.com, api.domain.com)"
         }
       },
       errorElement: 'span',
@@ -424,27 +462,6 @@ $(function () {
       }
     });
   }
-
-  // Add real-time validation for API domain name
-  $(document).on('input blur', '#api_domain_name', function() {
-    const input = $(this);
-    const value = input.val().trim();
-    const pattern = /^([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}$/;
-    
-    input.removeClass('border-primary is-invalid');
-    input.siblings('.valid-feedback, .invalid-feedback').remove();
-    
-    if (value === '') {
-      return;
-    }
-    
-    if (pattern.test(value)) {
-      input.addClass('border-primary');
-    } else {
-      input.addClass('is-invalid');
-      input.after('<div class="invalid-feedback">Please enter a valid domain name (e.g., example.com, api.domain.com)</div>');
-    }
-  });
   
   // Function to load filtered apps
   function loadFilteredApps(appType, type) {
