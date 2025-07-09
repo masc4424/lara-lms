@@ -103,13 +103,13 @@ $(function () {
 
   $('.view-question').on('click', function() {
     var title = $(this).data('title'),
-      ajaxFormUrl = $(this).data('route');
+      ajaxFormUrlquestion = $(this).data('route-question');
     $.ajax({
       headers: {
       'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
       },
       type:"get",
-      url: ajaxFormUrl,
+      url: ajaxFormUrlquestion,
       dataType : "json",
       beforeSend:function(){ 
         $('.modal[data-id="commonModal"] .modal-title').html(title);
@@ -151,6 +151,7 @@ $(function () {
           $('.modal[data-id="commonModal"] form').attr('action',data.action)
           $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
           $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+          $('.modal[data-id="commonModal"] .modal-footer button').removeClass('d-none');
           $('.modal[data-id="commonModal"]').modal('show');
           loadModalSelect2();
           loadDatePicker();

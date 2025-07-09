@@ -62,6 +62,15 @@
   <div class="card-datatable table-responsive text-nowrap">
     <table class="datatables-basic table" data-edit-button="{{route('teacher.checkEditBulkPapers',[$exam_details->exam_type,$id])}}">
       <thead>
+        @if(isset($question_groups) && !empty($question_groups) && count($question_groups) > 0)
+        @php $hasValidGroups = false; @endphp
+        @foreach($question_groups as $qg)
+          @if(!empty($qg->group_name))
+            @php $hasValidGroups = true; @endphp
+            @break
+          @endif
+        @endforeach
+        @if($hasValidGroups)
         <tr>
           <th class="border-1 border-bottom-0"></th>
           <th class="border-1 border-bottom-0"></th>
@@ -69,12 +78,14 @@
           <th class="border-1 border-bottom-0 text-center" colspan="{{$qg->total_number_question}}"  data-max-attempt-questions="{{$qg->max_attempt_question}}">{{$qg->group_name}}</th>
           @endforeach
         </tr>
+        @endif
+        @endif
         <tr>
           <th class="border-1 border-bottom-0">STUDENT</th>
           <th class="border-1 border-bottom-0">TOTAL</th>
           @foreach($questions as $key => $question)
           <th class="border-bottom-0 border-1">
-            <a href="javascript:void(0);" class="view-question" data-title="Question {{$key+1}}" data-route="{{route('ajax.getQuestion',$question->question_id)}}">Q{{$key+1}}</a>
+            <a href="javascript:void(0);" class="view-question" data-title="Question {{$key+1}}" data-route="{{route('ajax.getQuestion',$question->question_id)}}" data-route-question="{{route('ajax.getQuestionforevaluation',$question->question_id)}}">Q{{$key+1}}</a>
           </th>
           @endforeach
         </tr>
