@@ -99,7 +99,7 @@
           <th class="border-1 border-bottom-0">TOTAL</th>
           @foreach($questions as $key => $question)
           <th class="border-bottom-0 border-1">
-            <a href="javascript:void(0);" class="view-question" data-title="Question {{$key+1}}" data-route="{{route('ajax.getQuestion',$question->question_id)}}" data-route-question="{{route('ajax.getQuestionforevaluation',$question->question_id)}}">Q{{$key+1}}</a>
+            <a href="javascript:void(0);" class="view-question-bulk" data-title="Question {{$key+1}}" data-route="{{route('ajax.getQuestion',$question->question_id)}}" data-route-question="{{route('ajax.getQuestionforevaluation',$question->question_id)}}">Q{{$key+1}}</a>
           </th>
           @endforeach
         </tr>
@@ -123,7 +123,8 @@
               </div>
                 <a href="javascript:void(0);" class="form-open" 
                    data-action="{{route('teacher.marks_edit', $value['assign_exam_student_id'])}}" 
-                   data-title="Edit Marks - {{$value['student_name']}}">
+                   data-title="Edit Marks - {{$value['student_name']}}"
+                   data-exam="{{$exam_details->name}}">
                   <i class="ti ti-edit me-sm-1"></i>
                 </a>
             </div>
