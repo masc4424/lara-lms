@@ -103,6 +103,32 @@ $(function () {
 
   $('.view-question').on('click', function() {
     var title = $(this).data('title'),
+      ajaxFormUrlquestion = $(this).data('route');
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: ajaxFormUrlquestion,
+      dataType : "json",
+      beforeSend:function(){ 
+        $('.modal[data-id="commonModal"] .modal-title').html(title);
+        $('.modal[data-id="commonModal"] .modal-footer button').addClass('d-none');
+        $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="commonModal"]').modal('show');
+      },
+      success:function(data){
+        $('.modal[data-id="commonModal"] form').attr('action',data.action)
+        $('.modal[data-id="commonModal"] .modal-body').html(data.question_txt);
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });
+  });
+
+  $('.view-question-bulk').on('click', function() {
+    var title = $(this).data('title'),
       ajaxFormUrlquestion = $(this).data('route-question');
     $.ajax({
       headers: {
@@ -129,7 +155,15 @@ $(function () {
 
   $(document).on('click', '.form-open', function() {
     var title = $(this).data('title'),
+        examName = $(this).data('exam'),
         ajaxFormUrl = $(this).data('action');
+    
+    // Create title with exam name below it
+    var fullTitle = title;
+    if (examName) {
+        fullTitle = title + '<br><small class="text-muted">' + examName + '</small>';
+    }
+    
     $.ajax({
       headers: {
       'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -138,7 +172,7 @@ $(function () {
       url: ajaxFormUrl,
       dataType : "json",
       beforeSend:function(){ 
-        $('.modal[data-id="commonModal"] .modal-title').html(title);
+        $('.modal[data-id="commonModal"] .modal-title').html(fullTitle);
         $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
         $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
         $('.modal[data-id="commonModal"]').modal('show');

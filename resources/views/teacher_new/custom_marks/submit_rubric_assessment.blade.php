@@ -99,15 +99,7 @@
                 </tbody>
             </table>
         </div>
-        <div class="d-flex justify-content-end align-items-center mt-3">
-            <nav>
-                <ul class="pagination pagination-sm mb-0">
-                    <li class="page-item disabled"><a class="page-link" href="#"><i class="ti ti-chevron-left"></i></a></li>
-                    <li class="page-item active"><a class="page-link" href="#">1</a></li>
-                    <li class="page-item"><a class="page-link" href="#"><i class="ti ti-chevron-right"></i></a></li>
-                </ul>
-            </nav>
-        </div>
+        
     </div>
 </div>
 

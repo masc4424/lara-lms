@@ -901,6 +901,35 @@ class CustomMarksController extends Controller
       return response()->json(['success' => true, 'html' => $returnHTML]);
   }
 
+    public function fetch_co(Request $request, $cid, $mshid, $msid)
+	{
+		
+	    if($request->isMethod('post')) {
+
+      
+		} else {
+            $course = Course::findOrFail($cid);
+            $this->data['course'] = $course;
+			$this->data['co_list'] = DB::table('adm_mst_co as co')
+                ->where('co.is_active', 'y')
+                ->where('co.mst_courses_id', $course->mst_courses_id)
+                ->orderBy('co.co_order', 'asc')
+                ->selectRaw("
+                    co.co_id,
+                    co.name,
+                    co.description,
+                    co.co_order,
+                    CONCAT('CO', co.co_order) as co_name
+                ")
+                ->get();
+			$formHtml = view(view_teacher.'.custom_marks.add_co', $this->data)->render();
+			return \Response::json(['html'=>$formHtml, 'action'=>route('teacher.fetch_co', [$cid, $mshid, $msid])]);
+		}
+	}
+
+
+  
+
 
 
 
