@@ -74,7 +74,7 @@
           <th class="border-1 border-bottom-0">TOTAL</th>
           @foreach($questions as $key => $question)
           <th class="border-bottom-0 border-1">
-            <a href="javascript:void(0);" class="view-question" data-title="Question {{$key+1}}" data-route="{{route('ajax.getQuestion',$question->question_id)}}">Q{{$key+1}}</a>
+            <a href="javascript:void(0);" class="view-question" data-title="Question {{$key+1}}" data-route="{{route('ajax.getQuestion',$question->question_id)}}" data-route-question="{{route('ajax.getQuestionforevaluation',$question->question_id)}}">Q{{$key+1}}</a>
           </th>
           @endforeach
         </tr>
