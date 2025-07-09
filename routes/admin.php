@@ -85,6 +85,7 @@ Route::any('/api-import/edit-question-type/{id}', 'ApiImportController@editQuest
 Route::any('/api-import/edit-term-nature/{id}', 'ApiImportController@editTermNature')->name('development_mode.editTermNature');
 Route::any('/api-import/edit-grading-scheme/{id}', 'ApiImportController@editGradingScheme')->name('development_mode.editGradingScheme');
 Route::any('/api-import/edit-partial-mark-rules/{id}', 'ApiImportController@editPartialMarkRules')->name('development_mode.editPartialMarkRules');
+Route::any('/api-import/edit-po/{id}', 'ApiImportController@editPO')->name('development_mode.editPO');
 
 Route::any('/api-import/APIImportIndividualData/student','RestApi\StudentController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.student');
 Route::any('/api-import/APIImportIndividualData/routine','RestApi\RoutineController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.routine');
@@ -116,6 +117,7 @@ Route::any('/api-import/APIImportIndividualData/term-nature','RestApi\TermNature
 Route::any('/api-import/APIImportIndividualData/question-type','RestApi\QuestionTypeController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.question_type');
 Route::any('/api-import/APIImportIndividualData/grading-scheme','RestApi\GradingSchemeController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.grading_scheme');
 Route::any('/api-import/APIImportIndividualData/partial-mark-rules','RestApi\PartialMarkRulesController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.partial_mark_rules');
+Route::any('/api-import/APIImportIndividualData/po','RestApi\POController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.po');
 
 /*Api Log and Configuration*/
 
