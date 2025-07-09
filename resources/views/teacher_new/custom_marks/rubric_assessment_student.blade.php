@@ -68,24 +68,9 @@
 
 <div class="card">
     <div class="card-body">
-        <div class="row mb-3 align-items-center justify-content-between">
-            <div class="col-md-3">
-                <label>
-                    Show
-                    <select class="form-select form-select-sm w-auto d-inline mx-1" id="customTable_length">
-                        <option value="10">10</option>
-                        <option value="25">25</option>
-                        <option value="50">50</option>
-                    </select>
-                    entries
-                </label>
-            </div>
-            <div class="col-md-3">
-                <input type="search" class="form-control form-control-sm" placeholder="Search students here" id="customTable_search">
-            </div>
-        </div>
+        
         <div class="table-responsive border">
-            <table class="table text-center align-middle" id="customTable">
+            <table class="table text-center align-middle datatables-basic" id="customTable">
                 <thead class="">
                     <tr>
                         <th>Student</th>
@@ -93,7 +78,7 @@
                         <th>
                             <a href="javascript:void(0)"
                             class="rubric-heading side_modal_open" 
-                            data-action="{{route('teacher.rubric_details')}}"
+                            data-action="{{route('teacher.rubric_details', ['cid' => $cid, 'mshid' => $mshid, 'msid' => $msid])}}"
                             data-rubric-id="{{ $rubric->rubric_id }}" 
                             data-marking-scheme-id="{{ $msid }}" 
                             data-course-title="{{ $course_title }}"
@@ -135,15 +120,7 @@
                 </tbody>
             </table>
         </div>
-        <div class="d-flex justify-content-end align-items-center mt-3">
-            <nav>
-                <ul class="pagination pagination-sm mb-0">
-                    <li class="page-item disabled"><a class="page-link" href="#"><i class="ti ti-chevron-left"></i></a></li>
-                    <li class="page-item active"><a class="page-link" href="#">1</a></li>
-                    <li class="page-item"><a class="page-link" href="#"><i class="ti ti-chevron-right"></i></a></li>
-                </ul>
-            </nav>
-        </div>
+        
     </div>
 </div>
 
@@ -171,23 +148,4 @@
 </script>
 <script src='{{asset(theme."assets/page/teacher/rubric_assessment_student.js")}}'></script>
 
-<!-- <script>
-$(document).ready(function() {
-    // Calculate total score when rubric score changes
-    $('.rubric-score-select').on('change', function() {
-        var studentId = $(this).data('student-id');
-        var totalScore = 0;
-        
-        // Calculate total for this student
-        $(`select[data-student-id="${studentId}"]`).each(function() {
-            var selectedOption = $(this).find('option:selected');
-            var points = parseFloat(selectedOption.data('points')) || 0;
-            totalScore += points;
-        });
-        
-        // Update total score display
-        $(`.student-total-score[data-student-id="${studentId}"]`).text(totalScore.toFixed(2));
-    });
-});
-</script> -->
 @endsection

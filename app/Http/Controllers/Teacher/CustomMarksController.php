@@ -233,338 +233,6 @@ class CustomMarksController extends Controller
   }
 
  
-//   public function rubric_assessment_student(Request $request, $cid=Null, $mshid=Null, $msid=Null)
-//   {
-//       if ($request->ajax()) {
-//           if ($request->isMethod('post')) {
-//               $rule = array(
-//                   'student_id' => 'required|integer',
-//                   'rubric_id' => 'required|integer',
-//                   'gc_marking_scheme_custom_marks_indicators_id' => 'required|integer',
-//               );
-
-//               $validator = Validator::make($request->all(), $rule);
-
-//               if ($validator->fails()) {
-//                   return response()->json(['errors' => $validator->errors()]);
-//               } else {
-//                   DB::beginTransaction();
-//                   try {
-//                       $data = [
-//                           'student_id' => $request->student_id,
-//                           'rubric_id' => $request->rubric_id,
-//                           'gc_marking_scheme_custom_marks_indicators_id' => $request->gc_marking_scheme_custom_marks_indicators_id,
-//                           'client_id' => Auth::user()->client_id,
-//                           'erp_id' => Auth::user()->erp_id ?? null,
-//                           'is_active' => 'y',
-//                           'created_by' => Auth::user()->id,
-//                           'updated_by' => Auth::user()->id,
-//                           'created_at' => now(),
-//                           'updated_at' => now()
-//                       ];
-
-//                       DB::table('adm_tran_gc_indi_marking_scheme_custom_marks_indicator')->updateOrInsert(
-//                           [
-//                               'student_id' => $request->student_id,
-//                               'rubric_id' => $request->rubric_id,
-//                           ],
-//                           $data
-//                       );
-
-//                       DB::commit();
-
-//                       return response()->json([
-//                           'status' => 'true',
-//                           'message' => 'Score saved successfully!'
-//                       ]);
-//                   } catch (\Exception $e) {
-//                       DB::rollback();
-//                       return response()->json([
-//                           'status' => 'false',
-//                           'message' => 'Something went wrong. Please try again.'
-//                       ], 500);
-//                   }
-//               }
-              
-//           }
-//       }
-//       $teacherid = Auth::user()->id;
-//       $course = Course::find($cid);
-//       $marking_scheme = DB::table('adm_tran_gc_marking_scheme')
-//           ->where('tran_gc_marking_scheme_id', $msid)
-//           ->first();
-      
-//       $rubrics = DB::table('adm_tran_rubric')
-//           ->where('tran_gc_marking_scheme_id', $msid)
-//           ->where('course_id', $cid)
-//           ->where('is_active', 'y')
-//           ->orderBy('orders', 'asc')
-//           ->get();
-      
-//       $rubric_ids = $rubrics->pluck('rubric_id')->toArray();
-      
-//       $score_mappings = DB::table('adm_tran_gc_marking_scheme_custom_marks_score_mapping as mapping')
-//           ->join('adm_tran_gc_marking_scheme_custom_marks_indicators as indicators', 
-//                 'mapping.gc_marking_scheme_custom_marks_indicators_id', '=', 'indicators.gc_marking_scheme_custom_marks_indicators_id')
-//           ->whereIn('mapping.rubric_id', $rubric_ids)
-//           ->where('mapping.is_active', 'y')
-//           ->where('indicators.is_active', 'y')
-//           ->select(
-//               'mapping.marking_scheme_custom_marks_score_mapping_id',
-//               'mapping.rubric_id',
-//               'mapping.gc_marking_scheme_custom_marks_indicators_id as indicator_id',
-//               'mapping.points',
-//               'indicators.name as indicator_name',
-//               'indicators.description as indicator_description',
-//               'indicators.orders'
-//           )
-//           ->orderBy('mapping.rubric_id')
-//           ->orderBy('indicators.orders', 'asc')
-//           ->get();
-      
-//       $rubric_indicators = [];
-//       foreach ($score_mappings as $mapping) {
-//           $rubric_indicators[$mapping->rubric_id][$mapping->indicator_id] = [
-//               'mapping_id' => $mapping->marking_scheme_custom_marks_score_mapping_id,
-//               'indicator_name' => $mapping->indicator_name,
-//               'indicator_description' => $mapping->indicator_description,
-//               'points' => $mapping->points
-//           ];
-//       }
-      
-//       $this->data['rubrics'] = $rubrics;
-//       $this->data['rubric_indicators'] = $rubric_indicators;
-
-//       $saved_assessments = DB::table('adm_tran_gc_indi_marking_scheme_custom_marks_indicator')
-//           ->whereIn('rubric_id', $rubric_ids)
-//           ->where('is_active', 'y')
-//           ->get();
-
-//       $student_rubric_selections = [];
-//       foreach ($saved_assessments as $assessment) {
-//           $student_rubric_selections[$assessment->student_id][$assessment->rubric_id] = $assessment->gc_marking_scheme_custom_marks_indicators_id;
-//       }
-
-//       $this->data['student_rubric_selections'] = $student_rubric_selections;
-//       $this->data['cid'] = $cid;
-//       $this->data['mshid'] = $mshid;
-//       $this->data['msid'] = $msid;
-//       $this->data['marking_scheme'] = $marking_scheme;
-      
-//       $sections = SectionModel::courseSection($cid);
-//       $selectedSectionId = $request->input('section_id', 0);
-//       if (!$selectedSectionId && !empty($sections) && count($sections) > 0) {
-//           $selectedSectionId = $sections[0]->section_id ?? 0;
-//       }
-//       $this->data['selectedSectionId'] = $selectedSectionId;
-      
-//       $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$cid .',0,'.$selectedSectionId.')');
-//       $groupedData = array();
-//       if (isset($grade_student_data) && !empty($grade_student_data)) {
-//           $dataCollection = collect($grade_student_data);
-//           $groupedData = $dataCollection->groupBy('user_id');
-//       }
-      
-//       $this->data['gd_student_list'] = $groupedData;
-//       $this->data['course_title'] = $course->title;
-//       $this->data['custom_name'] = $marking_scheme->custom_name;
-//       $this->data['sections'] = SectionModel::courseSection($cid, $teacherid);
-      
-//       return view(view_teacher.'.custom_marks.rubric_assessment_student', $this->data);
-//   }
-
-
-// public function submit_rubric_assessment(Request $request, $cid, $mshid, $msid)
-// {
-//     if ($request->isMethod('post')) {
-//         try {
-//             $formType = $request->input('form_type', 'submit');
-//             $rubrics = DB::table('adm_tran_rubric')
-//                 ->where('tran_gc_marking_scheme_id', $msid)
-//                 ->where('course_id', $cid)
-//                 ->where('is_active', 'y')
-//                 ->get();
-
-//             $rubric_ids = $rubrics->pluck('rubric_id')->toArray();
-
-//             $sections = SectionModel::courseSection($cid);
-//             $selectedSectionId = $request->input('section_id', 0);
-//             if (!$selectedSectionId && !empty($sections) && count($sections) > 0) {
-//                 $selectedSectionId = $sections[0]->section_id ?? 0;
-//             }
-
-//             $grade_student_data = DB::select('call active_course_indi_grade_book_info(?,0,?)', [$cid, $selectedSectionId]);
-            
-//             if (empty($grade_student_data)) {
-//                 return redirect()->back()->with('error', 'No students found for assessment. Please check if students are enrolled in the selected section.');
-//             }
-
-//             $student_ids = collect($grade_student_data)->pluck('user_id')->toArray();
-//             if ($formType === 'cancel') {
-//                 DB::beginTransaction();
-
-//                 DB::table('adm_tran_gc_indi_marking_scheme_custom_marks_indicator')
-//                     ->whereIn('student_id', $student_ids)
-//                     ->whereIn('rubric_id', $rubric_ids)
-//                     ->where('is_active', 'y')
-//                     ->delete();
-
-//                 DB::commit();
-//                 return redirect()->back()->with('success', 'All assessment scores have been cancelled.');
-//             }
-
-
-//             $missing_assessments = [];
-            
-//             foreach ($student_ids as $student_id) {
-//                 foreach ($rubric_ids as $rubric_id) {
-//                     $assessment_exists = DB::table('adm_tran_gc_indi_marking_scheme_custom_marks_indicator')
-//                         ->where('student_id', $student_id)
-//                         ->where('rubric_id', $rubric_id)
-//                         ->where('is_active', 'y')
-//                         ->exists();
-                    
-//                     if (!$assessment_exists) {
-//                         $student_data = collect($grade_student_data)->where('user_id', $student_id)->first();
-//                         $student_name = $student_data ? explode(' | ', $student_data->igd_get_score)[0] : 'Student ID: '.$student_id;
-                        
-//                         $rubric_name = $rubrics->where('rubric_id', $rubric_id)->first()->name ?? 'Rubric ID: '.$rubric_id;
-                        
-//                         $missing_assessments[] = $student_name . ' - ' . $rubric_name;
-//                     }
-//                 }
-//             }
-
-//             if (!empty($missing_assessments)) {
-//               return redirect()->back()->with('error', 'You cannot submit without giving all the marks for the students.');
-//             }
-
-//             DB::beginTransaction();
-
-//             $marking_scheme = DB::table('adm_tran_gc_marking_scheme')
-//                 ->where('tran_gc_marking_scheme_id', $msid)
-//                 ->first();
-
-//             $gc_header_id = $marking_scheme->gc_header_id ?? 0; 
-
-//             DB::select('CALL rubric_indicator_value_to_real_value(?, ?, ?)', [
-//                 $cid,
-//                 $gc_header_id, 
-//                 $msid 
-//             ]);
-
-//             DB::commit();
-
-//             return redirect()->route('teacher.custom-marks.after_submit_fetch_data', ['cid' => $cid, 'mshid' => $mshid, 'msid' => $msid])
-//                 ->with('success', 'Assessment submitted successfully!');
-
-//         } catch (\Exception $e) {
-//             if (DB::transactionLevel() > 0) {
-//                 DB::rollback();
-//             }
-//             return redirect()->back()->with('error', 'Failed to submit assessment. Please try again. Error: ' . $e->getMessage());
-//         }
-//     }
-    
-//     return redirect()->back();
-// }
-
-// public function after_submit_fetch_data(Request $request, $cid, $mshid, $msid)
-// {
-//     $teacherid = Auth::user()->id;
-//       $course = Course::find($cid);
-//       $marking_scheme = DB::table('adm_tran_gc_marking_scheme')
-//           ->where('tran_gc_marking_scheme_id', $msid)
-//           ->first();
-      
-//       $rubrics = DB::table('adm_tran_rubric')
-//           ->where('tran_gc_marking_scheme_id', $msid)
-//           ->where('course_id', $cid)
-//           ->where('is_active', 'y')
-//           ->orderBy('orders', 'asc')
-//           ->get();
-      
-//       $rubric_ids = $rubrics->pluck('rubric_id')->toArray();
-      
-//       $score_mappings = DB::table('adm_tran_gc_marking_scheme_custom_marks_score_mapping as mapping')
-//           ->join('adm_tran_gc_marking_scheme_custom_marks_indicators as indicators', 
-//                 'mapping.gc_marking_scheme_custom_marks_indicators_id', '=', 'indicators.gc_marking_scheme_custom_marks_indicators_id')
-//           ->whereIn('mapping.rubric_id', $rubric_ids)
-//           ->where('mapping.is_active', 'y')
-//           ->where('indicators.is_active', 'y')
-//           ->select(
-//               'mapping.marking_scheme_custom_marks_score_mapping_id',
-//               'mapping.rubric_id',
-//               'mapping.gc_marking_scheme_custom_marks_indicators_id as indicator_id',
-//               'mapping.points',
-//               'indicators.name as indicator_name',
-//               'indicators.description as indicator_description',
-//               'indicators.orders'
-//           )
-//           ->orderBy('mapping.rubric_id')
-//           ->orderBy('indicators.orders', 'asc')
-//           ->get();
-      
-//       $rubric_indicators = [];
-//       foreach ($score_mappings as $mapping) {
-//           $rubric_indicators[$mapping->rubric_id][$mapping->indicator_id] = [
-//               'mapping_id' => $mapping->marking_scheme_custom_marks_score_mapping_id,
-//               'indicator_name' => $mapping->indicator_name,
-//               'indicator_description' => $mapping->indicator_description,
-//               'points' => $mapping->points
-//           ];
-//       }
-      
-//       $this->data['rubrics'] = $rubrics;
-//       $this->data['rubric_indicators'] = $rubric_indicators;
-//       $student_points_raw = DB::table('adm_tran_gc_indi_marking_scheme_custom_marks_indicator as indi')
-//           ->join('adm_tran_gc_marking_scheme_custom_marks_score_mapping as mapping', 'indi.gc_marking_scheme_custom_marks_indicators_id', '=', 'mapping.gc_marking_scheme_custom_marks_indicators_id')
-//           ->where('indi.is_active', 'y')
-//           ->where('mapping.is_active', 'y')
-//           ->select('indi.student_id', 'indi.rubric_id', 'mapping.points')
-//           ->get();
-
-//       $student_rubric_points = [];
-//       foreach ($student_points_raw as $row) {
-//           $student_rubric_points[$row->student_id][$row->rubric_id] = $row->points;
-//       }
-//       $this->data['student_rubric_points'] = $student_rubric_points;
-
-
-  
-//       $this->data['cid'] = $cid;
-//       $this->data['mshid'] = $mshid;
-//       $this->data['msid'] = $msid;
-//       $this->data['marking_scheme'] = $marking_scheme;
-    //   $final_scores = DB::table('adm_mst_ind_student_custom_marking_scheme_val')
-    //     ->where('tran_gc_marking_scheme_id', $msid)
-    //     ->where('course_id', $cid)
-    //     ->where('is_active', 'y')
-    //     ->pluck('get_score', 'student_id'); // returns [student_id => score]
-
-    //  $this->data['final_scores'] = $final_scores;
-
-//       $sections = SectionModel::courseSection($cid);
-//       $selectedSectionId = $request->input('section_id', 0);
-//       if (!$selectedSectionId && !empty($sections) && count($sections) > 0) {
-//           $selectedSectionId = $sections[0]->section_id ?? 0;
-//       }
-//       $this->data['selectedSectionId'] = $selectedSectionId;
-      
-//       $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$cid .',0,'.$selectedSectionId.')');
-//       $groupedData = array();
-//       if (isset($grade_student_data) && !empty($grade_student_data)) {
-//           $dataCollection = collect($grade_student_data);
-//           $groupedData = $dataCollection->groupBy('user_id');
-//       }
-      
-//       $this->data['gd_student_list'] = $groupedData;
-//       $this->data['course_title'] = $course->title;
-//       $this->data['custom_name'] = $marking_scheme->custom_name;
-//       $this->data['sections'] = SectionModel::courseSection($cid, $teacherid);
-      
-//     return view(view_teacher.'.custom_marks.submit_rubric_assessment', $this->data);
-// }
 
 
     public function rubric_assessment_student(Request $request, $cid = null, $mshid = null, $msid = null)
@@ -779,11 +447,25 @@ class CustomMarksController extends Controller
             try {
                 $formType = $request->input('form_type', 'submit');
 
-                $custom_mark_record = DB::table('adm_tran_gc_marking_scheme_ind_total_custom_marks')
+                $marking_scheme = DB::table('adm_tran_gc_marking_scheme')
                     ->where('tran_gc_marking_scheme_id', $msid)
-                    ->whereNotNull('gc_marking_scheme_course_id')
+                    ->first();
+
+                $gc_course = DB::table('adm_gc_marking_scheme_course')
+                    ->where('gc_marking_scheme_header_id', $mshid)
+                    ->where('course_id', $cid)
                     ->where('is_active', 'y')
                     ->first();
+
+                $gc_marking_scheme_course_id = $gc_course->gc_marking_scheme_course_id;
+
+
+                $custom_mark_record = DB::table('adm_tran_gc_marking_scheme_ind_total_custom_marks')
+                    ->where('tran_gc_marking_scheme_id', $msid)
+                    ->where('gc_marking_scheme_course_id', $gc_marking_scheme_course_id)
+                    ->where('is_active', 'y')
+                    ->first();
+
 
                 if (!$custom_mark_record) {
                     $custom_mark_record = DB::table('adm_tran_gc_marking_scheme_ind_total_custom_marks')
@@ -812,27 +494,65 @@ class CustomMarksController extends Controller
                 if (!$selectedSectionId && !empty($sections)) {
                     $selectedSectionId = $sections[0]->section_id ?? 0;
                 }
+                $this->data['selectedSectionId'] = $selectedSectionId;
 
-                $grade_student_data = DB::select('call active_course_indi_grade_book_info(?,0,?)', [$cid, $selectedSectionId]);
 
-                if (empty($grade_student_data)) {
+            
+                $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+                $students = DB::table('adm_tran_course_student as cs')
+                    ->join('courses as c', 'c.id', 'cs.course_id')
+                    ->join('users as u', 'u.id', 'cs.user_id')
+                    ->join('adm_mst_section as sec',function($join) use($parentChildAccount){
+                        $join->on('cs.section_id','sec.section_id');
+                        if(!empty($parentChildAccount))
+                        {
+                        $join->where(function($con) use($parentChildAccount){
+                            $con->whereIn('sec.academic_struct_id',$parentChildAccount)
+                                ->orWhereNull('sec.academic_struct_id');
+                        });
+                        }  
+                    })
+                    ->leftJoin('adm_tran_program_student as ps', function($join) {
+                        $join->on('ps.user_id', 'cs.user_id')
+                            ->on('c.term_id', 'ps.term_id');
+                    })
+                    ->where('cs.client_id', Auth::User()->client_id)
+                    ->where('cs.course_id', $cid)
+                    ->where('cs.section_id',$selectedSectionId)
+                    ->groupBy('cs.user_id')
+                    ->select(['cs.course_student_id', 'cs.course_id', 'cs.section_id', 'u.email', 'u.identification_number', 'u.id'
+                        ])
+                    ->selectRaw("u.full_name AS student_name")
+                    ->get();
+
+
+                if (empty($students)) {
                     return redirect()->back()->with('error', 'No students found for assessment. Please check if students are enrolled in the selected section.');
                 }
 
-                $student_ids = collect($grade_student_data)->pluck('user_id')->toArray();
+                // $student_ids = collect($grade_student_data)->pluck('user_id')->toArray();
 
                 if ($formType === 'cancel') {
                     DB::beginTransaction();
 
-                    DB::table('adm_tran_gc_indi_marking_scheme_custom_marks_indicator')
-                        ->whereIn('student_id', $student_ids)
-                        ->whereIn('rubric_id', $rubric_ids)
-                        ->where('is_active', 'y')
-                        ->delete();
+                   
+                      DB::table('adm_tran_gc_indi_marking_scheme_custom_marks_indicator')
+                            ->whereIn('student_id', $students->pluck('id'))
+                            ->whereIn('rubric_id', $rubric_ids)
+                            ->where('is_active', 'y')
+                            ->delete();
+
+                      DB::table('adm_mst_ind_student_custom_marking_scheme_val')
+                            ->whereIn('student_id', $students->pluck('id'))
+                            ->where('course_id', $cid)
+                            ->where('tran_gc_marking_scheme_id', $msid)
+                            ->where('is_active', 'y')
+                            ->delete();
 
                     DB::commit();
                     return redirect()->back()->with('success', 'All assessment scores have been cancelled.');
                 }
+                $student_ids = $students->pluck('id')->toArray();
 
                 $missing_assessments = [];
 
@@ -845,8 +565,8 @@ class CustomMarksController extends Controller
                             ->exists();
 
                         if (!$assessment_exists) {
-                            $student_data = collect($grade_student_data)->where('user_id', $student_id)->first();
-                            $student_name = $student_data ? explode(' | ', $student_data->igd_get_score)[0] : 'Student ID: '.$student_id;
+                            $student = $students->where('id', $student_id)->first();
+                            $student_name = $student->student_name ?? 'Student ID: ' . $student_id;
 
                             $rubric_name = $rubrics->where('rubric_id', $rubric_id)->first()->name ?? 'Rubric ID: '.$rubric_id;
 
@@ -892,7 +612,9 @@ class CustomMarksController extends Controller
 
     public function after_submit_fetch_data(Request $request, $cid, $mshid, $msid)
     {
-         $teacherid = Auth::user()->id;
+        
+        $formType = $request->input('form_type', 'view');
+        $teacherid = Auth::user()->id;
         $course = Course::find($cid);
         $marking_scheme = DB::table('adm_tran_gc_marking_scheme')
             ->where('tran_gc_marking_scheme_id', $msid)
@@ -904,8 +626,10 @@ class CustomMarksController extends Controller
             ->where('is_active', 'y')
             ->first();
 
+        if (!$gc_course) {
+            return redirect()->back()->with('error', 'Marking Scheme Course not found.');
+        }
         $gc_marking_scheme_course_id = $gc_course->gc_marking_scheme_course_id;
-
 
         $custom_mark_record = DB::table('adm_tran_gc_marking_scheme_ind_total_custom_marks')
             ->where('tran_gc_marking_scheme_id', $msid)
@@ -921,9 +645,8 @@ class CustomMarksController extends Controller
                 ->first();
         }
 
-
         if (!$custom_mark_record) {
-            return back()->with('error', 'Custom marking scheme not found.');
+            return redirect()->back()->with('error', 'Custom marking scheme not found.');
         }
 
         $custom_marks_id = $custom_mark_record->gc_marking_scheme_ind_total_custom_marks_id;
@@ -931,8 +654,78 @@ class CustomMarksController extends Controller
         $rubrics = DB::table('adm_tran_rubric')
             ->where('gc_marking_scheme_ind_total_custom_marks_id', $custom_marks_id)
             ->where('is_active', 'y')
-            ->orderBy('orders', 'asc')
             ->get();
+
+        $rubric_ids = $rubrics->pluck('rubric_id')->toArray();
+
+        $sections = SectionModel::courseSection($cid);
+        $selectedSectionId = $request->input('section_id', 0);
+        if (!$selectedSectionId && !empty($sections)) {
+            $selectedSectionId = $sections[0]->section_id ?? 0;
+        }
+        $this->data['selectedSectionId'] = $selectedSectionId;
+
+        $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+
+        $students = DB::table('adm_tran_course_student as cs')
+            ->join('courses as c', 'c.id', 'cs.course_id')
+            ->join('users as u', 'u.id', 'cs.user_id')
+            ->join('adm_mst_section as sec', function($join) use ($parentChildAccount) {
+                $join->on('cs.section_id', 'sec.section_id');
+                if (!empty($parentChildAccount)) {
+                    $join->where(function ($con) use ($parentChildAccount) {
+                        $con->whereIn('sec.academic_struct_id', $parentChildAccount)
+                            ->orWhereNull('sec.academic_struct_id');
+                    });
+                }
+            })
+            ->where('cs.client_id', Auth::User()->client_id)
+            ->where('cs.course_id', $cid)
+            ->where('cs.section_id', $selectedSectionId)
+            ->groupBy('cs.user_id')
+            ->select(['cs.user_id'])
+            ->get();
+
+        $student_ids = $students->pluck('user_id')->toArray();
+
+         if ($request->isMethod('post') && $formType === 'cancel') {
+            try {
+               
+
+                
+
+                DB::beginTransaction();
+
+                DB::table('adm_tran_gc_indi_marking_scheme_custom_marks_indicator')
+                    ->whereIn('student_id', $student_ids)
+                    ->whereIn('rubric_id', $rubric_ids)
+                    ->where('is_active', 'y')
+                    ->delete();
+
+                DB::table('adm_mst_ind_student_custom_marking_scheme_val')
+                    ->whereIn('student_id', $student_ids)
+                    ->where('course_id', $cid)
+                    ->where('tran_gc_marking_scheme_id', $msid)
+                    ->where('is_active', 'y')
+                    ->delete();
+
+                DB::commit();
+
+                return redirect()->route('teacher.custom-marks.rubric_assessment_student', [
+                    'cid' => $cid,
+                    'mshid' => $mshid,
+                    'msid' => $msid
+                ])->with('success', 'Assessment scores have been cancelled successfully.');
+
+            } catch (\Exception $e) {
+                if (DB::transactionLevel() > 0) {
+                    DB::rollback();
+                }
+                return redirect()->back()->with('error', 'Failed to cancel assessment. Error: ' . $e->getMessage());
+            }
+        }
+        
+
         $indicators = DB::table('adm_tran_gc_marking_scheme_custom_marks_indicators')
             ->where('gc_marking_scheme_ind_total_custom_marks_id', $custom_marks_id)
             ->where('is_active', 'y')
@@ -986,26 +779,11 @@ class CustomMarksController extends Controller
         $this->data['rubrics'] = $rubrics;
         $this->data['indicators'] = $indicators;
         $this->data['student_rubric_selections'] = $rubric_indicators;
-        
-        
-
-        
-
 
         $this->data['cid'] = $cid;
         $this->data['mshid'] = $mshid;
         $this->data['msid'] = $msid;
         $this->data['marking_scheme'] = $marking_scheme;
-
-        $sections = SectionModel::courseSection($cid);
-        $selectedSectionId = $request->input('section_id', 0);
-        if (!$selectedSectionId && !empty($sections)) {
-            $selectedSectionId = $sections[0]->section_id ?? 0;
-        }
-        $this->data['selectedSectionId'] = $selectedSectionId;
-
-
-      
         $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
         $students = DB::table('adm_tran_course_student as cs')
               ->join('courses as c', 'c.id', 'cs.course_id')
@@ -1038,8 +816,6 @@ class CustomMarksController extends Controller
               ->selectRaw("u.full_name AS student_name")
               ->get();
         
-
-
         $this->data['gd_student_list'] = $students;
         $this->data['course_title'] = $course->title;
         $this->data['custom_name'] = $marking_scheme->custom_name;
@@ -1049,28 +825,69 @@ class CustomMarksController extends Controller
     }
 
 
-    public function rubric_indicator_details(Request $request)
+    public function rubric_indicator_details(Request $request, $cid, $mshid, $msid)
   {
       $tran_gc_marking_scheme_id = $request->tran_gc_marking_scheme_id;
       $course_title = $request->course_title;
       $custom_name = $request->custom_name;
 
-      $rubrics = DB::table('adm_tran_rubric')
-          ->where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
-          ->where('is_active', 'y')
-          ->orderBy('orders')
-          ->get();
+      $marking_scheme = DB::table('adm_tran_gc_marking_scheme')
+            ->where('tran_gc_marking_scheme_id', $msid)
+            ->first();
 
-      $indicators = DB::table('adm_tran_gc_marking_scheme_custom_marks_indicators')
-          ->where('gc_marking_scheme_ind_total_custom_marks_id', function($query) use ($tran_gc_marking_scheme_id) {
-              $query->select('gc_marking_scheme_ind_total_custom_marks_id')
-                    ->from('adm_tran_rubric')
-                    ->where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
-                    ->limit(1);
-          })
-          ->where('is_active', 'y')
-          ->orderBy('orders')
-          ->get();
+        $gc_course = DB::table('adm_gc_marking_scheme_course')
+            ->where('gc_marking_scheme_header_id', $mshid)
+            ->where('course_id', $cid)
+            ->where('is_active', 'y')
+            ->first();
+
+        $gc_marking_scheme_course_id = $gc_course->gc_marking_scheme_course_id;
+
+
+        $custom_mark_record = DB::table('adm_tran_gc_marking_scheme_ind_total_custom_marks')
+            ->where('tran_gc_marking_scheme_id', $msid)
+            ->where('gc_marking_scheme_course_id', $gc_marking_scheme_course_id)
+            ->where('is_active', 'y')
+            ->first();
+        if (!$custom_mark_record) {
+            $custom_mark_record = DB::table('adm_tran_gc_marking_scheme_ind_total_custom_marks')
+                ->where('tran_gc_marking_scheme_id', $msid)
+                ->whereNull('gc_marking_scheme_course_id')
+                ->where('is_active', 'y')
+                ->first();
+        }
+
+
+        if (!$custom_mark_record) {
+            return back()->with('error', 'Custom marking scheme not found.');
+        }
+
+        $custom_marks_id = $custom_mark_record->gc_marking_scheme_ind_total_custom_marks_id;
+
+        $rubrics = DB::table('adm_tran_rubric')
+            ->where('gc_marking_scheme_ind_total_custom_marks_id', $custom_marks_id)
+            ->where('is_active', 'y')
+            ->orderBy('orders', 'asc')
+            ->get();
+
+        $indicators = DB::table('adm_tran_gc_marking_scheme_custom_marks_indicators')
+            ->where('gc_marking_scheme_ind_total_custom_marks_id', $custom_marks_id)
+            ->where('is_active', 'y')
+            ->orderBy('orders', 'asc')
+            ->get();
+
+
+
+    //   $indicators = DB::table('adm_tran_gc_marking_scheme_custom_marks_indicators')
+    //       ->where('gc_marking_scheme_ind_total_custom_marks_id', function($query) use ($tran_gc_marking_scheme_id) {
+    //           $query->select('gc_marking_scheme_ind_total_custom_marks_id')
+    //                 ->from('adm_tran_rubric')
+    //                 ->where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
+    //                 ->limit(1);
+    //       })
+    //       ->where('is_active', 'y')
+    //       ->orderBy('orders')
+    //       ->get();
 
       // dd($rubrics);
 

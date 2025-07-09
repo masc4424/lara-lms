@@ -58,24 +58,9 @@
 
 <div class="card">
     <div class="card-body">
-        <div class="row mb-3 align-items-center justify-content-between">
-            <div class="col-md-3">
-                <label>
-                    Show
-                    <select class="form-select form-select-sm w-auto d-inline mx-1" id="customTable_length">
-                        <option value="10">10</option>
-                        <option value="25">25</option>
-                        <option value="50">50</option>
-                    </select>
-                    entries
-                </label>
-            </div>
-            <div class="col-md-3">
-                <input type="search" class="form-control form-control-sm" placeholder="Search students here" id="customTable_search">
-            </div>
-        </div>
+        
         <div class="table-responsive border">
-            <table class="table text-center align-middle" id="customTable">
+            <table class="table text-center align-middle datatables-basic" id="customTable2">
                 <thead class="">
                     <tr>
                         <th>Student</th>
@@ -83,7 +68,7 @@
                         <th>
                             <a href="javascript:void(0)"
                             class="rubric-heading side_modal_open" 
-                            data-action="{{route('teacher.rubric_details')}}"
+                            data-action="{{route('teacher.rubric_details', ['cid' => $cid, 'mshid' => $mshid, 'msid' => $msid])}}"
                             data-rubric-id="{{ $rubric->rubric_id }}" 
                             data-marking-scheme-id="{{ $msid }}" 
                             data-course-title="{{ $course_title }}"
@@ -126,16 +111,23 @@
     </div>
 </div>
 
-<form action="" method="POST" id="rubric-final-submit-form">
+<form action="" method="POST" id="rubric-fetch-data-form">
   @csrf
+  <input type="hidden" name="form_type" id="form_type" value="submit">
+
   <div class="d-flex justify-content-end align-items-center mt-3">
       <div>
-          <a href="{{ route('teacher.custom-marks.rubric_assessment_student', ['cid' => $cid, 'mshid' => $mshid, 'msid' => $msid]) }}" class="btn btn-label-danger" type="button">Cancel</a>
+          {{-- <a href="{{ route('teacher.custom-marks.rubric_assessment_student', ['cid' => $cid, 'mshid' => $mshid, 'msid' => $msid]) }}" class="btn btn-label-danger" type="button">Cancel</a> --}}
+           <button type="button" class="btn btn-label-danger" id="cancel-assessment-btn">Cancel</button>
+
       </div>
   </div>
 </form>
 
 @endsection
+@push('head')
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+@endpush
 
 @section('scripts')
 

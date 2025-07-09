@@ -698,7 +698,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::any('/submit-rubric-assessment/{cid}/{mshid}/{msid}', 'CustomMarksController@submit_rubric_assessment')->name('teacher.custom-marks.submit_rubric_assessment');
 		Route::any('/fetch-data/{cid}/{mshid}/{msid}', 'CustomMarksController@after_submit_fetch_data')->name('teacher.custom-marks.after_submit_fetch_data');
 
-		Route::any('/rubric-details','CustomMarksController@rubric_indicator_details')->name('teacher.rubric_details');
+		Route::any('/rubric-details/{cid}/{mshid}/{msid}','CustomMarksController@rubric_indicator_details')->name('teacher.rubric_details');
 
 		Route::any('/assesment/{cid}/{mshid}', 'CustomMarksController@assessment')->name('teacher.custom-marks.assessment');
 		Route::any('/individual-marks-update', 'CustomMarksController@individualMarksUpdate')->name('teacher.custom-marks.individualMarksUpdate');
