@@ -12,6 +12,7 @@
     <h5 class="fw-bold mb-0">Edit Marks</h5>
     <div class="d-flex align-items-center gap-3 text-muted small">
       <div class="text-dark">Calculated Marks - <span class="text-dark" id="calculatedMarks" data-expected-score="{{ $student_data->student_score ?? 0 }}">{{ (int)$student_data->student_score ?? 0 }}</span>/<span id="totalMarks">{{(int)$student_data->total_marks}}</span></div>
+      @if($student_data->exam_method !== 'on')
       <span class="text-dark">Total Marks</span>
       <div class="d-inline-flex align-items-center">
         <input type="number" 
@@ -25,6 +26,7 @@
                data-expected-score="{{ $student_data->student_score ?? 0 }}">
         <span class="text-muted">/{{(int)$student_data->total_marks}}</span>
       </div>
+      @endif
     </div>
   </div>
   
@@ -64,8 +66,7 @@
                   max="{{ $question['question_weightage'] }}"
                   step="1"
                   data-section="{{ $section_name }}"
-                  data-max-marks="{{ $question['question_weightage'] }}"
-                  oninput="this.value = Math.floor(this.value)">
+                  data-max-marks="{{ $question['question_weightage'] }}">
             <span class="ms-1">/{{ number_format($question['question_weightage'], 0) }}</span>
           </div>
 

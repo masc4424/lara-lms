@@ -16,9 +16,12 @@ $(function () {
         const calculatedTotal = calculateTotalMarks();
         $('#calculatedMarks').text(calculatedTotal);
 
-        $('#totalMarksInput')
-            .data('expected-score', calculatedTotal)
-            .attr('data-expected-score', calculatedTotal);
+        // Only update totalMarksInput if it exists
+        if ($('#totalMarksInput').length) {
+            $('#totalMarksInput')
+                .data('expected-score', calculatedTotal)
+                .attr('data-expected-score', calculatedTotal);
+        }
 
         const allEmpty = $('.marks-input').toArray().every(input => {
             const val = $(input).val();
@@ -28,13 +31,19 @@ $(function () {
         if (allEmpty) {
             $submitBtn.addClass('disabled');
         } else {
-            validateTotalMarks();
+            if ($('#totalMarksInput').length) {
+                validateTotalMarks();
+            }
             validateMarksInput();
         }
     }
 
-
     function validateTotalMarks() {
+        // If totalMarksInput doesn't exist, return true (skip validation)
+        if (!$('#totalMarksInput').length) {
+            return true;
+        }
+
         const calculatedTotal = calculateTotalMarks();
         const totalInput = parseFloat($('#totalMarksInput').val()) || 0;
         const maxTotal = parseFloat($('#totalMarks').text()) || 0;
@@ -90,6 +99,7 @@ $(function () {
                 }
             });
 
+            // Check if filled count exceeds max attempt
             if (filledCount > maxAttempt) {
                 isValid = false;
                 const message = `Section "${sectionName}": Only ${maxAttempt} questions should have marks, but ${filledCount} questions have marks.`;
@@ -101,6 +111,12 @@ $(function () {
                     }
                 });
             }
+            // If filled count is less than max attempt, just disable submit (no error message)
+            else if (filledCount < maxAttempt && filledCount > 0) {
+                isValid = false;
+                // Just highlight the filled boxes (already handled by highlightFilledQuestions function)
+                // No error message shown
+            }
 
             if (invalidInputs.length > 0) {
                 isValid = false;
@@ -110,9 +126,11 @@ $(function () {
             }
         });
 
+        // Always disable submit button if validation fails
         if (!isValid) {
             $submitBtn.addClass('disabled');
         } else {
+            // Only enable if total marks validation also passes
             if (validateTotalMarks()) {
                 $submitBtn.removeClass('disabled');
             }
@@ -144,6 +162,8 @@ $(function () {
     });
 
     $(document).on('input change', '#totalMarksInput', function () {
+        if (!$(this).length) return; // Skip if element doesn't exist
+        
         const input = $(this);
         const enteredValue = parseFloat(input.val()) || 0;
         const expectedScore = parseFloat(input.data('expected-score')) || 0;
@@ -168,10 +188,21 @@ $(function () {
         const marksValidation = validateMarksInput();
         const totalValidation = validateTotalMarks();
         const calculatedTotal = calculateTotalMarks();
-        const totalInput = parseFloat($('#totalMarksInput').val()) || 0;
-        const expectedScore = parseFloat($('#totalMarksInput').data('expected-score')) || 0;
+        
+        // Only check total marks validation if totalMarksInput exists
+        let totalMarksValid = true;
+        let totalInputValid = true;
+        let expectedScoreValid = true;
+        
+        if ($('#totalMarksInput').length) {
+            const totalInput = parseFloat($('#totalMarksInput').val()) || 0;
+            const expectedScore = parseFloat($('#totalMarksInput').data('expected-score')) || 0;
+            
+            totalInputValid = calculatedTotal === totalInput;
+            expectedScoreValid = totalInput === expectedScore;
+        }
 
-        if (!marksValidation.isValid || !totalValidation || calculatedTotal !== totalInput || totalInput !== expectedScore) {
+        if (!marksValidation.isValid || !totalValidation || !totalInputValid || !expectedScoreValid) {
             e.preventDefault();
             e.stopPropagation();
             e.stopImmediatePropagation();
@@ -184,11 +215,17 @@ $(function () {
                 errorHtml += `<li>${message}</li>`;
             });
 
-            if (calculatedTotal !== totalInput) {
-                errorHtml += `<li>Total marks (${totalInput}) must match calculated marks (${calculatedTotal})</li>`;
-            }
-            if (totalInput !== expectedScore) {
-                errorHtml += `<li>Total marks (${totalInput}) must match expected score (${expectedScore})</li>`;
+            // Only add total marks errors if totalMarksInput exists
+            if ($('#totalMarksInput').length) {
+                const totalInput = parseFloat($('#totalMarksInput').val()) || 0;
+                const expectedScore = parseFloat($('#totalMarksInput').data('expected-score')) || 0;
+                
+                if (!totalInputValid) {
+                    errorHtml += `<li>Total marks (${totalInput}) must match calculated marks (${calculatedTotal})</li>`;
+                }
+                if (!expectedScoreValid) {
+                    errorHtml += `<li>Total marks (${totalInput}) must match expected score (${expectedScore})</li>`;
+                }
             }
 
             errorHtml += '</ul></div>';
@@ -210,10 +247,11 @@ $(function () {
 
         inputs.each(function () {
             const input = $(this);
-            const value = parseFloat(input.val()) || 0;
+            const value = input.val();
             const questionDiv = input.closest('.col');
 
-            if (value > 0) {
+            // Highlight if input has any value (including 0) and is not empty
+            if (value !== '' && value !== null && value !== undefined) {
                 questionDiv.addClass('border-primary bg-light');
             } else {
                 questionDiv.removeClass('border-primary bg-light');
@@ -234,6 +272,9 @@ $(function () {
     updateCalculatedMarks();
 
     $(document).on('keypress', '.marks-input, #totalMarksInput', function (e) {
+        // Only apply to existing elements
+        if ($(this).attr('id') === 'totalMarksInput' && !$('#totalMarksInput').length) return;
+        
         const charCode = e.which || e.keyCode;
         if (charCode > 31 && (charCode < 48 || charCode > 57) && charCode !== 46) {
             e.preventDefault();
@@ -251,7 +292,7 @@ $(function () {
             $(this).val(0);
             if ($(this).hasClass('marks-input')) {
                 updateCalculatedMarks();
-            } else if ($(this).attr('id') === 'totalMarksInput') {
+            } else if ($(this).attr('id') === 'totalMarksInput' && $('#totalMarksInput').length) {
                 validateTotalMarks();
             }
         }

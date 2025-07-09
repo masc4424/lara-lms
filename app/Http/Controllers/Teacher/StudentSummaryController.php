@@ -673,6 +673,7 @@ class StudentSummaryController extends Controller
                       'u.fname', 'u.lname', 'u.identification_number',
                       'e.name as exam_name', 
                       'e.exam_configuration_id',
+                      'e.exam_method',
                       'ec.total_marks'
                   )
                   ->first();
