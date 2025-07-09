@@ -81,6 +81,7 @@ Route::any('/api-import/edit-question-difficulty/{id}', 'ApiImportController@edi
 Route::any('/api-import/edit-course-categories/{id}', 'ApiImportController@editCourseCategories')->name('development_mode.editCourseCategories');
 Route::any('/api-import/edit-holiday/{id}', 'ApiImportController@editHoliday')->name('development_mode.editHoliday');
 Route::any('/api-import/edit-question-categories/{id}', 'ApiImportController@editQuestionCategories')->name('development_mode.editQuestionCategories');
+Route::any('/api-import/edit-question-type/{id}', 'ApiImportController@editQuestionType')->name('development_mode.editQuestionType');
 Route::any('/api-import/edit-term-nature/{id}', 'ApiImportController@editTermNature')->name('development_mode.editTermNature');
 
 Route::any('/api-import/APIImportIndividualData/student','RestApi\StudentController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.student');
@@ -110,6 +111,7 @@ Route::any('/api-import/APIImportIndividualData/course-categories','RestApi\Cour
 Route::any('/api-import/APIImportIndividualData/holiday','RestApi\HolidayController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.holiday');
 Route::any('/api-import/APIImportIndividualData/question-categories','RestApi\QuestionCategoryController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.question_categories');
 Route::any('/api-import/APIImportIndividualData/term-nature','RestApi\TermNatureController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.term_nature');
+Route::any('/api-import/APIImportIndividualData/question-type','RestApi\QuestionTypeController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.question_type');
 
 /*Api Log and Configuration*/
 
