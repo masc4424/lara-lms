@@ -43,7 +43,8 @@
               <tbody>
               <tr>
                 <td><b>ENROLLMENT NO : {{ $schedule->registration_no }}</b></td>
-                <td><b>{{-- Program: </b>{{ $schedule->university_program_name }} !--}}</td>
+                {{-- <td><b>Program: </b>{{ $schedule->university_program_name }}</td> --}}
+                <td></td>
               </tr>
               <tr>
                 <td><b>Student Name: </b>{{ $schedule->full_name }}</td>

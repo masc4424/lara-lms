@@ -96,7 +96,7 @@
     </li>
   @endif
 
-  @if(permissionCheck(['routine','All Permission']))
+  @if(permissionCheck(['teacher_assignments_list','All Permission']))
   <li class="menu-item {{ Nav::hasSegment('assignments', 2, 'active open') }} {{ Nav::isResource('check-individual-paper/a') }}  {{ Nav::isResource('check-bulk-papers/a') }}">
     <a href="{{route('teacher.assignments')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-writing" aria-hidden="true"></i>
@@ -105,7 +105,7 @@
   </li>
   @endif
 
-  @if(permissionCheck(['teacher_assignments_list','All Permission']))
+  @if(permissionCheck(['routine','All Permission']))
   <li class="menu-item {{ Nav::isRoute('teacher.routine.index') }}">
     <a href="{{route('teacher.routine.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-calendar-stats" aria-hidden="true"></i>

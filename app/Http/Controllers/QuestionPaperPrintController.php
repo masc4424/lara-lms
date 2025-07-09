@@ -245,7 +245,7 @@ class QuestionPaperPrintController extends Controller
                       // $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
                     }
                   }
-                  $btn.= '<a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off']).'" class="btn btn-sm btn-icon item-edit">Print</a>';
+                  $btn.= '<a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off']).'" class="btn btn-primary btn-sm item-edit" target="_blank">Print</a>';
                   return $btn;
                 }
                 else

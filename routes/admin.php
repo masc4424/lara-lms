@@ -45,6 +45,10 @@ Route::any('/check-api-configuration', 'ClientAppController@checkApiConfiguratio
 Route::any('/external-api-edit/{external_api_code}', 'ClientAppController@update')->name('external_api.edit');
 Route::get('/load-param-row', 'ClientAppController@loadParamRow')->name('param.row');
 Route::any('/external-api-delete/{external_api_code}', 'ClientAppController@delete')->name('external_api.delete');
+Route::any('/external-api-log/{external_api_code}', 'ClientAppController@logs')->name('external_api.logs');
+Route::any('external-api-log/request_set/{id}', 'ClientAppController@request_set')->name('external_api.request_set');
+Route::any('external-api-log/response_set/{id}', 'ClientAppController@response_set')->name('external_api.response_set');
+Route::post('external-api-log/delete/{id}', 'ClientAppController@logDelete')->name('external_api.log_delete');
 
 /*Api Log and Configuration*/
 Route::get('/api-import', 'ApiImportController@index')->name('development_mode.api_import');
@@ -1062,7 +1066,7 @@ Route::prefix('question')->group(function (){
                     Route::any('/assign_exam_teacher_student/{id}','ScheduleExamSetupController@assignExamTeacherStudent')->name('schedule_exam_setup.assignExamTeacherStudent');
 
 
-
+                    Route::any('/delete/{id}','ScheduleExamSetupController@delete')->name('schedule_exam_setup.delete');
 
 
 

@@ -94,7 +94,7 @@ use App\common\Utils;
                   <div class="row">
                     <div class="col-md-3">
                       <div class="form-group mb-3">
-                        <label class="form-label" for="formValidationName">Question {{ __('adminstaticword.serial_no') }}  <span class="text-danger">*</span></label>
+                        <label class="form-label" for="formValidationName">Question {{ __('adminstaticword.serial_no') }}</label>
                         <input type="number" id="sl_no" class="form-control " placeholder="{{ __('adminstaticword.Enter') }} Question {{ __('adminstaticword.serial_no') }}" name="sl_no"  oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
                       </div>
                     </div>

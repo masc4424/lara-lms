@@ -96,7 +96,9 @@ class SectionModel extends Model
     public static function getSectionIdByErpId($erp_id,$client_id)
     {
       if(!empty($erp_id)) {
-        return SectionModel::where('client_id',$client_id)->where('erp_id',$erp_id)->first('section_id')->section_id;
+        if(SectionModel::where('client_id',$client_id)->where('erp_id',$erp_id)->exists()) {
+          return SectionModel::where('client_id',$client_id)->where('erp_id',$erp_id)->first('section_id')->section_id;
+        }
       }
       return NULL;
     }
