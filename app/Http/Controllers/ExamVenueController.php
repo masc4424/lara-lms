@@ -116,6 +116,7 @@ class ExamVenueController extends Controller
                  ->where('esv.examination_schedule_details_id', '=', $id);
           })
         ->whereNull('esv.exam_schedule_venue_id')
+        ->where('adm_tran_venue.client_id', Auth::user()->client_id)
         ->select('adm_tran_venue.*')
         ->get();
 
@@ -149,7 +150,7 @@ class ExamVenueController extends Controller
         //dd($this->data['paper']);
 
         $this->data['id'] = $id;
-        $this->data['venue'] = VenueModel::all();
+        $this->data['venue'] = VenueModel::where('client_id', Auth::user()->client_id);
         $this->data['title'] = __('adminstaticword.Assign').' '.__('adminstaticword.Venue');
         return view(view_admin.'.exam_venue.assign_exam_venue', $this->data);
       }
