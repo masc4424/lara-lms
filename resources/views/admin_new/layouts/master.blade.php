@@ -484,6 +484,20 @@
                 </div>
               </div>
             </div>
+            <div class="modal fade" data-id="reqresModal" data-bs-backdrop="static" tabindex="-1" style="display: none;" aria-hidden="true">
+              <div class="modal-dialog modal-lg modal-dialog-centered">
+                <form class="modal-content">
+                  {{ csrf_field() }}
+                  <div class="modal-header justify-content-center">
+                    <h5 class="modal-title text-center" id="backDropModalTitle"></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                  </div>
+                  <div class="modal-body">
+                    
+                  </div>
+                </form>
+              </div>
+            </div>
             <!-- / Content -->
             <!-- Footer -->
             <footer class="content-footer footer bg-footer-theme">

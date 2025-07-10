@@ -79,6 +79,18 @@ class ExamEnrollmentController extends Controller
                         );
                                                         
                     return DataTables::of($data)
+                        ->filter(function ($query) use ($request) {
+                            if ($request->has('search') && $request->input('search.value') != '') {
+                                $searchValue = $request->input('search.value');
+                    
+                                $query->where(function ($q) use ($searchValue) {
+                                    $q->where('u.full_name', 'like', "%{$searchValue}%")
+                                    ->orWhere('u.identification_number', 'like', "%{$searchValue}%")
+                                    ->orWhere('u.email', 'like', "%{$searchValue}%")
+                                    ->orWhere('u.mobile', 'like', "%{$searchValue}%");
+                                });
+                            }
+                        })
                         ->addIndexColumn()
                         ->addColumn('checkbox', function ($row) {
                             if (strtolower($row['status']) == 'sa' || $row['status'] == 'p') {
@@ -259,34 +271,96 @@ class ExamEnrollmentController extends Controller
         return view(theme_admin . '.exam_enrollment.student_details', $this->data);     
     }
 
+    // public function submitSelectedCourses(Request $request)
+    // {
+    //     $student_id = $request->input('student_id');
+    //     $examination_schedule_id = $request->input('examination_schedule_id');
+    //     $mst_courses_ids = $request->input('mst_courses_ids', []);
+
+
+    //     if (empty($mst_courses_ids)) {
+    //         return back()->with('error', 'Please select at least one course.');
+    //     }
+    //     $university_program_id = ProgramStudentModel::where('adm_tran_program_student.user_id', '=' , $student_id)
+    //                             ->where('client_id', Auth::user()->client_id)
+    //                             ->first()->university_program_id;
+
+    //     $program_id = ProgramStudentModel::where('adm_tran_program_student.user_id', '=' , $student_id)
+    //                                     ->where('university_program_id', $university_program_id)
+    //                                     ->where('client_id', Auth::user()->client_id)
+    //                                     ->first()->program_id;
+
+
+    //     DB::beginTransaction();
+    //     try {
+    //       $application = ExaminationScheduleApplication::where('student_id', $student_id)
+    //       ->where('examination_schedule_id', $examination_schedule_id)
+    //       ->first();
+
+    //       //dd($application);
+
+    //         foreach ($mst_courses_ids as $mst_courses_id) {
+    //             ExaminationScheduleApplicantCourse::create([
+    //                 'examination_schedule_application_id' => $application->examination_schedule_application_id,
+    //                 'mst_courses_id' => (int) $mst_courses_id,
+    //                 'university_program_id' => (int) $university_program_id,
+    //                 'program_id' => (int) $program_id,
+    //                 'client_id' => Auth::user()->client_id,
+    //                 'is_active' => 'y',
+    //                 'ready_for_exam_enrolement' => 'y',
+    //                 'created_by' => Auth::user()->id,
+    //             ]); 
+    //         }
+
+    //         $application->is_approved = 'y';
+    //         $application->application_status = 'wp';
+    //         $application->save();
+
+    //         DB::commit();
+    //         return redirect()
+    //             ->back()
+    //             ->with('success', 'Courses selected successfully.');
+    //         // return redirect()
+    //         //     ->route('exam-enrollment.student-details', [
+    //         //         'student_id' => $student_id,
+    //         //         'examination_schedule_id' => $examination_schedule_id
+    //         //     ])
+    //         //     ->with('open_side_modal', 'yes');
+    //     } catch (\Exception $e) {
+    //         DB::rollBack();
+    //         return back()->with('error', 'Error: ' . $e->getMessage());
+    //     }
+    // }
+
     public function submitSelectedCourses(Request $request)
-    {
-        $student_id = $request->input('student_id');
-        $examination_schedule_id = $request->input('examination_schedule_id');
-        $mst_courses_ids = $request->input('mst_courses_ids', []);
+{
+    $student_id = $request->input('student_id');
+    $examination_schedule_id = $request->input('examination_schedule_id');
+    $mst_courses_ids = $request->input('mst_courses_ids', []);
 
+    $university_program_id = ProgramStudentModel::where('adm_tran_program_student.user_id', '=' , $student_id)
+                            ->where('client_id', Auth::user()->client_id)
+                            ->first()->university_program_id;
 
-        if (empty($mst_courses_ids)) {
-            return back()->with('error', 'Please select at least one course.');
-        }
-        $university_program_id = ProgramStudentModel::where('adm_tran_program_student.user_id', '=' , $student_id)
-                                ->where('client_id', Auth::user()->client_id)
-                                ->first()->university_program_id;
+    $program_id = ProgramStudentModel::where('adm_tran_program_student.user_id', '=' , $student_id)
+                                    ->where('university_program_id', $university_program_id)
+                                    ->where('client_id', Auth::user()->client_id)
+                                    ->first()->program_id;
 
-        $program_id = ProgramStudentModel::where('adm_tran_program_student.user_id', '=' , $student_id)
-                                        ->where('university_program_id', $university_program_id)
-                                        ->where('client_id', Auth::user()->client_id)
-                                        ->first()->program_id;
+    DB::beginTransaction();
+    try {
+        $application = ExaminationScheduleApplication::where('student_id', $student_id)
+            ->where('examination_schedule_id', $examination_schedule_id)
+            ->first();
 
+        $existingCoursesCount = ExaminationScheduleApplicantCourse::where('examination_schedule_application_id', $application->examination_schedule_application_id)
+            ->count();
 
-        DB::beginTransaction();
-        try {
-          $application = ExaminationScheduleApplication::where('student_id', $student_id)
-          ->where('examination_schedule_id', $examination_schedule_id)
-          ->first();
+            if (empty($mst_courses_ids) && $existingCoursesCount == 0) {
+                return back()->with('error', 'Please select at least one course before approving.');
+            }
 
-          //dd($application);
-
+        if (!empty($mst_courses_ids)) {
             foreach ($mst_courses_ids as $mst_courses_id) {
                 ExaminationScheduleApplicantCourse::create([
                     'examination_schedule_application_id' => $application->examination_schedule_application_id,
@@ -297,28 +371,26 @@ class ExamEnrollmentController extends Controller
                     'is_active' => 'y',
                     'ready_for_exam_enrolement' => 'y',
                     'created_by' => Auth::user()->id,
-                ]); 
+                ]);
             }
-
-            $application->is_approved = 'y';
-            $application->application_status = 'wp';
-            $application->save();
-
-            DB::commit();
-            return redirect()
-                ->back()
-                ->with('success', 'Courses selected successfully.');
-            // return redirect()
-            //     ->route('exam-enrollment.student-details', [
-            //         'student_id' => $student_id,
-            //         'examination_schedule_id' => $examination_schedule_id
-            //     ])
-            //     ->with('open_side_modal', 'yes');
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return back()->with('error', 'Error: ' . $e->getMessage());
         }
+
+        // ✅ Always update status if allowed above
+        $application->is_approved = 'y';
+        $application->application_status = 'wp';
+        $application->save();
+
+        DB::commit();
+
+        return redirect()
+            ->back()
+            ->with('success', 'Application approved successfully.');
+    } catch (\Exception $e) {
+        DB::rollBack();
+        return back()->with('error', 'Error: ' . $e->getMessage());
     }
+}
+
 
     public function afterApprovalInfo($student_id, $examination_schedule_id)
 {
@@ -469,7 +541,7 @@ class ExamEnrollmentController extends Controller
                 ], 400);
             }
 
-            ApplicationSendAlert::create([
+            ApplicationSendAlert::insertGetId([
                 'examination_schedule_application_id' => $application_id,
                 'send_alert' => 'y',
                 'start_date' => now(),
@@ -480,7 +552,7 @@ class ExamEnrollmentController extends Controller
             
             return response()->json([
                 'success' => true,
-                'message' => 'Application approved successfully.'
+                'message' => 'Alert sent successfully.'
             ]);
         } catch (\Exception $e) {
             DB::rollBack();
@@ -523,7 +595,7 @@ class ExamEnrollmentController extends Controller
                 if ($existingAlert) {
                     continue;
                 }
-                ApplicationSendAlert::create([
+                ApplicationSendAlert::insertGetId([
                     'examination_schedule_application_id' => $application->examination_schedule_application_id,
                     'send_alert' => 'y',
                     'start_date' => now(),
@@ -611,17 +683,17 @@ class ExamEnrollmentController extends Controller
                 if($request->ajax())
                 {
                     return response()->json([
-                        'error' => $errorMessage,
-                        'debug_info' => config('app.debug') ? [
-                            'file' => $e->getFile(),
-                            'line' => $e->getLine(),
-                            'trace' => $e->getTraceAsString()
-                        ] : null
+                        'error' => $e,
+                        // 'debug_info' => config('app.debug') ? [
+                        //     'file' => $e->getFile(),
+                        //     'line' => $e->getLine(),
+                        //     'trace' => $e->getTraceAsString()
+                        // ] : null
                     ]);
                 }
                 else
                 {
-                    Session::flash('error', $errorMessage);
+                    Session::flash('error', $e);
                     return back();
                 }
             }

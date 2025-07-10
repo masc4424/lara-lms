@@ -786,6 +786,7 @@ if (document.getElementById('layout-menu')) {
     loadSelect2();
   });
 
+
   $('#export-form').validate({
     submitHandler: function(form){
       $('.modal[data-id="exportModal"]').modal('hide');
@@ -1557,3 +1558,310 @@ function formatAMPM(date) {
   minutes = minutes < 10 ? "0" + minutes : minutes;
   return hours + ":" + minutes + " " + ampm;
 }
+
+
+let currentCropper = null;
+let currentInput = null;
+let currentWrapper = null;
+let cropWidth = 300;
+let cropHeight = 300;
+const originalImages = new Map();
+
+$(document).on('change', function(e) {
+    const wrapper = $(e.target).closest('.button-wrapper');
+    const inputClass = wrapper.data('input-class');
+    
+    if (inputClass && $(e.target).hasClass(inputClass)) {
+        handleFileUpload(e);
+    }
+});
+
+function handleFileUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const $input = $(e.target);
+    
+    const allowedTypes = $input.attr('accept').split(',').map(type => type.trim());
+    const fileType = file.type;
+    
+    let isValidType = false;
+    for (let type of allowedTypes) {
+        if (fileType.match(type.replace('*', '.*'))) {
+            isValidType = true;
+            break;
+        }
+    }
+
+    if (!isValidType) {
+        alert('Please select a valid file type.');
+        $input.val('');
+        return;
+    }
+
+    currentInput = $input;
+    currentWrapper = $input.closest('.button-wrapper');
+    
+    const heightData = currentWrapper.data('height');
+    const widthData = currentWrapper.data('width');
+
+    cropHeight = heightData ? parseInt(heightData.toString().replace('px', '')) : 300;
+    cropWidth = widthData ? parseInt(widthData.toString().replace('px', '')) : 300;
+
+    const reader = new FileReader();
+    reader.onload = function(event) {
+        createCropperModal();
+        showCropperModal(event.target.result);
+    };
+    reader.readAsDataURL(file);
+}
+
+$('.button-wrapper').each(function() {
+    const wrapper = $(this);
+    const inputId = wrapper.find('input[type="file"]').attr('id');
+    const targetImage = findTargetImage(inputId, wrapper);
+    
+    if (targetImage && targetImage.length > 0) {
+        originalImages.set(inputId, targetImage.attr('src'));
+    }
+});
+
+
+$(document).on('click', function(e) {
+    const wrapper = $(e.target).closest('.button-wrapper');
+    const resetClass = wrapper.data('reset-class');
+    
+    if (resetClass) {
+        const clickedElement = $(e.target);
+        const isResetButton = clickedElement.hasClass(resetClass) || 
+                             clickedElement.closest('.' + resetClass).length > 0;
+        
+        if (isResetButton) {
+            e.preventDefault();
+            e.stopPropagation();
+            handleImageReset(wrapper);
+        }
+    }
+});
+
+function handleImageReset(wrapper) {
+    const inputId = wrapper.find('input[type="file"]').attr('id');
+    const fileInput = wrapper.find('input[type="file"]');
+    const targetImage = findTargetImage(inputId, wrapper);
+    const resetButton = wrapper.find(`.${wrapper.data('reset-class')}`);
+    
+    if (targetImage && targetImage.length > 0) {
+        fileInput.val('');
+        
+        const originalSrc = originalImages.get(inputId);
+        if (originalSrc) {
+            targetImage.attr('src', originalSrc);
+        }
+        
+        resetButton.addClass('d-none');
+    }
+}
+
+function createCropperModal() {
+    $('#imageCropModal').remove();
+    
+    const modalHTML = `
+        <div class="modal fade" id="imageCropModal" tabindex="-1" aria-labelledby="imageCropModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-xl">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="imageCropModalLabel">Crop Image</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div id="cropperContainer" style="max-height: 500px; overflow: hidden;">
+                                    <img id="cropperImage" style="max-width: 100%; height: auto;">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h6 class="mb-0">Crop Settings</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="mb-3">
+                                            <label class="form-label">Width</label>
+                                            <input type="number" id="cropWidthDisplay" class="form-control" readonly>
+                                            <small class="text-muted">px (Fixed)</small>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Height</label>
+                                            <input type="number" id="cropHeightDisplay" class="form-control" readonly>
+                                            <small class="text-muted">px (Fixed)</small>
+                                        </div>
+                                        <div class="alert alert-info">
+                                            <small id="cropInfo">Use zoom controls to fit image within the fixed crop area</small>
+                                        </div>
+                                        <div class="d-grid gap-2">
+                                            <button type="button" class="btn btn-outline-secondary btn-sm" id="zoomIn">
+                                                <i class="ti ti-zoom-in"></i> Zoom In
+                                            </button>
+                                            <button type="button" class="btn btn-outline-secondary btn-sm" id="zoomOut">
+                                                <i class="ti ti-zoom-out"></i> Zoom Out
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-primary" id="applyCropBtn">
+                            <i class="ti ti-check"></i> Apply Crop
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    $('body').append(modalHTML);
+    bindCropperModalEvents();
+}
+
+function bindCropperModalEvents() {
+    $('#zoomIn').on('click', function() {
+        if (currentCropper) {
+            currentCropper.zoom(0.1);
+        }
+    });
+
+    $('#zoomOut').on('click', function() {
+        if (currentCropper) {
+            currentCropper.zoom(-0.1);
+        }
+    });
+
+    $('#applyCropBtn').on('click', function() {
+        if (currentCropper) {
+            applyCrop();
+        }
+    });
+}
+
+function showCropperModal(imageSrc) {
+    $('#cropperImage').attr('src', imageSrc);
+    
+    $('#cropWidthDisplay').val(cropWidth);
+    $('#cropHeightDisplay').val(cropHeight);
+    
+    const modal = new bootstrap.Modal(document.getElementById('imageCropModal'));
+    modal.show();
+
+    $('#imageCropModal').on('shown.bs.modal', function() {
+        const image = document.getElementById('cropperImage');
+        
+        if (currentCropper) {
+            currentCropper.destroy();
+        }
+
+        currentCropper = new Cropper(image, {
+            aspectRatio: cropWidth / cropHeight,
+            viewMode: 1,
+            dragMode: 'move',
+            background: false,
+            responsive: true,
+            restore: false,
+            guides: true,
+            center: true,
+            highlight: false,
+            cropBoxMovable: false,  
+            cropBoxResizable: false,
+            toggleDragModeOnDblclick: false,
+            minCropBoxWidth: cropWidth,
+            minCropBoxHeight: cropHeight,
+            data: {
+                width: cropWidth,
+                height: cropHeight
+            }
+        });
+    });
+
+    $('#imageCropModal').on('hidden.bs.modal', function() {
+        if (currentCropper) {
+            currentCropper.destroy();
+            currentCropper = null;
+        }
+        $(this).remove();
+    });
+}
+
+function applyCrop() {
+    if (!currentCropper) return;
+
+    const canvas = currentCropper.getCroppedCanvas({
+        width: cropWidth,
+        height: cropHeight,
+        minWidth: cropWidth,
+        minHeight: cropHeight,
+        maxWidth: cropWidth,
+        maxHeight: cropHeight,
+        imageSmoothingEnabled: true,
+        imageSmoothingQuality: 'high',
+    });
+
+    canvas.toBlob(function(blob) {
+        const url = URL.createObjectURL(blob);
+        updateImagePreview(url);
+        
+        const fileName = 'cropped_image_' + Date.now() + '.png';
+        const croppedFile = new File([blob], fileName, { type: 'image/png' });
+        
+        const dataTransfer = new DataTransfer();
+        dataTransfer.items.add(croppedFile);
+        currentInput[0].files = dataTransfer.files;
+        
+        $('#imageCropModal').modal('hide');
+    }, 'image/png', 0.9);
+}
+
+function findTargetImage(inputId, wrapper) {
+    const possibleSelectors = [
+        `#uploaded${inputId.charAt(0).toUpperCase() + inputId.slice(1)}Avatar`,
+        '#uploadedAvatar',
+        `.uploaded-image-${inputId}`,
+        `[data-upload-target="${inputId}"]`
+    ];
+
+    let targetImage = null;
+    for (let selector of possibleSelectors) {
+        targetImage = $(selector);
+        if (targetImage.length > 0) break;
+    }
+
+    if (!targetImage || targetImage.length === 0) {
+        targetImage = wrapper.closest('.d-flex').find('img').first();
+    }
+
+    return targetImage;
+}
+
+function updateImagePreview(imageSrc) {
+    if (!currentInput) return;
+
+    const inputId = currentInput.attr('id');
+    const targetImage = findTargetImage(inputId, currentWrapper);
+
+    if (targetImage && targetImage.length > 0) {
+        targetImage.attr('src', imageSrc);
+        
+        const styles = {
+            width: cropWidth + 'px',
+            height: cropHeight + 'px'
+        };
+        targetImage.css(styles);
+        
+        const resetClass = currentWrapper.data('reset-class');
+        const resetButton = currentWrapper.find(`.${resetClass}`);
+        resetButton.removeClass('d-none');
+    }
+}
+
