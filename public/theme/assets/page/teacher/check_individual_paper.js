@@ -242,10 +242,13 @@ $(function () {
                 doc.pageSize = 'A4';
                 doc.defaultStyle.fontSize = 10;
                 
-                // Header styles - avoid bold font issues
-                doc.styles.tableHeader.fontSize = 12;
-                doc.styles.tableHeader.alignment = 'center';
-                doc.styles.tableHeader.fillColor = '#f8f9fa';
+                // Header styles - make header background darker and text white for contrast
+                doc.styles.tableHeader = {
+                  fontSize: 12,
+                  alignment: 'center',
+                  fillColor: '#2c3e50', // Dark blue-gray background
+                  color: '#ffffff'      // White text
+                };
             
                 // Calculate column count and set specific widths
                 var columnCount = doc.content[1].table.body[0].length;
@@ -264,6 +267,12 @@ $(function () {
                 // Adjust cell content and alignment
                 doc.content[1].table.body.forEach(function (row, rowIndex) {
                   row.forEach(function (cell, cellIndex) {
+                    // Apply header styling to first row (header row)
+                    if (rowIndex === 0) {
+                      cell.fillColor = '#2c3e50'; // Dark background for header
+                      cell.color = '#ffffff';     // White text for header
+                    }
+                    
                     // Fix text encoding issues
                     if (cell.text) {
                       var cleanText = String(cell.text)
@@ -320,7 +329,7 @@ $(function () {
                   paddingBottom: function(i, node) { return 8; }
                 };
             
-                // Add title - avoid bold font issues
+                // Add title with dark background for better visibility
                 doc.content.splice(0, 0, {
                   text: 'Student Examination Results',
                   style: 'header',
@@ -328,10 +337,11 @@ $(function () {
                   margin: [0, 0, 0, 20]
                 });
             
-                // Define header style without bold
+                // Define header style with dark background
                 doc.styles.header = {
                   fontSize: 18,
-                  alignment: 'center'
+                  alignment: 'center',
+                  color: '#2c3e50' // Dark text for title
                 };
               }
             }
@@ -344,7 +354,7 @@ $(function () {
     dataTable = $(dt_ajax_table).DataTable(config);
     
     loadSelect2();
-  } 
+  }
 
   loadSelect2();
 

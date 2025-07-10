@@ -274,3 +274,193 @@ function download_ans() {
     downloadLink.click();
     document.body.removeChild(downloadLink);
 }
+
+  // Handle question button click to focus on corresponding input
+  $(document).on('click', '.btn-question', function(e) {
+      e.preventDefault();
+      
+      var questionId = $(this).data('question-id');
+      
+      // Find the corresponding input field
+      var inputField = $('input[data-question-id="' + questionId + '"]');
+      
+      if (inputField.length > 0) {
+          // Focus on the input field
+          inputField.focus();
+          
+          // Optional: Select all text in the input for easy editing
+          inputField.select();
+          
+          // Optional: Scroll to the input field if not visible
+          inputField[0].scrollIntoView({
+              behavior: 'smooth',
+              block: 'center'
+          });
+          
+          // Add visual feedback - highlight the input temporarily
+          inputField.addClass('border-primary');
+          setTimeout(function() {
+              inputField.removeClass('border-primary');
+          }, 2000);
+      }
+      
+      // Update button state to show it's been visited
+      $(this).removeClass('not-visited btn-outline-secondary')
+              .addClass('btn-primary');
+  });
+  
+  // Handle input field changes to update button states
+  $(document).on('input change', '.student-marks', function() {
+      var questionId = $(this).data('question-id');
+      var inputValue = $(this).val();
+      var correspondingButton = $('.btn-question[data-question-id="' + questionId + '"]');
+      
+      if (inputValue && parseFloat(inputValue) > 0) {
+          // Mark as scored
+          correspondingButton.removeClass('btn-outline-secondary btn-primary')
+                            .addClass('btn-label-success');
+      } else {
+          // Mark as unmarked
+          correspondingButton.removeClass('btn-label-success btn-primary')
+                            .addClass('btn-outline-primary');
+      }
+  });
+  
+  // Initialize button states on page load and select first question
+  var firstQuestionInitialized = false;
+  
+  $('.student-marks').each(function(index) {
+      var questionId = $(this).data('question-id');
+      var inputValue = $(this).val();
+      var correspondingButton = $('.btn-question[data-question-id="' + questionId + '"]');
+      
+      if (inputValue && parseFloat(inputValue) > 0) {
+          correspondingButton.removeClass('btn-outline-secondary')
+                            .addClass('btn-label-success');
+      }
+      
+      // Auto-select first question on page load
+      if (!firstQuestionInitialized && $(this).is(':visible')) {
+          firstQuestionInitialized = true;
+          
+          // Focus on first input field
+          $(this).focus().select();
+          
+          // Mark corresponding button as active/visited
+          correspondingButton.removeClass('not-visited btn-outline-secondary')
+                            .addClass('btn-primary');
+          
+          // Add visual feedback
+          $(this).addClass('border-primary');
+          setTimeout(() => {
+              $(this).removeClass('border-primary');
+          }, 2000);
+          
+          // Scroll to make sure it's visible
+          $(this)[0].scrollIntoView({
+              behavior: 'smooth',
+              block: 'center'
+          });
+      }
+  });
+  
+  // Handle accordion expand/collapse to ensure proper button visibility and auto-select first question
+  $('.accordion-button').on('click', function() {
+      var target = $(this).data('bs-target');
+      var questionGroup = $(target).closest('.question-group');
+      
+      // Mark this group as active
+      $('.question-group').removeClass('active');
+      questionGroup.addClass('active');
+      
+      // After accordion opens, focus on first input in that section
+      setTimeout(function() {
+          var firstInput = $(target).find('.student-marks:visible').first();
+          if (firstInput.length > 0) {
+              firstInput.focus().select();
+              
+              // Mark corresponding button as active
+              var questionId = firstInput.data('question-id');
+              var correspondingButton = $('.btn-question[data-question-id="' + questionId + '"]');
+              correspondingButton.removeClass('not-visited btn-outline-secondary')
+                                .addClass('btn-primary');
+              
+              // Add visual feedback
+              firstInput.addClass('border-primary');
+              setTimeout(() => {
+                  firstInput.removeClass('border-primary');
+              }, 2000);
+          }
+      }, 300); // Wait for accordion animation
+  });
+  
+  // Keyboard navigation support
+  $(document).on('keydown', '.student-marks', function(e) {
+      if (e.key === 'Enter' || e.key === 'Tab') {
+          // Find next input field
+          var allInputs = $('.student-marks:visible');
+          var currentIndex = allInputs.index(this);
+          
+          if (e.key === 'Enter') {
+              e.preventDefault();
+              var nextIndex = currentIndex + 1;
+              if (nextIndex < allInputs.length) {
+                  allInputs.eq(nextIndex).focus().select();
+              }
+          }
+      }
+  });
+  
+  // Additional function to programmatically trigger focus and auto-select first question
+  window.focusOnQuestion = function(questionId) {
+      var inputField = $('input[data-question-id="' + questionId + '"]');
+      if (inputField.length > 0) {
+          inputField.focus().select();
+      }
+  };
+  
+  // Function to auto-select first question in active section
+  window.selectFirstQuestion = function() {
+      var firstVisibleInput = $('.student-marks:visible').first();
+      if (firstVisibleInput.length > 0) {
+          firstVisibleInput.focus().select();
+          
+          var questionId = firstVisibleInput.data('question-id');
+          var correspondingButton = $('.btn-question[data-question-id="' + questionId + '"]');
+          correspondingButton.removeClass('not-visited btn-outline-secondary')
+                            .addClass('btn-primary');
+      }
+  };
+  
+  // Auto-select first question after DOM is fully loaded
+  setTimeout(function() {
+      if (!firstQuestionInitialized) {
+          window.selectFirstQuestion();
+      }
+  }, 500);
+  
+  // Update marks counters
+  function updateMarksCounter() {
+      var totalMarks = 0;
+      var checkedQuestions = 0;
+      
+      $('.student-marks').each(function() {
+          var value = parseFloat($(this).val()) || 0;
+          if (value > 0) {
+              checkedQuestions++;
+          }
+          totalMarks += value;
+      });
+      
+      $('.studentMarks').text(totalMarks.toFixed(2));
+      $('.questionChecked').text(checkedQuestions);
+  }
+  
+  // Update counters on input change
+  $(document).on('input change', '.student-marks', function() {
+      updateMarksCounter();
+  });
+  
+  // Initial counter update
+  updateMarksCounter();
+  

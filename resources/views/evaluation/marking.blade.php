@@ -409,8 +409,8 @@ use App\Helpers\ImageHelper;
                   <input type="hidden" name="questions[{{$key}}][examination_configuration_details_id]" value="{{$question->examination_configuration_details_id}}">
                   <input type="hidden" name="questions[{{$key}}][weightage]" value="{{$question->weightage}}">
                   <div class="input-group">
-                    <input type="number" class="form-control student-marks" data-question-id="{{$question->question_id}}" name="questions[{{$key}}][question_marks]" value="{{$question->student_score}}" step="any" max="{{$question->weightage}}" placeholder="Enter Marks" {{ $exam_summary->result_process_status == 'c' ? 'disabled' : '' }}>
-                    <span class="input-group-text" id="basic-addon13">Out of {{$question->weightage}}</span>
+                    <input type="number" class="form-control student-marks" data-question-id="{{$question->question_id}}" name="questions[{{$key}}][question_marks]" value="{{formatNumber($question->student_score)}}" step="any" max="{{formatNumber($question->weightage)}}" placeholder="Enter Marks" {{ $exam_summary->result_process_status == 'c' ? 'disabled' : '' }}>
+                    <span class="input-group-text" id="basic-addon13">Out of {{formatNumber($question->weightage)}}</span>
                   </div>
                   <div class="ms-2">
                     <button type="button" class="btn btn-icon btn-label-primary waves-effect view-question" data-title="Question {{$question->label_text}}" data-route="{{route('ajax.getQuestionforevaluation',$question->question_id)}}">
@@ -446,8 +446,8 @@ use App\Helpers\ImageHelper;
                       <input type="hidden" name="questions[{{$key}}][examination_configuration_details_id]" value="{{$question->examination_configuration_details_id}}">
                       <input type="hidden" name="questions[{{$key}}][weightage]" value="{{$question->weightage}}">
                       <div class="input-group">
-                        <input type="number" class="form-control student-marks" data-question-id="{{$question->question_id}}" name="questions[{{$key}}][question_marks]" value="{{$question->student_score}}" step="any" max="{{$question->weightage}}" placeholder="Enter Marks" {{ $exam_summary->result_process_status == 'c' ? 'disabled' : '' }}>
-                        <span class="input-group-text" id="basic-addon13">Out of {{$question->weightage}}</span>
+                        <input type="number" class="form-control student-marks" data-question-id="{{$question->question_id}}" name="questions[{{$key}}][question_marks]" value="{{formatNumber($question->student_score ?? 0) }}" step="any" max="{{formatNumber($question->weightage)}}" placeholder="Enter Marks" {{ $exam_summary->result_process_status == 'c' ? 'disabled' : '' }}>
+                        <span class="input-group-text" id="basic-addon13">Out of {{formatNumber($question->weightage)}}</span>
                       </div>
                       <div class="ms-2">
                         <button type="button" class="btn btn-icon btn-label-primary waves-effect view-question" data-title="Question {{$question->label_text}}" data-route="{{route('ajax.getQuestionforevaluation',$question->question_id)}}">
