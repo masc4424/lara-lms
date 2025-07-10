@@ -82,3 +82,5 @@ DROP PROCEDURE lessonplan_routine_assign_teacher_student;
 
 DROP PROCEDURE prepare_exam_through_course_survey;
 
+DROP PROCEDURE rubric_indicator_value_to_real_value;
+
