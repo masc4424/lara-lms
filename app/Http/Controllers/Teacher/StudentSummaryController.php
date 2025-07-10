@@ -202,46 +202,54 @@ class StudentSummaryController extends Controller
       $this->data['id'] = $id;
       // dd($this->data['id']);
       $this->data['exam_details'] = DB::table('adm_tran_examination as e')
-        ->selectRaw("
-          e.examination_id,
-          e.name,
-          e.exam_type,
-          elps.start_time,
-          elps.end_time as end_at,
-          e.status,
-          e.result_publish_type,
-          e.result_process_status,
-          ec.total_marks,
-          c.title,
-          COUNT(DISTINCT aes.student_id) AS total_student,
-          COUNT(DISTINCT aes1.student_id) AS total_student_give_exam
-      ")
-      ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
-      ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
-      ->join('adm_tran_assign_exam_teacher as aet', 'aet.examination_id', '=', 'e.examination_id')
-      ->join('users', 'users.id', '=', 'aet.teacher_id')
-      ->leftjoin('courses as c', 'c.id', '=', 'ecd.course_id')
-      ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id', '=', 'e.examination_id')
-      ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+          ->selectRaw("
+            e.examination_id,
+            e.name,
+            e.exam_type,
+            elps.start_time,
+            elps.end_time as end_at,
+            e.status,
+            e.result_publish_type,
+            e.result_process_status,
+            ec.total_marks,
+            c.title,
+            COUNT(DISTINCT u1.id) AS total_student,
+            COUNT(DISTINCT u2.id) AS total_student_give_exam
+          ")
+          ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
+          ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
+          ->join('adm_tran_assign_exam_teacher as aet', 'aet.examination_id', '=', 'e.examination_id')
+          ->join('users', 'users.id', '=', 'aet.teacher_id') // teacher
+          ->leftJoin('courses as c', 'c.id', '=', 'ecd.course_id')
 
-        $join->on('elps.examination_id', '=', 'aes.examination_id')
+          // For total_student
+          ->leftJoin('adm_tran_assign_exam_student as aes', 'aes.examination_id', '=', 'e.examination_id')
+          ->leftJoin('users as u1', 'u1.id', '=', 'aes.student_id')
 
-             ->orOn('elps.course_structure_content_session_id', '=', 'aes.course_structure_content_session_id')
+          // For total_student_give_exam
+          ->leftJoin('adm_tran_assign_exam_student as aes1', function ($join) {
+              $join->on('aes1.examination_id', '=', 'e.examination_id')
+                  ->whereNotNull('aes1.start_time');
+          })
+          ->leftJoin('users as u2', 'u2.id', '=', 'aes1.student_id')
 
-             ->orOn('elps.routine_lesson_plan_session_id', '=', 'aes.routine_lesson_plan_session_id')
+          // Schedule info
+          ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+              $join->on('elps.examination_id', '=', 'aes.examination_id')
+                  ->orOn('elps.course_structure_content_session_id', '=', 'aes.course_structure_content_session_id')
+                  ->orOn('elps.routine_lesson_plan_session_id', '=', 'aes.routine_lesson_plan_session_id')
+                  ->orOn('elps.course_survey_header_id', '=', 'aes.course_survey_header_id');
+          })
 
-             ->orOn('elps.course_survey_header_id', '=', 'aes.course_survey_header_id');
+          ->where('aet.teacher_id', Auth::user()->id)
+          ->where('e.client_id', Auth::user()->client_id)
+          ->where('e.examination_id', $id)
 
-      })
-      ->leftJoin('adm_tran_assign_exam_student as aes1', function ($join) {
-        $join->on('aes1.examination_id', '=', 'e.examination_id')
-            ->whereNotNull('aes1.start_time');
-      })
-      ->where('aet.teacher_id', '=', Auth::User()->id)
-      ->where('e.client_id', '=', Auth::User()->client_id)
-      ->where('e.examination_id', '=', $id)
-      ->groupBy('e.examination_id')
-      ->first();
+          ->where('u1.user_type', 's') // Filter total_student count
+          ->where('u2.user_type', 's') // Filter total_student_give_exam count
+
+          ->groupBy('e.examination_id')
+          ->first();
 
       // dd($this->data['exam_details']);
       $this->data['sections'] = DB::table('adm_trn_course_user as cu')
@@ -258,9 +266,14 @@ class StudentSummaryController extends Controller
                       ->groupBy('cu.section_id', 'sec.name')
                       ->select('cu.section_id', 'sec.name')
                       ->get();
-      $this->data['result_details'] =  DB::table('adm_tran_assign_exam_teacher_student as aets')->where('aets.examination_id',$id)
+      $this->data['result_details'] =  DB::table('adm_tran_assign_exam_teacher_student as aets')
+                            ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'aets.assign_exam_student_id')
+                            ->join('users as u', 'u.id', '=', 'aes.student_id')
+                            ->where('aets.examination_id',$id)
+                            ->where('u.user_type', 's')
                             ->selectRaw('SUM(IF(aets.paper_checking_status = "c", 1, 0)) as total_student_result_publish')
                             ->first();
+                            // dd($this->data['result_details']);
 
       //dd($this->data);
       return view(theme_teacher.'.paper_check.individual_paper',$this->data);
@@ -278,48 +291,55 @@ class StudentSummaryController extends Controller
       if($exam_method == 'on')
       {
         $exam_details = DB::table('adm_tran_examination as e')
-                          ->selectRaw("
-                            e.examination_id,
-                            e.name,
-                            e.exam_type,
-                            elps.start_time,
-                            elps.end_time,
-                            e.status,
-                            e.result_publish_type,
-                            e.result_process_status,
-                            ec.exam_template_type,
-                            ec.total_marks,
-                            c.title,
-                            COUNT(DISTINCT aes.student_id) AS total_student,
-                            COUNT(DISTINCT aes1.student_id) AS total_student_give_exam
-                        ")
-                        ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
-                        ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
-                        ->join('adm_tran_assign_exam_teacher as aet', 'aet.examination_id', '=', 'e.examination_id')
-                        ->join('users', 'users.id', '=', 'aet.teacher_id')
-                        ->leftjoin('courses as c', 'c.id', '=', 'ecd.course_id')
-                        ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id', '=', 'e.examination_id')
-                        ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+            ->selectRaw("
+                e.examination_id,
+                e.name,
+                e.exam_type,
+                elps.start_time,
+                elps.end_time,
+                e.status,
+                e.result_publish_type,
+                e.result_process_status,
+                ec.exam_template_type,
+                ec.total_marks,
+                c.title,
+                COUNT(DISTINCT u1.id) AS total_student,
+                COUNT(DISTINCT u2.id) AS total_student_give_exam
+            ")
+            ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
+            ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
+            ->join('adm_tran_assign_exam_teacher as aet', 'aet.examination_id', '=', 'e.examination_id')
+            ->join('users', 'users.id', '=', 'aet.teacher_id') // teacher
 
-                          $join->on('elps.examination_id', '=', 'aes.examination_id')
-                  
-                               ->orOn('elps.course_structure_content_session_id', '=', 'aes.course_structure_content_session_id')
-                  
-                               ->orOn('elps.routine_lesson_plan_session_id', '=', 'aes.routine_lesson_plan_session_id')
-                  
-                               ->orOn('elps.course_survey_header_id', '=', 'aes.course_survey_header_id');
-                  
-                        })
-                        ->leftJoin('adm_tran_assign_exam_student as aes1', function ($join) {
-                          $join->on('aes1.examination_id', '=', 'e.examination_id')
-                              ->whereNotNull('aes1.start_time');
-                        })
-                        ->where('e.exam_type', '=', $exam_type)
-                        ->where('aet.teacher_id', '=', Auth::User()->id)
-                        ->where('e.client_id', '=', Auth::User()->client_id)
-                        ->where('e.examination_id', '=', $id)
-                        ->groupBy('e.examination_id')
-                        ->first();
+            ->leftJoin('courses as c', 'c.id', '=', 'ecd.course_id')
+
+            // Join aes for total_student
+            ->leftJoin('adm_tran_assign_exam_student as aes', 'aes.examination_id', '=', 'e.examination_id')
+            ->leftJoin('users as u1', 'u1.id', '=', 'aes.student_id')
+
+            // Join aes1 for total_student_give_exam
+            ->leftJoin('adm_tran_assign_exam_student as aes1', function ($join) {
+                $join->on('aes1.examination_id', '=', 'e.examination_id')
+                    ->whereNotNull('aes1.start_time');
+            })
+            ->leftJoin('users as u2', 'u2.id', '=', 'aes1.student_id')
+
+            // Join schedule
+            ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+                $join->on('elps.examination_id', '=', 'aes.examination_id')
+                    ->orOn('elps.course_structure_content_session_id', '=', 'aes.course_structure_content_session_id')
+                    ->orOn('elps.routine_lesson_plan_session_id', '=', 'aes.routine_lesson_plan_session_id')
+                    ->orOn('elps.course_survey_header_id', '=', 'aes.course_survey_header_id');
+            })
+
+            ->where('e.exam_type', $exam_type)
+            ->where('aet.teacher_id', Auth::user()->id)
+            ->where('e.client_id', Auth::user()->client_id)
+            ->where('e.examination_id', $id)
+            ->where('u1.user_type', 's') // ✅ filter for students in total_student
+            ->where('u2.user_type', 's') // ✅ filter for students in total_student_give_exam
+            ->groupBy('e.examination_id')
+            ->first();
 
         $question_groups = DB::table('adm_mst_examination_configuration_details as ecd')
                              ->join('adm_mst_examination_configuration as ec', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
