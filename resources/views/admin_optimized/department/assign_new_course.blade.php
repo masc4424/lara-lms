@@ -62,8 +62,9 @@
       <h5 class="card-header">
         {{__('adminstaticword.Course')}}  {{__('adminstaticword.list')}}
       </h5>
-      <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">     
-      </div>
+      {{-- <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">     
+        <a href="{{Route('course-mst.index')}}" class="btn btn-primary">Create</a>
+      </div> --}}
     </div>
   </div>
 </div>
@@ -113,7 +114,7 @@
   {{ csrf_field() }}
   <input type="hidden" name="university_program_id" id="university_program_id" value="{{$program_id}}">
   <div class="card">
-    <div class="card-datatable table-responsive" data-ajax-url="{{route('department.AssignNewCourse',$program_id)}}" data-page="{{ __('adminstaticword.Course') }}">
+    <div class="card-datatable table-responsive" data-ajax-url="{{route('department.AssignNewCourse',$program_id)}}" data-page="{{ __('adminstaticword.Course') }}" data-empty-title="No course available in table" data-url="{{ route('course-mst.index') }}">
       <table class="datatables-ajax table display nowrap">
         <thead>
           <tr>
@@ -125,7 +126,9 @@
       </table>
     </div>
   </div>
-  <button type="submit" id="submitbutton" class="btn btn-primary mt-2">Assign</button>
+  <div class="float-end">
+    <button type="submit" id="submitbutton" class="btn btn-primary mt-2" disabled>Assign</button>
+  </div>
 </form>
 @endsection
 @section('scriptsLib')

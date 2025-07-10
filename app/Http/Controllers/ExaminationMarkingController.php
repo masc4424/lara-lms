@@ -37,6 +37,7 @@ class ExaminationMarkingController extends Controller
       $exam_summary = DB::table(function ($query) use($assignExamStudentId) {
         $query->select(
           'us.full_name as student_name',
+          'us.user_img as student_img',
           'c.name as course_title',
           'e.examination_id',
           'e.exam_configuration_id',
@@ -184,7 +185,8 @@ class ExaminationMarkingController extends Controller
               DB::raw('GROUP_CONCAT(DISTINCT c.title) AS course_name'),
               'es.schedule_title',
               'en.name AS examination_name',
-              'ess.full_name AS student_name'
+              'ess.full_name AS student_name',
+              'ess.user_img AS student_img'
           )
           ->first();
 
@@ -277,6 +279,7 @@ class ExaminationMarkingController extends Controller
         ->select(
             'e.name as exam_name',
             'u.full_name',
+            'u.user_img',
             'c.title',
             'elps.start_time',
             'e.duration',
