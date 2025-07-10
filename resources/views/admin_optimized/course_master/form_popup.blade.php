@@ -83,14 +83,18 @@
   <div class="col mb-0">
     <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Section') }} {{ __('adminstaticword.Create') }} {{ __('adminstaticword.By') }}<span class="text-danger">*</span></label>
     <div class="form-group mb-2">
+      @if(permissionCheck(['course_master_section_system_generated','All Permission']))
       <div class="form-check form-check-inline mt-1">
-        <input class="form-check-input" type="radio" name="section_create_methode" id="section_create_methode_sys" value="s" checked }}>
+        <input class="form-check-input" type="radio" name="section_create_methode" id="section_create_methode_sys" value="s">
         <label class="form-check-label" for="common">{{ __('adminstaticword.System') }} {{ __('adminstaticword.Generated') }}</label>
       </div>
+      @endif
+      @if(permissionCheck(['course_master_section_custom','All Permission']))
       <div class="form-check form-check-inline">
         <input class="form-check-input" type="radio" name="section_create_methode" id="section_create_methode_custom" value="c" >
         <label class="form-check-label" for="unique">{{ __('adminstaticword.Custom') }}</label>
       </div>
+      @endif
     </div>
   </div>
   <div class="col-md-6 mb-0">
