@@ -68,6 +68,31 @@ use App\Helpers\ImageHelper;
   z-index: 999;
 }
 
+/* Custom color Buttons by Product Team */
+/* Custom Green Button */
+.btn-green-ui {
+    color: #fff;
+    background-color: #00ff72; /* Bright green */
+    border-color: #00ff72;
+}
+.btn-green-ui:hover {
+    color: #fff;
+    background-color: #00cc5b; /* Darker green on hover */
+    border-color: #00cc5b;
+}
+
+/* Custom Red Button */
+.btn-red-ui {
+    color: #fff;
+    background-color: #ff0033; /* Bright red */
+    border-color: #ff0033;
+}
+.btn-red-ui:hover {
+    color: #fff;
+    background-color: #cc0029; /* Darker red on hover */
+    border-color: #cc0029;
+}
+
 </style>
 @endsection
 @section('body')
@@ -371,11 +396,11 @@ use App\Helpers\ImageHelper;
               Not Visited
             </div>
             <div>
-              <button type="button" class="btn rounded-pill btn-icon btn-label-success waves-effect waves-light w-px-20 h-px-20"></button>
+              <button type="button" class="btn rounded-pill btn-icon btn-green-ui waves-effect waves-light w-px-20 h-px-20"></button>
               Marked
             </div>
             <div>
-            <button type="button" class="btn rounded-pill btn-icon btn-outline-primary waves-effect waves-light w-px-20 h-px-20"></button>
+            <button type="button" class="btn rounded-pill btn-icon btn-red-ui waves-effect waves-light w-px-20 h-px-20"></button>
               Unmarked
             </div>
           </div>
@@ -438,7 +463,7 @@ use App\Helpers\ImageHelper;
                   @foreach($value->questions as $question)
                   <div class="align-items-baseline d-flex justify-content-between mb-2">
                     <div style="width:30%">
-                    <button type="button" class="btn rounded-pill btn-icon @if($question->student_score) btn-label-success @else @endif btn-outline-secondary waves-effect waves-light btn-question" data-question-id="{{$question->question_id}}">{!! strip_tags($question->label_text) !!}</button>
+                    <button type="button" class="btn rounded-pill btn-icon @if($question->student_score) btn-green-ui @else btn-outline-secondary @endif waves-effect waves-light btn-question" data-question-id="{{$question->question_id}}">{!! strip_tags($question->label_text) !!}</button>
                     </div>
                     <div class="d-flex justify-content-between">
                       <input type="hidden" name="questions[{{$key}}][question_id]" value="{{$question->question_id}}">
