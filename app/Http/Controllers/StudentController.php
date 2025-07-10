@@ -1449,8 +1449,15 @@ class StudentController extends Controller
 
     public function procedurePasswordChange(Request $request,$lock_id=null)
     {
-
-      $list_data = DB::table('users')->where('bulk_data_transfer_lock',$lock_id)->get();
+      //dd('133');
+      $list_data = DB::table('users');
+      if($lock_id)
+      {
+        $list_data = $list_data->where('bulk_data_transfer_lock',$lock_id);
+      }
+      $list_data = $list_data->where('is_default_password_update','n');
+      $list_data = $list_data->where('user_type','s');
+      $list_data = $list_data->get();
 
       DB::beginTransaction();
       try {
@@ -1470,7 +1477,7 @@ class StudentController extends Controller
           DB::commit();
 
 
-          User::where('id',$value->id)->update(['password'=>$password]);
+          User::where('id',$value->id)->update(['password'=>$password,'is_default_password_update'=>'y']);
           //dd($value->email);
         }
 

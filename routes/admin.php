@@ -486,7 +486,7 @@ Route::prefix('question')->group(function (){
                 Route::any('/create','StudentController@create')->name('student.create');
                 Route::post('/insertstudent','StudentController@store')->name('student.store');
                 Route::any('edit/{id}','StudentController@edit')->name('student.edit');
-                Route::any('procedurePasswordChange/{lock_id}','StudentController@procedurePasswordChange')->name('student.procedurePasswordChange'); 
+                Route::any('procedurePasswordChange/{lock_id?}','StudentController@procedurePasswordChange')->name('student.procedurePasswordChange'); 
                 Route::any('/update/{id}','StudentController@update')->name('student.update');
                 Route::any('profile/{id}','StudentController@profile')->name('student.profile');
                 Route::any('security/{id}','StudentController@security')->name('student.security');    
