@@ -6,8 +6,11 @@ $(function () {
     function calculateTotalMarks() {
         let total = 0;
         $('.marks-input').each(function () {
-            const value = parseFloat($(this).val()) || 0;
-            total += value;
+            const value = $(this).val();
+            // Only add to total if the field has a value (including 0)
+            if (value !== '' && value !== null && value !== undefined) {
+                total += parseFloat(value) || 0;
+            }
         });
         return total;
     }
@@ -75,12 +78,14 @@ $(function () {
 
             marksInputs.each(function () {
                 const input = $(this);
-                const value = parseFloat(input.val()) || 0;
+                const value = input.val();
+                const numericValue = parseFloat(value) || 0;
                 const maxMarks = parseFloat(input.data('max-marks')) || 0;
 
-                if (value > 0) {
+                // Count as filled if value is not empty/null/undefined (including 0)
+                if (value !== '' && value !== null && value !== undefined) {
                     filledCount++;
-                    if (value > maxMarks) {
+                    if (numericValue > maxMarks) {
                         invalidInputs.push(input);
                         input.addClass('is-invalid');
                     }
@@ -94,7 +99,8 @@ $(function () {
                 errorMessages.push(message);
                 sectionDiv.find('.validation-message').text(message).show();
                 marksInputs.each(function () {
-                    if (parseFloat($(this).val()) > 0) {
+                    const inputValue = $(this).val();
+                    if (inputValue !== '' && inputValue !== null && inputValue !== undefined) {
                         $(this).addClass('is-invalid');
                     }
                 });
@@ -128,7 +134,7 @@ $(function () {
     function updateSubmitButtonState() {
         const allEmpty = $('.marks-input').toArray().every(input => {
             const val = $(input).val();
-            return val === '' || parseFloat(val) === 0;
+            return val === '' || val === null || val === undefined;
         });
 
         if (allEmpty) {
@@ -150,12 +156,14 @@ $(function () {
 
     $(document).on('input', '.marks-input', function () {
         const input = $(this);
-        const value = parseFloat(input.val()) || 0;
+        const value = input.val();
+        const numericValue = parseFloat(value) || 0;
         const maxMarks = parseFloat(input.data('max-marks')) || 0;
 
         input.removeClass('is-invalid');
 
-        if (value > maxMarks) {
+        // Only validate if there's a value entered
+        if (value !== '' && value !== null && value !== undefined && numericValue > maxMarks) {
             input.addClass('is-invalid');
             input.attr('title', `Maximum marks allowed: ${maxMarks}`);
         } else {
