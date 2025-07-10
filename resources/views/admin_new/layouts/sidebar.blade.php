@@ -273,6 +273,15 @@
       </li>
       @endif
 
+      @if(permissionCheck(['student_registration','All Permission']))
+ 
+      <li class="menu-item {{ Nav::hasSegment(['student-registration','All Permission']) }}">
+        <a href="{{route('student-program-swapping.index')}}" class="menu-link">
+          <div data-i18n=" {{ __('adminstaticword.student_registration') }} "> {{ __('adminstaticword.student_program_change') }}</div>
+        </a>
+      </li>
+      @endif
+
       @if(permissionCheck(['student_enroll','All Permission']))
  
       <li class="menu-item {{ Nav::hasSegment(['course-enrollment','All Permission']) }}" >

@@ -1415,6 +1415,7 @@ return [
     'Marks' => 'Marks',
     'Indicator' => 'Indicator',
     'custom_marks' => 'Custom Marks',
+    'student_program_change' => 'Student Program Change',
 
 
 
