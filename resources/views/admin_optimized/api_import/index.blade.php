@@ -168,7 +168,7 @@
         </tr>
 
         <tr>
-          <td><div class="ms-4">Staff</div></td>
+          <td><div class="ms-4">{{__('adminstaticword.Staff')}}</div></td>
           <td class="text-center">
             <a href="{{route('development_mode.view_log','staff_api')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
             <a href="{{route('development_mode.configuration','staff_api')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
