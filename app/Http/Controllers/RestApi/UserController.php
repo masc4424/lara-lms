@@ -32,15 +32,7 @@ use Session;
 class UserController extends BaseController
 {
 	protected $data;
-  protected $lms_client_id;
-
-	// public function __construct()
-	// {
-	// 	$this->data = [];
-  //   $apiKey = $request->header('x-api-key');
-  //   $client = Client::where('secret', $apiKey)->first();
-  //   $this->lms_client_id = $client->lms_client_id;
-	// } 
+  protected $lms_client_id; 
 
   public function syncUserDataToCentralDomain(Request $request)
 	{
@@ -103,11 +95,9 @@ class UserController extends BaseController
 	            $userData['updated_by'] = auth()->id();
 	            
 	            $user->update($userData);
+
+              return $this->sendResponse([],'User data updated successfully', 'object');
 	            
-	            return response()->json([
-	                'success' => true,
-	                'message' => 'User data updated successfully'
-	            ], 200);
 	        } else {
 	            // Email doesn't exist, create new user
 	            $userData['email'] = $request->email;
@@ -116,11 +106,9 @@ class UserController extends BaseController
 	            $userData['created_by'] = auth()->id();
 	            
 	            User::create($userData);
+              
+              return $this->sendResponse([],'User created successfully', 'object');
 	            
-	            return response()->json([
-	                'success' => true,
-	                'message' => 'User created successfully'
-	            ], 200);
 	        }
 
 	    } catch (Exception $e) {

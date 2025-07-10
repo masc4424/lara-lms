@@ -1388,6 +1388,7 @@ $this->data['client_dimensions'] = $client_dimensions;
           'enable_gps_for_attendance' => isset($request->enable_gps_for_attendance) ? 'y' : 'n',
           'exam_screen_name' => $request->exam_screen_name,
           'section_create_method' => $request->section_create_method,
+          'student_assign_course_section' => $request->student_assign_course_section,
           'is_program_tagging' => isset($request->is_program_tagging) ? 'y' : 'n',
           'has_course_mentor' => isset($request->has_course_mentor) ? 'y' : 'n',
           'sync_central_domain_enable' => isset($request->sync_central_domain_enable) ? 'y' : 'n',
