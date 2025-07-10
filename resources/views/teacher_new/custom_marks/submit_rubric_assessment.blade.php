@@ -49,9 +49,9 @@
           </select>
         </div>
       @endif
-      {{-- @if(permissionCheck(['teacher_custom_marks_bulk_upload','All Permission']))
+      @if(permissionCheck(['teacher_custom_marks_bulk_upload','All Permission']))
         <a href="javascript:(0)" class="btn btn-primary waves-effect waves-light h-75"><i class="ti ti-upload me-1"></i> {{ __('adminstaticword.Bulk') }} upload marks</a>
-      @endif --}}
+      @endif
     </div>
   </div>
 </div>
@@ -110,7 +110,7 @@
   <div class="d-flex justify-content-end align-items-center mt-3">
       <div>
           {{-- <a href="{{ route('teacher.custom-marks.rubric_assessment_student', ['cid' => $cid, 'mshid' => $mshid, 'msid' => $msid]) }}" class="btn btn-label-danger" type="button">Cancel</a> --}}
-           <button type="button" class="btn btn-label-danger" id="cancel-assessment-btn">Cancel</button>
+           <button type="button" class="btn btn-label-danger" id="cancel-assessment-btn">Clear</button>
 
       </div>
   </div>
