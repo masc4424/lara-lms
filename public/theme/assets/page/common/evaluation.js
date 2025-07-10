@@ -22,22 +22,38 @@ evaluation = new function() {
   this.checkVisitedQuestion = function (questionId) {
     this.totalChecked = 0;
     this.totalMarks = 0;
+    
+    // Handle the previously current question
     if(this.qtnCurrent) {
       inputVal = $('.student-marks[data-question-id="'+this.qtnCurrent+'"]').val();
-      $('.btn-question[data-question-id="'+this.qtnCurrent+'"]').removeClass('btn-primary');
-      if(inputVal) {
-        $('.btn-question[data-question-id="'+this.qtnCurrent+'"]').addClass('btn-label-success');
+      var prevButton = $('.btn-question[data-question-id="'+this.qtnCurrent+'"]');
+      
+      prevButton.removeClass('btn-primary');
+      
+      if(inputVal && parseFloat(inputVal) > 0) {
+        // Has marks - mark as success (bright green)
+        prevButton.removeClass('btn-outline-secondary btn-red-ui')
+                  .addClass('btn-green-ui');
       } else {
-        $('.btn-question[data-question-id="'+this.qtnCurrent+'"]').addClass('btn-outline-primary');
+        // No marks but was visited - mark as visited but unmarked (bright red)
+        prevButton.removeClass('btn-green-ui btn-outline-secondary')
+                  .addClass('btn-red-ui');
       }
     }
-    $('.btn-question[data-question-id="'+questionId+'"]').removeClass('btn-label-success').removeClass('btn-outline-primary').addClass('btn-primary');
+    
+    // Set the new current question as active
+    $('.btn-question[data-question-id="'+questionId+'"]')
+      .removeClass('btn-green-ui btn-red-ui btn-outline-secondary')
+      .addClass('btn-primary');
+    
+    // Calculate totals
     $('.student-marks').each(function() {
       if($(this).val()) {
         evaluation.totalMarks += parseFloat($(this).val());
         evaluation.totalChecked++; 
       }
     })
+    
     $('.studentMarks').html(evaluation.totalMarks.toFixed(2));
     $('.questionChecked').html(evaluation.totalChecked);
     this.qtnCurrent = questionId;
@@ -274,3 +290,219 @@ function download_ans() {
     downloadLink.click();
     document.body.removeChild(downloadLink);
 }
+
+// Handle question button click to focus on corresponding input
+$(document).on('click', '.btn-question', function(e) {
+    e.preventDefault();
+    
+    var questionId = $(this).data('question-id');
+    
+    // Find the corresponding input field
+    var inputField = $('input[data-question-id="' + questionId + '"]');
+    
+    if (inputField.length > 0) {
+        // Focus on the input field
+        inputField.focus();
+        
+        // Optional: Select all text in the input for easy editing
+        inputField.select();
+        
+        // Optional: Scroll to the input field if not visible
+        inputField[0].scrollIntoView({
+            behavior: 'smooth',
+            block: 'center'
+        });
+        
+        // Add visual feedback - highlight the input temporarily
+        inputField.addClass('border-primary');
+        setTimeout(function() {
+            inputField.removeClass('border-primary');
+        }, 2000);
+    }
+    
+    // Update button state to show it's been visited
+    $(this).removeClass('not-visited btn-outline-secondary')
+            .addClass('btn-primary');
+});
+
+// Handle input field changes to update button states
+$(document).on('input change', '.student-marks', function() {
+    var questionId = $(this).data('question-id');
+    var inputValue = $(this).val();
+    var correspondingButton = $('.btn-question[data-question-id="' + questionId + '"]');
+    
+    if (inputValue && parseFloat(inputValue) > 0) {
+        // Mark as scored
+        correspondingButton.removeClass('btn-outline-secondary btn-primary btn-label-primary')
+                          .addClass('btn-label-success');
+    } else {
+        // Mark as visited but unmarked - check if it was previously visited
+        if (correspondingButton.hasClass('btn-primary') || correspondingButton.hasClass('btn-label-success')) {
+            // If it was visited before, mark as visited but unmarked
+            correspondingButton.removeClass('btn-label-success btn-primary btn-outline-secondary')
+                              .addClass('btn-label-primary');
+        } else {
+            // If it was never visited, keep it as unvisited
+            correspondingButton.removeClass('btn-label-success btn-primary btn-label-primary')
+                              .addClass('btn-outline-secondary');
+        }
+    }
+});
+
+// Initialize button states on page load and select first question
+var firstQuestionInitialized = false;
+
+$('.student-marks').each(function(index) {
+    var questionId = $(this).data('question-id');
+    var inputValue = $(this).val();
+    var correspondingButton = $('.btn-question[data-question-id="' + questionId + '"]');
+    
+    if (inputValue && parseFloat(inputValue) > 0) {
+        // Use custom green class for already marked questions
+        correspondingButton.removeClass('btn-outline-secondary')
+                          .addClass('btn-green-ui');
+    }
+    
+    // Auto-select first question on page load
+    if (!firstQuestionInitialized && $(this).is(':visible')) {
+        firstQuestionInitialized = true;
+        
+        // Focus on first input field
+        $(this).focus().select();
+        
+        // Mark corresponding button as active/visited
+        correspondingButton.removeClass('not-visited btn-outline-secondary btn-green-ui')
+                          .addClass('btn-primary');
+        
+        // Add visual feedback
+        $(this).addClass('border-primary');
+        setTimeout(() => {
+            $(this).removeClass('border-primary');
+        }, 2000);
+        
+        // Scroll to make sure it's visible
+        $(this)[0].scrollIntoView({
+            behavior: 'smooth',
+            block: 'center'
+        });
+    }
+});
+
+// Handle accordion expand/collapse to ensure proper button visibility and auto-select first question
+$('.accordion-button').on('click', function() {
+    var target = $(this).data('bs-target');
+    var questionGroup = $(target).closest('.question-group');
+    
+    // Mark this group as active
+    $('.question-group').removeClass('active');
+    questionGroup.addClass('active');
+    
+    // After accordion opens, focus on first input in that section
+    setTimeout(function() {
+        var firstInput = $(target).find('.student-marks:visible').first();
+        if (firstInput.length > 0) {
+            firstInput.focus().select();
+            
+            // Mark corresponding button as active
+            var questionId = firstInput.data('question-id');
+            var correspondingButton = $('.btn-question[data-question-id="' + questionId + '"]');
+            correspondingButton.removeClass('not-visited btn-outline-secondary')
+                              .addClass('btn-primary');
+            
+            // Add visual feedback
+            firstInput.addClass('border-primary');
+            setTimeout(() => {
+                firstInput.removeClass('border-primary');
+            }, 2000);
+        }
+    }, 300); // Wait for accordion animation
+});
+
+// Keyboard navigation support
+$(document).on('keydown', '.student-marks', function(e) {
+    if (e.key === 'Enter' || e.key === 'Tab') {
+        // Find next input field
+        var allInputs = $('.student-marks:visible');
+        var currentIndex = allInputs.index(this);
+        
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            var nextIndex = currentIndex + 1;
+            if (nextIndex < allInputs.length) {
+                allInputs.eq(nextIndex).focus().select();
+            }
+        }
+    }
+});
+
+// Additional function to programmatically trigger focus and auto-select first question
+window.focusOnQuestion = function(questionId) {
+    var inputField = $('input[data-question-id="' + questionId + '"]');
+    if (inputField.length > 0) {
+        inputField.focus().select();
+    }
+};
+
+// Function to auto-select first question in active section
+window.selectFirstQuestion = function() {
+    var firstVisibleInput = $('.student-marks:visible').first();
+    if (firstVisibleInput.length > 0) {
+        firstVisibleInput.focus().select();
+        
+        var questionId = firstVisibleInput.data('question-id');
+        var correspondingButton = $('.btn-question[data-question-id="' + questionId + '"]');
+        correspondingButton.removeClass('not-visited btn-outline-secondary')
+                          .addClass('btn-primary');
+    }
+};
+
+// Auto-select first question after DOM is fully loaded
+setTimeout(function() {
+    if (!firstQuestionInitialized) {
+        window.selectFirstQuestion();
+    }
+}, 500);
+
+// Update marks counters
+function updateMarksCounter() {
+    var totalMarks = 0;
+    var checkedQuestions = 0;
+    
+    $('.student-marks').each(function() {
+        var value = parseFloat($(this).val()) || 0;
+        if (value > 0) {
+            checkedQuestions++;
+        }
+        totalMarks += value;
+    });
+    
+    $('.studentMarks').text(totalMarks.toFixed(2));
+    $('.questionChecked').text(checkedQuestions);
+}
+
+// Update counters on input change
+$(document).on('input change', '.student-marks', function() {
+    var questionId = $(this).data('question-id');
+    var inputValue = $(this).val();
+    var correspondingButton = $('.btn-question[data-question-id="' + questionId + '"]');
+    
+    if (inputValue && parseFloat(inputValue) > 0) {
+        // Mark as scored - bright green
+        correspondingButton.removeClass('btn-outline-secondary btn-primary btn-red-ui')
+                          .addClass('btn-green-ui');
+    } else {
+        // Mark as visited but unmarked - check if it was previously visited
+        if (correspondingButton.hasClass('btn-primary') || correspondingButton.hasClass('btn-green-ui')) {
+            // If it was visited before, mark as visited but unmarked - bright red
+            correspondingButton.removeClass('btn-green-ui btn-primary btn-outline-secondary')
+                              .addClass('btn-red-ui');
+        } else {
+            // If it was never visited, keep it as unvisited
+            correspondingButton.removeClass('btn-green-ui btn-primary btn-red-ui')
+                              .addClass('btn-outline-secondary');
+        }
+    }
+});
+
+// Initial counter update
+updateMarksCounter();
