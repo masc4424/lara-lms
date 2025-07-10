@@ -370,6 +370,7 @@ class StudentSummaryController extends Controller
       }
       //dd($students_given_exam);
       $this->data['exam_details'] = $exam_details;
+      // dd($this->data['exam_details']);
       $this->data['question_groups'] = $question_groups;
       $this->data['questions'] = $questions;
       $this->data['students_given_exam'] = $students_given_exam;
@@ -672,6 +673,7 @@ class StudentSummaryController extends Controller
                       'u.fname', 'u.lname', 'u.identification_number',
                       'e.name as exam_name', 
                       'e.exam_configuration_id',
+                      'e.exam_method',
                       'ec.total_marks'
                   )
                   ->first();

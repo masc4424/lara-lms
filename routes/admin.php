@@ -208,7 +208,7 @@ Route::prefix('question')->group(function (){
 
         Route::any('/admin-result/{examination_id}/{type?}','StudentExaminationController@adminResult')->name('myexams.adminResult');
 
-        Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
+        Route::middleware(['IsInstalled'])->group(function () {
             Route::middleware(['is_active', 'auth'])->group(function () {
                 Route::get('/clear-cache',function(){
                     \Artisan::call('cache:clear');
@@ -1357,6 +1357,14 @@ Route::prefix('question')->group(function (){
                         Route::any('/getRubricRowTemplate/{id}','CourseMarkingSchemeController@getRubricRowTemplate')->name('course.getRubricRowTemplate');
 
                         Route::any('/scheme-rubric-details-info/{msc_id}', 'CourseMarkingSchemeController@schemeDetailsInfo')->name('grading-certificate.marking-scheme.scheme-rubric-details-info');
+                        
+
+                        Route::any('/create-rubric/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id?}', 'CourseMarkingSchemeController@create_rubric_marks')->name('course.marking_scheme.create_rubric');
+                        Route::any('/performance-indicator/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id?}', 'CourseMarkingSchemeController@rubric_performance_indicators')->name('course.marking_scheme.performance_indicators');
+                        Route::any('/score-mapping/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id?}', 'CourseMarkingSchemeController@rubric_score_mapping')->name('course.marking_scheme.score_mapping');
+                        Route::any('/review-save/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id?}', 'CourseMarkingSchemeController@rubric_review_save')->name('course.marking_scheme.review_save');
+                        Route::any('/add-row/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id?}', 'CourseMarkingSchemeController@addIndicatorRow')->name('course.marking_scheme.add_indicator_row');
+                        Route::any('/add-rubric-row/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id?}', 'CourseMarkingSchemeController@addPerformanceRow')->name('course.marking_scheme.add_performance_row');
 
 
 
@@ -2185,6 +2193,14 @@ Route::prefix('question')->group(function (){
                     Route::any('/delete_scheme', 'MarkingSchemeController@delete_scheme')->name('grading-certificate.marking-scheme.delete_scheme');
 
                     Route::any('/scheme-details-info/{id?}', 'MarkingSchemeController@schemeDetailsInfo')->name('grading-certificate.marking-scheme.scheme-details-info');
+                    Route::any('/view/{id?}', 'MarkingSchemeController@view')->name('grading-certificate.marking-scheme.view');
+                    Route::any('/create-rubric/{tran_gc_marking_scheme_id?}', 'MarkingSchemeController@create_rubric')->name('marking_scheme.create_rubric');
+                    Route::any('/performance-indicator/{tran_gc_marking_scheme_id?}', 'MarkingSchemeController@rubric_performance_indicators')->name('marking_scheme.performance_indicators');
+                    Route::any('/score-mapping/{tran_gc_marking_scheme_id?}', 'MarkingSchemeController@rubric_score_mapping')->name('marking_scheme.score_mapping');
+                    Route::any('/review-save/{tran_gc_marking_scheme_id?}', 'MarkingSchemeController@rubric_review_save')->name('marking_scheme.review_save');
+                    Route::any('/add-row', 'MarkingSchemeController@addIndicatorRow')->name('marking_scheme.add_indicator_row');
+                    Route::any('/add-rubric-row', 'MarkingSchemeController@addPerformanceRow')->name('marking_scheme.add_performance_row');
+
 
                 });
 

@@ -29,7 +29,21 @@
     <div class="d-flex align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-2">
       <div>
         <h5 class="card-header">{{$exam_details->name}}</h5>
-        <p class="text-muted mt-1">{{$exam_details->title}} <i class="ti ti-point-filled fs-tiny"></i> {{(int)$exam_details->total_marks}} Marks <i class="ti ti-point-filled fs-tiny"></i> Published {{ \Carbon\Carbon::parse($exam_details->start_time)->diffForHumans() }}</p>
+       {{-- <p class="text-muted mt-1">{{$exam_details->title}} <i class="ti ti-point-filled fs-tiny"></i> {{(int)$exam_details->total_marks}} Marks <i class="ti ti-point-filled fs-tiny"></i> Published {{ \Carbon\Carbon::parse($exam_details->start_time)->diffForHumans() }}</p> --}}
+       @if($exam_details->result_process_status == 'c')
+          <p class="text-muted mt-1">
+              {{$exam_details->title}} 
+              <i class="ti ti-point-filled fs-tiny"></i> 
+              {{ (int)$exam_details->total_marks }} Marks 
+              <i class="ti ti-point-filled fs-tiny"></i> 
+              Published {{ \Carbon\Carbon::parse($exam_details->start_time)->diffForHumans() }}
+          </p>
+      @elseif($exam_details->result_process_status == 'p')
+          <p class="text-muted mt-1">In Progress</p>
+      @else
+          <p class="text-muted mt-1">Not Published</p>
+      @endif
+
       </div>
       
       <div><span class="badge bg-label-warning">{{$result_details->total_student_result_publish}}/{{$exam_details->total_student}} Marked</span></div>
@@ -62,6 +76,15 @@
   <div class="card-datatable table-responsive text-nowrap">
     <table class="datatables-basic table" data-edit-button="{{route('teacher.checkEditBulkPapers',[$exam_details->exam_type,$id])}}">
       <thead>
+        @if(isset($question_groups) && !empty($question_groups) && count($question_groups) > 0)
+        @php $hasValidGroups = false; @endphp
+        @foreach($question_groups as $qg)
+          @if(!empty($qg->group_name))
+            @php $hasValidGroups = true; @endphp
+            @break
+          @endif
+        @endforeach
+        @if($hasValidGroups)
         <tr>
           <th class="border-1 border-bottom-0"></th>
           <th class="border-1 border-bottom-0"></th>
@@ -69,12 +92,14 @@
           <th class="border-1 border-bottom-0 text-center" colspan="{{$qg->total_number_question}}"  data-max-attempt-questions="{{$qg->max_attempt_question}}">{{$qg->group_name}}</th>
           @endforeach
         </tr>
+        @endif
+        @endif
         <tr>
           <th class="border-1 border-bottom-0">STUDENT</th>
           <th class="border-1 border-bottom-0">TOTAL</th>
           @foreach($questions as $key => $question)
           <th class="border-bottom-0 border-1">
-            <a href="javascript:void(0);" class="view-question" data-title="Question {{$key+1}}" data-route="{{route('ajax.getQuestion',$question->question_id)}}">Q{{$key+1}}</a>
+            <a href="javascript:void(0);" class="view-question-bulk" data-title="Question {{$key+1}}" data-route="{{route('ajax.getQuestion',$question->question_id)}}" data-route-question="{{route('ajax.getQuestionforevaluation',$question->question_id)}}">Q{{$key+1}}</a>
           </th>
           @endforeach
         </tr>
@@ -98,7 +123,8 @@
               </div>
                 <a href="javascript:void(0);" class="form-open" 
                    data-action="{{route('teacher.marks_edit', $value['assign_exam_student_id'])}}" 
-                   data-title="Edit Marks - {{$value['student_name']}}">
+                   data-title="Edit Marks - {{$value['student_name']}}"
+                   data-exam="{{$exam_details->name}}">
                   <i class="ti ti-edit me-sm-1"></i>
                 </a>
             </div>
