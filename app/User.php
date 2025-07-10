@@ -446,20 +446,24 @@ class User extends Authenticatable implements MustVerifyEmail
       if(empty($lmsClientId)) {
         $lmsClientId = Auth::user()->client_id;
       }
+
+      $lmsClient = DB::table('adm_mst_client')->where('client_id', $lmsClientId)->first();
+
+      if (!$lmsClient || empty($lmsClient->parent_domain)) {
+          return false;
+      }
+
+      $central_domain = $lmsClient->parent_domain;
       
       $client = new GuzzleHttp\Client();
 
-      $auth_client = Client::where('lms_client_id', $lmsClientId)
-                      ->where('type', 'r')
-                      ->where('reciever', 'central')
-                      ->where('app_type', 'rest_api')
-                      ->first();
+      $auth_client = Client::where('lms_client_id', $lmsClientId)->where('type', 'r')->where('reciever', 'central')->where('app_type', 'rest_api')->first();
 
-        if (!$auth_client || empty($auth_client->reciver_secret)) {
-            return null;
-        }
+      if (!$auth_client || empty($auth_client->reciver_secret)) {
+        return false;
+      }
 
-      $response = $client->post(CENTRAL_DOMAIN . '/api/arivoo-app/syncUserDataToCentralDomain', [
+      $response = $client->post($central_domain . '/api/arivoo-app/syncUserDataToCentralDomain', [
         'headers' => [
           'Accept' => 'application/json',
           'Content-Type' => 'application/json',
@@ -486,7 +490,13 @@ class User extends Authenticatable implements MustVerifyEmail
         ],
       ]);
 
-      return json_decode((string) $response->getBody(), true);
+      $response = json_decode((string) $response->getBody(), true);
+      
+      if($response && $response['status']=='200') {
+        return true;
+      }
+
+      return false;
     } 
 
     public static function compareWebcamImageWithProfileImage($base64WebCamImage)
