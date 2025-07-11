@@ -208,7 +208,7 @@ Route::prefix('question')->group(function (){
 
         Route::any('/admin-result/{examination_id}/{type?}','StudentExaminationController@adminResult')->name('myexams.adminResult');
 
-        Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
+        Route::middleware(['IsInstalled'])->group(function () {
             Route::middleware(['is_active', 'auth'])->group(function () {
                 Route::get('/clear-cache',function(){
                     \Artisan::call('cache:clear');
@@ -459,6 +459,13 @@ Route::prefix('question')->group(function (){
                 Route::any('check-unique-email/{id?}','UserController@check_unique_email')->name('user.check_unique_email');
 
                 Route::any('user-pending-request/{user_type}','UserController@pending_request')->name('user.user-pending-request');
+
+                Route::any('user-pending-sync-central/{user_type}','UserController@pending_sync_to_central_domain')->name('user.user-pending-sync-central');
+
+                Route::any('bulk_reset_password_student','UserController@bulk_reset_password_student')->name('user.bulk_reset_password_student');
+
+                Route::post('send-user-to-central-domain','UserController@send_user_to_central_domain')->name('user.send_user_to_central_domain');
+
                 Route::post('send-onboarding-mail','UserController@send_onboarding_mail')->name('user.send_onboarding_mail');
 
                 Route::any('student_program_details','UserController@student_program_details')->name('user.student_program_details');
@@ -486,7 +493,7 @@ Route::prefix('question')->group(function (){
                 Route::any('/create','StudentController@create')->name('student.create');
                 Route::post('/insertstudent','StudentController@store')->name('student.store');
                 Route::any('edit/{id}','StudentController@edit')->name('student.edit');
-                Route::any('procedurePasswordChange/{lock_id}','StudentController@procedurePasswordChange')->name('student.procedurePasswordChange'); 
+                Route::any('procedurePasswordChange/{lock_id?}','StudentController@procedurePasswordChange')->name('student.procedurePasswordChange'); 
                 Route::any('/update/{id}','StudentController@update')->name('student.update');
                 Route::any('profile/{id}','StudentController@profile')->name('student.profile');
                 Route::any('security/{id}','StudentController@security')->name('student.security');    

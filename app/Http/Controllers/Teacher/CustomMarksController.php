@@ -107,6 +107,10 @@ class CustomMarksController extends Controller
         ->addColumn('assessment_name', function ($row) {
             return $row->custom_name;
         })
+        ->addColumn('status', function ($row) {
+            return '';
+        })
+
         ->addColumn('action', function ($row) use ($cid, $mshid) {
             $btn = '';
             if(permissionCheck(['teacher_custom_marks_course_view','All Permission'])){ 
@@ -127,7 +131,7 @@ class CustomMarksController extends Controller
                   }
                   return $btn;
         })
-        ->rawColumns(['action'])
+        ->rawColumns(['action', 'status'])
         ->make(true);
     
     }
@@ -576,7 +580,7 @@ class CustomMarksController extends Controller
                 }
 
                 if (!empty($missing_assessments)) {
-                    return redirect()->back()->with('error', 'You cannot submit without giving all the marks for the students.');
+                    return redirect()->back()->with('error', 'You cannot submit without giving all the marks for a student.');
                 }
 
                 DB::beginTransaction();

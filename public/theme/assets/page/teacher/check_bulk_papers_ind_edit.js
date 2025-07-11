@@ -6,8 +6,11 @@ $(function () {
     function calculateTotalMarks() {
         let total = 0;
         $('.marks-input').each(function () {
-            const value = parseFloat($(this).val()) || 0;
-            total += value;
+            const value = $(this).val();
+            // Only add to total if the field has a value (including 0)
+            if (value !== '' && value !== null && value !== undefined) {
+                total += parseFloat(value) || 0;
+            }
         });
         return total;
     }
@@ -23,19 +26,8 @@ $(function () {
                 .attr('data-expected-score', calculatedTotal);
         }
 
-        const allEmpty = $('.marks-input').toArray().every(input => {
-            const val = $(input).val();
-            return val === '' || parseFloat(val) === 0;
-        });
-
-        if (allEmpty) {
-            $submitBtn.addClass('disabled');
-        } else {
-            if ($('#totalMarksInput').length) {
-                validateTotalMarks();
-            }
-            validateMarksInput();
-        }
+        // Run all validations to determine submit button state
+        updateSubmitButtonState();
     }
 
     function validateTotalMarks() {
@@ -53,7 +45,6 @@ $(function () {
 
         if (totalInput > maxTotal) {
             $('#totalMarksInput').addClass('is-invalid');
-            $submitBtn.addClass('disabled');
             return false;
         }
 
@@ -62,7 +53,6 @@ $(function () {
             return true;
         } else {
             $('#totalMarksInput').addClass('is-invalid');
-            $submitBtn.addClass('disabled');
             return false;
         }
     }
@@ -70,6 +60,7 @@ $(function () {
     function validateMarksInput() {
         let isValid = true;
         let errorMessages = [];
+        let allSectionsComplete = true;
 
         $('.validation-message').hide().text('');
         $('.marks-input').removeClass('is-invalid');
@@ -87,12 +78,14 @@ $(function () {
 
             marksInputs.each(function () {
                 const input = $(this);
-                const value = parseFloat(input.val()) || 0;
+                const value = input.val();
+                const numericValue = parseFloat(value) || 0;
                 const maxMarks = parseFloat(input.data('max-marks')) || 0;
 
-                if (value > 0) {
+                // Count as filled if value is not empty/null/undefined (including 0)
+                if (value !== '' && value !== null && value !== undefined) {
                     filledCount++;
-                    if (value > maxMarks) {
+                    if (numericValue > maxMarks) {
                         invalidInputs.push(input);
                         input.addClass('is-invalid');
                     }
@@ -106,16 +99,21 @@ $(function () {
                 errorMessages.push(message);
                 sectionDiv.find('.validation-message').text(message).show();
                 marksInputs.each(function () {
-                    if (parseFloat($(this).val()) > 0) {
+                    const inputValue = $(this).val();
+                    if (inputValue !== '' && inputValue !== null && inputValue !== undefined) {
                         $(this).addClass('is-invalid');
                     }
                 });
             }
-            // If filled count is less than max attempt, just disable submit (no error message)
-            else if (filledCount < maxAttempt && filledCount > 0) {
-                isValid = false;
-                // Just highlight the filled boxes (already handled by highlightFilledQuestions function)
-                // No error message shown
+            // UPDATED: Check if section is not complete (not exactly max-attempt filled)
+            else if (filledCount !== maxAttempt) {
+                allSectionsComplete = false;
+                // If some marks are filled but not complete, it's not an error but not complete
+                if (filledCount > 0) {
+                    // Section partially filled - no error message but not complete
+                } else {
+                    // Section completely empty - not complete
+                }
             }
 
             if (invalidInputs.length > 0) {
@@ -126,27 +124,46 @@ $(function () {
             }
         });
 
-        // Always disable submit button if validation fails
-        if (!isValid) {
+        // UPDATED: Only valid if no errors AND all sections are complete
+        isValid = isValid && allSectionsComplete;
+
+        return { isValid, errorMessages, allSectionsComplete };
+    }
+
+    // NEW: Centralized function to manage submit button state
+    function updateSubmitButtonState() {
+        const allEmpty = $('.marks-input').toArray().every(input => {
+            const val = $(input).val();
+            return val === '' || val === null || val === undefined;
+        });
+
+        if (allEmpty) {
             $submitBtn.addClass('disabled');
-        } else {
-            // Only enable if total marks validation also passes
-            if (validateTotalMarks()) {
-                $submitBtn.removeClass('disabled');
-            }
+            return;
         }
 
-        return { isValid, errorMessages };
+        const marksValidation = validateMarksInput();
+        // Only validate total marks if the input exists (when exam_method !== 'on')
+        const totalValidation = $('#totalMarksInput').length ? validateTotalMarks() : true;
+        
+        // Check if any validation fails
+        if (!marksValidation.isValid || !totalValidation) {
+            $submitBtn.addClass('disabled');
+        } else {
+            $submitBtn.removeClass('disabled');
+        }
     }
 
     $(document).on('input', '.marks-input', function () {
         const input = $(this);
-        const value = parseFloat(input.val()) || 0;
+        const value = input.val();
+        const numericValue = parseFloat(value) || 0;
         const maxMarks = parseFloat(input.data('max-marks')) || 0;
 
         input.removeClass('is-invalid');
 
-        if (value > maxMarks) {
+        // Only validate if there's a value entered
+        if (value !== '' && value !== null && value !== undefined && numericValue > maxMarks) {
             input.addClass('is-invalid');
             input.attr('title', `Maximum marks allowed: ${maxMarks}`);
         } else {
@@ -155,10 +172,12 @@ $(function () {
 
         updateCalculatedMarks();
 
+        // FIXED: Run validation immediately instead of with delay
+        // This ensures real-time validation of section limits
         clearTimeout(window.validationTimeout);
         window.validationTimeout = setTimeout(function () {
-            validateMarksInput();
-        }, 500);
+            updateSubmitButtonState();
+        }, 300); // Reduced delay for better responsiveness
     });
 
     $(document).on('input change', '#totalMarksInput', function () {
@@ -173,15 +192,14 @@ $(function () {
         if (enteredValue > expectedScore) {
             input.addClass('is-invalid');
             input.attr('title', `You cannot enter more than ${expectedScore} marks.`);
-            $submitBtn.addClass('disabled');
         } else {
             input.removeClass('is-invalid');
             input.addClass('is-valid');
             input.removeAttr('title');
         }
 
-        validateTotalMarks();
-        validateMarksInput();
+        // FIXED: Use centralized function instead of individual validations
+        updateSubmitButtonState();
     });
 
     $(document).on('submit', '#marksEditForm', function (e) {
@@ -202,6 +220,7 @@ $(function () {
             expectedScoreValid = totalInput === expectedScore;
         }
 
+        // UPDATED: Check if all sections are complete
         if (!marksValidation.isValid || !totalValidation || !totalInputValid || !expectedScoreValid) {
             e.preventDefault();
             e.stopPropagation();
@@ -214,6 +233,11 @@ $(function () {
             marksValidation.errorMessages.forEach(message => {
                 errorHtml += `<li>${message}</li>`;
             });
+
+            // Add error for incomplete sections
+            if (!marksValidation.allSectionsComplete) {
+                errorHtml += `<li>All sections must have exactly their maximum attempt number of questions filled with marks.</li>`;
+            }
 
             // Only add total marks errors if totalMarksInput exists
             if ($('#totalMarksInput').length) {
@@ -293,7 +317,7 @@ $(function () {
             if ($(this).hasClass('marks-input')) {
                 updateCalculatedMarks();
             } else if ($(this).attr('id') === 'totalMarksInput' && $('#totalMarksInput').length) {
-                validateTotalMarks();
+                updateSubmitButtonState();
             }
         }
     });

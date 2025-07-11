@@ -223,6 +223,7 @@ $(function () {
   })
 
   loadSelect2();
+  loadPophover();
 
   $('.delete_ms').on('click', function(e){
     e.preventDefault();

@@ -61,7 +61,8 @@ class ExamVenueController extends Controller
         ->leftJoin('adm_tran_exam_schedule_venue as esv', 'esv.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
         ->leftJoin('adm_tran_venue as v', 'v.venue_id', '=', 'esv.venue_id')
         ->where('es.client_id', Auth::user()->client_id)
-        ->groupBy('esd.examination_schedule_details_id');
+        ->groupBy('esd.examination_schedule_details_id')
+        ->orderByDesc('esd.examination_schedule_details_id');
         
         if ($request->input('search.value')) {
           $result = $result->get();
@@ -116,7 +117,9 @@ class ExamVenueController extends Controller
                  ->where('esv.examination_schedule_details_id', '=', $id);
           })
         ->whereNull('esv.exam_schedule_venue_id')
+        ->where('adm_tran_venue.client_id', Auth::user()->client_id)
         ->select('adm_tran_venue.*')
+        ->orderByDesc('adm_tran_venue.venue_id')
         ->get();
 
             return DataTables::of($result)
@@ -149,7 +152,7 @@ class ExamVenueController extends Controller
         //dd($this->data['paper']);
 
         $this->data['id'] = $id;
-        $this->data['venue'] = VenueModel::all();
+        $this->data['venue'] = VenueModel::where('client_id', Auth::user()->client_id);
         $this->data['title'] = __('adminstaticword.Assign').' '.__('adminstaticword.Venue');
         return view(view_admin.'.exam_venue.assign_exam_venue', $this->data);
       }
