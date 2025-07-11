@@ -5115,7 +5115,10 @@ class ExamSetupController extends Controller
       $per_info=ExaminationQuestionModel::find($examination_question_id);
       DB::beginTransaction();
       try {
-        $is_delete = ExaminationQuestionModel::where('examination_question_id',$examination_question_id)->delete();
+
+        $is_delete = ExaminationQuestionModel::assignQuestionSelectionDelete($examination_question_id);
+
+        //$is_delete = ExaminationQuestionModel::where('examination_question_id',$examination_question_id)->delete();
         if($is_delete)
         {
           ActivityLog::create_activity_log('delete', 'Exam Question', $examination_question_id);         

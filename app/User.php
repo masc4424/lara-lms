@@ -494,12 +494,79 @@ class User extends Authenticatable implements MustVerifyEmail
 
       $response = json_decode((string) $response->getBody(), true);
       
-      if($response && $response['status']=='200') {
-        return true;
+      if(isset($response['status']) && $response['status']=='processed') {
+        if(count($response['processed'])>0) return true;
       }
 
       return false;
-    } 
+    }
+
+    public static function syncBulkUser($user_type='s', $lmsClientId=NULL)
+    {
+      $processed = [];
+      $errors = [];
+      
+      if(empty($lmsClientId)) {
+        $lmsClientId = Auth::user()->client_id;
+      }
+      $lmsClient = DB::table('adm_mst_client')->where('client_id', $lmsClientId)->first();
+      if (!$lmsClient || empty($lmsClient->parent_domain)) {
+        return ['status'=> 'error', 'message' => 'No Central domain found'];
+      }
+
+      $central_domain = $lmsClient->parent_domain;
+
+      $client = new GuzzleHttp\Client();
+
+      $auth_client = Client::where('lms_client_id', $lmsClientId)->where('type', 'r')->where('reciever', 'central')->where('app_type', 'rest_api')->first();
+
+      if (!$auth_client || empty($auth_client->reciver_secret)) {
+        return ['status'=> 'failure', 'message' => 'Central domain authendication error'];
+      }
+
+      $users = User::where('client_id',$lmsClientId)->where('user_type', $user_type)->where('sync_to_parent', 'n')->get();
+
+      $data = [];
+
+      foreach($users as $user)
+      {
+        $data[] = [
+          'fname' => $user->fname,
+          'mname' => $user->mname,
+          'lname' => $user->lname,
+          'full_name' => $user->full_name,
+          'dob' => $user->dob,
+          'email' => $user->email,
+          'mobile' => $user->mobile,
+          'user_type' => $user->user_type,
+          'academic_struct_id' => $user->academic_struct_id,
+          'gender_id' => $user->gender_id,
+          'status' => 0,
+          'verified' => 0,
+          'availability' => $user->availability,
+          'identification_number' => $user->identification_number,
+          'employee_id' => $user->employee_id
+        ];
+      }
+
+      $response = $client->post($central_domain . '/api/arivoo-app/syncUserDataToCentralDomain', [
+        'headers' => [
+          'Accept' => 'application/json',
+          'Content-Type' => 'application/json',
+          'x-api-key' => $auth_client->reciver_secret,
+          'receiver-code' => CENTRAL_DOMAIN_CODE
+        ],
+        'json' => $data,
+      ]);
+
+      $response = json_decode((string) $response->getBody(), true);
+      
+      if(isset($response['status']) && $response['status']=='processed') {
+        return $response['processed'];
+      }
+      
+
+    }
 
     public static function compareWebcamImageWithProfileImage($base64WebCamImage)
     {
