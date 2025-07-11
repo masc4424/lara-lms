@@ -361,6 +361,9 @@ class UserController extends Controller
 
   public function pending_sync_to_central_domain(Request $request, $user_type)
   {
+    if(checkMailConfiguration('sync_central_domain_enable') == 'n') {
+      return redirect()->back()->withErrors(trans('flash.NoPermission'));
+    }
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
     if ($request->ajax()) {
@@ -441,7 +444,7 @@ class UserController extends Controller
           }
         }
         Session::flash('success','Synced successfully');
-        Session::flash('success_details', count($response['processed']) .' '.$request->user_type.' Synced successfully');
+        Session::flash('success_details', count($response['processed']) .' '.$request->user_type.'s Synced successfully');
         return redirect()->back();
       }
     }
