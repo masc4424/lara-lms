@@ -460,8 +460,11 @@ Route::prefix('question')->group(function (){
 
                 Route::any('user-pending-request/{user_type}','UserController@pending_request')->name('user.user-pending-request');
 
+                Route::any('user-pending-sync-central/{user_type}','UserController@pending_sync_to_central_domain')->name('user.user-pending-sync-central');
+
                 Route::any('bulk_reset_password_student','UserController@bulk_reset_password_student')->name('user.bulk_reset_password_student');
 
+                Route::post('send-user-to-central-domain','UserController@send_user_to_central_domain')->name('user.send_user_to_central_domain');
 
                 Route::post('send-onboarding-mail','UserController@send_onboarding_mail')->name('user.send_onboarding_mail');
 
@@ -2440,3 +2443,5 @@ Route::prefix('live-exam')->group(function (){
     Route::get('/clear-zoom-session-admin', 'AdminLiveExamController@clearZoomSession')->name('admin.myclass.zoom.session');
 });
 /*==== End Answer Sheet Upload ===*/
+
+Route::any('/exam_infornation_side','AdminLiveExamController@exam_information')->name('examination.exam_information');

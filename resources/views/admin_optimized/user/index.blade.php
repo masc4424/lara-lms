@@ -79,6 +79,13 @@
                             </a>
                           </li>
                           @endif
+                          @if(checkMailConfiguration('sync_central_domain_enable') == 'y')
+                          <li>
+                            <a class="dropdown-item btn-label-warning pt-2 pb-2" href="{{ route('user.user-pending-sync-central', $user_type) }}">
+                              <i class="ti ti-refresh me-1"></i> Sync to Central Server
+                            </a>
+                          </li>
+                          @endif
                           <li>
                             <a class="dropdown-item btn-label-primary pt-2 pb-2" href="{{ route('user.bulk_reset_password_student') }}">
                               <i class="ti ti-info-circle me-1"></i> Bulk Reset & Password
