@@ -494,7 +494,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
         $response = json_decode((string) $response->getBody(), true);
         
-        if(isset($response['status']) && $response['status']=='processed') {
+        if(isset($response['status']) && $response['status']=='200') {
           if(count($response['processed'])>0) return true;
         }
 
