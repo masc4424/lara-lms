@@ -280,4 +280,38 @@ $(document).ready(function() {
         // Load data for the selected tab
         loadTabData(filterType, targetPane);
     });
+    $(document).on('click', '.side_modal_open', function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+
+        var ajaxFormUrl = $(this).data('action');
+        var invigilatorId = $(this).data('invigilator-id');
+
+        $.ajax({
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            type: "get",
+            url: ajaxFormUrl,
+            data: {
+                invigilator_id: invigilatorId
+            },
+            dataType: "json",
+            beforeSend: function () {
+                $('.side_modal[data-id="common_sideModal"]').offcanvas('show');
+            },
+            success: function (data) {
+                if (data.error) {
+                    toastr.error(data.error);
+                    $('.side_modal[data-id="common_sideModal"]').offcanvas('hide');
+                } else {
+                    $('.side_modal[data-id="common_sideModal"] .side_modal_body').html(data.html);
+                    $('.side_modal[data-id="common_sideModal"]').offcanvas('show');
+                }
+            },
+            error: function () {
+                toastr.error("Something went wrong! Please try again");
+            }
+        });
+    });
 });

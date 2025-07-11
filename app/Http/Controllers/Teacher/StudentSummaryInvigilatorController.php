@@ -78,7 +78,9 @@ class StudentSummaryInvigilatorController extends Controller
             when es.exam_start_at is not null and aes.start_time is not null then "at"
             else "p" end as is_active')
         ->groupBy('esis.exam_slot_invigilator_student_id');
-         
+          if (!empty($status)) {
+              $examinations->having('is_active', '=', $status);
+          }
           $examinations = $examinations->get();
           return DataTables::of($examinations)
               ->addIndexColumn()
