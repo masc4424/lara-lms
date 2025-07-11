@@ -745,11 +745,14 @@ class CourseMarkingSchemeController extends Controller
       }
    
       $this->data['custom_marks_indicators'] = $customMarksIndicators;
-
-      $rubricCriteria = DB::table('adm_tran_rubric')
-        ->where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
-        ->where('gc_marking_scheme_ind_total_custom_marks_id', $totalCustomMarks->gc_marking_scheme_ind_total_custom_marks_id)
-        ->get();
+      $rubricCriteria = collect(); 
+      if ($totalCustomMarks) {
+          $rubricCriteria = DB::table('adm_tran_rubric')
+              ->where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
+              ->where('gc_marking_scheme_ind_total_custom_marks_id', $totalCustomMarks->gc_marking_scheme_ind_total_custom_marks_id)
+              ->get();
+      }
+    
       $this->data['rubric_criteria'] = $rubricCriteria;
 
       $mapping_result = collect();
@@ -871,14 +874,19 @@ class CourseMarkingSchemeController extends Controller
                   ->get();
           }
           $this->data['custom_marks_indicators'] = $customMarksIndicators;
+          $rubricCriteria = collect(); 
+          if ($totalCustomMarks) {
+                $rubricCriteria = DB::table('adm_tran_rubric')
+                    ->where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
+                    ->where('gc_marking_scheme_ind_total_custom_marks_id', $totalCustomMarks->gc_marking_scheme_ind_total_custom_marks_id)
+                    ->get();
+            }
 
-          $rubricCriteria = DB::table('adm_tran_rubric')
-              ->where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
-              ->where('gc_marking_scheme_ind_total_custom_marks_id', $totalCustomMarks->gc_marking_scheme_ind_total_custom_marks_id)
-              ->get();
+        
           $this->data['rubric_criteria'] = $rubricCriteria;
-
-          $scoreMapping = DB::table('adm_tran_gc_marking_scheme_custom_marks_score_mapping as mscmcm')
+          $scoreMapping = collect(); 
+          if ($totalCustomMarks) {
+                $scoreMapping = DB::table('adm_tran_gc_marking_scheme_custom_marks_score_mapping as mscmcm')
               ->join('adm_tran_rubric as r', function ($join) use ($totalCustomMarks) {
                   $join->on('r.rubric_id', '=', 'mscmcm.rubric_id')
                       ->where('r.gc_marking_scheme_ind_total_custom_marks_id', '=', $totalCustomMarks->gc_marking_scheme_ind_total_custom_marks_id);
@@ -905,6 +913,8 @@ class CourseMarkingSchemeController extends Controller
                   return $group->keyBy('gc_marking_scheme_custom_marks_indicators_id');
               });
 
+            }
+          
           $this->data['score_mapping'] = $scoreMapping;
 
 

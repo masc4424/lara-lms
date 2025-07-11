@@ -160,6 +160,7 @@ class ScheduleExamSetupController extends Controller
 
         }
       }
+      $exam_schedule = $exam_schedule->orderByDesc('adm_tran_examination_schedule_details.examination_schedule_details_id');
       if($request->sort_by){
         if($request->sort_by == 'date_asc') {
           $exam_schedule = $exam_schedule->orderBy('adm_tran_examination_schedule_details.created_at', 'asc');

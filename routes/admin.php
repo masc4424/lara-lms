@@ -2416,3 +2416,5 @@ Route::prefix('live-exam')->group(function (){
     Route::get('/clear-zoom-session-admin', 'AdminLiveExamController@clearZoomSession')->name('admin.myclass.zoom.session');
 });
 /*==== End Answer Sheet Upload ===*/
+
+Route::any('/exam-inforamtion-side', 'AdminLiveExamController@exam_information')->name('examination.exam_information');
