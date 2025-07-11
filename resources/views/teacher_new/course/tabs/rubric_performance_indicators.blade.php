@@ -30,6 +30,22 @@
 </div>
 @php Session::forget('success'); @endphp
 @endif
+<div class="row">
+  <div class="col-12">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-start flex-md-row align-items-lg-center flex-column mb-3">
+      <a href="{{ route('course.marking_scheme', ['id' => $course_id]) }}"><i class="ti ti-arrow-left text-muted"></i></a>
+     @if($existing_indicators->count() > 0)
+        <h5 class="ms-2 card-header">
+          Edit rubric
+        </h5>
+      @else
+        <h5 class="ms-2 card-header">
+          Create rubric
+        </h5>
+      @endif
+    </div>
+  </div>
+</div>
 
 <div class="bg-white rounded p-3 d-flex flex-wrap justify-content-between align-items-center mb-4">
   <div class="d-flex flex-wrap gap-4 align-items-center">
@@ -100,7 +116,7 @@
                   <a href="javascript:void(0);" class="btn-icon btn-label-primary rounded-pill w-auto h-auto remove-row">
                     <i class="ti ti-x m-1"></i>
                   </a>
-                  @endif}}
+                  @endif --}}
                 </div>
               <div class="col-md-12 mb-2">
                 <label><small>{{ __('adminstaticword.Indicator') }} {{ __('adminstaticword.Name') }}</small></label>

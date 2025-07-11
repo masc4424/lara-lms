@@ -35,7 +35,7 @@ class TermsController extends Controller
 		if($request->ajax()) {
 			try {
 					sleep(1);
-					$terms = Terms::leftJoin('adm_mst_semester_type as st','st.semester_type_id','adm_trn_term.semester_type_id')->where('adm_trn_term.client_id', '=' , Auth::User()->client_id);
+					$terms = Terms::leftJoin('adm_mst_semester_type as st','st.semester_type_id','adm_trn_term.semester_type_id')->where('adm_trn_term.client_id', '=' , Auth::User()->client_id)->orderBy('adm_trn_term.term_id', 'desc'); ;
 			
 					/*
 						if(!empty($parentChildAccount))

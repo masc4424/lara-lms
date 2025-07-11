@@ -21,16 +21,10 @@ class CheckClientSecret
         return response()->json(['status' => '401', 'message' => 'Receiver Code is missing'], 200);
       }
 
-      $client = Client::where('secret', $apiKey);
-      if($request->getSchemeAndHttpHost() != CENTRAL_DOMAIN) {
-        $client = $client->where('lms_client_code', $receiverCode);
-      }
-      $client = $client->first();
+      $client = Client::where('secret', $apiKey)->first();
 
-      if (!$client) {
-        return response()->json(['status' => '401', 'message' => 'Authorization Failed'], 200);
-      } else if($request->getSchemeAndHttpHost() == CENTRAL_DOMAIN && $receiverCode != CENTRAL_DOMAIN_CODE) {
-        return response()->json(['status' => '401', 'message' => 'Authorization Failed'], 200);
+      if (!$client || ($client->lms_client_code != $receiverCode && $receiverCode != CENTRAL_DOMAIN_CODE)) {
+        return response()->json(['status' => 401, 'message' => 'Authorization Failed'], 401);
       }
 
       return $next($request);

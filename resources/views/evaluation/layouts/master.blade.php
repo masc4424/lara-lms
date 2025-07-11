@@ -137,9 +137,16 @@ $client_info = App\ClientModel::getPerInfo();
               </div>
               @endif
             </div>
-            <div class="align-items-center" id="navbar-collapse">
-              <div class="d-block text-black-50">Student Name</div>
-              <div class="text-black">@yield('student_name')</div>
+            <div class="d-flex align-items-center" id="navbar-collapse">
+              @if(!empty($exam_summary->student_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$exam_summary->student_img))
+                <img src="{{AWS_PATH_SHOW}}/profile_img/{{$exam_summary->student_img}}" alt="user-avatar" class="rounded-circle me-2" width="32" height="32">
+              @else
+                <img src="{{ Avatar::create($exam_summary->student_name)->toBase64() }}" alt="user-avatar" class="rounded-circle me-2" width="32" height="32">
+              @endif
+              <div>
+                <div class="d-block text-black-50">Student Name</div>
+                <div class="text-black">@yield('student_name')</div>
+              </div>
             </div>
           </nav>
 
