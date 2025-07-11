@@ -13,6 +13,7 @@ $(function () {
       },
       columns: [
         {data: 'assessment_name', name: 'assessment_name', width: '25%'},
+        {data: 'status', name: 'status', width: '20%'}, 
         {data: 'action', name: 'action', width: '5%'},
       ],
       columnDefs: [
