@@ -49,9 +49,9 @@
           </select>
         </div>
       @endif
-      {{-- @if(permissionCheck(['teacher_custom_marks_bulk_upload','All Permission']))
+      @if(permissionCheck(['teacher_custom_marks_bulk_upload','All Permission']))
         <a href="javascript:(0)" class="btn btn-primary waves-effect waves-light h-75"><i class="ti ti-upload me-1"></i> {{ __('adminstaticword.Bulk') }} upload marks</a>
-      @endif --}}
+      @endif
     </div>
   </div>
 </div>
@@ -61,11 +61,11 @@
         
         <div class="table-responsive border">
             <table class="table text-center align-middle datatables-basic" id="customTable2">
-                <thead class="">
+                <thead class="text-center">
                     <tr>
-                        <th>Student</th>
+                        <th class="text-center">Student</th>
                         @foreach($rubrics as $rubric)
-                        <th>
+                        <th class="text-center">
                             <a href="javascript:void(0)"
                             class="rubric-heading side_modal_open" 
                             data-action="{{route('teacher.rubric_details', ['cid' => $cid, 'mshid' => $mshid, 'msid' => $msid])}}"
@@ -77,7 +77,7 @@
                             </a>
                         </th>
                         @endforeach
-                        <th>Score</th>
+                        <th class="text-center">Score</th>
                     </tr>
                 </thead>
                  <tbody>
@@ -110,7 +110,7 @@
   <div class="d-flex justify-content-end align-items-center mt-3">
       <div>
           {{-- <a href="{{ route('teacher.custom-marks.rubric_assessment_student', ['cid' => $cid, 'mshid' => $mshid, 'msid' => $msid]) }}" class="btn btn-label-danger" type="button">Cancel</a> --}}
-           <button type="button" class="btn btn-label-danger" id="cancel-assessment-btn">Cancel</button>
+           <button type="button" class="btn btn-label-danger" id="cancel-assessment-btn">Clear</button>
 
       </div>
   </div>

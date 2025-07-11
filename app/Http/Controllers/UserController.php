@@ -94,7 +94,8 @@ class UserController extends Controller
                 ->where(function($con){
                   $con->where('users.suppot_user_type','<>','c')
                   ->orWhereNull('users.suppot_user_type');
-                });
+                })
+                ->orderBy('users.id', 'desc');
                     
         
         if(!empty($parentChildAccount)){

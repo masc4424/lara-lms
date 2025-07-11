@@ -48,7 +48,8 @@ class ExamScheduleController extends Controller
                                            ->leftJoin('adm_mst_degree_type as dt', 'dt.degree_type_id','adm_tran_examination_schedule.degree_type_id')
                                            ->where('adm_tran_examination_schedule.client_id', '=' , Auth::User()->client_id)
                                            ->where('term.is_active', 'y')
-                                           ->select('adm_tran_examination_schedule.*','term.term_name', 'dt.name as degree');
+                                           ->select('adm_tran_examination_schedule.*','term.term_name', 'dt.name as degree')
+                                           ->orderByDesc('adm_tran_examination_schedule.examination_schedule_id');
 
         if($request->input('name'))
         {

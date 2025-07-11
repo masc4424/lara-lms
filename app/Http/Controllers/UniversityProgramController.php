@@ -84,6 +84,8 @@ class UniversityProgramController extends Controller
           {
             $programs = $programs->where('adm_mst_university_program.is_active',$request->status);
           }
+          $programs = $programs->orderBy('adm_mst_university_program.university_program_id', 'desc');
+
           $programs = $programs->select(['adm_mst_university_program.university_program_id','adm_mst_university_program.name', 'as.name as department', 'adm_mst_university_program.is_active','a.name as award_name','amp.name as duration']);
 
           if ($request->input('search.value')) {              

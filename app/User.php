@@ -453,7 +453,7 @@ class User extends Authenticatable implements MustVerifyEmail
           return false;
       }
 
-      $central_domain = $lmsClient->parent_domain;
+      $central_domain = 'http://arivoo-local.adamastech.in';//$lmsClient->parent_domain;
       
       $client = new GuzzleHttp\Client();
 
@@ -461,7 +461,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
       if (!$auth_client || empty($auth_client->reciver_secret)) {
         return false;
-      }
+      } 
 
       $response = $client->post($central_domain . '/api/arivoo-app/syncUserDataToCentralDomain', [
         'headers' => [
