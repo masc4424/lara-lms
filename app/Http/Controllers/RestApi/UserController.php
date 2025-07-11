@@ -111,7 +111,7 @@ class UserController extends BaseController
       }
 
       return response()->json([
-          'status' => 'processed',
+          'status' => '200',
           'processed' => $processed,
           'errors' => $errors
       ]);
