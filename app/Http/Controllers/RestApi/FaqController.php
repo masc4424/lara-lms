@@ -156,4 +156,71 @@ class FaqController extends BaseController
       return $this->sendError('Something went wrong: ' . $e->getMessage(), 403);
     }
 	}
+
+  public function APIImportIndividualData(Request $request)
+  {
+    if ($request->post()) {
+      try {
+        $lmsClientUserId = Auth::user()->id;
+				$lmsClientId = Auth::user()->client_id;
+        $transactionId = Str::uuid()->toString();
+        $slug = $request->input('slug');
+        $student_slug = strtolower(str_replace(' ', '_', $request->input('slug')));
+        $headerID = $request->input('api_import_header_id');
+				$update_id = APIImportDetails::updateTransactionIdWithOutAPI(['headerID' => $headerID, 'updated_by'=>$lmsClientUserId, 'rand_no'=>$transactionId]);
+				$getSuccessDataSet = APIImportDetails::getSuccessDataSet(['rand_no' => $transactionId]);	
+
+        if(isset($getSuccessDataSet) && !empty($getSuccessDataSet)){
+          $insertData = [];
+          foreach($getSuccessDataSet as $val){
+          $match = [
+            'client_id' => $lmsClientId,
+            'erp_id'    => $val->c1,
+          ];
+          $exists = FaqModel::where($match)->exists();
+          $faqcategory = FaqCategoryModel::getFaqCategoryIdByErpId($val->c4,$lmsClientId);
+          if ($exists) {
+            // Perform update
+            $update_data = [
+              'question'                => $val->c2,
+              'answer'                  => $val->c3,
+              'faq_categories_id'       => $faqcategory,
+              'platforms_website'       => $val->c5,
+              'platforms_mobile'        => $val->c6,
+              'users_support_staff'     => $val->c7,
+              'users_support_teacher'   => $val->c8,
+              'users_support_students'  => $val->c9,
+              'updated_by'              => $lmsClientUserId
+            ];
+            //Update Records
+            FaqModel::updateFaqByErpId($update_data,$match);
+          } else {
+            $insertData[] = [
+              'question'                => $val->c2,
+              'answer'                  => $val->c3,
+              'faq_categories_id'       => $faqcategory,
+              'platforms_website'       => $val->c5,
+              'platforms_mobile'        => $val->c6,
+              'users_support_staff'     => $val->c7,
+              'users_support_teacher'   => $val->c8,
+              'users_support_students'  => $val->c9,
+              'client_id'               => $lmsClientId,
+              'created_by'              => $lmsClientUserId,
+              'erp_id'                  => $val->c1
+            ];
+          }
+        }
+        //Insert Records
+        if($insertData) FaqModel::insertFaqByErpId($insertData);
+        $update_id = APIImportDetails::where('rand_upload_lock',$transactionId)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n']);
+      }
+      Session::flash('success_details', trans('flash.UpdatedSuccessfully', ['title' => 'all ' . ucfirst($slug) . ' List']));
+      return redirect()->route('development_mode.api_import');
+      //=====================================================// 
+      } catch (Exception $e) {
+        dd($e);
+        return back();
+      }
+    }
+  }
 }

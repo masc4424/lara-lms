@@ -52,30 +52,6 @@
                 </select>
               </div>
             </div>
-            <div class="col-md-6">
-              <div class="pb-3">
-                <label class="form-label" for="formValidationName">
-                  {{ __('adminstaticword.All') }} {{ __('adminstaticword.Users') }}
-                </label>
-                <select class="form-select select2" multiple>
-                  <option value="users_support_staff" {{ (isset($row) && $row->c7 == 'y' ? 'selected' : '') }}>Staff</option>
-                  <option value="users_support_teacher" {{ (isset($row) && $row->c8 == 'y' ? 'selected' : '') }}>Teacher</option>
-                  <option value="users_support_students" {{ (isset($row) && $row->c9 == 'y' ? 'selected' : '') }}>Students</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="col-md-6">
-              <div class="pb-3">
-                <label class="form-label" for="formValidationName">
-                  {{ __('adminstaticword.All') }} {{ __('adminstaticword.Platforms') }}
-                </label>
-                <select class="form-select select2" multiple>
-                  <option value="platforms_website" {{ (isset($row) && $row->c5 == 'y') ? 'selected' : '' }}>Website</option>
-                  <option value="platforms_mobile"{{ (isset($row) && $row->c6 == 'y') ? 'selected' : '' }}>Mobile</option>
-                </select>
-              </div>
-            </div>
 
             <div class="col-md-6">
               <div class="form-group mb-3">
@@ -83,11 +59,61 @@
                 <input type="text" id="c1" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Erpid') }}" name="erpId" maxlength="32" @if(!empty($row->c1)) value="{{$row->c1}}" @else value="{{old('c1')}}" @endif required  />
               </div>
             </div> 
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label for="users_support_staff">{{ __('adminstaticword.Staff') }}</label>
+                <select name="users_support_staff" id="c7" class="form-control select2">
+                  <option value="y" {{ $row->c7 == 'y' ? 'selected' : '' }}>Yes</option>
+                  <option value="n" {{ $row->c7 == 'n' ? 'selected' : '' }}>No</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label for="users_support_teacher">{{ __('adminstaticword.Teacher') }}</label>
+                <select name="users_support_teacher" id="c8" class="form-control select2">
+                  <option value="y" {{ $row->c8 == 'y' ? 'selected' : '' }}>Yes</option>
+                  <option value="n" {{ $row->c8 == 'n' ? 'selected' : '' }}>No</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label for="users_support_students">{{ __('adminstaticword.Student') }}</label>
+                <select name="users_support_students" id="c9" class="form-control select2">
+                  <option value="y" {{ $row->c9 == 'y' ? 'selected' : '' }}>Yes</option>
+                  <option value="n" {{ $row->c9 == 'n' ? 'selected' : '' }}>No</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label for="platforms_website">{{ __('adminstaticword.website') }}</label>
+                <select name="platforms_website" id="c5" class="form-control select2">
+                  <option value="y" {{ $row->c5 == 'y' ? 'selected' : '' }}>Yes</option>
+                  <option value="n" {{ $row->c5 == 'n' ? 'selected' : '' }}>No</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label for="platforms_mobile">{{ __('adminstaticword.mobile') }}</label>
+                <select name="platforms_mobile" id="c6" class="form-control select2">
+                  <option value="y" {{ $row->c6 == 'y' ? 'selected' : '' }}>Yes</option>
+                  <option value="n" {{ $row->c6 == 'n' ? 'selected' : '' }}>No</option>
+                </select>
+              </div>
+            </div>
           </div>
           <div class="col-md-12">
             <div class="form-group mb-3">
-              <label class="form-label" for="detail">{{ __('adminstaticword.Question') }}  {{-- <span class="text-danger">*</span> !--}}</label>
-              <input type="text" id="c2" class="form-control" placeholder="Enter a Question" name="question" value="" @if(!empty($row->c2)) value="{{$row->c2}}" @else value="{{old('c2')}}" @endif required />
+              <label class="form-label" for="question">{{ __('adminstaticword.Question') }}  {{-- <span class="text-danger">*</span> !--}}</label>
+              <input type="text" id="c2" class="form-control" placeholder="Enter a Question" name="question" @if(!empty($row->c2)) value="{{$row->c2}}" @else value="{{old('c2')}}" @endif required />
             </div>
           </div> 
           <div class="col-md-12">

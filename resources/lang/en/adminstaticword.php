@@ -1639,4 +1639,6 @@ return [
     'AWSBucket' => 'AWS Bucket',
     'SettingsSaved' => 'Settings Saved',
     'Platforms' => 'Platforms',
+    'website' => 'Website',
+    'mobile' => 'Mobile',
 ];
