@@ -462,43 +462,49 @@ class User extends Authenticatable implements MustVerifyEmail
       if (!$auth_client || empty($auth_client->reciver_secret)) {
         return false;
       } 
+      try {
+        $response = $client->post($central_domain . '/api/arivoo-app/syncUserDataToCentralDomain', [
+          'headers' => [
+            'Accept' => 'application/json',
+            'Content-Type' => 'application/json',
+            'x-api-key' => $auth_client->reciver_secret,
+            'receiver-code' => '2234'
+          ],
+          'json' => [
+            [
+              'fname' => $data['fname'],
+              'mname' => $data['mname'],
+              'lname' => $data['lname'],
+              'full_name' => $data['full_name'],
+              'dob' => $data['dob'],
+              'email' => $data['email'],
+              'mobile' => $data['mobile'],
+              'user_type' => $data['user_type'],
+              'academic_struct_id' => $data['academic_struct_id'] ?? null,
+              'gender_id' => $data['gender_id'],
+              'status' => 0,//$data['status'],
+              'verified' => 0, //$data['verified'],
+              'detail' => $data['detail'],
+              'availability' => $data['availability'] ?? null,
+              'identification_number' => $data['identification_number'] ?? null,
+              'employee_id' => $data['employee_id'] ?? null
+            ]
+          ],
+        ]);
+        dd(1);
 
-      $response = $client->post($central_domain . '/api/arivoo-app/syncUserDataToCentralDomain', [
-        'headers' => [
-          'Accept' => 'application/json',
-          'Content-Type' => 'application/json',
-          'x-api-key' => $auth_client->reciver_secret,
-          'receiver-code' => CENTRAL_DOMAIN_CODE
-        ],
-        'json' => [
-          [
-            'fname' => $data['fname'],
-            'mname' => $data['mname'],
-            'lname' => $data['lname'],
-            'full_name' => $data['full_name'],
-            'dob' => $data['dob'],
-            'email' => $data['email'],
-            'mobile' => $data['mobile'],
-            'user_type' => $data['user_type'],
-            'academic_struct_id' => $data['academic_struct_id'] ?? null,
-            'gender_id' => $data['gender_id'],
-            'status' => 0,//$data['status'],
-            'verified' => 0, //$data['verified'],
-            'detail' => $data['detail'],
-            'availability' => $data['availability'] ?? null,
-            'identification_number' => $data['identification_number'] ?? null,
-            'employee_id' => $data['employee_id'] ?? null
-          ]
-        ],
-      ]);
+        $response = json_decode((string) $response->getBody(), true);
+        
+        if(isset($response['status']) && $response['status']=='processed') {
+          if(count($response['processed'])>0) return true;
+        }
 
-      $response = json_decode((string) $response->getBody(), true);
-      
-      if(isset($response['status']) && $response['status']=='processed') {
-        if(count($response['processed'])>0) return true;
+        return false;
+
+      } catch (Exception $e) {
+        return false;
       }
-
-      return false;
+      
     }
 
     public static function syncBulkUser($user_type='s', $lmsClientId=NULL)
@@ -524,7 +530,7 @@ class User extends Authenticatable implements MustVerifyEmail
         return ['status'=> 'failure', 'message' => 'Central domain authendication error'];
       }
 
-      $users = User::where('client_id',$lmsClientId)->where('user_type', $user_type)->where('sync_to_parent', 'n')->get();
+      $users = User::where('client_id',$lmsClientId)->where('user_type', $user_type)->where('sync_to_parent', 'n')->limit(2)->get();
 
       $data = [];
 
@@ -560,12 +566,8 @@ class User extends Authenticatable implements MustVerifyEmail
       ]);
 
       $response = json_decode((string) $response->getBody(), true);
-      
-      if(isset($response['status']) && $response['status']=='processed') {
-        return $response['processed'];
-      }
-      
 
+      return $response;
     }
 
     public static function compareWebcamImageWithProfileImage($base64WebCamImage)
