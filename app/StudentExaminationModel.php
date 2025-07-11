@@ -106,13 +106,13 @@ class StudentExaminationModel extends Model
 																			// Exam ended but student hasn't ended exam session
 																			$subQuery->where('elps.end_time', '<', $current_datetime)
 																							->whereNull('asgn_exm.end_at');
-																	})
-																	->orWhere(function($subQuery) use ($current_datetime) {
-																			// Exam ended and student has ended exam session (completed exam)
-																			$subQuery->where('elps.end_time', '<', $current_datetime)
-																							->whereNotNull('asgn_exm.end_at')
-																							->whereNotNull('asgn_exm.start_time');
 																	});
+																	// ->orWhere(function($subQuery) use ($current_datetime) {
+																	// 		// Exam ended and student has ended exam session (completed exam)
+																	// 		$subQuery->where('elps.end_time', '<', $current_datetime)
+																	// 						->whereNotNull('asgn_exm.end_at')
+																	// 						->whereNotNull('asgn_exm.start_time');
+																	// });
 															})
 															->havingRaw("exam_scheduled_status != 'expired'");
 				} elseif ($search_param['tab_filter'] === 'expired') {
