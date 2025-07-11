@@ -221,7 +221,7 @@ class ClientAppController extends Controller
                     $app->actions = '
                         <div>
                             <a href="javascript:void(0)" class="dropdown-item test-api"
-                                data-id="'.$app->id.'" data-secret="'.$app->secret.'" data-name="'.$app->name.'">
+                                data-id="'.$app->id.'" data-secret="'.$app->secret.'" data-code="'.$app->client_code.'" data-name="'.$app->name.'">
                                 <i class="ti ti-api me-1"></i> Test API
                             </a>
                             <a href="javascript:void(0)" class="dropdown-item" 
@@ -653,14 +653,16 @@ class ClientAppController extends Controller
     public function checkApiConfiguration(Request $request)
     {
       if($request->ajax()) {
-        $api_key = $request->api_key ?? NULL; 
+        $api_key = $request->api_key ?? NULL;
+        $receiver_code = $request->receiver_code ?? NULL; 
         try {
           $client = new GuzzleHttp\Client();
           $response = $client->get(URL::to('/'). '/api/arivoo-app/checkAppConfiguration', [
             'headers' => [
               'Accept' => 'application/json',
               'Content-Type' => 'application/json',
-              'x-api-key' => $api_key
+              'x-api-key' => $api_key,
+              'receiver-code' => $receiver_code
             ],
           ]); 
           return response()->json($response->getBody()->getContents()); 
