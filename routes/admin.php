@@ -455,6 +455,10 @@ Route::prefix('question')->group(function (){
                 Route::any('check-unique-email/{id?}','UserController@check_unique_email')->name('user.check_unique_email');
 
                 Route::any('user-pending-request/{user_type}','UserController@pending_request')->name('user.user-pending-request');
+
+                Route::any('bulk_reset_password_student','UserController@bulk_reset_password_student')->name('user.bulk_reset_password_student');
+
+
                 Route::post('send-onboarding-mail','UserController@send_onboarding_mail')->name('user.send_onboarding_mail');
 
                 Route::any('student_program_details','UserController@student_program_details')->name('user.student_program_details');

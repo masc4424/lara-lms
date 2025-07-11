@@ -66,6 +66,12 @@ class AdminController extends Controller
         $user = Auth::user();
 
 
+        if(Auth::user()->is_default_password_update == 'n')
+        {
+            User::where('id',Auth::user()->id)->update(['is_default_password_update'=>'y']);
+        }
+
+
         if(Auth::user()->forcefully_logout == 'y')
         {
             return redirect()->route('logout');
