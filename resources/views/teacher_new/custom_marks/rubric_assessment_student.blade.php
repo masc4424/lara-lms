@@ -74,11 +74,11 @@
         
         <div class="table-responsive border">
             <table class="table text-center align-middle datatables-basic" id="customTable">
-                <thead class="">
+                <thead class="text-center">
                     <tr>
-                        <th>Student</th>
+                        <th class="text-center">Student</th>
                         @foreach($rubrics as $rubric)
-                        <th>
+                        <th class="text-center">
                             <a href="javascript:void(0)"
                             class="rubric-heading side_modal_open" 
                             data-action="{{route('teacher.rubric_details', ['cid' => $cid, 'mshid' => $mshid, 'msid' => $msid])}}"
@@ -90,7 +90,7 @@
                             </a>
                         </th>
                         @endforeach
-                        <th>Score</th>
+                        <th class="text-center">Score</th>
                     </tr>
                 </thead>
                 <tbody>
