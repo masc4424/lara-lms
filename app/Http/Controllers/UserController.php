@@ -431,7 +431,7 @@ class UserController extends Controller
           break;
       }
       $response = User::syncBulkUser($user_type);
-      if($response['status'] == 'failure') {
+      if($response['status'] != '200') {
         return redirect()->back()->withErrors($response['message']);
       } else {
         if(isset($response['processed'])) {
