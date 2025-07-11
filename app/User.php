@@ -453,7 +453,7 @@ class User extends Authenticatable implements MustVerifyEmail
           return false;
       }
 
-      $central_domain = 'http://arivoo-local.adamastech.in';//$lmsClient->parent_domain;
+      $central_domain = $lmsClient->parent_domain;
       
       $client = new GuzzleHttp\Client();
 
@@ -471,22 +471,24 @@ class User extends Authenticatable implements MustVerifyEmail
           'receiver-code' => CENTRAL_DOMAIN_CODE
         ],
         'json' => [
-          'fname' => $data['fname'],
-          'mname' => $data['mname'],
-          'lname' => $data['lname'],
-          'full_name' => $data['full_name'],
-          'dob' => $data['dob'],
-          'email' => $data['email'],
-          'mobile' => $data['mobile'],
-          'user_type' => $data['user_type'],
-          'academic_struct_id' => $data['academic_struct_id'] ?? null,
-          'gender_id' => $data['gender_id'],
-          'status' => 0,//$data['status'],
-          'verified' => 0, //$data['verified'],
-          'detail' => $data['detail'],
-          'availability' => $data['availability'] ?? null,
-          'identification_number' => $data['identification_number'] ?? null,
-          'employee_id' => $data['employee_id'] ?? null,
+          [
+            'fname' => $data['fname'],
+            'mname' => $data['mname'],
+            'lname' => $data['lname'],
+            'full_name' => $data['full_name'],
+            'dob' => $data['dob'],
+            'email' => $data['email'],
+            'mobile' => $data['mobile'],
+            'user_type' => $data['user_type'],
+            'academic_struct_id' => $data['academic_struct_id'] ?? null,
+            'gender_id' => $data['gender_id'],
+            'status' => 0,//$data['status'],
+            'verified' => 0, //$data['verified'],
+            'detail' => $data['detail'],
+            'availability' => $data['availability'] ?? null,
+            'identification_number' => $data['identification_number'] ?? null,
+            'employee_id' => $data['employee_id'] ?? null
+          ]
         ],
       ]);
 
