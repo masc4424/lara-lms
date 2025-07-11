@@ -124,7 +124,9 @@ class ExaminationEvaluationController extends Controller
       }
     
 
-      $results = $results->groupBy('adm_tran_exam_schedule_foil.exam_schedule_foil_id');
+      $results = $results
+        ->groupBy('adm_tran_exam_schedule_foil.exam_schedule_foil_id')
+        ->orderBy('adm_tran_exam_schedule_foil.exam_schedule_foil_id', 'desc');
 
       if($request->sort_by){
         if($request->sort_by == 'date_asc') {

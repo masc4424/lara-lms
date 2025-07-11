@@ -42,6 +42,7 @@ class HolidayController extends Controller
         }
         $pages = $pages->where('ca.client_id', Auth::User()->client_id)
                        ->select('ca.*','u.name as type');
+        $pages = $pages->orderBy('ca.holy_day_calendar_id', 'desc');
 
         if ($request->input('search.value')) {              
           $pages = $pages->get();

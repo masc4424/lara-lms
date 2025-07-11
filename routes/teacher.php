@@ -336,7 +336,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::any('/live-exam','LiveExamController@indexLiveExam')->name('teacher.examination.index.live.exam');
     Route::get('/confirm-paper-checked/{id}','ExaminationContoller@confirm_paper_checked')->name('teacher.examination.confirm_paper_checked');
 	Route::get('/confirm-paper-checked-live/{id}','LiveExamController@confirm_paper_checked')->name('teacher.examination.confirm_paper_checked.live');
-
+	Route::any('/exam_infornation_side','LiveExamController@exam_information')->name('teacher.examination.exam_information');
     Route::post('/result-process/{id}/{elp_schedule_id?}','ExaminationContoller@result_process')->name('teacher.examination.result_process');
 	Route::post('/result-process-live/{id}/{elp_schedule_id?}','LiveExamController@result_process')->name('teacher.examination.result_process.live');
 
@@ -773,7 +773,6 @@ Route::get('teacher/assessment/{id}','TeacherController@assessment')->name('teac
 Route::any('teacher/assessment/add_feedback/{assign_exam_teacher_student_id}/{id}','TeacherController@addFeedback')->name('teacher.add_feedback');
 Route::any('teacher/assessment-store/{id}','TeacherController@assessmentStore')->name('teacher.assessment-store');
 Route::get('teacher/reports-analytics', 'TeacherController@reports_analytics')->name('teacher.reportsandanalytics');
-
 
 
 
