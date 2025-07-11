@@ -63,6 +63,7 @@ class VenueGenerateAdmitController extends Controller
     )
     ->where('es.client_id', Auth::user()->client_id)
     ->groupBy('ess.examination_schedule_id')
+    ->orderByDesc('ess.examination_schedule_id')
     ->get();
 
 

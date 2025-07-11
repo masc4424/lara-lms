@@ -54,6 +54,8 @@ class SchoolController extends Controller
         {
           $school = $school->whereIn('adm_tran_academic_struct.academic_struct_id',$parentChildAccount);
         }
+        $school = $school->orderBy('adm_tran_academic_struct.academic_struct_id', 'desc');
+
         $school = $school->select(['adm_tran_academic_struct.academic_type_id','adm_tran_academic_struct.name as school_name', 'adm_tran_academic_struct.code','adm_tran_academic_struct.academic_struct_id as school_id', 'asc.name as city_name',
                     'asc1.name as state_name']);
         

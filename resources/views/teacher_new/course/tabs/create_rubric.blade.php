@@ -30,7 +30,22 @@
 </div>
 @php Session::forget('success'); @endphp
 @endif
-
+<div class="row">
+  <div class="col-12">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-start flex-md-row align-items-lg-center flex-column mb-3">
+      <a href="{{ route('course.marking_scheme', ['id' => $course_id]) }}"><i class="ti ti-arrow-left text-muted"></i></a>
+     @if($existing_rubrics->count() > 0)
+        <h5 class="ms-2 card-header">
+          Edit rubric
+        </h5>
+      @else
+        <h5 class="ms-2 card-header">
+          Create rubric
+        </h5>
+      @endif
+    </div>
+  </div>
+</div>
 <div class="bg-white rounded p-3 d-flex flex-wrap justify-content-between align-items-center mb-4">
   <div class="d-flex flex-wrap gap-4 align-items-center">
     <div>
@@ -65,7 +80,7 @@
     <div class="card flex-fill p-4 shadow-none">
       <div class="form-group mb-3">
         <label for="total_marks"><small>Total Marks</small></label>
-        <input type="number" class="form-control" id="total_marks" name="total_marks" value="{{ isset($existing_total_marks->points) ? formatNumber($existing_total_marks->points) : '' }}">
+        <input type="number" min=0 class="form-control" id="total_marks" name="total_marks" value="{{ isset($existing_total_marks->points) ? formatNumber($existing_total_marks->points) : '' }}">
         <small class="text-muted">Sum of Performance maximum marks can not be greater than total marks <span class="text-danger">*</span></small>
       </div>
       
@@ -91,7 +106,7 @@
               </div>
               <div class="col-md-6 mb-2">
                 <label><small>{{ __('adminstaticword.Maximum') }} {{ __('adminstaticword.Marks') }}</small></label>
-                <input type="number" class="form-control" name="criterion_point[]" value="{{ isset($rubric->points) ? formatNumber($rubric->points) : '' }}" />
+                <input type="number" min=0 class="form-control" name="criterion_point[]" value="{{ isset($rubric->points) ? formatNumber($rubric->points) : '' }}" />
               </div>
             </div>
             <div class="col-md-12 mb-2">
@@ -120,7 +135,7 @@
             </div>
             <div class="col-md-6 mb-2">
               <label><small>{{ __('adminstaticword.Maximum') }} {{ __('adminstaticword.Marks') }}</small></label>
-              <input type="number" class="form-control" name="criterion_point[]" value="" />
+              <input type="number" min=0 class="form-control" name="criterion_point[]" value="" />
             </div>
           </div>
           <div class="col-md-12 mb-2">
@@ -134,8 +149,10 @@
       <button type="button" class="btn btn-label-primary btn-sm w-px-100" id="add-performance-row"><i class="ti ti-plus"></i> Add</button>
 
       
-      <div class="d-flex gap-3 mt-3 justify-content-end">
-       
+      <div class="d-flex gap-3 mt-3 justify-content-between">
+          <a href="{{ route('course.marking_scheme', ['id' => $course_id]) }}" class="btn btn-label-primary text-left reset">
+            <i class="fa fa-long-arrow-left" aria-hidden="true"></i> {{ __('adminstaticword.Previous') }}
+          </a>
         <button type="submit" id="save-button" class="btn btn-md btn-primary d-none">
           {{ __('adminstaticword.Save') }} <i class="fa fa-save" aria-hidden="true"></i>
         </button>

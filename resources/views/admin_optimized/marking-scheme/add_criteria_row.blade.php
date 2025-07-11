@@ -15,7 +15,7 @@
     </div>
     <div class="col-md-6 mb-2">
       <label><small>{{ __('adminstaticword.Maximum') }} {{ __('adminstaticword.Marks') }}</small></label>
-      <input type="number" class="form-control" name="criterion_point[]" value="" />
+      <input type="number" min="0" class="form-control" name="criterion_point[]" value="" />
     </div>
   </div>
   <div class="col-md-12 mb-2">

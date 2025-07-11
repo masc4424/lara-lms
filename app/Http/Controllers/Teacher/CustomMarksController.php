@@ -576,7 +576,7 @@ class CustomMarksController extends Controller
                 }
 
                 if (!empty($missing_assessments)) {
-                    return redirect()->back()->with('error', 'You cannot submit without giving all the marks for the students.');
+                    return redirect()->back()->with('error', 'You cannot submit without giving all the marks for a student.');
                 }
 
                 DB::beginTransaction();
