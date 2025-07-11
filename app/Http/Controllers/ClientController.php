@@ -1015,7 +1015,7 @@ $this->data['client_dimensions'] = $client_dimensions;
               
               Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Client')]));
               Session::flash('success_details',trans('flash.UpdatedSuccessfullyPackage',['title'=>$this->data['client_per_info']->name]));
-              return redirect(Route('client.view',$client_id));
+              return redirect(Route('client.settings_variable',$client_id));
             }
             
           }
@@ -1192,7 +1192,7 @@ $this->data['client_dimensions'] = $client_dimensions;
           {
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Client')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfullyAccessPermission',['title'=>$this->data['client_per_info']->name]));
-            return redirect(Route('client.view',$client_id));
+            return redirect(Route('client.settings_variable',$client_id));
           }
         }
         else
@@ -1427,7 +1427,7 @@ $this->data['client_dimensions'] = $client_dimensions;
           {
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Settings')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>__('adminstaticword.Settings').' '.__('adminstaticword.Variable')]));
-            return redirect(Route('client.settings_variable',$client_id));            
+            return redirect(Route('client.view',$client_id));            
           }
         }
         else
