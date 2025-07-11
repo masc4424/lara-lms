@@ -79,7 +79,8 @@ class BaseController extends Controller
     {
       $client = Client::join('users as u',function($join){
         $join->on('u.client_id','oauth_clients.lms_client_id')
-        ->where('u.user_type','op');
+        ->where('u.user_type','op')
+        ->orWhere('u.user_type','c');
       })
       ->where('oauth_clients.secret', $apiKey)->first(['u.id']);
       return $client->id;
