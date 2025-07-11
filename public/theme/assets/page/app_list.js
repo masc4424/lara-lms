@@ -101,6 +101,7 @@ $(function () {
   // Handle Test API click
   $(document).on('click', '.test-api', function () {
     var api_key = $(this).data('secret'),
+        receiver_code = $(this).data('code'),
         name = $(this).data('name');
     $.ajax({
       headers: {
@@ -109,7 +110,7 @@ $(function () {
       url: test_api_route,
       type: 'post',
       dataType: "json",
-      data: { api_key: api_key },
+      data: { api_key: api_key, receiver_code:receiver_code },
       success: function (response) {
         // Parse the JSON string to object
         let parsed = JSON.parse(response);
