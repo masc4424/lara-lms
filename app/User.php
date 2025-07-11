@@ -468,7 +468,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'Accept' => 'application/json',
             'Content-Type' => 'application/json',
             'x-api-key' => $auth_client->reciver_secret,
-            'receiver-code' => '2234'
+            'receiver-code' => CENTRAL_DOMAIN_CODE
           ],
           'json' => [
             [
@@ -491,7 +491,6 @@ class User extends Authenticatable implements MustVerifyEmail
             ]
           ],
         ]);
-        dd(1);
 
         $response = json_decode((string) $response->getBody(), true);
         
