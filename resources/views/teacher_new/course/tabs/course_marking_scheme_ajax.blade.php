@@ -62,7 +62,8 @@
           <span class="badge badge-center rounded-pill bg-label-primary bg-glow"><i class="ti ti-eye"></i></span>
         </a>
       @endif
-      @if(permissionCheck(['marking_scheme_add_rubrics','All Permission']))             
+      {{-- @if(permissionCheck(['marking_scheme_add_rubrics','All Permission']))  --}}  
+      @if(permissionCheck(['under_development','All Permission']))         
       
         <a href="{{ route('teacher.course.create_rubrics', ['gc_marking_scheme_course_id' => $gc_marking_scheme_course_id, 'tran_gc_marking_scheme_id' => $custom['tran_gc_marking_scheme_id']]) }}" 
             data-title="{{ $custom['is_custom_marks_exist'] ? 'Edit Rubric' : 'Add Rubric' }}">
