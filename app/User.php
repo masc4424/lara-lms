@@ -494,7 +494,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
         $response = json_decode((string) $response->getBody(), true);
         
-        if(isset($response['status']) && $response['status']=='processed') {
+        if(isset($response['status']) && $response['status']=='200') {
           if(count($response['processed'])>0) return true;
         }
 
@@ -528,8 +528,9 @@ class User extends Authenticatable implements MustVerifyEmail
       if (!$auth_client || empty($auth_client->reciver_secret)) {
         return ['status'=> 'failure', 'message' => 'Central domain authendication error'];
       }
-
-      $users = User::where('client_id',$lmsClientId)->where('user_type', $user_type)->where('sync_to_parent', 'n')->limit(2)->get();
+      $max_sync_users_onetime = checkMailConfiguration('max_sync_users_onetime');
+      
+      $users = User::where('client_id',$lmsClientId)->where('user_type', $user_type)->where('sync_to_parent', 'n')->limit($max_sync_users_onetime)->get();
 
       $data = [];
 
