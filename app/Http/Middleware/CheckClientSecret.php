@@ -24,7 +24,7 @@ class CheckClientSecret
       $client = Client::where('secret', $apiKey)->first();
 
       if (!$client || ($client->lms_client_code != $receiverCode && $receiverCode != CENTRAL_DOMAIN_CODE)) {
-        return response()->json(['status' => 401, 'message' => 'Authorization Failed'], 401);
+        return response()->json(['status' => 401, 'message' => 'Authorization Failed'], 200);
       }
 
       return $next($request);

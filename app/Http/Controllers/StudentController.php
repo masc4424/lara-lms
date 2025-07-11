@@ -95,8 +95,7 @@ class StudentController extends Controller
                       ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','ps.academic_struct_id')
                       ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
                       ->where('users.is_deleted','n')
-                      ->where('users.client_id',Auth::User()->client_id)
-                      ->orderBy('users.id', 'desc');
+                      ->where('users.client_id',Auth::User()->client_id);
                       if($request->term_id)
                       {
                         $users = $users->where('ps.term_id',$request->term_id);
@@ -1450,8 +1449,16 @@ class StudentController extends Controller
 
     public function procedurePasswordChange(Request $request,$lock_id=null)
     {
-
-      $list_data = DB::table('users')->where('bulk_data_transfer_lock',$lock_id)->get();
+      //dd('133');
+      $list_data = DB::table('users');
+      if($lock_id)
+      {
+        $list_data = $list_data->where('bulk_data_transfer_lock',$lock_id);
+      }
+      $list_data = $list_data->where('is_default_password_update','n');
+      $list_data = $list_data->where('user_type','s');
+      $list_data = $list_data->limit(1000);
+      $list_data = $list_data->get();
 
       DB::beginTransaction();
       try {
@@ -1471,7 +1478,7 @@ class StudentController extends Controller
           DB::commit();
 
 
-          User::where('id',$value->id)->update(['password'=>$password]);
+          User::where('id',$value->id)->update(['password'=>$password,'is_default_password_update'=>'y']);
           //dd($value->email);
         }
 
