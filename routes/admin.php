@@ -2445,3 +2445,11 @@ Route::prefix('live-exam')->group(function (){
 /*==== End Answer Sheet Upload ===*/
 
 Route::any('/exam_infornation_side','AdminLiveExamController@exam_information')->name('examination.exam_information');
+
+Route::prefix('sell-program')->group(function () {
+    Route::post('/add', 'SellProgramController@addProgramToTerm')->name('sell_program.add');
+    Route::get('/{term_id}', 'SellProgramController@index')->name('sell_program.index');
+    Route::post('/save-details/{term_sell_program_id}', 'SellProgramController@saveProgramDetails')->name('sell_program.save_details');
+    Route::get('/program-details/{term_sell_program_id}', 'SellProgramController@programDetails')->name('universityprogram.details');
+});
+
