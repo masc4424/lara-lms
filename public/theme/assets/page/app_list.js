@@ -194,16 +194,16 @@ $(function () {
 });
 
   // Handle Edit App click
-  $(document).on('click', '.dropdown-item:has(.ti-edit)', function () {
-    const appId = $(this).data('id');
-    const appType = $(this).data('app_type');
-    const type = $(this).data('type');
+  $(document).on('click', '.edit-app-btn', function () {
+      const appId = $(this).data('id');
+      const appType = $(this).data('app_type');
+      const type = $(this).data('type');
 
-    openEditModal({
-        id: appId,
-        app_type: appType,
-        type: type
-    });
+      openEditModal({
+          id: appId,
+          app_type: appType,
+          type: type
+      });
   });
 
   // Set up form validation rules
