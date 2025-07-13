@@ -224,7 +224,7 @@ class ClientAppController extends Controller
                                 data-id="'.$app->id.'" data-secret="'.$app->secret.'" data-code="'.$app->client_code.'" data-name="'.$app->name.'">
                                 <i class="ti ti-api me-1"></i> Test API
                             </a>
-                            <a href="javascript:void(0)" class="dropdown-item" 
+                            <a href="javascript:void(0)" class="dropdown-item edit-app-btn" 
                             data-id="'.$app->id.'" data-title="'.$app->name.'" data-app_type="'.$app->app_type.'" data-type="'.$app->type.'">
                                 <i class="ti ti-edit me-1"></i> Edit
                             </a>
