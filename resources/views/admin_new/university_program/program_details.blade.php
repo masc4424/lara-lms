@@ -61,6 +61,7 @@
                   <!-- Product Details Card -->
                   <div class="card h-100">
                       <div class="card-header">
+                          <h6>{{ $universityProgramData->name ?? 'No program name available' }}</h6>
                           <h5 class="card-title mb-0">Product Details</h5>
                       </div>
                       <div class="card-body">
@@ -75,8 +76,6 @@
                                       <option value="">Select Language</option>
                                       <option value="english" {{ (old('languages', $existingDetails->languages ?? '') == 'english') ? 'selected' : '' }}>English</option>
                                       <option value="hindi" {{ (old('languages', $existingDetails->languages ?? '') == 'hindi') ? 'selected' : '' }}>Hindi</option>
-                                      <option value="spanish" {{ (old('languages', $existingDetails->languages ?? '') == 'spanish') ? 'selected' : '' }}>Spanish</option>
-                                      <option value="french" {{ (old('languages', $existingDetails->languages ?? '') == 'french') ? 'selected' : '' }}>French</option>
                                   </select>
                               </div>
                           </div>
@@ -165,7 +164,7 @@
                               </div>
                               <div class="col-md-6 mb-3">
                                   <label for="noOfContent" class="form-label">No. of Content</label>
-                                  <input type="number" name="content" class="form-control" id="noOfContent" min="0" placeholder="0" value="{{ old('content', $existingDetails->content ?? '') }}">
+                                  <input type="number" name="content" class="form-control" id="noOfContent" min="0" placeholder="0" value="{{ old('content', $existingDetails->number_content ?? '') }}">
                               </div>
                               <div class="col-md-6 mb-3">
                                   <label for="noOfMainExam" class="form-label">No. of Main Exam</label>
@@ -179,10 +178,10 @@
                                   <label for="noOfAssessment" class="form-label">No. of Assessment</label>
                                   <input type="number" name="number_assement" class="form-control" id="noOfAssessment" min="0" placeholder="0" value="{{ old('number_assement', $existingDetails->number_assement ?? '') }}">
                               </div>
-                              <div class="col-md-6 mb-3">
+                              {{-- <div class="col-md-6 mb-3">
                                   <label for="duration" class="form-label">Duration</label>
                                   <input type="text" name="duration" class="form-control" id="duration" placeholder="e.g., 6 months" value="{{ old('duration', $existingDetails->duration ?? '') }}">
-                              </div>
+                              </div> --}}
                               <div class="col-md-6 mb-3">
                                   <label for="noOfLiveClasses" class="form-label">No. of Live Classes</label>
                                   <input type="number" name="number_livd_class" class="form-control" id="noOfLiveClasses" min="0" placeholder="0" value="{{ old('number_livd_class', $existingDetails->number_livd_class ?? '') }}">
@@ -293,5 +292,9 @@
   <script src='{{asset(theme."assets/vendor/libs/ckeditor/ckeditor.js")}}'></script>
 @endsection
 @section('scripts')
+<script>
+  var term_id = {{ $record->term_id }};
+  console.log(term_id);
+</script>
 <script src='{{asset(theme."assets/page/university_program_details.js?v=".time())}}'></script>
 @endsection
