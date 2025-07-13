@@ -77,6 +77,7 @@
 <script>
   var add_term_program = @json(route('sell_program.add'));
   var program_details = "{{ route('universityprogram.details', ['term_sell_program_id' => 'term_sell_program_id']) }}";
+  var sell_unassigned = "{{ route('sell_program.unassign') }}";
   // console.log(program_details);
 </script>
 <script src='{{asset(theme."assets/page/sell_program.js?v=".RELEASE_VERSION)}}'></script>

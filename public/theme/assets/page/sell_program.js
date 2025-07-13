@@ -197,4 +197,72 @@ $(function () {
       });
   });
 
+  // Handle unassign program
+  $(document).on('click', '.unassign-program', function(e) {
+      e.preventDefault();
+      
+      var termSellProgramId = $(this).data('term-sell-program-id');
+      var programName = $(this).data('program-name');
+      var button = $(this);
+      
+      // Show confirmation dialog with SweetAlert2
+      Swal.fire({
+          title: 'Are you sure?',
+          text: 'Do you want to unassign "' + programName + '"? This will delete all program details as well.',
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonColor: '#d33',
+          cancelButtonColor: '#3085d6',
+          confirmButtonText: 'Yes, unassign it!'
+      }).then((result) => {
+          if (result.isConfirmed) {
+              
+              // Show loading state
+              button.html('<i class="ti ti-loader me-2"></i>Unassigning...');
+              button.prop('disabled', true);
+              
+              $.ajax({
+                  url: sell_unassigned,
+                  type: 'POST',
+                  data: {
+                      _token: $('meta[name="csrf-token"]').attr('content'),
+                      term_sell_program_id: termSellProgramId
+                  },
+                  success: function(response) {
+                      if (response.success) {
+                          // Show success message
+                          Swal.fire('Success!', response.message, 'success');
+                          
+                          // Refresh the DataTable using the global instance
+                          if (window.programsTable) {
+                              window.programsTable.ajax.reload();
+                          }
+                      } else {
+                          // Show error message
+                          Swal.fire('Error!', response.message, 'error');
+                          
+                          // Reset button state
+                          button.html('<i class="ti ti-minus me-2"></i>Unassign');
+                          button.prop('disabled', false);
+                      }
+                  },
+                  error: function(xhr, status, error) {
+                      // Parse error message
+                      var errorMessage = 'Error occurred while unassigning program.';
+                      if (xhr.responseJSON && xhr.responseJSON.message) {
+                          errorMessage = xhr.responseJSON.message;
+                      }
+                      
+                      // Show error message
+                      Swal.fire('Error!', errorMessage, 'error');
+                      
+                      // Reset button state
+                      button.html('<i class="ti ti-minus me-2"></i>Unassign');
+                      button.prop('disabled', false);
+                  }
+              });
+          }
+      });
+  });
+
 });
