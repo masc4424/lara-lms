@@ -92,10 +92,11 @@ class TermsController extends Controller
                           // }
                           if(permissionCheck(['student_enroll','All Permission'])) {
                             $btn.= '<div class="dropdown-divider"></div>';
-                            $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['term',$row->term_id]).'" class="dropdown-item change-status">Auto Assign Student to Course </a>';
+                            $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['term',$row->term_id]).'" class="dropdown-item change-status">Auto Assign Student to Course </a>
+                                    <div class="dropdown-divider"></div>';
                           }
                           
-
+                          $btn.= '<a href="'.route('sell_program.index', $row->term_id).'" class="dropdown-item">Choose Sell Program</a>';
 
 													if(permissionCheck(['terms_delete','All Permission'])){
 														$btn .= '<div class="dropdown-divider"></div>

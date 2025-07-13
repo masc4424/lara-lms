@@ -538,7 +538,11 @@ class MasterSetupController extends Controller
       if($request->header_code == 'master_setup_external_link') {
         $rule['display_text'] = 'required';
         $rule['custom_link'] = 'required|url';
-      } else {
+      } elseif ($request->header_code == 'master_setup_semester_nature') {
+        $rule['name'] = 'required';
+        $rule['duration_unit_in_months'] = 'required';
+      }
+       else {
           $rule['name'] = 'required';
       }
 			$validator = Validator::make($request->all(),$rule);
@@ -572,6 +576,9 @@ class MasterSetupController extends Controller
           if($request->header_code == 'master_setup_semester_type')
           {
             $input['semester_nature_id'] = $request->semester_nature_id;
+          }
+          if($request->header_code == 'master_setup_semester_nature') {
+              $input['duration_unit_in_months'] = $request->duration_unit_in_months;
           }
           if($request->header_code == 'master_setup_course_type')
           {
@@ -633,7 +640,11 @@ class MasterSetupController extends Controller
       if($header_code == 'master_setup_external_link') {
         $rule['display_text'] = 'required';
         $rule['custom_link'] = 'required|url';
-      } else {
+      } elseif ($request->header_code == 'master_setup_semester_nature') {
+        $rule['name'] = 'required';
+        $rule['duration_unit_in_months'] = 'required';
+      }
+      else {
           $rule['name'] = 'required';
       }
 			$validator = Validator::make($request->all(),$rule);
@@ -663,7 +674,11 @@ class MasterSetupController extends Controller
           if($request->header_code == 'master_setup_semester_type')
           {
             $input['semester_nature_id'] = $request->semester_nature_id;
-          }      
+          }    
+          if($request->header_code == 'master_setup_semester_nature') {
+              $input['duration_unit_in_months'] = $request->duration_unit_in_months;
+          }
+  
           if($header_code == 'master_setup_external_link') {
             $input['display_text'] = $request->display_text;
             $input['custom_link'] = $request->custom_link;
