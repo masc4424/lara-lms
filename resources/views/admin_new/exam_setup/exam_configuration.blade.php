@@ -239,7 +239,7 @@ $exam_method = $exam_method;
 				</div>
 				<div class="col-md-3 col-xs-12 p-3">
 					<label class="form-label" for="total_number_question">{{__('adminstaticword.MaxAttemptQuestion')}} <span class="text-danger">*</span></label>
-					<input value="{{$max_attempt_question}}" name="max_attempt_question[{{$i}}]" type="number" class="form-control effect_on" id="max_attempt_question{{$i}}" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" min="1" required />
+					<input value="{{$max_attempt_question}}" name="max_attempt_question[{{$i}}]" type="number" class="form-control effect_on max-attempt-question" id="max_attempt_question{{$i}}" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" min="1" required />
 				</div>
 			</div>
 			<div class="row mt-4">

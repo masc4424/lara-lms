@@ -163,7 +163,8 @@ class MstCourse extends Model
 
         $courses = $courses->select(['adm_mst_courses.mst_courses_id', 'adm_mst_courses.course_code', 'adm_mst_courses.title', 'adm_mst_courses.is_active','adm_mst_courses.academic_struct_id','atas.name as account_name']);
 
-        return MstCourse::all();
+        // return MstCourse::all();
+        return $courses->get();
     }
 
     public static function getCourseIdByErpId($erp_id,$client_id)

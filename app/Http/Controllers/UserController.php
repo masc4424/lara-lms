@@ -94,7 +94,8 @@ class UserController extends Controller
                 ->where(function($con){
                   $con->where('users.suppot_user_type','<>','c')
                   ->orWhereNull('users.suppot_user_type');
-                });
+                })
+                ->orderBy('users.id', 'desc');
                     
         
         if(!empty($parentChildAccount)){
@@ -309,6 +310,7 @@ class UserController extends Controller
               ->selectRaw("CONCAT(users.fname, ' ', users.lname) as full_name")
               ->where('users.has_onboarding_mail_sent', 'n')
               ->where('users.verified', '0')
+              ->where('users.is_deleted','n')
               ->where('users.client_id', Auth::User()->client_id);
           switch ($user_type) {
               case 'staff':
@@ -340,6 +342,7 @@ class UserController extends Controller
                   $query->where('users.user_type', $requestedUserType);
                   break;
           }
+          $query->groupBy('users.id');
           // Log the SQL query and bindings
           Log::info("SQL Query: " . $query->toSql());
           Log::info("Bindings: " . implode(", ", $query->getBindings()));
@@ -354,6 +357,97 @@ class UserController extends Controller
       $this->data['user_type'] =  $user_type;
       $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
     return view(theme_admin . '.user.user_pending_request', $this->data);
+  }
+
+  public function pending_sync_to_central_domain(Request $request, $user_type)
+  {
+    if(checkMailConfiguration('sync_central_domain_enable') == 'n') {
+      return redirect()->back()->withErrors(trans('flash.NoPermission'));
+    }
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+    if ($request->ajax()) {
+          $query = User::leftJoin('adm_tran_program_student AS ps','ps.user_id', 'users.id')
+          ->select('users.id', 'users.fname', 'users.lname', 'users.email', 'users.dob', 'users.mobile', 'users.user_type', 'users.suppot_user_type', 'users.verified', 'users.status', 'users.has_onboarding_mail_sent')
+              ->selectRaw("CONCAT(users.fname, ' ', users.lname) as full_name")
+              ->where('users.sync_to_parent', 'n')
+              ->where('users.is_deleted','n')
+              ->where('users.client_id', Auth::User()->client_id);
+          switch ($user_type) {
+              case 'staff':
+                  // Apply the custom query for staff
+                  $query->where('users.user_type', 'op')
+                        ->where(function ($subQuery) {
+                            $subQuery->where('users.suppot_user_type', '<>', 'c')
+                                      ->orWhereNull('users.suppot_user_type');
+                        });
+                  break;
+              case 'teacher':
+                  $query->where('users.user_type', 't');
+                  break;
+              case 'student':
+                  $query->where('users.user_type', 's')
+                  // Apply condition if 'Term' filter is provided
+                    ->when($request->term_id, function($q) use ($request) {
+                    $q->where('ps.term_id', $request->term_id);
+                    })
+                    ->when($request->program_id, function($q) use ($request) {
+                      $q->where('ps.program_id', $request->program_id);
+                    })
+                    // Apply condition if 'Program' filter is provided
+                    ->when($request->university_program_id, function($q) use ($request) {
+                      $q->where('ps.university_program_id', $request->university_program_id);
+                    });
+                  break;
+              default:
+                  $query->where('users.user_type', $requestedUserType);
+                  break;
+          }
+          $query->groupBy('users.id');
+
+          // Log the SQL query and bindings
+          Log::info("SQL Query: " . $query->toSql());
+          Log::info("Bindings: " . implode(", ", $query->getBindings()));
+          $users = $query->get();
+          return datatables()->of($users)->make(true);
+    }
+    $this->data['title'] = Ucfirst($user_type).' Pending for Sync';
+    $this->data['user_type'] =  $user_type;
+    return view(theme_admin . '.user.user_pending_sync_to_central', $this->data);
+  }
+
+  public function send_user_to_central_domain(Request $request)
+  {
+    if($request->isMethod('post')) {
+      switch ($request->user_type) {
+        case 'staff': 
+          $user_type = 'op';
+          break;
+        case 'teacher':
+          $user_type = 't';
+          break;
+        case 'student':
+          $user_type = 's';
+          break;
+        default:
+          $user_type = 's';
+          break;
+      }
+      $response = User::syncBulkUser($user_type);
+      if($response['status'] != '200') {
+        return redirect()->back()->withErrors($response['message']);
+      } else {
+        if(isset($response['processed'])) {
+          foreach($response['processed'] as $processed_data)
+          {
+            User::where('email',$processed_data['email'])->update(['sync_to_parent' => 'y']);
+          }
+        }
+        Session::flash('success','Synced successfully');
+        Session::flash('success_details', count($response['processed']) .' '.$request->user_type.'s Synced successfully');
+        return redirect()->back();
+      }
+    }
   }
     
 
@@ -2125,6 +2219,210 @@ class UserController extends Controller
     ob_end_clean();
     ob_start();
     return Excel::download(new StaffReportExport($request), $file_name, \Maatwebsite\Excel\Excel::XLS);
+  }
+
+  public function bulk_reset_password_student(Request $request)
+  {
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+    if ($request->ajax()) {
+      try
+      {
+        sleep(1);
+        $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
+                     ->join('roles as r','r.id','mhr.role_id')
+                     ->join('adm_tran_program_student as ps',function($join) {
+                        $join->on('ps.user_id','users.id')
+                             ->where('ps.is_active','y');
+                      })
+                      ->join('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
+                      ->leftJoin('adm_mst_program as p','ps.program_id','p.program_id')
+                      ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','ps.academic_struct_id')
+                      ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
+                      ->where('users.is_deleted','n')
+                      ->where('users.is_default_password_update','n')
+                      ->where('users.client_id',Auth::User()->client_id);
+                      if($request->term_id)
+                      {
+                        $users = $users->where('ps.term_id',$request->term_id);
+                      }
+
+                      if($request->program_id)
+                      {
+                        $users = $users->where('ps.program_id',$request->program_id);
+                      }
+                      
+                      if($request->university_program_id)
+                      {
+                        $users = $users->where('up.university_program_id',$request->university_program_id);
+                      }
+                      
+
+
+                      if(!empty($parentChildAccount))
+                      {
+                        $users = $users->whereIn('up.academic_struct_id',$parentChildAccount);
+                      }
+                      if($request->mobile_no)
+                      {
+                        $users =$users->where('users.mobile','like','%'.$request->mobile_no.'%');
+                      }
+                      if($request->email)
+                      {
+                        $users =$users->where('users.email','like','%'.$request->email.'%');
+                      }
+                      if($request->full_name)
+                      {
+                        //$users =$users->where('users.full_name','like','%'.$request->full_name.'%');
+                        $searchTerm = preg_replace('/\s+/', ' ', trim($request->full_name));
+                        $users =$users->whereRaw('REPLACE(REPLACE(full_name, "  ", " "), "  ", " ") LIKE ?', ['%' . $searchTerm . '%']);
+                      }
+                      if($request->identification_number)
+                      {
+                        $users =$users->where('users.identification_number','like','%'.$request->identification_number.'%');
+                      }
+                      if($request->role)
+                      {
+                        $users =$users->where('r.id',$request->role);
+                      } 
+                      if($request->status!='')
+                      {
+                        $users =$users->where('users.status',$request->status);
+                      }
+                      if($request->verified!='')
+                      {
+                        $users =$users->where('users.verified',$request->verified);
+                      }
+        $users = $users->select('users.*')
+                       ->selectRaw("GROUP_CONCAT(DISTINCT up.name SEPARATOR ',') as account_name")
+                       ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name")
+                      // ->limit(10)                       
+                       ->groupBy('users.id');
+       
+        return DataTables::of($users)
+          ->addIndexColumn()
+          ->addColumn('full_name', function($row){
+            return '<div class="d-flex justify-content-start align-items-center user-name">
+                      <div class="d-flex flex-column">
+                        <a href="'.route('student.course_details',$row->id).'"><span class="emp_name text-truncate">'.$row->full_name.'</span></a>
+                        <small class="emp_post text-truncate text-muted">ID: '.(($row->identification_number) ? $row->identification_number : 'N/A').'</small>
+                      </div>
+                    </div>';
+          })
+          ->addColumn('email', function($row){
+            return '<a href="'.route('student.profile',$row->id).'">'.$row->email.'</a>';
+          })
+          ->addColumn('dob', function($row){
+            return Carbon::createFromFormat('Y-m-d',$row->dob)->format('d-m-Y');
+          })
+          ->addColumn('action', function($row){
+            $btn = '';
+            if(permissionCheck(['student_update','student_delete','send_onboarding_mail','All Permission'])) {
+              $btn = '<div class="d-inline-block">
+                        <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                        <div class="dropdown-menu dropdown-menu-end m-0">';
+
+                        if(permissionCheck(['student_update','All Permission'])) {
+                          $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->status=='1' ? "0" : "1").'">'.($row->status=='1' ? "Inactivate" : "Activate").'</a>';
+                        }
+                        if(permissionCheck(['student_update','All Permission']) && permissionCheck(['student_delete','All Permission'])) {
+                          $btn.= '<div class="dropdown-divider"></div>';
+                        }
+                        if(permissionCheck(['send_onboarding_mail','All Permission'])) {
+                          $btn.= '<form class="form-send-onboarding-mail" id="form_send_onboarding_mail_'.$row->id.'" data-title="'.$row->name.'" action="'.route("user.send_onboarding_mail").'" method="post">
+                                '.csrf_field().'
+                                <input type="hidden" name="email[]" value="'.$row->email.'"/>
+                                <input type="hidden" name="user_type" value="student"/>
+                                <input type="hidden" name="action" value="single"/>
+                                <button type="submit" class="dropdown-item">Send Activation Email</button>
+                              </form>
+                              <div class="dropdown-divider"></div>';
+                        }
+                        if(permissionCheck(['student_enroll','All Permission'])) {
+                          $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['student',$row->id]).'" class="dropdown-item change-status">Auto Assign Student to Course </a>';
+                          $btn.= '<div class="dropdown-divider"></div>';
+                        }
+                        if(permissionCheck(['student_delete','All Permission'])) {
+                        $btn.= '<form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->name.'" action="'.route("student.delete",$row->id).'" method="post">
+                            '.csrf_field().'
+                            <button type="submit" class="dropdown-item text-danger">Delete</button>
+                          </form>';
+                        }
+              $btn.=    '</div>
+                      </div>';
+              }
+              if(permissionCheck(['student_update','All Permission'])) {
+                $btn.= '<a href="'.route('student.edit',$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              }
+              return $btn;
+            })
+              ->rawColumns(['full_name','email','action'])
+              ->make(true);
+
+
+
+      }
+      catch(Exception $e)
+      {
+        return null;
+      }        
+    } else {
+
+      if(!permissionCheck(['student_list','All Permission'])) {
+        return redirect()->back()->withErrors(trans('flash.NoPermission'));
+      }
+      
+      $this->data['title'] = __('adminstaticword.Student') . ' Bulk Reset ' . __('adminstaticword.Password');
+      $this->data['user_type'] = 'student';
+      $this->data['route_list'] = route('user.bulk_reset_password_student');
+
+      if(permissionCheck(['student_create','All Permission'])){
+        $this->data['route_create'] = route('student.create');
+      } else {
+        $this->data['route_create'] = null;
+      }
+
+      if(permissionCheck(['student_delete','All Permission'])){
+        $this->data['route_delete'] = route('user.delete_all');
+      } else {
+        $this->data['route_delete'] = null;
+      }
+      
+      if(permissionCheck(['bulkimport','All Permission'])){
+        $this->data['bulk_import'] = true;
+      } else {
+        $this->data['bulk_import'] = false;
+      }
+
+      if(permissionCheck(['student_export','All Permission'])){
+      $this->data['route_export'] = route('student.export_criteria');
+      } else{
+        $this->data['route_export'] = null;
+      }
+
+      if(permissionCheck(['student_update','student_delete','send_onboarding_mail','All Permission'])){
+        $this->data['action_column'] = true;
+      } else{
+        $this->data['action_column'] = false;
+      }
+
+      $this->data['route_change_status'] = route('student.change_status');      
+      $this->data['is_student'] = true;
+      $this->data['is_teacher'] = false;
+      $this->data['is_staff'] = false;
+      $this->data['required_role'] = false;
+
+      $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
+      //$this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
+      $this->data['terms'] = Terms::getClientTerms();
+      $program_id = ProgramModel::getClientProgram();
+      $this->data['program_id'] = $program_id;
+      $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
+
+
+
+      return view(theme_admin.'.user.bulk_reset_password_student',$this->data);
+    }
   }
 
 }

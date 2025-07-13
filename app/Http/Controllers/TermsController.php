@@ -35,7 +35,7 @@ class TermsController extends Controller
 		if($request->ajax()) {
 			try {
 					sleep(1);
-					$terms = Terms::leftJoin('adm_mst_semester_type as st','st.semester_type_id','adm_trn_term.semester_type_id')->where('adm_trn_term.client_id', '=' , Auth::User()->client_id);
+					$terms = Terms::leftJoin('adm_mst_semester_type as st','st.semester_type_id','adm_trn_term.semester_type_id')->where('adm_trn_term.client_id', '=' , Auth::User()->client_id)->orderBy('adm_trn_term.term_id', 'desc');
 			
 					/*
 						if(!empty($parentChildAccount))
@@ -92,10 +92,11 @@ class TermsController extends Controller
                           // }
                           if(permissionCheck(['student_enroll','All Permission'])) {
                             $btn.= '<div class="dropdown-divider"></div>';
-                            $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['term',$row->term_id]).'" class="dropdown-item change-status">Auto Assign Student to Course </a>';
+                            $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['term',$row->term_id]).'" class="dropdown-item change-status">Auto Assign Student to Course </a>
+                                    <div class="dropdown-divider"></div>';
                           }
                           
-
+                          $btn.= '<a href="'.route('sell_program.index', $row->term_id).'" class="dropdown-item">Choose Sell Program</a>';
 
 													if(permissionCheck(['terms_delete','All Permission'])){
 														$btn .= '<div class="dropdown-divider"></div>

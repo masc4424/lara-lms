@@ -77,7 +77,8 @@ class ScheduleExamAttendanceController extends Controller
 
     WHERE
         `es`.`client_id` = '.Auth::user()->client_id.'
-        GROUP by adm_tran_exam_schedule_foil.exam_schedule_foil_id;';
+        GROUP by adm_tran_exam_schedule_foil.exam_schedule_foil_id
+        ORDER BY adm_tran_exam_schedule_foil.exam_schedule_foil_id DESC';
 
     $result =  DB::select($sql);
       
@@ -165,7 +166,7 @@ class ScheduleExamAttendanceController extends Controller
    
       
     $exam_paper = ExamScheduleFoilModel::getExamPaperByFoil($foil_id);
-    $select = '<select class="form-select exam_paper" data-allow-clear="true" data-placeholder="Select Select Exam Paper">
+    $select = '<select class="form-select exam_paper select2" data-allow-clear="true" data-placeholder="Select Select Exam Paper">
     <option value="">Select Paper</option>';
     foreach($exam_paper as $paper){
       $select .= '<option value='.$paper->examination_id.'  >'.$paper->exam_name. ' ' .$paper->set.'</option>';

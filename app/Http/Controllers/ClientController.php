@@ -1015,7 +1015,7 @@ $this->data['client_dimensions'] = $client_dimensions;
               
               Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Client')]));
               Session::flash('success_details',trans('flash.UpdatedSuccessfullyPackage',['title'=>$this->data['client_per_info']->name]));
-              return redirect(Route('client.view',$client_id));
+              return redirect(Route('client.settings_variable',$client_id));
             }
             
           }
@@ -1192,7 +1192,7 @@ $this->data['client_dimensions'] = $client_dimensions;
           {
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Client')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfullyAccessPermission',['title'=>$this->data['client_per_info']->name]));
-            return redirect(Route('client.view',$client_id));
+            return redirect(Route('client.settings_variable',$client_id));
           }
         }
         else
@@ -1378,11 +1378,19 @@ $this->data['client_dimensions'] = $client_dimensions;
           'notification_mail' => isset($request->notification_mail) ? 'y' : 'n',
           'user_img_sync_with_ai' => isset($request->user_img_sync_with_ai) ? 'y' : 'n',
           'user_attendance_with_ai' => isset($request->user_attendance_with_ai) ? 'y' : 'n',
+          'ai_image_proctoring' => isset($request->ai_image_proctoring) ? 'y' : 'n',
           'ckeditor_image_upload_as_base64' => isset($request->ckeditor_image_upload_as_base64) ? 'y' : 'n',
           'enable_s3_configuration' => isset($request->enable_s3_configuration) ? 'y' : 'n',
           'activity_log_enable' => isset($request->activity_log_enable) ? 'y' : 'n',
           'activity_log_enable_with_third_party_api_enable' => isset($request->activity_log_enable_with_third_party_api_enable) ? 'y' : 'n',
           'lesson_plan_assesment_quiz_assign_student_manually' => isset($request->lesson_plan_assesment_quiz_assign_student_manually) ? 'y' : 'n',
+          'is_slot_specific_schedule' => isset($request->is_slot_specific_schedule) ? 'y' : 'n',
+          'enable_gps_for_attendance' => isset($request->enable_gps_for_attendance) ? 'y' : 'n',
+          'exam_screen_name' => $request->exam_screen_name,
+          'section_create_method' => $request->section_create_method,
+          'student_assign_course_section' => $request->student_assign_course_section,
+          'is_program_tagging' => isset($request->is_program_tagging) ? 'y' : 'n',
+          'has_course_mentor' => isset($request->has_course_mentor) ? 'y' : 'n',
           'sync_central_domain_enable' => isset($request->sync_central_domain_enable) ? 'y' : 'n',
           'is_active'=>'y'
         ];
@@ -1419,7 +1427,7 @@ $this->data['client_dimensions'] = $client_dimensions;
           {
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Settings')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>__('adminstaticword.Settings').' '.__('adminstaticword.Variable')]));
-            return redirect(Route('client.settings_variable',$client_id));            
+            return redirect(Route('client.view',$client_id));            
           }
         }
         else
@@ -1438,6 +1446,8 @@ $this->data['client_dimensions'] = $client_dimensions;
     }
     else
     {
+      $id = Auth::user()->id;
+      $this->data['row'] = User::findorfail($id);
       $this->data['settings'] = ClientSettingsValueModel::where('client_id',$this->data['client_per_info']->client_id)->first();
       $this->data['route_list'] = route('client.index');
       $this->data['title'] = __('adminstaticword.Settings');

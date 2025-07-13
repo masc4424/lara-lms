@@ -277,6 +277,8 @@ $(function () {
       ],
       language: {
         processing: '<div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>',
+        search: "_INPUT_",
+        searchPlaceholder: "Search students here...",
         zeroRecords: "No matching records found. Please check your selection criteria.",
         emptyTable: "No data available. Please select filters and click Search."
       },

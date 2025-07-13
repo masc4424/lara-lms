@@ -86,20 +86,36 @@ if($marking_scheme->total_weightage == "100.00"){
           
           @if($marking_scheme->total_course < 1)
             <div class="d-flex justify-content-end gap-2">
+              <a href="{{route('grading-certificate.marking-scheme.view', $marking_scheme->gc_marking_scheme_header_id) }}" class="text-muted"
+                data-bs-toggle="popover" data-bs-placement="top" data-bs-content="{{ __('adminstaticword.view') }}">
+                <i class="ti ti-eye"></i></a>
+
               @if(permissionCheck(['marking_scheme_edit','All Permission']))
-                <a href="{{route('grading-certificate.marking-scheme.create', $marking_scheme->gc_marking_scheme_header_id) }}" class="text-muted"><i class="ti ti-pencil"></i></a>
+                <a href="{{route('grading-certificate.marking-scheme.create', $marking_scheme->gc_marking_scheme_header_id) }}" class="text-muted"
+                  data-bs-toggle="popover" data-bs-placement="top" data-bs-content="{{ __('adminstaticword.edit') }}">
+                  <i class="ti ti-pencil"></i></a>
               @endif
               @if(permissionCheck(['marking_scheme_delete','All Permission']))
-                <a href="javascript:void(0);" data-title="{{$marking_scheme->name}}" class="text-muted delete_ms" data-action="{{route('grading-certificate.marking-scheme.delete_scheme')}}" data-id="{{$marking_scheme->gc_marking_scheme_header_id}}"><i class="ti ti-trash"></i></a>
+                <a href="javascript:void(0);" data-title="{{$marking_scheme->name}}" class="text-muted delete_ms" data-action="{{route('grading-certificate.marking-scheme.delete_scheme')}}" data-id="{{$marking_scheme->gc_marking_scheme_header_id}}"
+                data-bs-toggle="popover" data-bs-placement="top" data-bs-content="{{ __('adminstaticword.delete') }}">
+                  <i class="ti ti-trash"></i></a>
               @endif
             </div>
           @else
             <div class="d-flex justify-content-end gap-2">
+              <a href="{{route('grading-certificate.marking-scheme.view', $marking_scheme->gc_marking_scheme_header_id) }}" class="text-muted"
+                data-bs-toggle="popover" data-bs-placement="top" data-bs-content="{{ __('adminstaticword.view') }}">
+                <i class="ti ti-eye"></i></a>
+
               @if(permissionCheck(['marking_scheme_edit','All Permission']))
-                <a href="javascript:void(0)" class="text-muted"><i class="ti ti-pencil"></i></a>
+                <a href="javascript:void(0)" class="text-muted"
+                  data-bs-toggle="popover" data-bs-placement="top" data-bs-content="{{ __('adminstaticword.edit') }}">
+                  <i class="ti ti-pencil"></i></a>
               @endif
               @if(permissionCheck(['marking_scheme_delete','All Permission']))
-                <a href="javascript:void(0);" class="text-muted " ><i class="ti ti-trash"></i></a>
+                <a href="javascript:void(0);" class="text-muted " 
+                  data-bs-toggle="popover" data-bs-placement="top" data-bs-content="{{ __('adminstaticword.delete') }}">
+                  <i class="ti ti-trash"></i></a>
               @endif
             </div>
           @endif

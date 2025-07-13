@@ -17,7 +17,7 @@
   @endif
   
   @if(permissionCheck(['teacher_custom_marks_list','All Permission']))
-  <li class="menu-item {{ Nav::isRoute(['teacher.custom-marks.index','teacher.custom-marks.assessment', 'teacher.custom-marks.assesment_student']) }}">
+  <li class="menu-item {{ Nav::isRoute(['teacher.custom-marks.index','teacher.custom-marks.assessment', 'teacher.custom-marks.assesment_student', 'teacher.custom-marks.rubric_assessment_student', 'teacher.custom-marks.after_submit_fetch_data']) }}">
     <a href="{{route('teacher.custom-marks.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-list-numbers" aria-hidden="true"></i>
       <div data-i18n="{{  __('adminstaticword.custommarks') }}">{{ __('adminstaticword.custommarks') }}</div>
@@ -96,7 +96,7 @@
     </li>
   @endif
 
-  @if(permissionCheck(['routine','All Permission']))
+  @if(permissionCheck(['teacher_assignments_list','All Permission']))
   <li class="menu-item {{ Nav::hasSegment('assignments', 2, 'active open') }} {{ Nav::isResource('check-individual-paper/a') }}  {{ Nav::isResource('check-bulk-papers/a') }}">
     <a href="{{route('teacher.assignments')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-writing" aria-hidden="true"></i>
@@ -105,7 +105,7 @@
   </li>
   @endif
 
-  @if(permissionCheck(['teacher_assignments_list','All Permission']))
+  @if(permissionCheck(['routine','All Permission']))
   <li class="menu-item {{ Nav::isRoute('teacher.routine.index') }}">
     <a href="{{route('teacher.routine.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-calendar-stats" aria-hidden="true"></i>

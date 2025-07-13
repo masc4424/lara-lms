@@ -1407,6 +1407,14 @@ return [
     'SettingsSaved' => 'Settings Saved',
     'footer_logo_inside_login' => 'Footer Logo Inside Login',
     'mobile' => 'Mobile',
+    'EvaluationCriteria' => 'Evaluation Criteria',
+    'PerformanceIndicators' => 'Performance Indicators',
+    'ScoreMapping' => 'Score Mapping',
+    'ReviewSave' => 'Review Save',
+    'Performance' => 'Performance',
+    'Marks' => 'Marks',
+    'Indicator' => 'Indicator',
+    'custom_marks' => 'Custom Marks',
 
 
 
