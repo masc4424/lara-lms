@@ -224,7 +224,7 @@ class ClientAppController extends Controller
                                 data-id="'.$app->id.'" data-secret="'.$app->secret.'" data-code="'.$app->client_code.'" data-name="'.$app->name.'">
                                 <i class="ti ti-api me-1"></i> Test API
                             </a>
-                            <a href="javascript:void(0)" class="dropdown-item" 
+                            <a href="javascript:void(0)" class="dropdown-item edit-app-btn" 
                             data-id="'.$app->id.'" data-title="'.$app->name.'" data-app_type="'.$app->app_type.'" data-type="'.$app->type.'">
                                 <i class="ti ti-edit me-1"></i> Edit
                             </a>
@@ -423,12 +423,30 @@ class ClientAppController extends Controller
         } elseif ($appType == 'rest_api' && $type == 'r' && $receiverType == 'central') {
             // Check if a receiver with the same receiver_code or register_key already exists for central
             $existingCentralReceiver = DB::table('oauth_clients')
-                ->where('app_type', 'rest_api')
-                ->where('type', 'r')
-                ->where('reciever', 'central')
-                ->where('receiver_code', $receiverCode)
-                ->orWhere('reciver_secret', $validated['register_key'])
-                ->first();
+                                  ->where('app_type', 'rest_api')
+                                  ->where('type', 'r')
+                                  ->where(function ($query) use ($validated, $receiverCode, $lmsClientId) {
+                                      $query->where(function ($q) use ($lmsClientId) {
+                                          // Check for duplicate 'central' receiver for same client
+                                          $q->where('reciever', 'central')
+                                            ->where('lms_client_id', $lmsClientId);
+                                      })
+                                      ->orWhere('reciver_secret', $validated['register_key']) // duplicate register_key not allowed
+                                      ->orWhere(function ($q) use ($receiverCode, $lmsClientId) {
+                                          // receiver_code same for same lms_client_id not allowed
+                                          $q->where('receiver_code', $receiverCode)
+                                            ->where('lms_client_id', $lmsClientId);
+                                      });
+                                  })
+                                  ->first();
+
+            // $existingCentralReceiver = DB::table('oauth_clients')
+            //     ->where('app_type', 'rest_api')
+            //     ->where('type', 'r')
+            //     ->where('reciever', 'central')
+            //     ->where('receiver_code', $receiverCode)
+            //     ->orWhere('reciver_secret', $validated['register_key'])
+            //     ->first();
 
             // If such a receiver exists, return an error response
             if ($existingCentralReceiver) {
@@ -578,6 +596,7 @@ class ClientAppController extends Controller
      */
     public function updateApp(Request $request)
     {
+      $lmsClientId = Auth::user()->client_id;
         $validated = $request->validate([
             'app_id' => 'required|exists:oauth_clients,id',
             'app_name' => 'required|string|max:255',
@@ -602,6 +621,7 @@ class ClientAppController extends Controller
             // Ensure only one app with 'central' receiver exists
             $existingCentral = DB::table('oauth_clients')
                 ->where('reciever', 'central')
+                ->where('lms_client_id', $lmsClientId)
                 ->first();
             
             if ($existingCentral && $existingCentral->id !== $appId) {
