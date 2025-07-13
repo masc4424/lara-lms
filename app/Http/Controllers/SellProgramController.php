@@ -60,7 +60,8 @@ class SellProgramController extends Controller
                         ->where('tsp.is_active', '=', 'y');
                 })
                 ->leftJoin('adm_mst_university_program_details as upd', 'upd.term_sell_program_id', '=', 'tsp.term_sell_program_id')
-                ->where('adm_mst_university_program.client_id', '=', Auth::User()->client_id);
+                ->where('adm_mst_university_program.client_id', '=', Auth::User()->client_id)
+                ->where('adm_mst_university_program.is_active', '=', 'y');
 
             // Apply parent-child account structure filter if exists
             if (!empty($parentChildAccount)) {
