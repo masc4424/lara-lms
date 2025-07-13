@@ -300,9 +300,9 @@ class SellProgramController extends Controller
                 'no_of_assessment' => 'required|integer',
                 'no_of_live_classes' => 'required|integer',
                 'syllabus_details' => 'required|string',
-                'actual_amount' => 'required|integer',
+                'actual_amount' => 'required|numeric|min:0',
                 'discount_percentage' => 'required|integer|max:100',
-                'discount_amount' => 'required|integer',
+                'discount_amount' => 'required|numeric|min:0',
                 'program_img' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
                 'syllabus_doc' => 'nullable|mimes:pdf|max:5000',
             ]);
@@ -329,9 +329,9 @@ class SellProgramController extends Controller
                 'number_assement' => $request->input('no_of_assessment'),
                 'number_livd_class' => $request->input('no_of_live_classes'),
                 'syllabus_details' => $request->input('syllabus_details'),
-                'actual_amount' => $request->input('actual_amount'),
+                'actual_amount' => (int) $request->input('actual_amount'),
                 'discount_percentage' => $request->input('discount_percentage'),
-                'discount_amount' => $request->input('discount_amount'),
+                'discount_amount' => (int) $request->input('discount_amount'),
                 'updated_by' => $userId,
                 'updated_at' => now(),
             ];
