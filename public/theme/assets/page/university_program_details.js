@@ -458,8 +458,9 @@ $(function () {
                     if (!isUpdateMode) {
                         setTimeout(function() {
                             // Redirect to edit mode or listing page
-                            // window.location.href = '/your-redirect-url';
-                            location.reload();
+                            window.location.href = '/sell-program/' + term_id;
+                            // location.reload();
+                            // window.history.back();
                         }, 1500);
                     }
                 } else {

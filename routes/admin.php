@@ -2451,5 +2451,6 @@ Route::prefix('sell-program')->group(function () {
     Route::get('/{term_id}', 'SellProgramController@index')->name('sell_program.index');
     Route::post('/save-details/{term_sell_program_id}', 'SellProgramController@saveProgramDetails')->name('sell_program.save_details');
     Route::get('/program-details/{term_sell_program_id}', 'SellProgramController@programDetails')->name('universityprogram.details');
+    Route::post('/unassign', 'SellProgramController@unassignProgram')->name('sell_program.unassign');
 });
 

@@ -1,0 +1,1 @@
+ALTER TABLE `adm_mst_semester_nature` ADD `duration_unit_in_months` FLOAT NULL DEFAULT NULL AFTER `client_id`

@@ -39,6 +39,8 @@ use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\ProgramReportExport;
 use App\Models\ActivityLog;
 
+use App\Helpers\ImageHelper;
+
 class SellProgramController extends Controller
 {
     public function index(Request $request, $term_id)
@@ -116,9 +118,10 @@ class SellProgramController extends Controller
                     return $row->duration;
                 })
                 ->addColumn('status', function($row) {
-                    return $row->is_active == 'y' ? 
-                        '<span class="badge bg-success">Active</span>' : 
-                        '<span class="badge bg-danger">Inactive</span>';
+                    // Status based on assignment to term, not active/inactive
+                    return !empty($row->term_sell_program_id) ? 
+                        '<span class="badge bg-primary">Assigned</span>' : 
+                        '<span class="badge bg-secondary">Not Assigned</span>';
                 })
                 ->addColumn('action', function($row) use ($term_id) {
                     $hasAssignment = !empty($row->term_sell_program_id);
@@ -143,27 +146,31 @@ class SellProgramController extends Controller
                     } else {
                         // Case 2: Already assigned
                         if ($hasDetails) {
-                            // Case 2a: Assigned and has details - Show Edit Details button using the same route
+                            // Case 2a: Assigned and has details - Show Edit Details and Unassign buttons
                             $btn .= '<li>
                                 <a class="dropdown-item" href="' . route('universityprogram.details', ['term_sell_program_id' => $row->term_sell_program_id]) . '">
                                     <i class="ti ti-edit me-2"></i>Edit Details
                                 </a>
                             </li>
                             <li>
-                                <a class="dropdown-item disabled" href="javascript:void(0);" tabindex="-1" aria-disabled="true">
-                                    <i class="ti ti-plus me-2"></i>Assign
+                                <a class="dropdown-item unassign-program" href="javascript:void(0);" 
+                                data-term-sell-program-id="' . $row->term_sell_program_id . '"
+                                data-program-name="' . htmlspecialchars($row->name) . '">
+                                    <i class="ti ti-minus me-2"></i>Unassign
                                 </a>
                             </li>';
                         } else {
-                            // Case 2b: Assigned but no details - Show Add Details button using the same route
+                            // Case 2b: Assigned but no details - Show Add Details and Unassign buttons
                             $btn .= '<li>
                                 <a class="dropdown-item" href="' . route('universityprogram.details', ['term_sell_program_id' => $row->term_sell_program_id]) . '">
                                     <i class="ti ti-file-plus me-2"></i>Add Details
                                 </a>
                             </li>
                             <li>
-                                <a class="dropdown-item disabled" href="javascript:void(0);" tabindex="-1" aria-disabled="true">
-                                    <i class="ti ti-plus me-2"></i>Assign
+                                <a class="dropdown-item unassign-program" href="javascript:void(0);" 
+                                data-term-sell-program-id="' . $row->term_sell_program_id . '"
+                                data-program-name="' . htmlspecialchars($row->name) . '">
+                                    <i class="ti ti-minus me-2"></i>Unassign
                                 </a>
                             </li>';
                         }
@@ -260,120 +267,21 @@ class SellProgramController extends Controller
             ->first();
         // dd($existingDetails);    
 
+        $university_program_id = $record->university_program_id;
+
+        $universityProgramData = DB::table('adm_mst_university_program')
+            ->where('university_program_id', $university_program_id)
+            ->first();
+        
+        // dd($universityProgramData);
+
         // Pass both record and existing details to the view
         return view(view_admin . '.university_program.program_details', [
             'record' => $record,
-            'existingDetails' => $existingDetails
+            'existingDetails' => $existingDetails,
+            'universityProgramData' => $universityProgramData
         ]);
     }
-
-    // public function saveProgramDetails(Request $request, $term_sell_program_id)
-    // {
-    //     try {
-    //         // Validate required inputs
-    //         $request->validate([
-    //             'display_name' => 'required|string|max:255',
-    //             'language' => 'nullable|string|max:255',
-    //             'description' => 'nullable|string',
-    //             'no_of_teacher' => 'required|integer',
-    //             'no_of_lesson_plan' => 'required|integer',
-    //             'no_of_total_video' => 'required|integer',
-    //             'no_of_content' => 'required|integer',
-    //             'no_of_main_exam' => 'required|integer',
-    //             'no_of_quiz' => 'required|integer',
-    //             'no_of_assessment' => 'required|integer',
-    //             'no_of_live_classes' => 'required|integer',
-    //             'syllabus_details' => 'required|string',
-    //             'actual_amount' => 'required|integer',
-    //             'discount_percentage' => 'required|integer|max:100', // Use integer for decimal(10,0)
-
-    //             'program_img' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-    //             'syllabus_doc' => 'nullable|mimes:pdf|max:5000',
-    //         ]);
-
-    //         $userId = Auth::id();
-
-    //         // Check if details already exist for this term_sell_program_id
-    //         $existingDetails = DB::table('adm_mst_university_program_details')
-    //             ->where('term_sell_program_id', $term_sell_program_id)
-    //             ->first();
-
-    //         if ($existingDetails) {
-    //             return response()->json([
-    //                 'success' => false, 
-    //                 'message' => 'Program details already exist for this term sell program ID.'
-    //             ]);
-    //         }
-
-    //         // Handle image upload - store only filename in database
-    //         $imageName = null;
-    //         if ($request->hasFile('program_img')) {
-    //             $image = $request->file('program_img');
-    //             $imageName = 'program_' . time() . '.' . $image->getClientOriginalExtension();
-                
-    //             // Create directory if it doesn't exist
-    //             $imageDir = public_path('lms_media/program_files/program_img');
-    //             if (!file_exists($imageDir)) {
-    //                 mkdir($imageDir, 0755, true);
-    //             }
-                
-    //             $image->move($imageDir, $imageName);
-    //             // Only store the filename, not the full path
-    //         }
-
-    //         // Handle PDF upload - store only filename in database
-    //         $pdfName = null;
-    //         if ($request->hasFile('syllabus_doc')) {
-    //             $pdf = $request->file('syllabus_doc');
-    //             $pdfName = 'syllabus_' . time() . '.' . $pdf->getClientOriginalExtension();
-                
-    //             // Create directory if it doesn't exist
-    //             $pdfDir = public_path('lms_media/program_files/syllabus_doc');
-    //             if (!file_exists($pdfDir)) {
-    //                 mkdir($pdfDir, 0755, true);
-    //             }
-                
-    //             $pdf->move($pdfDir, $pdfName);
-    //             // Only store the filename, not the full path
-    //         }
-
-    //         DB::table('adm_mst_university_program_details')->insert([
-    //             'term_sell_program_id' => $term_sell_program_id,
-    //             'description' => $request->input('description'),
-    //             'image' => $imageName, // Store only filename instead of full path
-    //             'display_name' => $request->input('display_name'),
-    //             'languages' => $request->input('language'),
-    //             'teacher_number' => $request->input('no_of_teacher'),
-    //             'lession_plan' => $request->input('no_of_lesson_plan'),
-    //             'total_video' => $request->input('no_of_total_video'),
-    //             'number_content' => $request->input('no_of_content'),
-    //             'main_exam' => $request->input('no_of_main_exam'),
-    //             'number_quizze' => $request->input('no_of_quiz'),
-    //             'number_assement' => $request->input('no_of_assessment'),
-    //             'number_livd_class' => $request->input('no_of_live_classes'),
-    //             'syllabus_details' => $request->input('syllabus_details'),
-    //             'syllabus_documnet' => $pdfName,
-    //             'actual_amount' => $request->input('actual_amount'),
-    //             'discount_percentage' => $request->input('discount_percentage'),
-    //             'is_active' => 'y',
-    //             'created_by' => $userId,
-    //             'created_at' => now(),
-    //             'updated_by' => $userId,
-    //             'updated_at' => now(),
-    //             'erp_id' => null // or fill with actual data if required
-    //         ]);
-
-    //         return response()->json(['success' => true, 'message' => 'Program details saved successfully.']);
-
-    //     } catch (\Exception $e) {
-    //         Log::error('Error saving program details: ' . $e->getMessage(), [
-    //             'trace' => $e->getTraceAsString(),
-    //             'data' => $request->all()
-    //         ]);
-
-    //         return response()->json(['success' => false, 'message' => 'Failed to save program details.']);
-    //     }
-    // }
 
     public function saveProgramDetails(Request $request, $term_sell_program_id)
     {
@@ -392,9 +300,9 @@ class SellProgramController extends Controller
                 'no_of_assessment' => 'required|integer',
                 'no_of_live_classes' => 'required|integer',
                 'syllabus_details' => 'required|string',
-                'actual_amount' => 'required|integer',
+                'actual_amount' => 'required|numeric|min:0',
                 'discount_percentage' => 'required|integer|max:100',
-                'discount_amount' => 'required|integer',
+                'discount_amount' => 'required|numeric|min:0',
                 'program_img' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
                 'syllabus_doc' => 'nullable|mimes:pdf|max:5000',
             ]);
@@ -421,57 +329,33 @@ class SellProgramController extends Controller
                 'number_assement' => $request->input('no_of_assessment'),
                 'number_livd_class' => $request->input('no_of_live_classes'),
                 'syllabus_details' => $request->input('syllabus_details'),
-                'actual_amount' => $request->input('actual_amount'),
+                'actual_amount' => (int) $request->input('actual_amount'),
                 'discount_percentage' => $request->input('discount_percentage'),
-                'discount_amount' => $request->input('discount_amount'),
+                'discount_amount' => (int) $request->input('discount_amount'),
                 'updated_by' => $userId,
                 'updated_at' => now(),
             ];
 
-            // Handle image upload
+            // Handle image upload using helper function
             if ($request->hasFile('program_img')) {
-                $image = $request->file('program_img');
-                $imageName = 'program_' . time() . '.' . $image->getClientOriginalExtension();
-                
-                // Create directory if it doesn't exist
-                $imageDir = public_path('lms_media/program_files/program_img');
-                if (!file_exists($imageDir)) {
-                    mkdir($imageDir, 0755, true);
-                }
-                
-                $image->move($imageDir, $imageName);
+                $oldImageFilename = ($existingDetails && $existingDetails->image) ? $existingDetails->image : null;
+                $imageName = ImageHelper::file_upload(
+                    $request->file('program_img'),
+                    'program_files/program_img',
+                    $oldImageFilename
+                );
                 $data['image'] = $imageName;
-
-                // Delete old image if updating
-                if ($existingDetails && $existingDetails->image) {
-                    $oldImagePath = public_path('lms_media/program_files/program_img/' . $existingDetails->image);
-                    if (file_exists($oldImagePath)) {
-                        unlink($oldImagePath);
-                    }
-                }
             }
 
-            // Handle PDF upload
+            // Handle PDF upload using helper function
             if ($request->hasFile('syllabus_doc')) {
-                $pdf = $request->file('syllabus_doc');
-                $pdfName = 'syllabus_' . time() . '.' . $pdf->getClientOriginalExtension();
-                
-                // Create directory if it doesn't exist
-                $pdfDir = public_path('lms_media/program_files/syllabus_doc');
-                if (!file_exists($pdfDir)) {
-                    mkdir($pdfDir, 0755, true);
-                }
-                
-                $pdf->move($pdfDir, $pdfName);
+                $oldPdfFilename = ($existingDetails && $existingDetails->syllabus_documnet) ? $existingDetails->syllabus_documnet : null;
+                $pdfName = ImageHelper::file_upload(
+                    $request->file('syllabus_doc'),
+                    'program_files/syllabus_doc',
+                    $oldPdfFilename
+                );
                 $data['syllabus_documnet'] = $pdfName;
-
-                // Delete old PDF if updating
-                if ($existingDetails && $existingDetails->syllabus_documnet) {
-                    $oldPdfPath = public_path('lms_media/program_files/syllabus_doc/' . $existingDetails->syllabus_documnet);
-                    if (file_exists($oldPdfPath)) {
-                        unlink($oldPdfPath);
-                    }
-                }
             }
 
             if ($existingDetails) {
@@ -501,6 +385,70 @@ class SellProgramController extends Controller
             ]);
 
             return response()->json(['success' => false, 'message' => 'Failed to save program details.']);
+        }
+    }
+
+    public function unassignProgram(Request $request)
+    {
+        try {
+            // Validate the request
+            $request->validate([
+                'term_sell_program_id' => 'required|integer'
+            ]);
+
+            $termSellProgramId = $request->term_sell_program_id;
+
+            // Start database transaction
+            DB::beginTransaction();
+
+            // First, delete from adm_mst_university_program_details table
+            $detailsDeleted = DB::table('adm_mst_university_program_details')
+                ->where('term_sell_program_id', $termSellProgramId)
+                ->delete();
+
+            // Then, delete from adm_tran_term_sell_program table
+            $assignmentDeleted = DB::table('adm_tran_term_sell_program')
+                ->where('term_sell_program_id', $termSellProgramId)
+                ->delete();
+
+            // Check if the assignment record was found and deleted
+            if ($assignmentDeleted === 0) {
+                DB::rollBack();
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Program assignment not found.'
+                ], 404);
+            }
+
+            // Commit the transaction
+            DB::commit();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Program unassigned successfully.',
+                'details_deleted' => $detailsDeleted > 0,
+                'assignment_deleted' => $assignmentDeleted > 0
+            ]);
+
+        } catch (ValidationException $e) {
+            DB::rollBack();
+            return response()->json([
+                'success' => false,
+                'message' => 'Validation error: ' . implode(', ', $e->validator->errors()->all())
+            ], 422);
+        } catch (Exception $e) {
+            DB::rollBack();
+            
+            // Log the error for debugging
+            Log::error('Error in unassignProgram: ' . $e->getMessage(), [
+                'request' => $request->all(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Error occurred while unassigning program: ' . $e->getMessage()
+            ], 500);
         }
     }
 }
