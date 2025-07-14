@@ -406,16 +406,9 @@ $(function () {
             success: function (response) {
                 if (response.success) {
                     toastr.success(response.message);
-                    
-                    // If it was a create operation, you might want to redirect or refresh
-                    if (!isUpdateMode) {
-                        setTimeout(function() {
-                            // Redirect to edit mode or listing page
-                            window.location.href = '/sell-program/' + term_id;
-                            // location.reload();
-                            // window.history.back();
-                        }, 1500);
-                    }
+                    window.location.href = '/sell-program/' + term_id;
+                    // location.reload();
+                    // window.history.back();
                 } else {
                     toastr.error(response.message || 'An error occurred. Please try again.');
                 }
