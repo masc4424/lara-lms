@@ -46,8 +46,13 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">{{ $title }}</h5>
-      <a href="{{route('student.procedurePasswordChange')}}" class="btn btn-primary waves-effect waves-light">Update Password</a>
+      <h5 class="card-header">{{ $title }} </h5>
+
+
+
+      <div><a href="{{route('student.procedurePasswordChange')}}" class="btn btn-primary waves-effect waves-light">Update Password</a><a class="nav-link float-end mt-2" href="javascript:void(0)" data-bs-toggle="tooltip" data-bs-placement="bottom" aria-label="If a student date of birth is missing, will need to reset their password manually through the Student Password Change menu." data-bs-original-title="If a student date of birth is missing, will need to reset their password manually through the Student Password Change menu.">
+                      <i class="ti ti-help ti-md"></i>
+                    </a></div>
     </div>
   </div>
 </div>

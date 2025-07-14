@@ -2312,9 +2312,9 @@ class UserController extends Controller
           ->addColumn('email', function($row){
             return '<a href="'.route('student.profile',$row->id).'">'.$row->email.'</a>';
           })
-          ->addColumn('dob', function($row){
-            return Carbon::createFromFormat('Y-m-d',$row->dob)->format('d-m-Y');
-          })
+          // ->addColumn('dob', function($row){
+          //   return Carbon::createFromFormat('Y-m-d',$row->dob)->format('d-m-Y');
+          // })
           ->addColumn('action', function($row){
             $btn = '';
             if(permissionCheck(['student_update','student_delete','send_onboarding_mail','All Permission'])) {
