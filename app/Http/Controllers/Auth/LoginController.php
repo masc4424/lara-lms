@@ -379,21 +379,51 @@ class LoginController extends Controller
         ], 400);
     }    
 
+    // public function arivooCallback(Request $request)
+    // {
+    //     $token = $request->query('token');
+    //     $email = $request->query('email');
+    //     if (!$token) {
+    //         return redirect()->route('login')->with('error', 'Invalid token');
+    //     }
+    //     // Validate the token
+    //     $authUser = User::where(['email' => $email, 'secret_key' => $token])->first();
+    //     if ($authUser) {
+    //         Auth::login($authUser);
+    //         $remove_key = User::where('id', Auth::user()->id)->update(['secret_key' => null]);
+    //         return redirect('/dashboard');
+    //     }
+    //     return redirect()->route('login')->with('error', 'Invalid authentication token');
+    // }
+
     public function arivooCallback(Request $request)
     {
         $token = $request->query('token');
         $email = $request->query('email');
+        
         if (!$token) {
             return redirect()->route('login')->with('error', 'Invalid token');
         }
-        // Validate the token
-        $authUser = User::where(['email' => $email, 'secret_key' => $token])->first();
-        if ($authUser) {
-            Auth::login($authUser);
-            $remove_key = User::where('id', Auth::user()->id)->update(['secret_key' => null]);
-            return redirect('/dashboard');
+        
+        // First, check if user exists with the token and email (regardless of verification status)
+        $user = User::where(['email' => $email, 'secret_key' => $token])->first();
+        
+        if (!$user) {
+            return redirect()->route('login')->with('error', 'Invalid authentication token');
         }
-        return redirect()->route('login')->with('error', 'Invalid authentication token');
+        
+        // Now check if the user is verified
+        if ($user->verified == 0) {
+            return redirect()->route('login')->with('error', 'Your account is not verified. Please verify your account first.');
+        }
+        
+        // User exists, token is valid, and account is verified
+        Auth::login($user);
+        
+        // Remove the secret key after successful login
+        User::where('id', $user->id)->update(['secret_key' => null]);
+        
+        return redirect('/dashboard');
     }
 
     public function verify_login(Request $request)

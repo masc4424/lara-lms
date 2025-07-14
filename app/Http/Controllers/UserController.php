@@ -557,7 +557,7 @@ class UserController extends Controller
 
           // API call to sync user data to central domain start
           if ($syncSetting) {
-            $response = User::syncUser($insertData); 
+            $response = User::syncUser($insertId); 
             if ($response) {
               User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
             }
@@ -725,7 +725,7 @@ class UserController extends Controller
           $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
 
           if ($syncSetting) {
-            $response = User::syncUser($insertData);
+            $response = User::syncUser($insertId);
 
             if ($response) {
               User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
@@ -2312,9 +2312,9 @@ class UserController extends Controller
           ->addColumn('email', function($row){
             return '<a href="'.route('student.profile',$row->id).'">'.$row->email.'</a>';
           })
-          ->addColumn('dob', function($row){
-            return Carbon::createFromFormat('Y-m-d',$row->dob)->format('d-m-Y');
-          })
+          // ->addColumn('dob', function($row){
+          //   return Carbon::createFromFormat('Y-m-d',$row->dob)->format('d-m-Y');
+          // })
           ->addColumn('action', function($row){
             $btn = '';
             if(permissionCheck(['student_update','student_delete','send_onboarding_mail','All Permission'])) {

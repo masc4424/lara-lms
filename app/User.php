@@ -441,7 +441,7 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     
-    public static function syncUser(array $data, $lmsClientId=NULL)
+    public static function syncUser($user_id, $lmsClientId=NULL)
     {
       if(empty($lmsClientId)) {
         $lmsClientId = Auth::user()->client_id;
@@ -463,6 +463,8 @@ class User extends Authenticatable implements MustVerifyEmail
         return false;
       } 
       try {
+        $user = DB::table('users')->whereId($user_id)->first();
+
         $response = $client->post($central_domain . '/api/arivoo-app/syncUserDataToCentralDomain', [
           'headers' => [
             'Accept' => 'application/json',
@@ -472,22 +474,22 @@ class User extends Authenticatable implements MustVerifyEmail
           ],
           'json' => [
             [
-              'fname' => $data['fname'],
-              'mname' => $data['mname'],
-              'lname' => $data['lname'],
-              'full_name' => $data['full_name'],
-              'dob' => $data['dob'],
-              'email' => $data['email'],
-              'mobile' => $data['mobile'],
-              'user_type' => $data['user_type'],
-              'academic_struct_id' => $data['academic_struct_id'] ?? null,
-              'gender_id' => $data['gender_id'],
-              'status' => 0,//$data['status'],
-              'verified' => 0, //$data['verified'],
-              'detail' => $data['detail'],
-              'availability' => $data['availability'] ?? null,
-              'identification_number' => $data['identification_number'] ?? null,
-              'employee_id' => $data['employee_id'] ?? null
+              'fname' => $user->fname,
+              'mname' => $user->mname,
+              'lname' => $user->lname,
+              'full_name' => $user->full_name,
+              'dob' => $user->dob,
+              'email' => $user->email,
+              'password' => $user->password,
+              'mobile' => $user->mobile,
+              'user_type' => $user->user_type,
+              'academic_struct_id' => $user->academic_struct_id,
+              'gender_id' => $user->gender_id,
+              'status' => 0,
+              'verified' => 0,
+              'availability' => $user->availability,
+              'identification_number' => $user->identification_number,
+              'employee_id' => $user->employee_id
             ]
           ],
         ]);
@@ -530,7 +532,7 @@ class User extends Authenticatable implements MustVerifyEmail
       }
       $max_sync_users_onetime = checkMailConfiguration('max_sync_users_onetime');
       
-      $users = User::where('client_id',$lmsClientId)->where('user_type', $user_type)->where('sync_to_parent', 'n')->limit($max_sync_users_onetime)->get();
+      $users = DB::table('users')->where('client_id',$lmsClientId)->where('user_type', $user_type)->where('sync_to_parent', 'n')->limit($max_sync_users_onetime)->get();
 
       $data = [];
 
@@ -543,6 +545,7 @@ class User extends Authenticatable implements MustVerifyEmail
           'full_name' => $user->full_name,
           'dob' => $user->dob,
           'email' => $user->email,
+          'password' => $user->password,
           'mobile' => $user->mobile,
           'user_type' => $user->user_type,
           'academic_struct_id' => $user->academic_struct_id,
