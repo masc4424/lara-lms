@@ -387,13 +387,13 @@ class LoginController extends Controller
             return redirect()->route('login')->with('error', 'Invalid token');
         }
         // Validate the token
-        $authUser = User::where(['email' => $email, 'secret_key' => $token])->first();
+        $authUser = User::where(['email' => $email, 'secret_key' => $token, 'verified' => 1])->first();
         if ($authUser) {
             Auth::login($authUser);
             $remove_key = User::where('id', Auth::user()->id)->update(['secret_key' => null]);
             return redirect('/dashboard');
         }
-        return redirect()->route('login')->with('error', 'Invalid authentication token');
+        return redirect()->route('login')->with('error', 'Invalid authentication token or Student not verified');
     }
 
     public function verify_login(Request $request)
