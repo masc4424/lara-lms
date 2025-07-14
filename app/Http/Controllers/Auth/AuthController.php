@@ -261,7 +261,7 @@ class AuthController extends Controller
         
         $user = User::where(['email' => $email, 'verified' => 0])->first();
         if ($user) {
-            return response()->json(['error' => 'Your Email is not verified.'], 400);
+            return redirect()->route('login')->with('error', 'Your Email is not verified.');
         }
 
         // Validate the token
