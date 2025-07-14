@@ -293,7 +293,7 @@
 @endsection
 @section('scripts')
 <script>
-  var term_id = {{ $record->term_id }};
+  var term_id = @json($record->term_id);
   console.log(term_id);
 </script>
 <script src='{{asset(theme."assets/page/university_program_details.js?v=".time())}}'></script>

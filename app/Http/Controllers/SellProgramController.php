@@ -338,24 +338,62 @@ class SellProgramController extends Controller
 
             // Handle image upload using helper function
             if ($request->hasFile('program_img')) {
-                $oldImageFilename = ($existingDetails && $existingDetails->image) ? $existingDetails->image : null;
-                $imageName = ImageHelper::file_upload(
-                    $request->file('program_img'),
-                    'program_files/program_img',
-                    $oldImageFilename
-                );
-                $data['image'] = $imageName;
+                try {
+                    $oldImageFilename = ($existingDetails && $existingDetails->image) ? $existingDetails->image : null;
+
+                    Log::info('Uploading image...', [
+                        'original_name' => $request->file('program_img')->getClientOriginalName(),
+                        'size' => $request->file('program_img')->getSize(),
+                        'mime' => $request->file('program_img')->getMimeType()
+                    ]);
+
+                    $imageName = ImageHelper::file_upload(
+                        $request->file('program_img'),
+                        'program_files/program_img',
+                        $oldImageFilename
+                    );
+
+                    $data['image'] = $imageName;
+                    Log::info('Image upload successful', ['stored_name' => $imageName]);
+                } catch (\Exception $e) {
+                    Log::error('Image upload failed: ' . $e->getMessage(), [
+                        'trace' => $e->getTraceAsString()
+                    ]);
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Image upload failed. Please check server logs.'
+                    ]);
+                }
             }
 
             // Handle PDF upload using helper function
             if ($request->hasFile('syllabus_doc')) {
-                $oldPdfFilename = ($existingDetails && $existingDetails->syllabus_documnet) ? $existingDetails->syllabus_documnet : null;
-                $pdfName = ImageHelper::file_upload(
-                    $request->file('syllabus_doc'),
-                    'program_files/syllabus_doc',
-                    $oldPdfFilename
-                );
-                $data['syllabus_documnet'] = $pdfName;
+                try {
+                    $oldPdfFilename = ($existingDetails && $existingDetails->syllabus_documnet) ? $existingDetails->syllabus_documnet : null;
+
+                    Log::info('Uploading PDF...', [
+                        'original_name' => $request->file('syllabus_doc')->getClientOriginalName(),
+                        'size' => $request->file('syllabus_doc')->getSize(),
+                        'mime' => $request->file('syllabus_doc')->getMimeType()
+                    ]);
+
+                    $pdfName = ImageHelper::file_upload(
+                        $request->file('syllabus_doc'),
+                        'program_files/syllabus_doc',
+                        $oldPdfFilename
+                    );
+
+                    $data['syllabus_documnet'] = $pdfName;
+                    Log::info('PDF upload successful', ['stored_name' => $pdfName]);
+                } catch (\Exception $e) {
+                    Log::error('PDF upload failed: ' . $e->getMessage(), [
+                        'trace' => $e->getTraceAsString()
+                    ]);
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Syllabus document upload failed. Please check server logs.'
+                    ]);
+                }
             }
 
             if ($existingDetails) {

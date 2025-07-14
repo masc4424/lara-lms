@@ -1,39 +1,5 @@
 'use strict';
 $(function () {
-    let editorsReady = 0;
-    const totalEditors = 2;
-
-    // Initialize CKEditor with proper configuration
-    function initCkeditor(elementId, height = 285) {
-        if (CKEDITOR.instances[elementId]) {
-            CKEDITOR.instances[elementId].destroy();
-        }
-        
-        CKEDITOR.replace(elementId, {
-            height: height,
-            toolbar: [
-                { name: 'document', items: ['Source'] },
-                { name: 'clipboard', items: ['Cut', 'Copy', 'Paste', 'Undo', 'Redo'] },
-                { name: 'editing', items: ['Find', 'Replace'] },
-                { name: 'basicstyles', items: ['Bold', 'Italic', 'Underline', 'Strike'] },
-                { name: 'paragraph', items: ['NumberedList', 'BulletedList', 'Blockquote'] },
-                { name: 'insert', items: ['Link', 'Unlink'] },
-                { name: 'styles', items: ['Format', 'Font', 'FontSize'] },
-                { name: 'colors', items: ['TextColor', 'BGColor'] }
-            ],
-            removePlugins: 'elementspath',
-            resize_enabled: false,
-            on: {
-                instanceReady: function() {
-                    editorsReady++;
-                    if (editorsReady === totalEditors) {
-                        // All editors are ready, enable form submission
-                        $('#saveButton').prop('disabled', false);
-                    }
-                }
-            }
-        });
-    }
 
     // Get CKEditor value safely
     function getCKEditorValue(editorName) {
@@ -43,19 +9,9 @@ $(function () {
         return '';
     }
 
-    // Set CKEditor value safely
-    function setCKEditorValue(editorName, value) {
-        if (CKEDITOR.instances[editorName]) {
-            CKEDITOR.instances[editorName].setData(value);
-        }
-    }
-
     // Initialize editors
     initCkeditor('description', 285);
     initCkeditor('syllabusDetails', 285);
-
-    // Disable save button until editors are ready
-    $('#saveButton').prop('disabled', true);
 
     // Check if we're in update mode
     const isUpdateMode = $('#programDetailsForm').find('input[name="term_sell_program_id"]').length > 0 && 
@@ -447,22 +403,12 @@ $(function () {
             data: formData,
             processData: false,
             contentType: false,
-            beforeSend: function () {
-                $('#saveButton').prop('disabled', true).html(`<i class="fas fa-spinner fa-spin me-2"></i>${savingText}`);
-            },
             success: function (response) {
                 if (response.success) {
                     toastr.success(response.message);
-                    
-                    // If it was a create operation, you might want to redirect or refresh
-                    if (!isUpdateMode) {
-                        setTimeout(function() {
-                            // Redirect to edit mode or listing page
-                            window.location.href = '/sell-program/' + term_id;
-                            // location.reload();
-                            // window.history.back();
-                        }, 1500);
-                    }
+                    window.location.href = '/sell-program/' + term_id;
+                    // location.reload();
+                    // window.history.back();
                 } else {
                     toastr.error(response.message || 'An error occurred. Please try again.');
                 }
@@ -507,9 +453,6 @@ $(function () {
                 }
                 
                 toastr.error(errMsg);
-            },
-            complete: function () {
-                $('#saveButton').prop('disabled', false).html(`<i class="fas fa-save me-2"></i>${buttonText}`);
             }
         });
     });
