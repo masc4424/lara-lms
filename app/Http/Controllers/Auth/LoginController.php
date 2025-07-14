@@ -398,6 +398,7 @@ class LoginController extends Controller
 
     public function arivooCallback(Request $request)
     {
+        dd(123);
         $token = $request->query('token');
         $email = $request->query('email');
         
