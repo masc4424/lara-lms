@@ -1,23 +1,23 @@
 name: au-lms-arivoo
 
-# Trigger deployment only on push to master branch
 on:
   push:
     branches:
-       aulms-arivoo-12-07-24
-
+      - aulms-arivoo-12-07-24
 
 jobs:
   deploy:
-    name: Deploy to EC2 on aulms-arivoo-12-07-24 branch push
+    name: Deploy to EC2
     runs-on: self-hosted
 
     steps:
       - name: Checkout the files
         uses: actions/checkout@v4
 
-      - name: Verify VPN Connection
-        run: ip a  # List network interfaces to verify VPN is connected
+      - name: Set up SSH key
+        run: |
+          echo "${{ secrets.SSH_PRIVATE_KEY_AU }}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
 
       - name: Deploy to EC2
         uses: easingthemes/ssh-deploy@main
@@ -26,4 +26,12 @@ jobs:
           REMOTE_HOST: ${{ secrets.EC2_HOST_AU }}
           REMOTE_USER: ${{ secrets.EC2_USERNAME }}
           TARGET: ${{ secrets.TARGET_DIR_CLIENT_AU }}
+
+      - name: Fix Laravel permissions
+        run: |
+          ssh -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa ${{ secrets.EC2_USERNAME }}@${{ secrets.EC2_HOST_AU }} << 'EOF'
+            sudo chown -R www-data:www-data ${{ secrets.TARGET_DIR_CLIENT_AU }}
+            sudo chmod -R 777 ${{ secrets.TARGET_DIR_CLIENT_AU }}/storage
+            sudo chmod -R 777 ${{ secrets.TARGET_DIR_CLIENT_AU }}/bootstrap/cache
+          EOF
 
