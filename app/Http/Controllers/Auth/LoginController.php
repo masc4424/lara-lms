@@ -398,7 +398,7 @@ class LoginController extends Controller
 
     public function arivooCallback(Request $request)
     {
-        // dd(123);
+        dd(123);
         $token = $request->query('token');
         $email = $request->query('email');
         
@@ -414,7 +414,7 @@ class LoginController extends Controller
         }
         
         // Now check if the user is verified
-        if ($user->verified == 0 || $user->verified == '0') {
+        if ($user->verified == 0) {
             return redirect()->route('login')->with('error', 'Your Email is not verified.');
         }
         
