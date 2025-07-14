@@ -170,7 +170,7 @@ class StudentProgramChangeController extends Controller
           $insertTermTable = DB::table('adm_trn_temp_student_program_swap')->insert($insert_data);
 
           if($insertTermTable){
-            // Program Change // 
+            // Program Change // SP CALL - Satyajit
 
           }
 
