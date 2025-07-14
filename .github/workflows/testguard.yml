@@ -30,7 +30,7 @@ jobs:
       - name: Fix Laravel permissions
         run: |
           ssh -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa ${{ secrets.EC2_USERNAME }}@${{ secrets.EC2_HOST_NEW }} << 'EOF'
-            sudo chown -R www-data:www-data ${{ secrets.TARGET_DIR_TESTGUARD }}
+            sudo chown -R ubuntu:www-data ${{ secrets.TARGET_DIR_TESTGUARD }}
             sudo chmod -R 777 ${{ secrets.TARGET_DIR_TESTGUARD }}/storage
             sudo chmod -R 777 ${{ secrets.TARGET_DIR_TESTGUARD }}/bootstrap/cache
           EOF
