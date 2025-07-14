@@ -26,6 +26,7 @@ jobs:
           REMOTE_HOST: ${{ secrets.EC2_HOST }}
           REMOTE_USER: ${{ secrets.EC2_USERNAME }}
           TARGET: ${{ secrets.TARGET_DIR_DEV }}
+          RSYNC_OPTIONS: -avz --delete --exclude '.git'
 
       - name: Fix Laravel permissions
         run: |
