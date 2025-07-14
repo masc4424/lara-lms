@@ -1,0 +1,37 @@
+name: citycollege-prod
+
+on:
+  push:
+    branches:
+      - city-clg-01-07-25
+
+jobs:
+  deploy:
+    name: Deploy to EC2
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout the files
+        uses: actions/checkout@v4
+
+      - name: Set up SSH key
+        run: |
+          echo "${{ secrets.SSH_PRIVATE_KEY_CITY }}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+
+      - name: Deploy to EC2
+        uses: easingthemes/ssh-deploy@main
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY_CITY }}
+          REMOTE_HOST: ${{ secrets.EC2_HOST_CITY }}
+          REMOTE_USER: ${{ secrets.EC2_USERNAME }}
+          TARGET: ${{ secrets.TARGET_DIR_CITY }}
+
+      - name: Fix Laravel permissions
+        run: |
+          ssh -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa ${{ secrets.EC2_USERNAME }}@${{ secrets.EC2_HOST_CITY }} << 'EOF'
+            sudo chown -R ubuntu:www-data ${{ secrets.TARGET_DIR_CITY }}
+            sudo chmod -R 777 ${{ secrets.TARGET_DIR_CITY }}/storage
+            sudo chmod -R 777 ${{ secrets.TARGET_DIR_CITY }}/bootstrap/cache
+          EOF
+

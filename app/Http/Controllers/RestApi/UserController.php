@@ -62,14 +62,13 @@ class UserController extends BaseController
               continue; // Skip this user and continue with the next
           }
 
-          $password = str_replace('-', '', $data['dob']);
-
           $userData = [
               'fname' => $data['fname'],
               'mname' => $data['mname'] ?? null,
               'lname' => $data['lname'],
               'full_name' => trim($data['fname'] .(!empty($data['mname']) ? ' ' . $data['mname'] : '') . (!empty($data['lname']) ? ' ' . $data['lname'] : '')),
               'mobile' => $data['mobile'],
+              'password' => $data['password'],
               'dob' => $data['dob'],
               'gender_id' => $data['gender_id'] ?? null,
               'client_id' => $lmsClientId,
@@ -99,7 +98,6 @@ class UserController extends BaseController
               ];
           } else {
               $userData['email'] = $data['email'];
-              $userData['password'] = Hash::make($password);
               $userData['created_at'] = now();
               $userData['created_by'] = $lmsClientUserId;
               User::create($userData);
@@ -359,7 +357,7 @@ class UserController extends BaseController
 				DB::commit();
 				DB::select('call parent_to_child_account_structure('.$checkIdentificationNo->id.')');
 
-				$response = User::syncUser($insertData, $client_id); 
+				$response = User::syncUser($checkIdentificationNo->id, $client_id); 
 				if ($response) {
 					User::where('id', $checkIdentificationNo->id)->update(['sync_to_parent' => 'y']);
 				}				
@@ -418,7 +416,7 @@ class UserController extends BaseController
 				DB::select('call parent_to_child_account_structure('.$insertId.')');
 
 				//API call to sync user data to central domain start
-				$response = User::syncUser($insertData, $client_id); 
+				$response = User::syncUser($insertId, $client_id); 
 				if ($response) {
 					User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
 				}
@@ -826,7 +824,7 @@ class UserController extends BaseController
 				DB::commit();
 				DB::select('call parent_to_child_account_structure('.$checkIdentificationNo->id.')');
 
-				$response = User::syncUser($insertData, $client_id); 
+				$response = User::syncUser($checkIdentificationNo->id, $client_id); 
 				if ($response) {
 					User::where('id', $checkIdentificationNo->id)->update(['sync_to_parent' => 'y']);
 				}				
@@ -885,7 +883,7 @@ class UserController extends BaseController
 				DB::select('call parent_to_child_account_structure('.$insertId.')');
 
 				//API call to sync user data to central domain start
-				$response = User::syncUser($insertData, $client_id); 
+				$response = User::syncUser($insertId, $client_id); 
 				if ($response) {
 					User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
 				}
