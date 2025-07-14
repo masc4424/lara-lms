@@ -1458,9 +1458,9 @@ class StudentController extends Controller
       }
       $list_data = $list_data->where('is_default_password_update','n');
       $list_data = $list_data->where('user_type','s');
+      $list_data = $list_data->whereNotNull('dob');
       $list_data = $list_data->limit($limit);
       $list_data = $list_data->get();
-
       DB::beginTransaction();
       try {
 
