@@ -237,6 +237,14 @@
           <td><b>Master Setup</b></td>
         </tr>
         <tr>
+          <td><div class="ms-4">{{ __('adminstaticword.external_link') }}</div></td>
+          <td class="text-center">
+            <a href="{{route('development_mode.view_log','external_link_api')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
+            <a href="{{route('development_mode.configuration','external_link_api')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+          </td>
+          <td><b>Master Setup</b></td>
+        </tr>
+        <tr>
           <td><div class="ms-4">{{ __('adminstaticword.Semester') }}</div></td>
           <td class="text-center">
             <a href="{{route('development_mode.view_log','term_category_api')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>

@@ -1641,4 +1641,7 @@ return [
     'Platforms' => 'Platforms',
     'website' => 'Website',
     'mobile' => 'Mobile',
+    'external_link' => 'External Link',
+    'DisplayName' => 'Display Name',
+    'Setcolor' => 'Set color',
 ];
