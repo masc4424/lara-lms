@@ -146,7 +146,7 @@ class MstCourse extends Model
     public static function teacherSpacificCoursemaste(){
 
         
-    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+    $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
 
 
    
@@ -161,7 +161,7 @@ class MstCourse extends Model
 
   
 
-        $courses = $courses->select(['adm_mst_courses.mst_courses_id', 'adm_mst_courses.course_code', 'adm_mst_courses.title', 'adm_mst_courses.is_active','adm_mst_courses.academic_struct_id','atas.name as account_name']);
+        $courses = $courses->select(['adm_mst_courses.mst_courses_id', 'adm_mst_courses.course_code', 'adm_mst_courses.course_name', 'adm_mst_courses.title', 'adm_mst_courses.is_active','adm_mst_courses.academic_struct_id','atas.name as account_name']);
 
         // return MstCourse::all();
         return $courses->get();
