@@ -414,7 +414,7 @@ class LoginController extends Controller
         }
         
         // Now check if the user is verified
-        if ($user->verified == 0) {
+        if ($user->verified == 0 || $user->verified === '0') {
             return redirect()->route('login')->with('error', 'Your account is not verified. Please verify your account first.');
         }
         
