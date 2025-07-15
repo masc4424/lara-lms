@@ -146,9 +146,10 @@ class LiveExamController extends Controller
                 adm_tran_examination.exam_slot_id,
                 elps.start_time AS schedule,
                 CASE 
-                when t_s_status._status='n' THEN 'n'
-                when t_s_status._status='c' THEN 'c'
-                ELSE 'p' END AS is_active,
+                    when t_s_status._status='n' THEN 'n'
+                    when t_s_status._status='c' THEN 'c'
+                    ELSE 'p' 
+                END AS is_active,
                 elps.examination_lesson_plan_schedule_id,
                 elps.end_time AS schedule_end,
                 ec.total_marks AS marks,
@@ -210,6 +211,25 @@ class LiveExamController extends Controller
             ", [Auth::user()->id, $slotId]);
 
             $examinations = collect($rawExaminations);
+
+            // Add exam timing status using Carbon
+            $currentTime = \Carbon\Carbon::now();
+            $examinations = $examinations->map(function ($exam) use ($currentTime) {
+                $startTime = \Carbon\Carbon::parse($exam->schedule);
+                $endTime = \Carbon\Carbon::parse($exam->schedule_end);
+                
+                if ($currentTime->lt($startTime)) {
+                    $exam->exam_timing_status = 'upcoming';
+                } elseif ($currentTime->between($startTime, $endTime)) {
+                    $exam->exam_timing_status = 'running';
+                } elseif ($currentTime->gt($endTime)) {
+                    $exam->exam_timing_status = 'ended';
+                } else {
+                    $exam->exam_timing_status = 'unknown';
+                }
+                
+                return $exam;
+            });
 
             if($request->exam_name) {
                 $search = strtolower($request->exam_name);
@@ -502,6 +522,57 @@ class LiveExamController extends Controller
     }  
 
   }
+
+  public function exam_information(Request $request)
+    {
+        $slot = null;
+        
+        if ($request->has('invigilator_id')) {
+            $invigilatorId = $request->invigilator_id;
+            
+            $rawSlot = DB::select("
+                SELECT 
+                    es.exam_slot_id,
+                    es.name AS slot_name,
+                    es.instruction_page_duration,
+                    es.ans_sheet_upload_duration,
+                    es.exam_start_at,
+                    es.exam_end_at,
+                    esi.exam_slot_invigilator_id,
+                    esi.user_id AS invigilator_user_id,
+                    u.full_name AS invigilator_full_name,
+                    u.fname AS invigilator_first_name,
+                    u.lname AS invigilator_last_name,
+                    COUNT(esis.assign_exam_student_id) AS total_students
+                FROM 
+                    adm_tran_exam_slot AS es
+                JOIN 
+                    adm_tran_exam_slot_invigilator AS esi 
+                    ON esi.exam_slot_id = es.exam_slot_id 
+                    AND esi.is_active = 'y'
+                    
+                JOIN 
+                    users AS u 
+                    ON u.id = esi.user_id 
+                JOIN 
+                    adm_tran_exam_slot_invigilator_student AS esis 
+                    ON esis.exam_slot_invigilator_id = esi.exam_slot_invigilator_id 
+                    AND esis.is_active = 'y'
+                WHERE 
+                    es.is_active = 'y'
+                    AND esi.exam_slot_invigilator_id = ?
+                    
+                GROUP BY 
+                    esi.exam_slot_invigilator_id
+                ORDER BY es.exam_start_at ASC
+            ", [$invigilatorId]);
+            
+            $slot = !empty($rawSlot) ? $rawSlot[0] : null;
+        }
+        
+        $returnHTML = view(view_teacher.'.examination.exam_information_side', compact('slot'))->render();
+        return response()->json(['success' => true, 'html' => $returnHTML]);
+    }
 
   public function studentSummary1(Request $request,$id)
   {

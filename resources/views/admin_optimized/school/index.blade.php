@@ -64,6 +64,8 @@
       <thead>
         <tr>
           <th>{{ __('adminstaticword.School') }} {{ __('adminstaticword.Name') }}</th>
+          <th>{{ __('adminstaticword.State') }}</th>
+          <th>{{ __('adminstaticword.City') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>

@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
 use Laravel\Passport\ClientRepository;
 use Illuminate\Support\Facades\Validator;
-
+use DataTables;
 
 use GuzzleHttp;
 
@@ -178,6 +178,9 @@ class ClientAppController extends Controller
                             data-title="' . __('adminstaticword.delete') . '"
                             data-code="' . $app->external_api_code . '">
                             <i class="ti ti-trash text-danger me-1"></i> Delete
+                        </a>
+                        <a href="' . route("external_api.logs", $app->external_api_code) . '" class="dropdown-item">
+                            <i class="ti ti-api me-1"></i> API Log
                         </a>';
                     return $app;
                 });
@@ -218,10 +221,10 @@ class ClientAppController extends Controller
                     $app->actions = '
                         <div>
                             <a href="javascript:void(0)" class="dropdown-item test-api"
-                                data-id="'.$app->id.'" data-secret="'.$app->secret.'" data-name="'.$app->name.'">
+                                data-id="'.$app->id.'" data-secret="'.$app->secret.'" data-code="'.$app->client_code.'" data-name="'.$app->name.'">
                                 <i class="ti ti-api me-1"></i> Test API
                             </a>
-                            <a href="javascript:void(0)" class="dropdown-item" 
+                            <a href="javascript:void(0)" class="dropdown-item edit-app-btn" 
                             data-id="'.$app->id.'" data-title="'.$app->name.'" data-app_type="'.$app->app_type.'" data-type="'.$app->type.'">
                                 <i class="ti ti-edit me-1"></i> Edit
                             </a>
@@ -420,12 +423,30 @@ class ClientAppController extends Controller
         } elseif ($appType == 'rest_api' && $type == 'r' && $receiverType == 'central') {
             // Check if a receiver with the same receiver_code or register_key already exists for central
             $existingCentralReceiver = DB::table('oauth_clients')
-                ->where('app_type', 'rest_api')
-                ->where('type', 'r')
-                ->where('reciever', 'central')
-                ->where('receiver_code', $receiverCode)
-                ->orWhere('reciver_secret', $validated['register_key'])
-                ->first();
+                                  ->where('app_type', 'rest_api')
+                                  ->where('type', 'r')
+                                  ->where(function ($query) use ($validated, $receiverCode, $lmsClientId) {
+                                      $query->where(function ($q) use ($lmsClientId) {
+                                          // Check for duplicate 'central' receiver for same client
+                                          $q->where('reciever', 'central')
+                                            ->where('lms_client_id', $lmsClientId);
+                                      })
+                                      ->orWhere('reciver_secret', $validated['register_key']) // duplicate register_key not allowed
+                                      ->orWhere(function ($q) use ($receiverCode, $lmsClientId) {
+                                          // receiver_code same for same lms_client_id not allowed
+                                          $q->where('receiver_code', $receiverCode)
+                                            ->where('lms_client_id', $lmsClientId);
+                                      });
+                                  })
+                                  ->first();
+
+            // $existingCentralReceiver = DB::table('oauth_clients')
+            //     ->where('app_type', 'rest_api')
+            //     ->where('type', 'r')
+            //     ->where('reciever', 'central')
+            //     ->where('receiver_code', $receiverCode)
+            //     ->orWhere('reciver_secret', $validated['register_key'])
+            //     ->first();
 
             // If such a receiver exists, return an error response
             if ($existingCentralReceiver) {
@@ -575,6 +596,7 @@ class ClientAppController extends Controller
      */
     public function updateApp(Request $request)
     {
+      $lmsClientId = Auth::user()->client_id;
         $validated = $request->validate([
             'app_id' => 'required|exists:oauth_clients,id',
             'app_name' => 'required|string|max:255',
@@ -599,6 +621,7 @@ class ClientAppController extends Controller
             // Ensure only one app with 'central' receiver exists
             $existingCentral = DB::table('oauth_clients')
                 ->where('reciever', 'central')
+                ->where('lms_client_id', $lmsClientId)
                 ->first();
             
             if ($existingCentral && $existingCentral->id !== $appId) {
@@ -650,14 +673,16 @@ class ClientAppController extends Controller
     public function checkApiConfiguration(Request $request)
     {
       if($request->ajax()) {
-        $api_key = $request->api_key ?? NULL; 
+        $api_key = $request->api_key ?? NULL;
+        $receiver_code = $request->receiver_code ?? NULL; 
         try {
           $client = new GuzzleHttp\Client();
           $response = $client->get(URL::to('/'). '/api/arivoo-app/checkAppConfiguration', [
             'headers' => [
               'Accept' => 'application/json',
               'Content-Type' => 'application/json',
-              'x-api-key' => $api_key
+              'x-api-key' => $api_key,
+              'receiver-code' => $receiver_code
             ],
           ]); 
           return response()->json($response->getBody()->getContents()); 
@@ -961,5 +986,139 @@ class ClientAppController extends Controller
             'message' => 'Invalid request type. Only AJAX requests are allowed.'
         ], 400);
     }
+
+    public function logs(Request $request, $external_api_code)
+    {
+        if ($request->ajax()) {
+            try {
+
+                $logs = DB::table('adm_tran_external_api_calllog as eacl')
+                    ->join('adm_tran_external_api_details as ead', 'ead.external_api_details_id', '=', 'eacl.external_api_details_id')
+                    ->join('adm_mst_external_api_header as eah', 'eah.external_api_code', '=', 'ead.external_api_code')
+                    ->join('users as u', 'u.id', '=', 'eacl.created_by')
+                    ->where('eah.external_api_code', $external_api_code)
+                    ->select(
+                        'eacl.external_api_calllog_id',
+                        'eacl.request_set',
+                        'eacl.response_set',
+                        'eacl.status',
+                        'eacl.created_at',
+                        'u.full_name',
+                        'eah.external_api_name'
+                    );
+
+                return DataTables::of($logs)
+                    ->addIndexColumn()
+                    ->addColumn('action', function ($row) {
+                        $btn = '<div class="d-inline-block">
+                                    <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="text-primary ti ti-dots-vertical"></i>
+                                    </a>
+                                    <div class="dropdown-menu dropdown-menu-end m-0">';
+
+                        $btn .= '<a href="javascript:void(0);" class="dropdown-item form-req-res"
+                                    data-title="Request Set"
+                                    data-action="' . route("external_api.request_set", $row->external_api_calllog_id) . '">
+                                    Request Set
+                                </a>';
+
+                        $btn .= '<div class="dropdown-divider"></div>
+                                <a href="javascript:void(0);" class="dropdown-item form-req-res" 
+                                    data-title="Response Set"
+                                    data-action="' . route("external_api.response_set", $row->external_api_calllog_id) . '">
+                                    Response Set
+                                </a>';
+
+                        $btn .= '<div class="dropdown-divider"></div>
+                                <form class="form-delete" id="form_delete_' . $row->external_api_calllog_id . '" 
+                                    data-title="API Log ID ' . $row->external_api_calllog_id . '" 
+                                    action="' . route("external_api.log_delete", $row->external_api_calllog_id) . '" method="post">
+                                    '.csrf_field().'
+                                    <button type="submit" class="dropdown-item text-danger">
+                                        <i class="ti ti-trash me-1"></i> Delete
+                                    </button>
+                                </form>';
+
+                        $btn .= '</div></div>';
+                        return $btn;
+                    })
+                    ->rawColumns(['action'])
+                    ->make(true);
+
+            } catch (Exception $e) {
+                return response()->json(['error' => 'Server error.'], 500);
+            }
+        } else {
+            $this->data['external_api_code'] = $external_api_code;
+            $this->data['apiName'] = DB::table('adm_mst_external_api_header')->select('external_api_name')->where('external_api_code', $external_api_code)->first();
+            return view(theme_admin . '.app_list.log', $this->data);
+        }
+    }
+
+    public function request_set(Request $request, $id)
+    {
+        try {
+            $logData = DB::table('adm_tran_external_api_calllog')->where('external_api_calllog_id', $id)->select('request_set')->first();
+            $requestSet = $logData->request_set;
+
+            if (is_string($requestSet)) {
+                $decoded = json_decode($requestSet, true);
+                $requestSet = $decoded ? json_encode($decoded, JSON_PRETTY_PRINT) : $requestSet;
+            } elseif (is_object($requestSet) || is_array($requestSet)) {
+                $requestSet = json_encode($requestSet, JSON_PRETTY_PRINT);
+            }
+
+            $this->data['request_set'] = $requestSet;
+
+            $html = view(theme_admin . '.app_list.request_set', $this->data)->render();
+            return response()->json(['success' => true, 'html' => $html]);
+
+        } catch (Exception $e) {
+            return response()->json(['error' => 'Server error.'], 500);
+        }
+    }
+
+    public function response_set(Request $request, $id)
+    {
+        try {
+            $logData = DB::table('adm_tran_external_api_calllog')->where('external_api_calllog_id', $id)->select('response_set')->first();
+            $responseSet = $logData->response_set;
+
+            if (is_string($responseSet)) {
+                $decoded = json_decode($responseSet, true);
+                $responseSet = $decoded ? json_encode($decoded, JSON_PRETTY_PRINT) : $responseSet;
+            } elseif (is_object($responseSet) || is_array($responseSet)) {
+                $responseSet = json_encode($responseSet, JSON_PRETTY_PRINT);
+            }
+
+            $this->data['response_set'] = $responseSet;
+
+            $html = view(theme_admin . '.app_list.response_set', $this->data)->render();
+            return response()->json(['success' => true, 'html' => $html]);
+
+        } catch (Exception $e) {
+            return response()->json(['error' => 'Server error.'], 500);
+        }
+    }
+
+    public function logDelete(Request $request, $id)
+    {
+        if($request->ajax()) {
+            DB::beginTransaction();
+            try {
+                $data = DB::table('adm_tran_external_api_calllog')->where('external_api_calllog_id', $id);
+                $old_data = $data;
+                $data->delete();
+                DB::commit();
+                return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>'API Log']), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>'API Log'])]);
+            }   
+            catch(Exception $e) {   
+                DB::rollback(); 
+                return back();
+            }
+        }
+    }
+
+
 
 }

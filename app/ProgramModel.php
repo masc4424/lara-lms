@@ -155,11 +155,29 @@ class ProgramModel extends Model
     public static function getSemesterIdByErpId($erp_id,$client_id)
     {
       if(!empty($erp_id)) {
-        return ProgramModel::where('client_id',$client_id)->where('erp_id',$erp_id)->first('program_id')->program_id;
+        if(ProgramModel::where('client_id',$client_id)->where('erp_id',$erp_id)->exists()) {
+          return ProgramModel::where('client_id',$client_id)->where('erp_id',$erp_id)->first('program_id')->program_id;
+        }
       }
       return NULL;
     }
 
+    public static function updateTermCategoryByErpId($update_data,$update_by) 
+    {
+        ProgramModel::where([
+        'client_id' => $update_by['client_id'],
+        'erp_id' => $update_by['erp_id']
+        ])->update(
+        [
+        'name'                => $update_data['name'],
+        'semester_type_id'    => $update_data['semester_type_id'],
+        'updated_by'          => $update_data['updated_by']
+        ]
+        );
+    }
 
-    
+    public static function insertTermCategoryByErpId($insert_data) 
+    {
+        ProgramModel::insert($insert_data);
+    }
 }

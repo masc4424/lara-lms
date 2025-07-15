@@ -110,7 +110,7 @@ $exam_method = $exam_method;
 					</div>
 				</div>
 				<div class="form-group mt-2 px-1">
-					<input type="number" step="1" min="1" value="{{$duration}}" name="duration[0]" id="duration" class="form-control" placeholder="Duration in mins"  {{$is_fixed_end_time == 'on' ? 'disabled' : 'required'}} >
+					<input type="number" step="1" min="1" value="{{$duration}}" name="duration[0]" id="duration" class="form-control" placeholder="Duration in mins"  {{$is_fixed_end_time == 'on' ? 'disabled' : 'required'}} oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
 				</div>
 			</div>
 		</div>
@@ -142,15 +142,15 @@ $exam_method = $exam_method;
 			
 				<div class="col-md-3 col-xs-12">
 					<label class="form-label" for="total_number_question">{{__('adminstaticword.Total')}} {{__('adminstaticword.question')}} <span class="text-danger">*</span></label>
-					<input  required name="total_number_question[{{$i}}]" type="number" value="{{$total_number_question}}" data-index="{{$i}}" class="form-control total-number-question clear_txt" placeholder=""/>
+					<input  required name="total_number_question[{{$i}}]" type="number" value="{{$total_number_question}}" data-index="{{$i}}" class="form-control total-number-question clear_txt" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
 				</div>
 				<div class="col-md-3 col-xs-12">
 					<label class="form-label" for="total_number_question">{{__('adminstaticword.Pass')}} {{__('adminstaticword.Marks')}} <span class="text-danger">*</span></label>
-					<input value="{{$pass_marks}}" name="pass_marks[{{$i}}]" type="number" step="0.01" class="form-control" placeholder="" required />
+					<input value="{{$pass_marks}}" name="pass_marks[{{$i}}]" type="number" step="0.01" class="form-control" placeholder="" required oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
 				</div>
 				<div class="col-md-3 col-xs-12">
 					<label class="form-label" for="total_number_question">{{__('adminstaticword.MaxAttemptQuestion')}} <span class="text-danger">*</span></label>
-					<input value="{{$max_attempt_question}}" name="max_attempt_question[{{$i}}]" type="number" class="form-control effect_on" id="max_attempt_question{{$i}}" placeholder="" required />
+					<input value="{{$max_attempt_question}}" name="max_attempt_question[{{$i}}]" type="number" class="form-control effect_on" id="max_attempt_question{{$i}}" placeholder="" required oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
 				</div>
 			</div>
 			<div class="row mt-4">
@@ -200,7 +200,7 @@ $exam_method = $exam_method;
 						</div>
 					</div>
 					<div class="form-group mt-2 px-1">
-						<input value="{{$partial_marks}}" name="partial_marks[{{$i}}]" type="number" step="0.01" class="form-control partial-marks effect_on" placeholder="Enter a partial mark %" @if($have_partial_marks == 'off') disabled="disabled" @endif />
+						<input value="{{$partial_marks}}" name="partial_marks[{{$i}}]" type="number" step="0.01" class="form-control partial-marks effect_on" placeholder="Enter a partial mark %" @if($have_partial_marks == 'off') disabled="disabled" @endif oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" />
 					</div>
 				</div>
 			</div>
@@ -259,7 +259,7 @@ $exam_method = $exam_method;
 				
 				<div class="{{$class}} col-xs-12 online_off_line">
 					<label class="form-label" for="total_number_question">{{__('adminstaticword.Total')}} {{__('adminstaticword.question')}} <span class="text-danger">*</span></label>
-					<input  required name="total_number_question[{{$i}}]" type="number" value="{{$total_number_question}}" data-index="{{$i}}" class="form-control total-number-question clear_txt" placeholder=""/>
+					<input  required name="total_number_question[{{$i}}]" type="number" value="{{$total_number_question}}" data-index="{{$i}}" class="form-control total-number-question clear_txt" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
 				</div>
 				<div class="{{$class}} col-xs-12 online_off_line">
 					<label class="form-label" for="total_number_question">{{__('adminstaticword.Pass')}} {{__('adminstaticword.Marks')}} <span class="text-danger">*</span></label>
@@ -267,12 +267,12 @@ $exam_method = $exam_method;
 				</div>
 				<div class="{{$class}} col-xs-12 online_off_line">
 					<label class="form-label" for="total_number_question">{{__('adminstaticword.MaxAttemptQuestion')}} <span class="text-danger">*</span></label>
-					<input value="{{$max_attempt_question}}" name="max_attempt_question[{{$i}}]" type="number" class="form-control effect_on" id="max_attempt_question{{$i}}" placeholder="" required />
+					<input value="{{$max_attempt_question}}" name="max_attempt_question[{{$i}}]" type="number" class="form-control effect_on" id="max_attempt_question{{$i}}" placeholder="" required oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
 				</div>
 				@if($exam_template_type != 'snt')
 				<div class="col-md-2 col-xs-12 online_off_line">
 					<label class="form-label" for="total_number_question">{{__('adminstaticword.Duration')}} {{__('adminstaticword.InMinutes')}} <span class="text-danger">*</span></label>
-					<input type="number" step="1" min="1" value="{{$duration}}" name="duration[{{$i}}]" id="duration" class="form-control" placeholder="" required>
+					<input type="number" step="1" min="1" value="{{$duration}}" name="duration[{{$i}}]" id="duration" class="form-control" placeholder="" required oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
 				</div>
 				@endif
 				
@@ -324,7 +324,7 @@ $exam_method = $exam_method;
 						</div>
 					</div>
 					<div class="form-group mt-2 px-1">
-						<input value="{{$partial_marks}}" name="partial_marks[{{$i}}]" type="number" step="0.01" class="form-control partial-marks effect_on" placeholder="Enter a partial mark %" @if($have_partial_marks == 'off') disabled="disabled" @endif />
+						<input value="{{$partial_marks}}" name="partial_marks[{{$i}}]" type="number" step="0.01" class="form-control partial-marks effect_on" placeholder="Enter a partial mark %" @if($have_partial_marks == 'off') disabled="disabled" @endif oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
 					</div>
 				</div>
 			</div>

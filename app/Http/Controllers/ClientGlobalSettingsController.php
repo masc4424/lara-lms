@@ -35,6 +35,9 @@ class ClientGlobalSettingsController extends Controller
                 'support_phone' => 'nullable',
                 'aws_url' => 'nullable',
                 'aws_bucket' => 'nullable',
+                'footer_logo_inside_login' => 'nullable|image|mimes:png,jpeg,jpg,gif|max:2048',
+                'is_footer_logo_inside' => 'nullable|in:1,0',
+
             ]);
 
             try {
@@ -47,6 +50,9 @@ class ClientGlobalSettingsController extends Controller
                 $settingsData['support_phone'] = $request->input('support_phone');
                 $settingsData['aws_url'] = $request->input('aws_url');
                 $settingsData['aws_bucket'] = $request->input('aws_bucket');
+                $settingsData['is_footer_logo_inside'] = $request->has('is_footer_logo_inside') ? 'y' : 'n';
+
+
 
                 if ($request->filled('start_time')) {
                     $settingsData['start_time'] = \Carbon\Carbon::createFromFormat('d-m-Y H:i', $request->start_time)->format('Y-m-d H:i:s');
@@ -59,8 +65,41 @@ class ClientGlobalSettingsController extends Controller
                 $settingsData['microsoft_login'] = $request->has('microsoft_login') ? 1 : 0;
                 $settingsData['maintenance_mode'] = $request->has('maintenance_mode') ? 'y' : 'n';
                 $settingsData['ipblock_enable'] = $request->has('ipblock_enable') ? 1 : 0;
+                $logoDimensions = [
+                    'logomark' => 'client_logomark_dimension',
+                    'logo_2' => 'client_logo_2_dimension',
+                    'full_logo' => 'client_full_logo_dimension',
+                    'fav_icon' => 'client_fav_icon_dimension',
+                    'mobile_logo' => 'client_mobile_logo_dimension',
+                ];
 
-                $imageFields = ['logo', 'bg_banner', 'footer_logo', 'favicon'];
+                foreach ($logoDimensions as $key => $dbColumn) {
+                    $width = $request->input("{$key}_width");
+                    $height = $request->input("{$key}_height");
+                    if (!empty($width) && !empty($height)) {
+                        $settingsData[$dbColumn] = "{$width}x{$height}";
+                    }
+                }
+
+                $logoDimensions = [
+                    'client_logomark' => 'client_logomark_dimension',
+                    'client_logo_2' => 'client_logo_2_dimension',
+                    'client_full_logo' => 'client_full_logo_dimension',
+                    'client_fav_icon' => 'client_fav_icon_dimension',
+                    'client_mobile_logo' => 'client_mobile_logo_dimension',
+                ];
+
+                foreach ($logoDimensions as $key => $dbColumn) {
+                    $width = $request->input("{$key}_width");
+                    $height = $request->input("{$key}_height");
+                    if (!empty($width) && !empty($height)) {
+                        $settingsData[$dbColumn] = "{$width}x{$height}";
+                    }
+                }
+
+
+
+                $imageFields = ['logo', 'bg_banner', 'footer_logo', 'favicon', 'footer_logo_inside_login'];
                 
                 foreach ($imageFields as $field) {
                     if ($request->hasFile($field)) {
@@ -117,7 +156,8 @@ class ClientGlobalSettingsController extends Controller
                     'bg_banner' => $settings->bg_banner_dimension ?? '',
                     'footer_logo' => $settings->footer_logo_dimension ?? '',
                     'favicon' => $settings->favicon_dimension ?? '',
-                    'preloader_logo' => $settings->preloader_logo_dimension ?? '' // if you have this field
+                    'footer_logo_inside_login' => $settings->footer_logo_inside_login_dimension ?? '',
+                    // 'preloader_logo' => $settings->preloader_logo_dimension ?? ''
                 ];
             }
             

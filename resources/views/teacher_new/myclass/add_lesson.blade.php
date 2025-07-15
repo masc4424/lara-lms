@@ -47,44 +47,56 @@
   </div>
 </div>
 <div class="row">
-  <h6 class="mb-3">Choose a lesson plan</h6>
-  @foreach($lesson_plans as $lesson)
-    <div class="col-md-4 mb-4">
-      <div class="card">
-        <div class="card-body">
-          <div class="d-flex justify-content-between">
-            <span class="badge btn bg-label-info mb-2">
-              {{ count($lesson['details']['classOutcomes']) }} COs & {{ count($lesson['details']['bloomsTaxonomyLevels']) }} BLs</span>
-          </div>
-          <h6 class="card-title" style="font-size: 16px;">{{ $lesson['details']['title'] }}</h6>
-          <span class="text-black mb-1"> 
-            @if($lesson['details']['partial_status'] == 'p' && isset($lesson['details']['topicsLeft'][0]['reason']))
-              {{ $lesson['details']['topicsLeft'][0]['reason'] }}
-            @else
-              {{ $lesson['details']['learningOutcomes'] }}
-            @endif
-          </span>
+  @if($lesson_plans->isEmpty())
+    <div class="card text-center mb-2">
+      <div class="card-body d-flex flex-column align-items-center justify-content-center">
+        <h5>No lesson plan found. Please create a lesson plan first.</h5>
+        <img src="{{ asset('images/default/8961448_3973477 1.svg') }}" alt="No {{ __('adminstaticword.lessonplan') }} found" class="img-fluid mb-4" style="width: 100px;">
+        <a href="{{ route('teacher.lesson_plan.index') }}" class="btn btn-primary">
+          <i class="fas fa-plus"></i> Lesson Plan
+        </a>
+      </div>
+    </div>
+  @else
+    <h6 class="mb-3">Choose a lesson plan</h6>
+    @foreach($lesson_plans as $lesson)
+      <div class="col-md-4 mb-4">
+        <div class="card">
+          <div class="card-body">
+            <div class="d-flex justify-content-between">
+              <span class="badge btn bg-label-info mb-2">
+                {{ count($lesson['details']['classOutcomes']) }} COs & {{ count($lesson['details']['bloomsTaxonomyLevels']) }} BLs</span>
+            </div>
+            <h6 class="card-title" style="font-size: 16px;">{{ $lesson['details']['title'] }}</h6>
+            <span class="text-black mb-1"> 
+              @if($lesson['details']['partial_status'] == 'p' && isset($lesson['details']['topicsLeft'][0]['reason']))
+                {{ $lesson['details']['topicsLeft'][0]['reason'] }}
+              @else
+                {{ $lesson['details']['learningOutcomes'] }}
+              @endif
+            </span>
 
-          <div class="mt-2 d-flex gap-2">
-            @php
-              $status = $lesson['details']['partial_status'] ?? '';
-              $btnClass = in_array($status, ['p']) ? 'bg-label-warning' : 'bg-label-primary';
-            @endphp
-            <a href="javascript:void(0)" aria-controls="offcanvasEnd" data-action="{{ route('teacher.course.add_lesson_modal', ['tlpc_id' => $lesson['lessonPlanCourseSessionId'], 'lesson_plan_id' => $lesson['lessonPlanId']]) }}" class="btn {{ $btnClass }} flex-fill side_modal_open">
-              <small>{{ __('adminstaticword.View') }} {{ __('adminstaticword.Detail') }}</small>
-            </a>
-            <form action="{{ route('teacher.lesson_plan.add_lesson', $routine_id) }}" method="POST" class="flex-fill">
-              @csrf
-              <input type="hidden" name="teacher_lesson_plan_course_session_id" value="{{ $lesson['lessonPlanCourseSessionId'] }}">
-              <button type="submit" class="btn btn-primary w-100">
-                <small>Add this lesson</small>
-              </button>
-            </form>
+            <div class="mt-2 d-flex gap-2">
+              @php
+                $status = $lesson['details']['partial_status'] ?? '';
+                $btnClass = in_array($status, ['p']) ? 'bg-label-warning' : 'bg-label-primary';
+              @endphp
+              <a href="javascript:void(0)" aria-controls="offcanvasEnd" data-action="{{ route('teacher.course.add_lesson_modal', ['tlpc_id' => $lesson['lessonPlanCourseSessionId'], 'lesson_plan_id' => $lesson['lessonPlanId']]) }}" class="btn {{ $btnClass }} flex-fill side_modal_open">
+                <small>{{ __('adminstaticword.View') }} {{ __('adminstaticword.Detail') }}</small>
+              </a>
+              <form action="{{ route('teacher.lesson_plan.add_lesson', $routine_id) }}" method="POST" class="flex-fill">
+                @csrf
+                <input type="hidden" name="teacher_lesson_plan_course_session_id" value="{{ $lesson['lessonPlanCourseSessionId'] }}">
+                <button type="submit" class="btn btn-primary w-100">
+                  <small>Add this lesson</small>
+                </button>
+              </form>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  @endforeach
+    @endforeach
+  @endif
 </div>
 @endsection
 @section('scripts')

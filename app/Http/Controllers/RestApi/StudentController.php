@@ -177,7 +177,7 @@ class StudentController extends BaseController
 					$import_details[$key]['c89'] = $value['rpin_code'];
 
 
-					$import_details[$key]['is_active'] = 'n';
+					//$import_details[$key]['is_active'] = 'n';
 					//$import_details[$key]['record_status'] = 'y'; // This will be removed after SP issue resolved
 
 				}
@@ -345,7 +345,6 @@ class StudentController extends BaseController
 							'roll_no'               =>  $val->c9,
 							'academic_struct_id'    =>  isset($getUniversityProgram->academic_struct_id) && !empty($getUniversityProgram->academic_struct_id) ? $getUniversityProgram->academic_struct_id : null,
 							'client_id'             =>  $lms_client_id,
-							'is_active'             =>  'y',
 							'created_by'            =>  $lmsClientUserId
 						);
 
@@ -361,27 +360,31 @@ class StudentController extends BaseController
 						$all_data_set['academic_stc_user_role_data'] = $academic_stc_user_role_data;
 						$all_data_set['profile_data'] = $profile_data;
 
-
-						//dd($isExist);
-						if($isExist){
-							// Update //
-							$update_student = $this->updateValidStudent($all_data_set);
-							if($update_student){
-								$update_id = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y']);
-							}
-						} else {
-							// Insert //
-							$create_student = $this->createValidStudent($all_data_set);
-							if($create_student){
-								$update_id = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y']);
+						if(isset($indentificationNo) && $indentificationNo != null){
+							//dd($isExist);
+							if($isExist){
+								// Update //
+								$update_student = $this->updateValidStudent($all_data_set);
+								if($update_student){
+									$update_id = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n']);
+								}
+							} else {
+								// Insert //
+								$create_student = $this->createValidStudent($all_data_set);
+								if($create_student){
+									$update_id = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n']);
+								}
 							}
 						}
+
 					}
 					
 					$response = APIImportDetails::responseSuccessFailure($rand_number_is_unique);
 					return $this->sendResponse($response,'', 'object');
 				}else{
-					return $this->sendError('Something went wrong: ' . '', 403);
+					$response = APIImportDetails::responseSuccessFailure($rand_number_is_unique);
+					return $this->sendResponse($response,'', 'object');
+					//return $this->sendError('Something went wrong: ' . '', 403);
 				}
 								
 			}	
@@ -436,7 +439,7 @@ class StudentController extends BaseController
 				DB::commit();
 				DB::select('call parent_to_child_account_structure('.$checkIdentificationNo->id.')');
 
-				$response = User::syncUser($insertData, $client_id); 
+				$response = User::syncUser($checkIdentificationNo->id, $client_id); 
 				if ($response) {
 					User::where('id', $checkIdentificationNo->id)->update(['sync_to_parent' => 'y']);
 				}				
@@ -513,7 +516,7 @@ class StudentController extends BaseController
 					DB::select('call parent_to_child_account_structure('.$insertId.')');
 
 					//API call to sync user data to central domain start
-					$response = User::syncUser($insertData, $client_id); 
+					$response = User::syncUser($insertId, $client_id); 
 					if ($response) {
 						User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
 					}
@@ -725,27 +728,30 @@ class StudentController extends BaseController
 						$all_data_set['academic_stc_user_role_data'] = $academic_stc_user_role_data;
 						$all_data_set['profile_data'] = $profile_data;
 
-						if(isset($isExist) && !empty($isExist)){
-							// Update //
-							$update_student = $this->updateValidStudent($all_data_set);
-							if($update_student){
-								$update_id = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>Auth::User()->id,'is_active' => 'y']);
-							}
-						} else {
-							// Insert //
-							$create_student = $this->createValidStudent($all_data_set);
-							if($create_student){
-								$update_id = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>Auth::User()->id,'is_active' => 'y']);
-							}
+						if(isset($indentificationNo) && $indentificationNo != null){
+							if(isset($isExist) && !empty($isExist)){
+								// Update //
+								$update_student = $this->updateValidStudent($all_data_set);
+								if($update_student){
+									$update_id = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>Auth::User()->id,'is_active' => 'n']);
+								}
+							} else {
+								// Insert //
+								$create_student = $this->createValidStudent($all_data_set);
+								if($create_student){
+									$update_id = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>Auth::User()->id,'is_active' => 'n']);
+								}
 
+							}
 						}
+
 					}
 
 					//$update_id = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>Auth::User()->id,'is_active' => 'y']);
 
 					//DB::commit();
 					Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=> 'all '.ucfirst($slug).' List']));
-          return redirect()->route('development_mode.api_configuration');
+          return redirect()->route('development_mode.api_import');
 				}
 				else
 				{

@@ -4,6 +4,8 @@
 $(function () {
   var dt_ajax_table = '.datatables-ajax';
 
+  disableSaveButton();
+
   if (dt_ajax_table.length>0) {
     var config = {
       url: ajaxUrl,
@@ -32,11 +34,45 @@ $(function () {
       order: [],
       select:{
         style:"multi",
+      },
+      drawCallback: function() {
+        bindCheckboxEvents();
       }
     };
     loadDT(dt_ajax_table, config);
   }
 
+   function disableSaveButton() {
+    $('button[data-bs-target="#pricingModal"]').prop('disabled', true).addClass('disabled');
+  }
+
+  function enableSaveButton() {
+    $('button[data-bs-target="#pricingModal"]').prop('disabled', false).removeClass('disabled');
+  }
+
+  function checkButtonState() {
+    var selectedCheckboxes = $('input[type="checkbox"][name="venue_id[]"]:checked');
+    
+    if (selectedCheckboxes.length > 0) {
+      enableSaveButton();
+    } else {
+      disableSaveButton();
+    }
+  }
+
+  function bindCheckboxEvents() {
+    $(document).off('change', '.dt-checkboxes').on('change', '.dt-checkboxes', function() {
+      checkButtonState();
+    });
+    
+    $(document).off('change', 'thead input[type="checkbox"].form-check-input').on('change', 'thead input[type="checkbox"].form-check-input', function() {
+      var isChecked = $(this).is(':checked');
+      $('.dt-checkboxes').prop('checked', isChecked);
+      checkButtonState();
+    });
+  }
+
+  bindCheckboxEvents();
 
 
   $(document).on('click', '#search', function() {

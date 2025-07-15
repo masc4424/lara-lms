@@ -360,6 +360,7 @@ $(document).on('click', '.form-open_question_show', function() {
         $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
         $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
         $('.modal[data-id="commonModal"]').modal('show');
+        MathJax.Hub.Typeset();
       },
       success:function(data){
         if(data.error) {
@@ -372,6 +373,7 @@ $(document).on('click', '.form-open_question_show', function() {
           $('.modal[data-id="commonModal"]').modal('show');
           loadModalSelect2();
           loadDatePicker();
+          MathJax.Hub.Typeset();
         }
 
       },

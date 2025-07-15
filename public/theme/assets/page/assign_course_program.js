@@ -4,12 +4,22 @@ $(function () {
   var dt_ajax_table = '.datatables-ajax';
   
   if ($(dt_ajax_table).length>0) {
-    var ajaxUrl = $('.card-datatable').data('ajax-url'),
-        page    = $('.card-datatable').data('page');
+   var ajaxUrl = $('.card-datatable').data('ajax-url'),
+        page    = $('.card-datatable').data('page'),
+        emptyTitle = $('.card-datatable').data('empty-title');
+
+        var createUrl = $('.card-datatable').data('url');
+
+        var emptyTableHtml  = '<div class="card-body">';
+        emptyTableHtml += (emptyTitle) ? '<h5 class="card-title">'+emptyTitle+'</h5>' : '';
+        emptyTableHtml += `<a href="${createUrl}" class="btn btn-primary">Add a New Course</a>`;
+        emptyTableHtml += '</div>';
+
     var config = {
       url: ajaxUrl,
       language: {
-        searchPlaceholder: "Search "+page.toLowerCase()+" here",
+         emptyTable: emptyTableHtml,
+         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       searching: false,
       columns: [
@@ -25,7 +35,7 @@ $(function () {
           },
           checkboxes: {
             selectRow: false,
-            selectAllRender: '<input type="checkbox" class="form-check-input">'
+            selectAllRender: '<input type="checkbox" class="form-check-input all_check">'
           }
         }
       ],
@@ -46,9 +56,10 @@ $(function () {
     });
   } 
   
-  // $(".all_check").on('change', function () {
-  //   $("input:checkbox").prop('checked', $(this).prop("checked"));
-  // });
+   $(document).on('change', '.all_check', function () {
+      var isChecked = $(this).prop('checked');
+      $('.form-check-input.checkbox').prop('checked', isChecked).trigger('change');
+   });
 
   $("input:checkbox").on('change', function () {
     // updateAllCheckState();
@@ -71,6 +82,28 @@ $(function () {
     checkbox.prop('checked', false);
     // updateAllCheckState();
   });
+
+   $('#submitbutton').prop('disabled', true);
+
+   function toggleAssignButton() {
+   var anyChecked = $('.form-check-input.checkbox:checked').length > 0;
+   $('#submitbutton').prop('disabled', !anyChecked);
+   }
+
+   $(document).on('change', '.form-check-input.checkbox', function () {
+   toggleAssignButton();
+   });
+
+   $(document).on('change', '.form-select', function () {
+   toggleAssignButton();
+   });
+
+   $(document).on('change', '.all_check', function () {
+   var isChecked = $(this).prop('checked');
+   $('.form-check-input.checkbox').prop('checked', isChecked).trigger('change');
+   });
+
+
 });
 
 function validateDropdownsBeforeSubmit(event) {

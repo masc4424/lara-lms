@@ -111,13 +111,13 @@
 							<div class="col-md-6">
 								<div class="form-group mb-3">
 									<label for="defaultFormControlInput" class="form-label">{{__('adminstaticword.number_of_set')}}<span class="text-danger">*</span></label>
-									<input type="text" name="number_of_set" value="{{$per_info->number_of_set}}" maxlength="150" class="form-control" placeholder="{{ __('adminstaticword.number_of_set')}}" required >
+									<input type="number" name="number_of_set" value="{{$per_info->number_of_set}}" maxlength="150" class="form-control" placeholder="{{ __('adminstaticword.number_of_set')}}" required oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
 								</div>
 							</div>
 							<div class="col-md-6">
 								<div class="form-group mb-3">
 									<label for="defaultFormControlInput" class="form-label">{{__('adminstaticword.suffle_set')}}<span class="text-danger">*</span></label>
-									<input type="text" name="number_of_suffle_set" value="{{$per_info->number_of_suffle_set}}" maxlength="150" class="form-control" placeholder="{{ __('adminstaticword.suffle_set')}}" required >
+									<input type="number" name="number_of_suffle_set" value="{{$per_info->number_of_suffle_set}}" maxlength="150" class="form-control" placeholder="{{ __('adminstaticword.suffle_set')}}" required oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
 								</div>
 							</div>
 						</div>
@@ -126,13 +126,13 @@
 							<div class="col-md-6">
 								<div class="form-group mb-3">
 									<label class="form-label" for="name">Number Of Selective Exam Paper<span class="text-danger">*</span></label>
-									<input type="number" name="number_of_selective_exam_paper" id="number_of_selective_exam_paper" value="" class="form-control" placeholder="1" step="=2">
+									<input type="number" name="number_of_selective_exam_paper" id="number_of_selective_exam_paper" value="" class="form-control" placeholder="1" step="=2" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
 								</div>
 							</div>
 							<div class="col-md-6">
 								<div class="form-group mb-3">
 									<label class="form-label" for="name">Full Marks<span class="text-danger">*</span></label>
-									<input type="number" name="total_marks" value="" class="form-control" placeholder="" step="=2">
+									<input type="number" name="total_marks" value="" class="form-control" placeholder="" step="=2" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
 								</div>
 							</div>
 						</div>

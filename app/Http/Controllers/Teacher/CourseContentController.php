@@ -293,6 +293,11 @@ class CourseContentController extends Controller
       $this->data['exam_config'] = ExaminationConfigurationModel::where('examination_configuration_id',$exam_config_id)->first();
       $expirationDate = Carbon::parse($this->data['exam_config']->end_date);
 
+      if(!ExamLessonPlanSchedule::where(['course_structure_content_session_id' => $course_structure_content_session_id, 'client_id' => Auth::user()->client_id])->exists())
+      {
+        return redirect()->route('teacher.course.content',$id)->withErrors('No Schedule Time created for this '.ucfirst($course_structure_content_session->code));
+      }
+
       $content_exam_details = ExamLessonPlanSchedule::where(['course_structure_content_session_id' => $course_structure_content_session_id, 'client_id' => Auth::user()->client_id])->first();
        $expirationDate = Carbon::parse($content_exam_details->end_time);
 

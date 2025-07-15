@@ -253,8 +253,7 @@ $(function () {
                 },
                 buttonsStyling: false
               }).then(function() {
-                // Reload DataTable after delete success
-                reloadCurrentDataTable();
+                  location.reload();
               }); 
             }
           },

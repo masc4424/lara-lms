@@ -33,6 +33,7 @@
       <thead>
         <tr>
           <th>Assessment</th>
+          <th>Status</th>
           <th>{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>

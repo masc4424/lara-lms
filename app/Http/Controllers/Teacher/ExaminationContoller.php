@@ -494,7 +494,7 @@ class ExaminationContoller extends Controller
               ec.examination_configuration_id,
               adm_tran_examination.examination_id,
               `adm_tran_examination`.`name`,
-              adm_tran_examination.start_time AS SCHEDULE,
+              elps.start_time AS SCHEDULE,
               -- ec.total_marks AS marks,
               SUM(ec.total_marks) AS marks,
               SUM(ec.duration) AS duration
@@ -506,6 +506,9 @@ class ExaminationContoller extends Controller
           JOIN adm_mst_examination_configuration_details AS ecd
           ON
               ecd.examination_configuration_id = ec.examination_configuration_id
+          JOIN adm_tran_examination_lesson_plan_schedule as elps 
+          ON 
+            elps.examination_id = adm_tran_examination.examination_id
           JOIN adm_tran_assign_exam_teacher AS et
           ON
               et.examination_id = adm_tran_examination.examination_id AND et.teacher_id = ".Auth::User()->id." 

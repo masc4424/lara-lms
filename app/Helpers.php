@@ -111,6 +111,11 @@
 
     function getexaminationStateForStudent($examination_id,$rand_student_id=null, $custom_param = null)
 	{
+        // dd([
+        //     'examination_id' => $examination_id,
+        //     'custom_param' => $custom_param,
+        //     'rand_student_id' => $rand_student_id
+        // ]);
         //echo $custom_param."|".$examination_id."<br>";
         $custom_param = $custom_param;
         //dd($custom_param);
@@ -120,6 +125,7 @@
        
 
 		$current_datetime = date('Y-m-d H:i:s');
+        // dd($current_datetime);
 
 		$sql_obj = 	ExaminationModel::join("adm_tran_assign_exam_student as asgn_exm", "asgn_exm.examination_id", "=", "adm_tran_examination.examination_id")
 								->join("adm_mst_examination_name", "adm_mst_examination_name.examination_name_id", "=", "adm_tran_examination.examination_name_id")
@@ -156,7 +162,7 @@
 								//->where('adm_tran_examination.examination_id', '=', $examination_id);
                                  
 
-
+        // dd($sql_obj);
 		$sql_obj = $sql_obj->selectRaw("adm_tran_examination.examination_id, adm_tran_examination.exam_configuration_id, adm_tran_examination.name as exam_name, elps.start_time, adm_tran_examination.have_grace_time, adm_tran_examination.grace_time, elps.end_time, adm_tran_examination.is_fixed_end_time, adm_tran_examination.instruction, adm_tran_examination.result_publish_type, adm_tran_examination.publish_time, asgn_exm.assign_exam_student_id,asgn_exm.start_time as exam_start_time, asgn_exm.is_paused, COALESCE(asgn_exm.time_elapsed,0), asgn_exm.end_at as exam_end_at,
 		IFNULL(adm_tran_examination.duration,TIMESTAMPDIFF(minute, elps.start_time, elps.end_time)) as duration,
 		IF(adm_tran_examination.duration, least((adm_tran_examination.duration-COALESCE(asgn_exm.total_time_elapsed,0)), TIMESTAMPDIFF(minute, '".$current_datetime."', elps.end_time)), (TIMESTAMPDIFF(minute, '".$current_datetime."', elps.end_time) - COALESCE(asgn_exm.total_time_elapsed,0))) as duration_pending,
@@ -187,6 +193,15 @@
 
         // Print the query and bindings
         // dd($sql_obj->toSql(), $sql_obj->getBindings());
+
+        // $result = $sql_obj->first();
+
+        // dd([
+        //     'start_time' => $result->start_time ?? 'NULL',
+        //     'end_time' => $result->end_time ?? 'NULL',
+        //     'current_time' => $current_datetime,
+        //     'exam_status' => $result->exam_scheduled_status ?? 'NULL'
+        // ]);
 		
 		return  $sql_obj->first();
 	}

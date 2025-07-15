@@ -74,11 +74,11 @@
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Gender') }}  {{-- <span class="text-danger">*</span> !--}}</label>
-                <select id="c4" name="c4" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}" required>
+                <select id="c10" name="c10" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}" required>
                   <option value="">{{ __('adminstaticword.Select') }}</option>
-                  @php $selected_gender = isset($row->c4) ? $row->c4 : old('gender'); @endphp
+                  @php $selected_gender = isset($row->c10) ? $row->c10 : old('gender'); @endphp
                   @foreach(GenderHelper::get() as  $gender)
-                  <option value="{{$gender->name}}" {{($selected_gender==$gender->name) ? 'selected="selected"' : ''}}>{{$gender->name}}</option>
+                  <option value="{{$gender->erp_id}}" {{($selected_gender==$gender->name) ? 'selected="selected"' : ''}}>{{$gender->name}}</option>
                   @endforeach
                 </select>
               </div>
