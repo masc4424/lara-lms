@@ -446,20 +446,20 @@ class ClientController extends Controller
         return redirect(Route('client.index'));
       }
     }
-    $client_dimensions = [];
-    if (isset($this->data['client_per_info'])) {
-        $client_dimensions = [
-            'mobile_logo' => $this->data['client_per_info']->mobile_logo_dimension ?? '',
-            'logomark' => $this->data['client_per_info']->logomark ?? '',
-            'logo_2' => $this->data['client_per_info']->logo_2 ?? '',
-            'full_logo' => $this->data['client_per_info']->full_logo ?? '',
-            'fav_icon' => $this->data['client_per_info']->fav_icon ?? '',
-        ];
-    }
+    $settings = DB::table('settings')->first();
 
-$this->data['client_dimensions'] = $client_dimensions;
+    $client_dimensions = [
+        'mobile_logo' => $settings->client_mobile_logo_dimension ?? '',
+        'logomark'    => $settings->client_logomark_dimension ?? '',
+        'logo_2'      => $settings->client_logo_2_dimension ?? '',
+        'full_logo'   => $settings->client_full_logo_dimension ?? '',
+        'fav_icon'    => $settings->client_fav_icon_dimension ?? '',
+    ];
+
+
+    $this->data['client_dimensions'] = $client_dimensions;
  
-      return view('admin_new.client.add');
+      return view('admin_new.client.add', $this->data);
   } 
 
   public function edit(Request $request, $client_id)
@@ -688,13 +688,18 @@ $this->data['client_dimensions'] = $client_dimensions;
         return redirect(Route('client.index'));
       }
     }
+    $settings = DB::table('settings')->first();
+
     $client_dimensions = [
-        'mobile_logo' => $clientdata->mobile_logo_dimension ?? '',
-        'logomark' => $clientdata->logomark_dimension ?? '',
-        'logo_2' => $clientdata->logo_2_dimension ?? '',
-        'full_logo' => $clientdata->full_logo_dimension ?? '',
-        'fav_icon' => $clientdata->fav_icon_dimension ?? '',
+        'mobile_logo' => $settings->client_mobile_logo_dimension ?? '',
+        'logomark'    => $settings->client_logomark_dimension ?? '',
+        'logo_2'      => $settings->client_logo_2_dimension ?? '',
+        'full_logo'   => $settings->client_full_logo_dimension ?? '',
+        'fav_icon'    => $settings->client_fav_icon_dimension ?? '',
     ];
+
+
+
 
     $this->data['client_dimensions'] = $client_dimensions;
     
