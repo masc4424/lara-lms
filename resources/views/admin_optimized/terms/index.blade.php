@@ -102,8 +102,8 @@
           <th>{{ __('adminstaticword.start_date') }}</th>
           <th>{{ __('adminstaticword.ExpiresOn') }}</th>
           <th>{{ __('adminstaticword.Type') }}</th>
-          <th>{{ __('adminstaticword.Registration') }}</th>
-          <th>{{ __('adminstaticword.Status') }}</th>
+          <th>{{ __('adminstaticword.enrollment') }} {{ __('adminstaticword.Status') }}</th>
+          <th>{{ __('adminstaticword.Acadamic') }}/{{ __('adminstaticword.admission') }} {{ __('adminstaticword.Status') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>
