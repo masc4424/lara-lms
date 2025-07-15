@@ -1493,7 +1493,7 @@ class StudentController extends Controller
           //DB::commit();
 
 
-          User::where('id',$value->id)->update(['password'=>$password,'is_default_password_update'=>'y']);
+          User::where('id',$value->id)->update(['password'=>$password,'is_default_password_update'=>'y', 'sync_to_parent' => 'n']);
           //dd($value->email);
         }
 
