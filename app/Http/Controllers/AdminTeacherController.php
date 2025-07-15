@@ -377,7 +377,7 @@ class AdminTeacherController extends Controller
         $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
 
         if ($syncSetting) {
-          $response = User::syncUser($insertData); 
+          $response = User::syncUser($insertId); 
           if ($response) {
             User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
           }
@@ -544,7 +544,7 @@ class AdminTeacherController extends Controller
           $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
 
           if ($syncSetting) {
-            $response = User::syncUser($insertData); 
+            $response = User::syncUser($insertId); 
             if ($response) {
               User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
             }
@@ -683,6 +683,16 @@ class AdminTeacherController extends Controller
         if($isUpdate)
         {
           DB::commit();
+          // API call to sync user data to central domain start
+          $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
+
+          if ($syncSetting) {
+            $response = User::syncUser($id);
+            if ($response) {
+              User::where('id', $id)->update(['sync_to_parent' => 'y']);
+            }
+          }
+          // API call to sync user data to central domain end
           Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Password')]));
           Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$user->full_name]));
           return redirect()->route('adminteacher.security', $id);
