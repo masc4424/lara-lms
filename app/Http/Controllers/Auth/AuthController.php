@@ -252,6 +252,7 @@ class AuthController extends Controller
 
     public function arivooCallback(Request $request)
     {
+        
         $token = $request->query('token');
         $email = $request->query('email');
         if (!$token) {
@@ -292,6 +293,7 @@ class AuthController extends Controller
                 {
                     // if user verified or not
                     if (Auth::User()->verified == 1) {
+                         $remove_key = User::where('id', Auth::user()->id)->update(['secret_key' => null]);
                         return redirect()->route('admin.index');
                     } else {
                         Auth::logout();
@@ -310,9 +312,6 @@ class AuthController extends Controller
             }
 
             //================================//
-
-            $remove_key = User::where('id', Auth::user()->id)->update(['secret_key' => null]);
-            return redirect('/dashboard');
         } else {
              return redirect()->route('login')->with('error', 'Invalid authentication token')
             ->with('errorDetail', 'Invalid authentication token');
