@@ -68,7 +68,7 @@
 <th>Start Time</th>
 <th>End Time</th>
 <th>Upload Time</th>
-<th>Invigilator</th>
+<th>Evaluator</th>
 <th>Answer Sheet Re-upload</th>
 <th>Actions</th>
 </tr>
