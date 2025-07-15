@@ -45,6 +45,10 @@ class SellProgramController extends Controller
 {
     public function index(Request $request, $term_id)
     {   
+        if(!permissionCheck(['ecom','All Permission']))
+        {
+            return redirect()->back()->withErrors(trans('flash.NoPermission'));
+        }
         $this->data['term_id'] = $term_id;
         
         // Handle Ajax request for DataTables
@@ -184,7 +188,7 @@ class SellProgramController extends Controller
                 ->rawColumns(['action', 'status'])
                 ->make(true);
         }
-        
+
         // For non-Ajax requests, return the view
         return view(theme_admin.'.terms.sell_program', $this->data);
     }

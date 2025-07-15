@@ -378,24 +378,7 @@ class LoginController extends Controller
             'errorDetail' => 'Registered domain not found'
         ], 400);
     }    
-
-    public function arivooCallback(Request $request)
-    {
-        $token = $request->query('token');
-        $email = $request->query('email');
-        if (!$token) {
-            return redirect()->route('login')->with('error', 'Invalid token');
-        }
-        // Validate the token
-        $authUser = User::where(['email' => $email, 'secret_key' => $token])->first();
-        if ($authUser) {
-            Auth::login($authUser);
-            $remove_key = User::where('id', Auth::user()->id)->update(['secret_key' => null]);
-            return redirect('/dashboard');
-        }
-        return redirect()->route('login')->with('error', 'Invalid authentication token');
-    }
-
+    
     public function verify_login(Request $request)
     {
         $callback = $request->query('callback'); // JSONP callback (optional)
