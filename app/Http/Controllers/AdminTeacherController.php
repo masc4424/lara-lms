@@ -377,7 +377,7 @@ class AdminTeacherController extends Controller
         $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
 
         if ($syncSetting) {
-          $response = User::syncUser($insertData); 
+          $response = User::syncUser($insertId); 
           if ($response) {
             User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
           }
@@ -544,7 +544,7 @@ class AdminTeacherController extends Controller
           $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
 
           if ($syncSetting) {
-            $response = User::syncUser($insertData); 
+            $response = User::syncUser($insertId); 
             if ($response) {
               User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
             }
