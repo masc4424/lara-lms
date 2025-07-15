@@ -217,7 +217,7 @@ class AuthController extends Controller
                         $callback_res = json_decode($response, true);
 
                         //dd($callback_res);
-                        if($callback_res['status']){
+                        if(isset($callback_res['status']) && isset($callback_res['data'])){
                             $secret_key = $callback_res['data'];
                             $redirect_url = $client_domain.'/arivoo-callback?token='.$secret_key.'&email='.$auth->email;
                             return redirect()->away($redirect_url);
