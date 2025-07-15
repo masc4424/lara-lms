@@ -330,6 +330,56 @@
             </div>
         </div>
 
+       <!-- Client Section -->
+      <div class="card mt-2">
+          <div class="card-body">
+              <div class="col-12">
+                  <h6 class="mt-2 mb-4">{{ __('adminstaticword.Client') }} {{ __('adminstaticword.Section') }}</h6>
+                  <hr class="mt-2" />
+              </div>
+              <div class="row">
+                  @php
+                      $logoInputs = [
+                          'client_logomark' => 'Client Logomark',
+                          'client_logo_2' => 'Client Logo 2',
+                          'client_full_logo' => 'Client Full Logo',
+                          'client_fav_icon' => 'Client Fav Icon',
+                          'client_mobile_logo' => 'Client Mobile Logo',
+                      ];
+                  @endphp
+                  @foreach ($logoInputs as $key => $label)
+                      @php
+                          $dimension = $settings->{$key . '_dimension'} ?? '';
+                          $parts = explode('x', $dimension);
+                          $width = $parts[0] ?? '';
+                          $height = $parts[1] ?? '';
+                      @endphp
+                      <div class="col-md-6 mb-3">
+                          <label class="form-label">{{ $label }} Dimension (Width x Height)</label>
+                          <div class="input-group">
+                              <input 
+                                  type="number" 
+                                  name="{{ $key }}_width" 
+                                  class="form-control" 
+                                  placeholder="Enter width" 
+                                  value="{{ old($key . '_width', $width) }}"
+                                  aria-label="{{ $label }} Width">
+                              <input 
+                                  type="number" 
+                                  name="{{ $key }}_height" 
+                                  class="form-control" 
+                                  placeholder="Enter height" 
+                                  value="{{ old($key . '_height', $height) }}"
+                                  aria-label="{{ $label }} Height">
+                          </div>
+                      </div>
+                  @endforeach
+              </div>
+          </div>
+      </div>
+
+
+
       <!-- Submit Button -->
       <div class="col-12">
         <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">
