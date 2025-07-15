@@ -236,6 +236,10 @@ class StudentSummaryController extends Controller
           ->leftJoin('users as u1', 'u1.id', '=', 'aes.student_id')
 
           // For total_student_give_exam
+          ->leftJoin('adm_tran_assign_exam_teacher_student as aets2', function ($join) {
+              $join->on('aets2.examination_id', '=', 'e.examination_id')
+                  ->on('aets2.assign_exam_teacher__id', '=', 'aet.assign_exam_teacher_id');
+          })
           ->leftJoin('adm_tran_assign_exam_student as aes1', function ($join) {
               $join->on('aes1.examination_id', '=', 'e.examination_id')
                   ->whereNotNull('aes1.start_time');
