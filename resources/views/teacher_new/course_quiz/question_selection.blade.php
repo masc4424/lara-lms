@@ -285,7 +285,7 @@
               </table>
             </div>
             <div class="mt-2 mb-3 float-end">
-              <button type="button" class="btn btn-outline-primary waves-effect">Clear All</button>
+              <button type="button" class="btn btn-outline-primary waves-effect" id="clearAll">Clear All</button>
               <button type="submit" id="saveButton" name="submit" value="submit" class="btn btn-primary waves-effect">Save Question</button>
             </div>
           </form>
