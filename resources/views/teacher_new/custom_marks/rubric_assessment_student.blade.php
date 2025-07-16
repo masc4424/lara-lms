@@ -135,7 +135,9 @@
       <div>
           <input type="hidden" name="section_id" value="{{ $selectedSectionId }}">
           <button class="btn btn-label-danger" type="button" id="cancel-rubric-btn">Clear</button>
-          <button class="btn btn-primary" type="submit">Publish</button>
+          @if(permissionCheck(['teacher_custom_marks_publish','All Permission']))
+            <button class="btn btn-primary" type="submit">Publish</button>
+          @endif
       </div>
   </div>
 </form>
