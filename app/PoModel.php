@@ -23,7 +23,7 @@ class PoModel extends Model
       'erp_id' => $update_by['erp_id']
     ])->update(
     [
-      'name'            => $update_data['name'],
+      'description'     => $update_data['description'],
       'degree_type_id'  => $update_data['degree_type_id'],
       'updated_by'      => $update_data['updated_by']
     ]
