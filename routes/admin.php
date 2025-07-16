@@ -78,6 +78,20 @@ Route::any('/api-import/edit-level-of-study/{id}', 'ApiImportController@editLeve
 Route::any('/api-import/edit-camera/{id}', 'ApiImportController@editCamera')->name('development_mode.editCamera');
 Route::any('/api-import/edit-rfid/{id}', 'ApiImportController@editRfid')->name('development_mode.editRfid');
 Route::any('/api-import/edit-term-type/{id}', 'ApiImportController@editTermType')->name('development_mode.editTermType');
+Route::any('/api-import/edit-routine-category/{id}', 'ApiImportController@editRoutineCategory')->name('development_mode.editRoutineCategory');
+Route::any('/api-import/edit-holiday-type/{id}', 'ApiImportController@editHolidayType')->name('development_mode.editHolidayType');
+Route::any('/api-import/edit-examination/{id}', 'ApiImportController@editExamination')->name('development_mode.editExamination');
+Route::any('/api-import/edit-question-difficulty/{id}', 'ApiImportController@editQuestionDifficulty')->name('development_mode.editQuestionDifficulty');
+Route::any('/api-import/edit-course-categories/{id}', 'ApiImportController@editCourseCategories')->name('development_mode.editCourseCategories');
+Route::any('/api-import/edit-holiday/{id}', 'ApiImportController@editHoliday')->name('development_mode.editHoliday');
+Route::any('/api-import/edit-question-categories/{id}', 'ApiImportController@editQuestionCategories')->name('development_mode.editQuestionCategories');
+Route::any('/api-import/edit-question-type/{id}', 'ApiImportController@editQuestionType')->name('development_mode.editQuestionType');
+Route::any('/api-import/edit-term-nature/{id}', 'ApiImportController@editTermNature')->name('development_mode.editTermNature');
+Route::any('/api-import/edit-grading-scheme/{id}', 'ApiImportController@editGradingScheme')->name('development_mode.editGradingScheme');
+Route::any('/api-import/edit-partial-mark-rules/{id}', 'ApiImportController@editPartialMarkRules')->name('development_mode.editPartialMarkRules');
+Route::any('/api-import/edit-po/{id}', 'ApiImportController@editPO')->name('development_mode.editPO');
+Route::any('/api-import/edit-faq/{id}', 'ApiImportController@editFaq')->name('development_mode.editFaq');
+Route::any('/api-import/edit-external-api/{id}', 'ApiImportController@editExternaLink')->name('development_mode.editExternaLink');
 
 Route::any('/api-import/APIImportIndividualData/student','RestApi\StudentController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.student');
 Route::any('/api-import/APIImportIndividualData/routine','RestApi\RoutineController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.routine');
@@ -98,6 +112,20 @@ Route::any('/api-import/APIImportIndividualData/level-of-study','RestApi\LevelOf
 Route::any('/api-import/APIImportIndividualData/camera','RestApi\CameraController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.camera');
 Route::any('/api-import/APIImportIndividualData/rfid','RestApi\RFIDController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.rfid');
 Route::any('/api-import/APIImportIndividualData/term-type','RestApi\TermTypeController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.term_type');
+Route::any('/api-import/APIImportIndividualData/routine-category','RestApi\RoutineCategoryController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.routine_category');
+Route::any('/api-import/APIImportIndividualData/holiday-type','RestApi\HolidayTypeController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.holiday_type');
+Route::any('/api-import/APIImportIndividualData/examination','RestApi\ExamTypeController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.examination');
+Route::any('/api-import/APIImportIndividualData/question-difficulty','RestApi\QuestionDifficultyController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.question_difficulty');
+Route::any('/api-import/APIImportIndividualData/course-categories','RestApi\CourseCategoriesController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.course_categories');
+Route::any('/api-import/APIImportIndividualData/holiday','RestApi\HolidayController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.holiday');
+Route::any('/api-import/APIImportIndividualData/question-categories','RestApi\QuestionCategoryController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.question_categories');
+Route::any('/api-import/APIImportIndividualData/term-nature','RestApi\TermNatureController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.term_nature');
+Route::any('/api-import/APIImportIndividualData/question-type','RestApi\QuestionTypeController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.question_type');
+Route::any('/api-import/APIImportIndividualData/grading-scheme','RestApi\GradingSchemeController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.grading_scheme');
+Route::any('/api-import/APIImportIndividualData/partial-mark-rules','RestApi\PartialMarkRulesController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.partial_mark_rules');
+Route::any('/api-import/APIImportIndividualData/po','RestApi\POController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.po');
+Route::any('/api-import/APIImportIndividualData/faq','RestApi\FaqController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.faq');
+Route::any('/api-import/APIImportIndividualData/external-link','RestApi\ExternalLinkController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.external_link');
 
 /*Api Log and Configuration*/
 

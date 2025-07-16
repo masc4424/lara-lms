@@ -57,11 +57,11 @@
               @endforeach
           </select>
         </div>
-      <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+     {{-- <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
         <a href="javascript:void(0);" class="btn bg-label-primary waves-effect waves-light form-open" data-action="{{route('teacher.fetch_co', ['cid' => $cid, 'mshid' => $mshid, 'msid' => $msid])}}" data-title="{{ __('adminstaticword.Add') }} CO">
           <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Add") }} CO
         </a>
-      </div>
+      </div> --}}
       @if(permissionCheck(['teacher_custom_marks_bulk_upload','All Permission']))
         <a href="javascript:(0)" class="btn btn-primary waves-effect waves-light h-75"><i class="ti ti-upload me-1"></i> {{ __('adminstaticword.Bulk') }} upload marks</a>
       @endif
@@ -135,7 +135,9 @@
       <div>
           <input type="hidden" name="section_id" value="{{ $selectedSectionId }}">
           <button class="btn btn-label-danger" type="button" id="cancel-rubric-btn">Clear</button>
-          <button class="btn btn-primary" type="submit">Publish</button>
+          @if(permissionCheck(['teacher_custom_marks_publish','All Permission']))
+            <button class="btn btn-primary" type="submit">Publish</button>
+          @endif
       </div>
   </div>
 </form>

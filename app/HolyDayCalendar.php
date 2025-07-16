@@ -25,6 +25,24 @@ class HolyDayCalendar extends Model
                 ->get()->toArray();
   }
 
-  
+  public static function updateHolidayByErpId($update_data,$update_by) 
+  {
+    HolyDayCalendar::where([
+      'client_id' => $update_by['client_id'],
+      'erp_id' => $update_by['erp_id']
+    ])->update(
+    [
+      'name'                => $update_data['name'],
+      'start_day'           => $update_data['start_day'],
+      'end_day'             => $update_data['end_day'],
+      'holy_type_id'        => $update_data['holy_type_id'],
+      'updated_by'          => $update_data['updated_by']
+    ]
+    );
+  }
 
+  public static function insertHolidayByErpId($insert_data) 
+  {
+    HolyDayCalendar::insert($insert_data);
+  }
 }

@@ -235,7 +235,12 @@ class StudentSummaryController extends Controller
                    ->on('aets1.assign_exam_teacher__id', '=', 'aet.assign_exam_teacher_id');
           })
           ->leftJoin('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'aets1.assign_exam_student_id')
-          ->leftJoin('users as u1', 'u1.id', '=', 'aes.student_id')
+          // ->leftJoin('users as u1', 'u1.id', '=', 'aes.student_id')
+          ->leftJoin('users as u1', function ($join) {
+              $join->on('u1.id', '=', 'aes.student_id')
+                  ->where('u1.user_type', 's'); // Move condition to JOIN
+          })
+
 
           // For total_student_give_exam
           ->leftJoin('adm_tran_assign_exam_teacher_student as aets2', function ($join) {
@@ -243,10 +248,16 @@ class StudentSummaryController extends Controller
                   ->on('aets2.assign_exam_teacher__id', '=', 'aet.assign_exam_teacher_id');
           })
           ->leftJoin('adm_tran_assign_exam_student as aes1', function ($join) {
-              $join->on('aes1.examination_id', '=', 'e.examination_id')
+              // $join->on('aes1.examination_id', '=', 'e.examination_id')
+              $join->on('aes1.assign_exam_student_id', '=', 'aets2.assign_exam_student_id')
                   ->whereNotNull('aes1.start_time');
           })
-          ->leftJoin('users as u2', 'u2.id', '=', 'aes1.student_id')
+          // ->leftJoin('users as u2', 'u2.id', '=', 'aes1.student_id')
+          ->leftJoin('users as u2', function ($join) {
+              $join->on('u2.id', '=', 'aes1.student_id')
+                  ->where('u2.user_type', 's'); // Move condition to JOIN
+          })
+
 
           // Schedule info
           ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
@@ -260,8 +271,8 @@ class StudentSummaryController extends Controller
           ->where('e.client_id', Auth::user()->client_id)
           ->where('e.examination_id', $id)
 
-          ->where('u1.user_type', 's') // Filter total_student count
-          ->where('u2.user_type', 's') // Filter total_student_give_exam count
+          // ->where('u1.user_type', 's') // Filter total_student count
+          // ->where('u2.user_type', 's') // Filter total_student_give_exam count
 
           ->groupBy('e.examination_id')
           ->first();
