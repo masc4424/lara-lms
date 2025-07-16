@@ -26,6 +26,7 @@ $(function () {
       columns: [
         {data: 'name', name: 'u.fname', width: '25%'},
         {data: 'is_active', width: '10%'},
+        {data: 'evaluation_time', width: '15%', visible: false},
         {data: 'marks', width: '10%'},
         {data: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
       ],
@@ -54,7 +55,7 @@ $(function () {
               text: '<i class="ti ti-file-text me-1"></i>Csv',
               className: 'dropdown-item',
               exportOptions: {
-                columns: [0, 1, 2], // Export only first 3 columns (excluding action column)
+                columns: [0, 1, 2, 3], // Export only first 3 columns (excluding action column)
                 format: {
                   body: function (data, row, column, node) {
                     // Handle empty data
@@ -125,7 +126,7 @@ $(function () {
               text: '<i class="ti ti-file-spreadsheet me-1"></i>Excel',
               className: 'dropdown-item',
               exportOptions: {
-                columns: [0, 1, 2], // Export only first 3 columns (excluding action column)
+                columns: [0, 1, 2, 3], // Export only first 3 columns (excluding action column)
                 format: {
                   body: function (data, row, column, node) {
                     // Handle empty data
@@ -195,39 +196,57 @@ $(function () {
               text: '<i class="ti ti-file-description me-1"></i>Pdf',
               className: 'dropdown-item',
               exportOptions: {
-                columns: [0, 1, 2], // Export only first 3 columns (excluding action column)
+                columns: [0, 1, 2, 3], // Export columns: name, status, marks, evaluation_time
                 format: {
                   body: function (data, row, column, node) {
-                    // Handle empty data
-                    if (!data || data.length <= 0) return data;
+                    // Handle empty or null data
+                    if (!data || data === null || data === undefined) {
+                      return '';
+                    }
                     
-                    // Create a temporary div to parse HTML
-                    var tempDiv = document.createElement('div');
-                    tempDiv.innerHTML = data;
+                    // Convert to string if not already
+                    data = String(data);
+                    
+                    // If data is already plain text, return it
+                    if (data.indexOf('<') === -1) {
+                      return data.trim();
+                    }
                     
                     var result = '';
                     
-                    // Check if it contains emp_name class
-                    var empNameEl = tempDiv.querySelector('.emp_name');
-                    if (empNameEl) {
-                      result = empNameEl.textContent || empNameEl.innerText || '';
-                    } else {
-                      // Extract all text content
-                      result = tempDiv.textContent || tempDiv.innerText || '';
+                    try {
+                      // Create a temporary div to parse HTML
+                      var tempDiv = document.createElement('div');
+                      tempDiv.innerHTML = data;
+                      
+                      // Check if it contains emp_name class
+                      var empNameEl = tempDiv.querySelector('.emp_name');
+                      if (empNameEl) {
+                        result = empNameEl.textContent || empNameEl.innerText || '';
+                      } else {
+                        // Extract all text content
+                        result = tempDiv.textContent || tempDiv.innerText || '';
+                      }
+                      
+                      // Clean the result for PDF export
+                      result = result
+                        .replace(/&amp;/g, '&')
+                        .replace(/&lt;/g, '<')
+                        .replace(/&gt;/g, '>')
+                        .replace(/&quot;/g, '"')
+                        .replace(/&#039;/g, "'")
+                        .replace(/&nbsp;/g, ' ')
+                        .replace(/[\u0000-\u001F\u007F-\u009F]/g, '') // Remove control characters
+                        .replace(/[^\x20-\x7E\u00A0-\u024F\u1E00-\u1EFF]/g, '') // Keep only safe printable characters
+                        .replace(/\s+/g, ' '); // Normalize whitespace
+                      
+                      return result.trim();
+                    } catch (e) {
+                      console.error('Error parsing HTML in PDF export:', e);
+                      // Fallback: strip HTML tags manually
+                      result = data.replace(/<[^>]*>/g, '').trim();
+                      return result || '';
                     }
-                    
-                    // Clean the result for PDF export
-                    result = result
-                      .replace(/&amp;/g, '&')
-                      .replace(/&lt;/g, '<')
-                      .replace(/&gt;/g, '>')
-                      .replace(/&quot;/g, '"')
-                      .replace(/&#039;/g, "'")
-                      .replace(/&nbsp;/g, ' ')
-                      .replace(/[\u0000-\u001F\u007F-\u009F]/g, '') // Remove control characters
-                      .replace(/[^\x20-\x7E\u00A0-\u024F\u1E00-\u1EFF]/g, ''); // Keep only safe printable characters
-                    
-                    return result.trim();
                   }
                 }
               },
@@ -237,44 +256,77 @@ $(function () {
                   console.error('PDF export structure is unexpected');
                   return;
                 }
-            
+
+                // Ensure table body exists and has content
+                if (!doc.content[1].table.body || doc.content[1].table.body.length === 0) {
+                  console.error('No table data found');
+                  return;
+                }
+
                 // Page setup
                 doc.pageOrientation = 'landscape';
                 doc.pageSize = 'A4';
                 doc.defaultStyle.fontSize = 10;
                 
-                // Header styles - make header background darker and text white for contrast
+                // Header styles
                 doc.styles.tableHeader = {
                   fontSize: 12,
                   alignment: 'center',
-                  fillColor: '#2c3e50', // Dark blue-gray background
-                  color: '#ffffff'      // White text
+                  fillColor: '#2c3e50',
+                  color: '#ffffff'
                 };
-            
-                // Calculate column count and set specific widths
-                var columnCount = doc.content[1].table.body[0].length;
+
+                // Get actual column count from first row
+                var columnCount = doc.content[1].table.body[0] ? doc.content[1].table.body[0].length : 4;
                 
-                // Set column widths for student data
-                if (columnCount >= 3) {
+                // Set column widths based on actual column count
+                if (columnCount === 4) {
+                  doc.content[1].table.widths = [
+                    '35%',  // Name column
+                    '20%',  // Status column  
+                    '20%',  // Marks column
+                    '25%'   // Evaluation time column
+                  ];
+                } else if (columnCount === 3) {
                   doc.content[1].table.widths = [
                     '50%',  // Name column
                     '25%',  // Status column
                     '25%'   // Marks column
                   ];
                 } else {
+                  // Fallback: equal width columns
                   doc.content[1].table.widths = Array(columnCount).fill('*');
                 }
-            
-                // Adjust cell content and alignment
+
+                // Process table rows
                 doc.content[1].table.body.forEach(function (row, rowIndex) {
+                  // Ensure row is an array
+                  if (!Array.isArray(row)) {
+                    console.warn('Row is not an array:', row);
+                    return;
+                  }
+
                   row.forEach(function (cell, cellIndex) {
-                    // Apply header styling to first row (header row)
+                    // Ensure cell is an object
+                    if (typeof cell !== 'object' || cell === null) {
+                      // Convert to proper cell object
+                      row[cellIndex] = { text: String(cell || '') };
+                      cell = row[cellIndex];
+                    }
+
+                    // Apply header styling to first row
                     if (rowIndex === 0) {
-                      cell.fillColor = '#2c3e50'; // Dark background for header
-                      cell.color = '#ffffff';     // White text for header
+                      cell.fillColor = '#2c3e50';
+                      cell.color = '#ffffff';
+                      cell.bold = true;
                     }
                     
-                    // Fix text encoding issues
+                    // Ensure text property exists
+                    if (!cell.hasOwnProperty('text')) {
+                      cell.text = '';
+                    }
+                    
+                    // Clean text content
                     if (cell.text) {
                       var cleanText = String(cell.text)
                         .replace(/&amp;/g, '&')
@@ -284,32 +336,33 @@ $(function () {
                         .replace(/&#039;/g, "'")
                         .replace(/&nbsp;/g, ' ')
                         .replace(/[\u0000-\u001F\u007F-\u009F]/g, '')
-                        .replace(/[^\x20-\x7E\u00A0-\u024F\u1E00-\u1EFF]/g, '');
+                        .replace(/[^\x20-\x7E\u00A0-\u024F\u1E00-\u1EFF]/g, '')
+                        .replace(/\s+/g, ' ');
                       
-                      cell.text = cleanText;
+                      cell.text = cleanText.trim();
                     }
                     
-                    // Center-align status and marks columns
-                    if (cellIndex === 1 || cellIndex === 2) {
-                      cell.alignment = 'center';
+                    // Set alignment based on column
+                    if (cellIndex === 0) {
+                      cell.alignment = 'left';   // Name column
                     } else {
-                      cell.alignment = 'left'; // Name column
+                      cell.alignment = 'center'; // Status, marks, evaluation time
                     }
                     
-                    // Ensure text wrapping for long content
+                    // Add margin for long content
                     if (typeof cell.text === 'string' && cell.text.length > 30) {
                       cell.margin = [3, 3, 3, 3];
                     }
                   });
                 });
-            
+
                 // Page margins
                 doc.pageMargins = [40, 40, 40, 40];
                 
-                // Table margins
+                // Table margins and alignment
                 doc.content[1].margin = [0, 20, 0, 20];
                 doc.content[1].alignment = 'center';
-            
+
                 // Table layout with borders
                 doc.content[1].layout = {
                   hLineWidth: function (i, node) {
@@ -329,20 +382,20 @@ $(function () {
                   paddingTop: function(i, node) { return 8; },
                   paddingBottom: function(i, node) { return 8; }
                 };
-            
-                // Add title with dark background for better visibility
+
+                // Add title
                 doc.content.splice(0, 0, {
                   text: 'Student Examination Results',
                   style: 'header',
                   alignment: 'center',
                   margin: [0, 0, 0, 20]
                 });
-            
-                // Define header style with dark background
+
+                // Define header style
                 doc.styles.header = {
                   fontSize: 18,
                   alignment: 'center',
-                  color: '#2c3e50' // Dark text for title
+                  color: '#2c3e50'
                 };
               }
             }

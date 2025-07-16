@@ -87,9 +87,11 @@ class StudentSummaryController extends Controller
               DB::raw("'-' as ranking"),
               't_s_status.marks as total_marks',
               'aes.end_at',
+              'aes.start_time', 
               't_s_status.result_process_status',
               DB::raw("SUM(rd.weightage) as student_marks"),
-              DB::raw("CONCAT(SUM(rd.weightage), '/', t_s_status.marks) as marks")
+              DB::raw("CONCAT(SUM(rd.weightage), '/', t_s_status.marks) as marks"),
+              'tc_al.updated_at as evaluation_time'
           )
           ->where('tc_al.examination_id', $id)
           ->where('tc_al.assign_exam_teacher__id', $assign_exam_teacher_id);
@@ -137,6 +139,11 @@ class StudentSummaryController extends Controller
               ->addColumn('marks', function($row) {
                 return formatNumber($row->marks);
               })
+              ->addColumn('evaluation_time', function($row) {
+                  return $row->evaluation_time 
+                      ? \Carbon\Carbon::parse($row->evaluation_time)->format('M d, Y h:i A') 
+                      : '-';
+              })
               ->addColumn('is_active', function($row){
                 if($row->is_active == 'n')
                 {
@@ -163,6 +170,12 @@ class StudentSummaryController extends Controller
                 if($row->is_active == 'n')
                 {
                   if($row->end_at)
+                  {
+                    $btn = '<a href="'.route('examination.evaluation_marking',$row->assign_exam_student_id).'">
+                    <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Mark Now</button>
+                    </a>';
+                  }
+                  elseif($row->start_time && $row->all_question_one_file_upload)
                   {
                     $btn = '<a href="'.route('examination.evaluation_marking',$row->assign_exam_student_id).'">
                     <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Mark Now</button>

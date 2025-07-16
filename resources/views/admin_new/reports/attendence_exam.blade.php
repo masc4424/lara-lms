@@ -77,9 +77,10 @@
           <th>Student End Time</th>
           <th>Upload Answer Sheet</th>
           <th>Attempt Status</th>
+          <th>Marks</th>
           @if($exam_type != 'a' && $exam_type != 'q')
+          <th>Evaluator Name</th>
           <th>Invigilator Name</th>
-          <th>Invigilator Email</th>
           @endif
         </tr>
       </thead>
@@ -104,7 +105,6 @@
                   data-export-value="{{ $value->{'Upload Answer Sheet'} }}">
               {{ $value->{'Upload Answer Sheet'} }}
             </span>
-            <!-- Hidden span for export -->
             <span class="d-none export-text">{{ $value->{'Upload Answer Sheet'} }}</span>
           </td>
           <td>
@@ -112,12 +112,34 @@
                   data-export-value="{{ $value->{'Attemp Exam'} }}">
               {{ $value->{'Attemp Exam'} }}
             </span>
-            <!-- Hidden span for export -->
             <span class="d-none export-text">{{ $value->{'Attemp Exam'} }}</span>
           </td>
+          <td>
+            @php
+                $parts = explode('/', $value->{'Marks Display'});
+                $formatted = collect($parts)->map(function($part) {
+                    return strpos($part, '.') !== false
+                        ? rtrim(rtrim(number_format((float)$part, 2, '.', ''), '0'), '.')
+                        : $part;
+                })->implode('/');
+            @endphp
+
+            @if($value->{'Student Marks'} > 0)
+              <span class="" data-export-value="{{ $formatted }}">
+                {{ $formatted }}
+              </span>
+            @else
+              <span class="badge bg-label-warning" data-export-value="Unmarked">
+                Unmarked
+              </span>
+            @endif
+            <span class="d-none export-text">
+              {{ $value->{'Student Marks'} > 0 ? $formatted : 'Unmarked' }}
+            </span>
+          </td>
           @if($exam_type != 'a' && $exam_type != 'q')
-          <td>{{ $value->{'Invigilator Name'} }}</td>
-          <td>{{ $value->{'Invigilator Email'} }}</td>
+            <td>{{ $value->{'Evaluator Name'} ?? '-' }}</td>
+            <td>{{ $value->{'Invigilator Name'} ?? '-' }}</td>
           @endif
         </tr>
         @endforeach 
@@ -131,7 +153,7 @@
 @section('scripts')
 <script>
   var title = '{{$title}}';
-  var columns = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14];
+  var columns = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]; // Updated to include new column
 </script>
 <script src='{{asset(theme."assets/page/reports.js?v=".time())}}'></script>
 @endsection
