@@ -463,7 +463,7 @@ use App\Helpers\ImageHelper;
                   @foreach($value->questions as $question)
                   <div class="align-items-baseline d-flex justify-content-between mb-2">
                     <div style="width:30%">
-                    <button type="button" class="btn rounded-pill btn-icon @if($question->student_score) btn-green-ui @else btn-outline-secondary @endif waves-effect waves-light btn-question" data-question-id="{{$question->question_id}}">{!! strip_tags($question->label_text) !!}</button>
+                    <button type="button" class="btn rounded-pill btn-icon {{ is_numeric($question->student_score) ? 'btn-green-ui' : 'btn-outline-secondary' }} waves-effect waves-light btn-question" data-question-id="{{ $question->question_id }}">{!! strip_tags($question->label_text) !!}</button>
                     </div>
                     <div class="d-flex justify-content-between">
                       <input type="hidden" name="questions[{{$key}}][question_id]" value="{{$question->question_id}}">
@@ -471,7 +471,7 @@ use App\Helpers\ImageHelper;
                       <input type="hidden" name="questions[{{$key}}][examination_configuration_details_id]" value="{{$question->examination_configuration_details_id}}">
                       <input type="hidden" name="questions[{{$key}}][weightage]" value="{{$question->weightage}}">
                       <div class="input-group">
-                        <input type="number" class="form-control student-marks" data-question-id="{{$question->question_id}}" name="questions[{{$key}}][question_marks]" value="{{formatNumber($question->student_score ?? 0) }}" step="any" max="{{formatNumber($question->weightage)}}" placeholder="Enter Marks" {{ $exam_summary->result_process_status == 'c' ? 'disabled' : '' }}>
+                        <input type="number" class="form-control student-marks" data-question-id="{{$question->question_id}}" name="questions[{{$key}}][question_marks]" value="{{formatNumber($question->student_score ?? '') }}" step="any" max="{{formatNumber($question->weightage)}}" placeholder="Enter Marks" {{ $exam_summary->result_process_status == 'c' ? 'disabled' : '' }}>
                         <span class="input-group-text" id="basic-addon13">Out of {{formatNumber($question->weightage)}}</span>
                       </div>
                       <div class="ms-2">

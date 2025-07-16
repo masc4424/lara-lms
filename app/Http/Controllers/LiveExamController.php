@@ -446,6 +446,7 @@ class LiveExamController extends Controller
                     aes.is_apply_for_reupload_answersheet AS `Student Answer Sheet Reupload`,
                     aes.assign_exam_student_id AS assign_exam_student_id,
                     aes.is_excalate AS is_excalate,
+                    aes.updated_at AS updated_at,
                     aes.is_photo_verification_required AS is_photo_verification_required,
                     aes.is_live_streaming_required AS is_live_streaming_required,
                     tc_al.paper_checking_status AS is_active,
