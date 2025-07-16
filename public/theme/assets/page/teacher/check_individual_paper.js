@@ -17,8 +17,9 @@ $(function () {
           d.datatable = true;
         }
       },
-      processing: true,
-      serverSide: true,
+      // processing: true,
+      // serverSide: true,
+      searchDelay: 500,
       language: {
         searchPlaceholder: "Search student here",
       },
@@ -366,10 +367,11 @@ $(function () {
   }
 
   // on key up from input field
-  $('input.dt-input').on('keyup', function () {
-    filterColumn($(this).attr('data-column'), $(this).val());
-  });
-
+  // $('input.dt-input').on('keyup', function () {
+  //   if (dataTable) {
+  //     dataTable.search($(this).val()).draw();
+  //   }
+  // });
   // Filter form control to default size
   // ? setTimeout used for multilingual table initialization
   setTimeout(() => {
