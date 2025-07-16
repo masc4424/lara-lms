@@ -1372,6 +1372,7 @@ Route::prefix('question')->group(function (){
                         Route::any('/review-save/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id?}', 'CourseMarkingSchemeController@rubric_review_save')->name('course.marking_scheme.review_save');
                         Route::any('/add-row/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id?}', 'CourseMarkingSchemeController@addIndicatorRow')->name('course.marking_scheme.add_indicator_row');
                         Route::any('/add-rubric-row/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id?}', 'CourseMarkingSchemeController@addPerformanceRow')->name('course.marking_scheme.add_performance_row');
+                        Route::any('/fetch-cos/{cid}/{msid}','CourseMarkingSchemeController@fetch_co')->name('course.marking_scheme.fetch_co');
 
 
 

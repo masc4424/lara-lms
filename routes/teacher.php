@@ -194,6 +194,8 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 			Route::get('/rubric/add-indicator-row/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id}', 'CourseMarkingSchemeController@addIndicatorRow')->name('teacher.course.add_indicator_row');
 			Route::any('/rubric-score-mapping/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id}','CourseMarkingSchemeController@rubric_score_mapping')->name('teacher.course.rubric_score_mapping');
 			Route::any('/rubric-review-save/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id}','CourseMarkingSchemeController@rubric_review_save')->name('teacher.course.rubric_review_save');
+			Route::any('/fetch-cos/{cid}/{msid}','CourseMarkingSchemeController@fetch_co')->name('teacher.course.marking_scheme.fetch_co');
+
     });
 
         Route::prefix('gradebook')->group(function () {
