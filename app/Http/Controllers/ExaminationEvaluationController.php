@@ -124,7 +124,9 @@ class ExaminationEvaluationController extends Controller
       }
     
 
-      $results = $results->groupBy('adm_tran_exam_schedule_foil.exam_schedule_foil_id');
+      $results = $results
+        ->groupBy('adm_tran_exam_schedule_foil.exam_schedule_foil_id')
+        ->orderBy('adm_tran_exam_schedule_foil.exam_schedule_foil_id', 'desc');
 
       if($request->sort_by){
         if($request->sort_by == 'date_asc') {
@@ -307,9 +309,15 @@ class ExaminationEvaluationController extends Controller
                         </div>';
         })
         ->addColumn('action', function($row){
-          return ' <a href="'.route("examination.evaluation_marking",$row->assign_exam_student_id).'" target="_blank">
-                    <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Mark Now</button>
+          if($row->is_marked !='n'){
+            return ' <a href="'.route("examination.evaluation_marking",$row->assign_exam_student_id).'" target="_blank">
+                    <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Check Again</button>
                   </a>'; 
+          } else{
+            return ' <a href="'.route("examination.evaluation_marking",$row->assign_exam_student_id).'" target="_blank">
+                      <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Mark Now</button>
+                    </a>'; 
+          }
         })
         ->rawColumns(['full_name','action'])
         ->make(true);

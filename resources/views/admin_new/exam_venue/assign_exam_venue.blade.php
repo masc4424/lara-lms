@@ -79,7 +79,7 @@
         <div class="row">
             <div class="col-md-6">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">Select Paper <span class="text-danger">*</span></label>
+                <label class="form-label" for="formValidationName">Select Paper {{-- <span class="text-danger">*</span> --}} </label>
                 <select id="select_paper" name="select_paper" class="form-select select2" multiple>
                   
                   @if(isset($paper))

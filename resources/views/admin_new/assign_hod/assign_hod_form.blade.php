@@ -206,7 +206,7 @@
 
               <div class="col-12">
                 <button id="unallocate_remove_button" class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
-                  Assigned
+                  Assign
                 </button>
                 <button class="btn btn-label-primary waves-effect me-2 mt-3 float-end">Cancel</button>
               </div>

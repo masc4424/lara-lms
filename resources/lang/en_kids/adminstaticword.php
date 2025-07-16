@@ -1183,6 +1183,18 @@ return [
     'SemesterType' => 'Term Type',
     'Elective' => 'Elective',
     'footer_logo_inside_login' => 'Footer Logo Inside Login',
-
+    'mobile' => 'Mobile',
+    'EvaluationCriteria' => 'Evaluation Criteria',
+    'PerformanceIndicators' => 'Performance Indicators',
+    'ScoreMapping' => 'Score Mapping',
+    'ReviewSave' => 'Review Save',
+    'Performance' => 'Performance',
+    'Marks' => 'Marks',
+    'Indicator' => 'Indicator',
+    'custom_marks' => 'Custom Marks',
+    'height' => 'Height',
+    'width' => 'Width',
+    'enrollment' => 'enrollment',
+    'admission' => 'Admission',
 
 ];

@@ -3,7 +3,7 @@
             @foreach($appPair as $app)
                 <div class="col-6">
                     <div class="card">
-                        @if($appType === 'external_api')
+                        @if(isset($app->external_api_name))
                             <div class="card-body">
                                 <div class="text-end">
                                     <div class="dropdown d-inline-block">

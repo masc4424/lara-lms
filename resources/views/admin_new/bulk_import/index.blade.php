@@ -1097,7 +1097,7 @@
 
         @if(permissionCheck(['bulkimport_Staff','All Permission']))
         <tr>
-          <td><div class="ms-4">Staff</div></td>
+          <td><div class="ms-4">{{__('adminstaticword.Staff')}}</div></td>
           <td class="text-center">
 
             @if(permissionCheck(['bulkimport_bulk_upload','All Permission']))

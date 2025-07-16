@@ -79,7 +79,8 @@ class MarksEntryController extends Controller
 
     WHERE
         `es`.`client_id` = '.Auth::user()->client_id.'
-        GROUP by adm_tran_exam_schedule_foil.exam_schedule_foil_id;';
+        GROUP by adm_tran_exam_schedule_foil.exam_schedule_foil_id
+        ORDER BY adm_tran_exam_schedule_foil.exam_schedule_foil_id DESC;';
 
     $result =  DB::select($sql);
       

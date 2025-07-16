@@ -187,6 +187,13 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 			Route::any('/getRubricRowTemplate/{id}','CourseMarkingSchemeController@getRubricRowTemplate')->name('teacher.course.getRubricRowTemplate'); 
 			Route::any('/scheme-rubric-details-info/{msc_id}', 'CourseMarkingSchemeController@rubricDetailsInfo')->name('teacher.grading-certificate.marking-scheme.scheme-rubric-details-info');    
 			Route::any('/scheme-details-info/{id?}', 'CourseMarkingSchemeController@schemeDetailsInfo')->name('teacher.grading-certificate.marking-scheme.scheme-details-info');     
+
+			Route::any('/create-rubrics/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id}','CourseMarkingSchemeController@create_rubric_marks')->name('teacher.course.create_rubrics');
+			Route::get('/rubric/add-evaluation-criteria-row/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id}', 'CourseMarkingSchemeController@addPerformanceRow')->name('teacher.course.add_performance_row');
+			Route::any('/rubric-performance-indicators/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id}','CourseMarkingSchemeController@rubric_performance_indicators')->name('teacher.course.rubric_performance_indicators');
+			Route::get('/rubric/add-indicator-row/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id}', 'CourseMarkingSchemeController@addIndicatorRow')->name('teacher.course.add_indicator_row');
+			Route::any('/rubric-score-mapping/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id}','CourseMarkingSchemeController@rubric_score_mapping')->name('teacher.course.rubric_score_mapping');
+			Route::any('/rubric-review-save/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id}','CourseMarkingSchemeController@rubric_review_save')->name('teacher.course.rubric_review_save');
     });
 
         Route::prefix('gradebook')->group(function () {
@@ -299,6 +306,10 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
   Route::any('/reupload_answersheet_approve/{assign_exam_student_id}','StudentSummaryController@change_status')->name('answer_sheet.reupload_answersheet_approve');
   Route::any('/reupload_answersheet_approve_live/{assign_exam_student_id}','StudentSummaryInvigilatorController@change_status')->name('answer_sheet.reupload_answersheet_approve.live');
 
+	// Route::any('/marks-edit','StudentSummaryController@marksEdit')->name('teacher.marks_edit');
+	Route::get('/marks-edit/{student_id?}', 'StudentSummaryController@marksEdit')->name('teacher.marks_edit');
+	Route::any('/save-marks-edit','StudentSummaryController@save_marks_edit')->name('examination.save_marks_edit');
+
 
   /* Assignment */
   Route::prefix('assignments')->group(function () {
@@ -325,7 +336,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::any('/live-exam','LiveExamController@indexLiveExam')->name('teacher.examination.index.live.exam');
     Route::get('/confirm-paper-checked/{id}','ExaminationContoller@confirm_paper_checked')->name('teacher.examination.confirm_paper_checked');
 	Route::get('/confirm-paper-checked-live/{id}','LiveExamController@confirm_paper_checked')->name('teacher.examination.confirm_paper_checked.live');
-
+	Route::any('/exam_infornation_side','LiveExamController@exam_information')->name('teacher.examination.exam_information');
     Route::post('/result-process/{id}/{elp_schedule_id?}','ExaminationContoller@result_process')->name('teacher.examination.result_process');
 	Route::post('/result-process-live/{id}/{elp_schedule_id?}','LiveExamController@result_process')->name('teacher.examination.result_process.live');
 
@@ -687,6 +698,13 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 	Route::prefix('custom-marks')->group(function () {
 		Route::any('/', 'CustomMarksController@index')->name('teacher.custom-marks.index');
 		Route::any('/assesment_student/{cid}/{mshid}/{msid}', 'CustomMarksController@assessment_student')->name('teacher.custom-marks.assesment_student');
+		Route::any('/rubric-assessment-student/{cid}/{mshid}/{msid}', 'CustomMarksController@rubric_assessment_student')->name('teacher.custom-marks.rubric_assessment_student');
+		Route::any('/submit-rubric-assessment/{cid}/{mshid}/{msid}', 'CustomMarksController@submit_rubric_assessment')->name('teacher.custom-marks.submit_rubric_assessment');
+		Route::any('/fetch-data/{cid}/{mshid}/{msid}', 'CustomMarksController@after_submit_fetch_data')->name('teacher.custom-marks.after_submit_fetch_data');
+
+		Route::any('/rubric-details/{cid}/{mshid}/{msid}','CustomMarksController@rubric_indicator_details')->name('teacher.rubric_details');
+		Route::any('/fetch-cos/{cid}/{mshid}/{msid}','CustomMarksController@fetch_co')->name('teacher.fetch_co');
+
 		Route::any('/assesment/{cid}/{mshid}', 'CustomMarksController@assessment')->name('teacher.custom-marks.assessment');
 		Route::any('/individual-marks-update', 'CustomMarksController@individualMarksUpdate')->name('teacher.custom-marks.individualMarksUpdate');
 	});
@@ -755,7 +773,6 @@ Route::get('teacher/assessment/{id}','TeacherController@assessment')->name('teac
 Route::any('teacher/assessment/add_feedback/{assign_exam_teacher_student_id}/{id}','TeacherController@addFeedback')->name('teacher.add_feedback');
 Route::any('teacher/assessment-store/{id}','TeacherController@assessmentStore')->name('teacher.assessment-store');
 Route::get('teacher/reports-analytics', 'TeacherController@reports_analytics')->name('teacher.reportsandanalytics');
-
 
 
 
