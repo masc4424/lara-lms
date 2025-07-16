@@ -105,14 +105,12 @@
                   data-export-value="{{ $value->{'Upload Answer Sheet'} }}">
               {{ $value->{'Upload Answer Sheet'} }}
             </span>
-            <span class="d-none export-text">{{ $value->{'Upload Answer Sheet'} }}</span>
           </td>
           <td>
             <span class="badge {{ $value->{'Attemp Exam'} == 'Present' ? 'bg-label-success' : 'bg-label-danger' }}" 
                   data-export-value="{{ $value->{'Attemp Exam'} }}">
               {{ $value->{'Attemp Exam'} }}
             </span>
-            <span class="d-none export-text">{{ $value->{'Attemp Exam'} }}</span>
           </td>
           <td>
             @php
@@ -133,9 +131,6 @@
                 Unmarked
               </span>
             @endif
-            <span class="d-none export-text">
-              {{ $value->{'Student Marks'} > 0 ? $formatted : 'Unmarked' }}
-            </span>
           </td>
           @if($exam_type != 'a' && $exam_type != 'q')
             <td>{{ $value->{'Evaluator Name'} ?? '-' }}</td>
