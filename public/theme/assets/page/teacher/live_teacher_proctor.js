@@ -180,6 +180,7 @@ $(document).ready(function() {
                             table.DataTable({
                                 processing: true,
                                 serverSide: true,
+                                searching: false,
                                 ajax: {
                                     url: ajaxUrl,
                                     data: function(d) {
@@ -196,6 +197,58 @@ $(document).ready(function() {
                                     {data: 'duration', name: 'duration'},
                                     {data: 'marks', name: 'marks'},  
                                     {data: 'action', name: 'action', orderable: false, searchable: false, className: 'text-center'}
+                                ],
+                                columnDefs: [
+                                    {
+                                        targets: 2,
+                                        render: function (data, type, full, meta) {
+                                            var $exam_timing_status = full['exam_timing_status'];
+                                            
+                                            // Exam timing status only
+                                            var $timing_status = {
+                                                'upcoming': { title: 'Upcoming', class: ' bg-label-info' },
+                                                'running': { title: 'Running', class: ' bg-label-success' },
+                                                'ended': { title: 'Ended', class: ' bg-label-secondary' },
+                                            };
+                                            
+                                            // Check if timing status exists
+                                            if (typeof $timing_status[$exam_timing_status] === 'undefined') {
+                                                return data;
+                                            }
+                                            
+                                            // Return only timing status badge
+                                            return (
+                                                '<div class="wrapper-status">' +
+                                                '<span class="badge ' + $timing_status[$exam_timing_status].class + '">' + $timing_status[$exam_timing_status].title + '</span>' +
+                                                '</div>'
+                                            );
+                                            
+                                            /* COMMENTED OUT - Paper checking logic
+                                            var $status_number = full['is_active'];
+                                            var $status_count = full['escalationRuploadcount'];
+                                            var $status = {
+                                                'c': { title: 'Marked for All', class: ' bg-label-success' },
+                                                'n': { title: 'Incomplete', class: ' bg-label-danger' },
+                                                'p': { title: 'Unmarked', class: ' bg-label-warning' },
+                                            };
+                                            if (typeof $status[$status_number] === 'undefined') {
+                                                return data;
+                                            }
+                                            
+                                            // Hide icon and badge if status_count is 0
+                                            var iconAndBadge = '';
+                                            if ($status_count > 0) {
+                                                iconAndBadge = '<i class="ti ti-alert-triangle ti-sm"></i></div><span class="badge bg-danger rounded-pill badge-center status-round">' + $status_count + '</span>';
+                                            } else {
+                                                iconAndBadge = '</div>';
+                                            }
+                                            
+                                            return (
+                                                '<div class="wrapper-status"><div class="status-incomplete"><span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>' + iconAndBadge + '</div>'
+                                            );
+                                            */
+                                        }
+                                    }
                                 ],
                                 order: [[0, 'desc']],
                                 pageLength: 10,
@@ -226,5 +279,39 @@ $(document).ready(function() {
         
         // Load data for the selected tab
         loadTabData(filterType, targetPane);
+    });
+    $(document).on('click', '.side_modal_open', function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+
+        var ajaxFormUrl = $(this).data('action');
+        var invigilatorId = $(this).data('invigilator-id');
+
+        $.ajax({
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            type: "get",
+            url: ajaxFormUrl,
+            data: {
+                invigilator_id: invigilatorId
+            },
+            dataType: "json",
+            beforeSend: function () {
+                $('.side_modal[data-id="common_sideModal"]').offcanvas('show');
+            },
+            success: function (data) {
+                if (data.error) {
+                    toastr.error(data.error);
+                    $('.side_modal[data-id="common_sideModal"]').offcanvas('hide');
+                } else {
+                    $('.side_modal[data-id="common_sideModal"] .side_modal_body').html(data.html);
+                    $('.side_modal[data-id="common_sideModal"]').offcanvas('show');
+                }
+            },
+            error: function () {
+                toastr.error("Something went wrong! Please try again");
+            }
+        });
     });
 });

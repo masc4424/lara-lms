@@ -418,7 +418,7 @@ class StudentController extends Controller
             $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
 
             if ($syncSetting) {
-              $response = User::syncUser($insertData); 
+              $response = User::syncUser($insertId); 
               if ($response) {
                 User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
               }
@@ -744,7 +744,8 @@ class StudentController extends Controller
             $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
 
             if ($syncSetting) {
-              $response = User::syncUser($insertData);
+
+              $response = User::syncUser($id);
 
               if ($response) {
                 User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
@@ -1449,40 +1450,52 @@ class StudentController extends Controller
 
     public function procedurePasswordChange(Request $request,$lock_id=null)
     {
-
-      $list_data = DB::table('users')->where('bulk_data_transfer_lock',$lock_id)->get();
-
+      //dd('133');
+      $limit = 100;
+      $list_data = DB::table('users');
+      if($lock_id)
+      {
+        $list_data = $list_data->where('bulk_data_transfer_lock',$lock_id);
+      }
+      $list_data = $list_data->where('is_default_password_update','n');
+      $list_data = $list_data->where('user_type','s');
+      $list_data = $list_data->whereNotNull('dob');
+      $list_data = $list_data->limit($limit);
+      $list_data = $list_data->get();
       DB::beginTransaction();
       try {
 
         foreach($list_data as $key=>$value)
         {
 
-          //$password = str_replace('-','',$request->dob);
+          if(!$value->dob) {
+            continue;
+          }
 
-
-          $password =  Hash::make(str_replace('-','',Carbon::createFromFormat('Y-m-d',$value->dob)->format('d-m-Y')));
+        // Format the DOB to ddmmyyyy (e.g., 14072005)
+        $formattedDob = Carbon::parse($value->dob)->format('d-m-Y');
+        $password = Hash::make(str_replace('-', '', $formattedDob));
 
           //print_r(Carbon::createFromFormat('Y-m-d',$value->dob)->format('d-m-Y'));
 
           //print_r($password);
 
-          DB::commit();
+          //DB::commit();
 
 
-          User::where('id',$value->id)->update(['password'=>$password]);
+          User::where('id',$value->id)->update(['password'=>$password,'is_default_password_update'=>'y']);
           //dd($value->email);
         }
 
         DB::commit();
 
         //dd(123);
-        return back();
+        return redirect()->route('user.bulk_reset_password_student')->with('success','Password updated successfully for up to '.$limit. ' student.');
       }
       catch(Exception $e) {
         dd($e);
         DB::rollback(); 
-        return back();
+        return redirect()->route('user.bulk_reset_password_student');
       }
 
     

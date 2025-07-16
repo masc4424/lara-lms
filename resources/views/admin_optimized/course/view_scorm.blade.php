@@ -268,8 +268,8 @@
                 <a class="btn btn-label-primary" href="{{route('scorm.preview', [$encrypted_url])}}" target="_blank"><i class="ti ti-arrows-maximize"></i> Full-Screen</a>
             </div>
             <div class="clearfix"></div>
-            <div class="card academy-content shadow-none border p-2">
-            <div id="scormContainer" style="display: none;">
+            <div class="card academy-content shadow-none">
+            <div id="scormContainer" style="display: none;" class="mb-n2">
                 <!-- Iframe will be inserted here dynamically -->
             </div>
             </div>

@@ -14,7 +14,7 @@ $(function () {
       order: [[1, 'desc']],
       scrollX: true,
       dom:
-        '<"mb-2 mt-3 mx-2 row"<"col-md-6 d-flex justify-content-start"f><"col-md-6 dt-action-buttons text-end"B>>' +
+        '<"mb-2 mt-3 mx-2 row"<"col-md-6 d-flex justify-content-start"f>>' +
         't<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
       displayLength: 10,
       lengthMenu: [10, 25, 50, 75, 100, 200],
@@ -24,15 +24,15 @@ $(function () {
       searching: true,
       paging:false,
       ordering:false,
-      buttons: [
-        {
-          className: 'btn btn-label-primary btn-sm',
-          text: '<i class="ti ti-pencil me-sm-1"></i>',
-          action: function(e, dt, node, config) {
-            window.location.href = btnEditUrl
-          }
-        },
-      ],
+      // buttons: [
+      //   {
+      //     className: 'btn btn-label-primary btn-sm',
+      //     text: '<i class="ti ti-pencil me-sm-1"></i>',
+      //     action: function(e, dt, node, config) {
+      //       window.location.href = btnEditUrl
+      //     }
+      //   },
+      // ],
     });
   }  
 
@@ -103,13 +103,13 @@ $(function () {
 
   $('.view-question').on('click', function() {
     var title = $(this).data('title'),
-      ajaxFormUrl = $(this).data('route');
+      ajaxFormUrlquestion = $(this).data('route');
     $.ajax({
       headers: {
       'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
       },
       type:"get",
-      url: ajaxFormUrl,
+      url: ajaxFormUrlquestion,
       dataType : "json",
       beforeSend:function(){ 
         $('.modal[data-id="commonModal"] .modal-title').html(title);
@@ -126,4 +126,75 @@ $(function () {
       }
     });
   });
+
+  $('.view-question-bulk').on('click', function() {
+    var title = $(this).data('title'),
+      ajaxFormUrlquestion = $(this).data('route-question');
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: ajaxFormUrlquestion,
+      dataType : "json",
+      beforeSend:function(){ 
+        $('.modal[data-id="commonModal"] .modal-title').html(title);
+        $('.modal[data-id="commonModal"] .modal-footer button').addClass('d-none');
+        $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="commonModal"]').modal('show');
+      },
+      success:function(data){
+        $('.modal[data-id="commonModal"] form').attr('action',data.action)
+        $('.modal[data-id="commonModal"] .modal-body').html(data.question_txt);
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });
+  });
+
+  $(document).on('click', '.form-open', function() {
+    var title = $(this).data('title'),
+        examName = $(this).data('exam'),
+        ajaxFormUrl = $(this).data('action');
+    
+    // Create title with exam name below it
+    var fullTitle = title;
+    if (examName) {
+        fullTitle = title + '<br><small class="text-muted">' + examName + '</small>';
+    }
+    
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: ajaxFormUrl,
+      dataType : "json",
+      beforeSend:function(){ 
+        $('.modal[data-id="commonModal"] .modal-title').html(fullTitle);
+        $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
+        $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="commonModal"]').modal('show');
+      },
+      success:function(data){
+        if(data.error) {
+          toastr.error(data.error);
+          $('.modal[data-id="commonModal"]').modal('hide');
+        } else {
+          $('.modal[data-id="commonModal"] form').attr('action',data.action)
+          $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
+          $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+          $('.modal[data-id="commonModal"] .modal-footer button').removeClass('d-none');
+          $('.modal[data-id="commonModal"]').modal('show');
+          loadModalSelect2();
+          loadDatePicker();
+        }
+
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });   
+  })
 });

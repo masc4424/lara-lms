@@ -45,6 +45,10 @@ Route::any('/check-api-configuration', 'ClientAppController@checkApiConfiguratio
 Route::any('/external-api-edit/{external_api_code}', 'ClientAppController@update')->name('external_api.edit');
 Route::get('/load-param-row', 'ClientAppController@loadParamRow')->name('param.row');
 Route::any('/external-api-delete/{external_api_code}', 'ClientAppController@delete')->name('external_api.delete');
+Route::any('/external-api-log/{external_api_code}', 'ClientAppController@logs')->name('external_api.logs');
+Route::any('external-api-log/request_set/{id}', 'ClientAppController@request_set')->name('external_api.request_set');
+Route::any('external-api-log/response_set/{id}', 'ClientAppController@response_set')->name('external_api.response_set');
+Route::post('external-api-log/delete/{id}', 'ClientAppController@logDelete')->name('external_api.log_delete');
 
 /*Api Log and Configuration*/
 Route::get('/api-import', 'ApiImportController@index')->name('development_mode.api_import');
@@ -204,7 +208,7 @@ Route::prefix('question')->group(function (){
 
         Route::any('/admin-result/{examination_id}/{type?}','StudentExaminationController@adminResult')->name('myexams.adminResult');
 
-        Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
+        Route::middleware(['IsInstalled'])->group(function () {
             Route::middleware(['is_active', 'auth'])->group(function () {
                 Route::get('/clear-cache',function(){
                     \Artisan::call('cache:clear');
@@ -455,6 +459,13 @@ Route::prefix('question')->group(function (){
                 Route::any('check-unique-email/{id?}','UserController@check_unique_email')->name('user.check_unique_email');
 
                 Route::any('user-pending-request/{user_type}','UserController@pending_request')->name('user.user-pending-request');
+
+                Route::any('user-pending-sync-central/{user_type}','UserController@pending_sync_to_central_domain')->name('user.user-pending-sync-central');
+
+                Route::any('bulk_reset_password_student','UserController@bulk_reset_password_student')->name('user.bulk_reset_password_student');
+
+                Route::post('send-user-to-central-domain','UserController@send_user_to_central_domain')->name('user.send_user_to_central_domain');
+
                 Route::post('send-onboarding-mail','UserController@send_onboarding_mail')->name('user.send_onboarding_mail');
 
                 Route::any('student_program_details','UserController@student_program_details')->name('user.student_program_details');
@@ -482,7 +493,7 @@ Route::prefix('question')->group(function (){
                 Route::any('/create','StudentController@create')->name('student.create');
                 Route::post('/insertstudent','StudentController@store')->name('student.store');
                 Route::any('edit/{id}','StudentController@edit')->name('student.edit');
-                Route::any('procedurePasswordChange/{lock_id}','StudentController@procedurePasswordChange')->name('student.procedurePasswordChange'); 
+                Route::any('procedurePasswordChange/{lock_id?}','StudentController@procedurePasswordChange')->name('student.procedurePasswordChange'); 
                 Route::any('/update/{id}','StudentController@update')->name('student.update');
                 Route::any('profile/{id}','StudentController@profile')->name('student.profile');
                 Route::any('security/{id}','StudentController@security')->name('student.security');    
@@ -1062,7 +1073,7 @@ Route::prefix('question')->group(function (){
                     Route::any('/assign_exam_teacher_student/{id}','ScheduleExamSetupController@assignExamTeacherStudent')->name('schedule_exam_setup.assignExamTeacherStudent');
 
 
-
+                    Route::any('/delete/{id}','ScheduleExamSetupController@delete')->name('schedule_exam_setup.delete');
 
 
 
@@ -1353,6 +1364,14 @@ Route::prefix('question')->group(function (){
                         Route::any('/getRubricRowTemplate/{id}','CourseMarkingSchemeController@getRubricRowTemplate')->name('course.getRubricRowTemplate');
 
                         Route::any('/scheme-rubric-details-info/{msc_id}', 'CourseMarkingSchemeController@schemeDetailsInfo')->name('grading-certificate.marking-scheme.scheme-rubric-details-info');
+                        
+
+                        Route::any('/create-rubric/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id?}', 'CourseMarkingSchemeController@create_rubric_marks')->name('course.marking_scheme.create_rubric');
+                        Route::any('/performance-indicator/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id?}', 'CourseMarkingSchemeController@rubric_performance_indicators')->name('course.marking_scheme.performance_indicators');
+                        Route::any('/score-mapping/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id?}', 'CourseMarkingSchemeController@rubric_score_mapping')->name('course.marking_scheme.score_mapping');
+                        Route::any('/review-save/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id?}', 'CourseMarkingSchemeController@rubric_review_save')->name('course.marking_scheme.review_save');
+                        Route::any('/add-row/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id?}', 'CourseMarkingSchemeController@addIndicatorRow')->name('course.marking_scheme.add_indicator_row');
+                        Route::any('/add-rubric-row/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id?}', 'CourseMarkingSchemeController@addPerformanceRow')->name('course.marking_scheme.add_performance_row');
 
 
 
@@ -2181,6 +2200,14 @@ Route::prefix('question')->group(function (){
                     Route::any('/delete_scheme', 'MarkingSchemeController@delete_scheme')->name('grading-certificate.marking-scheme.delete_scheme');
 
                     Route::any('/scheme-details-info/{id?}', 'MarkingSchemeController@schemeDetailsInfo')->name('grading-certificate.marking-scheme.scheme-details-info');
+                    Route::any('/view/{id?}', 'MarkingSchemeController@view')->name('grading-certificate.marking-scheme.view');
+                    Route::any('/create-rubric/{tran_gc_marking_scheme_id?}', 'MarkingSchemeController@create_rubric')->name('marking_scheme.create_rubric');
+                    Route::any('/performance-indicator/{tran_gc_marking_scheme_id?}', 'MarkingSchemeController@rubric_performance_indicators')->name('marking_scheme.performance_indicators');
+                    Route::any('/score-mapping/{tran_gc_marking_scheme_id?}', 'MarkingSchemeController@rubric_score_mapping')->name('marking_scheme.score_mapping');
+                    Route::any('/review-save/{tran_gc_marking_scheme_id?}', 'MarkingSchemeController@rubric_review_save')->name('marking_scheme.review_save');
+                    Route::any('/add-row', 'MarkingSchemeController@addIndicatorRow')->name('marking_scheme.add_indicator_row');
+                    Route::any('/add-rubric-row', 'MarkingSchemeController@addPerformanceRow')->name('marking_scheme.add_performance_row');
+
 
                 });
 
@@ -2350,6 +2377,7 @@ Route::prefix('exam-enrollment')->group(function () {
     Route::any('/bulk-alert', 'ExamEnrollmentController@bulkAlert')->name('exam-enrollment.bulk-alert');
     Route::any('/alert', 'ExamEnrollmentController@alert')->name('exam-enrollment.alert');
     Route::any('/delete/{id}','ExamEnrollmentController@delete')->name('exam-enrollment.delete');
+    Route::get('/after-approval-info/{student_id}/{examination_schedule_id}', 'ExamEnrollmentController@afterApprovalInfo')->name('exam-enrollment.after-approval-info');
 });
 
 
@@ -2415,3 +2443,14 @@ Route::prefix('live-exam')->group(function (){
     Route::get('/clear-zoom-session-admin', 'AdminLiveExamController@clearZoomSession')->name('admin.myclass.zoom.session');
 });
 /*==== End Answer Sheet Upload ===*/
+
+Route::any('/exam_infornation_side','AdminLiveExamController@exam_information')->name('examination.exam_information');
+
+Route::prefix('sell-program')->group(function () {
+    Route::post('/add', 'SellProgramController@addProgramToTerm')->name('sell_program.add');
+    Route::get('/{term_id}', 'SellProgramController@index')->name('sell_program.index');
+    Route::post('/save-details/{term_sell_program_id}', 'SellProgramController@saveProgramDetails')->name('sell_program.save_details');
+    Route::get('/program-details/{term_sell_program_id}', 'SellProgramController@programDetails')->name('universityprogram.details');
+    Route::post('/unassign', 'SellProgramController@unassignProgram')->name('sell_program.unassign');
+});
+
