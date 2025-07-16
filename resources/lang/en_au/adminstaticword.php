@@ -1415,7 +1415,10 @@ return [
     'Marks' => 'Marks',
     'Indicator' => 'Indicator',
     'custom_marks' => 'Custom Marks',
-
+    'height' => 'Height',
+    'width' => 'Width',
+    'enrollment' => 'enrollment',
+    'admission' => 'Admission',
 
 
 ];

@@ -492,3 +492,34 @@ $(document).on('input change', '.student-marks', function () {
 
 // Initial counter update
 updateMarksCounter();
+
+function validateMarksInput(input) {
+    let value = input.value;
+
+    // Remove invalid characters (allow only digits and a dot)
+    value = value.replace(/[^0-9.]/g, '');
+
+    // Allow only one decimal point
+    const parts = value.split('.');
+    if (parts.length > 2) {
+        parts.splice(2); // remove extra decimal sections
+    }
+
+    // Clean up leading zeros (only allow "0" or "0.xxx")
+    if (parts[0].length > 1 && parts[0].startsWith('0')) {
+        parts[0] = parts[0].replace(/^0+/, '');
+        if (parts[0] === '') parts[0] = '0';
+    }
+
+    // Limit digits before decimal to 3
+    if (parts[0].length > 3) {
+        parts[0] = parts[0].substring(0, 3);
+    }
+
+    // Limit decimal to 2 digits (optional)
+    if (parts[1]) {
+        parts[1] = parts[1].substring(0, 2);
+    }
+
+    input.value = parts.join('.');
+}

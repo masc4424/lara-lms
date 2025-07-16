@@ -16,6 +16,7 @@ use QuestionModel;
 use App\ExaminationResultDetailsModel;
 use App\AssignExamTeacherStudentModel;
 use App\Models\ActivityLog;
+use Carbon\Carbon;
 
 class StudentSummaryController extends Controller
 {
@@ -203,6 +204,7 @@ class StudentSummaryController extends Controller
     } 
     else 
     {
+      // $this->updateStudentEndTime($id);
       //$this->data['courses'] = Course::all();
       $this->data['id'] = $id;
       // dd($this->data['id']);
@@ -233,14 +235,29 @@ class StudentSummaryController extends Controller
                    ->on('aets1.assign_exam_teacher__id', '=', 'aet.assign_exam_teacher_id');
           })
           ->leftJoin('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'aets1.assign_exam_student_id')
-          ->leftJoin('users as u1', 'u1.id', '=', 'aes.student_id')
+          // ->leftJoin('users as u1', 'u1.id', '=', 'aes.student_id')
+          ->leftJoin('users as u1', function ($join) {
+              $join->on('u1.id', '=', 'aes.student_id')
+                  ->where('u1.user_type', 's'); // Move condition to JOIN
+          })
+
 
           // For total_student_give_exam
+          ->leftJoin('adm_tran_assign_exam_teacher_student as aets2', function ($join) {
+              $join->on('aets2.examination_id', '=', 'e.examination_id')
+                  ->on('aets2.assign_exam_teacher__id', '=', 'aet.assign_exam_teacher_id');
+          })
           ->leftJoin('adm_tran_assign_exam_student as aes1', function ($join) {
-              $join->on('aes1.examination_id', '=', 'e.examination_id')
+              // $join->on('aes1.examination_id', '=', 'e.examination_id')
+              $join->on('aes1.assign_exam_student_id', '=', 'aets2.assign_exam_student_id')
                   ->whereNotNull('aes1.start_time');
           })
-          ->leftJoin('users as u2', 'u2.id', '=', 'aes1.student_id')
+          // ->leftJoin('users as u2', 'u2.id', '=', 'aes1.student_id')
+          ->leftJoin('users as u2', function ($join) {
+              $join->on('u2.id', '=', 'aes1.student_id')
+                  ->where('u2.user_type', 's'); // Move condition to JOIN
+          })
+
 
           // Schedule info
           ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
@@ -254,8 +271,8 @@ class StudentSummaryController extends Controller
           ->where('e.client_id', Auth::user()->client_id)
           ->where('e.examination_id', $id)
 
-          ->where('u1.user_type', 's') // Filter total_student count
-          ->where('u2.user_type', 's') // Filter total_student_give_exam count
+          // ->where('u1.user_type', 's') // Filter total_student count
+          // ->where('u2.user_type', 's') // Filter total_student_give_exam count
 
           ->groupBy('e.examination_id')
           ->first();
@@ -451,6 +468,35 @@ class StudentSummaryController extends Controller
                             ->selectRaw('SUM(IF(aets.paper_checking_status = "c", 1, 0)) as total_student_result_publish')
                             ->first();
       return view(theme_teacher.'.paper_check.bulk_papers',$this->data);
+  }
+
+  private function updateStudentEndTime($examination_id)
+  {
+    try {
+      // Get current timestamp using Carbon
+      $current_time = \Carbon\Carbon::now();
+      
+      // Update end_at for students where current time > scheduled end time and end_at is null
+      DB::table('adm_tran_assign_exam_student as aes')
+        ->join('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+            $join->on('elps.examination_id', '=', 'aes.examination_id')
+                ->orOn('elps.course_structure_content_session_id', '=', 'aes.course_structure_content_session_id')
+                ->orOn('elps.routine_lesson_plan_session_id', '=', 'aes.routine_lesson_plan_session_id')
+                ->orOn('elps.course_survey_header_id', '=', 'aes.course_survey_header_id');
+        })
+        ->where('aes.examination_id', $examination_id)
+        ->where('elps.end_time', '<', $current_time)
+        ->whereNull('aes.end_at')
+        ->whereNotNull('aes.start_time')
+        ->update([
+            'aes.end_at' => DB::raw('elps.end_time'),
+            'aes.updated_at' => $current_time
+        ]);
+        
+    } catch (Exception $e) {
+      // Log the error but don't break the main functionality
+      \Log::error('Error updating student end time: ' . $e->getMessage());
+    }
   }
 
   public function checkEditBulkPapers(Request $request, $exam_type, $id)
