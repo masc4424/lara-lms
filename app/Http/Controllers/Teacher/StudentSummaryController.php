@@ -16,6 +16,7 @@ use QuestionModel;
 use App\ExaminationResultDetailsModel;
 use App\AssignExamTeacherStudentModel;
 use App\Models\ActivityLog;
+use Carbon\Carbon;
 
 class StudentSummaryController extends Controller
 {
@@ -203,6 +204,7 @@ class StudentSummaryController extends Controller
     } 
     else 
     {
+      // $this->updateStudentEndTime($id);
       //$this->data['courses'] = Course::all();
       $this->data['id'] = $id;
       // dd($this->data['id']);
@@ -455,6 +457,35 @@ class StudentSummaryController extends Controller
                             ->selectRaw('SUM(IF(aets.paper_checking_status = "c", 1, 0)) as total_student_result_publish')
                             ->first();
       return view(theme_teacher.'.paper_check.bulk_papers',$this->data);
+  }
+
+  private function updateStudentEndTime($examination_id)
+  {
+    try {
+      // Get current timestamp using Carbon
+      $current_time = \Carbon\Carbon::now();
+      
+      // Update end_at for students where current time > scheduled end time and end_at is null
+      DB::table('adm_tran_assign_exam_student as aes')
+        ->join('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+            $join->on('elps.examination_id', '=', 'aes.examination_id')
+                ->orOn('elps.course_structure_content_session_id', '=', 'aes.course_structure_content_session_id')
+                ->orOn('elps.routine_lesson_plan_session_id', '=', 'aes.routine_lesson_plan_session_id')
+                ->orOn('elps.course_survey_header_id', '=', 'aes.course_survey_header_id');
+        })
+        ->where('aes.examination_id', $examination_id)
+        ->where('elps.end_time', '<', $current_time)
+        ->whereNull('aes.end_at')
+        ->whereNotNull('aes.start_time')
+        ->update([
+            'aes.end_at' => DB::raw('elps.end_time'),
+            'aes.updated_at' => $current_time
+        ]);
+        
+    } catch (Exception $e) {
+      // Log the error but don't break the main functionality
+      \Log::error('Error updating student end time: ' . $e->getMessage());
+    }
   }
 
   public function checkEditBulkPapers(Request $request, $exam_type, $id)
