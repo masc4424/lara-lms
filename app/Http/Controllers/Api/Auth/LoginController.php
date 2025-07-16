@@ -51,7 +51,7 @@ class LoginController extends BaseController
 					//dd($authUser);
 					if(isset($authUser))
           {
-            DB::select('call parent_to_child_account_structure_mobile('.$authUser->id.')');
+            //DB::select('call parent_to_child_account_structure_mobile('.$authUser->id.')');
             $authUser = User::where('email', $request->emailId)->where('is_deleted', 'n')->first(['id','fname','mname','lname','full_name','mobile','dob','email','user_img','created_at','status','user_type_mobile','email_verified_at','client_id']);
             $client_info = ClientModel::where('client_id',$authUser->client_id)->first();
             if($client_info->logo_2  && file_exists(AWS_PATH.'/client_logo/'.$client_info->logo_2)) {
