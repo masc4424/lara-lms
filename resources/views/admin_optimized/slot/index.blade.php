@@ -62,19 +62,81 @@
     </div>
   </div>
 </div>
+
 <div class="card">
-  <div class="card-datatable table-responsive overflow-visible" data-ajax-url="{{route('slot')}}" data-page="{{__('adminstaticword.slot')}}">
-    <table class="datatables-ajax table">
-      <thead>
-        <tr>
-          <th>{{ __('adminstaticword.slot') }} {{ __('adminstaticword.name') }}</th>
-          <th>{{ __('adminstaticword.start_date') }} & {{ __('adminstaticword.Time') }}</th>
-          <th>{{ __('adminstaticword.end_date') }} & {{ __('adminstaticword.Time') }}</th>
-          <th>{{ __('adminstaticword.Invigilator') }} {{ __('adminstaticword.Assigned') }}</th>
-          <th>{{ __('adminstaticword.Action') }}</th>
-        </tr>
-      </thead>
-    </table>
+  <!-- Tabs Navigation -->
+  <div class="card-header">
+    <ul class="nav nav-tabs" role="tablist">
+      <li class="nav-item">
+        <button class="nav-link active" id="today-tab" data-bs-toggle="tab" data-bs-target="#today" type="button" role="tab" aria-controls="today" aria-selected="true" data-filter="today">
+          <i class="ti ti-calendar-event"></i>
+          Today
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link" id="upcoming-tab" data-bs-toggle="tab" data-bs-target="#upcoming" type="button" role="tab" aria-controls="upcoming" aria-selected="false" data-filter="upcoming">
+          <i class="ti ti-calendar-plus me-1"></i>
+          Upcoming
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link" id="completed-tab" data-bs-toggle="tab" data-bs-target="#completed" type="button" role="tab" aria-controls="completed" aria-selected="false" data-filter="completed">
+          <i class="ti ti-calendar-check me-1"></i>
+          Completed
+        </button>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Tab Content -->
+  <div class="tab-content">
+    <div class="tab-pane fade show active" id="today" role="tabpanel" aria-labelledby="today-tab">
+      <div class="card-datatable table-responsive overflow-visible" data-ajax-url="{{route('slot')}}" data-page="{{__('adminstaticword.slot')}}" data-filter="today">
+        <table class="datatables-ajax table">
+          <thead>
+            <tr>
+              <th>{{ __('adminstaticword.slot') }} {{ __('adminstaticword.name') }}</th>
+              <th>{{ __('adminstaticword.start_date') }} & {{ __('adminstaticword.Time') }}</th>
+              <th>{{ __('adminstaticword.end_date') }} & {{ __('adminstaticword.Time') }}</th>
+              <th>{{ __('adminstaticword.Invigilator') }} {{ __('adminstaticword.Assigned') }}</th>
+              <th>{{ __('adminstaticword.Action') }}</th>
+            </tr>
+          </thead>
+        </table>
+      </div>
+    </div>
+    
+    <div class="tab-pane fade" id="upcoming" role="tabpanel" aria-labelledby="upcoming-tab">
+      <div class="card-datatable table-responsive overflow-visible" data-ajax-url="{{route('slot')}}" data-page="{{__('adminstaticword.slot')}}" data-filter="upcoming">
+        <table class="datatables-ajax table">
+          <thead>
+            <tr>
+              <th>{{ __('adminstaticword.slot') }} {{ __('adminstaticword.name') }}</th>
+              <th>{{ __('adminstaticword.start_date') }} & {{ __('adminstaticword.Time') }}</th>
+              <th>{{ __('adminstaticword.end_date') }} & {{ __('adminstaticword.Time') }}</th>
+              <th>{{ __('adminstaticword.Invigilator') }} {{ __('adminstaticword.Assigned') }}</th>
+              <th>{{ __('adminstaticword.Action') }}</th>
+            </tr>
+          </thead>
+        </table>
+      </div>
+    </div>
+    
+    <div class="tab-pane fade" id="completed" role="tabpanel" aria-labelledby="completed-tab">
+      <div class="card-datatable table-responsive overflow-visible" data-ajax-url="{{route('slot')}}" data-page="{{__('adminstaticword.slot')}}" data-filter="completed">
+        <table class="datatables-ajax table">
+          <thead>
+            <tr>
+              <th>{{ __('adminstaticword.slot') }} {{ __('adminstaticword.name') }}</th>
+              <th>{{ __('adminstaticword.start_date') }} & {{ __('adminstaticword.Time') }}</th>
+              <th>{{ __('adminstaticword.end_date') }} & {{ __('adminstaticword.Time') }}</th>
+              <th>{{ __('adminstaticword.Invigilator') }} {{ __('adminstaticword.Assigned') }}</th>
+              <th>{{ __('adminstaticword.Action') }}</th>
+            </tr>
+          </thead>
+        </table>
+      </div>
+    </div>
   </div>
 </div>
 @endsection

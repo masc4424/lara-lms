@@ -470,10 +470,10 @@ class ExamSetupController extends Controller
 
 
 
-                    $btn.= '<div class="dropdown-divider"></div><a class="dropdown-item text-primary" href="'.route('exam_setup.AttendanceInCenterNew',$row->examination_id).'" data-title="'. __("adminstaticword.Student").' '.__("adminstaticword.attendance_in_centre").'">'.__("adminstaticword.attendance_in_centre").'</a>';
+                    $btn.= '<div class="dropdown-divider"></div><a class="dropdown-item text-primary" href="'.route('exam_setup.AttendanceInCenterNew',$row->examination_id).'" data-title="'. __("adminstaticword.Mark").' '.__("adminstaticword.Attandance").'">'.__("adminstaticword.Mark").' '.__("adminstaticword.Attandance").'</a>';
 
 
-                    $btn.= '<div class="dropdown-divider"></div><a class="dropdown-item text-primary" href="'.route('exam_setup.RemoveAttendanceInCenterNew',$row->examination_id).'" data-title="'. __("adminstaticword.Student").' '.__("adminstaticword.Already").' '.__("adminstaticword.attended_in_centre").'">'.__("adminstaticword.Already").' '.__("adminstaticword.attended_in_centre").'</a>';
+                    $btn.= '<div class="dropdown-divider"></div><a class="dropdown-item text-primary" href="'.route('exam_setup.RemoveAttendanceInCenterNew',$row->examination_id).'" data-title="'.__("adminstaticword.Present").' '.__("adminstaticword.Student").'">'.__("adminstaticword.Present").' '.__("adminstaticword.Student").'</a>';
 
 
                   }
@@ -926,7 +926,7 @@ class ExamSetupController extends Controller
           'is_graded_exam' => $request->input('is_graded_exam', 'n'),
           'attachment_allow_for_subjective_exam' => !empty($request->input('attachment_allow_for_subjective_exam')) ? 'y' : 'n',
           'is_live_streaming_required' => $request->input('is_live_streaming_required', 'y'),
-          'is_photo_verification_required' => $request->input('is_photo_verification_required', 'y'),
+          'is_photo_verification_required' => $request->input('is_photo_verification_required', 'n'),
           // 'question_type' => $request->input('question_type', 'at'),
           'answer_sheet' => $request->input('answer_sheet', 'onf'),
 
@@ -5115,7 +5115,10 @@ class ExamSetupController extends Controller
       $per_info=ExaminationQuestionModel::find($examination_question_id);
       DB::beginTransaction();
       try {
-        $is_delete = ExaminationQuestionModel::where('examination_question_id',$examination_question_id)->delete();
+
+        $is_delete = ExaminationQuestionModel::assignQuestionSelectionDelete($examination_question_id);
+
+        //$is_delete = ExaminationQuestionModel::where('examination_question_id',$examination_question_id)->delete();
         if($is_delete)
         {
           ActivityLog::create_activity_log('delete', 'Exam Question', $examination_question_id);         

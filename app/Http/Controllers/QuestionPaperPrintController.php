@@ -103,7 +103,7 @@ class QuestionPaperPrintController extends Controller
 
           $examinations = $examinations->select('adm_tran_examination.*','qpc.name as set_name')
           ->selectRaw('aes.start_time as assigned_start_time, aes.end_at as assigned_end_time, ec.is_nat_exam_format, CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
-          ;
+          ->orderBy('adm_tran_examination.examination_id', 'desc');
 
           if ($request->input('search.value')) {
             $examinations = $examinations->get();
@@ -152,12 +152,12 @@ class QuestionPaperPrintController extends Controller
                       <a href="'.route("exam_setup.change_offline_paper_status",[$row->examination_id,'i']).'" class="text-primary dropdown-item">Re-Allocate Creater</a>'; 
 
                       $btn .=   '<div class="dropdown-divider"></div>
-                      <a href="'.route("exam_setup.change_offline_paper_status",[$row->examination_id,'rp']).'" class="text-primary dropdown-item">Select for Print Varification </a>'; 
+                      <a href="'.route("exam_setup.change_offline_paper_status",[$row->examination_id,'rp']).'" class="text-primary dropdown-item">Select for Print Verification </a>'; 
                     }
                     else if($row->off_line_examination_paper_status == 'rp')
                     {
                       $btn .=   '<div class="dropdown-divider"></div>
-                      <a href="'.route("exam_setup.change_offline_paper_status",[$row->examination_id,'wp']).'" class="text-primary dropdown-item">Complete To Print Varification</a>'; 
+                      <a href="'.route("exam_setup.change_offline_paper_status",[$row->examination_id,'wp']).'" class="text-primary dropdown-item">Complete To Print Verification</a>'; 
 
                       $btn .=   '<div class="dropdown-divider"></div>
                       <a href="'.route("exam_setup.change_offline_paper_status",[$row->examination_id,'i']).'" class="text-primary dropdown-item">Re-Allocate Creater</a>'; 
@@ -245,7 +245,7 @@ class QuestionPaperPrintController extends Controller
                       // $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
                     }
                   }
-                  $btn.= '<a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off']).'" class="btn btn-sm btn-icon item-edit">Print</a>';
+                  $btn.= '<a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off']).'" class="btn btn-primary btn-sm item-edit" target="_blank">Print</a>';
                   return $btn;
                 }
                 else

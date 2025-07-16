@@ -196,6 +196,7 @@ class CourseMasterController extends Controller
         // 'academic_group_id' => 'required',
         'academic_struct_id' => 'required',
         'course_template_header_id' => 'required',
+        'section_create_methode' => 'required',
       );
       $validator = Validator::make($request->all(),$rule,[]);
       $course_code =$request->course_code;
@@ -298,6 +299,7 @@ class CourseMasterController extends Controller
         // 'academic_group_id' => 'required',
         'academic_struct_id' => 'required',
         'course_template_header_id' => 'required',
+        'section_create_methode' => 'required',
       );
       $validator = Validator::make($request->all(),$rule);
       $course_code =$request->course_code;

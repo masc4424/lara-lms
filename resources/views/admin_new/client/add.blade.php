@@ -1,6 +1,7 @@
 @extends(view_admin.'/layouts.master')
 @section('title', __('adminstaticword.create').' '.__('adminstaticword.Client'))
 <link rel="stylesheet" href="{{ url('admin/css/jquery.datetimepicker.css') }}">
+<link rel="stylesheet" href='{{asset("admin/css/media/cropper.css")}}' />
 <style type="text/css">
 .menu-item-client{
   margin-right: 0px !important; 
@@ -128,36 +129,67 @@
                 </div>--}}
 
                 <div class="col-12 col-md-6">
-                  <label class="form-label mb-0" for="logomark">{{ __('adminstaticword.Logomark') }}:</label>
-                  <input value="{{ old('logomark')}}"  name="logomark" type="file" class="form-control" placeholder="" />
+                  <label class="form-label mb-0" for="logomark">
+                        {{ __('adminstaticword.Logomark') }}:
+                        @if(isset($client_dimensions['logomark']) && !empty($client_dimensions['logomark']))
+                            <span class="text-muted small">({{ $client_dimensions['logomark'] }})</span>
+                        @endif
+                  </label>
+                  <input value="{{ old('logomark')}}"  name="logomark" type="file" class="form-control cropper-enabled" placeholder="" />
                 </div>
 
                 <div class="col-12 col-md-6">
-                  <label class="form-label mb-0" for="logo_2">{{ __('adminstaticword.logo2') }}:</label>
-                  <input value="{{ old('logo_2')}}"  name="logo_2" type="file" class="form-control" placeholder="" />
+                  <label class="form-label mb-0" for="logo_2">
+                        {{ __('adminstaticword.logo2') }}:
+                        @if(isset($client_dimensions['logo_2']) && !empty($client_dimensions['logo_2']))
+                            <span class="text-muted small">({{ $client_dimensions['logo_2'] }})</span>
+                        @endif
+                  </label>
+                  <input value="{{ old('logo_2')}}"  name="logo_2" type="file" class="form-control cropper-enabled" placeholder="" />
                 </div>
 
                 <div class="col-12 col-md-6">
-                  <label class="form-label mb-0" for="full_logo">{{ __('adminstaticword.Full_Logo') }}:</label>
-                  <input value="{{ old('full_logo')}}"  name="full_logo" type="file" class="form-control" placeholder="" />
+                  <label class="form-label mb-0" for="full_logo">
+                        {{ __('adminstaticword.Full_Logo') }}:
+                        @if(isset($client_dimensions['full_logo']) && !empty($client_dimensions['full_logo']))
+                            <span class="text-muted small">({{ $client_dimensions['full_logo'] }})</span>
+                        @endif
+                    </label>
+                  <input value="{{ old('full_logo')}}"  name="full_logo" type="file" class="form-control cropper-enabled" placeholder="" />
                 </div>
 
                 <div class="col-12 col-md-6">
-                  <label class="form-label mb-0" for="fav_icon">{{ __('adminstaticword.Fav_Icon') }}:</label>
-                  <input value="{{ old('fav_icon')}}"  name="fav_icon" type="file" class="form-control" placeholder="" />
+                  <label class="form-label mb-0" for="fav_icon">
+                        {{ __('adminstaticword.Fav_Icon') }}:
+                        @if(isset($client_dimensions['fav_icon']) && !empty($client_dimensions['fav_icon']))
+                            <span class="text-muted small">({{ $client_dimensions['fav_icon'] }})</span>
+                        @endif
+                    </label>
+                  <input value="{{ old('fav_icon')}}"  name="fav_icon" type="file" class="form-control cropper-enabled" placeholder="" />
                 </div>
 
-                <div class="col-12 col-md-4">
+               
+                <div class="col-12 col-md-6">
+                    <label class="form-label mb-0" for="mobile_logo">
+                        {{ __('adminstaticword.mobile') }} {{ __('adminstaticword.logo') }}:
+                        @if(isset($client_dimensions['mobile_logo']) && !empty($client_dimensions['mobile_logo']))
+                            <span class="text-muted small">({{ $client_dimensions['mobile_logo'] }})</span>
+                        @endif
+                    </label>
+                    <input value="{{ old('mobile_logo')}}" name="mobile_logo" type="file" class="form-control cropper-enabled" placeholder="" />
+                </div>
+
+                <div class="col-12 col-md-6">
                   <label class="form-label mb-0" for="copyright">{{ __('adminstaticword.copyright') }}:</label>
                   <input value="{{ old('copyright')}}"  name="copyright" type="text" class="form-control" placeholder="" />
                 </div>
-                <div class="col-12 col-md-4">
+                <div class="col-12 col-md-6">
                   <label class="form-label mb-0" for="parent_domain">{{ __('adminstaticword.Parent_Domain') }}:</label>
                   <input value="{{ old('parent_domain')}}" name="parent_domain" type="text" class="form-control" placeholder="" />
                 </div>
 
                 @if(permissionCheck(['sub_domain','All Permission']))
-                  <div class="col-12 col-md-4">
+                  <div class="col-12 col-md-6">
                     <label class="form-label mb-0" for="domain">{{ __('adminstaticword.Child_Domain') }}:</label>
                     <input value="{{ old('domain')}}" name="domain" type="text" class="form-control" placeholder="" />
                   </div>
@@ -207,6 +239,7 @@
 @endsection
 
 @section('scripts')
+<script src='{{asset("admin/js/media/cropper.js")}}'></script>
 <script src='{{asset(theme."assets/page/client.js?v=".time())}}'></script>
 <script src="{{ url('admin/js/jquery.datetimepicker.full.js') }}"></script>
 
@@ -224,6 +257,14 @@ $('.reset').click(function(e){
       var url = $(this).data('url');
       window.location.href = url;
     });
+
+var imageDimensions = {
+    mobile_logo: '{{ $client_dimensions['mobile_logo'] ?? '' }}',
+    logomark: '{{ $client_dimensions['logomark'] ?? '' }}',
+    logo_2: '{{ $client_dimensions['logo_2'] ?? '' }}',
+    full_logo: '{{ $client_dimensions['full_logo'] ?? '' }}',
+    fav_icon: '{{ $client_dimensions['fav_icon'] ?? '' }}'
+};
 </script>
 
 @endsection

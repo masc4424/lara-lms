@@ -62,6 +62,7 @@ class VenueFoilController extends Controller
                                       ->groupBy('esd.examination_schedule_details_id')
                                       ->groupBy('tv.venue_id')
                                       ->groupBy('esf.foil_no')
+                                      ->orderByDesc('esf.exam_schedule_foil_id')
                                       ->get();
     $this->data['schedule'] = ExamScheduleModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
     $this->data['title'] = __('adminstaticword.Venue').' '.__('adminstaticword.Foil');

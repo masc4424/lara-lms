@@ -63,7 +63,7 @@ $met = App\Setting::first();
         font-family: sans-serif;
       }
     </style>
-    @if($exam_screen_nameSetting->exam_screen_name != 'vels_exam')
+
     <style type="text/css">
       .font-sans
       {
@@ -78,7 +78,7 @@ $met = App\Setting::first();
 
 
     </style>
-    @endif
+
   </head>
 
   <body>

@@ -132,28 +132,21 @@ $client_info = App\ClientModel::getPerInfo();
               @endif
               @if(View::hasSection('exam_method') && trim(View::getSection('exam_method')) === 'on')
               <div>
-                <div class="me-2 ms-2 fw-bold">Marks : @yield('total_marks')</div>
+                <div class="me-2 ms-2 text-black-50">Marks</div>
+                <div class="me-2 ms-2 text-black">@yield('total_marks')</div>
               </div>
               @endif
             </div>
             <div class="d-flex align-items-center" id="navbar-collapse">
-              <ul class="navbar-nav flex-row align-items-center ms-auto">
-                <!-- User -->
-                <li class="nav-item navbar-dropdown dropdown-user dropdown">
-                  <div class="d-flex">
-                    <div class="flex-grow-1 align-content-around">
-                      <span class="d-block">You are checking for</span>
-                    </div>
-                    <div class="flex-shrink-0 ms-3 me-3">
-                      <div class="avatar">
-                        
-                      </div>
-                    </div>
-                   
-                  </div>
-                </li>
-                <!--/ User -->
-              </ul>
+              @if(!empty($exam_summary->student_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$exam_summary->student_img))
+                <img src="{{AWS_PATH_SHOW}}/profile_img/{{$exam_summary->student_img}}" alt="user-avatar" class="rounded-circle me-2" width="32" height="32">
+              @else
+                <img src="{{ Avatar::create($exam_summary->student_name)->toBase64() }}" alt="user-avatar" class="rounded-circle me-2" width="32" height="32">
+              @endif
+              <div>
+                <div class="d-block text-black-50">Student Name</div>
+                <div class="text-black">@yield('student_name')</div>
+              </div>
             </div>
           </nav>
 

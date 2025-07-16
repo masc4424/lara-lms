@@ -54,6 +54,7 @@ class OmpController extends Controller
                       //->where('ca.course_id', $id)
                       ->select(['mo.name', 'od.*']);
 
+      $pages = $pages->orderBy('od.omp_details_id', 'desc');
 
       if ($request->input('search.value')) {              
         $pages = $pages->get();

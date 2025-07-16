@@ -49,49 +49,35 @@ class LoginController extends BaseController
 				{
 					$authUser = User::where('email', $request->emailId)->where('is_deleted', 'n')->first(['id','fname','mname','lname','mobile','dob','email','user_img','created_at','status','user_type_mobile','email_verified_at','client_id']);
 					//dd($authUser);
-					if(isset($authUser) && $authUser->status == 0)
-					{
-						return $this->sendError('Blocked User', 401);
-					}
-					else
-					{
-						if(isset($authUser))
-						{
-							DB::select('call parent_to_child_account_structure_mobile('.$authUser->id.')');
-              $authUser = User::where('email', $request->emailId)->where('is_deleted', 'n')->first(['id','fname','mname','lname','mobile','dob','email','user_img','created_at','status','user_type_mobile','email_verified_at','client_id']);
-							if($authUser->email_verified_at != NULL)
-							{
-                $client_info = ClientModel::where('client_id',$authUser->client_id)->first();
-                if($client_info->logo_2  && file_exists(AWS_PATH.'/client_logo/'.$client_info->logo_2)) {
-                  $client_logo = url('lms_media/client_logo/'.$client_info->logo_2);
-                } else {
-                  $client_logo = NULL;
-                }
-                $this->data = [
-                  'lmsClientId'=> $client_info->client_id,
-                  'clientName' => $client_info->name,
-                  'clientLogo' => $client_logo,
-                  'domain'     => $client_info->domain
-                ];
-								/*Activity Log Start*/
-								$logInfo['referral_id'] = $authUser->id;
-								$logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
-								$logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
-								ActivityLog::create_activity_logAPI('User pre login info', 'Auth', $logInfo, $authUser->id);
-								/*Activity Log End*/
-								
-                return $this->sendResponse($this->data,'', 'array');								
-							}
-							else
-							{
-								return $this->sendError('Verify your email', 402);
-							}
-						}
-						else
-						{
-							return $this->sendError('Invalid User login', 401);
-						} 
-					}
+					if(isset($authUser))
+          {
+            DB::select('call parent_to_child_account_structure_mobile('.$authUser->id.')');
+            $authUser = User::where('email', $request->emailId)->where('is_deleted', 'n')->first(['id','fname','mname','lname','full_name','mobile','dob','email','user_img','created_at','status','user_type_mobile','email_verified_at','client_id']);
+            $client_info = ClientModel::where('client_id',$authUser->client_id)->first();
+            if($client_info->logo_2  && file_exists(AWS_PATH.'/client_logo/'.$client_info->logo_2)) {
+              $client_logo = url('lms_media/client_logo/'.$client_info->logo_2);
+            } else {
+              $client_logo = NULL;
+            }
+            $this->data = [
+              'lmsClientId'=> $client_info->client_id,
+              'clientName' => $client_info->name,
+              'clientLogo' => $client_logo,
+              'domain'     => $client_info->domain,
+							'userName'   => $authUser->full_name
+            ];
+            /*Activity Log Start*/
+            $logInfo['referral_id'] = $authUser->id;
+            $logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+            $logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+            ActivityLog::create_activity_logAPI('User pre login info', 'Auth', $logInfo, $authUser->id);
+            /*Activity Log End*/
+            return $this->sendResponse($this->data,'', 'array');
+          }
+          else
+          {
+            return $this->sendError('Invalid User login', 401);
+          }
 				}
 				else
 				{
@@ -162,7 +148,7 @@ class LoginController extends BaseController
                   'domain' => $client_info->domain,
                   'ums_domain' => $client_info->ums_domain,
                   'web_secret_key'  =>  $client_info->web_secret_key,
-                  'user_type_mobile' => $authUser->user_type_mobile != NULL ? $authUser->user_type_mobile : 's',
+                  'user_type_mobile' => $authUser->user_type_mobile != NULL ? $authUser->user_type_mobile : $authUser->user_type,
                   'role'  => $role,
                   'AIFaceAttendance' => $ai_attendance_status,
                   'passwordHash' => $authUser->password,

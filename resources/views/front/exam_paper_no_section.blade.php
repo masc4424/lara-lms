@@ -110,11 +110,22 @@
 						</div>
 					</div>
 					<div class="exam-question-section">
-						@foreach($examination_questions as $question)
-						<div class="exam_question_container @if($question->is_student_answered=='y') qtn-answered @else qtn-not-answered @endif @if($question->sequence_number==1) active @endif @if(!empty($question->student_remark)) qtn-marked @endif" data-question-id="{{$question->sequence_number}}" data-question-type="{{$question->question_type_id}}" data-question-group="{{$question->examination_configuration_details_id}}">
-							@include('front.exam_paper_question_ais', [$question])
-						</div>
-						@endforeach
+						@php
+								$answerType = $exam_config_details->answer_sheet ?? null;
+						@endphp
+						@if(in_array($answerType, ['ue', 'bo']))
+							@foreach($examination_questions as $question)
+								<div class="exam_question_container @if($question->is_student_answered=='y') qtn-answered @else qtn-not-answered @endif @if($question->sequence_number==1) active @endif @if(!empty($question->student_remark)) qtn-marked @endif" data-question-id="{{$question->sequence_number}}" data-question-type="{{$question->question_type_id}}" data-question-group="{{$question->examination_configuration_details_id}}">
+									@include('front.exam_paper_question_ais', [$question])
+								</div>
+							@endforeach
+						@else
+							@foreach($examination_questions as $question)
+								<div class="exam_question_container @if($question->is_student_answered=='y') qtn-answered @else qtn-not-answered @endif @if($question->sequence_number==1) active @endif @if(!empty($question->student_remark)) qtn-marked @endif" data-question-id="{{$question->sequence_number}}" data-question-type="{{$question->question_type_id}}" data-question-group="{{$question->examination_configuration_details_id}}">
+									@include('front.exam_paper_question_ais_without_ck_editor', [$question])
+								</div>
+							@endforeach
+						@endif	
 					</div>
 				</div>
 				<div class="exam-action-btn fixed-footer-button-group mt-3 bg-default">

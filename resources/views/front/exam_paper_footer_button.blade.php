@@ -1,6 +1,6 @@
 <div class="exam-action-btn fixed-footer-button-group mt-3 bg-default">
   <div class="row mb-5">
-    @if($exam_config_details->question_type == 's')
+    @if($exam_screen_name == 'zoom_livestream_exam')
       {{-- Show only Leave, Submit, and Calculator --}}
       <div class="col-md-12 text-center">
         <div class="d-flex justify-content-center flex-wrap">
@@ -41,9 +41,6 @@
         </button>
         <button type="button" class="btn btn-custom-primary btn-question-action mb-2 mr-1" id="clear_answer">
           <i class="fa fa-eraser mr-1"></i> {{ __('frontstaticword.ClearResponse') }}
-        </button>
-        <button type="button" class="btn btn-custom-primary btn-question-action btn-calculator mb-2 mr-1" id="calculator">
-          <i class="fa fa-calculator mr-1"></i>
         </button>
       </div>
 

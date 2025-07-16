@@ -119,7 +119,7 @@
 
                 @if(permissionCheck(['assign_student_school_type','All Permission']))
                   <div class="col-md-2">
-                    <select id="assign_student_section_id" name="assign_student_section_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} School {{__('adminstaticword.Type')}}">
+                    <select id="assign_student_section_id3" name="assign_student_section_id3" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} School {{__('adminstaticword.Type')}}">
                     <option value="">Select Section</option>
                         @foreach($sections as $section)
                         <option value="{{$section->section_id}}" >{{$section->name}}</option>
@@ -130,7 +130,7 @@
 
                 @if(permissionCheck(['assign_student_section','All Permission']))
                 <div class="col-md-3">
-                  <select id="assign_student_section_id2" name="assign_student_section_id2" class="form-select select2 " data-allow-clear="true" data-placeholder="All Section" style="width:100%">
+                  <select  id="assign_student_section_id" name="assign_student_section_id" class="form-select select2 " data-allow-clear="true" data-placeholder="All Section" style="width:100%">
                     <option value="">Select Section</option>
                       @foreach($sections as $section)
                       <option value="{{$section->section_id}}" >{{$section->name}}</option>
@@ -141,7 +141,7 @@
 
                 @if(permissionCheck(['assign_student_stream','All Permission']))
                 <div class="col-md-3">
-                  <select id="assign_student_section_id3" name="assign_student_section_id3" class="form-select select2 " data-allow-clear="true" data-placeholder="All Stream" style="width:100%">
+                  <select id="assign_student_section_id2" name="assign_student_section_id2" class="form-select select2 " data-allow-clear="true" data-placeholder="All Stream" style="width:100%">
                     <option value="">Select Stream</option>
                       @foreach($sections as $section)
                       <option value="{{$section->section_id}}" >{{$section->name}}</option>
@@ -244,7 +244,7 @@
 
                 @if(permissionCheck(['assign_student_school_type','All Permission']))
                 <div class="col-md-2">
-                  <select id="section_id" name="section_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} School {{__('adminstaticword.Type')}}">
+                  <select  id="section_id3" name="section_id3" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} School {{__('adminstaticword.Type')}}">
                     <option value="">Select Section</option>
                       @foreach($sections as $section)
                       <option value="{{$section->section_id}}" >{{$section->name}}</option>
@@ -255,7 +255,7 @@
 
                 @if(permissionCheck(['assign_student_section','All Permission']))
                 <div class="col-md-3">
-                  <select id="section_id2" name="section_id2" class="form-select select2 " data-allow-clear="true" data-placeholder="All Section" style="width:100%">
+                  <select id="section_id" name="section_id" class="form-select select2 " data-allow-clear="true" data-placeholder="All Section" style="width:100%">
                     <option value="">Select Section</option>
                       @foreach($sections as $section)
                       <option value="{{$section->section_id}}" >{{$section->name}}</option>
@@ -266,7 +266,7 @@
 
                 @if(permissionCheck(['assign_student_stream','All Permission']))
                 <div class="col-md-3">
-                  <select id="section_id3" name="section_id3" class="form-select select2 " data-allow-clear="true" data-placeholder="All Stream" style="width:100%">
+                  <select id="section_id2" name="section_id2" class="form-select select2 " data-allow-clear="true" data-placeholder="All Stream" style="width:100%">
                     <option value="">Select Stream</option>
                       @foreach($sections as $section)
                       <option value="{{$section->section_id}}" >{{$section->name}}</option>
