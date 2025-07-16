@@ -86,9 +86,11 @@ if($marking_scheme->total_weightage == "100.00"){
           
           @if($marking_scheme->total_course < 1)
             <div class="d-flex justify-content-end gap-2">
+              @if(permissionCheck(['marking_scheme_view','All Permission']))
               <a href="{{route('grading-certificate.marking-scheme.view', $marking_scheme->gc_marking_scheme_header_id) }}" class="text-muted"
                 data-bs-toggle="popover" data-bs-placement="top" data-bs-content="{{ __('adminstaticword.view') }}">
                 <i class="ti ti-eye"></i></a>
+              @endif
 
               @if(permissionCheck(['marking_scheme_edit','All Permission']))
                 <a href="{{route('grading-certificate.marking-scheme.create', $marking_scheme->gc_marking_scheme_header_id) }}" class="text-muted"
