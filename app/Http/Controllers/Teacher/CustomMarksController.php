@@ -108,7 +108,7 @@ class CustomMarksController extends Controller
             return $row->custom_name;
         })
         ->addColumn('status', function ($row) {
-            return '';
+            return 0;
         })
 
         ->addColumn('action', function ($row) use ($cid, $mshid) {
