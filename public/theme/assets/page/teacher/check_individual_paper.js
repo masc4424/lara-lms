@@ -17,28 +17,29 @@ $(function () {
           d.datatable = true;
         }
       },
-      // processing: true,
-      // serverSide: true,
       searchDelay: 500,
       language: {
         searchPlaceholder: "Search student here",
       },
       columns: [
-        {data: 'name', name: 'u.fname', width: '25%'},
+        {data: 'student_id', name: 'u.identification_number', width: '12%'},
+        {data: 'name', name: 'u.fname', width: '20%'},
+        {data: 'email', name: 'u.email', width: '18%', visible: false}, // Hidden column
+        {data: 'program_name', name: 'up.name', width: '20%'},
         {data: 'is_active', width: '10%'},
         {data: 'evaluation_time', width: '15%', visible: false},
         {data: 'marks', width: '10%'},
-        {data: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
+        {data: 'action', width: '15%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
         {
-          targets: 2,
+          targets: 5, // evaluation_time column
           render: function (data, type, full, meta) {
             return (data) ? data : '-'
           }
         },
         { 
-          targets: 3, 
+          targets: 6, // marks column
           orderable: false,
         }
       ],
@@ -55,7 +56,7 @@ $(function () {
               text: '<i class="ti ti-file-text me-1"></i>Csv',
               className: 'dropdown-item',
               exportOptions: {
-                columns: [0, 1, 2, 3], // Export only first 3 columns (excluding action column)
+                columns: [0, 1, 2, 3, 4, 5, 6], // Export all columns including hidden email
                 format: {
                   body: function (data, row, column, node) {
                     // Handle empty data
@@ -80,24 +81,6 @@ $(function () {
                       } else {
                         // Use textContent to get clean text without HTML
                         result = tempDiv.textContent || tempDiv.innerText || '';
-                        
-                        // If still empty, try getting text from all child elements
-                        if (!result.trim()) {
-                          var allText = [];
-                          var walker = document.createTreeWalker(
-                            tempDiv,
-                            NodeFilter.SHOW_TEXT,
-                            null,
-                            false
-                          );
-                          var textNode;
-                          while (textNode = walker.nextNode()) {
-                            if (textNode.nodeValue.trim()) {
-                              allText.push(textNode.nodeValue.trim());
-                            }
-                          }
-                          result = allText.join(' ');
-                        }
                       }
                     } catch (e) {
                       console.error('Error parsing HTML in CSV export:', e);
@@ -126,7 +109,7 @@ $(function () {
               text: '<i class="ti ti-file-spreadsheet me-1"></i>Excel',
               className: 'dropdown-item',
               exportOptions: {
-                columns: [0, 1, 2, 3], // Export only first 3 columns (excluding action column)
+                columns: [0, 1, 2, 3, 4, 5, 6], // Export all columns including hidden email
                 format: {
                   body: function (data, row, column, node) {
                     // Handle empty data
@@ -151,23 +134,6 @@ $(function () {
                       } else {
                         // Use textContent to get clean text without HTML
                         result = tempDiv.textContent || tempDiv.innerText || '';
-                        
-                        // If still empty, try getting text from visible elements only
-                        if (!result.trim()) {
-                          var visibleElements = tempDiv.querySelectorAll('*:not([style*="display: none"]):not([style*="display:none"])');
-                          var textParts = [];
-                          
-                          Array.from(visibleElements).forEach(function(el) {
-                            var text = el.textContent || el.innerText || '';
-                            if (text.trim() && !el.querySelector('*')) { // Only leaf nodes
-                              textParts.push(text.trim());
-                            }
-                          });
-                          
-                          if (textParts.length > 0) {
-                            result = textParts.join(' ');
-                          }
-                        }
                       }
                     } catch (e) {
                       console.error('Error parsing HTML in Excel export:', e);
@@ -196,7 +162,7 @@ $(function () {
               text: '<i class="ti ti-file-description me-1"></i>Pdf',
               className: 'dropdown-item',
               exportOptions: {
-                columns: [0, 1, 2, 3], // Export columns: name, status, marks, evaluation_time
+                columns: [0, 1, 2, 3, 4, 6], // Export visible columns (excluding hidden email and evaluation_time)
                 format: {
                   body: function (data, row, column, node) {
                     // Handle empty or null data
@@ -251,65 +217,35 @@ $(function () {
                 }
               },
               customize: function (doc) {
-                // Defensive checks
-                if (!doc || !doc.content || !doc.content[1] || !doc.content[1].table) {
-                  console.error('PDF export structure is unexpected');
-                  return;
-                }
-
-                // Ensure table body exists and has content
-                if (!doc.content[1].table.body || doc.content[1].table.body.length === 0) {
-                  console.error('No table data found');
-                  return;
-                }
-
                 // Page setup
                 doc.pageOrientation = 'landscape';
                 doc.pageSize = 'A4';
-                doc.defaultStyle.fontSize = 10;
+                doc.defaultStyle.fontSize = 9;
                 
                 // Header styles
                 doc.styles.tableHeader = {
-                  fontSize: 12,
+                  fontSize: 11,
                   alignment: 'center',
                   fillColor: '#2c3e50',
                   color: '#ffffff'
                 };
 
-                // Get actual column count from first row
-                var columnCount = doc.content[1].table.body[0] ? doc.content[1].table.body[0].length : 4;
-                
-                // Set column widths based on actual column count
-                if (columnCount === 4) {
-                  doc.content[1].table.widths = [
-                    '35%',  // Name column
-                    '20%',  // Status column  
-                    '20%',  // Marks column
-                    '25%'   // Evaluation time column
-                  ];
-                } else if (columnCount === 3) {
-                  doc.content[1].table.widths = [
-                    '50%',  // Name column
-                    '25%',  // Status column
-                    '25%'   // Marks column
-                  ];
-                } else {
-                  // Fallback: equal width columns
-                  doc.content[1].table.widths = Array(columnCount).fill('*');
-                }
+                // Set column widths for 6 columns (Student ID, Name, Email, Program, Status, Marks)
+                doc.content[1].table.widths = [
+                  '15%',  // Student ID
+                  '25%',  // Name
+                  '20%',  // Email  
+                  '20%',  // Program
+                  '10%',  // Status
+                  '10%'   // Marks
+                ];
 
                 // Process table rows
                 doc.content[1].table.body.forEach(function (row, rowIndex) {
-                  // Ensure row is an array
-                  if (!Array.isArray(row)) {
-                    console.warn('Row is not an array:', row);
-                    return;
-                  }
+                  if (!Array.isArray(row)) return;
 
                   row.forEach(function (cell, cellIndex) {
-                    // Ensure cell is an object
                     if (typeof cell !== 'object' || cell === null) {
-                      // Convert to proper cell object
                       row[cellIndex] = { text: String(cell || '') };
                       cell = row[cellIndex];
                     }
@@ -321,7 +257,6 @@ $(function () {
                       cell.bold = true;
                     }
                     
-                    // Ensure text property exists
                     if (!cell.hasOwnProperty('text')) {
                       cell.text = '';
                     }
@@ -343,45 +278,13 @@ $(function () {
                     }
                     
                     // Set alignment based on column
-                    if (cellIndex === 0) {
-                      cell.alignment = 'left';   // Name column
+                    if (cellIndex === 0 || cellIndex === 1) {
+                      cell.alignment = 'left';   // Student ID and Name
                     } else {
-                      cell.alignment = 'center'; // Status, marks, evaluation time
-                    }
-                    
-                    // Add margin for long content
-                    if (typeof cell.text === 'string' && cell.text.length > 30) {
-                      cell.margin = [3, 3, 3, 3];
+                      cell.alignment = 'center'; // Other columns
                     }
                   });
                 });
-
-                // Page margins
-                doc.pageMargins = [40, 40, 40, 40];
-                
-                // Table margins and alignment
-                doc.content[1].margin = [0, 20, 0, 20];
-                doc.content[1].alignment = 'center';
-
-                // Table layout with borders
-                doc.content[1].layout = {
-                  hLineWidth: function (i, node) {
-                    return (i === 0 || i === node.table.body.length) ? 2 : 1;
-                  },
-                  vLineWidth: function (i, node) {
-                    return 1;
-                  },
-                  hLineColor: function (i, node) {
-                    return '#666666';
-                  },
-                  vLineColor: function (i, node) {
-                    return '#666666';
-                  },
-                  paddingLeft: function(i, node) { return 8; },
-                  paddingRight: function(i, node) { return 8; },
-                  paddingTop: function(i, node) { return 8; },
-                  paddingBottom: function(i, node) { return 8; }
-                };
 
                 // Add title
                 doc.content.splice(0, 0, {
@@ -391,9 +294,8 @@ $(function () {
                   margin: [0, 0, 0, 20]
                 });
 
-                // Define header style
                 doc.styles.header = {
-                  fontSize: 18,
+                  fontSize: 16,
                   alignment: 'center',
                   color: '#2c3e50'
                 };

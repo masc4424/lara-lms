@@ -405,7 +405,12 @@ $customLinkList = App\CustomLinkModel::where('is_teacher','y')->where('is_active
                   <div>
                     Copyright © {{date('Y')}} {{$project_title}}
                   </div>
-                  @if(!empty($gsetting->is_footer_logo_inside) && $gsetting->is_footer_logo_inside == 'y')
+                  @php
+                      $footerLogoPath = public_path('images/logo/' . $gsetting->footer_logo_inside_login);
+                  @endphp
+
+                  @if(file_exists($footerLogoPath) && !empty($gsetting->footer_logo_inside_login) && $gsetting->is_footer_logo_inside == 'y')
+                   
                     <div class="d-none d-lg-inline-block app-brand-img footer">
                       <img title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->footer_logo_inside_login) }}" alt="{{ $project_title }}" />
                     </div>
