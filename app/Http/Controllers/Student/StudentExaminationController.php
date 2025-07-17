@@ -2699,7 +2699,7 @@ class StudentExaminationController extends Controller
                 CURLOPT_RETURNTRANSFER => true,
                 CURLOPT_CUSTOMREQUEST => 'POST',
                 CURLOPT_POSTFIELDS => json_encode([
-                    "topic" => $examDetails->exam_name . ' - ' . $examDetails->slot_name,
+                    "topic" => $examDetails->slot_name,
                     "type" => 2,
                     "start_time" => $exam_start_time,
                     "duration" => $exam_duration,
@@ -2958,5 +2958,17 @@ class StudentExaminationController extends Controller
                 }
             }
         }
+    }
+
+    public function zoom_proctor_leave()
+    {
+        $data = [
+            'title' => 'Zoom Proctoring Warning',
+            'description' => 'You have left the zoom proctoring session',
+            'pageTitle' => 'Exam Warning',
+            'showWarningAfter' => 0, // Show immediately
+        ];
+
+        return view(view_student.'.examination.zoom_proctor_leave', $data);
     }
 }

@@ -439,7 +439,7 @@ class StudentController extends BaseController
 				DB::commit();
 				DB::select('call parent_to_child_account_structure('.$checkIdentificationNo->id.')');
 
-				$response = User::syncUser($insertData, $client_id); 
+				$response = User::syncUser($checkIdentificationNo->id, $client_id); 
 				if ($response) {
 					User::where('id', $checkIdentificationNo->id)->update(['sync_to_parent' => 'y']);
 				}				
@@ -516,7 +516,7 @@ class StudentController extends BaseController
 					DB::select('call parent_to_child_account_structure('.$insertId.')');
 
 					//API call to sync user data to central domain start
-					$response = User::syncUser($insertData, $client_id); 
+					$response = User::syncUser($insertId, $client_id); 
 					if ($response) {
 						User::where('id', $insertId)->update(['sync_to_parent' => 'y']);
 					}

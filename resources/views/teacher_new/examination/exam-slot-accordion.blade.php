@@ -12,7 +12,10 @@
           <div class="align-items-center d-flex justify-content-between w-100">
             <div class="d-flex flex-column me-3">
               <div class="fw-bold">
-                {{ $slot->slot_name }} <i class="ti ti-info-circle text-primary"></i>
+                {{ $slot->slot_name }} 
+                <a class="text-primary text-decoration-none ms-2 info-icon-link side_modal_open" data-action="{{route('teacher.examination.exam_information')}}" data-invigilator-id="{{ $slot->exam_slot_invigilator_id }}">
+                  <i class="ti ti-info-circle"></i>
+                </a>
               </div>
 
               <div class="d-flex align-items-center mt-2">

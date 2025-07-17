@@ -26,6 +26,7 @@ class courseMasterExport implements FromCollection,WithHeadings,WithEvents
     protected  $column_count;
     protected $department_array;
     protected $academic_structure_arr;
+    protected  $course_type_arr;
 
     public function __construct($program_id)
     {
@@ -98,6 +99,7 @@ class courseMasterExport implements FromCollection,WithHeadings,WithEvents
                $course_type_arr[]=$value->name;
             }
         }
+        $this->course_type_arr = $course_type_arr;
         
         $academic_structure = AcademicStructModel::get_acccount_structure();
         $academic_structure_arr__ = array();
@@ -117,7 +119,7 @@ class courseMasterExport implements FromCollection,WithHeadings,WithEvents
          //   ['columns_name'=>'E','options'=>$academic_label_arr],
             ['columns_name'=>'D','options'=>$course_template_arr],
             ['columns_name'=>'E','options'=>$award_arr],
-            ['columns_name'=>'F','options'=>$course_type_arr],
+            ['columns_name'=>'F','options'=>'CourseTypeList'],
             ['columns_name'=>'G','options'=>array('Yes')],
             ['columns_name'=>'K','options'=>'AccountList'],
             ['columns_name'=>'L','options'=>'DepartmentList'],
@@ -177,6 +179,8 @@ class courseMasterExport implements FromCollection,WithHeadings,WithEvents
                 $this->addNamedRange($event->sheet->getDelegate(), 'AccountList', $this->academic_structure_arr);
 
                 $this->addNamedRange($event->sheet->getDelegate(), 'DepartmentList', $this->department_array);
+
+                $this->addNamedRange($event->sheet->getDelegate(), 'CourseTypeList', $this->course_type_arr);
 
                 foreach ($this->selects as $select){
                     $drop_column = $select['columns_name'];

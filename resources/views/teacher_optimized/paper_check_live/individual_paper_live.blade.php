@@ -43,7 +43,7 @@
 </div>
 
 <div class="row justify-content-center1">
-  <div class="col-md-2 mb-4">
+  {{-- <div class="col-md-2 mb-4">
     <select id="sort_by" name="sort_by" class="form-select select2 search-data" data-allow-clear="true" data-placeholder="Sort By">
       <option value="">Sort By</option>
       <option value="name_asc">Name -- A to Z</option>
@@ -53,7 +53,7 @@
       <option value="reupload_yes">Reupload Requests First</option>
       <option value="escalated_yes">Escalated Students First</option>
     </select>
-  </div>
+  </div> --}}
   {{-- <div class="col-md-2 mb-4">
     <select id="section" name="section" class="form-select select2 search-data" data-allow-clear="true" data-placeholder="Section (All)">
       <option value="">Section (All)</option>
@@ -66,13 +66,13 @@
     <select id="status" name="status" class="form-select select2 search-data" data-allow-clear="true" data-placeholder="Status">
       <option value="">Status</option>
       <option value="yts">Yet to start</option>
-      <option value="r">Running</option>
       <option value="au">Answersheet Upload</option>
       <option value="anu">Answersheet Not Upload</option>
       <option value="c">Completed</option>
       <option value="at">Attempted</option>
       <option value="nat">Not Attempted</option>
       <option value="e">Expired</option>
+      <option value="ns">Not Submitted</option>
       <option value="p">Inprogress</option>
     </select>
   </div>

@@ -5,13 +5,7 @@
         <label for="api_domain_name" class="form-label">
           {{ __('adminstaticword.APIDomainName') }} <span class="text-danger">*</span>
         </label>
-        <input type="text"
-              id="api_domain_name"
-              name="api_domain_name"
-              class="form-control"
-              placeholder="Enter the API domain name"
-              value="{{ isset($row) ? $row->api_domain_name : '' }}"
-              required>
+        <input type="url" id="api_domain_name" name="api_domain_name" class="form-control" placeholder="Enter the API domain name" value="{{ isset($row) ? $row->api_domain_name : '' }}" required>
       </div>
     </div>
   </div>

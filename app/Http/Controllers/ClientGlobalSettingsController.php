@@ -65,6 +65,39 @@ class ClientGlobalSettingsController extends Controller
                 $settingsData['microsoft_login'] = $request->has('microsoft_login') ? 1 : 0;
                 $settingsData['maintenance_mode'] = $request->has('maintenance_mode') ? 'y' : 'n';
                 $settingsData['ipblock_enable'] = $request->has('ipblock_enable') ? 1 : 0;
+                $logoDimensions = [
+                    'logomark' => 'client_logomark_dimension',
+                    'logo_2' => 'client_logo_2_dimension',
+                    'full_logo' => 'client_full_logo_dimension',
+                    'fav_icon' => 'client_fav_icon_dimension',
+                    'mobile_logo' => 'client_mobile_logo_dimension',
+                ];
+
+                foreach ($logoDimensions as $key => $dbColumn) {
+                    $width = $request->input("{$key}_width");
+                    $height = $request->input("{$key}_height");
+                    if (!empty($width) && !empty($height)) {
+                        $settingsData[$dbColumn] = "{$width}x{$height}";
+                    }
+                }
+
+                $logoDimensions = [
+                    'client_logomark' => 'client_logomark_dimension',
+                    'client_logo_2' => 'client_logo_2_dimension',
+                    'client_full_logo' => 'client_full_logo_dimension',
+                    'client_fav_icon' => 'client_fav_icon_dimension',
+                    'client_mobile_logo' => 'client_mobile_logo_dimension',
+                ];
+
+                foreach ($logoDimensions as $key => $dbColumn) {
+                    $width = $request->input("{$key}_width");
+                    $height = $request->input("{$key}_height");
+                    if (!empty($width) && !empty($height)) {
+                        $settingsData[$dbColumn] = "{$width}x{$height}";
+                    }
+                }
+
+
 
                 $imageFields = ['logo', 'bg_banner', 'footer_logo', 'favicon', 'footer_logo_inside_login'];
                 

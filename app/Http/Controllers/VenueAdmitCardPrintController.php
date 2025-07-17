@@ -50,7 +50,9 @@ class VenueAdmitCardPrintController extends Controller
           $schedule = DB::table('adm_tran_examination_schedule as es')
           ->leftJoin('adm_tran_exam_schedule_student as ess', 'es.examination_schedule_id', '=', 'ess.examination_schedule_id')
           ->select('es.examination_schedule_id', 'es.schedule_title','es.is_active', DB::raw('COUNT(ess.exam_schedule_student_id) as student_count'))
-          ->groupBy('es.examination_schedule_id', 'es.schedule_title');
+          ->where('es.client_id', Auth::user()->client_id)
+          ->groupBy('es.examination_schedule_id', 'es.schedule_title')
+          ->orderByDesc('es.examination_schedule_id');
 
           if($request->input('examination_schedule_id'))
           {
@@ -102,8 +104,13 @@ class VenueAdmitCardPrintController extends Controller
   public function all_card_print(Request $request, $id)
   { 
       $this->data['schedule_array'] = DB::table('adm_tran_exam_schedule_student as ess')->join('adm_tran_examination_schedule as es','es.examination_schedule_id','ess.examination_schedule_id')
-      ->where('ess.examination_schedule_id', $id)
-      ->get();
+        ->leftJoin('adm_mst_gender as g','g.gender_id','ess.gender')
+        ->leftJoin('adm_student as ast','ast.system_generte_id','ess.registration_no')
+        ->leftJoin('users as u','u.id','ast.user_id')
+        ->leftJoin('adm_sync_student_profile_data as spd','spd.enrollment_no','u.identification_number')
+        ->where('ess.examination_schedule_id', $id)
+        ->select('ess.*','es.*','g.name as gender_name','spd.fathers_name')
+        ->get();
 
       $this->data['client_details'] = ClientModel::find(Auth::User()->client_id);
    // if($request->isMethod('post')) {     
@@ -231,8 +238,13 @@ class VenueAdmitCardPrintController extends Controller
   public function individual_card_print(Request $request, $id)
   { 
     $this->data['schedule'] = DB::table('adm_tran_exam_schedule_student as ess')->join('adm_tran_examination_schedule as es','es.examination_schedule_id','ess.examination_schedule_id')
-          ->where('ess.exam_schedule_student_id', $id)
-          ->first();
+      ->leftJoin('adm_mst_gender as g','g.gender_id','ess.gender')
+      ->leftJoin('adm_student as ast','ast.system_generte_id','ess.registration_no')
+      ->leftJoin('users as u','u.id','ast.user_id')
+      ->leftJoin('adm_sync_student_profile_data as spd','spd.enrollment_no','u.identification_number')
+      ->where('ess.exam_schedule_student_id', $id)
+      ->select('ess.*','es.*','g.name as gender_name','spd.fathers_name')
+      ->first();
     
     $this->data['client_details'] = ClientModel::find(Auth::User()->client_id);
           

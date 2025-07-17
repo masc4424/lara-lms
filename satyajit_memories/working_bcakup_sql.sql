@@ -1,59 +1,276 @@
 BEGIN
-INSERT INTO `adm_mst_ind_student_custom_marking_scheme_val`(
-    `tran_gc_marking_scheme_id`,
-    `student_id`,
-    `course_id`,
-    `get_score`,
-    `client_id`,
-    `created_by`
+INSERT INTO `adm_tran_course_student`
+(`course_id`
+    ,`section_id`
+    ,`user_id`
+    ,`term_id`
+    ,`client_id`
+    ,`created_by`
 )
-SELECT
-        t1.tran_gc_marking_scheme_id,
-        t1.`student_id`,
-        t1.`course_id`,
-        t1.points as get_score,
-        t1.`client_id`,
-        t1.`created_by`
-FROM
-    (
-    SELECT
-        ms.tran_gc_marking_scheme_id,
-        imscmi.`student_id`,
-        msc.`course_id`,
-        SUM(mscmsm.points) AS points,
-        ms.`client_id`,
-        ms.client_id AS `created_by`
-    FROM
-        `adm_tran_gc_indi_marking_scheme_custom_marks_indicator` AS imscmi
-    JOIN adm_tran_gc_marking_scheme_custom_marks_score_mapping AS mscmsm
-    ON
-        mscmsm.rubric_id = imscmi.rubric_id AND mscmsm.gc_marking_scheme_custom_marks_indicators_id = imscmi.gc_marking_scheme_custom_marks_indicators_id
-    JOIN adm_tran_gc_marking_scheme_custom_marks_indicators AS mscmi
-    ON
-        mscmsm.gc_marking_scheme_custom_marks_indicators_id = mscmi.gc_marking_scheme_custom_marks_indicators_id
-    JOIN adm_tran_rubric AS r
-    ON
-        r.rubric_id = mscmsm.rubric_id
-    JOIN adm_tran_gc_marking_scheme_ind_total_custom_marks AS msitcm
-    ON
-        msitcm.gc_marking_scheme_ind_total_custom_marks_id = r.gc_marking_scheme_ind_total_custom_marks_id AND msitcm.gc_marking_scheme_ind_total_custom_marks_id = mscmi.gc_marking_scheme_ind_total_custom_marks_id
-    JOIN adm_tran_gc_marking_scheme AS ms
-    ON
-        ms.tran_gc_marking_scheme_id = msitcm.tran_gc_marking_scheme_id AND ms.tran_gc_marking_scheme_id = var_marking_scheme_id
-    JOIN adm_mst_gc_marking_scheme_header AS msh
-    ON
-        msh.gc_marking_scheme_header_id = ms.gc_marking_scheme_header_id
-    JOIN adm_gc_marking_scheme_course AS msc
-    ON
-        msc.gc_marking_scheme_header_id = msh.gc_marking_scheme_header_id AND msc.course_id = var_course_id AND msh.gc_marking_scheme_header_id = var_gc_header_id
-    GROUP BY
-        ms.tran_gc_marking_scheme_id,
-        imscmi.student_id
-) AS t1
-LEFT JOIN adm_mst_ind_student_custom_marking_scheme_val AS scmsv
-ON
-    scmsv.tran_gc_marking_scheme_id = t1.tran_gc_marking_scheme_id AND scmsv.student_id = t1.student_id
-WHERE
-    scmsv.ind_student_custom_marking_scheme_val_id IS NULL;
+SELECT t2.id,t2.section_id,t2.user_id
+    ,t2.term_id,t2.client_id,t2.client_id as created_by
+from
+(
 
-END
+SELECT
+    t.term_id
+    ,t.client_id
+    
+    ,upc.university_program_id
+    ,upc.university_program_course_id
+    
+    
+    ,ps.program_id
+    ,c.mst_courses_id
+    ,mc.mst_courses_id as mst_mst_courses_id
+    ,c.id
+    ,c.is_elective_course
+    ,c.title
+    ,cu.section_id
+    ,s.is_default
+    ,s.is_program_section
+    ,ps.program_student_id
+    ,ps.user_id
+    
+    
+FROM
+   `adm_trn_term` AS t
+    JOIN courses as c on t.term_id=c.term_id and c.is_elective_course = 'n'
+    left JOIN adm_mst_courses as mc on mc.mst_courses_id = c.mst_courses_id
+    JOIN adm_mst_university_program_course as upc on upc.mst_courses_id = mc.mst_courses_id 
+    JOIN adm_mst_university_program_course_semester as upcs on 
+    upcs.university_program_course_id = upc.university_program_course_id
+    
+    JOIN adm_trn_course_user as cu on cu.course_id = c.id
+    JOIN adm_mst_section as s on s.section_id = cu.section_id
+    JOIN(
+        SELECT cu1.section_id,cu1.course_id,count(DISTINCT cu1.section_id) as number_section 
+        from adm_trn_course_user as cu1 where cu1.term_id = var_term_id 
+        GROUP by cu1.course_id HAVING number_section = 1
+        )as t1 on t1.section_id = cu.section_id and t1.course_id = c.id
+        
+    JOIN adm_tran_program_student as ps 
+        on ps.university_program_id=upc.university_program_id 
+     and ps.term_id = t.term_id and ps.program_id = upcs.program_id
+    where t.term_id =var_term_id 
+    and if(var_program_id > 0 , upc.university_program_id = var_program_id,1=1)
+    and if(var_course_id > 0 , c.id = var_course_id,1=1)
+    and if(var_student_id > 0 , ps.user_id = var_student_id,1=1)
+    and if(var_semester_id > 0 , ps.program_id = var_semester_id,1=1)
+   
+    union
+    
+    SELECT
+    t.term_id
+    ,t.client_id
+    
+    ,upc.university_program_id
+    ,upc.university_program_course_id
+    
+    
+    ,ps.program_id
+    ,c.mst_courses_id
+    ,mc.mst_courses_id as mst_mst_courses_id
+    ,c.id
+    ,c.is_elective_course
+    ,c.title
+    ,cu.section_id
+    ,s.is_default
+    ,s.is_program_section
+    ,ps.program_student_id
+    ,ps.user_id
+    
+    
+FROM
+    `adm_trn_term` AS t
+    JOIN courses as c on t.term_id=c.term_id and c.is_elective_course = 'n'
+    left JOIN adm_mst_courses as mc on mc.mst_courses_id = c.mst_courses_id
+    JOIN adm_mst_university_program_course as upc on upc.mst_courses_id = mc.mst_courses_id 
+    JOIN adm_mst_university_program_course_semester as upcs 
+        on upcs.university_program_course_id = upc.university_program_course_id
+    
+    JOIN adm_mst_university_program as up 
+        on up.university_program_id = upc.university_program_id 
+   
+        JOIN(
+        SELECT
+        cu_in.course_user_id,
+        cu_in.course_id,
+        cu_in.section_id,
+        cu_in.term_id
+        FROM
+        adm_trn_course_user AS cu_in
+        GROUP BY
+        cu_in.section_id,
+        cu_in.course_id,
+        cu_in.term_id
+        ) AS cu
+        ON
+        cu.course_id = c.id
+    JOIN adm_mst_section as s on s.section_id = cu.section_id
+    and s.name = up.name
+    and s.is_program_section = 'y' 
+
+     
+    JOIN adm_tran_program_student as ps 
+        on ps.university_program_id=upc.university_program_id 
+    and ps.term_id = t.term_id and upcs.program_id = ps.program_id
+
+    LEFT JOIN adm_trn_course_section_unprogram as csp on cu.course_id = csp.course_id
+    and cu.term_id = csp.term_id and cu.section_id = csp.section_id
+    
+    where csp.course_section_unprogram_id is  null and t.term_id =var_term_id 
+
+    and if(var_program_id > 0 , upc.university_program_id = var_program_id,1=1)
+    and if(var_course_id > 0 , c.id = var_course_id,1=1)
+    
+    and if(var_semester_id > 0 , ps.program_id = var_semester_id,1=1)
+   
+    union
+
+    
+    SELECT
+    t.term_id
+    ,t.client_id
+    
+    ,upc.university_program_id
+    ,upc.university_program_course_id
+    
+    
+    ,ps.program_id
+    ,c.mst_courses_id
+    ,mc.mst_courses_id as mst_mst_courses_id
+    ,c.id
+    ,c.is_elective_course
+    ,c.title
+    ,cu.section_id
+    ,s.is_default
+    ,s.is_program_section
+    ,ps.program_student_id
+    ,ps.user_id
+    
+    
+FROM
+    `adm_trn_term` AS t
+    JOIN courses as c on t.term_id=c.term_id and c.is_elective_course = 'n'
+    left JOIN adm_mst_courses as mc on mc.mst_courses_id = c.mst_courses_id
+    JOIN adm_mst_university_program_course as upc on upc.mst_courses_id = mc.mst_courses_id 
+    JOIN adm_mst_university_program_course_semester as upcs 
+        on upcs.university_program_course_id = upc.university_program_course_id
+    
+    JOIN adm_mst_university_program as up 
+        on up.university_program_id = upc.university_program_id 
+   
+    JOIN(
+        SELECT
+        cu_in.course_user_id,
+        cu_in.course_id,
+        cu_in.section_id,
+        cu_in.term_id
+        FROM
+        adm_trn_course_user AS cu_in
+        GROUP BY
+        cu_in.section_id,
+        cu_in.course_id,
+        cu_in.term_id
+        ) AS cu
+        ON
+        cu.course_id = c.id
+
+    JOIN adm_trn_course_section_unprogram as csp on cu.course_id = csp.course_id
+    and cu.term_id = csp.term_id and cu.section_id = csp.section_id 
+    and upc.university_program_id =csp.university_program_id
+
+
+    JOIN adm_mst_section as s on s.section_id = csp.section_id
+ 
+
+     
+    JOIN adm_tran_program_student as ps 
+        on ps.university_program_id=upc.university_program_id 
+    and ps.term_id = t.term_id and upcs.program_id = ps.program_id
+
+
+    
+    where csp.course_section_unprogram_id is not null and t.term_id =var_term_id 
+
+    and if(var_program_id > 0 , upc.university_program_id = var_program_id,1=1)
+    and if(var_course_id > 0 , c.id = var_course_id,1=1)
+    
+    and if(var_semester_id > 0 , ps.program_id = var_semester_id,1=1)
+   
+
+
+    union
+    
+SELECT
+    t.term_id
+    ,t.client_id
+    
+    ,upc.university_program_id
+    ,upc.university_program_course_id
+    
+    
+    ,ps.program_id
+    ,c.mst_courses_id
+    ,mc.mst_courses_id as mst_mst_courses_id
+    ,c.id
+    ,c.is_elective_course
+    ,c.title
+    ,cu.section_id
+    ,s.is_default
+    ,s.is_program_section
+    ,ps.program_student_id
+    ,ps.user_id
+    
+    
+FROM
+    `adm_trn_term` AS t
+    JOIN courses as c on t.term_id=c.term_id and c.is_elective_course = 'n'
+    JOIN adm_mst_courses as mc on mc.mst_courses_id = c.mst_courses_id
+    JOIN adm_mst_university_program_course as upc on upc.mst_courses_id = mc.mst_courses_id 
+    JOIN adm_mst_university_program_course_semester as upcs on upcs.university_program_course_id = upc.university_program_course_id
+    
+    JOIN adm_mst_university_program as up on up.university_program_id =           upc.university_program_id 
+   /*
+    JOIN(
+        SELECT cu1.course_id,count(DISTINCT cu1.section_id) as number_section 
+        from adm_trn_course_user as cu1 where cu1.term_id = var_term_id 
+        GROUP by cu1.course_id HAVING number_section > 1
+        )as t1 on t1.course_id = c.id
+
+    */
+    JOIN(
+        SELECT
+        cu_in.course_user_id,
+        cu_in.course_id,
+        cu_in.section_id,
+        cu_in.term_id
+        FROM
+        adm_trn_course_user AS cu_in
+        GROUP BY
+        cu_in.section_id,
+        cu_in.course_id,
+        cu_in.term_id
+        ) AS cu
+        ON
+        cu.course_id = c.id
+    JOIN adm_mst_section as s on s.section_id = cu.section_id
+   
+     
+    JOIN adm_tran_program_student as ps 
+        on ps.university_program_id=upc.university_program_id 
+        and ps.term_id = t.term_id 
+        and ps.program_id = upcs.program_id  and ps.section_id = s.section_id
+    where t.term_id =var_term_id 
+    and if(var_program_id > 0 , upc.university_program_id = var_program_id,1=1)
+    and if(var_course_id > 0 , c.id = var_course_id,1=1)
+    
+    and if(var_semester_id > 0 , ps.program_id = var_semester_id,1=1)
+   
+) as t2
+left join adm_tran_course_student as cs on t2.id = cs.course_id 
+    and t2.section_id= cs.section_id
+    and t2.user_id =cs.user_id and t2.term_id = cs.term_id
+where cs.course_student_id is null;
+    END

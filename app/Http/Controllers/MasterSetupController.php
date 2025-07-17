@@ -37,7 +37,7 @@ class MasterSetupController extends Controller
 
   public function __construct()
   {
-    $this->permissions = ['master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_degree_type','master_setup_course_type','master_setup_semester_type','master_setup_award','master_setup_result_formate_header','master_setup_camera','master_setup_rfid','master_setup_external_link','master_setup_routine_categories', 'master_setup_file_format', 'All Permission'];
+    $this->permissions = ['master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_degree_type','master_setup_course_type','master_setup_semester_type','master_setup_award','master_setup_result_formate_header','master_setup_camera','master_setup_rfid','master_setup_external_link','master_setup_routine_categories', 'master_setup_file_format','master_setup_highest_education_values','master_setup_profession', 'All Permission'];
   }
   
   /**
@@ -538,14 +538,19 @@ class MasterSetupController extends Controller
       if($request->header_code == 'master_setup_external_link') {
         $rule['display_text'] = 'required';
         $rule['custom_link'] = 'required|url';
-      } else {
+      } elseif ($request->header_code == 'master_setup_semester_nature') {
+        $rule['name'] = 'required';
+        $rule['duration_unit_in_months'] = 'required';
+      }
+       else {
           $rule['name'] = 'required';
       }
 			$validator = Validator::make($request->all(),$rule);
 			if($validator->fails()) {
 				return \Response::json(['errors'=>$validator->errors()]);
 			} else {
-				DB::beginTransaction();
+        $parent_structure = CommonModel::parentAccountStructure($request->academic_struct_id);
+        DB::beginTransaction();
 				try {
 					$input = array(
 						// 'name'        		    => $request->name,
@@ -568,10 +573,23 @@ class MasterSetupController extends Controller
           if($request->header_code == 'master_setup_section')
           {
             $input['academic_struct_id'] = $request->academic_struct_id;
+            
+            $section_name = $request->name;
+
+            $exists = SectionModel::whereIn('academic_struct_id', $parent_structure)->where('name', $section_name)->exists();
+
+            if ($exists) {
+              return \Response::json([
+                'errors' => ['name' => ["The '{$section_name}' already exists under the selected parent structure."]]
+              ]);
+            }
           }
           if($request->header_code == 'master_setup_semester_type')
           {
             $input['semester_nature_id'] = $request->semester_nature_id;
+          }
+          if($request->header_code == 'master_setup_semester_nature') {
+              $input['duration_unit_in_months'] = $request->duration_unit_in_months;
           }
           if($request->header_code == 'master_setup_course_type')
           {
@@ -595,6 +613,7 @@ class MasterSetupController extends Controller
 					return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>$master_setup->name]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->name])]);
 				}
 				catch(Exception $e) {
+
 					DB::rollback(); 
 					return back();
 				}
@@ -633,14 +652,20 @@ class MasterSetupController extends Controller
       if($header_code == 'master_setup_external_link') {
         $rule['display_text'] = 'required';
         $rule['custom_link'] = 'required|url';
-      } else {
+      } elseif ($request->header_code == 'master_setup_semester_nature') {
+        $rule['name'] = 'required';
+        $rule['duration_unit_in_months'] = 'required';
+      }
+      else {
           $rule['name'] = 'required';
       }
 			$validator = Validator::make($request->all(),$rule);
 			if($validator->fails()) {
 				return \Response::json(['errors'=>$validator->errors()]);
 			} else {
-				DB::beginTransaction();
+          $parent_structure = CommonModel::parentAccountStructure($request->academic_struct_id);
+
+				 DB::beginTransaction();
 				try {
 					$data = app("App\\".$model_name)::findOrFail($id);
 					$input = array(
@@ -659,11 +684,26 @@ class MasterSetupController extends Controller
           if($request->header_code == 'master_setup_section')
           {
             $input['academic_struct_id'] = $request->academic_struct_id;
+            
+            $section_name = $request->name;
+
+            $exists = SectionModel::whereIn('academic_struct_id', $parent_structure)->where('name', $section_name)
+            ->where('section_id', '!=', $id)->exists();
+
+            if ($exists) {
+              return \Response::json([
+                'errors' => ['name' => ["The '{$section_name}' already exists under the selected parent structure."]]
+              ]);
+            }
           }
           if($request->header_code == 'master_setup_semester_type')
           {
             $input['semester_nature_id'] = $request->semester_nature_id;
-          }      
+          }    
+          if($request->header_code == 'master_setup_semester_nature') {
+              $input['duration_unit_in_months'] = $request->duration_unit_in_months;
+          }
+  
           if($header_code == 'master_setup_external_link') {
             $input['display_text'] = $request->display_text;
             $input['custom_link'] = $request->custom_link;

@@ -31,4 +31,14 @@ class HoliDay extends Model
     HoliDay::insert($insert_data);
   }
 
+  public static function getHolidayTypeByErpId($erp_id,$client_id)
+  {
+    if(!empty($erp_id)) {
+      if(HoliDay::where('client_id',$client_id)->where('erp_id',$erp_id)->exists()) {
+        return HoliDay::where('client_id',$client_id)->where('erp_id',$erp_id)->first('holy_type_id')->holy_type_id;
+      }
+    }
+    return NULL;
+  }
+
 }

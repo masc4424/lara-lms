@@ -65,6 +65,8 @@ class AnnouncementsContoller extends Controller
                         $pages = $pages->where('c.id',$request->course_id)
                         ->WhereNotNull('c.id');
                       }
+                      $pages = $pages->orderBy('ca.announcements_id', 'desc');
+
 
 
                       //->where('ca.course_id', $id)

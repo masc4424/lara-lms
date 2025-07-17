@@ -246,6 +246,600 @@ class MarkingSchemeController extends Controller
       return view(theme_admin . '.marking-scheme.apply_course', $this->data);
   }
 
+  public function view(Request $request, $mch_id, $type=null)
+  {
+
+      if(!permissionCheck(['marking_scheme_view','All Permission']))
+      {
+        return redirect()->back()->withErrors(trans('flash.NoPermission'));
+      }
+      $assignedcoursescount = MarkingSchemeCourse::where('gc_marking_scheme_header_id', $mch_id)->count();
+
+    
+      $this->data['mc_details'] = MarkingScheme::getMarschemeDetails($mch_id);
+      
+      if (!empty($this->data['mc_details']['custom'])) {
+          foreach ($this->data['mc_details']['custom'] as $index => $val) {
+              $exists = DB::table('adm_tran_gc_marking_scheme_ind_total_custom_marks')
+                  ->where('tran_gc_marking_scheme_id', $val['tran_gc_marking_scheme_id'])
+                  ->exists();
+
+              $this->data['mc_details']['custom'][$index]['is_custom_marks_exist'] = $exists;
+          }
+      }
+
+
+      //dd($this->data['marking_schemes']);
+
+      $this->data['dt_ajax_url'] = route('grading-certificate.marking-scheme.course_apply',[$mch_id,'assing']);
+      $this->data['dt_ajax_url_new'] = route('grading-certificate.marking-scheme.course_apply',[$mch_id,'new']);
+
+      $courseCount = DB::table('adm_gc_marking_scheme_course')
+      ->where('is_active', 'y') 
+        ->count();
+
+      $this->data['active'] = $courseCount ? 'assing' : 'new';
+      $this->data['assignedcoursescount'] = $assignedcoursescount;
+      $this->data['semester'] = ProgramModel::getClientProgram();
+      $this->data['lest_term_id']=$lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->count() ? Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id : -1;
+      $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+      $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
+      $this->data['programs'] = ProgramModel::getClientProgram();
+      $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
+      $this->data['mch_id'] = $mch_id;
+
+      $markingSchemeName = DB::table('adm_mst_gc_marking_scheme_header')
+      ->where('gc_marking_scheme_header_id', $mch_id)
+      ->value('name');
+      $this->data['markingSchemeName'] = $markingSchemeName;
+
+      return view(theme_admin . '.marking-scheme.view', $this->data);
+  }
+
+  public function create_rubric(Request $request, $tran_gc_marking_scheme_id=null)
+  {
+    if($request->isMethod('post')) {
+      $request->validate([
+          'tran_gc_marking_scheme_id' => 'required',
+          'total_marks' => 'required',
+          'criterion_name' => 'required',
+          'criterion_point' => 'required', 
+          'criterion_description' => 'required',
+      ]);
+
+      try {
+        $totalMarks = DB::table('adm_tran_gc_marking_scheme_ind_total_custom_marks')
+            ->where('tran_gc_marking_scheme_id', $request->tran_gc_marking_scheme_id)
+            ->whereNull('gc_marking_scheme_course_id')
+            ->first();
+
+        if ($totalMarks) {
+            $totalMarksId = $totalMarks->gc_marking_scheme_ind_total_custom_marks_id;
+            DB::table('adm_tran_gc_marking_scheme_ind_total_custom_marks')
+                ->where('gc_marking_scheme_ind_total_custom_marks_id', $totalMarksId)
+                ->update([
+                    'points' => $request->total_marks,
+                    'updated_at' => now(),
+                    'updated_by' => Auth::user()->id
+                ]);
+        } else {
+            $totalMarksId = DB::table('adm_tran_gc_marking_scheme_ind_total_custom_marks')->insertGetId([
+                'tran_gc_marking_scheme_id' => $request->tran_gc_marking_scheme_id,
+                'gc_marking_scheme_course_id' => null,
+                'points' => $request->total_marks,
+                'client_id' => Auth::user()->client_id,
+                'created_by' => Auth::user()->id,
+                'created_at' => now()
+            ]);
+        }
+        $submittedRubricIds = array_filter($request->rubric_id ?? []);
+        DB::table('adm_tran_rubric')
+          ->where('tran_gc_marking_scheme_id', $request->tran_gc_marking_scheme_id)
+          ->where('gc_marking_scheme_ind_total_custom_marks_id', $totalMarksId)
+          ->when(!empty($submittedRubricIds), function ($query) use ($submittedRubricIds) {
+              $query->whereNotIn('rubric_id', $submittedRubricIds);
+          })
+          ->delete();
+
+
+
+        foreach ($request->criterion_name as $key => $name) {
+          $rubricId = $request->rubric_id[$key] ?? null;
+
+          if ($rubricId) {
+              // Update existing rubric
+              DB::table('adm_tran_rubric')
+                  ->where('rubric_id', $rubricId)
+                  ->update([
+                      'name' => $name,
+                      'points' => $request->criterion_point[$key],
+                      'description' => $request->criterion_description[$key],
+                      'orders' => $key + 1,
+                      'updated_at' => now(),
+                      'updated_by' => Auth::user()->id
+                  ]);
+          } else {
+              // Insert new rubric
+              DB::table('adm_tran_rubric')->insert([
+                  'tran_gc_marking_scheme_id' => $request->tran_gc_marking_scheme_id,
+                  'gc_marking_scheme_ind_total_custom_marks_id' => $totalMarksId,
+                  'name' => $name,
+                  'points' => $request->criterion_point[$key],
+                  'description' => $request->criterion_description[$key],
+                  'orders' => $key + 1,
+                  'client_id' => Auth::user()->client_id,
+                  'created_by' => Auth::user()->id,
+                  'created_at' => now()
+              ]);
+          }
+      }
+
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Evaluation Criteria saved successfully',
+            'redirect_url' => route('marking_scheme.performance_indicators', $request->tran_gc_marking_scheme_id)
+        ]);
+
+      } catch (\Exception $e) {
+          return response()->json([
+            'status' => 'error',
+            'message' => 'Error saving evaluation criteria: ' . $e->getMessage()
+          ], 500);
+      }
+    }
+    else
+    {
+      if(!permissionCheck(['marking_scheme_rubrics_create_or_edit','All Permission']))
+      {
+        return redirect()->back()->withErrors(trans('flash.NoPermission'));
+      }
+      // $this->data['id'] = $id;
+      // $cor = Course::find($id);
+      // $this->data['row'] = $cor;
+      $this->data['title'] = __('adminstaticword.Settings');
+      $this->data['custom_js'] = 'create_rubric.js';
+      $this->data['active_tab'] = 1;
+      $this->data['tran_gc_marking_scheme_id'] = $tran_gc_marking_scheme_id;
+      $markingScheme = DB::table('adm_tran_gc_marking_scheme')->where('tran_gc_marking_scheme_id', $this->data['tran_gc_marking_scheme_id'])->first();
+      $this->data['marking_scheme'] = $markingScheme;
+
+      $marking_scheme_header_id = $markingScheme->gc_marking_scheme_header_id;
+      $this->data['marking_scheme_header_id'] = $marking_scheme_header_id;
+      $existingTotalMarks = DB::table('adm_tran_gc_marking_scheme_ind_total_custom_marks')
+          ->where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
+          ->whereNull('gc_marking_scheme_course_id')
+          ->first();
+
+      $existingRubrics = collect();
+      if ($existingTotalMarks) {
+          $existingRubrics = DB::table('adm_tran_rubric')
+              ->where('gc_marking_scheme_ind_total_custom_marks_id', $existingTotalMarks->gc_marking_scheme_ind_total_custom_marks_id)
+              ->orderBy('orders')
+              ->get();
+              
+      }
+      
+
+      $is_complete = $existingTotalMarks->is_complete ?? 'n';
+      $this->data['is_complete'] = $is_complete;
+
+
+
+      $this->data['existing_total_marks'] = $existingTotalMarks;
+      $this->data['existing_rubrics'] = $existingRubrics;
+
+      // Check if next step has data
+      $hasPerformanceIndicators = DB::table('adm_tran_gc_marking_scheme_custom_marks_indicators')
+          ->whereExists(function($query) use ($tran_gc_marking_scheme_id) {
+              $query->select(DB::raw(1))
+                    ->from('adm_tran_gc_marking_scheme_ind_total_custom_marks')
+                    ->where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
+                    ->whereColumn('adm_tran_gc_marking_scheme_custom_marks_indicators.gc_marking_scheme_ind_total_custom_marks_id', 
+                                'adm_tran_gc_marking_scheme_ind_total_custom_marks.gc_marking_scheme_ind_total_custom_marks_id');
+          })->exists();
+
+      $this->data['can_proceed'] = $hasPerformanceIndicators;
+
+      // $this->data['tab_content'] = view(view_teacher.'.course.tabs.form_rubric', $this->data)->render();
+      return view(theme_admin . '.marking-scheme.create_rubric', $this->data);
+    }
+  }
+  public function rubric_performance_indicators(Request $request, $tran_gc_marking_scheme_id=null)
+  {
+    if($request->isMethod('post')) {
+      $request->validate([
+        'tran_gc_marking_scheme_id' => 'required',
+        'indicator_title' => 'required|array',
+        'indicator_description' => 'required|array',
+        'indicator_id' => 'array'
+      ]);
+
+      try {   
+        $totalCustomMarks = DB::table('adm_tran_gc_marking_scheme_ind_total_custom_marks')
+            ->where('tran_gc_marking_scheme_id', $request->tran_gc_marking_scheme_id)
+            ->whereNull('gc_marking_scheme_course_id')
+            ->first();
+
+        if (!$totalCustomMarks) {
+            throw new \Exception("Custom marks record not found.");
+        }
+
+        $totalMarksId = $totalCustomMarks->gc_marking_scheme_ind_total_custom_marks_id;
+        
+        $submittedIds = $request->indicator_id ?? [];
+
+        foreach ($request->indicator_title as $key => $title) {
+            $indicatorId = $submittedIds[$key] ?? null;
+            $description = $request->indicator_description[$key];
+
+            if ($indicatorId) {
+                DB::table('adm_tran_gc_marking_scheme_custom_marks_indicators')
+                    ->where('gc_marking_scheme_custom_marks_indicators_id', $indicatorId)
+                    ->update([
+                        'name' => $title,
+                        'description' => $description,
+                        'orders' => $key + 1,
+                        'updated_at' => now(),
+                        'updated_by' => Auth::user()->id
+                    ]);
+            } else {
+                DB::table('adm_tran_gc_marking_scheme_custom_marks_indicators')->insert([
+                    'orders' => $key + 1,
+                    'gc_marking_scheme_ind_total_custom_marks_id' => $totalMarksId,
+                    'name' => $title,
+                    'description' => $description,
+                    'client_id' => Auth::user()->client_id,
+                    'created_by' => Auth::user()->id,
+                    'created_at' => now()
+                ]);
+            }
+        }
+
+        $submittedIds = $request->indicator_id ?? [];
+
+
+        $indicatorsToDelete = DB::table('adm_tran_gc_marking_scheme_custom_marks_indicators')
+            ->where('gc_marking_scheme_ind_total_custom_marks_id', $totalMarksId);
+
+        if (!empty($submittedIds)) {
+            $indicatorsToDelete->whereNotIn('gc_marking_scheme_custom_marks_indicators_id', $submittedIds);
+        }
+
+        $indicators = $indicatorsToDelete->get();
+
+        foreach ($indicators as $indicator) {
+            DB::table('adm_tran_gc_marking_scheme_custom_marks_score_mapping')
+                ->where('gc_marking_scheme_custom_marks_indicators_id', $indicator->gc_marking_scheme_custom_marks_indicators_id)
+                ->delete();
+        }
+
+        DB::table('adm_tran_gc_marking_scheme_custom_marks_indicators')
+            ->whereIn('gc_marking_scheme_custom_marks_indicators_id', $indicators->pluck('gc_marking_scheme_custom_marks_indicators_id'))
+            ->delete();
+
+
+        return response()->json([
+          'success' => true,
+          'message' => 'Performance Indicators saved successfully',
+          'redirect_url' => route('marking_scheme.score_mapping', $request->tran_gc_marking_scheme_id)
+        ]);
+
+      } catch (\Exception $e) {
+          return response()->json([
+            'status' => 'error',
+            'message' => 'Error saving rubric criteria: ' . $e->getMessage()
+          ], 500);
+      }
+    }
+    else
+    {
+      // $this->data['id'] = $id;
+      // $cor = Course::find($id);
+      // $this->data['row'] = $cor;
+      $this->data['title'] = __('adminstaticword.Settings');
+      // $this->data['custom_js'] = 'create_rubric.js';
+      $this->data['active_tab'] = 2;
+      $this->data['tran_gc_marking_scheme_id'] = $tran_gc_marking_scheme_id;
+      $markingScheme = DB::table('adm_tran_gc_marking_scheme')->where('tran_gc_marking_scheme_id', $this->data['tran_gc_marking_scheme_id'])->first();
+      $this->data['marking_scheme'] = $markingScheme;
+
+      $marking_scheme_header_id = $markingScheme->gc_marking_scheme_header_id;
+      $this->data['marking_scheme_header_id'] = $marking_scheme_header_id;
+     $totalCustomMarks = DB::table('adm_tran_gc_marking_scheme_ind_total_custom_marks')
+      ->where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
+      ->whereNull('gc_marking_scheme_course_id')
+      ->first();
+
+      $is_complete = $totalCustomMarks->is_complete ?? 'n';
+      $this->data['is_complete'] = $is_complete;
+      if ($totalCustomMarks) {
+          $existingIndicators = DB::table('adm_tran_gc_marking_scheme_custom_marks_indicators')
+              ->where('gc_marking_scheme_ind_total_custom_marks_id', $totalCustomMarks->gc_marking_scheme_ind_total_custom_marks_id)
+              ->orderBy('orders')
+              ->get();
+      } else {
+          $existingIndicators = collect(); 
+      }
+   
+      $this->data['existing_indicators'] = $existingIndicators;
+
+      $hasScoreMapping = DB::table('adm_tran_gc_marking_scheme_custom_marks_score_mapping')
+          ->whereExists(function($query) use ($tran_gc_marking_scheme_id) {
+              $query->select(DB::raw(1))
+                    ->from('adm_tran_rubric')
+                    ->where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
+                    ->whereColumn('adm_tran_gc_marking_scheme_custom_marks_score_mapping.rubric_id', 'adm_tran_rubric.rubric_id');
+          })->exists();
+
+      $this->data['can_proceed'] = $hasScoreMapping;
+
+      // $this->data['tab_content'] = view(view_teacher.'.course.tabs.form_rubric', $this->data)->render();
+      return view(theme_admin.'.marking-scheme.rubric_performance_indicators', $this->data);
+    }
+  }
+
+  public function rubric_score_mapping(Request $request, $tran_gc_marking_scheme_id=null)
+  {
+    if($request->isMethod('post')) {
+        try {
+            if ($request->has('rubric')) {
+              foreach ($request->input('rubric') as $rubricId => $indicators) {
+                  foreach ($indicators as $indicatorId => $points) {
+                      $existing = DB::table('adm_tran_gc_marking_scheme_custom_marks_score_mapping')
+                          ->where('rubric_id', $rubricId)
+                          ->where('gc_marking_scheme_custom_marks_indicators_id', $indicatorId)
+                          ->first();
+
+                      if ($existing) {
+                          // Update
+                          DB::table('adm_tran_gc_marking_scheme_custom_marks_score_mapping')
+                              ->where('rubric_id', $rubricId)
+                              ->where('gc_marking_scheme_custom_marks_indicators_id', $indicatorId)
+                              ->update([
+                                  'points' => $points,
+                                  'updated_at' => now(),
+                                  'updated_by' => Auth::id()
+                              ]);
+                      } else {
+                          // Insert
+                          DB::table('adm_tran_gc_marking_scheme_custom_marks_score_mapping')->insert([
+                              'rubric_id' => $rubricId,
+                              'gc_marking_scheme_custom_marks_indicators_id' => $indicatorId,
+                              'points' => $points,
+                              'client_id' => Auth::user()->client_id,
+                              'created_by' => Auth::user()->id,
+                              'created_at' => now()
+                          ]);
+                      }
+                  }
+              }
+          }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Score mapping saved successfully',
+                'redirect_url' => route('marking_scheme.review_save', $tran_gc_marking_scheme_id)
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Error saving score mapping: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+    else
+    {
+      // $this->data['id'] = $id;
+      // $cor = Course::find($id);
+      // $this->data['row'] = $cor;
+      $this->data = []; 
+      $this->data['tran_gc_marking_scheme_id'] = $tran_gc_marking_scheme_id;
+      $markingScheme = DB::table('adm_tran_gc_marking_scheme')->where('tran_gc_marking_scheme_id', $this->data['tran_gc_marking_scheme_id'])->first();
+      $this->data['marking_scheme'] = $markingScheme;
+   
+      $marking_scheme_header_id = $markingScheme->gc_marking_scheme_header_id;
+      $this->data['marking_scheme_header_id'] = $marking_scheme_header_id;
+      $totalCustomMarks = DB::table('adm_tran_gc_marking_scheme_ind_total_custom_marks')
+        ->where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
+        ->whereNull('gc_marking_scheme_course_id')
+        ->first();
+      $is_complete = $totalCustomMarks->is_complete ?? 'n';
+      $this->data['is_complete'] = $is_complete;
+      $customMarksIndicators = collect(); 
+      if ($totalCustomMarks) {
+          $customMarksIndicators = DB::table('adm_tran_gc_marking_scheme_custom_marks_indicators')
+            ->where('gc_marking_scheme_ind_total_custom_marks_id', $totalCustomMarks->gc_marking_scheme_ind_total_custom_marks_id)
+            ->orderBy('orders')
+            ->get();
+      }
+    
+      
+      $this->data['custom_marks_indicators'] = $customMarksIndicators;
+      $rubricCriteria = collect(); 
+      if ($totalCustomMarks) {
+          $rubricCriteria = DB::table('adm_tran_rubric')
+              ->where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
+              ->where('gc_marking_scheme_ind_total_custom_marks_id', $totalCustomMarks->gc_marking_scheme_ind_total_custom_marks_id)
+              ->get();
+      }
+
+
+      $this->data['rubric_criteria'] = $rubricCriteria;
+
+      $mapping_result = collect();
+
+      if ($totalCustomMarks) {
+          $totalCustomMarksId = $totalCustomMarks->gc_marking_scheme_ind_total_custom_marks_id;
+
+          $scoreMappings = DB::table('adm_tran_gc_marking_scheme_custom_marks_score_mapping as mscmcm')
+              ->join('adm_tran_rubric as r', function($join) use ($totalCustomMarksId) {
+                  $join->on('r.rubric_id', '=', 'mscmcm.rubric_id')
+                      ->where('r.gc_marking_scheme_ind_total_custom_marks_id', '=', $totalCustomMarksId);
+              })
+              ->join('adm_tran_gc_marking_scheme_custom_marks_indicators as mscmi', function($join) use ($totalCustomMarksId) {
+                  $join->on('mscmcm.gc_marking_scheme_custom_marks_indicators_id', '=', 'mscmi.gc_marking_scheme_custom_marks_indicators_id')
+                      ->where('mscmi.gc_marking_scheme_ind_total_custom_marks_id', '=', $totalCustomMarksId);
+              })
+              ->select(
+                  'mscmcm.rubric_id',
+                  'mscmcm.gc_marking_scheme_custom_marks_indicators_id',
+                  'mscmcm.points',
+                  'mscmcm.client_id',
+                  'mscmcm.erp_id',
+                  'mscmcm.is_active',
+                  'mscmcm.created_by',
+                  'mscmcm.created_at',
+                  'mscmcm.updated_at',
+                  'mscmcm.updated_by'
+              )
+              ->get();
+
+          $mapping_result = $scoreMappings->groupBy('rubric_id')->map(function ($group) {
+              return $group->keyBy('gc_marking_scheme_custom_marks_indicators_id');
+          });
+          // dd($scoreMappings);
+      }
+
+      $this->data['existing_score_mapping'] = $mapping_result;
+
+
+      $canProceed = $totalCustomMarks && $totalCustomMarks->is_complete === 'y';
+      $this->data['can_proceed'] = $canProceed;
+      $this->data['title'] = __('adminstaticword.Settings');
+      $this->data['custom_js'] = 'create_rubric.js';
+      $this->data['active_tab'] = 3;
+      
+      // $this->data['tab_content'] = view(view_teacher.'.course.tabs.form_rubric', $this->data)->render();
+      return view(theme_admin.'.marking-scheme.rubric_score_mapping', $this->data);
+    }
+  }
+
+  public function rubric_review_save(Request $request, $tran_gc_marking_scheme_id=null)
+  {
+    if($request->isMethod('post')) {
+      $request->validate([
+        // 'course_id' => 'required',
+        'tran_gc_marking_scheme_id' => 'required',
+      ]);
+
+      try {
+            DB::table('adm_tran_gc_marking_scheme_ind_total_custom_marks')
+                ->where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
+                ->update([
+                    'is_complete' => 'y',
+                    'updated_at' => now(),
+                    'updated_by' => Auth::user()->id
+                ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Rubric review saved successfully',
+                'redirect_url' => route('grading-certificate.marking-scheme') 
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Error saving rubric review: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+    else
+    {
+      // $this->data['id'] = $id;
+      // $cor = Course::find($id);
+      // $this->data['row'] = $cor;
+      $this->data = [];
+        $this->data['title'] = __('adminstaticword.Settings');
+        $this->data['custom_js'] = 'create_rubric.js';
+        $this->data['active_tab'] = 4;
+        $this->data['tran_gc_marking_scheme_id'] = $tran_gc_marking_scheme_id;
+
+        $markingScheme = DB::table('adm_tran_gc_marking_scheme')
+            ->where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
+            ->first();
+        $this->data['marking_scheme'] = $markingScheme;
+
+        
+        $marking_scheme_header_id = $markingScheme->gc_marking_scheme_header_id;
+        $this->data['marking_scheme_header_id'] = $marking_scheme_header_id;
+
+        $totalCustomMarks = DB::table('adm_tran_gc_marking_scheme_ind_total_custom_marks')
+          ->where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
+          ->whereNull('gc_marking_scheme_course_id')
+          ->first();
+        $is_complete = $totalCustomMarks->is_complete ?? 'n';
+        $this->data['is_complete'] = $is_complete;
+
+        $customMarksIndicators = collect();
+        if ($totalCustomMarks) {
+            $customMarksIndicators = DB::table('adm_tran_gc_marking_scheme_custom_marks_indicators')
+                ->where('gc_marking_scheme_ind_total_custom_marks_id', $totalCustomMarks->gc_marking_scheme_ind_total_custom_marks_id)
+                ->orderBy('orders')
+                ->get();
+        }
+  
+        $this->data['custom_marks_indicators'] = $customMarksIndicators;
+        $rubricCriteria = collect(); 
+        if ($totalCustomMarks) {
+            $rubricCriteria = DB::table('adm_tran_rubric')
+                ->where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
+                ->where('gc_marking_scheme_ind_total_custom_marks_id', $totalCustomMarks->gc_marking_scheme_ind_total_custom_marks_id)
+                ->get();
+        }
+
+     
+        $this->data['rubric_criteria'] = $rubricCriteria;
+        $scoreMapping = collect(); 
+        if ($totalCustomMarks) {
+            $scoreMapping = DB::table('adm_tran_gc_marking_scheme_custom_marks_score_mapping as mscmcm')
+            ->join('adm_tran_rubric as r', function ($join) use ($totalCustomMarks) {
+                $join->on('r.rubric_id', '=', 'mscmcm.rubric_id')
+                    ->where('r.gc_marking_scheme_ind_total_custom_marks_id', '=', $totalCustomMarks->gc_marking_scheme_ind_total_custom_marks_id);
+            })
+            ->join('adm_tran_gc_marking_scheme_custom_marks_indicators as mscmi', function ($join) use ($totalCustomMarks) {
+                $join->on('mscmcm.gc_marking_scheme_custom_marks_indicators_id', '=', 'mscmi.gc_marking_scheme_custom_marks_indicators_id')
+                    ->where('mscmi.gc_marking_scheme_ind_total_custom_marks_id', '=', $totalCustomMarks->gc_marking_scheme_ind_total_custom_marks_id);
+            })
+            ->select(
+                'mscmcm.rubric_id',
+                'mscmcm.gc_marking_scheme_custom_marks_indicators_id',
+                'mscmcm.points',
+                'mscmcm.client_id',
+                'mscmcm.erp_id',
+                'mscmcm.is_active',
+                'mscmcm.created_by',
+                'mscmcm.created_at',
+                'mscmcm.updated_at',
+                'mscmcm.updated_by'
+            )
+            ->get()
+            ->groupBy('rubric_id')
+            ->map(function ($group) {
+                return $group->keyBy('gc_marking_scheme_custom_marks_indicators_id');
+            });
+        }
+
+        
+
+        
+            $this->data['score_mapping'] = $scoreMapping;
+
+
+      // $this->data['tab_content'] = view(view_teacher.'.course.tabs.form_rubric', $this->data)->render();
+      return view(theme_admin.'.marking-scheme.rubric_review_save', $this->data);
+    }
+  }
+    public function addIndicatorRow()
+  {
+    return response()->view(theme_admin.'.marking-scheme.add_indicator_row');
+  }
+   public function addPerformanceRow()
+  {
+    return response()->view(theme_admin.'.marking-scheme.add_criteria_row');
+  }
+
   public function remove_course(Request $request, $mch_id)
   {
     $courses = MarkingSchemeCourse::where('gc_marking_scheme_header_id', $mch_id)

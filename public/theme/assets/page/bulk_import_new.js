@@ -205,9 +205,10 @@ $(function () {
             });
           } else {
             //loadDT(dt_ajax_table, config);
+            var newsuccessdetails = response.success_details  + '<br /><br /><span class="h6">Your file has been uploaded and is being processed. Please review the log to validate entries and correct any errors before the data is finalized in the system.</span>';
             Swal.fire({
               title: response.success,
-              text:  response.success_details,
+              html:  newsuccessdetails,
               icon: 'success',
               customClass: {
                 confirmButton: 'btn btn-primary'

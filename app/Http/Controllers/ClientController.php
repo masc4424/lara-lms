@@ -295,7 +295,10 @@ class ClientController extends Controller
           if ($request->file('fav_icon')) {
               $rules = array_merge($rules, ['fav_icon' => $imageRules['image']]);
           }
- 
+          if ($request->file('mobile_logo')) {
+              $rules = array_merge($rules, ['mobile_logo' => $imageRules['image']]);
+          }
+
           $validator = Validator::make($request->all(), $rules);
  
           if ($validator->fails()) {
@@ -395,11 +398,16 @@ class ClientController extends Controller
             ? ImageHelper::file_upload_with_prefix($request->file('fav_icon'), 'client_logo', 'l4')
             : ImageHelper::copyDefaultFile($defaultFile, 'client_logo','l4');
 
+          $filename5 = $request->file('mobile_logo')
+              ? ImageHelper::file_upload_with_prefix($request->file('mobile_logo'), 'client_logo', 'l5')
+              : ImageHelper::copyDefaultFile($defaultFile, 'client_logo','l5');
+
             $saveInput =[
           'logomark' => $filename1,
           'logo_2' => $filename2,
           'full_logo'=>$filename3,
           'fav_icon'=>$filename4,
+          'mobile_logo' => $filename5,
         ];
 
         $insertclientlogo = ClientModel::where('client_id',$insertId)->update($saveInput);
@@ -438,8 +446,20 @@ class ClientController extends Controller
         return redirect(Route('client.index'));
       }
     }
+    $settings = DB::table('settings')->first();
+
+    $client_dimensions = [
+        'mobile_logo' => $settings->client_mobile_logo_dimension ?? '',
+        'logomark'    => $settings->client_logomark_dimension ?? '',
+        'logo_2'      => $settings->client_logo_2_dimension ?? '',
+        'full_logo'   => $settings->client_full_logo_dimension ?? '',
+        'fav_icon'    => $settings->client_fav_icon_dimension ?? '',
+    ];
+
+
+    $this->data['client_dimensions'] = $client_dimensions;
  
-      return view('admin_new.client.add');
+      return view('admin_new.client.add', $this->data);
   } 
 
   public function edit(Request $request, $client_id)
@@ -483,6 +503,11 @@ class ClientController extends Controller
               $rules = array_merge($rules, ['fav_icon' => $imageRules['image']]);
           }
 
+          if ($request->file('mobile_logo')) {
+              $rules = array_merge($rules, ['mobile_logo' => $imageRules['image']]);
+          }
+
+
           $validator = Validator::make($request->all(), $rules);
 
           if ($validator->fails()) {
@@ -502,7 +527,7 @@ class ClientController extends Controller
 
         $getCode = $this->getCode(Auth::User()->client_id);
 
-        $filename1 = $filename2 = $filename3 = $filename4 = '';
+        $filename1 = $filename2 = $filename3 = $filename4 = $filename5 = '';
         if($request->file('logomark')){
             $file = $request->file('logomark');
             $filename1 = ImageHelper::file_upload_with_prefix($file,'client_logo','l1',$clientdata->logomark);
@@ -520,34 +545,39 @@ class ClientController extends Controller
           // Convert file to base64
           $base64File = base64_encode(file_get_contents($file->getPathname()));
           $filename3 = ImageHelper::file_upload_with_prefix($file,'client_logo','l3',$clientdata->full_logo);
-          try {
-            $client = new GuzzleHttp\Client();
-            $auth_client = Client::find(2);
-            $response = $client->post(CENTRAL_DOMAIN . '/api/arivoo/uploadClientLogo', [
-              'headers' => [
-                  'Accept' => 'application/json',
-                  'Content-Type' => 'application/json',
-              ],
-              'json' => [
-                  'client_id' => $auth_client->id,
-                  'client_secret' => $auth_client->secret,
-                  'lmsClientId' => $clientdata->code,
-                  'filename' => $filename3,
-                  'clientLogo' => $base64File, // Send base64 string
-              ],
-            ]);  
-          } catch (\GuzzleHttp\Exception\RequestException $e) {
-              dd(
-                  'Error Message: ' . $e->getMessage(),
-                  'Response: ' . ($e->getResponse() ? $e->getResponse()->getBody()->getContents() : 'No response')
-              );
-          }
+          // try {
+          //   $client = new GuzzleHttp\Client();
+          //   $auth_client = Client::find(2);
+          //   $response = $client->post(CENTRAL_DOMAIN . '/api/arivoo/uploadClientLogo', [
+          //     'headers' => [
+          //         'Accept' => 'application/json',
+          //         'Content-Type' => 'application/json',
+          //     ],
+          //     'json' => [
+          //         'client_id' => $auth_client->id,
+          //         'client_secret' => $auth_client->secret,
+          //         'lmsClientId' => $clientdata->code,
+          //         'filename' => $filename3,
+          //         'clientLogo' => $base64File, // Send base64 string
+          //     ],
+          //   ]);  
+          // } catch (\GuzzleHttp\Exception\RequestException $e) {
+          //     dd(
+          //         'Error Message: ' . $e->getMessage(),
+          //         'Response: ' . ($e->getResponse() ? $e->getResponse()->getBody()->getContents() : 'No response')
+          //     );
+          // }
         }
 
         if($request->file('fav_icon')){
           $file = $request->file('fav_icon');
           $filename4 = ImageHelper::file_upload_with_prefix($file,'client_logo','l4',$clientdata->fav_icon);
 
+        }
+
+        if($request->file('mobile_logo')){
+            $file = $request->file('mobile_logo');
+            $filename5 = ImageHelper::file_upload_with_prefix($file, 'client_logo', 'l5', $clientdata->mobile_logo);
         }
 
 
@@ -598,6 +628,10 @@ class ClientController extends Controller
 
         if($filename4!=''){
           $saveData['fav_icon']=$filename4;
+        }
+
+        if($filename5!=''){
+          $saveData['mobile_logo']=$filename5;
         }
         
 
@@ -654,7 +688,22 @@ class ClientController extends Controller
         return redirect(Route('client.index'));
       }
     }
+    $settings = DB::table('settings')->first();
 
+    $client_dimensions = [
+        'mobile_logo' => $settings->client_mobile_logo_dimension ?? '',
+        'logomark'    => $settings->client_logomark_dimension ?? '',
+        'logo_2'      => $settings->client_logo_2_dimension ?? '',
+        'full_logo'   => $settings->client_full_logo_dimension ?? '',
+        'fav_icon'    => $settings->client_fav_icon_dimension ?? '',
+    ];
+
+
+
+
+    $this->data['client_dimensions'] = $client_dimensions;
+    
+    
       return view('admin_new.client.edit', $this->data);
   }
 
@@ -971,7 +1020,7 @@ class ClientController extends Controller
               
               Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Client')]));
               Session::flash('success_details',trans('flash.UpdatedSuccessfullyPackage',['title'=>$this->data['client_per_info']->name]));
-              return redirect(Route('client.view',$client_id));
+              return redirect(Route('client.settings_variable',$client_id));
             }
             
           }
@@ -1148,7 +1197,7 @@ class ClientController extends Controller
           {
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Client')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfullyAccessPermission',['title'=>$this->data['client_per_info']->name]));
-            return redirect(Route('client.view',$client_id));
+            return redirect(Route('client.settings_variable',$client_id));
           }
         }
         else
@@ -1334,11 +1383,19 @@ class ClientController extends Controller
           'notification_mail' => isset($request->notification_mail) ? 'y' : 'n',
           'user_img_sync_with_ai' => isset($request->user_img_sync_with_ai) ? 'y' : 'n',
           'user_attendance_with_ai' => isset($request->user_attendance_with_ai) ? 'y' : 'n',
+          'ai_image_proctoring' => isset($request->ai_image_proctoring) ? 'y' : 'n',
           'ckeditor_image_upload_as_base64' => isset($request->ckeditor_image_upload_as_base64) ? 'y' : 'n',
           'enable_s3_configuration' => isset($request->enable_s3_configuration) ? 'y' : 'n',
           'activity_log_enable' => isset($request->activity_log_enable) ? 'y' : 'n',
           'activity_log_enable_with_third_party_api_enable' => isset($request->activity_log_enable_with_third_party_api_enable) ? 'y' : 'n',
           'lesson_plan_assesment_quiz_assign_student_manually' => isset($request->lesson_plan_assesment_quiz_assign_student_manually) ? 'y' : 'n',
+          'is_slot_specific_schedule' => isset($request->is_slot_specific_schedule) ? 'y' : 'n',
+          'enable_gps_for_attendance' => isset($request->enable_gps_for_attendance) ? 'y' : 'n',
+          'exam_screen_name' => $request->exam_screen_name,
+          'section_create_method' => $request->section_create_method,
+          'student_assign_course_section' => $request->student_assign_course_section,
+          'is_program_tagging' => isset($request->is_program_tagging) ? 'y' : 'n',
+          'has_course_mentor' => isset($request->has_course_mentor) ? 'y' : 'n',
           'sync_central_domain_enable' => isset($request->sync_central_domain_enable) ? 'y' : 'n',
           'is_active'=>'y'
         ];
@@ -1375,7 +1432,7 @@ class ClientController extends Controller
           {
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Settings')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>__('adminstaticword.Settings').' '.__('adminstaticword.Variable')]));
-            return redirect(Route('client.settings_variable',$client_id));            
+            return redirect(Route('client.view',$client_id));            
           }
         }
         else
@@ -1394,6 +1451,8 @@ class ClientController extends Controller
     }
     else
     {
+      $id = Auth::user()->id;
+      $this->data['row'] = User::findorfail($id);
       $this->data['settings'] = ClientSettingsValueModel::where('client_id',$this->data['client_per_info']->client_id)->first();
       $this->data['route_list'] = route('client.index');
       $this->data['title'] = __('adminstaticword.Settings');
