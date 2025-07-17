@@ -3443,5 +3443,14 @@ ON
     return view(view_admin.'.reports.class_allotment', $this->data);
 }
 
+public function user_count_report(Request $request)
+{
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+    
+    $this->data['title'] = "User Count";
+    
+    return view(view_admin.'.reports.user_count', $this->data);
+}
+
 
 }

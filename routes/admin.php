@@ -1639,6 +1639,9 @@ Route::prefix('question')->group(function (){
 
                     });
 
+                    Route::any('/user_count','ReportsContoller@user_count_report')->name('reports.user_count_report');
+
+
                     /*
                     Route::prefix('attendance')->group(function (){
                         Route::any('/running-exam','ReportsContoller@running_exam_attendance')->name('reports.attendance.running_exam');
