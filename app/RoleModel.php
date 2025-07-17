@@ -149,7 +149,7 @@ class RoleModel extends Model
 		if($result < 1 ){
 			$result = DB::table('adm_trn_academic_structure_user_role')->insertGetId(['user_id' => $param['user_id'], 'role_id' => $param['role_id'],'academic_struct_id' => $param['academic_struct_id']]);
 
-			$result_role = DB::table('model_has_roles as mhr')->where(['role_id' =>$param['role_id'], 'model_type' =>'App\User' ,'model_id' =>  $param['user_id']])->count();
+			$result_role = DB::table('model_has_roles as mhr')->where(['role_id' =>$param['role_id'],'model_id' =>  $param['user_id']])->count();
 
 			if($result_role < 1 ){
 				$result_model_has_roles = DB::table('model_has_roles')->insertGetId(['role_id' =>$param['role_id'], 'model_type' =>'App\User' ,'model_id' =>  $param['user_id']]);
