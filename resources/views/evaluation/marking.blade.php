@@ -471,7 +471,7 @@ use App\Helpers\ImageHelper;
                       <input type="hidden" name="questions[{{$key}}][examination_configuration_details_id]" value="{{$question->examination_configuration_details_id}}">
                       <input type="hidden" name="questions[{{$key}}][weightage]" value="{{$question->weightage}}">
                       <div class="input-group">
-                        <input type="number" class="form-control student-marks" data-question-id="{{$question->question_id}}" name="questions[{{$key}}][question_marks]" value="{{formatNumber($question->student_score ?? '') }}" step="any" max="{{formatNumber($question->weightage)}}" maxlength="6" oninput="validateMarksInput(this)" placeholder="Enter Marks" {{ $exam_summary->result_process_status == 'c' ? 'disabled' : '' }} >
+                        <input type="number" class="form-control student-marks" data-question-id="{{$question->question_id}}" name="questions[{{$key}}][question_marks]" value="{{formatNumber($question->student_score ?? '') }}" step="any" max="999" data-max="{{ formatNumber($question->weightage) }}" data-question-label="{{$question->label_text}}" maxlength="6" oninput="validateMarksInput(this)" placeholder="Enter Marks" {{ $exam_summary->result_process_status == 'c' ? 'disabled' : '' }} >
                         <span class="input-group-text" id="basic-addon13">Out of {{formatNumber($question->weightage)}}</span>
                       </div>
                       <div class="ms-2">

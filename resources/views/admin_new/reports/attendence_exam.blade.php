@@ -122,14 +122,12 @@
                 })->implode('/');
             @endphp
 
-            @if($value->{'Student Marks'} > 0)
-              <span class="" data-export-value="{{ $formatted }}">
-                {{ $formatted }}
-              </span>
+            @if($value->{'Attemp Exam'} == 'Absent')
+              <span data-export-value="-">-</span>
+            @elseif($value->{'Student Marks'} > 0)
+              <span data-export-value="{{ $formatted }}">{{ $formatted }}</span>
             @else
-              <span class="badge bg-label-warning" data-export-value="Unmarked">
-                Unmarked
-              </span>
+              <span class="badge bg-label-warning" data-export-value="Unmarked">Unmarked</span>
             @endif
           </td>
           @if($exam_type != 'a' && $exam_type != 'q')
