@@ -884,7 +884,7 @@ class StudentController extends Controller
             if ($syncSetting) {
               $response = User::syncUser($id);
               if ($response) {
-                User::where('id', $id)->update(['sync_to_parent' => 'y']);
+                User::where('id', $id)->update(['sync_to_parent' => 'y','is_default_password_update' => 'y']);
               }
             }
             // API call to sync user data to central domain end            
