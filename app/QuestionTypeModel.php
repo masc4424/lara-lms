@@ -24,7 +24,6 @@ class QuestionTypeModel extends Model
     {
         if (!empty($erp_id)) {
             $record = DB::table('adm_mst_question_type')
-                ->where('client_id', $client_id)
                 ->where('erp_id', $erp_id)
                 ->value('question_type_id');
             return $record;
