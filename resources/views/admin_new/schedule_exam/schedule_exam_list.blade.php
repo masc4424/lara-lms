@@ -104,7 +104,7 @@
 
 @endsection
 @section('scripts')
-<script src='{{asset(theme."assets/page/schedule_wise_paper_exam.js?v=1".time())}}'></script>
+<script src='{{asset(theme."assets/page/schedule_wise_paper_exam.js?v=".time())}}'></script>
 @endsection  
 
 
