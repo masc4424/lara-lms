@@ -155,7 +155,7 @@ class StudentSummaryController extends Controller
                   return $row->program_name ? $row->program_name : 'N/A';
               })
               ->addColumn('marks', function($row) {
-                return formatNumber($row->marks);
+                  return empty($row->marks) ? '-' : formatNumber($row->marks);
               })
               ->addColumn('evaluation_time', function($row) {
                   return $row->evaluation_time 
