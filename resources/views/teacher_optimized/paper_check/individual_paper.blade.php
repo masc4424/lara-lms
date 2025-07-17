@@ -103,6 +103,7 @@
         <tr>
           <th>{{ __('adminstaticword.Student') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
+          <th>{{ __('Evaluation Time') }}</th>
           <th>{{ __('adminstaticword.Score') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
