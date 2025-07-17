@@ -517,11 +517,17 @@ use Carbon\Carbon;
                   <div>
                     {{$cpy_txt}}
                   </div>
-                  <div class="d-none d-lg-inline-block app-brand-img footer">
-                    <a href="https://arivoo.in/" target="__blank">
-                      <img title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->footer_logo) }}" alt="{{ $project_title }}" />
-                    </a>
-                  </div>
+                  @php
+                      $footerLogoPath = public_path('images/logo/' . $gsetting->footer_logo_inside_login);
+                  @endphp
+
+                  @if(file_exists($footerLogoPath) && !empty($gsetting->footer_logo_inside_login) && $gsetting->is_footer_logo_inside == 'y')
+                    <div class="d-none d-lg-inline-block app-brand-img footer">
+                      <a href="https://arivoo.in/" target="__blank">
+                        <img title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->footer_logo_inside_login) }}" alt="{{ $project_title }}" />
+                      </a>
+                    </div>
+                  @endif
                 </div>
               </div>
             </footer>

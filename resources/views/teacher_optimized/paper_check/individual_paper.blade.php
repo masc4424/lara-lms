@@ -29,7 +29,20 @@
     <div class="d-flex align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-2">
       <div>
         <h5 class="card-header">{{$exam_details->name}}</h5>
-        <p class="text-muted mt-1">{{$exam_details->title}} <i class="ti ti-point-filled fs-tiny"></i> {{(int)$exam_details->total_marks}} Marks <i class="ti ti-point-filled fs-tiny"></i> Published {{ \Carbon\Carbon::parse($exam_details->start_time)->diffForHumans() }}</p>
+       {{-- <p class="text-muted mt-1">{{$exam_details->title}} <i class="ti ti-point-filled fs-tiny"></i> {{(int)$exam_details->total_marks}} Marks <i class="ti ti-point-filled fs-tiny"></i> Published {{ \Carbon\Carbon::parse($exam_details->start_time)->diffForHumans() }}</p> --}}
+        @if($exam_details->result_process_status == 'c')
+            <p class="text-muted mt-1">
+                {{$exam_details->title}} 
+                <i class="ti ti-point-filled fs-tiny"></i> 
+                {{ (int)$exam_details->total_marks }} Marks 
+                <i class="ti ti-point-filled fs-tiny"></i> 
+                Published {{ \Carbon\Carbon::parse($exam_details->start_time)->diffForHumans() }}
+            </p>
+        @elseif($exam_details->result_process_status == 'p')
+            <p class="text-muted mt-1">In Progress</p>
+        @else
+            <p class="text-muted mt-1">Not Published</p>
+        @endif
       </div>
       
       <div><span class="badge bg-label-warning">{{$result_details->total_student_result_publish}}/{{$exam_details->total_student}} Marked</span></div>
@@ -88,8 +101,12 @@
     <table class="datatables-ajax table">
       <thead>
         <tr>
+          <th>{{ __('Student ID') }}</th>
           <th>{{ __('adminstaticword.Student') }}</th>
+          <th>{{ __('Email') }}</th>
+          <th>{{ __('Program') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
+          <th>{{ __('Evaluation Time') }}</th>
           <th>{{ __('adminstaticword.Score') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>

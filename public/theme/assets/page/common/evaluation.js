@@ -62,58 +62,93 @@ evaluation = new function() {
   }
 
   this.saveEvaluation = async function () {
-    return new Promise(function(resolve, reject) {
-      var error = 0;
-      var errorGroup = 0;
-      const failure = {
-        success: 0
-      };
-      $('#validation-form').find('.student-marks').each(function() {
-        var scoredMarks = $(this).val();
-        var questionMarks = $(this).attr('max');
-        if(Number(scoredMarks)>Number(questionMarks)) {
-          error++;
-        }
-      })
+      return new Promise(function(resolve, reject) {
+          var error = 0;
+          var errorGroup = 0;
+          var errorMessages = [];
+          const failure = {
+              success: 0
+          };
+          
+          $('#validation-form').find('.student-marks').each(function() {
+              var scoredMarks = parseFloat($(this).val()) || 0;
+              var questionMarks = parseFloat($(this).data('max')) || 0;
+              var questionLabel = $(this).data('question-label') || 'Unknown Question';
+              
+              if(scoredMarks > questionMarks) {
+                  error++;
+                  errorMessages.push(`Question: ${questionLabel}: Scored ${scoredMarks} exceeds maximum ${questionMarks}`);
+              }
+          });
 
-      $('.question-group').each(function() {
-        var grpObj = $(this);
-        var totalMarkedQustion = 0;
-        $(this).find('.student-marks').each(function() {
-          if($(this).val()) {
-            totalMarkedQustion++;
+          $('.question-group').each(function() {
+              var grpObj = $(this);
+              var totalMarkedQuestion = 0;
+              var maxAttemptQuestions = parseInt(grpObj.data('max-attempt-questions')) || 0;
+              var sectionName = grpObj.data('section-name') || 'Unnamed Section';
+
+              $(this).find('.student-marks').each(function() {
+                  if ($(this).val() && $(this).val().trim() !== '') {
+                      totalMarkedQuestion++;
+                  }
+              });
+
+              if (totalMarkedQuestion > maxAttemptQuestions) {
+                  errorGroup++;
+                  errorMessages.push(`Section: <strong>${sectionName}</strong> has more than allowed (${maxAttemptQuestions}) questions evaluated.`);
+              }
+
+              if (totalMarkedQuestion < maxAttemptQuestions) {
+                  errorGroup++;
+                  errorMessages.push(`Section: <strong>${sectionName}</strong> requires <strong>${maxAttemptQuestions}</strong> evaluations. Only <strong>${totalMarkedQuestion}</strong> provided.`);
+              }
+          });
+
+
+          if(error > 0) {
+              resolve(failure);
+              var errorText = errorMessages.length > 0 ? 
+                  `Scored Marks should not be greater than Question Marks:<br><br>${errorMessages.join('<br>')}` : 
+                  "Scored Marks should not be greater than Question Marks";
+              
+              Swal.fire({
+                  title: 'Warning!',
+                  html: errorText, // Changed from 'text' to 'html'
+                  icon: 'warning',
+                  confirmButtonText: 'Ok'
+              });
+          } else if(errorGroup > 0) {
+              resolve(failure);
+              Swal.fire({
+                  title: 'Warning!',
+                  html: errorMessages.join('<br>'),
+                  icon: 'warning',
+                  confirmButtonText: 'Ok'
+              });
+          } else {
+              $.ajax({
+                  url: $('#validation-form').attr('action'),
+                  headers: {'X-CSRF-Token': $('meta[name="csrf-token"]').attr('content')},
+                  type: 'POST',
+                  data: $("#validation-form").serialize(),
+                  dataType: 'JSON',
+                  success: function (data) {
+                      console.log(data);
+                      resolve(data);
+                      if(pdfurl) saveme();
+                  },
+                  error: function(xhr) {
+                      Swal.fire({
+                          title: 'Warning!',
+                          text: "Error occurred. Please try again",
+                          icon: 'warning',
+                          confirmButtonText: 'Ok'
+                      });
+                      resolve(failure);
+                  },
+              });
           }
-          if(totalMarkedQustion > grpObj.data('max-attempt-questions')) {
-            errorGroup++;
-          }
-        });
       });
-
-      if(error>0) {
-        resolve(failure);
-        Swal.fire({title: 'Warning!',text: "Scored Marks should not be greater than Question Marks",icon: 'warning',confirmButtonText: 'Ok'})
-      } else if(errorGroup>0) {
-        resolve(failure);
-        Swal.fire({title: 'Warning!',text: "Scored Questions should not be greater than Max Attempt Questions",icon: 'warning',confirmButtonText: 'Ok'})
-      } else {
-        $.ajax({
-          url: $('#validation-form').attr('action'),
-          headers: {'X-CSRF-Token': $('meta[name="csrf-token"]').attr('content')},
-          type: 'POST',
-          data: $("#validation-form").serialize(),
-          dataType: 'JSON',
-          success: function (data) {
-            console.log(data)
-            resolve(data);
-            if(pdfurl) saveme();
-          },
-          error: function(xhr) { //if error occured
-            Swal.fire({title: 'Warning!',text: "Error occured.please try again",icon: 'warning',confirmButtonText: 'Ok'})
-            resolve(failure);
-          },
-        })
-      }
-    })
   }
 }
 
@@ -492,3 +527,34 @@ $(document).on('input change', '.student-marks', function () {
 
 // Initial counter update
 updateMarksCounter();
+
+function validateMarksInput(input) {
+    let value = input.value;
+
+    // Remove invalid characters (allow only digits and a dot)
+    value = value.replace(/[^0-9.]/g, '');
+
+    // Allow only one decimal point
+    const parts = value.split('.');
+    if (parts.length > 2) {
+        parts.splice(2); // remove extra decimal sections
+    }
+
+    // Clean up leading zeros (only allow "0" or "0.xxx")
+    if (parts[0].length > 1 && parts[0].startsWith('0')) {
+        parts[0] = parts[0].replace(/^0+/, '');
+        if (parts[0] === '') parts[0] = '0';
+    }
+
+    // Limit digits before decimal to 3
+    if (parts[0].length > 3) {
+        parts[0] = parts[0].substring(0, 3);
+    }
+
+    // Limit decimal to 2 digits (optional)
+    if (parts[1]) {
+        parts[1] = parts[1].substring(0, 2);
+    }
+
+    input.value = parts.join('.');
+}
