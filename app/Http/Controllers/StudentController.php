@@ -95,7 +95,7 @@ class StudentController extends Controller
                       ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','ps.academic_struct_id')
                       ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
                       ->where('users.is_deleted','n')
-                      ->where('users.client_id',Auth::User()->client_id);
+                      ->where('users.client_id',Auth::User()->client_id)->orderBy('users.id','DESC');
                       if($request->term_id)
                       {
                         $users = $users->where('ps.term_id',$request->term_id);
