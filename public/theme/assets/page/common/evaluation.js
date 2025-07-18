@@ -85,17 +85,25 @@ evaluation = new function() {
               var grpObj = $(this);
               var totalMarkedQuestion = 0;
               var maxAttemptQuestions = parseInt(grpObj.data('max-attempt-questions')) || 0;
-              
+              var sectionName = grpObj.data('section-name') || 'Unnamed Section';
+
               $(this).find('.student-marks').each(function() {
-                  if($(this).val() && $(this).val().trim() !== '') {
+                  if ($(this).val() && $(this).val().trim() !== '') {
                       totalMarkedQuestion++;
                   }
               });
-              
-              if(totalMarkedQuestion > maxAttemptQuestions) {
+
+              if (totalMarkedQuestion > maxAttemptQuestions) {
                   errorGroup++;
+                  errorMessages.push(`Section: <strong>${sectionName}</strong> has more than allowed (${maxAttemptQuestions}) questions evaluated.`);
+              }
+
+              if (totalMarkedQuestion < maxAttemptQuestions) {
+                  errorGroup++;
+                  errorMessages.push(`Section: <strong>${sectionName}</strong> requires <strong>${maxAttemptQuestions}</strong> evaluations. Only <strong>${totalMarkedQuestion}</strong> provided.`);
               }
           });
+
 
           if(error > 0) {
               resolve(failure);
@@ -113,7 +121,7 @@ evaluation = new function() {
               resolve(failure);
               Swal.fire({
                   title: 'Warning!',
-                  text: "Scored Questions should not be greater than Max Attempt Questions",
+                  html: errorMessages.join('<br>'),
                   icon: 'warning',
                   confirmButtonText: 'Ok'
               });

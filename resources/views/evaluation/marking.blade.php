@@ -452,7 +452,7 @@ use App\Helpers\ImageHelper;
             @php $key=0; @endphp
             @foreach($question_groups as $key2 => $value)
             @if(isset($value->questions))
-            <div class="card accordion-item question-group @if($key==0) active @endif" data-max-attempt-questions="{{$value->max_attempt_question}}">
+            <div class="card accordion-item question-group @if($key==0) active @endif" data-max-attempt-questions="{{$value->max_attempt_question}}" data-section-name="{{$value->group_name}}">
               <h2 class="accordion-header" id="headingOne">
                 <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordion{{$value->examination_configuration_details_id}}" aria-expanded="false" aria-controls="accordionOne">
                   {!! strip_tags($value->group_name) !!}
