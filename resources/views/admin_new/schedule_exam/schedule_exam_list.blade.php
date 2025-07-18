@@ -90,6 +90,7 @@
 								<th>{{ __('adminstaticword.Selective_exam_paper') }}</th>
 								<th>{{ __('adminstaticword.Approver_status') }}</th>
 								<th>{{ __('adminstaticword.offLinePaperTruck') }}</th>
+								<th>{{ __('adminstaticword.generate') }} {{ __('adminstaticword.paper') }}</th>
 								<th >{{ __('adminstaticword.Action') }}</th>
 							</tr>
 						</thead>

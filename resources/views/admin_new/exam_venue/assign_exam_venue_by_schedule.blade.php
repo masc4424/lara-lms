@@ -1,0 +1,127 @@
+@extends(view_admin.'/layouts.master')
+@section('parent_url', route('exam_venue.index'))
+@section('parent_title', __('adminstaticword.Exam') . ' ' . __('adminstaticword.Venue'))
+@section('title', $title)
+@section('stylesheets')
+<style>
+.switch .switch-input:checked ~ .switch-toggle-slider::after {
+    left: 3.15rem;
+}
+</style>
+@endsection
+
+
+@section('body')
+
+
+
+@if(Session::has('success'))
+<div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
+  <span class="alert-icon alert-icon-lg text-success me-2">
+    <i class="ti ti-check ti-sm"></i>
+  </span>
+  <div class="d-flex flex-column ps-1">
+    <h5 class="alert-heading mb-2">{{Session::get('success')}}</h5>
+    @if(Session::has('success_details'))
+    <p class="mb-0 text-black-50">
+      {{Session::get('success_details')}}
+    </p>
+    @php Session::forget('success_details'); @endphp
+    @endif
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+</div>
+@php Session::forget('success'); @endphp
+@endif
+
+@if ($errors->any())
+<div class="alert alert-danger">
+    <strong>Whoops!</strong> There were some problems with your input.<br><br>
+    <ul>
+        @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
+        @endforeach
+    </ul>
+</div>
+@endif
+
+<form id="validation-form" class="row g-2" method="post" action="{{ route('exam_venue.assign_exam_venue_update_by_schedule',$id) }}">
+  {{ csrf_field() }}
+  <div class="col-3">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-4">
+      <h5 class="card-header title">{{__('adminstaticword.Assign')}} {{__('adminstaticword.Venue')}}</h5>
+    </div>
+  </div>
+  <div class="col-9">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-4">
+      <h5 class="card-header"></h5>
+     
+    </div>
+  </div>
+  
+  <div class="col-3">
+    <div class="card">
+      <div class="card-body">
+        <div class="col-md-12">
+          <div class="form-group mb-3">
+            <label class="form-label" for="formValidationName">{{__('adminstaticword.Schedule')}} {{ __('adminstaticword.name') }} : </label>
+            {{$schedule->schedule_title}}
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+  <div class="col-9">
+
+
+    <div class="card">
+      <div class="card-body">
+        <div class="row">
+          <div class="mb-1 col-lg-12 col-xl-12 col-12 mb-0">
+            <div class="card-datatable table-responsive">
+              <table class="datatables-ajax table">
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>{{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Name') }}</th>
+                  </tr>
+                </thead>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12">
+    <button class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
+      Save
+    </button>
+    <a class="btn btn-label-primary waves-effect me-2 mt-3 float-end" href="{{route('exam_venue.index')}}">Cancel</a>
+  </div>
+</form>
+
+@endsection
+
+@section('scripts')
+<script>
+var page = "Venue",
+    ajaxUrl = "{{route('exam_venue.assign_exam_venue_by_schedule',$id)}}",
+    ajaxUpdateStatusUrl = "";
+
+$(document).ready(function() {
+  $('#for_all_course').change(function() {
+    if(this.checked) {
+      // If checkbox is checked, disable select dropdown
+      $('#select_paper').prop('disabled', true);
+    } else {
+      // If checkbox is unchecked, enable select dropdown
+      $('#select_paper').prop('disabled', false);
+    }
+  });
+});
+</script>
+
+<script src='{{asset(theme."assets/page/assign_exam_venue_by_schedule.js?v=".time())}}'></script>
+@endsection
