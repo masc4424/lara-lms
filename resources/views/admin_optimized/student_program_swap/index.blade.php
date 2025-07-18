@@ -64,7 +64,7 @@
         aria-labelledby="headingTwo"
         data-bs-parent="#accordionExample">
         <div class="accordion-body">
-          <div class="row justify-content-center1">
+          <div class="row justify-content-center1 filter-wrapper">
             
             <div class="col-md-3 mb-3">
               <select id="from_term_id" name="from_term_id" data-id="term_id" class="form-select select2 filter_multi"  data-next-url="{{route('ajax.getUniversityProgramByTerm')}}" data-next-id="university_program_id" data-next-value="university_program_id" data-success-next-id="from_program_id" data-success-next-url="{{route('ajax.getProgramListByTerm')}}"  data-allow-clear="true" data-placeholder="Select Term" required>
@@ -76,7 +76,7 @@
             </div>
 
             <div class="col-md-3 mb-3">
-              <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.select')}} {{__('adminstaticword.Program')}}" required>
+              <select id="university_program_id" name="university_program_id" class="form-select select2"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.select')}} {{__('adminstaticword.Program')}}" required>
                 <option value="">{{__('adminstaticword.select')}} {{__('adminstaticword.Program')}}</option>     
               </select>
             </div>
@@ -117,7 +117,7 @@
   </div>
 </div>
 
-<div class="row">
+<div class="row filter-wrapper">
   <h2 class="accordion-header mt-4" id="headingTwo">
         <button
           type="button"
@@ -130,7 +130,7 @@
         </button>
       </h2>
   <div class="col-3 mt-3">      
-    <select id="to_term_id" name="to_term_id" data-id="term_id" class="form-select select2 filter_multi_more"  data-next-url="{{route('ajax.getUniversityProgramByTerm')}}" data-next-id="to_university_program_id" data-next-value="to_university_program_id" data-success-next-id="to_program_id" data-success-next-url="{{route('ajax.getProgramListByTerm')}}"  data-allow-clear="true" data-placeholder="Select Term" required>
+    <select id="to_term_id" name="to_term_id" data-id="term_id" class="form-select select2 filter_multi"  data-next-url="{{route('ajax.getUniversityProgramByTerm')}}" data-next-id="to_university_program_id" data-next-value="to_university_program_id" data-success-next-id="to_program_id" data-success-next-url="{{route('ajax.getProgramListByTerm')}}"  data-allow-clear="true" data-placeholder="Select Term" required>
       <option value="">{{__('adminstaticword.select')}} {{__('adminstaticword.Term')}}</option>
       @foreach($terms as $term)
       <option value="{{$term->term_id}}">{{$term->term_name}}</option>

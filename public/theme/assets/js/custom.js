@@ -43,8 +43,12 @@
     }
   })
 
-  $(document).on('change', 'select.filter_multi, select.filter_multi_more', function() {
-
+  $(document).on('change', 'select.filter_multi', function() {
+    if($(this).parents('.filter-wrapper').length>0) { // IF two Advanced Filter in one page
+      var filter_multi = $(this).parents('.filter-wrapper').find('.filter_multi');
+    } else {
+      var filter_multi = $('.filter_multi');
+    }
     var nextElement = $('select#'+$(this).data('next-id')),
         nextElementId = $(this).data('next-value'),
         ajaxUrl = $(this).data('next-url');
@@ -56,7 +60,7 @@
     if(nextElement.length>0 && $(this).val()) 
     {
       var data = {};
-      $('.filter_multi').each(function() {
+      filter_multi.each(function() {
         if($(this).attr('data-id')) {
           data[$(this).attr('data-id')] = $(this).val();
         } else {
@@ -93,7 +97,7 @@
           if(successNextElement.length>0) 
           {
             var data = {};
-            $('.filter_multi').each(function() {
+            filter_multi.each(function() {
               if($(this).attr('data-id')) {
                 data[$(this).attr('data-id')] = $(this).val();
               } else {
