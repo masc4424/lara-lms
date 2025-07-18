@@ -245,9 +245,17 @@ $met = App\Setting::first();
               </div> -->
 
               <div class="d-flex mt-5">
-                <div class="col-4 a-lms-logo">
-                  <img src="{{ url('images/logo/'.$gsetting->footer_logo) }}" />
-                </div>
+                  
+                    <div class="col-4 a-lms-logo">
+                      @php
+                        $footerLogoPath = public_path('images/logo/' . $gsetting->footer_logo);
+                      @endphp
+
+                      @if(file_exists($footerLogoPath) && !empty($gsetting->footer_logo))
+                        <img src="{{ url('images/logo/'.$gsetting->footer_logo) }}" />
+                      @endif
+                    </div>
+                
                 <div class="col-1 border-righti-left"></div>
                 <div class="col-7">
                   <small>By logging in, you agree to arivoo's <a href="{{route('terms_of_use')}}" class="text-light text-decoration-underline">
