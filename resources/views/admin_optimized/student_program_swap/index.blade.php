@@ -42,7 +42,8 @@
 </div>
 @php Session::forget('error'); @endphp
 @endif
-
+<form name="studentProgramSwap" id="validation-form" action="{{route('student-program-swapping.studentProgramChange')}}" method="post">
+  @csrf
 <div class="row g-2 mb-2">
   <div class="accordion mt-2" id="accordionExample">
     <div class="card accordion-item">
@@ -54,7 +55,7 @@
           data-bs-target="#accordionTwo"
           aria-expanded="true"
           aria-controls="accordionTwo">
-          Advance Search
+          Advance Search - (Onboard From)
         </button>
       </h2>
       <div
@@ -64,21 +65,29 @@
         data-bs-parent="#accordionExample">
         <div class="accordion-body">
           <div class="row justify-content-center1">
+            
             <div class="col-md-3 mb-3">
-              <select id="from_term_id" name="from_term_id" data-id="term_id" class="form-select select2 filter_data"  data-next-url="{{route('ajax.getUniversityProgramByTerm')}}" data-next-id="university_program_id" data-next-value="university_program_id"  data-allow-clear="true" data-placeholder="Select Term">
+              <select id="from_term_id" name="from_term_id" data-id="term_id" class="form-select select2 filter_multi"  data-next-url="{{route('ajax.getUniversityProgramByTerm')}}" data-next-id="university_program_id" data-next-value="university_program_id" data-success-next-id="from_program_id" data-success-next-url="{{route('ajax.getProgramListByTerm')}}"  data-allow-clear="true" data-placeholder="Select Term" required>
                 <option value="">{{__('adminstaticword.select')}} {{__('adminstaticword.Term')}}</option>
                 @foreach($terms as $term)
                 <option value="{{$term->term_id}}">{{$term->term_name}}</option>
                 @endforeach
-              </select>
-
-              
+              </select>              
             </div>
+
             <div class="col-md-3 mb-3">
-              <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.select')}} {{__('adminstaticword.Program')}}">
+              <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.select')}} {{__('adminstaticword.Program')}}" required>
                 <option value="">{{__('adminstaticword.select')}} {{__('adminstaticword.Program')}}</option>     
               </select>
             </div>
+
+            <div class="col-3 mb-3">
+              <select id="from_program_id" name="from_program_id" class="form-select select2"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.select')}} {{__('adminstaticword.Semester')}}" required>
+                <option value="">{{__('adminstaticword.select')}} {{__('adminstaticword.Semester')}}</option>     
+              </select>
+            </div>
+
+
           </div>
           <div class="justify-content-center mt-3 text-center">
             <a href="" class="btn btn-label-primary waves-effect">
@@ -92,8 +101,7 @@
   </div>
 </div>
 
-<form name="studentProgramSwap" id="validation-form" action="{{route('student-program-swapping.studentProgramChange')}}" method="post">
-  @csrf
+
 <div class="card">
   <div class="card-datatable table-responsive">
     <table class="datatables-ajax table">
@@ -110,9 +118,19 @@
 </div>
 
 <div class="row">
-
+  <h2 class="accordion-header mt-4" id="headingTwo">
+        <button
+          type="button"
+          class="accordion-button"
+          data-bs-toggle="collapse"
+          data-bs-target="#accordionTwo"
+          aria-expanded="true"
+          aria-controls="accordionTwo">
+          Onboard To Another Program
+        </button>
+      </h2>
   <div class="col-3 mt-3">      
-    <select id="to_term_id" name="to_term_id" data-id="term_id" class="form-select select2 filter_data"  data-next-url="{{route('ajax.getUniversityProgramByTerm')}}" data-next-id="to_university_program_id" data-next-value="to_university_program_id"  data-allow-clear="true" data-placeholder="Select Term" required>
+    <select id="to_term_id" name="to_term_id" data-id="term_id" class="form-select select2 filter_multi_more"  data-next-url="{{route('ajax.getUniversityProgramByTerm')}}" data-next-id="to_university_program_id" data-next-value="to_university_program_id" data-success-next-id="to_program_id" data-success-next-url="{{route('ajax.getProgramListByTerm')}}"  data-allow-clear="true" data-placeholder="Select Term" required>
       <option value="">{{__('adminstaticword.select')}} {{__('adminstaticword.Term')}}</option>
       @foreach($terms as $term)
       <option value="{{$term->term_id}}">{{$term->term_name}}</option>
@@ -125,9 +143,28 @@
     </select>
   </div>
 
+  <div class="col-3 mt-3">
+    <select id="to_program_id" name="to_program_id" class="form-select select2"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.select')}} {{__('adminstaticword.Semester')}}" required>
+      <option value="">{{__('adminstaticword.select')}} {{__('adminstaticword.Semester')}}</option>     
+    </select>
+  </div>
+
+  <div class="col-3 mt-3">
+    <select id="to_section_id" name="to_section_id" class="form-select select2"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.select')}} {{__('adminstaticword.Section')}}">
+      <option value="">{{__('adminstaticword.select')}} {{__('adminstaticword.Section')}}</option>
+
+      @if(isset($sections) && !empty($sections))
+        @foreach($sections as $val)
+          <option value="{{$val->section_id}}">{{$val->name}}</option>
+        @endforeach
+      @endif
+
+    </select>
+  </div>
+
   <div class="col-6">
       <button class="btn btn-primary mt-3 waves-effect waves-light float-end" id="publish-button" type="submit">
-          Move to Another Program
+          Onboard to other Program
       </button>
   </div>
 

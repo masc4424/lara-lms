@@ -91,10 +91,11 @@ class StudentProgramChangeController extends Controller
       {
         $university_program_id= $request->university_program_id;
         $term_id= $request->term_id;
+        $program_id= $request->program_id;
         $client_id = Auth::user()->client_id;
 
         $student_result = DB::table('adm_tran_program_student as ps')->join('users as u', 'u.id', '=', 'ps.user_id')
-                ->where(['ps.university_program_id' => $university_program_id, 'ps.term_id' => $term_id, 'u.status' => 1, 'ps.client_id' => $client_id])
+                ->where(['ps.university_program_id' => $university_program_id, 'ps.term_id' => $term_id,'ps.program_id' => $program_id, 'u.status' => 1, 'ps.client_id' => $client_id])
                 ->select('ps.user_id','u.full_name',  'u.email', 'ps.program_student_id');
         
        
@@ -131,6 +132,9 @@ class StudentProgramChangeController extends Controller
       }
       
       $this->data['terms'] =  Terms::getUserTerms(Auth::User()->user_type);
+      $this->data['sections'] = SectionModel::getClientSection();
+
+      //dd($this->data['sections']);
       
       return view(theme_admin.'.student_program_swap.index',$this->data);
     }
@@ -147,22 +151,31 @@ class StudentProgramChangeController extends Controller
     if ($request->post()) {
       try
       {  
+        if($request->to_university_program_id == $request->university_program_id){
+           return redirect()->back()->with('error', 'From Program and To Program should not be the same!');
+        }
         $client_id = Auth::user()->client_id;     
         $created_by = Auth::user()->id;     
         $ps_student_id = $request->user_id;
         //dd($ps_student_id);
         $term_id = $request->to_term_id;
         $university_program_id = $request->to_university_program_id;
+        $program_id = $request->to_program_id;
+        $section_id = $request->to_section_id;
+
+
         
         if(!empty($ps_student_id)){
           foreach($ps_student_id as $key => $value){
 
               $insert_data[$key]['university_program_id'] = $university_program_id;
               $insert_data[$key]['term_id'] = $term_id;
+              $insert_data[$key]['program_id'] = $program_id;
+              $insert_data[$key]['section_id'] = $section_id;
               $insert_data[$key]['program_student_id'] = $value;
               $insert_data[$key]['client_id'] = $client_id;
               $insert_data[$key]['created_at'] = date('Y-m-d H:i:s');
-              $insert_data[$key]['created_by'] = $created_by;             
+              $insert_data[$key]['created_by'] = $created_by;          
 
           }
 
@@ -170,7 +183,36 @@ class StudentProgramChangeController extends Controller
           $insertTermTable = DB::table('adm_trn_temp_student_program_swap')->insert($insert_data);
 
           if($insertTermTable){
-            // Program Change // SP CALL - Satyajit
+            // Program Change //
+            DB::table('adm_tran_program_student')->insertUsing(
+                [
+                  'academic_struct_id',
+                  'university_program_id',
+                  'user_id',
+                  'term_id',
+                  'program_id',
+                  'section_id',
+                  'client_id',
+                  'created_by',
+                ],
+                DB::table('adm_tran_program_student as ps')
+                    ->join('adm_trn_temp_student_program_swap as sps', function ($join) {
+                    $join->on('sps.program_student_id', '=', 'ps.program_student_id')
+                    ->whereColumn('sps.university_program_id', '!=', 'ps.university_program_id');
+                })
+                ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'sps.university_program_id')
+                ->where('sps.created_by', $created_by)
+                ->select(
+                    'up.academic_struct_id',
+                    'sps.university_program_id',
+                    'ps.user_id',
+                    'sps.term_id',
+                    'sps.program_id',
+                    'sps.section_id',
+                    'ps.client_id',
+                    'sps.created_by'
+                )
+            );
 
           }
 

@@ -238,7 +238,7 @@
 
   <!-- Curriculum -->
   @if(permissionCheck(['course_template_list','course_master_list','active_course_list','student_registration','application_course_list','student_enroll','All Permission']))
-  <li class="menu-item {{ Nav::hasSegment(['course-template','course-mgt','course-structure','course-mst','course_contain_exam_setup','student-registration','course-enrollment'], 1, 'active open') }}">
+  <li class="menu-item {{ Nav::hasSegment(['course-template','course-mgt','course-structure','course-mst','course_contain_exam_setup','student-registration','course-enrollment','student-program-swapping'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-writing"></i>
       <div data-i18n="{{ __('adminstaticword.Curriculum') }}">{{ __('adminstaticword.Curriculum') }}</div>
@@ -275,9 +275,9 @@
 
       @if(permissionCheck(['student_registration','All Permission']))
  
-      <li class="menu-item {{ Nav::hasSegment(['student-registration','All Permission']) }}">
+      <li class="menu-item {{ Nav::hasSegment(['student-program-swapping','All Permission']) }}">
         <a href="{{route('student-program-swapping.index')}}" class="menu-link">
-          <div data-i18n=" {{ __('adminstaticword.student_registration') }} "> {{ __('adminstaticword.student_program_change') }}</div>
+          <div data-i18n=" {{ __('adminstaticword.student_program_change') }} "> {{ __('adminstaticword.student_program_change') }}</div>
         </a>
       </li>
       @endif

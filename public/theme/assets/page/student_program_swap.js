@@ -67,15 +67,18 @@ $(function () {
   $(document).on('click', '#search', function() {
 
     var university_program_id = $('#university_program_id').val();
-    if(university_program_id != '' ){ 
+    var program_id = $('#from_program_id').val();
+
+    if(university_program_id != '' && program_id != ''){ 
         config.data = {
         term_id : $('#from_term_id').val(),
         university_program_id : $('#university_program_id').val(),
+        program_id : $('#from_program_id').val(),
         datatable:true
       };
       loadDT(dt_ajax_table, config);
     } else {
-      toastr.error("Please select University Program and Program");
+      toastr.error("Please select all search options");
     }
 
   });

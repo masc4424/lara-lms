@@ -43,7 +43,8 @@
     }
   })
 
-  $(document).on('change', 'select.filter_multi', function() {
+  $(document).on('change', 'select.filter_multi, select.filter_multi_more', function() {
+
     var nextElement = $('select#'+$(this).data('next-id')),
         nextElementId = $(this).data('next-value'),
         ajaxUrl = $(this).data('next-url');
