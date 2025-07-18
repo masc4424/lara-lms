@@ -89,7 +89,7 @@
                     </div>
                     <span class="avatar">
                       <span class="avatar-initial bg-label-primary rounded-pill">
-                        <i class="fa-regular fa-user-gear"></i>
+                        <i class="fa-solid fa-user-gear"></i>
                       </span>
                     </span>
                   </div>
