@@ -49,6 +49,11 @@ $( document ).ready(function() {
       eventProgram = document.querySelector('#eventProgram'),
       eventCourse = document.querySelector('#eventCourse'),
       eventSection = document.querySelector('#eventSection'),
+
+      eventProgram_parent = document.querySelector('.eventProgram_parent'),
+      eventCourse_parent = document.querySelector('.eventCourse_parent'),
+      eventSection_parent = document.querySelector('.eventSection_parent'),
+
       eventLabel = $('#eventLabel'), // ! Using jquery vars due to select2 jQuery dependency
       eventGuests = $('#eventGuests'), // ! Using jquery vars due to select2 jQuery dependency
       eventLocation = document.querySelector('#eventLocation'),
@@ -218,15 +223,30 @@ $( document ).ready(function() {
       }
       eventProgram.innerHTML = '';
       if(eventToUpdate.extendedProps.term_name) {
+        eventProgram_parent.style.display = 'block';
         eventProgram.innerHTML = eventToUpdate.extendedProps.term_name;
+      }
+      else
+      {
+        eventProgram_parent.style.display = 'none';
       }
       eventCourse.innerHTML = '';
       if(eventToUpdate.extendedProps.course_name) {
+        eventCourse_parent.style.display = 'block';
         eventCourse.innerHTML = eventToUpdate.extendedProps.course_name;
+      }
+      else
+      {
+        eventCourse_parent.style.display = 'none';
       }
       eventSection.innerHTML = '';
       if(eventToUpdate.extendedProps.section_name) {
+        eventSection_parent.style.display = 'block';
         eventSection.innerHTML = eventToUpdate.extendedProps.section_name;
+      }
+      else
+      {
+        eventSection_parent.style.display = 'none';
       }
       
       
