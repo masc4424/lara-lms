@@ -1449,6 +1449,11 @@ Route::prefix('question')->group(function (){
                     Route::post('/route_schedule/change-status','RoutineController@schduleChangeStatus')->name('routine.schduleChangeStatus');
 
                     Route::any('/join-online-class/{routine_id}', 'RoutineController@join_online_class')->name('routine.join_online_class');
+
+
+                    Route::any('/attandance/{routine_id}','RoutineAttandanceController@attandance')->name('routine.attandance');
+
+                    Route::any('/attandance_clear/{routine_id}','RoutineAttandanceController@attandance_clear')->name('routine.attandance_clear');
                 });
 
 

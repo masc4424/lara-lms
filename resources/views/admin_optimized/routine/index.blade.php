@@ -193,6 +193,7 @@
             <div class="text-muted" id="eventTime"></div>
             <div class="mb-3 d-flex justify-content-start my-3">
               <div class="btn-join"></div>
+              <div class="mark-attendance"></div>
               <div><button class="btn btn-label-danger btn-sm btn-delete-event">Delete</button></div>
             </div>
             <div id="eventCenter"></div>
