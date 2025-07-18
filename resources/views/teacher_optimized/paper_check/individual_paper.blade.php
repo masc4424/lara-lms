@@ -101,8 +101,12 @@
     <table class="datatables-ajax table">
       <thead>
         <tr>
+          <th>{{ __('Student ID') }}</th>
           <th>{{ __('adminstaticword.Student') }}</th>
+          <th>{{ __('Email') }}</th>
+          <th>{{ __('Program') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
+          <th>{{ __('Evaluation Time') }}</th>
           <th>{{ __('adminstaticword.Score') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>

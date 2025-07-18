@@ -70,6 +70,13 @@ class StudentSummaryController extends Controller
         $examinations = DB::table('adm_tran_assign_exam_teacher_student as tc_al')
           ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'tc_al.assign_exam_student_id')
           ->join('users as u', 'u.id', '=', 'aes.student_id')
+            // Add joins for student ID and program name
+          ->leftJoin('adm_tran_program_student as ps', function($join) {
+              $join->on('ps.user_id', '=', 'aes.student_id')
+                  ->where('ps.is_active', '=', 'y');
+          })
+          ->leftJoin('adm_mst_university_program as up', 'up.university_program_id', '=', 'ps.university_program_id')
+
           ->joinSub($t_s_status, 't_s_status', function ($join) {
               $join->on('t_s_status.examination_id', '=', 'tc_al.examination_id');
           })
@@ -83,13 +90,17 @@ class StudentSummaryController extends Controller
               'tc_al.assign_exam_student_id',
               DB::raw("CONCAT(u.fname, ' ', IF(u.mname, CONCAT(u.mname, ' '), ''), u.lname) as name"),
               'u.email',
+              'u.identification_number as student_id',
+              'up.name as program_name',
               'tc_al.paper_checking_status as is_active',
               DB::raw("'-' as ranking"),
               't_s_status.marks as total_marks',
               'aes.end_at',
+              'aes.start_time', 
               't_s_status.result_process_status',
               DB::raw("SUM(rd.weightage) as student_marks"),
-              DB::raw("CONCAT(SUM(rd.weightage), '/', t_s_status.marks) as marks")
+              DB::raw("CONCAT(SUM(rd.weightage), '/', t_s_status.marks) as marks"),
+              'tc_al.updated_at as evaluation_time'
           )
           ->where('tc_al.examination_id', $id)
           ->where('tc_al.assign_exam_teacher__id', $assign_exam_teacher_id);
@@ -128,14 +139,28 @@ class StudentSummaryController extends Controller
           $examinations = $examinations->get();
           return DataTables::of($examinations)
               ->addIndexColumn()
+              ->addColumn('student_id', function($row) {
+                    return $row->student_id ? $row->student_id : 'N/A';
+                })
               ->addColumn('name', function($row) {
                 return '<div class="d-flex flex-column">
                           <span class="emp_name text-truncate">'.$row->name.'</span>
                           <small class="emp_post text-truncate text-muted">'.$row->email.'</small>
                         </div>';
               })
+              ->addColumn('email', function($row) {
+                  return $row->email;
+              })
+              ->addColumn('program_name', function($row) {
+                  return $row->program_name ? $row->program_name : 'N/A';
+              })
               ->addColumn('marks', function($row) {
-                return formatNumber($row->marks);
+                  return empty($row->marks) ? '-' : formatNumber($row->marks);
+              })
+              ->addColumn('evaluation_time', function($row) {
+                  return $row->evaluation_time 
+                      ? \Carbon\Carbon::parse($row->evaluation_time)->format('M d, Y h:i A') 
+                      : '-';
               })
               ->addColumn('is_active', function($row){
                 if($row->is_active == 'n')
@@ -163,6 +188,12 @@ class StudentSummaryController extends Controller
                 if($row->is_active == 'n')
                 {
                   if($row->end_at)
+                  {
+                    $btn = '<a href="'.route('examination.evaluation_marking',$row->assign_exam_student_id).'">
+                    <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Mark Now</button>
+                    </a>';
+                  }
+                  elseif($row->start_time && $row->all_question_one_file_upload)
                   {
                     $btn = '<a href="'.route('examination.evaluation_marking',$row->assign_exam_student_id).'">
                     <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Mark Now</button>
@@ -235,7 +266,12 @@ class StudentSummaryController extends Controller
                    ->on('aets1.assign_exam_teacher__id', '=', 'aet.assign_exam_teacher_id');
           })
           ->leftJoin('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'aets1.assign_exam_student_id')
-          ->leftJoin('users as u1', 'u1.id', '=', 'aes.student_id')
+          // ->leftJoin('users as u1', 'u1.id', '=', 'aes.student_id')
+          ->leftJoin('users as u1', function ($join) {
+              $join->on('u1.id', '=', 'aes.student_id')
+                  ->where('u1.user_type', 's'); // Move condition to JOIN
+          })
+
 
           // For total_student_give_exam
           ->leftJoin('adm_tran_assign_exam_teacher_student as aets2', function ($join) {
@@ -243,10 +279,16 @@ class StudentSummaryController extends Controller
                   ->on('aets2.assign_exam_teacher__id', '=', 'aet.assign_exam_teacher_id');
           })
           ->leftJoin('adm_tran_assign_exam_student as aes1', function ($join) {
-              $join->on('aes1.examination_id', '=', 'e.examination_id')
+              // $join->on('aes1.examination_id', '=', 'e.examination_id')
+              $join->on('aes1.assign_exam_student_id', '=', 'aets2.assign_exam_student_id')
                   ->whereNotNull('aes1.start_time');
           })
-          ->leftJoin('users as u2', 'u2.id', '=', 'aes1.student_id')
+          // ->leftJoin('users as u2', 'u2.id', '=', 'aes1.student_id')
+          ->leftJoin('users as u2', function ($join) {
+              $join->on('u2.id', '=', 'aes1.student_id')
+                  ->where('u2.user_type', 's'); // Move condition to JOIN
+          })
+
 
           // Schedule info
           ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
@@ -260,8 +302,8 @@ class StudentSummaryController extends Controller
           ->where('e.client_id', Auth::user()->client_id)
           ->where('e.examination_id', $id)
 
-          ->where('u1.user_type', 's') // Filter total_student count
-          ->where('u2.user_type', 's') // Filter total_student_give_exam count
+          // ->where('u1.user_type', 's') // Filter total_student count
+          // ->where('u2.user_type', 's') // Filter total_student_give_exam count
 
           ->groupBy('e.examination_id')
           ->first();

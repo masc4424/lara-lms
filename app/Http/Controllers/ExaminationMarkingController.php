@@ -186,7 +186,7 @@ class ExaminationMarkingController extends Controller
               'es.schedule_title',
               'en.name AS examination_name',
               'ess.full_name AS student_name',
-              'ess.user_img AS student_img'
+              'ess.student_img AS student_img'
           )
           ->first();
 
