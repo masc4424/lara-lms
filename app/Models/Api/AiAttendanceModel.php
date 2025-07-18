@@ -15,6 +15,7 @@ class AiAttendanceModel extends Model
   {
     if(checkMailConfiguration('user_img_sync_with_ai') == 'y') {
       try {
+        $ext_id = encodeIdentificationNumber($ext_id);
         $client = new GuzzleHttp\Client();
         $ai_client = AiAuthClient::find(1);
         $API_endpoint_pre = '/upload-files';

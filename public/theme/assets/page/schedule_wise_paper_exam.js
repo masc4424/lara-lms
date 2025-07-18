@@ -27,6 +27,7 @@ $(function () {
         {data: 'approver_status', name: 'approver_status', width: '10%'},
 
         {data: 'off_line_paper_truck', name: 'off_line_paper_truck', width: '10%'},
+        {data: 'generate_paper', name: 'generate_paper', width: '10%'},
 
         {data: 'action', name: 'action', width: '15%', orderable: false, searchable: false, className: "text-center"}
       ],
@@ -228,6 +229,36 @@ $(function () {
   $('input.dt-input').on('keyup', function () {
     filterColumn($(this).attr('data-column'), $(this).val());
   });
+
+   // Change Status
+  $(document).on('click', '.change-generate-paper-status', function() {
+    var id = $(this).data('id'),
+        status = $(this).data('inverse-status'),
+        ajaxUpdateStatusUrl = $(this).data('action');
+    if(id && status)
+    {
+      $.ajax({
+        headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type:"post",
+        url: ajaxUpdateStatusUrl,
+        dataType : "json",
+        data: {id:id,status:status},
+        success:function(response){
+          if(response.error) {
+            toastr.error(response.error);
+          } else { 
+            toastr.success(response.success);
+            loadDT(dt_ajax_table, config);
+          }
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    }   
+  })
 
   // Filter form control to default size
   // ? setTimeout used for multilingual table initialization

@@ -87,7 +87,7 @@
                   @if(!empty($settings->logo))
                     {{ $settings->logo }}
                   @endif
-                  @if(!empty($settings->logo) && file_exists(public_path('images/logo/' . $settings->logo)))
+                  @if(!empty($settings->logo) && file_exists(public_path('images/logo/' . $settings->logo)) && is_readable(public_path('images/logo/' . $settings->logo)))
                       <div class="mt-2">
                           <img src="{{ asset('images/logo/' . $settings->logo) }}" alt="logo" height="50">
                       </div>
@@ -106,7 +106,7 @@
                 @if(!empty($settings->bg_banner))
                     {{ $settings->bg_banner }}
                 @endif
-                @if(!empty($settings->bg_banner) && file_exists(public_path('images/logo/' . $settings->bg_banner)))
+                @if(!empty($settings->bg_banner) && file_exists(public_path('images/logo/' . $settings->bg_banner)) && is_readable(public_path('images/logo/' . $settings->bg_banner)))
                     <div class="mt-2">
                         <img src="{{ asset('images/logo/' . $settings->bg_banner) }}" alt="bg_banner" height="50">
                     </div>
@@ -130,7 +130,7 @@
                 @endif
                 
                 <input type="file" id="footer_logo" name="footer_logo" class="form-control" accept="image/png, image/jpeg, image/jpg">
-                @if(!empty($settings->footer_logo) && file_exists(public_path('images/logo/' . $settings->footer_logo)))
+                @if(!empty($settings->footer_logo) && file_exists(public_path('images/logo/' . $settings->footer_logo)) && is_readable(public_path('images/logo/' . $settings->footer_logo)))
                     <div class="mt-2">
                         <img src="{{ asset('images/logo/' . $settings->footer_logo) }}" alt="footer_logo" height="50">
                     </div>
@@ -150,7 +150,7 @@
                 @endif
 
                 <input type="file" id="favicon" name="favicon" class="form-control" accept="image/png, image/jpeg, image/jpg, image/gif, image/ico">
-                @if(!empty($settings->favicon) && file_exists(public_path('images/logo/' . $settings->favicon)))
+                @if(!empty($settings->favicon) && file_exists(public_path('images/logo/' . $settings->favicon)) && is_readable(public_path('images/logo/' . $settings->favicon)))
                     <div class="mt-2">
                         <img src="{{ asset('images/logo/' . $settings->favicon) }}" alt="favicon" height="50">
                     </div>
@@ -173,7 +173,7 @@
                 @endif
                 
                 <input type="file" id="footer_logo_inside_login" name="footer_logo_inside_login" class="form-control" accept="image/png, image/jpeg, image/jpg">
-                @if(!empty($settings->footer_logo_inside_login) && file_exists(public_path('images/logo/' . $settings->footer_logo_inside_login)))
+                @if(!empty($settings->footer_logo_inside_login) && file_exists(public_path('images/logo/' . $settings->footer_logo_inside_login)) && is_readable(public_path('images/logo/' . $settings->footer_logo_inside_login)))
                     <div class="mt-2">
                         <img src="{{ asset('images/logo/' . $settings->footer_logo_inside_login) }}" alt="footer_logo_inside_login" height="50">
                     </div>
