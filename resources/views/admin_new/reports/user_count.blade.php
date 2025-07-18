@@ -12,7 +12,7 @@
       <div class="card-header d-flex align-items-start card-widget-1 pb-3 pb-sm-0">
         <span class="avatar me-2">
           <span class="avatar-initial bg-label-primary rounded-pill">
-            <i class="ti-sm ti ti-users"></i>
+            <img src="{{ asset('images/countries/india.svg') }}" style="height: 50%">
           </span>
         </span>
         <div class="mt-1">
@@ -51,7 +51,7 @@
                   </div>
                   <span class="avatar">
                     <span class="avatar-initial bg-label-primary rounded-pill">
-                      <i class="ti-sm ti ti-users"></i>
+                      <i class="fa-solid fa-chalkboard-user"></i>
                     </span>
                   </span>
                 </div>
@@ -88,8 +88,8 @@
                       <p class="mb-0 fw-medium text-body">Admin</p>
                     </div>
                     <span class="avatar">
-                      <span class="avatar-initial bg-label-success rounded-pill">
-                        <i class="ti-md ti ti-stack-2"></i>
+                      <span class="avatar-initial bg-label-primary rounded-pill">
+                        <i class="fa-regular fa-user-gear"></i>
                       </span>
                     </span>
                   </div>
@@ -151,7 +151,7 @@
                   </div>
                   <span class="btn btn-icon btn-label-info">
                     <span>
-                      <i class="ti-sm ti ti-users mt-2"></i>
+                      <i class="fa-solid fa-chalkboard-user mt-2"></i>
                     </span>
                   </span>
                 </div>
@@ -234,7 +234,7 @@
                   </div>
                   <span class="btn btn-icon btn-label-info">
                     <span>
-                      <i class="ti-sm ti ti-users mt-2"></i>
+                      <i class="fa-solid fa-chalkboard-user mt-2"></i>
                     </span>
                   </span>
                 </div>
