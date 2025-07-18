@@ -32,7 +32,7 @@
                   </div>
                   <span class="avatar">
                     <span class="avatar-initial bg-label-primary rounded-pill">
-                      <i class="ti-sm ti ti-users"></i>
+                      <i class="fa-solid fa-user-graduate"></i>
                     </span>
                   </span>
                 </div>
@@ -70,7 +70,7 @@
                   </div>
                   <span class="avatar">
                     <span class="avatar-initial bg-label-primary rounded-pill">
-                      <i class="ti-sm ti ti-users"></i>
+                      <i class="fa-solid fa-users-rays"></i>
                     </span>
                   </span>
                 </div>
@@ -114,59 +114,59 @@
             </div>
           </div>
           <div class="card-body">
-            <div class="row">
+            <div class="row mb-2">
               <div class="col-md-6">
-                <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+                <div class="d-flex align-items-start card-widget-1 pb-3 pb-sm-0">
+                  <span class="btn btn-icon btn-label-primary mt-2 me-2">
+                    <span>
+                      <i class="fa-solid fa-user-graduate mt-2 ti-xs"></i>
+                    </span>
+                  </span>
                   <div>
                     <p class="mb-0 fw-medium text-body">{{ __('adminstaticword.Students') }}</p>
                     <h4 class="mb-2">2000</h4>
                   </div>
-                  <span class="btn btn-icon btn-label-primary">
-                    <span>
-                      <i class="ti-sm ti ti-users mt-2"></i>
-                    </span>
-                  </span>
                 </div>
               </div>
               <div class="col-md-6">
-                <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+                <div class="d-flex align-items-start card-widget-1 pb-3 pb-sm-0">
+                  <span class="btn btn-icon btn-label-danger mt-2 me-2">
+                    <span>
+                      <i class="fa-solid fa-user-gear mt-2 ti-xs m-2"></i>
+                    </span>
+                  </span>
                   <div>
                     <p class="mb-0 fw-medium text-body">Admins</p>
                     <h4 class="mb-2">4</h4>
-                  </div>
-                  <span class="btn btn-icon btn-label-danger">
-                    <span>
-                      <i class="ti-sm ti ti-users mt-2"></i>
-                    </span>
-                  </span>
+                  </div> 
                 </div>
               </div>
             </div>
             <div class="row">
               <div class="col-md-6">
-                <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+                <div class="d-flex align-items-start card-widget-1 pb-3 pb-sm-0">
+                  <span class="btn btn-icon btn-label-info mt-2 me-2">
+                    <span>
+                      <i class="fa-solid fa-chalkboard-user mt-2 ti-xs"></i>
+                    </span>
+                  </span>
                   <div>
                     <p class="mb-0 fw-medium text-body">Teachers</p>
                     <h4 class="mb-2">50</h4>
                   </div>
-                  <span class="btn btn-icon btn-label-info">
-                    <span>
-                      <i class="fa-solid fa-chalkboard-user mt-2"></i>
-                    </span>
-                  </span>
                 </div>
               </div>
               <div class="col-md-6">
-                <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+                <div class="d-flex align-items-start card-widget-1 pb-3 pb-sm-0">
+                  <span class="btn btn-icon btn-label-success mt-2 me-2">
+                    <span>
+                      <i class="fa-solid fa-users-rays mt-2 ti-xs"></i>
+                    </span>
+                  </span>
                   <div>
                     <p class="mb-0 fw-medium text-body">P.M</p>
                     <h4 class="mb-2">1</h4>
                   </div>
-                  <span class="btn btn-icon btn-label-success">
-                    <span>
-                      <i class="ti-sm ti ti-users mt-2"></i>
-                    </span>
-                  </span>
                 </div>
               </div>
             </div>
@@ -197,59 +197,59 @@
             </div>
           </div>
           <div class="card-body">
-            <div class="row">
+            <div class="row mb-2">
               <div class="col-md-6">
-                <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+                <div class="d-flex align-items-start card-widget-1 pb-3 pb-sm-0">
+                  <span class="btn btn-icon btn-label-primary mt-2 me-2">
+                    <span>
+                      <i class="fa-solid fa-user-graduate mt-2 ti-xs"></i>
+                    </span>
+                  </span>
                   <div>
                     <p class="mb-0 fw-medium text-body">{{ __('adminstaticword.Students') }}</p>
                     <h4 class="mb-2">2000</h4>
                   </div>
-                  <span class="btn btn-icon btn-label-primary">
-                    <span>
-                      <i class="ti-sm ti ti-users mt-2"></i>
-                    </span>
-                  </span>
                 </div>
               </div>
               <div class="col-md-6">
-                <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+                <div class="d-flex align-items-start card-widget-1 pb-3 pb-sm-0">
+                  <span class="btn btn-icon btn-label-danger mt-2 me-2">
+                    <span>
+                      <i class="fa-solid fa-user-gear mt-2 ti-xs m-2"></i>
+                    </span>
+                  </span>
                   <div>
                     <p class="mb-0 fw-medium text-body">Admins</p>
                     <h4 class="mb-2">4</h4>
                   </div>
-                  <span class="btn btn-icon btn-label-danger">
-                    <span>
-                      <i class="ti-sm ti ti-users mt-2"></i>
-                    </span>
-                  </span>
                 </div>
               </div>
             </div>
             <div class="row">
               <div class="col-md-6">
-                <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+                <div class="d-flex align-items-start card-widget-1 pb-3 pb-sm-0">
+                  <span class="btn btn-icon btn-label-info mt-2 me-2">
+                    <span>
+                      <i class="fa-solid fa-chalkboard-user mt-2 ti-xs"></i>
+                    </span>
+                  </span>
                   <div>
                     <p class="mb-0 fw-medium text-body">Teachers</p>
                     <h4 class="mb-2">50</h4>
                   </div>
-                  <span class="btn btn-icon btn-label-info">
-                    <span>
-                      <i class="fa-solid fa-chalkboard-user mt-2"></i>
-                    </span>
-                  </span>
                 </div>
               </div>
               <div class="col-md-6">
-                <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+                <div class="d-flex align-items-start card-widget-1 pb-3 pb-sm-0">
+                  <span class="btn btn-icon btn-label-success mt-2 me-2">
+                    <span>
+                      <i class="fa-solid fa-users-rays mt-2 ti-xs"></i>
+                    </span>
+                  </span>
                   <div>
                     <p class="mb-0 fw-medium text-body">P.M</p>
                     <h4 class="mb-2">1</h4>
                   </div>
-                  <span class="btn btn-icon btn-label-success">
-                    <span>
-                      <i class="ti-sm ti ti-users mt-2"></i>
-                    </span>
-                  </span>
                 </div>
               </div>
             </div>
