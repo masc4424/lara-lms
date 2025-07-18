@@ -51,11 +51,11 @@ class LoginController extends BaseController
 					//dd($authUser);
 					if(isset($authUser))
           {
-            DB::select('call parent_to_child_account_structure_mobile('.$authUser->id.')');
-            $authUser = User::where('email', $request->emailId)->where('is_deleted', 'n')->first(['id','fname','mname','lname','mobile','dob','email','user_img','created_at','status','user_type_mobile','email_verified_at','client_id']);
+            //DB::select('call parent_to_child_account_structure_mobile('.$authUser->id.')');
+            $authUser = User::where('email', $request->emailId)->where('is_deleted', 'n')->first(['id','fname','mname','lname','full_name','mobile','dob','email','user_img','created_at','status','user_type_mobile','email_verified_at','client_id']);
             $client_info = ClientModel::where('client_id',$authUser->client_id)->first();
-            if($client_info->logo_2  && file_exists(AWS_PATH.'/client_logo/'.$client_info->logo_2)) {
-              $client_logo = url('lms_media/client_logo/'.$client_info->logo_2);
+            if($client_info->mobile_logo  && file_exists(AWS_PATH.'/client_logo/'.$client_info->mobile_logo)) {
+              $client_logo = url('lms_media/client_logo/'.$client_info->mobile_logo);
             } else {
               $client_logo = NULL;
             }
@@ -63,7 +63,8 @@ class LoginController extends BaseController
               'lmsClientId'=> $client_info->client_id,
               'clientName' => $client_info->name,
               'clientLogo' => $client_logo,
-              'domain'     => $client_info->domain
+              'domain'     => $client_info->domain,
+							'userName'   => $authUser->full_name
             ];
             /*Activity Log Start*/
             $logInfo['referral_id'] = $authUser->id;
@@ -106,7 +107,7 @@ class LoginController extends BaseController
 			try {
 				if($this->client->id == $request->client_id && $this->client->secret == $request->client_secret)
 				{
-					$authUser = DB::table('users')->where('email', $request->emailId)->where('is_deleted', 'n')->first(['id','fname','mname','lname','mobile','dob','email','password','user_img','created_at','status','user_type_mobile','email_verified_at','client_id']);
+					$authUser = DB::table('users')->where('email', $request->emailId)->where('is_deleted', 'n')->first(['id','fname','mname','lname','mobile','dob','email','password','user_img','created_at','status','user_type_mobile','user_type','email_verified_at','client_id']);
 					//dd($authUser);
 					if(isset($authUser) && $authUser->status == 0)
 					{
@@ -117,8 +118,8 @@ class LoginController extends BaseController
 						if(isset($authUser))
 						{
 							DB::select('call parent_to_child_account_structure_mobile('.$authUser->id.')');
-              $authUser = User::where('email', $request->emailId)->where('is_deleted', 'n')->first(['id','fname','mname','lname','mobile','dob','email','password','user_img','created_at','status','user_type_mobile','email_verified_at','client_id']);
-
+              $authUser = User::where('email', $request->emailId)->where('is_deleted', 'n')->first(['id','fname','mname','lname','mobile','dob','email','password','user_img','created_at','status','user_type_mobile','user_type','email_verified_at','client_id']);
+							//dd($authUser);
 							if($authUser->email_verified_at != NULL)
 							{
                 $client_info = ClientModel::where('client_id',$authUser->client_id)->first();
@@ -147,7 +148,7 @@ class LoginController extends BaseController
                   'domain' => $client_info->domain,
                   'ums_domain' => $client_info->ums_domain,
                   'web_secret_key'  =>  $client_info->web_secret_key,
-                  'user_type_mobile' => $authUser->user_type_mobile != NULL ? $authUser->user_type_mobile : 's',
+                  'user_type_mobile' => ($authUser->user_type_mobile == null) ? $authUser->user_type : $authUser->user_type_mobile,
                   'role'  => $role,
                   'AIFaceAttendance' => $ai_attendance_status,
                   'passwordHash' => $authUser->password,

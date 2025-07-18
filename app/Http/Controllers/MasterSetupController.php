@@ -549,7 +549,8 @@ class MasterSetupController extends Controller
 			if($validator->fails()) {
 				return \Response::json(['errors'=>$validator->errors()]);
 			} else {
-				DB::beginTransaction();
+        $parent_structure = CommonModel::parentAccountStructure($request->academic_struct_id);
+        DB::beginTransaction();
 				try {
 					$input = array(
 						// 'name'        		    => $request->name,
@@ -572,6 +573,16 @@ class MasterSetupController extends Controller
           if($request->header_code == 'master_setup_section')
           {
             $input['academic_struct_id'] = $request->academic_struct_id;
+            
+            $section_name = $request->name;
+
+            $exists = SectionModel::whereIn('academic_struct_id', $parent_structure)->where('name', $section_name)->exists();
+
+            if ($exists) {
+              return \Response::json([
+                'errors' => ['name' => ["The '{$section_name}' already exists under the selected parent structure."]]
+              ]);
+            }
           }
           if($request->header_code == 'master_setup_semester_type')
           {
@@ -602,6 +613,7 @@ class MasterSetupController extends Controller
 					return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>$master_setup->name]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->name])]);
 				}
 				catch(Exception $e) {
+
 					DB::rollback(); 
 					return back();
 				}
@@ -651,7 +663,9 @@ class MasterSetupController extends Controller
 			if($validator->fails()) {
 				return \Response::json(['errors'=>$validator->errors()]);
 			} else {
-				DB::beginTransaction();
+          $parent_structure = CommonModel::parentAccountStructure($request->academic_struct_id);
+
+				 DB::beginTransaction();
 				try {
 					$data = app("App\\".$model_name)::findOrFail($id);
 					$input = array(
@@ -670,6 +684,17 @@ class MasterSetupController extends Controller
           if($request->header_code == 'master_setup_section')
           {
             $input['academic_struct_id'] = $request->academic_struct_id;
+            
+            $section_name = $request->name;
+
+            $exists = SectionModel::whereIn('academic_struct_id', $parent_structure)->where('name', $section_name)
+            ->where('section_id', '!=', $id)->exists();
+
+            if ($exists) {
+              return \Response::json([
+                'errors' => ['name' => ["The '{$section_name}' already exists under the selected parent structure."]]
+              ]);
+            }
           }
           if($request->header_code == 'master_setup_semester_type')
           {
