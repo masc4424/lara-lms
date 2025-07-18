@@ -249,6 +249,10 @@ class MarkingSchemeController extends Controller
   public function view(Request $request, $mch_id, $type=null)
   {
 
+      if(!permissionCheck(['marking_scheme_view','All Permission']))
+      {
+        return redirect()->back()->withErrors(trans('flash.NoPermission'));
+      }
       $assignedcoursescount = MarkingSchemeCourse::where('gc_marking_scheme_header_id', $mch_id)->count();
 
     
@@ -386,6 +390,10 @@ class MarkingSchemeController extends Controller
     }
     else
     {
+      if(!permissionCheck(['marking_scheme_rubrics_create_or_edit','All Permission']))
+      {
+        return redirect()->back()->withErrors(trans('flash.NoPermission'));
+      }
       // $this->data['id'] = $id;
       // $cor = Course::find($id);
       // $this->data['row'] = $cor;

@@ -45,7 +45,7 @@
           <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
             <a href="{{route('universityprogram.AssignNewCourse', $program_id)}}" class="btn btn-primary waves-effect waves-light" 
               data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.course') }} {{ __('adminstaticword.Assign') }}"> 
-                <i class="ti ti-plus me-1"></i>  {{ __("adminstaticword.Assign") }} {{ __("adminstaticword.New") }} {{ __('adminstaticword.course') }}
+                <i class="ti ti-plus me-1"></i>  {{ __('adminstaticword.assigned') }} {{ __("adminstaticword.New") }} {{ __('adminstaticword.course') }}
               </a>   
           </div>
           @endif

@@ -214,109 +214,152 @@ $(function () {
                 }
               },
               customize: function (doc) {
-                // Defensive checks
-                if (!doc || !doc.content || !doc.content[1] || !doc.content[1].table) {
-                  console.error('PDF export structure is unexpected');
-                  return;
-                }
-            
-                // Fix font encoding issues
-                doc.defaultStyle.font = 'Helvetica';
-                
-                // Page setup - use A3 for more columns or keep A4 landscape
-                doc.pageOrientation = 'landscape';
-                doc.pageSize = 'A3'; // Changed from A4 to A3 for more space
-                doc.defaultStyle.fontSize = 8; // Reduced font size
-                
-                // Header styles
-                doc.styles.tableHeader.fontSize = 9; // Reduced header font size
-                doc.styles.tableHeader.alignment = 'center';
-            
-                // Calculate column count and set specific widths
-                var columnCount = doc.content[1].table.body[0].length;
-                
-                // Option 1: Set specific widths based on content type
-                // Adjust these percentages based on your actual column content
-                if (columnCount >= 7) {
-                  doc.content[1].table.widths = [
-                    '8%',   // Column 0 - typically ID/number
-                    '12%',  // Column 1 - date
-                    '15%',  // Column 2 - name/description
-                    '12%',  // Column 3 - time in
-                    '12%',  // Column 4 - time out
-                    '15%',  // Column 5 - status/details
-                    '10%',  // Column 6 - hours/duration
-                    '16%'   // Column 7 - remarks/notes
-                  ];
-                } else {
-                  // Fallback for fewer columns
-                  doc.content[1].table.widths = Array(columnCount).fill('*');
-                }
-            
-                // Adjust cell content and alignment
-                doc.content[1].table.body.forEach(function (row, rowIndex) {
-                  row.forEach(function (cell, cellIndex) {
-                    // Fix text encoding issues
-                    if (cell.text) {
-                      // Clean up the text content
-                      var cleanText = String(cell.text)
-                        .replace(/&amp;/g, '&')
-                        .replace(/&lt;/g, '<')
-                        .replace(/&gt;/g, '>')
-                        .replace(/&quot;/g, '"')
-                        .replace(/&#039;/g, "'")
-                        .replace(/&nbsp;/g, ' ')
-                        .replace(/[\u0000-\u001F\u007F-\u009F]/g, '') // Remove control characters
-                        .replace(/[^\x20-\x7E\u00A0-\u024F\u1E00-\u1EFF]/g, ''); // Keep only printable characters
-                      
-                      cell.text = cleanText;
-                    }
-                    
-                    // Center-align most columns
-                    cell.alignment = 'center';
-                    
-                    // Left-align text-heavy columns (adjust indices as needed)
-                    if (cellIndex === 2 || cellIndex === 7) { // Name and remarks columns
-                      cell.alignment = 'left';
-                    }
-                    
-                    // Ensure text wrapping for long content
-                    if (typeof cell.text === 'string' && cell.text.length > 20) {
-                      cell.margin = [2, 2, 2, 2];
+                try {
+                  // === Page setup ===
+                  doc.pageSize = 'TABLOID';               // Use larger paper size
+                  doc.pageOrientation = 'landscape';    // Ensure landscape orientation
+                  doc.pageMargins = [20, 20, 20, 20];   // Standard margins
+                  delete doc.defaultStyle.font;        // Use default font to avoid errors
+                  doc.defaultStyle.fontSize = 9;
+
+                  // === Validate structure ===
+                  if (!doc || !doc.content || !doc.content[1] || !doc.content[1].table || !doc.content[1].table.body) {
+                    console.error('PDF export structure is unexpected');
+                    return;
+                  }
+
+                  if (!Array.isArray(doc.content[1].table.body) || doc.content[1].table.body.length === 0) {
+                    console.error('PDF export table body is invalid');
+                    return;
+                  }
+
+                  if (!doc.content[1].table.body[0] || !Array.isArray(doc.content[1].table.body[0])) {
+                    console.error('PDF export first row is invalid');
+                    return;
+                  }
+
+                  // === Header style ===
+                  if (doc.styles && doc.styles.tableHeader) {
+                    doc.styles.tableHeader.fontSize = 10;
+                    doc.styles.tableHeader.alignment = 'center';
+                    delete doc.styles.tableHeader.font;
+                  }
+
+                  // === Column widths ===
+                  var columnCount = doc.content[1].table.body[0].length;
+                  if (columnCount <= 0) {
+                    console.error('Invalid column count:', columnCount);
+                    return;
+                  }
+
+                  // You can either:
+                  // A) Use this for strict 16-column support
+                  if (columnCount === 16) {
+                    doc.content[1].table.widths = [
+                      '6%',   // 0 - Student ID
+                      '10%',  // 1 - Student Name
+                      '12%',  // 2 - Email
+                      '8%',   // 3 - Program
+                      '6%',   // 4 - Semester
+                      '10%',  // 5 - Exam Name
+                      '6%',   // 6 - Duration
+                      '10%',  // 7 - Exam Schedule From
+                      '10%',  // 8 - Exam Schedule End
+                      '10%',  // 9 - Student Start Time
+                      '10%',  //10 - Student End Time
+                      '8%',   //11 - Upload Answer Sheet
+                      '8%',   //12 - Attempt Status
+                      '6%',   //13 - Marks
+                      '10%',  //14 - Evaluator Name
+                      '10%'   //15 - Invigilator Name
+                    ];
+                  } else {
+                    // B) Fallback to proportional auto widths
+                    doc.content[1].table.widths = Array(columnCount).fill('*');
+                  }
+
+                  // === Clean table data ===
+                  var validRows = [];
+                  doc.content[1].table.body.forEach(function (row, rowIndex) {
+                    if (Array.isArray(row)) {
+                      var validRow = [];
+
+                      for (var i = 0; i < columnCount; i++) {
+                        var cell = row[i] || { text: '' };
+
+                        if (typeof cell === 'string') {
+                          cell = { text: cell };
+                        }
+
+                        if (cell.text) {
+                          var cleanText = String(cell.text)
+                            .replace(/&amp;/g, '&')
+                            .replace(/&lt;/g, '<')
+                            .replace(/&gt;/g, '>')
+                            .replace(/&quot;/g, '"')
+                            .replace(/&#039;/g, "'")
+                            .replace(/&nbsp;/g, ' ')
+                            .replace(/[\u0000-\u001F\u007F-\u009F]/g, '')
+                            .replace(/[^\x20-\x7E\u00A0-\u024F\u1E00-\u1EFF]/g, '');
+
+                          cell.text = cleanText;
+                        } else {
+                          cell.text = '';
+                        }
+
+                        // Align text
+                        cell.alignment = 'center';
+                        if (i === 2 || i === 7) {
+                          cell.alignment = 'left';
+                        }
+
+                        // Add padding for long text
+                        if (typeof cell.text === 'string' && cell.text.length > 20) {
+                          cell.margin = [2, 2, 2, 2];
+                        }
+
+                        validRow.push(cell);
+                      }
+
+                      validRows.push(validRow);
                     }
                   });
-                });
-            
-                // Page margins - reduce for more space
-                doc.pageMargins = [20, 20, 20, 20]; // [left, top, right, bottom]
-                
-                // Table margins
-                doc.content[1].margin = [0, 10, 0, 10];
-                doc.content[1].alignment = 'center';
-            
-                // Table layout with borders
-                doc.content[1].layout = {
-                  hLineWidth: function (i, node) {
-                    return (i === 0 || i === node.table.body.length) ? 1 : 0.5;
-                  },
-                  vLineWidth: function (i, node) {
-                    return 0.5;
-                  },
-                  hLineColor: function (i, node) {
-                    return '#cccccc';
-                  },
-                  vLineColor: function (i, node) {
-                    return '#cccccc';
-                  },
-                  paddingLeft: function(i, node) { return 4; },
-                  paddingRight: function(i, node) { return 4; },
-                  paddingTop: function(i, node) { return 4; },
-                  paddingBottom: function(i, node) { return 4; }
-                };
-            
-                // Debug logging
-                console.log('PDF Export Customization Applied - Column Count:', columnCount);
-                console.log('Table widths:', doc.content[1].table.widths);
+
+                  // Replace body
+                  doc.content[1].table.body = validRows;
+
+                  // === Table styles ===
+                  doc.content[1].margin = [0, 10, 0, 10];
+                  doc.content[1].alignment = 'center';
+                  doc.content[1].layout = {
+                    hLineWidth: function (i, node) {
+                      return (i === 0 || i === node.table.body.length) ? 1 : 0.5;
+                    },
+                    vLineWidth: function (i, node) {
+                      return 0.5;
+                    },
+                    hLineColor: function (i, node) {
+                      return '#cccccc';
+                    },
+                    vLineColor: function (i, node) {
+                      return '#cccccc';
+                    },
+                    paddingLeft: function(i, node) { return 4; },
+                    paddingRight: function(i, node) { return 4; },
+                    paddingTop: function(i, node) { return 4; },
+                    paddingBottom: function(i, node) { return 4; }
+                  };
+
+                  console.log('PDF Export Customization Applied Successfully');
+                } catch (error) {
+                  console.error('Error in PDF customize function:', error);
+                  // fallback setup
+                  if (doc && doc.defaultStyle) {
+                    delete doc.defaultStyle.font;
+                    doc.pageSize = 'A4';
+                    doc.pageOrientation = 'landscape';
+                  }
+                }
               }
             },
           ]
