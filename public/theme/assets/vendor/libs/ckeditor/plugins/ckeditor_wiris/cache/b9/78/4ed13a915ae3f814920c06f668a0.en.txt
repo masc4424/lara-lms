@@ -1,1 +1,0 @@
-{"result":{"text":"integral subscript a superscript b"},"status":"ok"}
