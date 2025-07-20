@@ -186,7 +186,7 @@
           <div class="d-inline m-4 mt-2 data-table-block-anchor">
             @if($states_data['city'])
             @foreach($states_data['city'] as $states_data_key => $city_data)
-            <a href="javascript:void(0)" data-city-url="{{route('reports.cityDetailsView')}}" data-for-header-url="{{route('reports.cityTableTitleData')}}" data-city-id="{{$city_data['city_id']}}" 
+            <a href="javascript:void(0)" data-city-url="{{route('reports.cityDetailsView')}}" data-for-header-url="{{route('reports.cityTableTitleData')}}" data-city-id="{{$city_data['city_id']}}" data-city-name="{{$city_data['city_name']}}" 
                 class="btn rounded-pill {{(($states_data_key==0) && ($report_count_key==0)) ? 'btn-primary first-active-button' : 'btn-outline-primary' }}  waves-effect waves-light city_button me-2">
                 <small>{{$city_data['city_name']}}</small>
             </a>

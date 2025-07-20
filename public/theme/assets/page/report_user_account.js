@@ -91,6 +91,10 @@ $(function () {
     var ajaxcityurl = $(button).data('city-url');
     var forHeaderAjaxUrl = $(button).data('for-header-url');
 
+    var cityName = $(button).data('city-name');
+
+    $('.institute-table-title').text(cityName);
+
     if (city_id) {
       $.ajax({
         headers: {
