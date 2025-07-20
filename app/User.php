@@ -722,5 +722,155 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
 
+    public static function getReportUserCount()
+    {
+      $report_user_count = [
+                              'country_id' => 1,
+                              'country_name' => 'India',
+                              'total_students' => 3000,
+                              'total_teachers' => 150,
+                              'total_admins' => 14,
+                              'total_pm' => 11,
+                              'states' => [
+                                  [
+                                      'state_id' => 1,
+                                      'state_name' => 'Karnataka',
+                                      'students' => 2000,
+                                      'teachers' => 50,
+                                      'admins' => 4,
+                                      'pm' => 1,
+                                      'city' => [
+                                          [
+                                              'city_id' => 1,
+                                              'city_name' => 'Bangalore'
+                                          ],
+                                          [
+                                              'city_id' => 2,
+                                              'city_name' => 'Mysore'
+                                          ]
+                                      ]
+                                  ],
+                                  [
+                                      'state_id' => 2,
+                                      'state_name' => 'Telangana',
+                                      'students' => 1000,
+                                      'teachers' => 100,
+                                      'admins' => 10,
+                                      'pm' => 10,
+                                      'city' => [
+                                          [
+                                              'city_id' => 3,
+                                              'city_name' => 'Hyderabad'
+                                          ]
+                                      ]
+                                  ]
+                              ]
+                          ];
+      return (object)$report_user_count;
+    }
+    public static function getCityWithInstituteCount($city_id)
+    {
+      $city_details =    [
+                          'city_name' => 'Bangalore1',
+                          'institute_count' => '11'
+                        ];
+      return (object)$city_details;
+    }
+    public static function getAllInstituteByCity($city_id)
+    {
+      $city_data = [                              
+                      [
+                        'institute_id' => 1,
+                        'institute_name' => 'BNM',
+                        'student_count' => 400,
+                        'teacher_count'  => 100,
+                        'pm_count' => 20,
+                        'admin_count' => 4
+                      ],
+                      [
+                        'institute_id' => 2,
+                        'institute_name' => 'MS',
+                        'student_count' => 500,
+                        'teacher_count'  => 200,
+                        'pm_count' => 30,
+                        'admin_count' => 5
+                      ],
+                      [
+                        'institute_id' => 2,
+                        'institute_name' => 'MS',
+                        'student_count' => 500,
+                        'teacher_count'  => 200,
+                        'pm_count' => 30,
+                        'admin_count' => 5
+                      ],
+                      [
+                        'institute_id' => 2,
+                        'institute_name' => 'MS',
+                        'student_count' => 500,
+                        'teacher_count'  => 200,
+                        'pm_count' => 30,
+                        'admin_count' => 5
+                      ],
+                      [
+                        'institute_id' => 2,
+                        'institute_name' => 'MS',
+                        'student_count' => 500,
+                        'teacher_count'  => 200,
+                        'pm_count' => 30,
+                        'admin_count' => 5
+                      ],
+                      [
+                        'institute_id' => 2,
+                        'institute_name' => 'MS',
+                        'student_count' => 500,
+                        'teacher_count'  => 200,
+                        'pm_count' => 30,
+                        'admin_count' => 5
+                      ],
+                      [
+                        'institute_id' => 2,
+                        'institute_name' => 'MS',
+                        'student_count' => 500,
+                        'teacher_count'  => 200,
+                        'pm_count' => 30,
+                        'admin_count' => 5
+                      ],
+                      [
+                        'institute_id' => 2,
+                        'institute_name' => 'MS',
+                        'student_count' => 500,
+                        'teacher_count'  => 200,
+                        'pm_count' => 30,
+                        'admin_count' => 5
+                      ],
+                      [
+                        'institute_id' => 2,
+                        'institute_name' => 'MS',
+                        'student_count' => 500,
+                        'teacher_count'  => 200,
+                        'pm_count' => 30,
+                        'admin_count' => 5
+                      ],
+                      [
+                        'institute_id' => 2,
+                        'institute_name' => 'MS',
+                        'student_count' => 500,
+                        'teacher_count'  => 200,
+                        'pm_count' => 30,
+                        'admin_count' => 5
+                      ],
+                      [
+                        'institute_id' => 2,
+                        'institute_name' => 'MS',
+                        'student_count' => 500,
+                        'teacher_count'  => 200,
+                        'pm_count' => 30,
+                        'admin_count' => 5
+                      ]                                     
+                  ];
+      return $city_data;
+    }
+
+
 
 }
