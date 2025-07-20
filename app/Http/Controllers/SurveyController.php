@@ -696,5 +696,12 @@ class SurveyController extends Controller
         return view(theme_admin. '.survey.survey_preview', $this->data);
     }
 
+     public function getQuestionRow(Request $request)
+  {
+     $index = $request->get('index', 1);
+     $this->data['index'] = $index;
+    return response()->view(theme_admin.'.survey.survey_question_row', $this->data);
+  }
+
    
 }

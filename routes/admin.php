@@ -2004,6 +2004,8 @@ Route::prefix('question')->group(function (){
                     Route::any('/settings/{id}/{cid}/{sid}', 'SurveyController@settings')->name('survey.survey_settings');
                     Route::any('/view_response/{id}/{cid}/{sid}','SurveyController@view_response')->name('survey.survey_view_response');
                     Route::any('/preview/{id}/{cid}/{sid}','SurveyController@preview')->name('survey.survey_preview');
+                    Route::get('/survey/question-row', 'SurveyController@getQuestionRow')->name('survey.question.row');
+
                                 
                 });
                 /*//////////////////// Email Management //////////////////////*/
