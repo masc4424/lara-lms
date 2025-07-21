@@ -84,7 +84,7 @@
                   
                   @if(isset($paper))
                   @foreach ($paper as $s)
-                  <option value="{{ $s->examination_schedule_details_id}}">{{ $s->title}}</option>
+                  <option value="{{ $s->examination_schedule_details_id}}" selected="">{{ $s->title}}</option>
                   @endforeach
                   @endif
 
@@ -94,8 +94,7 @@
             <div class="col-md-6">
               <div class="form-group mt-2">
                 <div class="form-check form-check-inline mt-4">
-                  <input class="form-check-input selectModule" type="checkbox" id="for_all_course" value="y" >
-                  <label class="form-check-label" for="copy_element">For All Courses</label>
+                  
                 </div>
               </div>
             </div>

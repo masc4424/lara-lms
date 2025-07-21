@@ -32,6 +32,6 @@ jobs:
           ssh -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa ${{ secrets.EC2_USERNAME }}@${{ secrets.EC2_HOST_AU_ECOM }} << 'EOF'
             sudo chown -R ubuntu:www-data ${{ secrets.TARGET_DIR_CLIENT_AU_ECOM }}
             sudo chmod -R 777 ${{ secrets.TARGET_DIR_CLIENT_AU_ECOM }}/storage
-            sudo chmod -R 777 ${{ secrets.TARGET_DIR_CLIENT_AU_ECOM }}/bootstrap/cache
+            sudo chmod -R 777 ${{ secrets.TARGET_DIR_CLIENT_AU_ECOM }}/bootstrap
           EOF
 

@@ -30,6 +30,9 @@ use App\ExaminationModel;
 
 use App\Models\LessonPlan;
 
+use App\Exports\StateDashboardReportExport;
+use Maatwebsite\Excel\Facades\Excel;
+
 class ReportsContoller extends Controller
 {
     public function examinations(Request $request)
@@ -3334,7 +3337,7 @@ ON
     // }
 
     public function class_allotment_report(Request $request)
-{
+    {
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
     
     if ($request->ajax()) {
@@ -3441,7 +3444,57 @@ ON
     $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
     
     return view(view_admin.'.reports.class_allotment', $this->data);
-}
+    }
 
+
+    // Start Report in Dashboard
+    public function user_count_report(Request $request)
+    {
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+        
+            $report_count = User::getReportUserCount();
+            //dd($report_count->country_name);
+            $this->data['report_count'] = $report_count;
+            $this->data['title'] = "User Count";    
+            return view(view_admin.'.reports.user_count', $this->data);
+        
+
+        
+    }
+
+    public function cityDetailsView(Request $request)
+    {
+        if($request->ajax()){
+           try {
+                    sleep(1);
+                    $city_id = $request->city_id;
+                    $city_data = User::getAllInstituteByCity($city_id);
+                    return DataTables::of(collect($city_data))
+                        ->addIndexColumn()
+                        ->make(true);
+
+                } catch (\Exception $e) {
+                    return response()->json(['error' => $e->getMessage()], 500);
+                } 
+        }
+    }
+
+    public function cityTableTitleData(Request $request)
+    {
+            $city_id = $request->city_id;
+            $city_details = User::getCityWithInstituteCount($city_id);
+            $formHtml = $city_details->city_name . ' (' . $city_details->institute_count. ')';
+            //return \Response::json(['data'=>$formHtml]);
+            echo $formHtml;
+    }
+
+    public function stateReportExport(Request $request)
+    {
+        $file_name="state_report_".time().".csv";
+        ob_end_clean();
+        ob_start();
+        return Excel::download(new StateDashboardReportExport($request), $file_name);
+    }
 
 }

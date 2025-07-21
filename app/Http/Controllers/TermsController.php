@@ -96,11 +96,12 @@ class TermsController extends Controller
                                     <div class="dropdown-divider"></div>';
                           }
                           if(permissionCheck(['ecom','All Permission'])) {
-                            $btn.= '<a href="'.route('sell_program.index', $row->term_id).'" class="dropdown-item">Choose Sell Program</a>';
+                            $btn.= '<a href="'.route('sell_program.index', $row->term_id).'" class="dropdown-item">Choose Sell Program</a>
+                                    <div class="dropdown-divider"></div>';
                           }
 
 													if(permissionCheck(['terms_delete','All Permission'])){
-														$btn .= '<div class="dropdown-divider"></div>
+														$btn .= '
 																	<form class="form-delete" id="form_delete_'.$row->term_id.'" data-title="'.$row->term_name.'" action="'.route("terms.delete",$row->term_id).'" method="post">
 																	'.csrf_field().'
 																	<button type="submit" class="dropdown-item text-danger">Delete</button>

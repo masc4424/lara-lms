@@ -947,12 +947,22 @@ class StudentExaminationController extends Controller
             ->where('examination_id',$examination_id)
             ->select('adm_tran_examination.*','en.name as examinamtion_name','ec.total_marks','ec.is_nat_exam_format')->first();
 
-            //dd( $this->data['examination_info']);
+            //dd($this->data['examination_info']);
+            $button_disabled = 'n';
+            $button_disabled_class = '';
+            if(isset($this->data['examination_info']->is_examination_paper_generate) && ($this->data['examination_info']->is_examination_paper_generate == 'on'))
+            {
+                $button_disabled = 'y';
+                $button_disabled_class = 'disabled';
+            }
+            else
+            {
+                $button_disabled = 'n';
+                $button_disabled_class = '';
+            }
 
-
-
-
-
+            $this->data['button_disabled'] = $button_disabled;
+            $this->data['button_disabled_class'] = $button_disabled_class;
 
             $this->data['examination_question_groups']= $examination_question_groups = StudentExaminationModel::get_examination_question_group_admin($examination_info->examination_id);
 

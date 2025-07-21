@@ -164,6 +164,15 @@ class UserController extends BaseController
 					if($user){
 						$user->update(['password' => Hash::make($request->newPassword)]);
 						$user->save();
+            // API call to sync user data to central domain start
+            $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
+            if ($syncSetting) {
+              $response = User::syncUser(Auth::user()->id);
+              if ($response) {
+                User::where('id', Auth::user()->id)->update(['sync_to_parent' => 'y','is_default_password_update' => 'y']);
+              }
+            }
+            // API call to sync user data to central domain end 
 						/*Activity Log Start*/
             $logInfo['referral_id'] = Auth::user()->id;
             $logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;

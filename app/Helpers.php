@@ -605,3 +605,11 @@ function formatSecondsToMinutesSeconds($seconds) {
     $remainingSeconds = $seconds % 60;
     return sprintf("%d:%02d", $minutes, $remainingSeconds);
 }
+
+function encodeIdentificationNumber($id) {
+  return str_replace('/','---',$id);
+}
+
+function decodeIdentificationNumber($id) {
+  return str_replace('---','/',$id);
+}
