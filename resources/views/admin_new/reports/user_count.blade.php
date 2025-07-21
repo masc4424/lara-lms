@@ -16,7 +16,7 @@
           </span>
         </span>
         <div class="mt-1">
-          <b><h4>{{$report_count->country_name}}</h4></b>
+          <a href="{{route('reports.user_count_report',['city_id'=>'null','state_id'=>'null','country_id'=>$report_count->country_id])}}"><b><h4>{{$report_count->country_name}}</h4></b></a>
         </div>
       </div>
       <div class="card-body">
@@ -107,7 +107,7 @@
         <div class="card card-daterangepickr">
           <div class="card-header d-flex justify-content-between">
             <div>
-              <h5 class="card-title mb-0">{{$states_data['state_name']}}</h5>
+              <a href="{{route('reports.user_count_report',['city_id'=>'null','state_id'=>$states_data['state_id'],'country_id'=>$report_count->country_id])}}"><h5 class="card-title mb-0">{{$states_data['state_name']}}</h5></a>
             </div>
             <div class="d-sm-flex d-none align-items-center">
               <div class="col-md-12 col-12 mb-4">
@@ -186,8 +186,15 @@
           <div class="d-inline m-4 mt-2 data-table-block-anchor">
             @if($states_data['city'])
             @foreach($states_data['city'] as $states_data_key => $city_data)
-            <a href="javascript:void(0)" data-city-url="{{route('reports.cityDetailsView')}}" data-for-header-url="{{route('reports.cityTableTitleData')}}" data-city-id="{{$city_data['city_id']}}" data-city-name="{{$city_data['city_name']}}" 
-                class="btn rounded-pill {{(($states_data_key==0) && ($report_count_key==0)) ? 'btn-primary first-active-button' : 'btn-outline-primary' }}  waves-effect waves-light city_button me-2">
+            <a href="{{route('reports.user_count_report',['city_id'=>$city_data['city_id'],'state_id'=>$states_data['state_id'],'country_id'=>$report_count->country_id])}}" 
+              class="btn rounded-pill {{ 
+    ($city_id_param && $city_id_param == $city_data['city_id']) || 
+    (!$city_id_param && $states_data_key == 0 && $report_count_key == 0) || 
+    ($city_id_param == 'null' && $state_id_param == 'null' && $states_data_key == 0 && $report_count_key == 0)
+        ? 'btn-primary first-active-button' 
+        : 'btn-outline-primary' 
+}}  waves-effect waves-light city_button me-2">
+
                 <small>{{$city_data['city_name']}}</small>
             </a>
             @endforeach
@@ -203,7 +210,7 @@
     <div class="row">
       <div class="col-12 mt-3">
         <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-          <h2 class="card-header institute-table-title"></h5>
+          <h2 class="card-header">Bangalore (17)</h5>
         </div>
       </div>
     </div>
@@ -219,6 +226,19 @@
                 <th>Admins</th>
               </tr>
             </thead>
+            <tbody>
+              @if($institute_by_city)
+              @foreach($institute_by_city as $institute_value)
+              <tr>
+                <td>{{$institute_value['institute_name']}}</td>
+                <td>{{$institute_value['student_count']}}</td>
+                <td>{{$institute_value['teacher_count']}}</td>
+                <td>{{$institute_value['pm_count']}}</td>
+                <td>{{$institute_value['admin_count']}}</td>
+              </tr>
+              @endforeach
+              @endif
+            </tbody>
           </table>
       </div>
 

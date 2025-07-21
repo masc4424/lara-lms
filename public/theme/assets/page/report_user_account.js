@@ -28,59 +28,8 @@ $(function () {
     };
     //loadDT(dt_ajax_table, config);
   }
+
 /*
-  $(document).on('click', '.city_button', function() {
-    $('.data-table-block-anchor a').removeClass('btn-primary');
-    $('.data-table-block-anchor a').addClass('btn-outline-primary');
-    $(this).removeClass('btn-outline-primary');
-    $(this).addClass('btn-primary');
-    var city_id = $(this).data('city-id');
-    var ajaxcityurl = $(this).data('city-url');
-    var forHeaderAjaxUrl = $(this).data('for-header-url');
-    if(city_id)
-    {
-      $.ajax({
-        headers: {
-        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-        },
-        type:"post",
-        url: ajaxcityurl,
-        dataType : "json",
-        data: {city_id:city_id},
-        beforeSend:function(){
-                      
-        },
-        success:function(response){
-          if(response.error) {
-            toastr.error(response.error);
-          } else {
-            loadDT(dt_ajax_table, config);
-
-                      // $.ajax({
-                      //           headers: {
-                      //             'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                      //           },
-                      //           type: "post",
-                      //           url: forHeaderAjaxUrl,
-                      //           dataType: "json",
-                      //           data: { city_id: city_id },
-                      //           success: function (res) {
-                      //            $('.card-header').html(res.html);
-                      //           },
-                      //           error: function () {
-                      //             console.warn("Presend AJAX failed");
-                      //           }
-                      //       });          
-          }
-        },
-        error: function(XMLHttpRequest, textStatus, errorThrown) {
-          toastr.error("Something went wrong! Please try again");
-        }
-      });
-    }   
-  });
-*/
-
   function loadCityData(button) {
     $('.data-table-block-anchor a').removeClass('btn-primary');
     $('.data-table-block-anchor a').addClass('btn-outline-primary');
@@ -111,25 +60,7 @@ $(function () {
           if (response.error) {
             toastr.error(response.error);
           } else {
-            loadDT(dt_ajax_table, config);
-
-            /*
-            $.ajax({
-              headers: {
-                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-              },
-              type: "post",
-              url: forHeaderAjaxUrl,
-              dataType: "html",
-              data: { city_id: city_id },
-              success: function (data) {//alert(data);
-                $('.institute-table-title').text(data);  // res.html should contain the city name/title
-              },
-              error: function () {
-                console.warn("Failed to fetch header title.");
-              }
-            });
-            */
+            loadDT(dt_ajax_table, config);            
           }
         },
         error: function (XMLHttpRequest, textStatus, errorThrown) {
@@ -148,6 +79,6 @@ $(function () {
         loadCityData(firstActive);
     }
   });
-  
+  */
 
 });

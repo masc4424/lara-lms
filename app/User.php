@@ -776,7 +776,7 @@ class User extends Authenticatable implements MustVerifyEmail
                         ];
       return (object)$city_details;
     }
-    public static function getAllInstituteByCity($city_id)
+    public static function getInstituteByCity()
     {
       $city_data = [                              
                       [

@@ -3452,8 +3452,15 @@ ON
     {
        
         $report_count = User::getReportUserCount();
-        //dd($report_count->country_name);
+        $institute_by_city = User::getInstituteByCity();
+
         $this->data['report_count'] = $report_count;
+        $this->data['institute_by_city'] = $institute_by_city;
+
+        $this->data['city_id_param'] = $city_id;
+        $this->data['state_id_param'] = $state_id;
+        $this->data['country_id_param'] = $country_id;
+
         $this->data['title'] = "User Count";    
         return view(view_admin.'.reports.user_count', $this->data);
         
