@@ -549,7 +549,7 @@ class MasterSetupController extends Controller
 			if($validator->fails()) {
 				return \Response::json(['errors'=>$validator->errors()]);
 			} else {
-        $parent_structure = CommonModel::parentAccountStructure($request->academic_struct_id);
+        $parent_structure = CommonModel::parentChildAccountStructure($request->academic_struct_id);
         DB::beginTransaction();
 				try {
 					$input = array(
@@ -663,7 +663,7 @@ class MasterSetupController extends Controller
 			if($validator->fails()) {
 				return \Response::json(['errors'=>$validator->errors()]);
 			} else {
-          $parent_structure = CommonModel::parentAccountStructure($request->academic_struct_id);
+          $parent_structure = CommonModel::parentChildAccountStructure($request->academic_struct_id);
 
 				 DB::beginTransaction();
 				try {

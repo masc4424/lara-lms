@@ -1651,6 +1651,18 @@ Route::prefix('question')->group(function (){
 
                     });
 
+                    Route::any('/user_count','ReportsContoller@user_count_report')->name('reports.user_count_report');
+
+                    Route::any('/cityDetailsView','ReportsContoller@cityDetailsView')->name('reports.cityDetailsView');
+
+                    Route::any('/cityTableTitleData','ReportsContoller@cityTableTitleData')->name('reports.cityTableTitleData');
+
+                    Route::any('/stateReportExport','ReportsContoller@stateReportExport')->name('reports.stateReportExport');
+
+
+
+
+
                     /*
                     Route::prefix('attendance')->group(function (){
                         Route::any('/running-exam','ReportsContoller@running_exam_attendance')->name('reports.attendance.running_exam');
