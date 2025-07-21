@@ -216,7 +216,7 @@
     </div>
     <div class="card mb-2">
       <div class="card-datatable table-responsive">
-          <table class="datatables-ajax table">
+          <table class="datatables-basic table">
             <thead>
               <tr>
                 <th>Institute</th>
@@ -254,6 +254,10 @@
 <script>
 var page = "{{$title}}",
     ajaxUrl = "{{route('reports.cityDetailsView')}}";
+</script>
+<script>
+  var title = 'Institute Report';
+  var columns = [0,1,2,3,4];
 </script>
 <script src='{{asset(theme."assets/page/report_user_account.js")}}'></script>
 @endsection

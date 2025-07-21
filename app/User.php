@@ -794,7 +794,7 @@ class User extends Authenticatable implements MustVerifyEmail
                         'teacher_count'  => 200,
                         'pm_count' => 30,
                         'admin_count' => 5
-                      ]                                     
+                      ]                                   
                   ];
       return $city_data;
     }

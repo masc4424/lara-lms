@@ -3461,7 +3461,7 @@ ON
         $this->data['state_id_param'] = $state_id;
         $this->data['country_id_param'] = $country_id;
 
-        $this->data['title'] = "User Count";    
+        $this->data['title'] = "Report";    
         return view(view_admin.'.reports.user_count', $this->data);
         
 

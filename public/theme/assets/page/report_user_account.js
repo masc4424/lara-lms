@@ -1,84 +1,93 @@
+/**
+ * DataTables Basic
+ */
+
 'use strict';
 
-//Datatable
+let fv, offCanvasEl;
+
+// datatable (jquery)
 $(function () {
-  var dt_ajax_table = '.datatables-ajax';
+  var dt_basic_table = $('.datatables-basic'),
+    dt_basic;
 
-  if (dt_ajax_table.length>0) {
-    var config = {
-      url: ajaxUrl,
+  // DataTable with buttons
+  // --------------------------------------------------------------------
+
+  if (dt_basic_table.length) {
+    dt_basic = dt_basic_table.DataTable({
+      order: [[0, 'asc']],
+      dom: '<"card-header flex-column flex-md-row"<"head-label text-center"><"dt-action-buttons text-end pt-3 pt-md-0"B>><"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-center justify-content-md-end"f>>t<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+      displayLength: 10,
+      lengthMenu: [10, 25, 50, 75, 100, 200],
       language: {
-        searchPlaceholder: "Search "+page.toLowerCase()+" here",
+        searchPlaceholder: "Search "+title.toLowerCase().replace('today&#039;s', "today's") +" here",
       },
-      columns: [
-        // {data: 'mst_courses_id', width: '5%'},
-        {data: 'institute_name', name: 'institute_name', width: '20%'},
-        {data: 'student_count', name: 'student_count', width: '20%'},
-        {data: 'teacher_count', name: 'teacher_count', width: '20%'},
-        {data: 'pm_count', name: 'pm_count', width: '20%'},
-        {data: 'admin_count', name: 'admin_count', width: '20%'}
+      searching: false,
+      buttons: [
+        {
+          extend: 'collection',
+          className: 'btn btn-label-primary dropdown-toggle',
+          text: '<i class="ti ti-file-export me-sm-1"></i> <span class="d-none d-sm-inline-block">Export</span>',
+          buttons: [
+            {
+              extend: 'csv',
+              text: '<i class="ti ti-file-text me-1" ></i>Csv',
+              className: 'dropdown-item',
+              exportOptions: {
+                columns: columns,
+                // prevent avatar to be display
+                format: {
+                  body: function (inner, coldex, rowdex) {
+                    if (inner.length <= 0) return inner;
+                    var el = $.parseHTML(inner);
+                    var result = '';
+                    $.each(el, function (index, item) {
+                      if (item.classList !== undefined && item.classList.contains('user-name')) {
+                        //result = result + item.lastChild.firstChild.textContent;
+                        result = result + item.querySelector('.emp_name').textContent;
+                      } else if (item.innerText === undefined) {
+                        result = result + item.textContent;
+                      } else result = result + item.innerText;
+                    });
+                    return result;
+                  }
+                }
+              }
+            },
+            {
+              extend: 'excel',
+              text: '<i class="ti ti-file-spreadsheet me-1"></i>Excel',
+              className: 'dropdown-item',
+              exportOptions: {
+                columns: columns,
+                // prevent avatar to be display
+                format: {
+                  body: function (inner, coldex, rowdex) {
+                    if (inner.length <= 0) return inner;
+                    var el = $.parseHTML(inner);
+                    var result = '';
+                    $.each(el, function (index, item) {
+                      if (item.classList !== undefined && item.classList.contains('user-name')) {
+                        //result = result + item.lastChild.firstChild.textContent;
+                        result = result + item.querySelector('.emp_name').textContent;
+                      } else if (item.innerText === undefined) {
+                        result = result + item.textContent;
+                      } else result = result + item.innerText;
+                    });
+                    return result;
+                  }
+                }
+              }
+            },
+          ]
+        },
       ],
-      columnDefs: [
-        { 
-          targets: 2, 
-          orderable:  false
-        }
-      ],
-      order: []
-    };
-    //loadDT(dt_ajax_table, config);
+    });
+    $('div.head-label').html('<h5 class="card-title mb-0">'+title+'</h5>');
   }
 
-/*
-  function loadCityData(button) {
-    $('.data-table-block-anchor a').removeClass('btn-primary');
-    $('.data-table-block-anchor a').addClass('btn-outline-primary');
-    $(button).removeClass('btn-outline-primary');
-    $(button).addClass('btn-primary');
 
-    var city_id = $(button).data('city-id');
-    var ajaxcityurl = $(button).data('city-url');
-    var forHeaderAjaxUrl = $(button).data('for-header-url');
 
-    var cityName = $(button).data('city-name');
-
-    $('.institute-table-title').text(cityName);
-
-    if (city_id) {
-      $.ajax({
-        headers: {
-          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-        },
-        type: "post",
-        url: ajaxcityurl,
-        dataType: "json",
-        data: { city_id: city_id },
-        beforeSend: function () {
-          // Optional loading spinner can go here
-        },
-        success: function (response) {
-          if (response.error) {
-            toastr.error(response.error);
-          } else {
-            loadDT(dt_ajax_table, config);            
-          }
-        },
-        error: function (XMLHttpRequest, textStatus, errorThrown) {
-          toastr.error("Something went wrong! Please try again");
-        }
-      });
-    }
-  }
-  $(document).on('click', '.city_button', function () {
-    loadCityData(this);
-  });
-
-  $(document).ready(function () {
-    var firstActive = $('.first-active-button');
-    if (firstActive.length) {
-        loadCityData(firstActive);
-    }
-  });
-  */
 
 });
