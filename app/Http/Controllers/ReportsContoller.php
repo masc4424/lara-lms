@@ -3448,16 +3448,14 @@ ON
 
 
     // Start Report in Dashboard
-    public function user_count_report(Request $request)
+    public function user_count_report(Request $request,$city_id=null,$state_id=null,$country_id=null)
     {
-        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
-
-        
-            $report_count = User::getReportUserCount();
-            //dd($report_count->country_name);
-            $this->data['report_count'] = $report_count;
-            $this->data['title'] = "User Count";    
-            return view(view_admin.'.reports.user_count', $this->data);
+       
+        $report_count = User::getReportUserCount();
+        //dd($report_count->country_name);
+        $this->data['report_count'] = $report_count;
+        $this->data['title'] = "User Count";    
+        return view(view_admin.'.reports.user_count', $this->data);
         
 
         

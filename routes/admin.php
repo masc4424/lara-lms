@@ -1651,7 +1651,7 @@ Route::prefix('question')->group(function (){
 
                     });
 
-                    Route::any('/user_count','ReportsContoller@user_count_report')->name('reports.user_count_report');
+                    Route::any('/user_count/{country_id?}/{state_id?}/{city_id?}','ReportsContoller@user_count_report')->name('reports.user_count_report');
 
                     Route::any('/cityDetailsView','ReportsContoller@cityDetailsView')->name('reports.cityDetailsView');
 
