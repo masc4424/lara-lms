@@ -273,7 +273,7 @@
       </li>
       @endif
 
-      @if(permissionCheck(['student_registration','All Permission']))
+      @if(permissionCheck(['student_program_swapping','All Permission']))
  
       <li class="menu-item {{ Nav::isResource('student-program-swapping') }}">
         <a href="{{route('student-program-swapping.index')}}" class="menu-link">

@@ -126,7 +126,7 @@ class StudentProgramChangeController extends Controller
         return null;
       }        
     } else {
-      if(!permissionCheck(['student_registration','All Permission']))
+      if(!permissionCheck(['student_program_swapping','All Permission']))
       {
         return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
