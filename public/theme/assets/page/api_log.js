@@ -11,28 +11,28 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
-        { data: 'full_name', name: 'u.full_name', width: '20%'},
+        { data: 'external_api_calllog_id', name: 'eacl.external_api_calllog_id', width: '5%'},
+        { data: 'full_name', name: 'u.full_name', width: '30%'},
         { data: 'created_at', name: 'eacl.created_at', width: '20%'},
-        { data: 'status', name: 'eacl.status', width: '20%'},
+        { data: 'status', name: 'eacl.status', width: '10%'},
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
-        // {
-        //   // For Checkboxes
-        //   targets: 0,
-        //   searchable: false,
-        //   orderable: false,
-        //   render: function (data, type, full, meta) {
-        //     return '<input type="checkbox" class="dt-checkboxes form-check-input" name="term_id[]" data-tab="#navs-justified-profile" value="'+data+'">';
-        //   },
-        //   checkboxes: {
-        //     selectRow: false,
-        //     selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#navs-justified-profile">'
-        //   }
-        // },
-
         {
-          targets: 2,
+          // For Checkboxes
+          targets: 0,
+          searchable: false,
+          orderable: false,
+          render: function (data, type, full, meta) {
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="external_api_calllog_id[]" data-tab="#navs-justified-profile" value="'+data+'">';
+          },
+          checkboxes: {
+            selectRow: false,
+            selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#navs-justified-profile">'
+          }
+        },
+        {
+          targets: 3,
           render: function (data, type, full, meta) {
             var $status_number = full['status'];
             var $status = {
@@ -49,7 +49,7 @@ $(function () {
         },
         
         { 
-          targets: 3, 
+          targets: 4, 
           orderable:  false
         }
       ],
@@ -145,4 +145,61 @@ $(function () {
     });    
   });
 
+  function toggleBulkDeleteBtn() {
+    const checkedCount = $('.dt-checkboxes:checked').length;
+    $('#bulk-delete-btn').toggleClass('d-none', checkedCount === 0);
+  }
+
+  $(document).on('change', '.dt-checkboxes, thead .form-check-input', toggleBulkDeleteBtn);
+
+  $('.datatables-ajax').on('draw.dt', function () {
+    toggleBulkDeleteBtn();
+  });
+
+  // Bulk delete functionality
+  $('#bulk-delete-btn').on('click', function () {
+    let selectedIds = [];
+    $('.dt-checkboxes:checked').each(function () {
+      selectedIds.push($(this).val());
+    });
+
+    if (selectedIds.length === 0) return;
+
+    Swal.fire({
+      title: 'Are you sure?',
+      text: 'You are about to delete ' + selectedIds.length + ' records.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'Cancel',
+      customClass: {
+        confirmButton: 'btn btn-danger me-3',
+        cancelButton: 'btn btn-label-secondary'
+      },
+      buttonsStyling: false
+    }).then(function (result) {
+      if (result.value) {
+        $.ajax({
+          url: bulkdelete,
+          type: 'POST',
+          data: {
+            _token: $('meta[name="csrf-token"]').attr('content'),
+            ids: selectedIds
+          },
+          success: function (response) {
+            if (response.success) {
+              toastr.success(response.success);
+              $('#bulk-delete-btn').addClass('d-none');
+              loadDT('.datatables-ajax', config);
+            } else {
+              toastr.error(response.error || 'Deletion failed.');
+            }
+          },
+          error: function () {
+            toastr.error("Something went wrong!");
+          }
+        });
+      }
+    });
+  });
 });
