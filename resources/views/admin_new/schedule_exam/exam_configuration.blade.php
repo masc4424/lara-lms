@@ -354,7 +354,7 @@ $exam_method = $exam_method;
 @endif
 <div class="col-12">
 	<button type="submit" class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
-		Proceed to add questions
+		Proceed
 	</button>
 	<button type = "reset" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Clear All</button>
 </div>

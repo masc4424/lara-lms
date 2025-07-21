@@ -49,6 +49,8 @@ Route::any('/external-api-log/{external_api_code}', 'ClientAppController@logs')-
 Route::any('external-api-log/request_set/{id}', 'ClientAppController@request_set')->name('external_api.request_set');
 Route::any('external-api-log/response_set/{id}', 'ClientAppController@response_set')->name('external_api.response_set');
 Route::post('external-api-log/delete/{id}', 'ClientAppController@logDelete')->name('external_api.log_delete');
+Route::post('external-api/logs/bulk-delete', 'ClientAppController@bulkDelete')->name('external_api.bulk_delete');
+Route::post('/clear-api-log', 'ClientAppController@clearApiLog')->name('external_api.clear_log');
 
 /*Api Log and Configuration*/
 Route::get('/api-import', 'ApiImportController@index')->name('development_mode.api_import');
@@ -223,6 +225,9 @@ Route::prefix('question')->group(function (){
 
 
         Route::any('/question-paper/{id}/{type}/{question_set?}','StudentExaminationController@questionPaperTemplate')->name('myexams.questionPaperTemplate');
+
+
+
 
         Route::any('/question-paper_sl/{off_line_question_sl_id}','StudentExaminationController@questionPaperTemplateSlEdit')->name('myexams.questionPaperTemplateSlEdit');
         Route::any('/question-paper_label/{off_line_question_lebel_id}','StudentExaminationController@questionPaperTemplateLabelEdit')->name('myexams.questionPaperTemplateLabelEdit');
@@ -1082,7 +1087,11 @@ Route::prefix('question')->group(function (){
 
                     Route::get('/exam-configuration','ScheduleExamSetupController@examConfiguationAjax')->name('schedule_exam_setup.examConfiguationAjax');
 
-                    Route::get('/schedule_details_wise_paper/{schedule_details_id}','ScheduleExamSetupController@scheduleDetailsWisePaper')->name('schedule_exam_setup.schedule_details_wise_paper'); 
+                    Route::get('/schedule_details_wise_paper/{schedule_details_id}','ScheduleExamSetupController@scheduleDetailsWisePaper')->name('schedule_exam_setup.schedule_details_wise_paper');
+
+                    Route::any('/change_generate_paper_status}','ScheduleExamSetupController@change_generate_paper_status')->name('schedule_exam_setup.change_generate_paper_status');
+
+                    Route::any('/generate_paper/{id}','ScheduleExamSetupController@generate_paper')->name('schedule_exam_setup.generate_paper'); 
 
                     Route::any('/assign_teacher_exam/{id}','ScheduleExamSetupController@assignTeacherExam')->name('schedule_exam_setup.assignTeacherExam');
 
@@ -1470,6 +1479,11 @@ Route::prefix('question')->group(function (){
                     Route::post('/route_schedule/change-status','RoutineController@schduleChangeStatus')->name('routine.schduleChangeStatus');
 
                     Route::any('/join-online-class/{routine_id}', 'RoutineController@join_online_class')->name('routine.join_online_class');
+
+
+                    Route::any('/attandance/{routine_id}','RoutineAttandanceController@attandance')->name('routine.attandance');
+
+                    Route::any('/attandance_clear/{routine_id}','RoutineAttandanceController@attandance_clear')->name('routine.attandance_clear');
                 });
 
 
@@ -1638,6 +1652,18 @@ Route::prefix('question')->group(function (){
                         Route::any('/attendence-routine-course/{routine_id}/{section_id?}','ReportsContoller@attendence_routine_course')->name('reports.course.routine_attendance');
 
                     });
+
+                    Route::any('/user_count','ReportsContoller@user_count_report')->name('reports.user_count_report');
+
+                    Route::any('/cityDetailsView','ReportsContoller@cityDetailsView')->name('reports.cityDetailsView');
+
+                    Route::any('/cityTableTitleData','ReportsContoller@cityTableTitleData')->name('reports.cityTableTitleData');
+
+                    Route::any('/stateReportExport','ReportsContoller@stateReportExport')->name('reports.stateReportExport');
+
+
+
+
 
                     /*
                     Route::prefix('attendance')->group(function (){
@@ -2037,6 +2063,14 @@ Route::prefix('question')->group(function (){
                     Route::any('/', 'ExamVenueController@index')->name('exam_venue.index');
                     Route::any('/assign_exam_venue/{id}', 'ExamVenueController@assign_exam_venue')->name('exam_venue.assign_exam_venue');
                     Route::any('/assign_exam_venue_update/{id}', 'ExamVenueController@assign_exam_venue_update')->name('exam_venue.assign_exam_venue_update');
+
+
+                    Route::any('/add_exam_venue_by_schedule', 'ExamVenueController@add_exam_venue_by_schedule')->name('exam_venue.add_exam_venue_by_schedule');
+
+                    Route::any('/assign_exam_venue_by_schedule/{id}', 'ExamVenueController@assign_exam_venue_by_schedule')->name('exam_venue.assign_exam_venue_by_schedule');
+
+                    Route::any('/assign_exam_venue_update_by_schedule/{id}', 'ExamVenueController@assign_exam_venue_update_by_schedule')->name('exam_venue.assign_exam_venue_update_by_schedule');
+
 
                 });
                 Route::prefix('student_venue')->group(function (){

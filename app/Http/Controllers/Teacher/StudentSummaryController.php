@@ -70,6 +70,13 @@ class StudentSummaryController extends Controller
         $examinations = DB::table('adm_tran_assign_exam_teacher_student as tc_al')
           ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'tc_al.assign_exam_student_id')
           ->join('users as u', 'u.id', '=', 'aes.student_id')
+            // Add joins for student ID and program name
+          ->leftJoin('adm_tran_program_student as ps', function($join) {
+              $join->on('ps.user_id', '=', 'aes.student_id')
+                  ->where('ps.is_active', '=', 'y');
+          })
+          ->leftJoin('adm_mst_university_program as up', 'up.university_program_id', '=', 'ps.university_program_id')
+
           ->joinSub($t_s_status, 't_s_status', function ($join) {
               $join->on('t_s_status.examination_id', '=', 'tc_al.examination_id');
           })
@@ -83,6 +90,8 @@ class StudentSummaryController extends Controller
               'tc_al.assign_exam_student_id',
               DB::raw("CONCAT(u.fname, ' ', IF(u.mname, CONCAT(u.mname, ' '), ''), u.lname) as name"),
               'u.email',
+              'u.identification_number as student_id',
+              'up.name as program_name',
               'tc_al.paper_checking_status as is_active',
               DB::raw("'-' as ranking"),
               't_s_status.marks as total_marks',
@@ -130,14 +139,23 @@ class StudentSummaryController extends Controller
           $examinations = $examinations->get();
           return DataTables::of($examinations)
               ->addIndexColumn()
+              ->addColumn('student_id', function($row) {
+                    return $row->student_id ? $row->student_id : 'N/A';
+                })
               ->addColumn('name', function($row) {
                 return '<div class="d-flex flex-column">
                           <span class="emp_name text-truncate">'.$row->name.'</span>
                           <small class="emp_post text-truncate text-muted">'.$row->email.'</small>
                         </div>';
               })
+              ->addColumn('email', function($row) {
+                  return $row->email;
+              })
+              ->addColumn('program_name', function($row) {
+                  return $row->program_name ? $row->program_name : 'N/A';
+              })
               ->addColumn('marks', function($row) {
-                return formatNumber($row->marks);
+                  return empty($row->marks) ? '-' : formatNumber($row->marks);
               })
               ->addColumn('evaluation_time', function($row) {
                   return $row->evaluation_time 
