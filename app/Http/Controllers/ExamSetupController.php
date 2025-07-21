@@ -212,6 +212,7 @@ class ExamSetupController extends Controller
                                         "ec.is_live_streaming_required",
                                         "csv.is_slot_specific_schedule"
                                         )
+
                                       ->selectRaw('
                                         ec.is_nat_exam_format, 
                                         CASE 
@@ -242,8 +243,8 @@ class ExamSetupController extends Controller
                                         WHEN q.question_type_id = 12 THEN 1
                                         ELSE 0 END) as des_question
                                       ');
-                                      //$examinations = $examinations->get();
-                                      //dd($examinations);
+                                      // $examinations = $examinations->get();
+                                      // dd($examinations);
 
                                       if($request->input('search.value')){
                                         $examinations = $examinations->get();
@@ -1593,6 +1594,16 @@ class ExamSetupController extends Controller
 
   public function schedule_exam(Request $request)
   {
+    $examination = ExaminationModel::join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', 'adm_tran_examination.exam_configuration_id')
+        ->where('adm_tran_examination.examination_id', $request->id)
+        ->select(
+            'ec.is_fixed_end_time',
+            'ec.examination_configuration_id'
+        )
+        ->first();
+
+    $this->data['row'] = $examination;
+
     $this->data['id'] = $request->id;
     $returnHTML = view(view_admin.'.exam_setup.schedule_exam', $this->data)->render();// or method that you prefere to return data + RENDER is the key here
     return response()->json(array('success' => true, 'html'=>$returnHTML, 'action' => route('exam_setup.schedule_exam.update')));
@@ -2164,7 +2175,9 @@ class ExamSetupController extends Controller
 
           $end_time_duration = $exam_info->duration+$request->max_instruction_page_time+$request->max_answer_sheet_upload_time+15;
 
-          $endTime = $startTime->copy()->addMinutes($end_time_duration);
+          $endTime = $request->end_time ? Carbon::parse($request->end_time) : $startTime->copy()->addMinutes($end_time_duration);
+
+          // dd($endTime);
           $examinationId = $request->examination_id;
           $clientId = Auth::user()->client_id;
 
