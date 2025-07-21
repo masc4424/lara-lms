@@ -179,9 +179,12 @@ class ClientAppController extends Controller
                             data-code="' . $app->external_api_code . '">
                             <i class="ti ti-trash text-danger me-1"></i> Delete
                         </a>
+                        <!--
                         <a href="' . route("external_api.logs", $app->external_api_code) . '" class="dropdown-item">
                             <i class="ti ti-api me-1"></i> API Log
-                        </a>';
+                        </a>
+                        -->
+                        ';
                     return $app;
                 });
             return $apps;
@@ -1119,6 +1122,23 @@ class ClientAppController extends Controller
         }
     }
 
+    public function bulkDelete(Request $request)
+    {
+        try {
+            $ids = $request->input('ids');
+            if (empty($ids)) {
+                return response()->json(['error' => 'No records selected.']);
+            }
+            DB::table('adm_tran_external_api_calllog')->whereIn('external_api_calllog_id', $ids)->delete();
+            return response()->json(['success' => 'Selected records deleted successfully.']);
+        } catch (Exception $e) {
+            return response()->json(['error' => 'An error occurred while deleting.']);
+        }
+    }
 
-
+    public function clearApiLog(Request $request)
+    {
+        DB::table('adm_tran_external_api_calllog')->truncate();
+        return redirect()->back()->with('success', 'All records deleted successfully');
+    }
 }

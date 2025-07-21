@@ -49,6 +49,8 @@ Route::any('/external-api-log/{external_api_code}', 'ClientAppController@logs')-
 Route::any('external-api-log/request_set/{id}', 'ClientAppController@request_set')->name('external_api.request_set');
 Route::any('external-api-log/response_set/{id}', 'ClientAppController@response_set')->name('external_api.response_set');
 Route::post('external-api-log/delete/{id}', 'ClientAppController@logDelete')->name('external_api.log_delete');
+Route::post('external-api/logs/bulk-delete', 'ClientAppController@bulkDelete')->name('external_api.bulk_delete');
+Route::post('/clear-api-log', 'ClientAppController@clearApiLog')->name('external_api.clear_log');
 
 /*Api Log and Configuration*/
 Route::get('/api-import', 'ApiImportController@index')->name('development_mode.api_import');
