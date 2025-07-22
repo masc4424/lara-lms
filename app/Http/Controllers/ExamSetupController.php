@@ -2173,8 +2173,8 @@ class ExamSetupController extends Controller
             ->where('e.examination_id',$request->examination_id)
             ->first();
 
-          $client_max_time = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->select('max_time')->first();
-          $max_time = $client_max_time->max_time;
+          $client_max_time = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->select('examination_max_time')->first();
+          $max_time = $client_max_time->examination_max_time;
 
           $end_time_duration = $exam_info->duration+$request->max_instruction_page_time+$request->max_answer_sheet_upload_time+$max_time;
 
