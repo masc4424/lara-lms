@@ -2173,7 +2173,10 @@ class ExamSetupController extends Controller
             ->where('e.examination_id',$request->examination_id)
             ->first();
 
-          $end_time_duration = $exam_info->duration+$request->max_instruction_page_time+$request->max_answer_sheet_upload_time+15;
+          $client_max_time = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->select('max_time')->first();
+          $max_time = $client_max_time->max_time;
+
+          $end_time_duration = $exam_info->duration+$request->max_instruction_page_time+$request->max_answer_sheet_upload_time+$max_time;
 
           $endTime = $request->end_time ? Carbon::parse($request->end_time) : $startTime->copy()->addMinutes($end_time_duration);
 
@@ -5299,7 +5302,11 @@ class ExamSetupController extends Controller
       $assigned_teacher_student_array = $request->input('assigned_teacher_student');
 
 
-      $total_assign_student = AssignExamStudentModel::where('examination_id',$examination_id)->count();
+      $total_assign_student = AssignExamStudentModel::where('examination_id',$examination_id)
+        ->join('users', 'adm_tran_assign_exam_student.student_id', '=', 'users.id')
+        ->where('users.user_type', 's')
+        ->count();
+
       $teacher_student_intrgrate = array_sum($assigned_teacher_student_array);
 
       $validator->after(function ($validator) use($total_assign_student,$teacher_student_intrgrate)
@@ -5586,7 +5593,7 @@ class ExamSetupController extends Controller
 
 		$this->data['is_new'] = AssignExamTeacherStudentModel::where('examination_id',$primary_info->examination_id)->count() ? 'assing' : 'new';
 
-
+    $this->data['instruction_info'] = AssignExamTeacherModel::where('assign_exam_teacher_id', $assign_exam_teacher_id)->join('users as u','u.id','adm_tran_assign_exam_teacher.teacher_id')->first();
 
 
 
