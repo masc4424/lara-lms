@@ -97,7 +97,6 @@
             {{ $survey_error }}
           </div>
         @elseif(isset($is_completed) && $is_completed)
-          {{-- Completed Survey View --}}
           <div class="card text-center mt-3">
             <div class="card-body d-flex flex-column align-items-center justify-content-center pb-2">
                 
@@ -169,7 +168,7 @@
 
                   <div>
                     <label class="form-label text-muted">Comment</label>
-                    <textarea class="form-control" rows="2" placeholder="Write your comment" disabled></textarea>
+                    <textarea class="form-control" rows="2" placeholder="Write your comment" ></textarea>
                   </div>
                 </div>
               @endforeach
