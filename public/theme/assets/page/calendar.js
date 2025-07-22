@@ -196,9 +196,9 @@ $( document ).ready(function() {
         }
       }
       markAttendance.innerHTML = '';
-     // if((eventToUpdate.extendedProps.routine_type=='on') && (eventToUpdate.extendedProps.routine_categories!='exam')) {
+      if((eventToUpdate.extendedProps.routine_type=='on') && (eventToUpdate.extendedProps.routine_categories!='exam')) {
         markAttendance.innerHTML = '<a class="btn btn-primary btn-sm me-2" href="'+ eventToUpdate.extendedProps.attandenceLink +'">Mark Attendance</a>';
-     // }
+      }
 
       if(moment(eventToUpdate.start).format('DD MMMM YYYY') == moment(eventToUpdate.end).format('DD MMMM YYYY')) {
         eventTime.innerHTML = moment(eventToUpdate.start).format('DD MMMM YYYY')+' ('+moment(eventToUpdate.start).format('h:mm a')+' - '+moment(eventToUpdate.end).format('h:mm a')+')'
