@@ -24,6 +24,8 @@ use GuzzleHttp;
 use Laravel\Passport\Client;
 use Illuminate\Support\Facades\Log;
 use App\Helpers\ImageHelper;
+use App\AcademicStructModel;
+use App\CommonModel;
 
 
 
@@ -722,51 +724,317 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
 
-    public static function getReportUserCount()
+    public static function getReportUserCount($city_id=null,$state_id=null,$country_id=null)
     {
-      $report_user_count = [
-                              'country_id' => 1,
-                              'country_name' => 'India',
-                              'total_students' => 3000,
-                              'total_teachers' => 150,
-                              'total_admins' => 14,
-                              'total_pm' => 11,
-                              'states' => [
-                                  [
-                                      'state_id' => 1,
-                                      'state_name' => 'Karnataka',
-                                      'students' => 2000,
-                                      'teachers' => 50,
-                                      'admins' => 4,
-                                      'pm' => 1,
-                                      'city' => [
-                                          [
-                                              'city_id' => 1,
-                                              'city_name' => 'Bangalore'
-                                          ],
-                                          [
-                                              'city_id' => 2,
-                                              'city_name' => 'Mysore'
-                                          ]
-                                      ]
-                                  ],
-                                  [
-                                      'state_id' => 2,
-                                      'state_name' => 'Telangana',
-                                      'students' => 1000,
-                                      'teachers' => 100,
-                                      'admins' => 10,
-                                      'pm' => 10,
-                                      'city' => [
-                                          [
-                                              'city_id' => 3,
-                                              'city_name' => 'Hyderabad'
-                                          ]
-                                      ]
-                                  ]
-                              ]
-                          ];
-      return (object)$report_user_count;
+
+
+        
+        if($city_id==null && $state_id==null && $country_id==null)
+        {
+            $country_id =AcademicStructModel::where('client_id', Auth::user()->client_id)
+
+            ->where('academic_type_id', 9)
+            ->orderBy('name','asc')
+            ->first()->academic_struct_id;
+        }
+     
+        
+        if($city_id)
+        {
+          if($state_id==null)
+          {
+            $state_id = AcademicStructModel::where('academic_struct_id',$city_id)->first()->parent_academic_struct_id;
+          } 
+          
+          if($country_id==null)
+          {
+            $country_id =AcademicStructModel::where('academic_struct_id',$state_id)->first()->parent_academic_struct_id;
+
+          }
+        }
+
+        if($state_id)
+        {
+           
+          if($country_id==null)
+          {
+            $country_id =AcademicStructModel::where('academic_struct_id',$state_id)->first()->parent_academic_struct_id;
+
+          }
+          if($city_id==null)
+          {
+            $city_id = AcademicStructModel::where('parent_academic_struct_id',$state_id)->orderBy('name','asc')->first()->academic_struct_id;
+          }
+        }
+
+        if($country_id)
+        {
+        
+          if($state_id==null)
+          {
+            $state_id = AcademicStructModel::where('parent_academic_struct_id',$country_id)->orderBy('name','asc')->first()->academic_struct_id;
+          }
+          if($city_id==null)
+          {
+            $city_id = AcademicStructModel::where('parent_academic_struct_id',$state_id)->orderBy('name','asc')->first()->academic_struct_id;
+          }
+        }
+
+       
+
+    /*country*/    
+
+    $obj_1 = $country_list_sql =AcademicStructModel::where('client_id', Auth::user()->client_id)
+
+    ->where('academic_type_id', 9);
+   
+
+    $country_list_sql = $country_list_sql->orderBy('name','asc')
+    ->select([
+    'academic_struct_id',
+    'code',
+    'name',
+    'details',
+    'academic_type_id',
+    'parent_academic_struct_id'
+    ]);
+    
+  
+    $country_list = $country_list_sql->get();
+
+    if($country_id)
+    {
+      $obj_1 = $obj_1->where('academic_struct_id',$country_id);  
+    }
+    $first_country = $obj_1->first();
+
+
+    $result = array();
+
+    $child_accademic_structure_id = CommonModel::childAccountStructure($first_country->academic_struct_id);
+
+    $child_accademic_structure_id = !empty($child_accademic_structure_id) ? $child_accademic_structure_id : [0=>-1];
+
+    //dd($child_accademic_structure_id);
+        $country_user_count = DB::select("
+        SELECT
+        r.id AS role_id,
+        cr.role_name,
+        t1.academic_struct_id,
+        t1.user_id,
+        COALESCE(t1.role_count_user, 0) AS number_role_user
+        FROM
+        roles AS r
+        JOIN adm_trn_client_role AS cr
+        ON
+        cr.spatie_unique_name = r.name
+        LEFT JOIN(
+        SELECT
+        asur.academic_struct_id,
+        asur.user_id,
+        asur.role_id,
+        r.id,
+        COUNT(asur.academic_struct_id) AS role_count_user
+        FROM
+        roles AS r
+        JOIN `adm_trn_academic_structure_user_role` AS asur
+        ON
+        r.id = asur.role_id
+        JOIN adm_tran_academic_struct AS acs
+        ON
+        acs.academic_struct_id = asur.academic_struct_id
+        JOIN users AS u
+        ON
+        u.id = asur.user_id AND u.suppot_user_type IS NULL
+        WHERE
+        asur.academic_struct_id IN(".implode(",",$child_accademic_structure_id)."
+
+        )
+        GROUP BY
+        r.id
+        ) AS t1
+        ON
+        t1.id = r.id
+        WHERE
+        r.client_id = ".Auth::User()->client_id." order By number_role_user desc;
+
+        ");
+
+   
+    $result['country']['count']=$country_user_count;
+    $result['country']['info']=$first_country;
+
+    /*state*/
+    $state_list_sql =AcademicStructModel::where('client_id', Auth::user()->client_id)
+    ->where('academic_type_id', 10)
+    ->where('parent_academic_struct_id',$country_id);
+
+   
+
+    $state_list_sql = $state_list_sql->orderBy('name','asc')
+    ->select([
+    'academic_struct_id',
+    'code',
+    'name',
+    'details',
+    'academic_type_id',
+    'parent_academic_struct_id'
+    ]);
+  
+    $state_list = $state_list_sql->get();
+
+    $state_user_count_array=array();
+
+    foreach($state_list as $key=>$value)
+    {
+    
+
+        /*Indivitual state user count*/
+
+
+        $child_accademic_structure_id= CommonModel::childAccountStructure($value->academic_struct_id);
+
+        $child_accademic_structure_id = !empty($child_accademic_structure_id) ? $child_accademic_structure_id : [0=>-1];
+
+        //dd($child_accademic_structure_id);
+        $state_user_count_array[$value->name]['count'] = DB::select("
+        SELECT
+        r.id AS role_id,
+        cr.role_name,
+        t1.academic_struct_id,
+        t1.user_id,
+        COALESCE(t1.role_count_user, 0) AS number_role_user
+        FROM
+        roles AS r
+        JOIN adm_trn_client_role AS cr
+        ON
+        cr.spatie_unique_name = r.name
+        LEFT JOIN(
+        SELECT
+        asur.academic_struct_id,
+        asur.user_id,
+        asur.role_id,
+        r.id,
+        COUNT(asur.academic_struct_id) AS role_count_user
+        FROM
+        roles AS r
+        JOIN `adm_trn_academic_structure_user_role` AS asur
+        ON
+        r.id = asur.role_id
+        JOIN adm_tran_academic_struct AS acs
+        ON
+        acs.academic_struct_id = asur.academic_struct_id
+        JOIN users AS u
+        ON
+        u.id = asur.user_id AND u.suppot_user_type IS NULL
+        WHERE
+        asur.academic_struct_id IN(".implode(",",$child_accademic_structure_id)."
+
+        )
+        GROUP BY
+        r.id
+        ) AS t1
+        ON
+        t1.id = r.id
+        WHERE
+        r.client_id = ".Auth::User()->client_id." order By number_role_user desc;
+
+        ");
+
+
+            $city_list_sql =DB::table('adm_tran_academic_struct as acs')->join('adm_tran_academic_struct as acs_1','acs.parent_academic_struct_id','acs_1.academic_struct_id')
+        ->join('adm_tran_academic_struct as acs_2','acs_1.parent_academic_struct_id','acs_2.academic_struct_id')
+
+        ->where('acs.client_id', Auth::user()->client_id)
+
+
+        ->where('acs.academic_type_id', 11)
+        ->where('acs_1.academic_struct_id',$value->academic_struct_id);
+       
+
+        $city_list_sql = $city_list_sql->orderBy('acs.name','asc')
+        ->select([
+        'acs.academic_struct_id',
+        'acs.code',
+        'acs.name',
+        'acs.details',
+        'acs.academic_type_id',
+        'acs.parent_academic_struct_id'
+        ]);
+      
+        $state_user_count_array[$value->name]['city_list'] = $city_list_sql->get();
+    }
+
+
+      $result['state']=$state_user_count_array;
+
+
+    /*city college details*/
+    $result['center_details'] = DB::select("
+
+            SELECT
+            t2.center_name,
+            t2.academic_struct_id,
+            SUM(CASE WHEN t2.role_name = 'Program Manager' THEN t2.number_role_user ELSE 0 END) AS `pm`,
+            SUM(CASE WHEN t2.role_name = 'Admin' THEN t2.number_role_user ELSE 0 END) AS `Admin`,
+            SUM(CASE WHEN t2.role_name = 'Teacher' THEN t2.number_role_user ELSE 0 END) AS `Teacher`,
+            SUM(CASE WHEN t2.role_name = 'Student' THEN t2.number_role_user ELSE 0 END) AS `Student`
+            FROM
+            (
+
+            SELECT
+            t1.center_name,
+            r.id AS role_id,
+            cr.role_name,
+            t1.academic_struct_id,
+            t1.user_id,
+            COALESCE(t1.role_count_user, 0) AS number_role_user
+            FROM
+            roles AS r
+            JOIN adm_trn_client_role AS cr
+            ON
+            cr.spatie_unique_name = r.name
+
+            LEFT JOIN ( SELECT
+            acs.name as center_name,
+            asur.academic_struct_id,
+            asur.user_id,
+            asur.role_id,
+
+            r.id,
+            count(asur.academic_structure_user_role_id) as role_count_user
+            FROM
+            roles AS r
+            JOIN `adm_trn_academic_structure_user_role` AS asur
+            ON
+            r.id = asur.role_id
+            JOIN adm_tran_academic_struct AS acs
+            ON
+            acs.academic_struct_id = asur.academic_struct_id
+
+            JOIN users AS u
+            ON
+            u.id = asur.user_id AND u.suppot_user_type IS NULL
+            WHERE acs.parent_academic_struct_id =".$city_id." 
+            GROUP BY acs.academic_struct_id,asur.role_id ORDER BY acs.academic_struct_id
+            ) AS t1
+            ON
+            t1.id = r.id
+            WHERE
+            r.client_id = ".Auth::User()->client_id." ORDER BY t1.academic_struct_id
+            ) as t2
+            GROUP BY
+            t2.center_name,
+            t2.academic_struct_id
+            HAVING t2.center_name is not null
+            ORDER BY
+            t2.center_name;
+
+
+            ");  
+
+
+    return $result;  
     }
     public static function getCityWithInstituteCount($city_id)
     {
