@@ -1018,7 +1018,7 @@ WHERE
                         ];
       return (object)$city_details;
     }
-    public static function getAllInstituteByCity($city_id)
+    public static function getInstituteByCity()
     {
       $city_data = [                              
                       [
@@ -1036,7 +1036,7 @@ WHERE
                         'teacher_count'  => 200,
                         'pm_count' => 30,
                         'admin_count' => 5
-                      ]                                     
+                      ]                                   
                   ];
       return $city_data;
     }
