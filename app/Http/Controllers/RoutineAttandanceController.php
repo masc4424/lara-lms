@@ -60,7 +60,7 @@ class RoutineAttandanceController extends Controller
               'student_id' =>$key,
               'routine_id'=>$routine_id,
               'attendence_type'=>$value,
-             // 'teacher_id'=>Auth::user()->id,
+              'teacher_id'=>Auth::user()->id,
               'client_id'=>Auth::user()->client_id,
               'created_by'=>Auth::user()->id, 
             ];
