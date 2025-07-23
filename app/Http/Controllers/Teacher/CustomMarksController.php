@@ -96,10 +96,34 @@ class CustomMarksController extends Controller
 
   public function assessment(Request $request, $cid=Null, $mshid=Null)
   {
+
     if ($request->ajax()) 
     {
-      $courses = MarkingScheme::where('gc_marking_scheme_header_id', $mshid)
-        ->where('nevigate_type', 'c')
+
+      $courses = MarkingScheme::join('adm_gc_marking_scheme_course as msc',function($join) use($cid){
+        $join->on('msc.gc_marking_scheme_header_id','adm_tran_gc_marking_scheme.gc_marking_scheme_header_id')
+        ->where('msc.course_id',$cid);
+        })
+        ->join('adm_tran_course_student as cs','cs.course_id','msc.course_id')
+
+        ->join('users as u','u.id','cs.user_id')
+        ->leftjoin('adm_mst_ind_student_custom_marking_scheme_val as scmsv',function($join){
+            $join->on('scmsv.tran_gc_marking_scheme_id','adm_tran_gc_marking_scheme.tran_gc_marking_scheme_id')
+            ->on('u.id','scmsv.student_id');
+        })
+
+        ->where('adm_tran_gc_marking_scheme.gc_marking_scheme_header_id', $mshid)
+        ->where('adm_tran_gc_marking_scheme.nevigate_type', 'c')
+
+
+
+        
+        ->where('u.status',1)
+        ->where('adm_tran_gc_marking_scheme.is_active','y')
+        ->groupBy('adm_tran_gc_marking_scheme.tran_gc_marking_scheme_id')
+        ->select('adm_tran_gc_marking_scheme.*')
+        ->selectRaw('count(u.id) as num_user,count(scmsv.ind_student_custom_marking_scheme_val_id) as num_give_mark')
+
         ->get();
       
         return DataTables::of($courses)
@@ -108,13 +132,13 @@ class CustomMarksController extends Controller
             return $row->custom_name;
         })
         ->addColumn('status', function ($row) {
-            return 0;
+            return $row->num_give_mark.'/'.$row->num_user;
         })
 
         ->addColumn('action', function ($row) use ($cid, $mshid) {
             $btn = '';
             if(permissionCheck(['teacher_custom_marks_course_view','All Permission'])){ 
-              // $btn = '<a href="'.route('teacher.custom-marks.assesment_student', ['cid' => $cid, 'mshid' => $mshid, 'msid' => $row->tran_gc_marking_scheme_id]).'" class="btn btn-primary btn-sm">View</a>';
+              
               $rubricExists = DB::table('adm_tran_rubric')
                 ->where('tran_gc_marking_scheme_id', $row->tran_gc_marking_scheme_id)
                 ->exists();
