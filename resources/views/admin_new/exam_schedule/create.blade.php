@@ -97,6 +97,15 @@
               </div>
             </div>
             <div class="col-md-4">
+              <label for="application_end_date" class="form-label">Application End Date <span class="text-danger">*</span></label>
+              <div class="form-group mb-3">
+                <div class="input-group datepicker end-datepicker" id="datepickerEnd">
+                  <input type="text" id="application_end_date" name="application_end_date" class="form-control datepicker" placeholder="DD-MM-YYYY" value="" autocomplete="off" data-input>
+                  <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
               <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Term') }} <span class="text-danger">*</span></label>
               <div class="form-group mb-3">
                 <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Term') }}" data-next-id="program_id" data-next-url="{{route('ajax.getProgramListByTerm')}}" data-success-next-id="university_program_id" data-success-next-url="{{route('ajax.getUniversityProgramByTermOrDepartment')}}" required>
@@ -213,6 +222,19 @@
                   <option value="{{$value->examination_schedule_id}}">{{$value->schedule_title}}</option>
                   @endforeach
                 </select>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <label class="form-label" for="detail">Is enrollment application completion allowed with rejected courses?</label>
+              <div class="form-group mt-1 mb-3">
+                <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
+                  <input type="radio" class="btn-check" name="is_rejected_application_completion_allow" id="is_rejected_application_completion_allow0" value="y">
+                  <label class="btn btn-outline-primary btn-sm waves-effect" for="is_rejected_application_completion_allow0">{{ __('adminstaticword.Yes') }}</label>
+                  <input type="radio" class="btn-check" name="is_rejected_application_completion_allow" id="is_rejected_application_completion_allow1" value="n" checked>
+                  <label class="btn btn-outline-primary btn-sm waves-effect" for="is_rejected_application_completion_allow1">{{ __('adminstaticword.No') }}</label>
+                </div>
               </div>
             </div>
           </div>

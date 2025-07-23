@@ -3450,6 +3450,10 @@ ON
     // Start Report in Dashboard
     public function user_count_report(Request $request,$city_id=null,$state_id=null,$country_id=null)
     {
+        if(!permissionCheck(['report_user_count','All Permission']))
+        {
+            return redirect()->back()->withErrors(trans('flash.NoPermission'));
+        }
 
         if($city_id==null && $state_id==null && $country_id==null)
         {
