@@ -29,7 +29,7 @@
 @endif
 <div class="d-flex align-items-center">
   <h4>
-    <a href="javascript:history.back();" class="text-dark">
+    <a href="{{ route('teacher.lesson_plan.edit_lesson_plan', [$tlpc_id, $lesson_plan_id]) }}" class="text-dark">
       <i class="ti ti-arrow-left"></i>
     </a>
     {{__('adminstaticword.InteractiveActivity')}}
