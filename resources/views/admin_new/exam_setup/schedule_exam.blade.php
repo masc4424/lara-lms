@@ -1,6 +1,6 @@
 <input name="examination_id" type="hidden" value="{{$id}}">
 <div class="row">
-  <div class="col md-12">
+  <div class="col-md-6 col-12">
     <label for="start_time" class="form-label">Joining At <span class="text-danger">*</span></label>
     <div class="form-group">
       <div class="input-group datetimepicker datetimepicker-disable-past" id="dateTimePickerStart"  data-enddatetimepicker="#dateTimePickerEnd">
@@ -9,6 +9,17 @@
       </div>
     </div>
   </div>
+  @if(isset($row) && $row->is_fixed_end_time == 'y')
+  <div class="col-md-6 col-12">
+    <label class="form-label" for="end_time">End Time</label>
+    <div class="form-group">
+      <div class="input-group datetimepicker datetimepicker-disable-past" id="dateTimePickerEnd"  data-enddatetimepicker="#dateTimePickerEnd">
+        <input type="text" id="end_time" name="end_time" class="form-control" placeholder="DD-MM-YYYY HH:MM" value="{{isset($row) ? $row->end_time : ''}}" autocomplete="off" data-input>
+        <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
+      </div>
+    </div>
+  </div>
+  @endif
 </div>
 <div class="row">
   <div class="col md-6">

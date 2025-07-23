@@ -212,6 +212,7 @@ class ExamSetupController extends Controller
                                         "ec.is_live_streaming_required",
                                         "csv.is_slot_specific_schedule"
                                         )
+
                                       ->selectRaw('
                                         ec.is_nat_exam_format, 
                                         CASE 
@@ -242,8 +243,8 @@ class ExamSetupController extends Controller
                                         WHEN q.question_type_id = 12 THEN 1
                                         ELSE 0 END) as des_question
                                       ');
-                                      //$examinations = $examinations->get();
-                                      //dd($examinations);
+                                      // $examinations = $examinations->get();
+                                      // dd($examinations);
 
                                       if($request->input('search.value')){
                                         $examinations = $examinations->get();
@@ -271,9 +272,9 @@ class ExamSetupController extends Controller
               // })
               ->addColumn('assign_student', function($row){
                 $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.assign').' '.__('adminstaticword.Now').'</a>';
-                if($row->is_examination_paper_generate == 'on') {
+                // if($row->is_examination_paper_generate == 'on') {
                   $btn = ($row->total_student ? '<a href="'.route('exam_setup.assignStudentExam',$row->examination_id).'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_student.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignStudentExam',$row->examination_id).'">'. __('adminstaticword.assign').' '.__('adminstaticword.Now').'</a>');
-                }
+                // }
                 return $btn;
               })
               // ->addColumn('schedule_exam', function($row){
@@ -1593,6 +1594,16 @@ class ExamSetupController extends Controller
 
   public function schedule_exam(Request $request)
   {
+    $examination = ExaminationModel::join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', 'adm_tran_examination.exam_configuration_id')
+        ->where('adm_tran_examination.examination_id', $request->id)
+        ->select(
+            'ec.is_fixed_end_time',
+            'ec.examination_configuration_id'
+        )
+        ->first();
+
+    $this->data['row'] = $examination;
+
     $this->data['id'] = $request->id;
     $returnHTML = view(view_admin.'.exam_setup.schedule_exam', $this->data)->render();// or method that you prefere to return data + RENDER is the key here
     return response()->json(array('success' => true, 'html'=>$returnHTML, 'action' => route('exam_setup.schedule_exam.update')));
@@ -2162,9 +2173,14 @@ class ExamSetupController extends Controller
             ->where('e.examination_id',$request->examination_id)
             ->first();
 
-          $end_time_duration = $exam_info->duration+$request->max_instruction_page_time+$request->max_answer_sheet_upload_time+15;
+          $client_max_time = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->select('examination_max_time')->first();
+          $max_time = $client_max_time->examination_max_time;
 
-          $endTime = $startTime->copy()->addMinutes($end_time_duration);
+          $end_time_duration = $exam_info->duration+$request->max_instruction_page_time+$request->max_answer_sheet_upload_time+$max_time;
+
+          $endTime = $request->end_time ? Carbon::parse($request->end_time) : $startTime->copy()->addMinutes($end_time_duration);
+
+          // dd($endTime);
           $examinationId = $request->examination_id;
           $clientId = Auth::user()->client_id;
 
@@ -5286,7 +5302,11 @@ class ExamSetupController extends Controller
       $assigned_teacher_student_array = $request->input('assigned_teacher_student');
 
 
-      $total_assign_student = AssignExamStudentModel::where('examination_id',$examination_id)->count();
+      $total_assign_student = AssignExamStudentModel::where('examination_id',$examination_id)
+        ->join('users', 'adm_tran_assign_exam_student.student_id', '=', 'users.id')
+        ->where('users.user_type', 's')
+        ->count();
+
       $teacher_student_intrgrate = array_sum($assigned_teacher_student_array);
 
       $validator->after(function ($validator) use($total_assign_student,$teacher_student_intrgrate)
@@ -5573,7 +5593,7 @@ class ExamSetupController extends Controller
 
 		$this->data['is_new'] = AssignExamTeacherStudentModel::where('examination_id',$primary_info->examination_id)->count() ? 'assing' : 'new';
 
-
+    $this->data['instruction_info'] = AssignExamTeacherModel::where('assign_exam_teacher_id', $assign_exam_teacher_id)->join('users as u','u.id','adm_tran_assign_exam_teacher.teacher_id')->first();
 
 
 
