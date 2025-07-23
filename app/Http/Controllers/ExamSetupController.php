@@ -271,10 +271,10 @@ class ExamSetupController extends Controller
               //   return $btn;
               // })
               ->addColumn('assign_student', function($row){
-                $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.assign').' '.__('adminstaticword.Now').'</a>';
-                if($row->is_examination_paper_generate == 'on') {
-                  $btn = ($row->total_student ? '<a href="'.route('exam_setup.assignStudentExam',$row->examination_id).'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_student.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignStudentExam',$row->examination_id).'">'. __('adminstaticword.assign').' '.__('adminstaticword.Now').'</a>');
-                }
+                $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">Assign Now</a>';
+                // if($row->is_examination_paper_generate == 'on') {
+                  $btn = ($row->total_student ? '<a href="'.route('exam_setup.assignStudentExam',$row->examination_id).'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_student.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignStudentExam',$row->examination_id).'">Assign Now</a>');
+                // }
                 return $btn;
               })
               // ->addColumn('schedule_exam', function($row){
@@ -327,11 +327,11 @@ class ExamSetupController extends Controller
                   if ($row->end_time && $row->end_time < $current_datetime) {
 									// if($row->total_student && $row->start_time && $row->end_time) {
                     // if($row->total_student) {
-									    $btn = ($row->total_teacher ? '<a href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'"  title="'.$row->teachers_name.'">'. __('adminstaticword.assign') .' '.__('adminstaticword.Now') .'</a>');
+									    $btn = ($row->total_teacher ? '<a href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'"  title="'.$row->teachers_name.'">Assign Now</a>');
                     // }
 									//}
                   } else {
-                    	$btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.assign').' '.__('adminstaticword.Now').'</a>';
+                    	$btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">Assign Now</a>';
                   }
               	//}
           
@@ -1791,6 +1791,8 @@ class ExamSetupController extends Controller
             );
 
         ExaminationModel::assignStudentsToInvigilatorsByExamSlot($request->exam_slot_id);
+        $is_update = ExaminationModel::where('adm_tran_examination.examination_id', $request->examination_id)
+                ->update(['examination_step_complete' => 'on']);
         DB::commit();
 
         return response()->json([
@@ -2241,6 +2243,8 @@ class ExamSetupController extends Controller
                   ->groupBy('adm_tran_examination.examination_id');
               $examinations = $examinations->selectRaw('sum(if(q.question_type_id=6,1,0)) as des_question, adm_tran_examination.name');
               $examinations = $examinations->first();
+
+              // dd($examinations);
 
               if($examinations->des_question == 0) {
                   $is_update = ExaminationModel::where('adm_tran_examination.examination_id',$request->examination_id)
@@ -4655,6 +4659,18 @@ class ExamSetupController extends Controller
           $group_question = ExaminationConfigurationDetailsModel::getGroupQuestion($examination_configuration_id,$examination_id);
 
           $examination_configuration_details_get = ExaminationConfigurationDetailsModel::where('examination_configuration_id',$examination_configuration_id)->get();
+
+          // Get total marks from adm_mst_examination_configuration table
+          $examination_config = DB::table('adm_mst_examination_configuration')
+              ->where('examination_configuration_id', $examination_configuration_id)
+              ->first();
+          $total_exam_marks = $examination_config->total_marks ?? 0;
+
+          // Get sum of individual question weightage from adm_tran_examination_question table
+          $total_calculated_marks = DB::table('adm_tran_examination_question')
+              ->where('examination_id', $examination_id)
+              ->sum('weightage');
+              
           foreach ($examination_configuration_details_get as $key_psd => $value_psd) {
 
             if($value_psd->total_number_question != count($group_question[$value_psd->examination_configuration_details_id]))
@@ -4662,6 +4678,16 @@ class ExamSetupController extends Controller
               $validator->errors()->add('question_count', 'Please assign the required no of questions before generating the exam');
 
             }
+          }
+
+          // Validate if calculated marks equal total marks
+          if($total_calculated_marks != $total_exam_marks) {
+              $difference = $total_calculated_marks - $total_exam_marks;
+              if($difference > 0) {
+                  $validator->errors()->add('marks_validation', 'Total calculated marks (' . $total_calculated_marks . ') exceed exam total marks (' . $total_exam_marks . ') by ' . $difference . ' marks');
+              } else {
+                  $validator->errors()->add('marks_validation', 'Total calculated marks (' . $total_calculated_marks . ') are short of exam total marks (' . $total_exam_marks . ') by ' . abs($difference) . ' marks');
+              }
           }
 
         
@@ -5225,6 +5251,20 @@ class ExamSetupController extends Controller
     };
   }
 
+  public function bulkDeleteExamQuestion(Request $request)
+  {
+    try {
+      $ids = $request->input('ids');
+      if (empty($ids)) {
+          return response()->json(['error' => 'No question selected.']);
+      }
+      DB::table('adm_tran_examination_question')->whereIn('examination_question_id', $ids)->delete();
+      return response()->json(['success' => 'Selected Question deleted successfully.']);
+    } catch (Exception $e) {
+        return response()->json(['error' => 'An error occurred while deleting.']);
+    }
+  }
+
   public function removeExamQuestionLebel(Request $request,$off_line_question_lebel_id)
   {
 
@@ -5422,11 +5462,11 @@ class ExamSetupController extends Controller
   public function assignTeacherExamDetails(Request $request,$assign_exam_teacher_id)
   {
     $this->data['primary_info']=$primary_info = AssignExamTeacherModel::where('assign_exam_teacher_id',$assign_exam_teacher_id)->first();
-
+    // dd($this->data['primary_info']);
 
 
     $this->data['instruction_info'] = AssignExamTeacherModel::getExamTeacherStudentCount($primary_info->examination_id,$primary_info->assign_exam_teacher_id);
-
+    // dd($this->data['instruction_info']);
 
 
 

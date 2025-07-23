@@ -60,7 +60,7 @@ class RoutineAttandanceController extends Controller
               'student_id' =>$key,
               'routine_id'=>$routine_id,
               'attendence_type'=>$value,
-             // 'teacher_id'=>Auth::user()->id,
+              'teacher_id'=>Auth::user()->id,
               'client_id'=>Auth::user()->client_id,
               'created_by'=>Auth::user()->id, 
             ];
@@ -88,7 +88,7 @@ class RoutineAttandanceController extends Controller
             // }
 
             //return redirect()->route('admin.index',$routine_id);
-            return redirect()->route('routine.attandance',$routine_id);
+            return redirect()->route('routine.index',$routine_id);
           }
           else
           {

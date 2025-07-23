@@ -943,7 +943,7 @@ Route::prefix('question')->group(function (){
                     Route::get('/getAjaxQuestion/{id}','ExamSetupController@getAjaxQuestion')->name('exam_setup.getAjaxQuestion');
 
                     Route::any('/remove_exam_question/{id}','ExamSetupController@removeExamQuestion')->name('exam_setup.removeExamQuestion');
-
+                    Route::post('/bulk_delete_exam_question', 'ExamSetupController@bulkDeleteExamQuestion')->name('exam_setup.bulk_delete_exam_question');
                     
 
                     Route::any('/remove_exam_question_lebel/{id}','ExamSetupController@removeExamQuestionLebel')->name('exam_setup.removeExamQuestionLebel');
@@ -1653,7 +1653,7 @@ Route::prefix('question')->group(function (){
 
                     });
 
-                    Route::any('/user_count','ReportsContoller@user_count_report')->name('reports.user_count_report');
+                    Route::any('/user-count-analytics/{city_id?}/{state_id?}/{country_id?}','ReportsContoller@user_count_report')->name('reports.user_count_report');
 
                     Route::any('/cityDetailsView','ReportsContoller@cityDetailsView')->name('reports.cityDetailsView');
 

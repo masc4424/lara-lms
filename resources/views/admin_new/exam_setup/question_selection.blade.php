@@ -39,7 +39,10 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-2">
       <h5 class="card-header">{{__('adminstaticword.Assign')}} {{__('Question')}}</h5>
-      <div class="float-end">
+      <div class="d-flex gap-2 float-end">
+        <a href="javascript:void(0);" class="btn btn-label-danger d-none" id="bulk-delete-btn">
+          <i class="ti ti-trash me-1"></i> {{ __("adminstaticword.remove") }}
+        </a>
         <form id="exam_configuration_form" method="post" action="{{ route('exam_setup.assignQuestionSelection',$per_info->examination_id) }}">
           {{csrf_field()}}
           <input type="hidden" name="examination_id" value="{{$per_info->examination_id}}">
@@ -401,6 +404,7 @@ var page = "{{__('adminstaticword.Question')}}",
     ajaxUrl2 = "{!! $dt_ajax_url_new !!}",
     tab_name = "{!! $active !!}",
     ajaxUpdateStatusUrl = "";
+    bulkdelete = "{{ route('exam_setup.bulk_delete_exam_question') }}"
 </script>
 <script src='{{asset(theme."assets/page/assign_question_exam.js?v=".time())}}'></script>
 
