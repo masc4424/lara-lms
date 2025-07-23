@@ -294,6 +294,7 @@ class RoutineController extends Controller
           'routine_type'=>$request->class_mode,
           'online_platform' => $request->online_platform,
           'category_id' => $request->category_id,
+          'program_id' => $request->program_id,
           'routine_categories'=>'Classes',
           'term_id'=>$request->term_id,
           'course_id'=>$request->course_id,
