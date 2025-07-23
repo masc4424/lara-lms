@@ -366,6 +366,11 @@ Route::prefix('arivoo-app')->group(function () {
       Route::get('get/{erp_id?}', 'RestApi\ProfileImageController@getVenue');
       Route::post('upsert', 'RestApi\ProfileImageController@upsertUserProfileImage');
     });
+
+    Route::prefix('holiday')->group(function () {
+      Route::get('get/{erp_id?}', 'RestApi\HolidayController@getHoliday');
+      Route::post('upsert', 'RestApi\HolidayController@upsertHoliday');
+    });
     
   });
 });

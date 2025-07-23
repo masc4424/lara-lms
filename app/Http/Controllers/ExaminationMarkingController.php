@@ -171,7 +171,7 @@ class ExaminationMarkingController extends Controller
             ->groupBy('e.examination_id');
           }, 't1')
           ->join('adm_mst_examination_configuration_details AS ecd', 'ecd.examination_configuration_id', '=', 't1.exam_configuration_id')
-          ->join('courses AS c', 'c.id', '=', 'ecd.course_id')
+          ->leftjoin('courses AS c', 'c.id', '=', 'ecd.course_id')
           ->join('adm_tran_examination_schedule_details AS esd', 'esd.examination_schedule_details_id', '=', 't1.examination_schedule_details_id')
           ->join('adm_tran_examination_schedule AS es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
           ->join('adm_mst_examination_name AS en', 'en.examination_name_id', '=', 'es.examination_name_id')
@@ -186,7 +186,7 @@ class ExaminationMarkingController extends Controller
               'es.schedule_title',
               'en.name AS examination_name',
               'ess.full_name AS student_name',
-              'ess.user_img AS student_img'
+              'ess.student_img AS student_img'
           )
           ->first();
 

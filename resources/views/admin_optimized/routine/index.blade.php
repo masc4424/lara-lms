@@ -193,14 +193,15 @@
             <div class="text-muted" id="eventTime"></div>
             <div class="mb-3 d-flex justify-content-start my-3">
               <div class="btn-join"></div>
+              <div class="mark-attendance"></div>
               <div><button class="btn btn-label-danger btn-sm btn-delete-event">Delete</button></div>
             </div>
             <div id="eventCenter"></div>
             <div id="eventInstructor"></div>
             <hr style="opacity:0.5">
-            <h6><i class="menu-icon tf-icons ti ti-stack-2"></i>  <span id="eventProgram"></span></h6>
-            <h6><i class="menu-icon tf-icons ti ti-book-2"></i>  <span id="eventCourse"></span></h6>
-            <h6><i class="menu-icon tf-icons ti ti-chalkboard"></i> <span id="eventSection"></span></h6>
+            <h6 class="eventProgram_parent"><i class="menu-icon tf-icons ti ti-stack-2"></i>  <span id="eventProgram"></span></h6>
+            <h6 class="eventCourse_parent"><i class="menu-icon tf-icons ti ti-book-2"></i>  <span id="eventCourse"></span></h6>
+            <h6 class="eventSection_parent"><i class="menu-icon tf-icons ti ti-chalkboard"></i> <span id="eventSection"></span></h6>
           </div>
           <div class="clearfix"></div>
         </div>

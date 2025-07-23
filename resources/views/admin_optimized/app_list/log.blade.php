@@ -52,6 +52,17 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{ $apiName->external_api_name}}</h5>
+      <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-3">
+        <a href="javascript:void(0);" class="btn btn-label-danger d-none" id="bulk-delete-btn">
+          <i class="ti ti-trash me-1"></i> {{ __("adminstaticword.remove") }}
+        </a>
+        <form action="{{ route('external_api.clear_log') }}" method="POST">
+          @csrf
+          <button class="btn btn-primary" id="clear-api-log-btn">
+            <i class="ti ti-trash me-1"></i> {{ __("adminstaticword.Clear") }} {{ __("adminstaticword.All") }}
+          </button>
+        </form>
+      </div>
     </div>
   </div>
 </div>
@@ -61,6 +72,7 @@
     <table class="datatables-ajax table">
       <thead>
         <tr>
+          <th></th>
           <th>Attendence By</th>
           <th>Created Date & Time</th>
           <th>Status</th>
@@ -81,5 +93,8 @@
   <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
 @endsection
 @section('scripts')
+<script>
+  var bulkdelete = "{{ route('external_api.bulk_delete') }}";
+</script>
 <script src='{{asset(theme."assets/page/api_log.js?v=".RELEASE_VERSION)}}'></script>
 @endsection

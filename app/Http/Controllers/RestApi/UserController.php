@@ -76,6 +76,7 @@ class UserController extends BaseController
               'verified' => $data['verified'] ?? 0,
               'detail' => $data['detail'] ?? null,
               'user_type' => $data['user_type'],
+              'erp_id' => $data['erp_id'] ?? null,
           ];
 
           if ($data['user_type'] == 's') {

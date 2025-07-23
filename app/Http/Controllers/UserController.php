@@ -411,7 +411,7 @@ class UserController extends Controller
           $users = $query->get();
           return datatables()->of($users)->make(true);
     }
-    $this->data['title'] = Ucfirst($user_type).' Pending for Sync';
+    $this->data['title'] = __('adminstaticword.' . Ucfirst($user_type)).' Pending for Sync';
     $this->data['user_type'] =  $user_type;
     return view(theme_admin . '.user.user_pending_sync_to_central', $this->data);
   }
@@ -890,7 +890,7 @@ class UserController extends Controller
             if ($syncSetting) {
               $response = User::syncUser($id);
               if ($response) {
-                User::where('id', $id)->update(['sync_to_parent' => 'y']);
+                User::where('id', $id)->update(['sync_to_parent' => 'y','is_default_password_update' => 'y']);
               }
             }
             // API call to sync user data to central domain end
@@ -1423,7 +1423,7 @@ class UserController extends Controller
           if ($syncSetting) {
             $response = User::syncUser($id);
             if ($response) {
-              User::where('id', $id)->update(['sync_to_parent' => 'y']);
+              User::where('id', $id)->update(['sync_to_parent' => 'y','is_default_password_update' => 'y']);
             }
           }
           // API call to sync user data to central domain end

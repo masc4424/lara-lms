@@ -49,6 +49,8 @@ Route::any('/external-api-log/{external_api_code}', 'ClientAppController@logs')-
 Route::any('external-api-log/request_set/{id}', 'ClientAppController@request_set')->name('external_api.request_set');
 Route::any('external-api-log/response_set/{id}', 'ClientAppController@response_set')->name('external_api.response_set');
 Route::post('external-api-log/delete/{id}', 'ClientAppController@logDelete')->name('external_api.log_delete');
+Route::post('external-api/logs/bulk-delete', 'ClientAppController@bulkDelete')->name('external_api.bulk_delete');
+Route::post('/clear-api-log', 'ClientAppController@clearApiLog')->name('external_api.clear_log');
 
 /*Api Log and Configuration*/
 Route::get('/api-import', 'ApiImportController@index')->name('development_mode.api_import');
@@ -78,6 +80,20 @@ Route::any('/api-import/edit-level-of-study/{id}', 'ApiImportController@editLeve
 Route::any('/api-import/edit-camera/{id}', 'ApiImportController@editCamera')->name('development_mode.editCamera');
 Route::any('/api-import/edit-rfid/{id}', 'ApiImportController@editRfid')->name('development_mode.editRfid');
 Route::any('/api-import/edit-term-type/{id}', 'ApiImportController@editTermType')->name('development_mode.editTermType');
+Route::any('/api-import/edit-routine-category/{id}', 'ApiImportController@editRoutineCategory')->name('development_mode.editRoutineCategory');
+Route::any('/api-import/edit-holiday-type/{id}', 'ApiImportController@editHolidayType')->name('development_mode.editHolidayType');
+Route::any('/api-import/edit-examination/{id}', 'ApiImportController@editExamination')->name('development_mode.editExamination');
+Route::any('/api-import/edit-question-difficulty/{id}', 'ApiImportController@editQuestionDifficulty')->name('development_mode.editQuestionDifficulty');
+Route::any('/api-import/edit-course-categories/{id}', 'ApiImportController@editCourseCategories')->name('development_mode.editCourseCategories');
+Route::any('/api-import/edit-holiday/{id}', 'ApiImportController@editHoliday')->name('development_mode.editHoliday');
+Route::any('/api-import/edit-question-categories/{id}', 'ApiImportController@editQuestionCategories')->name('development_mode.editQuestionCategories');
+Route::any('/api-import/edit-question-type/{id}', 'ApiImportController@editQuestionType')->name('development_mode.editQuestionType');
+Route::any('/api-import/edit-term-nature/{id}', 'ApiImportController@editTermNature')->name('development_mode.editTermNature');
+Route::any('/api-import/edit-grading-scheme/{id}', 'ApiImportController@editGradingScheme')->name('development_mode.editGradingScheme');
+Route::any('/api-import/edit-partial-mark-rules/{id}', 'ApiImportController@editPartialMarkRules')->name('development_mode.editPartialMarkRules');
+Route::any('/api-import/edit-po/{id}', 'ApiImportController@editPO')->name('development_mode.editPO');
+Route::any('/api-import/edit-faq/{id}', 'ApiImportController@editFaq')->name('development_mode.editFaq');
+Route::any('/api-import/edit-external-api/{id}', 'ApiImportController@editExternaLink')->name('development_mode.editExternaLink');
 
 Route::any('/api-import/APIImportIndividualData/student','RestApi\StudentController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.student');
 Route::any('/api-import/APIImportIndividualData/routine','RestApi\RoutineController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.routine');
@@ -98,6 +114,20 @@ Route::any('/api-import/APIImportIndividualData/level-of-study','RestApi\LevelOf
 Route::any('/api-import/APIImportIndividualData/camera','RestApi\CameraController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.camera');
 Route::any('/api-import/APIImportIndividualData/rfid','RestApi\RFIDController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.rfid');
 Route::any('/api-import/APIImportIndividualData/term-type','RestApi\TermTypeController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.term_type');
+Route::any('/api-import/APIImportIndividualData/routine-category','RestApi\RoutineCategoryController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.routine_category');
+Route::any('/api-import/APIImportIndividualData/holiday-type','RestApi\HolidayTypeController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.holiday_type');
+Route::any('/api-import/APIImportIndividualData/examination','RestApi\ExamTypeController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.examination');
+Route::any('/api-import/APIImportIndividualData/question-difficulty','RestApi\QuestionDifficultyController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.question_difficulty');
+Route::any('/api-import/APIImportIndividualData/course-categories','RestApi\CourseCategoriesController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.course_categories');
+Route::any('/api-import/APIImportIndividualData/holiday','RestApi\HolidayController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.holiday');
+Route::any('/api-import/APIImportIndividualData/question-categories','RestApi\QuestionCategoryController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.question_categories');
+Route::any('/api-import/APIImportIndividualData/term-nature','RestApi\TermNatureController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.term_nature');
+Route::any('/api-import/APIImportIndividualData/question-type','RestApi\QuestionTypeController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.question_type');
+Route::any('/api-import/APIImportIndividualData/grading-scheme','RestApi\GradingSchemeController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.grading_scheme');
+Route::any('/api-import/APIImportIndividualData/partial-mark-rules','RestApi\PartialMarkRulesController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.partial_mark_rules');
+Route::any('/api-import/APIImportIndividualData/po','RestApi\POController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.po');
+Route::any('/api-import/APIImportIndividualData/faq','RestApi\FaqController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.faq');
+Route::any('/api-import/APIImportIndividualData/external-link','RestApi\ExternalLinkController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.external_link');
 
 /*Api Log and Configuration*/
 
@@ -195,6 +225,9 @@ Route::prefix('question')->group(function (){
 
 
         Route::any('/question-paper/{id}/{type}/{question_set?}','StudentExaminationController@questionPaperTemplate')->name('myexams.questionPaperTemplate');
+
+
+
 
         Route::any('/question-paper_sl/{off_line_question_sl_id}','StudentExaminationController@questionPaperTemplateSlEdit')->name('myexams.questionPaperTemplateSlEdit');
         Route::any('/question-paper_label/{off_line_question_lebel_id}','StudentExaminationController@questionPaperTemplateLabelEdit')->name('myexams.questionPaperTemplateLabelEdit');
@@ -910,7 +943,7 @@ Route::prefix('question')->group(function (){
                     Route::get('/getAjaxQuestion/{id}','ExamSetupController@getAjaxQuestion')->name('exam_setup.getAjaxQuestion');
 
                     Route::any('/remove_exam_question/{id}','ExamSetupController@removeExamQuestion')->name('exam_setup.removeExamQuestion');
-
+                    Route::post('/bulk_delete_exam_question', 'ExamSetupController@bulkDeleteExamQuestion')->name('exam_setup.bulk_delete_exam_question');
                     
 
                     Route::any('/remove_exam_question_lebel/{id}','ExamSetupController@removeExamQuestionLebel')->name('exam_setup.removeExamQuestionLebel');
@@ -1054,7 +1087,11 @@ Route::prefix('question')->group(function (){
 
                     Route::get('/exam-configuration','ScheduleExamSetupController@examConfiguationAjax')->name('schedule_exam_setup.examConfiguationAjax');
 
-                    Route::get('/schedule_details_wise_paper/{schedule_details_id}','ScheduleExamSetupController@scheduleDetailsWisePaper')->name('schedule_exam_setup.schedule_details_wise_paper'); 
+                    Route::get('/schedule_details_wise_paper/{schedule_details_id}','ScheduleExamSetupController@scheduleDetailsWisePaper')->name('schedule_exam_setup.schedule_details_wise_paper');
+
+                    Route::any('/change_generate_paper_status}','ScheduleExamSetupController@change_generate_paper_status')->name('schedule_exam_setup.change_generate_paper_status');
+
+                    Route::any('/generate_paper/{id}','ScheduleExamSetupController@generate_paper')->name('schedule_exam_setup.generate_paper'); 
 
                     Route::any('/assign_teacher_exam/{id}','ScheduleExamSetupController@assignTeacherExam')->name('schedule_exam_setup.assignTeacherExam');
 
@@ -1442,6 +1479,11 @@ Route::prefix('question')->group(function (){
                     Route::post('/route_schedule/change-status','RoutineController@schduleChangeStatus')->name('routine.schduleChangeStatus');
 
                     Route::any('/join-online-class/{routine_id}', 'RoutineController@join_online_class')->name('routine.join_online_class');
+
+
+                    Route::any('/attandance/{routine_id}','RoutineAttandanceController@attandance')->name('routine.attandance');
+
+                    Route::any('/attandance_clear/{routine_id}','RoutineAttandanceController@attandance_clear')->name('routine.attandance_clear');
                 });
 
 
@@ -1610,6 +1652,18 @@ Route::prefix('question')->group(function (){
                         Route::any('/attendence-routine-course/{routine_id}/{section_id?}','ReportsContoller@attendence_routine_course')->name('reports.course.routine_attendance');
 
                     });
+
+                    Route::any('/user-count-analytics/{city_id?}/{state_id?}/{country_id?}','ReportsContoller@user_count_report')->name('reports.user_count_report');
+
+                    Route::any('/cityDetailsView','ReportsContoller@cityDetailsView')->name('reports.cityDetailsView');
+
+                    Route::any('/cityTableTitleData','ReportsContoller@cityTableTitleData')->name('reports.cityTableTitleData');
+
+                    Route::any('/stateReportExport','ReportsContoller@stateReportExport')->name('reports.stateReportExport');
+
+
+
+
 
                     /*
                     Route::prefix('attendance')->group(function (){
@@ -2009,6 +2063,14 @@ Route::prefix('question')->group(function (){
                     Route::any('/', 'ExamVenueController@index')->name('exam_venue.index');
                     Route::any('/assign_exam_venue/{id}', 'ExamVenueController@assign_exam_venue')->name('exam_venue.assign_exam_venue');
                     Route::any('/assign_exam_venue_update/{id}', 'ExamVenueController@assign_exam_venue_update')->name('exam_venue.assign_exam_venue_update');
+
+
+                    Route::any('/add_exam_venue_by_schedule', 'ExamVenueController@add_exam_venue_by_schedule')->name('exam_venue.add_exam_venue_by_schedule');
+
+                    Route::any('/assign_exam_venue_by_schedule/{id}', 'ExamVenueController@assign_exam_venue_by_schedule')->name('exam_venue.assign_exam_venue_by_schedule');
+
+                    Route::any('/assign_exam_venue_update_by_schedule/{id}', 'ExamVenueController@assign_exam_venue_update_by_schedule')->name('exam_venue.assign_exam_venue_update_by_schedule');
+
 
                 });
                 Route::prefix('student_venue')->group(function (){

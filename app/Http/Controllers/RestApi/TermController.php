@@ -103,14 +103,14 @@ class TermController extends BaseController
           'c5'                  => $value['startDate'],
           'c6'                  => $value['endDate'],
           'created_by'          => $lmsClientUserId,
-          'record_status'       => 'y'
+          //'record_status'       => 'y'
         ];
       }
       //Insert details data into adm_tran_api_import_details table
       APIImportDetails::createAPIHeaderDetails($import_details);
 
       //Validate API details data
-      //$validation_execution = DB::select('call ApiValidation(0,'.$header_id.')');
+      $validation_execution = DB::select('call ApiValidation(0,'.$header_id.')');
 
       //Generate Transaction ID
       $transactionId = Str::uuid()->toString();
