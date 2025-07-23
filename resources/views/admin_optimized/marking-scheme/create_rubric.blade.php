@@ -186,7 +186,7 @@
           <a href="{{ route('grading-certificate.marking-scheme.view', ['id' => $marking_scheme_header_id]) }}" class="btn btn-label-primary text-left reset">
             <i class="fa fa-long-arrow-left" aria-hidden="true"></i> {{ __('adminstaticword.Previous') }}
           </a>
-        <button type="submit" class="btn btn-md btn-primary btn-question-action" 
+        <button type="submit" class="btn btn-md btn-primary btn-question-action" id="next-button"
                 name="submit" value="submit">
             {{ __('adminstaticword.Next') }}  <i class="fa fa-long-arrow-right" aria-hidden="true"></i>
         </button>
