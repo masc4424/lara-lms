@@ -154,9 +154,15 @@
                                       <i class="ti ti-dots-vertical"></i>
                                     </a>
                                     <div class="dropdown-menu">
+                                      @if(\DB::table('adm_tran_assign_exam_teacher_student')->where('assign_exam_teacher__id', $value->assign_exam_teacher_id)->exists())
                                       <a class="dropdown-item" href="{{route('exam_setup.assignTeacherExamDetails',$value->assign_exam_teacher_id)}}"
                                         ><i class="ti ti-pencil me-1"></i> Edit</a
                                       >
+                                      @else
+                                          <a class="dropdown-item disabled" href="javascript:void(0);">
+                                              <i class="ti ti-pencil me-1"></i> Edit
+                                          </a>
+                                      @endif
                                       <a class="dropdown-item"  href="{{route('exam_setup.assignTeacherExamDelete',$value->assign_exam_teacher_id)}}"
                                         ><i class="ti ti-trash me-1"></i> Delete</a
                                       >
