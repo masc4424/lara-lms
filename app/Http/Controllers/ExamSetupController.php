@@ -271,9 +271,9 @@ class ExamSetupController extends Controller
               //   return $btn;
               // })
               ->addColumn('assign_student', function($row){
-                $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.assign').' '.__('adminstaticword.Now').'</a>';
+                $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">Assign Now</a>';
                 // if($row->is_examination_paper_generate == 'on') {
-                  $btn = ($row->total_student ? '<a href="'.route('exam_setup.assignStudentExam',$row->examination_id).'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_student.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignStudentExam',$row->examination_id).'">'. __('adminstaticword.assign').' '.__('adminstaticword.Now').'</a>');
+                  $btn = ($row->total_student ? '<a href="'.route('exam_setup.assignStudentExam',$row->examination_id).'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_student.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignStudentExam',$row->examination_id).'">Assign Now</a>');
                 // }
                 return $btn;
               })
@@ -327,11 +327,11 @@ class ExamSetupController extends Controller
                   if ($row->end_time && $row->end_time < $current_datetime) {
 									// if($row->total_student && $row->start_time && $row->end_time) {
                     // if($row->total_student) {
-									    $btn = ($row->total_teacher ? '<a href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'"  title="'.$row->teachers_name.'">'. __('adminstaticword.assign') .' '.__('adminstaticword.Now') .'</a>');
+									    $btn = ($row->total_teacher ? '<a href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'"  title="'.$row->teachers_name.'">Assign Now</a>');
                     // }
 									//}
                   } else {
-                    	$btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.assign').' '.__('adminstaticword.Now').'</a>';
+                    	$btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">Assign Now</a>';
                   }
               	//}
           
@@ -1791,6 +1791,8 @@ class ExamSetupController extends Controller
             );
 
         ExaminationModel::assignStudentsToInvigilatorsByExamSlot($request->exam_slot_id);
+        $is_update = ExaminationModel::where('adm_tran_examination.examination_id', $request->examination_id)
+                ->update(['examination_step_complete' => 'on']);
         DB::commit();
 
         return response()->json([
@@ -2241,6 +2243,8 @@ class ExamSetupController extends Controller
                   ->groupBy('adm_tran_examination.examination_id');
               $examinations = $examinations->selectRaw('sum(if(q.question_type_id=6,1,0)) as des_question, adm_tran_examination.name');
               $examinations = $examinations->first();
+
+              // dd($examinations);
 
               if($examinations->des_question == 0) {
                   $is_update = ExaminationModel::where('adm_tran_examination.examination_id',$request->examination_id)
@@ -5223,6 +5227,20 @@ class ExamSetupController extends Controller
       Session::flash('error',trans('flash.DeletedError'));
       return redirect(Route('exam_setup'));
     };
+  }
+
+  public function bulkDeleteExamQuestion(Request $request)
+  {
+    try {
+      $ids = $request->input('ids');
+      if (empty($ids)) {
+          return response()->json(['error' => 'No question selected.']);
+      }
+      DB::table('adm_tran_examination_question')->whereIn('examination_question_id', $ids)->delete();
+      return response()->json(['success' => 'Selected Question deleted successfully.']);
+    } catch (Exception $e) {
+        return response()->json(['error' => 'An error occurred while deleting.']);
+    }
   }
 
   public function removeExamQuestionLebel(Request $request,$off_line_question_lebel_id)

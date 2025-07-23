@@ -491,7 +491,8 @@ class User extends Authenticatable implements MustVerifyEmail
               'verified' => 0,
               'availability' => $user->availability,
               'identification_number' => $user->identification_number,
-              'employee_id' => $user->employee_id
+              'employee_id' => $user->employee_id,
+              'erp_id' => $user->id
             ]
           ],
         ]);
@@ -556,7 +557,8 @@ class User extends Authenticatable implements MustVerifyEmail
           'verified' => 0,
           'availability' => $user->availability,
           'identification_number' => $user->identification_number,
-          'employee_id' => $user->employee_id
+          'employee_id' => $user->employee_id,
+          'erp_id' => $user->id
         ];
       }
 
