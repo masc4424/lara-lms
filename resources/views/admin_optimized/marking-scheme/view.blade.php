@@ -131,7 +131,7 @@
                   </div>
                   
                   <button class="btn btn-sm btn-label-success mx-2">{{$val['weightage']}}%</button>
-                    @if(permissionCheck(['under_development','All Permission']))
+                    @if(permissionCheck(['marking_scheme_rubrics_create_or_edit','All Permission']))
                     <a href="{{ $val['is_custom_marks_exist'] 
                                   ? route('marking_scheme.create_rubric', ['tran_gc_marking_scheme_id' => $val['tran_gc_marking_scheme_id']]) 
                                   : route('marking_scheme.create_rubric', ['tran_gc_marking_scheme_id' => $val['tran_gc_marking_scheme_id']]) }}"

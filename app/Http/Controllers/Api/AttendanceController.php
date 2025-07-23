@@ -124,7 +124,7 @@ class AttendanceController extends BaseController
                 $ins_dataset[] = array(
                   'class_id' => $classId,
                   'ext_img_id' => 0,
-                  'ext_img_unique_id' => $val['matched_face_ExternalImageId'],
+                  'ext_img_unique_id' => decodeIdentificationNumber($val['matched_face_ExternalImageId']),
                   'transaction_id' => $random_number,
                   'is_present' => ($val['attendance_status']==true) ? 'true' : 'false',
                   'recognized' => ($val['attendance_status']==true) ? $val['matched_registered_face_s3'] : '',

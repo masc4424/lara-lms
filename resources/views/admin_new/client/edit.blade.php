@@ -42,6 +42,10 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
 
 
 @endphp
+@php
+    $client_logo_path = public_path('lms_media/client_logo/');
+@endphp
+
 
 <div class="row">
   <div class="nav-align-left mb-4">
@@ -119,12 +123,13 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                         @endif
                     </label>
                   <div class="image-container rounded-3 bg-body mb-2">
-                  @if($client_per_info->logomark !='' && App\Helpers\ImageHelper::file_exists_check('client_logo/'.$client_per_info->logomark))
-                  <img src="{{AWS_PATH_SHOW}}/client_logo/{{$client_per_info->logomark}}" alt="logo-mark" class="img-fluid w-100 h-auto">
-                  @endif
+                    
+                    @if(!empty($client_per_info->logomark) && file_exists($client_logo_path .$client_per_info->logomark ) && is_readable($client_logo_path .$client_per_info->logomark))
+                      <img src="{{ asset('lms_media/client_logo/' . $client_per_info->logomark) }}" alt="logo-mark" class="img-fluid w-100 h-auto">
+                    @endif
+                    </div>
+                    <input value="{{ old('logomark')}}"  name="logomark" type="file" class="form-control cropper-enabled" placeholder="" />
                   </div>
-                  <input value="{{ old('logomark')}}"  name="logomark" type="file" class="form-control cropper-enabled" placeholder="" />
-                </div>
 
                   <div class="col-12 col-md-6">
                     <label class="form-label mb-1" for="logo_2">
@@ -134,8 +139,8 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                         @endif
                     </label>
                     <div class="image-container rounded-3 bg-body mb-2">
-                      @if($client_per_info->logo_2 !='' && App\Helpers\ImageHelper::file_exists_check('client_logo/'.$client_per_info->logo_2))
-                      <img src="{{AWS_PATH_SHOW}}/client_logo/{{$client_per_info->logo_2}}" alt="logo" class="img-fluid w-100 h-auto">
+                      @if(!empty($client_per_info->logo_2) && file_exists($client_logo_path .$client_per_info->logo_2 ) && is_readable($client_logo_path .$client_per_info->logo_2))
+                        <img src="{{ asset('lms_media/client_logo/' . $client_per_info->logo_2) }}" alt="logo_2" class="img-fluid w-100 h-auto">
                       @endif
                     </div>
                     <input value="{{ old('logo_2')}}"  name="logo_2" type="file" class="form-control cropper-enabled" placeholder="" />
@@ -149,8 +154,9 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                         @endif
                     </label>
                     <div class="image-container rounded-3 bg-body mb-2">
-                      @if($client_per_info->full_logo !='' && App\Helpers\ImageHelper::file_exists_check('client_logo/'.$client_per_info->full_logo))
-                      <img src="{{AWS_PATH_SHOW}}/client_logo/{{$client_per_info->full_logo}}" alt="Full Logo" class="img-fluid w-100 h-auto">
+
+                      @if(!empty($client_per_info->full_logo) && file_exists($client_logo_path .$client_per_info->full_logo ) && is_readable($client_logo_path .$client_per_info->full_logo))
+                        <img src="{{ asset('lms_media/client_logo/' . $client_per_info->full_logo) }}" alt="full_logo" class="img-fluid w-100 h-auto">
                       @endif
                     </div>
                     <input value="{{ old('full_logo')}}"  name="full_logo" type="file" class="form-control cropper-enabled" placeholder="" />
@@ -164,8 +170,9 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                         @endif
                     </label>
                     <div class="image-container rounded-3 bg-body mb-2">
-                      @if($client_per_info->fav_icon !='' && App\Helpers\ImageHelper::file_exists_check('client_logo/'.$client_per_info->fav_icon))
-                      <img src="{{AWS_PATH_SHOW}}/client_logo/{{$client_per_info->fav_icon}}" alt="Full Logo" class="img-fluid w-100 h-auto">
+
+                      @if(!empty($client_per_info->fav_icon) && file_exists($client_logo_path .$client_per_info->fav_icon ) && is_readable($client_logo_path .$client_per_info->fav_icon))
+                        <img src="{{ asset('lms_media/client_logo/' . $client_per_info->fav_icon) }}" alt="fav_icon" class="img-fluid w-100 h-auto">
                       @endif
                     </div>
                     <input value="{{ old('fav_icon')}}"  name="fav_icon" type="file" class="form-control cropper-enabled" placeholder="" />
@@ -179,8 +186,9 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                           @endif
                       </label>
                       <div class="image-container rounded-3 bg-body mb-2">
-                          @if($client_per_info->mobile_logo !='' && App\Helpers\ImageHelper::file_exists_check('client_logo/'.$client_per_info->mobile_logo))
-                          <img src="{{AWS_PATH_SHOW}}/client_logo/{{$client_per_info->mobile_logo}}" alt="Mobile Logo" class="img-fluid w-100 h-auto">
+
+                          @if(!empty($client_per_info->mobile_logo) && file_exists($client_logo_path .$client_per_info->mobile_logo ) && is_readable($client_logo_path .$client_per_info->mobile_logo))
+                            <img src="{{ asset('lms_media/client_logo/' . $client_per_info->mobile_logo) }}" alt="mobile_logo" class="img-fluid w-100 h-auto">
                           @endif
                       </div>
                       <input value="{{ old('mobile_logo')}}" name="mobile_logo" type="file" class="form-control cropper-enabled" placeholder="" accept="image/png, image/jpeg, image/jpg, image/gif" />

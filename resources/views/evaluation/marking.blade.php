@@ -452,7 +452,7 @@ use App\Helpers\ImageHelper;
             @php $key=0; @endphp
             @foreach($question_groups as $key2 => $value)
             @if(isset($value->questions))
-            <div class="card accordion-item question-group @if($key==0) active @endif" data-max-attempt-questions="{{$value->max_attempt_question}}">
+            <div class="card accordion-item question-group @if($key==0) active @endif" data-max-attempt-questions="{{$value->max_attempt_question}}" data-section-name="{{$value->group_name}}">
               <h2 class="accordion-header" id="headingOne">
                 <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordion{{$value->examination_configuration_details_id}}" aria-expanded="false" aria-controls="accordionOne">
                   {!! strip_tags($value->group_name) !!}
@@ -471,7 +471,7 @@ use App\Helpers\ImageHelper;
                       <input type="hidden" name="questions[{{$key}}][examination_configuration_details_id]" value="{{$question->examination_configuration_details_id}}">
                       <input type="hidden" name="questions[{{$key}}][weightage]" value="{{$question->weightage}}">
                       <div class="input-group">
-                        <input type="number" class="form-control student-marks" data-question-id="{{$question->question_id}}" name="questions[{{$key}}][question_marks]" value="{{formatNumber($question->student_score ?? '') }}" step="any" max="{{formatNumber($question->weightage)}}" placeholder="Enter Marks" {{ $exam_summary->result_process_status == 'c' ? 'disabled' : '' }}>
+                        <input type="number" class="form-control student-marks" data-question-id="{{$question->question_id}}" name="questions[{{$key}}][question_marks]" value="{{formatNumber($question->student_score ?? '') }}" step="any" max="999" data-max="{{ formatNumber($question->weightage) }}" data-question-label="{{$question->label_text}}" maxlength="6" oninput="validateMarksInput(this)" placeholder="Enter Marks" {{ $exam_summary->result_process_status == 'c' ? 'disabled' : '' }} >
                         <span class="input-group-text" id="basic-addon13">Out of {{formatNumber($question->weightage)}}</span>
                       </div>
                       <div class="ms-2">

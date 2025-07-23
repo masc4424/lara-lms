@@ -30,6 +30,9 @@ use App\ExaminationModel;
 
 use App\Models\LessonPlan;
 
+use App\Exports\StateDashboardReportExport;
+use Maatwebsite\Excel\Facades\Excel;
+
 class ReportsContoller extends Controller
 {
     public function examinations(Request $request)
@@ -2031,11 +2034,47 @@ ON
                 IF(aes.start_time,'Present','Absent') AS `Attemp Exam`,
                 aes.start_time AS `Student Start`,
                 aes.end_at AS `Student End Time`,
-                GROUP_CONCAT(DISTINCT u_.full_name SEPARATOR ', ') AS `Invigilator Name`,
-                GROUP_CONCAT(DISTINCT u_.email SEPARATOR ', ') AS `Invigilator Email`,
+                
+                -- *** REFINED EVALUATOR MAPPING ***
+                GROUP_CONCAT(DISTINCT 
+                    CASE 
+                        WHEN aets.assign_exam_student_id = aes.assign_exam_student_id 
+                        THEN u_evaluator.full_name 
+                    END 
+                    SEPARATOR ', '
+                ) AS `Evaluator Name`,
+                GROUP_CONCAT(DISTINCT 
+                    CASE 
+                        WHEN aets.assign_exam_student_id = aes.assign_exam_student_id 
+                        THEN u_evaluator.email 
+                    END 
+                    SEPARATOR ', '
+                ) AS `Evaluator Email`,
+                
+                -- *** REFINED INVIGILATOR MAPPING ***
+                GROUP_CONCAT(DISTINCT 
+                    CASE 
+                        WHEN esis.assign_exam_student_id = aes.assign_exam_student_id 
+                        THEN invigilator.full_name 
+                    END 
+                    SEPARATOR ', '
+                ) AS `Invigilator Name`,
+                GROUP_CONCAT(DISTINCT 
+                    CASE 
+                        WHEN esis.assign_exam_student_id = aes.assign_exam_student_id 
+                        THEN invigilator.email 
+                    END 
+                    SEPARATOR ', '
+                ) AS `Invigilator Email`,
+                
                 e.duration AS `Duration`,
                 elps.start_time AS `Exam Shedule From`,
-                elps.end_time AS `Exam Shedule End At`
+                elps.end_time AS `Exam Shedule End At`,
+                
+                -- *** MARKS CALCULATION ***
+                COALESCE(SUM(rd.weightage), 0) AS `Student Marks`,
+                ec.total_marks AS `Total Marks`,
+                CONCAT(COALESCE(SUM(rd.weightage), 0), '/', ec.total_marks) AS `Marks Display`
             FROM
                 `adm_tran_assign_exam_student` AS aes
             JOIN adm_tran_examination AS e
@@ -2050,17 +2089,39 @@ ON
                 ON p.program_id = ps.program_id
             JOIN adm_tran_examination_lesson_plan_schedule AS elps
                 ON elps.examination_id = aes.examination_id
-            LEFT JOIN adm_tran_assign_exam_teacher AS aet 
-                ON aet.examination_id = aes.examination_id 
-            LEFT JOIN users AS u_ 
-                ON u_.id = aet.teacher_id
+            
+            -- *** EXAM CONFIGURATION FOR TOTAL MARKS ***
+            LEFT JOIN adm_mst_examination_configuration AS ec
+                ON ec.examination_configuration_id = e.exam_configuration_id
+            
+            -- *** RESULT DETAILS FOR STUDENT MARKS ***
+            LEFT JOIN adm_tran_result_details AS rd
+                ON rd.assign_exam_student_id = aes.assign_exam_student_id
+            
+            -- *** REFINED EVALUATOR JOINS ***
+            LEFT JOIN adm_tran_assign_exam_teacher_student AS aets
+                ON aets.assign_exam_student_id = aes.assign_exam_student_id
+                AND aets.examination_id = aes.examination_id
+            LEFT JOIN adm_tran_assign_exam_teacher AS aet
+                ON aet.assign_exam_teacher_id = aets.assign_exam_teacher__id
+            LEFT JOIN users AS u_evaluator
+                ON u_evaluator.id = aet.teacher_id
+            
+            -- *** REFINED INVIGILATOR JOINS ***
+            LEFT JOIN adm_tran_exam_slot_invigilator_student AS esis
+                ON esis.assign_exam_student_id = aes.assign_exam_student_id
+            LEFT JOIN adm_tran_exam_slot_invigilator AS esi
+                ON esi.exam_slot_invigilator_id = esis.exam_slot_invigilator_id
+            LEFT JOIN users AS invigilator
+                ON invigilator.id = esi.user_id
+            
             WHERE
                 aes.examination_id = ? " . $custom_condition . "
             GROUP BY
                 aes.student_id, aes.examination_id, e.name, up.name, p.name, 
                 u.full_name, u.email, u.identification_number, 
                 aes.all_question_one_file_upload, aes.start_time, aes.end_at,
-                e.duration, elps.start_time, elps.end_time
+                e.duration, elps.start_time, elps.end_time, ec.total_marks
             ORDER BY
                 u.full_name ASC
         ", [$examination_id]);
@@ -3276,7 +3337,7 @@ ON
     // }
 
     public function class_allotment_report(Request $request)
-{
+    {
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
     
     if ($request->ajax()) {
@@ -3383,7 +3444,57 @@ ON
     $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
     
     return view(view_admin.'.reports.class_allotment', $this->data);
-}
+    }
 
+
+    // Start Report in Dashboard
+    public function user_count_report(Request $request)
+    {
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+        
+            $report_count = User::getReportUserCount();
+            //dd($report_count->country_name);
+            $this->data['report_count'] = $report_count;
+            $this->data['title'] = "User Count";    
+            return view(view_admin.'.reports.user_count', $this->data);
+        
+
+        
+    }
+
+    public function cityDetailsView(Request $request)
+    {
+        if($request->ajax()){
+           try {
+                    sleep(1);
+                    $city_id = $request->city_id;
+                    $city_data = User::getAllInstituteByCity($city_id);
+                    return DataTables::of(collect($city_data))
+                        ->addIndexColumn()
+                        ->make(true);
+
+                } catch (\Exception $e) {
+                    return response()->json(['error' => $e->getMessage()], 500);
+                } 
+        }
+    }
+
+    public function cityTableTitleData(Request $request)
+    {
+            $city_id = $request->city_id;
+            $city_details = User::getCityWithInstituteCount($city_id);
+            $formHtml = $city_details->city_name . ' (' . $city_details->institute_count. ')';
+            //return \Response::json(['data'=>$formHtml]);
+            echo $formHtml;
+    }
+
+    public function stateReportExport(Request $request)
+    {
+        $file_name="state_report_".time().".csv";
+        ob_end_clean();
+        ob_start();
+        return Excel::download(new StateDashboardReportExport($request), $file_name);
+    }
 
 }

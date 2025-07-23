@@ -6,7 +6,7 @@ use App\common\Utils;
   <div class="d-flex">
     <div class="w-px-40 fw-bold">{{$question->off_line_question_sl}}</div>
     <div class="w-px-20">
-      <a href="javascript:void(0);" class="form-open" data-id="3" data-action="{{route('myexams.questionPaperTemplateNumberEdit',$question->examination_question_id)}}" style="color:#229cce;" data-title="{{ __('adminstaticword.question') }} {{ __('adminstaticword.number') }}">
+      <a href="javascript:void(0);" class="@if($button_disabled == 'n') form-open @else btn-label-light @endif {{$button_disabled_class}}" data-id="3" data-action="{{route('myexams.questionPaperTemplateNumberEdit',$question->examination_question_id)}}" style="color:#229cce;" data-title="{{ __('adminstaticword.question') }} {{ __('adminstaticword.number') }}">
         <i class="fa fa-pen" aria-hidden="true" ></i>
       </a>
     </div>
@@ -19,10 +19,18 @@ use App\common\Utils;
     <div class="w-px-75 text-center"></div>
     <div class="w-px-75 text-center">{{$question->co_name}}</div>
     <div class="ms-4 me-3">
+      @if($button_disabled == 'n')      
       <a href="{{route('question.edit',[$question->question_id,$question->examination_id]) }}" class=""><i class="fa fa-pen" aria-hidden="true"></i></a>
+      @else
+      <a href="javascript:void(0);" class="btn-label-light {{$button_disabled_class}}"><i class="fa fa-pen" aria-hidden="true"></i></a>
+      @endif
     </div>
     <div class="ms-2 w-px-30">
-      <a href="{{ route('exam_setup.removeExamQuestion',$question->examination_question_id) }}" class="text-danger"><i class="fa fa-trash" aria-hidden="true"></i></a> 
+      @if($button_disabled == 'n')
+      <a href="{{ route('exam_setup.removeExamQuestion',$question->examination_question_id) }}" class="text-danger"><i class="fa fa-trash" aria-hidden="true"></i></a>
+      @else
+      <a href="javascript:void(0);" class="btn-label-light {{$button_disabled_class}}"><i class="fa fa-trash" aria-hidden="true"></i></a>
+      @endif 
     </div>
   </div>
 </div>
