@@ -45,10 +45,7 @@
               'exam_screen_name' => $exam_screen_name
           ])
 				</div>
-<<<<<<< HEAD
-=======
 				<div class="" id ="zoom_exam_div"></div>
->>>>>>> sj_private_s3_20250624
 				<div class="exam-action-btn fixed-footer-button-group mt-3 bg-default">
 					<div class="row">
 						<div class="col-md-9 col-sm-12">
@@ -69,8 +66,6 @@
 
 <div class="clearfix"></div>
 @include('theme.scripts')
-<<<<<<< HEAD
-=======
 <script>
 var INSTRUCT_PAGE_AJAX_INTERVAL = '{{INSTRUCT_PAGE_AJAX_INTERVAL}}';
 $(document).ready(function() {
@@ -205,5 +200,4 @@ $(document).on('submit', '.process-examination', function(e) {
     console.log("Starting exam...");
 });
 </script>
->>>>>>> sj_private_s3_20250624
 @include('theme.bottom')
