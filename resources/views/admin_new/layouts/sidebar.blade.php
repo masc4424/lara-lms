@@ -782,13 +782,13 @@
       <div data-i18n="Reports & Analytics">Reports & Analytics</div>
     </a>
     <ul class="menu-sub">
-      @if(permissionCheck(['under_development','All Permission']))
-      <li class="menu-item {{ Nav::isResource('report/user_count') }}">
+    {{--  @if(permissionCheck(['under_development','All Permission'])) !--}}
+      <li class="menu-item {{ Nav::isRoute('reports.user_count_report') }}">
         <a href="{{route('reports.user_count_report')}}" class="menu-link">
           <div data-i18n="User Count">User Count</div>
         </a>
       </li>
-      @endif
+      {{--  @endif !--}}
 
       @if(permissionCheck(['report_dept_program','All Permission']))
       <li class="menu-item {{ Nav::isResource('report/dept_program') }}">
