@@ -19,6 +19,7 @@ class AssignExamTeacherModel extends Model
 
     public static function getExamTeacherStudentCount($examination_id,$teacher_id=null){
 
+        // dd($teacher_id);
     	$sql = AssignExamTeacherModel::join('adm_tran_examination as e','e.examination_id','adm_tran_assign_exam_teacher.examination_id')
     	->join('users as u','u.id','adm_tran_assign_exam_teacher.teacher_id')
 
@@ -30,7 +31,9 @@ class AssignExamTeacherModel extends Model
         
         if($teacher_id)
         {
+            // dd(123);
             $sql = $sql->where('aets.assign_exam_teacher__id',$teacher_id);
+            // dd($sql);
         }
 
 

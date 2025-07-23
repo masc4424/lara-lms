@@ -3448,16 +3448,81 @@ ON
 
 
     // Start Report in Dashboard
-    public function user_count_report(Request $request)
+    public function user_count_report(Request $request,$city_id=null,$state_id=null,$country_id=null)
     {
-        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+        if(!permissionCheck(['report_user_count','All Permission']))
+        {
+            return redirect()->back()->withErrors(trans('flash.NoPermission'));
+        }
+
+        if($city_id==null && $state_id==null && $country_id==null)
+        {
+            $country_id =AcademicStructModel::where('client_id', Auth::user()->client_id)
+
+            ->where('academic_type_id', 9)
+            ->orderBy('name','asc')
+            ->first()->academic_struct_id;
+        }
+     
+        
+        if($city_id)
+        {
+          if($state_id==null)
+          {
+            $state_id = AcademicStructModel::where('academic_struct_id',$city_id)->first()->parent_academic_struct_id;
+          } 
+          
+          if($country_id==null)
+          {
+            $country_id =AcademicStructModel::where('academic_struct_id',$state_id)->first()->parent_academic_struct_id;
+
+          }
+        }
+
+        if($state_id)
+        {
+           
+          if($country_id==null)
+          {
+            $country_id =AcademicStructModel::where('academic_struct_id',$state_id)->first()->parent_academic_struct_id;
+
+          }
+          if($city_id==null)
+          {
+            $city_id = AcademicStructModel::where('parent_academic_struct_id',$state_id)->orderBy('name','asc')->first()->academic_struct_id;
+          }
+        }
+
+        if($country_id)
+        {
+        
+          if($state_id==null)
+          {
+            $state_id = AcademicStructModel::where('parent_academic_struct_id',$country_id)->orderBy('name','asc')->first()->academic_struct_id;
+          }
+          if($city_id==null)
+          {
+            $city_id = AcademicStructModel::where('parent_academic_struct_id',$state_id)->orderBy('name','asc')->first()->academic_struct_id;
+          }
+        }
 
         
-            $report_count = User::getReportUserCount();
-            //dd($report_count->country_name);
-            $this->data['report_count'] = $report_count;
-            $this->data['title'] = "User Count";    
-            return view(view_admin.'.reports.user_count', $this->data);
+
+       
+        $this->data['report_count'] = User::getReportUserCount($city_id,$state_id,$country_id);
+
+        //dd($this->data['report_count']['center_details']);
+        
+      
+
+        $this->data['city_id_param'] = $city_id;
+
+
+        $this->data['state_id_param'] = $state_id;
+        $this->data['country_id_param'] = $country_id;
+
+        $this->data['title'] = "User Count";    
+        return view(view_admin.'.reports.user_count', $this->data);
         
 
         

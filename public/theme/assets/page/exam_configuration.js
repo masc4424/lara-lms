@@ -103,11 +103,11 @@ $(function () {
 			}
 		});
 
-		// Final validation
-		if (totalCalculatedMarks > totalMarks) {
+		// Modified validation - check if calculated marks don't equal total marks
+		if (totalCalculatedMarks !== totalMarks) {
 			isValid = false;
 
-			var detailsHtml = '<strong>Total calculated marks (' + totalCalculatedMarks + ') exceed exam total marks (' + totalMarks + ')</strong><br><br>';
+			var detailsHtml = '<strong>Total calculated marks (' + totalCalculatedMarks + ') must equal exam total marks (' + totalMarks + ')</strong><br><br>';
 			detailsHtml += '<strong>Section breakdown:</strong><ul style="text-align: left; margin: 10px 0;">';
 
 			sectionDetails.forEach(function (section) {
@@ -120,7 +120,12 @@ $(function () {
 			});
 
 			detailsHtml += '</ul>';
-			detailsHtml += '<strong>Total: ' + totalCalculatedMarks + ' marks (Exceeds by ' + (totalCalculatedMarks - totalMarks) + ' marks)</strong>';
+			
+			if (totalCalculatedMarks > totalMarks) {
+				detailsHtml += '<strong>Total: ' + totalCalculatedMarks + ' marks (Exceeds by ' + (totalCalculatedMarks - totalMarks) + ' marks)</strong>';
+			} else {
+				detailsHtml += '<strong>Total: ' + totalCalculatedMarks + ' marks (Short by ' + (totalMarks - totalCalculatedMarks) + ' marks)</strong>';
+			}
 
 			errorMessages.push(detailsHtml);
 		} else {
