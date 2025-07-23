@@ -89,10 +89,16 @@ class ExamEnrollmentController extends Controller
                       $btn = '<div class="btn-group" role="group">';
                   
                       if (strtolower($row['status']) == 'p') {
-                        $btn .= '<a href="' . route('student.exam-enrollment.create', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-primary">
-                                      Enrollment Form
-                                  </a>';              
-                      } 
+                        $btn .= '
+                                <div class="d-flex gap-2">
+                                    <a href="' . route('student.exam-enrollment.create', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-primary">
+                                        Enrollment Form
+                                    </a>
+                                    <a href="" class="btn btn-sm btn-outline-warning" title="Info">
+                                        <i class="ti ti-info-circle"></i>
+                                    </a>
+                                </div>';
+                        } 
                       elseif (strtolower($row['status']) == 'sa') {
                         $btn .= '<a href="' . route('student.exam-enrollment.create', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-icon" title="View">
                                     <i class="ti ti-eye"></i>
@@ -118,9 +124,14 @@ class ExamEnrollmentController extends Controller
                                 </a>';
                       }
                       else{
-                        $btn .= '<a href="' . route('student.exam-enrollment.create', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-primary">
-                                      Enrollment Form
-                                  </a>';  
+                        $btn .= '<div class="d-flex gap-2">
+                                    <a href="' . route('student.exam-enrollment.create', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-primary">
+                                        Enrollment Form
+                                    </a>
+                                    <a href="" class="btn btn-sm btn-outline-warning" title="Info">
+                                        <i class="ti ti-info-circle"></i>
+                                    </a>
+                                </div>';  
                       }
                   
                       $btn .= '</div>';
@@ -362,16 +373,79 @@ class ExamEnrollmentController extends Controller
                 ]); 
             }
 
-            $application->application_status = 'sa';
-            $application->save();
+            // $application->application_status = 'sa';
+            // $application->save();
 
             DB::commit();
             return redirect()
-                ->route('student.exam-enrollment.new_enrollment', ['examination_schedule_id' => $examination_schedule_id])
-                ->with('success', 'Courses selected successfully.');
+            ->route('student.exam-enrollment.review', ['examination_schedule_id' => $examination_schedule_id])
+            ->with('success', 'Courses selected successfully. Please review and confirm your selection.');
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->with('error', 'Error: ' . $e->getMessage());
         }
     }
+
+    public function reviewSelectedCourses(Request $request)
+    {
+        $student_id = Auth::user()->id;
+        $examination_schedule_id = $request->examination_schedule_id;
+        
+        $application = ExaminationScheduleApplication::where('student_id', $student_id)
+            ->where('examination_schedule_id', $examination_schedule_id)
+            ->first();
+        
+        if (!$application) {
+            return redirect()->back()->with('error', 'Application not found.');
+        }
+        
+        $selectedCourses = DB::table('adm_tran_examination_schedule_applicnt_course as esac')
+            ->join('adm_mst_courses as mc', 'esac.mst_courses_id', '=', 'mc.mst_courses_id')            
+            ->where('examination_schedule_application_id', $application->examination_schedule_application_id)
+            ->get();
+
+        $this->data['selectedCourses'] = $selectedCourses;
+        $this->data['examination_schedule_id'] = $examination_schedule_id;
+        
+        return view(view_student . '.exam_enrollment.review', $this->data);     
+    }
+
+public function finalSubmitApplication(Request $request)
+{
+    $student_id = Auth::user()->id;
+    $examination_schedule_id = $request->input('examination_schedule_id');
+    
+    DB::beginTransaction();
+    try {
+        $application = ExaminationScheduleApplication::where('student_id', $student_id)
+            ->where('examination_schedule_id', $examination_schedule_id)
+            ->first();
+        
+        if (!$application) {
+            return back()->with('error', 'Application not found.');
+        }
+        
+        // Check if courses are selected
+        $courseCount = ExaminationScheduleApplicantCourse::where('examination_schedule_application_id', $application->examination_schedule_application_id)
+            ->count();
+        
+        if ($courseCount == 0) {
+            return back()->with('error', 'No courses selected for this application.');
+        }
+        
+        // Now change the application status to submitted
+        $application->application_status = 'sa';
+        $application->save();
+        
+        DB::commit();
+        
+        return redirect()
+            ->route('student.exam-enrollment.review', ['examination_schedule_id' => $examination_schedule_id])
+            ->with('success', 'Application submitted successfully.');
+            
+    } catch (\Exception $e) {
+        DB::rollBack();
+        return back()->with('error', 'Error: ' . $e->getMessage());
+    }
+}
 }
