@@ -196,7 +196,7 @@ $( document ).ready(function() {
         }
       }
       markAttendance.innerHTML = '';
-      if((eventToUpdate.extendedProps.routine_type=='on') && (eventToUpdate.extendedProps.routine_categories!='exam')) {
+      if((startDiff>=0) && (routineCategory=='Class')) {
         markAttendance.innerHTML = '<a class="btn btn-primary btn-sm me-2" href="'+ eventToUpdate.extendedProps.attandenceLink +'">Mark Attendance</a>';
       }
 
