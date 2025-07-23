@@ -9,7 +9,7 @@
       </div>
     </div>
   </div>
-  @if(isset($row) && $row->is_fixed_end_time == 'y')
+  @if(isset($row) && $row->is_fixed_end_time == 'on')
   <div class="col-md-6 col-12">
     <label class="form-label" for="end_time">End Time</label>
     <div class="form-group">
