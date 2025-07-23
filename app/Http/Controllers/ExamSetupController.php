@@ -5402,11 +5402,11 @@ class ExamSetupController extends Controller
   public function assignTeacherExamDetails(Request $request,$assign_exam_teacher_id)
   {
     $this->data['primary_info']=$primary_info = AssignExamTeacherModel::where('assign_exam_teacher_id',$assign_exam_teacher_id)->first();
-
+    // dd($this->data['primary_info']);
 
 
     $this->data['instruction_info'] = AssignExamTeacherModel::getExamTeacherStudentCount($primary_info->examination_id,$primary_info->assign_exam_teacher_id);
-
+    // dd($this->data['instruction_info']);
 
 
 
