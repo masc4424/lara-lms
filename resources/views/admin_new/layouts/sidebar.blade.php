@@ -775,20 +775,20 @@
   @endif
 
   <!-- Report -->
-  @if(permissionCheck(['report_dept_program','report_examinations','reports_student_activity_attandance','reports.teacher_activity_attandance','reports.teacher_activity_attandance','reports_course_student','reports_course_teachers','reports.exam_export_list','reports.export_absent_list','reports.student_course_allocation','reports.student_list','meaning_of_permission','under_development','All Permission']))
+  @if(permissionCheck(['report_dept_program','report_examinations','reports_student_activity_attandance','reports.teacher_activity_attandance','reports.teacher_activity_attandance','reports_course_student','reports_course_teachers','reports.exam_export_list','reports.export_absent_list','reports.student_course_allocation','reports.student_list','meaning_of_permission','report_user_count','All Permission']))
   <li class="menu-item {{ Nav::hasSegment(['report'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-chart-pie-3"></i>
       <div data-i18n="Reports & Analytics">Reports & Analytics</div>
     </a>
     <ul class="menu-sub">
-      @if(permissionCheck(['under_development','All Permission']))
-      <li class="menu-item {{ Nav::isResource('report/user_count') }}">
+     @if(permissionCheck(['report_user_count','All Permission'])) !
+      <li class="menu-item {{ Nav::isRoute('reports.user_count_report') }}">
         <a href="{{route('reports.user_count_report')}}" class="menu-link">
           <div data-i18n="User Count">User Count</div>
         </a>
       </li>
-      @endif
+      @endif 
 
       @if(permissionCheck(['report_dept_program','All Permission']))
       <li class="menu-item {{ Nav::isResource('report/dept_program') }}">
