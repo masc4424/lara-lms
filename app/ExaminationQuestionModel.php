@@ -132,12 +132,17 @@ class ExaminationQuestionModel extends Model
 
     }
 
-    public Static function assignQuestionSelectionDelete($examination_question_id)
-    {
-    	$sqlobj = DB::table('adm_tran_examination_question as eq')->where('eq.examination_question_id',$examination_question_id)->delete();
-    	return $sqlobj;
-    }  
+    // public Static function assignQuestionSelectionDelete($examination_question_id)
+    // {
+    // 	$sqlobj = DB::table('adm_tran_examination_question as eq')->where('eq.examination_question_id',$examination_question_id)->delete();
+    // 	return $sqlobj;
+    // }  
 
+		public static function assignQuestionSelectionDelete($examination_question_id)
+		{
+				$sqlobj = DB::table('adm_tran_examination_question')->where('examination_question_id', $examination_question_id)->delete();
+				return $sqlobj;
+		}
 
 
 
