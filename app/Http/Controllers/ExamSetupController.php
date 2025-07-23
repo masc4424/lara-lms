@@ -5229,6 +5229,20 @@ class ExamSetupController extends Controller
     };
   }
 
+  public function bulkDeleteExamQuestion(Request $request)
+  {
+    try {
+      $ids = $request->input('ids');
+      if (empty($ids)) {
+          return response()->json(['error' => 'No question selected.']);
+      }
+      DB::table('adm_tran_examination_question')->whereIn('examination_question_id', $ids)->delete();
+      return response()->json(['success' => 'Selected Question deleted successfully.']);
+    } catch (Exception $e) {
+        return response()->json(['error' => 'An error occurred while deleting.']);
+    }
+  }
+
   public function removeExamQuestionLebel(Request $request,$off_line_question_lebel_id)
   {
 
