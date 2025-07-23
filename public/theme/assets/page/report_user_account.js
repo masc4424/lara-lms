@@ -88,6 +88,16 @@ $(function () {
   }
 
 
+  $(document).ready(function() {
+        // This runs when everything (including images) is loaded
+        var city_name = $('.first-active-button').data('city-name');
+        
+        if (city_name) {
+          $('.institute-table-city-name').text(city_name + ' (' + center_details_count + ')');
+        }
+  });
+
+
 
 
 });
