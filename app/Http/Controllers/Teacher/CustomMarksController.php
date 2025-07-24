@@ -99,6 +99,7 @@ class CustomMarksController extends Controller
 
     if ($request->ajax()) 
     {
+       $section_id = $request->get('section_id');
 
       $courses = MarkingScheme::join('adm_gc_marking_scheme_course as msc',function($join) use($cid){
         $join->on('msc.gc_marking_scheme_header_id','adm_tran_gc_marking_scheme.gc_marking_scheme_header_id')
@@ -120,6 +121,10 @@ class CustomMarksController extends Controller
         
         ->where('u.status',1)
         ->where('adm_tran_gc_marking_scheme.is_active','y')
+        ->when($section_id, function ($query) use ($section_id) {
+            return $query->where('cs.section_id', $section_id);
+        })
+
         ->groupBy('adm_tran_gc_marking_scheme.tran_gc_marking_scheme_id')
         ->select('adm_tran_gc_marking_scheme.*')
         ->selectRaw('count(u.id) as num_user,count(scmsv.ind_student_custom_marking_scheme_val_id) as num_give_mark')
@@ -138,14 +143,23 @@ class CustomMarksController extends Controller
         ->addColumn('action', function ($row) use ($cid, $mshid) {
             $btn = '';
             if(permissionCheck(['teacher_custom_marks_course_view','All Permission'])){ 
-              
-              $rubricExists = DB::table('adm_tran_rubric')
-                ->where('tran_gc_marking_scheme_id', $row->tran_gc_marking_scheme_id)
-                ->exists();
 
-              $routeName = $rubricExists 
-                  ? 'teacher.custom-marks.rubric_assessment_student' 
-                  : 'teacher.custom-marks.assesment_student';
+                $rubricExists = DB::table('adm_tran_rubric')
+                    ->where('tran_gc_marking_scheme_id', $row->tran_gc_marking_scheme_id)
+                    ->exists();
+
+                $customMarkExists = DB::table('adm_mst_ind_student_custom_marking_scheme_val')
+                    ->where('tran_gc_marking_scheme_id', $row->tran_gc_marking_scheme_id)
+                    ->exists();
+
+                if ($rubricExists && $customMarkExists) {
+                    $routeName = 'teacher.custom-marks.after_submit_fetch_data';
+                } elseif ($rubricExists) {
+                    $routeName = 'teacher.custom-marks.rubric_assessment_student';
+                } else {
+                    $routeName = 'teacher.custom-marks.assesment_student';
+                }
+
 
               $btn = '<a href="'.route($routeName, [
                   'cid' => $cid, 
@@ -165,6 +179,15 @@ class CustomMarksController extends Controller
       $this->data['cid'] = $cid;
       $this->data['mshid'] = $mshid;
       $this->data['course_title'] = $course->title;
+      $teacherid = Auth::user()->id;
+      $sections = SectionModel::courseSection($cid);
+      $selectedSectionId = $request->input('section_id', 0);
+        if (!$selectedSectionId && !empty($sections)) {
+            $selectedSectionId = $sections[0]->section_id ?? 0;
+        }
+      $this->data['selectedSectionId'] = $selectedSectionId;
+      $this->data['sections'] = SectionModel::courseSection($cid, $teacherid);
+
       return view(view_teacher.'.custom_marks.assessment', $this->data);
     }
   }
