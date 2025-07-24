@@ -88,7 +88,7 @@ class RoutineAttandanceController extends Controller
             // }
 
             //return redirect()->route('admin.index',$routine_id);
-            return redirect()->route('routine.attandance',$routine_id);
+            return redirect()->route('routine.index',$routine_id);
           }
           else
           {
