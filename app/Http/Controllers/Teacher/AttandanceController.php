@@ -27,6 +27,10 @@ class AttandanceController extends Controller
 
     public function attandance(Request $request,$routine_id)
     {
+      if(!permissionCheck(['teacher_backlog_attendance','All Permission']))
+      {
+        return redirect()->back()->withErrors(trans('flash.NoPermission'));
+      }
 
       $this->data['routine_details']=$routine_details = RoutineModel::join('courses as c','c.id','adm_tran_routine.course_id')
       ->join('adm_tran_routine_header as routine_head','adm_tran_routine.routine_header_id','routine_head.routine_header_id')
