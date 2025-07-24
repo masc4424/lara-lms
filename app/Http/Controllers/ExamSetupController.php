@@ -4659,18 +4659,6 @@ class ExamSetupController extends Controller
           $group_question = ExaminationConfigurationDetailsModel::getGroupQuestion($examination_configuration_id,$examination_id);
 
           $examination_configuration_details_get = ExaminationConfigurationDetailsModel::where('examination_configuration_id',$examination_configuration_id)->get();
-
-          // Get total marks from adm_mst_examination_configuration table
-          $examination_config = DB::table('adm_mst_examination_configuration')
-              ->where('examination_configuration_id', $examination_configuration_id)
-              ->first();
-          $total_exam_marks = $examination_config->total_marks ?? 0;
-
-          // Get sum of individual question weightage from adm_tran_examination_question table
-          $total_calculated_marks = DB::table('adm_tran_examination_question')
-              ->where('examination_id', $examination_id)
-              ->sum('weightage');
-              
           foreach ($examination_configuration_details_get as $key_psd => $value_psd) {
 
             if($value_psd->total_number_question != count($group_question[$value_psd->examination_configuration_details_id]))
@@ -4678,16 +4666,6 @@ class ExamSetupController extends Controller
               $validator->errors()->add('question_count', 'Please assign the required no of questions before generating the exam');
 
             }
-          }
-
-          // Validate if calculated marks equal total marks
-          if($total_calculated_marks != $total_exam_marks) {
-              $difference = $total_calculated_marks - $total_exam_marks;
-              if($difference > 0) {
-                  $validator->errors()->add('marks_validation', 'Total calculated marks (' . $total_calculated_marks . ') exceed exam total marks (' . $total_exam_marks . ') by ' . $difference . ' marks');
-              } else {
-                  $validator->errors()->add('marks_validation', 'Total calculated marks (' . $total_calculated_marks . ') are short of exam total marks (' . $total_exam_marks . ') by ' . abs($difference) . ' marks');
-              }
           }
 
         
