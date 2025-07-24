@@ -400,6 +400,42 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                   type="button"
                                   class="accordion-button collapsed"
                                   data-bs-toggle="collapse"
+                                  data-bs-target="#accordionTwo16"
+                                  aria-expanded="true"
+                                  aria-controls="accordionTwo16">
+                                  Survey                             
+                                </button>
+                              </h2>
+                              <div
+                                id="accordionTwo16"
+                                class="accordion-collapse collapse"
+                                aria-labelledby="headingTwo"
+                                data-bs-parent="#accordionExample">
+                                <div class="accordion-body">
+                                  <div class="row justify-content-center1">
+                                    <div class="demo-inline-spacing mt-1">
+                                      <div class="demo-inline-spacing mt-1">
+                                        <div class="list-group">
+                                          <label class="list-group-item">
+                                          <input class="form-check-input me-1" type="checkbox" name="enable_survey_feedback" value="1" @if(isset($settings->enable_survey_feedback) && ($settings->enable_survey_feedback =='y')) checked @endif>
+                                            {{__('adminstaticword.Enable')}} Survey Feedback
+                                          </label>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div class="accordion mt-2 mb-2" id="accordionExample">
+                            <div class="card accordion-item">
+                              <h2 class="accordion-header" id="headingTwo">
+                                <button
+                                  type="button"
+                                  class="accordion-button collapsed"
+                                  data-bs-toggle="collapse"
                                   data-bs-target="#accordionTwo14"
                                   aria-expanded="true"
                                   aria-controls="accordionTwo14">
