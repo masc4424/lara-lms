@@ -294,6 +294,39 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                   type="button"
                                   class="accordion-button collapsed"
                                   data-bs-toggle="collapse"
+                                  data-bs-target="#accordionTwo15"
+                                  aria-expanded="true"
+                                  aria-controls="accordionTwo15">
+                                  Exam Maximum Time                             
+                                </button>
+                              </h2>
+                              <div
+                                id="accordionTwo15"
+                                class="accordion-collapse collapse"
+                                aria-labelledby="headingTwo"
+                                data-bs-parent="#accordionExample">
+                                <div class="accordion-body">
+                                  <div class="row justify-content-center1">
+                                    <div class="demo-inline-spacing mt-1">
+                                      <div class="demo-inline-spacing mt-1">
+                                        <div class="list-group">
+                                          <input name="examination_max_time" type="number" class="form-control" value="{{ old('examination_max_time', $settings->examination_max_time ?? '') }}" placeholder="{{ __('adminstaticword.Enter') }} Exam Maximum Time"/>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div class="accordion mt-2 mb-2" id="accordionExample">
+                            <div class="card accordion-item">
+                              <h2 class="accordion-header" id="headingTwo">
+                                <button
+                                  type="button"
+                                  class="accordion-button collapsed"
+                                  data-bs-toggle="collapse"
                                   data-bs-target="#accordionTwo12"
                                   aria-expanded="true"
                                   aria-controls="accordionTwo12">

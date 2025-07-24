@@ -358,6 +358,12 @@ class ScheduleExamSetupController extends Controller
                 }
                 return $btn;
               })
+              ->addColumn('generate_paper', function($row){
+
+                $btn = '';
+                  $btn .= ($row->is_examination_paper_generate=='on' ? "Yes" : "No");
+                return $btn;
+              })
               ->addColumn('action', function($row){
 
                 if($row->exam_method == 'off')
@@ -372,6 +378,12 @@ class ScheduleExamSetupController extends Controller
                     $btn .=   '<div class="dropdown-divider"></div>
                     <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'preview']).'" class="text-primary dropdown-item">View Question Paper</a>';
                   }
+
+                  $btn .=   '<div class="dropdown-divider"></div>';
+
+                  $btn .= '<a href="javascript:;" class="text-primary dropdown-item change-generate-paper-status" data-id="'.$row->examination_id.'" data-action="'.route('schedule_exam_setup.change_generate_paper_status').'" data-inverse-status="'.($row->is_examination_paper_generate=='on' ? "off" : "on").'">'.($row->is_examination_paper_generate=='on' ? "Remove Generate" : "Generate").'</a>';
+
+
                   if($row->off_line_examination_paper_status != 'i') {
                     if(permissionCheck(['admin_schedule_details_wise_paper_leble_msg_button', 'All Permission'])){
                       $leble_msg = $row->is_scheduled_selective_exam_paper == 'n' ? "Set  Exam Paper" : "Remove Schedule Exam Paper";
@@ -445,7 +457,7 @@ class ScheduleExamSetupController extends Controller
                   return $btn;
                 }
               })
-              ->rawColumns(['assign_student','schedule_exam','assign_teacher','action'])
+              ->rawColumns(['assign_student','schedule_exam','assign_teacher','action','generate_paper'])
               ->make(true);
     } else {
       $this->data['examination_schedule_details_id'] = $examination_schedule_details_id;
@@ -462,6 +474,67 @@ class ScheduleExamSetupController extends Controller
       return view(view_admin.'.schedule_exam.schedule_exam_list',$this->data);
     }
 
+  }
+
+  public function change_generate_paper_status(Request $request)
+  {
+    
+    if($request->ajax()) {
+      $validator = Validator::make($request->all(), [
+          'id' => 'required',
+          'status' => 'required',
+      ]);
+      if($validator->fails()) {
+          return response()->json(['error' => trans('flash.UpdateError')]);
+      } else {
+          DB::beginTransaction();
+          try {
+              $data = ExaminationModel::findOrFail($request->id);
+              $data->is_examination_paper_generate = $request->status;
+              $data->save();
+              //ActivityLog::create_activity_log('change status', 'Terms', $request->id);
+              DB::commit();
+              $status_change = ['module'=>__('adminstaticword.generate').' '.__('adminstaticword.paper'),'title'=>$data->name];
+              return response()->json(['success' => ($data->is_examination_paper_generate == 'on') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+          }   
+          catch(Exception $e) {   
+              DB::rollback(); 
+              return back();
+          }
+      }
+    }
+  }
+
+  public function generate_paper(Request $request,$id)
+  {
+    
+  /*  if($request->ajax()) {
+      $validator = Validator::make($request->all(), [
+          'id' => 'required',
+          'status' => 'required',
+      ]);
+      if($validator->fails()) {
+          return response()->json(['error' => trans('flash.UpdateError')]);
+      } else {*/
+          DB::beginTransaction();
+          try {
+              $data = ExaminationModel::findOrFail($id);
+              $data->is_examination_paper_generate = 'on';
+              $data->save();
+              //ActivityLog::create_activity_log('change status', 'Terms', $request->id);
+              DB::commit();
+              $status_change = ['module'=>__('adminstaticword.generate').' '.__('adminstaticword.paper'),'title'=>$data->name];
+             // return response()->json(['success' => ($data->is_examination_paper_generate == 'on') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+              //return redirect()->route('myexams.questionPaperTemplate',[$id,'preview']);
+              Session::flash('success',__('adminstaticword.generate').' '.__('adminstaticword.paper').' Successfully.');
+              return redirect(Route('myexams.questionPaperTemplate',[$id,'preview']));
+          }   
+          catch(Exception $e) {   
+              DB::rollback(); 
+              return back();
+          }
+    //  }
+  //  }
   }
 
 	public function getAjax(Request $request)

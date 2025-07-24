@@ -10,7 +10,7 @@
                   <tr>
                     <td class="pad" style="width:100%;padding-right:0px;padding-left:0px;">
                       <div align="center" class="alignment" style="line-height:10px">
-                        <div style="max-width: 97.5px;">
+                        <div style="max-width: 300px;">
                           <a href="#" style="outline:none" tabindex="-1" target="_blank">
                             <img alt="Logo" height="auto" src="{{ url('/images/mail/ce8955ff-cbda-4ac0-90d1-82bb83c53788.png') }}" style="display: block; height: auto; border: 0; width: 100%;" title="Logo" width="97.5" />
                           </a>

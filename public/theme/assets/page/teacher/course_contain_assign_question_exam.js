@@ -368,4 +368,19 @@ $(function () {
     $('#saveButton').prop('disabled', true); // Disable save button by default
     updateSaveButtonStatus();
   });
+  $(document).on('click', '#clearAll', function () {
+      // Uncheck all checkboxes manually
+      $('.dt-checkboxes').prop('checked', false);
+      $('.all-checkboxes').prop('checked', false);
+
+      // Use DataTables API to deselect rows and remove 'selected' class
+      let table = $('.datatables-ajax-2').DataTable(); // Or datatables-ajax-1 based on active tab
+      table.rows().deselect(); // Deselects all selected rows
+
+      // Also manually remove any lingering 'selected' class
+      $('.datatables-ajax-2 tbody tr').removeClass('selected');
+
+      // Disable Save button again
+      $('#saveButton').prop('disabled', true);
+  });
 });

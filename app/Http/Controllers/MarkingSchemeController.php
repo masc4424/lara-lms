@@ -249,6 +249,10 @@ class MarkingSchemeController extends Controller
   public function view(Request $request, $mch_id, $type=null)
   {
 
+      if(!permissionCheck(['marking_scheme_view','All Permission']))
+      {
+        return redirect()->back()->withErrors(trans('flash.NoPermission'));
+      }
       $assignedcoursescount = MarkingSchemeCourse::where('gc_marking_scheme_header_id', $mch_id)->count();
 
     
@@ -302,6 +306,33 @@ class MarkingSchemeController extends Controller
           'criterion_point' => 'required', 
           'criterion_description' => 'required',
       ]);
+      $totalMarksInput = $request->total_marks;
+      $criterionPoints = $request->criterion_point;
+
+      $sumOfCriterionPoints = array_sum(array_map('floatval', $criterionPoints));
+
+      if ($sumOfCriterionPoints != $totalMarksInput) {
+          $errorMessage = 'Sum of all Performance Marks must be exactly equal to Total Marks.';
+
+          if ($sumOfCriterionPoints > $totalMarksInput) {
+              $errorMessage = 'Sum of all Performance Marks should not exceed Total Marks.';
+          } elseif ($sumOfCriterionPoints < $totalMarksInput) {
+              $errorMessage = 'Sum of all Performance Marks should not less than the Total Marks.';
+          }
+
+          if ($request->ajax()) {
+              return response()->json([
+                  'success' => false,
+                  'message' => $errorMessage
+              ]);
+          }
+
+          return redirect()->back()
+              ->withInput()
+              ->with('error', $errorMessage);
+      }
+
+
 
       try {
         $totalMarks = DB::table('adm_tran_gc_marking_scheme_ind_total_custom_marks')
@@ -386,6 +417,10 @@ class MarkingSchemeController extends Controller
     }
     else
     {
+      if(!permissionCheck(['marking_scheme_rubrics_create_or_edit','All Permission']))
+      {
+        return redirect()->back()->withErrors(trans('flash.NoPermission'));
+      }
       // $this->data['id'] = $id;
       // $cor = Course::find($id);
       // $this->data['row'] = $cor;

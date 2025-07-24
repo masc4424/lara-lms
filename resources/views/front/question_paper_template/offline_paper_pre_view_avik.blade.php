@@ -66,13 +66,17 @@ $met = App\Setting::first();
                     <div class="d-flex">
                       <div class="w-px-75 text-center">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question_new_val['marks_division']) !!}</div>
                       <div class="ms-4 me-3">
-                        <a href="javascript:void(0);" class="form-open" data-id="3" data-action="{{route('myexams.questionPaperTemplateSlEdit',$question_new_val['off_line_question_sl_id'])}}" data-title="{{ __('adminstaticword.Question') }} {{ __('adminstaticword.Label') }}">
+                        <a href="javascript:void(0);" class="@if($button_disabled == 'n') form-open @else btn-label-light @endif {{$button_disabled_class}}" data-id="3" data-action="{{route('myexams.questionPaperTemplateSlEdit',$question_new_val['off_line_question_sl_id'])}}" data-title="{{ __('adminstaticword.Question') }} {{ __('adminstaticword.Label') }}">
                           <i class="fa fa-pen" aria-hidden="true" ></i>
                         </a>
                       </div>
                       <div class="ms-2 w-px-30">
                         @if(permissionCheck(['Under Development']))
+                          @if($button_disabled == 'n')
                           <a href="{{ route('exam_setup.removeExamQuestionSl',$question_new_val['off_line_question_sl_id']) }}" class="text-danger"><i class="fa fa-trash" aria-hidden="true"></i></a>
+                          @else
+                          <a href="javascript:void(0);" class="btn-label-light text-danger"><i class="fa fa-trash" aria-hidden="true"></i></a>
+                          @endif
                         @endif
                       </div>
                     </div>
@@ -85,13 +89,18 @@ $met = App\Setting::first();
                     <div class="d-flex">
                       <div class="w-px-75 text-center"></div>
                       <div class="ms-4 me-3">
-                        <a href="javascript:void(0);" class="form-open" data-id="3" data-action="{{route('myexams.questionPaperTemplateSlEdit',$question_new_val['off_line_question_sl_id'])}}" data-title="{{ __('adminstaticword.Question') }} {{ __('adminstaticword.Label') }}">
+                        <a href="javascript:void(0);" class="@if($button_disabled == 'n') form-open @else btn-label-light @endif {{$button_disabled_class}}" data-id="3" data-action="{{route('myexams.questionPaperTemplateSlEdit',$question_new_val['off_line_question_sl_id'])}}" data-title="{{ __('adminstaticword.Question') }} {{ __('adminstaticword.Label') }}"                       
+                        >
                           <i class="fa fa-pen" aria-hidden="true" ></i>
                         </a>
                       </div>
                       <div class="ms-2 w-px-30">
                         @if(permissionCheck(['Under Development']))
+                          @if($button_disabled == 'n')
                           <a href="{{ route('exam_setup.removeExamQuestionSl',$question_new_val['off_line_question_sl_id']) }}" class="text-danger"><i class="fa fa-trash" aria-hidden="true"></i></a>
+                          @else
+                          <a href="javascript:void(0);" class="btn-label-light text-danger"><i class="fa fa-trash" aria-hidden="true"></i></a>
+                          @endif
                         @endif
                       </div>
                     </div>
@@ -111,13 +120,17 @@ $met = App\Setting::first();
                       <div class="d-flex">
                         <div class="w-px-75 text-center">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $off_line_question_lebel_id_val['lql_marks_division']) !!}</div>
                         <div class="ms-4 me-3">
-                          <a href="javascript:void(0);" class="form-open" data-id="3" data-action="{{route('myexams.questionPaperTemplateLabelEdit',$off_line_question_lebel_id_val['off_line_question_lebel_id'])}}" data-title="{{ __('adminstaticword.Question') }} {{ __('adminstaticword.Label') }}">
+                          <a href="javascript:void(0);" class="@if($button_disabled == 'n') form-open @else btn-label-light @endif {{$button_disabled_class}}" data-id="3" data-action="{{route('myexams.questionPaperTemplateLabelEdit',$off_line_question_lebel_id_val['off_line_question_lebel_id'])}}" data-title="{{ __('adminstaticword.Question') }} {{ __('adminstaticword.Label') }}">
                             <i class="fa fa-pen" aria-hidden="true" ></i>
                           </a>
                         </div>
                         <div class="ms-2 w-px-30">
                           @if(permissionCheck(['Under Development']))
-                            <a href="{{ route('exam_setup.removeExamQuestionLebel',$off_line_question_lebel_id_val['off_line_question_lebel_id']) }}" class="text-danger"><i class="fa fa-trash" aria-hidden="true"></i></a> 
+                            @if($button_disabled == 'n')
+                            <a href="{{ route('exam_setup.removeExamQuestionLebel',$off_line_question_lebel_id_val['off_line_question_lebel_id']) }}" class="text-danger"><i class="fa fa-trash" aria-hidden="true"></i></a>
+                            @else
+                            <a href="javascript:void(0);" class="btn-label-light text-danger"><i class="fa fa-trash" aria-hidden="true"></i></a>
+                            @endif
                           @endif
                         </div>
                       </div>
@@ -130,13 +143,17 @@ $met = App\Setting::first();
                       <div class="d-flex">
                         <div class="w-px-75 text-center"></div>
                         <div class="ms-4 me-3">
-                          <a href="javascript:void(0);" class="form-open" data-id="3" data-action="{{route('myexams.questionPaperTemplateLabelEdit',$off_line_question_lebel_id_val['off_line_question_lebel_id'])}}" data-title="{{ __('adminstaticword.Question') }} {{ __('adminstaticword.Label') }}">
+                          <a href="javascript:void(0);" class="@if($button_disabled == 'n') form-open @else btn-label-light @endif {{$button_disabled_class}}" data-id="3" data-action="{{route('myexams.questionPaperTemplateLabelEdit',$off_line_question_lebel_id_val['off_line_question_lebel_id'])}}" data-title="{{ __('adminstaticword.Question') }} {{ __('adminstaticword.Label') }}">
                             <i class="fa fa-pen" aria-hidden="true" ></i>
                           </a>
                         </div>
                         <div class="ms-2 w-px-30">
                           @if(permissionCheck(['Under Development']))
+                            @if($button_disabled == 'n')
                             <a href="{{ route('exam_setup.removeExamQuestionLebel',$off_line_question_lebel_id_val['off_line_question_lebel_id']) }}" class="text-danger"><i class="fa fa-trash" aria-hidden="true"></i></a>
+                            @else
+                            <a href="javascript:void(0);" class="btn-label-light text-danger"><i class="fa fa-trash" aria-hidden="true"></i></a>
+                            @endif
                           @endif
                         </div>
                       </div>
@@ -161,9 +178,15 @@ $met = App\Setting::first();
                   @endforeach
 
                   <div class="mt-3">
+                    @if($button_disabled == 'n')
                     <a href="{{route('schedule_exam_setup.assignQuestionSelectionOffline',[$examination_info->examination_id,$examination_question_groups_val->examination_configuration_details_id,$question_new_val['off_line_question_sl_id'],$off_line_question_lebel_id_val['off_line_question_lebel_id']])}}" class="fw-bold">
                       <i class="fa fa-plus me-2"></i> Add New Question Here 
                     </a>
+                    @else
+                      <a href="javascript:void(0);" class="btn-label-light fw-bold">
+                      <i class="fa fa-plus me-2"></i> Add New Question Here 
+                      </a>
+                    @endif
                   </div>
                   <hr/>
 
@@ -177,22 +200,34 @@ $met = App\Setting::first();
 	</div>
 	<div class="d-flex justify-content-between mb-1">
     <div>
-    <a href="{{route('exam_setup.assignQuestionSelection',$examination_info->examination_id)}}" class="btn btn-primary"><i class="fa fa-add me-2"></i> Add Other Group/New Label of Question </a>
+    <a href="{{route('exam_setup.assignQuestionSelection',$examination_info->examination_id)}}" class="btn btn-primary {{$button_disabled_class}} "><i class="fa fa-add me-2"></i> Add Other Group/New Label of Question </a>
 		@if($next_action_role)
 			@if($loginrole->dependent_role_id != null)
 				@if($loginrole->id != $examination_info->approver_id)
-				<a href="{{route('exam_setup.change_offline_paper_status',[$examination_info->examination_id,'i','y'])}}" class="btn btn-primary"><i class="fa fa-file" aria-hidden="true"></i>Send to {{$next_action_role->detail}} </a>
-				<a href="{{route('exam_setup.change_offline_paper_status',[$examination_info->examination_id,'i','n'])}}" class="btn btn-primary"><i class="fa fa-file" aria-hidden="true"></i> Re-allocate to {{$next_action_role->detail}} </a>
+				<a href="{{route('exam_setup.change_offline_paper_status',[$examination_info->examination_id,'i','y'])}}" class="btn btn-primary {{$button_disabled_class}} "><i class="fa fa-file" aria-hidden="true"></i>Send to {{$next_action_role->detail}} </a>
+				<a href="{{route('exam_setup.change_offline_paper_status',[$examination_info->examination_id,'i','n'])}}" class="btn btn-primary {{$button_disabled_class}} "><i class="fa fa-file" aria-hidden="true"></i> Re-allocate to {{$next_action_role->detail}} </a>
 				@endif
 			@else
 				@if($loginrole->id != $examination_info->approver_id)
-					<a href="{{route('exam_setup.change_offline_paper_status',[$examination_info->examination_id,'i','y'])}}" class="btn btn-primary"><i class="fa fa-file" aria-hidden="true"></i> Send to {{$next_action_role->detail}} </a>
+					<a href="{{route('exam_setup.change_offline_paper_status',[$examination_info->examination_id,'i','y'])}}" class="btn btn-primary {{$button_disabled_class}} "><i class="fa fa-file" aria-hidden="true"></i> Send to {{$next_action_role->detail}} </a>
 				@endif
 			@endif
 		@else
-			<a href="{{route('exam_setup.change_offline_paper_status',[$examination_info->examination_id,'c','y','fp'])}}" class="btn btn-primary"><i class="fa fa-file me-2" aria-hidden="true"></i> Paper Reviewed & Approved </a>
-			<a href="{{route('exam_setup.change_offline_paper_status',[$examination_info->examination_id,'i','n'])}}" class="btn btn-primary"><i class="ti ti-location text-white me-2" aria-hidden="true"></i> Re-allocate </a>
+			<a href="{{route('exam_setup.change_offline_paper_status',[$examination_info->examination_id,'c','y','fp'])}}" class="btn btn-primary {{$button_disabled_class}} "><i class="fa fa-file me-2" aria-hidden="true"></i> Paper Reviewed & Approved </a>
+			<a href="{{route('exam_setup.change_offline_paper_status',[$examination_info->examination_id,'i','n'])}}" class="btn btn-primary {{$button_disabled_class}} "><i class="ti ti-location text-white me-2" aria-hidden="true"></i> Re-allocate </a>
+
+      <a href="{{route('schedule_exam_setup.generate_paper',[$examination_info->examination_id])}}" class="btn btn-primary {{$button_disabled_class}} ">{{ __('adminstaticword.generate').' '.__('adminstaticword.paper') }}</a>
 		@endif
+
+
+
+    
+
+
+
+
+
+    
 
 		{{-- @if($examination_info->off_line_examination_paper_status == 'i')
 		<a href="{{route('exam_setup.change_offline_paper_status',[$examination_info->examination_id,'c'])}}" class="btn btn-primary"><i class="fa fa-file" aria-hidden="true"></i> Paper Complete & Send to Admin</a>

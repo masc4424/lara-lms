@@ -620,8 +620,10 @@ class MyClassController extends Controller
                   if ($row->recording != null) {
                       $btn .= '<a href="javascript:void(0)" class="dropdown-item form-open" data-action="' . route('teacher.myclass.completed.upload_recording', $row->routine_id) . '" data-title="' . $row->title . '">Re-Upload Recording</a>';
                   }
-                  
+
+                  if (permissionCheck(['teacher_backlog_attendance', 'All Permission'])) {
                   $btn .= '<a href="' . route("teacher.attandance", $row->routine_id) . '?route=myclass-completed" class="dropdown-item">Edit Attendance</a>';
+                  }
                   $btn .= '<a href="' . route("teacher.myclass.completed.attendance_log", $row->routine_id) . '" class="dropdown-item">Attendance Log</a>';
 
                 $btn .= '</div>';  
@@ -644,13 +646,18 @@ class MyClassController extends Controller
                     }
                   }
 
-                  $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
-                    <i class="text-primary ti ti-dots-vertical"></i>
-                  </a>
-                 <div class="dropdown-menu dropdown-menu-end m-0">
-                 <a href="javascript:void(0);" class="dropdown-item btn-label-secondary">Edit Attendance</a>
-                 <a href="javascript:void(0);" class="dropdown-item btn-label-secondary">Attendance Log</a>
-                 </div>';                 
+                  $btn  = '<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
+                              <i class="text-primary ti ti-dots-vertical"></i>
+                          </a>';
+                  $btn .= '<div class="dropdown-menu dropdown-menu-end m-0">';
+
+                  if (permissionCheck(['teacher_backlog_attendance', 'All Permission'])) {
+                      $btn .= '<a href="javascript:void(0);" class="dropdown-item btn-label-secondary">Edit Attendance</a>';
+                  }
+
+                  $btn .= '<a href="javascript:void(0);" class="dropdown-item btn-label-secondary">Attendance Log</a>';
+                  $btn .= '</div>';
+                 
                   
                 }
       
@@ -680,18 +687,24 @@ class MyClassController extends Controller
                        </a>';
 
             if($row->is_conducted == 'y'){
-              $btn .= '<div class="dropdown-menu dropdown-menu-end m-0">
-                  <a href="' . route("teacher.attandance", $row->routine_id) . '?route=myclass-completed" class="dropdown-item">Edit Attendance</a>
-              </div>';
+              if (permissionCheck(['teacher_backlog_attendance', 'All Permission'])) {
+                $btn .= '<div class="dropdown-menu dropdown-menu-end m-0">
+                    <a href="' . route("teacher.attandance", $row->routine_id) . '?route=myclass-completed" class="dropdown-item">Edit Attendance</a>
+                </div>';
+              }
             }
             if($row->is_conducted == 'n'){
-              $btn .= '<div class="dropdown-menu dropdown-menu-end m-0">
-                  <a href="javascript:void(0);" class="dropdown-item btn-label-secondary">Edit Attendance</a>
-              </div>';
+              if (permissionCheck(['teacher_backlog_attendance', 'All Permission'])) {
+                $btn .= '<div class="dropdown-menu dropdown-menu-end m-0">
+                    <a href="javascript:void(0);" class="dropdown-item btn-label-secondary">Edit Attendance</a>
+                </div>';
+              }
             } else {
-              $btn .= '<div class="dropdown-menu dropdown-menu-end m-0">
-                  <a href="javascript:void(0);" class="dropdown-item btn-label-secondary">Edit Attendance</a>
-              </div>';
+              if (permissionCheck(['teacher_backlog_attendance', 'All Permission'])) {
+                $btn .= '<div class="dropdown-menu dropdown-menu-end m-0">
+                    <a href="javascript:void(0);" class="dropdown-item btn-label-secondary">Edit Attendance</a>
+                </div>';
+              }
             }
                     
                        

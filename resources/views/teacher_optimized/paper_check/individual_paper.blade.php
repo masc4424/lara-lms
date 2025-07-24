@@ -46,17 +46,19 @@
       </div>
       
       <div><span class="badge bg-label-warning">{{$result_details->total_student_result_publish}}/{{$exam_details->total_student}} Marked</span></div>
-      @if($exam_details->result_process_status != 'c' && now() > $exam_details->end_at && $exam_details->total_student_give_exam > 0 && $result_details->total_student_result_publish == $exam_details->total_student_give_exam)
-      <div>
-        <form method="post" action="{{route('teacher.assignments.publish_result')}}">
-          {{csrf_field()}}
-          <input type="hidden" name="examination_id" value="{{$exam_details->examination_id}}"/>
-          <button type="submit" class="btn btn-success">Publish result</button>
-        </form>
-      </div>
-      @elseif($exam_details->result_process_status != 'c')
-      
-      <div><button class="btn btn-secondary"><i class="ti ti-info-circle ti-sm me-1" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Ummarked assignments found" data-bs-original-title="Ummarked assignments found"></i> Publish result</button></div>
+      @if(permissionCheck(['teacher_publish_result','All Permission']))
+        @if($exam_details->result_process_status != 'c' && now() > $exam_details->end_at && $exam_details->total_student_give_exam > 0 && $result_details->total_student_result_publish == $exam_details->total_student_give_exam)
+        <div>
+          <form method="post" action="{{route('teacher.assignments.publish_result')}}">
+            {{csrf_field()}}
+            <input type="hidden" name="examination_id" value="{{$exam_details->examination_id}}"/>
+            <button type="submit" class="btn btn-success">Publish result</button>
+          </form>
+        </div>
+        @elseif($exam_details->result_process_status != 'c')
+        
+        <div><button class="btn btn-secondary"><i class="ti ti-info-circle ti-sm me-1" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Ummarked assignments found" data-bs-original-title="Ummarked assignments found"></i> Publish result</button></div>
+        @endif
       @endif
     </div>
   </div>
@@ -101,8 +103,12 @@
     <table class="datatables-ajax table">
       <thead>
         <tr>
+          <th>{{ __('Student ID') }}</th>
           <th>{{ __('adminstaticword.Student') }}</th>
+          <th>{{ __('Email') }}</th>
+          <th>{{ __('Program') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
+          <th>{{ __('Evaluation Time') }}</th>
           <th>{{ __('adminstaticword.Score') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>

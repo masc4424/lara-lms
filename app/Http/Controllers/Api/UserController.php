@@ -164,6 +164,15 @@ class UserController extends BaseController
 					if($user){
 						$user->update(['password' => Hash::make($request->newPassword)]);
 						$user->save();
+            // API call to sync user data to central domain start
+            $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
+            if ($syncSetting) {
+              $response = User::syncUser(Auth::user()->id);
+              if ($response) {
+                User::where('id', Auth::user()->id)->update(['sync_to_parent' => 'y','is_default_password_update' => 'y']);
+              }
+            }
+            // API call to sync user data to central domain end 
 						/*Activity Log Start*/
             $logInfo['referral_id'] = Auth::user()->id;
             $logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
@@ -225,9 +234,11 @@ class UserController extends BaseController
 	    `cr`.`role_name`,
 	    `as`.`name` AS `account_name`,
 	    `at`.`type_name`,
-	    `roles`.`name` AS `unique_role_name`
+	    `roles`.`name` AS `unique_role_name`,
+			if(u.user_type_mobile IS NOT NULL, u.user_type_mobile, u.user_type) AS u_type
 	    FROM
 	        `adm_trn_academic_structure_user_role` AS `asur`
+			JOIN `users` AS u ON u.id = asur.user_id
 	    JOIN `roles` ON `roles`.`id` = `asur`.`role_id`
 	    JOIN `adm_trn_client_role` AS `cr`
 	    ON
@@ -252,10 +263,11 @@ class UserController extends BaseController
 	          'role_name' => $item->role_name,
 	          'account_name' => $item->account_name,
 	          'type_name' => $item->type_name,
-	          'unique_role_name' => $item->unique_role_name
+	          'unique_role_name' => $item->unique_role_name,
+						'userType' => $item->u_type
 		    ];
 		}     
-
+		//dd($nestedArray);
 
 	  	$i = 0;
 	  	$data_set = array();
@@ -275,7 +287,8 @@ class UserController extends BaseController
 		      	"academic_struct_id" => (string)$account[$i]['academic_struct_id'],
 		      	"academic_group_id" => ($account[$i]['academic_group_id']) ? (string)$account[$i]['academic_struct_id'] : null,
 	          "role_name" => $role['role_name'],
-	          "is_selected" => $checked
+	          "is_selected" => $checked,
+						"userType" => USER_TYPE[$account[$i]['userType']]
 	      	);
 		    $j++;
         }

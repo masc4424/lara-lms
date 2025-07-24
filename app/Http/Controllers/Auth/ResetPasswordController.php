@@ -60,7 +60,7 @@ class ResetPasswordController extends Controller
       if ($syncSetting) {
         $response = User::syncUser($user->id,$user->client_id);
         if ($response) {
-          User::where('id', $user->id)->update(['sync_to_parent' => 'y']);
+          User::where('id', $user->id)->update(['sync_to_parent' => 'y','is_default_password_update' => 'y']);
         }
       }
       // API call to sync user data to central domain end

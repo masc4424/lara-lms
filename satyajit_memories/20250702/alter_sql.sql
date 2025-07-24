@@ -25,8 +25,8 @@ SELECT
 FROM
     `adm_tran_academic_struct`
 WHERE
-    `academic_type_id` = 1 AND `client_id` = 2;
+    `academic_type_id` = 1 AND `client_id` = 3;
 
 
 
-UPDATE `adm_client_settings_value` SET `section_create_method` = 'by_account_name', `updated_at` = NULL WHERE `adm_client_settings_value`.`settings_value_id` = 2;    
+UPDATE `adm_client_settings_value` SET `section_create_method` = 'by_account_name' WHERE `adm_client_settings_value`.`settings_value_id` = 3;    
