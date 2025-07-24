@@ -266,9 +266,18 @@
 
       @if(permissionCheck(['student_registration','All Permission']))
  
-      <li class="menu-item {{ Nav::hasSegment(['student-registration','All Permission']) }}">
+      <li class="menu-item {{ Nav::isResource('student-registration') }}">
         <a href="{{route('student-registration.index')}}" class="menu-link">
           <div data-i18n=" {{ __('adminstaticword.student_registration') }} "> {{ __('adminstaticword.student_registration') }}</div>
+        </a>
+      </li>
+      @endif
+
+      @if(permissionCheck(['student_program_swapping','All Permission']))
+ 
+      <li class="menu-item {{ Nav::isResource('student-program-swapping') }}">
+        <a href="{{route('student-program-swapping.index')}}" class="menu-link">
+          <div data-i18n=" {{ __('adminstaticword.student_program_change') }} "> {{ __('adminstaticword.student_program_change') }}</div>
         </a>
       </li>
       @endif
