@@ -141,6 +141,7 @@ class AttandanceController extends Controller
         $this->data['routine_id'] = $routine_id;
         $this->data['course_student_list'] = $course_student_list->get();
         $this->data['present_count'] = $this->data['course_student_list']->where('attendence_type', 1)->count();
+        $this->data['back_route'] = $request->query('route');
         return view(view_teacher.'.attandance.set_attendence',$this->data);
       }
 
