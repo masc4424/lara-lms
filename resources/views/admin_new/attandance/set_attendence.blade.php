@@ -46,7 +46,7 @@
         </h5>
       </div>
       <span class="badge bg-label-primary">
-        {{ __('adminstaticword.Total') }} {{ __('adminstaticword.Student') }} : {{ count($course_student_list) }}
+        {{ __('adminstaticword.Total') }} {{ __('adminstaticword.Student') }} : {{ $present_count }}/ {{ count($course_student_list) }}
       </span>
     </div>
   </div>
