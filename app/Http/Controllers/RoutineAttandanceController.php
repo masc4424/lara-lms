@@ -88,7 +88,7 @@ class RoutineAttandanceController extends Controller
             // }
 
             //return redirect()->route('admin.index',$routine_id);
-            return redirect()->route('routine.attandance',$routine_id);
+            return redirect()->route('routine.index',$routine_id);
           }
           else
           {
@@ -137,6 +137,8 @@ class RoutineAttandanceController extends Controller
         ->selectRaw('u.fname,u.mname,u.lname,u.full_name,u.identification_number,ps.roll_no,sa.attendence_type,courses.title');
         $this->data['routine_id'] = $routine_id;
         $this->data['course_student_list'] = $course_student_list->get();
+        $this->data['present_count'] = $this->data['course_student_list']->where('attendence_type', 1)->count();
+
         return view(view_admin.'.attandance.set_attendence',$this->data);
       }
 
