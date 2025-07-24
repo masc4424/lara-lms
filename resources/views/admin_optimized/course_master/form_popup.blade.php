@@ -80,6 +80,7 @@
       </div> 
     </div>
   </div>
+  @if(permissionCheck(['course_master_section_system_generated','course_master_section_custom','All Permission']))
   <div class="col mb-0">
     <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Section') }} {{ __('adminstaticword.Create') }} {{ __('adminstaticword.By') }}<span class="text-danger">*</span></label>
     <div class="form-group mb-2">
@@ -97,6 +98,7 @@
       @endif
     </div>
   </div>
+  @endif
   <div class="col-md-6 mb-0">
     <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Grading_Scheme') }} </label>
     <div class="form-group mb-2">
