@@ -27,6 +27,10 @@ class AttandanceController extends Controller
 
     public function attandance(Request $request,$routine_id)
     {
+      if(!permissionCheck(['teacher_backlog_attendance','All Permission']))
+      {
+        return redirect()->back()->withErrors(trans('flash.NoPermission'));
+      }
 
       $this->data['routine_details']=$routine_details = RoutineModel::join('courses as c','c.id','adm_tran_routine.course_id')
       ->join('adm_tran_routine_header as routine_head','adm_tran_routine.routine_header_id','routine_head.routine_header_id')
@@ -136,6 +140,8 @@ class AttandanceController extends Controller
         ->selectRaw('u.fname,u.mname,u.lname,u.full_name,u.identification_number,ps.roll_no,sa.attendence_type,courses.title');
         $this->data['routine_id'] = $routine_id;
         $this->data['course_student_list'] = $course_student_list->get();
+        $this->data['present_count'] = $this->data['course_student_list']->where('attendence_type', 1)->count();
+        $this->data['back_route'] = $request->query('route');
         return view(view_teacher.'.attandance.set_attendence',$this->data);
       }
 

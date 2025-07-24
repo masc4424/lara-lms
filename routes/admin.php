@@ -1261,6 +1261,11 @@ Route::prefix('question')->group(function (){
                     Route::any('/student-unregistration','StudentRegistrationController@studentUnRegistration')->name('student-registration.studentUnRegistration');
                 });
 
+                Route::prefix('student-program-swapping')->group(function (){
+                    Route::any('/','StudentProgramChangeController@index')->name('student-program-swapping.index');
+                    Route::any('/student-program-change','StudentProgramChangeController@studentProgramChange')->name('student-program-swapping.studentProgramChange');
+                });
+
                 Route::prefix('course-mgt')->group(function (){
                     Route::any('/','CourseController@index')->name('course.index');
                     Route::any('/elective','CourseController@index')->name('course.elective');

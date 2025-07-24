@@ -238,7 +238,7 @@
 
   <!-- Curriculum -->
   @if(permissionCheck(['course_template_list','course_master_list','active_course_list','student_registration','application_course_list','student_enroll','All Permission']))
-  <li class="menu-item {{ Nav::hasSegment(['course-template','course-mgt','course-structure','course-mst','course_contain_exam_setup','student-registration','course-enrollment'], 1, 'active open') }}">
+  <li class="menu-item {{ Nav::hasSegment(['course-template','course-mgt','course-structure','course-mst','course_contain_exam_setup','student-registration','student-program-swapping','course-enrollment'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-writing"></i>
       <div data-i18n="{{ __('adminstaticword.Curriculum') }}">{{ __('adminstaticword.Curriculum') }}</div>
@@ -266,9 +266,18 @@
 
       @if(permissionCheck(['student_registration','All Permission']))
  
-      <li class="menu-item {{ Nav::hasSegment(['student-registration','All Permission']) }}">
+      <li class="menu-item {{ Nav::hasSegment(['student-registration']) }}">
         <a href="{{route('student-registration.index')}}" class="menu-link">
           <div data-i18n=" {{ __('adminstaticword.student_registration') }} "> {{ __('adminstaticword.student_registration') }}</div>
+        </a>
+      </li>
+      @endif
+
+      @if(permissionCheck(['student_program_swapping','All Permission']))
+ 
+      <li class="menu-item {{ Nav::hasSegment(['student-program-swapping']) }}">
+        <a href="{{route('student-program-swapping.index')}}" class="menu-link">
+          <div data-i18n=" {{ __('adminstaticword.student_registration') }} "> {{ __('adminstaticword.student_program_change') }}</div>
         </a>
       </li>
       @endif
@@ -782,7 +791,7 @@
       <div data-i18n="Reports & Analytics">Reports & Analytics</div>
     </a>
     <ul class="menu-sub">
-     @if(permissionCheck(['report_user_count','All Permission'])) !
+     @if(permissionCheck(['report_user_count','All Permission']))
       <li class="menu-item {{ Nav::isRoute('reports.user_count_report') }}">
         <a href="{{route('reports.user_count_report')}}" class="menu-link">
           <div data-i18n="User Count">User Count</div>
