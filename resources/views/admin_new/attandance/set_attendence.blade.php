@@ -36,12 +36,22 @@
 
 <div class="row">
   <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">{{$routine_details->title}} [{{$routine_details->se_name}}] (Today)</h5>
-      <h7 class="m-0 badge bg-label-primary"><span href=" javascript:void(0)">{{ __('adminstaticword.Total') }} {{ __('adminstaticword.Student') }} : {{count($course_student_list)}}</a></span>
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
+      <div class="d-flex align-items-center gap-2">
+        <a href="{{ route('routine.index') }}" class="text-dark">
+          <i class="ti ti-arrow-left"></i>
+        </a>
+        <h5 class="mb-0">
+          {{ $routine_details->title }} [{{ $routine_details->se_name }}] ({{ \Carbon\Carbon::parse($routine_details->date)->format('d-m-y') }})
+        </h5>
+      </div>
+      <span class="badge bg-label-primary">
+        {{ __('adminstaticword.Total') }} {{ __('adminstaticword.Student') }} : {{ $present_count }}/ {{ count($course_student_list) }}
+      </span>
     </div>
   </div>
 </div>
+
 <form  id="validation-form" class="g-3" method="post">
   @csrf
   <div class="card">                       

@@ -33,6 +33,7 @@ $(function () {
 
   $(document).on('submit', '#rubric-form', function(e) {
     e.preventDefault();
+    $('#next-button').prop('disabled', true);
   
     let form = $(this);
     if (!form.valid()) {
@@ -50,6 +51,7 @@ $(function () {
             icon: 'success',
             confirmButtonText: 'OK'
           }).then((result) => {
+            $('#next-button').prop('disabled', false);
             if (result.isConfirmed) {
               window.location = response.redirect_url;
             }
@@ -60,6 +62,8 @@ $(function () {
             text: response.message,
             icon: 'error',
             confirmButtonText: 'OK'
+           }).then(() => {
+            $('#next-button').prop('disabled', false);
           });
         }
       },

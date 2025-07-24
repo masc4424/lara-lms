@@ -411,7 +411,7 @@ class UserController extends Controller
           $users = $query->get();
           return datatables()->of($users)->make(true);
     }
-    $this->data['title'] = Ucfirst($user_type).' Pending for Sync';
+    $this->data['title'] = __('adminstaticword.' . Ucfirst($user_type)).' Pending for Sync';
     $this->data['user_type'] =  $user_type;
     return view(theme_admin . '.user.user_pending_sync_to_central', $this->data);
   }

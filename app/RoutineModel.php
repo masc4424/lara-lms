@@ -87,11 +87,11 @@ class RoutineModel extends Model
             'ompt.omp_transaction_id'            
         );
         if($is_scheduled){
-            $result = $result->orderBy('adm_tran_routine.date', 'ASC');
-            $result = $result->orderBy('adm_tran_routine.start_time', 'ASC');
+            $result = $result->orderBy('adm_tran_routine.date', 'DESC');
+            $result = $result->orderBy('adm_tran_routine.start_time', 'DESC');
         } else {
             $result = $result->orderBy('adm_tran_routine.date', 'DESC');
-            $result = $result->orderBy('adm_tran_routine.start_time', 'ASC');
+            $result = $result->orderBy('adm_tran_routine.start_time', 'DESC');
         }
         $result = $result->groupBy('adm_tran_routine.routine_id')
         ->get();
@@ -195,11 +195,11 @@ class RoutineModel extends Model
             );
 
             if($is_scheduled){
-                $result = $result->orderBy('adm_tran_routine.date', 'ASC');
-                $result = $result->orderBy('adm_tran_routine.start_time', 'ASC');
+                $result = $result->orderBy('adm_tran_routine.date', 'DESC');
+                $result = $result->orderBy('adm_tran_routine.start_time', 'DESC');
             } else {
                 $result = $result->orderBy('adm_tran_routine.date', 'DESC');
-                $result = $result->orderBy('adm_tran_routine.start_time', 'ASC');
+                $result = $result->orderBy('adm_tran_routine.start_time', 'DESC');
             }
 
             $result = $result->groupBy('adm_tran_routine.routine_id')

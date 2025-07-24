@@ -152,6 +152,8 @@ class ExamScheduleController extends Controller
             'schedule_title' => $request->schedule_title,
             'start_date' => Carbon::createFromFormat('d-m-Y',$request->start_date)->format('Y-m-d'),
             'end_date' => Carbon::createFromFormat('d-m-Y',$request->end_date)->format('Y-m-d'),
+            'application_end_date' => Carbon::createFromFormat('d-m-Y',$request->application_end_date)->format('Y-m-d'),
+            'is_rejected_application_completion_allow' =>  $request->is_rejected_application_completion_allow,
             'term_id' => $request->term_id,
             'degree_type_id' => (($request->degree_type_id) ? $request->degree_type_id : NULL),
             'schedule_dec' => (($request->schedule_dec) ? $request->schedule_dec : NULL),

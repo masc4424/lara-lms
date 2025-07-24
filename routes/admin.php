@@ -943,7 +943,7 @@ Route::prefix('question')->group(function (){
                     Route::get('/getAjaxQuestion/{id}','ExamSetupController@getAjaxQuestion')->name('exam_setup.getAjaxQuestion');
 
                     Route::any('/remove_exam_question/{id}','ExamSetupController@removeExamQuestion')->name('exam_setup.removeExamQuestion');
-
+                    Route::post('/bulk_delete_exam_question', 'ExamSetupController@bulkDeleteExamQuestion')->name('exam_setup.bulk_delete_exam_question');
                     
 
                     Route::any('/remove_exam_question_lebel/{id}','ExamSetupController@removeExamQuestionLebel')->name('exam_setup.removeExamQuestionLebel');
@@ -1259,6 +1259,11 @@ Route::prefix('question')->group(function (){
                     Route::any('/register-student','StudentRegistrationController@registerStudent')->name('student-registration.register_student');
                     Route::any('/temp-student-registration','StudentRegistrationController@tempStudentRegistration')->name('student-registration.temp_student_registration');
                     Route::any('/student-unregistration','StudentRegistrationController@studentUnRegistration')->name('student-registration.studentUnRegistration');
+                });
+
+                Route::prefix('student-program-swapping')->group(function (){
+                    Route::any('/','StudentProgramChangeController@index')->name('student-program-swapping.index');
+                    Route::any('/student-program-change','StudentProgramChangeController@studentProgramChange')->name('student-program-swapping.studentProgramChange');
                 });
 
                 Route::prefix('course-mgt')->group(function (){
@@ -1653,7 +1658,7 @@ Route::prefix('question')->group(function (){
 
                     });
 
-                    Route::any('/user_count','ReportsContoller@user_count_report')->name('reports.user_count_report');
+                    Route::any('/user-count-analytics/{city_id?}/{state_id?}/{country_id?}','ReportsContoller@user_count_report')->name('reports.user_count_report');
 
                     Route::any('/cityDetailsView','ReportsContoller@cityDetailsView')->name('reports.cityDetailsView');
 
