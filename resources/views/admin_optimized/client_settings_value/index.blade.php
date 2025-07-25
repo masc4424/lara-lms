@@ -339,20 +339,12 @@
                                     </label>
                                   </div>
                                 </div> --}}
-                                <div class="col-md-6">
+                                <div class="col-md-12">
                                   <label for="has_course_mentor">{{__('adminstaticword.LessonPlan')}} {{__('adminstaticword.Configuration')}} </label>
                                   <div class="list-group">
                                     <label class="list-group-item">
                                       <input class="form-check-input me-1" type="checkbox" name="lesson_plan_assesment_quiz_assign_student_manually" value="1" @if(isset($settings->lesson_plan_assesment_quiz_assign_student_manually) && ($settings->lesson_plan_assesment_quiz_assign_student_manually =='y')) checked @endif>
                                       {{__('adminstaticword.Enable')}} {{__('adminstaticword.LessonplanManually')}}
-                                    </label>
-                                  </div>
-                                </div>
-                                <div class="col-md-6">
-                                  <label for="has_course_mentor">{{__('adminstaticword.BackLogRoutine')}}  {{__('adminstaticword.create')}}</label>
-                                  <div class="list-group">
-                                    <label class="list-group-item">
-                                      <input class="form-check-input me-1" type="checkbox" name="back_log_routine_enabled" value="1" @if(isset($settings->back_log_routine_enabled) && ($settings->back_log_routine_enabled =='y')) checked @endif>{{__('adminstaticword.Enable')}} {{__('adminstaticword.BackLogRoutine')}}
                                     </label>
                                   </div>
                                 </div>

@@ -1398,6 +1398,7 @@ class ClientController extends Controller
           'is_program_tagging' => isset($request->is_program_tagging) ? 'y' : 'n',
           'has_course_mentor' => isset($request->has_course_mentor) ? 'y' : 'n',
           'sync_central_domain_enable' => isset($request->sync_central_domain_enable) ? 'y' : 'n',
+          'back_log_routine_enabled' => isset($request->back_log_routine_enabled) ? 'y' : 'n',
           'is_active'=>'y'
         ];
         if($filename1!=''){
