@@ -133,6 +133,7 @@
 												@php $sequence_number++; @endphp
 												@endforeach --}}
 												
+												
 												@php
 														$answerType = $exam_config_details->answer_sheet ?? null;
 														$global_sequence = 1;
