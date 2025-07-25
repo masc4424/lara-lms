@@ -70,6 +70,7 @@ class StudentSummaryController extends Controller
         $examinations = DB::table('adm_tran_assign_exam_teacher_student as tc_al')
           ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'tc_al.assign_exam_student_id')
           ->join('users as u', 'u.id', '=', 'aes.student_id')
+          ->where('u.user_type', '=', 's')
             // Add joins for student ID and program name
           ->leftJoin('adm_tran_program_student as ps', function($join) {
               $join->on('ps.user_id', '=', 'aes.student_id')
@@ -97,6 +98,7 @@ class StudentSummaryController extends Controller
               't_s_status.marks as total_marks',
               'aes.end_at',
               'aes.start_time', 
+              'aes.all_question_one_file_upload',
               't_s_status.result_process_status',
               DB::raw("SUM(rd.weightage) as student_marks"),
               DB::raw("CONCAT(SUM(rd.weightage), '/', t_s_status.marks) as marks"),

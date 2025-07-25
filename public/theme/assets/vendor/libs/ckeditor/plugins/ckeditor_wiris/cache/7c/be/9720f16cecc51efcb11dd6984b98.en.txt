@@ -1,0 +1,1 @@
+{"result":{"text":"angle A C D equals 40 degree"},"status":"ok"}

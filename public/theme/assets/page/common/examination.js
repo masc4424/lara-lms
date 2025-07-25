@@ -73,6 +73,10 @@ onlineExam = new function() {
   }
 
   this.initCkeditor = function (editor) {
+    if (CKEDITOR.instances[editor]) {
+      // Destroy existing instance before creating new one
+      CKEDITOR.instances[editor].destroy(true);
+    }
     CKEDITOR.replace(editor, {
       extraPlugins: 'mathjax',
       mathJaxLib: 'https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML',

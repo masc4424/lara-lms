@@ -46,7 +46,7 @@
         </h5>
       </div>
       <span class="badge bg-label-primary">
-        {{ __('adminstaticword.Total') }} {{ __('adminstaticword.Student') }} : {{ count($course_student_list) }}
+        {{ __('adminstaticword.Total') }} {{ __('adminstaticword.Student') }} : {{ $present_count }}/ {{ count($course_student_list) }}
       </span>
     </div>
   </div>
@@ -113,7 +113,7 @@
     <button type="submit" name="action" value="save" class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
     {{ __('adminstaticword.Save') }}
     </button>
-    <a href="{{ route('routine.attandance_clear',$routine_id) }}" class="btn btn-label-primary me-2 mt-3 waves-effect float-end">{{ __('adminstaticword.Clear') }} {{ __('adminstaticword.All') }}</a>
+    <button type="reset" class="btn btn-label-primary me-2 mt-3 waves-effect float-end">{{ __('adminstaticword.Clear') }} {{ __('adminstaticword.All') }}</button>
   </div>
 </form>
 
