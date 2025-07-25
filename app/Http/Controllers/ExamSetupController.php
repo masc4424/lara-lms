@@ -795,7 +795,7 @@ class ExamSetupController extends Controller
    
     ExaminationResultDetailsModel::prepare_exam_result($examination_id, $examination_lesson_plan_schedule_id);
 
-    Session::flash('success',trans('flash.AddedSuccessfully'));
+    Session::flash('success', trans('flash.AddedSuccessfully', ['title' => 'the result process']));
     return redirect(Route('exam_setup'));
   }
 
