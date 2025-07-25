@@ -433,6 +433,50 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                   type="button"
                                   class="accordion-button collapsed"
                                   data-bs-toggle="collapse"
+                                  data-bs-target="#accordionTwo14routine"
+                                  aria-expanded="true"
+                                  aria-controls="accordionTwo14routine">
+                                    Routine                    
+                                </button>
+                              </h2>
+                              <div
+                                id="accordionTwo14routine"
+                                class="accordion-collapse collapse"
+                                aria-labelledby="headingTwo"
+                                data-bs-parent="#accordionExample">
+                                <div class="accordion-body">
+                                  <div class="row justify-content-center1">
+                                    <div class="demo-inline-spacing mt-1">
+                                      <div class="demo-inline-spacing mt-1">
+                                        <div class="row">
+
+                                          <div class="col-md-6">
+                                            <label for="">{{__('adminstaticword.BackLogRoutine')}}</label>
+                                            <div class="list-group">
+                                              <label class="list-group-item">
+                                                <input class="form-check-input me-1" type="checkbox" name="back_log_routine_enabled" value="1" @if(isset($settings->back_log_routine_enabled) && ($settings->back_log_routine_enabled =='y')) checked @endif>
+                                                {{__('adminstaticword.BackLogRoutine')}} {{__('adminstaticword.create')}}
+                                              </label>                                              
+                                            </div>
+                                          </div>
+
+                                        </div>
+                                       
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div class="accordion mt-2 mb-2" id="accordionExample">
+                            <div class="card accordion-item">
+                              <h2 class="accordion-header" id="headingTwo">
+                                <button
+                                  type="button"
+                                  class="accordion-button collapsed"
+                                  data-bs-toggle="collapse"
                                   data-bs-target="#accordionTwo14"
                                   aria-expanded="true"
                                   aria-controls="accordionTwo14">
