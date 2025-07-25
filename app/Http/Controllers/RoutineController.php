@@ -423,6 +423,9 @@ class RoutineController extends Controller
     $this->data['weekdays'] = ['mon','tue','wed','thu','fri','sat','sun'];
     // $this->data['venues'] = VenueModel::all();
     $this->data['venues'] = VenueModel::where('client_id',Auth::User()->client_id)->get();
+
+    $this->data['back_log_routine_enabled_data'] = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->first('back_log_routine_enabled');
+//dd($this->data['back_log_routine_enabled_data']);
     //return view('admin.routine.create',$this->data);
   
     return view(theme_admin.'.routine.form',$this->data);
