@@ -783,17 +783,32 @@ class CourseContentController extends Controller
   
       DB::beginTransaction();
       try {
+
           $answers = $request->answers;
-  
+          $comment = $request->comment;
           foreach($answers as $key => $value) {
               DB::select("
                   UPDATE adm_tran_student_examination AS se
                   JOIN adm_tran_question_option AS qo 
                     ON qo.question_id = se.question_id 
                    AND qo.course_survey_answer_id = ?
-                  SET se.ans1 = qo.question_option_id
+                  SET se.ans1 = qo.question_option_id,
+                  se.desc_ans1 = ?
                   WHERE se.student_examination_id = ?
-              ", [$value, $key]);
+              ", [$value,$comment[$key], $key]);
+          }
+          foreach($comment as $key => $value) {
+            if(!isset($answers[$key]))
+            {
+                DB::select("
+                  UPDATE adm_tran_student_examination AS se
+                  
+                  SET 
+                  se.desc_ans1 = ?
+                  WHERE se.student_examination_id = ?
+              ", [$comment[$key], $key]);
+            }
+              
           }
   
           $currentTime = now();

@@ -168,7 +168,7 @@
 
                   <div>
                     <label class="form-label text-muted">Comment</label>
-                    <textarea class="form-control" rows="2" placeholder="Write your comment" ></textarea>
+                    <textarea class="form-control" name="comment[{{ $question->student_examination_id }}]" rows="2" placeholder="Write your comment" ></textarea>
                   </div>
                 </div>
               @endforeach
