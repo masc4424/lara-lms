@@ -49,6 +49,7 @@ class ClientSettingsValueController extends Controller
         }
 
         $saveData = [
+          'back_log_routine_enabled' => isset($request->back_log_routine_enabled) ? 'y' : 'n',
           'single_user_onboarding_mail' => isset($request->single_user_onboarding_mail) ? 'y' : 'n',
           'bulk_user_onboarding_mail' => isset($request->bulk_user_onboarding_mail) ? 'y' : 'n',
           'course_activation_mail' => isset($request->course_activation_mail) ? 'y' : 'n',
