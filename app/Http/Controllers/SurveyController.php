@@ -258,6 +258,11 @@ class SurveyController extends Controller
                     ->with('error', 'Please create answer options first before adding questions.');
             } 
         }
+        $clientSettings = DB::table('adm_client_settings_value')
+            ->where('client_id', Auth::user()->client_id)
+            ->first();
+
+        $enableFeedbackSurvey = $clientSettings && $clientSettings->enable_survey_feedback === 'y';
 
         if ($request->isMethod('post')) {
             $validator = Validator::make($request->all(), [
@@ -369,6 +374,7 @@ class SurveyController extends Controller
         $this->data['questions'] = $questions;
         $this->data['cid'] = $cid;
         $this->data['sid'] = $sid;
+        $this->data['enableFeedbackSurvey'] = $enableFeedbackSurvey;
         
         $this->data['wizardSteps'] = [
             'answers' => [
@@ -404,7 +410,12 @@ class SurveyController extends Controller
             $this->data['course_title'] = Course::find($cid)->title;
         }
 
-        return view(theme_admin. '.survey.survey_add_question', $this->data);
+
+        if ($enableFeedbackSurvey) {
+            return view(theme_admin. '.survey.survey_feedback_add_question', $this->data);
+        } else {
+            return view(theme_admin. '.survey.survey_add_question', $this->data);
+        }
     }
 
 
@@ -700,7 +711,19 @@ class SurveyController extends Controller
   {
      $index = $request->get('index', 1);
      $this->data['index'] = $index;
-    return response()->view(theme_admin.'.survey.survey_question_row', $this->data);
+
+     $clientSettings = DB::table('adm_client_settings_value')
+        ->where('client_id', Auth::user()->client_id)
+        ->first();
+
+    $enableFeedbackSurvey = $clientSettings && $clientSettings->enable_survey_feedback === 'y';
+    $this->data['enableFeedbackSurvey'] = $enableFeedbackSurvey;
+
+    if ($enableFeedbackSurvey) {
+        return response()->view(theme_admin.'.survey.survey_feedback_question_row', $this->data);
+    } else {
+        return response()->view(theme_admin.'.survey.survey_question_row', $this->data);
+    }
   }
 
    

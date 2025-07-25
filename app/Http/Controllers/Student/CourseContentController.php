@@ -538,8 +538,13 @@ class CourseContentController extends Controller
             if ($examData && $examData->start_time) {
               $is_upcoming = \Carbon\Carbon::parse($examData->start_time)->greaterThan(\Carbon\Carbon::now());
             }
+            $clientSettings = DB::table('adm_client_settings_value')
+                ->where('client_id', Auth::user()->client_id)
+                ->first();
 
-            // Set survey data
+            $enableFeedbackSurvey = $clientSettings && $clientSettings->enable_survey_feedback === 'y';
+
+            $this->data['enableFeedbackSurvey'] = $enableFeedbackSurvey;
             $this->data['assign_exam_student'] = $assign_exam_student;
             $this->data['assign_exam_student_id'] = $assign_exam_student_id;
             $this->data['is_completed'] = $is_completed;
@@ -559,7 +564,11 @@ class CourseContentController extends Controller
         $this->data['survey_error'] = 'No permission to access survey.';
       }
       
-      return view(view_student.'.course.view_content_survey', $this->data);
+      if ($enableFeedbackSurvey) {
+          return view(view_student.'.course.view_content_survey_feedback', $this->data);
+      } else {
+          return view(view_student.'.course.view_content_survey', $this->data);
+      }
     }
     else if($get_media_title->code == 'poll')
     {
