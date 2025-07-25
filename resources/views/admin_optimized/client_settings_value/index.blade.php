@@ -349,7 +349,7 @@
                                   </div>
                                 </div>
                                 <div class="col-md-6">
-                                  <label for="has_course_mentor">{{__('adminstaticword.BackLogRoutine')}}</label>
+                                  <label for="has_course_mentor">{{__('adminstaticword.BackLogRoutine')}}  {{__('adminstaticword.create')}}</label>
                                   <div class="list-group">
                                     <label class="list-group-item">
                                       <input class="form-check-input me-1" type="checkbox" name="back_log_routine_enabled" value="1" @if(isset($settings->back_log_routine_enabled) && ($settings->back_log_routine_enabled =='y')) checked @endif>{{__('adminstaticword.Enable')}} {{__('adminstaticword.BackLogRoutine')}}
