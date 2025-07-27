@@ -1333,7 +1333,7 @@ class QuestionController extends Controller
         else
         {
            return response()->json([
-          'success' => true,'sourse_from_url'=>false
+          'success' => true,'sourse_from_url'=>route("question.index")
           ]);
         }
        

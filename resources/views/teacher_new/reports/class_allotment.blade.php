@@ -76,7 +76,7 @@
             </div>
 
             <div class="col-md-3 mb-3">
-              <select id="semester_program_id" name="semester_program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Semesters')}}">
+              <select id="program_id" name="program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Semesters')}}">
                 <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Semesters')}}</option>
                 @foreach($programs as $program)
                 <option value="{{$program->program_id}}">{{$program->name}}</option>
